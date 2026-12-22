@@ -333,6 +333,7 @@ export type AltercationKind =
   | 'offer_fight'
   | 'offer_item'
   | 'offer_revenge'
+  | 'offer_promise'
   | 'fan_challenge'
   | 'jail_inmate'
   | 'area_challenge';
@@ -354,6 +355,7 @@ export interface RovingAltercation {
   revengeTargetStableName?: string;
   revengeTargetWrestlerId?: string;
   revengeTargetWrestlerName?: string;
+  promiseOffer?: Omit<WrestlerPromise, 'id' | 'requesterId'>;
 }
 
 export interface WeaponDef {

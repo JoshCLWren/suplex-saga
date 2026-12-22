@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { awardChampionship, isWrestlerBeltHolder } from '../src/systems/championships';
 import { createDefaultSave, gameState } from '../src/systems/gameState';
-import { getRelationshipReadonly, getStylePairTeamMoves, getUnlockedTeamMoves } from '../src/systems/relationships';
+import { applyPinSave, getRelationshipReadonly, getStylePairTeamMoves, getUnlockedTeamMoves } from '../src/systems/relationships';
 import { computeSpotterBreakdown } from '../src/systems/trainingSystem';
 import {
   adjustWrestlerMorality,
@@ -31,6 +31,9 @@ describe('Suplex Saga â€” Persistent Wrestling World Verification (Scenarios 1â€
     gameState.data = createDefaultSave('rocco', 'IRON VANGUARD');
     gameState.data.draftCompleted = true;
     gameState.data.cash = 1000;
+    for (const id of ['troy', 'kaito', 'bruno']) {
+      if (gameState.isWrestlerJailed(id)) releaseWrestlerFromJail(gameState.data, id, 'dojo');
+    }
   });
 
   it('1 & 2. Recruit, level up, lose via betrayal -> defectors form competing stable with progression intact', () => {
@@ -70,7 +73,8 @@ describe('Suplex Saga â€” Persistent Wrestling World Verification (Scenarios 1â€
       releaseWrestlerFromJail(gameState.data, recruitId, 'arena');
     }
     const rematch = gameState.createMatchAgainstWrestler(recruitId, newStable!.id, { forcedFormat: '1v1' });
-    const troyUnit = rematch.rivals.find((r) => r.id === recruitId);
+    expect(rematch).not.toBeNull();
+    const troyUnit = rematch!.rivals.find((r) => r.id === recruitId);
     expect(troyUnit).toBeDefined();
     expect(troyUnit!.strike).toBe(persistentTroy.strike);
 
@@ -93,7 +97,8 @@ describe('Suplex Saga â€” Persistent Wrestling World Verification (Scenarios 1â€
     for (let i = 0; i < 4; i++) {
       gameState.applyHeavyBagResult('rocco', 22, 16, false);
     }
-    const match = gameState.createRandomMatchForStable(gameState.data.rivalStables[0].id, 'tag');
+    const match = gameState.createRandomMatchForStable(gameState.data.rivalStables[0].id, 'tag')!;
+    expect(match).not.toBeNull();
     gameState.applyMatchVictory(match, {
       totalTurns: 5,
       totalMoves: 8,
@@ -138,7 +143,8 @@ describe('Suplex Saga â€” Persistent Wrestling World Verification (Scenarios 1â€
     // Beat rival stable in a 1v1 against a DIFFERENT member (targetId NOT present)
     const nonTargetMatch = gameState.createMatchAgainstWrestler(otherMemberId, rivalStable.id, {
       forcedFormat: '1v1',
-    });
+    })!;
+    expect(nonTargetMatch).not.toBeNull();
     nonTargetMatch.rivals = nonTargetMatch.rivals.filter((r) => r.id !== targetId);
     gameState.applyMatchVictory(nonTargetMatch, {
       totalTurns: 4,
@@ -156,7 +162,8 @@ describe('Suplex Saga â€” Persistent Wrestling World Verification (Scenarios 1â€
     // Now beat a match where targetId ACTUALLY participates
     const targetMatch = gameState.createMatchAgainstWrestler(targetId, rivalStable.id, {
       forcedFormat: '1v1',
-    });
+    })!;
+    expect(targetMatch).not.toBeNull();
     gameState.applyMatchVictory(targetMatch, {
       totalTurns: 4,
       totalMoves: 6,
@@ -318,5 +325,157 @@ describe('Suplex Saga â€” Persistent Wrestling World Verification (Scenarios 1â€
     expect(getRelationshipReadonly(gameState.data, 'rocco', 'troy')!.chemistry).toBeGreaterThan(0);
     expect(gameState.data.championships.singles.holderIds).toEqual(['troy']);
     expect(gameState.isWrestlerJailed('bruno')).toBe(true);
+  });
+
+  it('14. Jailed rivals cannot fight: booking a jailed solo opponent or fully jailed stable is declined cleanly', () => {
+    const rivalStable = gameState.data.rivalStables[0];
+    const soloRivalId = rivalStable.memberIds[0];
+
+    // Jail a solo opponent -> booking against them must return null with a clear error
+    imprisonWrestler(gameState.data, soloRivalId, 'Backstage assault');
+    const soloBooking = gameState.createMatchAgainstWrestler(soloRivalId, rivalStable.id, { forcedFormat: '1v1' });
+    expect(soloBooking).toBeNull();
+    expect(gameState.lastBookingError).toContain('Jail');
+
+    // Jail ALL members of the rival stable -> booking the stable must return null (no fallback to jailed lineup!)
+    for (const id of rivalStable.memberIds) {
+      imprisonWrestler(gameState.data, id, 'Stable riot');
+    }
+    const stableBooking = gameState.createRandomMatchForStable(rivalStable.id, '1v1');
+    expect(stableBooking).toBeNull();
+    expect(gameState.lastBookingError).toContain('no eligible');
+  });
+
+  it('15. No duplicate competitors: forcing trios against 2 available wrestlers declines instead of repeating via modulo', () => {
+    const stable = gameState.data.rivalStables[0];
+    // Trim stable to only 2 distinct wrestlers
+    stable.memberIds = stable.memberIds.slice(0, 2);
+    expect(stable.memberIds.length).toBe(2);
+
+    const triosBooking = gameState.createRandomMatchForStable(stable.id, 'trios');
+    expect(triosBooking).toBeNull();
+    expect(gameState.lastBookingError).toContain('distinct');
+
+    const vsTriosBooking = gameState.createMatchAgainstWrestler(stable.memberIds[0], stable.id, { forcedFormat: 'trios' });
+    expect(vsTriosBooking).toBeNull();
+
+    // 2v2 tag against 2 distinct wrestlers succeeds with 2 distinct IDs
+    const tagBooking = gameState.createRandomMatchForStable(stable.id, 'tag');
+    expect(tagBooking).not.toBeNull();
+    expect(new Set(tagBooking!.rivals.map((r) => r.id)).size).toBe(2);
+  });
+
+  it('16. Promises: non-revenge promises have creation paths and protect_teammate checks target participation/survival/rescue', () => {
+    if (gameState.isWrestlerJailed('troy')) releaseWrestlerFromJail(gameState.data, 'troy', 'dojo');
+    if (gameState.isWrestlerJailed('kaito')) releaseWrestlerFromJail(gameState.data, 'kaito', 'dojo');
+    gameState.recruitWrestlerWithCondition('troy', { initialLoyalty: 70 });
+    gameState.recruitWrestlerWithCondition('kaito', { initialLoyalty: 70 });
+
+    // Creation paths for protect_teammate, jail_escape, recover_title, win_match_type
+    const protectOffer = gameState.buildPromiseOffer('kaito', null, 'protect_teammate');
+    const jailOffer = gameState.buildPromiseOffer('kaito', null, 'jail_escape');
+    const titleOffer = gameState.buildPromiseOffer('kaito', null, 'recover_title');
+    const stipOffer = gameState.buildPromiseOffer('kaito', null, 'win_match_type');
+    expect(protectOffer.type).toBe('protect_teammate');
+    expect(protectOffer.targetWrestlerId).toBe('troy');
+    expect(jailOffer.type).toBe('jail_escape');
+    expect(titleOffer.type).toBe('recover_title');
+    expect(stipOffer.type).toBe('win_match_type');
+
+    // Attach protect_teammate promise (protect Troy) to Kaito
+    gameState.addPromiseToWrestler('kaito', protectOffer);
+    const kaito = gameState.getWrestler('kaito')!;
+    expect(kaito.promises.length).toBe(1);
+
+    const match = gameState.createRandomMatchForStable(gameState.data.rivalStables[0].id, '1v1')!;
+    expect(match).not.toBeNull();
+
+    // 1) Generic solo win WITHOUT Troy participating MUST NOT satisfy protect_teammate!
+    gameState.applyMatchVictory(match, {
+      totalTurns: 3,
+      totalMoves: 5,
+      crowdHype: 50,
+      remainingHpRatio: 0.9,
+      participatedIds: ['rocco'],
+      koPlayerIds: [],
+      pinSavedIds: [],
+    });
+    expect(kaito.promises.length).toBe(1);
+    expect(kaito.promises[0].matchesLeft).toBe(2);
+
+    // 2) Win where Troy participated but was KO'd (and NOT pin-saved) MUST NOT satisfy protect_teammate!
+    gameState.applyMatchVictory(match, {
+      totalTurns: 4,
+      totalMoves: 6,
+      crowdHype: 55,
+      remainingHpRatio: 0.6,
+      participatedIds: ['rocco', 'troy'],
+      koPlayerIds: ['troy'],
+      pinSavedIds: [],
+    });
+    expect(kaito.promises.length).toBe(1);
+    expect(kaito.promises[0].matchesLeft).toBe(1);
+
+    // 3) Win where Troy participated and stayed standing fulfills protect_teammate!
+    gameState.applyMatchVictory(match, {
+      totalTurns: 4,
+      totalMoves: 7,
+      crowdHype: 65,
+      remainingHpRatio: 0.85,
+      participatedIds: ['rocco', 'troy'],
+      koPlayerIds: [],
+      pinSavedIds: [],
+    });
+    expect(kaito.promises.length).toBe(0);
+  });
+
+  it('17. Pin saves spend stamina and update chemistry/savesAndDefenses for the exact saving/pinned pair', () => {
+    const rivalStable = gameState.data.rivalStables[0];
+    const saverId = rivalStable.memberIds[0];
+    const pinnedId = rivalStable.memberIds[1];
+    const bystanderId = rivalStable.memberIds[2];
+
+    const saver = { templateId: saverId, name: 'Saver', sta: 50 };
+    const pinned = { templateId: pinnedId, name: 'Pinned' };
+
+    expect(getRelationshipReadonly(gameState.data, saverId, pinnedId)).toBeNull();
+    const ok = applyPinSave(gameState.data, saver, pinned);
+    expect(ok).toBe(true);
+    expect(saver.sta).toBe(35);
+
+    const pairRel = getRelationshipReadonly(gameState.data, saverId, pinnedId)!;
+    expect(pairRel).not.toBeNull();
+    expect(pairRel.savesAndDefenses).toBe(1);
+    expect(pairRel.chemistry).toBe(9);
+    expect(pairRel.affinity).toBe(10);
+    // Unrelated pair must NOT have been touched
+    expect(getRelationshipReadonly(gameState.data, saverId, bystanderId)).toBeNull();
+  });
+
+  it('18. Weapon persistence: consuming an NPC or player weapon clears saved equippedWeaponId across save/reload', async () => {
+    const npcId = gameState.data.rivalStables[0].memberIds[0];
+    // NPC picks up ground weapon
+    gameState.setWrestlerEquippedWeapon(npcId, 'steel_chair');
+    expect(gameState.getWrestler(npcId)!.equippedWeaponId).toBe('steel_chair');
+
+    // NPC consumes weapon in brawl -> clears saved equipment
+    gameState.setWrestlerEquippedWeapon(npcId, null);
+    expect(gameState.getWrestler(npcId)!.equippedWeaponId).toBeNull();
+
+    // Player picks up 1-use weapon and consumes it
+    const pick = gameState.pickupGroundWeapon('trash_lid');
+    expect(pick.ok).toBe(true);
+    expect(gameState.getWrestler('rocco')!.equippedWeaponId).toBe('trash_lid');
+    const used = gameState.consumeWeaponUse(pick.uid!);
+    expect(used.broken).toBe(true);
+    expect(gameState.getWrestler('rocco')!.equippedWeaponId).toBeNull();
+
+    await gameState.saveNow();
+
+    // Reload from storage -> both NPC and player inspector records must show null weapon!
+    gameState.data = createDefaultSave('rocco', 'RELOADED');
+    await gameState.hydrate();
+    expect(gameState.getWrestler(npcId)!.equippedWeaponId).toBeNull();
+    expect(gameState.getWrestler('rocco')!.equippedWeaponId).toBeNull();
   });
 });

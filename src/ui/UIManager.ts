@@ -927,7 +927,16 @@ export class UIManager {
     this.renderOverworldHUD();
   }
 
-  startCustomMatch(match: MatchDef): void {
+  startCustomMatch(match: MatchDef | null): void {
+    if (!match || match.rivals.length === 0) {
+      sound.playSfx('sfx_timing_miss');
+      const reason =
+        gameState.lastBookingError ??
+        'Booking declined: no eligible opponents are available (jailed or insufficient distinct entrants)!';
+      gameState.pushNews(reason);
+      this.renderOverworldHUD();
+      return;
+    }
     this.closeModal();
     gameState.pendingMatch = match;
     this.root.innerHTML = '';
@@ -1278,8 +1287,15 @@ export class UIManager {
           const holder = gameState.getTitleHolder(tier);
           const bribeCost = TITLE_BRIBE_COST[tier];
           const popReq = TITLE_POPULARITY_REQ[tier];
-          const enoughParty = d.rosterIds.length >= minParty;
+          const enoughParty = gameState.getActiveRoster().length >= minParty;
           const canBribe = d.cash >= bribeCost;
+          const defenderStable = holder.stable;
+          const eligibleDefenders = defenderStable
+            ? gameState.getAvailableMembersForStable(defenderStable).length
+            : d.rivalStables.some((s) => gameState.getAvailableMembersForStable(s).length >= minParty)
+            ? minParty
+            : 0;
+          const defendersReady = eligibleDefenders >= minParty;
 
           return `
             <div class="jrpg-card ${held ? 'active-card' : !shot && !canBribe ? 'disabled-card' : ''}">
@@ -1290,9 +1306,9 @@ export class UIManager {
               <div class="card-meta">Earn shot at <strong>${popReq} Popularity</strong> (You: ${d.popularity}) OR bribe promoter.</div>
               ${
                 held
-                  ? `<button class="btn-retro gold" data-title-match="${tier}" ${enoughParty ? '' : 'disabled'}>DEFEND BELT</button>`
+                  ? `<button class="btn-retro gold" data-title-match="${tier}" ${enoughParty && defendersReady ? '' : 'disabled'}>${!defendersReady ? 'NO ELIGIBLE CHALLENGERS' : 'DEFEND BELT'}</button>`
                   : shot
-                  ? `<button class="btn-retro primary" data-title-match="${tier}" ${enoughParty ? '' : 'disabled'}>${enoughParty ? 'FIGHT FOR TITLE!' : `NEED ${minParty} WRESTLERS`}</button>`
+                  ? `<button class="btn-retro primary" data-title-match="${tier}" ${enoughParty && defendersReady ? '' : 'disabled'}>${!enoughParty ? `NEED ${minParty} WRESTLERS` : !defendersReady ? `DEFENDERS JAILED (${eligibleDefenders}/${minParty})` : 'FIGHT FOR TITLE!'}</button>`
                   : `<button class="btn-retro" data-bribe-tier="${tier}" ${canBribe ? '' : 'disabled'}>${canBribe ? `BRIBE PROMOTER ($${bribeCost})` : `NOT ENOUGH CASH ($${bribeCost})`}</button>`
               }
             </div>
@@ -1304,14 +1320,15 @@ export class UIManager {
         .slice(0, 4)
         .map((st) => {
           const rank = gameState.getRankings().find((r) => r.id === st.id)?.rank ?? 1;
+          const availCount = gameState.getAvailableMembersForStable(st).length;
           return `
-            <div class="jrpg-card">
+            <div class="jrpg-card ${availCount === 0 ? 'disabled-card' : ''}">
               <div style="display:flex;justify-content:space-between;gap:6px">
                 <span class="card-title">RK ${rank} ${st.name}</span>
-                <span style="font-size:13px;color:var(--cyan)">${st.wins}W-${st.losses}L</span>
+                <span style="font-size:13px;color:var(--cyan)">${st.wins}W-${st.losses}L • ${availCount} READY</span>
               </div>
-              <div class="card-meta">Free Entry • Fixed format (1v1 / 2v2 / 3v3 based on your stable).</div>
-              <button class="btn-retro primary" data-fight-stable="${st.id}">FIGHT (FREE ENTRY)</button>
+              <div class="card-meta">${availCount === 0 ? 'All members are currently jailed/unavailable.' : 'Free Entry • Fixed format (1v1 / 2v2 / 3v3 based on eligible rosters).'}</div>
+              <button class="btn-retro primary" data-fight-stable="${st.id}" ${availCount === 0 ? 'disabled' : ''}>${availCount === 0 ? 'UNAVAILABLE (JAILED)' : 'FIGHT (FREE ENTRY)'}</button>
             </div>
           `;
         })
@@ -2293,6 +2310,23 @@ export class UIManager {
           <button id="btn-enc-fight" class="btn-retro primary">FIGHT THEM INSTEAD</button>
           <button id="btn-enc-walk" class="btn-retro">WALK AWAY</button>
         `;
+      } else if (alt.kind === 'offer_promise' && alt.promiseOffer && !rosterFull) {
+        const po = alt.promiseOffer;
+        const typeLabels: Record<typeof po.type, string> = {
+          protect_teammate: 'PROTECTION PROMISE',
+          jail_escape: 'JAILBREAK PROMISE',
+          recover_title: 'CHAMPIONSHIP PROMISE',
+          win_match_type: 'STIPULATION PROMISE',
+          revenge: 'REVENGE PACT',
+        };
+        title = `OFFER TO JOIN (${typeLabels[po.type]})`;
+        titleColor = '#38d9ff';
+        pitchHtml = `<strong style="color:var(--gold)">${tpl.name}</strong> (${tpl.archetype}, ${tpl.heightLabel} • ${affil}) lays down a binding condition:<br/><br/>"<strong>${po.reason}!</strong> ${po.criteriaText} Fulfill this within <strong>${po.matchesLeft} matches</strong> and I'm loyal for life — <span style="color:#ff8a93">${po.failureConsequence}</span>"`;
+        buttonsHtml = `
+          <button id="btn-enc-accept-promise" class="btn-retro gold">ACCEPT PROMISE & RECRUIT</button>
+          <button id="btn-enc-fight" class="btn-retro primary">FIGHT THEM INSTEAD</button>
+          <button id="btn-enc-walk" class="btn-retro">WALK AWAY</button>
+        `;
       }
 
       return `
@@ -3059,7 +3093,31 @@ export class UIManager {
         if (ok) {
           sound.playSfx('sfx_victory');
           gameState.pushNews(
-            `REVENGE PACT! ${tpl?.name ?? 'Wrestler'} joined — beat ${alt.revengeTargetStableName} within 3 matches!`
+            `REVENGE PACT! ${tpl?.name ?? 'Wrestler'} joined — beat ${alt.revengeTargetWrestlerName ?? alt.revengeTargetStableName} within 3 matches!`
+          );
+          this.getDojoScene()?.rebuildDojoScouts();
+          this.getDojoScene()?.celebrateEffect();
+          this.closeModal();
+        }
+      }
+    });
+    document.getElementById('btn-enc-accept-promise')?.addEventListener('click', () => {
+      const alt = this.modalPayload.altercation;
+      if (alt && alt.promiseOffer) {
+        const tpl = WRESTLER_TEMPLATES[alt.wrestlerId];
+        const po = alt.promiseOffer;
+        const ok = gameState.recruitWrestlerWithCondition(alt.wrestlerId, {
+          initialLoyalty: 62,
+          promise: {
+            ...po,
+            id: `promise_${po.type}_${alt.wrestlerId}_${Date.now()}`,
+            requesterId: alt.wrestlerId,
+          },
+        });
+        if (ok) {
+          sound.playSfx('sfx_victory');
+          gameState.pushNews(
+            `PROMISE MADE! ${tpl?.name ?? 'Wrestler'} joined ${gameState.data.stableName} — ${po.criteriaText}`
           );
           this.getDojoScene()?.rebuildDojoScouts();
           this.getDojoScene()?.celebrateEffect();

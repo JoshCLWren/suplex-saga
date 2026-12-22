@@ -870,15 +870,24 @@ function processRivalStableDrama(data: SaveData, stable: RivalStable): void {
   }
 }
 
+export interface PromiseMatchContext {
+  participatedIds?: string[];
+  koPlayerIds?: string[];
+  pinSavedIds?: string[];
+}
+
 /**
  * Evaluates all active promises on player's stablemates after a match.
- * Crucially: a 'revenge' promise ONLY fulfills when the SPECIFIC targetWrestlerId
- * actually participated in the defeated rival lineup!
+ * Crucially:
+ * - 'revenge' ONLY fulfills when the SPECIFIC targetWrestlerId participated in the defeated rival lineup.
+ * - 'protect_teammate' ONLY fulfills when the SPECIFIC targetWrestlerId participated & survived without KO,
+ *   OR was directly rescued from a pin during the match.
  */
 export function evaluatePromisesAfterMatch(
   data: SaveData,
   match: MatchDef,
-  won: boolean
+  won: boolean,
+  ctx?: PromiseMatchContext
 ): { fulfilledLogs: string[]; brokenLogs: string[]; triggeredBetrayerId: string | null; betrayalReason: string | null } {
   const leadId = data.rosterIds[0];
   const fulfilledLogs: string[] = [];
@@ -887,6 +896,9 @@ export function evaluatePromisesAfterMatch(
   let betrayalReason: string | null = null;
 
   const defeatedRivalIds = new Set(match.rivals.map((r) => r.id));
+  const participatedSet = new Set(ctx?.participatedIds ?? []);
+  const koSet = new Set(ctx?.koPlayerIds ?? []);
+  const savedSet = new Set(ctx?.pinSavedIds ?? []);
 
   for (let i = 1; i < data.rosterIds.length; i++) {
     const wid = data.rosterIds[i];
@@ -933,7 +945,16 @@ export function evaluatePromisesAfterMatch(
           else if (p.requiredMatchType === 'tag') fulfilled = match.format === 'tag';
           else if (p.requiredMatchType === 'trios') fulfilled = match.format === 'trios';
         } else if (p.type === 'protect_teammate') {
-          fulfilled = true;
+          // STRICT CHECK: the SPECIFIC target teammate must have been rescued from a pin
+          // OR participated alongside you and finished the winning match without being KO'd!
+          if (p.targetWrestlerId) {
+            const wasRescued = savedSet.has(p.targetWrestlerId);
+            const survivedTogether =
+              participatedSet.has(p.targetWrestlerId) && !koSet.has(p.targetWrestlerId);
+            fulfilled = wasRescued || survivedTogether;
+          } else {
+            fulfilled = false;
+          }
         }
       }
 

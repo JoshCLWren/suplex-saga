@@ -1045,14 +1045,28 @@ export function buildMatchForStable(
   playerRosterSize: number,
   forcedFormat?: MatchFormat,
   titleTier?: TitleTier
-): MatchDef {
+): MatchDef | null {
+  const distinctMemberIds = Array.from(new Set(stable.memberIds)).filter((id) =>
+    Boolean(WRESTLER_TEMPLATES[id])
+  );
+  if (distinctMemberIds.length === 0) {
+    return null;
+  }
+
   let format: MatchFormat = forcedFormat ?? '1v1';
   if (!forcedFormat) {
-    // Randomize match format based on roster size!
+    // Randomize match format based on BOTH player roster size and distinct eligible rival members!
     const possible: MatchFormat[] = ['1v1'];
-    if (playerRosterSize >= 2) possible.push('tag');
-    if (playerRosterSize >= 3) possible.push('trios');
+    if (playerRosterSize >= 2 && distinctMemberIds.length >= 2) possible.push('tag');
+    if (playerRosterSize >= 3 && distinctMemberIds.length >= 3) possible.push('trios');
     format = possible[Math.floor(Math.random() * possible.length)];
+  }
+
+  const activeSlots = format === 'trios' ? 3 : format === 'tag' ? 2 : 1;
+  const rivalCount = format === 'trios' ? 3 : format === 'tag' ? 2 : 1;
+  // Require distinct eligible entrants — never duplicate a wrestler via modulo!
+  if (distinctMemberIds.length < rivalCount) {
+    return null;
   }
 
   let venueId: VenueId = 'indie';
@@ -1077,15 +1091,13 @@ export function buildMatchForStable(
     bgmKey = 'bgm_boss';
   }
 
-  const activeSlots = format === 'trios' ? 3 : format === 'tag' ? 2 : 1;
-  const rivalCount = format === 'trios' ? 3 : format === 'tag' ? 2 : 1;
   const levelBoost = titleTier === 'trios' ? 2 : titleTier === 'tag' ? 1 : titleTier === 'singles' ? 1 : 0;
   const enemyLevel = Math.max(1, playerAvgLevel + levelBoost);
 
   const rivals: RivalUnitDef[] = [];
   for (let i = 0; i < rivalCount; i++) {
-    const memberId = stable.memberIds[i % stable.memberIds.length];
-    const tpl = WRESTLER_TEMPLATES[memberId] ?? ALL_WRESTLER_LIST[i + 4];
+    const memberId = distinctMemberIds[i];
+    const tpl = WRESTLER_TEMPLATES[memberId];
     rivals.push(templateToRivalUnit(tpl, enemyLevel, `${stable.name} (${i + 1})`));
   }
 
@@ -1135,29 +1147,48 @@ export function buildMatchAgainstWrestler(
   playerAvgLevel: number,
   playerRosterSize: number,
   opts: { recruitOnWin?: boolean; forcedFormat?: MatchFormat } = {}
-): MatchDef {
-  const tpl = WRESTLER_TEMPLATES[wrestlerId] ?? ALL_WRESTLER_LIST[1];
-  const format: MatchFormat =
-    opts.recruitOnWin || !stable
-      ? '1v1'
-      : opts.forcedFormat ??
-        (playerRosterSize >= 3 && Math.random() < 0.3
-          ? 'trios'
-          : playerRosterSize >= 2 && Math.random() < 0.45
-          ? 'tag'
-          : '1v1');
+): MatchDef | null {
+  const tpl = WRESTLER_TEMPLATES[wrestlerId];
+  if (!tpl) return null;
+
+  const distinctOthers = stable
+    ? Array.from(new Set(stable.memberIds)).filter(
+        (id) => id !== wrestlerId && Boolean(WRESTLER_TEMPLATES[id])
+      )
+    : [];
+
+  let format: MatchFormat;
+  if (opts.recruitOnWin) {
+    format = '1v1';
+  } else if (opts.forcedFormat) {
+    format = opts.forcedFormat;
+  } else if (!stable) {
+    format = '1v1';
+  } else {
+    const canTrios = playerRosterSize >= 3 && distinctOthers.length >= 2;
+    const canTag = playerRosterSize >= 2 && distinctOthers.length >= 1;
+    format = canTrios && Math.random() < 0.3
+      ? 'trios'
+      : canTag && Math.random() < 0.45
+      ? 'tag'
+      : '1v1';
+  }
 
   const activeSlots = format === 'trios' ? 3 : format === 'tag' ? 2 : 1;
+  // Require distinct eligible partners — never duplicate a wrestler via modulo!
+  if (activeSlots > 1 + distinctOthers.length) {
+    return null;
+  }
+
   const enemyLevel = Math.max(1, playerAvgLevel);
   const rivals: RivalUnitDef[] = [
     templateToRivalUnit(tpl, enemyLevel, stable ? stable.name : 'Free Agent'),
   ];
 
   if (stable && activeSlots > 1) {
-    const others = stable.memberIds.filter((id) => id !== wrestlerId);
     for (let i = 1; i < activeSlots; i++) {
-      const otherId = others[(i - 1) % Math.max(1, others.length)] ?? ALL_WRESTLER_LIST[i + 5].id;
-      const otherTpl = WRESTLER_TEMPLATES[otherId] ?? ALL_WRESTLER_LIST[i + 5];
+      const otherId = distinctOthers[i - 1];
+      const otherTpl = WRESTLER_TEMPLATES[otherId];
       rivals.push(templateToRivalUnit(otherTpl, enemyLevel, stable.name));
     }
   }
@@ -1269,9 +1300,10 @@ export function buildDoubleCrossMatch(turncoatId: string, playerAvgLevel: number
   };
 }
 
-export function buildSteelCageMatch(stable: RivalStable, playerAvgLevel: number): MatchDef {
-  const leadId = stable.memberIds[0];
-  const tpl = WRESTLER_TEMPLATES[leadId] ?? ALL_WRESTLER_LIST[2];
+export function buildSteelCageMatch(stable: RivalStable, playerAvgLevel: number): MatchDef | null {
+  const leadId = stable.memberIds.find((id) => Boolean(WRESTLER_TEMPLATES[id]));
+  if (!leadId) return null;
+  const tpl = WRESTLER_TEMPLATES[leadId];
   const rival = templateToRivalUnit(tpl, Math.max(1, playerAvgLevel + 1), `${stable.name} Cage Brawler`);
   rival.maxHp = Math.round(rival.maxHp * 1.18);
   return {
@@ -1296,9 +1328,10 @@ export function buildSteelCageMatch(stable: RivalStable, playerAvgLevel: number)
   };
 }
 
-export function buildHardcoreMatch(stable: RivalStable, playerAvgLevel: number): MatchDef {
-  const leadId = stable.memberIds[0];
-  const tpl = WRESTLER_TEMPLATES[leadId] ?? ALL_WRESTLER_LIST[3];
+export function buildHardcoreMatch(stable: RivalStable, playerAvgLevel: number): MatchDef | null {
+  const leadId = stable.memberIds.find((id) => Boolean(WRESTLER_TEMPLATES[id]));
+  if (!leadId) return null;
+  const tpl = WRESTLER_TEMPLATES[leadId];
   const rival = templateToRivalUnit(tpl, Math.max(1, playerAvgLevel + 1), `${stable.name} Hardcore`);
   rival.maxHp = Math.round(rival.maxHp * 1.15);
   return {
@@ -1329,14 +1362,20 @@ export function buildHandicapMatch(
   stable: RivalStable,
   playerAvgLevel: number,
   mode: 'handicap_1v2' | 'handicap_2v3'
-): MatchDef {
+): MatchDef | null {
   const playerSlots = mode === 'handicap_1v2' ? 1 : 2;
   const rivalSlots = mode === 'handicap_1v2' ? 2 : 3;
+  const distinctMemberIds = Array.from(new Set(stable.memberIds)).filter((id) =>
+    Boolean(WRESTLER_TEMPLATES[id])
+  );
+  if (distinctMemberIds.length < rivalSlots) {
+    return null;
+  }
   const enemyLevel = Math.max(1, playerAvgLevel);
   const rivals: RivalUnitDef[] = [];
   for (let i = 0; i < rivalSlots; i++) {
-    const memberId = stable.memberIds[i % stable.memberIds.length];
-    const tpl = WRESTLER_TEMPLATES[memberId] ?? ALL_WRESTLER_LIST[i + 6];
+    const memberId = distinctMemberIds[i];
+    const tpl = WRESTLER_TEMPLATES[memberId];
     const unit = templateToRivalUnit(tpl, enemyLevel, `${stable.name} Handicap`);
     unit.maxHp = Math.round(unit.maxHp * 0.84);
     rivals.push(unit);
