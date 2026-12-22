@@ -1,0 +1,498 @@
+export type VenueId = 'indie' | 'warehouse' | 'stadium' | 'streets' | 'jail' | 'bank' | 'grocery';
+
+export type OverworldRoomId = 'dojo' | 'arena' | 'streets' | 'jail' | 'bank' | 'grocery';
+
+export type AreaMatchType =
+  | 'street_fight'
+  | 'cellblock_brawl'
+  | 'vault_heist'
+  | 'supermarket_brawl';
+
+export type MatchFormat = '1v1' | 'tag' | 'trios' | 'survivor' | 'handicap_1v2' | 'handicap_2v3';
+
+export type TitleTier = 'singles' | 'tag' | 'trios';
+
+export type MoveKind = 'strike' | 'grapple';
+
+export type WrestlingStyle =
+  | 'Strong Style'
+  | 'High Flyer'
+  | 'Technician'
+  | 'Submission'
+  | 'Brawler'
+  | 'Powerhouse'
+  | 'Giant'
+  | 'Hardcore'
+  | 'Showman'
+  | 'Dirty Heel'
+  | 'Supernatural'
+  | 'Jobber';
+
+export type Archetype =
+  | 'All-Rounder'
+  | 'Powerhouse'
+  | 'High-Flyer'
+  | 'Technician'
+  | 'Brawler'
+  | 'Submissionist'
+  | 'Showman'
+  | 'Giant';
+
+export type SpotterSpecialty = 'heavy_bag' | 'squat_rack' | 'both';
+
+export type InjuryKind = 'sprained_wrist' | 'tweaked_back' | 'sore_shoulder' | 'bruised_ribs';
+
+// --- Modular Procedural Character Appearance ---
+
+export type BodyBuild = 'lean' | 'average' | 'heavyweight' | 'giant';
+
+export type HairStyle =
+  | 'mohawk'
+  | 'mullet'
+  | 'bald'
+  | 'spiky'
+  | 'afro'
+  | 'slickback'
+  | 'long'
+  | 'buzz'
+  | 'pompadour'
+  | 'flattop'
+  | 'cornrows'
+  | 'manbun';
+
+export type HeadgearStyle =
+  | 'none'
+  | 'lucha_mask'
+  | 'bandana'
+  | 'headband'
+  | 'sunglasses'
+  | 'visor'
+  | 'crown';
+
+export type EyeStyle = 'determined' | 'fierce' | 'cool' | 'wide' | 'scarred';
+
+export type FacialHairStyle =
+  | 'clean'
+  | 'handlebar'
+  | 'full_beard'
+  | 'goatee'
+  | 'stubble'
+  | 'mutton_chops'
+  | 'soul_patch'
+  | 'horseshoe';
+
+export type TorsoStyle =
+  | 'singlet'
+  | 'trunks_bare'
+  | 'tights_bare'
+  | 'vest'
+  | 'cape'
+  | 'jacket'
+  | 'tattoos'
+  | 'war_paint';
+
+export type LegStyle =
+  | 'trunks'
+  | 'tights'
+  | 'shorts'
+  | 'pants'
+  | 'striped_tights'
+  | 'camo_pants';
+
+export type BootStyle = 'tall_boots' | 'wrestling_shoes' | 'knee_pads' | 'shin_guards';
+
+export type AppearancePart = 'head' | 'face' | 'torso' | 'legs';
+
+export interface WrestlerAppearance {
+  build: BodyBuild;
+  skinTone: string;
+  hairStyle: HairStyle;
+  hairColor: string;
+  headgear: HeadgearStyle;
+  eyeStyle: EyeStyle;
+  facialHair: FacialHairStyle;
+  torsoStyle: TorsoStyle;
+  primaryColor: string;
+  secondaryColor: string;
+  legStyle: LegStyle;
+  bootStyle: BootStyle;
+  bootColor: string;
+}
+
+export interface MoveDef {
+  id: string;
+  name: string;
+  kind: MoveKind;
+  staminaCost: number;
+  power: number; // multiplier on strike or grapple stat
+  description: string;
+  needsTiming: boolean;
+  suplexArc?: boolean;
+  crowdBonus: number;
+}
+
+export interface WrestlerTemplate {
+  id: string;
+  draftNumber: number; // 1..64
+  name: string;
+  nickname: string;
+  archetype: Archetype;
+  styles: WrestlingStyle[];
+  role: string;
+  bio: string;
+  spriteKey: string;
+  nativeFacing: 'right' | 'left';
+  heightScale: number; // 0.82..1.26 visual ring height multiplier
+  heightLabel: string; // e.g. 6'2"
+  tint?: number;
+  accentColor: string;
+  appearance: WrestlerAppearance;
+  recruitCost: number;
+  spotterScore: number; // 1..10
+  spotterSpecialty: SpotterSpecialty;
+  baseStats: {
+    maxHp: number;
+    maxSta: number;
+    strike: number;
+    grapple: number;
+    def: number;
+    spd: number;
+  };
+  growth: {
+    maxHp: number;
+    maxSta: number;
+    strike: number;
+    grapple: number;
+    def: number;
+    spd: number;
+  };
+  moves: MoveDef[];
+}
+
+export interface RevengePact {
+  targetStableId: string;
+  targetStableName: string;
+  targetWrestlerId: string;
+  targetWrestlerName: string;
+  matchesLeft: number; // Must fulfill within this many matches or they betray you!
+}
+
+export interface WrestlerState {
+  id: string;
+  level: number;
+  xp: number;
+  hp: number;
+  maxHp: number;
+  sta: number;
+  maxSta: number;
+  strike: number;
+  grapple: number;
+  def: number;
+  spd: number;
+  bonusStrike: number;
+  bonusGrapple: number;
+  bonusSta: number;
+  bonusHp: number;
+  neckInjury: boolean; // From dropping squat bar; carries into matches until cleared
+  loyalty: number; // 0..100; >=75 unlocks Team Moves, low loyalty risks Double-Cross!
+  revengePact?: RevengePact | null;
+}
+
+export interface RivalUnitDef {
+  id: string;
+  name: string;
+  title: string;
+  styles?: WrestlingStyle[];
+  spriteKey: string;
+  nativeFacing: 'right' | 'left';
+  heightScale: number;
+  tint?: number;
+  appearance: WrestlerAppearance;
+  maxHp: number;
+  maxSta: number;
+  strike: number;
+  grapple: number;
+  def: number;
+  spd: number;
+  signatureName: string;
+}
+
+export interface RivalStable {
+  id: string;
+  name: string;
+  rankPoints: number;
+  wins: number;
+  losses: number;
+  memberIds: string[]; // IDs from 64-wrestler pool
+  managerId?: string | null;
+  accentColor: string;
+  titlesHeld: TitleTier[];
+}
+
+export type AltercationKind =
+  | 'brawl'
+  | 'offer_money'
+  | 'offer_fight'
+  | 'offer_item'
+  | 'offer_revenge'
+  | 'fan_challenge'
+  | 'jail_inmate'
+  | 'area_challenge';
+
+export interface RovingAltercation {
+  wrestlerId: string;
+  stableId: string | null;
+  kind: AltercationKind;
+  roomId?: OverworldRoomId;
+  areaMatchType?: AreaMatchType;
+  bailCost?: number;
+  isLockedStablemate?: boolean;
+  canRob?: boolean;
+  robCash?: number;
+  arrestRisk?: number; // 0..1
+  cashDemand?: number;
+  itemDemand?: keyof InventoryState;
+  revengeTargetStableId?: string;
+  revengeTargetStableName?: string;
+  revengeTargetWrestlerId?: string;
+  revengeTargetWrestlerName?: string;
+}
+
+export interface WeaponDef {
+  id: string;
+  name: string;
+  category: 'pickup' | 'shop';
+  cost: number;
+  brutality: number; // 1..10 (damage & injury power)
+  shockValue: number; // 1..10 (crowd hype & pop)
+  maxDurability: number; // 1 for ground pickups, 3..6 for shop weapons
+  color: number;
+  accentHex: string;
+  description: string;
+}
+
+export interface OwnedWeapon {
+  uid: string;
+  weaponId: string;
+  durability: number;
+  maxDurability: number;
+}
+
+export interface OverworldPostFightData {
+  wrestlerId: string;
+  stableId: string | null;
+  roomId: OverworldRoomId;
+  robCash: number;
+  arrestRisk: number;
+}
+
+export interface InfightingEvent {
+  fighterAId: string;
+  fighterBId: string;
+  isStableInfighting: boolean;
+}
+
+export interface MatchDef {
+  id: string;
+  venueId: VenueId;
+  venueName: string;
+  bgKey: string;
+  bgmKey: string;
+  name: string;
+  format: MatchFormat;
+  formatLabel: string;
+  activeSlots: number; // default active slots per side
+  playerSlots?: number; // explicit player active slots (for handicap matches)
+  rivalSlots?: number; // explicit rival active slots (for handicap matches)
+  minPartySize: number;
+  recommendedLevel: number;
+  rewardCash: number;
+  rewardXp: number;
+  isChampionship?: boolean;
+  isBattleRoyal?: boolean;
+  isDoubleCross?: boolean;
+  isSteelCage?: boolean;
+  isHardcore?: boolean;
+  areaMatchType?: AreaMatchType;
+  isFanChallenge?: boolean;
+  isJailBreak?: boolean;
+  isJailbreakRiot?: boolean;
+  jailbreakTargetId?: string;
+  jailbreakTargetIsStablemate?: boolean;
+  turncoatId?: string;
+  recruitOnWinId?: string; // Wrestler who joins your stable if you beat them in this match
+  titleTier?: TitleTier;
+  rivalStableId?: string;
+  rivalStableName?: string;
+  description: string;
+  rivals: RivalUnitDef[];
+}
+
+export interface ItemDef {
+  id: 'protein_shake' | 'electrolyte' | 'smelling_salts' | 'neck_brace';
+  name: string;
+  cost: number;
+  description: string;
+}
+
+export interface InventoryState {
+  protein_shake: number;
+  electrolyte: number;
+  smelling_salts: number;
+  neck_brace: number;
+}
+
+export interface ClosetUpgradeDef {
+  id: string;
+  name: string;
+  cost: number;
+  popularityBonus: number;
+  description: string;
+}
+
+export interface TeamColorSchemeDef {
+  id: string;
+  name: string;
+  accentColor: string;
+  tint: number | null; // null = individual wrestler colors
+  cost: number;
+}
+
+export interface TeamOutfitDef {
+  id: string;
+  name: string;
+  tagline: string;
+  cost: number;
+  popularityBonus: number;
+}
+
+export interface ManagerDef {
+  id: string;
+  name: string;
+  title: string;
+  hireCost: number;
+  accentColor: string;
+  bonusText: string;
+  drawbackText: string;
+}
+
+export type GoalRewardKind = 'stable_size' | 'salary_mult' | 'stat_boost';
+
+export interface DualGoalOption {
+  id: string;
+  alignment: 'good' | 'bad';
+  title: string;
+  description: string;
+  kind: 'win_clean' | 'train_sets' | 'break_up_fight' | 'spare_rival' | 'rob_rival' | 'use_weapon' | 'win_hardcore' | 'overworld_ko';
+  target: number;
+  progress: number;
+  faceDelta: number;
+  heelDelta: number;
+  rewardKind: GoalRewardKind;
+  rewardLabel: string;
+}
+
+export interface DualGoalOffer {
+  good: DualGoalOption;
+  bad: DualGoalOption;
+  chosenAlignment: 'good' | 'bad' | null;
+  completed: boolean;
+}
+
+export interface JailSentenceState {
+  wrestlerId: string;
+  offenseNumber: number; // 1=>3m, 2=>5m, 3=>8m, 4=>13m, 5=>21m...
+  baseMinutes: number;
+  reductionPct: number; // morality/babyface sentence reduction %
+  remainingSeconds: number;
+  totalSeconds: number;
+  reason: string;
+  cellmateId: string;
+  cellmateAffinity: number; // -100..100
+  cellmateStatus: 'neutral' | 'friend' | 'enemy';
+  copStipulation: null | 'attack_inmate';
+}
+
+export interface SaveData {
+  schemaVersion: number;
+  draftCompleted: boolean;
+  stableName: string;
+  cash: number;
+  wins: number;
+  losses: number;
+  trainingCount: number;
+  popularity: number; // 0..100+
+  morality: number; // derived net (faceMeter - heelMeter) for backward compatibility
+  faceMeter: number; // 0..100 separate Babyface / Honor meter (starts neutral 0)
+  heelMeter: number; // 0..100 separate Heel / Rule-Breaker heat meter (starts neutral 0)
+  maxRosterSize: number; // starts at 4, upgradeable via Goals up to 6
+  salaryMultiplier: number; // starts at 1.0, upgradeable via Goals
+  activeGoalOffer: DualGoalOffer | null;
+  goalsCompleted: number;
+  playerRankPoints: number;
+  champion: boolean; // true if holding any championship
+  titles: Record<TitleTier, boolean>;
+  titleShots: Record<TitleTier, boolean>; // unlocked via bribe or popularity
+  battleRoyalAvailable: boolean; // randomly triggered 20-wrestler Battle Royal event
+  pendingDoubleCrossId: string | null; // low-loyalty or betrayed stablemate challenging you!
+  pendingBetrayalReason: string | null; // reason for double-cross (e.g., broken revenge promise)
+  protectionMatches: number; // hired security/bodyguards reducing/blocking champion ambushes
+  rosterIds: string[]; // ordered: lead first, up to maxRosterSize
+  dojoScoutIds: string[]; // 3 current free agents roving in the dojo
+  jailedWrestlerIds: string[]; // 3-4 wrestlers locked in County Jail awaiting bail
+  jailedRosterIds: string[]; // your own stablemates currently locked in County Jail
+  inJail: boolean; // true when player was arrested while robbing or after a failed riot
+  jailSentence: JailSentenceState | null; // active Fibonacci sentence & cellmate state
+  jailOffenses: Record<string, number>; // per-wrestler offense count for Fibonacci scaling
+  wantedLevel: number; // 0..5 police heat / wanted stars from jailbreak riots & robbing
+  currentRoom: OverworldRoomId;
+  wrestlers: Record<string, WrestlerState>;
+  customAppearances: Record<string, WrestlerAppearance>;
+  rivalStables: RivalStable[];
+  recentNews: string[];
+  completedMatches: string[];
+  inventory: InventoryState;
+  weapons: OwnedWeapon[];
+  equippedWeaponUid: string | null;
+  playerPos: { x: number; y: number };
+  // Closet & Team Theme
+  teamColorId: string;
+  teamOutfitId: string;
+  unlockedColors: string[];
+  unlockedOutfits: string[];
+  purchasedClosetUpgrades: string[];
+  // Managers
+  activeManagerId: string | null;
+  hiredManagerIds: string[];
+  // Rule Breaker / Cheating
+  ruleBreakerXp: number;
+  ruleBreakerLevel: number;
+  cheatCount: number;
+}
+
+export interface GameHandle {
+  state: {
+    screen: 'title' | 'draft' | 'playing' | 'battle' | 'gameover';
+    score: number;
+    lives: number;
+    cash: number;
+    wins: number;
+    popularity: number;
+    rosterCount: number;
+    champion: boolean;
+    activeMatchId: string | null;
+    currentRoom: OverworldRoomId;
+    player: { x: number; y: number };
+  };
+  sim(seconds: number): void;
+  pause(): void;
+  resume(): void;
+  startMatch?(matchId: string): void;
+  goToRoom?(room: OverworldRoomId): void;
+}
+
+declare global {
+  interface Window {
+    game?: GameHandle;
+  }
+}
