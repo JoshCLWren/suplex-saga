@@ -177,6 +177,89 @@ export interface RevengePact {
   matchesLeft: number; // Must fulfill within this many matches or they betray you!
 }
 
+export type WrestlerPromiseType =
+  | 'revenge'
+  | 'recover_title'
+  | 'protect_teammate'
+  | 'jail_escape'
+  | 'win_match_type';
+
+export interface WrestlerPromise {
+  id: string;
+  type: WrestlerPromiseType;
+  requesterId: string;
+  targetWrestlerId?: string;
+  targetWrestlerName?: string;
+  targetStableId?: string;
+  targetStableName?: string;
+  titleTier?: TitleTier;
+  requiredMatchType?: 'hardcore' | 'steel_cage' | 'street_fight' | 'tag' | 'trios';
+  reason: string;
+  criteriaText: string;
+  matchesLeft: number;
+  failureConsequence: string;
+}
+
+export interface CriminalRecord {
+  offenses: number;
+  inJail: boolean;
+  sentence: JailSentenceState | null;
+  totalArrests: number;
+  lastCrime?: string;
+}
+
+export interface PairRelationship {
+  idA: string;
+  idB: string;
+  affinity: number; // -100..100 (trust / friendship vs hatred)
+  chemistry: number; // 0..100 (shared ring & training synergy)
+  matchesWonTogether: number;
+  trainingSessionsTogether: number;
+  savesAndDefenses: number;
+  overworldAssists: number;
+  promisesKept: number;
+  betrayals: number;
+  conflicts: number;
+  grudgeLevel: number; // 0..100
+  lastNote?: string;
+}
+
+export interface TeamMoveDef {
+  id: string;
+  name: string;
+  tier: 1 | 2 | 3;
+  kind: 'assist' | 'combo' | 'finisher';
+  staminaCost: number;
+  power: number;
+  crowdBonus: number;
+  description: string;
+  styleTag: string;
+}
+
+export interface ChampionshipReignRecord {
+  holderIds: string[];
+  holderNames: string[];
+  stableName: string;
+  wonAtMatch: number;
+  lostAtMatch?: number;
+  defenses: number;
+  venueName: string;
+  howChanged: string;
+}
+
+export interface ChampionshipBelt {
+  id: string;
+  tier: TitleTier;
+  name: string;
+  division: string;
+  venueId: VenueId;
+  venueName: string;
+  holderIds: string[];
+  reignStartMatch: number;
+  defenses: number;
+  history: ChampionshipReignRecord[];
+}
+
 export interface WrestlerState {
   id: string;
   level: number;
@@ -193,8 +276,23 @@ export interface WrestlerState {
   bonusGrapple: number;
   bonusSta: number;
   bonusHp: number;
+  wins: number;
+  losses: number;
+  stableId: string | null; // 'player' | rivalStable.id | null (free agent)
+  popularity: number;
+  faceMeter: number; // 0..100 independent Babyface meter
+  heelMeter: number; // 0..100 independent Heel meter
+  ruleBreakerXp: number;
+  ruleBreakerLevel: number;
+  injuries: InjuryKind[];
   neckInjury: boolean; // From dropping squat bar; carries into matches until cleared
-  loyalty: number; // 0..100; >=75 unlocks Team Moves, low loyalty risks Double-Cross!
+  loyalty: number; // 0..100 stable loyalty (distinct from pairwise chemistry!)
+  equippedWeaponId: string | null;
+  championshipHistory: string[];
+  criminalRecord: CriminalRecord;
+  currentLocation: OverworldRoomId;
+  rivalIds: string[];
+  promises: WrestlerPromise[];
   revengePact?: RevengePact | null;
 }
 
@@ -468,6 +566,12 @@ export interface SaveData {
   ruleBreakerXp: number;
   ruleBreakerLevel: number;
   cheatCount: number;
+  // Persistent World Systems (v4)
+  relationships: Record<string, PairRelationship>;
+  championships: Record<TitleTier, ChampionshipBelt>;
+  selectedSpotterId: string | null;
+  disgruntledApproachId: string | null;
+  totalWorldMatches: number;
 }
 
 export interface GameHandle {

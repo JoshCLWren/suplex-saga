@@ -8,7 +8,8 @@ import {
   type DefeatStakesSummary,
   type MatchPopularitySummary,
 } from '../systems/gameState';
-import type { InjuryKind, InventoryState, MatchDef, MoveDef, WrestlerAppearance, WrestlingStyle } from '../types';
+import { getUnlockedTeamMoves, recordPinSaveOrDefense } from '../systems/relationships';
+import type { InjuryKind, InventoryState, MatchDef, MoveDef, TeamMoveDef, WrestlerAppearance, WrestlingStyle } from '../types';
 
 export interface CombatUnit {
   uid: string;
@@ -57,6 +58,16 @@ export interface BattleUISnapshot {
   logText: string;
   battleRoyalEliminations: number;
   battleRoyalTotal: number;
+  areaMechanicStatus?: string;
+  groceryPropsLeft?: number;
+  bankTurnsLeft?: number;
+  unlockedTeamMove?: {
+    partnerName: string;
+    chemistry: number;
+    tier: number;
+    tierLabel: string;
+    move: TeamMoveDef;
+  } | null;
   timing?: {
     moveName: string;
     isCheat?: boolean;
@@ -133,6 +144,9 @@ export class BattleScene extends Phaser.Scene {
   private ambushTriggered = false;
   private cheatedInMatch = false;
   private battleRoyalEliminations = 0;
+  private groceryPropsLeft = 3;
+  private bankTurnsLeft = 6;
+  private bankAlarmTriggered = false;
   private resizeHandler?: () => void;
   private pyroTimer = 0;
 
@@ -163,6 +177,9 @@ export class BattleScene extends Phaser.Scene {
     this.activeUnitUid = null;
     this.phase = 'intro';
     this.roundNumber = 1;
+    this.groceryPropsLeft = 3;
+    this.bankTurnsLeft = 6;
+    this.bankAlarmTriggered = false;
     this.turnsInCurrentRound = 0;
     this.totalTurns = 0;
     this.totalOffensiveMoves = 0;
@@ -722,9 +739,26 @@ export class BattleScene extends Phaser.Scene {
       }
     }
     this.phase = 'animating';
-    this.logText = recoveredAny
-      ? `ROUND ${this.roundNumber} BEGINS! Exhausted fighters catch a second wind!`
-      : `ROUND ${this.roundNumber} BEGINS!`;
+    if (this.match.areaMatchType === 'vault_heist') {
+      this.bankTurnsLeft = Math.max(0, this.bankTurnsLeft - 1);
+      if (this.bankTurnsLeft === 0 && !this.bankAlarmTriggered) {
+        this.bankAlarmTriggered = true;
+        gameState.data.wantedLevel = Math.min(5, gameState.data.wantedLevel + 1);
+        for (const r of this.rivals) {
+          if (!r.ko) {
+            r.strike = Math.round(r.strike * 1.2);
+            r.grapple = Math.round(r.grapple * 1.2);
+          }
+        }
+        this.logText = `SECURITY LOCKDOWN!! Bank alarm triggered — Rivals reinforced (+20% ATK) & +1 Wanted Heat!`;
+      } else {
+        this.logText = `ROUND ${this.roundNumber} — VAULT ALARM IN ${this.bankTurnsLeft} ROUNDS! Finish fast for Speed Bonus!`;
+      }
+    } else {
+      this.logText = recoveredAny
+        ? `ROUND ${this.roundNumber} BEGINS! Exhausted fighters catch a second wind!`
+        : `ROUND ${this.roundNumber} BEGINS!`;
+    }
     this.emitSnapshot();
     this.time.delayedCall(520, () => this.startRoundTurns());
   }
@@ -794,28 +828,55 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
+  private getBestUnlockedTeamMoveForUnit(attacker: CombatUnit | null): BattleUISnapshot['unlockedTeamMove'] {
+    if (!attacker || attacker.team !== 'player') return null;
+    const alivePartners = this.players.filter((p) => p.uid !== attacker.uid && !p.ko && p.activeSlot >= 0);
+    if (alivePartners.length === 0) return null;
+
+    let best: BattleUISnapshot['unlockedTeamMove'] = null;
+    for (const partner of alivePartners) {
+      const info = getUnlockedTeamMoves(gameState.data, attacker.templateId, partner.templateId);
+      if (info.unlocked.length === 0) continue;
+      const topMove = info.unlocked[info.unlocked.length - 1];
+      if (!best || topMove.tier > best.tier || (topMove.tier === best.tier && info.chemistry > best.chemistry)) {
+        best = {
+          partnerName: partner.name,
+          chemistry: info.chemistry,
+          tier: topMove.tier,
+          tierLabel: info.tierLabel,
+          move: topMove,
+        };
+      }
+    }
+    return best;
+  }
+
   handlePlayerTeamMove(targetUid: string): void {
     if (this.phase !== 'player_menu') return;
     const attacker = this.getUnit(this.activeUnitUid);
     const target = this.getUnit(targetUid);
-    if (!attacker || !target || target.ko || attacker.sta < 28) return;
-    const partner = this.players.find(
-      (p) => p.uid !== attacker.uid && !p.ko && p.loyalty >= 75
-    );
-    if (!partner || attacker.loyalty < 75) return;
+    if (!attacker || !target || target.ko) return;
 
-    attacker.sta = Math.max(0, attacker.sta - 28);
+    const unlocked = this.getBestUnlockedTeamMoveForUnit(attacker);
+    if (!unlocked || attacker.sta < unlocked.move.staminaCost) return;
+
+    attacker.sta = Math.max(0, attacker.sta - unlocked.move.staminaCost);
     this.totalOffensiveMoves += 1;
+
+    if (unlocked.move.kind === 'assist') {
+      attacker.guarding = true;
+    }
+
     const comboMove: MoveDef = {
-      id: 'team_combo',
-      name: `${attacker.name.split(' ')[0]} & ${partner.name.split(' ')[0]} DOUBLE SUPLEX`,
+      id: unlocked.move.id,
+      name: unlocked.move.name,
       kind: 'grapple',
-      staminaCost: 28,
-      power: 2.65,
-      description: 'High-Loyalty Team Finisher!',
+      staminaCost: unlocked.move.staminaCost,
+      power: unlocked.move.power,
+      description: `${unlocked.move.styleTag} — ${unlocked.move.description}`,
       needsTiming: true,
       suplexArc: true,
-      crowdBonus: 36,
+      crowdBonus: unlocked.move.crowdBonus,
     };
     this.startTimingPrompt(attacker, target, comboMove);
   }
@@ -1344,7 +1405,7 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
-  // --- Special Area Match Signature Move ---
+  // --- Special Area Match Signature Move (Unique Per-Location Mechanics!) ---
 
   handlePlayerAreaMove(targetUid: string): void {
     if (this.phase !== 'player_menu' || !this.match.areaMatchType) return;
@@ -1355,23 +1416,62 @@ export class BattleScene extends Phaser.Scene {
     attacker.sta = Math.max(0, attacker.sta - 22);
     this.totalOffensiveMoves += 1;
 
-    const areaMoves: Record<NonNullable<MatchDef['areaMatchType']>, { name: string; power: number }> = {
-      street_fight: { name: 'Trash Can Smash', power: 2.15 },
-      cellblock_brawl: { name: 'Cell Bar Slam', power: 2.25 },
-      vault_heist: { name: 'Gold Bar Smash', power: 2.35 },
-      supermarket_brawl: { name: 'Shopping Cart Crash', power: 2.2 },
-    };
-    const info = areaMoves[this.match.areaMatchType];
+    let moveName = 'Area Smash';
+    let power = 2.15;
+    let crowdBonus = 26;
+    let desc = 'Special Area Match move!';
+
+    if (this.match.areaMatchType === 'supermarket_brawl') {
+      if (this.groceryPropsLeft > 0) {
+        const propNames = ['Checkout Belt Slam', 'Canned Food Pyramid Crash', 'Shopping Cart Smash'];
+        moveName = propNames[this.groceryPropsLeft - 1] ?? 'Shopping Cart Smash';
+        this.groceryPropsLeft -= 1;
+        power = 2.35;
+        crowdBonus = 30;
+        // Smashing grocery merchandise drops a free temporary weapon into player's arsenal!
+        const tempWpnId = this.groceryPropsLeft === 2 ? 'trash_lid' : this.groceryPropsLeft === 1 ? 'wooden_plank' : 'folding_chair';
+        gameState.pickupGroundWeapon(tempWpnId);
+        this.showFloatingText(attacker.homeX, attacker.homeY - 125, 'FOUND TEMP WEAPON!', '#ffd447');
+        desc = `Smashed breakable aisle prop (${this.groceryPropsLeft} left) & scavenged a temporary weapon!`;
+      } else {
+        moveName = 'Aisle Floor Suplex';
+        power = 2.05;
+        desc = 'All breakable aisle props smashed — slamming rival into the tiled floor!';
+      }
+    } else if (this.match.areaMatchType === 'vault_heist') {
+      moveName = this.bankTurnsLeft > 0 ? 'Gold Bullion Vault Smash' : 'Lockdown Laser-Gate Slam';
+      power = this.bankTurnsLeft > 0 ? 2.45 : 2.15;
+      crowdBonus = 32;
+      if (this.bankTurnsLeft > 0) {
+        gameState.data.cash += 25;
+        this.showFloatingText(attacker.homeX, attacker.homeY - 125, '+$25 VAULT LOOT!', '#ffd447');
+      }
+      desc = 'High-stakes Bank Vault maneuver with instant loot bonus!';
+    } else if (this.match.areaMatchType === 'street_fight') {
+      moveName = 'Curb & Trash Can Smash';
+      power = 2.2;
+      crowdBonus = 28;
+      attacker.sta = Math.min(attacker.maxSta, attacker.sta + 10);
+      desc = 'No-DQ Downtown Street strike with street adrenaline (+10 STA)!';
+    } else if (this.match.areaMatchType === 'cellblock_brawl') {
+      moveName = 'Iron Cell Bar Slam';
+      power = 2.3;
+      crowdBonus = 28;
+      // Armor-piercing prison slam lowers target defense slightly
+      target.def = Math.max(4, target.def - 2);
+      desc = 'Brutal Cellblock Bar Slam that cracks rival defense (-2 DEF)!';
+    }
+
     const mv: MoveDef = {
       id: `area_${this.match.areaMatchType}`,
-      name: info.name,
+      name: moveName,
       kind: 'grapple',
       staminaCost: 22,
-      power: info.power,
-      description: 'Special Area Match move!',
+      power,
+      description: desc,
       needsTiming: true,
       suplexArc: true,
-      crowdBonus: 26,
+      crowdBonus,
     };
     this.startTimingPrompt(attacker, target, mv);
   }
@@ -2495,6 +2595,24 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private emitSnapshot(result?: BattleUISnapshot['result']): void {
+    const activeUnit = this.getUnit(this.activeUnitUid);
+    const unlockedTeamMove =
+      activeUnit?.team === 'player' ? this.getBestUnlockedTeamMoveForUnit(activeUnit) : null;
+
+    let areaMechanicStatus: string | undefined;
+    if (this.match.areaMatchType === 'supermarket_brawl') {
+      areaMechanicStatus = `GROCERY AISLE: ${this.groceryPropsLeft}/3 Breakable Props Left (Cart / Cans / Belt -> Scavenge Temp Weapons!)`;
+    } else if (this.match.areaMatchType === 'vault_heist') {
+      areaMechanicStatus =
+        this.bankTurnsLeft > 0
+          ? `BANK VAULT TIMER: ${this.bankTurnsLeft} ROUNDS until Security Lockdown! (+$25 loot per Vault Smash)`
+          : `SECURITY LOCKDOWN ACTIVE! Rivals +20% ATK & Wanted Heat rising!`;
+    } else if (this.match.areaMatchType === 'street_fight') {
+      areaMechanicStatus = `STREET FIGHT (NO-DQ): Curb/Trash Smash restores +10 STA • Clean win boosts Street Respect!`;
+    } else if (this.match.areaMatchType === 'cellblock_brawl') {
+      areaMechanicStatus = `CELLBLOCK BRAWL: Cell Bar Slam shreds rival DEF (-2) • Prison yard survival rules!`;
+    }
+
     const snap: BattleUISnapshot = {
       match: this.match,
       phase: this.phase,
@@ -2506,6 +2624,10 @@ export class BattleScene extends Phaser.Scene {
       logText: this.logText,
       battleRoyalEliminations: this.battleRoyalEliminations,
       battleRoyalTotal: this.match.isBattleRoyal ? this.rivals.length : 0,
+      areaMechanicStatus,
+      groceryPropsLeft: this.match.areaMatchType === 'supermarket_brawl' ? this.groceryPropsLeft : undefined,
+      bankTurnsLeft: this.match.areaMatchType === 'vault_heist' ? this.bankTurnsLeft : undefined,
+      unlockedTeamMove,
       timing: this.timingActive
         ? {
             moveName: this.timingMove?.name ?? '',

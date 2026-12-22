@@ -3,6 +3,12 @@ import { ALL_WRESTLER_LIST, GROUND_WEAPONS, WEAPON_CATALOG, WRESTLER_TEMPLATES }
 import { sound } from '../systems/audio';
 import { ensureWrestlerTexture } from '../systems/characterRenderer';
 import { gameState } from '../systems/gameState';
+import {
+  getRelationshipReadonly,
+  recordConflict,
+  recordOverworldAssist,
+} from '../systems/relationships';
+import { evaluateNpcDecision } from '../systems/worldSimulation';
 import type { InfightingEvent, OverworldPostFightData, OverworldRoomId } from '../types';
 
 export interface DojoInteractable {
@@ -1134,11 +1140,39 @@ export class DojoScene extends Phaser.Scene {
 
     this.applyOverworldDamageToEntity(bestTarget, dmg, label, color, this.player.x, 'player');
 
-    // Roaming stablemates rally to help attack your non-ally target!
+    // Roaming stablemates evaluate their morality before joining an unprovoked attack!
+    const wasUnprovoked = !bestTarget.hostileTo;
     if (!bestTarget.isAlly && !bestTarget.knockedOut) {
+      const leadId = gameState.data.rosterIds[0];
       for (const ally of this.rovingWrestlers) {
         if (ally.isAlly && !ally.knockedOut && !ally.hostileTo) {
+          const allyState = gameState.getWrestler(ally.wrestlerId);
+          if (wasUnprovoked && allyState) {
+            const decision = evaluateNpcDecision(allyState, 'join_unprovoked_attack');
+            if (!decision.willing) {
+              this.showOverworldFloat(ally.sprite.x, ally.sprite.y - 102, "I WON'T JUMP THEM!", '#38d9ff');
+              continue;
+            }
+          }
           ally.hostileTo = bestTarget.wrestlerId;
+          recordOverworldAssist(gameState.data, ally.wrestlerId, leadId, 'Assisted captain in overworld brawl');
+        }
+      }
+      // Two-way street: rival stablemates also rally to defend their attacked teammate!
+      if (bestTarget.stableId) {
+        for (const rival of this.rovingWrestlers) {
+          if (
+            !rival.isAlly &&
+            !rival.knockedOut &&
+            !rival.isJailed &&
+            rival.wrestlerId !== bestTarget.wrestlerId &&
+            rival.stableId === bestTarget.stableId &&
+            !rival.hostileTo
+          ) {
+            rival.hostileTo = 'player';
+            recordOverworldAssist(gameState.data, rival.wrestlerId, bestTarget.wrestlerId, 'Defended rival stablemate');
+            this.showOverworldFloat(rival.sprite.x, rival.sprite.y - 102, 'BACK OFF MY CREW!', '#ff6b6b');
+          }
         }
       }
     }
@@ -1155,6 +1189,26 @@ export class DojoScene extends Phaser.Scene {
     target.hp = Math.max(0, target.hp - dmg);
     target.stunTimer = 0.28;
     target.hostileTo = attackerId;
+
+    // Persist real overworld fight consequences onto authoritative WrestlerState & relationships!
+    const targetState = gameState.getWrestler(target.wrestlerId);
+    if (targetState) {
+      targetState.hp = Math.max(1, target.hp);
+    }
+    const realAttackerId = attackerId === 'player' ? gameState.data.rosterIds[0] : attackerId;
+    if (realAttackerId && realAttackerId !== target.wrestlerId) {
+      recordConflict(gameState.data, realAttackerId, target.wrestlerId, 6, `Overworld brawl (${this.currentRoom})`);
+    }
+
+    // Stablemates defend attacked teammates too!
+    if (target.isAlly && attackerId !== 'player') {
+      for (const ally of this.rovingWrestlers) {
+        if (ally.isAlly && ally.wrestlerId !== target.wrestlerId && !ally.knockedOut && !ally.hostileTo) {
+          ally.hostileTo = attackerId;
+          recordOverworldAssist(gameState.data, ally.wrestlerId, target.wrestlerId, 'Defended teammate in overworld');
+        }
+      }
+    }
 
     sound.playSfx(dmg >= 35 ? 'sfx_slam' : 'sfx_hit');
     this.cameras.main.shake(dmg >= 35 ? 160 : 90, dmg >= 35 ? 0.01 : 0.005);
@@ -1178,6 +1232,9 @@ export class DojoScene extends Phaser.Scene {
     if (target.hp <= 0) {
       target.knockedOut = true;
       target.hostileTo = null;
+      if (targetState && dmg >= 28 && !targetState.injuries.includes('bruised_ribs')) {
+        targetState.injuries.push('bruised_ribs');
+      }
       target.sprite.setAngle(knockDir * 85).setAlpha(0.65).setFrame(5);
       target.hpBarBg.setVisible(false);
       target.hpBarFill.setVisible(false);
@@ -1689,21 +1746,32 @@ export class DojoScene extends Phaser.Scene {
     const allies = this.rovingWrestlers.filter((r) => r.isAlly && !r.knockedOut && !r.hostileTo);
     const npcs = this.rovingWrestlers.filter((r) => !r.isAlly && !r.isJailed && !r.knockedOut && !r.hostileTo);
 
-    // 1. Stable Infighting when you have 2+ roaming allies (or ally + rival!)
-    if (allies.length >= 2 && Math.random() < 0.45) {
-      const a = allies[0];
-      const b = allies[1];
-      a.hostileTo = b.wrestlerId;
-      b.hostileTo = a.wrestlerId;
-      this.activeInfighting = {
-        fighterAId: a.wrestlerId,
-        fighterBId: b.wrestlerId,
-        isStableInfighting: true,
-      };
-      this.showOverworldFloat(a.sprite.x, a.sprite.y - 115, 'INFIGHTING!!', '#ff4757');
-      this.game.events.emit('dojo-news', `STABLE INFIGHTING! ${WRESTLER_TEMPLATES[a.wrestlerId]?.name} & ${WRESTLER_TEMPLATES[b.wrestlerId]?.name} are brawling! Intervene!`);
-      this.game.events.emit('dojo-hud-refresh');
-      return;
+    // 1. Stable Infighting driven by deteriorated pairwise relationships or low loyalty!
+    if (allies.length >= 2) {
+      let pair: [RovingWrestlerEntity, RovingWrestlerEntity] | null = null;
+      for (let i = 0; i < allies.length && !pair; i++) {
+        for (let j = i + 1; j < allies.length; j++) {
+          const rel = getRelationshipReadonly(gameState.data, allies[i].wrestlerId, allies[j].wrestlerId);
+          if ((rel && (rel.affinity < -5 || rel.grudgeLevel >= 20)) || Math.random() < 0.35) {
+            pair = [allies[i], allies[j]];
+            break;
+          }
+        }
+      }
+      if (pair) {
+        const [a, b] = pair;
+        a.hostileTo = b.wrestlerId;
+        b.hostileTo = a.wrestlerId;
+        this.activeInfighting = {
+          fighterAId: a.wrestlerId,
+          fighterBId: b.wrestlerId,
+          isStableInfighting: true,
+        };
+        this.showOverworldFloat(a.sprite.x, a.sprite.y - 115, 'INFIGHTING!!', '#ff4757');
+        this.game.events.emit('dojo-news', `STABLE INFIGHTING! ${WRESTLER_TEMPLATES[a.wrestlerId]?.name} & ${WRESTLER_TEMPLATES[b.wrestlerId]?.name} are brawling! Intervene!`);
+        this.game.events.emit('dojo-hud-refresh');
+        return;
+      }
     }
 
     // 2. Two-way NPC vs NPC spontaneous brawl!
@@ -1726,17 +1794,15 @@ export class DojoScene extends Phaser.Scene {
     }
 
     const dt = Math.min(delta, 50) / 1000;
-    if (gameState.data.inJail) {
-      const released = gameState.tickJailSentence(dt);
-      if (released) {
-        this.releaseFromCell();
+    const released = gameState.tickJailSentence(dt);
+    if (released) {
+      this.releaseFromCell();
+      this.game.events.emit('dojo-hud-refresh');
+    } else if (gameState.data.inJail) {
+      this.jailHudTick += dt;
+      if (this.jailHudTick >= 1.0) {
+        this.jailHudTick = 0;
         this.game.events.emit('dojo-hud-refresh');
-      } else {
-        this.jailHudTick += dt;
-        if (this.jailHudTick >= 1.0) {
-          this.jailHudTick = 0;
-          this.game.events.emit('dojo-hud-refresh');
-        }
       }
     }
     if (this.encounterCooldown > 0) {
@@ -1813,6 +1879,8 @@ export class DojoScene extends Phaser.Scene {
         );
         if (nearGw) {
           r.heldWeaponId = nearGw.weaponId;
+          const rw = gameState.getWrestler(r.wrestlerId);
+          if (rw) rw.equippedWeaponId = nearGw.weaponId;
           const def = WEAPON_CATALOG[nearGw.weaponId];
           this.showOverworldFloat(r.sprite.x, r.sprite.y - 98, `GRABBED ${def?.name.toUpperCase() ?? 'WEAPON'}!`, '#ffd447');
           nearGw.container.destroy();
