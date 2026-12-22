@@ -28,6 +28,11 @@ import {
   TITLE_POPULARITY_REQ,
   xpForNextLevel,
 } from '../systems/gameState';
+import {
+  renderChampionshipsBoardHtml,
+  renderSpotterSelectorHtml,
+  renderWrestlerInspectorHtml,
+} from './wrestlerInspector';
 import type {
   AppearancePart,
   Archetype,
@@ -87,6 +92,7 @@ export class UIManager {
     | 'rankings'
     | 'managers'
     | 'roster'
+    | 'inspector'
     | 'closet'
     | 'styles'
     | 'jail_desk'
@@ -101,6 +107,7 @@ export class UIManager {
   private modalPayload: {
     station?: 'heavy_bag' | 'squat_rack' | 'ring_drills';
     npcId?: string;
+    inspectWrestlerId?: string;
     rivalStable?: RivalStable;
     altercation?: RovingAltercation;
     postFight?: OverworldPostFightData;
@@ -868,6 +875,7 @@ export class UIManager {
       | 'rankings'
       | 'managers'
       | 'roster'
+      | 'inspector'
       | 'closet'
       | 'styles'
       | 'jail_desk'
@@ -882,6 +890,7 @@ export class UIManager {
     payload: {
       station?: 'heavy_bag' | 'squat_rack' | 'ring_drills';
       npcId?: string;
+      inspectWrestlerId?: string;
       rivalStable?: RivalStable;
       altercation?: RovingAltercation;
       postFight?: OverworldPostFightData;
@@ -1852,6 +1861,8 @@ export class UIManager {
             </div>
             ${this.renderHubTabsHtml('rankings')}
             <div class="hub-body">
+              <div class="modal-title" style="font-size:14px;margin-bottom:4px">PHYSICAL CHAMPIONSHIPS</div>
+              ${renderChampionshipsBoardHtml()}
               ${inspectorHtml}
               <div class="table-scroll">
                 <table class="rank-table">
@@ -1866,6 +1877,24 @@ export class UIManager {
                 ${newsItems}
               </div>
             </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (this.activeModal === 'inspector' && this.modalPayload.inspectWrestlerId) {
+      const targetId = this.modalPayload.inspectWrestlerId;
+      return `
+        <div class="modal-backdrop">
+          <div class="jrpg-box modal-panel" style="max-width:640px">
+            <div class="modal-header">
+              <h2 class="modal-title">WRESTLER INSPECTOR</h2>
+              <div style="display:flex;gap:6px">
+                <button id="btn-inspector-back" class="btn-retro hud-btn-sm">BACK</button>
+                <button id="btn-close-modal" class="btn-retro hud-btn-sm">CLOSE</button>
+              </div>
+            </div>
+            ${renderWrestlerInspectorHtml(targetId)}
           </div>
         </div>
       `;
@@ -1895,10 +1924,10 @@ export class UIManager {
               <div style="margin:2px 0">${renderStyleBadgesHtml(tpl.styles)}</div>
               <div class="stat-row"><span>HP / STA</span><span>${w.maxHp} / ${w.maxSta}</span></div>
               <div class="stat-row"><span>STR / GRP</span><span>${w.strike} / ${w.grapple}</span></div>
-              <div class="stat-row"><span>SPOTTER</span><span style="color:var(--emerald)">${tpl.spotterScore}/10</span></div>
+              <div class="stat-row"><span>RECORD / MORALITY</span><span>${w.wins}W-${w.losses}L • F:${w.faceMeter} / H:${w.heelMeter}</span></div>
               <div class="stat-row">
                 <span>LOYALTY</span>
-                <span style="color:${loyaltyColor}">${w.loyalty}/100 ${w.loyalty >= 75 ? '★ TEAM MOVE' : w.loyalty < 45 ? '⚠ RISK' : ''}</span>
+                <span style="color:${loyaltyColor}">${w.loyalty}/100 ${w.loyalty < 45 ? '⚠ BETRAYAL RISK' : ''}</span>
               </div>
               ${
                 isLocked
@@ -1906,25 +1935,28 @@ export class UIManager {
                   : ''
               }
               ${
-                w.revengePact
-                  ? `<div class="badge-danger" style="line-height:1.35">REVENGE PACT: Beat ${w.revengePact.targetStableName} (${w.revengePact.matchesLeft} left) or BETRAYAL!</div>`
+                w.promises && w.promises.length > 0
+                  ? `<div class="badge-danger" style="line-height:1.35">${w.promises[0].type.toUpperCase()} PROMISE (${w.promises[0].matchesLeft} LEFT): ${w.promises[0].criteriaText}</div>`
                   : ''
               }
               ${
-                w.neckInjury
+                w.neckInjury || (w.injuries && w.injuries.length > 0)
                   ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-                      <span class="badge-danger">NECK INJURY</span>
+                      <span class="badge-danger">${w.neckInjury ? 'NECK INJURY' : w.injuries[0].toUpperCase()}</span>
                       <button class="btn-retro gold hud-btn-sm" data-cure-neck="${w.id}" ${d.inventory.neck_brace > 0 ? '' : 'disabled'}>CURE (KIT x${d.inventory.neck_brace})</button>
                     </div>`
                   : ''
               }
-              ${
-                idx > 0 && !isLocked
-                  ? `<button class="btn-retro hud-btn-sm" data-promote-idx="${idx}">MAKE CAPTAIN</button>`
-                  : idx === 0
-                  ? `<span style="font-size:13px;color:var(--gold)">★ STABLE CAPTAIN</span>`
-                  : ''
-              }
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
+                <button class="btn-retro gold hud-btn-sm" data-inspect-wrestler="${w.id}">INSPECT / CHEMISTRY</button>
+                ${
+                  idx > 0 && !isLocked
+                    ? `<button class="btn-retro hud-btn-sm" data-promote-idx="${idx}">MAKE CAPTAIN</button>`
+                    : idx === 0
+                    ? `<span style="font-size:12px;color:var(--gold);align-self:center">★ CAPTAIN</span>`
+                    : ''
+                }
+              </div>
             </div>
           `;
         })
@@ -2068,11 +2100,16 @@ export class UIManager {
             <div class="card-meta" style="font-size:15px;color:var(--text)">
               <strong style="color:var(--gold)">${nameA}</strong> and <strong style="color:var(--cyan)">${nameB}</strong> are throwing hands in your own crew! How do you handle it?
             </div>
-            <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
-              <button class="btn-retro gold" data-resolve-infight="break_up">BREAK UP FIGHT & SMOOTH IT OVER (+10 Loyalty Each • +10 FACE)</button>
-              <button class="btn-retro" data-resolve-infight="side_a">SIDE WITH ${nameA.toUpperCase()} (+15 ${nameA.split(' ')[0]} / -15 ${nameB.split(' ')[0]} • +5 HEEL)</button>
-              <button class="btn-retro" data-resolve-infight="side_b">SIDE WITH ${nameB.toUpperCase()} (+15 ${nameB.split(' ')[0]} / -15 ${nameA.split(' ')[0]} • +5 HEEL)</button>
-              <button class="btn-retro primary" data-resolve-infight="let_fight">LET THEM BRAWL IT OUT (-8 Loyalty Each • +8 HEEL)</button>
+            <div style="display:flex;flex-direction:column;gap:7px;margin-top:6px">
+              <button class="btn-retro gold" data-resolve-infight="reconcile">ATTEMPT RECONCILIATION (+18 Pair Affinity • +12 Loyalty • +10 FACE)</button>
+              <button class="btn-retro" data-resolve-infight="break_up">PHYSICALLY BREAK UP FIGHT (+10 Pair Affinity • +8 Loyalty • +7 FACE)</button>
+              <button class="btn-retro" data-resolve-infight="side_a">SIDE WITH ${nameA.toUpperCase()} (+18 ${nameA.split(' ')[0]} / -24 ${nameB.split(' ')[0]})</button>
+              <button class="btn-retro" data-resolve-infight="side_b">SIDE WITH ${nameB.toUpperCase()} (+18 ${nameB.split(' ')[0]} / -24 ${nameA.split(' ')[0]})</button>
+              <button class="btn-retro primary" data-resolve-infight="let_fight">IGNORE IT (-22 Pair Affinity • -10 Loyalty • +8 HEEL)</button>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+                <button class="btn-retro primary" data-resolve-infight="expel_a">EXPEL ${nameA.split(' ')[0].toUpperCase()}</button>
+                <button class="btn-retro primary" data-resolve-infight="expel_b">EXPEL ${nameB.split(' ')[0].toUpperCase()}</button>
+              </div>
             </div>
           </div>
         </div>
@@ -2330,10 +2367,7 @@ export class UIManager {
             <div class="card-meta">
               Alternate <strong>A / ← (LEFT)</strong> and <strong>D / → (RIGHT)</strong> to hit <strong>${targetPunches} punches</strong> before time runs out! Pause briefly to recover <strong>O2</strong> — if O2 hits 0%, you gas out!
             </div>
-            <div class="jrpg-card" style="padding:8px 12px">
-              <div style="font-size:12px;color:var(--emerald)">SPOTTER ASSIST (${spot.totalScore} PTS): ${spotterLine}</div>
-              <div style="font-size:11px;color:var(--muted)">Bonus: +${spot.extraTimeSec}s time, ${Math.round((1 - spot.o2DrainMult) * 100)}% less O2 drain, +${spot.statBonus} extra STRIKE</div>
-            </div>
+            ${renderSpotterSelectorHtml(w.id, 'heavy_bag')}
             <div style="display:flex;gap:8px;flex-wrap:wrap">${rosterOpts}</div>
 
             ${
@@ -2391,10 +2425,7 @@ export class UIManager {
             <div class="card-meta">
               Time each phase of every squat rep as notes cross the GOLD hit line! Miss 4+ notes and you <strong>DROP THE BAR ON YOUR NECK</strong> (carries injury penalty into matches until cleared with a Physio Kit!).
             </div>
-            <div class="jrpg-card" style="padding:8px 12px">
-              <div style="font-size:12px;color:var(--emerald)">SPOTTER ASSIST (${spot.totalScore} PTS): ${spotterLine}</div>
-              <div style="font-size:11px;color:var(--muted)">Bonus: +${Math.round((spot.rhythmWindowMult - 1) * 100)}% wider hit window, +${spot.statBonus} extra GRAPPLE</div>
-            </div>
+            ${renderSpotterSelectorHtml(w.id, 'squat_rack')}
             <div style="display:flex;gap:8px;flex-wrap:wrap">${rosterOpts}</div>
 
             ${
@@ -2668,6 +2699,28 @@ export class UIManager {
       });
     });
 
+    document.querySelectorAll<HTMLButtonElement>('[data-select-spotter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sid = btn.dataset.selectSpotter || null;
+        gameState.setSelectedSpotter(sid);
+        sound.playSfx('sfx_menu_move');
+        this.renderOverworldHUD();
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-inspect-wrestler]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const wid = btn.dataset.inspectWrestler!;
+        sound.playSfx('sfx_menu_confirm');
+        this.openModal('inspector', { inspectWrestlerId: wid });
+      });
+    });
+
+    document.getElementById('btn-inspector-back')?.addEventListener('click', () => {
+      sound.playSfx('sfx_menu_move');
+      this.openModal('roster');
+    });
+
     // Heavy Bag start & punch buttons (pointerdown for zero-latency mobile tapping)
     document.getElementById('btn-bag-start')?.addEventListener('click', () => {
       sound.playSfx('sfx_bell');
@@ -2848,11 +2901,22 @@ export class UIManager {
     document.querySelectorAll<HTMLButtonElement>('[data-resolve-infight]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const inf = this.modalPayload.infighting;
-        const choice = btn.dataset.resolveInfight as 'break_up' | 'side_a' | 'side_b' | 'let_fight';
+        const choice = btn.dataset.resolveInfight as
+          | 'break_up'
+          | 'reconcile'
+          | 'side_a'
+          | 'side_b'
+          | 'let_fight'
+          | 'expel_a'
+          | 'expel_b';
         if (inf) {
           gameState.resolveInfighting(inf.fighterAId, inf.fighterBId, choice);
-          this.getDojoScene()?.clearInfighting();
-          sound.playSfx(choice === 'break_up' ? 'sfx_timing_perfect' : 'sfx_slam');
+          const dojo = this.getDojoScene();
+          dojo?.clearInfighting();
+          if (choice === 'expel_a' || choice === 'expel_b') {
+            dojo?.rebuildDojoScouts();
+          }
+          sound.playSfx(choice === 'break_up' || choice === 'reconcile' ? 'sfx_timing_perfect' : 'sfx_slam');
           this.closeModal();
         }
       });
@@ -3300,10 +3364,10 @@ export class UIManager {
       ? activePlayers.find((p) => p.uid !== activePlayer.uid)
       : undefined;
 
-    const loyalPartner = activePlayer
-      ? activePlayers.find((p) => p.uid !== activePlayer.uid && p.loyalty >= 75)
-      : undefined;
-    const canTeamMove = Boolean(activePlayer && loyalPartner && activePlayer.loyalty >= 75 && activePlayer.sta >= 28);
+    const unlockedTeam = snap.unlockedTeamMove ?? null;
+    const canTeamMove = Boolean(
+      activePlayer && unlockedTeam && activePlayer.sta >= unlockedTeam.move.staminaCost
+    );
 
     const turnBadgeHtml =
       snap.phase === 'player_menu' && activePlayer
@@ -3334,6 +3398,11 @@ export class UIManager {
             <button id="btn-battle-mute" class="btn-retro hud-btn-sm">${sound.isMuted() ? 'SFX OFF' : 'SFX ON'}</button>
           </div>
         </div>
+        ${
+          snap.areaMechanicStatus
+            ? `<div class="jrpg-box" style="padding:4px 10px;font-size:12px;color:var(--gold);border-color:var(--gold);text-align:center">${snap.areaMechanicStatus}</div>`
+            : ''
+        }
         <div class="jrpg-box battle-log">${snap.logText}</div>
       </div>
     `;
@@ -3443,10 +3512,10 @@ export class UIManager {
                 : ''
             }
             ${
-              canTeamMove
+              canTeamMove && unlockedTeam
                 ? `<button class="cmd-btn" data-cmd="team_move" style="grid-column:1/-1;border-color:var(--emerald)">
-                    <span style="color:var(--emerald)">★ TEAM MOVE (${loyalPartner!.name.split(' ')[0]})</span>
-                    <span class="cmd-sub">28 STA • High-Loyalty Double Suplex!</span>
+                    <span style="color:var(--emerald)">★ T${unlockedTeam.tier} ${unlockedTeam.move.name.toUpperCase()} (w/ ${unlockedTeam.partnerName.split(' ')[0]})</span>
+                    <span class="cmd-sub">${unlockedTeam.move.staminaCost} STA • ${unlockedTeam.tierLabel} (CHEM ${unlockedTeam.chemistry}) • ${unlockedTeam.move.styleTag}</span>
                   </button>`
                 : ''
             }
