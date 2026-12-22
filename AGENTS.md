@@ -1,0 +1,69 @@
+# AGENTS.md
+
+Suplex Saga is a 16-bit pro-wrestling JRPG: TypeScript, Phaser 4, and an HTML overlay UI. It is
+designed in Pillowfort, where Gemini writes the code, and imported here.
+
+`game-design.md` is the source of truth for intended behavior. Read the relevant section before
+changing gameplay. It separates explicit rulings from proposals and open questions. Do not settle
+an open question silently; ask.
+
+## Commands
+
+```sh
+pnpm install
+pnpm dev        # http://127.0.0.1:8000, rebuilds on page load (PORT overrides)
+pnpm check      # typecheck + tests; run before every commit
+pnpm build      # writes dist/bundle.js
+```
+
+The page loads Phaser from a CDN, so running the game needs a network connection.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `src/main.ts` | Boot, title screen, `window.game` debug handle |
+| `src/types.ts` | Shared types, including `SaveData` |
+| `src/data/` | Roster, match builders, items, managers, style chart |
+| `src/systems/gameState.ts` | `gameState` singleton: save data, booking, rewards, jail, promises |
+| `src/systems/worldSimulation.ts` | NPCs, rival stables, betrayals, promise evaluation |
+| `src/systems/relationships.ts` | Pair chemistry and team moves |
+| `src/systems/championships.ts` | Belt ownership and history |
+| `src/systems/characterRenderer.ts` | Procedural wrestler sprites; there is no source art for faces |
+| `src/scenes/` | Phaser scenes: `BootScene`, `DojoScene` (whole overworld), `BattleScene` |
+| `src/ui/UIManager.ts` | All menus, HUD and minigames, as HTML over the canvas |
+| `vendor/web-kit/` | Pillowfort's save and audio helpers |
+| `tests/` | Vitest tests for game rules |
+
+## Rules
+
+- `dist/bundle.js` is committed because `index.html` loads it. Never edit it by hand. When `src/`
+  changes, run `pnpm build` and commit the result with the source.
+- `vendor/web-kit/` is not on npm. It was recovered from the bundle's source map. Do not edit it:
+  Pillowfort builds with its own copy, so changes here would not reach the published game.
+- Keep imports as `phaser` and `@pillowfort/web-kit/*`. Pillowfort needs those exact names.
+- The `phaser` version in `package.json` must match the CDN version in `index.html`.
+- Saves live under `suplex_saga_save_v2`. When `SaveData` changes, default the new field in
+  `gameState.hydrate()` so old saves still load.
+- Match builders return `null` when a booking is impossible, with the reason in
+  `gameState.lastBookingError`. Handle `null`; never substitute a jailed or duplicate wrestler.
+- Match sides are fixed at the bell. Do not add tag-ins or substitutions.
+- The code uses semicolons, single quotes and 2-space indents. Do not reformat files you are not
+  otherwise changing; it buries the real diff in the next Pillowfort import.
+
+## Verifying changes
+
+Tests cover rules and saved state only. They do not cover scenes, layout, animation or menus, so
+passing tests say nothing about whether a match looks right.
+
+- Rules: add a test that fails before the fix.
+- Scenes or UI: play it in a browser at 390x844, 844x390 and 1280x800. Check that wrestlers are
+  on-screen and that every modal has a working exit.
+- From the console, `window.game.startMatch('steel_cage')`, `window.game.goToRoom('jail')` and
+  `window.game.state` skip the walking. See `src/main.ts` for the other options.
+
+## Pillowfort imports
+
+Each version arrives on its own branch and PR. An export can overwrite fixes made here, so diff it
+against `main` before merging and look for reverted work. Treat Gemini's completion messages as
+claims: check each one in the code or the running game.
