@@ -28,30 +28,21 @@ Controls are not currently documented in the repository. Add the keyboard, contr
 
 ## Getting Started
 
-No build or launch instructions are available yet because the source and package manifest have not been added to this repository. Once the game implementation is present, document it here with the exact prerequisites, install commands, and launch command.
-
-### Prerequisites
-
-- TBD
-
-### Install
+Requires Node.js 22 or later and [pnpm](https://pnpm.io/).
 
 ```sh
-# Add setup commands here
+pnpm install
+pnpm dev
 ```
 
-### Run
-
-```sh
-# Add launch command here
-```
+Open <http://127.0.0.1:8000>. Phaser loads from a CDN, so you need a network connection.
 
 ## Development
 
-1. Clone the repository.
-2. Add the game project and dependency manifest.
-3. Document the build and test commands in this section.
-4. Use the platform's standard local development workflow to run and test changes.
+- `pnpm check` runs the typecheck and tests.
+- `pnpm build` writes `dist/bundle.js`.
+- [AGENTS.md](./AGENTS.md) covers the code layout and project rules.
+- [game-design.md](./game-design.md) describes the intended game.
 
 ## Contributing
 
