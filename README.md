@@ -1,30 +1,36 @@
 # Suplex Saga
 
-**Suplex Saga** is a wrestling game where timing, positioning, and ring awareness determine who leaves as champion.
+A single-player, 16-bit pro-wrestling JRPG for the browser. Draft one of 64 wrestlers, build a stable, and try to hold it together long enough to win a championship.
 
 ## Features
 
-- Wrestling matches with suplexes, grappling, and ring combat
-- Single-player and/or multiplayer gameplay *(update this section when match modes are implemented)*
-- Character or wrestler selection *(update this section when roster details are available)*
-- Training or arcade-style challenges *(add a description of available game modes)*
-
-## Gameplay
-
-Control a wrestler, gain the advantage over your opponent, and pin them for a decisive victory. Build momentum through well-timed attacks, defend against incoming moves, and manage position around the ring.
+- **Stable building:** recruit with cash, items, a good fight or a promise. Break a promise and that wrestler can turn on you.
+- **Turn-based matches:** singles, tag, trios, handicap, steel cage, hardcore and a 20-wrestler Battle Royal, with timed signature holds, pin saves and team moves.
+- **Twelve wrestling styles** with strengths, weaknesses and immunities.
+- **A living city:** a dojo, arena, streets, jail, bank and grocery store, where rival stables roam and fight each other.
+- **Training:** heavy bag, squat rack and ring drills, with stablemates as spotters.
+- **Reputation and belts:** separate Face and Heel meters, managers, title shots and defenses.
 
 ## Controls
 
-Controls are not currently documented in the repository. Add the keyboard, controller, and mobile mappings here once they are confirmed.
-
-| Action | Keyboard | Controller |
+| Action | Keyboard | Touch |
 | --- | --- | --- |
-| Move | TBD | TBD |
-| Attack | TBD | TBD |
-| Grapple | TBD | TBD |
-| Block / defend | TBD | TBD |
-| Pin | TBD | TBD |
-| Pause | TBD | TBD |
+| Move | WASD or arrow keys | On-screen D-pad, or tap the floor |
+| Interact or confirm | Z, Enter or Space | Tap |
+| Back or close menu | X or Esc | Tap the menu's close button |
+| Punch, kick, weapon (city) | J, K, L | On-screen buttons |
+| Choose a match command | WASD or arrows, then Z, Enter or Space | Tap |
+| Stop the timing bar | Z, Enter or Space | Tap |
+| Heavy bag, left and right | A and D, or left and right arrows | On-screen buttons |
+| Squat rack, three lanes | A, S, D, or left, down, right arrows | On-screen buttons |
+
+## Known issues in V11
+
+- In phone portrait, wrestlers stand off-screen during matches. Use landscape or desktop.
+- Losing a jailbreak riot as a promise expires can leave you stuck on the betrayal screen.
+- Some promises can become impossible to keep but still count down to a betrayal.
+
+The [V11 build check](./game-design.md#11--v11-build-check) has the full list.
 
 ## Getting Started
 

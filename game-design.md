@@ -3,7 +3,7 @@
 
 **Pitch** • Draft one of 64 wrestlers and try to hold a stable together long enough to win a championship. The guy who spots you at the squat rack might save you in a street fight, walk out over a broken promise, then show up across the ring wearing your belt.
 
-**Design basis** • Josh’s Pillowfort log. Line numbers refer to the original pasted Markdown. The latest explicit requests govern. The sections below describe intended play. Gemini’s completion messages are claims. The playtest records one run before the final reported fixes. No source or current build was inspected.
+**Design basis** • Josh’s Pillowfort log. Line numbers refer to the original pasted Markdown. The latest explicit requests govern. The sections below describe intended play. Gemini’s completion messages are claims. The playtest records one run before the final reported fixes. Sections 1–10 were written without inspecting the source or a build. Section 11 records what a later check of V11 found.
 
 ### The match that tells us whether the game works
 
@@ -175,3 +175,29 @@ Design for portrait, landscape and desktop. Reserve space for the ring before pl
 9. Flee a roaming clash. Return control without immediately reopening the encounter.
 
 **First milestone recommendation** • Run the Carlos and Rocco scenario through betrayal, a changed ranking and a rematch on a phone. That one story tests the roster, relationships, combat, city, save data and interface together.
+
+## 11 • V11 build check
+
+*December 22, 2026. Based on code review, rule tests and a short browser run. Not a full playtest.*
+
+**To fix before playtesting**
+
+| Section | Finding | How it was checked |
+|---|---|---|
+| 9 | In phone portrait (390×844), both wrestlers stand off-screen. Landscape and desktop show them. | Seen in browser |
+| 3, 8 | Losing a jailbreak riot as a promise expires can jail the betrayer. The forced grudge match then has no opponent and its popup has no exit. | Empty match reproduced; popup read in code |
+| 3 | Promises can become impossible but still count down to betrayal, such as after recruiting your own revenge target. | Reproduced |
+| 6 | Strong style against Powerhouse/Submission deals 2×, not 4×. | Reproduced |
+| 6 | Technician against Dirty heel/High flyer deals 0.5×, not 0×. | Reproduced |
+| 6 | Brawler against Supernatural/Giant deals 1×. The style should be weak to it. | Reproduced |
+| 9 | Faces are hard to read: tiny eyes and mouths, hidden brows, harsh shading, beards covering the mouth. | Seen in browser |
+
+**Smaller findings**
+
+- Title defenses always book the first eligible stable.
+- Ambushes do not check whether the attacker is in jail.
+- Rounds end after everyone acts. Section 5 proposes ending them on exhaustion. This is still an open decision.
+
+**Confirmed by rule tests** • Revenge needs the named opponent. A broken pact triggers betrayal. Jailed and duplicate opponents are declined at booking. Pin saves build chemistry for the right pair. Used weapons stay gone after a reload.
+
+The Carlos and Rocco scenario and most of the section 10 checks still need a real playthrough.
