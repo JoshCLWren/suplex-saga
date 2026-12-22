@@ -8,7 +8,7 @@ import {
   type DefeatStakesSummary,
   type MatchPopularitySummary,
 } from '../systems/gameState';
-import { getUnlockedTeamMoves, recordPinSaveOrDefense } from '../systems/relationships';
+import { applyPinSave, getUnlockedTeamMoves } from '../systems/relationships';
 import type { InjuryKind, InventoryState, MatchDef, MoveDef, TeamMoveDef, WrestlerAppearance, WrestlingStyle } from '../types';
 
 export interface CombatUnit {
@@ -62,6 +62,7 @@ export interface BattleUISnapshot {
   groceryPropsLeft?: number;
   bankTurnsLeft?: number;
   unlockedTeamMove?: {
+    partnerUid: string;
     partnerName: string;
     chemistry: number;
     tier: number;
@@ -149,6 +150,7 @@ export class BattleScene extends Phaser.Scene {
   private bankAlarmTriggered = false;
   private resizeHandler?: () => void;
   private pyroTimer = 0;
+  private pinSavedIds = new Set<string>();
 
   // Timing bar state (shared by Signature Grapples, Hardcore Weapons & Cheat Challenges)
   private timingActive = false;
@@ -159,6 +161,7 @@ export class BattleScene extends Phaser.Scene {
   private timingMove: MoveDef | null = null;
   private timingWeaponUid: string | null = null;
   private timingAttacker: CombatUnit | null = null;
+  private timingPartner: CombatUnit | null = null;
   private timingTarget: CombatUnit | null = null;
   private curGoodStart = 0.28;
   private curGoodEnd = 0.72;
@@ -170,7 +173,16 @@ export class BattleScene extends Phaser.Scene {
   }
 
   init(data: { match?: MatchDef }): void {
-    this.match = data?.match ?? gameState.pendingMatch ?? gameState.createRandomMatchForStable(gameState.data.rivalStables[0]?.id ?? '');
+    const resolved =
+      data?.match ??
+      gameState.pendingMatch ??
+      gameState.createRandomMatchForStable(gameState.data.rivalStables[0]?.id ?? '');
+    if (!resolved || resolved.rivals.length === 0) {
+      gameState.screen = 'playing';
+      this.scene.start('DojoScene');
+      return;
+    }
+    this.match = resolved;
     this.players = [];
     this.rivals = [];
     this.turnQueue = [];
@@ -187,11 +199,13 @@ export class BattleScene extends Phaser.Scene {
     this.ambushTriggered = false;
     this.cheatedInMatch = false;
     this.battleRoyalEliminations = 0;
+    this.pinSavedIds.clear();
     this.timingActive = false;
     this.timingMode = 'grapple';
     this.timingMove = null;
     this.timingWeaponUid = null;
     this.timingAttacker = null;
+    this.timingPartner = null;
     this.timingTarget = null;
     this.pyroTimer = 0;
     this.areaBackdropGraphics = null;
@@ -840,6 +854,7 @@ export class BattleScene extends Phaser.Scene {
       const topMove = info.unlocked[info.unlocked.length - 1];
       if (!best || topMove.tier > best.tier || (topMove.tier === best.tier && info.chemistry > best.chemistry)) {
         best = {
+          partnerUid: partner.uid,
           partnerName: partner.name,
           chemistry: info.chemistry,
           tier: topMove.tier,
@@ -859,12 +874,15 @@ export class BattleScene extends Phaser.Scene {
 
     const unlocked = this.getBestUnlockedTeamMoveForUnit(attacker);
     if (!unlocked || attacker.sta < unlocked.move.staminaCost) return;
+    const partner = this.getUnit(unlocked.partnerUid);
+    if (!partner || partner.ko || partner.activeSlot < 0) return;
 
     attacker.sta = Math.max(0, attacker.sta - unlocked.move.staminaCost);
     this.totalOffensiveMoves += 1;
 
     if (unlocked.move.kind === 'assist') {
       attacker.guarding = true;
+      partner.guarding = true;
     }
 
     const comboMove: MoveDef = {
@@ -878,7 +896,7 @@ export class BattleScene extends Phaser.Scene {
       suplexArc: true,
       crowdBonus: unlocked.move.crowdBonus,
     };
-    this.startTimingPrompt(attacker, target, comboMove);
+    this.startTimingPrompt(attacker, target, comboMove, partner);
   }
 
   handlePlayerCageMove(kind: 'cage_slam' | 'cage_dive', targetUid: string): void {
@@ -1054,11 +1072,11 @@ export class BattleScene extends Phaser.Scene {
       if (Math.random() < interferenceChance) {
         resetPinPoses();
         const helper = otherRivals[0];
-        helper.sta = Math.max(0, helper.sta - 15);
+        applyPinSave(gameState.data, helper, target);
         sound.playSfx('sfx_hit');
         this.cameras.main.shake(150, 0.01);
-        this.showFloatingText(target.homeX, target.homeY - 120, 'INTERFERENCE!', '#ff4757');
-        this.logText = `INTERFERENCE! ${helper.name} storms in and breaks up the pin!`;
+        this.showFloatingText(target.homeX, target.homeY - 120, 'PIN SAVE!', '#ff4757');
+        this.logText = `PIN SAVE! ${helper.name} storms in and breaks up the pin on ${target.name}!`;
         this.emitSnapshot();
         this.returnAttackerAndAdvance(attacker);
         return;
@@ -1684,7 +1702,12 @@ export class BattleScene extends Phaser.Scene {
 
   // --- Timing Bar System (Signature Holds, Weapons & Cheat Challenges) ---
 
-  private startTimingPrompt(attacker: CombatUnit, target: CombatUnit, move: MoveDef): void {
+  private startTimingPrompt(
+    attacker: CombatUnit,
+    target: CombatUnit,
+    move: MoveDef,
+    partner: CombatUnit | null = null
+  ): void {
     this.timingMode = 'grapple';
     this.curGoodStart = 0.28;
     this.curGoodEnd = 0.72;
@@ -1696,9 +1719,12 @@ export class BattleScene extends Phaser.Scene {
     this.timingDir = 1;
     this.timingSpeed = move.staminaCost >= 34 ? 1.72 : 1.42;
     this.timingAttacker = attacker;
+    this.timingPartner = partner;
     this.timingTarget = target;
     this.timingMove = move;
-    this.logText = `TIMING HOLD: ${move.name.toUpperCase()} — Press SPACE / Z / TAP in the GOLD zone!`;
+    this.logText = partner
+      ? `TEAM MOVE (${attacker.name} + ${partner.name}): ${move.name.toUpperCase()} — Press SPACE / Z / TAP in the GOLD zone!`
+      : `TIMING HOLD: ${move.name.toUpperCase()} — Press SPACE / Z / TAP in the GOLD zone!`;
     this.emitSnapshot();
   }
 
@@ -1721,10 +1747,12 @@ export class BattleScene extends Phaser.Scene {
     }
 
     const atk = this.timingAttacker;
+    const partner = this.timingPartner;
     const tgt = this.timingTarget;
     const mv = this.timingMove;
     const wpnUid = this.timingWeaponUid;
     this.timingAttacker = null;
+    this.timingPartner = null;
     this.timingTarget = null;
     this.timingMove = null;
     this.timingWeaponUid = null;
@@ -1812,7 +1840,160 @@ export class BattleScene extends Phaser.Scene {
     }
 
     this.phase = 'animating';
+    if (partner && !partner.ko) {
+      this.executeTeamMoveAnimation(atk, partner, tgt, mv, quality);
+      return;
+    }
     this.performAttack(atk, tgt, mv, quality);
+  }
+
+  /**
+   * Synchronized two-wrestler choreography for unlocked Chemistry Team Moves:
+   * both the active attacker and the selected partner enter the attack, combine on the target,
+   * and return cleanly to their home ring positions.
+   */
+  private executeTeamMoveAnimation(
+    attacker: CombatUnit,
+    partner: CombatUnit,
+    target: CombatUnit,
+    move: MoveDef,
+    quality: 'perfect' | 'good' | 'miss'
+  ): void {
+    const combinedBase = attacker.grapple * 0.72 + Math.max(partner.strike, partner.grapple) * 0.42;
+    let dmg = Math.max(12, combinedBase * move.power - target.def * 0.42);
+    if (quality === 'perfect') dmg *= 1.45;
+    else if (quality === 'good') dmg *= 1.12;
+    else dmg *= 0.75;
+
+    if (attacker.tauntBuff) {
+      dmg *= 1.25;
+      attacker.tauntBuff = false;
+    }
+    if (this.crowdHype >= 100) dmg *= 1.2;
+    if (target.guarding) dmg *= 0.5;
+
+    const eff = getStyleEffectiveness([...attacker.styles, ...partner.styles], target.styles);
+    const effectiveMult = eff.multiplier === 0 ? 0.35 : eff.multiplier;
+    const finalDmg = Math.max(8, Math.round(dmg * effectiveMult * (0.95 + Math.random() * 0.1)));
+
+    const qualityTag = quality === 'perfect' ? 'PERFECT!! ' : quality === 'good' ? 'GOOD! ' : 'SLOPPY... ';
+    this.logText = `${attacker.name} & ${partner.name} hit ${move.name.toUpperCase()}!! ${qualityTag}${finalDmg} DMG!`;
+    this.emitSnapshot();
+
+    const atkSpr = attacker.sprite;
+    const partSpr = partner.sprite;
+    const tgtSpr = target.sprite;
+
+    if (!atkSpr || !partSpr || !tgtSpr) {
+      this.applyDamageAndFinish(attacker, target, move, quality, finalDmg);
+      return;
+    }
+
+    const dir = attacker.team === 'player' ? 1 : -1;
+    const baseDepth = Math.max(atkSpr.depth, partSpr.depth, tgtSpr.depth) + 12;
+    const partOrigX = partner.homeX;
+    const partOrigY = partner.homeY;
+    const isAerialLaunch =
+      move.id.includes('launchpad') || move.id.includes('doomsday') || move.id.includes('spotlight');
+
+    atkSpr.setDepth(baseDepth + 4).setFrame(1);
+    partSpr.setDepth(baseDepth + 2).setFrame(1);
+    tgtSpr.setDepth(baseDepth);
+    this.showFloatingText(partner.homeX, partner.homeY - 108, 'PARTNER ASSIST!', '#38d9ff');
+
+    // Step 1: Partner rushes in to flank/set up the target while Attacker closes in
+    this.tweens.add({
+      targets: partSpr,
+      x: target.homeX + dir * 48,
+      y: target.homeY,
+      duration: 185,
+      ease: 'Quad.easeOut',
+      onStart: () => {
+        partSpr.setFlipX(dir > 0);
+      },
+    });
+    this.tweens.add({
+      targets: atkSpr,
+      x: target.homeX - dir * 46,
+      y: isAerialLaunch ? target.homeY - 56 : target.homeY,
+      duration: 200,
+      ease: 'Quad.easeOut',
+      onComplete: () => {
+        // Step 2: Synchronized tandem hoist / impact!
+        atkSpr.setFrame(4);
+        partSpr.setFrame(3);
+        tgtSpr.setFrame(5);
+        const liftH = Math.round(attacker.visibleHeight * (isAerialLaunch ? 0.72 : 0.56));
+
+        this.tweens.add({
+          targets: tgtSpr,
+          y: target.homeY - liftH,
+          angle: dir * 88,
+          duration: 180,
+          ease: 'Quad.easeOut',
+          onComplete: () => {
+            // Step 3: Drive target into the mat together!
+            this.tweens.add({
+              targets: atkSpr,
+              y: target.homeY,
+              angle: dir * 16,
+              duration: 145,
+              ease: 'Cubic.easeIn',
+            });
+            this.tweens.add({
+              targets: partSpr,
+              x: target.homeX + dir * 24,
+              angle: -dir * 16,
+              duration: 145,
+              ease: 'Cubic.easeIn',
+            });
+            this.tweens.add({
+              targets: tgtSpr,
+              y: target.homeY - 6,
+              angle: dir * 92,
+              duration: 145,
+              ease: 'Cubic.easeIn',
+              onComplete: () => {
+                sound.playSfx('sfx_slam');
+                sound.playSfx('sfx_crowd_pop', { volume: 0.9 });
+                this.cameras.main.shake(quality === 'perfect' ? 280 : 210, quality === 'perfect' ? 0.018 : 0.013);
+                this.spawnImpactBurst(target.homeX, target.homeY - 36, 0xffd447, 26);
+                this.spawnImpactBurst(target.homeX, target.homeY - 36, 0x38d9ff, 14);
+                this.spawnShockwave(target.homeX, target.homeY - 8, 0xffd447);
+                this.flashDamage(tgtSpr);
+
+                // Target bounces off mat while partner smoothly returns to home slot
+                this.tweens.add({
+                  targets: partSpr,
+                  x: partOrigX,
+                  y: partOrigY,
+                  angle: 0,
+                  duration: 220,
+                  ease: 'Quad.easeInOut',
+                  onComplete: () => {
+                    partSpr.setAngle(0);
+                    this.applyUnitFacing(partner);
+                    this.setIdleExpression(partner);
+                  },
+                });
+                this.tweens.add({
+                  targets: tgtSpr,
+                  y: target.homeY - 28,
+                  duration: 115,
+                  yoyo: true,
+                  onComplete: () => {
+                    atkSpr.setAngle(0);
+                    tgtSpr.setPosition(target.homeX, target.homeY).setAngle(0);
+                    this.setIdleExpression(target);
+                    this.applyDamageAndFinish(attacker, target, move, quality, finalDmg);
+                  },
+                });
+              },
+            });
+          },
+        });
+      },
+    });
   }
 
   // --- Real Pro-Wrestling Move Animations (Proper Z-Ordering + Expressions + Canvas Impact) ---
@@ -1858,7 +2039,7 @@ export class BattleScene extends Phaser.Scene {
 
     // 12-Style Wrestling Type Matchup Effectiveness (4x, 2x, 1x, 0.5x, 0.25x, 0x immune!)
     const eff = getStyleEffectiveness(attacker.styles, target.styles);
-    const isWeaponOrSpecial = move.id.startsWith('wpn_') || move.id.startsWith('area_') || move.id === 'team_combo';
+    const isWeaponOrSpecial = move.id.startsWith('wpn_') || move.id.startsWith('area_') || move.id.startsWith('team_');
     let effectiveMult = eff.multiplier;
     if (effectiveMult === 0 && (move.needsTiming || isWeaponOrSpecial)) {
       // Timed grapples & weapons break through immunity at 0.25x chip so battles never softlock
@@ -2381,6 +2562,14 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
 
+    // If a player unit is low on HP/stamina in a non-Battle-Royal match, rival may go for a pin
+    // giving active teammates a chance to rush in for a PIN SAVE!
+    const vulnerableTarget = activePlayers.find((p) => p.hp / p.maxHp <= 0.35);
+    if (!this.match.isBattleRoyal && vulnerableTarget && this.totalTurns >= 2 && rival.sta >= 10 && Math.random() < 0.25) {
+      this.executeRivalPin(rival, vulnerableTarget);
+      return;
+    }
+
     const target = activePlayers[Math.floor(Math.random() * activePlayers.length)];
     const avgLv = gameState.getAverageLevel();
     const sigChance = avgLv <= 2 ? 0.34 : 0.48;
@@ -2415,6 +2604,54 @@ export class BattleScene extends Phaser.Scene {
     });
   }
 
+  private executeRivalPin(rival: CombatUnit, target: CombatUnit): void {
+    rival.sta = Math.max(0, rival.sta - 10);
+    const otherPlayers = this.players.filter((p) => !p.ko && p.activeSlot >= 0 && p.uid !== target.uid);
+    const playerTeamStaRatio =
+      otherPlayers.length > 0
+        ? otherPlayers.reduce((s, p) => s + p.sta / p.maxSta, 0) / otherPlayers.length
+        : 0;
+    const saveChance = otherPlayers.length > 0 && playerTeamStaRatio > 0.3 ? Math.min(0.85, 0.35 + playerTeamStaRatio * 0.5) : 0;
+    const hpRatio = target.hp / target.maxHp;
+    const staRatio = target.sta / target.maxSta;
+    const pinChance = Phaser.Math.Clamp(0.15 + (1 - hpRatio) * 0.48 + (1 - staRatio) * 0.25, 0.1, 0.85);
+
+    this.logText = `${rival.name} hooks ${target.name}'s leg for a PIN! 1... 2...`;
+    sound.playSfx('sfx_slam', { volume: 0.65 });
+    this.emitSnapshot();
+
+    this.time.delayedCall(780, () => {
+      if (otherPlayers.length > 0 && Math.random() < saveChance) {
+        const saver = otherPlayers[0];
+        applyPinSave(gameState.data, saver, target);
+        this.pinSavedIds.add(target.templateId);
+        sound.playSfx('sfx_hit');
+        this.cameras.main.shake(150, 0.01);
+        this.showFloatingText(target.homeX, target.homeY - 120, 'PIN SAVE! +9 CHEM', '#2ed573');
+        this.logText = `PIN SAVE!! ${saver.name} dives in and breaks up ${rival.name}'s pin on ${target.name}! (+9 Chemistry)`;
+        this.emitSnapshot();
+        this.returnAttackerAndAdvance(rival);
+        return;
+      }
+
+      if (Math.random() < pinChance) {
+        target.hp = 0;
+        target.ko = true;
+        target.activeSlot = -1;
+        sound.playSfx('sfx_bell');
+        this.showFloatingText(target.homeX, target.homeY - 125, '3!! PINNED!', '#ff4757');
+        this.logText = `1... 2... 3!! ${rival.name} PINS ${target.name.toUpperCase()}!!`;
+      } else {
+        target.sta = Math.min(target.maxSta, target.sta + 8);
+        sound.playSfx('sfx_crowd_pop', { volume: 0.65 });
+        this.showFloatingText(target.homeX, target.homeY - 120, 'KICKOUT AT 2!', '#38d9ff');
+        this.logText = `${target.name} KICKS OUT AT 2!!`;
+      }
+      this.emitSnapshot();
+      this.returnAttackerAndAdvance(rival);
+    });
+  }
+
   private checkBattleEnd(): boolean {
     const playersAlive = this.players.some((u) => !u.ko);
     const rivalsAlive = this.rivals.some((u) => !u.ko);
@@ -2432,6 +2669,7 @@ export class BattleScene extends Phaser.Scene {
       const participatedIds = this.players
         .filter((p) => p.activeSlot >= 0 || p.hp < p.maxHp || p.sta < p.maxSta)
         .map((p) => p.templateId);
+      const koPlayerIds = this.players.filter((p) => p.ko).map((p) => p.templateId);
       const reward = gameState.applyMatchVictory(this.match, {
         totalTurns: Math.max(1, this.totalTurns),
         totalMoves: Math.max(1, this.totalOffensiveMoves),
@@ -2439,6 +2677,8 @@ export class BattleScene extends Phaser.Scene {
         remainingHpRatio: totalHpLeft / totalMaxHp,
         eliminations: this.battleRoyalEliminations,
         participatedIds,
+        koPlayerIds,
+        pinSavedIds: Array.from(this.pinSavedIds),
         cheatedInMatch: this.cheatedInMatch,
       });
 

@@ -1543,7 +1543,7 @@ export class DojoScene extends Phaser.Scene {
         hp: maxHp,
         maxHp,
         hostileTo: null,
-        heldWeaponId: null,
+        heldWeaponId: gameState.getWrestler(entry.wrestlerId)?.equippedWeaponId ?? null,
         attackCooldown: 0.4,
         stunTimer: 0,
         knockedOut: false,
@@ -1879,8 +1879,7 @@ export class DojoScene extends Phaser.Scene {
         );
         if (nearGw) {
           r.heldWeaponId = nearGw.weaponId;
-          const rw = gameState.getWrestler(r.wrestlerId);
-          if (rw) rw.equippedWeaponId = nearGw.weaponId;
+          gameState.setWrestlerEquippedWeapon(r.wrestlerId, nearGw.weaponId);
           const def = WEAPON_CATALOG[nearGw.weaponId];
           this.showOverworldFloat(r.sprite.x, r.sprite.y - 98, `GRABBED ${def?.name.toUpperCase() ?? 'WEAPON'}!`, '#ffd447');
           nearGw.container.destroy();
@@ -1936,7 +1935,10 @@ export class DojoScene extends Phaser.Scene {
           r.sprite.setFrame(3);
           const wpn = r.heldWeaponId ? WEAPON_CATALOG[r.heldWeaponId] : null;
           const dmg = wpn ? 16 + wpn.brutality * 2 : 12;
-          if (wpn) r.heldWeaponId = null;
+          if (wpn) {
+            r.heldWeaponId = null;
+            gameState.setWrestlerEquippedWeapon(r.wrestlerId, null);
+          }
           this.playerHp = Math.max(0, this.playerHp - dmg);
           sound.playSfx('sfx_hit');
           this.cameras.main.shake(100, 0.007);
@@ -1968,7 +1970,10 @@ export class DojoScene extends Phaser.Scene {
           r.sprite.setFrame(3);
           const wpn = r.heldWeaponId ? WEAPON_CATALOG[r.heldWeaponId] : null;
           const dmg = wpn ? 22 + wpn.brutality * 3 : r.isAlly ? 16 : 12;
-          if (wpn) r.heldWeaponId = null;
+          if (wpn) {
+            r.heldWeaponId = null;
+            gameState.setWrestlerEquippedWeapon(r.wrestlerId, null);
+          }
           this.applyOverworldDamageToEntity(
             combatTargetEntity,
             dmg,

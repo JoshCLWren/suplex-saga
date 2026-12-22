@@ -101,6 +101,22 @@ export function recordPinSaveOrDefense(
   rel.lastNote = note;
 }
 
+export function applyPinSave(
+  data: SaveData,
+  saver: { templateId: string; name: string; sta: number },
+  pinned: { templateId: string; name: string }
+): boolean {
+  if (!saver || !pinned || saver.templateId === pinned.templateId) return false;
+  saver.sta = Math.max(0, saver.sta - 15);
+  recordPinSaveOrDefense(
+    data,
+    saver.templateId,
+    pinned.templateId,
+    `${saver.name} broke up a pin to save ${pinned.name}`
+  );
+  return true;
+}
+
 export function recordOverworldAssist(
   data: SaveData,
   allyId: string,
