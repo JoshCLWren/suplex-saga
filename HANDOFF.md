@@ -1,7 +1,19 @@
 # Handoff
 
-Last updated December 23, 2026, at version 0.15.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 23, 2026, at version 0.21.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
+
+
+## December 23, evening (0.16.0 to 0.21.0)
+
+Done: brawls have no pins or referee; staff (`STAFF` in `roster.ts`, posts in `scenes/roomStaff.ts`) are the same
+men at their counters and watching their fights; doors are walked through; stables dress alike
+(`gameState.inStableGear`); `POSE.STAND` from `parts/stand.png`; shadows sit under the soles (`solesY`);
+moves play at `MOVE_TEMPO` and the near ropes fade while they do.
+
+Next, from the owner's playtests: moves still need work (issue #8 items 20, 21, 107), double teams (24),
+painted cage (58), police cap from behind (90), a gripping hand (114).
+The owner wants every open item worked through, not a partial batch.
 
 ## Where things stand
 

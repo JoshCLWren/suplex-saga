@@ -3156,6 +3156,12 @@ export class BattleScene extends Phaser.Scene {
     this.game.events.emit('battle-ui-update', snap);
   }
 
+  /** The near ropes go faint while a move plays, so they do not cut across the men doing it. */
+  private clearTheRopes(): void {
+    const ropes = this.frontRopes;
+    if (ropes) ropes.setAlpha(Phaser.Math.Linear(ropes.alpha, this.stage.playing ? 0.2 : 1, 0.15));
+  }
+
   /** Keeps each shadow on the mat under the middle of the body, however far it is lifted or turned. */
   private trackShadows(): void {
     for (const u of [...this.players, ...this.rivals]) {
@@ -3197,6 +3203,7 @@ export class BattleScene extends Phaser.Scene {
     this.stage.update(delta);
     this.stage.carryWeapons([...this.players, ...this.rivals]);
     this.trackShadows();
+    this.clearTheRopes();
     this.trackTurnArrow();
   }
 }

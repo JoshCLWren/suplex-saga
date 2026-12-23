@@ -4,6 +4,9 @@ import { WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
 import { carryAngle, heldWeapon, WEAPON_CELL, WEAPON_GRIP, weaponLook, weaponScale } from '../systems/weaponArt';
 import type { CombatUnit } from './BattleScene';
 
+/** Moves are played slower than they are keyed, so a lift and a landing can be seen. */
+const MOVE_TEMPO = 0.65;
+
 /** Painted referee, one 384px cell per pose. */
 export const REF = { STAND: 0, WALK: 1, CROUCH: 2, HAND_UP: 3, SLAP: 4, POINT: 5, WAVE: 6, RAISE: 7 } as const;
 const REF_FEET = 362 / 384;
@@ -209,7 +212,7 @@ export class MoveStage {
       s.x += (Math.floor(m.freeze / 22) % 2 ? 1 : -1) * unit * 0.02;
       return;
     }
-    m.ms = Math.min(m.end, m.ms + dtMs);
+    m.ms = Math.min(m.end, m.ms + dtMs * MOVE_TEMPO);
     const f = sampleMove(m.move.keys, m.outcome === 'block' ? Math.min(m.ms, m.contact - 1) : m.ms, m.ring);
     const ox = m.fromX + (m.toX - m.fromX) * smooth(clamp(m.ms / Math.max(1, m.contact), 0, 1));
     const floor = m.floorTo;
