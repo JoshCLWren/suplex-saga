@@ -152,7 +152,7 @@ export const CRASH_DAMAGE = { running: 0.06, diving: 0.14 } as const;
 export const TURNS_BEFORE_TAG = 2;
 
 /**
- * One round of turns. The two sides always alternate, however many men each has left, so a bigger team
+ * One pass of turns. The two sides always alternate, however many men each has left, so a bigger team
  * gets fresher men and not more turns. The shorter side's men go again.
  */
 export function alternateTurns(first: string[], second: string[]): string[] {
@@ -188,14 +188,15 @@ export type MatchStars = 1 | 2 | 3 | 4 | 5;
 export function rateMatch(m: {
   crowdHype: number;
   winnerHpRatio: number;
-  rounds: number;
+  /** How many times both sides have had a go. */
+  exchanges: number;
   differentMoves: number;
   nearFalls: number;
 }): MatchStars {
   let score = 0;
   score += Math.min(1, m.crowdHype / 100);
   score += m.winnerHpRatio <= 0.25 ? 1 : m.winnerHpRatio <= 0.5 ? 0.5 : 0;
-  score += m.rounds >= 8 ? 1 : m.rounds >= 5 ? 0.5 : 0;
+  score += m.exchanges >= 8 ? 1 : m.exchanges >= 5 ? 0.5 : 0;
   score += Math.min(1, m.differentMoves / 9);
   score += Math.min(1, m.nearFalls * 0.5);
   return Math.max(1, Math.min(5, Math.floor(score + 0.25))) as MatchStars;

@@ -2894,7 +2894,7 @@ export class UIManager {
       <div class="battle-top">
         <div class="fighter-side">${snap.players.map(renderFighter).join('')}</div>
         <div class="battle-info">
-          <span>${snap.match.isGauntlet ? `OUT ${snap.gauntletEliminations}/${snap.gauntletTotal}` : `ROUND ${snap.roundNumber}`}</span>
+          ${snap.match.isGauntlet ? `<span>OUT ${snap.gauntletEliminations}/${snap.gauntletTotal}</span>` : ''}
           <div class="bar-track" role="img" aria-label="Crowd hype ${snap.crowdHype}%"><div class="bar-fill bar-hype" style="width:${snap.crowdHype}%"></div></div>
           <small>${snap.areaMechanicStatus ?? 'CROWD'}</small>
           <button id="btn-battle-mute" class="btn-retro" aria-label="${sound.isMuted() ? 'Turn sound on' : 'Turn sound off'}">${sound.isMuted() ? '🔇' : '🔊'}</button>
@@ -2924,7 +2924,7 @@ export class UIManager {
       if (battle) battle.aimedAt = target.uid;
       // What he can do comes first; what he cannot do yet fills the later pages
       const all = battle?.getMenu(target.uid) ?? [];
-      const turnKey = `${snap.roundNumber}:${activePlayer.uid}:${target.uid}:${target.stance}`;
+      const turnKey = `${snap.exchange}:${activePlayer.uid}:${target.uid}:${target.stance}`;
       if (turnKey !== this.menuTurnKey) {
         this.menuTurnKey = turnKey;
         this.menuPage = 0;

@@ -133,7 +133,7 @@ export interface CombatUnit {
 export interface BattleUISnapshot {
   match: MatchDef;
   phase: 'intro' | 'player_menu' | 'animating' | 'ending' | 'victory' | 'defeat';
-  roundNumber: number;
+  exchange: number;
   activeUnitUid: string | null;
   players: CombatUnit[];
   rivals: CombatUnit[];
@@ -226,8 +226,8 @@ export class BattleScene extends Phaser.Scene {
   private turnQueue: string[] = [];
   private activeUnitUid: string | null = null;
   private phase: BattleUISnapshot['phase'] = 'intro';
-  private roundNumber = 1;
-  private turnsInCurrentRound = 0;
+  private exchange = 1;
+  private turnsThisExchange = 0;
   private totalTurns = 0;
   private totalOffensiveMoves = 0;
   private crowdHype = 20;
@@ -279,11 +279,11 @@ export class BattleScene extends Phaser.Scene {
     this.turnQueue = [];
     this.activeUnitUid = null;
     this.phase = 'intro';
-    this.roundNumber = 1;
+    this.exchange = 1;
     this.groceryPropsLeft = 3;
     this.bankTurnsLeft = 6;
     this.bankAlarmTriggered = false;
-    this.turnsInCurrentRound = 0;
+    this.turnsThisExchange = 0;
     this.recentMoves.clear();
     this.totalTurns = 0;
     this.totalOffensiveMoves = 0;
@@ -461,7 +461,7 @@ export class BattleScene extends Phaser.Scene {
       ? `DING! DING! 20-MAN GAUNTLET! THROW THEM OVER THE TOP ROPE!`
       : this.match.isJailbreakRiot
       ? `SIRENS BLARING!! JAILBREAK RIOT! SMASH THE GUARDS TO BUST THE CELL OPEN!`
-      : `DING! DING! ${this.match.name.toUpperCase()} — ROUND 1!`;
+      : `DING! DING! ${this.match.name.toUpperCase()}!`;
     this.emitSnapshot();
 
     // Long enough to read how the match is won; tapping the card starts it sooner
@@ -473,7 +473,7 @@ export class BattleScene extends Phaser.Scene {
     this.phase = 'animating';
     sound.playSfx('sfx_bell');
     this.emitSnapshot();
-    this.time.delayedCall(350, () => this.startRoundTurns());
+    this.time.delayedCall(350, () => this.startTurns());
   }
 
   private spawnAllUnitSprites(): void {
@@ -852,16 +852,16 @@ export class BattleScene extends Phaser.Scene {
     return this.players.find((u) => u.uid === uid) ?? this.rivals.find((u) => u.uid === uid);
   }
 
-  private startRoundTurns(): void {
+  private startTurns(): void {
     if (this.checkBattleEnd()) return;
 
-    // Random competing stable ambush on Round 2+ (much higher rate when Champion!)
+    // Random competing stable ambush once both sides have had a go (much higher rate when Champion!)
     const ambushChance = gameState.data.champion ? 0.62 : 0.28;
     if (
       !this.match.isGauntlet &&
       !this.match.isDoubleCross &&
       !this.ambushTriggered &&
-      this.roundNumber >= 2 &&
+      this.exchange >= 2 &&
       Math.random() < ambushChance
     ) {
       const inMatchIds = new Set<string>([
@@ -884,7 +884,7 @@ export class BattleScene extends Phaser.Scene {
           this.addCrowdHype(10);
           this.logText = `SECURITY BLOCKED AMBUSH! Your hired bodyguards tossed ${candidate.stableName} out of the arena! (${gameState.data.protectionMatches} left)`;
           this.emitSnapshot();
-          this.time.delayedCall(1100, () => this.startRoundTurns());
+          this.time.delayedCall(1100, () => this.startTurns());
           return;
         }
         this.triggerCompetingStableAmbush(candidate);
@@ -918,7 +918,7 @@ export class BattleScene extends Phaser.Scene {
     const victim = activePlayers[Math.floor(Math.random() * activePlayers.length)];
 
     if (!victim || !ambusherTpl) {
-      this.startRoundTurns();
+      this.startTurns();
       return;
     }
 
@@ -976,22 +976,22 @@ export class BattleScene extends Phaser.Scene {
     jog.remove();
     spr.destroy();
     this.setIdleExpression(victim);
-    this.startRoundTurns();
+    this.startTurns();
   }
 
-  private endCurrentRound(): void {
+  private everyoneHasGone(): void {
     if (this.checkBattleEnd()) return;
 
-    this.roundNumber += 1;
-    this.turnsInCurrentRound = 0;
+    this.exchange += 1;
+    this.turnsThisExchange = 0;
 
-    // Give exhausted active wrestlers a second-wind breather between rounds
-    let recoveredAny = false;
+    // A spent man gets a second wind once everybody has had a go
+    const secondWind: string[] = [];
     for (const u of [...this.players, ...this.rivals]) {
       if (!u.ko && u.activeSlot >= 0 && u.sta <= 12) {
         u.sta = Math.min(u.maxSta, u.sta + 26);
         this.setIdleExpression(u);
-        recoveredAny = true;
+        secondWind.push(u.name);
       }
     }
     this.phase = 'animating';
@@ -1008,15 +1008,16 @@ export class BattleScene extends Phaser.Scene {
         }
         this.logText = `SECURITY LOCKDOWN!! Bank alarm triggered — Rivals reinforced (+20% ATK) & +1 Wanted Heat!`;
       } else {
-        this.logText = `ROUND ${this.roundNumber} — VAULT ALARM IN ${this.bankTurnsLeft} ROUNDS! Finish fast for Speed Bonus!`;
+        this.logText = `VAULT ALARM IN ${this.bankTurnsLeft}! Finish fast for the speed bonus!`;
       }
+    } else if (secondWind.length > 0) {
+      this.logText = `${secondWind.join(' and ')} ${secondWind.length > 1 ? 'get' : 'gets'} a second wind!`;
     } else {
-      this.logText = recoveredAny
-        ? `ROUND ${this.roundNumber} BEGINS! Exhausted fighters catch a second wind!`
-        : `ROUND ${this.roundNumber} BEGINS!`;
+      this.startTurns();
+      return;
     }
     this.emitSnapshot();
-    this.time.delayedCall(520, () => this.startRoundTurns());
+    this.time.delayedCall(700, () => this.startTurns());
   }
 
   private advanceTurn(): void {
@@ -1033,7 +1034,7 @@ export class BattleScene extends Phaser.Scene {
 
       u.guarding = false;
       this.activeUnitUid = u.uid;
-      this.turnsInCurrentRound += 1;
+      this.turnsThisExchange += 1;
       u.sta = Math.min(u.maxSta, u.sta + TURN_BREATHER);
 
       if (!this.pullsHimselfTogether(u)) {
@@ -1050,8 +1051,8 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
 
-    // Everyone active has acted once -> advance cleanly to the next round!
-    this.endCurrentRound();
+    // Everyone active has acted once -> go again
+    this.everyoneHasGone();
   }
 
   private manUp(team: CombatUnit[]): CombatUnit | undefined {
@@ -1612,7 +1613,7 @@ export class BattleScene extends Phaser.Scene {
     }
     if (mult === 0) return { dmg: 0, label: eff.label, color: eff.color };
     let final = Math.max(4, softenHit(Math.round(dmg * mult * (0.94 + Math.random() * 0.12)), target.maxHp, hitCap(power)));
-    if (attacker.team === 'rival' && (this.totalTurns === 0 || (wins < 3 && this.roundNumber === 1))) {
+    if (attacker.team === 'rival' && (this.totalTurns === 0 || (wins < 3 && this.exchange === 1))) {
       final = Math.min(final, Math.max(12, Math.round(target.maxHp * 0.26)));
     }
     return { dmg: final, label: eff.label, color: eff.color };
@@ -2694,7 +2695,7 @@ export class BattleScene extends Phaser.Scene {
     return rateMatch({
       crowdHype: this.crowdHype,
       winnerHpRatio: men.reduce((n, m) => n + m.hp, 0) / Math.max(1, men.reduce((n, m) => n + m.maxHp, 0)),
-      rounds: this.roundNumber,
+      exchanges: this.exchange,
       differentMoves: this.usedMoves.size,
       nearFalls: this.nearFalls,
     });
@@ -2918,7 +2919,7 @@ export class BattleScene extends Phaser.Scene {
     const snap: BattleUISnapshot = {
       match: this.match,
       phase: this.phase,
-      roundNumber: this.roundNumber,
+      exchange: this.exchange,
       activeUnitUid: this.activeUnitUid,
       players: this.players,
       rivals: this.rivals,

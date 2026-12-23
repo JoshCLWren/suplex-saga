@@ -22,8 +22,8 @@ describe('turn order', () => {
 
 describe('match rating', () => {
   it('saves five stars for a close, long, varied, loud match', () => {
-    expect(rateMatch({ crowdHype: 100, winnerHpRatio: 0.1, rounds: 10, differentMoves: 10, nearFalls: 3 })).toBe(5);
-    expect(rateMatch({ crowdHype: 100, winnerHpRatio: 0.8, rounds: 4, differentMoves: 4, nearFalls: 0 })).toBeLessThanOrEqual(2);
-    expect(rateMatch({ crowdHype: 0, winnerHpRatio: 1, rounds: 1, differentMoves: 1, nearFalls: 0 })).toBe(1);
+    expect(rateMatch({ crowdHype: 100, winnerHpRatio: 0.1, exchanges: 10, differentMoves: 10, nearFalls: 3 })).toBe(5);
+    expect(rateMatch({ crowdHype: 100, winnerHpRatio: 0.8, exchanges: 4, differentMoves: 4, nearFalls: 0 })).toBeLessThanOrEqual(2);
+    expect(rateMatch({ crowdHype: 0, winnerHpRatio: 1, exchanges: 1, differentMoves: 1, nearFalls: 0 })).toBe(1);
   });
 });
