@@ -39,7 +39,7 @@ Generate 64 distinct male wrestlers with names, builds, heights, faces, hair, fa
 *Log 35, 51, 129, 137, 157, 173, 213, 263*
 
 - Everyone roams. A meeting can turn into an offer based on cash, a real item, an impressive performance or a promise of revenge. Show the terms. An unavailable gift fails without changing membership or inventory. A successful gift consumes the item once.
-- A revenge pact needs a named target and a visible condition for fulfillment or failure. Breaking the promise triggers betrayal. The deadline and qualifying victories are open design choices.
+- A revenge pact needs a named target and a visible condition for fulfillment or failure. Breaking the promise triggers betrayal. **The rule is the promise itself (December 23):** do exactly what you said, within the number of matches shown when you agreed (3 or 4 today). Only a win that does the thing promised counts, so revenge means beating that man. Run out of matches and he turns on you. If it becomes impossible through no fault of yours, it is called off.
 - Choosing partners and winning together build loyalty. Shared wins unlock special moves for that pair. A neglected partner can double-cross the leader and challenge for other members. Show who is at stake before the match and update both rosters afterward.
 - Stablemates follow, pick up weapons, defend each other and join attacks. They can also fight each other. Let the player take a side, separate them or smooth things over. Show who benefited, who resents the choice and how conduct affected reputation.
 - Rival stables fight independently. Their results change rankings even when the player sits out. Rankings reveal every stable, roster, manager and the manager’s exact benefit and drawback. Use the news feed to explain changes.
@@ -114,7 +114,7 @@ Draw varied bookings as the stable grows. Preview opponents, sides, fees, stipul
 - **Rope breaks can save a pinned or trapped wrestler,** more often with stamina left. None in hardcore, cage or area matches, which also have no disqualifications.
 - **No countouts yet.** Fighting outside the ring would be its own project.
 
-*Builder's choice, not yet ruled on:* titles do not change hands on a disqualification.
+**Titles never change hands on a disqualification (December 23 ruling).** The champion keeps the belt.
 
 | Booking | Distinct rule |
 |---|---|

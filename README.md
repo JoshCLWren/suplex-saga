@@ -47,15 +47,7 @@ Open <http://127.0.0.1:8000>. Phaser loads from a CDN, so you need a network con
 - [HANDOFF.md](./HANDOFF.md) says what is in progress and what comes next.
 - [game-design.md](./game-design.md) describes the intended game.
 
-## Contributing
-
-Contributions are welcome. Before submitting a change:
-
-1. Fork the repository and create a focused feature or fix branch.
-2. Keep changes consistent with the project's established coding style.
-3. Add or update tests for gameplay behavior when applicable.
-4. Open a pull request that clearly describes the change and how to test it.
-
 ## License
 
-License information has not been provided. Add a license file and update this section before distributing the game.
+All rights reserved. This is a private project and may become a commercial game. See [LICENSE](./LICENSE).
+Third-party licenses are in [LICENSES.txt](./LICENSES.txt).
