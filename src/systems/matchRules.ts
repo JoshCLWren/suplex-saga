@@ -59,6 +59,7 @@ export function describeWinCondition(match: RuleFlags): string {
   if (rule === 'elimination') {
     return 'Beat every rival. Each pin, tap-out or disqualification removes one wrestler.';
   }
+  if (match.areaMatchType) return 'Knock him out or make him give up. No referee, no pins.';
   if (match.isSteelCage) return 'First pin, tap-out or escape over the cage wins. No disqualifications.';
   if (isNoDqMatch(match)) return 'First pin or tap-out wins. No disqualifications, no rope breaks.';
   const team = (match.activeSlots ?? 1) > 1 || (match.rivalSlots ?? 1) > 1 ? ' it for the whole team' : '';
@@ -200,4 +201,22 @@ export function rateMatch(m: {
   score += Math.min(1, m.differentMoves / 9);
   score += Math.min(1, m.nearFalls * 0.5);
   return Math.max(1, Math.min(5, Math.floor(score + 0.25))) as MatchStars;
+}
+
+// --- Fights outside the ring ---
+
+/** Brawls and street fights have no pins and no referee: they end by knockout or by a man giving up. */
+export function isBrawl(match: RuleFlags): boolean {
+  return Boolean(match.areaMatchType);
+}
+
+/** Odds a badly hurt man quits after being hit. Nobody quits with a quarter of his health left. */
+export function giveUpChance(c: Condition): number {
+  if (c.down || c.hpRatio > 0.25) return 0;
+  return clamp(0.08 + (0.25 - c.hpRatio) * 1.4 + (1 - c.staRatio) * 0.12, 0, 0.5);
+}
+
+/** A pinned man's extra go at getting a shoulder up, by struggling. Tired men have little left. */
+export function struggleChance(staRatio: number): number {
+  return clamp(0.04 + staRatio * 0.16, 0, 0.2);
 }

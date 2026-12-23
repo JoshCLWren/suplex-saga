@@ -17,7 +17,11 @@ export const MOVES: ReadonlyMap<string, MoveSpec> = new Map(
 );
 
 /** Finds a move by name. A variant such as "Master Kendo Stick" uses the move it is named after. */
+/** Old names still in saved games. */
+const RENAMED: Record<string, string> = { 'Snap Jab Combo': 'Quick Jabs' };
+
 export function findMove(name: string): MoveSpec | undefined {
+  if (RENAMED[name]) return findMove(RENAMED[name]);
   const exact = MOVES.get(moveId(name));
   if (exact) return exact;
   const n = name.toLowerCase();

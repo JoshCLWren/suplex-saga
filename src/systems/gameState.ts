@@ -2,6 +2,7 @@ import { dressedAsCop } from './paperDoll';
 import { deleteState, loadState, registerAutoSave, saveState } from '@pillowfort/web-kit/platform';
 import {
   ALL_WRESTLER_LIST,
+  STAFF,
   buildAreaMatch,
   buildGauntletMatch,
   buildRoyalMatch,
@@ -2291,31 +2292,17 @@ class GameStateManager {
     return { ok: true, cost };
   }
 
-  /** Officer Ironclad: a roster man in police blue. */
-  getCopTemplate(): WrestlerTemplate {
-    const tpl = ALL_WRESTLER_LIST[26] ?? ALL_WRESTLER_LIST[4];
-    return {
-      ...tpl,
-      spriteKey: `${tpl.spriteKey}_cop`,
-      accentColor: '#1d4ed8',
-      appearance: dressedAsCop({ ...tpl.appearance, primaryColor: '#1d4ed8', secondaryColor: '#0f172a' }),
-    };
-  }
-
   createCopWrestlerMatch(): MatchDef {
     const avgLevel = this.getAverageLevel();
-    const copA = this.getCopTemplate();
-    const second = ALL_WRESTLER_LIST[27] ?? ALL_WRESTLER_LIST[5];
-    const copB = { ...second, spriteKey: `${second.spriteKey}_cop` };
-    const buildCop = (tpl: typeof copA, titleName: string, uid: string): import('../types').RivalUnitDef => ({
+    const buildCop = (tpl: WrestlerTemplate, uid: string): import('../types').RivalUnitDef => ({
       id: uid,
-      name: titleName,
+      name: tpl.name,
       title: 'County Riot Police',
       styles: ['Powerhouse', 'Strong Style'],
       spriteKey: tpl.spriteKey,
       nativeFacing: tpl.nativeFacing,
       heightScale: tpl.heightScale,
-      appearance: dressedAsCop({ ...tpl.appearance, primaryColor: '#1d4ed8', secondaryColor: '#0f172a' }),
+      appearance: tpl.appearance,
       maxHp: Math.round(92 + avgLevel * 12),
       maxSta: 95,
       strike: Math.round(14 + avgLevel * 2.2),
@@ -2328,10 +2315,10 @@ class GameStateManager {
     const isTwoCops = avgLevel >= 2 || this.data.rosterIds.length >= 2;
     const rivals = isTwoCops
       ? [
-          buildCop(copA, 'Officer Ironclad', 'cop_ironclad'),
-          buildCop(copB, 'Sgt. Nightstick', 'cop_nightstick'),
+          buildCop(STAFF.officer, 'cop_officer'),
+          buildCop(STAFF.captain, 'cop_captain'),
         ]
-      : [buildCop(copA, 'Officer Ironclad', 'cop_ironclad')];
+      : [buildCop(STAFF.officer, 'cop_officer')];
 
     return {
       id: `cop_parole_${Date.now()}`,

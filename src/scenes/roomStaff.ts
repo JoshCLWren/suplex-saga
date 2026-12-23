@@ -1,0 +1,97 @@
+import Phaser from 'phaser';
+import { STAFF } from '../data/roster';
+import type { OverworldRoomId, WrestlerTemplate } from '../types';
+import { ensureWrestlerTexture, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
+import { addShadow } from './shadow';
+
+/** Who is on duty where, in map units, and which part of the painting stands in front of him. */
+interface Post {
+  man: WrestlerTemplate;
+  x: number;
+  y: number;
+  faceLeft?: boolean;
+  /** Outline of the furniture he is behind, in the painting's own pixels, and where its foot is on the map. */
+  furniture?: { outline: ReadonlyArray<readonly [number, number]>; baseY: number };
+}
+
+const POSTS: Partial<Record<OverworldRoomId, Post[]>> = {
+  jail: [
+    {
+      man: STAFF.officer,
+      x: 84,
+      y: 520,
+      furniture: {
+        baseY: 567,
+        outline: [
+          [202, 635], [217, 620], [243, 573], [258, 573], [288, 607], [290, 635], [312, 635], [310, 750],
+          [270, 775], [268, 840], [252, 908], [238, 908], [238, 893], [148, 893], [145, 908], [134, 908],
+          [132, 810], [125, 802],
+        ],
+      },
+    },
+    { man: STAFF.captain, x: 880, y: 500, faceLeft: true },
+  ],
+};
+
+/** A copy of part of the room painting, to draw in front of whoever stands behind it. */
+function cutOut(scene: Phaser.Scene, room: OverworldRoomId, outline: ReadonlyArray<readonly [number, number]>): string {
+  const key = `front_${room}_${outline[0][0]}_${outline[0][1]}`;
+  if (scene.textures.exists(key)) return key;
+  const art = scene.textures.get(`room_${room}`).getSourceImage() as HTMLImageElement;
+  const canvas = document.createElement('canvas');
+  canvas.width = art.width;
+  canvas.height = art.height;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.beginPath();
+    outline.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+    ctx.closePath();
+    ctx.clip();
+    ctx.drawImage(art, 0, 0);
+  }
+  scene.textures.addCanvas(key, canvas);
+  return key;
+}
+
+/** Puts the room's staff at their posts. The caller destroys what comes back when it leaves the room. */
+export function addRoomStaff(
+  scene: Phaser.Scene,
+  room: OverworldRoomId,
+  mapWidth: number,
+  mapHeight: number
+): Phaser.GameObjects.GameObject[] {
+  return (POSTS[room] ?? []).flatMap((post) => {
+    const { man } = post;
+    ensureWrestlerTexture(scene, man.spriteKey, man.appearance, undefined, true, false);
+    const scale = Phaser.Math.Clamp(0.82 * man.heightScale, 0.7, 1.02) * WRESTLER_SPRITE_UNIT;
+    const sprite = scene.add
+      .sprite(post.x, post.y, man.spriteKey, 0)
+      .setOrigin(0.5, 1)
+      .setScale(scale)
+      .setFlipX(Boolean(post.faceLeft))
+      .setDepth(post.y);
+    const name = scene.add
+      .text(post.x + (post.faceLeft ? 0 : 30), post.y - 138, man.name.toUpperCase(), {
+        fontFamily: 'ChakraPetch, sans-serif',
+        fontSize: '16px',
+        fontStyle: 'bold',
+        color: '#ffffff',
+        backgroundColor: '#1e3a8ae8',
+        padding: { x: 7, y: 3 },
+      })
+      .setOrigin(0.5)
+      .setDepth(905);
+    const made: Phaser.GameObjects.GameObject[] = [sprite, name];
+    if (!post.furniture) made.push(addShadow(scene, post.x, post.y - 4).setDisplaySize(56, 17).setDepth(post.y - 1));
+    else {
+      made.push(
+        scene.add
+          .image(0, 0, cutOut(scene, room, post.furniture.outline))
+          .setOrigin(0)
+          .setDisplaySize(mapWidth, mapHeight)
+          .setDepth(post.furniture.baseY)
+      );
+    }
+    return made;
+  });
+}
