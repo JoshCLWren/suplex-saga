@@ -1,7 +1,7 @@
 import { Thumbstick } from './thumbstick';
 import { describeWinCondition, getFinishRuleLabel } from '../systems/matchRules';
 import {
-  ALL_WRESTLER_LIST,
+  ALL_WRESTLER_LIST, STAFF,
   CLOSET_UPGRADES,
   ITEMS,
   MANAGERS,
@@ -1032,8 +1032,8 @@ export class UIManager {
         ? WRESTLER_TEMPLATES[d.jailSentence.cellmateId]?.name ?? 'your cellmate'
         : 'an inmate';
       return talkHtml({
-        who: gameState.getCopTemplate(),
-        name: 'Officer Ironclad',
+        who: STAFF.officer,
+        name: STAFF.officer.name,
         about: 'County Police',
         says: "Trying to break out, tough guy? We'll let you walk early, if you do something for us.",
         buttons: `

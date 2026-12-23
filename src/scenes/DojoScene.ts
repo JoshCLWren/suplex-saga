@@ -1,8 +1,9 @@
 import { addShadow } from './shadow';
+import { addRoomStaff } from './roomStaff';
 import Phaser from 'phaser';
 import { banter } from '../data/banter';
 import { CELL_PEN, CELL_STAND_Y, isSolid, JAIL_CELLS, ROOM_FLOORS } from '../data/rooms';
-import { ALL_WRESTLER_LIST, GROUND_WEAPONS, WEAPON_CATALOG, WRESTLER_TEMPLATES } from '../data/roster';
+import { ALL_WRESTLER_LIST, civilianName, GROUND_WEAPONS, WEAPON_CATALOG, WRESTLER_TEMPLATES } from '../data/roster';
 import { sound } from '../systems/audio';
 import { BRAWL, npcBlowDamage, recordBlow } from '../systems/brawl';
 import { ensureWrestlerTexture, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
@@ -123,6 +124,9 @@ export class DojoScene extends Phaser.Scene {
   private infightingTimer = 0;
   private beltSprite: Phaser.GameObjects.Image | null = null;
   private cellBars?: Phaser.GameObjects.Graphics;
+  private staff: Phaser.GameObjects.GameObject[] = [];
+  /** A dim copy of the room filling whatever the map and the menus leave bare. */
+  private surround?: Phaser.GameObjects.Image;
   private highlightRing!: Phaser.GameObjects.Arc;
   private nearestTarget: DojoInteractable | null = null;
   private moveTarget: { x: number; y: number } | null = null;
@@ -348,6 +352,8 @@ export class DojoScene extends Phaser.Scene {
     this.roomLayer.removeAll(true);
     this.cellBars?.destroy();
     this.cellBars = undefined;
+    this.staff.forEach((o) => o.destroy());
+    this.staff = [];
     this.signs = [];
     this.beltSprite = null;
     this.interactables = [];
@@ -390,6 +396,10 @@ export class DojoScene extends Phaser.Scene {
     this.encounterCooldown = 1.4;
 
     this.roomLayer.add(this.add.image(0, 0, `room_${room}`).setOrigin(0).setDisplaySize(WORLD_W, WORLD_H));
+    this.staff = addRoomStaff(this, room, WORLD_W, WORLD_H);
+    this.surround?.destroy();
+    this.surround = this.add.image(0, 0, `room_${room}`).setScrollFactor(0).setDepth(-10).setTint(0x4a5070);
+    this.fitSurround();
 
     if (room === 'dojo') {
       this.buildDojoRoom();
@@ -1264,11 +1274,13 @@ export class DojoScene extends Phaser.Scene {
       if (!tpl) return;
       const hasBelt = gameState.isWrestlerChampion(entry.wrestlerId);
       // A heckling fan is dressed off the street, not in trunks
-      const spriteKey = entry.isFan ? `${tpl.spriteKey}_fan` : tpl.spriteKey;
+      const civvies = entry.isFan || this.currentRoom === 'bank' || this.currentRoom === 'grocery';
+      const offDuty = civvies && !entry.isAlly;
+      const spriteKey = offDuty ? `${tpl.spriteKey}_fan` : tpl.spriteKey;
       ensureWrestlerTexture(
         this,
         spriteKey,
-        entry.isFan ? dressedAsFan(tpl.appearance) : tpl.appearance,
+        offDuty ? dressedAsFan(tpl.appearance) : tpl.appearance,
         entry.isAlly ? teamOverrideHex : undefined,
         true,
         hasBelt
@@ -1315,16 +1327,16 @@ export class DojoScene extends Phaser.Scene {
           : `${tpl.name.toUpperCase()}\nINMATE • BAIL OR RIOT`;
         bgCol = isLockedAlly ? '#b91c1ce8' : '#7c2d12e8';
       } else if (entry.isFan) {
-        labelText = `${tpl.name.toUpperCase()}\nLOUDMOUTH FAN`;
+        labelText = `${civilianName(tpl.id).toUpperCase()}\nLOUDMOUTH FAN`;
         bgCol = '#b45309e8';
       } else if (st) {
         labelText = `${tpl.name.toUpperCase()}\nRK ${rank} ${st.name}${hasBelt ? ' ★CHAMP' : ''}`;
         bgCol = '#8b1620e8';
       } else if (this.currentRoom === 'bank') {
-        labelText = `${tpl.name.toUpperCase()}\nBANK PATRON`;
+        labelText = `${civilianName(tpl.id).toUpperCase()}\nBANK PATRON`;
         bgCol = '#1e3a5fe8';
       } else if (this.currentRoom === 'grocery') {
-        labelText = `${tpl.name.toUpperCase()}\nSHOPPER`;
+        labelText = `${civilianName(tpl.id).toUpperCase()}\nSHOPPER`;
         bgCol = '#14532de8';
       }
 
@@ -1528,6 +1540,14 @@ export class DojoScene extends Phaser.Scene {
     this.triggerWrestlerAltercation(r);
   }
 
+  private fitSurround(): void {
+    const art = this.surround;
+    const cam = this.cameras.main;
+    if (!art || !cam) return;
+    const cover = Math.max(this.scale.width / art.width, this.scale.height / art.height);
+    art.setPosition(this.scale.width / 2, this.scale.height / 2).setScale(cover / cam.zoom);
+  }
+
   private updateCameraLayout(): void {
     const w = this.scale.width;
     const h = this.scale.height;
@@ -1554,6 +1574,7 @@ export class DojoScene extends Phaser.Scene {
       cam.setZoom(zoom);
       cam.centerOn(WORLD_W / 2, WORLD_H / 2 - ((ui.top + ui.bottom) / 2 - h / 2) / zoom);
     }
+    this.fitSurround();
   }
 
   getPlayerPosition(): { x: number; y: number } {

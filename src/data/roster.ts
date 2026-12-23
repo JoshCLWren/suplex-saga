@@ -702,7 +702,7 @@ const PALETTE_TINTS: Array<{ tint: number; accent: string }> = [
 
 const STRIKE_NAMES = [
   'Knife-Edge Chop', 'Spinning Backfist', 'Running Lariat', 'Enzuigiri Kick', 'Heavy Forearm',
-  'Dropkick', 'Elbow Smash', 'Big Boot', 'Superkick', 'Snap Jab Combo',
+  'Dropkick', 'Elbow Smash', 'Big Boot', 'Superkick', 'Quick Jabs',
 ];
 
 const GRAPPLE_NAMES = [
@@ -918,6 +918,30 @@ export const WRESTLER_TEMPLATES: Record<string, WrestlerTemplate> = buildAll64Wr
 export const ALL_WRESTLER_LIST: WrestlerTemplate[] = Object.values(WRESTLER_TEMPLATES).sort(
   (a, b) => a.draftNumber - b.draftNumber
 );
+
+/** A man with a job: built like a roster man, dressed for work and called by his own name. */
+function staffMan(base: WrestlerTemplate, id: string, name: string): WrestlerTemplate {
+  return {
+    ...base,
+    id,
+    name,
+    nickname: name,
+    spriteKey: `${base.spriteKey}_cop`,
+    accentColor: '#1d4ed8',
+    appearance: dressedAsCop({ ...base.appearance, primaryColor: '#1d4ed8', secondaryColor: '#0f172a' }),
+  };
+}
+
+/** The same men wherever you meet them: at their desk, in a fight or watching one. */
+export const STAFF = {
+  officer: staffMan(ALL_WRESTLER_LIST[26], 'staff_officer', 'Officer Dolan'),
+  captain: staffMan(ALL_WRESTLER_LIST[27], 'staff_captain', 'Captain Reyes'),
+};
+
+/** Ordinary people are not wrestlers and are not named like them. */
+const CIVILIAN_NAMES = ['Gary', 'Dennis', 'Vince', 'Ray', 'Kevin', 'Phil', 'Marvin', 'Todd', 'Curtis', 'Neil', 'Howard', 'Sal'] as const;
+export const civilianName = (wrestlerId: string): string =>
+  CIVILIAN_NAMES[[...wrestlerId].reduce((n, c) => n + c.charCodeAt(0), 0) % CIVILIAN_NAMES.length];
 
 export function customizeWrestlerPart(
   id: string,
@@ -1597,6 +1621,7 @@ export function buildAreaMatch(
     opts.isFanChallenge ? 'Cocky Street Fan' : opts.stable?.name ?? m.titlePrefix
   );
   if (opts.isFanChallenge) {
+    rival.name = civilianName(tpl.id);
     // Quick street fight against a loudmouth fan, in the clothes he was heckling in
     rival.spriteKey = `${rival.spriteKey}_fan`;
     rival.appearance = dressedAsFan(rival.appearance);
@@ -1609,7 +1634,7 @@ export function buildAreaMatch(
     venueName: m.venueName,
     bgKey: m.bgKey,
     bgmKey: areaMatchType === 'vault_heist' ? 'bgm_boss' : 'bgm_battle',
-    name: `${m.titlePrefix}: vs ${tpl.name}`,
+    name: `${m.titlePrefix}: vs ${rival.name}`,
     format: '1v1',
     formatLabel: m.formatLabel,
     activeSlots: 1,
@@ -1644,18 +1669,10 @@ export function buildJailbreakRiotMatch(
   const playerSlots = activePlayerCount >= 2 ? 2 : 1;
   const rivalSlots = 2; // Riot Guards & Cellblock Enforcer squad!
 
-  const guardPool = ALL_WRESTLER_LIST.filter((w) => w.id !== targetId);
-  const guardA = guardPool[(17 + wanted * 3) % guardPool.length] ?? ALL_WRESTLER_LIST[10];
-  const guardB = guardPool[(29 + wanted * 5) % guardPool.length] ?? ALL_WRESTLER_LIST[14];
-
-  const unitA = templateToRivalUnit(guardA, level, 'Riot Guard Captain');
-  const unitB = templateToRivalUnit(guardB, level, 'Cellblock Enforcer');
+  const unitA = templateToRivalUnit(STAFF.captain, level, 'Riot Guard Captain');
+  const unitB = templateToRivalUnit(STAFF.officer, level, 'Cellblock Officer');
   // Scale guard toughness slightly with Wanted Heat, but keep 1v2 winnable
   const hpMult = (playerSlots === 1 ? 0.78 : 0.92) + wanted * 0.05;
-  for (const guard of [unitA, unitB]) {
-    guard.spriteKey = `${guard.spriteKey}_cop`;
-    guard.appearance = dressedAsCop(guard.appearance);
-  }
   unitA.maxHp = Math.max(70, Math.round(unitA.maxHp * hpMult));
   unitB.maxHp = Math.max(65, Math.round(unitB.maxHp * hpMult));
 
@@ -1693,11 +1710,11 @@ export function buildJailbreakRiotMatch(
 /** Free strikes rotate through these, so no two in a row look the same. */
 export const FREE_STRIKES: Record<Archetype, string[]> = {
   Powerhouse: ['Knife-Edge Chop', 'Heavy Forearm', 'Big Boot', 'Headbutt'],
-  'High-Flyer': ['Dropkick', 'Snap Jab Combo', 'Enzuigiri Kick', 'Knife-Edge Chop'],
-  Technician: ['European Uppercut', 'Knife-Edge Chop', 'Enzuigiri Kick', 'Snap Jab Combo'],
-  Showman: ['Snap Jab Combo', 'Spinning Backfist', 'Dropkick', 'Knife-Edge Chop'],
+  'High-Flyer': ['Dropkick', 'Quick Jabs', 'Enzuigiri Kick', 'Knife-Edge Chop'],
+  Technician: ['European Uppercut', 'Knife-Edge Chop', 'Enzuigiri Kick', 'Quick Jabs'],
+  Showman: ['Quick Jabs', 'Spinning Backfist', 'Dropkick', 'Knife-Edge Chop'],
   Giant: ['Big Boot', 'Knife-Edge Chop', 'Headbutt', 'Heavy Forearm'],
-  Submissionist: ['European Uppercut', 'Enzuigiri Kick', 'Knife-Edge Chop', 'Snap Jab Combo'],
-  Brawler: ['Haymaker', 'Snap Jab Combo', 'Spinning Backfist', 'Big Boot'],
-  'All-Rounder': ['Knife-Edge Chop', 'Dropkick', 'Snap Jab Combo', 'Spinning Backfist'],
+  Submissionist: ['European Uppercut', 'Enzuigiri Kick', 'Knife-Edge Chop', 'Quick Jabs'],
+  Brawler: ['Haymaker', 'Quick Jabs', 'Spinning Backfist', 'Big Boot'],
+  'All-Rounder': ['Knife-Edge Chop', 'Dropkick', 'Quick Jabs', 'Spinning Backfist'],
 };

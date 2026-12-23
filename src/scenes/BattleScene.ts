@@ -14,6 +14,9 @@ import {
   getMatchWinner,
   hitCap,
   isNoDqMatch,
+  isBrawl,
+  giveUpChance,
+  struggleChance,
   manForTurn,
   pinChance,
   pullDownChance,
@@ -45,7 +48,7 @@ import {
 } from '../systems/moveRules';
 import { banter, type BanterEvent } from '../data/banter';
 import { COMMON_MOVES, findMove, getMove, type MoveSpec, type Stance } from '../data/moves';
-import { FREE_STRIKES, ITEMS, WEAPON_CATALOG, WRESTLER_TEMPLATES } from '../data/roster';
+import { FREE_STRIKES, ITEMS, WEAPON_CATALOG, STAFF, WRESTLER_TEMPLATES } from '../data/roster';
 import { getStyleEffectiveness } from '../data/styles';
 import { sound } from '../systems/audio';
 import { ensureWrestlerTexture, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
@@ -199,8 +202,13 @@ const DRINK_TILT = 40;
 // 'man' is how tall a wrestler stands in each painting, so the top rope comes up to his chest
 /** How far down the screen the floor starts in a fight outside a ring. */
 const AREA_FLOOR_TOP = 0.62;
-/** How far down the alley painting its pavement starts. */
-const STREET_KERB = 0.69;
+/** The painting each brawl is fought in front of, and how far down it the floor starts. */
+const BRAWL_ART = {
+  street_fight: { key: 'arena_street', floor: 0.69 },
+  cellblock_brawl: { key: 'room_jail', floor: 0.47 },
+  vault_heist: { key: 'room_bank', floor: 0.4 },
+  supermarket_brawl: { key: 'room_grocery', floor: 0.5 },
+} as const;
 /** How long a turnbuckle fountain burns. */
 const PYRO_MS = 1400;
 
@@ -248,7 +256,6 @@ export class BattleScene extends Phaser.Scene {
   private brawledFor = 0;
   private ropesImage?: Phaser.GameObjects.Image;
   private frontRopes?: Phaser.GameObjects.Image;
-  private areaBackdropGraphics: Phaser.GameObjects.Graphics | null = null;
   private cageGraphics: Phaser.GameObjects.Graphics | null = null;
   private players: CombatUnit[] = [];
   private rivals: CombatUnit[] = [];
@@ -285,7 +292,10 @@ export class BattleScene extends Phaser.Scene {
   private ringBox = { left: 0, right: 0, top: 0, bottom: 0 };
   /** What a brawl has lying about: where each lies, as a share of the floor. */
   private floorProps: { name: string; sprite: Phaser.GameObjects.Sprite; rx: number; ry: number }[] = [];
-  private lastFall: { winner?: CombatUnit; loser: CombatUnit; kind: 'pin' | 'tap' | 'dq' | 'escape' | 'throw' } | null = null;
+  /** Outside the ring there is no referee. Whoever is in charge of the place stands by instead. */
+  private watcher?: Phaser.GameObjects.Sprite;
+  private hpAtTurnStart = new Map<string, number>();
+  private lastFall: { winner?: CombatUnit; loser: CombatUnit; kind: 'pin' | 'tap' | 'dq' | 'escape' | 'throw' | 'ko' | 'quit' } | null = null;
 
   constructor() {
     super({ key: 'BattleScene' });
@@ -328,7 +338,6 @@ export class BattleScene extends Phaser.Scene {
     this.lastFall = null;
     this.turnArrow = undefined;
     this.backArt = undefined;
-    this.areaBackdropGraphics = null;
     this.cageGraphics = null;
     gameState.activeMatchId = this.match.id;
     gameState.screen = 'battle';
@@ -342,13 +351,16 @@ export class BattleScene extends Phaser.Scene {
 
     this.stage = new MoveStage(this);
     // A dim copy fills the screen behind the ring, so the whole ring can be shown at any shape of screen
-    this.backArt = this.add.image(0, 0, this.match.bgKey).setDepth(-1).setTint(0x6a7298);
-    this.bgImage = this.add.image(0, 0, this.match.bgKey).setOrigin(0.5, 0.5).setDepth(0);
+    const artKey = this.match.areaMatchType ? BRAWL_ART[this.match.areaMatchType].key : this.match.bgKey;
+    this.backArt = this.add.image(0, 0, artKey).setDepth(-1).setTint(0x6a7298);
+    this.bgImage = this.add.image(0, 0, artKey).setOrigin(0.5, 0.5).setDepth(0);
     // The side ropes again, in front of the men on the apron and behind everyone in the ring
     this.ropesImage = !this.match.areaMatchType ? this.add.image(0, 0, `${this.match.bgKey}_ropes`).setDepth(APRON_DEPTH + 4) : undefined;
     // The near ropes pass in front of everybody in the ring. The indie ring is painted from inside them.
     const front = `${this.match.bgKey}_front`;
     this.frontRopes = !this.match.areaMatchType && this.textures.exists(front) ? this.add.image(0, 0, front).setDepth(FRONT_ROPES_DEPTH) : undefined;
+
+    this.stage.showReferee(!isBrawl(this.match));
 
     this.ringside = new Ringside(this);
     this.rivalWasHelped = false;
@@ -478,6 +490,7 @@ export class BattleScene extends Phaser.Scene {
     });
 
     this.spawnAllUnitSprites();
+    this.addWatcher();
     this.layoutArena();
     this.layFloorProps();
 
@@ -537,7 +550,7 @@ export class BattleScene extends Phaser.Scene {
       : area === 'vault_heist' ? ['Sledgehammer']
       : area === 'cellblock_brawl' ? ['Lead Pipe']
       : ['Trash Can'];
-    const spots = [[0.14, 0.78], [0.86, 0.86], [0.5, 0.96]] as const;
+    const spots = [[0.24, 0.72], [0.82, 0.8], [0.52, 0.9]] as const;
     this.floorProps = names.map((name, i) => ({
       name,
       rx: spots[i][0],
@@ -601,84 +614,25 @@ export class BattleScene extends Phaser.Scene {
     u.sprite.setFrame(u.sta / Math.max(1, u.maxSta) <= 0.28 ? 6 : 0);
   }
 
-  private drawSpecialAreaBackdrop(w: number, h: number, visibleH: number): void {
-    const painted = !this.match.areaMatchType || this.match.areaMatchType === 'street_fight';
-    this.bgImage?.setVisible(painted);
-    if (painted) {
-      this.areaBackdropGraphics?.clear();
-      if (this.match.areaMatchType) this.layoutStreet(w, visibleH);
-      return;
-    }
-    if (!this.areaBackdropGraphics) {
-      this.areaBackdropGraphics = this.add.graphics().setDepth(1);
-    }
-    const g = this.areaBackdropGraphics;
-    g.clear();
-
-    if (this.match.areaMatchType === 'cellblock_brawl') {
-      // County Jail cellblock walls & iron bars
-      g.fillStyle(0x1e2430, 1);
-      g.fillRect(0, 0, w, h);
-      if (this.match.isJailbreakRiot) {
-        // Emergency Jailbreak Riot red/blue siren lighting!
-        g.fillStyle(0xff2e44, 0.22);
-        g.fillRect(0, 0, w * 0.5, visibleH * 0.56);
-        g.fillStyle(0x2563eb, 0.22);
-        g.fillRect(w * 0.5, 0, w * 0.5, visibleH * 0.56);
-      }
-      g.fillStyle(0x2d3545, 1);
-      g.fillRect(0, visibleH * 0.56, w, h - visibleH * 0.56);
-      g.lineStyle(6, 0x64748b, 0.9);
-      for (let x = 28; x < w; x += 40) {
-        g.lineBetween(x, 0, x, visibleH * 0.56);
-      }
-      g.lineStyle(8, 0x475569, 1);
-      g.lineBetween(0, visibleH * 0.28, w, visibleH * 0.28);
-      g.lineBetween(0, visibleH * 0.56, w, visibleH * 0.56);
-    } else if (this.match.areaMatchType === 'vault_heist') {
-      // Metro Bank marble hall & giant steel/gold vault door
-      g.fillStyle(0x172540, 1);
-      g.fillRect(0, 0, w, visibleH * 0.54);
-      // Giant round vault door center
-      g.fillStyle(0x475569, 1);
-      g.fillCircle(w / 2, visibleH * 0.32, Math.min(w, visibleH) * 0.24);
-      g.lineStyle(8, 0xffd447, 1);
-      g.strokeCircle(w / 2, visibleH * 0.32, Math.min(w, visibleH) * 0.24);
-      g.lineStyle(5, 0xfbbf24, 1);
-      g.strokeCircle(w / 2, visibleH * 0.32, Math.min(w, visibleH) * 0.14);
-      // Marble floor + red carpet
-      g.fillStyle(0xcbd5e1, 1);
-      g.fillRect(0, visibleH * 0.54, w, h - visibleH * 0.54);
-      g.fillStyle(0x991b1b, 0.85);
-      g.fillRect(w * 0.22, visibleH * 0.54, w * 0.56, h - visibleH * 0.54);
-    } else if (this.match.areaMatchType === 'supermarket_brawl') {
-      // Supermarket shelves & bright tiled aisle
-      g.fillStyle(0x14532d, 1);
-      g.fillRect(0, 0, w, visibleH * 0.54);
-      const colors = [0xea580c, 0x2563eb, 0xeab308, 0xdc2626, 0x16a34a];
-      for (let sx = 24; sx < w - 24; sx += 44) {
-        g.fillStyle(colors[(sx / 44) % colors.length | 0], 1);
-        g.fillRect(sx, visibleH * 0.16, 30, 26);
-        g.fillRect(sx, visibleH * 0.28, 30, 26);
-        g.fillRect(sx, visibleH * 0.4, 30, 26);
-      }
-      g.fillStyle(0xe2e8f0, 1);
-      g.fillRect(0, visibleH * 0.54, w, h - visibleH * 0.54);
-      g.lineStyle(2, 0xcbd5e1, 0.8);
-      for (let x = 0; x < w; x += 64) {
-        g.lineBetween(x, visibleH * 0.54, x, h);
-      }
-    }
-  }
-
-  /** Fills the screen above the command panel, with the painted kerb where the mat would start. */
-  private layoutStreet(w: number, visibleH: number): void {
+  /** Brawls are fought in front of the painting of the place, its floor where the mat would start. */
+  private layoutBrawlArt(w: number, visibleH: number): void {
     const art = this.bgImage;
-    if (!art) return;
+    if (!art || !this.match.areaMatchType) return;
     const scale = Math.max(w / art.width, visibleH / art.height);
     const height = art.height * scale;
-    const top = Phaser.Math.Clamp(visibleH * AREA_FLOOR_TOP - height * STREET_KERB, visibleH - height, 0);
+    const floor = BRAWL_ART[this.match.areaMatchType].floor;
+    const top = Phaser.Math.Clamp(visibleH * AREA_FLOOR_TOP - height * floor, visibleH - height, 0);
     art.setScale(scale).setPosition(w / 2, top + height / 2);
+  }
+
+  private addWatcher(): void {
+    this.watcher = undefined;
+    if (this.match.areaMatchType !== 'cellblock_brawl') return;
+    const fighting = new Set(this.match.rivals.map((r) => r.spriteKey));
+    const man = [STAFF.officer, STAFF.captain].find((m) => !fighting.has(m.spriteKey));
+    if (!man) return;
+    ensureWrestlerTexture(this, man.spriteKey, man.appearance, undefined, true, false);
+    this.watcher = this.add.sprite(0, 0, man.spriteKey, POSE.WALK_1).setOrigin(0.5, 1).setFlipX(true).setDepth(1);
   }
 
   private layoutArena(): void {
@@ -728,7 +682,7 @@ export class BattleScene extends Phaser.Scene {
     );
     this.lastTopHudSafeY = topHudSafeY;
 
-    this.drawSpecialAreaBackdrop(w, h, visibleH);
+    this.layoutBrawlArt(w, visibleH);
     this.backArt
       ?.setVisible(!this.match.areaMatchType)
       .setPosition(w / 2, h / 2)
@@ -908,6 +862,9 @@ export class BattleScene extends Phaser.Scene {
     if (sizes.length > 0) {
       const typical = sizes.reduce((a, b) => a + b, 0) / sizes.length;
       this.stage.layoutReferee(typical);
+      this.watcher
+        ?.setScale((typical / OPAQUE_WRESTLER_PX) * WRESTLER_SPRITE_UNIT)
+        .setPosition(w * 0.9, this.ringBox.top + typical * 0.14);
       const [mx, my] = bounds.manager;
       const edge = typical * 0.24;
       this.ringside.place('player', Math.max(edge, bgLeft + bgW * mx), bgTop + bgH * my, typical);
@@ -1141,6 +1098,7 @@ export class BattleScene extends Phaser.Scene {
       if (!u || u.ko || u.activeSlot < 0) continue;
 
       u.guarding = false;
+      this.hpAtTurnStart = new Map([...this.players, ...this.rivals].map((m) => [m.uid, m.hp]));
       this.activeUnitUid = u.uid;
       this.turnsThisExchange += 1;
       u.sta = Math.min(u.maxSta, u.sta + TURN_BREATHER);
@@ -1338,7 +1296,7 @@ export class BattleScene extends Phaser.Scene {
     this.setIdleExpression(target);
     sound.playSfx('sfx_crowd_pop', { volume: 0.85 });
     this.showFloatingText(target.lieX || target.homeX, target.homeY - target.visibleHeight * 0.6, 'DOWN!', '#ffd447');
-    const next = this.match.isGauntlet ? 'THROW HIM OUT!' : 'COVER HIM!';
+    const next = this.match.isGauntlet ? 'THROW HIM OUT!' : isBrawl(this.match) ? '' : 'COVER HIM!';
     this.logText = `${target.name.toUpperCase()} IS DOWN!${target.team === 'rival' ? ` ${next}` : ''}`;
   }
 
@@ -1354,7 +1312,7 @@ export class BattleScene extends Phaser.Scene {
     winner: Side,
     loser: CombatUnit,
     finishText: string,
-    kind: 'pin' | 'tap' | 'dq' | 'throw',
+    kind: 'pin' | 'tap' | 'dq' | 'throw' | 'ko' | 'quit',
     by?: CombatUnit
   ): void {
     loser.hp = 0;
@@ -1546,7 +1504,7 @@ export class BattleScene extends Phaser.Scene {
     if (target.climbing) add('pull', 'DRAG HIM DOWN', 'Off the cage', onTop, 'hot');
     else {
       if (this.match.isGauntlet) add('throw', 'THROW HIM OUT', price(THROW_STAMINA), upTop ?? this.needs(u, THROW_STAMINA), 'hot');
-      else add('pin', 'PIN HIM', price(PIN_STAMINA), mustBeDown ?? this.needs(u, PIN_STAMINA), 'hot');
+      else if (!isBrawl(this.match)) add('pin', 'PIN HIM', price(PIN_STAMINA), mustBeDown ?? this.needs(u, PIN_STAMINA), 'hot');
       for (const m of this.knownMoves(u)) {
         add(`move:${m.id}`, m.name, price(m.rules.stamina, m.rules.momentum), this.whyNotMove(u, target, m), m.rules.momentum >= 25 ? 'hot' : 'plain');
       }
@@ -1897,8 +1855,25 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** Everybody back to his place, whole ring in view, next man's turn. */
+  /** Outside the ring a man who is flattened is finished, and a badly hurt one may give up. */
+  private settleBrawl(attacker: CombatUnit): void {
+    if (!isBrawl(this.match)) return;
+    for (const u of [...this.players, ...this.rivals]) {
+      if (u.ko || u.activeSlot < 0) continue;
+      const out = u.down;
+      const quits = !out && u.team !== attacker.team && u.hp < (this.hpAtTurnStart.get(u.uid) ?? u.hp) && Math.random() < giveUpChance(this.conditionOf(u));
+      if (!out && !quits) continue;
+      const other: Side = u.team === 'player' ? 'rival' : 'player';
+      this.recordFall(other, u, out ? `${attacker.name} knocked out ${u.name}` : `${u.name} gave up to ${attacker.name}`, out ? 'ko' : 'quit', attacker);
+      this.logText = out ? `${u.name.toUpperCase()} IS OUT COLD!!` : `${u.name.toUpperCase()} GIVES UP!!`;
+      u.sprite?.setAngle(0).setFrame(out ? POSE.FLAT : POSE.EXHAUSTED);
+      this.emitSnapshot();
+    }
+  }
+
   private finishTurn(attacker: CombatUnit): void {
     attacker.climbing = false;
+    this.settleBrawl(attacker);
     if (this.checkBattleEnd()) return;
     this.stage.focus(null);
     this.stage.refereeHome();
@@ -2138,7 +2113,9 @@ export class BattleScene extends Phaser.Scene {
     const cond = this.conditionOf(target);
     const saved = Math.random() < saveChance;
     const ropes = !saved && !how.feetOnRopes && Math.random() < ropeBreakChance(this.match, cond);
-    const three = !saved && !ropes && Math.random() < pinChance(cond, { ...how, everyoneTired });
+    let three = !saved && !ropes && Math.random() < pinChance(cond, { ...how, everyoneTired });
+    // Your man under the cover: any key or tap is him fighting to get a shoulder up
+    const struggle = mine ? undefined : this.listenForStruggle();
 
     this.logText = `${attacker.name} covers ${target.name}${how.feetOnRopes ? ' with his FEET ON THE ROPES' : ''}!`;
     this.emitSnapshot();
@@ -2157,8 +2134,14 @@ export class BattleScene extends Phaser.Scene {
     await Promise.all([cover, this.stage.refereeTo(at.x + refSide * h * 1.2, at.y + h * 0.05, REF.HAND_UP, 380, refSide > 0)]);
 
     // A fresh man gets out at one. Everybody else makes the crowd wait for it.
-    const stopsAt = three ? 3 : cond.hpRatio > 0.7 && !saved ? 1 : 2;
+    let stopsAt = three ? 3 : cond.hpRatio > 0.7 && !saved ? 1 : 2;
+    if (struggle) this.showFloatingText(at.x, at.y - h * 0.9, 'STRUGGLE! PRESS ANYTHING!', '#38d9ff');
     for (let n = 1; n <= stopsAt; n++) {
+      if (n === 3 && struggle?.tried() && Math.random() < struggleChance(target.sta / target.maxSta)) {
+        three = false;
+        stopsAt = 2;
+        break;
+      }
       this.stage.refereeShows(REF.HAND_UP);
       await this.wait(n === 3 ? 520 : 330);
       this.stage.refereeShows(REF.SLAP);
@@ -2168,6 +2151,7 @@ export class BattleScene extends Phaser.Scene {
       this.emitSnapshot();
       await this.wait(230);
     }
+    struggle?.stop();
 
     if (caught) return this.disqualify(attacker);
     if (how.feetOnRopes && mine) {
@@ -2217,6 +2201,16 @@ export class BattleScene extends Phaser.Scene {
     this.finishTurn(attacker);
   }
 
+  private listenForStruggle(): { tried: () => boolean; stop: () => void } {
+    let tried = false;
+    const note = () => void (tried = true);
+    const events = ['keydown', 'pointerdown'] as const;
+    events.forEach((e) => window.addEventListener(e, note));
+    const stop = () => events.forEach((e) => window.removeEventListener(e, note));
+    this.events.once('shutdown', stop);
+    return { tried: () => tried, stop };
+  }
+
   // --- Rivals play by the same prices and conditions ---
 
   private executeRivalTurn(rival: CombatUnit): void {
@@ -2244,11 +2238,11 @@ export class BattleScene extends Phaser.Scene {
 
     if (rival.stance !== 'top') {
       const worn = ratio(target) <= 0.45;
-      if (!inGauntlet && target.stance === 'down' && ratio(target) <= 0.4 && this.totalTurns >= 2 && Math.random() < Math.min(0.6, 0.3 + wins * 0.03)) {
+      if (!inGauntlet && !isBrawl(this.match) && target.stance === 'down' && ratio(target) <= 0.4 && this.totalTurns >= 2 && Math.random() < Math.min(0.6, 0.3 + wins * 0.03)) {
         return void this.executePin(rival, target);
       }
       if (this.totalTurns >= 5 && Math.random() < rivalCheatChance(this.match, rival.styles)) {
-        if (target.stance === 'down' && worn) return void this.executePin(rival, target, { feetOnRopes: true });
+        if (!isBrawl(this.match) && target.stance === 'down' && worn) return void this.executePin(rival, target, { feetOnRopes: true });
         if (!this.whyNotMove(rival, target, getMove('Low Blow'))) return void this.lowBlow(rival, target);
       }
       if (worn && inGauntlet && target.stance !== 'top' && rival.sta >= THROW_STAMINA && Math.random() < 0.18) {
@@ -3134,10 +3128,6 @@ export class BattleScene extends Phaser.Scene {
         this.bankTurnsLeft > 0
           ? `LOCKDOWN IN ${this.bankTurnsLeft}`
           : 'LOCKDOWN!';
-    } else if (this.match.areaMatchType === 'street_fight') {
-      areaMechanicStatus = 'STREET';
-    } else if (this.match.areaMatchType === 'cellblock_brawl') {
-      areaMechanicStatus = 'CELLBLOCK';
     }
 
     const snap: BattleUISnapshot = {

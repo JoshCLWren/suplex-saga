@@ -600,7 +600,7 @@ const add = (group: MoveGroup, r: MoveRules, names: string, make: () => MoveKey[
 };
 
 // Light shots cost a little wind and earn momentum. Heavy ones cost more and can floor him.
-add('strike', rules(4, 0, 0.85, 'up'), 'Snap Jab Combo', jabs);
+add('strike', rules(4, 0, 0.85, 'up'), 'Quick Jabs', jabs);
 add('strike', rules(5, 0, 0.95, 'up'), 'Knife-Edge Chop|Blaze Chop', chop);
 add('strike', rules(6, 0, 1, 'back'), 'Heavy Forearm|Iron Forearm', () => forearm(10));
 add('strike', rules(6, 0, 1, 'up'), 'Elbow Smash', () => forearm(18));

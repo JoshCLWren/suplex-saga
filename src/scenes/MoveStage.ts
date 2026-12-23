@@ -311,6 +311,11 @@ export class MoveStage {
 
   // --- Referee ---
 
+  /** He works matches in a ring. Outside one he is not there at all. */
+  showReferee(on: boolean): void {
+    this.referee.setVisible(on);
+  }
+
   layoutReferee(unit: number): void {
     this.refUnit = unit;
     this.referee.setScale((unit * 0.97) / REF_STANDING_PX);

@@ -4,6 +4,9 @@ import { createDefaultSave, gameState } from '../src/systems/gameState';
 import {
   climbChance,
   describeWinCondition,
+  giveUpChance,
+  isBrawl,
+  struggleChance,
   getFinishRule,
   getMatchWinner,
   isNoDqMatch,
@@ -170,5 +173,26 @@ describe('running the ropes and flying', () => {
       new Set(ALL_WRESTLER_LIST.flatMap((w) => w.moves.filter((m) => m.launch === launch).map((m) => m.name)));
     expect(names('ropes').size).toBeGreaterThanOrEqual(5);
     expect(names('top_rope').size).toBeGreaterThanOrEqual(5);
+  });
+});
+
+describe('fights outside the ring', () => {
+  const hurt = { hpRatio: 0.1, staRatio: 0.2, down: false };
+
+  it('has no pins: a brawl ends by knockout or a man giving up', () => {
+    expect(isBrawl({ areaMatchType: 'cellblock_brawl' })).toBe(true);
+    expect(isBrawl({ isSteelCage: true })).toBe(false);
+    expect(describeWinCondition({ areaMatchType: 'street_fight' })).toMatch(/give up.*no pins/i);
+  });
+
+  it('only lets a badly hurt man quit', () => {
+    expect(giveUpChance({ ...hurt, hpRatio: 0.4 })).toBe(0);
+    expect(giveUpChance(hurt)).toBeGreaterThan(0);
+    expect(giveUpChance(hurt)).toBeLessThanOrEqual(0.5);
+  });
+
+  it('gives a fresh pinned man more from struggling than a tired one', () => {
+    expect(struggleChance(1)).toBeGreaterThan(struggleChance(0.1));
+    expect(struggleChance(1)).toBeLessThanOrEqual(0.2);
   });
 });
