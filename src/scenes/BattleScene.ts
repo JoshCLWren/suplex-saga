@@ -9,6 +9,7 @@ import {
   type MatchPopularitySummary,
 } from '../systems/gameState';
 import { applyPinSave, getUnlockedTeamMoves } from '../systems/relationships';
+import { pickCompetingAmbushCandidate, type AmbushCandidate } from '../systems/worldSimulation';
 import type { InjuryKind, InventoryState, MatchDef, MoveDef, TeamMoveDef, WrestlerAppearance, WrestlingStyle } from '../types';
 
 export interface CombatUnit {
@@ -109,8 +110,8 @@ const ARENA_RING_BOUNDS: Record<
   arena_stadium: { matLeft: 0.19, matRight: 0.81, matTop: 0.71, matBottom: 0.85, topRopeY: 0.575 },
 };
 
-// Modular 128x128 wrestler frame has ~108px of opaque height from feet to crown
-const OPAQUE_WRESTLER_PX = 108;
+// Modular 128x128 wrestler frame has ~118px of opaque height from feet to crown/tall hair
+const OPAQUE_WRESTLER_PX = 118;
 
 export function getInjuryLabel(injury: InjuryKind): string {
   switch (injury) {
@@ -127,6 +128,10 @@ export function getInjuryLabel(injury: InjuryKind): string {
 
 export class BattleScene extends Phaser.Scene {
   private match!: MatchDef;
+  private hasValidMatch = false;
+  private lastVisibleH = 420;
+  private lastTopHudSafeY = 112;
+  private layoutEventHandler?: () => void;
   private bgImage!: Phaser.GameObjects.Image;
   private areaBackdropGraphics: Phaser.GameObjects.Graphics | null = null;
   private ropesGraphics: Phaser.GameObjects.Graphics | null = null;
@@ -173,6 +178,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   init(data: { match?: MatchDef }): void {
+    this.hasValidMatch = false;
     const resolved =
       data?.match ??
       gameState.pendingMatch ??
@@ -183,6 +189,7 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
     this.match = resolved;
+    this.hasValidMatch = true;
     this.players = [];
     this.rivals = [];
     this.turnQueue = [];
@@ -216,6 +223,9 @@ export class BattleScene extends Phaser.Scene {
   }
 
   create(): void {
+    if (!this.hasValidMatch || !this.match) {
+      return;
+    }
     this.cameras.main.setBackgroundColor('#090b16');
 
     // Arena Background
@@ -319,10 +329,15 @@ export class BattleScene extends Phaser.Scene {
     this.layoutArena();
 
     this.resizeHandler = () => this.layoutArena();
+    this.layoutEventHandler = () => this.layoutArena();
     this.scale.on('resize', this.resizeHandler);
+    this.game.events.on('battle-ui-layout', this.layoutEventHandler);
     this.events.once('shutdown', () => {
       if (this.resizeHandler) {
         this.scale.off('resize', this.resizeHandler);
+      }
+      if (this.layoutEventHandler) {
+        this.game.events.off('battle-ui-layout', this.layoutEventHandler);
       }
     });
 
@@ -465,14 +480,56 @@ export class BattleScene extends Phaser.Scene {
     const w = this.scale.width;
     const h = this.scale.height;
 
-    const isPortraitPhone = w < 540 && h > 600;
-    const bottomReserve =
+    const isPortraitPhone = w <= 780 && h > w;
+    const fallbackBottomReserve =
       h < 500
-        ? Math.round(Math.max(168, h * 0.41))
+        ? Math.round(Math.max(168, h * 0.42))
         : isPortraitPhone
-        ? Math.round(Math.max(304, h * 0.42))
+        ? Math.round(Math.max(305, h * 0.48))
         : Math.round(Math.max(246, h * 0.35));
-    const visibleH = Math.max(210, h - bottomReserve);
+
+    // Measure the real mounted command/status panel height so feet & pinned bodies are never covered
+    let measuredBottomReserve = 0;
+    if (typeof document !== 'undefined') {
+      const battleBottomEl = document.querySelector<HTMLElement>('.battle-bottom');
+      if (battleBottomEl) {
+        const rect = battleBottomEl.getBoundingClientRect();
+        if (rect.height > 40 && rect.top > 80 && rect.top < h) {
+          measuredBottomReserve = Math.ceil(h - rect.top);
+        }
+      }
+    }
+    const bottomReserve = Math.min(
+      Math.round(h * 0.62),
+      Math.max(fallbackBottomReserve, measuredBottomReserve > 0 ? measuredBottomReserve + 6 : 0)
+    );
+    const visibleH = Math.max(190, h - bottomReserve);
+    this.lastVisibleH = visibleH;
+
+    // Measure the real top HUD height (battle-top + battle-log) so heads never overlap the top HUD
+    const fallbackTopHudSafeY = h < 500 ? 78 : isPortraitPhone ? 124 : 112;
+    let measuredTopHudBottom = 0;
+    if (typeof document !== 'undefined') {
+      const topEl = document.querySelector<HTMLElement>('.battle-top');
+      if (topEl) {
+        const rect = topEl.getBoundingClientRect();
+        if (rect.height > 10 && rect.bottom < visibleH - 60) {
+          measuredTopHudBottom = Math.ceil(rect.bottom);
+        }
+      }
+      const logEl = document.querySelector<HTMLElement>('.battle-log');
+      if (logEl) {
+        const rect = logEl.getBoundingClientRect();
+        if (rect.height > 10 && rect.bottom < visibleH - 60) {
+          measuredTopHudBottom = Math.max(measuredTopHudBottom, Math.ceil(rect.bottom));
+        }
+      }
+    }
+    const topHudSafeY = Math.min(
+      visibleH - 96,
+      Math.max(fallbackTopHudSafeY, measuredTopHudBottom > 0 ? measuredTopHudBottom + 6 : 0)
+    );
+    this.lastTopHudSafeY = topHudSafeY;
 
     this.drawSpecialAreaBackdrop(w, h, visibleH);
 
@@ -489,7 +546,7 @@ export class BattleScene extends Phaser.Scene {
       bgW = this.bgImage.width * s;
       bgH = this.bgImage.height * s;
       const matMidNorm = (bounds.matTop + bounds.matBottom) * 0.5;
-      const desiredMatCenterY = visibleH * 0.72;
+      const desiredMatCenterY = topHudSafeY + (visibleH - topHudSafeY) * 0.76;
       let centerY = desiredMatCenterY - (matMidNorm - 0.5) * bgH;
       const minCenterY = h - bgH / 2;
       const maxCenterY = bgH / 2;
@@ -500,22 +557,35 @@ export class BattleScene extends Phaser.Scene {
       bgTop = centerY - bgH / 2;
     }
 
-    const matLeftX = this.match.areaMatchType ? w * 0.14 : bgLeft + bgW * bounds.matLeft;
-    const matRightX = this.match.areaMatchType ? w * 0.86 : bgLeft + bgW * bounds.matRight;
+    const rawMatLeftX = this.match.areaMatchType ? w * 0.14 : bgLeft + bgW * bounds.matLeft;
+    const rawMatRightX = this.match.areaMatchType ? w * 0.86 : bgLeft + bgW * bounds.matRight;
+    const minLeftX = w * 0.06;
+    const maxRightX = w * 0.94;
+    const clampedSpan = Math.max(1, maxRightX - minLeftX);
+    const matLeftX = Phaser.Math.Clamp(rawMatLeftX, minLeftX, maxRightX);
+    const matRightX = Phaser.Math.Clamp(rawMatRightX, matLeftX, maxRightX);
+    const matW = Math.min(clampedSpan, Math.max(Math.min(220, clampedSpan), matRightX - matLeftX));
+
+    // Reserve extra bottom margin above the command panel so feet AND pinned horizontal bodies stay uncovered
+    const pinBottomMargin = isPortraitPhone ? 28 : 20;
+    const maxMatBottomY = Math.max(topHudSafeY + 92, visibleH - pinBottomMargin);
     const rawMatBottomY = this.match.areaMatchType
       ? visibleH * 0.90
-      : Math.min(visibleH - 18, bgTop + bgH * bounds.matBottom);
-    const matBottomY = Math.max(175, Math.min(visibleH - 16, rawMatBottomY));
-    const rawMatTopY = this.match.areaMatchType ? visibleH * 0.60 : bgTop + bgH * bounds.matTop;
-    const matTopY = Math.min(matBottomY - 56, Math.max(120, rawMatTopY));
+      : Math.min(maxMatBottomY, bgTop + bgH * bounds.matBottom);
+    const matBottomY = Math.min(maxMatBottomY, Math.max(topHudSafeY + 92, rawMatBottomY));
+
+    const minMatH = isPortraitPhone ? 44 : 56;
+    const rawMatTopY = this.match.areaMatchType ? visibleH * 0.62 : bgTop + bgH * bounds.matTop;
+    const minMatTopY = Math.min(matBottomY - minMatH, topHudSafeY + (isPortraitPhone ? 62 : 70));
+    const matTopY = Math.min(matBottomY - minMatH, Math.max(minMatTopY, rawMatTopY));
+
     const topRopeScreenY = this.match.areaMatchType
       ? visibleH * 0.42
-      : Math.min(matTopY - 40, bgTop + bgH * bounds.topRopeY);
-    const matW = Math.max(220, matRightX - matLeftX);
-    const matH = Math.max(56, matBottomY - matTopY);
+      : Math.max(topHudSafeY + 6, Math.min(matTopY - 30, bgTop + bgH * bounds.topRopeY));
+    const matH = Math.max(minMatH, matBottomY - matTopY);
     const matMidY = (matTopY + matBottomY) * 0.5;
 
-    // Draw crisp Ring Ropes overlay at depth 18 so apron/bench partners (depth 10..15) stand visibly BEHIND the ropes!
+    // Draw crisp Ring Ropes overlay at depth 18 from clamped matLeftX / matRightX
     if (!this.ropesGraphics) {
       this.ropesGraphics = this.add.graphics().setDepth(18);
     }
@@ -528,22 +598,27 @@ export class BattleScene extends Phaser.Scene {
         topRopeScreenY + (matTopY - topRopeScreenY) * 0.86,
       ];
       const ropeColors = [0xe63946, 0xf8fafc, 0x2563eb];
+      const ropeLeft = Math.max(2, matLeftX - 4);
+      const ropeRight = Math.min(w - 2, matRightX + 4);
       ropeYs.forEach((ry, i) => {
         rg.lineStyle(4, 0x090b16, 0.85);
-        rg.lineBetween(matLeftX - 4, ry + 2, matRightX + 4, ry + 2);
+        rg.lineBetween(ropeLeft, ry + 2, ropeRight, ry + 2);
         rg.lineStyle(3, ropeColors[i], 0.96);
-        rg.lineBetween(matLeftX - 4, ry, matRightX + 4, ry);
+        rg.lineBetween(ropeLeft, ry, ropeRight, ry);
       });
-      // Left & right corner ring posts
+      // Left & right corner ring posts from clamped values
+      const leftPostX = Math.max(2, matLeftX - 10);
+      const rightPostX = Math.min(w - 14, matRightX - 2);
+      const postH = Math.max(28, matTopY - topRopeScreenY + 26);
       rg.fillStyle(0x1e293b, 1);
-      rg.fillRect(matLeftX - 10, topRopeScreenY - 12, 12, matTopY - topRopeScreenY + 26);
-      rg.fillRect(matRightX - 2, topRopeScreenY - 12, 12, matTopY - topRopeScreenY + 26);
+      rg.fillRect(leftPostX, topRopeScreenY - 12, 12, postH);
+      rg.fillRect(rightPostX, topRopeScreenY - 12, 12, postH);
       rg.fillStyle(0xffd447, 1);
-      rg.fillRect(matLeftX - 10, topRopeScreenY - 12, 12, 7);
-      rg.fillRect(matRightX - 2, topRopeScreenY - 12, 12, 7);
+      rg.fillRect(leftPostX, topRopeScreenY - 12, 12, 7);
+      rg.fillRect(rightPostX, topRopeScreenY - 12, 12, 7);
     }
 
-    // Steel Cage surround when in a Steel Cage stipulation match
+    // Steel Cage surround when in a Steel Cage stipulation match (from clamped values)
     if (this.match.isSteelCage) {
       if (!this.cageGraphics) {
         this.cageGraphics = this.add.graphics().setDepth(19);
@@ -551,11 +626,11 @@ export class BattleScene extends Phaser.Scene {
       const cg = this.cageGraphics;
       cg.clear();
       const cageTop = Math.max(54, topRopeScreenY - visibleH * 0.25);
-      const cageLeft = matLeftX - 18;
-      const cageRight = matRightX + 18;
-      const cageBottom = matBottomY + 6;
-      const cageW = cageRight - cageLeft;
-      const cageH = cageBottom - cageTop;
+      const cageLeft = Math.max(4, matLeftX - 18);
+      const cageRight = Math.min(w - 4, matRightX + 18);
+      const cageBottom = Math.min(visibleH - 4, matBottomY + 6);
+      const cageW = Math.max(40, cageRight - cageLeft);
+      const cageH = Math.max(40, cageBottom - cageTop);
 
       cg.fillStyle(0x1d2536, 0.22);
       cg.fillRect(cageLeft, cageTop, cageW, cageH);
@@ -583,21 +658,30 @@ export class BattleScene extends Phaser.Scene {
 
         if (count === 2) {
           xPos = isPlayer
-            ? matLeftX + matW * (0.16 + slot * 0.17)
-            : matRightX - matW * (0.16 + slot * 0.17);
+            ? matLeftX + matW * (0.16 + slot * 0.16)
+            : matRightX - matW * (0.16 + slot * 0.16);
           yPos = matTopY + matH * (0.20 + slot * 0.68);
         } else if (count >= 3) {
           xPos = isPlayer
-            ? matLeftX + matW * (0.12 + slot * 0.13)
-            : matRightX - matW * (0.12 + slot * 0.13);
+            ? matLeftX + matW * (0.12 + slot * 0.12)
+            : matRightX - matW * (0.12 + slot * 0.12);
           yPos = matTopY + matH * (0.12 + slot * 0.40);
         }
 
-        const topHudSafeY = h < 500 ? 78 : 112;
-        const ropeHeightPx = Math.max(64, yPos - topRopeScreenY);
-        const maxHeadroom = Math.max(92, yPos - topHudSafeY);
+        // Clamp vertical feet inside [matTopY, matBottomY]
+        yPos = Phaser.Math.Clamp(yPos, matTopY, matBottomY);
+
+        const ropeHeightPx = Math.max(54, yPos - topRopeScreenY);
+        const maxHeadroom = Math.max(60, yPos - topHudSafeY);
+        const horizBudgetScale = matW / (count >= 3 ? 275 : count === 2 ? 235 : 190);
         const desiredVisibleH = Math.min(maxHeadroom, ropeHeightPx * 1.18 * (u.heightScale ?? 1.0));
-        const unitScale = Phaser.Math.Clamp(desiredVisibleH / OPAQUE_WRESTLER_PX, 0.85, 1.95);
+        const rawScale = Math.min(desiredVisibleH / OPAQUE_WRESTLER_PX, horizBudgetScale);
+        const minScale = isPortraitPhone || h < 500 ? 0.56 : 0.78;
+        const unitScale = Phaser.Math.Clamp(rawScale, minScale, 1.95);
+
+        // Keep full sprite width strictly on-screen (opaque torso/arms span ~72px * scale)
+        const halfSpriteW = Math.ceil(36 * unitScale) + 4;
+        xPos = Phaser.Math.Clamp(xPos, halfSpriteW, Math.max(halfSpriteW, w - halfSpriteW));
 
         u.homeX = xPos;
         u.homeY = yPos;
@@ -653,19 +737,32 @@ export class BattleScene extends Phaser.Scene {
       this.roundNumber >= 2 &&
       Math.random() < ambushChance
     ) {
+      const inMatchIds = new Set<string>([
+        ...this.players.map((p) => p.templateId),
+        ...this.rivals.map((r) => r.templateId),
+      ]);
+      const candidate = pickCompetingAmbushCandidate(
+        gameState.data.rivalStables,
+        this.match.rivalStableId,
+        inMatchIds,
+        (id) => gameState.isWrestlerJailed(id)
+      );
       this.ambushTriggered = true;
-      if (gameState.consumeProtectionCharge()) {
-        // Hired Security/Bodyguards intercept and block the ambush!
-        this.phase = 'animating';
-        sound.playSfx('sfx_crowd_pop', { volume: 0.7 });
-        this.addCrowdHype(10);
-        this.logText = `SECURITY BLOCKED AMBUSH! Your hired bodyguards tossed the ambushers out of the arena! (${gameState.data.protectionMatches} left)`;
-        this.emitSnapshot();
-        this.time.delayedCall(1100, () => this.startRoundTurns());
+      // Only spend a protection charge or run the ambush if an eligible ambusher actually exists!
+      if (candidate) {
+        if (gameState.consumeProtectionCharge()) {
+          // Hired Security/Bodyguards intercept and block the ambush!
+          this.phase = 'animating';
+          sound.playSfx('sfx_crowd_pop', { volume: 0.7 });
+          this.addCrowdHype(10);
+          this.logText = `SECURITY BLOCKED AMBUSH! Your hired bodyguards tossed ${candidate.stableName} out of the arena! (${gameState.data.protectionMatches} left)`;
+          this.emitSnapshot();
+          this.time.delayedCall(1100, () => this.startRoundTurns());
+          return;
+        }
+        this.triggerCompetingStableAmbush(candidate);
         return;
       }
-      this.triggerCompetingStableAmbush();
-      return;
     }
 
     const active = [
@@ -677,22 +774,20 @@ export class BattleScene extends Phaser.Scene {
     this.advanceTurn();
   }
 
-  private triggerCompetingStableAmbush(): void {
+  private triggerCompetingStableAmbush(candidate: AmbushCandidate): void {
     this.phase = 'animating';
-    const others = gameState.data.rivalStables.filter((s) => s.id !== this.match.rivalStableId);
-    const ambusherStable = others[Math.floor(Math.random() * others.length)] ?? gameState.data.rivalStables[0];
-    const ambusherTpl = WRESTLER_TEMPLATES[ambusherStable.memberIds[0]] ?? WRESTLER_TEMPLATES.rocco;
+    const ambusherTpl = WRESTLER_TEMPLATES[candidate.wrestlerId];
     const activePlayers = this.players.filter((p) => !p.ko && p.activeSlot >= 0);
     const victim = activePlayers[Math.floor(Math.random() * activePlayers.length)];
 
-    if (!victim) {
+    if (!victim || !ambusherTpl) {
       this.startRoundTurns();
       return;
     }
 
     sound.playSfx('sfx_bell');
     sound.playSfx('sfx_crowd_pop', { volume: 0.8 });
-    this.logText = `AMBUSH!! ${ambusherStable.name} RUNS IN! ${ambusherTpl.name} blindsides ${victim.name}!`;
+    this.logText = `AMBUSH!! ${candidate.stableName} RUNS IN! ${ambusherTpl.name} blindsides ${victim.name}!`;
     this.addCrowdHype(16);
     this.emitSnapshot();
 
@@ -1032,31 +1127,46 @@ export class BattleScene extends Phaser.Scene {
     const baseDepth = Math.max(atkSpr?.depth ?? 25, tgtSpr?.depth ?? 25) + 10;
 
     if (atkSpr && tgtSpr) {
+      const w = this.scale.width;
       const slotOffsetY = target.activeSlot === 0 ? -10 : 8;
+      // When rotated +-88 deg, origin (0.5, 1) extends ~visibleHeight horizontally and ~26*scale vertically
+      const bodyLen = Math.ceil(target.visibleHeight || 84);
+      const minPinY = Math.max(this.lastTopHudSafeY + 34, 96);
+      const maxPinY = Math.max(minPinY, this.lastVisibleH - Math.ceil(24 * (target.unitScale || 1)));
+      const pinY = Phaser.Math.Clamp(target.homeY + slotOffsetY, minPinY, maxPinY);
+      const rawPinX = target.homeX + dir * Math.min(32, Math.round(w * 0.06));
+      // For dir=1 (angle +88), head extends right (+bodyLen); for dir=-1 (angle -88), head extends left (-bodyLen)
+      const pinX =
+        dir > 0
+          ? Phaser.Math.Clamp(rawPinX, 24, Math.max(24, w - bodyLen - 8))
+          : Phaser.Math.Clamp(rawPinX, bodyLen + 8, Math.max(bodyLen + 8, w - 24));
+      const atkPinX = Phaser.Math.Clamp(pinX - dir * 24, 28, Math.max(28, w - 28));
+      const atkPinY = Phaser.Math.Clamp(pinY - 10, minPinY, maxPinY);
+
       tgtSpr.setDepth(baseDepth).setFrame(5);
       atkSpr.setDepth(baseDepth + 4).setFrame(4);
-      // Grounded mat cover pose: offset target outward and attacker slightly behind so neither overlaps teammates
+      // Grounded mat cover pose: keep both pinned body and cover inside viewport & above command panel
       this.tweens.add({
         targets: tgtSpr,
-        x: target.homeX + dir * 32,
-        y: target.homeY + slotOffsetY,
+        x: pinX,
+        y: pinY,
         angle: dir * 88,
         duration: 180,
         ease: 'Quad.easeOut',
       });
       this.tweens.add({
         targets: atkSpr,
-        x: target.homeX - dir * 24,
-        y: target.homeY + slotOffsetY - 12,
+        x: atkPinX,
+        y: atkPinY,
         angle: dir * 22,
         duration: 210,
         ease: 'Quad.easeOut',
       });
       this.time.delayedCall(280, () => {
-        this.showFloatingText(target.homeX, target.homeY - 90, '1!', '#ffd447');
+        this.showFloatingText(pinX, Math.max(this.lastTopHudSafeY + 20, pinY - 70), '1!', '#ffd447');
       });
       this.time.delayedCall(600, () => {
-        this.showFloatingText(target.homeX, target.homeY - 108, '2!', '#ffd447');
+        this.showFloatingText(pinX, Math.max(this.lastTopHudSafeY + 20, pinY - 88), '2!', '#ffd447');
       });
     }
 
@@ -2888,6 +2998,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number): void {
+    if (!this.hasValidMatch || !this.match) return;
     const dt = Math.min(delta, 50) / 1000;
 
     if (this.match.venueId === 'stadium') {

@@ -83,6 +83,8 @@ export class UIManager {
   private pendingPartnerUid: string | null = null;
   private pendingWeaponUid: string | null = null;
   private pendingCheatKind: 'cheat_strike' | 'cheat_pin' | null = null;
+  private pendingExpelWarningId: string | null = null;
+  private lastBattleLayoutKey = '';
   private activeModal:
     | 'none'
     | 'draft'
@@ -245,9 +247,9 @@ export class UIManager {
 
     this.game.events.on('battle-ended', () => {
       this.battleSnap = null;
+      this.lastBattleLayoutKey = '';
       this.activeModal = 'none';
-      if (gameState.data.pendingDoubleCrossId) {
-        this.openModal('double_cross');
+      if (this.tryOpenPendingDoubleCross()) {
         return;
       }
       this.renderOverworldHUD();
@@ -902,6 +904,7 @@ export class UIManager {
       return;
     }
     this.stopAllMinigames();
+    this.pendingExpelWarningId = null;
     this.activeModal = kind;
     this.modalPayload = payload;
     this.trainResultText = '';
@@ -913,6 +916,19 @@ export class UIManager {
     this.renderOverworldHUD();
   }
 
+  private tryOpenPendingDoubleCross(): boolean {
+    if (
+      gameState.screen === 'playing' &&
+      this.activeModal === 'none' &&
+      !this.battleSnap &&
+      gameState.canTriggerPendingDoubleCross()
+    ) {
+      this.openModal('double_cross');
+      return true;
+    }
+    return false;
+  }
+
   private formatSentenceClock(secs: number): string {
     const s = Math.max(0, Math.ceil(secs));
     const m = Math.floor(s / 60);
@@ -922,6 +938,7 @@ export class UIManager {
 
   closeModal(): void {
     this.stopAllMinigames();
+    this.pendingExpelWarningId = null;
     this.activeModal = 'none';
     this.getDojoScene()?.setModalOpen(false);
     this.renderOverworldHUD();
@@ -934,11 +951,20 @@ export class UIManager {
         gameState.lastBookingError ??
         'Booking declined: no eligible opponents are available (jailed or insufficient distinct entrants)!';
       gameState.pushNews(reason);
+      // Always close any open modal (including double_cross) so the player is never trapped
+      this.stopAllMinigames();
+      this.pendingExpelWarningId = null;
+      this.activeModal = 'none';
+      this.getDojoScene()?.setModalOpen(false);
       this.renderOverworldHUD();
       return;
     }
-    this.closeModal();
+    this.stopAllMinigames();
+    this.pendingExpelWarningId = null;
+    this.activeModal = 'none';
+    this.getDojoScene()?.setModalOpen(false);
     gameState.pendingMatch = match;
+    this.lastBattleLayoutKey = '';
     this.root.innerHTML = '';
     this.game.scene.start('BattleScene', { match });
   }
@@ -971,6 +997,10 @@ export class UIManager {
       return;
     }
     if (gameState.screen !== 'playing') return;
+
+    if (this.activeModal === 'none' && this.tryOpenPendingDoubleCross()) {
+      return;
+    }
 
     if (this.activeModal !== 'none') {
       this.root.innerHTML = this.renderActiveModalHtml();
@@ -2110,6 +2140,16 @@ export class UIManager {
       const inf = this.modalPayload.infighting;
       const nameA = WRESTLER_TEMPLATES[inf.fighterAId]?.name ?? 'Wrestler A';
       const nameB = WRESTLER_TEMPLATES[inf.fighterBId]?.name ?? 'Wrestler B';
+      const warnTargetId = this.pendingExpelWarningId;
+      const warnPromises = warnTargetId ? gameState.getProtectTeammatePromisesForTarget(warnTargetId) : [];
+      const warnHtml =
+        warnTargetId && warnPromises.length > 0
+          ? `<div class="jrpg-card" style="border-color:var(--crimson);background:rgba(127,29,29,0.55);color:#ffd4d8;font-size:13px">
+               <strong>WARNING!</strong> Expelling <strong>${WRESTLER_TEMPLATES[warnTargetId]?.name ?? 'this wrestler'}</strong> will IMMEDIATELY BREAK
+               <strong>${warnPromises.map((p) => p.requesterName).join(', ')}</strong>'s Protect Teammate promise and trigger a betrayal!
+               Click the Expel button again to confirm.
+             </div>`
+          : '';
       return `
         <div class="modal-backdrop">
           <div class="jrpg-box modal-panel" style="max-width:560px;text-align:center">
@@ -2117,6 +2157,7 @@ export class UIManager {
             <div class="card-meta" style="font-size:15px;color:var(--text)">
               <strong style="color:var(--gold)">${nameA}</strong> and <strong style="color:var(--cyan)">${nameB}</strong> are throwing hands in your own crew! How do you handle it?
             </div>
+            ${warnHtml}
             <div style="display:flex;flex-direction:column;gap:7px;margin-top:6px">
               <button class="btn-retro gold" data-resolve-infight="reconcile">ATTEMPT RECONCILIATION (+18 Pair Affinity • +12 Loyalty • +10 FACE)</button>
               <button class="btn-retro" data-resolve-infight="break_up">PHYSICALLY BREAK UP FIGHT (+10 Pair Affinity • +8 Loyalty • +7 FACE)</button>
@@ -2124,8 +2165,8 @@ export class UIManager {
               <button class="btn-retro" data-resolve-infight="side_b">SIDE WITH ${nameB.toUpperCase()} (+18 ${nameB.split(' ')[0]} / -24 ${nameA.split(' ')[0]})</button>
               <button class="btn-retro primary" data-resolve-infight="let_fight">IGNORE IT (-22 Pair Affinity • -10 Loyalty • +8 HEEL)</button>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-                <button class="btn-retro primary" data-resolve-infight="expel_a">EXPEL ${nameA.split(' ')[0].toUpperCase()}</button>
-                <button class="btn-retro primary" data-resolve-infight="expel_b">EXPEL ${nameB.split(' ')[0].toUpperCase()}</button>
+                <button class="btn-retro primary" data-resolve-infight="expel_a">${warnTargetId === inf.fighterAId ? 'CONFIRM EXPEL' : 'EXPEL'} ${nameA.split(' ')[0].toUpperCase()}</button>
+                <button class="btn-retro primary" data-resolve-infight="expel_b">${warnTargetId === inf.fighterBId ? 'CONFIRM EXPEL' : 'EXPEL'} ${nameB.split(' ')[0].toUpperCase()}</button>
               </div>
             </div>
           </div>
@@ -2944,6 +2985,16 @@ export class UIManager {
           | 'expel_a'
           | 'expel_b';
         if (inf) {
+          if (choice === 'expel_a' || choice === 'expel_b') {
+            const targetId = choice === 'expel_a' ? inf.fighterAId : inf.fighterBId;
+            const protectedBy = gameState.getProtectTeammatePromisesForTarget(targetId);
+            if (protectedBy.length > 0 && this.pendingExpelWarningId !== targetId) {
+              this.pendingExpelWarningId = targetId;
+              sound.playSfx('sfx_timing_miss');
+              this.renderOverworldHUD();
+              return;
+            }
+          }
           gameState.resolveInfighting(inf.fighterAId, inf.fighterBId, choice);
           const dojo = this.getDojoScene();
           dojo?.clearInfighting();
@@ -3012,6 +3063,9 @@ export class UIManager {
           this.getDojoScene()?.rebuildDojoScouts();
           this.getDojoScene()?.celebrateEffect();
           this.closeModal();
+        } else {
+          sound.playSfx('sfx_timing_miss');
+          this.closeModal();
         }
       }
     });
@@ -3041,6 +3095,9 @@ export class UIManager {
           gameState.pushNews(`SIGNED! ${tpl?.name ?? 'Wrestler'} joined ${gameState.data.stableName} for $${cost}!`);
           this.getDojoScene()?.rebuildDojoScouts();
           this.getDojoScene()?.celebrateEffect();
+          this.closeModal();
+        } else {
+          sound.playSfx('sfx_timing_miss');
           this.closeModal();
         }
       }
@@ -3072,7 +3129,7 @@ export class UIManager {
           this.closeModal();
         } else {
           sound.playSfx('sfx_timing_miss');
-          this.renderOverworldHUD();
+          this.closeModal();
         }
       }
     });
@@ -3098,6 +3155,9 @@ export class UIManager {
           this.getDojoScene()?.rebuildDojoScouts();
           this.getDojoScene()?.celebrateEffect();
           this.closeModal();
+        } else {
+          sound.playSfx('sfx_timing_miss');
+          this.closeModal();
         }
       }
     });
@@ -3122,6 +3182,9 @@ export class UIManager {
           this.getDojoScene()?.rebuildDojoScouts();
           this.getDojoScene()?.celebrateEffect();
           this.closeModal();
+        } else {
+          sound.playSfx('sfx_timing_miss');
+          this.closeModal();
         }
       }
     });
@@ -3144,7 +3207,15 @@ export class UIManager {
       const tcId = gameState.data.pendingDoubleCrossId;
       if (tcId) {
         sound.playSfx('sfx_bell');
-        this.startCustomMatch(gameState.createDoubleCrossMatch(tcId));
+        const dcMatch = gameState.createDoubleCrossMatch(tcId);
+        if (!dcMatch && gameState.canTriggerPendingDoubleCross()) {
+          // Unexpected booking failure even while both are free: clear pending to prevent infinite reopen loop
+          gameState.data.pendingDoubleCrossId = null;
+          gameState.data.pendingBetrayalReason = null;
+        }
+        this.startCustomMatch(dcMatch);
+      } else {
+        this.closeModal();
       }
     });
   }
@@ -3832,6 +3903,18 @@ export class UIManager {
       </div>
       ${resultModal}
     `;
+
+    // Notify BattleScene if the mounted battle HUD/panel bounds changed so arena layout reserves real height
+    const bottomEl = this.root.querySelector<HTMLElement>('.battle-bottom');
+    const topEl = this.root.querySelector<HTMLElement>('.battle-top');
+    const logEl = this.root.querySelector<HTMLElement>('.battle-log');
+    const layoutKey = `${Math.round(bottomEl?.getBoundingClientRect().top ?? 0)}:${Math.round(
+      Math.max(topEl?.getBoundingClientRect().bottom ?? 0, logEl?.getBoundingClientRect().bottom ?? 0)
+    )}`;
+    if (layoutKey !== this.lastBattleLayoutKey) {
+      this.lastBattleLayoutKey = layoutKey;
+      this.game.events.emit('battle-ui-layout');
+    }
 
     const firstCmd = this.root.querySelector<HTMLButtonElement>('.cmd-btn:not(:disabled)');
     firstCmd?.classList.add('selected');

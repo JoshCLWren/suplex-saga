@@ -35,6 +35,7 @@ const CHART: Record<WrestlingStyle, Partial<Record<WrestlingStyle, number>>> = {
   'Strong Style': {
     Giant: 2,
     Powerhouse: 2,
+    Submission: 2,
     'Dirty Heel': 2,
     'High Flyer': 0.5,
     Technician: 0.5,
@@ -50,7 +51,7 @@ const CHART: Record<WrestlingStyle, Partial<Record<WrestlingStyle, number>>> = {
   Technician: {
     'Strong Style': 2,
     Hardcore: 2,
-    'Dirty Heel': 0.5,
+    'Dirty Heel': 0,
     Powerhouse: 0.5,
   },
   Submission: {
@@ -66,7 +67,6 @@ const CHART: Record<WrestlingStyle, Partial<Record<WrestlingStyle, number>>> = {
     Jobber: 2,
     'High Flyer': 0,
     Submission: 0.5,
-    Giant: 0.5,
   },
   Powerhouse: {
     Giant: 2,

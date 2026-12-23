@@ -1804,6 +1804,8 @@ export class DojoScene extends Phaser.Scene {
         this.jailHudTick = 0;
         this.game.events.emit('dojo-hud-refresh');
       }
+    } else if (gameState.data.pendingDoubleCrossId && gameState.canTriggerPendingDoubleCross()) {
+      this.game.events.emit('dojo-hud-refresh');
     }
     if (this.encounterCooldown > 0) {
       this.encounterCooldown = Math.max(0, this.encounterCooldown - dt);

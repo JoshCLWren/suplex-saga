@@ -675,48 +675,48 @@ function getBuildProportions(build: BodyBuild): HumanProportions {
       return {
         chestW: 12.5,
         waistW: 8.5,
-        torsoH: 15,
-        headRx: 5.7,
-        headRy: 6.4,
+        torsoH: 14.2,
+        headRx: 7.4,
+        headRy: 8.2,
         shoulderR: 2.9,
         upperArmR: 2.1,
         forearmR: 1.8,
         armLen: 12.5,
         thighR: 2.7,
         calfR: 2.1,
-        legLen: 18,
+        legLen: 17.2,
         footLen: 5.5,
       };
     case 'heavyweight':
       return {
         chestW: 17.0,
         waistW: 13.0,
-        torsoH: 16.5,
-        headRx: 6.2,
-        headRy: 6.7,
+        torsoH: 15.5,
+        headRx: 8.0,
+        headRy: 8.7,
         shoulderR: 3.9,
         upperArmR: 3.0,
         forearmR: 2.5,
         armLen: 13.5,
         thighR: 3.6,
         calfR: 2.8,
-        legLen: 17.5,
+        legLen: 16.8,
         footLen: 6.2,
       };
     case 'giant':
       return {
         chestW: 19.0,
         waistW: 14.5,
-        torsoH: 18.0,
-        headRx: 6.4,
-        headRy: 6.9,
+        torsoH: 16.0,
+        headRx: 8.3,
+        headRy: 8.9,
         shoulderR: 4.3,
         upperArmR: 3.4,
         forearmR: 2.8,
         armLen: 15.0,
         thighR: 3.9,
         calfR: 3.1,
-        legLen: 19.0,
+        legLen: 17.4,
         footLen: 6.6,
       };
     default:
@@ -724,16 +724,16 @@ function getBuildProportions(build: BodyBuild): HumanProportions {
       return {
         chestW: 14.8,
         waistW: 10.5,
-        torsoH: 15.8,
-        headRx: 6.0,
-        headRy: 6.6,
+        torsoH: 14.8,
+        headRx: 7.8,
+        headRy: 8.5,
         shoulderR: 3.4,
         upperArmR: 2.5,
         forearmR: 2.1,
         armLen: 13.0,
         thighR: 3.1,
         calfR: 2.4,
-        legLen: 18.0,
+        legLen: 17.2,
         footLen: 5.8,
       };
   }
@@ -977,7 +977,7 @@ export function drawWrestlerFrame(
   const shoulderCenterX = hipX + torsoLean;
   const shoulderY = hipY - dim.torsoH;
   const headCx = shoulderCenterX + headDx;
-  const headCy = shoulderY - dim.headRy - 2.2 + headDy;
+  const headCy = shoulderY - dim.headRy - 1.0 + headDy;
 
   const isBareChest =
     app.torsoStyle === 'trunks_bare' ||
@@ -1344,15 +1344,15 @@ export function drawWrestlerFrame(
     g.px(hipX, hipY - 3.2, COL_GOLD_HI);
   }
 
-  // --- 6. NECK & CLEAN, WELL-PROPORTIONED 16-BIT HEAD ---
-  // Muscular neck cylinder
+  // --- 6. NECK & EXPRESSIVE, LARGER 16-BIT HEAD ---
+  // Muscular neck cylinder scaled to the larger head
   g.taperedSpan(
     headCx - 0.5,
     headCy + dim.headRy - 2.6,
-    4.6,
+    Math.round(dim.headRx * 0.72),
     shoulderCenterX,
-    shoulderY + 1.5,
-    5.4,
+    shoulderY + 1.8,
+    Math.round(dim.headRx * 0.88),
     skin,
     0,
     true
@@ -1363,257 +1363,405 @@ export function drawWrestlerFrame(
 
   // Back ear (left side of 3/4 head)
   if (!isMasked) {
-    g.shadedEllipse(headCx - dim.headRx - 0.1, headCy + 0.4, 1.3, 1.9, skin, false);
+    g.shadedEllipse(headCx - dim.headRx + 0.1, headCy + 0.7, 1.5, 2.3, skin, false);
+    g.px(headCx - dim.headRx + 0.3, headCy + 0.8, skin.dark);
   }
 
-  // Clean rounded human head + chin (well-proportioned, un-squished 16-bit silhouette)
-  g.shadedEllipse(headCx, headCy - 0.6, dim.headRx, dim.headRy * 0.84, headRamp, false);
-  g.taperedSpan(
-    headCx + 0.2,
-    headCy - 0.2,
-    dim.headRx * 1.85,
-    headCx + 0.7,
-    headCy + dim.headRy - 0.4,
-    dim.headRx * 1.18,
-    headRamp,
-    0.35,
-    false
-  );
-
-  // Clean, spacious 3/4 facial landmarks
-  const faceX = headCx + 1.0;
-  const eyeY = Math.round(headCy - 0.9);
-  const leftEyeX = Math.round(faceX - 2.4);
-  const rightEyeX = Math.round(faceX + 2.1);
-  const noseX = Math.round(faceX + 0.4);
-  const noseY = Math.round(headCy + 1.1);
-  const mouthY = Math.round(headCy + 2.9);
-  const mouthX = Math.round(faceX + 0.2);
-
-  if (isMasked) {
-    // Clean Lucha Libre mask: bold center stripe + clear eye/mouth cutouts
-    g.rect(headCx - 0.6, headCy - dim.headRy + 0.6, 1.8, dim.headRy * 1.78, secondary.base);
-    g.rect(leftEyeX - 0.5, eyeY - 0.4, 2.6, 2.2, skin.base);
-    g.rect(rightEyeX - 0.5, eyeY - 0.4, 2.6, 2.2, skin.base);
-    g.rect(mouthX - 1.5, mouthY - 0.6, 3.6, 2.2, skin.base);
-  } else {
-    // Single crisp 1-pixel nose shadow (clean, uncluttered 16-bit read)
-    g.px(noseX, noseY, skin.dark);
-  }
-
-  // --- CLEAN 16-BIT FACIAL EXPRESSIONS ---
-  if (frame === 5) {
-    // HURT / WINCING (> < eyes + grimace + sweat drop)
-    g.px(leftEyeX, eyeY, COL_EYE_DARK);
-    g.px(leftEyeX + 1, eyeY + 1, COL_EYE_DARK);
-    g.px(leftEyeX, eyeY + 2, COL_EYE_DARK);
-    g.px(rightEyeX + 1, eyeY, COL_EYE_DARK);
-    g.px(rightEyeX, eyeY + 1, COL_EYE_DARK);
-    g.px(rightEyeX + 1, eyeY + 2, COL_EYE_DARK);
-    g.rect(mouthX - 1.2, mouthY - 0.3, 3.2, 1.8, COL_EYE_DARK);
-    g.line(mouthX - 0.8, mouthY + 0.2, mouthX + 1.2, mouthY + 0.2, COL_WHITE);
-    g.px(headCx - dim.headRx - 2, headCy - 3, COL_SWEAT);
-    g.px(headCx - dim.headRx - 2, headCy - 2, COL_SWEAT_HI);
-  } else if (frame === 6) {
-    // EXHAUSTED (half-closed eyes + small panting mouth + sweat)
-    g.line(leftEyeX, eyeY + 1, leftEyeX + 1.4, eyeY + 1, COL_EYE_DARK);
-    g.line(rightEyeX, eyeY + 1, rightEyeX + 1.4, eyeY + 1, COL_EYE_DARK);
-    g.rect(mouthX - 0.6, mouthY, 2.2, 1.8, COL_MOUTH_IN);
-    g.px(headCx + dim.headRx + 1, headCy - 2, COL_SWEAT);
-    g.px(headCx + dim.headRx + 1, headCy - 1, COL_SWEAT_HI);
-  } else if (frame === 3 || frame === 4) {
-    // FIERCE / SHOUTING (clean bold eyes + angled brows + roaring mouth)
-    g.px(leftEyeX, eyeY, COL_EYE_DARK);
-    g.px(leftEyeX, eyeY + 1, COL_EYE_DARK);
-    g.px(leftEyeX + 1, eyeY, COL_WHITE);
-    g.px(rightEyeX, eyeY, COL_EYE_DARK);
-    g.px(rightEyeX, eyeY + 1, COL_EYE_DARK);
-    g.px(rightEyeX + 1, eyeY, COL_WHITE);
-
-    g.line(leftEyeX - 0.5, eyeY - 2, leftEyeX + 1.2, eyeY - 1.2, hair.deep);
-    g.line(rightEyeX - 0.2, eyeY - 1.2, rightEyeX + 1.5, eyeY - 2, hair.deep);
-
-    g.rect(mouthX - 1.2, mouthY - 0.3, 3.2, 2.2, COL_MOUTH_IN);
-    g.line(mouthX - 0.8, mouthY - 0.3, mouthX + 1.2, mouthY - 0.3, COL_WHITE);
-  } else if (frame === 7) {
-    // TAUNT / BIG CONFIDENT GRIN
-    g.px(leftEyeX, eyeY, COL_EYE_DARK);
-    g.px(leftEyeX, eyeY + 1, COL_EYE_DARK);
-    g.px(rightEyeX, eyeY, COL_EYE_DARK);
-    g.px(rightEyeX, eyeY + 1, COL_EYE_DARK);
-    g.line(mouthX - 1.4, mouthY, mouthX + 1.8, mouthY, COL_WHITE);
-    g.line(mouthX - 0.8, mouthY + 1, mouthX + 1.2, mouthY + 1, COL_EYE_DARK);
-  } else {
-    // IDLE / WALK: crisp, clean, readable 16-bit eyes & mouth
-    if (app.eyeStyle === 'cool') {
-      g.line(leftEyeX, eyeY + 0.5, leftEyeX + 1.4, eyeY + 0.5, COL_EYE_DARK);
-      g.line(rightEyeX, eyeY + 0.5, rightEyeX + 1.4, eyeY + 0.5, COL_EYE_DARK);
-    } else {
-      g.px(leftEyeX, eyeY, COL_EYE_DARK);
-      g.px(leftEyeX, eyeY + 1, COL_EYE_DARK);
-      g.px(rightEyeX, eyeY, COL_EYE_DARK);
-      g.px(rightEyeX, eyeY + 1, COL_EYE_DARK);
-      if (app.eyeStyle === 'wide') {
-        g.px(leftEyeX - 1, eyeY, COL_WHITE);
-        g.px(rightEyeX - 1, eyeY, COL_WHITE);
+  // Sculpted 16-bit head + jawline with SOFT edge shading (never a dark vertical band through the face!)
+  {
+    const rx = dim.headRx;
+    const ry = dim.headRy;
+    const yStart = Math.floor(headCy - ry);
+    const yEnd = Math.ceil(headCy + ry);
+    for (let py = yStart; py <= yEnd; py++) {
+      const ny = (py - headCy) / Math.max(1, ry); // -1 (top) .. +1 (chin)
+      if (ny < -1 || ny > 1) continue;
+      // Cranium is rounded; lower half tapers smoothly into a strong pro-wrestler jaw & chin
+      let halfW: number;
+      let rowCx = headCx;
+      if (ny <= 0.15) {
+        halfW = rx * Math.sqrt(Math.max(0, 1 - ny * ny));
+      } else {
+        const jawT = (ny - 0.15) / 0.85; // 0..1 from cheek to chin
+        const jawCurve = Math.sqrt(Math.max(0, 1 - jawT * jawT * 0.82));
+        halfW = rx * (0.98 * jawCurve * (1 - jawT * 0.24));
+        rowCx = headCx + jawT * 0.6;
+      }
+      const x0 = Math.round(rowCx - halfW);
+      const x1 = Math.round(rowCx + halfW);
+      for (let px = x0; px <= x1; px++) {
+        const nx = (px - rowCx) / Math.max(1, halfW); // -1 (back/left) .. +1 (front/right)
+        let col = headRamp.base;
+        // Soft rim shadow ONLY on the back edge and very underside of chin
+        if (nx < -0.68 || ny > 0.82 || (nx < -0.52 && ny > 0.52)) {
+          col = headRamp.dark;
+        } else if (nx > 0.84 && ny > 0.35) {
+          col = headRamp.dark;
+        } else if (ny < -0.45 && nx > -0.45 && nx < 0.45) {
+          // Subtle forehead highlight
+          col = headRamp.light;
+        } else if (ny >= 0.05 && ny <= 0.35 && nx >= -0.42 && nx <= -0.15) {
+          // Soft cheekbone highlight
+          col = headRamp.light;
+        }
+        g.px(px, py, col);
       }
     }
-
-    // Simple, uncrowded brows (2px above eyes)
-    if (app.eyeStyle === 'fierce') {
-      g.line(leftEyeX - 0.5, eyeY - 2, leftEyeX + 1, eyeY - 1.2, hair.deep);
-      g.line(rightEyeX, eyeY - 1.2, rightEyeX + 1.5, eyeY - 2, hair.deep);
-    } else if (app.eyeStyle === 'determined') {
-      g.line(leftEyeX - 0.3, eyeY - 1.8, leftEyeX + 1, eyeY - 1.8, hair.dark);
-      g.line(rightEyeX - 0.3, eyeY - 1.8, rightEyeX + 1, eyeY - 1.8, hair.dark);
-    }
-
-    if (app.eyeStyle === 'scarred') {
-      g.line(leftEyeX + 0.2, eyeY - 1.6, leftEyeX - 0.4, eyeY + 2.2, COL_SCAR);
-    }
-
-    // Clean 2-3px mouth
-    g.line(mouthX - 0.8, mouthY, mouthX + 1.2, mouthY, COL_EYE_DARK);
   }
 
-  // --- CLEAN, SIMPLIFIED FACIAL HAIR ---
+  // Spacious 3/4 facial landmarks scaled to larger head
+  const faceX = headCx + 1.0;
+  const eyeY = Math.round(headCy - 0.7);
+  const browY = eyeY - 2;
+  const leftEyeX = Math.round(faceX - 3.6);
+  const rightEyeX = Math.round(faceX + 1.6);
+  const noseX = Math.round(faceX + 0.3);
+  const noseY = Math.round(headCy + 1.4);
+  const mouthX = Math.round(faceX + 0.1);
+  const mouthY = Math.round(headCy + 3.8);
+
+  if (isMasked) {
+    // Clean Lucha Libre mask: bold center stripe + roomy eye & mouth skin cutouts
+    g.rect(headCx - 0.9, headCy - dim.headRy + 0.6, 2.2, dim.headRy * 1.85, secondary.base);
+    g.rect(leftEyeX - 0.6, eyeY - 0.6, 3.6, 3.2, skin.base);
+    g.rect(rightEyeX - 0.6, eyeY - 0.6, 3.6, 3.2, skin.base);
+    g.rect(mouthX - 2.0, mouthY - 0.8, 5.2, 3.0, skin.base);
+  } else {
+    // Clear, crisp 3/4 nose (bridge highlight + underside/tip shadow)
+    g.px(noseX, noseY - 1, skin.light);
+    g.px(noseX, noseY, skin.light);
+    g.px(noseX - 1, noseY + 1, skin.dark);
+    g.px(noseX, noseY + 1, skin.dark);
+  }
+
+  // --- FACIAL HAIR (drawn BEFORE mouth so jaw-hugging beards NEVER cover the mouth!) ---
   if (!isMasked && app.facialHair !== 'clean') {
+    const chinY = Math.round(headCy + dim.headRy);
     switch (app.facialHair) {
       case 'handlebar':
-        g.line(mouthX - 1.8, mouthY - 1, mouthX + 2.2, mouthY - 1, hair.base);
-        g.px(mouthX - 2.2, mouthY, hair.dark);
-        g.px(mouthX + 2.5, mouthY, hair.dark);
+        g.line(mouthX - 2.2, mouthY - 1, mouthX + 2.6, mouthY - 1, hair.base);
+        g.line(mouthX - 2.4, mouthY, mouthX - 2.4, mouthY + 1.4, hair.dark);
+        g.line(mouthX + 2.8, mouthY, mouthX + 2.8, mouthY + 1.4, hair.dark);
         break;
-      case 'full_beard':
-        g.taperedSpan(
-          headCx + 0.6,
-          mouthY + 0.2,
-          dim.headRx * 1.55,
-          headCx + 0.8,
-          headCy + dim.headRy + 0.8,
-          dim.headRx * 1.1,
-          hair,
-          0.35,
-          false
-        );
-        if (frame === 3 || frame === 4 || frame === 7) {
-          g.line(mouthX - 0.8, mouthY + 0.2, mouthX + 1.2, mouthY + 0.2, COL_WHITE);
+      case 'full_beard': {
+        // Follows the jaw & chin with a clean opening around the mouth so expressions always read!
+        const beardTopY = eyeY + 2;
+        for (let py = beardTopY; py <= chinY; py++) {
+          const ny = (py - headCy) / Math.max(1, dim.headRy);
+          const jawT = Math.max(0, (ny - 0.15) / 0.85);
+          const jawCurve = Math.sqrt(Math.max(0, 1 - jawT * jawT * 0.82));
+          const halfW = dim.headRx * (0.98 * jawCurve * (1 - jawT * 0.24));
+          const rowCx = headCx + jawT * 0.6;
+          const x0 = Math.round(rowCx - halfW);
+          const x1 = Math.round(rowCx + halfW);
+          for (let px = x0; px <= x1; px++) {
+            const inMouthCutout =
+              px >= mouthX - 2 && px <= mouthX + 3 && py >= mouthY - 1 && py <= mouthY + 1;
+            if (inMouthCutout) continue;
+            // Sideburns / cheeks along outer jawline; full beard below mouthY + 1
+            const isCheekEdge =
+              py < mouthY + 2 && (px <= leftEyeX - 0.5 || px >= rightEyeX + 2.8);
+            const isLowerJaw = py >= mouthY + 2;
+            const isUpperLip = py === mouthY - 1 && px >= mouthX - 2 && px <= mouthX + 3;
+            if (isCheekEdge || isLowerJaw || isUpperLip) {
+              const col = px <= x0 + 1 || py >= chinY - 1 ? hair.dark : hair.base;
+              g.px(px, py, col);
+            }
+          }
         }
+        // Mustache bridge cleanly above mouthY
+        g.line(mouthX - 2, mouthY - 1, mouthX + 2.4, mouthY - 1, hair.base);
+        g.px(mouthX, chinY - 1, hair.light);
         break;
+      }
       case 'goatee':
-        g.shadedEllipse(mouthX + 0.2, mouthY + 1.6, 1.8, 1.4, hair, false);
+        // Frames the chin below the mouth and mustache above, leaving mouth visible
+        g.line(mouthX - 1.5, mouthY - 1, mouthX + 2.0, mouthY - 1, hair.base);
+        g.rect(mouthX - 1.5, mouthY + 2, 4.0, 2.2, hair.base);
+        g.line(mouthX - 1.2, mouthY + 3.8, mouthX + 1.8, mouthY + 3.8, hair.dark);
         break;
       case 'stubble':
-        g.line(headCx - 1.5, headCy + dim.headRy - 1, headCx + 2.5, headCy + dim.headRy - 1, skin.dark);
+        for (let sx = Math.round(headCx - dim.headRx + 2); sx <= Math.round(headCx + dim.headRx - 1); sx += 2) {
+          g.px(sx, chinY - 1, skin.dark);
+          if (sx < mouthX - 2 || sx > mouthX + 3) {
+            g.px(sx, mouthY + 1, skin.dark);
+          }
+        }
         break;
       case 'mutton_chops':
-        g.rect(headCx - dim.headRx + 0.8, headCy + 0.6, 1.8, 3.6, hair.base);
+        g.rect(headCx - dim.headRx + 0.8, eyeY + 1.5, 2.4, 5.2, hair.base);
+        g.line(headCx - dim.headRx + 0.8, eyeY + 1.5, headCx - dim.headRx + 0.8, eyeY + 6.5, hair.dark);
+        g.rect(headCx + dim.headRx - 1.8, eyeY + 2.5, 1.6, 3.6, hair.dark);
         break;
       case 'soul_patch':
-        g.px(mouthX + 0.2, mouthY + 1.4, hair.base);
-        g.px(mouthX + 0.2, mouthY + 2.2, hair.dark);
+        g.rect(mouthX - 0.3, mouthY + 2.0, 1.6, 1.8, hair.base);
+        g.px(mouthX, mouthY + 3.4, hair.dark);
         break;
       case 'horseshoe':
-        g.line(mouthX - 1.6, mouthY - 1, mouthX + 2.0, mouthY - 1, hair.base);
-        g.line(mouthX - 1.6, mouthY, mouthX - 1.6, mouthY + 1.8, hair.dark);
-        g.line(mouthX + 2.0, mouthY, mouthX + 2.0, mouthY + 1.8, hair.dark);
+        g.line(mouthX - 2.0, mouthY - 1, mouthX + 2.4, mouthY - 1, hair.base);
+        g.line(mouthX - 2.0, mouthY, mouthX - 2.0, mouthY + 2.6, hair.dark);
+        g.line(mouthX + 2.4, mouthY, mouthX + 2.4, mouthY + 2.6, hair.dark);
         break;
     }
   }
 
-  // --- HAIR (sculpted with 16-bit volume, shading & specular highlight) ---
+  // --- HAIR (adjusted to larger head & kept strictly inside 64x64 frame so nothing clips!) ---
+  const topY = headCy - dim.headRy;
+  const safeTop = (y: number) => Math.max(2, y);
   if (!isMasked) {
-    const topY = headCy - dim.headRy;
     switch (app.hairStyle) {
       case 'bald':
-        // Polished scalp specular highlight!
-        g.px(headCx - 1.5, topY + 1.5, skin.spec);
-        g.px(headCx - 0.5, topY + 1.2, skin.light);
+        // Polished scalp specular highlight
+        g.px(headCx - 2.0, topY + 1.8, skin.spec);
+        g.px(headCx - 0.8, topY + 1.4, skin.light);
         break;
       case 'mohawk':
-        g.taperedSpan(headCx - 0.5, topY - 4.5, 3.2, headCx + 0.2, topY + 2.2, 4.2, hair, 0.4, false);
-        g.line(headCx - 1, topY - 3.5, headCx - 0.5, topY + 1, hair.light);
+        g.taperedSpan(headCx - 0.4, safeTop(topY - 3.8), 3.6, headCx + 0.2, topY + 2.2, 4.6, hair, 0.4, false);
+        g.line(headCx - 0.8, safeTop(topY - 2.8), headCx - 0.4, topY + 1.2, hair.light);
         break;
       case 'mullet':
-        // Back flowing locks
-        g.taperedSpan(headCx - dim.headRx + 0.5, headCy - 1, 3.8, headCx - dim.headRx - 1.5, shoulderY + 4, 4.5, hair, 0.6, true);
-        // Top crown hair
-        g.shadedEllipse(headCx - 0.2, topY + 1.2, dim.headRx + 0.5, 2.6, hair, false);
+        g.taperedSpan(headCx - dim.headRx + 0.4, headCy - 1, 4.2, headCx - dim.headRx - 1.6, shoulderY + 4, 5.0, hair, 0.6, true);
+        g.shadedEllipse(headCx - 0.2, topY + 1.5, dim.headRx + 0.5, 2.7, hair, false);
         break;
       case 'spiky':
-        g.shadedEllipse(headCx, topY + 1.4, dim.headRx + 0.5, 2.4, hair, false);
-        // Sculpted anime/arcade spikes
-        g.taperedSpan(headCx - 3.5, topY - 4.0, 1.2, headCx - 2.5, topY + 1.0, 3.6, hair, 0, false);
-        g.taperedSpan(headCx + 0.2, topY - 5.2, 1.2, headCx + 0.2, topY + 1.0, 4.0, hair, 0, false);
-        g.taperedSpan(headCx + 3.8, topY - 3.6, 1.2, headCx + 2.8, topY + 1.2, 3.4, hair, 0, false);
+        g.shadedEllipse(headCx, topY + 1.6, dim.headRx + 0.4, 2.5, hair, false);
+        g.taperedSpan(headCx - 4.2, safeTop(topY - 3.4), 1.4, headCx - 2.8, topY + 1.2, 3.8, hair, 0, false);
+        g.taperedSpan(headCx + 0.2, safeTop(topY - 4.0), 1.4, headCx + 0.2, topY + 1.2, 4.2, hair, 0, false);
+        g.taperedSpan(headCx + 4.4, safeTop(topY - 3.2), 1.4, headCx + 3.2, topY + 1.4, 3.6, hair, 0, false);
         break;
-      case 'afro':
-        g.shadedEllipse(headCx - 0.4, topY + 0.4, dim.headRx + 3.0, 5.0, hair, false);
-        g.shadedEllipse(headCx - 2.2, topY - 1.2, 2.4, 2.0, hair, false);
-        g.px(headCx - 2.5, topY - 1.8, hair.light);
+      case 'afro': {
+        const afroRy = Math.min(4.4, Math.max(3.0, topY - 1.2));
+        g.shadedEllipse(headCx - 0.4, topY + 0.8, dim.headRx + 2.8, afroRy, hair, false);
+        g.shadedEllipse(headCx - 2.4, safeTop(topY - 0.6), 2.5, 2.0, hair, false);
+        g.px(headCx - 2.8, safeTop(topY - 1.2), hair.light);
         break;
+      }
       case 'slickback':
-        g.shadedEllipse(headCx - 0.8, topY + 1.0, dim.headRx + 0.8, 2.6, hair, false);
-        g.line(headCx - 3, topY + 0.4, headCx + 2, topY + 0.4, hair.light);
+        g.shadedEllipse(headCx - 0.9, topY + 1.3, dim.headRx + 0.8, 2.7, hair, false);
+        g.line(headCx - 3.5, topY + 0.6, headCx + 2.5, topY + 0.6, hair.light);
         break;
       case 'long':
-        // Flowing shoulder-length wrestler mane
-        g.taperedSpan(headCx - dim.headRx + 0.2, headCy - 1.5, 4.2, headCx - dim.headRx - 1.5, shoulderY + 6, 5.2, hair, 0.8, true);
-        g.shadedEllipse(headCx - 0.3, topY + 1.2, dim.headRx + 0.8, 2.8, hair, false);
-        g.line(headCx - 3, topY + 0.5, headCx + 2, topY + 0.5, hair.light);
+        g.taperedSpan(headCx - dim.headRx + 0.2, headCy - 1.5, 4.6, headCx - dim.headRx - 1.6, shoulderY + 6, 5.6, hair, 0.8, true);
+        g.shadedEllipse(headCx - 0.3, topY + 1.5, dim.headRx + 0.8, 2.8, hair, false);
+        g.line(headCx - 3.5, topY + 0.7, headCx + 2.5, topY + 0.7, hair.light);
         break;
       case 'buzz':
-        g.shadedEllipse(headCx - 0.2, topY + 1.4, dim.headRx - 0.1, 1.8, hair, false);
+        g.shadedEllipse(headCx - 0.2, topY + 1.6, dim.headRx - 0.1, 2.0, hair, false);
         break;
       case 'pompadour':
-        g.shadedEllipse(headCx + 1.2, topY - 0.8, dim.headRx + 1.5, 3.2, hair, false);
-        g.line(headCx - 1, topY - 2.2, headCx + 3.5, topY - 1.5, hair.light);
+        g.shadedEllipse(headCx + 1.2, safeTop(topY - 0.4), dim.headRx + 1.4, 3.1, hair, false);
+        g.line(headCx - 1.2, safeTop(topY - 1.6), headCx + 4.0, safeTop(topY - 1.0), hair.light);
         break;
       case 'flattop':
-        g.taperedSpan(headCx, topY - 2.5, dim.headRx * 2.0, headCx, topY + 1.8, dim.headRx * 1.85, hair, 0, false);
-        g.line(headCx - dim.headRx + 1, topY - 2.2, headCx + dim.headRx - 1, topY - 2.2, hair.light);
+        g.taperedSpan(headCx, safeTop(topY - 2.2), dim.headRx * 2.0, headCx, topY + 2.0, dim.headRx * 1.85, hair, 0, false);
+        g.line(headCx - dim.headRx + 1, safeTop(topY - 1.9), headCx + dim.headRx - 1, safeTop(topY - 1.9), hair.light);
         break;
       case 'cornrows':
-        g.shadedEllipse(headCx - 0.3, topY + 1.2, dim.headRx + 0.4, 2.2, hair, false);
+        g.shadedEllipse(headCx - 0.3, topY + 1.5, dim.headRx + 0.4, 2.4, hair, false);
         for (let r = 0; r < 3; r++) {
-          g.line(headCx - dim.headRx - 1.5, headCy - 2 + r * 2.2, headCx - dim.headRx + 1, headCy - 2 + r * 2.2, hair.dark);
+          g.line(headCx - dim.headRx - 1.6, headCy - 2 + r * 2.4, headCx - dim.headRx + 1.2, headCy - 2 + r * 2.4, hair.dark);
         }
         break;
       case 'manbun':
-        g.shadedEllipse(headCx - 0.2, topY + 1.3, dim.headRx + 0.3, 2.2, hair, false);
-        g.shadedEllipse(headCx - dim.headRx - 1.5, topY + 1.0, 2.4, 2.4, hair, true);
+        g.shadedEllipse(headCx - 0.2, topY + 1.5, dim.headRx + 0.3, 2.4, hair, false);
+        g.shadedEllipse(headCx - dim.headRx - 1.6, topY + 1.2, 2.5, 2.5, hair, true);
         break;
     }
   }
 
-  // --- HEADGEAR OVERLAYS ---
-  const topY = headCy - dim.headRy;
+  // --- FOREHEAD HEADGEAR (strictly ABOVE browY so eyebrows are ALWAYS visible below headbands/bandanas!) ---
+  const bandBotY = browY - 1.6;
   if (app.headgear === 'headband') {
-    g.line(headCx - dim.headRx + 0.5, eyeY - 3.0, headCx + dim.headRx - 0.5, eyeY - 3.0, primary.base);
-    g.line(headCx - dim.headRx + 0.5, eyeY - 2.2, headCx + dim.headRx - 0.5, eyeY - 2.2, primary.light);
+    g.line(headCx - dim.headRx + 0.6, bandBotY - 1.0, headCx + dim.headRx - 0.6, bandBotY - 1.0, primary.base);
+    g.line(headCx - dim.headRx + 0.6, bandBotY, headCx + dim.headRx - 0.6, bandBotY, primary.light);
     // Flowing headband tails behind head
-    g.line(headCx - dim.headRx - 1, eyeY - 2.2, headCx - dim.headRx - 4.5, eyeY - 0.2, secondary.base);
-    g.line(headCx - dim.headRx - 1, eyeY - 1.2, headCx - dim.headRx - 3.8, eyeY + 1.4, primary.dark);
+    g.line(headCx - dim.headRx - 0.8, bandBotY, headCx - dim.headRx - 4.6, bandBotY + 2.0, secondary.base);
+    g.line(headCx - dim.headRx - 0.8, bandBotY + 1.0, headCx - dim.headRx - 3.8, bandBotY + 3.4, primary.dark);
   } else if (app.headgear === 'bandana') {
-    g.shadedEllipse(headCx - 0.2, topY + 1.4, dim.headRx + 0.4, 2.3, primary, false);
-    g.line(headCx - dim.headRx, eyeY - 2.6, headCx + dim.headRx, eyeY - 2.6, secondary.base);
-    g.line(headCx - dim.headRx - 1, eyeY - 2.0, headCx - dim.headRx - 4.8, eyeY + 0.6, primary.dark);
-  } else if (app.headgear === 'sunglasses') {
-    g.rect(leftEyeX - 1.0, eyeY - 0.6, 3.2, 2.4, COL_EYE_DARK);
-    g.rect(rightEyeX - 0.6, eyeY - 0.6, 3.2, 2.4, COL_EYE_DARK);
-    g.line(leftEyeX + 1.8, eyeY + 0.2, rightEyeX, eyeY + 0.2, COL_EYE_DARK);
-    g.px(leftEyeX - 0.2, eyeY, COL_SWEAT);
+    const bandanaH = Math.max(2.0, (bandBotY - topY) * 0.62);
+    g.shadedEllipse(headCx - 0.2, topY + bandanaH * 0.72, dim.headRx + 0.2, bandanaH, primary, false);
+    g.line(headCx - dim.headRx + 0.5, bandBotY, headCx + dim.headRx - 0.5, bandBotY, secondary.base);
+    g.line(headCx - dim.headRx - 0.8, bandBotY + 0.4, headCx - dim.headRx - 4.8, bandBotY + 2.8, primary.dark);
+  } else if (app.headgear === 'crown') {
+    const crownBaseY = safeTop(topY - 0.2);
+    const spikeTopY = safeTop(topY - 3.6);
+    g.rect(headCx - 4.8, crownBaseY - 1.4, 9.6, 2.6, COL_GOLD);
+    g.rect(headCx - 4.8, spikeTopY + 0.6, 2.0, Math.max(1.6, crownBaseY - spikeTopY - 1.4), COL_GOLD_HI);
+    g.rect(headCx - 1.0, spikeTopY, 2.2, Math.max(2.0, crownBaseY - spikeTopY - 0.8), COL_GOLD_HI);
+    g.rect(headCx + 2.8, spikeTopY + 0.6, 2.0, Math.max(1.6, crownBaseY - spikeTopY - 1.4), COL_GOLD);
+    g.line(headCx - 4.8, crownBaseY + 1.0, headCx + 4.8, crownBaseY + 1.0, COL_GOLD_DARK);
+    g.px(headCx, crownBaseY - 0.3, COL_RUBY);
+  }
+
+  // --- EXPRESSIVE 16-BIT EYES, BROWS & MOUTHS (2x2+ eyes with white + dark pupil; 5 distinct styles & expressions!) ---
+  const browCol = app.hairColor === '#e5e1d8' ? hair.dark : hair.deep;
+
+  const drawStandardEye = (ex: number, ey: number, style: EyeStyle) => {
+    if (style === 'wide') {
+      // 3x3 large bright eye: crisp white sclera + 2x3 dark pupil + specular catchlight
+      g.rect(ex, ey - 1, 3, 3, COL_WHITE);
+      g.rect(ex + 1, ey - 1, 2, 3, COL_EYE_DARK);
+      g.px(ex + 1, ey - 1, COL_WHITE);
+    } else if (style === 'fierce') {
+      // 3x2 intense narrowed eye with sharp outer white & heavy 2x2 dark pupil
+      g.rect(ex, ey, 3, 2, COL_EYE_DARK);
+      g.px(ex, ey, COL_WHITE);
+      g.px(ex, ey + 1, COL_WHITE);
+    } else if (style === 'cool') {
+      // 3x2 relaxed half-lidded eye: dark upper lid + crisp white & dark pupil underneath
+      g.line(ex, ey, ex + 2, ey, skin.dark);
+      g.px(ex, ey + 1, COL_WHITE);
+      g.px(ex + 1, ey + 1, COL_EYE_DARK);
+      g.px(ex + 2, ey + 1, COL_EYE_DARK);
+      g.px(ex, ey + 2, COL_WHITE);
+      g.px(ex + 1, ey + 2, COL_EYE_DARK);
+    } else if (style === 'scarred') {
+      // 2x2 fierce eye (scar overlay drawn across left eye)
+      g.px(ex, ey, COL_WHITE);
+      g.px(ex, ey + 1, COL_WHITE);
+      g.px(ex + 1, ey, COL_EYE_DARK);
+      g.px(ex + 1, ey + 1, COL_EYE_DARK);
+    } else {
+      // determined: crisp 2x2 classic 16-bit RPG hero eye (visible white + dark pupil)
+      g.px(ex, ey, COL_WHITE);
+      g.px(ex, ey + 1, COL_WHITE);
+      g.px(ex + 1, ey, COL_EYE_DARK);
+      g.px(ex + 1, ey + 1, COL_EYE_DARK);
+    }
+  };
+
+  if (frame === 5) {
+    // HURT / WINCING (> < eyes + pained brows + clenched-teeth grimace + sweat drop)
+    g.px(leftEyeX, eyeY - 1, COL_EYE_DARK);
+    g.px(leftEyeX + 1, eyeY, COL_EYE_DARK);
+    g.px(leftEyeX + 2, eyeY + 1, COL_EYE_DARK);
+    g.px(leftEyeX + 1, eyeY + 2, COL_EYE_DARK);
+    g.px(leftEyeX, eyeY + 2, COL_EYE_DARK);
+
+    g.px(rightEyeX + 2, eyeY - 1, COL_EYE_DARK);
+    g.px(rightEyeX + 1, eyeY, COL_EYE_DARK);
+    g.px(rightEyeX, eyeY + 1, COL_EYE_DARK);
+    g.px(rightEyeX + 1, eyeY + 2, COL_EYE_DARK);
+    g.px(rightEyeX + 2, eyeY + 2, COL_EYE_DARK);
+
+    // Pained upturned inner brows
+    g.line(leftEyeX - 0.5, browY + 0.5, leftEyeX + 2.0, browY - 0.5, browCol);
+    g.line(rightEyeX, browY - 0.5, rightEyeX + 2.5, browY + 0.5, browCol);
+
+    // Clenched-teeth grimace
+    g.rect(mouthX - 2, mouthY - 1, 5, 3, COL_EYE_DARK);
+    g.line(mouthX - 1, mouthY, mouthX + 2, mouthY, COL_WHITE);
+    g.px(mouthX, mouthY + 1, COL_WHITE);
+    g.px(mouthX + 1, mouthY + 1, COL_WHITE);
+
+    // Sweat drop
+    g.px(headCx - dim.headRx - 1.5, headCy - 3.5, COL_SWEAT);
+    g.px(headCx - dim.headRx - 1.5, headCy - 2.5, COL_SWEAT_HI);
+  } else if (frame === 6) {
+    // EXHAUSTED (droopy half-closed tired eyes + worried brows + panting O-mouth + 2 sweat drops)
+    g.line(leftEyeX, eyeY, leftEyeX + 2, eyeY, browCol);
+    g.px(leftEyeX, eyeY + 1, COL_WHITE);
+    g.px(leftEyeX + 1, eyeY + 1, COL_EYE_DARK);
+    g.px(leftEyeX + 2, eyeY + 1, COL_EYE_DARK);
+
+    g.line(rightEyeX, eyeY, rightEyeX + 2, eyeY, browCol);
+    g.px(rightEyeX, eyeY + 1, COL_WHITE);
+    g.px(rightEyeX + 1, eyeY + 1, COL_EYE_DARK);
+    g.px(rightEyeX + 2, eyeY + 1, COL_EYE_DARK);
+
+    // Drooping tired brows
+    g.line(leftEyeX - 0.5, browY + 0.5, leftEyeX + 1.8, browY - 0.4, browCol);
+    g.line(rightEyeX + 0.2, browY - 0.4, rightEyeX + 2.5, browY + 0.5, browCol);
+
+    // Panting open O-mouth
+    g.rect(mouthX - 1, mouthY - 0.5, 3, 2.5, COL_MOUTH_IN);
+    g.line(mouthX - 1, mouthY - 0.8, mouthX + 1, mouthY - 0.8, COL_EYE_DARK);
+
+    // Two sweat drops
+    g.px(headCx + dim.headRx + 1.2, headCy - 2.5, COL_SWEAT);
+    g.px(headCx + dim.headRx + 1.2, headCy - 1.5, COL_SWEAT_HI);
+    g.px(headCx - dim.headRx + 1.2, headCy - 3.0, COL_SWEAT);
+  } else if (frame === 3 || frame === 4) {
+    // SHOUTING / FIERCE (wide intense eyes + deeply angled V-brows + wide roaring mouth with teeth)
+    g.rect(leftEyeX, eyeY, 2, 2, COL_EYE_DARK);
+    g.px(leftEyeX, eyeY, COL_WHITE);
+    g.px(leftEyeX, eyeY + 1, COL_WHITE);
+    g.px(leftEyeX + 1, eyeY, COL_EYE_DARK);
+    g.px(leftEyeX + 1, eyeY + 1, COL_EYE_DARK);
+
+    g.rect(rightEyeX, eyeY, 2, 2, COL_EYE_DARK);
+    g.px(rightEyeX, eyeY, COL_WHITE);
+    g.px(rightEyeX, eyeY + 1, COL_WHITE);
+    g.px(rightEyeX + 1, eyeY, COL_EYE_DARK);
+    g.px(rightEyeX + 1, eyeY + 1, COL_EYE_DARK);
+
+    // Aggressive V-angled shouting brows
+    g.line(leftEyeX - 0.5, browY - 0.6, leftEyeX + 2.2, browY + 0.8, browCol);
+    g.line(rightEyeX - 0.2, browY + 0.8, rightEyeX + 2.5, browY - 0.6, browCol);
+
+    // Wide roaring mouth
+    g.rect(mouthX - 2, mouthY - 0.8, 5, 3.0, COL_MOUTH_IN);
+    g.line(mouthX - 1.5, mouthY - 0.8, mouthX + 2.2, mouthY - 0.8, COL_WHITE);
+    g.line(mouthX - 1.5, mouthY + 2.0, mouthX + 2.2, mouthY + 2.0, COL_EYE_DARK);
+  } else if (frame === 7) {
+    // VICTORY / TAUNT (bright confident eyes + high raised brows + wide toothy grin!)
+    drawStandardEye(leftEyeX, eyeY, app.eyeStyle);
+    drawStandardEye(rightEyeX, eyeY, app.eyeStyle);
+    // Raised triumphant brows
+    g.line(leftEyeX - 0.4, browY - 0.4, leftEyeX + 2.0, browY - 0.8, browCol);
+    g.line(rightEyeX, browY - 0.8, rightEyeX + 2.4, browY - 0.4, browCol);
+    if (app.eyeStyle === 'scarred') {
+      g.line(leftEyeX + 0.8, eyeY - 2.0, leftEyeX - 0.4, eyeY + 2.8, COL_SCAR);
+    }
+    // Big upturned toothy victory grin!
+    g.line(mouthX - 2.2, mouthY - 0.5, mouthX - 1.4, mouthY + 0.3, COL_EYE_DARK);
+    g.line(mouthX + 2.8, mouthY - 0.5, mouthX + 2.0, mouthY + 0.3, COL_EYE_DARK);
+    g.line(mouthX - 1.4, mouthY + 0.2, mouthX + 2.2, mouthY + 0.2, COL_WHITE);
+    g.line(mouthX - 1.0, mouthY + 1.2, mouthX + 1.8, mouthY + 1.2, COL_WHITE);
+    g.line(mouthX - 1.0, mouthY + 2.0, mouthX + 1.8, mouthY + 2.0, COL_EYE_DARK);
+  } else {
+    // IDLE / WALK (distinct 5 eye styles + clear brows + confident neutral mouth)
+    drawStandardEye(leftEyeX, eyeY, app.eyeStyle);
+    drawStandardEye(rightEyeX, eyeY, app.eyeStyle);
+
+    // Distinct brows per eye style (always cleanly below headband/bandana!)
+    if (app.eyeStyle === 'fierce') {
+      g.line(leftEyeX - 0.5, browY - 0.5, leftEyeX + 2.2, browY + 0.7, browCol);
+      g.line(rightEyeX - 0.2, browY + 0.7, rightEyeX + 2.5, browY - 0.5, browCol);
+    } else if (app.eyeStyle === 'wide') {
+      g.line(leftEyeX - 0.2, browY - 0.6, leftEyeX + 2.2, browY - 0.9, browCol);
+      g.line(rightEyeX, browY - 0.9, rightEyeX + 2.4, browY - 0.6, browCol);
+    } else if (app.eyeStyle === 'cool') {
+      g.line(leftEyeX - 0.2, browY - 0.2, leftEyeX + 2.2, browY - 0.2, browCol);
+      g.line(rightEyeX, browY - 0.5, rightEyeX + 2.4, browY - 0.2, browCol);
+    } else {
+      // determined & scarred: steady solid brows
+      g.line(leftEyeX - 0.4, browY, leftEyeX + 2.0, browY, browCol);
+      g.line(rightEyeX - 0.2, browY, rightEyeX + 2.2, browY, browCol);
+    }
+
+    if (app.eyeStyle === 'scarred') {
+      // Unmistakable diagonal battle scar across left eye
+      g.line(leftEyeX + 0.8, eyeY - 2.0, leftEyeX - 0.4, eyeY + 2.8, COL_SCAR);
+      g.px(leftEyeX + 1.6, eyeY - 1.2, skin.dark);
+    }
+
+    // Crisp neutral/confident mouth with subtle lower-lip shadow
+    g.line(mouthX - 1.4, mouthY, mouthX + 2.0, mouthY, COL_EYE_DARK);
+    g.px(mouthX, mouthY + 1, skin.dark);
+    g.px(mouthX + 1, mouthY + 1, skin.dark);
+  }
+
+  // --- EYEWEAR OVERLAYS (drawn over eyes so sunglasses & visors sit cleanly on the face) ---
+  if (app.headgear === 'sunglasses') {
+    g.rect(leftEyeX - 0.8, eyeY - 0.6, 3.8, 2.8, COL_EYE_DARK);
+    g.rect(rightEyeX - 0.6, eyeY - 0.6, 3.8, 2.8, COL_EYE_DARK);
+    g.line(leftEyeX + 2.6, eyeY + 0.2, rightEyeX - 0.4, eyeY + 0.2, COL_EYE_DARK);
+    g.px(leftEyeX, eyeY, COL_SWEAT);
     g.px(rightEyeX + 0.4, eyeY, COL_SWEAT);
   } else if (app.headgear === 'visor') {
-    g.rect(leftEyeX - 1.0, eyeY - 0.6, rightEyeX - leftEyeX + 3.6, 2.2, secondary.base);
-    g.line(leftEyeX - 0.4, eyeY, leftEyeX + 2.0, eyeY, COL_WHITE);
-  } else if (app.headgear === 'crown') {
-    g.rect(headCx - 4.2, topY - 2.2, 8.6, 3.0, COL_GOLD);
-    g.rect(headCx - 4.2, topY - 4.2, 1.8, 2.2, COL_GOLD_HI);
-    g.rect(headCx - 0.8, topY - 4.8, 2.0, 2.8, COL_GOLD_HI);
-    g.rect(headCx + 2.6, topY - 4.2, 1.8, 2.2, COL_GOLD);
-    g.line(headCx - 4.2, topY + 0.5, headCx + 4.2, topY + 0.5, COL_GOLD_DARK);
-    g.px(headCx, topY - 1.2, COL_RUBY);
+    g.rect(leftEyeX - 1.0, eyeY - 0.6, rightEyeX - leftEyeX + 4.4, 2.6, secondary.base);
+    g.line(leftEyeX - 0.4, eyeY + 0.1, leftEyeX + 2.6, eyeY + 0.1, COL_WHITE);
   }
 
   // --- 7. FRONT ARM (in front of torso) ---
@@ -1707,6 +1855,6 @@ export function renderWrestlerPreviewCanvas(
   octx.imageSmoothingEnabled = false;
   drawWrestlerFrame(octx, appearance, frame, 0, 0, overridePrimary, hasBelt);
 
-  // Crop cleanly around the human silhouette (centered x: 22..106, y: 10..124)
-  ctx.drawImage(off, 22, 10, 84, 114, 0, 0, canvas.width, canvas.height);
+  // Crop cleanly around the human silhouette (centered x: 18..110, y: 2..124)
+  ctx.drawImage(off, 18, 2, 92, 122, 0, 0, canvas.width, canvas.height);
 }

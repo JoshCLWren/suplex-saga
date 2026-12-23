@@ -8,11 +8,13 @@ import {
   evaluateNpcDecision,
   grantWrestlerXp,
   imprisonWrestler,
+  pickCompetingAmbushCandidate,
   releaseWrestlerFromJail,
   simulateRivalStableMatch,
   tickAllJailSentences,
 } from '../src/systems/worldSimulation';
 import { ALL_WRESTLER_LIST } from '../src/data/roster';
+import { getStyleEffectiveness } from '../src/data/styles';
 
 // Minimal in-memory localStorage mock for Node Vitest save/load round-trip test
 const memStore = new Map<string, string>();
@@ -51,7 +53,8 @@ describe('Suplex Saga â€” Persistent Wrestling World Verification (Scenarios 1â€
     expect(savedLevel).toBeGreaterThan(2);
 
     // Trigger Double-Cross betrayal and LOSE
-    const dcMatch = gameState.createDoubleCrossMatch(recruitId);
+    const dcMatch = gameState.createDoubleCrossMatch(recruitId)!;
+    expect(dcMatch).not.toBeNull();
     const prevStableCount = gameState.data.rivalStables.length;
     const defeat = gameState.applyMatchDefeat(dcMatch);
 
@@ -477,5 +480,244 @@ describe('Suplex Saga â€” Persistent Wrestling World Verification (Scenarios 1â€
     await gameState.hydrate();
     expect(gameState.getWrestler(npcId)!.equippedWeaponId).toBeNull();
     expect(gameState.getWrestler('rocco')!.equippedWeaponId).toBeNull();
+  });
+
+  it('19. Betrayal softlock: riot loss on ally last promise match excludes turncoat from arrest, and jailed turncoat/captain saves recover cleanly', async () => {
+    // Sub-case A: Riot loss with one ally on that ally's last promise match
+    expect(gameState.recruitWrestlerWithCondition('troy', { initialLoyalty: 60 })).toBe(true);
+    const rivalStable = gameState.data.rivalStables[0];
+    const targetId = rivalStable.memberIds[0];
+    gameState.addPromiseToWrestler('troy', {
+      type: 'revenge',
+      targetStableId: rivalStable.id,
+      targetStableName: rivalStable.name,
+      targetWrestlerId: targetId,
+      targetWrestlerName: 'Target',
+      reason: 'Vendetta',
+      criteriaText: 'Beat Target',
+      matchesLeft: 1,
+      failureConsequence: 'Betrayal',
+    });
+
+    const riot = gameState.createJailbreakRiot(gameState.data.jailedWrestlerIds[0], false);
+    gameState.applyMatchDefeat(riot);
+
+    // Troy became pendingDoubleCrossId and MUST NOT be arrested alongside captain!
+    expect(gameState.data.pendingDoubleCrossId).toBe('troy');
+    expect(gameState.isWrestlerJailed('troy')).toBe(false);
+    // Captain IS jailed -> Double-Cross cannot be booked or opened yet
+    expect(gameState.data.inJail).toBe(true);
+    expect((gameState as any).canTriggerPendingDoubleCross?.()).toBe(false);
+    expect(gameState.createDoubleCrossMatch('troy')).toBeNull();
+    expect(gameState.lastBookingError).toBeTruthy();
+
+    // Once captain is free, betrayal can trigger and booking succeeds
+    releaseWrestlerFromJail(gameState.data, 'rocco', 'dojo');
+    expect((gameState as any).canTriggerPendingDoubleCross?.()).toBe(true);
+    const validDc = gameState.createDoubleCrossMatch('troy');
+    expect(validDc).not.toBeNull();
+    expect(validDc!.rivals.length).toBe(1);
+
+    // Sub-case B: Loading a save whose pending turncoat is ALREADY jailed
+    imprisonWrestler(gameState.data, 'troy', 'Legacy softlock arrest');
+    await gameState.saveNow();
+
+    gameState.data = createDefaultSave('rocco', 'RESCUE');
+    await gameState.hydrate();
+    expect(gameState.data.pendingDoubleCrossId).toBe('troy');
+    expect(gameState.isWrestlerJailed('troy')).toBe(true);
+    expect((gameState as any).canTriggerPendingDoubleCross?.()).toBe(false);
+    expect(gameState.createDoubleCrossMatch('troy')).toBeNull();
+    expect(gameState.lastBookingError).toBeTruthy();
+
+    // Release turncoat -> now eligible again!
+    releaseWrestlerFromJail(gameState.data, 'troy', 'dojo');
+    expect((gameState as any).canTriggerPendingDoubleCross?.()).toBe(true);
+    const rescuedDc = gameState.createDoubleCrossMatch('troy');
+    expect(rescuedDc).not.toBeNull();
+    expect(rescuedDc!.rivals.length).toBe(1);
+  });
+
+  it('20. Impossible promises: revenge blocks recruiting target, protect_teammate breaks on dismiss / voids on other exit, jail_escape fulfills on bail or riot win / voids on expiry', () => {
+    const rivalStable = gameState.data.rivalStables[0];
+    const revengeTargetId = rivalStable.memberIds[0];
+
+    // 1) Revenge pact blocks recruiting target through every path without charging cash or items
+    expect(gameState.recruitWrestlerWithCondition('troy', {
+      revengePact: {
+        targetStableId: rivalStable.id,
+        targetStableName: rivalStable.name,
+        targetWrestlerId: revengeTargetId,
+        targetWrestlerName: 'Rival Target',
+        matchesLeft: 3,
+      },
+    })).toBe(true);
+
+    const cashBefore = gameState.data.cash;
+    const shakesBefore = gameState.data.inventory.protein_shake;
+    expect(gameState.canRecruit(revengeTargetId).ok).toBe(false);
+    expect(gameState.recruitWrestler(revengeTargetId)).toBe(false);
+    expect(gameState.recruitWrestlerWithCondition(revengeTargetId, { costCash: 50, consumeItem: 'protein_shake' })).toBe(false);
+    expect(gameState.bailOutWrestler(revengeTargetId, 50).ok).toBe(false);
+    expect(gameState.data.cash).toBe(cashBefore);
+    expect(gameState.data.inventory.protein_shake).toBe(shakesBefore);
+
+    // 2) protect_teammate: player dismiss breaks immediately; non-player exit voids with no penalty
+    expect(gameState.recruitWrestlerWithCondition('kaito', { initialLoyalty: 75 })).toBe(true);
+    expect(gameState.recruitWrestlerWithCondition('bruno', { initialLoyalty: 75 })).toBe(true);
+    gameState.addPromiseToWrestler('kaito', {
+      type: 'protect_teammate',
+      targetWrestlerId: 'bruno',
+      targetWrestlerName: 'Bruno',
+      reason: 'Protect Bruno',
+      criteriaText: 'Keep Bruno standing',
+      matchesLeft: 3,
+      failureConsequence: 'Betrayal',
+    });
+    const kaitoLoyaltyBeforeDismiss = gameState.getWrestler('kaito')!.loyalty;
+    gameState.dismissWrestler('bruno', 'Player cut');
+    expect(gameState.getWrestler('kaito')!.promises.length).toBe(0);
+    expect(gameState.getWrestler('kaito')!.loyalty).toBeLessThan(kaitoLoyaltyBeforeDismiss);
+    expect(gameState.data.pendingDoubleCrossId).toBe('kaito');
+    expect(gameState.data.recentNews[0]).toMatch(/BROKEN|PROMISE/i);
+
+    // Non-player departure (walkout) voids protect_teammate with no penalty
+    gameState.data.pendingDoubleCrossId = null;
+    expect(gameState.recruitWrestlerWithCondition('bruno', { initialLoyalty: 75 })).toBe(true);
+    gameState.getWrestler('kaito')!.loyalty = 80;
+    gameState.addPromiseToWrestler('kaito', {
+      type: 'protect_teammate',
+      targetWrestlerId: 'bruno',
+      targetWrestlerName: 'Bruno',
+      reason: 'Protect Bruno',
+      criteriaText: 'Keep Bruno standing',
+      matchesLeft: 3,
+      failureConsequence: 'Betrayal',
+    });
+    (gameState as any).dismissWrestler('bruno', 'Walked out', { byPlayer: false });
+    expect(gameState.getWrestler('kaito')!.promises.length).toBe(0);
+    expect(gameState.getWrestler('kaito')!.loyalty).toBe(80);
+    expect(gameState.data.pendingDoubleCrossId).toBeNull();
+    expect(gameState.data.recentNews.some((n) => /VOID/i.test(n))).toBe(true);
+
+    // 3) jail_escape: bail fulfills; sentence expiry voids; riot win fulfills (not void!)
+    const inmateId = gameState.data.jailedWrestlerIds[0];
+    imprisonWrestler(gameState.data, 'bruno', 'Test jail');
+    // 3a) Bail fulfills
+    gameState.getWrestler('kaito')!.loyalty = 60;
+    gameState.addPromiseToWrestler('kaito', {
+      type: 'jail_escape',
+      targetWrestlerId: 'bruno',
+      targetWrestlerName: 'Bruno',
+      reason: 'Free Bruno',
+      criteriaText: 'Free Bruno from jail',
+      matchesLeft: 3,
+      failureConsequence: 'Betrayal',
+    });
+    // Put Bruno back in roster as jailed stablemate to test bailOutStablemate
+    if (!gameState.data.rosterIds.includes('bruno')) {
+      gameState.data.rosterIds.push('bruno');
+      gameState.data.jailedRosterIds.push('bruno');
+    }
+    expect(gameState.bailOutStablemate('bruno').ok).toBe(true);
+    expect(gameState.getWrestler('kaito')!.promises.length).toBe(0);
+    expect(gameState.getWrestler('kaito')!.loyalty).toBeGreaterThan(60);
+    expect(gameState.data.recentNews.some((n) => /FULFILLED/i.test(n))).toBe(true);
+
+    // 3b) Sentence expiry (other way) voids with no penalty
+    const sent = imprisonWrestler(gameState.data, 'bruno', 'Test jail 2')!;
+    gameState.getWrestler('kaito')!.loyalty = 70;
+    gameState.addPromiseToWrestler('kaito', {
+      type: 'jail_escape',
+      targetWrestlerId: 'bruno',
+      targetWrestlerName: 'Bruno',
+      reason: 'Free Bruno',
+      criteriaText: 'Free Bruno from jail',
+      matchesLeft: 3,
+      failureConsequence: 'Betrayal',
+    });
+    tickAllJailSentences(gameState.data, sent.totalSeconds + 5);
+    expect(gameState.getWrestler('kaito')!.promises.length).toBe(0);
+    expect(gameState.getWrestler('kaito')!.loyalty).toBe(70);
+    expect(gameState.data.recentNews.some((n) => /VOID/i.test(n))).toBe(true);
+
+    // 3c) Riot win fulfills jail_escape even though target is released before promise evaluation!
+    imprisonWrestler(gameState.data, inmateId, 'Test riot');
+    gameState.getWrestler('kaito')!.loyalty = 60;
+    gameState.addPromiseToWrestler('kaito', {
+      type: 'jail_escape',
+      targetWrestlerId: inmateId,
+      targetWrestlerName: 'Inmate',
+      reason: 'Bust Inmate out',
+      criteriaText: 'Win Jailbreak Riot for Inmate',
+      matchesLeft: 3,
+      failureConsequence: 'Betrayal',
+    });
+    const riotMatch = gameState.createJailbreakRiot(inmateId, false);
+    const winRes = gameState.applyMatchVictory(riotMatch, {
+      totalTurns: 3,
+      totalMoves: 5,
+      crowdHype: 60,
+      remainingHpRatio: 0.85,
+      participatedIds: ['rocco'],
+    });
+    expect(gameState.getWrestler('kaito')!.promises.length).toBe(0);
+    expect(winRes.levelUps.some((l) => /FULFILLED/i.test(l))).toBe(true);
+    expect(gameState.getWrestler('kaito')!.loyalty).toBeGreaterThanOrEqual(84);
+  });
+
+  it('21. Style chart: exact multipliers for Strong Style, Technician, and Brawler', () => {
+    expect(getStyleEffectiveness(['Strong Style'], ['Powerhouse', 'Submission']).multiplier).toBe(4);
+    expect(getStyleEffectiveness(['Technician'], ['Dirty Heel', 'High Flyer']).multiplier).toBe(0);
+    expect(getStyleEffectiveness(['Brawler'], ['Supernatural', 'Giant']).multiplier).toBe(2);
+  });
+
+  it('22. Title defense variety: 100 bookings when player holds belt produce more than one challenger stable', () => {
+    awardChampionship(
+      gameState.data,
+      'singles',
+      ['rocco'],
+      gameState.data.stableName,
+      'Titan Dome Stadium',
+      'Pinfall'
+    );
+    const seenStables = new Set<string>();
+    for (let i = 0; i < 100; i++) {
+      const m = gameState.createTitleMatch('singles');
+      expect(m).not.toBeNull();
+      if (m?.rivalStableId) seenStables.add(m.rivalStableId);
+    }
+    expect(seenStables.size).toBeGreaterThan(1);
+  });
+
+  it('23. Ambush candidate selection skips jailed and in-match wrestlers and returns null when none are eligible', () => {
+    const rivalStables = gameState.data.rivalStables;
+    const activeStable = rivalStables[0];
+    const otherStables = rivalStables.slice(1);
+    const allOtherIds = otherStables.flatMap((s) => s.memberIds);
+    const keepFreeId = allOtherIds[allOtherIds.length - 1];
+
+    // Jail every competing stable member except the very last one
+    for (const id of allOtherIds) {
+      if (id !== keepFreeId) imprisonWrestler(gameState.data, id, 'Ambush test');
+    }
+
+    const picked = pickCompetingAmbushCandidate(
+      rivalStables,
+      activeStable.id,
+      new Set(['rocco', ...activeStable.memberIds]),
+      (id) => gameState.isWrestlerJailed(id)
+    );
+    expect(picked).not.toBeNull();
+    expect(picked!.wrestlerId).toBe(keepFreeId);
+
+    // If that last free wrestler is already in the match, return null (skip ambush, spend no protection charge)
+    const skipped = pickCompetingAmbushCandidate(
+      rivalStables,
+      activeStable.id,
+      new Set(['rocco', ...activeStable.memberIds, keepFreeId]),
+      (id) => gameState.isWrestlerJailed(id)
+    );
+    expect(skipped).toBeNull();
   });
 });
