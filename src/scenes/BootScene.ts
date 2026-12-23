@@ -1,3 +1,4 @@
+import { ROOM_FLOORS } from '../data/rooms';
 import Phaser from 'phaser';
 import { DOLL_ASSETS, registerDollImage } from '../systems/paperDoll';
 import { ITEM_CELL, MANAGER_CELL } from './Ringside';
@@ -10,7 +11,9 @@ export class BootScene extends Phaser.Scene {
 
   preload(): void {
     // Backgrounds
-    this.load.image('dojo_floor', 'assets/backgrounds/dojo_floor.png');
+    for (const room of Object.keys(ROOM_FLOORS)) {
+      this.load.image(`room_${room}`, `assets/backgrounds/room_${room}.png`);
+    }
     this.load.image('arena_indie', 'assets/backgrounds/arena_indie.png');
     this.load.image('arena_warehouse', 'assets/backgrounds/arena_warehouse.png');
     this.load.image('arena_stadium', 'assets/backgrounds/arena_stadium.png');
