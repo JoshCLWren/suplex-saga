@@ -70,8 +70,6 @@ export function openCreateWrestler(root: HTMLElement, onStart: (hero: WrestlerTe
 
   const draw = () => {
     renderWrestlerPreviewCanvas(canvas, hero.appearance);
-    get('look').closest<HTMLElement>('.create-stage')!.style.background =
-      `radial-gradient(circle at 50% 45%, ${hero.accentColor}66 0%, #080e26 78%)`;
     root.querySelectorAll<HTMLElement>('[data-type]').forEach((b) => b.classList.toggle('primary', b.dataset.type === hero.archetype));
     const { strong, weak } = getMatchups(hero.styles);
     const s = hero.baseStats;

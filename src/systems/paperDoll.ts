@@ -163,7 +163,15 @@ export function faceIndex(a: WrestlerAppearance): number {
 }
 
 type Rgb = readonly [number, number, number];
-const SKIN_REF: Rgb = [245, 175, 120];
+// The painted skin differs from picture to picture. Each is measured (median of its skin pixels) and
+// divided out, so a face and the body under it come to the same tone.
+const BODY_SKIN_REF: Rgb = [238, 163, 115];
+const BACK_SKIN_REF: Rgb = [249, 176, 120];
+const OUTFIT_SKIN_REF: Record<Outfit, Rgb> = { fan: [235, 157, 111], cop: [229, 150, 104] };
+const FACE_SKIN_REF: readonly Rgb[] = [
+  [245, 178, 125], [238, 162, 114], [247, 177, 124], [232, 152, 108],
+  [225, 150, 107], [247, 180, 126], [242, 169, 120], [232, 149, 105],
+];
 const HAIR_REF: Rgb = [112, 64, 34];
 const GOLD: Rgb = [255, 205, 60];
 const REGION = { LEG: 80, TRUNKS: 120, BOOTS: 160, TAPE: 200, PAINTED: 240 } as const;
@@ -263,7 +271,7 @@ function paintBody(
     else if (region === REGION.TAPE) shade(d, i, trim, d[i] / 205);
     else if (region === REGION.LEG && longLegs) {
       shade(d, i, main, (d[i] + d[i + 1] + d[i + 2]) / 560);
-    } else multiply(d, i, skin, SKIN_REF);
+    } else multiply(d, i, skin, a.outfit ? OUTFIT_SKIN_REF[a.outfit] : BODY_SKIN_REF);
   }
   if (hasBelt) {
     const depth = Math.max(4, Math.round(size * 0.036));
@@ -313,7 +321,7 @@ function paintHead(a: WrestlerAppearance, primary: string, behind = false): HTML
   };
 
   if (behind) {
-    add('doll_backs', 0, 8, (d, i) => multiply(d, i, skin, SKIN_REF));
+    add('doll_backs', 0, 8, (d, i) => multiply(d, i, skin, BACK_SKIN_REF));
     if (hair !== undefined && !covered) add('doll_backs', BACK_HAIR_FIRST + hair, 8, hairTint);
     const back = BACK_GEAR_CELL[a.headgear];
     if (back !== undefined) add('doll_backs', back, 8, a.headgear === 'visor' ? () => {} : dye);
@@ -324,7 +332,7 @@ function paintHead(a: WrestlerAppearance, primary: string, behind = false): HTML
   const brows = readCell('doll_brows', face, 8, HEAD_PX).data;
   add('doll_faces', face, 8, (d, i) => {
     if (brows[i] > 127) hairTint(d, i);
-    else multiply(d, i, skin, SKIN_REF);
+    else multiply(d, i, skin, FACE_SKIN_REF[face]);
   });
 
   const beard = BEARD_CELL[a.facialHair];

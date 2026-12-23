@@ -28,7 +28,7 @@ export function talkHtml(t: Talk): string {
     `<canvas class="talk-face ${cls}" width="780" height="520" data-face="${index}" data-mood="${t.mood ?? ''}"></canvas>`;
   return `
     <div class="modal-backdrop talk-backdrop">
-      <div class="talk" role="dialog" aria-label="${t.name ?? t.who.name} is talking to you" style="--gear:${t.who.accentColor}">
+      <div class="talk" role="dialog" aria-label="${t.name ?? t.who.name} is talking to you">
         <div class="talk-stage ${t.and ? 'two' : ''}">${face(0, 'speaker')}${t.and ? face(1, 'other') : ''}</div>
         <div class="talk-words">
           <div class="talk-name">${t.name ?? t.who.name}<span>${t.about}</span></div>

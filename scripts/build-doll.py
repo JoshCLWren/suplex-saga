@@ -151,6 +151,16 @@ def main() -> None:
             job.result()
 
 
+def reach_edges(region: np.ndarray, solid: np.ndarray) -> np.ndarray:
+    """Give unlabelled pixels, and the soft edge around the man, the nearest region.
+
+    The mask is shrunk by sampling, the art by averaging, so an edge pixel can be visible with no label.
+    """
+    labelled = solid & (region > 0)
+    near = nd.distance_transform_edt(~labelled, return_distances=False, return_indices=True)
+    return region[near[0], near[1]] * nd.binary_dilation(labelled | solid, iterations=3)
+
+
 def body(build: str) -> None:
     sheets = [load(f'{kind}_{build}') for kind in ('body', 'moves', 'poses2', 'throws')]
     art, mask = Image.new('RGBA', (8 * H, 4 * H)), Image.new('L', (8 * H, 4 * H))
@@ -159,6 +169,7 @@ def body(build: str) -> None:
         c = cell(sheets[i // 8], i % 8)
         solid = nd.binary_opening(~is_bg(c))
         region, hip = body_regions(c, solid, i, build)
+        region = reach_edges(region, solid)
         hips.append(hip)
         at = (i % 8 * H, i // 8 * H)
         art.paste(shrink(c, solid), at)
@@ -184,6 +195,7 @@ def outfit(name: str) -> None:
         if name == 'fan':
             shirt = solid & (r > 60) & (g < r * 0.38) & (b < r * 0.40)
             region[nd.binary_opening(shirt, iterations=2)] = TRUNKS
+        region = reach_edges(region, solid)
         at = (i % 8 * H, i // 8 * H)
         art.paste(shrink(c, solid), at)
         mask.paste(Image.fromarray(region.astype('uint8')[::2, ::2]), at)
@@ -289,6 +301,7 @@ def heads() -> None:
     base = np.where(np.arange(N)[:, None, None] < 390, scalp, chin)
 
     strip = Image.new('RGBA', (8 * H, H))
+    skulls = np.zeros((N, N), bool)
     brows = Image.new('L', (8 * H, H))
     yy, xx = np.mgrid[0:N, 0:N]
     for i in range(8):
@@ -297,6 +310,7 @@ def heads() -> None:
         solid &= (yy < 596) | (((xx - 385) / 78) ** 2 + ((yy - 596) / 42) ** 2 < 1)
         solid &= (xx > 240 - (560 - yy) * 1.2) & ((yy < 540) | (xx < 565 - (yy - 540) * 0.6))  # no shoulder stubs
         strip.paste(shrink(c, solid), (i * H, 0))
+        skulls |= solid
         dark = solid & (c.sum(2) < 300) & (yy > 318) & (yy < 366) & (xx > 330)
         dark = nd.binary_opening(dark, iterations=2)
         brows.paste(Image.fromarray((dark * 255).astype('uint8')[::2, ::2]), (i * H, 0))
@@ -327,6 +341,13 @@ def heads() -> None:
         keep = nd.binary_closing(padded, iterations=7 if kind != 'beard' else 2)[12:-12, 12:-12] & ~bg
         if kind == 'gear' and i != 3:  # everything except the mask is solid
             keep = nd.binary_fill_holes(keep)
+        if kind == 'gear' and i == 3:  # the mask: stretch its edge over the whole head, holes left open
+            worn = nd.binary_fill_holes(keep)
+            chin = np.where(worn.any(1))[0][-1] - 8
+            extra = skulls & ~worn & (yy < chin)
+            near = nd.distance_transform_edt(~nd.binary_erosion(keep, iterations=4), return_distances=False, return_indices=True)
+            c = np.where(extra[..., None], c[near[0], near[1]], c)
+            keep = keep | extra
         return shrink(c, keep)
 
     def stubble() -> Image.Image:
