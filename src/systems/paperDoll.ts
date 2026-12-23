@@ -39,9 +39,17 @@ export const POSE = {
   AIRBORNE: 13,
   FLAT: 14,
   COVER: 15,
+  BACK: 16,
+  SIT_PULL: 17,
+  BELLY_PULLED: 18,
+  CLOTHESLINE: 19,
+  WIND_UP: 20,
+  SWING: 21,
+  HEADLOCK: 22,
+  SIT: 23,
 } as const;
 
-const POSE_TO_CELL = [0, 1, 12, 2, 4, 13, 14, 7, 3, 8, 9, 10, 11, 5, 6, 15];
+const POSE_TO_CELL = [0, 1, 12, 2, 4, 13, 14, 7, 3, 8, 9, 10, 11, 5, 6, 15, 16, 17, 18, 19, 20, 21, 22, 23];
 
 type Neck = readonly [x: number, y: number, angle: number];
 /** Neck stump and head tilt (degrees, clockwise) for each body cell. */
@@ -50,21 +58,29 @@ const NECKS: Record<Build, readonly Neck[]> = {
     [400, 250, 0], [395, 230, 0], [375, 255, 5], [410, 270, 15], [375, 235, 0], [210, 250, -60],
     [115, 575, -90], [385, 210, 0], [410, 250, 12], [245, 570, -140], [395, 640, 180], [225, 220, -18],
     [460, 245, 12], [270, 225, -20], [445, 365, 40], [580, 540, 70],
+    [392, 184, 0], [252, 300, -20], [552, 356, 5], [396, 236, 5], [388, 228, 0], [304, 220, 5], [448, 250, 15],
+    [268, 388, -5],
   ],
   average: [
     [405, 250, 0], [390, 225, 0], [385, 245, 5], [440, 300, 20], [370, 220, 0], [590, 355, 110],
     [120, 570, -90], [390, 195, 0], [410, 250, 12], [230, 540, -130], [390, 630, 180], [235, 215, -18],
     [465, 245, 12], [320, 235, -18], [455, 365, 40], [595, 555, 70],
+    [388, 190, 0], [232, 305, -20], [616, 372, 5], [368, 220, 5], [368, 224, 0], [292, 224, 5], [432, 240, 15],
+    [296, 392, -5],
   ],
   heavyweight: [
     [405, 255, 0], [390, 225, 0], [385, 245, 5], [440, 300, 20], [370, 220, 0], [590, 355, 110],
     [120, 570, -90], [390, 195, 0], [420, 255, 12], [185, 628, -100], [395, 640, 180], [240, 225, -18],
     [465, 240, 12], [310, 225, -18], [430, 355, 40], [575, 530, 70],
+    [404, 212, 0], [244, 320, -20], [624, 396, 5], [396, 224, 5], [360, 224, 0], [288, 216, 5], [452, 232, 12],
+    [280, 404, -5],
   ],
   giant: [
     [380, 175, 0], [375, 170, 0], [370, 190, 5], [410, 240, 15], [375, 185, 0], [125, 280, -75],
     [85, 625, -90], [385, 165, 0], [400, 185, 12], [230, 470, -140], [390, 665, 180], [200, 185, -18],
     [470, 195, 12], [255, 185, -18], [455, 365, 40], [570, 555, 70],
+    [384, 168, 0], [188, 380, -30], [664, 532, 50], [356, 192, 5], [348, 208, 0], [296, 200, 5], [444, 220, 15],
+    [264, 392, -5],
   ],
 };
 const FLOOR_Y: Record<Build, number> = { lean: 720, average: 720, heavyweight: 720, giant: 738 };
@@ -81,7 +97,7 @@ const HEAD_PX = 192;
 
 export const DOLL_FRAME_W = 256;
 export const DOLL_FRAME_H = 224;
-export const DOLL_FRAME_COUNT = 16;
+export const DOLL_FRAME_COUNT = 24;
 /** Feet to crown of a standing wrestler inside a frame. */
 export const DOLL_STANDING_PX = 184;
 const FRAME_FEET_Y = 220;
@@ -120,6 +136,10 @@ const cells = new Map<string, ImageData>();
 
 export function registerDollImage(key: string, image: CanvasImageSource): void {
   images.set(key, image);
+}
+
+export function dollImage(key: string): CanvasImageSource | undefined {
+  return images.get(key);
 }
 
 export function dollReady(): boolean {

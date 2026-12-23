@@ -6,7 +6,8 @@
 
 Run from the repo root: uv run scripts/build-doll.py
 
-Output cells are 384px. Bodies are 8x2 (cells 0-7 from body_*.png, 8-15 from moves_*.png), each with a
+Output cells are 384px. Bodies are 8x3 (cells 0-7 from body_*.png, 8-15 from moves_*.png, 16-23 from
+poses2_*.png), each with a
 matching *_mask.png whose grey value names the region: 40 skin, 80 leg skin, 120 trunks, 160 boots, 200 tape.
 """
 from concurrent.futures import ProcessPoolExecutor
@@ -55,8 +56,9 @@ def warm_red(c: np.ndarray) -> np.ndarray:
     return (r > 112) & (g < r * 0.40) & (b < r * 0.42)
 
 
-UPRIGHT = {0, 1, 2, 3, 4, 7, 8, 12, 13}
+UPRIGHT = {0, 1, 2, 3, 4, 7, 8, 12, 13, 16, 19, 20, 21, 22}
 KNEEL, PIN, BRIDGE = 14, 15, 9
+SITPULL, BELLYPULL, SIT = 17, 18, 23
 
 
 def body_regions(c: np.ndarray, solid: np.ndarray, i: int) -> tuple[np.ndarray, tuple[int, int]]:
@@ -73,6 +75,12 @@ def body_regions(c: np.ndarray, solid: np.ndarray, i: int) -> tuple[np.ndarray, 
         boots_zone = xx < 285
     elif i == BRIDGE:
         boots_zone = (yy > 555) & (xx > 420)
+    elif i == SITPULL:
+        boots_zone = (yy > 555) | (xx > 420)
+    elif i == BELLYPULL:
+        boots_zone = xx < 330
+    elif i == SIT:
+        boots_zone = xx > 440
     region = np.where(solid, SKIN, 0)
     region[red & boots_zone] = BOOTS
     lab, n = nd.label(nd.binary_closing(red & ~boots_zone, iterations=2))
@@ -115,6 +123,11 @@ def body_regions(c: np.ndarray, solid: np.ndarray, i: int) -> tuple[np.ndarray, 
             continue
         if low or ((patch & by_boots).any() and ((patch & by_trunks).any() or area < 9000)):
             region[nd.binary_dilation(patch, iterations=5) & (region == SKIN)] = LEG
+    # Hands and wrists that rest near the legs in the seated and belly-down poses
+    hands = {SITPULL: (yy < 480) & (xx > 380), BELLYPULL: xx > 500, SIT: (xx < 200) | ((yy < 545) & (xx > 470) & (xx < 545))}.get(i)
+    if hands is not None:
+        region[hands & np.isin(region, (TRUNKS, BOOTS)) & red] = TAPE
+        region[hands & (region == LEG)] = SKIN
     hip = centre[trunks]
     return region, (round(float(hip[1]) / 2), round(float(hip[0]) / 2))
 
@@ -122,17 +135,17 @@ def body_regions(c: np.ndarray, solid: np.ndarray, i: int) -> tuple[np.ndarray, 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(5) as pool:
-        jobs = [pool.submit(heads)]
+        jobs = [pool.submit(heads), pool.submit(referee), pool.submit(weapons)]
         jobs += [pool.submit(body, b) for b in ('lean', 'average', 'heavyweight', 'giant')]
         for job in jobs:
             job.result()
 
 
 def body(build: str) -> None:
-    sheets = [load(f'body_{build}'), load(f'moves_{build}')]
-    art, mask = Image.new('RGBA', (8 * H, 2 * H)), Image.new('L', (8 * H, 2 * H))
+    sheets = [load(f'{kind}_{build}') for kind in ('body', 'moves', 'poses2')]
+    art, mask = Image.new('RGBA', (8 * H, 3 * H)), Image.new('L', (8 * H, 3 * H))
     hips = []
-    for i in range(16):
+    for i in range(24):
         c = cell(sheets[i // 8], i % 8)
         solid = nd.binary_opening(~is_bg(c))
         region, hip = body_regions(c, solid, i)
@@ -143,6 +156,28 @@ def body(build: str) -> None:
     art.save(OUT / f'body_{build}.webp', quality=92, method=6)
     mask.save(OUT / f'body_{build}_mask.png', optimize=True)
     print(build, 'hips', hips)
+
+
+def referee() -> None:
+    sheet = load('referee')
+    strip = Image.new('RGBA', (8 * H, H))
+    for i in range(8):
+        c = cell(sheet, i)
+        strip.paste(shrink(c, nd.binary_opening(~is_bg(c))), (i * H, 0))
+    strip.save(OUT / 'referee.webp', quality=92, method=6)
+
+
+def weapons() -> None:
+    """Every weapon spans x 16-368 of its cell with the grip on the left, so one pivot suits them all."""
+    sheet = load('weapons')
+    strip = Image.new('RGBA', (8 * H, H))
+    for i in range(8):
+        c = cell(sheet, i)
+        art = shrink(c, nd.binary_opening(~is_bg(c)))
+        art = art.crop(art.getbbox())
+        art = art.resize((352, round(art.height * 352 / art.width)), Image.Resampling.LANCZOS)
+        strip.paste(art, (i * H + 16, (H - art.height) // 2))
+    strip.save(OUT / 'weapons.webp', quality=92, method=6)
 
 
 def heads() -> None:
