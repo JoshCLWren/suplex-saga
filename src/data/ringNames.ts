@@ -2,32 +2,40 @@ import { base, en, Faker } from '@faker-js/faker';
 
 /** Ring names are generated from Faker's word lists, shaped like wrestling gimmicks. */
 const JOBS = ['Doctor', 'Sheriff', 'Captain', 'Professor', 'Reverend', 'Sergeant', 'Judge', 'Baron', 'King', 'Big'] as const;
-/** Faker's animals include plenty nobody would be scared of. */
-const TOO_GENTLE = /cat|rabbit|cow|bird|fish|penguin|panda|dog|insect|horse|cetacean|duck|hamster/i;
-const NAME_TRIES = 200;
+/** Faker's lists include plenty nobody would be scared of, so only words that sound like a fight get through. */
+const BEASTS = /^(bear|crocodile|gorilla|lion|rhinoceros|shark|snake|tiger|wolf|eagle)$/i;
+const METALS = /^(iron|titanium|cobalt|silver|gold|mercury|lead|tungsten|platinum|krypton|plutonium|copper)$/i;
+const MOODS =
+  /^(bulky|burly|cruel|crazy|deadly|evil|fearless|grim|grizzled|gruesome|haunting|infamous|ironclad|mad|mammoth|massive|menacing|rowdy|royal|savage|snarling|stormy|ugly|vengeful|violent|warlike|wicked|wrathful)$/i;
+const TERRORS =
+  /^(blight|cannon|casket|devil|ghost|giant|hawk|hornet|hyena|knight|monster|outlaw|ruin|scorn|siege|spear|thorn|tomb|trench|turret|tusk|venom)$/i;
+const NAME_TRIES = 2000;
 const LONGEST_NAME = 18;
 
 const title = (s: string) => s.replace(/\b[a-z]/g, (c) => c.toUpperCase());
-const oneWord = (make: () => string, longest: number, avoid?: RegExp): string => {
-  for (let i = 0; i < NAME_TRIES; i++) {
-    const word = make();
-    if (/^[A-Za-z]+$/.test(word) && word.length <= longest && !avoid?.test(word)) return title(word.toLowerCase());
+const oneWord = (make: () => string, longest: number, only?: RegExp): string => {
+  let word = title(make());
+  for (let i = 0; i < NAME_TRIES && !(/^[A-Za-z]+$/.test(word) && word.length <= longest && (only?.test(word) ?? true)); i++) {
+    word = title(make().toLowerCase());
   }
-  return title(make());
+  return word;
 };
 
 function gimmick(f: Faker): string {
-  const beast = () => oneWord(() => f.animal.type(), 10, TOO_GENTLE);
-  const metal = () => oneWord(() => f.science.chemicalElement().name, 9);
+  const beast = () => oneWord(() => f.animal.type(), 10, BEASTS);
+  const metal = () => oneWord(() => f.science.chemicalElement().name, 9, METALS);
+  const mood = () => oneWord(() => f.word.adjective(), 9, MOODS);
+  const terror = () => oneWord(() => f.word.noun(), 8, TERRORS);
   const surname = () => oneWord(() => f.person.lastName(), 8);
-  const first = () => oneWord(() => f.person.firstName('male'), 7);
-  return f.helpers.arrayElement([
-    () => `${f.helpers.arrayElement(JOBS)} ${f.helpers.arrayElement([beast, metal, surname])()}`,
-    () => `${metal()} ${first()}`,
-    () => `${f.helpers.arrayElement(JOBS)} ${f.helpers.arrayElement([metal, surname])()}`,
-    () => `${metal()} ${beast()}`,
-    () => `${beast()} ${surname()}`,
-  ])();
+  const job = () => f.helpers.arrayElement(JOBS);
+  const one = (...from: Array<() => string>) => f.helpers.arrayElement(from)();
+  return one(
+    () => `${job()} ${one(terror, beast, surname)}`,
+    () => `${mood()} ${one(terror, beast)}`,
+    () => `${metal()} ${one(terror, beast)}`,
+    () => `${one(terror, metal)} ${surname()}`,
+    () => `The ${one(terror, beast)}`
+  );
 }
 
 /** The same seed always gives the same names, so a saved game keeps its wrestlers. */

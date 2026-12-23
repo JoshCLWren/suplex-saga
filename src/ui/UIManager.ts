@@ -54,12 +54,13 @@ interface RhythmNote {
   result?: 'perfect' | 'good' | 'miss';
 }
 
-/** Both men's styles by name, and what that does to your damage. */
+/** What the two styles do to your damage. The styles themselves are named under each man's health. */
 function styleHint(attacker: { styles: CombatUnit['styles'] }, target: { styles: CombatUnit['styles'] }): string {
   const { multiplier } = getStyleEffectiveness(attacker.styles, target.styles);
-  const effect = multiplier === 1 ? 'normal damage' : multiplier === 0 ? 'almost no damage' : `x${multiplier} damage`;
-  const color = multiplier > 1 ? '#5cf08b' : multiplier < 1 ? '#ffa07a' : '#cbd5e8';
-  return `<span class="style-hint" style="color:${color}">${attacker.styles[0]} vs ${target.styles[0]}: ${effect}</span>`;
+  if (multiplier === 1) return '';
+  const strong = multiplier > 1;
+  const words = strong ? `Your style beats his: x${multiplier} damage` : multiplier === 0 ? 'Your style barely hurts him' : `Your style is weak on him: x${multiplier} damage`;
+  return `<span class="style-hint" style="color:${strong ? '#5cf08b' : '#ffa07a'}">${words}</span>`;
 }
 
 export class UIManager {
@@ -2876,15 +2877,29 @@ export class UIManager {
       const hpPct = Math.round((u.hp / u.maxHp) * 100);
       const staPct = Math.round((u.sta / u.maxSta) * 100);
       const state = u.ko ? 'OUT' : u.down ? 'BEATEN' : u.onApron ? 'APRON' : u.climbing ? 'CLIMBING' : u.stance === 'down' ? 'DOWN' : u.stance === 'back' ? 'TURNED' : u.stance === 'top' ? 'UP TOP' : u.injury || u.neckInjury ? 'HURT' : '';
+      if (slim(u)) {
+        return `
+        <div class="fighter waiting ${u.ko ? 'ko' : ''}">
+          <div class="fighter-name"><span>${u.name}</span></div>
+          <div class="bar-track fighter-hp" role="img" aria-label="Health ${u.hp} of ${u.maxHp}"><div class="bar-fill bar-hp ${hpPct < 30 ? 'low' : ''}" style="width:${hpPct}%"></div></div>
+        </div>
+      `;
+      }
       return `
         <div class="fighter ${u.uid === snap.activeUnitUid ? 'active-turn' : ''} ${snap.phase === 'player_menu' && u.uid === targetUid ? 'aimed-at' : ''} ${u.ko ? 'ko' : ''}">
-          <div class="fighter-name"><span>${u.name.split(' ')[0]}</span>${state ? `<b>${state}</b>` : ''}</div>
+          <div class="fighter-name"><span>${u.name}</span>${state ? `<b>${state}</b>` : ''}</div>
           <div class="bar-track fighter-hp" role="img" aria-label="Health ${u.hp} of ${u.maxHp}"><div class="bar-fill bar-hp ${hpPct < 30 ? 'low' : ''}" style="width:${hpPct}%"></div></div>
           <div class="bar-track fighter-sta" role="img" aria-label="Stamina ${u.sta} of ${u.maxSta}"><div class="bar-fill bar-sta" style="width:${staPct}%"></div></div>
-          <div class="bar-track fighter-mom" role="img" aria-label="Momentum ${Math.round(u.momentum)} of 100"><div class="bar-fill bar-mom" style="width:${Math.round(u.momentum)}%"></div></div>
+          <div class="fighter-style">${u.styles[0]}</div>
         </div>
       `;
     };
+    // With partners on the apron, only the men in the ring get full bars, listed first so nothing jumps about
+    const teams = [...snap.players, ...snap.rivals].some((u) => u.onApron);
+    function slim(u: BattleUISnapshot['players'][number]): boolean {
+      return teams && (u.onApron || u.ko);
+    }
+    const ringFirst = (side: BattleUISnapshot['players']) => (teams ? [...side].sort((a, b) => Number(slim(a)) - Number(slim(b))) : side);
     // Beaten wrestlers stay listed so the bars never change height during a match
     const listedRivals = snap.match.isGauntlet
       ? snap.rivals.filter((r) => r.activeSlot >= 0).slice(0, 3)
@@ -2892,14 +2907,14 @@ export class UIManager {
 
     const topHtml = `
       <div class="battle-top">
-        <div class="fighter-side">${snap.players.map(renderFighter).join('')}</div>
+        <div class="fighter-side">${ringFirst(snap.players).map(renderFighter).join('')}</div>
         <div class="battle-info">
           ${snap.match.isGauntlet ? `<span>OUT ${snap.gauntletEliminations}/${snap.gauntletTotal}</span>` : ''}
           <div class="bar-track" role="img" aria-label="Crowd hype ${snap.crowdHype}%"><div class="bar-fill bar-hype" style="width:${snap.crowdHype}%"></div></div>
           <small>${snap.areaMechanicStatus ?? 'CROWD'}</small>
           <button id="btn-battle-mute" class="btn-retro" aria-label="${sound.isMuted() ? 'Turn sound on' : 'Turn sound off'}">${sound.isMuted() ? '🔇' : '🔊'}</button>
         </div>
-        <div class="fighter-side rivals">${listedRivals.map(renderFighter).join('')}</div>
+        <div class="fighter-side rivals">${ringFirst(listedRivals).map(renderFighter).join('')}</div>
       </div>
     `;
 
@@ -2917,7 +2932,13 @@ export class UIManager {
         : '';
 
     // One menu: everything he can do right now, then everything he cannot do yet and why
-    let cmdHtml = `<div class="battle-log" aria-live="polite">${snap.logText}</div>`;
+    const acting = [...snap.players, ...snap.rivals].find((u) => u.uid === snap.activeUnitUid);
+    const theirs = acting !== undefined && !activePlayer;
+    let cmdHtml = `
+      <div class="battle-log" aria-live="polite">
+        ${acting && snap.phase !== 'intro' ? `<div class="turn-tag ${theirs ? 'theirs' : ''}">${theirs ? 'THEIR TURN' : 'YOUR TURN'}: ${acting.name}</div>` : ''}
+        <div>${snap.logText}</div>
+      </div>`;
     if (snap.phase === 'player_menu' && activePlayer && target) {
       this.battleTargetUid = target.uid;
       const battle = this.getBattleScene();
@@ -2937,12 +2958,12 @@ export class UIManager {
       const menu = sorted.slice(this.menuPage * per, (this.menuPage + 1) * per);
       cmdHtml = `
         <div class="cmd-head">
-          <span>${activePlayer.name.split(' ')[0].toUpperCase()}'S TURN <em>on ${target.name.split(' ')[0]}</em></span>
+          <span>YOUR TURN: ${activePlayer.name} <em>on ${target.name}</em></span>
           <span class="cmd-purse">Stamina ${Math.round(activePlayer.sta)} <b>Momentum ${Math.round(activePlayer.momentum)}</b></span>
         ${
           aliveRivals.length > 1
             ? `<div class="cmd-targets">${aliveRivals
-                .map((r) => `<button class="btn-retro ${r.uid === target.uid ? 'primary' : ''}" data-target="${r.uid}">${r.name.split(' ')[0]}</button>`)
+                .map((r) => `<button class="btn-retro ${r.uid === target.uid ? 'primary' : ''}" data-target="${r.uid}">${r.name}</button>`)
                 .join('')}</div>`
             : ''
         }

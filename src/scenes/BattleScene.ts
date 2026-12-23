@@ -329,7 +329,7 @@ export class BattleScene extends Phaser.Scene {
 
     this.stage = new MoveStage(this);
     // A dim copy fills the screen behind the ring, so the whole ring can be shown at any shape of screen
-    this.backArt = this.add.image(0, 0, this.match.bgKey).setDepth(-1).setTint(0x3a4058);
+    this.backArt = this.add.image(0, 0, this.match.bgKey).setDepth(-1).setTint(0x6a7298);
     this.bgImage = this.add.image(0, 0, this.match.bgKey).setOrigin(0.5, 0.5).setDepth(0);
     // The side ropes again, in front of the men on the apron and behind everyone in the ring
     this.ropesImage = !this.match.areaMatchType ? this.add.image(0, 0, `${this.match.bgKey}_ropes`).setDepth(APRON_DEPTH + 4) : undefined;
@@ -1497,7 +1497,7 @@ export class BattleScene extends Phaser.Scene {
         const def = WEAPON_CATALOG[w.weaponId];
         if (!def || w.durability <= 0) continue;
         const m = getMove(def.name);
-        add(`weapon:${w.uid}`, `Hit with ${def.name}`, `${price(m.rules.stamina)}${legal ? '' : ', illegal'}`, this.whyNotMove(u, target, m), legal ? 'plain' : 'dirty');
+        add(`weapon:${w.uid}`, `Hit him: ${def.name}`, `${price(m.rules.stamina)}${legal ? '' : ', illegal'}`, this.whyNotMove(u, target, m), legal ? 'plain' : 'dirty');
       }
       add('cheat_strike', 'Low blow', legal ? 'No rules here' : 'Illegal: the ref may see', this.whyNotMove(u, target, getMove('Low Blow')), 'dirty');
       if (!this.match.isGauntlet) {
