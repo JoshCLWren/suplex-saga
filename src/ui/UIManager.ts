@@ -81,7 +81,6 @@ export class UIManager {
   private game: Phaser.Game;
   private talkTarget: { id: string; name: string } | null = null;
   private newsShownUntil = 0;
-  private lastOwLayout = '';
   private lastHudHtml = '';
   private proximityTarget: DojoInteractable | null = null;
   private battleSnap: BattleUISnapshot | null = null;
@@ -503,21 +502,6 @@ export class UIManager {
 
   // --- Overworld HUD & Modals ---
 
-  /** Tells the map how much of the screen the menus leave free, so nothing is hidden behind them. */
-  private reportOverworldLayout(): void {
-    const top = this.root.querySelector('.ow-top-stack')?.getBoundingClientRect().bottom ?? 0;
-    const row = this.root.querySelector('.touch-controls-row, .ow-desktop-actions')?.getBoundingClientRect();
-    const slot = this.root.querySelector('.stick-slot')?.getBoundingClientRect();
-    const layout = {
-      top: Math.ceil(top),
-      bottom: Math.floor(slot?.top ?? row?.top ?? window.innerHeight),
-    };
-    const key = JSON.stringify(layout);
-    if (key === this.lastOwLayout) return;
-    this.lastOwLayout = key;
-    this.game.events.emit('ow-ui-layout', layout);
-  }
-
   renderOverworldHUD(): void {
     if (gameState.screen !== 'playing') return;
 
@@ -702,7 +686,6 @@ export class UIManager {
     const roomBar = this.root.querySelector('.room-nav-bar');
     if (roomBar) roomBar.scrollLeft = roomScroll;
 
-    this.reportOverworldLayout();
 
     document.getElementById('btn-ow-cellmate')?.addEventListener('click', () => {
       sound.unlock();

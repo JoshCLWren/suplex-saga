@@ -77,8 +77,8 @@ The page loads Phaser from a CDN, so running the game needs a network connection
   `gameState.lastBookingError`. Handle `null`; never substitute a jailed or duplicate wrestler.
 - The battle command panel keeps one fixed height per screen size, because the ring art is fitted above
   it. If it grows or shrinks mid-match, the mat slides out from under the wrestlers.
-- The overworld map is fitted between the menus using their measured size (`ow-ui-layout`). Keep the
-  goal line to one short line: a taller menu shrinks the map.
+- The overworld room fills the screen and the camera follows the player. Do not fill spare space with a copy of
+  the room or shrink the room to fit between the menus.
 - Tweak a move in `src/data/moves/edits.json` as `{"move_id": {"keys": [...], "rules": {...}}}`. The owner and
   other agents edit that file, so check its diff and never overwrite it.
 - Matches have no timing mini-games. A move lands or misses on its price, conditions and situation.

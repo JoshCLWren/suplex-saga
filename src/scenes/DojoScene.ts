@@ -88,12 +88,6 @@ const NAME_TAG_RANGE = 115;
 const DOORWAY = 34;
 const DOORSTEP = 56;
 
-/** Screen edges the menus leave free for the map. */
-export interface OverworldUiLayout {
-  top: number;
-  bottom: number;
-}
-
 export class DojoScene extends Phaser.Scene {
   private roomLayer!: Phaser.GameObjects.Container;
   private signs: Array<{ text: Phaser.GameObjects.Text; words: string; x: number }> = [];
@@ -130,7 +124,6 @@ export class DojoScene extends Phaser.Scene {
   private cellBars?: Phaser.GameObjects.Graphics;
   private staff: Phaser.GameObjects.GameObject[] = [];
   /** A dim copy of the room filling whatever the map and the menus leave bare. */
-  private surround?: Phaser.GameObjects.Image;
   private highlightRing!: Phaser.GameObjects.Arc;
   private playerName!: Phaser.GameObjects.Text;
   private nearestTarget: DojoInteractable | null = null;
@@ -145,8 +138,6 @@ export class DojoScene extends Phaser.Scene {
   private virtualMoveY = 0;
   private resizeHandler?: () => void;
   private talkTargetId: string | null = null;
-  private uiLayout: OverworldUiLayout | null = null;
-  private uiLayoutHandler?: (layout: OverworldUiLayout) => void;
 
   constructor() {
     super({ key: 'DojoScene' });
@@ -328,13 +319,7 @@ export class DojoScene extends Phaser.Scene {
     this.updateCameraLayout();
     this.resizeHandler = () => this.updateCameraLayout();
     this.scale.on('resize', this.resizeHandler);
-    this.uiLayoutHandler = (layout) => {
-      this.uiLayout = layout;
-      this.updateCameraLayout();
-    };
-    this.game.events.on('ow-ui-layout', this.uiLayoutHandler);
     this.events.once('shutdown', () => {
-      if (this.uiLayoutHandler) this.game.events.off('ow-ui-layout', this.uiLayoutHandler);
       if (this.resizeHandler) {
         this.scale.off('resize', this.resizeHandler);
       }
@@ -415,9 +400,6 @@ export class DojoScene extends Phaser.Scene {
 
     this.roomLayer.add(this.add.image(0, 0, `room_${room}`).setOrigin(0).setDisplaySize(WORLD_W, WORLD_H));
     this.staff = addRoomStaff(this, room, WORLD_W, WORLD_H);
-    this.surround?.destroy();
-    this.surround = this.add.image(0, 0, `room_${room}`).setScrollFactor(0).setDepth(-10).setTint(0x4a5070);
-    this.fitSurround();
 
     if (room === 'dojo') {
       this.buildDojoRoom();
@@ -1554,41 +1536,13 @@ export class DojoScene extends Phaser.Scene {
     this.triggerWrestlerAltercation(r);
   }
 
-  private fitSurround(): void {
-    const art = this.surround;
-    const cam = this.cameras.main;
-    if (!art || !cam) return;
-    const cover = Math.max(this.scale.width / art.width, this.scale.height / art.height);
-    art.setPosition(this.scale.width / 2, this.scale.height / 2).setScale(cover / cam.zoom);
-  }
-
+  /** The room always fills the screen, and the camera follows him to whatever is out of view. */
   private updateCameraLayout(): void {
-    const w = this.scale.width;
-    const h = this.scale.height;
     const cam = this.cameras.main;
     if (!cam) return;
-    // Until the menus have been measured, assume they take a normal amount of room
-    const ui = this.uiLayout ?? { top: h < 500 ? 74 : 112, bottom: h - 62 };
-    if (w < h * 0.85) {
-      // Upright phone: the whole height of the room fits between the menus; the camera follows sideways
-      const zoom = Phaser.Math.Clamp((ui.bottom - ui.top) / WORLD_H, 0.5, 1.4);
-      cam.setZoom(zoom);
-      cam.setBounds(0, -ui.top / zoom, WORLD_W, h / zoom);
-      cam.startFollow(this.player, false, 0.18, 0.18);
-    } else if (h < 500) {
-      // Sideways phone: fill the width and follow him up and down, or everything is too small to read
-      const zoom = w / WORLD_W;
-      cam.setZoom(zoom);
-      cam.setBounds(0, -ui.top / zoom, WORLD_W, WORLD_H + (ui.top + 28) / zoom);
-      cam.startFollow(this.player, false, 0.18, 0.18, 0, 30);
-    } else {
-      cam.stopFollow();
-      cam.removeBounds();
-      const zoom = Math.max(0.35, Math.min(w / WORLD_W, (ui.bottom - ui.top) / WORLD_H));
-      cam.setZoom(zoom);
-      cam.centerOn(WORLD_W / 2, WORLD_H / 2 - ((ui.top + ui.bottom) / 2 - h / 2) / zoom);
-    }
-    this.fitSurround();
+    cam.setZoom(Math.max(this.scale.width / WORLD_W, this.scale.height / WORLD_H));
+    cam.setBounds(0, 0, WORLD_W, WORLD_H);
+    cam.startFollow(this.player, false, 0.18, 0.18, 0, 30);
   }
 
   getPlayerPosition(): { x: number; y: number } {
