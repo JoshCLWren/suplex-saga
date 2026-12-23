@@ -1,5 +1,7 @@
 import type Phaser from 'phaser';
 import { POSE_NAMES, sampleMove, type BodyPose, type MoveKey, type MoveSpec, type RingAnchors } from '../data/moves';
+import { PAINTED_KEYS } from '../data/moves/painted';
+import { POSE } from '../systems/paperDoll';
 import { WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
 import { carryAngle, heldWeapon, WEAPON_CELL, WEAPON_GRIP, weaponLook, weaponScale } from '../systems/weaponArt';
 import type { CombatUnit } from './BattleScene';
@@ -12,7 +14,12 @@ export const REF = { STAND: 0, WALK: 1, CROUCH: 2, HAND_UP: 3, SLAP: 4, POINT: 5
 const REF_FEET = 362 / 384;
 const REF_STANDING_PX = 299;
 const FEET_ORIGIN = 220 / 224;
-const FRAME_OF = Object.fromEntries(POSE_NAMES.map((p, i) => [p, i])) as Record<BodyPose['p'], number>;
+/** Named poses are the sheet's first frames, in order; painted ones come after the unnamed rest. */
+const FRAME_OF = Object.fromEntries(
+  POSE_NAMES.map((p, i) => [p, p.startsWith('ger_') ? POSE.GERMAN + i - POSE_NAMES.indexOf('ger_a1') : i]),
+) as Record<BodyPose['p'], number>;
+const NAME_OF = new Map(Object.entries(FRAME_OF).map(([p, frame]) => [frame, p as BodyPose['p']]));
+const plain = (u: CombatUnit) => u.appearance.build === 'average' && !u.appearance.outfit;
 
 export interface RingGeometry {
   left: number;
@@ -96,6 +103,8 @@ export class MoveStage {
     const unit = (o.attacker.visibleHeight + o.target.visibleHeight) / 2;
     const atk = o.attacker.sprite;
     const tgt = o.target.sprite;
+    const painted = plain(o.attacker) && plain(o.target) ? PAINTED_KEYS[o.move.id] : undefined;
+    if (painted) o = { ...o, move: { ...o.move, keys: painted } };
     const keys = o.move.keys;
     if (!atk || !tgt || keys.length === 0) return Promise.resolve();
     const g = this.ring;
@@ -299,7 +308,7 @@ export class MoveStage {
       const s = u.sprite;
       const busy = this.now?.attacker === u && this.now.walk >= this.now.walkMs;
       if (busy && this.now?.weapon) continue;
-      const p = POSE_NAMES[Number(s?.frame.name)] ?? 'stand';
+      const p = NAME_OF.get(Number(s?.frame.name)) ?? 'stand';
       // Only on his feet with his hands free: nobody applies a hold with a trash can under his arm
       const handsFree = !busy && (p === 'stand' || p === 'step1' || p === 'step2');
       if (!u.holding || !s?.visible || !handsFree || u.stance === 'down' || u.ko) {

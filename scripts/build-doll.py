@@ -186,14 +186,18 @@ def reach_edges(region: np.ndarray, solid: np.ndarray) -> np.ndarray:
 
 def body(build: str) -> None:
     sheets = [load(f'{kind}_{build}') for kind in ('body', 'moves', 'poses2', 'throws')]
-    art, mask = Image.new('RGBA', (8 * H, ROWS * H)), Image.new('L', (8 * H, ROWS * H))
+    # the average build also has the German suplex: eight more cells after standing
+    german = load('german_average') if build == 'average' else None
+    cells, rows = (CELLS + 8, ROWS + 1) if german is not None else (CELLS, ROWS)
+    art, mask = Image.new('RGBA', (8 * H, rows * H)), Image.new('L', (8 * H, rows * H))
     hips = []
     stand = cell(load('stand'), ('lean', 'average', 'heavyweight', 'giant').index(build))
-    for i in range(CELLS):
-        c = stand if i == STAND else cell(sheets[i // 8], i % 8)
+    for i in range(cells):
+        k = i - CELLS  # which German pose, when not negative
+        c = cell(german, k) if k >= 0 else stand if i == STAND else cell(sheets[i // 8], i % 8)
         solid = nd.binary_opening(~is_bg(c))
         # standing is cut apart like the idle stance
-        region, hip = body_regions(c, solid, 0 if i == STAND else i, build)
+        region, hip = body_regions(c, solid, i if k < 0 and i != STAND else 0 if k in (-1, 0, 1, 4) else 5, build)
         region = reach_edges(claim_rims(c, solid, region), solid)
         hips.append(hip)
         at = (i % 8 * H, i // 8 * H)
