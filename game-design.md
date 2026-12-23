@@ -26,6 +26,8 @@ Only the draft, pact and victory were observed. Everything after that is a propo
 
 Generate 64 distinct male wrestlers with names, builds, heights, faces, hair, facial hair, gear, stats and one or two styles. Any can be drafted. Anyone can become an ally or enemy. Generate stable names too. The rookie is whoever the player chooses.
 
+**Fights outside the ring (owner rulings, December 23, 2026).** Brawls and street fights have no pins and no referee: they end by knockout or by a man giving up. Only wrestling venues have referees; elsewhere the people in charge are present instead (police in the jail, bank staff, shop staff). A pinned man can press any button to struggle for a small extra chance, smaller the more tired he is. You leave a place by walking through its door, and come out in front of that building.
+
 **Women (owner ruling, December 23, 2026).** No man ever fights a woman, in either direction. First, women appear outside the fighting: managers, the promoter, referees, fans and shop staff, and nothing can target them. Later, once moves connect properly, a women-only wrestling division.
 
 **December 23 ruling: make your own wrestler.** A new game opens on one random wrestler the player can change, not a list of 64. Randomize or tap a part to change his look, and type his name and stable name. Pick his type from buttons that say what he is strong against and weak to. The type picked is the style he fights with. The other wrestlers are still random.
