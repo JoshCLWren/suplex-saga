@@ -2,6 +2,9 @@ export type VenueId = 'indie' | 'warehouse' | 'stadium' | 'streets' | 'jail' | '
 
 export type OverworldRoomId = 'dojo' | 'arena' | 'streets' | 'jail' | 'bank' | 'grocery';
 
+/** The painted pictures a match can be fought in front of, all in `assets/backgrounds/`. */
+export type ArenaKey = 'arena_indie' | 'arena_warehouse' | 'arena_stadium' | 'arena_street';
+
 export type AreaMatchType =
   | 'street_fight'
   | 'cellblock_brawl'
@@ -414,7 +417,7 @@ export interface MatchDef {
   id: string;
   venueId: VenueId;
   venueName: string;
-  bgKey: string;
+  bgKey: ArenaKey;
   bgmKey: string;
   name: string;
   format: MatchFormat;

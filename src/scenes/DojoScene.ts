@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { banter } from '../data/banter';
+import { CELL_PEN, CELL_STAND_Y, isSolid, JAIL_CELLS, ROOM_FLOORS } from '../data/rooms';
 import { ALL_WRESTLER_LIST, GROUND_WEAPONS, WEAPON_CATALOG, WRESTLER_TEMPLATES } from '../data/roster';
 import { sound } from '../systems/audio';
 import { BRAWL, npcBlowDamage, recordBlow } from '../systems/brawl';
@@ -294,7 +295,7 @@ export class DojoScene extends Phaser.Scene {
       }
       this.moveTarget = {
         x: Phaser.Math.Clamp(worldPt.x, 56, WORLD_W - 56),
-        y: Phaser.Math.Clamp(worldPt.y, 130, WORLD_H - 42),
+        y: Phaser.Math.Clamp(worldPt.y, ROOM_FLOORS[this.currentRoom].minY, WORLD_H - 42),
       };
     });
 
@@ -369,18 +370,20 @@ export class DojoScene extends Phaser.Scene {
 
   releaseFromCell(): void {
     if (this.currentRoom === 'jail' && this.player) {
-      this.player.setPosition(480, 320).setDepth(320);
-      this.playerShadow.setPosition(480, 316).setDepth(319);
-      gameState.data.playerPos = { x: 480, y: 320 };
+      this.player.setPosition(480, 345).setDepth(345);
+      this.playerShadow.setPosition(480, 341).setDepth(344);
+      gameState.data.playerPos = { x: 480, y: 345 };
       this.buildRoom('jail', false);
-      this.celebrateEffect(480, 300);
-      this.showOverworldFloat(480, 260, 'FREE FROM CELL!', '#2ed573');
+      this.celebrateEffect(480, 325);
+      this.showOverworldFloat(480, 285, 'FREE FROM CELL!', '#2ed573');
     }
   }
 
   private buildRoom(room: OverworldRoomId, repositionPlayer: boolean): void {
     this.clearRoomVisuals();
     this.encounterCooldown = 1.4;
+
+    this.roomLayer.add(this.add.image(0, 0, `room_${room}`).setOrigin(0).setDisplaySize(WORLD_W, WORLD_H));
 
     if (room === 'dojo') {
       this.buildDojoRoom();
@@ -399,7 +402,7 @@ export class DojoScene extends Phaser.Scene {
     if (repositionPlayer && this.player) {
       const trappedInCell = room === 'jail' && gameState.data.inJail;
       const px = trappedInCell ? 515 : 480;
-      const py = trappedInCell ? 205 : room === 'jail' ? 460 : 520;
+      const py = trappedInCell ? CELL_STAND_Y : room === 'jail' ? 460 : 520;
       this.player.setPosition(px, py).setDepth(py);
       this.playerShadow.setPosition(px, py - 4).setDepth(py - 1);
       gameState.data.playerPos = { x: px, y: py };
@@ -410,82 +413,24 @@ export class DojoScene extends Phaser.Scene {
   }
 
   private buildDojoRoom(): void {
-    const floor = this.add.tileSprite(WORLD_W / 2, WORLD_H / 2, WORLD_W, WORLD_H, 'dojo_floor');
-    floor.setTileScale(0.35, 0.35);
-    this.roomLayer.add(floor);
+    this.addStationLabel(180, 130, 'MANAGERS LOUNGE', '#da77f2');
+    this.addStationLabel(795, 88, 'TEAM CLOSET', '#ffd447');
 
-    const walls = this.add.graphics();
-    walls.fillStyle(0x1f1726, 1);
-    walls.fillRect(0, 0, WORLD_W, 56);
-    walls.fillRect(0, WORLD_H - 28, WORLD_W, 28);
-    walls.fillRect(0, 0, 28, WORLD_H);
-    walls.fillRect(WORLD_W - 28, 0, 28, WORLD_H);
-    walls.lineStyle(4, 0x5c3c2e, 1);
-    walls.strokeRect(28, 56, WORLD_W - 56, WORLD_H - 84);
-
-    const bannerColors = [0xb3242e, 0x264b96, 0xd49b1a, 0x264b96, 0xb3242e];
-    bannerColors.forEach((col, i) => {
-      const bx = 140 + i * 170;
-      walls.fillStyle(col, 1);
-      walls.fillRect(bx - 26, 8, 52, 42);
-      walls.lineStyle(2, 0xffd447, 1);
-      walls.strokeRect(bx - 26, 8, 52, 42);
-    });
-    this.roomLayer.add(walls);
-
-    const mat = this.add.graphics();
-    mat.fillStyle(0x1c2845, 0.35);
-    mat.fillRoundedRect(275, 86, 410, 265, 12);
-    mat.fillStyle(0x2a1e1c, 0.3);
-    mat.fillRoundedRect(58, 200, 175, 180, 10);
-    mat.fillRoundedRect(727, 200, 175, 180, 10);
-    // Exit doorway mat at bottom center
-    mat.fillStyle(0x264b96, 0.85);
-    mat.fillRoundedRect(410, WORLD_H - 42, 140, 32, 6);
-    mat.lineStyle(2, 0xffd447, 1);
-    mat.strokeRoundedRect(410, WORLD_H - 42, 140, 32, 6);
-    this.roomLayer.add(mat);
-
-    // Managers Lounge Desk in top-left corner (clearly visible!)
-    const mgrGfx = this.add.graphics();
-    mgrGfx.fillStyle(0x3b1f4a, 1);
-    mgrGfx.fillRoundedRect(88, 74, 120, 68, 6);
-    mgrGfx.lineStyle(3, 0xda77f2, 1);
-    mgrGfx.strokeRoundedRect(88, 74, 120, 68, 6);
-    mgrGfx.fillStyle(0xffd447, 1);
-    mgrGfx.fillRect(102, 96, 92, 18);
-    this.roomLayer.add(mgrGfx);
-    this.addStationLabel(148, 154, 'MANAGERS LOUNGE', '#da77f2');
-
-    // Team Closet
-    const closetGfx = this.add.graphics();
-    closetGfx.fillStyle(0x2a3966, 1);
-    closetGfx.fillRoundedRect(760, 74, 110, 68, 6);
-    closetGfx.lineStyle(3, 0xffd447, 1);
-    closetGfx.strokeRoundedRect(760, 74, 110, 68, 6);
-    closetGfx.lineStyle(2, 0x74b9ff, 0.9);
-    closetGfx.lineBetween(815, 76, 815, 140);
-    closetGfx.fillStyle(0xffd447, 1);
-    closetGfx.fillCircle(806, 108, 3);
-    closetGfx.fillCircle(824, 108, 3);
-    this.roomLayer.add(closetGfx);
-    this.addStationLabel(815, 154, 'TEAM CLOSET', '#ffd447');
-
-    const ring = this.add.image(480, 224, 'prop_ring').setScale(0.66);
+    const ring = this.add.image(480, 270, 'prop_ring').setScale(0.66);
     this.roomLayer.add(ring);
-    this.addStationLabel(480, 118, 'WRESTLING RING & PROMOTER', '#ffd447');
+    this.addStationLabel(480, 162, 'WRESTLING RING & PROMOTER', '#ffd447');
 
-    const heavyBag = this.add.image(145, 280, 'prop_heavy_bag').setScale(0.54);
+    const heavyBag = this.add.image(145, 390, 'prop_heavy_bag').setScale(0.54);
     this.roomLayer.add(heavyBag);
-    this.addStationLabel(145, 192, 'HEAVY BAG (+STRIKE)', '#ff7675');
+    this.addStationLabel(145, 322, 'HEAVY BAG (+STRIKE)', '#ff7675');
 
-    const squatRack = this.add.image(815, 280, 'prop_squat_rack').setScale(0.54);
+    const squatRack = this.add.image(815, 390, 'prop_squat_rack').setScale(0.54);
     this.roomLayer.add(squatRack);
-    this.addStationLabel(815, 192, 'SQUAT RACK (+GRAPPLE)', '#74b9ff');
+    this.addStationLabel(815, 296, 'SQUAT RACK (+GRAPPLE)', '#74b9ff');
 
     this.addStationLabel(480, WORLD_H - 26, '▼ EXIT TO STREETS ▼', '#38d9ff');
 
-    this.beltSprite = this.add.image(255, 118, 'prop_belt').setScale(0.24);
+    this.beltSprite = this.add.image(330, 150, 'prop_belt').setScale(0.24);
     this.beltSprite.setVisible(gameState.data.champion);
     this.roomLayer.add(this.beltSprite);
 
@@ -496,7 +441,7 @@ export class DojoScene extends Phaser.Scene {
         label: 'WRESTLING RING',
         sublabel: 'Matches, Handicap Bouts, Title Shots & Ring Drills',
         x: 480,
-        y: 326,
+        y: 368,
         radius: 92,
       },
       {
@@ -505,7 +450,7 @@ export class DojoScene extends Phaser.Scene {
         label: 'HEAVY BAG',
         sublabel: 'L/R Punch Speed + O2 Training (+STRIKE)',
         x: 145,
-        y: 315,
+        y: 425,
         radius: 85,
       },
       {
@@ -514,7 +459,7 @@ export class DojoScene extends Phaser.Scene {
         label: 'SQUAT RACK',
         sublabel: 'Rhythm Rep Lifting (+GRAPPLE, Neck Risk!)',
         x: 815,
-        y: 315,
+        y: 425,
         radius: 85,
       },
       {
@@ -522,8 +467,8 @@ export class DojoScene extends Phaser.Scene {
         kind: 'managers',
         label: 'MANAGERS LOUNGE',
         sublabel: 'Scout & Hire Ringside Managers (Big Bonus + Drawback!)',
-        x: 148,
-        y: 126,
+        x: 200,
+        y: 318,
         radius: 76,
       },
       {
@@ -531,8 +476,8 @@ export class DojoScene extends Phaser.Scene {
         kind: 'closet',
         label: 'TEAM CLOSET',
         sublabel: 'Team Colors, Outfits & Popularity Upgrades',
-        x: 815,
-        y: 126,
+        x: 795,
+        y: 290,
         radius: 74,
       },
       {
@@ -549,51 +494,11 @@ export class DojoScene extends Phaser.Scene {
   }
 
   private buildArenaRoom(): void {
-    const g = this.add.graphics();
-    // Dark stadium concrete floor
-    g.fillStyle(0x0f1629, 1);
-    g.fillRect(0, 0, WORLD_W, WORLD_H);
-
-    // Upper spectator crowd stands with colorful cheering audience dots
-    g.fillStyle(0x16203d, 1);
-    g.fillRect(0, 0, WORLD_W, 130);
-    const crowdColors = [0xff4757, 0xffd447, 0x38d9ff, 0x2ed573, 0xda77f2, 0xf8fafc];
-    for (let row = 0; row < 4; row++) {
-      for (let cx = 24; cx < WORLD_W - 24; cx += 22) {
-        g.fillStyle(crowdColors[(cx + row * 7) % crowdColors.length], 0.8);
-        g.fillCircle(cx, 24 + row * 24, 6);
-      }
-    }
-
-    // Stadium spotlight cones
-    g.fillStyle(0xffd447, 0.09);
-    g.fillTriangle(120, 0, 320, 360, 560, 360);
-    g.fillTriangle(WORLD_W - 120, 0, 400, 360, 640, 360);
-
-    // Grand entrance ramp leading to the main event ring
-    g.fillStyle(0x7f1d1d, 0.92);
-    g.fillRect(420, 330, 120, 270);
-    g.lineStyle(3, 0xffd447, 0.95);
-    g.strokeRect(420, 330, 120, 270);
-
-    // Ringside Promoter & Managers VIP Desk on right
-    g.fillStyle(0x2c1b47, 1);
-    g.fillRoundedRect(730, 190, 165, 72, 8);
-    g.lineStyle(3, 0xda77f2, 1);
-    g.strokeRoundedRect(730, 190, 165, 72, 8);
-
-    // Exit to Streets
-    g.fillStyle(0x264b96, 0.9);
-    g.fillRoundedRect(405, WORLD_H - 44, 150, 34, 6);
-    g.lineStyle(2, 0xffd447, 1);
-    g.strokeRoundedRect(405, WORLD_H - 44, 150, 34, 6);
-    this.roomLayer.add(g);
-
     const ring = this.add.image(480, 250, 'prop_ring').setScale(0.74);
     this.roomLayer.add(ring);
 
     this.addStationLabel(480, 142, 'MAIN EVENT CHAMPIONSHIP RING', '#ffd447');
-    this.addStationLabel(812, 174, 'VIP MANAGERS DESK', '#da77f2');
+    this.addStationLabel(878, 180, 'VIP MANAGERS DESK', '#da77f2');
     this.addStationLabel(480, WORLD_H - 27, '▼ EXIT TO STREETS ▼', '#38d9ff');
 
     this.interactables = [
@@ -611,8 +516,8 @@ export class DojoScene extends Phaser.Scene {
         kind: 'managers',
         label: 'VIP MANAGERS DESK',
         sublabel: 'Hire or Switch Ringside Managers!',
-        x: 812,
-        y: 240,
+        x: 858,
+        y: 305,
         radius: 82,
       },
       {
@@ -629,111 +534,48 @@ export class DojoScene extends Phaser.Scene {
   }
 
   private buildStreetsRoom(): void {
-    const g = this.add.graphics();
-    // Night sky & city buildings along top
-    g.fillStyle(0x141b30, 1);
-    g.fillRect(0, 0, WORLD_W, 185);
-    // Sidewalk
-    g.fillStyle(0x5d6473, 1);
-    g.fillRect(0, 185, WORLD_W, 110);
-    g.lineStyle(2, 0x454b57, 1);
-    for (let x = 0; x < WORLD_W; x += 64) {
-      g.lineBetween(x, 185, x, 295);
-    }
-    // Asphalt street
-    g.fillStyle(0x232733, 1);
-    g.fillRect(0, 295, WORLD_W, 250);
-    // Dashed yellow center line
-    g.fillStyle(0xffd447, 0.85);
-    for (let x = 24; x < WORLD_W; x += 72) {
-      g.fillRect(x, 415, 42, 8);
-    }
-    // Bottom sidewalk
-    g.fillStyle(0x525866, 1);
-    g.fillRect(0, 545, WORLD_W, 95);
-
-    // 5 Storefronts along the top street: Dojo, Arena, County Jail, Metro Bank, Grocery
-    const stores: Array<{ x: number; w: number; color: number; title: string; room: OverworldRoomId }> = [
-      { x: 24, w: 170, color: 0x7c2d12, title: 'DOJO', room: 'dojo' },
-      { x: 208, w: 172, color: 0x6b21a8, title: 'ARENA', room: 'arena' },
-      { x: 394, w: 172, color: 0x334155, title: 'COUNTY JAIL', room: 'jail' },
-      { x: 580, w: 172, color: 0x1e3a5f, title: 'METRO BANK', room: 'bank' },
-      { x: 766, w: 170, color: 0x14532d, title: 'GROCERY', room: 'grocery' },
+    // The painted buildings, left to right, by the middle of each door
+    const doors: Array<{ x: number; title: string; room: OverworldRoomId }> = [
+      { x: 116, title: 'DOJO', room: 'dojo' },
+      { x: 311, title: 'ARENA', room: 'arena' },
+      { x: 505, title: 'COUNTY JAIL', room: 'jail' },
+      { x: 689, title: 'METRO BANK', room: 'bank' },
+      { x: 857, title: 'GROCERY', room: 'grocery' },
     ];
-    for (const s of stores) {
-      g.fillStyle(s.color, 1);
-      g.fillRect(s.x, 22, s.w, 163);
-      g.lineStyle(3, 0x0f172a, 1);
-      g.strokeRect(s.x, 22, s.w, 163);
-      g.fillStyle(0x0b1224, 1);
-      g.fillRect(s.x + s.w / 2 - 26, 118, 52, 67);
-      g.lineStyle(2, 0xffd447, 1);
-      g.strokeRect(s.x + s.w / 2 - 26, 118, 52, 67);
-      this.addStationLabel(s.x + s.w / 2, 74, s.title, '#ffd447');
+    for (const d of doors) {
+      this.addStationLabel(d.x, 36, d.title, '#ffd447');
       this.interactables.push({
-        id: `door_${s.room}`,
+        id: `door_${d.room}`,
         kind: 'door',
-        label: `ENTER ${s.title}`,
-        sublabel: `Go inside ${s.title}`,
-        targetRoom: s.room,
-        x: s.x + s.w / 2,
-        y: 192,
+        label: `ENTER ${d.title}`,
+        sublabel: `Go inside ${d.title}`,
+        targetRoom: d.room,
+        x: d.x,
+        y: 264,
         radius: 62,
       });
     }
-    this.roomLayer.add(g);
-    this.addStationLabel(480, 588, 'DOWNTOWN STREETS — STREET FIGHTS & ROBBING', '#38d9ff');
+    this.addStationLabel(480, 608, 'DOWNTOWN STREETS — STREET FIGHTS & ROBBING', '#38d9ff');
   }
 
   private buildJailRoom(): void {
-    const g = this.add.graphics();
-    // Concrete floor
-    g.fillStyle(0x2b303c, 1);
-    g.fillRect(0, 0, WORLD_W, WORLD_H);
-    g.lineStyle(1, 0x3c4354, 0.65);
-    for (let x = 0; x < WORLD_W; x += 64) g.lineBetween(x, 220, x, WORLD_H);
-    for (let y = 220; y < WORLD_H; y += 64) g.lineBetween(0, y, WORLD_W, y);
+    const { xs, halfWidth, top, bottom } = JAIL_CELLS;
+    xs.forEach((cx, i) => this.addStationLabel(cx, top - 58, `CELL #${i + 1}`, '#cbd5e8'));
 
-    // Back prison wall & 3 holding cells
-    g.fillStyle(0x1b1f29, 1);
-    g.fillRect(0, 0, WORLD_W, 225);
-
-    const cellXs = [140, 480, 820];
-    cellXs.forEach((cx, i) => {
-      g.fillStyle(0x12151f, 1);
-      g.fillRect(cx - 110, 48, 220, 175);
-      g.lineStyle(4, 0x64748b, 1);
-      g.strokeRect(cx - 110, 48, 220, 175);
-      this.addStationLabel(cx, 32, `CELL #${i + 1}`, '#cbd5e8');
-    });
-
-    // Iron cell bars drawn at depth 240 (in front of jailed wrestlers who stand at y=210!)
-    const bars = this.add.graphics().setDepth(240);
-    cellXs.forEach((cx) => {
-      bars.lineStyle(5, 0x94a3b8, 0.95);
-      for (let bx = cx - 94; bx <= cx + 94; bx += 22) {
-        bars.lineBetween(bx, 50, bx, 222);
+    // Iron bars, drawn in front of the men standing in the cells
+    const bars = this.add.graphics().setDepth(bottom);
+    xs.forEach((cx) => {
+      bars.lineStyle(4, 0x94a3b8, 0.95);
+      for (let bx = cx - halfWidth + 12; bx < cx + halfWidth; bx += 23) {
+        bars.lineBetween(bx, top, bx, bottom);
       }
-      bars.lineStyle(6, 0x475569, 1);
-      bars.lineBetween(cx - 110, 136, cx + 110, 136);
+      bars.lineStyle(5, 0x475569, 1);
+      bars.lineBetween(cx - halfWidth, (top + bottom) / 2, cx + halfWidth, (top + bottom) / 2);
     });
     this.roomLayer.add(bars);
 
-    // Warden / Bail Desk on left
-    g.fillStyle(0x3f2e21, 1);
-    g.fillRoundedRect(60, 360, 140, 64, 6);
-    g.lineStyle(3, 0xffd447, 1);
-    g.strokeRoundedRect(60, 360, 140, 64, 6);
-    this.addStationLabel(130, 344, 'WARDEN / BAIL DESK', '#ffd447');
-
-    // Exit to Streets
-    g.fillStyle(0x264b96, 0.85);
-    g.fillRoundedRect(405, WORLD_H - 44, 150, 34, 6);
-    g.lineStyle(2, 0xffd447, 1);
-    g.strokeRoundedRect(405, WORLD_H - 44, 150, 34, 6);
+    this.addStationLabel(125, 340, 'WARDEN / BAIL DESK', '#ffd447');
     this.addStationLabel(480, WORLD_H - 27, '▼ EXIT TO STREETS ▼', '#38d9ff');
-
-    this.roomLayer.add(g);
 
     this.interactables = [
       ...(gameState.data.inJail
@@ -743,8 +585,8 @@ export class DojoScene extends Phaser.Scene {
               kind: 'jail_desk' as const,
               label: 'CELL #2 IRON BARS (BREAKOUT / BAIL)',
               sublabel: 'Attempt a Breakout (Cop Wrestlers respond!), Pay Bail, or Check Sentence Timer',
-              x: 480,
-              y: 210,
+              x: 481,
+              y: CELL_STAND_Y,
               radius: 90,
             },
           ]
@@ -756,8 +598,8 @@ export class DojoScene extends Phaser.Scene {
         sublabel: gameState.data.inJail
           ? 'Pay Bail OR attempt Breakout against Cop Wrestlers!'
           : 'Click any cell to Bail Out or start a Jailbreak Riot • Clear Wanted Heat here!',
-        x: 130,
-        y: 410,
+        x: 210,
+        y: 475,
         radius: 85,
       },
       {
@@ -774,51 +616,7 @@ export class DojoScene extends Phaser.Scene {
   }
 
   private buildBankRoom(): void {
-    const g = this.add.graphics();
-    // Marble floor
-    for (let y = 0; y < WORLD_H; y += 48) {
-      for (let x = 0; x < WORLD_W; x += 48) {
-        const alt = ((x / 48) + (y / 48)) % 2 === 0;
-        g.fillStyle(alt ? 0xdbe2ef : 0xc5d0e3, 1);
-        g.fillRect(x, y, 48, 48);
-      }
-    }
-    // Upper wall & grand steel/gold vault door
-    g.fillStyle(0x1e293b, 1);
-    g.fillRect(0, 0, WORLD_W, 180);
-    // Steel Vault
-    g.fillStyle(0x475569, 1);
-    g.fillRoundedRect(370, 26, 220, 146, 12);
-    g.lineStyle(6, 0xffd447, 1);
-    g.strokeRoundedRect(370, 26, 220, 146, 12);
-    g.lineStyle(5, 0xfbbf24, 1);
-    g.strokeCircle(480, 99, 44);
-    g.fillStyle(0xffd447, 1);
-    g.fillCircle(480, 99, 12);
-
-    // Teller counters left & right
-    g.fillStyle(0x5c3a21, 1);
-    g.fillRect(46, 164, 270, 42);
-    g.fillRect(644, 164, 270, 42);
-    g.lineStyle(3, 0xffd447, 1);
-    g.strokeRect(46, 164, 270, 42);
-    g.strokeRect(644, 164, 270, 42);
-
-    // Red velvet carpet to vault
-    g.fillStyle(0x991b1b, 0.9);
-    g.fillRect(410, 180, 140, 420);
-    g.lineStyle(3, 0xffd447, 0.9);
-    g.lineBetween(414, 180, 414, 600);
-    g.lineBetween(546, 180, 546, 600);
-
-    // Exit
-    g.fillStyle(0x1e3a5f, 0.95);
-    g.fillRoundedRect(405, WORLD_H - 44, 150, 34, 6);
-    g.lineStyle(2, 0xffd447, 1);
-    g.strokeRoundedRect(405, WORLD_H - 44, 150, 34, 6);
-
-    this.roomLayer.add(g);
-    this.addStationLabel(480, 186, 'METRO BANK VAULT (VAULT HEIST BRAWL)', '#ffd447');
+    this.addStationLabel(480, 40, 'METRO BANK VAULT (VAULT HEIST BRAWL)', '#ffd447');
     this.addStationLabel(480, WORLD_H - 27, '▼ EXIT TO STREETS ▼', '#38d9ff');
 
     this.interactables = [
@@ -828,7 +626,7 @@ export class DojoScene extends Phaser.Scene {
         label: 'METRO BANK VAULT',
         sublabel: 'Trigger a high-stakes Vault Heist Brawl ($260+ Cash!)',
         x: 480,
-        y: 235,
+        y: 265,
         radius: 85,
       },
       {
@@ -845,54 +643,12 @@ export class DojoScene extends Phaser.Scene {
   }
 
   private buildGroceryRoom(): void {
-    const g = this.add.graphics();
-    // Clean supermarket tile floor
-    for (let y = 0; y < WORLD_H; y += 40) {
-      for (let x = 0; x < WORLD_W; x += 40) {
-        const alt = ((x / 40) + (y / 40)) % 2 === 0;
-        g.fillStyle(alt ? 0xeef2f6 : 0xd9e4ec, 1);
-        g.fillRect(x, y, 40, 40);
-      }
-    }
-    // Top wall
-    g.fillStyle(0x14532d, 1);
-    g.fillRect(0, 0, WORLD_W, 86);
-    this.addStationLabel(480, 44, 'POWER-MART GROCERY — SUPERMARKET AISLE BRAWL', '#ffd447');
-
-    // Colorful Grocery Aisles
-    const shelves = [
-      { x: 75, y: 145, w: 220, h: 64, color: 0xea580c, label: 'PRODUCE & FRUIT' },
-      { x: 370, y: 145, w: 220, h: 64, color: 0x2563eb, label: 'PROTEIN & SHAKES' },
-      { x: 665, y: 145, w: 220, h: 64, color: 0x16a34a, label: 'SNACKS & DRINKS' },
-    ];
-    for (const sh of shelves) {
-      g.fillStyle(0x334155, 1);
-      g.fillRoundedRect(sh.x, sh.y, sh.w, sh.h, 6);
-      g.fillStyle(sh.color, 1);
-      for (let px = sh.x + 10; px < sh.x + sh.w - 18; px += 26) {
-        g.fillRect(px, sh.y + 10, 18, 18);
-        g.fillRect(px + 4, sh.y + 34, 16, 18);
-      }
-      g.lineStyle(3, 0x0f172a, 1);
-      g.strokeRoundedRect(sh.x, sh.y, sh.w, sh.h, 6);
-      this.addStationLabel(sh.x + sh.w / 2, sh.y - 14, sh.label, '#ffd447');
-    }
-
-    // Checkout Lane
-    g.fillStyle(0x0f172a, 1);
-    g.fillRoundedRect(60, 390, 150, 56, 6);
-    g.lineStyle(3, 0x2ed573, 1);
-    g.strokeRoundedRect(60, 390, 150, 56, 6);
-    this.addStationLabel(135, 374, 'CHECKOUT & ITEMS', '#2ed573');
-
-    // Exit
-    g.fillStyle(0x14532d, 0.95);
-    g.fillRoundedRect(405, WORLD_H - 44, 150, 34, 6);
-    g.lineStyle(2, 0xffd447, 1);
-    g.strokeRoundedRect(405, WORLD_H - 44, 150, 34, 6);
+    this.addStationLabel(480, 36, 'POWER-MART GROCERY — SUPERMARKET AISLE BRAWL', '#ffd447');
+    this.addStationLabel(184, 122, 'PRODUCE & FRUIT', '#ffd447');
+    this.addStationLabel(480, 92, 'PROTEIN & SHAKES', '#ffd447');
+    this.addStationLabel(780, 122, 'SNACKS & DRINKS', '#ffd447');
+    this.addStationLabel(105, 346, 'CHECKOUT & ITEMS', '#2ed573');
     this.addStationLabel(480, WORLD_H - 27, '▼ EXIT TO STREETS ▼', '#38d9ff');
-
-    this.roomLayer.add(g);
 
     this.interactables = [
       {
@@ -900,8 +656,8 @@ export class DojoScene extends Phaser.Scene {
         kind: 'grocery_checkout',
         label: 'GROCERY CHECKOUT',
         sublabel: 'Buy Protein Shakes, Electro-Bolts & Supplies!',
-        x: 135,
-        y: 440,
+        x: 200,
+        y: 470,
         radius: 82,
       },
       {
@@ -1392,7 +1148,7 @@ export class DojoScene extends Phaser.Scene {
         isAlly: true,
         fixedPos: {
           x: Phaser.Math.Clamp(px + (aIdx % 2 === 0 ? -72 : 72) * (1 + Math.floor(aIdx / 2) * 0.5), 72, WORLD_W - 72),
-          y: Phaser.Math.Clamp(py + 20 + aIdx * 10, 260, WORLD_H - 55),
+          y: Phaser.Math.Clamp(py + 20 + aIdx * 10, ROOM_FLOORS[this.currentRoom].minY + 20, WORLD_H - 55),
         },
       });
     });
@@ -1420,7 +1176,7 @@ export class DojoScene extends Phaser.Scene {
         }
       }
     } else if (this.currentRoom === 'jail') {
-      const cellXs = [140, 480, 820];
+      const cellXs = JAIL_CELLS.xs;
       if (gameState.data.inJail && gameState.data.jailSentence) {
         const cmId = gameState.data.jailSentence.cellmateId;
         if (WRESTLER_TEMPLATES[cmId]) {
@@ -1429,7 +1185,7 @@ export class DojoScene extends Phaser.Scene {
             wrestlerId: cmId,
             stableId: null,
             isJailed: true,
-            fixedPos: { x: 425, y: 205 },
+            fixedPos: { x: CELL_PEN.minX + 15, y: CELL_STAND_Y },
           });
         }
         const otherOccupants = [
@@ -1438,7 +1194,7 @@ export class DojoScene extends Phaser.Scene {
         ]
           .filter((id) => id !== cmId && !usedIds.has(id))
           .slice(0, 2);
-        const sideCells = [140, 820];
+        const sideCells = [cellXs[0], cellXs[2]];
         otherOccupants.forEach((jid, idx) => {
           if (WRESTLER_TEMPLATES[jid]) {
             usedIds.add(jid);
@@ -1446,7 +1202,7 @@ export class DojoScene extends Phaser.Scene {
               wrestlerId: jid,
               stableId: null,
               isJailed: true,
-              fixedPos: { x: sideCells[idx], y: 208 },
+              fixedPos: { x: sideCells[idx], y: CELL_STAND_Y },
             });
           }
         });
@@ -1462,7 +1218,7 @@ export class DojoScene extends Phaser.Scene {
               wrestlerId: jid,
               stableId: null,
               isJailed: true,
-              fixedPos: { x: cellXs[idx], y: 208 },
+              fixedPos: { x: cellXs[idx], y: CELL_STAND_Y },
             });
           }
         });
@@ -1638,7 +1394,7 @@ export class DojoScene extends Phaser.Scene {
   }
 
   private pickRovingWaypoint(): { x: number; y: number } {
-    const minY = this.currentRoom === 'streets' ? 270 : this.currentRoom === 'jail' ? 280 : 340;
+    const minY = Math.max(340, ROOM_FLOORS[this.currentRoom].minY + 15);
     const maxY = WORLD_H - 60;
     return {
       x: 86 + Math.random() * (WORLD_W - 172),
@@ -2234,25 +1990,18 @@ export class DojoScene extends Phaser.Scene {
       const nx = vx / len;
       const ny = vy / len;
       const trappedInCell = this.currentRoom === 'jail' && gameState.data.inJail;
-      const minX = trappedInCell ? 392 : 52;
-      const maxX = trappedInCell ? 568 : WORLD_W - 52;
-      const minY = trappedInCell
-        ? 135
-        : this.currentRoom === 'dojo'
-        ? 112
-        : this.currentRoom === 'jail'
-        ? 245
-        : 196;
-      const maxY = trappedInCell ? 212 : WORLD_H - 36;
+      const minX = trappedInCell ? CELL_PEN.minX : 52;
+      const maxX = trappedInCell ? CELL_PEN.maxX : WORLD_W - 52;
+      const minY = trappedInCell ? CELL_PEN.minY : ROOM_FLOORS[this.currentRoom].minY;
+      const maxY = trappedInCell ? CELL_PEN.maxY : WORLD_H - 36;
       let nextX = Phaser.Math.Clamp(this.player.x + nx * speed * dt, minX, maxX);
       let nextY = Phaser.Math.Clamp(this.player.y + ny * speed * dt, minY, maxY);
 
-      // Slide along the ring instead of sticking to it
-      const inRing = (x: number, y: number) =>
-        this.currentRoom === 'dojo' && x > 345 && x < 615 && y > 130 && y < 285;
-      if (inRing(nextX, nextY)) {
-        if (!inRing(nextX, this.player.y)) nextY = this.player.y;
-        else if (!inRing(this.player.x, nextY)) nextX = this.player.x;
+      // Slide along furniture instead of sticking to it
+      const solid = (x: number, y: number) => isSolid(this.currentRoom, x, y);
+      if (solid(nextX, nextY) && !solid(this.player.x, this.player.y)) {
+        if (!solid(nextX, this.player.y)) nextY = this.player.y;
+        else if (!solid(this.player.x, nextY)) nextX = this.player.x;
         else {
           nextX = this.player.x;
           nextY = this.player.y;
