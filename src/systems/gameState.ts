@@ -1,3 +1,4 @@
+import { dressedAsCop } from './paperDoll';
 import { deleteState, loadState, registerAutoSave, saveState } from '@pillowfort/web-kit/platform';
 import {
   ALL_WRESTLER_LIST,
@@ -2293,13 +2294,19 @@ class GameStateManager {
   /** Officer Ironclad: a roster man in police blue. */
   getCopTemplate(): WrestlerTemplate {
     const tpl = ALL_WRESTLER_LIST[26] ?? ALL_WRESTLER_LIST[4];
-    return { ...tpl, accentColor: '#1d4ed8', appearance: { ...tpl.appearance, primaryColor: '#1d4ed8', secondaryColor: '#0f172a' } };
+    return {
+      ...tpl,
+      spriteKey: `${tpl.spriteKey}_cop`,
+      accentColor: '#1d4ed8',
+      appearance: dressedAsCop({ ...tpl.appearance, primaryColor: '#1d4ed8', secondaryColor: '#0f172a' }),
+    };
   }
 
   createCopWrestlerMatch(): MatchDef {
     const avgLevel = this.getAverageLevel();
     const copA = this.getCopTemplate();
-    const copB = ALL_WRESTLER_LIST[27] ?? ALL_WRESTLER_LIST[5];
+    const second = ALL_WRESTLER_LIST[27] ?? ALL_WRESTLER_LIST[5];
+    const copB = { ...second, spriteKey: `${second.spriteKey}_cop` };
     const buildCop = (tpl: typeof copA, titleName: string, uid: string): import('../types').RivalUnitDef => ({
       id: uid,
       name: titleName,
@@ -2308,11 +2315,7 @@ class GameStateManager {
       spriteKey: tpl.spriteKey,
       nativeFacing: tpl.nativeFacing,
       heightScale: tpl.heightScale,
-      appearance: {
-        ...tpl.appearance,
-        primaryColor: '#1d4ed8',
-        secondaryColor: '#0f172a',
-      },
+      appearance: dressedAsCop({ ...tpl.appearance, primaryColor: '#1d4ed8', secondaryColor: '#0f172a' }),
       maxHp: Math.round(92 + avgLevel * 12),
       maxSta: 95,
       strike: Math.round(14 + avgLevel * 2.2),

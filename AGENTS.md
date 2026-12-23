@@ -63,7 +63,8 @@ The page loads Phaser from a CDN, so running the game needs a network connection
 
 - The painted art comes from Pillowfort. Never draw characters in code. After changing a sheet in
   `assets/sprites/parts/`, run `uv run scripts/build-doll.py` and commit `assets/sprites/doll/`.
-- Every wrestler is male, and so is anyone else the player can fight or rob.
+- Men and women never fight each other. For now every wrestler, and anyone the player can fight or rob, is male;
+  women appear only where nothing can target them. See section 2 of `game-design.md`.
 - `dist/bundle.js` is committed because `index.html` loads it. Never edit it by hand. When `src/`
   changes, run `pnpm build` and commit the result with the source.
 - `vendor/web-kit/` is not on npm. It was recovered from the bundle's source map. Do not edit it:
