@@ -326,6 +326,18 @@ def back_heads() -> None:
     strip.save(OUT / 'backs.webp', quality=92, method=6)
 
 
+def upper_blobs(dark: np.ndarray) -> np.ndarray:
+    """Keep the brows and drop the eyelids: a dark patch with another one above it is not a brow."""
+    lab, n = nd.label(dark)
+    boxes = nd.find_objects(lab)
+    keep = [
+        k + 1
+        for k, (ys, xs) in enumerate(boxes)
+        if not any(o[1].start < xs.stop and xs.start < o[1].stop and o[0].stop <= ys.start + 4 for o in boxes)
+    ]
+    return np.isin(lab, keep)
+
+
 def heads() -> None:
     hair_a, hair_b, beard, faces = (load(n) for n in ('hair_a', 'hair_b', 'facial_hair', 'faces'))
     scalp = np.median([head_cell(beard, i) for i in range(7)], 0)
@@ -339,12 +351,13 @@ def heads() -> None:
     for i in range(8):
         c = head_cell(faces, i)
         solid = nd.binary_opening(~is_bg(c))
-        solid &= (yy < 596) | (((xx - 385) / 78) ** 2 + ((yy - 596) / 42) ** 2 < 1)
+        # the neck ends in a curve: cut flat, it leaves a shelf standing out on each side
+        solid &= (yy < 560) | (((xx - 385) / 105) ** 2 + ((yy - 560) / 78) ** 2 < 1)
         solid &= (xx > 240 - (560 - yy) * 1.2) & ((yy < 540) | (xx < 565 - (yy - 540) * 0.6))  # no shoulder stubs
         strip.paste(shrink(c, solid), (i * H, 0))
         skulls |= solid
-        dark = solid & (c.sum(2) < 300) & (yy > 318) & (yy < 366) & (xx > 330)
-        dark = nd.binary_opening(dark, iterations=2)
+        dark = solid & (c.sum(2) < 300) & (yy > 296) & (yy < 366) & (xx > 330)
+        dark = upper_blobs(nd.binary_opening(dark, iterations=2))
         brows.paste(Image.fromarray((dark * 255).astype('uint8')[::2, ::2]), (i * H, 0))
     strip.save(OUT / 'faces.webp', quality=92, method=6)
     brows.save(OUT / 'faces_brows.png', optimize=True)

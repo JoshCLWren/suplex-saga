@@ -141,8 +141,10 @@ const HEAD_SCALE = 0.31;
 const HEAD_NECK_X = 365;
 const HEAD_NECK_Y = 566;
 /** Half size (painted px) of the patch of neck drawn again over the body, hiding the flat cut of its stump. */
-const NECK_PATCH_X = 48;
-const NECK_PATCH_Y = 34;
+const NECK_PATCH_X = 56;
+const NECK_PATCH_Y = 44;
+/** How far out from its middle the patch starts to fade, so it has no edge. */
+const NECK_PATCH_SOLID = 0.45;
 const BACK_NECK_X = 374;
 const BACK_NECK_Y = 590;
 const HEAD_PX = 192;
@@ -188,9 +190,10 @@ const OUTFIT_SKIN_REF: Record<Outfit, Rgb> = {
   banker: [214, 130, 96],
   grocer: [228, 144, 101],
 };
+// A little under each face's measured tone, which brings it up to the lit chest below it.
 const FACE_SKIN_REF: readonly Rgb[] = [
-  [245, 178, 125], [238, 162, 114], [247, 177, 124], [232, 152, 108],
-  [225, 150, 107], [247, 180, 126], [242, 169, 120], [232, 149, 105],
+  [233, 162, 114], [226, 147, 104], [235, 161, 113], [220, 138, 98],
+  [214, 137, 97], [235, 164, 115], [230, 154, 109], [220, 136, 96],
 ];
 const HAIR_REF: Rgb = [112, 64, 34];
 const GOLD: Rgb = [255, 205, 60];
@@ -371,6 +374,32 @@ export interface DollOptions {
   hasBelt?: boolean;
 }
 
+/** The head's own neck drawn once more over the body, fading out at the edges. */
+function drawNeckPatch(
+  ctx: CanvasRenderingContext2D,
+  head: HTMLCanvasElement,
+  x: number,
+  y: number,
+  s: number,
+  h: number,
+  angle: number
+): void {
+  const half = Math.ceil(Math.max(NECK_PATCH_X, NECK_PATCH_Y) * s);
+  const [patch, p] = makeCanvas(half * 2);
+  p.imageSmoothingQuality = 'high';
+  p.translate(half, half);
+  p.rotate((angle * Math.PI) / 180);
+  p.drawImage(head, -HEAD_NECK_X * h, -HEAD_NECK_Y * h, 768 * h, 768 * h);
+  p.globalCompositeOperation = 'destination-in';
+  p.scale(NECK_PATCH_X * s, NECK_PATCH_Y * s);
+  const fade = p.createRadialGradient(0, 0, NECK_PATCH_SOLID, 0, 0, 1);
+  fade.addColorStop(0, '#000');
+  fade.addColorStop(1, 'transparent');
+  p.fillStyle = fade;
+  p.fillRect(-4, -4, 8, 8);
+  ctx.drawImage(patch, x - half, y - half);
+}
+
 /** Draw poses with the feet of each at (feetX(n), feetY). `scale` is output pixels per painted pixel. */
 export function drawDoll(
   ctx: CanvasRenderingContext2D,
@@ -412,12 +441,7 @@ export function drawDoll(
     ctx.drawImage(body, left, top, 768 * s, 768 * s);
     if (!headFirst) drawHead();
     else {
-      ctx.save();
-      ctx.beginPath();
-      ctx.ellipse(left + nx * s, top + ny * s, NECK_PATCH_X * s, NECK_PATCH_Y * s, (angle * Math.PI) / 180, 0, Math.PI * 2);
-      ctx.clip();
-      drawHead();
-      ctx.restore();
+      drawNeckPatch(ctx, front, left + nx * s, top + ny * s, s, h, angle);
     }
   }
 }
