@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated December 23, 2026, at version 0.14.2. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 23, 2026, at version 0.15.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 ## Where things stand

@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import { POSE_NAMES, sampleMove, type BodyPose, type MoveKey, type MoveSpec, type RingAnchors } from '../data/moves';
 import { WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
-import { heldWeapon, WEAPON_CELL, WEAPON_GRIP, weaponLook, weaponScale } from '../systems/weaponArt';
+import { carryAngle, heldWeapon, WEAPON_CELL, WEAPON_GRIP, weaponLook, weaponScale } from '../systems/weaponArt';
 import type { CombatUnit } from './BattleScene';
 
 /** Painted referee, one 384px cell per pose. */
@@ -304,7 +304,8 @@ export class MoveStage {
         continue;
       }
       const dir = s.flipX ? -1 : 1;
-      this.hold(u, u.holding, { p, x: 0, y: 0, r: 0, f: 1 }, -60, s.x, s.y, dir, u.visibleHeight, s.depth + 1);
+      // Behind him, so his fist closes over the handle
+      this.hold(u, u.holding, { p, x: 0, y: 0, r: 0, f: 1 }, carryAngle(u.holding), s.x, s.y, dir, u.visibleHeight, s.depth - 0.5);
     }
   }
 

@@ -235,6 +235,8 @@ def weapons() -> None:
         c = cell(sheet, i)
         art = shrink(c, nd.binary_opening(~is_bg(c)))
         art = art.crop(art.getbbox())
+        if i == 4:  # the pipe was painted with its big fitting at the grip end; hold the plain end
+            art = art.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
         art = art.resize((352, round(art.height * 352 / art.width)), Image.Resampling.LANCZOS)
         strip.paste(art, (i * H + 16, (H - art.height) // 2))
     strip.save(OUT / 'weapons.webp', quality=92, method=6)

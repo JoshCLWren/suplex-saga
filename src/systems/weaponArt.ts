@@ -54,6 +54,12 @@ export function heldWeapon(b: BodyPose, w: number, side: 1 | -1): { x: number; y
   };
 }
 
+/** How he carries it between moves: a stick stands up out of his fist, anything bulky hangs from it. */
+export function carryAngle(name: string): number {
+  const hangs = [0, 3, 7].includes(weaponLook(name).cell); // chair, can, lid
+  return hangs ? 70 : -72;
+}
+
 export function weaponScale(name: string, unit: number): number {
   return (weaponLook(name).length * unit) / PAINTED_LENGTH;
 }

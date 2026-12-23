@@ -1,3 +1,4 @@
+import { addShadow } from './shadow';
 import Phaser from 'phaser';
 import { banter } from '../data/banter';
 import { CELL_PEN, CELL_STAND_Y, isSolid, JAIL_CELLS, ROOM_FLOORS } from '../data/rooms';
@@ -43,7 +44,7 @@ interface RovingWrestlerEntity {
   isFan?: boolean;
   isJailed?: boolean;
   sprite: Phaser.GameObjects.Sprite;
-  shadow: Phaser.GameObjects.Ellipse;
+  shadow: Phaser.GameObjects.Image;
   label: Phaser.GameObjects.Text;
   hpBarBg: Phaser.GameObjects.Rectangle;
   hpBarFill: Phaser.GameObjects.Rectangle;
@@ -92,7 +93,7 @@ export class DojoScene extends Phaser.Scene {
   private roomLayer!: Phaser.GameObjects.Container;
   private signs: Array<{ text: Phaser.GameObjects.Text; words: string; x: number }> = [];
   private player!: Phaser.GameObjects.Sprite;
-  private playerShadow!: Phaser.GameObjects.Ellipse;
+  private playerShadow!: Phaser.GameObjects.Image;
   private playerBaseScale = 0.86 * WRESTLER_SPRITE_UNIT;
   private playerHp = 135;
   private playerMaxHp = 135;
@@ -197,7 +198,7 @@ export class DojoScene extends Phaser.Scene {
     const locked = gameState.data.inJail;
     const startX = locked ? 515 : Phaser.Math.Clamp(gameState.data.playerPos.x, 70, WORLD_W - 70);
     const startY = locked ? CELL_STAND_Y : Phaser.Math.Clamp(gameState.data.playerPos.y, 355, WORLD_H - 55);
-    this.playerShadow = this.add.ellipse(startX, startY - 4, 46, 14, 0x000000, 0.45).setDepth(startY - 1);
+    this.playerShadow = addShadow(this, startX, startY - 4).setDisplaySize(60, 18).setDepth(startY - 1);
 
     const lead = gameState.getLeadWrestler();
     const leadTpl = WRESTLER_TEMPLATES[lead.id] ?? WRESTLER_TEMPLATES.rocco;
@@ -1277,7 +1278,7 @@ export class DojoScene extends Phaser.Scene {
       const baseScale =
         Phaser.Math.Clamp(0.82 * (tpl.heightScale ?? 1.0), 0.7, 1.02) * WRESTLER_SPRITE_UNIT;
 
-      const shadow = this.add.ellipse(pos.x, pos.y - 4, 42, 13, 0x000000, 0.4).setDepth(pos.y - 1);
+      const shadow = addShadow(this, pos.x, pos.y - 4).setDisplaySize(56, 17).setDepth(pos.y - 1);
       const sprite = this.add
         .sprite(pos.x, pos.y, spriteKey, 0)
         .setOrigin(0.5, 1)

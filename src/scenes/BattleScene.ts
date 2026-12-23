@@ -1,3 +1,5 @@
+import { addShadow } from './shadow';
+import { weaponLook, weaponScale } from '../systems/weaponArt';
 import Phaser from 'phaser';
 import { makeBalloon } from '../ui/balloon';
 import {
@@ -129,7 +131,7 @@ export interface CombatUnit {
   moves: MoveDef[];
   signatureName?: string;
   sprite?: Phaser.GameObjects.Sprite;
-  shadow?: Phaser.GameObjects.Ellipse;
+  shadow?: Phaser.GameObjects.Image;
   /** Mat line the wrestler is over while he is out of his own spot. */
   groundY?: number;
   homeX: number;
@@ -281,6 +283,8 @@ export class BattleScene extends Phaser.Scene {
   private recentMoves = new Map<string, string[]>();
   private stage!: MoveStage;
   private ringBox = { left: 0, right: 0, top: 0, bottom: 0 };
+  /** What a brawl has lying about: where each lies, as a share of the floor. */
+  private floorProps: { name: string; sprite: Phaser.GameObjects.Sprite; rx: number; ry: number }[] = [];
   private lastFall: { winner?: CombatUnit; loser: CombatUnit; kind: 'pin' | 'tap' | 'dq' | 'escape' | 'throw' } | null = null;
 
   constructor() {
@@ -475,6 +479,7 @@ export class BattleScene extends Phaser.Scene {
 
     this.spawnAllUnitSprites();
     this.layoutArena();
+    this.layFloorProps();
 
     this.resizeHandler = () => this.layoutArena();
     this.layoutEventHandler = () => this.layoutArena();
@@ -515,12 +520,42 @@ export class BattleScene extends Phaser.Scene {
 
   private spawnAllUnitSprites(): void {
     const createFor = (u: CombatUnit) => {
-      u.shadow = this.add.ellipse(0, 0, 74, 20, 0x000000, 0.48).setDepth(5);
+      u.shadow = addShadow(this).setDepth(5);
       u.sprite = this.add.sprite(0, 0, u.spriteKey, 0).setOrigin(0.5, 1).setDepth(25);
       this.applyUnitFacing(u);
     };
     this.players.forEach(createFor);
     this.rivals.forEach(createFor);
+  }
+
+  private layFloorProps(): void {
+    this.floorProps = [];
+    const area = this.match.areaMatchType;
+    if (!area) return;
+    const names =
+      area === 'supermarket_brawl' ? ['Folding Chair', 'Wooden Plank', 'Trash Can Lid'].slice(0, this.groceryPropsLeft)
+      : area === 'vault_heist' ? ['Sledgehammer']
+      : area === 'cellblock_brawl' ? ['Lead Pipe']
+      : ['Trash Can'];
+    const spots = [[0.14, 0.78], [0.86, 0.86], [0.5, 0.96]] as const;
+    this.floorProps = names.map((name, i) => ({
+      name,
+      rx: spots[i][0],
+      ry: spots[i][1],
+      sprite: this.add.sprite(0, 0, 'weapons', weaponLook(name).cell).setDepth(6),
+    }));
+    this.placeFloorProps();
+  }
+
+  private placeFloorProps(): void {
+    const unit = (this.players[0] ?? this.rivals[0])?.visibleHeight;
+    if (!unit) return;
+    const box = this.ringBox;
+    for (const p of this.floorProps) {
+      p.sprite
+        .setScale(weaponScale(p.name, unit))
+        .setPosition(box.left + (box.right - box.left) * p.rx, box.top + (box.bottom - box.top) * p.ry);
+    }
   }
 
   private applyUnitFacing(u: CombatUnit): void {
@@ -769,6 +804,7 @@ export class BattleScene extends Phaser.Scene {
       postY: bgTop + bgH * bounds.postTopY,
     };
     this.stage.view = { top: topHudSafeY, bottom: visibleH, width: w };
+    this.time.delayedCall(0, () => this.placeFloorProps());
 
     const placeTeam = (units: CombatUnit[], isPlayer: boolean) => {
       // A man already on the mat keeps his spot, so nobody slides when his partner steps in
@@ -1011,7 +1047,7 @@ export class BattleScene extends Phaser.Scene {
       .setOrigin(0.5, victim.sprite?.originY ?? 1)
       .setScale(Math.abs(victim.sprite?.scaleY ?? 1))
       .setFlipX(true)
-      .setDepth(1190);
+      .setDepth(26 + Math.round(victim.homeY));
     const body = { sprite: spr, visibleHeight: h };
     const jog = this.time.addEvent({ delay: 110, loop: true, callback: () => spr.setFrame(Number(spr.frame.name) === POSE.WALK_1 ? POSE.WALK_2 : POSE.WALK_1) });
     await this.tween({ targets: spr, x: victim.homeX + h * 1.15, duration: 900 });
@@ -1979,12 +2015,16 @@ export class BattleScene extends Phaser.Scene {
     this.phase = 'animating';
     this.logText = `${u.name} ${verb} a ${weapon}!`;
     this.emitSnapshot();
-    const edge = this.ringBox.bottom - 2;
     u.sprite.setAngle(0).setFrame(POSE.WALK_1);
-    await this.tween({ targets: u.sprite, y: Math.max(u.homeY, edge), duration: 300 });
+    const prop = this.floorProps.find((p) => p.name === weapon && p.sprite.visible);
+    const at = prop ? { x: prop.sprite.x, y: prop.sprite.y } : { x: u.sprite.x, y: Math.max(u.homeY, this.ringBox.bottom - 2) };
+    await this.tween({ targets: u.sprite, x: at.x, y: at.y, duration: 300 });
     u.sprite.setFrame(POSE.EXHAUSTED);
     await this.wait(300);
+    prop?.sprite.setVisible(false);
     u.holding = weapon;
+    u.sprite.setFrame(POSE.WALK_1);
+    if (prop) await this.tween({ targets: u.sprite, x: u.homeX, y: u.homeY, duration: 300 });
     u.sprite.setFrame(POSE.IDLE);
     sound.playSfx('sfx_hit', { volume: 0.4 });
     await this.say(u, banter('weapon'), 900);
