@@ -1,3 +1,4 @@
+import { makeRingNames, randomRingName } from './ringNames';
 import {
   generateDeterministicAppearance,
   randomizeAppearancePart,
@@ -615,23 +616,8 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
 ];
 
 // Deterministic 60 additional male wrestlers to bring the roster to exactly 64
-const FIRST_NAMES = [
-  'Dante', 'Marcus', 'Victor', 'Kenji', 'Hector', 'Bjorn', 'Bram', 'Nikolai', 'Leo', 'Zane',
-  'Milo', 'Koji', 'Gideon', 'Tomas', 'Rufus', 'Yuto', 'Caleb', 'Carlos', 'Axel', 'Silas',
-  'Otis', 'Haruto', 'Declan', 'Roman', 'Julian', 'Samson', 'Lorenzo', 'Kieran', 'Brock', 'Taro',
-  'Maverick', 'Mateo', 'Gunnar', 'Vaughn', 'Enzo', 'Minho', 'Colt', 'Anders', 'Darius', 'Nolan',
-  'Buster', 'Clyde', 'Renji', 'Kobe', 'Vance', 'Jude', 'Soren', 'Travis', 'Flint', 'Lukas',
-  'Maddox', 'Shinji', 'Hank', 'Zeke', 'Cruz', 'Emil', 'Rex', 'Ivan', 'Boone', 'Akira',
-];
-
-const LAST_NAMES = [
-  'Vega', 'Steel', 'Morales', 'Kuroda', 'Graves', 'Lindqvist', 'Thorne', 'Volkov', 'Sterling', 'Cruz',
-  'Halloway', 'Takahashi', 'Mercer', 'Rios', 'Callahan', 'Tanaka', 'Vaughn', 'Delgado', 'Richter', 'Shaw',
-  'Kowalski', 'Okafor', 'Driscoll', 'Serrano', 'Mendoza', 'Bauer', 'Nakamura', 'Gallagher', 'Vargas', 'Frost',
-  'Strickland', 'Ortega', 'Nyman', 'Patel', 'Romano', 'Cho', 'Hargrove', 'Solberg', 'Boone', 'Valdez',
-  'Cunningham', 'Ferreira', 'Sato', 'Keller', 'Navarro', 'Benson', 'Halvorsen', 'Moreau', 'Redd', 'Watanabe',
-  'Kincaid', 'Hayashi', 'Pryor', 'Alvarez', 'Doyle', 'Mori', 'Caldwell', 'Silva', 'Hutton', 'Fujimoto',
-];
+const ROSTER_SIZE = 60;
+const ROSTER_SEED = 1987;
 
 const NICKNAMES = [
   'The Hammer', 'Neon Flash', 'Mat Viper', 'Iron Clad', 'Sky Breaker', 'The Brawler', 'Velvet Fury', 'Granite',
@@ -827,12 +813,11 @@ function buildAll64Wrestlers(): Record<string, WrestlerTemplate> {
     map[w.id] = { ...w, moves: [...w.moves, BASIC_HOLD, ...launchMoves(w.id, w.archetype, w.draftNumber)] };
   }
 
-  for (let i = 0; i < 60; i++) {
+  const ringNames = makeRingNames(ROSTER_SIZE, ROSTER_SEED);
+  for (let i = 0; i < ROSTER_SIZE; i++) {
     const draftNumber = i + 5;
     const id = `w_${String(draftNumber).padStart(2, '0')}`;
-    const first = FIRST_NAMES[i];
-    const last = LAST_NAMES[i];
-    const name = `${first} ${last}`;
+    const name = ringNames[i];
     const nickname = NICKNAMES[(i * 7 + 3) % NICKNAMES.length];
     const archetype = ARCHETYPES[i % ARCHETYPES.length];
     const prof = archetypeProfile(archetype);
@@ -960,8 +945,7 @@ export function restoreWrestlerTemplate(saved: WrestlerTemplate): void {
 }
 
 export function randomWrestlerName(): string {
-  const pick = (from: readonly string[]) => from[Math.floor(Math.random() * from.length)];
-  return `${pick(FIRST_NAMES)} ${pick(LAST_NAMES)}`;
+  return randomRingName();
 }
 
 export function shuffleWrestlerTemplate(id: string, type?: Archetype): WrestlerTemplate {

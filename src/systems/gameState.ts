@@ -221,6 +221,7 @@ export interface MatchPopularitySummary {
   turnToMoveRatio: number;
   decisivenessScore: number;
   ratingLabel: string;
+  stars: number;
   unlockedTitleShots: TitleTier[];
   championBonusCash: number;
   managerNote?: string;
@@ -2677,6 +2678,7 @@ class GameStateManager {
       pinSavedIds?: string[];
       cheatedInMatch?: boolean;
       byDisqualification?: boolean;
+      stars?: number;
     }
   ): {
     levelUps: string[];
@@ -2867,11 +2869,9 @@ class GameStateManager {
     const turns = Math.max(1, metrics.totalTurns);
     const ratio = metrics.totalMoves / turns;
     const decisiveness = Math.round(metrics.remainingHpRatio * 100);
-    const hypeBonus = Math.round(metrics.crowdHype * 0.12);
-    let popularityGain = Math.max(
-      8,
-      Math.min(35, Math.round(ratio * 14 + metrics.remainingHpRatio * 12 + hypeBonus))
-    );
+    // Popularity comes from how good the match was, not from how easily you won it
+    const stars = Math.max(1, Math.min(5, metrics.stars ?? 3));
+    let popularityGain = 3 + stars * 6;
     if (match.isFanChallenge) {
       popularityGain += 10;
       this.pushNews(`DEFENDED WRESTLING! Crushed the loudmouth street fan (+10 Bonus Popularity)!`);
@@ -2886,10 +2886,7 @@ class GameStateManager {
     }
     this.data.popularity += popularityGain;
 
-    let ratingLabel = 'SOLID BOUT';
-    if (popularityGain >= 26) ratingLabel = '5-STAR CLASSIC!!';
-    else if (popularityGain >= 19) ratingLabel = 'SHOWSTEALER!';
-    else if (popularityGain >= 14) ratingLabel = 'CROWD PLEASER';
+    const ratingLabel = ['DUD', 'SOLID BOUT', 'CROWD PLEASER', 'SHOWSTEALER!', '5-STAR CLASSIC!!'][stars - 1];
 
     const unlockedTitleShots = this.checkPopularityTitleShots();
 
@@ -2971,6 +2968,7 @@ class GameStateManager {
         turnToMoveRatio: Math.round(ratio * 100) / 100,
         decisivenessScore: decisiveness,
         ratingLabel,
+        stars,
         unlockedTitleShots,
         championBonusCash,
         managerNote,

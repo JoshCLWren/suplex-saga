@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import {
+  alternateTurns,
   climbChance,
   type Condition,
   CRASH_DAMAGE,
@@ -10,8 +11,10 @@ import {
   getMatchWinner,
   hitCap,
   isNoDqMatch,
+  manForTurn,
   pinChance,
   pullDownChance,
+  rateMatch,
   RIVAL_CAUGHT_CHANCE,
   rivalCheatChance,
   rivalEdge,
@@ -20,6 +23,7 @@ import {
   softenHit,
   tapOutChance,
   throwOutChance,
+  TURNS_BEFORE_TAG,
 } from '../systems/matchRules';
 import {
   CLIMB_POST_STAMINA,
@@ -36,6 +40,7 @@ import {
   type Victim,
   whyNot,
 } from '../systems/moveRules';
+import { banter, type BanterEvent } from '../data/banter';
 import { COMMON_MOVES, findMove, getMove, type MoveSpec, type Stance } from '../data/moves';
 import { FREE_STRIKES, WEAPON_CATALOG, WRESTLER_TEMPLATES } from '../data/roster';
 import { getStyleEffectiveness } from '../data/styles';
@@ -50,7 +55,7 @@ import {
 import { applyPinSave, getUnlockedTeamMoves } from '../systems/relationships';
 import { pickCompetingAmbushCandidate, type AmbushCandidate } from '../systems/worldSimulation';
 import { MoveStage, REF } from './MoveStage';
-import type { InjuryKind, InventoryState, MatchDef, MoveDef, TeamMoveDef, WrestlerAppearance, WrestlingStyle } from '../types';
+import type { InjuryKind, InventoryState, MatchDef, MoveDef, TeamMoveDef, WrestlerAppearance, WrestlerTemplate, WrestlingStyle } from '../types';
 
 type HoldOutcome = 'none' | 'tap' | 'rope_break';
 
@@ -113,6 +118,7 @@ export interface CombatUnit {
   loyalty: number;
   injury: InjuryKind | null; // Random mid-match injury locking a move
   activeSlot: number; // 0..activeSlots-1 if in-ring, -1 if KO'd or waiting Gauntlet entrant
+  turnsIn: number; // turns wrestled since he was tagged in
   onApron: boolean; // waiting outside the ropes: he cannot be hit until he steps in
   moves: MoveDef[];
   signatureName?: string;
@@ -239,6 +245,12 @@ export class BattleScene extends Phaser.Scene {
   private resizeHandler?: () => void;
   private pyroTimer = 0;
   private pinSavedIds = new Set<string>();
+  private usedMoves = new Set<string>();
+  private nearFalls = 0;
+  private balloon?: Phaser.GameObjects.Container;
+  private targetArrow?: Phaser.GameObjects.Triangle;
+  /** Who the match menu is aimed at, so an arrow can point him out. */
+  aimedAt: string | null = null;
 
   private recentMoves = new Map<string, string[]>();
   private stage!: MoveStage;
@@ -358,6 +370,7 @@ export class BattleScene extends Phaser.Scene {
         loyalty: w.loyalty,
         injury: null,
         activeSlot: idx,
+        turnsIn: 0,
         onApron: this.usesApron() && idx > 0,
         moves: tpl.moves,
         homeX: 0,
@@ -412,6 +425,7 @@ export class BattleScene extends Phaser.Scene {
         loyalty: 100,
         injury: null,
         activeSlot: idx < rivalMaxSlots ? idx : -1,
+        turnsIn: 0,
         onApron: this.usesApron() && idx > 0,
         moves: tpl?.moves ?? [],
         signatureName: r.signatureName,
@@ -883,7 +897,17 @@ export class BattleScene extends Phaser.Scene {
       ...this.rivals.filter((u) => !u.ko && u.activeSlot >= 0),
     ];
     active.sort((a, b) => b.spd - a.spd + (Math.random() - 0.5) * 3);
-    this.turnQueue = active.map((u) => u.uid);
+    const mine = active.filter((u) => u.team === 'player').map((u) => u.uid);
+    const theirs = active.filter((u) => u.team === 'rival').map((u) => u.uid);
+    const first = active[0]?.team ?? 'player';
+    if (this.match.isGauntlet) this.turnQueue = active.map((u) => u.uid);
+    else if (this.usesApron()) {
+      // Which man takes the turn is settled when it comes up: he may have been tagged out by then
+      const sides = alternateTurns(['side:player'], ['side:rival']);
+      if (first === 'rival') sides.reverse();
+      const turns = mine.length > 1 || theirs.length > 1 ? TURNS_BEFORE_TAG : 1;
+      this.turnQueue = Array.from({ length: turns }, () => sides).flat();
+    } else this.turnQueue = first === 'player' ? alternateTurns(mine, theirs) : alternateTurns(theirs, mine);
     this.advanceTurn();
   }
 
@@ -900,53 +924,59 @@ export class BattleScene extends Phaser.Scene {
 
     sound.playSfx('sfx_bell');
     sound.playSfx('sfx_crowd_pop', { volume: 0.8 });
-    this.logText = `AMBUSH!! ${candidate.stableName} RUNS IN! ${ambusherTpl.name} blindsides ${victim.name}!`;
+    this.logText = `RUN-IN! ${ambusherTpl.name} of ${candidate.stableName} is coming for ${victim.name}!`;
     this.addCrowdHype(16);
     this.emitSnapshot();
+    void this.runIn(candidate, ambusherTpl, victim);
+  }
 
-    ensureWrestlerTexture(this, ambusherTpl.spriteKey, ambusherTpl.appearance);
+  /** Runs in, says who sent him and why, lays the man out, and leaves through the ropes. */
+  private async runIn(candidate: AmbushCandidate, who: WrestlerTemplate, victim: CombatUnit): Promise<void> {
+    ensureWrestlerTexture(this, who.spriteKey, who.appearance);
+    const h = victim.visibleHeight;
     const spr = this.add
-      .sprite(this.scale.width + 60, victim.homeY, ambusherTpl.spriteKey, 3)
-      .setOrigin(0.5, 1)
-      .setScale(victim.sprite?.scaleY ?? 1.45 * WRESTLER_SPRITE_UNIT)
+      .sprite(this.scale.width + h, victim.homeY, who.spriteKey, POSE.WALK_1)
+      .setOrigin(0.5, victim.sprite?.originY ?? 1)
+      .setScale(Math.abs(victim.sprite?.scaleY ?? 1))
       .setFlipX(true)
-      .setDepth(550);
+      .setDepth(1190);
+    const body = { sprite: spr, visibleHeight: h };
+    const jog = this.time.addEvent({ delay: 110, loop: true, callback: () => spr.setFrame(Number(spr.frame.name) === POSE.WALK_1 ? POSE.WALK_2 : POSE.WALK_1) });
+    await this.tween({ targets: spr, x: victim.homeX + h * 1.15, duration: 900 });
+    jog.paused = true;
+    spr.setFrame(POSE.IDLE);
+    this.stage.focus({ x: victim.homeX + h * 0.5, y: victim.homeY - h * 0.5, spread: h * 1.2 });
+    const why = this.match.titleTier || gameState.data.champion
+      ? `That belt belongs to ${candidate.stableName}!`
+      : `${candidate.stableName} runs this town. Remember it!`;
+    await this.say(body, why, 1900);
 
-    this.tweens.add({
-      targets: spr,
-      x: victim.homeX + 54,
-      duration: 320,
-      ease: 'Quad.easeOut',
-      onComplete: () => {
-        const dmg = Math.max(10, Math.round(victim.maxHp * 0.12));
-        victim.hp = Math.max(1, victim.hp - dmg);
-        victim.climbing = false; // a hit from behind knocks him off the cage
-        victim.stance = 'up';
-        this.applyUnitFacing(victim);
-        victim.sprite?.setPosition(victim.homeX, victim.homeY);
-        sound.playSfx('sfx_slam');
-        this.cameras.main.shake(200, 0.014);
-        this.spawnImpactBurst(victim.homeX, victim.homeY - 55, 0xff4757, 18);
-        if (victim.sprite) {
-          victim.sprite.setFrame(5);
-          this.flashDamage(victim.sprite);
-        }
-        this.showFloatingText(victim.homeX, victim.homeY - 120, `AMBUSH -${dmg}`, '#ff4757');
-        this.emitSnapshot();
-
-        this.tweens.add({
-          targets: spr,
-          x: this.scale.width + 90,
-          duration: 340,
-          delay: 260,
-          onComplete: () => {
-            spr.destroy();
-            this.setIdleExpression(victim);
-            this.startRoundTurns();
-          },
-        });
-      },
-    });
+    spr.setFrame(POSE.WIND_UP);
+    await this.wait(180);
+    await this.tween({ targets: spr, x: victim.homeX + h * 0.5, duration: 130 });
+    spr.setFrame(POSE.CLOTHESLINE);
+    const dmg = Math.max(10, Math.round(victim.maxHp * 0.12));
+    victim.hp = Math.max(1, victim.hp - dmg);
+    victim.climbing = false; // a hit from behind knocks him off the cage
+    victim.stance = 'up';
+    this.applyUnitFacing(victim);
+    victim.sprite?.setPosition(victim.homeX, victim.homeY).setFrame(POSE.HURT);
+    sound.playSfx('sfx_slam');
+    this.cameras.main.shake(200, 0.014);
+    this.spawnImpactBurst(victim.homeX, victim.homeY - h * 0.6, 0xff4757, 18);
+    if (victim.sprite) this.flashDamage(victim.sprite);
+    this.showFloatingText(victim.homeX, victim.homeY - h * 1.05, `-${dmg}`, '#ff4757');
+    this.logText = `${who.name} blindsides ${victim.name}! That's ${candidate.stableName}'s doing!`;
+    this.emitSnapshot();
+    await this.wait(900);
+    this.stage.focus(null);
+    spr.setFlipX(false);
+    jog.paused = false;
+    await this.tween({ targets: spr, x: this.scale.width + h, duration: 800 });
+    jog.remove();
+    spr.destroy();
+    this.setIdleExpression(victim);
+    this.startRoundTurns();
   }
 
   private endCurrentRound(): void {
@@ -997,7 +1027,8 @@ export class BattleScene extends Phaser.Scene {
     }
 
     while (this.turnQueue.length > 0) {
-      const u = this.getUnit(this.turnQueue.shift()!);
+      const next = this.turnQueue.shift()!;
+      const u = next.startsWith('side:') ? this.manUp(next === 'side:player' ? this.players : this.rivals) : this.getUnit(next);
       if (!u || u.ko || u.activeSlot < 0) continue;
 
       u.guarding = false;
@@ -1014,7 +1045,7 @@ export class BattleScene extends Phaser.Scene {
       for (const foe of this.foesOf(u)) {
         if (foe.down) foe.downChances += 1;
       }
-      if (this.changeMen(u)) this.time.delayedCall(STEP_IN_MS, () => this.takeTurn(u));
+      if (u.onApron) void this.tagIn(u).then(() => this.takeTurn(u));
       else this.takeTurn(u);
       return;
     }
@@ -1023,7 +1054,74 @@ export class BattleScene extends Phaser.Scene {
     this.endCurrentRound();
   }
 
+  private manUp(team: CombatUnit[]): CombatUnit | undefined {
+    const men = team.filter((m) => !m.ko && m.activeSlot >= 0);
+    return this.getUnit(manForTurn(men.map((m) => ({ ...m, canLeave: m.stance === 'up' && !m.down && !m.climbing }))));
+  }
+
+  /** The tired man walks to his corner and slaps his partner's hand before they change places. */
+  private async tagIn(fresh: CombatUnit): Promise<void> {
+    const mates = fresh.team === 'player' ? this.players : this.rivals;
+    const tired = mates.find((m) => m !== fresh && !m.ko && m.activeSlot >= 0 && !m.onApron);
+    this.phase = 'animating';
+    this.logText = tired ? `${tired.name} tags in ${fresh.name}!` : `${fresh.name} steps in!`;
+    this.emitSnapshot();
+    if (tired?.sprite && fresh.sprite) {
+      const side = fresh.team === 'player' ? 1 : -1;
+      const x = fresh.sprite.x + side * fresh.visibleHeight * 0.62;
+      tired.sprite.setFlipX(side > 0).setFrame(POSE.WALK_1);
+      await this.tween({ targets: tired.sprite, x, y: Math.max(this.ringBox.top, fresh.homeY), duration: 420, ease: 'Sine.easeInOut' });
+      tired.sprite.setFrame(POSE.REACH);
+      fresh.sprite.setFrame(POSE.REACH);
+      await this.wait(120);
+      sound.playSfx('sfx_hit', { volume: 0.5 });
+      this.spawnImpactBurst((tired.sprite.x + fresh.sprite.x) / 2, fresh.sprite.y - fresh.visibleHeight * 0.6, 0xffd447, 6);
+      this.showFloatingText(x, fresh.sprite.y - fresh.visibleHeight * 1.05, 'TAG!', '#ffd447');
+      await this.wait(320);
+      tired.turnsIn = 0;
+    }
+    fresh.turnsIn = 0;
+    this.changeMen(fresh);
+    await this.wait(STEP_IN_MS);
+    if (tired) await this.say(fresh, banter('tag'), 750);
+  }
+
+  /** A speech balloon over a man's head. Resolves when he has said it. */
+  private async say(u: { sprite?: Phaser.GameObjects.Sprite; visibleHeight: number }, words: string, ms = 1100): Promise<void> {
+    if (!u.sprite?.active || !u.sprite.visible) return;
+    this.balloon?.destroy();
+    const text = this.add
+      .text(0, 0, words, { fontFamily: 'ChakraPetch, sans-serif', fontSize: '17px', fontStyle: 'bold', color: '#12162a', align: 'center', wordWrap: { width: 190 } })
+      .setOrigin(0.5);
+    const w = text.width + 22;
+    const h = text.height + 14;
+    const zoom = this.stage.zoom;
+    const cam = this.cameras.main;
+    const lying = Math.abs(u.sprite.angle) > 45 || [POSE.FLAT, POSE.COVER].includes(Number(u.sprite.frame.name) as never);
+    const headY = u.sprite.y - u.visibleHeight * (lying ? 0.4 : 1.04);
+    const half = w / 2 / zoom + 4;
+    const x = Phaser.Math.Clamp(u.sprite.x, cam.worldView.left + half, Math.max(cam.worldView.left + half, cam.worldView.right - half));
+    const y = Math.max(headY - (h / 2 + 12) / zoom, cam.worldView.top + (this.lastTopHudSafeY + h / 2) / zoom);
+    const tail = Phaser.Math.Clamp((u.sprite.x - x) * zoom, -w / 2 + 16, w / 2 - 16);
+    const box = this.add.graphics();
+    box.fillStyle(0xffffff, 1).lineStyle(3, 0x12162a, 1);
+    box.fillRoundedRect(-w / 2, -h / 2, w, h, 9).strokeRoundedRect(-w / 2, -h / 2, w, h, 9);
+    box.fillTriangle(tail - 8, h / 2 - 2, tail + 8, h / 2 - 2, tail, h / 2 + 11);
+    box.lineBetween(tail - 8, h / 2, tail, h / 2 + 11).lineBetween(tail + 8, h / 2, tail, h / 2 + 11);
+    const made = this.add.container(x, y, [box, text]).setScale(1 / zoom).setDepth(1700);
+    this.balloon = made;
+    await this.wait(ms);
+    if (this.balloon === made) this.balloon = undefined;
+    made.destroy();
+  }
+
+  /** Most moves pass without a word, so the ones that get a line stand out. */
+  private async mouthOff(u: CombatUnit, event: BanterEvent, chance: number): Promise<void> {
+    if (Math.random() < chance && !u.ko) await this.say(u, banter(event));
+  }
+
   private takeTurn(u: CombatUnit): void {
+    u.turnsIn += 1;
     if (u.team === 'player') {
       this.totalTurns += 1;
       this.phase = 'player_menu';
@@ -1336,7 +1434,7 @@ export class BattleScene extends Phaser.Scene {
     const u = this.getUnit(this.activeUnitUid);
     const target = this.getUnit(targetUid);
     if (!u || !target || this.phase !== 'player_menu') return [];
-    const price = (stamina: number, momentum = 0) => (momentum > 0 ? `${stamina} STA + ${momentum} MOM` : `${stamina} STA`);
+    const price = (stamina: number, momentum = 0) => (momentum > 0 ? `${stamina} stamina + ${momentum} momentum` : `${stamina} stamina`);
     const onTop = u.stance === 'top' ? 'Climb down first' : undefined;
     const upTop = onTop ?? (target.stance === 'top' ? 'He is on the top rope' : undefined);
     const mustBeDown = onTop ?? (target.stance === 'down' ? undefined : 'He must be down');
@@ -1385,12 +1483,12 @@ export class BattleScene extends Phaser.Scene {
     if (this.match.isSteelCage) {
       add('cage', u.climbing ? 'GO OVER THE TOP' : 'Climb the cage', price(CLIMB_STAMINA), onTop ?? this.needs(u, CLIMB_STAMINA), 'hot');
     }
-    add('rest', 'Catch your breath', `+${REST_STAMINA} STA, take half damage`);
-    add('taunt', 'Play to the crowd', `+${TAUNT_MOMENTUM} MOM, next hit harder`, u.injury === 'bruised_ribs' ? 'You are hurt' : null);
+    add('rest', 'Catch your breath', `+${REST_STAMINA} stamina, take half damage`);
+    add('taunt', 'Play to the crowd', `+${TAUNT_MOMENTUM} momentum, next hit harder`, u.injury === 'bruised_ribs' ? 'You are hurt' : null);
     const bag = gameState.data.inventory;
     const hurtFriend = this.players.some((p) => p.down && !p.ko);
-    if (bag.protein_shake > 0) add('item:protein_shake', 'Protein Shake', `+85 HP, ${bag.protein_shake} left`);
-    if (bag.electrolyte > 0) add('item:electrolyte', 'Electro-Bolt', `+55 STA, ${bag.electrolyte} left`);
+    if (bag.protein_shake > 0) add('item:protein_shake', 'Drink Protein Shake', `+85 health, ${bag.protein_shake} left`);
+    if (bag.electrolyte > 0) add('item:electrolyte', 'Drink Electro-Bolt', `Energy drink: +55 stamina, ${bag.electrolyte} left`);
     if (bag.smelling_salts > 0) add('item:smelling_salts', 'Smelling Salts', `Wake a partner, ${bag.smelling_salts} left`, hurtFriend ? null : 'No partner is down');
     if (bag.neck_brace > 0) add('item:neck_brace', 'Physio Kit', `Heals an injury, ${bag.neck_brace} left`, u.injury || u.neckInjury ? null : 'You are not hurt');
     if (this.canFleeMatch()) add('flee', 'Run away', 'Ends the fight');
@@ -1549,7 +1647,9 @@ export class BattleScene extends Phaser.Scene {
 
     const { dmg, label, color } = this.hitDamage(attacker, target, move, power, Boolean(opts.special || opts.weapon));
     const hold = this.rollSubmission(attacker, target, move, dmg);
-    if (move.group === 'hold') void this.stage.refereeTo(target.homeX, target.homeY - target.visibleHeight * 0.3, REF.CROUCH);
+    if (move.group === 'hold') void this.stage.refereeTo(
+      target.homeX + (target.homeX > (this.ringBox.left + this.ringBox.right) / 2 ? -1 : 1) * target.visibleHeight * 1.15, target.homeY - target.visibleHeight * 0.12, REF.CROUCH, 320, target.homeX <= (this.ringBox.left + this.ringBox.right) / 2
+    );
     let paid = false;
     const pay = (x: number, y: number) => {
       if (paid) return;
@@ -1582,6 +1682,9 @@ export class BattleScene extends Phaser.Scene {
     if (attacker.team === 'player') this.addCrowdHype(Math.round(4 + power * 7));
     this.leave(target, move);
     this.rollInjury(target, dmg);
+    this.usedMoves.add(name);
+    const big = power >= 1.5;
+    const mouthy = hold === 'tap' ? undefined : this.mouthOff(attacker, big ? 'bighit' : 'hit', big ? 0.55 : 0.2);
     if (hold === 'tap') {
       this.recordFall(attacker.team, target, `${attacker.name} made ${target.name} tap out to the ${name}`, 'tap', attacker);
       this.logText = `${target.name.toUpperCase()} TAPS OUT TO THE ${name.toUpperCase()}!!`;
@@ -1591,6 +1694,7 @@ export class BattleScene extends Phaser.Scene {
       else if (move.group === 'hold' && target.hp > 0) this.logText += ` ${target.name} won't tap!`;
     }
     this.emitSnapshot();
+    await mouthy;
     return true;
   }
 
@@ -1667,6 +1771,7 @@ export class BattleScene extends Phaser.Scene {
     this.logText = `${why} The ${name} ${crash ? 'hits nothing but mat!' : 'fails!'}`;
     if (attacker.hp <= 0) this.knockDown(attacker);
     this.emitSnapshot();
+    await this.mouthOff(target, grabbing ? 'reversal' : 'dodge', 0.4);
   }
 
   /** Team moves and double teams: both men have already hit him, this settles it. */
@@ -1731,8 +1836,8 @@ export class BattleScene extends Phaser.Scene {
     if (u.stance === 'top') this.standUp(u);
     this.setIdleExpression(u);
     if (u.team === 'player') sound.playSfx('sfx_menu_confirm');
-    this.logText = `${u.name} covers up and catches his breath. +${gain} STA`;
-    this.showFloatingText(this.bodyX(u), u.homeY - u.visibleHeight * 0.8, `+${gain} STA`, '#ffd447');
+    this.logText = `${u.name} covers up and catches his breath. +${gain} stamina`;
+    this.showFloatingText(this.bodyX(u), u.homeY - u.visibleHeight * 0.8, `+${gain} STAMINA`, '#ffd447');
     this.emitSnapshot();
     this.time.delayedCall(720, () => this.advanceTurn());
   }
@@ -1746,7 +1851,8 @@ export class BattleScene extends Phaser.Scene {
     this.logText = `${u.name} plays to the crowd! +${TAUNT_MOMENTUM} momentum`;
     this.showFloatingText(this.bodyX(u), u.homeY - u.visibleHeight * 0.8, `+${TAUNT_MOMENTUM} MOMENTUM`, '#ffd447');
     this.emitSnapshot();
-    this.time.delayedCall(860, () => {
+    void this.say(u, banter('taunt'), 1100);
+    this.time.delayedCall(1150, () => {
       this.setIdleExpression(u);
       this.advanceTurn();
     });
@@ -1775,7 +1881,7 @@ export class BattleScene extends Phaser.Scene {
     if (!def) return this.finishTurn(attacker);
     const legal = this.isWeaponLegalInMatch();
     const caught = this.refCatches();
-    attacker.holding = def.name;
+    await this.pickUp(attacker, def.name, legal ? 'grabs' : 'pulls out');
     const landed = await this.performMove(attacker, target, getMove(def.name), {
       name: def.name,
       power: 1.45 + def.brutality * 0.16,
@@ -1794,6 +1900,26 @@ export class BattleScene extends Phaser.Scene {
       gameState.recordCheatSuccess();
     }
     this.finishTurn(attacker);
+  }
+
+  /** He bends down for it and comes up holding it, so nobody wonders where it came from. */
+  private async pickUp(u: CombatUnit, weapon: string, verb: string): Promise<void> {
+    if (u.holding === weapon || !u.sprite) {
+      u.holding = weapon;
+      return;
+    }
+    this.phase = 'animating';
+    this.logText = `${u.name} ${verb} a ${weapon}!`;
+    this.emitSnapshot();
+    const edge = this.ringBox.bottom - 2;
+    u.sprite.setAngle(0).setFrame(POSE.WALK_1);
+    await this.tween({ targets: u.sprite, y: Math.max(u.homeY, edge), duration: 300 });
+    u.sprite.setFrame(POSE.EXHAUSTED);
+    await this.wait(300);
+    u.holding = weapon;
+    u.sprite.setFrame(POSE.IDLE);
+    sound.playSfx('sfx_hit', { volume: 0.4 });
+    await this.say(u, banter('weapon'), 900);
   }
 
   private async lowBlow(attacker: CombatUnit, target: CombatUnit): Promise<void> {
@@ -1843,36 +1969,43 @@ export class BattleScene extends Phaser.Scene {
 
   private async areaMove(attacker: CombatUnit, target: CombatUnit): Promise<void> {
     attacker.sta = Math.max(0, attacker.sta - AREA_STAMINA);
-    let name = 'Street Slam';
+    let name = 'Trash Can Smash';
+    let weapon: string | undefined = 'Trash Can';
     let power = 1.6;
-    let clip = 'Body Slam';
     const area = this.match.areaMatchType;
     if (area === 'supermarket_brawl') {
-      name = 'Aisle Floor Suplex';
-      clip = 'Snap Suplex';
+      const props = [
+        ['Checkout Chair Shot', 'Folding Chair', 'folding_chair'],
+        ['Shelf Plank Smash', 'Wooden Plank', 'wooden_plank'],
+        ['Trash Lid Clang', 'Trash Can Lid', 'trash_lid'],
+      ] as const;
       if (this.groceryPropsLeft > 0) {
-        name = ['Checkout Belt Slam', 'Canned Food Pyramid Crash', 'Shopping Cart Smash'][this.groceryPropsLeft - 1];
+        const [label, held, id] = props[this.groceryPropsLeft - 1];
+        name = label;
+        weapon = held;
         this.groceryPropsLeft -= 1;
         power = 1.8;
-        gameState.pickupGroundWeapon(this.groceryPropsLeft === 2 ? 'trash_lid' : this.groceryPropsLeft === 1 ? 'wooden_plank' : 'folding_chair');
-        this.showFloatingText(attacker.homeX, attacker.homeY - attacker.visibleHeight, 'FOUND A WEAPON!', '#ffd447');
+        gameState.pickupGroundWeapon(id);
+      } else {
+        name = 'Aisle Floor Suplex';
+        weapon = undefined;
       }
     } else if (area === 'vault_heist') {
-      name = this.bankTurnsLeft > 0 ? 'Gold Bullion Vault Smash' : 'Lockdown Laser-Gate Slam';
+      name = 'Vault Hammer Smash';
+      weapon = 'Sledgehammer';
       power = this.bankTurnsLeft > 0 ? 1.8 : 1.6;
       if (this.bankTurnsLeft > 0) {
         gameState.data.cash += 25;
         this.showFloatingText(attacker.homeX, attacker.homeY - attacker.visibleHeight, '+$25 LOOT!', '#ffd447');
       }
-    } else if (area === 'street_fight') {
-      name = 'Curb & Trash Can Smash';
-      attacker.sta = Math.min(attacker.maxSta, attacker.sta + 10);
     } else if (area === 'cellblock_brawl') {
-      name = 'Iron Cell Bar Slam';
-      clip = 'Exploder Suplex';
+      name = 'Lead Pipe Shot';
+      weapon = 'Lead Pipe';
       target.def = Math.max(4, target.def - 2);
-    }
-    await this.performMove(attacker, target, getMove(clip), { name, power, free: true, special: true });
+    } else attacker.sta = Math.min(attacker.maxSta, attacker.sta + 10);
+    if (weapon) await this.pickUp(attacker, weapon, 'grabs');
+    await this.performMove(attacker, target, getMove(weapon ?? 'Snap Suplex'), { name, power, free: true, special: true, weapon });
+    attacker.holding = undefined;
     this.finishTurn(attacker);
   }
 
@@ -1913,7 +2046,7 @@ export class BattleScene extends Phaser.Scene {
     attacker.sprite?.setAngle(0).setDepth(1204).setFrame(POSE.COVER);
     target.sprite?.setFrame(POSE.FLAT);
     const refSide = at.x > (this.ringBox.left + this.ringBox.right) / 2 ? -1 : 1;
-    await Promise.all([cover, this.stage.refereeTo(at.x + refSide * h * 0.85, at.y + h * 0.05, REF.HAND_UP, 380, refSide > 0)]);
+    await Promise.all([cover, this.stage.refereeTo(at.x + refSide * h * 1.2, at.y + h * 0.05, REF.HAND_UP, 380, refSide > 0)]);
 
     // A fresh man gets out at one. Everybody else makes the crowd wait for it.
     const stopsAt = three ? 3 : cond.hpRatio > 0.7 && !saved ? 1 : 2;
@@ -1968,8 +2101,11 @@ export class BattleScene extends Phaser.Scene {
       this.showFloatingText(at.x, at.y - h * 0.6, 'KICKOUT!', '#38d9ff');
       this.logText = `${target.name} KICKS OUT AT ${stopsAt}!`;
     }
+    if (stopsAt === 2) this.nearFalls += 1;
     this.emitSnapshot();
     await this.wait(380);
+    if (saved) await this.say(helpers[0], banter('save'), 800);
+    else if (!ropes) await this.mouthOff(target, 'kickout', 0.6);
     this.finishTurn(attacker);
   }
 
@@ -2359,12 +2495,13 @@ export class BattleScene extends Phaser.Scene {
       const sta = Math.min(target.maxSta - target.sta, 55);
       target.sta += sta;
       this.setIdleExpression(target);
-      this.logText = `${u.name} chugs Electro-Bolt! +${sta} STA!`;
-      this.showFloatingText(target.homeX, target.homeY - 115, `+${sta} STA`, '#ffd447');
+      this.logText = `${u.name} drinks an Electro-Bolt energy drink! +${sta} stamina!`;
+      this.showFloatingText(target.homeX, target.homeY - 115, `+${sta} STAMINA`, '#ffd447');
     }
 
     this.emitSnapshot();
-    this.time.delayedCall(780, () => this.advanceTurn());
+    void this.say(u, banter('drink'), 1100);
+    this.time.delayedCall(1200, () => this.advanceTurn());
   }
 
   /**
@@ -2552,8 +2689,45 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** Pays out and shows the result, once the ending has played in the ring. */
-  private conclude(winner: Side): void {
+  private stars(winner: Side): number {
+    const men = winner === 'player' ? this.players : this.rivals;
+    return rateMatch({
+      crowdHype: this.crowdHype,
+      winnerHpRatio: men.reduce((n, m) => n + m.hp, 0) / Math.max(1, men.reduce((n, m) => n + m.maxHp, 0)),
+      rounds: this.roundNumber,
+      differentMoves: this.usedMoves.size,
+      nearFalls: this.nearFalls,
+    });
+  }
+
+  /** What the winner does to the man he beat, acted out before the results come up. */
+  private async playMoment(kind: 'celebration' | 'humiliation'): Promise<void> {
+    const hero = this.lastFall?.winner?.team === 'player' ? this.lastFall.winner : this.players.find((p) => !p.ko && !p.down);
+    const loser = this.lastFall?.loser;
+    if (!hero?.sprite) return;
+    const h = hero.visibleHeight;
+    if (kind === 'humiliation' && loser?.sprite && loser.team === 'rival') {
+      const x = Phaser.Math.Clamp(this.bodyX(loser), this.ringBox.left + h * 0.6, this.ringBox.right - h * 0.6);
+      loser.sprite.setVisible(true).setAlpha(1).setAngle(0).setFrame(POSE.FLAT).setPosition(x, loser.homeY).setDepth(1200);
+      this.stage.focus({ x, y: loser.homeY - h * 0.5, spread: h * 1.2 });
+      hero.sprite.setAngle(0).setFlipX(false).setFrame(POSE.WALK_1).setDepth(1202);
+      await this.tween({ targets: hero.sprite, x: x - h * 0.3, y: loser.homeY + 2, duration: 520 });
+      hero.sprite.setFrame(POSE.KICK);
+      sound.playSfx('sfx_hit');
+      await this.wait(350);
+      hero.sprite.setFrame(POSE.TAUNT);
+    } else {
+      this.stage.focus({ x: hero.sprite.x, y: hero.sprite.y - h * 0.5, spread: h });
+      hero.sprite.setFrame(POSE.OVERHEAD);
+      this.spawnPyroBurst();
+    }
+    await this.say(hero, banter(kind === 'humiliation' ? 'humiliate' : 'celebrate'), 1700);
+    this.stage.focus(null);
+  }
+
+  private async conclude(winner: Side): Promise<void> {
     const byDisqualification = this.wonByDisqualification;
+    const stars = this.stars(winner);
     if (winner === 'player') {
       this.phase = 'victory';
       sound.playSfx('sfx_victory');
@@ -2578,6 +2752,7 @@ export class BattleScene extends Phaser.Scene {
         pinSavedIds: Array.from(this.pinSavedIds),
         cheatedInMatch: this.cheatedInMatch,
         byDisqualification,
+        stars,
       });
 
       const postMatchMoment = gameState.rollPostMatchMoment();
@@ -2594,20 +2769,7 @@ export class BattleScene extends Phaser.Scene {
         });
       }
 
-      // Play Post-Match Celebration (Face) or Humiliation (Heel) visual!
-      const leadP = this.players.find((p) => !p.ko && !p.down) ?? this.players[0];
-      if (postMatchMoment.kind === 'celebration') {
-        this.spawnPyroBurst();
-        if (leadP) {
-          leadP.sprite?.setFrame(7);
-          this.showFloatingText(leadP.homeX, leadP.homeY - 135, `★ ${postMatchMoment.title}`, '#ffd447');
-        }
-      } else {
-        if (leadP) {
-          this.spawnImpactBurst(leadP.homeX + 35, leadP.homeY - 45, 0xff4757, 22);
-          this.showFloatingText(leadP.homeX, leadP.homeY - 135, `☠ ${postMatchMoment.title}`, '#ff4757');
-        }
-      }
+      await this.playMoment(postMatchMoment.kind);
 
       this.logText = this.match.isGauntlet
         ? `GAUNTLET WINNER!! ALL 20 RIVALS ELIMINATED!!`
@@ -2788,6 +2950,7 @@ export class BattleScene extends Phaser.Scene {
     const u = this.phase === 'player_menu' ? this.getUnit(this.activeUnitUid) : undefined;
     if (!u?.sprite || u.team !== 'player') {
       this.turnArrow?.setVisible(false);
+      this.targetArrow?.setVisible(false);
       return;
     }
     if (!this.turnArrow?.active) {
@@ -2797,6 +2960,13 @@ export class BattleScene extends Phaser.Scene {
         .setDepth(1100);
     }
     const bob = Math.sin(this.time.now / 170) * 3;
+    const foe = this.getUnit(this.aimedAt);
+    if (!this.targetArrow?.active) {
+      this.targetArrow = this.add.triangle(0, 0, 0, 0, 20, 0, 10, 13, 0xff4757).setStrokeStyle(2, 0x0b1024).setDepth(1100);
+    }
+    this.targetArrow
+      .setVisible(Boolean(foe?.sprite && !foe.ko))
+      .setPosition(foe ? this.bodyX(foe) : 0, foe?.sprite ? foe.sprite.y - foe.visibleHeight * (foe.stance === 'down' ? 0.45 : 1.05) - 8 : 0);
     this.turnArrow.setVisible(true).setPosition(u.sprite.x, u.sprite.y - u.visibleHeight * 1.05 - 8 + bob);
   }
 

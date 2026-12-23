@@ -54,13 +54,12 @@ interface RhythmNote {
   result?: 'perfect' | 'good' | 'miss';
 }
 
-/** How well one wrestler's style works on another, in a word or two. */
+/** Both men's styles by name, and what that does to your damage. */
 function styleHint(attacker: { styles: CombatUnit['styles'] }, target: { styles: CombatUnit['styles'] }): string {
   const { multiplier } = getStyleEffectiveness(attacker.styles, target.styles);
-  if (multiplier === 1) return '';
-  const strong = multiplier > 1;
-  const word = strong ? 'STYLE EDGE' : multiplier === 0 ? 'STYLE NO GOOD' : 'STYLE WEAK';
-  return `<span class="style-hint" style="color:${strong ? '#5cf08b' : '#ffa07a'}">${word}</span>`;
+  const effect = multiplier === 1 ? 'normal damage' : multiplier === 0 ? 'almost no damage' : `x${multiplier} damage`;
+  const color = multiplier > 1 ? '#5cf08b' : multiplier < 1 ? '#ffa07a' : '#cbd5e8';
+  return `<span class="style-hint" style="color:${color}">${attacker.styles[0]} vs ${target.styles[0]}: ${effect}</span>`;
 }
 
 export class UIManager {
@@ -72,6 +71,10 @@ export class UIManager {
   private lastHudHtml = '';
   private proximityTarget: DojoInteractable | null = null;
   private battleSnap: BattleUISnapshot | null = null;
+  /** The match menu shows as many moves as fit, then a button for the next page. */
+  private menuFits = 12;
+  private menuPage = 0;
+  private menuTurnKey = '';
   /** The opponent the match menu is aimed at. */
   private battleTargetUid: string | null = null;
   private pendingExpelWarningId: string | null = null;
@@ -2867,12 +2870,14 @@ export class UIManager {
 
     const activePlayer = snap.players.find((u) => u.uid === snap.activeUnitUid);
     const aliveRivals = snap.rivals.filter((r) => !r.ko && r.activeSlot >= 0 && !r.onApron);
+    const target = aliveRivals.find((r) => r.uid === this.battleTargetUid) ?? aliveRivals.find((r) => r.down) ?? aliveRivals[0];
+    const targetUid = target?.uid;
     const renderFighter = (u: BattleUISnapshot['players'][number]) => {
       const hpPct = Math.round((u.hp / u.maxHp) * 100);
       const staPct = Math.round((u.sta / u.maxSta) * 100);
       const state = u.ko ? 'OUT' : u.down ? 'BEATEN' : u.onApron ? 'APRON' : u.climbing ? 'CLIMBING' : u.stance === 'down' ? 'DOWN' : u.stance === 'back' ? 'TURNED' : u.stance === 'top' ? 'UP TOP' : u.injury || u.neckInjury ? 'HURT' : '';
       return `
-        <div class="fighter ${u.uid === snap.activeUnitUid ? 'active-turn' : ''} ${u.ko ? 'ko' : ''}">
+        <div class="fighter ${u.uid === snap.activeUnitUid ? 'active-turn' : ''} ${snap.phase === 'player_menu' && u.uid === targetUid ? 'aimed-at' : ''} ${u.ko ? 'ko' : ''}">
           <div class="fighter-name"><span>${u.name.split(' ')[0]}</span>${state ? `<b>${state}</b>` : ''}</div>
           <div class="bar-track fighter-hp" role="img" aria-label="Health ${u.hp} of ${u.maxHp}"><div class="bar-fill bar-hp ${hpPct < 30 ? 'low' : ''}" style="width:${hpPct}%"></div></div>
           <div class="bar-track fighter-sta" role="img" aria-label="Stamina ${u.sta} of ${u.maxSta}"><div class="bar-fill bar-sta" style="width:${staPct}%"></div></div>
@@ -2913,14 +2918,27 @@ export class UIManager {
 
     // One menu: everything he can do right now, then everything he cannot do yet and why
     let cmdHtml = `<div class="battle-log" aria-live="polite">${snap.logText}</div>`;
-    const target = aliveRivals.find((r) => r.uid === this.battleTargetUid) ?? aliveRivals.find((r) => r.down) ?? aliveRivals[0];
     if (snap.phase === 'player_menu' && activePlayer && target) {
       this.battleTargetUid = target.uid;
-      const menu = this.getBattleScene()?.getMenu(target.uid) ?? [];
+      const battle = this.getBattleScene();
+      if (battle) battle.aimedAt = target.uid;
+      // What he can do comes first; what he cannot do yet fills the later pages
+      const all = battle?.getMenu(target.uid) ?? [];
+      const turnKey = `${snap.roundNumber}:${activePlayer.uid}:${target.uid}:${target.stance}`;
+      if (turnKey !== this.menuTurnKey) {
+        this.menuTurnKey = turnKey;
+        this.menuPage = 0;
+      }
+      const sorted = [...all.filter((m) => !m.locked), ...all.filter((m) => m.locked)];
+      const fits = sorted.length <= this.menuFits;
+      const per = fits ? sorted.length : Math.max(1, this.menuFits - 1);
+      const pages = Math.max(1, Math.ceil(sorted.length / Math.max(1, per)));
+      this.menuPage %= pages;
+      const menu = sorted.slice(this.menuPage * per, (this.menuPage + 1) * per);
       cmdHtml = `
         <div class="cmd-head">
-          <span>${activePlayer.name.split(' ')[0].toUpperCase()}</span>
-          <span class="cmd-purse">${Math.round(activePlayer.sta)} STA <b>${Math.round(activePlayer.momentum)} MOM</b></span>
+          <span>${activePlayer.name.split(' ')[0].toUpperCase()}'S TURN <em>on ${target.name.split(' ')[0]}</em></span>
+          <span class="cmd-purse">Stamina ${Math.round(activePlayer.sta)} <b>Momentum ${Math.round(activePlayer.momentum)}</b></span>
         ${
           aliveRivals.length > 1
             ? `<div class="cmd-targets">${aliveRivals
@@ -2938,6 +2956,7 @@ export class UIManager {
               </button>`
             )
             .join('')}
+          ${pages > 1 ? `<button class="cmd-btn more" data-more><span>More moves</span><span class="cmd-sub">Page ${this.menuPage + 1} of ${pages}</span></button>` : ''}
         </div>
       `;
     }
@@ -2974,35 +2993,18 @@ export class UIManager {
               }
             </div>
             ${
-              moment
-                ? `<div class="jrpg-card active-card" style="width:100%;border-color:${moment.kind === 'celebration' ? 'var(--emerald)' : 'var(--crimson)'}">
-                    <div style="color:${moment.kind === 'celebration' ? 'var(--emerald)' : '#ff8a93'};font-weight:700;font-size:16px">
-                      ${moment.kind === 'celebration' ? '★ POST-MATCH CELEBRATION: ' : '☠ POST-MATCH HUMILIATION: '}${moment.title}
-                    </div>
-                    <div style="font-size:14px;color:var(--text);margin-top:2px">${moment.description}</div>
-                    <div style="font-size:14px;color:var(--gold);margin-top:2px">
-                      ${moment.moralityDelta >= 0 ? `+${moment.moralityDelta} FACE` : `+${Math.abs(moment.moralityDelta)} HEEL`} • ${moment.popDelta >= 0 ? `+${moment.popDelta}` : moment.popDelta} POP
-                    </div>
-                  </div>`
-                : ''
-            }
-            ${
               pop
-                ? `<div class="jrpg-card active-card" style="width:100%">
-                    <div style="color:var(--gold);font-weight:700">${pop.ratingLabel} (+${pop.popularityGain} POPULARITY)</div>
-                    <div style="font-size:15px;color:var(--muted)">Action Ratio: ${pop.turnToMoveRatio} moves/turn • Decisiveness: ${pop.decisivenessScore}%</div>
-                    ${pop.managerNote ? `<div style="font-size:15px;color:var(--cyan)">${pop.managerNote}</div>` : ''}
-                    ${pop.ruleBreakerPenaltyPct ? `<div style="font-size:15px;color:#ff8a93">Rule Breaker Penalty: -${pop.ruleBreakerPenaltyPct}% Match Payout</div>` : ''}
-                    ${pop.unlockedTitleShots.length > 0 ? `<div style="color:var(--emerald);font-weight:700">UNLOCKED TITLE SHOT: ${pop.unlockedTitleShots.map((t) => t.toUpperCase()).join(', ')}!</div>` : ''}
-                  </div>`
+                ? `<div class="result-stars" aria-label="${pop.stars} out of 5 stars">${'★'.repeat(pop.stars)}<i>${'★'.repeat(5 - pop.stars)}</i></div>
+                   <div class="result-line"><b>${pop.ratingLabel}</b> +${pop.popularityGain} popularity</div>
+                   <div class="result-note">Close, varied, noisy matches rate higher. Popularity gets you title shots.</div>
+                   ${pop.managerNote ? `<div class="result-line">${pop.managerNote}</div>` : ''}
+                   ${pop.ruleBreakerPenaltyPct ? `<div class="result-line bad">Known cheat: ${pop.ruleBreakerPenaltyPct}% less pay</div>` : ''}
+                   ${pop.unlockedTitleShots.length > 0 ? `<div class="result-line good">You earned a title shot: ${pop.unlockedTitleShots.join(', ')}!</div>` : ''}`
                 : ''
             }
-            ${
-              r.levelUps.length > 0
-                ? `<div class="jrpg-card active-card" style="width:100%;color:var(--emerald)">${r.levelUps.join('<br/>')}</div>`
-                : ''
-            }
-            <button id="btn-return-dojo" class="btn-retro primary">RETURN TO DOJO</button>
+            ${moment ? `<div class="result-line">${moment.kind === 'celebration' ? 'You showed respect' : 'You rubbed it in'}: ${moment.moralityDelta >= 0 ? `+${moment.moralityDelta} good guy` : `+${Math.abs(moment.moralityDelta)} bad guy`}, ${moment.popDelta >= 0 ? '+' : ''}${moment.popDelta} popularity</div>` : ''}
+            ${r.levelUps.map((l) => `<div class="result-line ${/BROKEN|furious/i.test(l) ? 'bad' : 'good'}">${l}</div>`).join('')}
+            <button id="btn-return-dojo" class="btn-retro primary">LEAVE THE RING</button>
           </div>
         </div>
       `;
@@ -3027,6 +3029,23 @@ export class UIManager {
       this.lastBattleLayoutKey = layoutKey;
       this.game.events.emit('battle-ui-layout');
     }
+
+    const grid = this.root.querySelector<HTMLElement>('.cmd-scroll');
+    const cell = grid?.querySelector<HTMLElement>('.cmd-btn');
+    if (grid && cell) {
+      const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+      const rows = Math.max(1, Math.floor((grid.clientHeight + 5) / (cell.offsetHeight + 5)));
+      if (columns * rows !== this.menuFits) {
+        this.menuFits = columns * rows;
+        this.renderBattleUI();
+        return;
+      }
+    }
+    this.root.querySelector('[data-more]')?.addEventListener('click', () => {
+      sound.playSfx('sfx_menu_move');
+      this.menuPage += 1;
+      this.renderBattleUI();
+    });
 
     const firstCmd = this.root.querySelector<HTMLButtonElement>('.cmd-btn:not(:disabled)');
     firstCmd?.classList.add('selected');

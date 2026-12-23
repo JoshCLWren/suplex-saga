@@ -218,7 +218,7 @@ export function generateDeterministicAppearance(
   if (archetype === 'High-Flyer' && hgRoll < 0.55) {
     headgear = rng() < 0.65 ? 'lucha_mask' : 'headband';
   } else if (archetype === 'Showman' && hgRoll < 0.65) {
-    headgear = pick(['sunglasses', 'visor', 'crown', 'headband'] as const, rng);
+    headgear = pick(['sunglasses', 'visor', 'bandana', 'headband'] as const, rng);
   } else if (hgRoll < 0.44) {
     headgear = HEADGEAR_STYLES[1 + ((n * 5 + Math.floor(rng() * 6)) % (HEADGEAR_STYLES.length - 1))];
   }
