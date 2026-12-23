@@ -92,11 +92,18 @@ Draw varied bookings as the stable grows. Preview opponents, sides, fees, stipul
 - **Show the finish.** A referee counts, disqualifies and raises the winner's arm before any results card.
 - **Tag partners wait on the apron,** outside the ropes, in every ring match with teams. Cages, street fights and the Gauntlet have everyone inside.
 - **Weapons are held in the hand** and have their own swings.
+- **Tags are shown.** Partners slap hands on the way in and out. A beaten man's partner cannot come in for free.
+- **Drinks come from a manager.** A hired manager stands on the apron, hands the drink over, and the wrestler is seen drinking it. No manager, no drink.
+- **The Battle Royal is back,** with everyone in the ring at once. The Gauntlet stays as its own event.
+- **Five stars should be rare.** Every match shows its rating.
+- **Everything selectable has its own clear animation.** Show, don't tell.
 - **Moves are data.** Every move's animation, price and conditions can be changed in the move editor.
 
 *How it works now (proposals):*
 
 - Hits, takedowns and playing to the crowd earn momentum. Everyone regains some stamina each turn.
+- A manager helps from the apron only in ring matches. A rival manager helps his man once a match.
+- Battle Royal: 10 men. Spare men fight each other, and can help with or break up a throw-out.
 - Each man still gets his own turn: he steps in, and his partner steps out. Only men in the ring can be hit. A man who is down stays in until he gets up. Partners can still break up a pin or help with a double team.
 - Diving takes two turns: climb, then jump. A man on the turnbuckle can be shoved off or superplexed.
 - A man who is put down or turned around may lose one turn, never two in a row.
@@ -114,6 +121,7 @@ Draw varied bookings as the stable grows. Preview opponents, sides, fees, stipul
 | Singles, teams, trios, handicap | Fixed sides, including unequal numbers. First fall wins. Reward established pairs with earned team moves. |
 | Survivor-style elimination | Each fall removes a competitor. Keep remaining sides visible until one side is out. |
 | Gauntlet | Random event with 20 random wrestlers entering one at a time. Replace Pin with Throw Out the Ring, the only way to eliminate anyone. Last remaining wrestler wins. |
+| Battle Royal | 10 men in the ring together. Out only when thrown over the top rope. Last man standing wins. |
 | Steel cage | Win by pin, tap-out or escape. Cage-specific attacks can draw blood and injure attacker or opponent. |
 | Hardcore | Allow weapons under the posted rules. Other cards expose illegal use to disqualification. |
 

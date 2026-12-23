@@ -1,0 +1,17 @@
+# Playtest scripts
+
+They open the built game in headless Chrome, play it, and save pictures in `shots/` (not committed).
+Run `pnpm build` first. Needs Google Chrome and a network connection. Set `GPU=1` for full speed, and
+run at most three at once. `<size>` is `port` (390x844), `land` (844x390) or `desk` (1280x800).
+
+| Script | What it does |
+|---|---|
+| `bout.mjs fast\|shots <size> singles,trios,elimination,steel_cage,...` | A bot plays whole matches; `fast` prints results, `shots` saves pictures |
+| `acts.mjs <size> <mode\|street> move:body_slam,taunt,...` | Performs chosen actions and films them. `MGR=<id>` hires a manager |
+| `royal.mjs <size> royal <n>`, `royalend.mjs <size> royal win\|lose` | Battle royal turns, and its ending |
+| `map.mjs <size> x` | City map; reports room buttons that are cut off |
+| `squat.mjs <size> x`, `bag.mjs <size> spot\|solo` | Training |
+| `book.mjs <size> crew\|solo`, `create.mjs <size>` | Booking and new-game screens |
+| `sheet.py <out.png> <width> <columns> <shot names>` | Joins pictures into one (needs Pillow) |
+
+Recruiting from a script needs `gameState.data.cash = 9999` first.
