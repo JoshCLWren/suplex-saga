@@ -18,7 +18,7 @@ export const DOLL_ASSETS: ReadonlyArray<readonly [key: string, url: string]> = [
     [`doll_mask_${b}`, `assets/sprites/doll/body_${b}_mask.png`] as const,
   ]),
   ['doll_faces', 'assets/sprites/doll/faces.webp'],
-  ['doll_brows', 'assets/sprites/doll/faces_brows.png'],
+  ['doll_brows', 'assets/sprites/doll/brows.webp'],
   ['doll_hair', 'assets/sprites/doll/hair.webp'],
   ['doll_beards', 'assets/sprites/doll/beards.webp'],
   ['doll_gear', 'assets/sprites/doll/gear.webp'],
@@ -349,11 +349,8 @@ function paintHead(a: WrestlerAppearance, primary: string, behind = false): HTML
   }
 
   const face = faceIndex(a);
-  const brows = readCell('doll_brows', face, 8, HEAD_PX).data;
-  add('doll_faces', face, 8, (d, i) => {
-    if (brows[i] > 127) hairTint(d, i);
-    else multiply(d, i, skin, FACE_SKIN_REF[face]);
-  });
+  add('doll_faces', face, 8, (d, i) => multiply(d, i, skin, FACE_SKIN_REF[face]));
+  add('doll_brows', face, 8, hairTint);
 
   const beard = BEARD_CELL[a.facialHair];
   if (beard !== undefined && !masked) add('doll_beards', beard, 7, hairTint);
