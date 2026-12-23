@@ -5,6 +5,9 @@ designed in Pillowfort, where Gemini writes the code, and imported here.
 
 **Start with `HANDOFF.md`:** what is in progress, what is unproven, and what comes next. Update it before you stop.
 
+Skills in `.claude/skills/`: `order-art` (Gemini paints it), `watch-the-game` (see a change on screen) and
+`ship-release` (merge, tag, wrap up). Any agent can read them as plain instructions.
+
 `game-design.md` is the source of truth for intended behavior. Read the relevant section before
 changing gameplay. It separates explicit rulings from proposals and open questions. Do not settle
 an open question silently; ask.
