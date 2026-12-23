@@ -11,10 +11,12 @@ finish only; the finish burst was fired by hand, never seen at the end of a real
 
 0.13.1 fixed the cell bars, the necks, colour patches in floor poses, and moved the part buttons beside the wrestler.
 
-**In progress (checklist 83, 84):** cops and loudmouth fans still look like wrestlers. Gemini painted a trial
-`assets/sprites/parts/body_fan.png` in Pillowfort (a street-clothes repaint of `body_average`, red shirt so it can be
-tinted). If it holds the poses, order the `moves`, `poses2` and `throws` sheets to match, then the same four for a cop
-on the heavyweight body (with a police cap). The owner approved downloading those Pillowfort zips on December 23.
+**On branch `feat/cops-and-fans`, not released (checklist 83, 84):** police wear a uniform and cap, loudmouth fans
+a T-shirt and jeans. `appearance.outfit` picks painted sheets `*_fan` / `*_cop` (`dressedAsFan` / `dressedAsCop` in
+`paperDoll.ts`); each outfit is painted on one build's poses. Release as 0.14.0 when the owner says. The cap is not
+drawn when a cop is seen from behind (checklist 90).
+
+**Women (owner ruling, December 23):** see section 2 of `game-design.md`; checklist 88, 89.
 
 ## Do next, in this order
 

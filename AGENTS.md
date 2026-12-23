@@ -46,7 +46,7 @@ The page loads Phaser from a CDN, so running the game needs a network connection
 | `src/scenes/MoveStage.ts` | Plays a move: both men, held weapons, referee and camera |
 | `src/systems/relationships.ts` | Pair chemistry and team moves |
 | `src/systems/championships.ts` | Belt ownership and history |
-| `src/systems/paperDoll.ts` | Assembles each wrestler from painted layers; pose numbers and neck anchors |
+| `src/systems/paperDoll.ts` | Assembles each wrestler from painted layers; pose numbers and neck anchors; fan and cop outfits |
 | `src/systems/characterRenderer.ts` | Looks, palettes, randomizing, and the sprite textures built from them |
 | `src/ui/createWrestler.ts` | New-game screen: look, name, stable and type |
 | `src/ui/talk.ts` | Conversations: a large talking face, a short line, answer buttons |

@@ -178,7 +178,9 @@ def outfit(name: str) -> None:
         r, g, b = c[..., 0], c[..., 1], c[..., 2]
         skin = (r > 90) & (g > r * 0.40) & (g < r * 0.85) & (b < r * 0.70) & (b > r * 0.28)
         region = np.where(solid, PAINTED, 0)
-        region[solid & nd.binary_opening(skin)] = SKIN
+        # grow from the clear skin into its highlights and outlines, or they keep the painted man's tone
+        warm = solid & (r > 35) & (r > g * 1.12) & (r - b > 12)
+        region[nd.binary_dilation(solid & nd.binary_opening(skin), mask=warm, iterations=7)] = SKIN
         if name == 'fan':
             shirt = solid & (r > 60) & (g < r * 0.38) & (b < r * 0.40)
             region[nd.binary_opening(shirt, iterations=2)] = TRUNKS
@@ -189,9 +191,19 @@ def outfit(name: str) -> None:
     mask.save(OUT / f'body_{name}_mask.png', optimize=True)
 
 
+CAP_WIDTH, CAP_CENTRE_X, CAP_PEAK_Y = 366, 390, 322  # in the 768px cell the faces are painted in
+
+
 def cap() -> None:
     c = load('cap_cop')
-    shrink(c, nd.binary_opening(~is_bg(c))).save(OUT / 'cap_cop.webp', quality=92, method=6)
+    art = shrink(c, nd.binary_opening(~is_bg(c)))
+    art = art.crop(art.getbbox())
+    # painted far larger than a head: seat it with the crown over the scalp and the peak at the brow
+    width = CAP_WIDTH // 2
+    art = art.resize((width, round(art.height * width / art.width)), Image.LANCZOS)
+    seated = Image.new('RGBA', (H, H))
+    seated.paste(art, (CAP_CENTRE_X // 2 - width // 2, CAP_PEAK_Y // 2 - art.height))
+    seated.save(OUT / 'cap_cop.webp', quality=92, method=6)
 
 
 def referee() -> None:
