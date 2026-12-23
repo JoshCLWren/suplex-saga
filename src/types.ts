@@ -138,7 +138,7 @@ export interface WrestlerAppearance {
   outfit?: Outfit;
 }
 
-export type Outfit = 'fan' | 'cop';
+export type Outfit = 'fan' | 'cop' | 'banker' | 'grocer';
 
 /** Moves that need a run-up: off the ropes, or off the top turnbuckle. */
 export type LaunchKind = 'ropes' | 'top_rope';

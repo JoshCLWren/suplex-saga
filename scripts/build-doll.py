@@ -145,7 +145,7 @@ def main() -> None:
     with ProcessPoolExecutor(5) as pool:
         jobs = [pool.submit(f) for f in (heads, back_heads, referee, weapons, managers, items)]
         jobs += [pool.submit(body, b) for b in ('lean', 'average', 'heavyweight', 'giant')]
-        jobs += [pool.submit(outfit, name) for name in ('fan', 'cop')]
+        jobs += [pool.submit(outfit, name) for name in ('fan', 'cop', 'banker', 'grocer')]
         jobs.append(pool.submit(cap))
         for job in jobs:
             job.result()
@@ -188,9 +188,12 @@ def outfit(name: str) -> None:
         solid = nd.binary_opening(~is_bg(c))
         r, g, b = c[..., 0], c[..., 1], c[..., 2]
         skin = (r > 90) & (g > r * 0.40) & (g < r * 0.85) & (b < r * 0.70) & (b > r * 0.28)
+        # khaki trousers are yellower than skin, and banknotes and apron are greener
+        khaki = (g >= r * 0.76) if name in ('grocer', 'banker') else False
+        skin = skin & ~khaki
         region = np.where(solid, PAINTED, 0)
         # grow from the clear skin into its highlights and outlines, or they keep the painted man's tone
-        warm = solid & (r > 35) & (r > g * 1.12) & (r - b > 12)
+        warm = solid & (r > 35) & (r > g * (1.3 if name in ('grocer', 'banker') else 1.12)) & (r - b > 12)
         region[nd.binary_dilation(solid & nd.binary_opening(skin), mask=warm, iterations=7)] = SKIN
         if name == 'fan':
             shirt = solid & (r > 60) & (g < r * 0.38) & (b < r * 0.40)

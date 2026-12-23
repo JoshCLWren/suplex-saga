@@ -1,4 +1,4 @@
-import { dressedAsCop, dressedAsFan } from '../systems/paperDoll';
+import { dressedAsBanker, dressedAsCop, dressedAsGrocer, dressedAsFan } from '../systems/paperDoll';
 import { ROYAL } from '../systems/battleRoyal';
 import { makeRingNames, randomRingName } from './ringNames';
 import {
@@ -8,6 +8,7 @@ import {
 } from '../systems/characterRenderer';
 import { assignWrestlerStyles, MAIN_STYLE } from './styles';
 import type {
+  WrestlerAppearance,
   AppearancePart,
   Archetype,
   AreaMatchType,
@@ -921,22 +922,19 @@ export const ALL_WRESTLER_LIST: WrestlerTemplate[] = Object.values(WRESTLER_TEMP
 );
 
 /** A man with a job: built like a roster man, dressed for work and called by his own name. */
-function staffMan(base: WrestlerTemplate, id: string, name: string): WrestlerTemplate {
-  return {
-    ...base,
-    id,
-    name,
-    nickname: name,
-    spriteKey: `${base.spriteKey}_cop`,
-    accentColor: '#1d4ed8',
-    appearance: dressedAsCop({ ...base.appearance, primaryColor: '#1d4ed8', secondaryColor: '#0f172a' }),
-  };
+function staffMan(base: WrestlerTemplate, id: string, name: string, dress: (a: WrestlerAppearance) => WrestlerAppearance): WrestlerTemplate {
+  const appearance = dress(base.appearance);
+  return { ...base, id, name, nickname: name, spriteKey: `${id}_${appearance.outfit}`, appearance };
 }
+
+const inBlue = (a: WrestlerAppearance) => dressedAsCop({ ...a, primaryColor: '#1d4ed8', secondaryColor: '#0f172a' });
 
 /** The same men wherever you meet them: at their desk, in a fight or watching one. */
 export const STAFF = {
-  officer: staffMan(ALL_WRESTLER_LIST[26], 'staff_officer', 'Officer Dolan'),
-  captain: staffMan(ALL_WRESTLER_LIST[27], 'staff_captain', 'Captain Reyes'),
+  officer: staffMan(ALL_WRESTLER_LIST[26], 'staff_officer', 'Officer Dolan', inBlue),
+  captain: staffMan(ALL_WRESTLER_LIST[27], 'staff_captain', 'Captain Reyes', inBlue),
+  banker: staffMan(ALL_WRESTLER_LIST[30], 'staff_banker', 'Mr. Whitmore', dressedAsBanker),
+  grocer: staffMan(ALL_WRESTLER_LIST[31], 'staff_grocer', 'Marty', dressedAsGrocer),
 };
 
 /** Ordinary people are not wrestlers and are not named like them. */

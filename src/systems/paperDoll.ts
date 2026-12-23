@@ -10,7 +10,7 @@ const BUILDS = ['lean', 'average', 'heavyweight', 'giant'] as const;
 type Build = (typeof BUILDS)[number];
 
 /** Outfits are painted over one build's poses, so they share its neck positions. */
-const OUTFIT_BUILD: Record<Outfit, Build> = { fan: 'average', cop: 'heavyweight' };
+const OUTFIT_BUILD: Record<Outfit, Build> = { fan: 'average', cop: 'heavyweight', banker: 'heavyweight', grocer: 'average' };
 
 export const DOLL_ASSETS: ReadonlyArray<readonly [key: string, url: string]> = [
   ...[...BUILDS, ...(Object.keys(OUTFIT_BUILD) as Outfit[])].flatMap((b) => [
@@ -29,6 +29,15 @@ export const DOLL_ASSETS: ReadonlyArray<readonly [key: string, url: string]> = [
 /** A man off the street: T-shirt and jeans, the shirt in his own colour. */
 export function dressedAsFan(a: WrestlerAppearance): WrestlerAppearance {
   return { ...a, outfit: 'fan', build: OUTFIT_BUILD.fan };
+}
+
+/** The bank manager, in a suit with money coming out of its pockets. */
+export function dressedAsBanker(a: WrestlerAppearance): WrestlerAppearance {
+  return { ...a, outfit: 'banker', build: OUTFIT_BUILD.banker, headgear: 'none' };
+}
+
+export function dressedAsGrocer(a: WrestlerAppearance): WrestlerAppearance {
+  return { ...a, outfit: 'grocer', build: OUTFIT_BUILD.grocer, headgear: 'none' };
 }
 
 /** A police officer: uniform and cap. His face and skin stay his own. */
@@ -167,7 +176,12 @@ type Rgb = readonly [number, number, number];
 // divided out, so a face and the body under it come to the same tone.
 const BODY_SKIN_REF: Rgb = [238, 163, 115];
 const BACK_SKIN_REF: Rgb = [249, 176, 120];
-const OUTFIT_SKIN_REF: Record<Outfit, Rgb> = { fan: [235, 157, 111], cop: [229, 150, 104] };
+const OUTFIT_SKIN_REF: Record<Outfit, Rgb> = {
+  fan: [235, 157, 111],
+  cop: [229, 150, 104],
+  banker: [214, 130, 96],
+  grocer: [228, 144, 101],
+};
 const FACE_SKIN_REF: readonly Rgb[] = [
   [245, 178, 125], [238, 162, 114], [247, 177, 124], [232, 152, 108],
   [225, 150, 107], [247, 180, 126], [242, 169, 120], [232, 149, 105],
