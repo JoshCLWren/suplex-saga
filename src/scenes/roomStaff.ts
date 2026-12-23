@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { STAFF } from '../data/roster';
 import type { OverworldRoomId, WrestlerTemplate } from '../types';
 import { ensureWrestlerTexture, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
-import { addShadow } from './shadow';
+import { addShadow, solesY } from './shadow';
 
 /** Who is on duty where, in map units, and which part of the painting stands in front of him. */
 interface Post {
@@ -82,7 +82,7 @@ export function addRoomStaff(
       .setOrigin(0.5)
       .setDepth(905);
     const made: Phaser.GameObjects.GameObject[] = [sprite, name];
-    if (!post.furniture) made.push(addShadow(scene, post.x, post.y - 4).setDisplaySize(56, 17).setDepth(post.y - 1));
+    if (!post.furniture) made.push(addShadow(scene, post.x, solesY(sprite, post.y)).setDisplaySize(56, 17).setDepth(post.y - 1));
     else {
       made.push(
         scene.add

@@ -179,9 +179,9 @@ export function createDefaultSave(starterId = 'rocco', customStableName?: string
     weapons: [],
     equippedWeaponUid: null,
     playerPos: { x: 480, y: 438 },
-    teamColorId: 'individual',
+    teamColorId: 'matching',
     teamOutfitId: 'indie_street',
-    unlockedColors: ['individual', 'crimson_gold'],
+    unlockedColors: ['matching', 'mixed', 'crimson_gold'],
     unlockedOutfits: ['indie_street'],
     purchasedClosetUpgrades: [],
     activeManagerId: null,
@@ -412,9 +412,12 @@ class GameStateManager {
         x: Number.isFinite(pos.x) ? pos.x : def.playerPos.x,
         y: Number.isFinite(pos.y) ? pos.y : def.playerPos.y,
       },
-      teamColorId: typeof raw.teamColorId === 'string' ? raw.teamColorId : 'individual',
+      // 'individual' was the old default; stables match now unless you pick mixed gear
+      teamColorId: typeof raw.teamColorId === 'string' && raw.teamColorId !== 'individual' ? raw.teamColorId : 'matching',
       teamOutfitId: typeof raw.teamOutfitId === 'string' ? raw.teamOutfitId : 'indie_street',
-      unlockedColors: Array.isArray(raw.unlockedColors) ? raw.unlockedColors : ['individual', 'crimson_gold'],
+      unlockedColors: [
+        ...new Set(['matching', 'mixed', ...(Array.isArray(raw.unlockedColors) ? raw.unlockedColors : ['crimson_gold'])]),
+      ],
       unlockedOutfits: Array.isArray(raw.unlockedOutfits) ? raw.unlockedOutfits : ['indie_street'],
       purchasedClosetUpgrades: Array.isArray(raw.purchasedClosetUpgrades) ? raw.purchasedClosetUpgrades : [],
       activeManagerId: typeof raw.activeManagerId === 'string' ? raw.activeManagerId : null,
@@ -2540,9 +2543,23 @@ class GameStateManager {
 
   // --- Closet, Team Theme, Managers & Rule Breaker ---
 
-  getTeamTint(): number | null {
-    const scheme = TEAM_COLOR_SCHEMES.find((c) => c.id === this.data.teamColorId);
-    return scheme?.tint ?? null;
+  /** A stable dresses alike: yours like its captain or in the bought scheme, a rival's in its own colour. */
+  inStableGear(wrestlerId: string, appearance: WrestlerAppearance): WrestlerAppearance {
+    if (this.data.rosterIds.includes(wrestlerId)) {
+      if (this.data.teamColorId === 'mixed') return appearance;
+      const captain = (WRESTLER_TEMPLATES[this.data.rosterIds[0]] ?? WRESTLER_TEMPLATES.rocco).appearance;
+      const scheme = TEAM_COLOR_SCHEMES.find((c) => c.id === this.data.teamColorId);
+      const bought = scheme && scheme.tint !== null ? scheme.accentColor : undefined;
+      return {
+        ...appearance,
+        primaryColor: bought ?? captain.primaryColor,
+        secondaryColor: captain.secondaryColor,
+        bootColor: captain.bootColor,
+      };
+    }
+    const stable = this.data.rivalStables.find((s) => s.memberIds.includes(wrestlerId));
+    if (!stable) return appearance;
+    return { ...appearance, primaryColor: stable.accentColor, secondaryColor: '#f1f2f6', bootColor: '#1e272e' };
   }
 
   getActiveManager(): ManagerDef | null {

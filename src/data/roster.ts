@@ -30,7 +30,8 @@ import type {
 } from '../types';
 
 export const TEAM_COLOR_SCHEMES: TeamColorSchemeDef[] = [
-  { id: 'individual', name: 'Individual Gear', accentColor: '#ffd447', tint: null, cost: 0 },
+  { id: 'matching', name: "Captain's Colours", accentColor: '#ffd447', tint: null, cost: 0 },
+  { id: 'mixed', name: 'Mixed Gear', accentColor: '#cbd5e8', tint: null, cost: 0 },
   { id: 'crimson_gold', name: 'Crimson & Gold', accentColor: '#ff5252', tint: 0xffb3a6, cost: 0 },
   { id: 'cobalt_steel', name: 'Cobalt Steel', accentColor: '#4da6ff', tint: 0xa6d4ff, cost: 45 },
   { id: 'emerald_volt', name: 'Emerald Volt', accentColor: '#2ed573', tint: 0xb8ffca, cost: 55 },

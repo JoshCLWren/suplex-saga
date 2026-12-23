@@ -1,4 +1,4 @@
-import { addShadow } from './shadow';
+import { addShadow, solesY } from './shadow';
 import { weaponLook, weaponScale } from '../systems/weaponArt';
 import Phaser from 'phaser';
 import { makeBalloon } from '../ui/balloon';
@@ -216,13 +216,14 @@ const ARENA_RING_BOUNDS: Record<
   string,
   { matLeft: number; matRight: number; matTop: number; matBottom: number; topRopeY: number; postX: number; postTopY: number; man: number; apron: [number, number][]; manager: [number, number] }
 > = {
-  arena_indie: { matLeft: 0.19, matRight: 0.81, matTop: 0.76, matBottom: 0.93, topRopeY: 0.478, postX: 0.145, postTopY: 0.45, man: 0.35, apron: [[0.055, 0.73], [0.112, 0.69]], manager: [0.05, 0.735] },
-  arena_warehouse: { matLeft: 0.19, matRight: 0.81, matTop: 0.75, matBottom: 0.85, topRopeY: 0.57, postX: 0.237, postTopY: 0.555, man: 0.3, apron: [[0.155, 0.765], [0.207, 0.722]], manager: [0.103, 0.812] },
-  arena_stadium: { matLeft: 0.19, matRight: 0.81, matTop: 0.73, matBottom: 0.86, topRopeY: 0.575, postX: 0.27, postTopY: 0.52, man: 0.29, apron: [[0.178, 0.745], [0.214, 0.718]], manager: [0.137, 0.785] },
+  arena_indie: { matLeft: 0.19, matRight: 0.81, matTop: 0.76, matBottom: 0.93, topRopeY: 0.478, postX: 0.145, postTopY: 0.45, man: 0.41, apron: [[0.055, 0.73], [0.112, 0.69]], manager: [0.05, 0.735] },
+  arena_warehouse: { matLeft: 0.19, matRight: 0.81, matTop: 0.75, matBottom: 0.85, topRopeY: 0.57, postX: 0.237, postTopY: 0.555, man: 0.36, apron: [[0.155, 0.765], [0.207, 0.722]], manager: [0.103, 0.812] },
+  arena_stadium: { matLeft: 0.19, matRight: 0.81, matTop: 0.73, matBottom: 0.86, topRopeY: 0.575, postX: 0.27, postTopY: 0.52, man: 0.35, apron: [[0.178, 0.745], [0.214, 0.718]], manager: [0.137, 0.785] },
 };
 
 // Layout works in the original 118px-tall wrestler; WRESTLER_SPRITE_UNIT converts to painted frames
 const OPAQUE_WRESTLER_PX = 118;
+const PORTRAIT_RING_ZOOM = 1.45;
 
 // The painted rings start this far down their pictures; everything above is rafters and lights
 const RING_ART_TOP = 0.36;
@@ -377,15 +378,12 @@ export class BattleScene extends Phaser.Scene {
     const playerMaxSlots = Math.max(1, this.match.playerSlots ?? this.match.activeSlots);
     const rivalMaxSlots = Math.max(1, this.match.rivalSlots ?? this.match.activeSlots);
     const matchPlayers = roster.slice(0, playerMaxSlots);
-    const teamTint = gameState.getTeamTint();
-    const teamOverrideHex =
-      teamTint !== null ? `#${teamTint.toString(16).padStart(6, '0')}` : undefined;
     const coachKowalPenalty = gameState.data.activeManagerId === 'coach_kowal' ? 0.8 : 1.0;
 
     matchPlayers.forEach((w, idx) => {
       const tpl = WRESTLER_TEMPLATES[w.id] ?? WRESTLER_TEMPLATES.rocco;
       const hasBelt = gameState.isWrestlerChampion(w.id);
-      ensureWrestlerTexture(this, tpl.spriteKey, tpl.appearance, teamOverrideHex, true, hasBelt);
+      ensureWrestlerTexture(this, tpl.spriteKey, gameState.inStableGear(w.id, tpl.appearance), undefined, true, hasBelt);
       const neckPenaltyAtk = w.neckInjury ? 0.75 : 1.0;
       const neckPenaltySta = w.neckInjury ? 0.85 : 1.0;
       const maxSta = Math.max(30, Math.round(w.maxSta * neckPenaltySta * coachKowalPenalty));
@@ -439,7 +437,9 @@ export class BattleScene extends Phaser.Scene {
     const edge = rivalEdge(gameState.data.wins);
     matchRivals.forEach((r, idx) => {
       const tpl = WRESTLER_TEMPLATES[r.id];
-      const app = r.appearance ?? tpl?.appearance ?? WRESTLER_TEMPLATES.rocco.appearance;
+      const own = r.appearance ?? tpl?.appearance ?? WRESTLER_TEMPLATES.rocco.appearance;
+      // Men in street clothes or uniform wear those, whatever their stable
+      const app = own.outfit ? own : gameState.inStableGear(r.id, own);
       const maxHp = this.match.isGauntlet ? r.maxHp : Math.round(r.maxHp * edge.hp);
       const texKey = r.spriteKey || `wrestler_tex_${r.id}`;
       const hasBelt = gameState.isWrestlerChampion(r.id);
@@ -697,8 +697,10 @@ export class BattleScene extends Phaser.Scene {
     if (this.bgImage && !this.match.areaMatchType) {
       // Fill only the space above the command panel, so the painted mat is never hidden behind it
       const artBottom = measuredBottomReserve > 0 ? h - measuredBottomReserve + 24 : visibleH;
-      // Whole ring in view: full width, or less when the ropes would slide up under the health bars
-      const s = Math.min(w / this.bgImage.width, (artBottom - topHudSafeY) / (this.bgImage.height * (1 - RING_ART_TOP)));
+      // Whole ring in view: full width, or less when the ropes would slide up under the health bars.
+      // Upright phones have height to spare, so the ring runs off the sides to make the men bigger.
+      const fill = isPortraitPhone ? PORTRAIT_RING_ZOOM : 1;
+      const s = Math.min((w * fill) / this.bgImage.width, (artBottom - topHudSafeY) / (this.bgImage.height * (1 - RING_ART_TOP)));
       bgW = this.bgImage.width * s;
       bgH = this.bgImage.height * s;
       const centerY = artBottom - bgH / 2;
@@ -808,7 +810,7 @@ export class BattleScene extends Phaser.Scene {
 
         const maxHeadroom = Math.max(60, yPos - topHudSafeY);
         const widthBudget = (matW / (count >= 3 ? 380 : count === 2 ? 330 : 290)) * OPAQUE_WRESTLER_PX;
-        const paintedMan = this.match.areaMatchType ? visibleH * 0.56 : bgH * bounds.man;
+        const paintedMan = this.match.areaMatchType ? visibleH * 0.62 : bgH * bounds.man;
         const desiredVisibleH = Math.min(maxHeadroom, Math.min(paintedMan, widthBudget) * (u.heightScale ?? 1.0));
         const unitScale = Phaser.Math.Clamp(desiredVisibleH / OPAQUE_WRESTLER_PX, 0.4, 2.8);
 
@@ -829,13 +831,15 @@ export class BattleScene extends Phaser.Scene {
         if (u.sprite && u.shadow) {
           this.applyUnitFacing(u);
           u.sprite.setVisible(true).setAlpha(1).setScale(unitScale * WRESTLER_SPRITE_UNIT);
+          // The painted apron spot is where a waiting man's soles go, not the empty foot of his picture
+          if (u.onApron) u.homeY = yPos + (yPos - solesY(u.sprite, yPos));
           if (this.phase !== 'animating') {
             this.setIdleExpression(u);
             const rest = this.restingSpot(u);
             u.sprite.setPosition(rest.x, rest.y).setAngle(0);
-            u.shadow.setPosition(u.homeX, u.homeY - 6);
+            u.shadow.setPosition(u.homeX, solesY(u.sprite, u.homeY));
           }
-          u.shadow.setVisible(!u.onApron).setScale(unitScale * 0.55);
+          u.shadow.setVisible(true).setScale(unitScale * 0.55);
           u.sprite.setDepth(u.onApron ? APRON_DEPTH + activeUnits.length - slot : 25 + Math.round(u.homeY));
           u.shadow.setDepth(20 + Math.round(u.homeY));
         }
@@ -2976,12 +2980,9 @@ export class BattleScene extends Phaser.Scene {
 
       // If player won a championship belt, immediately update their sprite to physically wear the Gold Belt!
       if (this.match.titleTier) {
-        const teamTint = gameState.getTeamTint();
-        const teamOverrideHex =
-          teamTint !== null ? `#${teamTint.toString(16).padStart(6, '0')}` : undefined;
         this.players.forEach((p) => {
           const hasBelt = gameState.isWrestlerChampion(p.templateId);
-          ensureWrestlerTexture(this, p.spriteKey, p.appearance, teamOverrideHex, true, hasBelt);
+          ensureWrestlerTexture(this, p.spriteKey, gameState.inStableGear(p.templateId, p.appearance), undefined, true, hasBelt);
           p.sprite?.setTexture(p.spriteKey, p.stance === 'down' ? POSE.FLAT : POSE.TAUNT);
         });
       }
@@ -3156,7 +3157,7 @@ export class BattleScene extends Phaser.Scene {
       if (!u.sprite?.visible || !u.shadow) continue;
       if (!this.stage.playing) u.groundY = undefined;
       const lean = Math.sin(u.sprite.rotation) * u.visibleHeight * 0.5;
-      u.shadow.setPosition(u.sprite.x + lean, u.groundY ?? u.homeY);
+      u.shadow.setPosition(u.sprite.x + lean, solesY(u.sprite, u.groundY ?? u.homeY));
     }
   }
 

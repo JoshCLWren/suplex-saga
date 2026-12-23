@@ -22,3 +22,11 @@ export function addShadow(scene: Phaser.Scene, x = 0, y = 0): Phaser.GameObjects
   }
   return scene.add.image(x, y, KEY);
 }
+
+/** The painted poses leave this much empty below the soles, as a share of the cell. */
+const FOOT_GAP = 24 / 384;
+
+/** Where a man's soles are on screen, given the point his sprite hangs from. The shadow goes there. */
+export function solesY(sprite: Phaser.GameObjects.Sprite, groundY: number): number {
+  return groundY - sprite.displayHeight * FOOT_GAP;
+}
