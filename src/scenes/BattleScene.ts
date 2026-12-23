@@ -181,6 +181,7 @@ export class BattleScene extends Phaser.Scene {
   private logText = '';
   private ambushTriggered = false;
   private cheatedInMatch = false;
+  private turnArrow?: Phaser.GameObjects.Triangle;
   private fallWonBy: Side | null = null;
   private wonByDisqualification = false;
   private finishText = '';
@@ -576,12 +577,12 @@ export class BattleScene extends Phaser.Scene {
     }
     const bottomReserve = Math.min(
       Math.round(h * 0.62),
-      Math.max(fallbackBottomReserve, measuredBottomReserve > 0 ? measuredBottomReserve + 6 : 0)
+      measuredBottomReserve > 0 ? measuredBottomReserve + 6 : fallbackBottomReserve
     );
     const visibleH = Math.max(190, h - bottomReserve);
     this.lastVisibleH = visibleH;
 
-    // Measure the real top HUD height (battle-top + battle-log) so heads never overlap the top HUD
+    // Measure the real top HUD height so heads never overlap the top HUD
     const fallbackTopHudSafeY = h < 500 ? 44 : isPortraitPhone ? 124 : 112;
     let measuredTopHudBottom = 0;
     if (typeof document !== 'undefined') {
@@ -592,18 +593,10 @@ export class BattleScene extends Phaser.Scene {
           measuredTopHudBottom = Math.ceil(rect.bottom);
         }
       }
-      // On short landscape phones the log floats between the wrestlers, so heads may rise beside it
-      const logEl = h < 500 ? null : document.querySelector<HTMLElement>('.battle-log');
-      if (logEl) {
-        const rect = logEl.getBoundingClientRect();
-        if (rect.height > 10 && rect.bottom < visibleH - 60) {
-          measuredTopHudBottom = Math.max(measuredTopHudBottom, Math.ceil(rect.bottom));
-        }
-      }
     }
     const topHudSafeY = Math.min(
       visibleH - 96,
-      Math.max(fallbackTopHudSafeY, measuredTopHudBottom > 0 ? measuredTopHudBottom + 6 : 0)
+      measuredTopHudBottom > 0 ? measuredTopHudBottom + 6 : fallbackTopHudSafeY
     );
     this.lastTopHudSafeY = topHudSafeY;
 
@@ -726,6 +719,11 @@ export class BattleScene extends Phaser.Scene {
         const halfSpriteW = Math.ceil(36 * unitScale) + 4;
         xPos = Phaser.Math.Clamp(xPos, halfSpriteW, Math.max(halfSpriteW, w - halfSpriteW));
 
+        // Mid-move the ring may still be re-fitted (rotating the phone). Carry everyone along with it.
+        if (this.phase === 'animating' && u.sprite && u.homeY > 0) {
+          u.sprite.x += xPos - u.homeX;
+          u.sprite.y += yPos - u.homeY;
+        }
         u.homeX = xPos;
         u.homeY = yPos;
         u.unitScale = unitScale;
@@ -2596,6 +2594,10 @@ export class BattleScene extends Phaser.Scene {
       await this.wait(170);
       atk.setAngle(0).setFrame(POSE.EXHAUSTED);
       await this.wait(170);
+      // Step back off him, so nobody gets up through the man standing over him
+      atk.setFrame(POSE.WALK_1);
+      const clearX = target.homeX - dir * Math.max(H, T) * 0.62;
+      await this.tween({ targets: atk, x: clearX, y: floorY, duration: 150, ease: 'Quad.easeOut' });
       atk.setFrame(POSE.IDLE);
       if (finishes) return;
       tgt.setFrame(POSE.EXHAUSTED);
@@ -3150,10 +3152,9 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private flashDamage(sprite: Phaser.GameObjects.Sprite): void {
-    sprite.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
+    sprite.setTint(0xff8a8a);
     this.time.delayedCall(120, () => {
-      if (!sprite.active) return;
-      sprite.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
+      if (sprite.active) sprite.clearTint();
     });
   }
 
@@ -3276,10 +3277,28 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
+  /** Points at whoever you are controlling, so nobody has to read a label to find him. */
+  private trackTurnArrow(): void {
+    const u = this.phase === 'player_menu' ? this.getUnit(this.activeUnitUid) : undefined;
+    if (!u?.sprite || u.team !== 'player') {
+      this.turnArrow?.setVisible(false);
+      return;
+    }
+    if (!this.turnArrow?.active) {
+      this.turnArrow = this.add
+        .triangle(0, 0, 0, 0, 20, 0, 10, 13, 0xffd447)
+        .setStrokeStyle(2, 0x0b1024)
+        .setDepth(900);
+    }
+    const bob = Math.sin(this.time.now / 170) * 3;
+    this.turnArrow.setVisible(true).setPosition(u.sprite.x, u.sprite.y - u.visibleHeight * 1.05 - 8 + bob);
+  }
+
   update(_time: number, delta: number): void {
     if (!this.hasValidMatch || !this.match) return;
     const dt = Math.min(delta, 50) / 1000;
     this.trackShadows();
+    this.trackTurnArrow();
 
     if (this.match.venueId === 'stadium') {
       this.pyroTimer += dt;

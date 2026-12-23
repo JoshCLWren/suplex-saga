@@ -54,6 +54,8 @@ The page loads Phaser from a CDN, so running the game needs a network connection
   `gameState.hydrate()` so old saves still load.
 - Match builders return `null` when a booking is impossible, with the reason in
   `gameState.lastBookingError`. Handle `null`; never substitute a jailed or duplicate wrestler.
+- The battle command panel keeps one fixed height per screen size, because the ring art is fitted above
+  it. If it grows or shrinks mid-match, the mat slides out from under the wrestlers.
 - Match sides are fixed at the bell. Do not add tag-ins or substitutions.
 - The code uses semicolons, single quotes and 2-space indents. Do not reformat files you are not
   otherwise changing; it buries the real diff in the next Pillowfort import.

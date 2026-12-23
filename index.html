@@ -663,18 +663,74 @@
 
     /* Battle UI */
     .battle-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 84px minmax(0, 1fr);
+      align-items: start;
       gap: 8px;
-      flex-wrap: wrap;
+      width: 100%;
+      max-width: 1040px;
+      align-self: center;
     }
 
-    .hype-box {
+    .fighter-side {
       display: flex;
-      align-items: center;
-      gap: 8px;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .fighter {
+      padding: 3px 7px 5px;
+      border-radius: 5px;
+      border: 2px solid transparent;
+      background: rgba(7, 13, 35, 0.78);
+    }
+
+    .fighter.active-turn { border-color: var(--gold); }
+    .fighter.ko { opacity: 0.45; }
+
+    .fighter-name {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
       font-size: 13px;
+      font-weight: 700;
+      line-height: 17px;
+      color: #d6e6ff;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .fighter-name b { color: var(--gold); font-size: 11px; }
+    .rivals .fighter-name { flex-direction: row-reverse; color: #ff9f9f; }
+
+    .bar-track.fighter-hp { width: 100%; height: 10px; border-width: 1px; }
+    .bar-track.fighter-sta { width: 100%; height: 5px; border-width: 1px; margin-top: 2px; }
+    .rivals .bar-fill { margin-left: auto; }
+
+    .battle-info {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 15px;
+      text-align: center;
+      text-shadow: 0 1px 3px #000, 0 0 6px #000;
+    }
+    .battle-info small { font-size: 10px; line-height: 11px; color: var(--muted); }
+    .battle-info .bar-track { width: 72px; height: 7px; border-width: 1px; }
+    .battle-info .btn-retro {
+      position: absolute;
+      top: 62px;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 4px;
+      background: rgba(7, 13, 35, 0.6);
+      border: none;
+      border-radius: 50%;
+      box-shadow: none;
+      font-size: 17px;
+      pointer-events: auto;
     }
 
     .bar-track {
@@ -696,39 +752,65 @@
     .bar-sta { background: linear-gradient(90deg, #f39c12, #ffd447); }
     .bar-hype { background: linear-gradient(90deg, #ff4757, #ffd447); }
 
-    .battle-log {
-      align-self: center;
-      padding: 5px 12px;
-      font-size: clamp(12px, 1.9vw, 14px);
-      text-align: center;
-      color: #fff6d1;
-      max-width: min(760px, 96vw);
-      line-height: 1.3;
-      overflow-wrap: break-word;
-    }
-
+    /* One panel with one size. The ring is fitted above it, so it must not grow or shrink mid-match. */
     .battle-bottom {
-      display: grid;
-      grid-template-columns: minmax(250px, 1.15fr) minmax(260px, 1.25fr);
-      gap: 8px;
       width: 100%;
-      max-width: 1040px;
+      max-width: 760px;
       align-self: center;
     }
 
     .cmd-panel {
+      height: 158px;
       padding: 7px 9px;
       display: flex;
       flex-direction: column;
       gap: 5px;
-      max-height: min(30dvh, 224px);
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
     }
 
+    .battle-log {
+      margin: auto;
+      padding: 0 8px;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.35;
+      text-align: center;
+      color: #fff6d1;
+      overflow-wrap: break-word;
+    }
+
+    .cmd-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      min-height: 24px;
+      flex: none;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .cmd-back { min-height: 30px; padding: 2px 14px; font-size: 13px; }
+
+    .timing-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-evenly;
+      gap: 4px;
+      text-align: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .timing-panel .timing-track { flex: none; }
+    .timing-title small { color: #ffb8c0; }
+
     .cmd-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-rows: minmax(48px, auto);
+      flex: 1;
       gap: 5px;
     }
 
@@ -752,11 +834,16 @@
       transition: border-color 0.1s ease, background 0.1s ease;
     }
 
-    .cmd-btn:hover, .cmd-btn.selected {
+    .cmd-btn.selected {
       border-color: var(--gold);
       background: rgba(45, 76, 165, 0.96);
       color: var(--gold);
     }
+    @media (hover: hover) {
+      .cmd-btn:hover { border-color: var(--gold); background: rgba(45, 76, 165, 0.96); }
+    }
+
+    .cmd-btn.hot { border-color: var(--gold); box-shadow: 0 0 10px rgba(255, 212, 71, 0.55); }
 
     .cmd-btn:disabled {
       opacity: 0.4;
@@ -868,49 +955,6 @@
       background: rgba(56, 217, 255, 0.18);
       border: 1.5px solid var(--cyan);
       color: #c2f4ff;
-    }
-
-    .status-panel {
-      padding: 7px 9px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      max-height: min(30dvh, 224px);
-      overflow-y: auto;
-    }
-
-    .unit-row {
-      display: grid;
-      grid-template-columns: minmax(86px, 1.15fr) 1fr 1fr;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 7px;
-      border-radius: 4px;
-      background: rgba(7, 13, 35, 0.6);
-      border: 1px solid transparent;
-      font-size: 12px;
-    }
-
-    .unit-row.active-turn {
-      border-color: var(--gold);
-      background: rgba(34, 56, 128, 0.76);
-    }
-
-    .unit-row.ko {
-      opacity: 0.45;
-      text-decoration: line-through;
-    }
-
-    .meter-mini {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .meter-mini .bar-track {
-      width: 100%;
-      height: 8px;
-      border-width: 1px;
     }
 
     /* Timing Bar */
@@ -1379,20 +1423,6 @@
         gap: 6px 10px;
         flex: 1 1 auto;
       }
-      .battle-bottom {
-        grid-template-columns: 1fr;
-        gap: 6px;
-      }
-      .cmd-panel {
-        max-height: 28dvh;
-      }
-      .status-panel {
-        max-height: 17dvh;
-      }
-      .unit-row {
-        grid-template-columns: 1fr 1fr 1fr;
-        font-size: 12px;
-      }
       .draft-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
@@ -1408,6 +1438,12 @@
       .draft-spotlight-actions > button {
         flex: 1 1 0;
       }
+    }
+
+    @media (max-width: 600px) and (orientation: portrait) {
+      .cmd-panel { height: 214px; }
+      .cmd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .battle-top { grid-template-columns: minmax(0, 1fr) 72px minmax(0, 1fr); gap: 6px; }
     }
 
     @media (max-width: 520px) {
@@ -1483,22 +1519,44 @@
         height: 44px;
         font-size: 11px;
       }
-      .battle-bottom {
-        grid-template-columns: 1.15fr 1fr;
-        gap: 6px;
+      .cmd-panel {
+        height: 134px;
+        padding: 4px 8px;
+        gap: 3px;
       }
-      .cmd-panel, .status-panel {
-        max-height: 42dvh;
+      .cmd-head {
+        min-height: 18px;
+        font-size: 12px;
       }
+      .cmd-back { min-height: 24px; }
+      .cmd-grid { grid-auto-rows: minmax(44px, auto); }
+      .battle-top { grid-template-columns: 210px 84px 210px; justify-content: space-between; }
+      .fighter-side { gap: 2px; }
+      /* One slim line each, so three-man teams do not cover the wrestlers at the back */
+      .fighter {
+        display: grid;
+        grid-template-columns: 74px minmax(0, 1fr);
+        column-gap: 6px;
+        align-items: center;
+        padding: 0 5px;
+        border-width: 1px;
+      }
+      .fighter-name { grid-row: 1 / 3; font-size: 11px; line-height: 16px; gap: 3px; }
+      .fighter-name b { font-size: 9px; }
+      .bar-track.fighter-hp { height: 7px; align-self: end; }
+      .bar-track.fighter-sta { height: 4px; margin-top: 1px; align-self: start; }
+      .rivals .fighter { grid-template-columns: minmax(0, 1fr) 74px; }
+      .rivals .fighter-name { grid-column: 2; }
+      .rivals .bar-track { grid-column: 1; }
+      .rivals .fighter-hp { grid-row: 1; }
+      .rivals .fighter-sta { grid-row: 2; }
+      .battle-info .btn-retro { top: 44px; }
       .cmd-btn {
         min-height: 38px;
         padding: 5px 8px;
         font-size: 12px;
       }
-      .battle-log {
-        padding: 4px 10px;
-        font-size: 12px;
-      }
+      .battle-log { font-size: 16px; }
       .title-card {
         padding: 14px 16px;
         gap: 8px;

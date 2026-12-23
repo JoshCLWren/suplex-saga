@@ -52,6 +52,7 @@ type BattleSubMenu =
   | 'grapple'
   | 'weapon_menu'
   | 'cage_moves'
+  | 'more'
   | 'cheat_moves'
   | 'target_strike'
   | 'target_grapple'
@@ -3510,42 +3511,33 @@ export class UIManager {
       activePlayer && unlockedTeam && activePlayer.sta >= unlockedTeam.move.staminaCost
     );
 
-    const turnBadgeHtml =
-      snap.phase === 'player_menu' && activePlayer
-        ? `<span class="turn-badge player">▶ ${activePlayer.name.split(' ')[0].toUpperCase()}'S TURN</span>`
-        : snap.phase === 'timing'
-        ? `<span class="turn-badge timing">⚡ HIT TIMING BAR!</span>`
-        : `<span class="turn-badge busy">⏳ ACTION IN PROGRESS</span>`;
+    const renderFighter = (u: BattleUISnapshot['players'][number]) => {
+      const hpPct = Math.round((u.hp / u.maxHp) * 100);
+      const staPct = Math.round((u.sta / u.maxSta) * 100);
+      const state = u.ko ? 'OUT' : u.down ? 'DOWN' : u.climbing ? 'CLIMBING' : u.injury || u.neckInjury ? 'HURT' : '';
+      return `
+        <div class="fighter ${u.uid === snap.activeUnitUid ? 'active-turn' : ''} ${u.ko ? 'ko' : ''}">
+          <div class="fighter-name"><span>${u.name.split(' ')[0]}</span>${state ? `<b>${state}</b>` : ''}</div>
+          <div class="bar-track fighter-hp" role="img" aria-label="Health ${u.hp} of ${u.maxHp}"><div class="bar-fill bar-hp ${hpPct < 30 ? 'low' : ''}" style="width:${hpPct}%"></div></div>
+          <div class="bar-track fighter-sta" role="img" aria-label="Stamina ${u.sta} of ${u.maxSta}"><div class="bar-fill bar-sta" style="width:${staPct}%"></div></div>
+        </div>
+      `;
+    };
+    // Beaten wrestlers stay listed so the bars never change height during a match
+    const listedRivals = snap.match.isBattleRoyal
+      ? snap.rivals.filter((r) => r.activeSlot >= 0).slice(0, 3)
+      : snap.rivals;
 
     const topHtml = `
-      <div style="display:flex;flex-direction:column;gap:6px;width:100%">
-        <div class="battle-top">
-          <div class="jrpg-box hud-pill">
-            <span style="color:var(--gold);font-weight:700">${snap.match.venueName.toUpperCase()}</span>
-            <span style="color:var(--cyan)">${snap.match.formatLabel}</span>
-            <span style="color:#fff">${getFinishRuleLabel(snap.match)}</span>
-            <span style="color:#fff">ROUND ${snap.roundNumber}</span>
-            ${turnBadgeHtml}
-            ${
-              snap.match.isBattleRoyal
-                ? `<span style="color:var(--gold)">ELIMS: ${snap.battleRoyalEliminations}/${snap.battleRoyalTotal}</span>`
-                : ''
-            }
-          </div>
-          <div style="display:flex;gap:8px;align-items:center">
-            <div class="jrpg-box hud-pill hype-box">
-              <span style="color:${snap.crowdHype >= 100 ? 'var(--gold)' : 'var(--muted)'}">HYPE ${snap.crowdHype}%</span>
-              <div class="bar-track"><div class="bar-fill bar-hype" style="width:${snap.crowdHype}%"></div></div>
-            </div>
-            <button id="btn-battle-mute" class="btn-retro hud-btn-sm">${sound.isMuted() ? 'SFX OFF' : 'SFX ON'}</button>
-          </div>
+      <div class="battle-top">
+        <div class="fighter-side">${snap.players.map(renderFighter).join('')}</div>
+        <div class="battle-info">
+          <span>${snap.match.isBattleRoyal ? `OUT ${snap.battleRoyalEliminations}/${snap.battleRoyalTotal}` : `ROUND ${snap.roundNumber}`}</span>
+          <div class="bar-track" role="img" aria-label="Crowd hype ${snap.crowdHype}%"><div class="bar-fill bar-hype" style="width:${snap.crowdHype}%"></div></div>
+          <small>${snap.areaMechanicStatus ?? 'CROWD'}</small>
+          <button id="btn-battle-mute" class="btn-retro" aria-label="${sound.isMuted() ? 'Turn sound on' : 'Turn sound off'}">${sound.isMuted() ? '🔇' : '🔊'}</button>
         </div>
-        ${
-          snap.areaMechanicStatus
-            ? `<div class="jrpg-box" style="padding:4px 10px;font-size:12px;color:var(--gold);border-color:var(--gold);text-align:center">${snap.areaMechanicStatus}</div>`
-            : ''
-        }
-        <div class="jrpg-box battle-log">${snap.logText}</div>
+        <div class="fighter-side rivals">${listedRivals.map(renderFighter).join('')}</div>
       </div>
     `;
 
@@ -3562,85 +3554,40 @@ export class UIManager {
       `
         : '';
 
-    // Timing bar overlay (Signature Holds OR Cheat Skill Challenge!)
-    let timingHtml = '';
+    // Command panel (Includes PIN/THROW OUT, CHEAT, DOUBLE TEAM, TEAM MOVE, and STEEL CAGE!)
+    let cmdHtml = `<div class="battle-log" aria-live="polite">${snap.logText}</div>`;
     if (snap.phase === 'timing' && snap.timing) {
       const t = snap.timing;
-      timingHtml = `
-        <div id="battle-timing-box" class="jrpg-box timing-overlay" style="${t.isCheat ? 'border-color:var(--crimson);box-shadow:0 0 24px rgba(255,71,87,0.65)' : ''}">
-          <div class="timing-title" style="${t.isCheat ? 'color:var(--crimson)' : ''}">${t.moveName.toUpperCase()}!</div>
-          ${t.isCheat ? `<div style="font-size:13px;color:#ffb8c0">REF WATCHING! MISS = IMMEDIATE DQ!</div>` : ''}
+      cmdHtml = `
+        <div id="battle-timing-box" class="timing-panel">
+          <div class="timing-title" style="${t.isCheat ? 'color:#ff8a93' : ''}">${t.moveName.toUpperCase()}!${t.isCheat ? ' <small>MISS = DISQUALIFIED</small>' : ''}</div>
           <div class="timing-track">
             <div class="timing-good" style="left:${t.goodStart * 100}%;width:${(t.goodEnd - t.goodStart) * 100}%"></div>
             <div class="timing-perfect" style="left:${t.perfStart * 100}%;width:${(t.perfEnd - t.perfStart) * 100}%"></div>
             <div id="battle-timing-cursor" class="timing-cursor" style="left:${t.pos * 100}%"></div>
           </div>
-          <button id="btn-timing-hit" class="btn-retro primary">${t.isCheat ? 'SNEAK IT PAST REF! (SPACE / Z / TAP)' : 'PRESS SPACE / Z / TAP!'}</button>
+          <button id="btn-timing-hit" class="btn-retro primary">TAP IN THE GOLD!</button>
         </div>
       `;
     }
-
-    // Command panel (Includes PIN/THROW OUT, CHEAT, DOUBLE TEAM, TEAM MOVE, and STEEL CAGE!)
-    let cmdHtml = `<div style="color:var(--muted);font-size:15px;padding:12px 4px">Action in progress...</div>`;
     if (snap.phase === 'player_menu' && activePlayer) {
+      const tauntLocked = activePlayer.injury === 'bruised_ribs';
+      const tauntHtml = `<button class="cmd-btn" data-cmd="taunt" ${tauntLocked ? 'disabled' : ''}>
+              <span>TAUNT</span><span class="cmd-sub">${tauntLocked ? 'INJURED!' : 'Stamina and power up'}</span>
+            </button>`;
       if (this.battleSubMenu === 'root') {
         const strikeLocked = activePlayer.injury === 'sprained_wrist';
-        const tauntLocked = activePlayer.injury === 'bruised_ribs';
-        const rbLv = gameState.data.ruleBreakerLevel;
-        cmdHtml = `
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-            <span style="font-size:14px;color:var(--gold);font-weight:700">${activePlayer.name.toUpperCase()} — COMMAND</span>
-            ${activePlayer.injury ? `<span class="badge-danger">${getInjuryLabel(activePlayer.injury)}</span>` : ''}
-          </div>
-          <div class="cmd-grid">
-            <button class="cmd-btn" data-cmd="strike" ${strikeLocked ? 'disabled' : ''}>
-              <span>STRIKE</span><span class="cmd-sub">${strikeLocked ? 'INJURED!' : '0 STA (+8 STA)'}</span>
-            </button>
-            <button class="cmd-btn" data-cmd="grapple">
-              <span>GRAPPLE / HOLD</span><span class="cmd-sub">Timed Signature!</span>
-            </button>
-            ${
-              snap.match.isBattleRoyal
-                ? `<button class="cmd-btn" data-cmd="throw_out" style="border-color:var(--gold)">
-                    <span>THROW OUT RING</span><span class="cmd-sub">12 STA • Easy when he's down!</span>
-                  </button>`
-                : `<button class="cmd-btn" data-cmd="pin" style="border-color:var(--gold)">
-                    <span>PIN ATTEMPT</span><span class="cmd-sub">10 STA • Best when he's down!</span>
-                  </button>`
-            }
-            <button class="cmd-btn" data-cmd="guard">
-              <span>GUARD</span><span class="cmd-sub">1/2 DMG, +35 STA</span>
-            </button>
-            <button class="cmd-btn" data-cmd="taunt" ${tauntLocked ? 'disabled' : ''}>
-              <span>TAUNT</span><span class="cmd-sub">${tauntLocked ? 'INJURED!' : '+25 STA, +25% ATK'}</span>
-            </button>
-            <button class="cmd-btn" data-cmd="item">
-              <span>ITEMS</span><span class="cmd-sub">Heal / Physio Kit</span>
-            </button>
-            ${
-              gameState.data.weapons.length > 0
-                ? (() => {
-                    const isLegal = Boolean(
-                      snap.match.isHardcore || snap.match.areaMatchType || snap.match.isSteelCage
-                    );
-                    return `<button class="cmd-btn" data-cmd="weapon_menu" style="grid-column:1/-1;border-color:${isLegal ? '#f97316' : 'var(--crimson)'}">
-                      <span style="color:${isLegal ? '#fdba74' : '#ff8a93'}">WEAPON (${gameState.data.weapons.length})</span>
-                      <span class="cmd-sub">${isLegal ? 'NO-DQ LEGAL! High Brutality & Shock!' : 'ILLEGAL IN STANDARD MATCH — Ref Timing / Risk DQ!'}</span>
-                    </button>`;
-                  })()
-                : ''
-            }
-            ${
-              activePartner
-                ? `<button class="cmd-btn" data-do-double="${activePartner.uid}" style="grid-column:1/-1;border-color:var(--cyan)" ${activePlayer.sta >= 26 ? '' : 'disabled'}>
-                    <span style="color:var(--cyan)">DOUBLE TEAM SLAM (w/ ${activePartner.name.split(' ')[0]})</span>
-                    <span class="cmd-sub">26 STA • Tandem attack with your active ring partner!</span>
-                  </button>`
-                : ''
-            }
+        const rivalDown = aliveRivals.some((r) => r.down);
+        const displacesTaunt = Boolean(snap.match.isSteelCage || snap.match.areaMatchType);
+        const special = snap.match.isSteelCage
+          ? `<button class="cmd-btn" data-cmd="cage_moves" style="border-color:#cbd5e8">
+              <span>${activePlayer.climbing ? 'KEEP CLIMBING' : 'CAGE'}</span><span class="cmd-sub">Climb out to win</span>
+            </button>`
+          : displacesTaunt
+          ? `
             ${
               snap.match.areaMatchType
-                ? `<button class="cmd-btn" data-cmd="area_move" style="grid-column:1/-1;border-color:var(--gold)" ${activePlayer.sta >= 22 ? '' : 'disabled'}>
+                ? `<button class="cmd-btn" data-cmd="area_move" style="border-color:var(--gold)" ${activePlayer.sta >= 22 ? '' : 'disabled'}>
                     <span style="color:var(--gold)">★ ${
                       snap.match.areaMatchType === 'street_fight'
                         ? 'TRASH CAN SMASH'
@@ -3650,33 +3597,91 @@ export class UIManager {
                         ? 'GOLD BAR SMASH'
                         : 'SHOPPING CART CRASH'
                     }</span>
-                    <span class="cmd-sub">22 STA • Special Area Match Move!</span>
+                    <span class="cmd-sub">22 STA</span>
                   </button>`
                 : ''
             }
-            <button class="cmd-btn" data-cmd="cheat_moves" style="grid-column:1/-1;border-color:var(--crimson)">
-              <span style="color:#ff8a93">CHEAT (RULE BREAKER LV ${rbLv})</span>
-              <span class="cmd-sub">Skill Challenge • ${noDq ? 'No DQ here!' : 'Risk DQ!'} -6 POP & Lower Payouts!</span>
+`
+          : tauntHtml;
+        cmdHtml = `
+          <div class="cmd-head">
+            <span>${activePlayer.name.split(' ')[0].toUpperCase()}: YOUR MOVE</span>
+            ${activePlayer.injury ? `<span class="badge-danger">${getInjuryLabel(activePlayer.injury)}</span>` : ''}
+          </div>
+          <div class="cmd-grid">
+            <button class="cmd-btn" data-cmd="strike" ${strikeLocked ? 'disabled' : ''}>
+              <span>STRIKE</span><span class="cmd-sub">${strikeLocked ? 'INJURED!' : 'Free, gains stamina'}</span>
+            </button>
+            <button class="cmd-btn" data-cmd="grapple">
+              <span>GRAPPLE</span><span class="cmd-sub">Slams and holds</span>
             </button>
             ${
-              snap.match.isSteelCage
-                ? `<button class="cmd-btn" data-cmd="cage_moves" style="grid-column:1/-1;border-color:#cbd5e8">
-                    <span style="color:#cbd5e8">⛓ STEEL CAGE MOVES</span>
-                    <span class="cmd-sub">Climb out to win, Cage Slam, Cage Top Dive</span>
+              snap.match.isBattleRoyal
+                ? `<button class="cmd-btn ${rivalDown ? 'hot' : ''}" data-cmd="throw_out">
+                    <span>THROW OUT</span><span class="cmd-sub">${rivalDown ? "He's down! Do it!" : 'Best when he is down'}</span>
                   </button>`
-                : ''
+                : `<button class="cmd-btn ${rivalDown ? 'hot' : ''}" data-cmd="pin">
+                    <span>PIN</span><span class="cmd-sub">${rivalDown ? "He's down! Cover him!" : 'Best when he is down'}</span>
+                  </button>`
             }
+            <button class="cmd-btn" data-cmd="guard">
+              <span>GUARD</span><span class="cmd-sub">Half damage, rest</span>
+            </button>
+            ${special}
+            <button class="cmd-btn" data-cmd="more" ${canTeamMove ? 'style="border-color:var(--emerald)"' : ''}>
+              <span>MORE</span><span class="cmd-sub">${canTeamMove ? 'Team move ready!' : activePartner ? 'Team, items, cheat' : 'Items, cheat'}</span>
+            </button>
+          </div>
+        `;
+      } else if (this.battleSubMenu === 'more') {
+        const displacesTaunt = Boolean(snap.match.isSteelCage || snap.match.areaMatchType);
+        const rbLv = gameState.data.ruleBreakerLevel;
+        cmdHtml = `
+          <div class="cmd-head">
+            <span>MORE MOVES</span>
+            <button class="btn-retro cmd-back" data-cmd="back">BACK</button>
+          </div>
+          <div class="cmd-grid">
             ${
               canTeamMove && unlockedTeam
-                ? `<button class="cmd-btn" data-cmd="team_move" style="grid-column:1/-1;border-color:var(--emerald)">
-                    <span style="color:var(--emerald)">★ T${unlockedTeam.tier} ${unlockedTeam.move.name.toUpperCase()} (w/ ${unlockedTeam.partnerName.split(' ')[0]})</span>
-                    <span class="cmd-sub">${unlockedTeam.move.staminaCost} STA • ${unlockedTeam.tierLabel} (CHEM ${unlockedTeam.chemistry}) • ${unlockedTeam.move.styleTag}</span>
+                ? `<button class="cmd-btn" data-cmd="team_move" style="border-color:var(--emerald)">
+                    <span style="color:var(--emerald)">★ ${unlockedTeam.move.name.toUpperCase()}</span>
+                    <span class="cmd-sub">${unlockedTeam.move.staminaCost} STA • With ${unlockedTeam.partnerName.split(' ')[0]}</span>
                   </button>`
                 : ''
             }
             ${
+              activePartner
+                ? `<button class="cmd-btn" data-do-double="${activePartner.uid}" style="border-color:var(--cyan)" ${activePlayer.sta >= 26 ? '' : 'disabled'}>
+                    <span style="color:var(--cyan)">DOUBLE TEAM</span>
+                    <span class="cmd-sub">26 STA • With ${activePartner.name.split(' ')[0]}</span>
+                  </button>`
+                : ''
+            }
+            ${displacesTaunt ? tauntHtml : ''}
+            <button class="cmd-btn" data-cmd="item">
+              <span>ITEMS</span><span class="cmd-sub">Heal / Physio Kit</span>
+            </button>
+            ${
+              gameState.data.weapons.length > 0
+                ? (() => {
+                    const isLegal = Boolean(
+                      snap.match.isHardcore || snap.match.areaMatchType || snap.match.isSteelCage
+                    );
+                    return `<button class="cmd-btn" data-cmd="weapon_menu" style="border-color:${isLegal ? '#f97316' : 'var(--crimson)'}">
+                      <span style="color:${isLegal ? '#fdba74' : '#ff8a93'}">WEAPON (${gameState.data.weapons.length})</span>
+                      <span class="cmd-sub">${isLegal ? 'Legal here' : 'Illegal! Risk DQ'}</span>
+                    </button>`;
+                  })()
+                : ''
+            }
+            <button class="cmd-btn" data-cmd="cheat_moves" style="border-color:var(--crimson)">
+              <span style="color:#ff8a93">CHEAT (LV ${rbLv})</span>
+              <span class="cmd-sub">${noDq ? 'No DQ here' : 'Risk DQ'}, -6 POP</span>
+            </button>
+            ${
               this.getBattleScene()?.canFleeMatch()
-                ? `<button class="cmd-btn" data-cmd="flee" style="grid-column:1/-1;border-color:var(--cyan)">
+                ? `<button class="cmd-btn" data-cmd="flee" style="border-color:var(--cyan)">
                     <span style="color:var(--cyan)">FLEE CLASH</span>
                     <span class="cmd-sub">0 STA • Escape back to overworld safely</span>
                   </button>`
@@ -3689,11 +3694,11 @@ export class UIManager {
           snap.match.isHardcore || snap.match.areaMatchType || snap.match.isSteelCage
         );
         cmdHtml = `
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <span style="font-size:14px;color:${isLegal ? '#fdba74' : 'var(--crimson)'};font-weight:700">
+          <div class="cmd-head">
+            <span style="color:${isLegal ? '#fdba74' : 'var(--crimson)'};font-weight:700">
               CHOOSE WEAPON (${isLegal ? 'NO-DQ LEGAL' : 'RISK DQ!'})
             </span>
-            <button class="btn-retro hud-btn-sm" style="min-height:34px;padding:2px 8px" data-cmd="back">BACK</button>
+            <button class="btn-retro cmd-back" data-cmd="back">BACK</button>
           </div>
           <div class="cmd-grid">
             ${gameState.data.weapons
@@ -3711,9 +3716,9 @@ export class UIManager {
       } else if (this.battleSubMenu === 'cheat_moves') {
         const rbLv = gameState.data.ruleBreakerLevel;
         cmdHtml = `
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <span style="font-size:14px;color:var(--crimson);font-weight:700">DIRTY TACTICS (RULE BREAKER LV ${rbLv})</span>
-            <button class="btn-retro hud-btn-sm" style="min-height:34px;padding:2px 8px" data-cmd="back">BACK</button>
+          <div class="cmd-head">
+            <span style="color:var(--crimson);font-weight:700">DIRTY TACTICS (RULE BREAKER LV ${rbLv})</span>
+            <button class="btn-retro cmd-back" data-cmd="back">BACK</button>
           </div>
           <div class="cmd-grid">
             <button class="cmd-btn" data-pick-cheat="cheat_strike" style="border-color:var(--crimson)">
@@ -3732,14 +3737,14 @@ export class UIManager {
         `;
       } else if (this.battleSubMenu === 'cage_moves') {
         cmdHtml = `
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <span style="font-size:14px;color:#cbd5e8;font-weight:700">STEEL CAGE MOVES</span>
-            <button class="btn-retro hud-btn-sm" style="min-height:34px;padding:2px 8px" data-cmd="back">BACK</button>
+          <div class="cmd-head">
+            <span style="color:#cbd5e8;font-weight:700">STEEL CAGE MOVES</span>
+            <button class="btn-retro cmd-back" data-cmd="back">BACK</button>
           </div>
           <div class="cmd-grid">
             <button class="cmd-btn" data-climb-cage style="grid-column:1/-1;border-color:var(--gold)" ${activePlayer.sta >= 14 ? '' : 'disabled'}>
               <span style="color:var(--gold)">${activePlayer.climbing ? 'GO OVER THE TOP!' : 'CLIMB THE CAGE'}</span>
-              <span class="cmd-sub">14 STA • ${activePlayer.climbing ? 'Escape and win!' : 'Two climbs to escape. Best when he is down!'}</span>
+              <span class="cmd-sub">14 STA • ${activePlayer.climbing ? 'Escape and win!' : 'Two climbs to escape'}</span>
             </button>
             <button class="cmd-btn" data-pick-cage="cage_slam" ${activePlayer.sta >= 24 ? '' : 'disabled'}>
               <span>STEEL CAGE SLAM</span>
@@ -3754,9 +3759,9 @@ export class UIManager {
       } else if (this.battleSubMenu === 'grapple') {
         const grapples = activePlayer.moves.filter((m) => m.kind === 'grapple');
         cmdHtml = `
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <span style="font-size:14px;color:var(--gold);font-weight:700">CHOOSE GRAPPLE HOLD</span>
-            <button class="btn-retro hud-btn-sm" style="min-height:34px;padding:2px 8px" data-cmd="back">BACK</button>
+          <div class="cmd-head">
+            <span style="color:var(--gold);font-weight:700">CHOOSE GRAPPLE HOLD</span>
+            <button class="btn-retro cmd-back" data-cmd="back">BACK</button>
           </div>
           <div class="cmd-grid">
             ${grapples
@@ -3785,16 +3790,16 @@ export class UIManager {
         this.battleSubMenu === 'target_cheat'
       ) {
         cmdHtml = `
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <span style="font-size:14px;color:var(--gold);font-weight:700">SELECT TARGET</span>
-            <button class="btn-retro hud-btn-sm" style="min-height:34px;padding:2px 8px" data-cmd="back">BACK</button>
+          <div class="cmd-head">
+            <span style="color:var(--gold);font-weight:700">SELECT TARGET</span>
+            <button class="btn-retro cmd-back" data-cmd="back">BACK</button>
           </div>
           <div class="cmd-grid">
             ${aliveRivals
               .map(
                 (r) => `<button class="cmd-btn" data-pick-target="${r.uid}">
                   <span>${r.name}</span>
-                  <span class="cmd-sub">${r.down ? 'DOWN! ' : ''}HP ${r.hp}/${r.maxHp} • STA ${r.sta}</span>
+                  <span class="cmd-sub">${r.down ? 'DOWN!' : `HP ${r.hp}/${r.maxHp}`}</span>
                 </button>`
               )
               .join('')}
@@ -3805,9 +3810,9 @@ export class UIManager {
         const hasDownAlly = snap.players.some((p) => p.down && !p.ko);
         const hasInjury = Boolean(activePlayer.injury || activePlayer.neckInjury);
         cmdHtml = `
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <span style="font-size:14px;color:var(--gold);font-weight:700">USE ITEM</span>
-            <button class="btn-retro hud-btn-sm" style="min-height:34px;padding:2px 8px" data-cmd="back">BACK</button>
+          <div class="cmd-head">
+            <span style="color:var(--gold);font-weight:700">USE ITEM</span>
+            <button class="btn-retro cmd-back" data-cmd="back">BACK</button>
           </div>
           <div class="cmd-grid">
             <button class="cmd-btn" data-use-item="protein_shake" ${inv.protein_shake > 0 ? '' : 'disabled'}>
@@ -3826,39 +3831,6 @@ export class UIManager {
         `;
       }
     }
-
-    const renderUnitRow = (u: BattleUISnapshot['players'][number], isRival: boolean) => {
-      const hpPct = Math.round((u.hp / u.maxHp) * 100);
-      const staPct = Math.round((u.sta / u.maxSta) * 100);
-      const isTurn = u.uid === snap.activeUnitUid;
-      const stateLabel = u.ko ? 'OUT' : u.down ? 'DOWN' : u.climbing ? 'CLIMBING' : '';
-      const injTag = u.neckInjury ? ' [NECK]' : u.injury ? ' [INJ]' : '';
-      return `
-        <div class="unit-row ${isTurn ? 'active-turn' : ''} ${u.ko ? 'ko' : ''}">
-          <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
-            <span style="font-weight:700;color:${isRival ? '#ff9f9f' : '#d6e6ff'}">
-              ${isTurn ? '▶ ' : ''}${u.name.split(' ')[0]}${stateLabel ? ` <small style="color:var(--gold)">[${stateLabel}]</small>` : ''}${injTag ? `<small style="color:var(--crimson)">${injTag}</small>` : ''}
-            </span>
-            <div style="display:flex;gap:3px;flex-wrap:wrap">${renderStyleBadgesHtml(u.styles)}</div>
-          </div>
-          <div class="meter-mini">
-            <span>HP ${u.hp}/${u.maxHp}</span>
-            <div class="bar-track"><div class="bar-fill bar-hp ${hpPct < 30 ? 'low' : ''}" style="width:${hpPct}%"></div></div>
-          </div>
-          <div class="meter-mini">
-            <span>STA ${u.sta}/${u.maxSta}</span>
-            <div class="bar-track"><div class="bar-fill bar-sta" style="width:${staPct}%"></div></div>
-          </div>
-        </div>
-      `;
-    };
-
-    const statusHtml = `
-      <div style="font-size:13px;color:var(--cyan);font-weight:700">${gameState.data.stableName}</div>
-      ${snap.players.map((p) => renderUnitRow(p, false)).join('')}
-      <div style="font-size:13px;color:var(--crimson);font-weight:700;margin-top:2px">RIVALS (${snap.rivals.filter((r) => !r.ko).length} LEFT)</div>
-      ${snap.rivals.filter((r) => r.activeSlot >= 0).slice(0, 3).map((r) => renderUnitRow(r, true)).join('')}
-    `;
 
     // Victory / Defeat modal
     let resultModal = '';
@@ -3929,10 +3901,8 @@ export class UIManager {
     this.root.innerHTML = `
       ${topHtml}
       ${introHtml}
-      ${timingHtml}
       <div class="battle-bottom">
         <div class="jrpg-box cmd-panel">${cmdHtml}</div>
-        <div class="jrpg-box status-panel">${statusHtml}</div>
       </div>
       ${resultModal}
     `;
@@ -3940,9 +3910,8 @@ export class UIManager {
     // Notify BattleScene if the mounted battle HUD/panel bounds changed so arena layout reserves real height
     const bottomEl = this.root.querySelector<HTMLElement>('.battle-bottom');
     const topEl = this.root.querySelector<HTMLElement>('.battle-top');
-    const logEl = this.root.querySelector<HTMLElement>('.battle-log');
     const layoutKey = `${Math.round(bottomEl?.getBoundingClientRect().top ?? 0)}:${Math.round(
-      Math.max(topEl?.getBoundingClientRect().bottom ?? 0, logEl?.getBoundingClientRect().bottom ?? 0)
+      topEl?.getBoundingClientRect().bottom ?? 0
     )}`;
     if (layoutKey !== this.lastBattleLayoutKey) {
       this.lastBattleLayoutKey = layoutKey;
@@ -4007,6 +3976,9 @@ export class UIManager {
           }
         } else if (cmd === 'cage_moves') {
           this.battleSubMenu = 'cage_moves';
+          this.renderBattleUI();
+        } else if (cmd === 'more') {
+          this.battleSubMenu = 'more';
           this.renderBattleUI();
         } else if (cmd === 'cheat_moves') {
           this.battleSubMenu = 'cheat_moves';
