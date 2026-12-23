@@ -21,6 +21,8 @@ N, H = 768, 384
 ROW2_SHIFT = 11  # the head sheets' second row was painted 11px high
 
 SKIN, LEG, TRUNKS, BOOTS, TAPE, PAINTED = 40, 80, 120, 160, 200, 240
+# 32 poses from the four sheets per body, then the feet-together stance from stand.png
+STAND, CELLS, ROWS = 32, 33, 5
 
 
 def load(name: str) -> np.ndarray:
@@ -103,7 +105,8 @@ def body_regions(c: np.ndarray, solid: np.ndarray, i: int, build: str) -> tuple[
             region[here] = BOOTS
         elif size[k] >= 220:
             # The first "average" sheet was painted with knee pads; they follow the boots.
-            pad = (i == 5 and centre[k][1] < 330 and centre[k][0] > 300) or (i == 6 and centre[k][1] > 470)
+            knee = i == 0 and build == 'average' and 500 < centre[k][0] < 600
+            pad = knee or (i == 5 and centre[k][1] < 330 and centre[k][0] > 300) or (i == 6 and centre[k][1] > 470)
             region[here] = BOOTS if pad else TAPE
     for code in (TRUNKS, BOOTS):  # scraps of shading belong to the large red part they touch
         zone = nd.binary_dilation(region == code, iterations=7)
@@ -163,12 +166,14 @@ def reach_edges(region: np.ndarray, solid: np.ndarray) -> np.ndarray:
 
 def body(build: str) -> None:
     sheets = [load(f'{kind}_{build}') for kind in ('body', 'moves', 'poses2', 'throws')]
-    art, mask = Image.new('RGBA', (8 * H, 4 * H)), Image.new('L', (8 * H, 4 * H))
+    art, mask = Image.new('RGBA', (8 * H, ROWS * H)), Image.new('L', (8 * H, ROWS * H))
     hips = []
-    for i in range(32):
-        c = cell(sheets[i // 8], i % 8)
+    stand = cell(load('stand'), ('lean', 'average', 'heavyweight', 'giant').index(build))
+    for i in range(CELLS):
+        c = stand if i == STAND else cell(sheets[i // 8], i % 8)
         solid = nd.binary_opening(~is_bg(c))
-        region, hip = body_regions(c, solid, i, build)
+        # standing is cut apart like the idle stance
+        region, hip = body_regions(c, solid, 0 if i == STAND else i, build)
         region = reach_edges(region, solid)
         hips.append(hip)
         at = (i % 8 * H, i // 8 * H)
@@ -182,9 +187,10 @@ def body(build: str) -> None:
 def outfit(name: str) -> None:
     """Clothed bodies: bare skin takes the man's tone, a red shirt his colour, and the rest stays as painted."""
     sheets = [load(f'{kind}_{name}') for kind in ('body', 'moves', 'poses2', 'throws')]
-    art, mask = Image.new('RGBA', (8 * H, 4 * H)), Image.new('L', (8 * H, 4 * H))
-    for i in range(32):
-        c = cell(sheets[i // 8], i % 8)
+    art, mask = Image.new('RGBA', (8 * H, ROWS * H)), Image.new('L', (8 * H, ROWS * H))
+    stand = cell(load('stand'), 4 + ('cop', 'banker', 'grocer', 'fan').index(name))
+    for i in range(CELLS):
+        c = stand if i == STAND else cell(sheets[i // 8], i % 8)
         solid = nd.binary_opening(~is_bg(c))
         r, g, b = c[..., 0], c[..., 1], c[..., 2]
         skin = (r > 90) & (g > r * 0.40) & (g < r * 0.85) & (b < r * 0.70) & (b > r * 0.28)
