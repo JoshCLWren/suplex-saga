@@ -61,7 +61,7 @@ SITPULL, BELLYPULL, SIT = 17, 18, 23
 THROWN, CLING = 24, 26
 
 
-def body_regions(c: np.ndarray, solid: np.ndarray, i: int) -> tuple[np.ndarray, tuple[int, int]]:
+def body_regions(c: np.ndarray, solid: np.ndarray, i: int, build: str) -> tuple[np.ndarray, tuple[int, int]]:
     """Label every body pixel, and return the hip point used to hang a belt."""
     yy, xx = np.mgrid[0:N, 0:N]
     red = nd.binary_opening(warm_red(c) & solid, iterations=2)
@@ -76,7 +76,7 @@ def body_regions(c: np.ndarray, solid: np.ndarray, i: int) -> tuple[np.ndarray, 
     elif i == BRIDGE:
         boots_zone = (yy > 555) & (xx > 420)
     elif i == SITPULL:
-        boots_zone = (yy > 555) | (xx > 420)
+        boots_zone = (yy > (620 if build == 'giant' else 555)) | (xx > 420)
     elif i == BELLYPULL:
         boots_zone = xx < 330
     elif i == SIT:
@@ -128,10 +128,14 @@ def body_regions(c: np.ndarray, solid: np.ndarray, i: int) -> tuple[np.ndarray, 
         if low or ((patch & by_boots).any() and ((patch & by_trunks).any() or area < 9000)):
             region[nd.binary_dilation(patch, iterations=5) & (region == SKIN)] = LEG
     # Hands and wrists that rest near the legs in the seated and belly-down poses
-    hands = {SITPULL: (yy < 480) & (xx > 380), BELLYPULL: xx > 500, THROWN: (yy < 288) & (xx > 410) & (xx < 530), SIT: (xx < 200) | ((yy < 545) & (xx > 470) & (xx < 545))}.get(i)
+    hands = {SITPULL: (yy < 430) & (xx > 320), BELLYPULL: xx > 525, THROWN: (yy < 288) & (xx > 410) & (xx < 530), SIT: (xx < 200) | ((yy < 545) & (xx > 470) & (xx < 545))}.get(i)
     if hands is not None:
         region[hands & np.isin(region, (TRUNKS, BOOTS)) & red] = TAPE
         region[hands & (region == LEG)] = SKIN
+    if i == 5 and build in ('lean', 'giant'):  # their falling pose trails a hand where the others' boots are
+        trailing = (xx < 360) & (yy > 380) & (lab != trunks + 1)
+        region[trailing & np.isin(region, (BOOTS, TRUNKS)) & red] = TAPE
+        region[trailing & (region == LEG) & (xx < (345 if build == 'giant' else 300))] = SKIN  # nearer the hip it is thigh
     hip = centre[trunks]
     return region, (round(float(hip[1]) / 2), round(float(hip[0]) / 2))
 
@@ -152,7 +156,7 @@ def body(build: str) -> None:
     for i in range(32):
         c = cell(sheets[i // 8], i % 8)
         solid = nd.binary_opening(~is_bg(c))
-        region, hip = body_regions(c, solid, i)
+        region, hip = body_regions(c, solid, i, build)
         hips.append(hip)
         at = (i % 8 * H, i // 8 * H)
         art.paste(shrink(c, solid), at)
