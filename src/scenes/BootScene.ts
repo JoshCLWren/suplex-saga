@@ -16,6 +16,9 @@ export class BootScene extends Phaser.Scene {
     for (const ring of ['indie', 'warehouse', 'stadium']) {
       this.load.image(`arena_${ring}_ropes`, `assets/backgrounds/arena_${ring}_ropes.webp`);
     }
+    for (const ring of ['warehouse', 'stadium']) {
+      this.load.image(`arena_${ring}_front`, `assets/backgrounds/arena_${ring}_front.webp`);
+    }
 
     // Painted wrestler layers, dressed per wrestler at runtime
     DOLL_ASSETS.forEach(([key, url]) => this.load.image(key, url));

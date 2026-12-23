@@ -102,6 +102,7 @@ export type LegStyle =
 export type BootStyle = 'tall_boots' | 'wrestling_shoes' | 'knee_pads' | 'shin_guards';
 
 export type AppearancePart =
+  | 'build'
   | 'hair'
   | 'hairColor'
   | 'headgear'

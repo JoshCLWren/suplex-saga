@@ -4,6 +4,7 @@ import { renderWrestlerPreviewCanvas } from '../systems/characterRenderer';
 import type { AppearancePart, WrestlerTemplate } from '../types';
 
 const PARTS: ReadonlyArray<readonly [part: AppearancePart, label: string]> = [
+  ['build', 'BODY'],
   ['hair', 'HAIR'],
   ['hairColor', 'HAIR COLOR'],
   ['facialHair', 'MUSTACHE & BEARD'],

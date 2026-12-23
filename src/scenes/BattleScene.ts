@@ -177,6 +177,8 @@ export interface BattleUISnapshot {
 
 // Where feet may stand on the painted canvas, and the back top rope, for each arena background PNG (2048x1024)
 const APRON_DEPTH = 8;
+/** Above every man in the ring, below sparks, balloons and floating words. */
+const FRONT_ROPES_DEPTH = 1400;
 const STEP_IN_MS = 380;
 
 // 'apron' is where partners wait on the left side, front man first.
@@ -220,6 +222,7 @@ export class BattleScene extends Phaser.Scene {
   private bgImage!: Phaser.GameObjects.Image;
   private backArt?: Phaser.GameObjects.Image;
   private ropesImage?: Phaser.GameObjects.Image;
+  private frontRopes?: Phaser.GameObjects.Image;
   private areaBackdropGraphics: Phaser.GameObjects.Graphics | null = null;
   private cageGraphics: Phaser.GameObjects.Graphics | null = null;
   private players: CombatUnit[] = [];
@@ -318,6 +321,9 @@ export class BattleScene extends Phaser.Scene {
     this.bgImage = this.add.image(0, 0, this.match.bgKey).setOrigin(0.5, 0.5).setDepth(0);
     // The side ropes again, in front of the men on the apron and behind everyone in the ring
     this.ropesImage = this.usesApron() ? this.add.image(0, 0, `${this.match.bgKey}_ropes`).setDepth(APRON_DEPTH + 4) : undefined;
+    // The near ropes pass in front of everybody in the ring. The indie ring is painted from inside them.
+    const front = `${this.match.bgKey}_front`;
+    this.frontRopes = !this.match.areaMatchType && this.textures.exists(front) ? this.add.image(0, 0, front).setDepth(FRONT_ROPES_DEPTH) : undefined;
 
     // Build Player Stable units strictly matching the booked match format (no apron/tag bench)
     const roster = gameState.getActiveRoster();
@@ -693,6 +699,7 @@ export class BattleScene extends Phaser.Scene {
       const centerY = artBottom - bgH / 2;
       this.bgImage.setScale(s).setPosition(w / 2, centerY);
       this.ropesImage?.setScale(s).setPosition(w / 2, centerY);
+      this.frontRopes?.setScale(s).setPosition(w / 2, centerY);
       bgLeft = w / 2 - bgW / 2;
       bgTop = centerY - bgH / 2;
     }
