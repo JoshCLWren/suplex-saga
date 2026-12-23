@@ -10,7 +10,7 @@ import { getMatchups } from '../data/styles';
 import { sound } from '../systems/audio';
 import { renderWrestlerPreviewCanvas } from '../systems/characterRenderer';
 import type { Archetype, WrestlerTemplate } from '../types';
-import { openLookEditor } from './lookEditor';
+import { openLookEditor, partAtHeight, type LookEditor } from './lookEditor';
 
 const TYPES: Record<Archetype, string> = {
   'All-Rounder': 'Good at everything, best at nothing. The easiest type to start with.',
@@ -104,20 +104,38 @@ export function openCreateWrestler(root: HTMLElement, onStart: (hero: WrestlerTe
     sound.playSfx('sfx_menu_move');
     fn();
   });
+  const side = root.querySelector<HTMLElement>('.create-side')!;
+  let editor: LookEditor | null = null;
   const editParts = () => {
     hero.name = cleanName(nameEl.value, hero.name);
-    openLookEditor(hero, (updated) => {
-      hero = updated;
-      draw();
-    });
+    editor ??= openLookEditor(
+      side,
+      hero,
+      (updated) => {
+        hero = updated;
+        draw();
+      },
+      () => (editor = null)
+    );
+    return editor;
   };
 
   on('look', () => {
+    // A whole new look is a new starting point, so the part buttons start again from it
+    editor?.close();
     hero = randomizeWrestlerLook(id) ?? hero;
     draw();
   });
   on('edit', editParts);
-  canvas.addEventListener('click', editParts);
+  // Tapping him changes the part under the finger
+  canvas.addEventListener('click', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const drawn = Math.min(rect.height, (rect.width * canvas.height) / canvas.width);
+    const y = (e.clientY - rect.top - (rect.height - drawn) / 2) / drawn;
+    // His crown sits about 9% below the canvas top and his soles 2% above the bottom
+    const figureY = (y - 0.09) / 0.89;
+    if (figureY > -0.1 && figureY < 1.02) editParts().swap(partAtHeight(figureY));
+  });
   on('reroll', () => {
     hero.name = randomWrestlerName();
     nameEl.value = hero.name;

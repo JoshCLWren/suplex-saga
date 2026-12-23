@@ -1100,101 +1100,17 @@
       .create-start { min-height: 42px; }
     }
 
-    .look-editor {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      display: grid;
-      place-items: center;
-      padding: 10px;
-      background: rgba(4, 7, 20, 0.86);
-      pointer-events: auto;
-    }
-
-    .look-editor-panel {
-      width: min(760px, 100%);
-      max-height: 100%;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 14px;
-      padding: 14px;
-      overflow-y: auto;
-    }
-
-    .look-editor-stage {
-      min-height: 0;
-      border: 2px solid var(--gold);
-      border-radius: 6px;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    .look-editor-stage canvas {
-      display: block;
-      width: 100%;
-      height: min(520px, calc(100dvh - 60px));
-      object-fit: contain;
-    }
-
-    .look-editor-side {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .look-editor-parts {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
-    }
-
-    .look-editor-parts .btn-retro {
-      min-height: 42px;
-      padding: 4px 6px;
-    }
-
-    .look-editor-actions {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
-      margin-top: auto;
-    }
-
-    @media (max-height: 500px) {
-      .look-editor {
-        padding: 4px;
-      }
-      .look-editor-panel {
-        padding: 8px;
-        gap: 10px;
-        grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
-      }
-      .look-editor-side,
-      .look-editor-parts {
-        gap: 5px;
-      }
-      .look-editor-stage canvas {
-        height: calc(100dvh - 32px);
-      }
-      .look-editor-parts .btn-retro,
-      .look-editor-side > .btn-retro,
-      .look-editor-actions .btn-retro {
-        min-height: 38px !important;
-        padding: 2px 6px;
-      }
-      .look-editor-side [role='status'] {
-        display: none;
-      }
-    }
-
-    @media (max-width: 600px) and (orientation: portrait) {
-      .look-editor-panel {
-        grid-template-columns: minmax(0, 1fr);
-      }
-      .look-editor-stage canvas {
-        height: min(380px, 44dvh);
-      }
+    /* Part buttons, in place of the name and type panel */
+    .create-side.editing > :not(.look-editor) { display: none; }
+    .look-editor { display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
+    .look-editor [role='status'] { font-size: 14px; color: var(--cyan); }
+    .look-editor-parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; flex: 1; min-height: 0; overflow-y: auto; align-content: start; }
+    .look-editor-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    @media (max-height: 460px) {
+      .look-editor { gap: 6px; }
+      .look-editor [role='status'] { display: none; }
+      .look-editor-parts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+      .look-editor .btn-retro { min-height: 38px; padding: 2px 6px; font-size: 14px; }
     }
 
     .filter-pill {
