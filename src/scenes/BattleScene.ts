@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import { WEAPON_CATALOG, WRESTLER_TEMPLATES } from '../data/roster';
 import { getStyleEffectiveness } from '../data/styles';
 import { sound } from '../systems/audio';
-import { ensureWrestlerTexture } from '../systems/characterRenderer';
+import { ensureWrestlerTexture, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
+import { POSE } from '../systems/paperDoll';
 import {
   gameState,
   type DefeatStakesSummary,
@@ -110,7 +111,7 @@ const ARENA_RING_BOUNDS: Record<
   arena_stadium: { matLeft: 0.19, matRight: 0.81, matTop: 0.71, matBottom: 0.85, topRopeY: 0.575 },
 };
 
-// Modular 128x128 wrestler frame has ~118px of opaque height from feet to crown/tall hair
+// Layout works in the original 118px-tall wrestler; WRESTLER_SPRITE_UNIT converts to painted frames
 const OPAQUE_WRESTLER_PX = 118;
 
 export function getInjuryLabel(injury: InjuryKind): string {
@@ -690,7 +691,7 @@ export class BattleScene extends Phaser.Scene {
 
         if (u.sprite && u.shadow) {
           this.applyUnitFacing(u);
-          u.sprite.setVisible(true).setAlpha(1).setAngle(0).setScale(unitScale);
+          u.sprite.setVisible(true).setAlpha(1).setAngle(0).setScale(unitScale * WRESTLER_SPRITE_UNIT);
           if (this.phase !== 'animating') {
             this.setIdleExpression(u);
             u.sprite.setPosition(u.homeX, u.homeY);
@@ -795,7 +796,7 @@ export class BattleScene extends Phaser.Scene {
     const spr = this.add
       .sprite(this.scale.width + 60, victim.homeY, ambusherTpl.spriteKey, 3)
       .setOrigin(0.5, 1)
-      .setScale(victim.sprite?.scaleX ?? 1.45)
+      .setScale(victim.sprite?.scaleX ?? 1.45 * WRESTLER_SPRITE_UNIT)
       .setFlipX(true)
       .setDepth(550);
 
@@ -1123,45 +1124,10 @@ export class BattleScene extends Phaser.Scene {
 
     const atkSpr = attacker.sprite;
     const tgtSpr = target.sprite;
-    const dir = attacker.team === 'player' ? 1 : -1;
     const baseDepth = Math.max(atkSpr?.depth ?? 25, tgtSpr?.depth ?? 25) + 10;
 
     if (atkSpr && tgtSpr) {
-      const w = this.scale.width;
-      const slotOffsetY = target.activeSlot === 0 ? -10 : 8;
-      // When rotated +-88 deg, origin (0.5, 1) extends ~visibleHeight horizontally and ~26*scale vertically
-      const bodyLen = Math.ceil(target.visibleHeight || 84);
-      const minPinY = Math.max(this.lastTopHudSafeY + 34, 96);
-      const maxPinY = Math.max(minPinY, this.lastVisibleH - Math.ceil(24 * (target.unitScale || 1)));
-      const pinY = Phaser.Math.Clamp(target.homeY + slotOffsetY, minPinY, maxPinY);
-      const rawPinX = target.homeX + dir * Math.min(32, Math.round(w * 0.06));
-      // For dir=1 (angle +88), head extends right (+bodyLen); for dir=-1 (angle -88), head extends left (-bodyLen)
-      const pinX =
-        dir > 0
-          ? Phaser.Math.Clamp(rawPinX, 24, Math.max(24, w - bodyLen - 8))
-          : Phaser.Math.Clamp(rawPinX, bodyLen + 8, Math.max(bodyLen + 8, w - 24));
-      const atkPinX = Phaser.Math.Clamp(pinX - dir * 24, 28, Math.max(28, w - 28));
-      const atkPinY = Phaser.Math.Clamp(pinY - 10, minPinY, maxPinY);
-
-      tgtSpr.setDepth(baseDepth).setFrame(5);
-      atkSpr.setDepth(baseDepth + 4).setFrame(4);
-      // Grounded mat cover pose: keep both pinned body and cover inside viewport & above command panel
-      this.tweens.add({
-        targets: tgtSpr,
-        x: pinX,
-        y: pinY,
-        angle: dir * 88,
-        duration: 180,
-        ease: 'Quad.easeOut',
-      });
-      this.tweens.add({
-        targets: atkSpr,
-        x: atkPinX,
-        y: atkPinY,
-        angle: dir * 22,
-        duration: 210,
-        ease: 'Quad.easeOut',
-      });
+      const { x: pinX, y: pinY } = this.poseForPin(attacker, target, baseDepth);
       this.time.delayedCall(280, () => {
         this.showFloatingText(pinX, Math.max(this.lastTopHudSafeY + 20, pinY - 70), '1!', '#ffd447');
       });
@@ -1171,7 +1137,7 @@ export class BattleScene extends Phaser.Scene {
     }
 
     const resetPinPoses = () => {
-      if (atkSpr) atkSpr.setAngle(0);
+      atkSpr?.setAngle(0).setFrame(POSE.WALK_1);
       if (tgtSpr && !target.ko) {
         tgtSpr.setPosition(target.homeX, target.homeY).setAngle(0);
         this.setIdleExpression(target);
@@ -1194,7 +1160,7 @@ export class BattleScene extends Phaser.Scene {
 
       if (Math.random() < pinChance) {
         // CLEAN 3-COUNT PINFALL!
-        if (atkSpr) atkSpr.setAngle(0);
+        atkSpr?.setAngle(0).setFrame(POSE.TAUNT);
         if (tgtSpr) {
           this.tweens.add({
             targets: tgtSpr,
@@ -1476,7 +1442,7 @@ export class BattleScene extends Phaser.Scene {
         duration: 230,
         ease: 'Quad.easeOut',
         onComplete: () => {
-          tgtSpr.setFrame(5);
+          tgtSpr.setFrame(POSE.FLAT);
           this.flashDamage(tgtSpr);
           sound.playSfx('sfx_slam');
           sound.playSfx('sfx_crowd_pop', { volume: 0.85 });
@@ -1487,9 +1453,8 @@ export class BattleScene extends Phaser.Scene {
           // Target bounces on mat
           this.tweens.add({
             targets: tgtSpr,
-            y: target.homeY - 38,
-            angle: 90,
-            duration: 140,
+            y: target.homeY - 12,
+            duration: 200,
             yoyo: true,
             onComplete: () => {
               tgtSpr.setAngle(0);
@@ -2031,14 +1996,13 @@ export class BattleScene extends Phaser.Scene {
       onComplete: () => {
         // Step 2: Synchronized tandem hoist / impact!
         atkSpr.setFrame(4);
-        partSpr.setFrame(3);
-        tgtSpr.setFrame(5);
-        const liftH = Math.round(attacker.visibleHeight * (isAerialLaunch ? 0.72 : 0.56));
+        partSpr.setFrame(4);
+        tgtSpr.setFrame(POSE.FLAT);
+        const liftH = Math.round(attacker.visibleHeight * (isAerialLaunch ? 1.1 : 0.95));
 
         this.tweens.add({
           targets: tgtSpr,
           y: target.homeY - liftH,
-          angle: dir * 88,
           duration: 180,
           ease: 'Quad.easeOut',
           onComplete: () => {
@@ -2059,8 +2023,7 @@ export class BattleScene extends Phaser.Scene {
             });
             this.tweens.add({
               targets: tgtSpr,
-              y: target.homeY - 6,
-              angle: dir * 92,
+              y: target.homeY,
               duration: 145,
               ease: 'Cubic.easeIn',
               onComplete: () => {
@@ -2088,9 +2051,10 @@ export class BattleScene extends Phaser.Scene {
                 });
                 this.tweens.add({
                   targets: tgtSpr,
-                  y: target.homeY - 28,
+                  y: target.homeY - 10,
                   duration: 115,
                   yoyo: true,
+                  hold: 160,
                   onComplete: () => {
                     atkSpr.setAngle(0);
                     tgtSpr.setPosition(target.homeX, target.homeY).setAngle(0);
@@ -2213,378 +2177,269 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
 
+    void this.animateMove(attacker, target, atkSpr, tgtSpr, move, quality, finalDmg >= target.hp).then(
+      () => this.applyDamageAndFinish(attacker, target, move, quality, finalDmg)
+    );
+  }
+
+  // --- Move choreography ---
+
+  private tween(config: Phaser.Types.Tweens.TweenBuilderConfig): Promise<void> {
+    return new Promise((resolve) => {
+      this.tweens.add({ ...config, onComplete: () => resolve() });
+    });
+  }
+
+  private wait(ms: number): Promise<void> {
+    return new Promise((resolve) => {
+      this.time.delayedCall(ms, () => resolve());
+    });
+  }
+
+  /** Carries a body along an arc by its middle, so lifts and falls turn about the hips, not the boots. */
+  private carry(
+    unit: CombatUnit,
+    spr: Phaser.GameObjects.Sprite,
+    path: { from: Phaser.Math.Vector2; to: Phaser.Math.Vector2; arc?: number },
+    turn: { from: number; to: number },
+    duration: number,
+    ease: string
+  ): Promise<void> {
+    const half = unit.visibleHeight / 2;
+    const place = (t: number) => {
+      const angle = Phaser.Math.Linear(turn.from, turn.to, t);
+      const rad = Phaser.Math.DegToRad(angle);
+      const cx = Phaser.Math.Linear(path.from.x, path.to.x, t);
+      const cy = Phaser.Math.Linear(path.from.y, path.to.y, t) - Math.sin(t * Math.PI) * (path.arc ?? 0);
+      spr.setPosition(cx - Math.sin(rad) * half, cy + Math.cos(rad) * half).setAngle(angle);
+    };
+    place(0);
+    return new Promise((resolve) => {
+      this.tweens.addCounter({
+        from: 0,
+        to: 1,
+        duration,
+        ease,
+        onUpdate: (tw) => place(tw.getValue() ?? 1),
+        onComplete: () => {
+          place(1);
+          resolve();
+        },
+      });
+    });
+  }
+
+  /** Lays the target flat with the attacker across the chest. Returns where to show the count. */
+  private poseForPin(attacker: CombatUnit, target: CombatUnit, depth: number): { x: number; y: number } {
     const dir = attacker.team === 'player' ? 1 : -1;
-    const baseDepth = Math.max(atkSpr.depth, tgtSpr.depth) + 10;
-    const moveNameLower = move.name.toLowerCase();
-    const isSuplexMove =
-      move.suplexArc &&
-      (moveNameLower.includes('suplex') ||
-        moveNameLower.includes('backdrop') ||
-        moveNameLower.includes('northern lights') ||
-        moveNameLower.includes('belly') ||
-        moveNameLower.includes('dragon') ||
-        moveNameLower.includes('exploder') ||
-        moveNameLower.includes('hurricanrana'));
-    const isDdtMove =
-      move.suplexArc &&
-      (moveNameLower.includes('ddt') ||
-        moveNameLower.includes('cutter') ||
-        moveNameLower.includes('neckbreaker'));
-    const isKickStrike =
-      move.kind === 'strike' &&
-      (moveNameLower.includes('kick') || moveNameLower.includes('boot'));
-
-    const playMatImpact = (impactX: number, impactY: number, isHeavy: boolean) => {
-      sound.playSfx('sfx_slam');
-      const isPerf = quality === 'perfect';
-      if (isPerf) {
-        sound.playSfx('sfx_crowd_pop');
-        this.cameras.main.shake(260, 0.017);
-        this.spawnImpactBurst(impactX, impactY - 28, 0xffd447, 26);
-        this.spawnShockwave(impactX, impactY - 6, 0xffd447);
-      } else {
-        this.cameras.main.shake(isHeavy ? 185 : 140, isHeavy ? 0.011 : 0.008);
-        this.spawnImpactBurst(impactX, impactY - 28, 0xffffff, 18);
-        this.spawnShockwave(impactX, impactY - 6, 0xffffff);
-      }
-      this.flashDamage(tgtSpr);
-    };
-
-    const finishWithMatBounce = (landX: number, flatAngle: number) => {
-      // Crisp impact bounce off the mat while flat, then recover upright cleanly
-      this.tweens.add({
-        targets: tgtSpr,
-        y: target.homeY - 26,
-        duration: 115,
-        ease: 'Quad.easeOut',
-        onComplete: () => {
-          this.tweens.add({
-            targets: tgtSpr,
-            y: target.homeY - 6,
-            duration: 105,
-            ease: 'Quad.easeIn',
-            onComplete: () => {
-              this.tweens.add({
-                targets: [atkSpr],
-                angle: 0,
-                duration: 120,
-              });
-              this.tweens.add({
-                targets: tgtSpr,
-                x: target.homeX,
-                y: target.homeY,
-                angle: 0,
-                duration: 160,
-                ease: 'Quad.easeOut',
-                onComplete: () => {
-                  atkSpr.setAngle(0);
-                  tgtSpr.setPosition(target.homeX, target.homeY).setAngle(0);
-                  this.setIdleExpression(target);
-                  this.applyDamageAndFinish(attacker, target, move, quality, finalDmg);
-                },
-              });
-            },
-          });
-        },
-      });
-      // Keep flatAngle referenced cleanly
-      tgtSpr.setPosition(landX, target.homeY - 6).setAngle(flatAngle);
-    };
-
-    if (isSuplexMove) {
-      // REAL SUPLEX CHOREOGRAPHY:
-      // 1. Step in & lock-up clinch beside opponent
-      const clinchX = target.homeX - dir * 34;
-      const clinchY = target.homeY;
-      atkSpr.setDepth(baseDepth + 4).setFrame(1);
-      tgtSpr.setDepth(baseDepth);
-
+    const reach = Math.ceil(target.visibleHeight * 0.62) + 4;
+    const w = this.scale.width;
+    const x = Phaser.Math.Clamp(target.homeX, reach, Math.max(reach, w - reach));
+    const y = target.homeY;
+    target.sprite?.setDepth(depth).setAngle(0).setFrame(POSE.FLAT).setPosition(x, y);
+    const atkSpr = attacker.sprite;
+    if (atkSpr) {
+      atkSpr.setDepth(depth + 4).setAngle(0).setFrame(POSE.COVER);
       this.tweens.add({
         targets: atkSpr,
-        x: clinchX,
-        y: clinchY,
-        duration: 175,
+        x: x + dir * target.visibleHeight * 0.02,
+        y: y - target.visibleHeight * 0.1,
+        duration: 200,
         ease: 'Quad.easeOut',
-        onComplete: () => {
-          // 2. Lock-up & Arch Back: lift opponent UP and OVER in a clean parabolic suplex arc
-          atkSpr.setFrame(4);
-          tgtSpr.setFrame(5);
-          tgtSpr.setDepth(baseDepth + 8);
-          const liftH = Math.round(attacker.visibleHeight * 0.68);
-          const peakX = clinchX - dir * 8;
-          const slamX = Math.max(80, Math.min(this.scale.width - 80, clinchX - dir * 52));
-
-          // Attacker arches backward into the bridge
-          this.tweens.add({
-            targets: atkSpr,
-            angle: -dir * 34,
-            y: clinchY + 4,
-            duration: 210,
-            ease: 'Quad.easeOut',
-          });
-
-          // Target hoisted up to peak of the suplex arc (horizontal overhead, never underneath!)
-          this.tweens.add({
-            targets: tgtSpr,
-            x: peakX,
-            y: clinchY - liftH,
-            angle: -dir * 85,
-            duration: 195,
-            ease: 'Quad.easeOut',
-            onComplete: () => {
-              // 3. Drive opponent down flat onto their back behind the attacker!
-              this.tweens.add({
-                targets: tgtSpr,
-                x: slamX,
-                y: target.homeY - 6,
-                angle: -dir * 92,
-                duration: 165,
-                ease: 'Cubic.easeIn',
-                onComplete: () => {
-                  playMatImpact(slamX, target.homeY, true);
-                  finishWithMatBounce(slamX, -dir * 92);
-                },
-              });
-            },
-          });
-        },
-      });
-    } else if (isDdtMove) {
-      // REAL DDT / CUTTER CHOREOGRAPHY:
-      // 1. Lock front facelock beside opponent
-      const clinchX = target.homeX - dir * 32;
-      atkSpr.setDepth(baseDepth + 4).setFrame(1);
-      tgtSpr.setDepth(baseDepth);
-
-      this.tweens.add({
-        targets: atkSpr,
-        x: clinchX,
-        y: target.homeY,
-        duration: 170,
-        ease: 'Quad.easeOut',
-        onComplete: () => {
-          atkSpr.setFrame(4);
-          tgtSpr.setFrame(5);
-          // 2. Quick hop-lift together
-          this.tweens.add({
-            targets: [atkSpr, tgtSpr],
-            y: target.homeY - 28,
-            duration: 120,
-            ease: 'Quad.easeOut',
-            onComplete: () => {
-              // 3. Attacker drops back while spiking opponent face-first onto the mat!
-              const slamX = target.homeX - dir * 8;
-              this.tweens.add({
-                targets: atkSpr,
-                x: clinchX - dir * 24,
-                y: target.homeY - 4,
-                angle: -dir * 62,
-                duration: 145,
-                ease: 'Cubic.easeIn',
-              });
-              this.tweens.add({
-                targets: tgtSpr,
-                x: slamX,
-                y: target.homeY - 6,
-                angle: dir * 95,
-                duration: 145,
-                ease: 'Cubic.easeIn',
-                onComplete: () => {
-                  playMatImpact(slamX, target.homeY, true);
-                  finishWithMatBounce(slamX, dir * 95);
-                },
-              });
-            },
-          });
-        },
-      });
-    } else if (move.suplexArc) {
-      // REAL POWERBOMB / BODY SLAM / SPINEBUSTER / PRESS SLAM CHOREOGRAPHY:
-      // 1. Step in to clinch cleanly beside opponent
-      const clinchX = target.homeX - dir * 36;
-      const clinchY = target.homeY;
-      atkSpr.setDepth(baseDepth).setFrame(1);
-      tgtSpr.setDepth(baseDepth + 4);
-
-      this.tweens.add({
-        targets: atkSpr,
-        x: clinchX,
-        y: clinchY,
-        duration: 175,
-        ease: 'Quad.easeOut',
-        onComplete: () => {
-          // 2. Hoist opponent cleanly OVERHEAD (horizontal at shoulder/overhead height)
-          atkSpr.setFrame(4);
-          tgtSpr.setFrame(5);
-          tgtSpr.setDepth(baseDepth + 10);
-          const hoistH = Math.round(attacker.visibleHeight * 0.7);
-
-          this.tweens.add({
-            targets: tgtSpr,
-            x: clinchX + dir * 10,
-            y: clinchY - hoistH,
-            angle: dir * 88,
-            duration: 210,
-            ease: 'Quad.easeOut',
-            onComplete: () => {
-              // Dramatic apex beat before the slam!
-              this.time.delayedCall(90, () => {
-                const slamX = target.homeX + dir * 18;
-                // Attacker drives down into the slam
-                this.tweens.add({
-                  targets: atkSpr,
-                  x: clinchX + dir * 12,
-                  angle: dir * 18,
-                  duration: 155,
-                  ease: 'Cubic.easeIn',
-                });
-                // Target slammed straight down flat onto the canvas!
-                this.tweens.add({
-                  targets: tgtSpr,
-                  x: slamX,
-                  y: target.homeY - 6,
-                  angle: dir * 90,
-                  duration: 155,
-                  ease: 'Cubic.easeIn',
-                  onComplete: () => {
-                    playMatImpact(slamX, target.homeY, true);
-                    finishWithMatBounce(slamX, dir * 90);
-                  },
-                });
-              });
-            },
-          });
-        },
-      });
-    } else if (move.kind === 'grapple') {
-      // REAL GROUNDED SUBMISSION HOLD (Boston Crab / Lock / Clutch):
-      const holdX = target.homeX - dir * 30;
-      atkSpr.setDepth(baseDepth + 4).setFrame(1);
-      tgtSpr.setDepth(baseDepth);
-
-      this.tweens.add({
-        targets: atkSpr,
-        x: holdX,
-        y: target.homeY,
-        duration: 175,
-        ease: 'Quad.easeOut',
-        onComplete: () => {
-          atkSpr.setFrame(4);
-          tgtSpr.setFrame(5);
-          // Takedown to grounded mat hold!
-          this.tweens.add({
-            targets: tgtSpr,
-            x: target.homeX + dir * 20,
-            y: target.homeY - 6,
-            angle: dir * 88,
-            duration: 160,
-            ease: 'Quad.easeIn',
-            onComplete: () => {
-              sound.playSfx('sfx_slam', { volume: 0.75 });
-              this.spawnImpactBurst(target.homeX, target.homeY - 28, 0xffd447, 14);
-              this.flashDamage(tgtSpr);
-              // Attacker leans back wrenching the hold on the mat
-              this.tweens.add({
-                targets: atkSpr,
-                x: holdX - dir * 6,
-                y: target.homeY + 4,
-                angle: -dir * 16,
-                duration: 110,
-                yoyo: true,
-                repeat: 2,
-                onYoyo: () => {
-                  this.cameras.main.shake(90, 0.006);
-                },
-                onComplete: () => {
-                  atkSpr.setAngle(0);
-                  this.tweens.add({
-                    targets: tgtSpr,
-                    x: target.homeX,
-                    y: target.homeY,
-                    angle: 0,
-                    duration: 160,
-                    onComplete: () => {
-                      tgtSpr.setPosition(target.homeX, target.homeY).setAngle(0);
-                      this.setIdleExpression(target);
-                      this.applyDamageAndFinish(attacker, target, move, quality, finalDmg);
-                    },
-                  });
-                },
-              });
-            },
-          });
-        },
-      });
-    } else {
-      // CRISP STRIKE (Wind-up -> Forward Lunge / Aerial Kick -> Sharp Impact Recoil)
-      const contactOffset = Math.max(52, Math.round(target.visibleHeight * 0.42));
-      const contactX = target.homeX - dir * contactOffset;
-      atkSpr.setDepth(baseDepth + 4).setFrame(2);
-      tgtSpr.setDepth(baseDepth);
-
-      // Step 1: Crisp wind-up pull-back
-      this.tweens.add({
-        targets: atkSpr,
-        x: attacker.homeX - dir * 16,
-        angle: -dir * 8,
-        duration: 95,
-        ease: 'Quad.easeOut',
-        onComplete: () => {
-          atkSpr.setFrame(1);
-          // Step 2: Explosive forward lunge (or flying dropkick!)
-          this.tweens.add({
-            targets: atkSpr,
-            x: contactX,
-            y: isKickStrike ? target.homeY - 26 : target.homeY,
-            angle: isKickStrike ? -dir * 26 : dir * 10,
-            duration: 155,
-            ease: 'Cubic.easeOut',
-            onComplete: () => {
-              atkSpr.setFrame(3); // fierce strike extension!
-              tgtSpr.setFrame(5); // wincing hurt expression!
-              sound.playSfx('sfx_hit');
-              this.cameras.main.shake(
-                quality === 'perfect' ? 185 : 115,
-                quality === 'perfect' ? 0.012 : 0.007
-              );
-              this.spawnImpactBurst(
-                target.homeX - dir * 14,
-                target.homeY - Math.round(target.visibleHeight * 0.58),
-                0xffffff,
-                16
-              );
-              this.flashDamage(tgtSpr);
-
-              // Attacker lands cleanly if aerial kick
-              if (isKickStrike) {
-                this.tweens.add({
-                  targets: atkSpr,
-                  y: target.homeY,
-                  angle: 0,
-                  duration: 120,
-                });
-              }
-
-              // Step 3: Target snaps back in recoil then recovers
-              this.tweens.add({
-                targets: tgtSpr,
-                x: target.homeX + dir * 26,
-                angle: dir * 14,
-                duration: 105,
-                ease: 'Quad.easeOut',
-                yoyo: true,
-                onComplete: () => {
-                  atkSpr.setAngle(0);
-                  tgtSpr.setPosition(target.homeX, target.homeY).setAngle(0);
-                  this.setIdleExpression(target);
-                  this.applyDamageAndFinish(attacker, target, move, quality, finalDmg);
-                },
-              });
-            },
-          });
-        },
       });
     }
+    return { x, y };
+  }
+
+  private async animateMove(
+    attacker: CombatUnit,
+    target: CombatUnit,
+    atk: Phaser.GameObjects.Sprite,
+    tgt: Phaser.GameObjects.Sprite,
+    move: MoveDef,
+    quality: 'perfect' | 'good' | 'miss',
+    finishes: boolean
+  ): Promise<void> {
+    const V = Phaser.Math.Vector2;
+    const dir = attacker.team === 'player' ? 1 : -1;
+    const depth = Math.max(atk.depth, tgt.depth) + 10;
+    const H = attacker.visibleHeight;
+    const T = target.visibleHeight;
+    const floorY = target.homeY;
+    const name = move.name.toLowerCase();
+    const has = (...keys: string[]) => keys.some((k) => name.includes(k));
+    const edge = T * 0.6;
+    const onScreen = (x: number) => Phaser.Math.Clamp(x, edge, Math.max(edge, this.scale.width - edge));
+
+    const impact = (x: number, heavy: boolean) => {
+      sound.playSfx('sfx_slam');
+      const perfect = quality === 'perfect';
+      const color = perfect ? 0xffd447 : 0xffffff;
+      if (perfect) sound.playSfx('sfx_crowd_pop');
+      this.cameras.main.shake(perfect ? 260 : heavy ? 185 : 140, perfect ? 0.017 : heavy ? 0.011 : 0.008);
+      this.spawnImpactBurst(x, floorY - 18, color, perfect ? 26 : 18);
+      this.spawnShockwave(x, floorY - 6, color);
+      this.flashDamage(tgt);
+    };
+    const approach = async (gap: number) => {
+      atk.setDepth(depth + 4).setFrame(POSE.WALK_2);
+      tgt.setDepth(depth);
+      await this.tween({
+        targets: atk,
+        x: target.homeX - dir * gap,
+        y: floorY,
+        duration: 190,
+        ease: 'Quad.easeOut',
+      });
+    };
+    /** Both bodies bounce once, the attacker rises first, then the target if he still can. */
+    const recover = async () => {
+      await this.tween({ targets: tgt, y: floorY - 9, duration: 80, yoyo: true, ease: 'Quad.easeOut' });
+      await this.wait(170);
+      atk.setAngle(0).setFrame(POSE.EXHAUSTED);
+      await this.wait(170);
+      atk.setFrame(POSE.IDLE);
+      if (finishes) return;
+      tgt.setFrame(POSE.EXHAUSTED);
+      await this.wait(190);
+      tgt.setFrame(POSE.WALK_1);
+      await this.tween({ targets: tgt, x: target.homeX, y: target.homeY, duration: 170, ease: 'Quad.easeOut' });
+      this.setIdleExpression(target);
+    };
+
+    if (move.kind === 'strike') {
+      const kick = has('kick', 'boot');
+      await this.tween({ targets: atk, x: attacker.homeX - dir * 14, duration: 90, ease: 'Quad.easeOut' });
+      await approach(H * 0.56);
+      atk.setFrame(kick ? POSE.KICK : POSE.STRIKE);
+      tgt.setFrame(POSE.HURT);
+      sound.playSfx('sfx_hit');
+      this.cameras.main.shake(quality === 'perfect' ? 185 : 115, quality === 'perfect' ? 0.012 : 0.007);
+      this.spawnImpactBurst(target.homeX - dir * T * 0.1, floorY - Math.round(T * 0.7), 0xffffff, 16);
+      this.flashDamage(tgt);
+      await this.tween({
+        targets: tgt,
+        x: target.homeX + dir * T * 0.16,
+        duration: 120,
+        hold: 130,
+        ease: 'Quad.easeOut',
+        yoyo: !finishes,
+      });
+      atk.setFrame(POSE.IDLE);
+      if (finishes) {
+        tgt.setFrame(POSE.FLAT).setX(onScreen(tgt.x));
+        impact(tgt.x, false);
+        await this.wait(320);
+        return;
+      }
+      this.setIdleExpression(target);
+      return;
+    }
+
+    if (!move.suplexArc) {
+      // Mat hold: take him down on his chest, kneel on the back and wrench.
+      await approach(H * 0.32);
+      atk.setFrame(POSE.WAIST_LOCK);
+      tgt.setFrame(POSE.HURT);
+      await this.wait(130);
+      tgt.setFrame(POSE.COVER).setX(onScreen(target.homeX));
+      impact(tgt.x, false);
+      atk.setFrame(POSE.EXHAUSTED).setPosition(tgt.x + dir * T * 0.1, floorY - T * 0.09);
+      for (let i = 0; i < 3; i++) {
+        await this.tween({ targets: atk, angle: -dir * 13, duration: 130, yoyo: true, ease: 'Sine.easeInOut' });
+        this.flashDamage(tgt);
+        this.cameras.main.shake(80, 0.005);
+      }
+      atk.setAngle(0);
+      await recover();
+      return;
+    }
+
+    const gap = H * 0.27;
+    const lockX = target.homeX - dir * gap;
+    const standing = new V(target.homeX, floorY - T / 2);
+
+    if (has('ddt', 'cutter', 'neckbreaker', 'piledriver', 'driver')) {
+      // Front facelock, spike him on his head, topple onto his chest.
+      await approach(gap);
+      atk.setFrame(POSE.REACH);
+      tgt.setFrame(POSE.REACH);
+      await this.wait(170);
+      const up = new V(lockX + dir * H * 0.16, floorY - T * 0.72);
+      atk.setFrame(POSE.WAIST_LOCK);
+      tgt.setFrame(POSE.HURT);
+      await this.carry(target, tgt, { from: standing, to: up }, { from: 0, to: -dir * 180 }, 230, 'Quad.easeOut');
+      tgt.setFrame(POSE.UPSIDE_DOWN).setAngle(0).setPosition(up.x, up.y + T / 2);
+      await this.wait(quality === 'perfect' ? 220 : 120);
+      atk.setFrame(POSE.EXHAUSTED);
+      await this.tween({ targets: tgt, y: floorY, duration: 95, ease: 'Cubic.easeIn' });
+      impact(tgt.x, true);
+      await this.wait(110);
+      tgt.setFrame(POSE.COVER).setPosition(onScreen(up.x + dir * T * 0.4), floorY);
+      await recover();
+      return;
+    }
+
+    if (has('suplex', 'backdrop', 'northern lights', 'belly', 'dragon', 'exploder', 'hurricanrana')) {
+      const bridges = has('german', 'dragon', 'northern lights', 'bridg', 'tiger');
+      await approach(gap);
+      atk.setFrame(bridges ? POSE.WAIST_LOCK : POSE.REACH);
+      tgt.setFrame(POSE.HURT).setDepth(depth + 2);
+      await this.wait(170);
+      // Hoist: his boots swing up over the attacker until he hangs upside down.
+      atk.setFrame(POSE.OVERHEAD);
+      const peak = new V(lockX, floorY - H * 0.62 - T * 0.5);
+      await this.carry(
+        target,
+        tgt,
+        { from: standing, to: peak, arc: H * 0.08 },
+        { from: 0, to: -dir * 180 },
+        280,
+        'Sine.easeInOut'
+      );
+      tgt.setFrame(POSE.UPSIDE_DOWN).setAngle(0).setPosition(peak.x, peak.y + T / 2).setDepth(depth + 6);
+      await this.wait(quality === 'perfect' ? 360 : 190);
+      // Both go over backwards; he lands flat behind the attacker.
+      const landX = onScreen(lockX - dir * H * 0.95);
+      const fallMs = 250;
+      const fallen = this.carry(
+        target,
+        tgt,
+        { from: peak, to: new V(landX, floorY - T * 0.1), arc: H * 0.06 },
+        { from: 0, to: -dir * 90 },
+        fallMs,
+        'Quad.easeIn'
+      );
+      const arch = this.tween({ targets: atk, angle: -dir * 62, duration: fallMs, ease: 'Quad.easeIn' });
+      this.time.delayedCall(fallMs * 0.45, () => {
+        if (bridges) atk.setAngle(0).setFrame(POSE.BRIDGE).setX(lockX - dir * H * 0.22);
+      });
+      if (bridges) this.time.delayedCall(fallMs * 0.4, () => this.tweens.killTweensOf(atk));
+      await (bridges ? fallen : Promise.all([fallen, arch]));
+      tgt.setFrame(POSE.FLAT).setAngle(0).setPosition(landX, floorY);
+      atk.setAngle(0);
+      if (!bridges) atk.setFrame(POSE.FLAT).setPosition(lockX - dir * H * 0.3, floorY + 3);
+      impact(landX, true);
+      if (bridges) await this.wait(260);
+      await recover();
+      return;
+    }
+
+    // Slams and powerbombs: press him overhead, then drive him down in front.
+    await approach(gap);
+    atk.setFrame(POSE.WAIST_LOCK);
+    tgt.setFrame(POSE.HURT).setDepth(depth + 6);
+    await this.wait(150);
+    atk.setFrame(POSE.OVERHEAD);
+    const held = new V(lockX, floorY - H * 1.05);
+    await this.carry(target, tgt, { from: standing, to: held }, { from: 0, to: dir * 90 }, 270, 'Sine.easeInOut');
+    tgt.setFrame(POSE.FLAT).setAngle(0).setPosition(held.x, held.y + T * 0.08);
+    await this.wait(quality === 'perfect' ? 380 : 220);
+    atk.setFrame(POSE.REACH);
+    const slamX = onScreen(lockX + dir * H * 0.62);
+    await this.tween({ targets: tgt, x: slamX, y: floorY, duration: 150, ease: 'Cubic.easeIn' });
+    impact(slamX, true);
+    await recover();
   }
 
   private applyDamageAndFinish(
@@ -2729,8 +2584,13 @@ export class BattleScene extends Phaser.Scene {
     this.logText = `${rival.name} hooks ${target.name}'s leg for a PIN! 1... 2...`;
     sound.playSfx('sfx_slam', { volume: 0.65 });
     this.emitSnapshot();
+    const pinDepth = Math.max(rival.sprite?.depth ?? 25, target.sprite?.depth ?? 25) + 10;
+    this.poseForPin(rival, target, pinDepth);
 
     this.time.delayedCall(780, () => {
+      rival.sprite?.setAngle(0).setFrame(POSE.WALK_1);
+      target.sprite?.setPosition(target.homeX, target.homeY).setAngle(0);
+      this.setIdleExpression(target);
       if (otherPlayers.length > 0 && Math.random() < saveChance) {
         const saver = otherPlayers[0];
         applyPinSave(gameState.data, saver, target);

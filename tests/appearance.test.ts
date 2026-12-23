@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import { ALL_WRESTLER_LIST, randomizeWrestlerLook } from '../src/data/roster';
+import { randomizeAppearancePart } from '../src/systems/characterRenderer';
+import { faceIndex } from '../src/systems/paperDoll';
+import type { AppearancePart, WrestlerAppearance } from '../src/types';
+import { partAtHeight } from '../src/ui/lookEditor';
+
+const FIELD: Record<AppearancePart, keyof WrestlerAppearance> = {
+  hair: 'hairStyle',
+  hairColor: 'hairColor',
+  headgear: 'headgear',
+  facialHair: 'facialHair',
+  face: 'face',
+  skin: 'skinTone',
+  gear: 'primaryColor',
+  trim: 'secondaryColor',
+  legs: 'legStyle',
+  boots: 'bootColor',
+};
+
+describe('look editor', () => {
+  it.each(Object.entries(FIELD) as [AppearancePart, keyof WrestlerAppearance][])(
+    'rerolling %s changes only %s',
+    (part, field) => {
+      for (const { appearance } of ALL_WRESTLER_LIST) {
+        const next = randomizeAppearancePart(appearance, part).appearance;
+        const changed = (Object.keys(next) as (keyof WrestlerAppearance)[]).filter(
+          (k) => next[k] !== appearance[k]
+        );
+        expect(changed).toEqual([field]);
+      }
+    }
+  );
+
+  it('randomizes the look without touching name, stats or build', () => {
+    const before = structuredClone(ALL_WRESTLER_LIST[3]);
+    const after = randomizeWrestlerLook(before.id)!;
+    expect(after.appearance).not.toEqual(before.appearance);
+    expect(after.appearance.build).toBe(before.appearance.build);
+    expect({ ...after, appearance: 0, accentColor: 0 }).toEqual({ ...before, appearance: 0, accentColor: 0 });
+  });
+
+  it('keeps a stable face for saves made before faces existed', () => {
+    const old: WrestlerAppearance = { ...ALL_WRESTLER_LIST[0].appearance, eyeStyle: 'scarred' };
+    delete old.face;
+    expect(faceIndex(old)).toBe(6);
+  });
+
+  it('maps taps from hair down to boots', () => {
+    expect([0.03, 0.13, 0.2, 0.35, 0.5, 0.7, 0.95].map(partAtHeight)).toEqual([
+      'hair', 'face', 'facialHair', 'skin', 'gear', 'legs', 'boots',
+    ]);
+  });
+});

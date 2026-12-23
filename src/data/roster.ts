@@ -1,6 +1,7 @@
 import {
   generateDeterministicAppearance,
   randomizeAppearancePart,
+  randomizeLook,
 } from '../systems/characterRenderer';
 import { assignWrestlerStyles } from './styles';
 import type {
@@ -881,6 +882,14 @@ export function customizeWrestlerPart(
   existing.appearance = res.appearance;
   existing.accentColor = res.appearance.primaryColor;
   return { template: existing, label: res.label };
+}
+
+export function randomizeWrestlerLook(id: string): WrestlerTemplate | null {
+  const existing = WRESTLER_TEMPLATES[id];
+  if (!existing) return null;
+  existing.appearance = randomizeLook(existing.appearance, existing.archetype);
+  existing.accentColor = existing.appearance.primaryColor;
+  return existing;
 }
 
 export function shuffleWrestlerTemplate(id: string): WrestlerTemplate {

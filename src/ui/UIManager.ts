@@ -1,7 +1,6 @@
 import {
   ALL_WRESTLER_LIST,
   CLOSET_UPGRADES,
-  customizeWrestlerPart,
   generateRandomStableName,
   ITEMS,
   MANAGERS,
@@ -22,6 +21,7 @@ import { getInjuryLabel, type BattleScene, type BattleUISnapshot } from '../scen
 import type { DojoInteractable, DojoScene } from '../scenes/DojoScene';
 import { sound } from '../systems/audio';
 import { renderWrestlerPreviewCanvas } from '../systems/characterRenderer';
+import { openLookEditor } from './lookEditor';
 import {
   gameState,
   TITLE_BRIBE_COST,
@@ -34,7 +34,6 @@ import {
   renderWrestlerInspectorHtml,
 } from './wrestlerInspector';
 import type {
-  AppearancePart,
   Archetype,
   InfightingEvent,
   InventoryState,
@@ -120,7 +119,7 @@ export class UIManager {
   private draftSelectedId = ALL_WRESTLER_LIST[0].id;
   private draftFilter: 'ALL' | Archetype = 'ALL';
   private draftStableName = generateRandomStableName();
-  private draftSwapFeedback = 'Click Head, Face, Outfit, or Boots on preview to swap parts!';
+  private draftSwapFeedback = 'Tap the portrait or EDIT LOOK to change hair, mustache, face and gear.';
   private draftProgrammaticScrollUntil = 0;
   private draftScrollRaf = 0;
 
@@ -690,8 +689,8 @@ export class UIManager {
           </div>
 
           <div id="draft-spotlight" class="jrpg-card active-card draft-spotlight">
-            <div id="draft-portrait-box" class="draft-portrait-box" title="Click Head, Face, Outfit, or Boots to randomly swap that part!">
-              <canvas id="draft-preview-canvas" width="96" height="118"></canvas>
+            <div id="draft-portrait-box" class="draft-portrait-box" role="button" title="Edit this wrestler's look">
+              <canvas id="draft-preview-canvas" width="264" height="324"></canvas>
             </div>
             <div class="draft-spotlight-info">
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
@@ -711,6 +710,7 @@ export class UIManager {
             </div>
             <div class="draft-spotlight-actions">
               <button id="btn-draft-confirm" class="btn-retro primary hud-btn-sm" style="min-height:42px">DRAFT ${sel.name.toUpperCase()} ✓</button>
+              <button id="btn-edit-look" class="btn-retro hud-btn-sm" style="min-height:36px">EDIT LOOK</button>
               <button id="btn-shuffle-wrestler" class="btn-retro hud-btn-sm" style="min-height:36px" title="Randomize this wrestler's name, stats, style & appearance">REROLL WRESTLER</button>
             </div>
           </div>
@@ -736,26 +736,19 @@ export class UIManager {
     const modalPanel = document.getElementById('draft-modal-panel');
     const portraitBox = document.getElementById('draft-portrait-box');
 
-    // Railroad Tycoon CEO style: clicking directly on Head, Face, Torso, or Legs swaps just that part!
-    portraitBox?.addEventListener('click', (e) => {
-      const rect = portraitBox.getBoundingClientRect();
-      const relY = (e.clientY - rect.top) / Math.max(1, rect.height);
-      let part: AppearancePart = 'torso';
-      if (relY < 0.25) part = 'head';
-      else if (relY < 0.44) part = 'face';
-      else if (relY < 0.74) part = 'torso';
-      else part = 'legs';
-
-      const res = customizeWrestlerPart(this.draftSelectedId, part);
-      if (res) {
-        sound.playSfx('sfx_menu_confirm');
-        gameState.saveCustomAppearance(res.template.id, res.template.appearance);
-        this.draftSwapFeedback = `SWAPPED ${res.label.toUpperCase()}!`;
-        const hintEl = document.getElementById('draft-swap-hint');
-        if (hintEl) hintEl.textContent = `✦ ${this.draftSwapFeedback}`;
-        this.updateDraftSpotlight(res.template);
-      }
-    });
+    const openEditor = () => {
+      const current = WRESTLER_TEMPLATES[this.draftSelectedId];
+      if (!current) return;
+      sound.playSfx('sfx_menu_confirm');
+      openLookEditor(current, (updated) => {
+        gameState.saveCustomAppearance(updated.id, updated.appearance);
+        this.updateDraftSpotlight(updated);
+        const card = document.querySelector<HTMLElement>(`[data-draft-pick="${updated.id}"]`);
+        if (card) card.style.borderLeftColor = updated.accentColor;
+      });
+    };
+    portraitBox?.addEventListener('click', openEditor);
+    document.getElementById('btn-edit-look')?.addEventListener('click', openEditor);
 
     scrollEl?.addEventListener(
       'scroll',

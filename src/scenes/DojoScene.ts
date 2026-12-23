@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
 import { ALL_WRESTLER_LIST, GROUND_WEAPONS, WEAPON_CATALOG, WRESTLER_TEMPLATES } from '../data/roster';
 import { sound } from '../systems/audio';
-import { ensureWrestlerTexture } from '../systems/characterRenderer';
+import { ensureWrestlerTexture, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
 import { gameState } from '../systems/gameState';
+import { POSE } from '../systems/paperDoll';
 import {
   getRelationshipReadonly,
   recordConflict,
@@ -73,7 +74,7 @@ export class DojoScene extends Phaser.Scene {
   private roomLayer!: Phaser.GameObjects.Container;
   private player!: Phaser.GameObjects.Sprite;
   private playerShadow!: Phaser.GameObjects.Ellipse;
-  private playerBaseScale = 0.86;
+  private playerBaseScale = 0.86 * WRESTLER_SPRITE_UNIT;
   private playerHp = 135;
   private playerMaxHp = 135;
   private playerAttackCooldown = 0;
@@ -891,7 +892,8 @@ export class DojoScene extends Phaser.Scene {
     ensureWrestlerTexture(this, tpl.spriteKey, tpl.appearance, overrideHex, true, hasBelt);
     this.player.setTexture(tpl.spriteKey, 0);
     this.player.clearTint();
-    this.playerBaseScale = Phaser.Math.Clamp(0.84 * (tpl.heightScale ?? 1.0), 0.72, 1.05);
+    this.playerBaseScale =
+      Phaser.Math.Clamp(0.84 * (tpl.heightScale ?? 1.0), 0.72, 1.05) * WRESTLER_SPRITE_UNIT;
     this.player.setScale(this.playerBaseScale);
     this.player.setFlipX(false);
     const wasFull = this.playerHp >= this.playerMaxHp;
@@ -1235,7 +1237,7 @@ export class DojoScene extends Phaser.Scene {
       if (targetState && dmg >= 28 && !targetState.injuries.includes('bruised_ribs')) {
         targetState.injuries.push('bruised_ribs');
       }
-      target.sprite.setAngle(knockDir * 85).setAlpha(0.65).setFrame(5);
+      target.sprite.setAlpha(0.65).setFrame(POSE.FLAT);
       target.hpBarBg.setVisible(false);
       target.hpBarFill.setVisible(false);
       sound.playSfx('sfx_bell');
@@ -1456,7 +1458,8 @@ export class DojoScene extends Phaser.Scene {
       );
 
       const pos = entry.fixedPos ?? spawnSpots[idx % spawnSpots.length];
-      const baseScale = Phaser.Math.Clamp(0.82 * (tpl.heightScale ?? 1.0), 0.7, 1.02);
+      const baseScale =
+        Phaser.Math.Clamp(0.82 * (tpl.heightScale ?? 1.0), 0.7, 1.02) * WRESTLER_SPRITE_UNIT;
 
       const shadow = this.add.ellipse(pos.x, pos.y - 4, 42, 13, 0x000000, 0.4).setDepth(pos.y - 1);
       const sprite = this.add

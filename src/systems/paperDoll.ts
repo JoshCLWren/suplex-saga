@@ -1,0 +1,331 @@
+import type { FacialHairStyle, HairStyle, HeadgearStyle, WrestlerAppearance } from '../types';
+
+/**
+ * Paper-doll wrestler renderer. Painted layers from assets/sprites/doll (cut by scripts/build-doll.py)
+ * are tinted per wrestler and stacked: neck-anchored head behind a body pose.
+ */
+
+const CELL = 384; // source cell; painted at 768, so anchors below are in 768 units
+const BUILDS = ['lean', 'average', 'heavyweight', 'giant'] as const;
+type Build = (typeof BUILDS)[number];
+
+export const DOLL_ASSETS: ReadonlyArray<readonly [key: string, url: string]> = [
+  ...BUILDS.flatMap((b) => [
+    [`doll_body_${b}`, `assets/sprites/doll/body_${b}.webp`] as const,
+    [`doll_mask_${b}`, `assets/sprites/doll/body_${b}_mask.png`] as const,
+  ]),
+  ['doll_faces', 'assets/sprites/doll/faces.webp'],
+  ['doll_brows', 'assets/sprites/doll/faces_brows.png'],
+  ['doll_hair', 'assets/sprites/doll/hair.webp'],
+  ['doll_beards', 'assets/sprites/doll/beards.webp'],
+  ['doll_gear', 'assets/sprites/doll/gear.webp'],
+];
+
+/** Frame numbers used with sprite.setFrame(). 0-7 keep the meaning they had before painted art. */
+export const POSE = {
+  IDLE: 0,
+  WALK_1: 1,
+  WALK_2: 2,
+  STRIKE: 3,
+  OVERHEAD: 4,
+  HURT: 5,
+  EXHAUSTED: 6,
+  TAUNT: 7,
+  REACH: 8,
+  WAIST_LOCK: 9,
+  BRIDGE: 10,
+  UPSIDE_DOWN: 11,
+  KICK: 12,
+  AIRBORNE: 13,
+  FLAT: 14,
+  COVER: 15,
+} as const;
+
+const POSE_TO_CELL = [0, 1, 12, 2, 4, 13, 14, 7, 3, 8, 9, 10, 11, 5, 6, 15];
+
+type Neck = readonly [x: number, y: number, angle: number];
+/** Neck stump and head tilt (degrees, clockwise) for each body cell. */
+const NECKS: Record<Build, readonly Neck[]> = {
+  lean: [
+    [400, 250, 0], [395, 230, 0], [375, 255, 5], [410, 270, 15], [375, 235, 0], [210, 250, -60],
+    [115, 575, -90], [385, 210, 0], [410, 250, 12], [245, 570, -140], [395, 640, 180], [225, 220, -18],
+    [460, 245, 12], [270, 225, -20], [445, 365, 40], [580, 540, 70],
+  ],
+  average: [
+    [405, 250, 0], [390, 225, 0], [385, 245, 5], [440, 300, 20], [370, 220, 0], [590, 355, 110],
+    [120, 570, -90], [390, 195, 0], [410, 250, 12], [230, 540, -130], [390, 630, 180], [235, 215, -18],
+    [465, 245, 12], [320, 235, -18], [455, 365, 40], [595, 555, 70],
+  ],
+  heavyweight: [
+    [405, 255, 0], [390, 225, 0], [385, 245, 5], [440, 300, 20], [370, 220, 0], [590, 355, 110],
+    [120, 570, -90], [390, 195, 0], [420, 255, 12], [185, 628, -100], [395, 640, 180], [240, 225, -18],
+    [465, 240, 12], [310, 225, -18], [430, 355, 40], [575, 530, 70],
+  ],
+  giant: [
+    [380, 175, 0], [375, 170, 0], [370, 190, 5], [410, 240, 15], [375, 185, 0], [125, 280, -75],
+    [85, 625, -90], [385, 165, 0], [400, 185, 12], [230, 470, -140], [390, 665, 180], [200, 185, -18],
+    [470, 195, 12], [255, 185, -18], [455, 365, 40], [570, 555, 70],
+  ],
+};
+const FLOOR_Y: Record<Build, number> = { lean: 720, average: 720, heavyweight: 720, giant: 738 };
+/** Giants are painted taller; frames are normalised and the scenes apply each wrestler's height. */
+const BUILD_SCALE: Record<Build, number> = { lean: 1, average: 1, heavyweight: 1, giant: 0.88 };
+/** Poses whose neck points at the viewer: the head goes over the body, not behind it. */
+const HEAD_IN_FRONT = new Set([14, 15]);
+/** Nudges (painted px) that keep long or inverted poses inside their frame. */
+const CELL_SHIFT: Partial<Record<number, readonly [number, number]>> = { 6: [64, 0], 10: [0, -84] };
+const HEAD_SCALE = 0.31;
+const HEAD_NECK_X = 365;
+const HEAD_NECK_Y = 606;
+const HEAD_PX = 192;
+
+export const DOLL_FRAME_W = 256;
+export const DOLL_FRAME_H = 224;
+export const DOLL_FRAME_COUNT = 16;
+/** Feet to crown of a standing wrestler inside a frame. */
+export const DOLL_STANDING_PX = 184;
+const FRAME_FEET_Y = 220;
+const FRAME_SCALE = 0.3;
+
+const HAIR_CELL: Partial<Record<HairStyle, number>> = {
+  mohawk: 0, mullet: 1, afro: 2, spiky: 3, slickback: 4, long: 5, buzz: 6, pompadour: 7,
+  flattop: 8, cornrows: 9, manbun: 10,
+};
+const BEARD_CELL: Partial<Record<FacialHairStyle, number>> = {
+  handlebar: 0, full_beard: 1, goatee: 2, stubble: 3, mutton_chops: 4, soul_patch: 5, horseshoe: 6,
+};
+const GEAR_CELL: Partial<Record<HeadgearStyle, number>> = {
+  lucha_mask: 0, bandana: 1, headband: 2, sunglasses: 3, visor: 4, crown: 5,
+};
+/** Saves made before faces were a choice pick one from the old eye style. */
+const FACE_FOR_EYES = { determined: 0, fierce: 7, cool: 5, wide: 2, scarred: 6 } as const;
+export const FACE_NAMES = [
+  'Hero jaw', 'Gaunt', 'Round', 'Broken nose', 'Old veteran', 'Pretty boy', 'Scarred', 'Heavy brow',
+] as const;
+
+export function faceIndex(a: WrestlerAppearance): number {
+  return a.face !== undefined && a.face >= 0 && a.face < FACE_NAMES.length
+    ? Math.floor(a.face)
+    : FACE_FOR_EYES[a.eyeStyle] ?? 0;
+}
+
+type Rgb = readonly [number, number, number];
+const SKIN_REF: Rgb = [245, 175, 120];
+const HAIR_REF: Rgb = [112, 64, 34];
+const GOLD: Rgb = [255, 205, 60];
+const REGION = { LEG: 80, TRUNKS: 120, BOOTS: 160, TAPE: 200 } as const;
+
+const images = new Map<string, CanvasImageSource>();
+const cells = new Map<string, ImageData>();
+
+export function registerDollImage(key: string, image: CanvasImageSource): void {
+  images.set(key, image);
+}
+
+export function dollReady(): boolean {
+  return DOLL_ASSETS.every(([key]) => images.has(key));
+}
+
+function makeCanvas(size: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  return [canvas, canvas.getContext('2d', { willReadFrequently: true })!];
+}
+
+/** One source cell resampled to `size` and cached, so each wrestler only pays for tinting. */
+function readCell(key: string, index: number, columns: number, size: number): ImageData {
+  const id = `${key}:${index}:${size}`;
+  let data = cells.get(id);
+  if (!data) {
+    const [, ctx] = makeCanvas(size);
+    ctx.imageSmoothingEnabled = !key.startsWith('doll_mask');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(
+      images.get(key)!,
+      (index % columns) * CELL, Math.floor(index / columns) * CELL, CELL, CELL,
+      0, 0, size, size
+    );
+    data = ctx.getImageData(0, 0, size, size);
+    cells.set(id, data);
+  }
+  return data;
+}
+
+function hexRgb(hex: string): Rgb {
+  const v = parseInt(hex.replace('#', ''), 16);
+  return Number.isFinite(v) ? [(v >> 16) & 255, (v >> 8) & 255, v & 255] : [200, 60, 60];
+}
+
+/** Paint `color` at a brightness where 1 is the lit base tone; above 1 heads for white. */
+function shade(d: Uint8ClampedArray, i: number, color: Rgb, light: number): void {
+  const over = Math.max(0, light - 1) * 0.6;
+  const lit = Math.min(1, light);
+  // Lift near-black gear a little so painted folds and laces stay readable.
+  for (let c = 0; c < 3; c++) {
+    const base = Math.max(color[c], 34);
+    d[i + c] = base * lit + (255 - base) * over;
+  }
+}
+
+function multiply(d: Uint8ClampedArray, i: number, color: Rgb, ref: Rgb): void {
+  for (let c = 0; c < 3; c++) d[i + c] = (d[i + c] * color[c]) / ref[c];
+}
+
+const LONG_LEGS = new Set(['tights', 'pants', 'striped_tights', 'camo_pants']);
+
+export function hasLongTights(a: WrestlerAppearance): boolean {
+  return LONG_LEGS.has(a.legStyle);
+}
+
+function paintBody(
+  a: WrestlerAppearance,
+  cell: number,
+  size: number,
+  primary: string,
+  hasBelt: boolean
+): HTMLCanvasElement {
+  const art = readCell(`doll_body_${a.build}`, cell, 8, size);
+  const mask = readCell(`doll_mask_${a.build}`, cell, 8, size).data;
+  const [canvas, ctx] = makeCanvas(size);
+  const out = ctx.createImageData(size, size);
+  out.data.set(art.data);
+  const d = out.data;
+  const skin = hexRgb(a.skinTone);
+  const main = hexRgb(primary);
+  const trim = hexRgb(a.secondaryColor);
+  const boots = hexRgb(a.bootColor);
+  const longLegs = hasLongTights(a);
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] === 0) continue;
+    const region = mask[i];
+    if (region === REGION.TRUNKS) shade(d, i, main, d[i] / 212);
+    else if (region === REGION.BOOTS) shade(d, i, boots, d[i] / 205);
+    else if (region === REGION.TAPE) shade(d, i, trim, d[i] / 205);
+    else if (region === REGION.LEG && longLegs) {
+      shade(d, i, main, (d[i] + d[i + 1] + d[i + 2]) / 560);
+    } else multiply(d, i, skin, SKIN_REF);
+  }
+  if (hasBelt) {
+    const depth = Math.max(4, Math.round(size * 0.036));
+    for (let x = 0; x < size; x++) {
+      let left = depth;
+      for (let y = 0; y < size && left > 0; y++) {
+        const i = (y * size + x) * 4;
+        if (mask[i] !== REGION.TRUNKS || d[i + 3] === 0) continue;
+        shade(d, i, GOLD, art.data[i] / 190);
+        left--;
+      }
+    }
+  }
+  ctx.putImageData(out, 0, 0);
+  return canvas;
+}
+
+function paintHead(a: WrestlerAppearance, primary: string): HTMLCanvasElement {
+  const [canvas, ctx] = makeCanvas(HEAD_PX);
+  const [layer, layerCtx] = makeCanvas(HEAD_PX);
+  const skin = hexRgb(a.skinTone);
+  const hairColor = hexRgb(a.hairColor);
+
+  const add = (key: string, cell: number, columns: number, tint: (d: Uint8ClampedArray, i: number) => void) => {
+    const src = readCell(key, cell, columns, HEAD_PX);
+    const img = layerCtx.createImageData(HEAD_PX, HEAD_PX);
+    img.data.set(src.data);
+    for (let i = 0; i < img.data.length; i += 4) if (img.data[i + 3] > 0) tint(img.data, i);
+    layerCtx.putImageData(img, 0, 0);
+    ctx.drawImage(layer, 0, 0);
+  };
+  const hairTint = (d: Uint8ClampedArray, i: number) =>
+    shade(d, i, hairColor, (d[i] * 0.5 + d[i + 1] * 0.35 + d[i + 2] * 0.15) / (HAIR_REF[0] * 0.5 + HAIR_REF[1] * 0.35 + HAIR_REF[2] * 0.15));
+
+  const face = faceIndex(a);
+  const brows = readCell('doll_brows', face, 8, HEAD_PX).data;
+  add('doll_faces', face, 8, (d, i) => {
+    if (brows[i] > 127) hairTint(d, i);
+    else multiply(d, i, skin, SKIN_REF);
+  });
+
+  const masked = a.headgear === 'lucha_mask';
+  const beard = BEARD_CELL[a.facialHair];
+  if (beard !== undefined && !masked) add('doll_beards', beard, 7, hairTint);
+  const hair = HAIR_CELL[a.hairStyle];
+  const covered = masked || (a.headgear === 'bandana' && a.hairStyle !== 'long' && a.hairStyle !== 'mullet');
+  if (hair !== undefined && !covered) add('doll_hair', hair, 11, hairTint);
+
+  const gear = GEAR_CELL[a.headgear];
+  if (gear !== undefined) {
+    const main = hexRgb(primary);
+    const trim = hexRgb(a.secondaryColor);
+    const dyed = gear <= 2;
+    add('doll_gear', gear, 6, (d, i) => {
+      if (!dyed) return;
+      const [r, g, b] = [d[i], d[i + 1], d[i + 2]];
+      if (r > 70 && g < r * 0.5 && b < r * 0.5) shade(d, i, main, r / 215);
+      else if (masked && Math.min(r, g, b) > 120) shade(d, i, trim, (r + g + b) / 690);
+    });
+  }
+  return canvas;
+}
+
+export interface DollOptions {
+  primary?: string;
+  hasBelt?: boolean;
+}
+
+/** Draw poses with the feet of each at (feetX(n), feetY). `scale` is output pixels per painted pixel. */
+export function drawDoll(
+  ctx: CanvasRenderingContext2D,
+  appearance: WrestlerAppearance,
+  poses: ReadonlyArray<{ pose: number; x: number; y: number }>,
+  scale: number,
+  options: DollOptions = {}
+): void {
+  if (!dollReady()) return;
+  const primary = options.primary ?? appearance.primaryColor;
+  const build: Build = appearance.build;
+  const s = scale * BUILD_SCALE[build];
+  const size = s * 768 > CELL * 0.62 ? CELL : Math.round(CELL * 0.6);
+  const head = paintHead(appearance, primary);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  for (const { pose, x, y } of poses) {
+    const cell = POSE_TO_CELL[pose] ?? 0;
+    const [nx, ny, angle] = NECKS[build][cell];
+    const [dx, dy] = CELL_SHIFT[cell] ?? [0, 0];
+    const left = x + (dx - 384) * s;
+    const top = y + (dy - FLOOR_Y[build]) * s;
+    const h = HEAD_SCALE * s;
+    const drawHead = () => {
+      ctx.save();
+      ctx.translate(left + nx * s, top + ny * s);
+      ctx.rotate((angle * Math.PI) / 180);
+      ctx.drawImage(head, -HEAD_NECK_X * h, -HEAD_NECK_Y * h, 768 * h, 768 * h);
+      ctx.restore();
+    };
+    const body = paintBody(appearance, cell, size, primary, options.hasBelt ?? false);
+    if (!HEAD_IN_FRONT.has(cell)) drawHead();
+    ctx.drawImage(body, left, top, 768 * s, 768 * s);
+    if (HEAD_IN_FRONT.has(cell)) drawHead();
+  }
+}
+
+const SHEET_COLUMNS = 4;
+export const DOLL_SHEET_W = DOLL_FRAME_W * SHEET_COLUMNS;
+export const DOLL_SHEET_H = DOLL_FRAME_H * (DOLL_FRAME_COUNT / SHEET_COLUMNS);
+
+export function dollFrameOrigin(frame: number): [x: number, y: number] {
+  return [(frame % SHEET_COLUMNS) * DOLL_FRAME_W, Math.floor(frame / SHEET_COLUMNS) * DOLL_FRAME_H];
+}
+
+export function drawDollSheet(
+  ctx: CanvasRenderingContext2D,
+  appearance: WrestlerAppearance,
+  options: DollOptions = {}
+): void {
+  const poses = Array.from({ length: DOLL_FRAME_COUNT }, (_, pose) => {
+    const [fx, fy] = dollFrameOrigin(pose);
+    return { pose, x: fx + DOLL_FRAME_W / 2, y: fy + FRAME_FEET_Y };
+  });
+  drawDoll(ctx, appearance, poses, FRAME_SCALE, options);
+}

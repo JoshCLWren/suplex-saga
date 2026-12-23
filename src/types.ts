@@ -101,7 +101,17 @@ export type LegStyle =
 
 export type BootStyle = 'tall_boots' | 'wrestling_shoes' | 'knee_pads' | 'shin_guards';
 
-export type AppearancePart = 'head' | 'face' | 'torso' | 'legs';
+export type AppearancePart =
+  | 'hair'
+  | 'hairColor'
+  | 'headgear'
+  | 'facialHair'
+  | 'face'
+  | 'skin'
+  | 'gear'
+  | 'trim'
+  | 'legs'
+  | 'boots';
 
 export interface WrestlerAppearance {
   build: BodyBuild;
@@ -117,6 +127,8 @@ export interface WrestlerAppearance {
   legStyle: LegStyle;
   bootStyle: BootStyle;
   bootColor: string;
+  /** Painted face 0-7. Missing on older saves, which fall back to eyeStyle. */
+  face?: number;
 }
 
 export interface MoveDef {
