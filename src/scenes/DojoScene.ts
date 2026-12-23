@@ -193,8 +193,10 @@ export class DojoScene extends Phaser.Scene {
       .setVisible(false);
 
     // Player (Drafted Captain rendered via modular procedural spritesheet)
-    const startX = Phaser.Math.Clamp(gameState.data.playerPos.x, 70, WORLD_W - 70);
-    const startY = Phaser.Math.Clamp(gameState.data.playerPos.y, 355, WORLD_H - 55);
+    // Locked up, he wakes inside the cell, not wherever he was standing before the arrest
+    const locked = gameState.data.inJail;
+    const startX = locked ? 515 : Phaser.Math.Clamp(gameState.data.playerPos.x, 70, WORLD_W - 70);
+    const startY = locked ? CELL_STAND_Y : Phaser.Math.Clamp(gameState.data.playerPos.y, 355, WORLD_H - 55);
     this.playerShadow = this.add.ellipse(startX, startY - 4, 46, 14, 0x000000, 0.45).setDepth(startY - 1);
 
     const lead = gameState.getLeadWrestler();

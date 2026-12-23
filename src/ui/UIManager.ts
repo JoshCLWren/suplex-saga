@@ -368,9 +368,8 @@ export class UIManager {
     gameState.startAutoSave();
     this.activeModal = 'none';
     const dojo = this.getDojoScene();
-    dojo?.refreshPlayerSprite(true);
-    dojo?.rebuildDojoScouts();
-    dojo?.setModalOpen(false);
+    // The map behind the title was built from the old save: build it again, or he starts where the last man stood
+    dojo?.scene.restart();
     this.syncTouchControls();
     this.renderOverworldHUD();
   }
@@ -994,7 +993,7 @@ export class UIManager {
               Talk to your cellmate to make a friend or enemy, attempt a Breakout (Cop Wrestlers will confront you!), serve your sentence, or Pay Bail anytime.
             </div>
             <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-              <button id="btn-pay-own-bail" class="btn-retro gold">PAY BAIL ($${Math.min(d.cash, ownBail)})</button>
+              <button id="btn-pay-own-bail" class="btn-retro gold" ${d.cash >= ownBail ? '' : 'disabled'}>${d.cash >= ownBail ? `PAY BAIL ($${ownBail})` : `BAIL IS $${ownBail}, YOU HAVE $${d.cash}`}</button>
               <button id="btn-attempt-breakout" class="btn-retro primary">ATTEMPT BREAKOUT! (COP WRESTLERS)</button>
               <button id="btn-enter-cell" class="btn-retro">ENTER CELL #2</button>
             </div>
@@ -1041,7 +1040,7 @@ export class UIManager {
           <button id="btn-cop-match" class="btn-retro primary">Beat you both in a match<small>Win and you walk free</small></button>
           <button id="btn-cop-bribe" class="btn-retro gold" ${d.cash >= bribeCost ? '' : 'disabled'}>Slip him $${bribeCost}<small>You walk free, +10 heel</small></button>
           <button id="btn-cop-prison-hit" class="btn-retro">Beat up ${cmName} for them<small>Win and you walk free, +12 heel</small></button>
-          <button id="btn-pay-own-bail" class="btn-retro">Pay bail, $${Math.min(d.cash, ownBail)}</button>
+          <button id="btn-pay-own-bail" class="btn-retro" ${d.cash >= ownBail ? '' : 'disabled'}>${d.cash >= ownBail ? `Pay bail, $${ownBail}` : `Bail is $${ownBail}, you have $${d.cash}`}</button>
           <button id="btn-close-modal" class="btn-retro">Back to my cell</button>`,
       });
     }
@@ -1106,7 +1105,7 @@ export class UIManager {
                     <div class="stat-row"><span>BASE FIBONACCI / MORALITY BUFF</span><span style="color:var(--emerald)">${js?.baseMinutes ?? 3}m base (${js?.reductionPct ?? 0}% Face Reduction)</span></div>
                   </div>
                   <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-                    <button id="btn-pay-own-bail" class="btn-retro gold">PAY BAIL ($${Math.min(d.cash, ownBail)})</button>
+                    <button id="btn-pay-own-bail" class="btn-retro gold" ${d.cash >= ownBail ? '' : 'disabled'}>${d.cash >= ownBail ? `PAY BAIL ($${ownBail})` : `BAIL IS $${ownBail}, YOU HAVE $${d.cash}`}</button>
                     <button id="btn-attempt-breakout" class="btn-retro primary">ATTEMPT BREAKOUT! (COP WRESTLERS)</button>
                     <button id="btn-jailbreak-brawl" class="btn-retro">JAILBREAK RIOT ($0)</button>
                   </div>`
@@ -2008,7 +2007,8 @@ export class UIManager {
     });
 
     document.getElementById('btn-pay-own-bail')?.addEventListener('click', () => {
-      gameState.payOwnBail();
+      // Only open the cell if the bail was really paid, or he is snapped straight back inside
+      if (!gameState.payOwnBail().ok) return;
       sound.playSfx('sfx_timing_perfect');
       this.getDojoScene()?.releaseFromCell();
       this.closeModal();
