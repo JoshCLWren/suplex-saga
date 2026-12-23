@@ -79,10 +79,12 @@ export const POSE = {
   TAG: 29,
   HOOK: 30,
   SPOT: 31,
+  /** Upright with his feet together: waiting on the apron, or standing by. */
+  STAND: 32,
 } as const;
 
 const POSE_TO_CELL = [0, 1, 12, 2, 4, 13, 14, 7, 3, 8, 9, 10, 11, 5, 6, 15, 16, 17, 18, 19, 20, 21, 22, 23,
-  24, 25, 26, 27, 28, 29, 30, 31];
+  24, 25, 26, 27, 28, 29, 30, 31, 32];
 
 type Neck = readonly [x: number, y: number, angle: number];
 /** Neck stump and head tilt (degrees, clockwise) for each body cell. */
@@ -94,6 +96,7 @@ const NECKS: Record<Build, readonly Neck[]> = {
     [392, 184, 0], [252, 300, -20], [552, 356, 5], [396, 236, 5], [388, 228, 0], [304, 220, 5], [448, 250, 15],
     [268, 388, -5],
     [204, 268, -32], [388, 226, 0], [328, 230, -5], [406, 284, 15], [370, 212, -12], [372, 226, 5], [366, 240, 8], [398, 242, 5],
+    [405, 220, 0],
   ],
   average: [
     [405, 250, 0], [390, 225, 0], [385, 245, 5], [440, 300, 20], [370, 220, 0], [590, 355, 110],
@@ -102,6 +105,7 @@ const NECKS: Record<Build, readonly Neck[]> = {
     [388, 190, 0], [232, 305, -20], [616, 372, 5], [368, 220, 5], [368, 224, 0], [292, 224, 5], [432, 240, 15],
     [296, 392, -5],
     [244, 326, -30], [388, 220, 0], [354, 224, 0], [404, 282, 15], [374, 196, -12], [370, 226, 5], [378, 234, 8], [362, 226, 5],
+    [405, 214, 0],
   ],
   heavyweight: [
     [405, 255, 0], [390, 225, 0], [385, 245, 5], [440, 300, 20], [370, 220, 0], [590, 355, 110],
@@ -110,6 +114,7 @@ const NECKS: Record<Build, readonly Neck[]> = {
     [404, 212, 0], [244, 320, -20], [624, 396, 5], [396, 224, 5], [360, 224, 0], [288, 216, 5], [452, 232, 12],
     [280, 404, -5],
     [244, 326, -30], [388, 220, 0], [354, 224, 0], [404, 282, 15], [374, 196, -12], [370, 226, 5], [378, 234, 8], [362, 226, 5],
+    [408, 216, 0],
   ],
   giant: [
     [380, 175, 0], [375, 170, 0], [370, 190, 5], [410, 240, 15], [375, 185, 0], [125, 280, -75],
@@ -118,6 +123,7 @@ const NECKS: Record<Build, readonly Neck[]> = {
     [384, 168, 0], [188, 380, -30], [664, 532, 50], [356, 192, 5], [348, 208, 0], [296, 200, 5], [444, 220, 15],
     [264, 392, -5],
     [244, 326, -30], [388, 220, 0], [354, 224, 0], [404, 282, 15], [374, 196, -12], [370, 226, 5], [378, 234, 8], [362, 226, 5],
+    [398, 150, 0],
   ],
 };
 const FLOOR_Y: Record<Build, number> = { lean: 720, average: 720, heavyweight: 720, giant: 738 };
@@ -143,7 +149,7 @@ const HEAD_PX = 192;
 
 export const DOLL_FRAME_W = 256;
 export const DOLL_FRAME_H = 224;
-export const DOLL_FRAME_COUNT = 32;
+export const DOLL_FRAME_COUNT = 33;
 /** Feet to crown of a standing wrestler inside a frame. */
 export const DOLL_STANDING_PX = 184;
 const FRAME_FEET_Y = 220;
@@ -418,7 +424,7 @@ export function drawDoll(
 
 const SHEET_COLUMNS = 4;
 export const DOLL_SHEET_W = DOLL_FRAME_W * SHEET_COLUMNS;
-export const DOLL_SHEET_H = DOLL_FRAME_H * (DOLL_FRAME_COUNT / SHEET_COLUMNS);
+export const DOLL_SHEET_H = DOLL_FRAME_H * Math.ceil(DOLL_FRAME_COUNT / SHEET_COLUMNS);
 
 export function dollFrameOrigin(frame: number): [x: number, y: number] {
   return [(frame % SHEET_COLUMNS) * DOLL_FRAME_W, Math.floor(frame / SHEET_COLUMNS) * DOLL_FRAME_H];

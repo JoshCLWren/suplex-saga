@@ -3,6 +3,7 @@ import { STAFF } from '../data/roster';
 import type { OverworldRoomId, WrestlerTemplate } from '../types';
 import { ensureWrestlerTexture, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
 import { addShadow, solesY } from './shadow';
+import { POSE } from '../systems/paperDoll';
 
 /** Who is on duty where, in map units, and which part of the painting stands in front of him. */
 interface Post {
@@ -10,6 +11,8 @@ interface Post {
   x: number;
   y: number;
   faceLeft?: boolean;
+  /** On his feet and at ease, rather than leaning in as if seated. */
+  stands?: boolean;
   /** Outline of the furniture he is behind, in the painting's own pixels, and where its foot is on the map. */
   furniture?: {
     outline: ReadonlyArray<readonly [number, number]>;
@@ -34,13 +37,14 @@ const POSTS: Partial<Record<OverworldRoomId, Post[]>> = {
         ],
       },
     },
-    { man: STAFF.captain, x: 880, y: 500, faceLeft: true },
+    { man: STAFF.captain, x: 880, y: 500, faceLeft: true, stands: true },
   ],
   bank: [
     {
       man: STAFF.banker,
       x: 198,
       y: 262,
+      stands: true,
       furniture: {
         baseY: 288,
         outline: [[143, 350], [175, 352], [440, 352], [491, 318], [491, 375], [480, 430], [408, 460], [222, 460], [148, 420]],
@@ -53,6 +57,7 @@ const POSTS: Partial<Record<OverworldRoomId, Post[]>> = {
       man: STAFF.grocer,
       x: 66,
       y: 515,
+      stands: true,
       furniture: {
         baseY: 569,
         outline: [[0, 758], [150, 758], [168, 685], [170, 635], [282, 618], [283, 655], [278, 680], [263, 855], [200, 910], [0, 910]],
@@ -113,7 +118,7 @@ export function addRoomStaff(
     ensureWrestlerTexture(scene, man.spriteKey, man.appearance, undefined, true, false);
     const scale = Phaser.Math.Clamp(0.82 * man.heightScale, 0.7, 1.02) * WRESTLER_SPRITE_UNIT;
     const sprite = scene.add
-      .sprite(post.x, post.y, man.spriteKey, 0)
+      .sprite(post.x, post.y, man.spriteKey, post.stands ? POSE.STAND : POSE.IDLE)
       .setOrigin(0.5, 1)
       .setScale(scale)
       .setFlipX(Boolean(post.faceLeft))

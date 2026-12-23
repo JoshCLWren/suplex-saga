@@ -611,7 +611,7 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
     // Frame 6 = exhausted (panting/sweating) when low stamina; Frame 0 = normal determined idle
-    u.sprite.setFrame(u.sta / Math.max(1, u.maxSta) <= 0.28 ? 6 : 0);
+    u.sprite.setFrame(u.onApron ? POSE.STAND : u.sta / Math.max(1, u.maxSta) <= 0.28 ? 6 : 0);
   }
 
   /** Brawls are fought in front of the painting of the place, its floor where the mat would start. */
@@ -637,7 +637,7 @@ export class BattleScene extends Phaser.Scene {
     const man = inCharge.find((m) => !fighting.has(m.spriteKey));
     if (!man) return;
     ensureWrestlerTexture(this, man.spriteKey, man.appearance, undefined, true, false);
-    this.watcher = this.add.sprite(0, 0, man.spriteKey, POSE.WALK_1).setOrigin(0.5, 1).setFlipX(true).setDepth(1);
+    this.watcher = this.add.sprite(0, 0, man.spriteKey, POSE.STAND).setOrigin(0.5, 1).setFlipX(true).setDepth(1);
   }
 
   private layoutArena(): void {
