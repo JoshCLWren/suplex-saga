@@ -10,6 +10,7 @@ import type {
   AppearancePart,
   Archetype,
   AreaMatchType,
+  ArenaKey,
   ClosetUpgradeDef,
   ItemDef,
   ManagerDef,
@@ -1135,7 +1136,7 @@ export function buildMatchForStable(
 
   let venueId: VenueId = 'indie';
   let venueName = 'Smoky Indie Hall';
-  let bgKey = 'arena_indie';
+  let bgKey: ArenaKey = 'arena_indie';
   let bgmKey = 'bgm_battle';
 
   if (titleTier === 'trios' || format === 'trios' || format === 'survivor') {
@@ -1538,7 +1539,7 @@ export function buildAreaMatch(
       titlePrefix: string;
       rewardCash: number;
       rewardXp: number;
-      bgKey: string;
+      bgKey: ArenaKey;
       desc: string;
     }
   > = {
@@ -1549,7 +1550,7 @@ export function buildAreaMatch(
       titlePrefix: 'STREET FIGHT',
       rewardCash: 95,
       rewardXp: 75,
-      bgKey: 'arena_warehouse',
+      bgKey: 'arena_street',
       desc: opts.isFanChallenge
         ? `A loudmouth fan says wrestling is fake! Defend pro-wrestling's honor in a quick Street Fight (+POP on win, humiliation on loss)!`
         : `No-holds-barred Downtown Street Fight! Use the Trash Can Smash!`,

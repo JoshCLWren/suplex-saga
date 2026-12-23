@@ -2335,7 +2335,7 @@ class GameStateManager {
       venueId: 'warehouse',
       name: 'COP WRESTLER PAROLE BOUT!',
       venueName: 'County Jail Yard',
-      bgKey: 'bg_warehouse',
+      bgKey: 'arena_warehouse',
       bgmKey: 'bgm_battle',
       format: isTwoCops ? 'handicap_1v2' : '1v1',
       formatLabel: isTwoCops ? '1v2 COP WRESTLERS (PAROLE)' : '1v1 COP WRESTLER (PAROLE)',

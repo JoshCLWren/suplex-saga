@@ -17,6 +17,7 @@ export class BootScene extends Phaser.Scene {
     this.load.image('arena_indie', 'assets/backgrounds/arena_indie.png');
     this.load.image('arena_warehouse', 'assets/backgrounds/arena_warehouse.png');
     this.load.image('arena_stadium', 'assets/backgrounds/arena_stadium.png');
+    this.load.image('arena_street', 'assets/backgrounds/arena_street.png');
     for (const ring of ['indie', 'warehouse', 'stadium']) {
       this.load.image(`arena_${ring}_ropes`, `assets/backgrounds/arena_${ring}_ropes.webp`);
     }

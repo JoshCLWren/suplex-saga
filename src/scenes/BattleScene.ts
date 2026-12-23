@@ -195,6 +195,13 @@ const DRINK_TILT = 40;
 
 // 'apron' is where partners wait on the left side, front man first. The manager stands at the near end.
 // 'man' is how tall a wrestler stands in each painting, so the top rope comes up to his chest
+/** How far down the screen the floor starts in a fight outside a ring. */
+const AREA_FLOOR_TOP = 0.62;
+/** How far down the alley painting its pavement starts. */
+const STREET_KERB = 0.69;
+/** How long a turnbuckle fountain burns. */
+const PYRO_MS = 1400;
+
 const ARENA_RING_BOUNDS: Record<
   string,
   { matLeft: number; matRight: number; matTop: number; matBottom: number; topRopeY: number; postX: number; postTopY: number; man: number; apron: [number, number][]; manager: [number, number] }
@@ -263,7 +270,6 @@ export class BattleScene extends Phaser.Scene {
   private bankTurnsLeft = 6;
   private bankAlarmTriggered = false;
   private resizeHandler?: () => void;
-  private pyroTimer = 0;
   private pinSavedIds = new Set<string>();
   private usedMoves = new Set<string>();
   private nearFalls = 0;
@@ -318,7 +324,6 @@ export class BattleScene extends Phaser.Scene {
     this.lastFall = null;
     this.turnArrow = undefined;
     this.backArt = undefined;
-    this.pyroTimer = 0;
     this.areaBackdropGraphics = null;
     this.cageGraphics = null;
     gameState.activeMatchId = this.match.id;
@@ -487,9 +492,7 @@ export class BattleScene extends Phaser.Scene {
 
     sound.playBgm(this.match.bgmKey as 'bgm_battle' | 'bgm_boss');
     sound.playSfx('sfx_crowd_pop', { volume: 0.55 });
-    if (gameState.data.purchasedClosetUpgrades.includes('pyro_walkout')) {
-      this.spawnPyroBurst();
-    }
+    this.firePyro();
 
     this.logText = this.match.isGauntlet
       ? `DING! DING! ${this.match.name.toUpperCase()}! THROW THEM OVER THE TOP ROPE!`
@@ -564,44 +567,20 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private drawSpecialAreaBackdrop(w: number, h: number, visibleH: number): void {
-    if (!this.match.areaMatchType) {
+    const painted = !this.match.areaMatchType || this.match.areaMatchType === 'street_fight';
+    this.bgImage?.setVisible(painted);
+    if (painted) {
       this.areaBackdropGraphics?.clear();
-      this.bgImage?.setVisible(true);
+      if (this.match.areaMatchType) this.layoutStreet(w, visibleH);
       return;
     }
-    this.bgImage?.setVisible(false);
     if (!this.areaBackdropGraphics) {
       this.areaBackdropGraphics = this.add.graphics().setDepth(1);
     }
     const g = this.areaBackdropGraphics;
     g.clear();
 
-    if (this.match.areaMatchType === 'street_fight') {
-      // Night city street, brick buildings, neon lights, asphalt road
-      g.fillStyle(0x10172a, 1);
-      g.fillRect(0, 0, w, visibleH * 0.45);
-      g.fillStyle(0x3b2421, 1);
-      g.fillRect(0, visibleH * 0.14, w * 0.28, visibleH * 0.36);
-      g.fillStyle(0x1e293b, 1);
-      g.fillRect(w * 0.3, visibleH * 0.08, w * 0.38, visibleH * 0.42);
-      g.fillStyle(0x2d2238, 1);
-      g.fillRect(w * 0.7, visibleH * 0.15, w * 0.3, visibleH * 0.35);
-      // Glowing windows
-      g.fillStyle(0xffd447, 0.75);
-      for (let bx = 30; bx < w - 30; bx += 56) {
-        g.fillRect(bx, visibleH * 0.22, 18, 22);
-        g.fillRect(bx, visibleH * 0.32, 18, 22);
-      }
-      // Sidewalk & Asphalt Street
-      g.fillStyle(0x64748b, 1);
-      g.fillRect(0, visibleH * 0.48, w, visibleH * 0.12);
-      g.fillStyle(0x1f2430, 1);
-      g.fillRect(0, visibleH * 0.6, w, h - visibleH * 0.6);
-      g.fillStyle(0xffd447, 0.85);
-      for (let x = 20; x < w; x += 70) {
-        g.fillRect(x, visibleH * 0.76, 40, 7);
-      }
-    } else if (this.match.areaMatchType === 'cellblock_brawl') {
+    if (this.match.areaMatchType === 'cellblock_brawl') {
       // County Jail cellblock walls & iron bars
       g.fillStyle(0x1e2430, 1);
       g.fillRect(0, 0, w, h);
@@ -655,6 +634,16 @@ export class BattleScene extends Phaser.Scene {
         g.lineBetween(x, visibleH * 0.54, x, h);
       }
     }
+  }
+
+  /** Fills the screen above the command panel, with the painted kerb where the mat would start. */
+  private layoutStreet(w: number, visibleH: number): void {
+    const art = this.bgImage;
+    if (!art) return;
+    const scale = Math.max(w / art.width, visibleH / art.height);
+    const height = art.height * scale;
+    const top = Phaser.Math.Clamp(visibleH * AREA_FLOOR_TOP - height * STREET_KERB, visibleH - height, 0);
+    art.setScale(scale).setPosition(w / 2, top + height / 2);
   }
 
   private layoutArena(): void {
@@ -738,7 +727,7 @@ export class BattleScene extends Phaser.Scene {
     const matW = matRightX - matLeftX;
     const maxMatBottomY = visibleH - 10;
     const matBottomY = Math.min(maxMatBottomY, this.match.areaMatchType ? visibleH * 0.9 : bgTop + bgH * bounds.matBottom);
-    const rawMatTopY = this.match.areaMatchType ? visibleH * 0.62 : bgTop + bgH * bounds.matTop;
+    const rawMatTopY = this.match.areaMatchType ? visibleH * AREA_FLOOR_TOP : bgTop + bgH * bounds.matTop;
     const matTopY = Math.min(matBottomY - 16, rawMatTopY);
     const topRopeScreenY = this.match.areaMatchType ? visibleH * 0.42 : bgTop + bgH * bounds.topRopeY;
     const matH = matBottomY - matTopY;
@@ -2878,6 +2867,7 @@ export class BattleScene extends Phaser.Scene {
     });
     if (!winner) return false;
     this.phase = 'ending';
+    this.firePyro();
     void this.playFinish(winner).then(() => this.conclude(winner));
     return true;
   }
@@ -2913,7 +2903,6 @@ export class BattleScene extends Phaser.Scene {
     } else {
       this.stage.focus({ x: hero.sprite.x, y: hero.sprite.y - h * 0.5, spread: h });
       hero.sprite.setFrame(POSE.OVERHEAD);
-      this.spawnPyroBurst();
     }
     await this.say(hero, banter(kind === 'humiliation' ? 'humiliate' : 'celebrate'), 1700);
     this.stage.focus(null);
@@ -3024,9 +3013,6 @@ export class BattleScene extends Phaser.Scene {
 
   private addCrowdHype(delta: number): void {
     this.crowdHype = Phaser.Math.Clamp(this.crowdHype + delta, 0, 100);
-    if (this.crowdHype >= 100) {
-      this.spawnPyroBurst();
-    }
   }
 
   private flashDamage(sprite: Phaser.GameObjects.Sprite): void {
@@ -3050,22 +3036,25 @@ export class BattleScene extends Phaser.Scene {
     this.time.delayedCall(400, () => emitter.destroy());
   }
 
-  private spawnPyroBurst(): void {
-    const w = this.scale.width;
-    const h = this.scale.height;
-    [w * 0.16, w * 0.84].forEach((px) => {
-      const emitter = this.add.particles(px, h * 0.42, 'px_spark', {
-        speed: { min: 140, max: 320 },
-        angle: { min: 245, max: 295 },
-        scale: { start: 1.3, end: 0 },
+  /** Fountains off the far turnbuckles, to open and close a big match. */
+  private firePyro(): void {
+    const bought = gameState.data.purchasedClosetUpgrades.includes('pyro_walkout');
+    if (this.match.areaMatchType || (this.match.venueId !== 'stadium' && !bought)) return;
+    const { postLeft, postRight, postY } = this.stage.ring;
+    [postLeft, postRight].forEach((x) => {
+      const emitter = this.add.particles(x, postY, 'px_spark', {
+        speed: { min: 180, max: 360 },
+        angle: { min: 258, max: 282 },
+        gravityY: 420,
+        scale: { start: 0.5, end: 0 },
         tint: [0xffd447, 0xff9f43, 0xffffff],
-        lifespan: 600,
-        quantity: 14,
-        emitting: false,
+        lifespan: 700,
+        frequency: 25,
+        quantity: 3,
+        duration: PYRO_MS,
       });
       emitter.setDepth(4);
-      emitter.explode(14);
-      this.time.delayedCall(700, () => emitter.destroy());
+      this.time.delayedCall(PYRO_MS + 800, () => emitter.destroy());
     });
   }
 
@@ -3173,13 +3162,5 @@ export class BattleScene extends Phaser.Scene {
     this.stage.carryWeapons([...this.players, ...this.rivals]);
     this.trackShadows();
     this.trackTurnArrow();
-
-    if (this.match.venueId === 'stadium') {
-      this.pyroTimer += dt;
-      if (this.pyroTimer >= 3.2) {
-        this.pyroTimer = 0;
-        this.spawnPyroBurst();
-      }
-    }
   }
 }
