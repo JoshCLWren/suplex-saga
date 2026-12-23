@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated December 23, 2026, at version 0.14.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 23, 2026, at version 0.14.1. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 ## Where things stand
@@ -17,6 +17,10 @@ a T-shirt and jeans. `appearance.outfit` picks painted sheets `*_fan` / `*_cop` 
 drawn when a cop is seen from behind (checklist 90).
 
 **Women (owner ruling, December 23):** see section 2 of `game-design.md`; checklist 88, 89.
+
+**December 23 playtest (checklist 91-111):** 0.14.1 fixed the jail loop (94, 111 and the wrong spot after a lost
+fight). Do the rest of that list before the older items below. The owner is saving screenshots to `~/Downloads`
+showing the boot outline, masks, weapons not held and draw order.
 
 ## Do next, in this order
 
