@@ -258,7 +258,7 @@ describe('Suplex Saga â€” Persistent Wrestling World Verification (Scenarios 1â€
     expect(gameState.data.titles.singles).toBe(true);
 
     // Troy betrays player and forms a rival stable -> Singles belt MUST follow Troy!
-    const dc = gameState.createDoubleCrossMatch(holderId);
+    const dc = gameState.createDoubleCrossMatch(holderId)!;
     gameState.applyMatchDefeat(dc);
 
     expect(gameState.data.titles.singles).toBe(false);
