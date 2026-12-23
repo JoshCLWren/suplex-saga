@@ -4,7 +4,7 @@ import { POSE } from '../systems/paperDoll';
 export interface Brawler {
   uid: string;
   sprite?: Phaser.GameObjects.Sprite;
-  shadow?: Phaser.GameObjects.Ellipse;
+  shadow?: Phaser.GameObjects.Image;
   visibleHeight: number;
   homeX: number;
   homeY: number;
