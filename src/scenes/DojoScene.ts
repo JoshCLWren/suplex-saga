@@ -1,15 +1,17 @@
 import Phaser from 'phaser';
+import { banter } from '../data/banter';
 import { ALL_WRESTLER_LIST, GROUND_WEAPONS, WEAPON_CATALOG, WRESTLER_TEMPLATES } from '../data/roster';
 import { sound } from '../systems/audio';
+import { BRAWL, npcBlowDamage, recordBlow } from '../systems/brawl';
 import { ensureWrestlerTexture, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
 import { gameState } from '../systems/gameState';
 import { POSE } from '../systems/paperDoll';
 import {
   getRelationshipReadonly,
-  recordConflict,
   recordOverworldAssist,
 } from '../systems/relationships';
 import { evaluateNpcDecision } from '../systems/worldSimulation';
+import { makeBalloon } from '../ui/balloon';
 import type { InfightingEvent, OverworldPostFightData, OverworldRoomId } from '../types';
 
 export interface DojoInteractable {
@@ -51,6 +53,9 @@ interface RovingWrestlerEntity {
   heldWeaponId: string | null;
   attackCooldown: number;
   stunTimer: number;
+  bracedFor: number; // seconds left in which a hit cannot stagger him again
+  swingFor: number; // seconds his punch stays on screen
+  owes: number; // blows a stablemate still means to give back to you
   knockedOut: boolean;
   targetX: number;
   targetY: number;
@@ -84,6 +89,8 @@ export class DojoScene extends Phaser.Scene {
   private playerBaseScale = 0.86 * WRESTLER_SPRITE_UNIT;
   private playerHp = 135;
   private playerMaxHp = 135;
+  private playerDownFor = 0;
+  private balloon?: Phaser.GameObjects.Container;
   private playerAttackCooldown = 0;
   private playerAttackAnimTimer = 0;
   private currentRoom: OverworldRoomId = 'dojo';
@@ -155,6 +162,8 @@ export class DojoScene extends Phaser.Scene {
     this.overworldFluxTimer = 0;
     this.playerAttackCooldown = 0;
     this.playerAttackAnimTimer = 0;
+    this.playerDownFor = 0;
+    this.balloon = undefined;
     const lead = gameState.getLeadWrestler();
     this.playerMaxHp = lead.maxHp;
     this.playerHp = lead.maxHp;
@@ -323,6 +332,8 @@ export class DojoScene extends Phaser.Scene {
   }
 
   private clearRoomVisuals(): void {
+    this.balloon?.destroy();
+    this.balloon = undefined;
     this.roomLayer.removeAll(true);
     this.beltSprite = null;
     this.interactables = [];
@@ -1068,11 +1079,51 @@ export class DojoScene extends Phaser.Scene {
     });
   }
 
+  /** A speech balloon over somebody on the map. */
+  private say(who: Phaser.GameObjects.Sprite, words: string, ms = 1300): void {
+    this.balloon?.destroy();
+    const cam = this.cameras.main;
+    const made = makeBalloon(this, words, cam.zoom, (w, h) => {
+      const half = w / 2 / cam.zoom + 4;
+      const view = cam.worldView;
+      const x = Phaser.Math.Clamp(who.x, view.left + half, Math.max(view.left + half, view.right - half));
+      return { x, y: who.y - 104 - h / 2 / cam.zoom, tail: (who.x - x) * cam.zoom };
+    }).setDepth(980);
+    this.balloon = made;
+    this.time.delayedCall(ms, () => {
+      if (this.balloon === made) this.balloon = undefined;
+      made.destroy();
+    });
+  }
+
+  /** You lost the brawl: you go down where you stood, he robs you and says so, and then you get up. */
+  private knockOutPlayer(by: RovingWrestlerEntity): void {
+    const lost = Math.min(gameState.data.cash, BRAWL.robbed);
+    gameState.data.cash -= lost;
+    this.playerHp = Math.round(this.playerMaxHp * BRAWL.wakeHealth);
+    this.playerDownFor = BRAWL.floorSeconds;
+    this.moveTarget = null;
+    this.targetWrestlerId = null;
+    this.player.setFrame(POSE.FLAT);
+    by.sprite.setFrame(POSE.TAUNT);
+    sound.playSfx('sfx_slam');
+    // The fight is over for everybody
+    for (const r of this.rovingWrestlers) {
+      r.hostileTo = null;
+      r.owes = 0;
+    }
+    const name = WRESTLER_TEMPLATES[by.wrestlerId]?.name ?? 'He';
+    this.say(by.sprite, banter('standover'), BRAWL.floorSeconds * 1000);
+    if (lost > 0) this.showOverworldFloat(this.player.x, this.player.y - 40, `-$${lost}`, '#ff4757');
+    this.game.events.emit('dojo-news', `${name} knocked you out${lost > 0 ? ` and took $${lost}` : ''}!`);
+    this.game.events.emit('dojo-hud-refresh');
+  }
+
   /**
    * Direct Overworld Combat: Punch (J), Kick (K), or Wield/Swing Weapon (L)!
    */
   performOverworldAttack(mode: 'punch' | 'kick' | 'weapon'): void {
-    if (this.modalOpen || gameState.screen !== 'playing' || !this.player) return;
+    if (this.modalOpen || gameState.screen !== 'playing' || !this.player || this.playerDownFor > 0) return;
     if (this.playerAttackCooldown > 0) return;
 
     // If pressing Weapon (L) near a ground weapon while unarmed, pick it up!
@@ -1093,7 +1144,7 @@ export class DojoScene extends Phaser.Scene {
 
     this.playerAttackCooldown = mode === 'kick' ? 0.42 : mode === 'weapon' ? 0.5 : 0.3;
     this.playerAttackAnimTimer = 0.22;
-    this.player.setFrame(mode === 'weapon' ? 4 : 3);
+    this.player.setFrame(mode === 'weapon' ? POSE.OVERHEAD : mode === 'kick' ? POSE.KICK : POSE.STRIKE);
 
     const dir = this.player.flipX ? -1 : 1;
     const reach = mode === 'weapon' ? 105 : mode === 'kick' ? 92 : 78;
@@ -1105,12 +1156,12 @@ export class DojoScene extends Phaser.Scene {
     for (const r of this.rovingWrestlers) {
       if (r.isJailed || r.knockedOut) continue;
       const d = Phaser.Math.Distance.Between(this.player.x, this.player.y, r.sprite.x, r.sprite.y);
-      if (d <= reach && d < bestDist) {
-        // Prefer hostile or non-ally targets first
-        if (!bestTarget || (bestTarget.isAlly && !r.isAlly) || d < bestDist) {
-          bestTarget = r;
-          bestDist = d;
-        }
+      if (d > reach) continue;
+      // Your own men are only hit when nobody else is in reach
+      const better = !bestTarget || (bestTarget.isAlly && !r.isAlly) || (Boolean(bestTarget.isAlly) === Boolean(r.isAlly) && d < bestDist);
+      if (better) {
+        bestTarget = r;
+        bestDist = d;
       }
     }
 
@@ -1143,25 +1194,20 @@ export class DojoScene extends Phaser.Scene {
       this.game.events.emit('dojo-hud-refresh');
     }
 
-    // Unprovoked attack carries a Heel morality shift!
-    if (!bestTarget.hostileTo) {
+    const wasUnprovoked = !bestTarget.hostileTo;
+    if (wasUnprovoked) {
       gameState.adjustMorality(mode === 'weapon' ? -6 : -4);
       this.game.events.emit('dojo-hud-refresh');
     }
 
-    // If hitting own stablemate, loyalty drops and they can turn on you!
     if (bestTarget.isAlly) {
-      const allyState = gameState.getWrestler(bestTarget.wrestlerId);
-      if (allyState) {
-        allyState.loyalty = Math.max(0, allyState.loyalty - 15);
-      }
+      if (wasUnprovoked) bestTarget.owes = BRAWL.stablemateGetsBack;
       gameState.adjustMorality(-8, `Struck your own stablemate ${WRESTLER_TEMPLATES[bestTarget.wrestlerId]?.name ?? ''}!`);
     }
 
     this.applyOverworldDamageToEntity(bestTarget, dmg, label, color, this.player.x, 'player');
 
     // Roaming stablemates evaluate their morality before joining an unprovoked attack!
-    const wasUnprovoked = !bestTarget.hostileTo;
     if (!bestTarget.isAlly && !bestTarget.knockedOut) {
       const leadId = gameState.data.rosterIds[0];
       for (const ally of this.rovingWrestlers) {
@@ -1207,7 +1253,13 @@ export class DojoScene extends Phaser.Scene {
     attackerId: string
   ): void {
     target.hp = Math.max(0, target.hp - dmg);
-    target.stunTimer = 0.28;
+    const braced = target.bracedFor > 0;
+    if (braced) target.attackCooldown = Math.min(target.attackCooldown, BRAWL.counterSeconds);
+    else {
+      target.stunTimer = BRAWL.staggerSeconds;
+      target.bracedFor = BRAWL.staggerSeconds + BRAWL.bracedSeconds;
+    }
+    const wasCalm = target.hostileTo !== attackerId;
     target.hostileTo = attackerId;
 
     // Persist real overworld fight consequences onto authoritative WrestlerState & relationships!
@@ -1217,7 +1269,9 @@ export class DojoScene extends Phaser.Scene {
     }
     const realAttackerId = attackerId === 'player' ? gameState.data.rosterIds[0] : attackerId;
     if (realAttackerId && realAttackerId !== target.wrestlerId) {
-      recordConflict(gameState.data, realAttackerId, target.wrestlerId, 6, `Overworld brawl (${this.currentRoom})`);
+      const blow = recordBlow(gameState.data, realAttackerId, target.wrestlerId, this.currentRoom);
+      if (wasCalm && target.hp > 0) this.say(target.sprite, banter(blow.sameStable ? 'stablemate' : 'fightback'));
+      if (blow.sameStable) this.showOverworldFloat(target.sprite.x, target.sprite.y - 70, 'LOYALTY DOWN', '#ff8a47');
     }
 
     // Stablemates defend attacked teammates too!
@@ -1234,8 +1288,9 @@ export class DojoScene extends Phaser.Scene {
     this.cameras.main.shake(dmg >= 35 ? 160 : 90, dmg >= 35 ? 0.01 : 0.005);
 
     const knockDir = target.sprite.x >= attackerX ? 1 : -1;
-    const nextX = Phaser.Math.Clamp(target.sprite.x + knockDir * (dmg >= 35 ? 30 : 16), 62, WORLD_W - 62);
-    target.sprite.setPosition(nextX, target.sprite.y).setFrame(5);
+    const nextX = Phaser.Math.Clamp(target.sprite.x + knockDir * (braced ? 0 : dmg >= 35 ? 30 : 16), 62, WORLD_W - 62);
+    target.sprite.setPosition(nextX, target.sprite.y);
+    if (target.swingFor <= 0) target.sprite.setFrame(POSE.HURT);
     target.shadow.setPosition(nextX, target.sprite.y - 4);
     target.label.setPosition(nextX, target.sprite.y - 124);
     target.sprite.setTint(0xff8a8a);
@@ -1562,6 +1617,9 @@ export class DojoScene extends Phaser.Scene {
         heldWeaponId: gameState.getWrestler(entry.wrestlerId)?.equippedWeaponId ?? null,
         attackCooldown: 0.4,
         stunTimer: 0,
+        bracedFor: 0,
+        swingFor: 0,
+        owes: 0,
         knockedOut: false,
         targetX: entry.fixedPos ? pos.x : wp.x,
         targetY: entry.fixedPos ? pos.y : wp.y,
@@ -1877,6 +1935,13 @@ export class DojoScene extends Phaser.Scene {
       this.playerAttackAnimTimer = Math.max(0, this.playerAttackAnimTimer - dt);
     }
 
+    if (this.playerDownFor > 0) {
+      this.playerDownFor -= dt;
+      this.player.setFrame(POSE.FLAT);
+      if (this.playerDownFor <= 0) this.player.setFrame(POSE.IDLE);
+      return;
+    }
+
     // Slow out-of-combat player HP regen
     const anyHostileToPlayer = this.rovingWrestlers.some((r) => !r.knockedOut && r.hostileTo === 'player');
     if (!anyHostileToPlayer && this.playerHp < this.playerMaxHp) {
@@ -1938,6 +2003,8 @@ export class DojoScene extends Phaser.Scene {
       }
 
       if (r.attackCooldown > 0) r.attackCooldown = Math.max(0, r.attackCooldown - dt);
+      r.bracedFor = Math.max(0, r.bracedFor - dt);
+      r.swingFor = Math.max(0, r.swingFor - dt);
       if (r.stunTimer > 0) {
         r.stunTimer = Math.max(0, r.stunTimer - dt);
         this.updateEntityHpBar(r);
@@ -2004,9 +2071,14 @@ export class DojoScene extends Phaser.Scene {
         const dPlayer = Phaser.Math.Distance.Between(r.sprite.x, r.sprite.y, this.player.x, this.player.y);
         if (dPlayer <= 66 && r.attackCooldown <= 0) {
           r.attackCooldown = 1.15;
-          r.sprite.setFrame(3);
           const wpn = r.heldWeaponId ? WEAPON_CATALOG[r.heldWeaponId] : null;
-          const dmg = wpn ? 16 + wpn.brutality * 2 : 12;
+          r.swingFor = BRAWL.swingSeconds;
+          r.sprite.setFrame(wpn ? POSE.OVERHEAD : POSE.STRIKE).setFlipX(this.player.x < r.sprite.x);
+          const dmg = npcBlowDamage(gameState.getWrestler(r.wrestlerId)?.strike ?? 20, wpn?.brutality);
+          if (this.playerAttackAnimTimer <= 0) {
+            this.playerAttackAnimTimer = BRAWL.swingSeconds;
+            this.player.setFrame(POSE.HURT);
+          }
           if (wpn) {
             r.heldWeaponId = null;
             gameState.setWrestlerEquippedWeapon(r.wrestlerId, null);
@@ -2019,27 +2091,27 @@ export class DojoScene extends Phaser.Scene {
 
           // Allies jump in to protect the player!
           for (const ally of this.rovingWrestlers) {
-            if (ally.isAlly && !ally.knockedOut && !ally.hostileTo) {
+            if (!r.isAlly && ally.isAlly && !ally.knockedOut && !ally.hostileTo) {
               ally.hostileTo = r.wrestlerId;
             }
           }
 
           if (this.playerHp <= 0) {
-            // Player KO'd in overworld -> recover at Dojo with minor cash loss
-            const lost = Math.min(gameState.data.cash, 25);
-            gameState.data.cash = Math.max(0, gameState.data.cash - lost);
-            this.playerHp = this.playerMaxHp;
-            r.hostileTo = null;
-            this.game.events.emit('dojo-news', `KNOCKED OUT IN BRAWL! Recovered at the Dojo (-$${lost}).`);
-            this.switchRoom('dojo');
+            this.knockOutPlayer(r);
             return;
+          }
+          if (r.isAlly && --r.owes <= 0) {
+            r.owes = 0;
+            r.hostileTo = null;
+            this.say(r.sprite, banter('even'));
           }
         }
       } else if (combatTargetEntity) {
         const dFoe = Phaser.Math.Distance.Between(r.sprite.x, r.sprite.y, combatTargetEntity.sprite.x, combatTargetEntity.sprite.y);
         if (dFoe <= 64 && r.attackCooldown <= 0) {
           r.attackCooldown = 1.05;
-          r.sprite.setFrame(3);
+          r.swingFor = BRAWL.swingSeconds;
+          r.sprite.setFrame(POSE.STRIKE).setFlipX(combatTargetEntity.sprite.x < r.sprite.x);
           const wpn = r.heldWeaponId ? WEAPON_CATALOG[r.heldWeaponId] : null;
           const dmg = wpn ? 22 + wpn.brutality * 3 : r.isAlly ? 16 : 12;
           if (wpn) {
@@ -2065,6 +2137,8 @@ export class DojoScene extends Phaser.Scene {
       if (!r.isAlly && !r.hostileTo && r.pauseTimer > 0) {
         r.pauseTimer -= dt;
         r.sprite.setFrame(0);
+      } else if (r.swingFor > 0) {
+        // Hold the punch long enough to see it
       } else if (dist > (r.isAlly && !r.hostileTo ? 22 : r.hostileTo ? 54 : 10)) {
         const nx = dx / dist;
         const ny = dy / dist;

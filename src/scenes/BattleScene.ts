@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { makeBalloon } from '../ui/balloon';
 import {
   alternateTurns,
   climbChance,
@@ -1091,25 +1092,17 @@ export class BattleScene extends Phaser.Scene {
   private async say(u: { sprite?: Phaser.GameObjects.Sprite; visibleHeight: number }, words: string, ms = 1100): Promise<void> {
     if (!u.sprite?.active || !u.sprite.visible) return;
     this.balloon?.destroy();
-    const text = this.add
-      .text(0, 0, words, { fontFamily: 'ChakraPetch, sans-serif', fontSize: '17px', fontStyle: 'bold', color: '#12162a', align: 'center', wordWrap: { width: 190 } })
-      .setOrigin(0.5);
-    const w = text.width + 22;
-    const h = text.height + 14;
     const zoom = this.stage.zoom;
     const cam = this.cameras.main;
+    const { x: sx, y: sy } = u.sprite;
     const lying = Math.abs(u.sprite.angle) > 45 || [POSE.FLAT, POSE.COVER].includes(Number(u.sprite.frame.name) as never);
-    const headY = u.sprite.y - u.visibleHeight * (lying ? 0.4 : 1.04);
-    const half = w / 2 / zoom + 4;
-    const x = Phaser.Math.Clamp(u.sprite.x, cam.worldView.left + half, Math.max(cam.worldView.left + half, cam.worldView.right - half));
-    const y = Math.max(headY - (h / 2 + 12) / zoom, cam.worldView.top + (this.lastTopHudSafeY + h / 2) / zoom);
-    const tail = Phaser.Math.Clamp((u.sprite.x - x) * zoom, -w / 2 + 16, w / 2 - 16);
-    const box = this.add.graphics();
-    box.fillStyle(0xffffff, 1).lineStyle(3, 0x12162a, 1);
-    box.fillRoundedRect(-w / 2, -h / 2, w, h, 9).strokeRoundedRect(-w / 2, -h / 2, w, h, 9);
-    box.fillTriangle(tail - 8, h / 2 - 2, tail + 8, h / 2 - 2, tail, h / 2 + 11);
-    box.lineBetween(tail - 8, h / 2, tail, h / 2 + 11).lineBetween(tail + 8, h / 2, tail, h / 2 + 11);
-    const made = this.add.container(x, y, [box, text]).setScale(1 / zoom).setDepth(1700);
+    const headY = sy - u.visibleHeight * (lying ? 0.4 : 1.04);
+    const made = makeBalloon(this, words, zoom, (w, h) => {
+      const half = w / 2 / zoom + 4;
+      const x = Phaser.Math.Clamp(sx, cam.worldView.left + half, Math.max(cam.worldView.left + half, cam.worldView.right - half));
+      const y = Math.max(headY - (h / 2 + 12) / zoom, cam.worldView.top + (this.lastTopHudSafeY + h / 2) / zoom);
+      return { x, y, tail: (sx - x) * zoom };
+    }).setDepth(1700);
     this.balloon = made;
     await this.wait(ms);
     if (this.balloon === made) this.balloon = undefined;

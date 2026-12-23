@@ -1,6 +1,7 @@
 /** Short things wrestlers shout in the ring. Shown in speech balloons between moves. */
 export type BanterEvent =
-  | 'bighit' | 'hit' | 'dodge' | 'reversal' | 'kickout' | 'tag' | 'taunt' | 'weapon' | 'down' | 'save' | 'humiliate' | 'celebrate' | 'drink' | 'low';
+  | 'bighit' | 'hit' | 'dodge' | 'reversal' | 'kickout' | 'tag' | 'taunt' | 'weapon' | 'down' | 'save' | 'humiliate' | 'celebrate' | 'drink' | 'low'
+  | 'fightback' | 'stablemate' | 'even' | 'standover';
 
 const LINES: Record<BanterEvent, readonly string[]> = {
   bighit: ['Stay down!', 'Feel that?!', 'Goodnight!', 'That one had your name on it!', 'Who wants some more?'],
@@ -16,6 +17,10 @@ const LINES: Record<BanterEvent, readonly string[]> = {
   humiliate: ['Kiss the boot!', 'Somebody sweep him up!', 'Tell your friends about me!'],
   celebrate: ['This one is for you!', 'Great fight. Respect.', 'We did it!'],
   drink: ['Glug glug... ahh!', 'That hits the spot!'],
+  fightback: ['You want some?!', 'Big mistake!', 'Come here!', 'My turn!'],
+  stablemate: ['Hey! I am on your side!', 'What was that for?!', 'Watch it, partner!'],
+  even: ['Now we are even.', 'Do not do that again.'],
+  standover: ['Stay down!', 'Thanks for the cash!', 'Pick on somebody your own size!'],
   low: ['Ref! Ref, did you see that?!', 'Oooof...'],
 };
 
