@@ -1,0 +1,401 @@
+import type Phaser from 'phaser';
+import { POSE_NAMES, sampleMove, type BodyPose, type MoveKey, type MoveSpec, type RingAnchors } from '../data/moves';
+import { WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
+import { heldWeapon, WEAPON_CELL, WEAPON_GRIP, weaponLook, weaponScale } from '../systems/weaponArt';
+import type { CombatUnit } from './BattleScene';
+
+/** Painted referee, one 384px cell per pose. */
+export const REF = { STAND: 0, WALK: 1, CROUCH: 2, HAND_UP: 3, SLAP: 4, POINT: 5, WAVE: 6, RAISE: 7 } as const;
+const REF_FEET = 362 / 384;
+const REF_STANDING_PX = 299;
+const FEET_ORIGIN = 220 / 224;
+const FRAME_OF = Object.fromEntries(POSE_NAMES.map((p, i) => [p, i])) as Record<BodyPose['p'], number>;
+
+export interface RingGeometry {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+  postLeft: number;
+  postRight: number;
+  postY: number;
+}
+
+export type Outcome = 'land' | 'dodge' | 'block';
+
+export interface PlayOptions {
+  attacker: CombatUnit;
+  target: CombatUnit;
+  move: MoveSpec;
+  outcome: Outcome;
+  weapon?: string;
+  onImpact: (kind: 'hit' | 'slam', first: boolean, x: number, y: number) => void;
+  onWhiff?: () => void;
+}
+
+interface Playing extends PlayOptions {
+  dir: 1 | -1;
+  unit: number;
+  ring: RingAnchors;
+  /** Opponent's starting spot: where it is, and where it slides to so the whole move fits in the ring. */
+  fromX: number;
+  toX: number;
+  floorFrom: number;
+  floorTo: number;
+  walk: number;
+  walkMs: number;
+  a0: { x: number; y: number; r: number };
+  d0: { x: number; y: number; r: number };
+  ms: number;
+  freeze: number;
+  contact: number;
+  end: number;
+  lastKey: number;
+  impacts: number;
+  whiffed: boolean;
+  resolve: () => void;
+}
+
+const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
+const smooth = (t: number) => t * t * (3 - 2 * t);
+
+/**
+ * Everything that performs in the ring: plays move data on two wrestlers, puts weapons in hands, runs the
+ * referee, and moves the camera. The whole ring is in view until something happens.
+ */
+export class MoveStage {
+  ring: RingGeometry = { left: 0, right: 1, top: 0, bottom: 1, postLeft: 0, postRight: 1, postY: 0 };
+  /** The part of the screen between the health bars and the menu. */
+  view = { top: 0, bottom: 1, width: 1 };
+  private now: Playing | null = null;
+  private cam = { z: 1, x: 0, y: 0 };
+  private camGoal: { x: number; y: number; z: number } | null = null;
+  private referee: Phaser.GameObjects.Sprite;
+  private refUnit = 80;
+  private weapons = new Map<string, Phaser.GameObjects.Sprite>();
+
+  constructor(private scene: Phaser.Scene) {
+    this.referee = scene.add.sprite(0, 0, 'referee', REF.STAND).setOrigin(0.5, REF_FEET).setDepth(22);
+  }
+
+  get zoom(): number {
+    return this.cam.z;
+  }
+
+  get playing(): boolean {
+    return this.now !== null;
+  }
+
+  // --- Moves ---
+
+  play(o: PlayOptions): Promise<void> {
+    const dir = o.attacker.team === 'player' ? 1 : -1;
+    const unit = (o.attacker.visibleHeight + o.target.visibleHeight) / 2;
+    const atk = o.attacker.sprite;
+    const tgt = o.target.sprite;
+    const keys = o.move.keys;
+    if (!atk || !tgt || keys.length === 0) return Promise.resolve();
+    const g = this.ring;
+    const nearPost = dir > 0 ? g.postLeft : g.postRight;
+    const farPost = dir > 0 ? g.postRight : g.postLeft;
+    const upTop = o.move.group === 'toprope';
+    const floorFrom = o.target.homeY;
+    // A man on the top rope is fought in his corner, so the attacker goes back there to meet him
+    const floorTo = upTop ? g.postY + 0.62 * unit : floorFrom;
+    const fromX = upTop ? farPost : this.middle(o.target).x;
+    const toX = upTop ? fromX : this.fitInRing(keys, fromX, dir, unit);
+    const ring: RingAnchors = {
+      nearRope: (((dir > 0 ? g.left : g.right) - toX) * dir) / unit,
+      farRope: ((upTop ? farPost : dir > 0 ? g.right : g.left) - toX) * dir / unit,
+      post: ((nearPost - toX) * dir) / unit,
+      postY: (floorTo - g.postY) / unit,
+    };
+    const contact = keys.find((k) => k.fx === 'hit' || k.fx === 'slam')?.t ?? keys[keys.length - 1].t;
+    const start = sampleMove(keys, 0, ring).a;
+    const a0 = this.middle(o.attacker);
+    const far = Math.hypot(a0.x - (fromX + dir * start.x * unit), a0.y - (floorTo - (start.y + 0.5) * unit));
+    return new Promise((resolve) => {
+      this.now = {
+        ...o, dir, unit, ring, fromX, toX, floorFrom, floorTo, contact, resolve,
+        walk: 0,
+        walkMs: far < unit * 0.12 ? 1 : clamp((far / unit) * 190, 90, 420),
+        a0,
+        d0: this.middle(o.target),
+        ms: 0,
+        freeze: 0,
+        end: o.outcome === 'block' ? contact + 300 : keys[keys.length - 1].t,
+        lastKey: 0,
+        impacts: 0,
+        whiffed: false,
+      };
+      atk.setVisible(true);
+      tgt.setVisible(true);
+    });
+  }
+
+  private middle(u: CombatUnit): { x: number; y: number; r: number } {
+    const s = u.sprite!;
+    const half = u.visibleHeight / 2;
+    return { x: s.x + Math.sin(s.rotation) * half, y: s.y - Math.cos(s.rotation) * half, r: s.angle };
+  }
+
+  /** Slides the action over when a throw would carry somebody through the ropes. */
+  private fitInRing(keys: MoveKey[], x: number, dir: number, unit: number): number {
+    let lo = 0;
+    let hi = 0;
+    for (const k of keys.slice(1)) {
+      for (const b of [k.a, k.d]) {
+        if (b.at) continue;
+        lo = Math.min(lo, b.x);
+        hi = Math.max(hi, b.x);
+      }
+    }
+    const a = x + dir * lo * unit;
+    const b = x + dir * hi * unit;
+    const pad = 0.42 * unit;
+    const left = Math.min(a, b) - pad;
+    const right = Math.max(a, b) + pad;
+    if (left < this.ring.left) return x + this.ring.left - left;
+    if (right > this.ring.right) return x + this.ring.right - right;
+    return x;
+  }
+
+  private put(u: CombatUnit, x: number, y: number, r: number, frame: number, flip: boolean, depth: number): void {
+    const half = u.visibleHeight / 2;
+    const rad = (r * Math.PI) / 180;
+    u.sprite!
+      .setOrigin(0.5, FEET_ORIGIN)
+      .setScale(u.unitScale * WRESTLER_SPRITE_UNIT)
+      .setFrame(frame)
+      .setFlipX(flip)
+      .setAngle(r)
+      .setPosition(x - Math.sin(rad) * half, y + Math.cos(rad) * half)
+      .setDepth(depth);
+  }
+
+  private pose(m: Playing, u: CombatUnit, b: BodyPose, side: 1 | -1, ox: number, floor: number, depth: number): void {
+    const half = u.visibleHeight / 2;
+    this.put(u, ox + m.dir * b.x * m.unit, floor - b.y * m.unit - half, b.r * m.dir, FRAME_OF[b.p], b.f * side * m.dir < 0, depth);
+    u.groundY = floor;
+  }
+
+  private step(m: Playing, dtMs: number): void {
+    const { attacker, target, dir, unit } = m;
+    const depth = 1200;
+    if (m.walk < m.walkMs) {
+      m.walk = Math.min(m.walkMs, m.walk + dtMs);
+      const t = m.walk / m.walkMs;
+      const f = sampleMove(m.move.keys, 0, m.ring);
+      const floor = m.floorFrom + (m.floorTo - m.floorFrom) * t;
+      const go = (u: CombatUnit, from: Playing['a0'], b: BodyPose, side: 1 | -1, walking: boolean) => {
+        const x = m.fromX + dir * b.x * unit;
+        const y = m.floorTo - b.y * unit - u.visibleHeight / 2;
+        const nx = from.x + (x - from.x) * t;
+        const ny = from.y + (y - from.y) * t;
+        const frame = walking ? (Math.floor(m.walk / 95) % 2 ? 1 : 2) : FRAME_OF[b.p];
+        const flip = walking && Math.abs(x - from.x) > unit * 0.2 ? x < from.x : b.f * side * dir < 0;
+        this.put(u, nx, ny, from.r + (b.r * dir - from.r) * t, frame, flip, side > 0 ? depth + 2 : depth);
+        u.groundY = u === target ? floor : from.y + u.visibleHeight / 2 + (m.floorTo - from.y - u.visibleHeight / 2) * t;
+      };
+      go(target, m.d0, f.d, -1, false);
+      go(attacker, m.a0, f.a, 1, m.walkMs > 80 && f.a.y < 0.2);
+      this.follow();
+      return;
+    }
+    if (m.freeze > 0) {
+      m.freeze -= dtMs;
+      const s = target.sprite!;
+      s.x += (Math.floor(m.freeze / 22) % 2 ? 1 : -1) * unit * 0.02;
+      return;
+    }
+    m.ms = Math.min(m.end, m.ms + dtMs);
+    const f = sampleMove(m.move.keys, m.outcome === 'block' ? Math.min(m.ms, m.contact - 1) : m.ms, m.ring);
+    const ox = m.fromX + (m.toX - m.fromX) * smooth(clamp(m.ms / Math.max(1, m.contact), 0, 1));
+    const floor = m.floorTo;
+    let a = f.a;
+    let d = f.d;
+    let dFloor = floor;
+    if (m.outcome === 'dodge') {
+      const flat = m.move.rules.foe[0] === 'down';
+      const t = smooth(clamp((m.ms - m.contact + 240) / 220, 0, 1));
+      const s = sampleMove(m.move.keys, 0, m.ring).d;
+      d = { ...s, p: flat ? 'onback' : t > 0 && t < 1 ? 'step1' : 'stand', x: s.x + t * (flat ? 0.8 : 0.3), r: 0 };
+      if (!flat) dFloor = floor - t * unit * 0.24;
+      const crash = m.move.group === 'diving' || m.move.group === 'running';
+      if (crash && m.ms > m.contact) {
+        const fall = clamp((m.ms - m.contact) / 220, 0, 1);
+        a = { ...a, p: 'onbelly', y: Math.max(0, a.y * (1 - fall)), r: a.r * (1 - fall), f: 1 };
+      }
+    } else if (m.outcome === 'block' && m.ms >= m.contact) {
+      const t = smooth(clamp((m.ms - m.contact) / 280, 0, 1));
+      a = { ...a, p: 'hurt', x: a.x - 0.5 * t, y: a.y * (1 - t), r: -10 * Math.sin(t * Math.PI) };
+      d = { ...sampleMove(m.move.keys, 0, m.ring).d, r: 0 };
+      if (d.p === 'stand') d.p = t < 0.8 ? 'punch' : 'stand';
+    }
+    const aFront = f.front === 'a';
+    this.pose(m, target, d, -1, ox, dFloor, aFront ? depth : depth + 4);
+    this.pose(m, attacker, a, 1, ox, floor, depth + 2);
+    if (m.weapon) this.hold(attacker, m.weapon, a, f.w, ox, floor, m.dir, unit, depth + 3);
+
+    while (m.lastKey < f.index || (m.outcome === 'block' && !m.whiffed && m.ms >= m.contact)) {
+      if (m.outcome === 'block' && m.ms >= m.contact) {
+        m.whiffed = true;
+        m.onWhiff?.();
+        break;
+      }
+      const key = m.move.keys[++m.lastKey];
+      if (key.fx === 'hit' || key.fx === 'slam') {
+        if (m.outcome === 'dodge') {
+          if (!m.whiffed) m.onWhiff?.();
+          m.whiffed = true;
+          continue;
+        }
+        const ax = ox + dir * a.x * unit;
+        const dx = ox + dir * d.x * unit;
+        const x = key.fx === 'hit' ? dx + (ax - dx) * 0.3 : dx;
+        const y = key.fx === 'hit' ? floor - (d.y + (m.move.rules.foe[0] === 'down' ? 0.2 : 0.7)) * unit : floor;
+        m.freeze = key.fx === 'hit' ? 85 : 110;
+        m.onImpact(key.fx, m.impacts === 0, x, y);
+        m.impacts += 1;
+      }
+    }
+    this.follow();
+    if (m.ms >= m.end) {
+      this.now = null;
+      m.resolve();
+    }
+  }
+
+  // --- Weapons ---
+
+  private weaponSprite(u: CombatUnit): Phaser.GameObjects.Sprite {
+    let s = this.weapons.get(u.uid);
+    if (!s) {
+      s = this.scene.add.sprite(0, 0, 'weapons', 0).setOrigin(WEAPON_GRIP.x / WEAPON_CELL, WEAPON_GRIP.y / WEAPON_CELL);
+      this.weapons.set(u.uid, s);
+    }
+    return s;
+  }
+
+  private hold(u: CombatUnit, name: string, b: BodyPose, w: number, ox: number, floor: number, dir: number, unit: number, depth: number): void {
+    const at = heldWeapon(b, w, 1);
+    const s = weaponScale(name, unit);
+    this.weaponSprite(u)
+      .setVisible(true)
+      .setFrame(weaponLook(name).cell)
+      .setPosition(ox + dir * at.x * unit, floor - at.y * unit)
+      .setScale(at.flip !== dir < 0 ? -s : s, s)
+      .setAngle(at.angle * dir)
+      .setDepth(depth);
+  }
+
+  /** Between moves a man keeps hold of the weapon he last swung. */
+  carryWeapons(units: CombatUnit[]): void {
+    for (const u of units) {
+      const s = u.sprite;
+      const busy = this.now?.attacker === u && this.now.walk >= this.now.walkMs;
+      if (busy && this.now?.weapon) continue;
+      const p = POSE_NAMES[Number(s?.frame.name)] ?? 'stand';
+      // Only on his feet with his hands free: nobody applies a hold with a trash can under his arm
+      const handsFree = !busy && (p === 'stand' || p === 'step1' || p === 'step2');
+      if (!u.holding || !s?.visible || !handsFree || u.stance === 'down' || u.ko) {
+        this.weapons.get(u.uid)?.setVisible(false);
+        continue;
+      }
+      const dir = s.flipX ? -1 : 1;
+      this.hold(u, u.holding, { p, x: 0, y: 0, r: 0, f: 1 }, -60, s.x, s.y, dir, u.visibleHeight, s.depth + 1);
+    }
+  }
+
+  // --- Referee ---
+
+  layoutReferee(unit: number): void {
+    this.refUnit = unit;
+    this.referee.setScale((unit * 0.97) / REF_STANDING_PX);
+    if (!this.now && !this.camGoal) this.refereeHome(0);
+  }
+
+  refereeHome(ms = 320): void {
+    const g = this.ring;
+    this.refereeTo((g.left + g.right) / 2, g.top + (g.bottom - g.top) * 0.06, REF.STAND, ms);
+  }
+
+  refereeTo(x: number, y: number, frame: number, ms = 320, faceLeft = false): Promise<void> {
+    const r = this.referee;
+    this.scene.tweens.killTweensOf(r);
+    r.setDepth(25 + Math.round(y));
+    if (ms <= 0) {
+      r.setPosition(x, y).setFrame(frame).setFlipX(faceLeft);
+      return Promise.resolve();
+    }
+    r.setFrame(REF.WALK).setFlipX(x < r.x);
+    return new Promise((resolve) => {
+      this.scene.tweens.add({
+        targets: r,
+        x,
+        y,
+        duration: ms,
+        onComplete: () => {
+          r.setFrame(frame).setFlipX(faceLeft);
+          resolve();
+        },
+      });
+    });
+  }
+
+  refereeShows(frame: number, faceLeft?: boolean, depth?: number): void {
+    this.referee.setFrame(frame);
+    if (faceLeft !== undefined) this.referee.setFlipX(faceLeft);
+    if (depth !== undefined) this.referee.setDepth(depth);
+  }
+
+  get refereeX(): number {
+    return this.referee.x;
+  }
+
+  // --- Camera ---
+
+  /** Pushes in on a spot, or on nothing to show the whole ring again. */
+  focus(at: { x: number; y: number; spread?: number } | null): void {
+    if (!at) {
+      this.camGoal = null;
+      return;
+    }
+    const { top, bottom, width } = this.view;
+    const close = clamp((0.56 * (bottom - top)) / this.refUnit, 1.1, 2.3);
+    const wide = (width * 0.94) / Math.max(1, (at.spread ?? 0) + this.refUnit * 2);
+    this.camGoal = { x: at.x, y: at.y, z: clamp(wide, 1, close) };
+  }
+
+  private follow(): void {
+    const m = this.now;
+    if (!m) return;
+    const a = this.middle(m.attacker);
+    const d = this.middle(m.target);
+    this.focus({ x: (a.x + d.x) / 2, y: (a.y + d.y) / 2, spread: Math.abs(a.x - d.x) });
+  }
+
+  private moveCamera(dtMs: number): void {
+    const { top, bottom, width } = this.view;
+    const sx = width / 2;
+    const sy = (top + bottom) / 2;
+    const goal = this.camGoal ?? { x: sx, y: sy, z: 1 };
+    const k = 1 - Math.exp(-dtMs / (this.camGoal ? 150 : 210));
+    const c = this.cam;
+    c.z += (goal.z - c.z) * k;
+    c.x += (goal.x - c.x) * k;
+    c.y += (goal.y - c.y) * k;
+    if (!this.camGoal && c.z < 1.004) Object.assign(c, { z: 1, x: sx, y: sy });
+    const x = clamp(c.x, width / 2 / c.z, width - width / 2 / c.z);
+    const y = Math.min(c.y, bottom - (bottom - sy) / c.z);
+    const main = this.scene.cameras.main;
+    main.setZoom(c.z);
+    main.setScroll(x - main.width / 2 - (sx - main.width / 2) / c.z, y - main.height / 2 - (sy - main.height / 2) / c.z);
+  }
+
+  update(deltaMs: number): void {
+    const dt = Math.min(deltaMs, 50);
+    if (this.now) this.step(this.now, dt);
+    this.moveCamera(dt);
+  }
+}

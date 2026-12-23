@@ -1,4 +1,4 @@
-import type { LaunchKind, MatchDef } from '../types';
+import type { MatchDef } from '../types';
 
 /**
  * How matches are won, as ruled on December 22, 2026 (game-design.md, section 5).
@@ -78,17 +78,18 @@ export function getMatchWinner(state: {
   return null;
 }
 
-export function pinChance(c: Condition, opts: { everyoneTired?: boolean; feetOnRopes?: boolean } = {}): number {
+export function pinChance(c: Condition, opts: { everyoneTired?: boolean; feetOnRopes?: boolean; rolledUp?: boolean } = {}): number {
   if (c.down) return opts.feetOnRopes ? 0.98 : 0.94;
   const base = 0.04 + (1 - c.hpRatio) * 0.42 + (1 - c.staRatio) * 0.24;
-  return clamp(base + (opts.everyoneTired ? 0.22 : 0) + (opts.feetOnRopes ? 0.3 : 0), 0.08, 0.92);
+  return clamp(base + (opts.everyoneTired ? 0.22 : 0) + (opts.feetOnRopes ? 0.3 : 0) + (opts.rolledUp ? 0.1 : 0), 0.08, 0.92);
 }
 
-export function tapOutChance(c: Condition, opts: { perfect?: boolean; specialist?: boolean } = {}): number {
+export function tapOutChance(c: Condition, opts: { specialist?: boolean } = {}): number {
   if (c.down) return 0.92;
-  const worn = (1 - c.hpRatio) * 0.6 + (1 - c.staRatio) * 0.25 - 0.18;
-  if (worn <= 0) return 0;
-  return clamp((worn + (opts.perfect ? 0.08 : 0)) * (opts.specialist ? 1.3 : 1), 0, 0.85);
+  // Nobody quits while he still has plenty of health; a hold has to be earned first
+  if (c.hpRatio > 0.42) return 0;
+  const worn = 0.06 + (0.42 - c.hpRatio) * 1.45 + (1 - c.staRatio) * 0.15;
+  return clamp(worn * (opts.specialist ? 1.3 : 1), 0, 0.85);
 }
 
 export function ropeBreakChance(match: RuleFlags, c: Condition): number {
@@ -114,22 +115,18 @@ export function pullDownChance(puller: Condition): number {
 /** Only heels cheat, and only where the referee would care. */
 export function rivalCheatChance(match: RuleFlags, styles: readonly string[]): number {
   if (isNoDqMatch(match) || match.isGauntlet) return 0;
-  return styles.includes('Dirty Heel') ? 0.16 : 0;
+  return styles.includes('Dirty Heel') ? 0.1 : 0;
 }
 
-export const RIVAL_CAUGHT_CHANCE = 0.3;
+export const RIVAL_CAUGHT_CHANCE = 0.22;
 
 // --- Difficulty ---
 
-export type Quality = 'perfect' | 'good' | 'miss';
-
 /** Rivals start gentle and sharpen with every match the player wins. */
-export function rivalEdge(wins: number): { damage: number; hp: number; perfect: number; miss: number } {
+export function rivalEdge(wins: number): { damage: number; hp: number } {
   return {
-    damage: clamp(1.22 + wins * 0.03, 1.22, 1.6),
-    hp: clamp(1.16 + wins * 0.03, 1.16, 1.5),
-    perfect: clamp(0.18 + wins * 0.03, 0.18, 0.5),
-    miss: clamp(0.22 - wins * 0.015, 0.08, 0.22),
+    damage: clamp(1.02 + wins * 0.035, 1.02, 1.55),
+    hp: clamp(1.04 + wins * 0.03, 1.04, 1.5),
   };
 }
 
@@ -143,34 +140,10 @@ export function softenHit(dmg: number, maxHp: number, cap = 0.27): number {
   return Math.round(maxHp * Math.min(cap, 0.12 + (ratio - 0.12) * 0.2));
 }
 
-/** Diving and running attacks are a gamble, so they are allowed to hurt more. */
-export const LAUNCH_HIT_CAP: Record<LaunchKind, number> = { ropes: 0.3, top_rope: 0.4 };
-
-/**
- * Chance a man sees a move coming and turns it around. Repeating yourself is the surest way to be
- * reversed; a hurt or tired man is slower to react, and one who is down cannot.
- */
-export function reversalChance(
-  foe: Condition,
-  opts: { repeats: number; quality: Quality; strike?: boolean }
-): number {
-  if (foe.down) return 0;
-  const alert = 0.4 + foe.staRatio * 0.35 + foe.hpRatio * 0.25;
-  const base = opts.strike ? 0 : 0.08;
-  const learned = Math.min(3, Math.max(0, opts.strike ? opts.repeats - 1 : opts.repeats)) * 0.36;
-  const timing = opts.quality === 'perfect' ? 0.7 : opts.quality === 'miss' ? 1.35 : 1;
-  return clamp((base + learned) * alert * timing, 0, 0.8);
+/** The most health one move may take, as a share of the whole. Bigger moves may take more. */
+export function hitCap(power: number): number {
+  return clamp(0.14 + power * 0.12, 0.2, 0.38);
 }
 
-// --- Running the ropes and diving off the top ---
-
-/** Chance a running or flying move hits nothing but mat. A man who is down cannot get out of the way. */
-export function crashChance(launch: LaunchKind, foe: Condition, quality: Quality): number {
-  if (foe.down) return 0;
-  const base = launch === 'top_rope' ? 0.06 + foe.staRatio * 0.24 : 0.02 + foe.staRatio * 0.1;
-  if (quality === 'perfect') return base * 0.2;
-  return clamp(base + (quality === 'miss' ? 0.3 : 0), 0, 0.75);
-}
-
-/** Share of his own health a wrestler loses when he crashes. */
-export const CRASH_DAMAGE: Record<LaunchKind, number> = { ropes: 0.06, top_rope: 0.14 };
+/** Share of his own health a wrestler loses when he throws himself at a man who moves. */
+export const CRASH_DAMAGE = { running: 0.06, diving: 0.14 } as const;

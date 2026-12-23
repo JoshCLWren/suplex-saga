@@ -3,7 +3,7 @@ import {
   randomizeAppearancePart,
   randomizeLook,
 } from '../systems/characterRenderer';
-import { assignWrestlerStyles } from './styles';
+import { assignWrestlerStyles, MAIN_STYLE } from './styles';
 import type {
   AppearancePart,
   Archetype,
@@ -389,7 +389,6 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
         staminaCost: 0,
         power: 1.0,
         description: 'Crisp knife-edge chop. Costs 0 STA and restores +8 STA.',
-        needsTiming: false,
         crowdBonus: 6,
       },
       {
@@ -398,8 +397,7 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
         kind: 'grapple',
         staminaCost: 22,
         power: 1.65,
-        description: 'High-angle bridging suplex! Nail the timing bar for bonus damage.',
-        needsTiming: true,
+        description: 'High-angle bridging suplex!',
         suplexArc: true,
         crowdBonus: 18,
       },
@@ -410,7 +408,6 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
         staminaCost: 36,
         power: 2.25,
         description: 'Signature ring-shaking powerbomb! Huge damage & crowd pop.',
-        needsTiming: true,
         suplexArc: true,
         crowdBonus: 28,
       },
@@ -458,7 +455,6 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
         staminaCost: 0,
         power: 1.05,
         description: 'Heavy clothesline strike. Costs 0 STA and restores +8 STA.',
-        needsTiming: false,
         crowdBonus: 7,
       },
       {
@@ -467,8 +463,7 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
         kind: 'grapple',
         staminaCost: 24,
         power: 1.75,
-        description: 'Plant your rival flat on the canvas! Timing boosts impact.',
-        needsTiming: true,
+        description: 'Plant your rival flat on the canvas!',
         suplexArc: true,
         crowdBonus: 20,
       },
@@ -479,7 +474,6 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
         staminaCost: 40,
         power: 2.4,
         description: 'Overhead military press into a thunderous slam.',
-        needsTiming: true,
         suplexArc: true,
         crowdBonus: 30,
       },
@@ -527,7 +521,6 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
         staminaCost: 0,
         power: 1.05,
         description: 'Snappy flying dropkick. Costs 0 STA and restores +10 STA.',
-        needsTiming: false,
         crowdBonus: 9,
       },
       {
@@ -537,7 +530,6 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
         staminaCost: 20,
         power: 1.7,
         description: 'Acrobatic headscissors throw! High crowd pop.',
-        needsTiming: true,
         suplexArc: true,
         crowdBonus: 24,
       },
@@ -548,7 +540,6 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
         staminaCost: 34,
         power: 2.3,
         description: 'Full-nelson bridging suplex with electric impact!',
-        needsTiming: true,
         suplexArc: true,
         crowdBonus: 32,
       },
@@ -596,7 +587,6 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
         staminaCost: 0,
         power: 1.0,
         description: 'Heavy European uppercut. Costs 0 STA and restores +8 STA.',
-        needsTiming: false,
         crowdBonus: 6,
       },
       {
@@ -606,7 +596,6 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
         staminaCost: 26,
         power: 1.85,
         description: 'High-angle belly-to-back driver straight onto the canvas.',
-        needsTiming: true,
         suplexArc: true,
         crowdBonus: 22,
       },
@@ -617,7 +606,6 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
         staminaCost: 38,
         power: 2.45,
         description: 'Devastating veteran submission hold that crushes rival stamina.',
-        needsTiming: true,
         suplexArc: false,
         submission: true,
         crowdBonus: 28,
@@ -758,7 +746,6 @@ const BASIC_HOLD: MoveDef = {
   staminaCost: 18,
   power: 1.0,
   description: 'Submission hold. Low damage, but a worn-down rival can tap out.',
-  needsTiming: true,
   suplexArc: false,
   submission: true,
   crowdBonus: 12,
@@ -797,7 +784,6 @@ function launchMoves(id: string, archetype: Archetype, seed: number): MoveDef[] 
       staminaCost: 14,
       power: 1.8,
       description: 'Hits off the ropes. A fresh rival can dodge it.',
-      needsTiming: true,
       launch: 'ropes',
       crowdBonus: 14,
     },
@@ -808,7 +794,6 @@ function launchMoves(id: string, archetype: Archetype, seed: number): MoveDef[] 
       staminaCost: 26,
       power: 3.1,
       description: 'Off the top rope. Huge if it lands, painful if it misses.',
-      needsTiming: true,
       launch: 'top_rope',
       crowdBonus: 26,
     },
@@ -912,7 +897,6 @@ function buildAll64Wrestlers(): Record<string, WrestlerTemplate> {
           staminaCost: 0,
           power: 1.0 + (archetype === 'Brawler' ? 0.08 : 0),
           description: `Signature strike. Costs 0 STA and restores +8 STA.`,
-          needsTiming: false,
           crowdBonus: archetype === 'Showman' ? 10 : 7,
         },
         {
@@ -921,8 +905,7 @@ function buildAll64Wrestlers(): Record<string, WrestlerTemplate> {
           kind: 'grapple',
           staminaCost: 22,
           power: 1.72,
-          description: `Timed grapple hold! Hit the gold zone for massive damage.`,
-          needsTiming: true,
+          description: 'A big grapple move for when he is standing in front of you.',
           suplexArc: true,
           crowdBonus: 20,
         },
@@ -933,7 +916,6 @@ function buildAll64Wrestlers(): Record<string, WrestlerTemplate> {
           staminaCost: 36,
           power: 2.32,
           description: `${name}'s signature finisher! Huge damage & crowd pop.`,
-          needsTiming: true,
           suplexArc: archetype !== 'Submissionist',
           submission: archetype === 'Submissionist',
           crowdBonus: archetype === 'Showman' ? 35 : 28,
@@ -972,14 +954,22 @@ export function randomizeWrestlerLook(id: string): WrestlerTemplate | null {
   return existing;
 }
 
-export function shuffleWrestlerTemplate(id: string): WrestlerTemplate {
+/** Puts a wrestler the player created back in his slot after loading a save. */
+export function restoreWrestlerTemplate(saved: WrestlerTemplate): void {
+  if (WRESTLER_TEMPLATES[saved.id]) Object.assign(WRESTLER_TEMPLATES[saved.id], saved);
+}
+
+export function randomWrestlerName(): string {
+  const pick = (from: readonly string[]) => from[Math.floor(Math.random() * from.length)];
+  return `${pick(FIRST_NAMES)} ${pick(LAST_NAMES)}`;
+}
+
+export function shuffleWrestlerTemplate(id: string, type?: Archetype): WrestlerTemplate {
   const existing = WRESTLER_TEMPLATES[id];
   const draftNumber = existing?.draftNumber ?? 1;
-  const first = FIRST_NAMES[Math.floor(Math.random() * FIRST_NAMES.length)];
-  const last = LAST_NAMES[Math.floor(Math.random() * LAST_NAMES.length)];
-  const name = `${first} ${last}`;
+  const name = randomWrestlerName();
   const nickname = NICKNAMES[Math.floor(Math.random() * NICKNAMES.length)];
-  const archetype = ARCHETYPES[Math.floor(Math.random() * ARCHETYPES.length)];
+  const archetype = type ?? ARCHETYPES[Math.floor(Math.random() * ARCHETYPES.length)];
   const prof = archetypeProfile(archetype);
   const heightInfo = computeWrestlerHeight(archetype, Math.random());
   const appearance = generateDeterministicAppearance(
@@ -1002,7 +992,8 @@ export function shuffleWrestlerTemplate(id: string): WrestlerTemplate {
     name,
     nickname,
     archetype,
-    styles: assignWrestlerStyles(draftNumber + Math.floor(Math.random() * 64), archetype),
+    // The type the player picked is the style he gets, so the matchups on screen never surprise him
+    styles: [MAIN_STYLE[archetype]],
     role: `${archetype} Specialist`,
     bio: `Draft NO. ${draftNumber} (${heightInfo.heightLabel}) — ${nickname} brings relentless ${archetype.toLowerCase()} style and a ${spotterScore}/10 gym spotting ethic.`,
     spriteKey: `wrestler_tex_${id}`,
@@ -1038,7 +1029,6 @@ export function shuffleWrestlerTemplate(id: string): WrestlerTemplate {
         staminaCost: 0,
         power: 1.0 + (archetype === 'Brawler' ? 0.08 : 0),
         description: `Signature strike. Costs 0 STA and restores +8 STA.`,
-        needsTiming: false,
         crowdBonus: archetype === 'Showman' ? 10 : 7,
       },
       {
@@ -1047,8 +1037,7 @@ export function shuffleWrestlerTemplate(id: string): WrestlerTemplate {
         kind: 'grapple',
         staminaCost: 22,
         power: 1.72,
-        description: `Timed grapple hold! Hit the gold zone for massive damage.`,
-        needsTiming: true,
+        description: 'A big grapple move for when he is standing in front of you.',
         suplexArc: true,
         crowdBonus: 20,
       },
@@ -1059,7 +1048,6 @@ export function shuffleWrestlerTemplate(id: string): WrestlerTemplate {
         staminaCost: 36,
         power: 2.32,
         description: `${name}'s signature finisher! Huge damage & crowd pop.`,
-        needsTiming: true,
         suplexArc: archetype !== 'Submissionist',
           submission: archetype === 'Submissionist',
         crowdBonus: archetype === 'Showman' ? 35 : 28,
@@ -1512,7 +1500,7 @@ export function buildHandicapMatch(
     rewardXp: mode === 'handicap_2v3' ? 240 : 170,
     rivalStableId: stable.id,
     rivalStableName: stable.name,
-    description: `Outnumbered ${playerSlots}v${rivalSlots} Handicap Match against ${stable.name}! Survive the odds with sharp timing holds and grit!`,
+    description: `Outnumbered ${playerSlots}v${rivalSlots} Handicap Match against ${stable.name}! Survive the odds with sharp holds and grit!`,
     rivals,
   };
 }

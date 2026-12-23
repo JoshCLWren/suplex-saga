@@ -1,7 +1,7 @@
 # Suplex Saga
 ## Game design document • December 22, 2026
 
-**Pitch** • Draft one of 64 wrestlers and try to hold a stable together long enough to win a championship. The guy who spots you at the squat rack might save you in a street fight, walk out over a broken promise, then show up across the ring wearing your belt.
+**Pitch** • Create a wrestler in a world of 64 and try to hold a stable together long enough to win a championship. The guy who spots you at the squat rack might save you in a street fight, walk out over a broken promise, then show up across the ring wearing your belt.
 
 **Design basis** • Josh’s Pillowfort log. Line numbers refer to the original pasted Markdown. The latest explicit requests govern. The sections below describe intended play. Gemini’s completion messages are claims. The playtest records one run before the final reported fixes. Sections 1–10 were written without inspecting the source or a build. Section 11 records what a later check of V11 found.
 
@@ -13,7 +13,7 @@ Only the draft, pact and victory were observed. Everything after that is a propo
 
 ## 1 • A career in six decisions
 
-1. **Draft.** Pick someone you recognize at a glance. Learn his strengths and see who could shut him down.
+1. **Create.** Make a wrestler you recognize at a glance. Learn his strengths and see who could shut him down.
 2. **Recruit.** Decide what a new partner is worth. Money is easy to price. A revenge promise might put you on a collision course with the champ.
 3. **Prepare.** Choose a spotter, train, dress the team and weigh the manager’s downside. Leave enough cash for entry fees or bail.
 4. **Travel.** Move through a city where other stables keep fighting. Decide whether to intervene, run or risk an injury before the bell.
@@ -26,7 +26,9 @@ Only the draft, pact and victory were observed. Everything after that is a propo
 
 Generate 64 distinct male wrestlers with names, builds, heights, faces, hair, facial hair, gear, stats and one or two styles. Any can be drafted. Anyone can become an ally or enemy. Generate stable names too. The rookie is whoever the player chooses.
 
-**Draft controls.** Keep the focused wrestler visible while scrolling. Hide metadata until focus, hover or tap. Keep badges off faces. Show a separate “Draft Carlos Graves” action. A part tap rerolls that feature only. A whole-wrestler shuffle can change attributes and appearance. Explain the scope before changing names or the full roster. No freeform editing. Later part rerolls refine the earlier shuffle-only request.
+**December 23 ruling: make your own wrestler.** A new game opens on one random wrestler the player can change, not a list of 64. Randomize or tap a part to change his look, and type his name and stable name. Pick his type from buttons that say what he is strong against and weak to. The type picked is the style he fights with. The other wrestlers are still random.
+
+**December 23 ruling: conversations.** Whoever is talking is shown large, face first, and speaks a short line. Answers are buttons under it.
 
 **Proposed implementation.** Save a world seed, stable wrestler IDs and each accepted reroll. Detect lookalikes by silhouette and face as well as exact duplicates. Compare all 64 together at gameplay scale. A boot color difference cannot rescue eight identical gray-bearded heavyweights.
 
@@ -65,7 +67,7 @@ Draw varied bookings as the stable grows. Preview opponents, sides, fees, stipul
 
 **December 22 ruling.** Lock the starting sides. A 2v1 stays a 2v1. A 2v2 cannot turn into a tag rotation when somebody tires. Remove automatic and voluntary substitutions from these bouts. Preserve singles, tag-team and trios title divisions as booking categories. A separate playable substitution mode would need a new decision.
 
-**Turn flow.** Pick an eligible wrestler, target and action. Resolve style, stamina, timing, damage, status and any legal response. Display the outcome beside the action. Guarding and taunting recover stamina in Gemini’s described version. Random injuries can lock specific moves. Explain the cause, duration and recovery path. Preserve a usable action after injury.
+**Turn flow.** Pick an eligible wrestler, target and action. Resolve style, stamina, damage, status and any legal response. Display the outcome beside the action. Guarding and taunting recover stamina in Gemini’s described version. Random injuries can lock specific moves. Explain the cause, duration and recovery path. Preserve a usable action after injury.
 
 **Round boundary.** The original trigger is stamina exhaustion. Proposed rule for larger lineups: the first active wrestler to drop from positive stamina to zero ends the round after the current action and its responses. Advance once, announce who tired and restore enough stamina to act. Show turns separately. Recovery amount remains open.
 
@@ -79,12 +81,29 @@ Draw varied bookings as the stable grows. Preview opponents, sides, fees, stipul
 - **Gauntlet eliminations are over the top rope only.** Rivals can throw the player out too.
 - **Dirty Heels cheat and can be caught.** A caught cheater is disqualified, or removed if it is an elimination match. Clean rivals never cheat.
 - **A cage match is won by pin, tap-out or escape.** Escaping takes two climbs, and the other wrestler can pull the climber down.
-- **Every wrestler can run the ropes and dive off the top.** Running moves are fast and cheap; dives hit hardest. A fresh rival can dodge, which hurts the attacker. A man who is down cannot dodge.
-- **Repeating a move gets it reversed** (proposal). A rival remembers your last three moves. Each repeat raises the chance he turns it around and hurts you; a tired or hurt man is slower to react, and a man who is down cannot reverse. Rivals can be reversed the same way.
-- **Strikes vary by style** (proposal). Each free strike is the next one in that style's list, such as a chop, headbutt or uppercut.
-- **The timing target moves** (proposal). It lands somewhere new each time and narrows a little as you win.
-- **No single slam or strike takes more than about a quarter of a wrestler's health** (proposal). Running attacks can take up to 30% and top rope dives up to 40%, because they can miss. The style chart is unchanged, but its biggest multipliers are capped here so a match lasts several exchanges.
-- **Rivals get tougher as the player wins** (proposal): more health and damage up to a limit, and better timing and choices.
+- **Every wrestler can run the ropes and dive off the top.** A fresh rival can dodge, which hurts the attacker. A man who is down cannot dodge.
+
+**December 23 rulings: moves.**
+
+- **No mini-games in a match.** Picking the right move for the situation, plus stamina and damage, decides whether it lands.
+- **One menu with everything he can do.** It changes with whether the rival is standing, down, turned around or on the top rope. A locked move says what is missing.
+- **Every move has a price and conditions.** The price is stamina, plus momentum for big moves. A move can need the rival in a certain position or worn down to a certain health. Rivals pay the same prices and obey the same conditions.
+- **The whole ring is always in view.** The camera pushes in for a move, then pulls back.
+- **Show the finish.** A referee counts, disqualifies and raises the winner's arm before any results card.
+- **Tag partners wait on the apron,** outside the ropes, in every ring match with teams. Cages, street fights and the Gauntlet have everyone inside.
+- **Weapons are held in the hand** and have their own swings.
+- **Moves are data.** Every move's animation, price and conditions can be changed in the move editor.
+
+*How it works now (proposals):*
+
+- Hits, takedowns and playing to the crowd earn momentum. Everyone regains some stamina each turn.
+- Each man still gets his own turn: he steps in, and his partner steps out. Only men in the ring can be hit. A man who is down stays in until he gets up. Partners can still break up a pin or help with a double team.
+- Diving takes two turns: climb, then jump. A man on the turnbuckle can be shoved off or superplexed.
+- A man who is put down or turned around may lose one turn, never two in a row.
+- Repeating a recent move makes it less likely to land.
+- Bigger moves may take more health, up to 38% in one hit. The style chart's biggest multipliers are capped here too.
+- Holds cannot make a man tap until he is below 42% health, unless he is already beaten.
+- Rivals start about even with the player and gain damage, health and better choices with every win, up to a limit.
 - **Rope breaks can save a pinned or trapped wrestler,** more often with stamina left. None in hardcore, cage or area matches, which also have no disqualifications.
 - **No countouts yet.** Fighting outside the ring would be its own project.
 
@@ -186,7 +205,7 @@ Design for portrait, landscape and desktop. Reserve space for the ring before pl
 1. Open Streets while a wrestler approaches. The selected exit works once with no forced dialogue.
 2. Pin the largest opponent in portrait. Both bodies and the count remain visible.
 3. Check the longest hint, banners and top buttons at narrow width. Nothing clips.
-4. Focus, shuffle and draft. Identity changes are explained and confirmation names the wrestler.
+4. Create a wrestler: randomize, change a part, type both names, pick a type. All of it survives a reload.
 5. Compare starting HP in the Dojo and opening bout. Explain any difference.
 6. Repeat early encounters. Compare with the reported 137 → 59 and 157 → 46 HP drops. Record whether the player can act before a disabling injury.
 7. Exhaust two wrestlers on one exchange. Show one understandable round transition.

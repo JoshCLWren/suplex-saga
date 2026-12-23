@@ -38,6 +38,22 @@ describe('Suplex Saga â€” Persistent Wrestling World Verification (Scenarios 1â€
     }
   });
 
+  it('never books a wrestler you recruited for his old stable, even if he still shares its belt', () => {
+    const stable = gameState.data.rivalStables[0];
+    const free = ALL_WRESTLER_LIST.map((w) => w.id).filter(
+      (id) => !gameState.data.rosterIds.includes(id) && !gameState.data.rivalStables.some((r) => r.memberIds.includes(id))
+    );
+    const team = free.slice(0, 5);
+    stable.memberIds = [...team];
+    for (const id of team) if (gameState.isWrestlerJailed(id)) releaseWrestlerFromJail(gameState.data, id, 'dojo');
+    gameState.data.championships.trios.holderIds = team.slice(0, 3);
+    expect(gameState.recruitWrestlerWithCondition(team[1])).toBe(true);
+
+    const match = gameState.createTitleMatch('trios');
+    expect(match).not.toBeNull();
+    expect(match!.rivals.map((r) => r.id)).not.toContain(team[1]);
+  });
+
   it('1 & 2. Recruit, level up, lose via betrayal -> defectors form competing stable with progression intact', () => {
     expect(Object.keys(gameState.data.wrestlers).length).toBe(64);
     const recruitId = 'troy';

@@ -1,13 +1,11 @@
 import { Thumbstick } from './thumbstick';
-import { describeWinCondition, getFinishRuleLabel, isNoDqMatch } from '../systems/matchRules';
+import { describeWinCondition, getFinishRuleLabel } from '../systems/matchRules';
 import {
   ALL_WRESTLER_LIST,
   CLOSET_UPGRADES,
-  generateRandomStableName,
   ITEMS,
   MANAGERS,
   SHOP_WEAPONS,
-  shuffleWrestlerTemplate,
   TEAM_COLOR_SCHEMES,
   TEAM_OUTFITS,
   WEAPON_CATALOG,
@@ -23,8 +21,8 @@ import {
 import { getInjuryLabel, type BattleScene, type BattleUISnapshot, CombatUnit } from '../scenes/BattleScene';
 import type { DojoInteractable, DojoScene } from '../scenes/DojoScene';
 import { sound } from '../systems/audio';
-import { renderWrestlerPreviewCanvas } from '../systems/characterRenderer';
-import { openLookEditor } from './lookEditor';
+import { openCreateWrestler } from './createWrestler';
+import { startTalking, talkHtml } from './talk';
 import {
   gameState,
   TITLE_BRIBE_COST,
@@ -37,7 +35,6 @@ import {
   renderWrestlerInspectorHtml,
 } from './wrestlerInspector';
 import type {
-  Archetype,
   InfightingEvent,
   InventoryState,
   MatchDef,
@@ -48,26 +45,6 @@ import type {
   TitleTier,
   WrestlerTemplate,
 } from '../types';
-
-type BattleSubMenu =
-  | 'root'
-  | 'grapple'
-  | 'launch'
-  | 'weapon_menu'
-  | 'cage_moves'
-  | 'more'
-  | 'cheat_moves'
-  | 'target_strike'
-  | 'target_grapple'
-  | 'target_pin'
-  | 'target_throw'
-  | 'target_team'
-  | 'target_double_team'
-  | 'target_weapon'
-  | 'target_area'
-  | 'target_cage'
-  | 'target_cheat'
-  | 'item';
 
 interface RhythmNote {
   id: number;
@@ -95,11 +72,8 @@ export class UIManager {
   private lastHudHtml = '';
   private proximityTarget: DojoInteractable | null = null;
   private battleSnap: BattleUISnapshot | null = null;
-  private battleSubMenu: BattleSubMenu = 'root';
-  private pendingMoveId: string | null = null;
-  private pendingPartnerUid: string | null = null;
-  private pendingWeaponUid: string | null = null;
-  private pendingCheatKind: 'cheat_strike' | 'cheat_pin' | null = null;
+  /** The opponent the match menu is aimed at. */
+  private battleTargetUid: string | null = null;
   private pendingExpelWarningId: string | null = null;
   private lastBattleLayoutKey = '';
   private activeModal:
@@ -133,13 +107,6 @@ export class UIManager {
     infighting?: InfightingEvent;
   } = {};
 
-  // Draft state
-  private draftSelectedId = ALL_WRESTLER_LIST[0].id;
-  private draftFilter: 'ALL' | Archetype = 'ALL';
-  private draftStableName = generateRandomStableName();
-  private draftSwapFeedback = 'Tap the portrait or EDIT LOOK to change hair, mustache, face and gear.';
-  private draftProgrammaticScrollUntil = 0;
-  private draftScrollRaf = 0;
 
   // Rankings & Manager Inspector state
   private inspectedStableId: string | null = null;
@@ -263,21 +230,8 @@ export class UIManager {
     });
 
     this.game.events.on('battle-ui-update', (snap: BattleUISnapshot) => {
-      const prevUid = this.battleSnap?.activeUnitUid;
-      const prevPhase = this.battleSnap?.phase;
       this.battleSnap = snap;
-      if (snap.phase === 'player_menu' && (prevPhase !== 'player_menu' || prevUid !== snap.activeUnitUid)) {
-        this.battleSubMenu = 'root';
-        this.pendingMoveId = null;
-      }
       this.renderBattleUI();
-    });
-
-    this.game.events.on('battle-timing-tick', (pos: number) => {
-      const cursor = document.getElementById('battle-timing-cursor');
-      if (cursor) {
-        cursor.style.left = `${(pos * 100).toFixed(1)}%`;
-      }
     });
 
     this.game.events.on('battle-ended', () => {
@@ -290,7 +244,7 @@ export class UIManager {
       this.renderOverworldHUD();
     });
 
-    // Global keyboard shortcuts for minigames, timing bar & menus
+    // Global keyboard shortcuts for minigames & menus
     window.addEventListener('keydown', (e) => {
       if (gameState.screen === 'title') return;
 
@@ -321,27 +275,12 @@ export class UIManager {
         return;
       }
 
-      if (this.battleSnap?.phase === 'timing') {
-        if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyZ') {
-          e.preventDefault();
-          this.getBattleScene()?.confirmTimingPress();
-        }
-        return;
-      }
-
-      if (this.activeModal === 'draft') {
-        this.handleDraftKeydown(e);
-        return;
-      }
+      if (this.activeModal === 'draft') return;
 
       if (e.code === 'Escape' || e.code === 'KeyX') {
         if (this.activeModal !== 'none' && this.activeModal !== 'double_cross') {
           sound.playSfx('sfx_menu_move');
           this.closeModal();
-        } else if (this.battleSnap?.phase === 'player_menu' && this.battleSubMenu !== 'root') {
-          sound.playSfx('sfx_menu_move');
-          this.battleSubMenu = 'root';
-          this.renderBattleUI();
         }
         return;
       }
@@ -404,492 +343,29 @@ export class UIManager {
     // Touch controls are rendered natively as non-overlapping game-styled controls in renderOverworldHUD()
   }
 
-  // --- 64-Wrestler Draft Screen ---
-
+  /** New game: make your own wrestler. The rest of the roster stays random. */
   openDraftScreen(): void {
     this.activeModal = 'draft';
-    this.draftSelectedId = ALL_WRESTLER_LIST[0].id;
-    this.draftFilter = 'ALL';
-    this.draftStableName = generateRandomStableName();
     this.getDojoScene()?.setModalOpen(true);
-    this.renderDraftScreen();
-  }
-
-  private getFilteredDraftWrestlers(): WrestlerTemplate[] {
-    return this.draftFilter === 'ALL'
-      ? ALL_WRESTLER_LIST
-      : ALL_WRESTLER_LIST.filter((w) => w.archetype === this.draftFilter);
-  }
-
-  private getDraftGridColumns(): number {
-    const gridEl = document.getElementById('draft-grid');
-    if (!gridEl) return 4;
-    const cols = window
-      .getComputedStyle(gridEl)
-      .gridTemplateColumns.split(/\s+/)
-      .filter((s) => s && s !== 'none').length;
-    return Math.max(1, cols);
-  }
-
-  private handleDraftKeydown(e: KeyboardEvent): void {
-    const filtered = this.getFilteredDraftWrestlers();
-    if (filtered.length === 0) return;
-
-    const currentIdx = Math.max(
-      0,
-      filtered.findIndex((w) => w.id === this.draftSelectedId)
-    );
-    const cols = this.getDraftGridColumns();
-    let nextIdx = currentIdx;
-    let handled = false;
-
-    switch (e.code) {
-      case 'ArrowLeft':
-      case 'KeyA':
-        nextIdx = Math.max(0, currentIdx - 1);
-        handled = true;
-        break;
-      case 'ArrowRight':
-      case 'KeyD':
-        nextIdx = Math.min(filtered.length - 1, currentIdx + 1);
-        handled = true;
-        break;
-      case 'ArrowUp':
-      case 'KeyW':
-        nextIdx = Math.max(0, currentIdx - cols);
-        handled = true;
-        break;
-      case 'ArrowDown':
-      case 'KeyS':
-        nextIdx = Math.min(filtered.length - 1, currentIdx + cols);
-        handled = true;
-        break;
-      case 'PageUp':
-        nextIdx = Math.max(0, currentIdx - cols * 3);
-        handled = true;
-        break;
-      case 'PageDown':
-        nextIdx = Math.min(filtered.length - 1, currentIdx + cols * 3);
-        handled = true;
-        break;
-      case 'Home':
-        nextIdx = 0;
-        handled = true;
-        break;
-      case 'End':
-        nextIdx = filtered.length - 1;
-        handled = true;
-        break;
-      case 'KeyZ':
-      case 'Enter':
-      case 'Space': {
-        const activeEl = document.activeElement as HTMLElement | null;
-        const isOtherControl =
-          activeEl &&
-          activeEl.tagName === 'BUTTON' &&
-          !activeEl.classList.contains('draft-card') &&
-          activeEl.id !== 'btn-draft-confirm';
-        if (e.code === 'KeyZ' || !isOtherControl) {
-          e.preventDefault();
-          document.getElementById('btn-draft-confirm')?.click();
-        }
-        return;
-      }
-      default:
-        return;
-    }
-
-    if (handled) {
-      e.preventDefault();
-      const target = filtered[nextIdx];
-      if (target) {
-        this.selectDraftWrestler(target.id, {
-          scrollIntoView: true,
-          behavior: 'smooth',
-          playSound: nextIdx !== currentIdx,
-        });
-      }
-    }
-  }
-
-  private drawDraftPreview(sel: WrestlerTemplate): void {
-    const canvas = document.getElementById('draft-preview-canvas') as HTMLCanvasElement | null;
-    if (!canvas) return;
-    renderWrestlerPreviewCanvas(canvas, sel.appearance, 0);
-  }
-
-  private updateDraftSpotlight(sel: WrestlerTemplate): void {
-    const filtered = this.getFilteredDraftWrestlers();
-    const posIdx = Math.max(0, filtered.findIndex((w) => w.id === sel.id));
-
-    const nameEl = document.getElementById('draft-spotlight-name');
-    if (nameEl) {
-      nameEl.textContent = `#${sel.draftNumber} ${sel.name.toUpperCase()} — "${sel.nickname}" (${sel.heightLabel})`;
-    }
-
-    const metaEl = document.getElementById('draft-spotlight-meta');
-    if (metaEl) {
-      metaEl.innerHTML = `${renderStyleBadgesHtml(sel.styles)} • Finisher: <strong style="color:var(--gold)">${sel.moves[2]?.name ?? 'Suplex'}</strong> • Spotter: <strong style="color:var(--emerald)">${sel.spotterScore}/10</strong>`;
-    }
-
-    const statsEl = document.getElementById('draft-spotlight-stats');
-    if (statsEl) {
-      statsEl.innerHTML = `
-        <span>HP: <strong>${sel.baseStats.maxHp}</strong></span>
-        <span>STA: <strong>${sel.baseStats.maxSta}</strong></span>
-        <span>STR: <strong>${sel.baseStats.strike}</strong></span>
-        <span>GRP: <strong>${sel.baseStats.grapple}</strong></span>
-        <span>DEF: <strong>${sel.baseStats.def}</strong></span>
-        <span>SPD: <strong>${sel.baseStats.spd}</strong></span>
-      `;
-    }
-
-    const portraitBox = document.getElementById('draft-portrait-box');
-    if (portraitBox) {
-      portraitBox.style.borderColor = sel.accentColor;
-      portraitBox.style.background = `radial-gradient(circle at 50% 60%, ${sel.accentColor}44 0%, rgba(8, 14, 38, 0.95) 75%)`;
-    }
-
-    const counterEl = document.getElementById('draft-focus-counter');
-    if (counterEl) {
-      counterEl.textContent = `SELECTED: #${sel.draftNumber} ${sel.name.toUpperCase()} (${posIdx + 1} / ${filtered.length})`;
-    }
-
-    const confirmBtn = document.getElementById('btn-draft-confirm');
-    if (confirmBtn) {
-      confirmBtn.textContent = `DRAFT ${sel.name.toUpperCase()} ✓`;
-    }
-
-    this.drawDraftPreview(sel);
-  }
-
-  private scrollDraftCardIntoView(cardEl: HTMLElement, behavior: ScrollBehavior): void {
-    const scrollEl = document.getElementById('draft-roster-scroll');
-    if (!scrollEl) return;
-
-    const containerRect = scrollEl.getBoundingClientRect();
-    const cardRect = cardEl.getBoundingClientRect();
-    const cardCenterInScroll =
-      scrollEl.scrollTop + (cardRect.top - containerRect.top) + cardRect.height / 2;
-    const maxScroll = Math.max(0, scrollEl.scrollHeight - scrollEl.clientHeight);
-    const targetTop = Math.max(
-      0,
-      Math.min(maxScroll, cardCenterInScroll - scrollEl.clientHeight / 2)
-    );
-
-    this.draftProgrammaticScrollUntil =
-      performance.now() + (behavior === 'smooth' ? 450 : 80);
-    scrollEl.scrollTo({ top: targetTop, behavior });
-  }
-
-  private selectDraftWrestler(
-    id: string,
-    opts: { scrollIntoView?: boolean; behavior?: ScrollBehavior; playSound?: boolean } = {}
-  ): void {
-    const sel = WRESTLER_TEMPLATES[id];
-    if (!sel) return;
-
-    const changed = this.draftSelectedId !== id;
-    this.draftSelectedId = id;
-
-    if (opts.playSound && changed) {
-      sound.playSfx('sfx_menu_move');
-    }
-
-    let selectedCard: HTMLElement | null = null;
-    document.querySelectorAll<HTMLElement>('[data-draft-pick]').forEach((card) => {
-      const isSelected = card.dataset.draftPick === id;
-      card.classList.toggle('selected', isSelected);
-      card.setAttribute('aria-selected', isSelected ? 'true' : 'false');
-      if (isSelected) selectedCard = card;
+    openCreateWrestler(this.root, (hero, stableName) => {
+      void this.beginCareer(hero, stableName);
     });
-
-    this.updateDraftSpotlight(sel);
-
-    if (opts.scrollIntoView !== false && selectedCard) {
-      this.scrollDraftCardIntoView(selectedCard, opts.behavior ?? 'smooth');
-    }
   }
 
-  private syncDraftFocusFromScroll(): void {
-    if (performance.now() < this.draftProgrammaticScrollUntil) return;
-
-    const scrollEl = document.getElementById('draft-roster-scroll');
-    if (!scrollEl) return;
-
-    const containerRect = scrollEl.getBoundingClientRect();
-    if (containerRect.height <= 0) return;
-
-    const cards = Array.from(scrollEl.querySelectorAll<HTMLElement>('[data-draft-pick]'));
-    if (cards.length === 0) return;
-
-    const selectedCard = cards.find((c) => c.dataset.draftPick === this.draftSelectedId);
-    const pad = 10;
-    let preferredCenterX = containerRect.left + containerRect.width / 2;
-
-    if (selectedCard) {
-      const selRect = selectedCard.getBoundingClientRect();
-      preferredCenterX = selRect.left + selRect.width / 2;
-      const isFullyVisible =
-        selRect.top >= containerRect.top + pad && selRect.bottom <= containerRect.bottom - pad;
-      if (isFullyVisible) return;
-    }
-
-    // Selected card scrolled out of the visible viewport — bring the centered visible card into focus
-    const viewportCenterY = containerRect.top + containerRect.height / 2;
-    let bestCard: HTMLElement | null = null;
-    let bestScore = Infinity;
-
-    for (const card of cards) {
-      const r = card.getBoundingClientRect();
-      if (r.bottom < containerRect.top || r.top > containerRect.bottom) continue;
-      const cy = r.top + r.height / 2;
-      const cx = r.left + r.width / 2;
-      const score = Math.abs(cy - viewportCenterY) + Math.abs(cx - preferredCenterX) * 0.15;
-      if (score < bestScore) {
-        bestScore = score;
-        bestCard = card;
-      }
-    }
-
-    const bestId = bestCard?.dataset.draftPick;
-    if (bestId && bestId !== this.draftSelectedId) {
-      this.selectDraftWrestler(bestId, { scrollIntoView: false, playSound: false });
-    }
-  }
-
-  private renderDraftScreen(): void {
-    const archetypes: Array<'ALL' | Archetype> = [
-      'ALL',
-      'All-Rounder',
-      'Powerhouse',
-      'High-Flyer',
-      'Technician',
-      'Brawler',
-      'Submissionist',
-      'Showman',
-      'Giant',
-    ];
-
-    const filtered = this.getFilteredDraftWrestlers();
-    if (
-      filtered.length > 0 &&
-      !filtered.some((w) => w.id === this.draftSelectedId)
-    ) {
-      this.draftSelectedId = filtered[0].id;
-    }
-
-    const sel = WRESTLER_TEMPLATES[this.draftSelectedId] ?? filtered[0] ?? ALL_WRESTLER_LIST[0];
-    const selIdx = Math.max(0, filtered.findIndex((w) => w.id === sel.id));
-    const isTouch = window.matchMedia?.('(pointer: coarse)').matches;
-
-    const filterHtml = archetypes
-      .map(
-        (a) =>
-          `<button class="filter-pill ${this.draftFilter === a ? 'active' : ''}" data-draft-filter="${a}">${a}</button>`
-      )
-      .join('');
-
-    const cardsHtml = filtered
-      .map(
-        (w) => `
-        <button
-          class="draft-card ${w.id === sel.id ? 'selected' : ''}"
-          style="border-left-color:${w.accentColor}"
-          data-draft-pick="${w.id}"
-          role="option"
-          aria-selected="${w.id === sel.id ? 'true' : 'false'}"
-        >
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:14px;color:${w.accentColor}">
-            <span>NO. ${w.draftNumber}</span>
-            <span class="draft-focus-tag">✓ SELECTED</span>
-            <span class="draft-card-height">${w.heightLabel}</span>
-          </div>
-          <div class="draft-card-name" style="font-size:16px;font-weight:700;color:var(--gold);line-height:1.25">${w.name}</div>
-          <div class="draft-card-arch" style="font-size:14px;color:var(--muted)">${w.archetype}</div>
-          <div class="draft-card-stats" style="font-size:14px;color:#d6e6ff">STR ${w.baseStats.strike} • GRP ${w.baseStats.grapple}</div>
-        </button>
-      `
-      )
-      .join('');
-
-    this.root.innerHTML = `
-      <div class="modal-backdrop" style="padding:8px">
-        <div id="draft-modal-panel" class="jrpg-box modal-panel draft-modal-panel">
-          <div class="modal-header" style="padding-bottom:6px;flex-shrink:0">
-            <h2 class="modal-title" style="font-size:clamp(14px,2.2vw,18px)">64-WRESTLER DRAFT — PICK YOUR CAPTAIN</h2>
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-              <span style="font-size:15px;color:var(--cyan)">TEAM: <strong id="draft-team-name" style="color:var(--gold)">${this.draftStableName}</strong></span>
-              <button id="btn-reroll-team" class="btn-retro hud-btn-sm" style="min-height:36px;padding:4px 10px">REROLL TEAM</button>
-            </div>
-          </div>
-
-          <div id="draft-spotlight" class="jrpg-card active-card draft-spotlight">
-            <div id="draft-portrait-box" class="draft-portrait-box" role="button" title="Edit this wrestler's look">
-              <canvas id="draft-preview-canvas" width="264" height="324"></canvas>
-            </div>
-            <div class="draft-spotlight-info">
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-                <span class="badge-good">SELECTED CAPTAIN</span>
-                <div id="draft-spotlight-name" class="card-title" style="font-size:16px">#${sel.draftNumber} ${sel.name.toUpperCase()} — "${sel.nickname}" (${sel.heightLabel})</div>
-              </div>
-              <div id="draft-spotlight-meta" class="card-meta" style="font-size:15px">${sel.archetype} • Finisher: <strong style="color:var(--gold)">${sel.moves[2]?.name ?? 'Suplex'}</strong> • Spotter: <strong style="color:var(--emerald)">${sel.spotterScore}/10</strong></div>
-              <div id="draft-spotlight-stats" class="draft-stats-strip">
-                <span>HP: <strong>${sel.baseStats.maxHp}</strong></span>
-                <span>STA: <strong>${sel.baseStats.maxSta}</strong></span>
-                <span>STR: <strong>${sel.baseStats.strike}</strong></span>
-                <span>GRP: <strong>${sel.baseStats.grapple}</strong></span>
-                <span>DEF: <strong>${sel.baseStats.def}</strong></span>
-                <span>SPD: <strong>${sel.baseStats.spd}</strong></span>
-              </div>
-              <div id="draft-swap-hint" style="font-size:14px;color:var(--cyan);margin-top:2px">✦ ${this.draftSwapFeedback}</div>
-            </div>
-            <div class="draft-spotlight-actions">
-              <button id="btn-draft-confirm" class="btn-retro primary hud-btn-sm" style="min-height:42px">DRAFT ${sel.name.toUpperCase()} ✓</button>
-              <button id="btn-edit-look" class="btn-retro hud-btn-sm" style="min-height:36px">EDIT LOOK</button>
-              <button id="btn-shuffle-wrestler" class="btn-retro hud-btn-sm" style="min-height:36px" title="Randomize this wrestler's name, stats, style & appearance">REROLL WRESTLER</button>
-            </div>
-          </div>
-
-          <div class="draft-toolbar">
-            <div class="draft-filter-row">${filterHtml}</div>
-            <div class="draft-status-bar">
-              <span id="draft-focus-counter" style="color:var(--gold);font-weight:700">SELECTED: #${sel.draftNumber} ${sel.name.toUpperCase()} (${selIdx + 1} / ${filtered.length})</span>
-              <span style="overflow-wrap:break-word;white-space:normal">${isTouch ? 'TAP CARD TO SELECT • TAP DRAFT TO CONFIRM' : 'CLICK CARD TO SELECT • CLICK DRAFT BUTTON OR ENTER TO CONFIRM'}</span>
-            </div>
-          </div>
-
-          <div id="draft-roster-scroll" class="draft-roster-scroll" role="listbox" aria-label="64-Wrestler Roster">
-            <div id="draft-grid" class="draft-grid">${cardsHtml}</div>
-          </div>
-        </div>
-      </div>
-    `;
-
-    this.updateDraftSpotlight(sel);
-
-    const scrollEl = document.getElementById('draft-roster-scroll');
-    const modalPanel = document.getElementById('draft-modal-panel');
-    const portraitBox = document.getElementById('draft-portrait-box');
-
-    const openEditor = () => {
-      const current = WRESTLER_TEMPLATES[this.draftSelectedId];
-      if (!current) return;
-      sound.playSfx('sfx_menu_confirm');
-      openLookEditor(current, (updated) => {
-        gameState.saveCustomAppearance(updated.id, updated.appearance);
-        this.updateDraftSpotlight(updated);
-        const card = document.querySelector<HTMLElement>(`[data-draft-pick="${updated.id}"]`);
-        if (card) card.style.borderLeftColor = updated.accentColor;
-      });
-    };
-    portraitBox?.addEventListener('click', openEditor);
-    document.getElementById('btn-edit-look')?.addEventListener('click', openEditor);
-
-    scrollEl?.addEventListener(
-      'scroll',
-      () => {
-        if (this.draftScrollRaf) cancelAnimationFrame(this.draftScrollRaf);
-        this.draftScrollRaf = requestAnimationFrame(() => {
-          this.draftScrollRaf = 0;
-          this.syncDraftFocusFromScroll();
-        });
-      },
-      { passive: true }
-    );
-
-    modalPanel?.addEventListener(
-      'wheel',
-      (e) => {
-        if (!scrollEl) return;
-        if (scrollEl.contains(e.target as Node)) return;
-        e.preventDefault();
-        scrollEl.scrollTop += e.deltaY;
-      },
-      { passive: false }
-    );
-
-    document.getElementById('btn-reroll-team')?.addEventListener('click', () => {
-      sound.playSfx('sfx_menu_move');
-      this.draftStableName = generateRandomStableName();
-      const teamEl = document.getElementById('draft-team-name');
-      if (teamEl) teamEl.textContent = this.draftStableName;
-    });
-
-    document.getElementById('btn-shuffle-wrestler')?.addEventListener('click', () => {
-      sound.playSfx('sfx_train');
-      const current = WRESTLER_TEMPLATES[this.draftSelectedId];
-      if (!current) return;
-      shuffleWrestlerTemplate(current.id);
-      const updated = WRESTLER_TEMPLATES[current.id];
-      if (updated) {
-        gameState.saveCustomAppearance(updated.id, updated.appearance);
-        this.draftSwapFeedback = `REROLLED SLOT #${updated.draftNumber} → ${updated.name.toUpperCase()} (NEW NAME, STATS & LOOK)!`;
-        const hintEl = document.getElementById('draft-swap-hint');
-        if (hintEl) hintEl.textContent = `✦ ${this.draftSwapFeedback}`;
-        this.updateDraftSpotlight(updated);
-        const cardEl = scrollEl?.querySelector<HTMLElement>(`[data-draft-pick="${updated.id}"]`);
-        if (cardEl) {
-          cardEl.style.borderLeftColor = updated.accentColor;
-          const nameEl = cardEl.querySelector<HTMLElement>('.draft-card-name');
-          const archEl = cardEl.querySelector<HTMLElement>('.draft-card-arch');
-          const heightEl = cardEl.querySelector<HTMLElement>('.draft-card-height');
-          const statsEl = cardEl.querySelector<HTMLElement>('.draft-card-stats');
-          if (nameEl) nameEl.textContent = updated.name;
-          if (archEl) archEl.textContent = updated.archetype;
-          if (heightEl) heightEl.textContent = updated.heightLabel;
-          if (statsEl) statsEl.textContent = `STR ${updated.baseStats.strike} • GRP ${updated.baseStats.grapple}`;
-        }
-      }
-    });
-
-    document.querySelectorAll<HTMLButtonElement>('[data-draft-filter]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        sound.playSfx('sfx_menu_move');
-        this.draftFilter = btn.dataset.draftFilter as 'ALL' | Archetype;
-        this.renderDraftScreen();
-      });
-    });
-
-    document.querySelectorAll<HTMLButtonElement>('[data-draft-pick]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const pickId = btn.dataset.draftPick;
-        if (!pickId) return;
-        this.selectDraftWrestler(pickId, {
-          scrollIntoView: true,
-          behavior: 'smooth',
-          playSound: true,
-        });
-      });
-    });
-
-    document.getElementById('btn-draft-confirm')?.addEventListener('click', async () => {
-      sound.playSfx('sfx_bell');
-      const chosenTpl = WRESTLER_TEMPLATES[this.draftSelectedId];
-      await gameState.startDraftedGame(this.draftSelectedId, this.draftStableName);
-      if (chosenTpl) {
-        gameState.saveCustomAppearance(chosenTpl.id, chosenTpl.appearance);
-      }
-      this.trainWrestlerId = this.draftSelectedId;
-      gameState.screen = 'playing';
-      gameState.startAutoSave();
-      this.activeModal = 'none';
-      const dojo = this.getDojoScene();
-      dojo?.refreshPlayerSprite(true);
-      dojo?.rebuildDojoScouts();
-      dojo?.setModalOpen(false);
-      this.syncTouchControls();
-      this.renderOverworldHUD();
-    });
-
-    requestAnimationFrame(() => {
-      const initialCard = scrollEl?.querySelector<HTMLElement>(
-        `[data-draft-pick="${sel.id}"]`
-      );
-      if (initialCard) {
-        this.scrollDraftCardIntoView(initialCard, 'auto');
-      }
-    });
+  private async beginCareer(hero: WrestlerTemplate, stableName: string): Promise<void> {
+    sound.playSfx('sfx_bell');
+    await gameState.startDraftedGame(hero.id, stableName);
+    gameState.saveCustomAppearance(hero.id, hero.appearance);
+    this.trainWrestlerId = hero.id;
+    gameState.screen = 'playing';
+    gameState.startAutoSave();
+    this.activeModal = 'none';
+    const dojo = this.getDojoScene();
+    dojo?.refreshPlayerSprite(true);
+    dojo?.rebuildDojoScouts();
+    dojo?.setModalOpen(false);
+    this.syncTouchControls();
+    this.renderOverworldHUD();
   }
 
   showOverworld(): void {
@@ -1036,10 +512,6 @@ export class UIManager {
   }
 
   renderOverworldHUD(): void {
-    if (gameState.screen === 'draft') {
-      this.renderDraftScreen();
-      return;
-    }
     if (gameState.screen !== 'playing') return;
 
     if (this.activeModal === 'none' && this.tryOpenPendingDoubleCross()) {
@@ -1048,6 +520,7 @@ export class UIManager {
 
     if (this.activeModal !== 'none') {
       this.root.innerHTML = this.renderActiveModalHtml();
+      startTalking(this.root);
       this.bindModalEvents();
       return;
     }
@@ -1551,37 +1024,22 @@ export class UIManager {
       const js = gameState.data.jailSentence;
       const cmTpl = js ? WRESTLER_TEMPLATES[js.cellmateId] ?? ALL_WRESTLER_LIST[12] : ALL_WRESTLER_LIST[12];
       const status = js?.cellmateStatus ?? 'neutral';
-      const aff = js?.cellmateAffinity ?? 0;
-      const statusCol = status === 'friend' ? 'var(--emerald)' : status === 'enemy' ? 'var(--crimson)' : 'var(--gold)';
-      return `
-        <div class="modal-backdrop">
-          <div class="jrpg-box modal-panel" style="max-width:560px;text-align:center">
-            <div class="modal-header">
-              <h2 class="modal-title" style="color:var(--gold)">CELL #2 CELLMATE — ${cmTpl.name.toUpperCase()}</h2>
-              <button id="btn-close-modal" class="btn-retro hud-btn-sm">CLOSE</button>
-            </div>
-            <div style="margin:-4px 0 2px">${renderStyleBadgesHtml(cmTpl.styles)}</div>
-            <div class="jrpg-card" style="text-align:left">
-              <div class="stat-row"><span>RELATIONSHIP</span><strong style="color:${statusCol}">${status.toUpperCase()} (Affinity ${aff})</strong></div>
-              <div class="stat-row"><span>ARCHETYPE</span><span>${cmTpl.archetype} (${cmTpl.heightLabel})</span></div>
-            </div>
-            <div class="card-meta" style="font-size:16px;color:var(--text)">
-              ${
-                status === 'friend'
-                  ? `"We're tight now, champ. Need backup in here, I got you."`
-                  : status === 'enemy'
-                  ? `"Keep looking at me like that and we're throwing hands right on this concrete!"`
-                  : `"New meat in Cell #2, huh? You gonna be cool or we got a problem?"`
-              }
-            </div>
-            <div style="display:flex;flex-direction:column;gap:8px">
-              <button id="btn-cellmate-befriend" class="btn-retro gold">SHARE SNACKS & TALK WRESTLING (+28 Affinity • +3 FACE)</button>
-              <button id="btn-cellmate-antagonize" class="btn-retro">SHOVE OFF BUNK / ANTAGONIZE (-32 Affinity • +4 HEEL)</button>
-              <button id="btn-cellmate-fight" class="btn-retro primary">ATTACK CELLMATE (PRISON BRAWL!)</button>
-            </div>
-          </div>
-        </div>
-      `;
+      const feeling = status === 'friend' ? 'Your friend' : status === 'enemy' ? 'Hates you' : 'Not sure about you';
+      return talkHtml({
+        who: cmTpl,
+        about: `Your cellmate • ${feeling}`,
+        says:
+          status === 'friend'
+            ? "We're tight now, champ. Need backup in here, I got you."
+            : status === 'enemy'
+              ? "Keep looking at me like that and we're throwing hands right on this concrete!"
+              : 'New meat in Cell 2, huh? You gonna be cool, or we got a problem?',
+        buttons: `
+          <button id="btn-cellmate-befriend" class="btn-retro gold">Share snacks and talk wrestling<small>He likes you more, +3 face</small></button>
+          <button id="btn-cellmate-antagonize" class="btn-retro">Shove him off his bunk<small>He likes you less, +4 heel</small></button>
+          <button id="btn-cellmate-fight" class="btn-retro primary">Fight him right here</button>
+          <button id="btn-close-modal" class="btn-retro">Leave him alone</button>`,
+      });
     }
 
     if (this.activeModal === 'cop_confrontation') {
@@ -1591,34 +1049,18 @@ export class UIManager {
       const cmName = d.jailSentence
         ? WRESTLER_TEMPLATES[d.jailSentence.cellmateId]?.name ?? 'your cellmate'
         : 'an inmate';
-      return `
-        <div class="modal-backdrop">
-          <div class="jrpg-box modal-panel" style="max-width:600px;text-align:center;border-color:#3b82f6">
-            <div class="modal-header">
-              <h2 class="modal-title" style="color:#60a5fa">🚨 COP WRESTLERS INTERCEPT YOU!!</h2>
-              <button id="btn-close-modal" class="btn-retro hud-btn-sm">BACK TO CELL</button>
-            </div>
-            <div class="card-meta" style="font-size:16px;color:var(--text)">
-              <strong style="color:#60a5fa">Officer Ironclad</strong> and <strong style="color:#60a5fa">Sgt. Nightstick</strong> slam their nightsticks against the bars and gang up on you!<br/><br/>
-              <em>"Trying to break out, tough guy? We'll let you walk early — if you take one of our stipulations, or pay your bail!"</em>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:8px">
-              <button id="btn-cop-bribe" class="btn-retro gold" ${d.cash >= bribeCost ? '' : 'disabled'}>
-                1. BRIBE COP WRESTLERS ($${bribeCost}) — Instant Release (+10 HEEL)
-              </button>
-              <button id="btn-cop-match" class="btn-retro primary">
-                2. WIN COP WRESTLER PAROLE MATCH — Beat Officer Ironclad & Sgt. Nightstick for Early Release!
-              </button>
-              <button id="btn-cop-prison-hit" class="btn-retro" style="border-color:var(--crimson);color:#ffb8c0">
-                3. DIRTY STIPULATION: ATTACK ${cmName.toUpperCase()} IN PRISON (+12 HEEL • Win = Early Release!)
-              </button>
-              <button id="btn-pay-own-bail" class="btn-retro">
-                4. PAY OFFICIAL BAIL ($${Math.min(d.cash, ownBail)} — Always Available!)
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
+      return talkHtml({
+        who: gameState.getCopTemplate(),
+        name: 'Officer Ironclad',
+        about: 'County Police',
+        says: "Trying to break out, tough guy? We'll let you walk early, if you do something for us.",
+        buttons: `
+          <button id="btn-cop-match" class="btn-retro primary">Beat you both in a match<small>Win and you walk free</small></button>
+          <button id="btn-cop-bribe" class="btn-retro gold" ${d.cash >= bribeCost ? '' : 'disabled'}>Slip him $${bribeCost}<small>You walk free, +10 heel</small></button>
+          <button id="btn-cop-prison-hit" class="btn-retro">Beat up ${cmName} for them<small>Win and you walk free, +12 heel</small></button>
+          <button id="btn-pay-own-bail" class="btn-retro">Pay bail, $${Math.min(d.cash, ownBail)}</button>
+          <button id="btn-close-modal" class="btn-retro">Back to my cell</button>`,
+      });
     }
 
     if (this.activeModal === 'jail_desk') {
@@ -2153,25 +1595,15 @@ export class UIManager {
     if (this.activeModal === 'post_fight' && this.modalPayload.postFight) {
       const pf = this.modalPayload.postFight;
       const tpl = WRESTLER_TEMPLATES[pf.wrestlerId] ?? ALL_WRESTLER_LIST[1];
-      return `
-        <div class="modal-backdrop">
-          <div class="jrpg-box modal-panel" style="max-width:540px;text-align:center">
-            <h2 class="modal-title" style="color:var(--gold)">OVERWORLD KNOCKOUT!!</h2>
-            <div class="card-meta" style="font-size:16px;color:var(--text)">
-              You knocked out <strong style="color:var(--gold)">${tpl.name}</strong> in <strong>${pf.roomId.toUpperCase()}</strong>!<br/><br/>
-              Will you <strong>ROB</strong> them while they're down, or <strong>SPARE</strong> them and walk away?
-            </div>
-            <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px">
-              <button id="btn-postfight-rob" class="btn-retro primary">
-                ROB THEM (~$${pf.robCash}) • +15 HEEL • -8 POP • ${Math.round(pf.arrestRisk * 100)}% JAIL RISK
-              </button>
-              <button id="btn-postfight-spare" class="btn-retro gold">
-                SPARE & WALK AWAY (+8 FACE • MERCIFUL)
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
+      return talkHtml({
+        who: tpl,
+        about: 'Knocked out cold',
+        mood: 'hurt',
+        says: 'Ugh... okay, okay! You got me. Just leave my wallet alone, man...',
+        buttons: `
+          <button id="btn-postfight-spare" class="btn-retro gold">Let him go<small>+8 face</small></button>
+          <button id="btn-postfight-rob" class="btn-retro primary">Rob him, about $${pf.robCash}<small>+15 heel, -8 popularity, ${Math.round(pf.arrestRisk * 100)}% chance of jail</small></button>`,
+      });
     }
 
     if (this.activeModal === 'infighting' && this.modalPayload.infighting) {
@@ -2188,28 +1620,23 @@ export class UIManager {
                Click the Expel button again to confirm.
              </div>`
           : '';
-      return `
-        <div class="modal-backdrop">
-          <div class="jrpg-box modal-panel" style="max-width:560px;text-align:center">
-            <h2 class="modal-title" style="color:var(--crimson)">STABLE INFIGHTING!!</h2>
-            <div class="card-meta" style="font-size:16px;color:var(--text)">
-              <strong style="color:var(--gold)">${nameA}</strong> and <strong style="color:var(--cyan)">${nameB}</strong> are throwing hands in your own crew! How do you handle it?
-            </div>
-            ${warnHtml}
-            <div style="display:flex;flex-direction:column;gap:7px;margin-top:6px">
-              <button class="btn-retro gold" data-resolve-infight="reconcile">ATTEMPT RECONCILIATION (+18 Pair Affinity • +12 Loyalty • +10 FACE)</button>
-              <button class="btn-retro" data-resolve-infight="break_up">PHYSICALLY BREAK UP FIGHT (+10 Pair Affinity • +8 Loyalty • +7 FACE)</button>
-              <button class="btn-retro" data-resolve-infight="side_a">SIDE WITH ${nameA.toUpperCase()} (+18 ${nameA.split(' ')[0]} / -24 ${nameB.split(' ')[0]})</button>
-              <button class="btn-retro" data-resolve-infight="side_b">SIDE WITH ${nameB.toUpperCase()} (+18 ${nameB.split(' ')[0]} / -24 ${nameA.split(' ')[0]})</button>
-              <button class="btn-retro primary" data-resolve-infight="let_fight">IGNORE IT (-22 Pair Affinity • -10 Loyalty • +8 HEEL)</button>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-                <button class="btn-retro primary" data-resolve-infight="expel_a">${warnTargetId === inf.fighterAId ? 'CONFIRM EXPEL' : 'EXPEL'} ${nameA.split(' ')[0].toUpperCase()}</button>
-                <button class="btn-retro primary" data-resolve-infight="expel_b">${warnTargetId === inf.fighterBId ? 'CONFIRM EXPEL' : 'EXPEL'} ${nameB.split(' ')[0].toUpperCase()}</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
+      const firstA = nameA.split(' ')[0];
+      const firstB = nameB.split(' ')[0];
+      return talkHtml({
+        who: WRESTLER_TEMPLATES[inf.fighterAId] ?? ALL_WRESTLER_LIST[1],
+        and: WRESTLER_TEMPLATES[inf.fighterBId],
+        about: `Fighting with ${nameB}`,
+        says: `Boss, tell ${firstB} to stay out of my face, or I'll put him through that wall!`,
+        note: warnHtml,
+        buttons: `
+          <button class="btn-retro gold" data-resolve-infight="reconcile">Talk it out, both of you<small>They get along better, more loyal, +10 face</small></button>
+          <button class="btn-retro" data-resolve-infight="break_up">Pull them apart<small>A little better, +7 face</small></button>
+          <button class="btn-retro" data-resolve-infight="side_a">${firstA} is right<small>${firstB} won't like it</small></button>
+          <button class="btn-retro" data-resolve-infight="side_b">${firstB} is right<small>${firstA} won't like it</small></button>
+          <button class="btn-retro primary" data-resolve-infight="let_fight">Let them fight<small>Less loyal, +8 heel</small></button>
+          <button class="btn-retro primary" data-resolve-infight="expel_a">${warnTargetId === inf.fighterAId ? 'Really kick out' : 'Kick out'} ${firstA}</button>
+          <button class="btn-retro primary" data-resolve-infight="expel_b">${warnTargetId === inf.fighterBId ? 'Really kick out' : 'Kick out'} ${firstB}</button>`,
+      });
     }
 
     if (this.activeModal === 'goals') {
@@ -2280,169 +1707,78 @@ export class UIManager {
       const maxRoster = gameState.data.maxRosterSize || 4;
       const rosterFull = gameState.data.rosterIds.length >= maxRoster;
 
-      let title = 'ROVING WRESTLER CLASH!';
-      let titleColor = 'var(--crimson)';
-      let pitchHtml = `<strong style="color:var(--gold)">${tpl.name}</strong> (${tpl.archetype}, ${tpl.heightLabel} • ${affil}) squares up against you!`;
-      let buttonsHtml = `
-        <button id="btn-enc-fight" class="btn-retro primary">FIGHT ${tpl.name.split(' ')[0].toUpperCase()} IN THE RING</button>
-        <button id="btn-enc-walk" class="btn-retro">${hasSec ? 'SECURITY ESCAPE (FREE)' : 'FLEE (FREE)'}</button>
-      `;
+      const cash = gameState.data.cash;
+      const first = tpl.name.split(' ')[0];
+      const bye = (label: string) => `<button id="btn-enc-walk" class="btn-retro">${label}</button>`;
+      const fightInstead = `<button id="btn-enc-fight" class="btn-retro primary">Fight him instead</button>`;
+      let says = "You're in my way. Let's settle this in the ring!";
+      let note = '';
+      let buttons = `
+        <button id="btn-enc-fight" class="btn-retro primary">Fight ${first} in the ring</button>
+        ${bye(hasSec ? 'Have security walk me out' : 'Walk away')}`;
 
       if (alt.kind === 'fan_challenge') {
-        title = 'STREET FAN CHALLENGE!';
-        titleColor = '#fbbf24';
-        pitchHtml = `<strong style="color:var(--gold)">${tpl.name}</strong> (Loudmouth Street Fan) laughs in your face:<br/><br/>"Pro wrestling is FAKE! Prove you're tough in a quick <strong>STREET FIGHT</strong> right here, or walk away humiliated!"<br/><span style="font-size:14px;color:var(--emerald)">WIN: +10 Bonus Popularity & Cash • LOSE: -12 Popularity Humiliation!</span>`;
-        buttonsHtml = `
-          <button id="btn-enc-area-fight" class="btn-retro primary">DEFEND WRESTLING (STREET FIGHT!)</button>
-          <button id="btn-enc-walk" class="btn-retro">WALK AWAY</button>
-        `;
+        says = "Pro wrestling is FAKE! Prove you're tough, right here, right now!";
+        note = 'Win: +10 popularity and cash. Lose: -12 popularity.';
+        buttons = `<button id="btn-enc-area-fight" class="btn-retro primary">Show him how fake it is</button>${bye('Walk away')}`;
       } else if (alt.kind === 'jail_inmate') {
         const bail = alt.bailCost ?? 75;
-        if (alt.isLockedStablemate) {
-          const canPay = gameState.data.cash >= bail;
-          title = 'LOCKED STABLEMATE (COUNTY JAIL)';
-          titleColor = 'var(--crimson)';
-          pitchHtml = `<strong style="color:var(--gold)">${tpl.name}</strong> (${tpl.archetype}, ${tpl.heightLabel}) rattles the cell bars:<br/><br/>"Boss, get me out of here! Pay <strong>$${bail} Bail</strong> cleanly — OR start a <strong>JAILBREAK RIOT</strong> against the guards to bust me out for <strong>$0 FREE</strong>!"<br/><span style="font-size:14px;color:#ff9f9f">RIOT RISK: Win = Free +15 Loyalty (+1 Wanted Heat) • Lose = +2 Wanted Heat & Lockdown!</span>`;
-          buttonsHtml = `
-            <button id="btn-enc-bail-ally" class="btn-retro gold" ${canPay ? '' : 'disabled'}>${canPay ? `PAY BAIL ($${bail} — SAFE)` : `NEED $${bail}`}</button>
-            <button id="btn-enc-jailbreak-riot" class="btn-retro primary">TRIGGER JAILBREAK RIOT! ($0 FREE)</button>
-            <button id="btn-enc-walk" class="btn-retro">LEAVE CELL</button>
-          `;
-        } else {
-          const canBail = !rosterFull && gameState.data.cash >= bail;
-          title = 'JAILED WRESTLER (COUNTY JAIL)';
-          titleColor = 'var(--cyan)';
-          pitchHtml = `<strong style="color:var(--gold)">${tpl.name}</strong> (${tpl.archetype}, ${tpl.heightLabel}) grabs the cell bars:<br/><br/>"Hey champ! Pay my <strong>$${bail}</strong> bail cleanly to recruit me with <strong>80 Loyalty</strong> — OR start a <strong>JAILBREAK RIOT</strong> to bust me out for <strong>$0 FREE</strong> (85 Loyalty)!"<br/><span style="font-size:14px;color:#ff9f9f">RIOT RISK: Win = Free Recruit (+1 Wanted Heat) • Lose = +2 Wanted Heat & Lockdown!</span>`;
-          buttonsHtml = `
-            <button id="btn-enc-bail-recruit" class="btn-retro gold" ${canBail ? '' : 'disabled'}>${rosterFull ? `STABLE FULL (${maxRoster}/${maxRoster})` : canBail ? `PAY BAIL & RECRUIT ($${bail})` : `NEED $${bail}`}</button>
-            <button id="btn-enc-jailbreak-riot" class="btn-retro primary">JAILBREAK RIOT! ($0 FREE)</button>
-            <button id="btn-enc-walk" class="btn-retro">LEAVE CELL</button>
-          `;
-        }
+        const mine = alt.isLockedStablemate;
+        const canBail = cash >= bail && (mine || !rosterFull);
+        says = mine
+          ? `Boss, get me out of here! Bail is $${bail}, or we could just bust out...`
+          : `Hey, champ! Get me out and I'll join your stable. Bail is $${bail}, or we could just bust out...`;
+        note = 'Lose a breakout and the cops want you even more.';
+        const bailLabel = !mine && rosterFull ? `Stable full (${maxRoster} of ${maxRoster})` : cash >= bail ? `Pay his bail, $${bail}` : `Bail is $${bail}, you have $${cash}`;
+        buttons = `
+          <button id="${mine ? 'btn-enc-bail-ally' : 'btn-enc-bail-recruit'}" class="btn-retro gold" ${canBail ? '' : 'disabled'}>${bailLabel}</button>
+          <button id="btn-enc-jailbreak-riot" class="btn-retro primary">Break him out<small>Fight the guards, costs nothing</small></button>
+          ${bye('Leave him there')}`;
       } else if (alt.kind === 'area_challenge' && alt.areaMatchType) {
-        const areaLabels: Record<NonNullable<RovingAltercation['areaMatchType']>, { title: string; btn: string; desc: string }> = {
-          street_fight: {
-            title: 'DOWNTOWN STREET FIGHT!',
-            btn: 'START STREET FIGHT!',
-            desc: `challenges you to a no-rules <strong>Street Fight</strong> on the asphalt!`,
-          },
-          cellblock_brawl: {
-            title: 'CELLBLOCK BRAWL!',
-            btn: 'START CELLBLOCK BRAWL!',
-            desc: `blocks the prison yard and demands a brutal <strong>Cellblock Brawl</strong>!`,
-          },
-          vault_heist: {
-            title: 'METRO BANK — VAULT HEIST BRAWL!',
-            btn: 'START VAULT HEIST BRAWL ($260)!',
-            desc: `challenges you on the marble bank floor to a high-stakes <strong>Vault Heist Brawl</strong>!`,
-          },
-          supermarket_brawl: {
-            title: 'SUPERMARKET AISLE BRAWL!',
-            btn: 'START SUPERMARKET BRAWL!',
-            desc: `shoves a shopping cart at you! Fight a <strong>Supermarket Aisle Brawl</strong> for cash & free items!`,
-          },
+        const lines: Record<NonNullable<RovingAltercation['areaMatchType']>, string> = {
+          street_fight: 'You and me, right here on the street. No rules!',
+          cellblock_brawl: 'This is my yard. You want to walk through it? Fight me for it!',
+          vault_heist: "Last man standing on this marble gets the vault money. That's $260!",
+          supermarket_brawl: 'Get out of my aisle, or this shopping cart is going through you!',
         };
-        const info = areaLabels[alt.areaMatchType];
-        title = info.title;
-        titleColor = 'var(--gold)';
-        pitchHtml = `<strong style="color:var(--gold)">${tpl.name}</strong> (${tpl.archetype}, ${tpl.heightLabel}) ${info.desc}`;
-        buttonsHtml = `
-          <button id="btn-enc-area-fight" class="btn-retro primary">${info.btn}</button>
-          <button id="btn-enc-walk" class="btn-retro">WALK AWAY</button>
-        `;
+        says = lines[alt.areaMatchType];
+        buttons = `<button id="btn-enc-area-fight" class="btn-retro primary">Fight him here</button>${bye('Walk away')}`;
       } else if (alt.kind === 'offer_money' && !rosterFull) {
         const cost = alt.cashDemand ?? tpl.recruitCost;
-        const canPay = gameState.data.cash >= cost;
-        title = 'OFFER TO JOIN (CASH BONUS)';
-        titleColor = 'var(--gold)';
-        pitchHtml = `<strong style="color:var(--gold)">${tpl.name}</strong> (${tpl.archetype}, ${tpl.heightLabel} • ${affil}) says:<br/><br/>"Pay me a <strong>$${cost}</strong> signing bonus and I'll join <strong>${gameState.data.stableName}</strong> right now!"`;
-        buttonsHtml = `
-          <button id="btn-enc-accept-money" class="btn-retro gold" ${canPay ? '' : 'disabled'}>${canPay ? `PAY $${cost} & RECRUIT` : `NEED $${cost}`}</button>
-          <button id="btn-enc-fight" class="btn-retro primary">FIGHT THEM INSTEAD</button>
-          <button id="btn-enc-walk" class="btn-retro">WALK AWAY</button>
-        `;
+        const canPay = cash >= cost;
+        says = `Pay me $${cost} up front and I'll join ${gameState.data.stableName} right now.`;
+        buttons = `<button id="btn-enc-accept-money" class="btn-retro gold" ${canPay ? '' : 'disabled'}>${canPay ? `Pay him $${cost}` : `He wants $${cost}, you have $${cash}`}</button>${fightInstead}${bye('No thanks')}`;
       } else if (alt.kind === 'offer_fight' && !rosterFull) {
-        title = 'OFFER TO JOIN (IMPRESS IN THE RING)';
-        titleColor = 'var(--cyan)';
-        pitchHtml = `<strong style="color:var(--gold)">${tpl.name}</strong> (${tpl.archetype}, ${tpl.heightLabel} • ${affil}) smirks:<br/><br/>"I only ride with real fighters! Beat me <strong>1-on-1 in the ring</strong> and I'll join your stable for <strong>FREE</strong>!"`;
-        buttonsHtml = `
-          <button id="btn-enc-impress-fight" class="btn-retro primary">ACCEPT PROVE-YOURSELF BOUT!</button>
-          <button id="btn-enc-walk" class="btn-retro">WALK AWAY</button>
-        `;
+        says = "I only ride with real fighters. Beat me one on one and I'll join you for free!";
+        buttons = `<button id="btn-enc-impress-fight" class="btn-retro primary">You're on</button>${bye('No thanks')}`;
       } else if (alt.kind === 'offer_item' && alt.itemDemand && !rosterFull) {
         const item = ITEMS[alt.itemDemand];
         const owned = gameState.data.inventory[alt.itemDemand];
-        title = 'OFFER TO JOIN (WANTS AN ITEM)';
-        titleColor = 'var(--emerald)';
-        pitchHtml = `<strong style="color:var(--gold)">${tpl.name}</strong> (${tpl.archetype}, ${tpl.heightLabel} • ${affil}) asks:<br/><br/>"I'm banged up from the road. Hand over 1 <strong>${item.name}</strong> (You own: ${owned}) and I'll sign with your stable for FREE!"`;
-        buttonsHtml = `
-          <button id="btn-enc-accept-item" class="btn-retro gold" ${owned > 0 ? '' : 'disabled'}>${owned > 0 ? `GIVE ${item.name.toUpperCase()} & RECRUIT` : `NO ${item.name.toUpperCase()} OWNED`}</button>
-          <button id="btn-enc-fight" class="btn-retro primary">FIGHT THEM INSTEAD</button>
-          <button id="btn-enc-walk" class="btn-retro">WALK AWAY</button>
-        `;
+        says = `I'm banged up from the road. Give me a ${item.name} and I'm on your side.`;
+        buttons = `<button id="btn-enc-accept-item" class="btn-retro gold" ${owned > 0 ? '' : 'disabled'}>${owned > 0 ? `Give him one<small>You have ${owned}</small>` : `You don't have a ${item.name}`}</button>${fightInstead}${bye('No thanks')}`;
       } else if (alt.kind === 'offer_revenge' && !rosterFull) {
-        title = 'OFFER TO JOIN (REVENGE PACT!)';
-        titleColor = '#ff7675';
-        pitchHtml = `<strong style="color:var(--gold)">${tpl.name}</strong> (${tpl.archetype}, ${tpl.heightLabel} • ${affil}) whispers fiercely:<br/><br/>"<strong>${alt.revengeTargetWrestlerName}</strong> of <strong>${alt.revengeTargetStableName}</strong> cost me everything! Promise to beat them within <strong>3 matches</strong> and I'll join you right now — <span style="color:#ff8a93">break your promise and I'll BETRAY you!</span>"`;
-        buttonsHtml = `
-          <button id="btn-enc-accept-revenge" class="btn-retro gold">PROMISE REVENGE & RECRUIT</button>
-          <button id="btn-enc-fight" class="btn-retro primary">FIGHT THEM INSTEAD</button>
-          <button id="btn-enc-walk" class="btn-retro">WALK AWAY</button>
-        `;
+        says = `${alt.revengeTargetWrestlerName} cost me everything! Swear you'll beat him and I'll join you today.`;
+        note = `Beat ${alt.revengeTargetWrestlerName} of ${alt.revengeTargetStableName} within 3 matches, or ${first} betrays you.`;
+        buttons = `<button id="btn-enc-accept-revenge" class="btn-retro gold">I swear it<small>He joins your stable</small></button>${fightInstead}${bye('No thanks')}`;
       } else if (alt.kind === 'offer_promise' && alt.promiseOffer && !rosterFull) {
         const po = alt.promiseOffer;
-        const typeLabels: Record<typeof po.type, string> = {
-          protect_teammate: 'PROTECTION PROMISE',
-          jail_escape: 'JAILBREAK PROMISE',
-          recover_title: 'CHAMPIONSHIP PROMISE',
-          win_match_type: 'STIPULATION PROMISE',
-          revenge: 'REVENGE PACT',
-        };
-        title = `OFFER TO JOIN (${typeLabels[po.type]})`;
-        titleColor = '#38d9ff';
-        pitchHtml = `<strong style="color:var(--gold)">${tpl.name}</strong> (${tpl.archetype}, ${tpl.heightLabel} • ${affil}) lays down a binding condition:<br/><br/>"<strong>${po.reason}!</strong> ${po.criteriaText} Fulfill this within <strong>${po.matchesLeft} matches</strong> and I'm loyal for life — <span style="color:#ff8a93">${po.failureConsequence}</span>"`;
-        buttonsHtml = `
-          <button id="btn-enc-accept-promise" class="btn-retro gold">ACCEPT PROMISE & RECRUIT</button>
-          <button id="btn-enc-fight" class="btn-retro primary">FIGHT THEM INSTEAD</button>
-          <button id="btn-enc-walk" class="btn-retro">WALK AWAY</button>
-        `;
+        says = `${po.reason}! Give me your word and I'm loyal for life.`;
+        note = `${po.criteriaText} You have ${po.matchesLeft} matches. ${po.failureConsequence}`;
+        buttons = `<button id="btn-enc-accept-promise" class="btn-retro gold">You have my word<small>He joins your stable</small></button>${fightInstead}${bye('No thanks')}`;
       }
-
-      return `
-        <div class="modal-backdrop">
-          <div class="jrpg-box modal-panel" style="max-width:600px;text-align:center">
-            <h2 class="modal-title" style="color:${titleColor}">${title}</h2>
-            <div style="margin:-4px 0 2px">${renderStyleBadgesHtml(tpl.styles)}</div>
-            <div class="card-meta" style="font-size:16px;color:var(--text)">${pitchHtml}</div>
-            <div class="jrpg-card" style="text-align:left">
-              <div class="stat-row"><span>STATS</span><span>HP ${tpl.baseStats.maxHp} • STR ${tpl.baseStats.strike} • GRP ${tpl.baseStats.grapple}</span></div>
-              <div class="stat-row"><span>FINISHER / SPOTTER</span><span style="color:var(--gold)">${tpl.moves[2]?.name ?? 'Suplex'} • ${tpl.spotterScore}/10</span></div>
-            </div>
-            <div style="font-size:14px;color:var(--muted)">Tip: To rob someone, knock them out directly in the overworld with Punch [J], Kick [K], or Weapon [L]!</div>
-            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-              ${buttonsHtml}
-            </div>
-          </div>
-        </div>
-      `;
+      return talkHtml({ who: tpl, about: `${tpl.archetype} • ${affil}`, says, note, buttons });
     }
 
     if (this.activeModal === 'double_cross' && gameState.data.pendingDoubleCrossId) {
       const tpl = WRESTLER_TEMPLATES[gameState.data.pendingDoubleCrossId] ?? ALL_WRESTLER_LIST[1];
       const reason = gameState.data.pendingBetrayalReason ?? 'Low loyalty boiled over!';
-      return `
-        <div class="modal-backdrop">
-          <div class="jrpg-box modal-panel" style="max-width:560px;text-align:center">
-            <h2 class="modal-title" style="color:var(--crimson)">BETRAYAL!! DOUBLE-CROSS!!</h2>
-            <div class="card-meta" style="font-size:16px;color:var(--text)">
-              <strong style="color:#ff8a93">${reason}</strong><br/><br/>
-              <strong style="color:var(--gold)">${tpl.name}</strong> turned on ${gameState.data.stableName} and demands a Grudge Match!<br/><br/>
-              <span style="color:#ff9f9f">WARNING: If you lose, ${tpl.name} will poach stablemates from your roster!</span>
-            </div>
-            <button id="btn-accept-double-cross" class="btn-retro primary">ACCEPT GRUDGE MATCH!</button>
-          </div>
-        </div>
-      `;
+      return talkHtml({
+        who: tpl,
+        about: `Just walked out on ${gameState.data.stableName}`,
+        says: "I'm done taking orders from you! You and me, in the ring, right now!",
+        note: `${reason} If you lose, ${tpl.name} takes some of your wrestlers with him.`,
+        buttons: `<button id="btn-accept-double-cross" class="btn-retro primary">Grudge match. Let's go</button>`,
+      });
     }
 
     return '';
@@ -3530,27 +2866,17 @@ export class UIManager {
     if (!snap) return;
 
     const activePlayer = snap.players.find((u) => u.uid === snap.activeUnitUid);
-    const aliveRivals = snap.rivals.filter((r) => !r.ko && r.activeSlot >= 0);
-    const activePlayers = snap.players.filter((p) => !p.ko && p.activeSlot >= 0);
-    const noDq = isNoDqMatch(snap.match);
-    const activePartner = activePlayer
-      ? activePlayers.find((p) => !p.down && p.uid !== activePlayer.uid)
-      : undefined;
-
-    const unlockedTeam = snap.unlockedTeamMove ?? null;
-    const canTeamMove = Boolean(
-      activePlayer && unlockedTeam && activePlayer.sta >= unlockedTeam.move.staminaCost
-    );
-
+    const aliveRivals = snap.rivals.filter((r) => !r.ko && r.activeSlot >= 0 && !r.onApron);
     const renderFighter = (u: BattleUISnapshot['players'][number]) => {
       const hpPct = Math.round((u.hp / u.maxHp) * 100);
       const staPct = Math.round((u.sta / u.maxSta) * 100);
-      const state = u.ko ? 'OUT' : u.down ? 'DOWN' : u.climbing ? 'CLIMBING' : u.injury || u.neckInjury ? 'HURT' : '';
+      const state = u.ko ? 'OUT' : u.down ? 'BEATEN' : u.onApron ? 'APRON' : u.climbing ? 'CLIMBING' : u.stance === 'down' ? 'DOWN' : u.stance === 'back' ? 'TURNED' : u.stance === 'top' ? 'UP TOP' : u.injury || u.neckInjury ? 'HURT' : '';
       return `
         <div class="fighter ${u.uid === snap.activeUnitUid ? 'active-turn' : ''} ${u.ko ? 'ko' : ''}">
           <div class="fighter-name"><span>${u.name.split(' ')[0]}</span>${state ? `<b>${state}</b>` : ''}</div>
           <div class="bar-track fighter-hp" role="img" aria-label="Health ${u.hp} of ${u.maxHp}"><div class="bar-fill bar-hp ${hpPct < 30 ? 'low' : ''}" style="width:${hpPct}%"></div></div>
           <div class="bar-track fighter-sta" role="img" aria-label="Stamina ${u.sta} of ${u.maxSta}"><div class="bar-fill bar-sta" style="width:${staPct}%"></div></div>
+          <div class="bar-track fighter-mom" role="img" aria-label="Momentum ${Math.round(u.momentum)} of 100"><div class="bar-fill bar-mom" style="width:${Math.round(u.momentum)}%"></div></div>
         </div>
       `;
     };
@@ -3576,8 +2902,8 @@ export class UIManager {
     const introHtml =
       snap.phase === 'intro'
         ? `
-        <div id="battle-win-card" class="jrpg-box timing-overlay" style="cursor:pointer">
-          <div class="timing-title">${snap.match.name.toUpperCase()}</div>
+        <div id="battle-win-card" class="jrpg-box win-card" style="cursor:pointer">
+          <div class="win-card-title">${snap.match.name.toUpperCase()}</div>
           <div style="color:var(--cyan);font-weight:700">${snap.match.formatLabel} • ${getFinishRuleLabel(snap.match)}</div>
           <div style="font-size:16px;color:#fff;line-height:1.35">${describeWinCondition(snap.match)}</div>
           <button id="btn-ring-bell" class="btn-retro primary">RING THE BELL</button>
@@ -3585,303 +2911,35 @@ export class UIManager {
       `
         : '';
 
-    // Command panel (Includes PIN/THROW OUT, CHEAT, DOUBLE TEAM, TEAM MOVE, and STEEL CAGE!)
+    // One menu: everything he can do right now, then everything he cannot do yet and why
     let cmdHtml = `<div class="battle-log" aria-live="polite">${snap.logText}</div>`;
-    if (snap.phase === 'timing' && snap.timing) {
-      const t = snap.timing;
+    const target = aliveRivals.find((r) => r.uid === this.battleTargetUid) ?? aliveRivals.find((r) => r.down) ?? aliveRivals[0];
+    if (snap.phase === 'player_menu' && activePlayer && target) {
+      this.battleTargetUid = target.uid;
+      const menu = this.getBattleScene()?.getMenu(target.uid) ?? [];
       cmdHtml = `
-        <div id="battle-timing-box" class="timing-panel">
-          <div class="timing-title" style="${t.isCheat ? 'color:#ff8a93' : ''}">${t.moveName.toUpperCase()}!${t.isCheat ? ' <small>MISS = DISQUALIFIED</small>' : ''}</div>
-          <div class="timing-track">
-            <div class="timing-good" style="left:${t.goodStart * 100}%;width:${(t.goodEnd - t.goodStart) * 100}%"></div>
-            <div class="timing-perfect" style="left:${t.perfStart * 100}%;width:${(t.perfEnd - t.perfStart) * 100}%"></div>
-            <div id="battle-timing-cursor" class="timing-cursor" style="left:${t.pos * 100}%"></div>
-          </div>
-          <button id="btn-timing-hit" class="btn-retro primary">TAP IN THE GOLD!</button>
+        <div class="cmd-head">
+          <span>${activePlayer.name.split(' ')[0].toUpperCase()}</span>
+          <span class="cmd-purse">${Math.round(activePlayer.sta)} STA <b>${Math.round(activePlayer.momentum)} MOM</b></span>
+        ${
+          aliveRivals.length > 1
+            ? `<div class="cmd-targets">${aliveRivals
+                .map((r) => `<button class="btn-retro ${r.uid === target.uid ? 'primary' : ''}" data-target="${r.uid}">${r.name.split(' ')[0]}</button>`)
+                .join('')}</div>`
+            : ''
+        }
+          ${activePlayer.injury ? `<span class="badge-danger">${getInjuryLabel(activePlayer.injury)}</span>` : styleHint(activePlayer, target)}
+        </div>
+        <div class="cmd-grid cmd-scroll">
+          ${menu
+            .map(
+              (m) => `<button class="cmd-btn ${m.tone ?? ''}" data-menu="${m.key}" ${m.locked ? 'disabled' : ''}>
+                <span>${m.label}</span><span class="cmd-sub">${m.locked ?? m.sub}</span>
+              </button>`
+            )
+            .join('')}
         </div>
       `;
-    }
-    if (snap.phase === 'player_menu' && activePlayer) {
-      const tauntLocked = activePlayer.injury === 'bruised_ribs';
-      const tauntHtml = `<button class="cmd-btn" data-cmd="taunt" ${tauntLocked ? 'disabled' : ''}>
-              <span>TAUNT</span><span class="cmd-sub">${tauntLocked ? 'INJURED!' : 'Stamina and power up'}</span>
-            </button>`;
-      if (this.battleSubMenu === 'root') {
-        const strikeLocked = activePlayer.injury === 'sprained_wrist';
-        const rivalDown = aliveRivals.some((r) => r.down);
-        const displacesTaunt = Boolean(snap.match.isSteelCage || snap.match.areaMatchType);
-        const special = snap.match.isSteelCage
-          ? `<button class="cmd-btn" data-cmd="cage_moves" style="border-color:#cbd5e8">
-              <span>${activePlayer.climbing ? 'KEEP CLIMBING' : 'CAGE'}</span><span class="cmd-sub">Climb out to win</span>
-            </button>`
-          : displacesTaunt
-          ? `
-            ${
-              snap.match.areaMatchType
-                ? `<button class="cmd-btn" data-cmd="area_move" style="border-color:var(--gold)" ${activePlayer.sta >= 22 ? '' : 'disabled'}>
-                    <span style="color:var(--gold)">★ ${
-                      snap.match.areaMatchType === 'street_fight'
-                        ? 'TRASH CAN SMASH'
-                        : snap.match.areaMatchType === 'cellblock_brawl'
-                        ? 'CELL BAR SLAM'
-                        : snap.match.areaMatchType === 'vault_heist'
-                        ? 'GOLD BAR SMASH'
-                        : 'SHOPPING CART CRASH'
-                    }</span>
-                    <span class="cmd-sub">22 STA</span>
-                  </button>`
-                : ''
-            }
-`
-          : `<button class="cmd-btn" data-cmd="launch" style="border-color:var(--cyan)">
-              <span>RUN / FLY</span><span class="cmd-sub">Ropes and top rope</span>
-            </button>`;
-        cmdHtml = `
-          <div class="cmd-head">
-            <span>${activePlayer.name.split(' ')[0].toUpperCase()}: YOUR MOVE</span>
-            ${aliveRivals.length === 1 && !activePlayer.injury ? styleHint(activePlayer, aliveRivals[0]) : ''}
-            ${activePlayer.injury ? `<span class="badge-danger">${getInjuryLabel(activePlayer.injury)}</span>` : ''}
-          </div>
-          <div class="cmd-grid">
-            <button class="cmd-btn" data-cmd="strike" ${strikeLocked ? 'disabled' : ''}>
-              <span>STRIKE</span><span class="cmd-sub">${strikeLocked ? 'INJURED!' : 'Free, gains stamina'}</span>
-            </button>
-            <button class="cmd-btn" data-cmd="grapple">
-              <span>GRAPPLE</span><span class="cmd-sub">Slams and holds</span>
-            </button>
-            ${
-              snap.match.isGauntlet
-                ? `<button class="cmd-btn ${rivalDown ? 'hot' : ''}" data-cmd="throw_out">
-                    <span>THROW OUT</span><span class="cmd-sub">${rivalDown ? "He's down! Do it!" : 'Best when he is down'}</span>
-                  </button>`
-                : `<button class="cmd-btn ${rivalDown ? 'hot' : ''}" data-cmd="pin">
-                    <span>PIN</span><span class="cmd-sub">${rivalDown ? "He's down! Cover him!" : 'Best when he is down'}</span>
-                  </button>`
-            }
-            <button class="cmd-btn" data-cmd="guard">
-              <span>GUARD</span><span class="cmd-sub">Half damage, rest</span>
-            </button>
-            ${special}
-            <button class="cmd-btn" data-cmd="more" ${canTeamMove ? 'style="border-color:var(--emerald)"' : ''}>
-              <span>MORE</span><span class="cmd-sub">${canTeamMove ? 'Team move ready!' : activePartner ? 'Team, items, cheat' : 'Items, cheat'}</span>
-            </button>
-          </div>
-        `;
-      } else if (this.battleSubMenu === 'more') {
-        const rbLv = gameState.data.ruleBreakerLevel;
-        cmdHtml = `
-          <div class="cmd-head">
-            <span>MORE MOVES</span>
-            <button class="btn-retro cmd-back" data-cmd="back">BACK</button>
-          </div>
-          <div class="cmd-grid">
-            ${
-              canTeamMove && unlockedTeam
-                ? `<button class="cmd-btn" data-cmd="team_move" style="border-color:var(--emerald)">
-                    <span style="color:var(--emerald)">★ ${unlockedTeam.move.name.toUpperCase()}</span>
-                    <span class="cmd-sub">${unlockedTeam.move.staminaCost} STA • With ${unlockedTeam.partnerName.split(' ')[0]}</span>
-                  </button>`
-                : ''
-            }
-            ${
-              activePartner
-                ? `<button class="cmd-btn" data-do-double="${activePartner.uid}" style="border-color:var(--cyan)" ${activePlayer.sta >= 26 ? '' : 'disabled'}>
-                    <span style="color:var(--cyan)">DOUBLE TEAM</span>
-                    <span class="cmd-sub">26 STA • With ${activePartner.name.split(' ')[0]}</span>
-                  </button>`
-                : ''
-            }
-            ${tauntHtml}
-            <button class="cmd-btn" data-cmd="item">
-              <span>ITEMS</span><span class="cmd-sub">Heal / Physio Kit</span>
-            </button>
-            ${
-              gameState.data.weapons.length > 0
-                ? (() => {
-                    const isLegal = Boolean(
-                      snap.match.isHardcore || snap.match.areaMatchType || snap.match.isSteelCage
-                    );
-                    return `<button class="cmd-btn" data-cmd="weapon_menu" style="border-color:${isLegal ? '#f97316' : 'var(--crimson)'}">
-                      <span style="color:${isLegal ? '#fdba74' : '#ff8a93'}">WEAPON (${gameState.data.weapons.length})</span>
-                      <span class="cmd-sub">${isLegal ? 'Legal here' : 'Illegal! Risk DQ'}</span>
-                    </button>`;
-                  })()
-                : ''
-            }
-            <button class="cmd-btn" data-cmd="cheat_moves" style="border-color:var(--crimson)">
-              <span style="color:#ff8a93">CHEAT (LV ${rbLv})</span>
-              <span class="cmd-sub">${noDq ? 'No DQ here' : 'Risk DQ'}, -6 POP</span>
-            </button>
-            ${
-              this.getBattleScene()?.canFleeMatch()
-                ? `<button class="cmd-btn" data-cmd="flee" style="border-color:var(--cyan)">
-                    <span style="color:var(--cyan)">FLEE CLASH</span>
-                    <span class="cmd-sub">0 STA • Escape back to overworld safely</span>
-                  </button>`
-                : ''
-            }
-          </div>
-        `;
-      } else if (this.battleSubMenu === 'weapon_menu') {
-        const isLegal = Boolean(
-          snap.match.isHardcore || snap.match.areaMatchType || snap.match.isSteelCage
-        );
-        cmdHtml = `
-          <div class="cmd-head">
-            <span style="color:${isLegal ? '#fdba74' : 'var(--crimson)'};font-weight:700">
-              CHOOSE WEAPON (${isLegal ? 'NO-DQ LEGAL' : 'RISK DQ!'})
-            </span>
-            <button class="btn-retro cmd-back" data-cmd="back">BACK</button>
-          </div>
-          <div class="cmd-grid">
-            ${gameState.data.weapons
-              .map((w) => {
-                const def = WEAPON_CATALOG[w.weaponId];
-                if (!def) return '';
-                return `<button class="cmd-btn" data-pick-weapon="${w.uid}" style="border-color:${def.accentHex}">
-                  <span>${def.name} (${w.durability}/${w.maxDurability} uses)</span>
-                  <span class="cmd-sub">BRU ${def.brutality} • SHK ${def.shockValue}</span>
-                </button>`;
-              })
-              .join('')}
-          </div>
-        `;
-      } else if (this.battleSubMenu === 'cheat_moves') {
-        const rbLv = gameState.data.ruleBreakerLevel;
-        cmdHtml = `
-          <div class="cmd-head">
-            <span style="color:var(--crimson);font-weight:700">DIRTY TACTICS (RULE BREAKER LV ${rbLv})</span>
-            <button class="btn-retro cmd-back" data-cmd="back">BACK</button>
-          </div>
-          <div class="cmd-grid">
-            <button class="cmd-btn" data-pick-cheat="cheat_strike" style="border-color:var(--crimson)">
-              <span>LOW BLOW / OBJECT</span>
-              <span class="cmd-sub">0 STA • Heavy DMG, -28 Rival STA, -6 POP${noDq ? '' : ', Risk DQ!'}</span>
-            </button>
-            ${
-              !snap.match.isGauntlet
-                ? `<button class="cmd-btn" data-pick-cheat="cheat_pin" style="border-color:var(--crimson)" ${activePlayer.sta >= 8 ? '' : 'disabled'}>
-                    <span>FEET ON ROPES PIN</span>
-                    <span class="cmd-sub">8 STA • Huge Pin Odds, -6 POP${noDq ? '' : ', Risk DQ!'}</span>
-                  </button>`
-                : ''
-            }
-          </div>
-        `;
-      } else if (this.battleSubMenu === 'cage_moves') {
-        cmdHtml = `
-          <div class="cmd-head">
-            <span style="color:#cbd5e8;font-weight:700">STEEL CAGE MOVES</span>
-            <button class="btn-retro cmd-back" data-cmd="back">BACK</button>
-          </div>
-          <div class="cmd-grid">
-            <button class="cmd-btn" data-climb-cage style="grid-column:1/-1;border-color:var(--gold)" ${activePlayer.sta >= 14 ? '' : 'disabled'}>
-              <span style="color:var(--gold)">${activePlayer.climbing ? 'GO OVER THE TOP!' : 'CLIMB THE CAGE'}</span>
-              <span class="cmd-sub">14 STA • ${activePlayer.climbing ? 'Escape and win!' : 'Two climbs to escape'}</span>
-            </button>
-            <button class="cmd-btn" data-pick-cage="cage_slam" ${activePlayer.sta >= 24 ? '' : 'disabled'}>
-              <span>STEEL CAGE SLAM</span>
-              <span class="cmd-sub">24 STA • Heavy Grit & Injury Risk</span>
-            </button>
-            <button class="cmd-btn" data-pick-cage="cage_dive" ${activePlayer.sta >= 34 ? '' : 'disabled'}>
-              <span>CAGE TOP DIVE</span>
-              <span class="cmd-sub">34 STA • Massive DMG & High Recoil</span>
-            </button>
-          </div>
-        `;
-      } else if (this.battleSubMenu === 'launch') {
-        const launches = activePlayer.moves.filter((m) => m.launch);
-        cmdHtml = `
-          <div class="cmd-head">
-            <span style="color:var(--cyan);font-weight:700">RUN THE ROPES OR FLY</span>
-            <button class="btn-retro cmd-back" data-cmd="back">BACK</button>
-          </div>
-          <div class="cmd-grid">
-            ${launches
-              .map(
-                (m) => `<button class="cmd-btn" data-pick-grapple="${m.id}" ${activePlayer.sta >= m.staminaCost ? '' : 'disabled'}>
-                  <span>${m.name}</span>
-                  <span class="cmd-sub">${m.staminaCost} STA • ${m.launch === 'top_rope' ? 'Top rope: huge, risky' : 'Off the ropes: fast'}</span>
-                </button>`
-              )
-              .join('')}
-          </div>
-          <div class="cmd-note">A fresh rival can dodge. Wear him down first.</div>
-        `;
-      } else if (this.battleSubMenu === 'grapple') {
-        const grapples = activePlayer.moves.filter((m) => m.kind === 'grapple');
-        cmdHtml = `
-          <div class="cmd-head">
-            <span style="color:var(--gold);font-weight:700">CHOOSE GRAPPLE HOLD</span>
-            <button class="btn-retro cmd-back" data-cmd="back">BACK</button>
-          </div>
-          <div class="cmd-grid">
-            ${grapples
-              .map((m, idx) => {
-                const locked =
-                  (idx === 0 && activePlayer.injury === 'tweaked_back') ||
-                  (idx === 1 && activePlayer.injury === 'sore_shoulder');
-                const ok = !locked && activePlayer.sta >= m.staminaCost;
-                return `<button class="cmd-btn" data-pick-grapple="${m.id}" ${ok ? '' : 'disabled'}>
-                  <span>${m.name}</span>
-                  <span class="cmd-sub">${locked ? 'INJURED!' : `${m.staminaCost} STA • ${this.getBattleScene()?.repeatsOf(activePlayer.uid, m) ? 'HE EXPECTS IT!' : m.submission && !snap.match.isGauntlet ? 'Can make him tap!' : 'Timed'}`}</span>
-                </button>`;
-              })
-              .join('')}
-          </div>
-        `;
-      } else if (
-        this.battleSubMenu === 'target_strike' ||
-        this.battleSubMenu === 'target_grapple' ||
-        this.battleSubMenu === 'target_pin' ||
-        this.battleSubMenu === 'target_throw' ||
-        this.battleSubMenu === 'target_team' ||
-        this.battleSubMenu === 'target_double_team' ||
-        this.battleSubMenu === 'target_weapon' ||
-        this.battleSubMenu === 'target_area' ||
-        this.battleSubMenu === 'target_cheat'
-      ) {
-        cmdHtml = `
-          <div class="cmd-head">
-            <span style="color:var(--gold);font-weight:700">SELECT TARGET</span>
-            <button class="btn-retro cmd-back" data-cmd="back">BACK</button>
-          </div>
-          <div class="cmd-grid">
-            ${aliveRivals
-              .map(
-                (r) => `<button class="cmd-btn" data-pick-target="${r.uid}">
-                  <span>${r.name}</span>
-                  <span class="cmd-sub">${r.down ? 'DOWN!' : `HP ${r.hp}/${r.maxHp}`} ${styleHint(activePlayer, r)}</span>
-                </button>`
-              )
-              .join('')}
-          </div>
-        `;
-      } else if (this.battleSubMenu === 'item') {
-        const inv = gameState.data.inventory;
-        const hasDownAlly = snap.players.some((p) => p.down && !p.ko);
-        const hasInjury = Boolean(activePlayer.injury || activePlayer.neckInjury);
-        cmdHtml = `
-          <div class="cmd-head">
-            <span style="color:var(--gold);font-weight:700">USE ITEM</span>
-            <button class="btn-retro cmd-back" data-cmd="back">BACK</button>
-          </div>
-          <div class="cmd-grid">
-            <button class="cmd-btn" data-use-item="protein_shake" ${inv.protein_shake > 0 ? '' : 'disabled'}>
-              <span>Protein Shake (x${inv.protein_shake})</span><span class="cmd-sub">+85 HP</span>
-            </button>
-            <button class="cmd-btn" data-use-item="electrolyte" ${inv.electrolyte > 0 ? '' : 'disabled'}>
-              <span>Electro-Bolt (x${inv.electrolyte})</span><span class="cmd-sub">+55 STA</span>
-            </button>
-            <button class="cmd-btn" data-use-item="neck_brace" ${inv.neck_brace > 0 && hasInjury ? '' : 'disabled'}>
-              <span>Physio Kit (x${inv.neck_brace})</span><span class="cmd-sub">Cure Injury</span>
-            </button>
-            <button class="cmd-btn" data-use-item="smelling_salts" ${inv.smelling_salts > 0 && hasDownAlly ? '' : 'disabled'}>
-              <span>Smelling Salts (x${inv.smelling_salts})</span><span class="cmd-sub">Get downed ally up</span>
-            </button>
-          </div>
-        `;
-      }
     }
 
     // Victory / Defeat modal
@@ -3982,197 +3040,24 @@ export class UIManager {
       this.getBattleScene()?.ringBell();
     });
 
-    document.getElementById('btn-timing-hit')?.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      this.getBattleScene()?.confirmTimingPress();
-    });
-    document.getElementById('battle-timing-box')?.addEventListener('pointerdown', (e) => {
-      if ((e.target as HTMLElement).id !== 'btn-timing-hit') {
-        e.preventDefault();
-        this.getBattleScene()?.confirmTimingPress();
-      }
-    });
-
     document.getElementById('btn-return-dojo')?.addEventListener('click', () => {
       sound.playSfx('sfx_menu_confirm');
       this.getBattleScene()?.returnToDojo();
     });
 
-    document.querySelectorAll<HTMLButtonElement>('[data-cmd]').forEach((btn) => {
+    this.root.querySelectorAll<HTMLButtonElement>('[data-target]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const cmd = btn.dataset.cmd!;
-        sound.playSfx('sfx_menu_confirm');
-        if (cmd === 'back') {
-          this.battleSubMenu = 'root';
-          this.renderBattleUI();
-        } else if (cmd === 'strike') {
-          if (aliveRivals.length === 1) {
-            this.getBattleScene()?.handlePlayerStrike(aliveRivals[0].uid);
-          } else {
-            this.battleSubMenu = 'target_strike';
-            this.renderBattleUI();
-          }
-        } else if (cmd === 'launch') {
-          this.battleSubMenu = 'launch';
-          this.renderBattleUI();
-        } else if (cmd === 'grapple') {
-          this.battleSubMenu = 'grapple';
-          this.renderBattleUI();
-        } else if (cmd === 'weapon_menu') {
-          this.battleSubMenu = 'weapon_menu';
-          this.renderBattleUI();
-        } else if (cmd === 'area_move') {
-          if (aliveRivals.length === 1) {
-            this.getBattleScene()?.handlePlayerAreaMove(aliveRivals[0].uid);
-          } else {
-            this.battleSubMenu = 'target_area';
-            this.renderBattleUI();
-          }
-        } else if (cmd === 'cage_moves') {
-          this.battleSubMenu = 'cage_moves';
-          this.renderBattleUI();
-        } else if (cmd === 'more') {
-          this.battleSubMenu = 'more';
-          this.renderBattleUI();
-        } else if (cmd === 'cheat_moves') {
-          this.battleSubMenu = 'cheat_moves';
-          this.renderBattleUI();
-        } else if (cmd === 'pin') {
-          if (aliveRivals.length === 1) {
-            this.getBattleScene()?.handlePlayerPin(aliveRivals[0].uid);
-          } else {
-            this.battleSubMenu = 'target_pin';
-            this.renderBattleUI();
-          }
-        } else if (cmd === 'throw_out') {
-          if (aliveRivals.length === 1) {
-            this.getBattleScene()?.handlePlayerThrowOut(aliveRivals[0].uid);
-          } else {
-            this.battleSubMenu = 'target_throw';
-            this.renderBattleUI();
-          }
-        } else if (cmd === 'team_move') {
-          if (aliveRivals.length === 1) {
-            this.getBattleScene()?.handlePlayerTeamMove(aliveRivals[0].uid);
-          } else {
-            this.battleSubMenu = 'target_team';
-            this.renderBattleUI();
-          }
-        } else if (cmd === 'guard') {
-          this.getBattleScene()?.handlePlayerGuard();
-        } else if (cmd === 'taunt') {
-          this.getBattleScene()?.handlePlayerTaunt();
-        } else if (cmd === 'flee') {
-          this.getBattleScene()?.handlePlayerFlee();
-        } else if (cmd === 'item') {
-          this.battleSubMenu = 'item';
-          this.renderBattleUI();
-        }
+        sound.playSfx('sfx_menu_move');
+        this.battleTargetUid = btn.dataset.target!;
+        this.renderBattleUI();
       });
     });
 
-    document.querySelectorAll<HTMLButtonElement>('[data-pick-weapon]').forEach((btn) => {
+    this.root.querySelectorAll<HTMLButtonElement>('[data-menu]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const wUid = btn.dataset.pickWeapon!;
+        if (!this.battleTargetUid) return;
         sound.playSfx('sfx_menu_confirm');
-        if (aliveRivals.length === 1) {
-          this.getBattleScene()?.handlePlayerWeapon(wUid, aliveRivals[0].uid);
-        } else {
-          this.pendingWeaponUid = wUid;
-          this.battleSubMenu = 'target_weapon';
-          this.renderBattleUI();
-        }
-      });
-    });
-
-    document.querySelectorAll<HTMLButtonElement>('[data-do-double]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const partUid = btn.dataset.doDouble!;
-        sound.playSfx('sfx_menu_confirm');
-        if (aliveRivals.length === 1) {
-          this.getBattleScene()?.handlePlayerDoubleTeam(partUid, aliveRivals[0].uid);
-        } else {
-          this.pendingPartnerUid = partUid;
-          this.battleSubMenu = 'target_double_team';
-          this.renderBattleUI();
-        }
-      });
-    });
-
-    document.querySelectorAll<HTMLButtonElement>('[data-pick-cheat]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const kind = btn.dataset.pickCheat as 'cheat_strike' | 'cheat_pin';
-        sound.playSfx('sfx_menu_confirm');
-        if (aliveRivals.length === 1) {
-          this.getBattleScene()?.handlePlayerCheat(kind, aliveRivals[0].uid);
-        } else {
-          this.pendingCheatKind = kind;
-          this.battleSubMenu = 'target_cheat';
-          this.renderBattleUI();
-        }
-      });
-    });
-
-    document.querySelectorAll<HTMLButtonElement>('[data-pick-grapple]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const moveId = btn.dataset.pickGrapple!;
-        sound.playSfx('sfx_menu_confirm');
-        if (aliveRivals.length === 1) {
-          this.getBattleScene()?.handlePlayerGrapple(moveId, aliveRivals[0].uid);
-        } else {
-          this.pendingMoveId = moveId;
-          this.battleSubMenu = 'target_grapple';
-          this.renderBattleUI();
-        }
-      });
-    });
-
-    document.querySelectorAll<HTMLButtonElement>('[data-pick-target]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const tgtUid = btn.dataset.pickTarget!;
-        sound.playSfx('sfx_menu_confirm');
-        if (this.battleSubMenu === 'target_strike') {
-          this.getBattleScene()?.handlePlayerStrike(tgtUid);
-        } else if (this.battleSubMenu === 'target_grapple' && this.pendingMoveId) {
-          this.getBattleScene()?.handlePlayerGrapple(this.pendingMoveId, tgtUid);
-        } else if (this.battleSubMenu === 'target_weapon' && this.pendingWeaponUid) {
-          this.getBattleScene()?.handlePlayerWeapon(this.pendingWeaponUid, tgtUid);
-        } else if (this.battleSubMenu === 'target_pin') {
-          this.getBattleScene()?.handlePlayerPin(tgtUid);
-        } else if (this.battleSubMenu === 'target_throw') {
-          this.getBattleScene()?.handlePlayerThrowOut(tgtUid);
-        } else if (this.battleSubMenu === 'target_team') {
-          this.getBattleScene()?.handlePlayerTeamMove(tgtUid);
-        } else if (this.battleSubMenu === 'target_double_team' && this.pendingPartnerUid) {
-          this.getBattleScene()?.handlePlayerDoubleTeam(this.pendingPartnerUid, tgtUid);
-        } else if (this.battleSubMenu === 'target_area') {
-          this.getBattleScene()?.handlePlayerAreaMove(tgtUid);
-        } else if (this.battleSubMenu === 'target_cheat' && this.pendingCheatKind) {
-          this.getBattleScene()?.handlePlayerCheat(this.pendingCheatKind, tgtUid);
-        }
-      });
-    });
-
-    document.querySelector<HTMLButtonElement>('[data-climb-cage]')?.addEventListener('click', () => {
-      sound.playSfx('sfx_menu_confirm');
-      this.getBattleScene()?.handlePlayerClimb();
-    });
-
-    document.querySelectorAll<HTMLButtonElement>('[data-pick-cage]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const kind = btn.dataset.pickCage as 'cage_slam' | 'cage_dive';
-        sound.playSfx('sfx_menu_confirm');
-        if (aliveRivals.length >= 1) {
-          this.getBattleScene()?.handlePlayerCageMove(kind, aliveRivals[0].uid);
-        }
-      });
-    });
-
-    document.querySelectorAll<HTMLButtonElement>('[data-use-item]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const itemId = btn.dataset.useItem as keyof InventoryState;
-        this.getBattleScene()?.handlePlayerItem(itemId);
+        this.getBattleScene()?.doMenu(btn.dataset.menu!, this.battleTargetUid);
       });
     });
   }

@@ -19,6 +19,7 @@ import {
   TEAM_COLOR_SCHEMES,
   TEAM_OUTFITS,
   WEAPON_CATALOG,
+  restoreWrestlerTemplate,
   WRESTLER_TEMPLATES,
 } from '../data/roster';
 import type {
@@ -39,6 +40,7 @@ import type {
   WrestlerPromise,
   WrestlerPromiseType,
   WrestlerState,
+  WrestlerTemplate,
 } from '../types';
 import {
   awardChampionship,
@@ -120,6 +122,7 @@ export function createDefaultSave(starterId = 'rocco', customStableName?: string
     schemaVersion: 4,
     draftCompleted: false,
     stableName,
+    hero: null,
     cash: 110,
     wins: 0,
     losses: 0,
@@ -304,6 +307,9 @@ class GameStateManager {
     const customAppearances: Record<string, WrestlerAppearance> =
       raw.customAppearances && typeof raw.customAppearances === 'object' ? raw.customAppearances : {};
 
+    const hero = raw.hero && raw.hero.id && Array.isArray(raw.hero.moves) ? raw.hero : null;
+    if (hero) restoreWrestlerTemplate(hero);
+
     // Restore any customized modular appearances onto WRESTLER_TEMPLATES
     for (const [wid, app] of Object.entries(customAppearances)) {
       if (WRESTLER_TEMPLATES[wid] && app) {
@@ -327,6 +333,7 @@ class GameStateManager {
       ...raw,
       schemaVersion: 4,
       draftCompleted: Boolean(raw.draftCompleted ?? true),
+      hero,
       cash: Number.isFinite(raw.cash) ? Math.max(0, raw.cash!) : def.cash,
       wins: Number.isFinite(raw.wins) ? Math.max(0, raw.wins!) : 0,
       losses: Number.isFinite(raw.losses) ? Math.max(0, raw.losses!) : 0,
@@ -437,6 +444,7 @@ class GameStateManager {
   async startDraftedGame(starterId: string, stableName: string): Promise<void> {
     this.data = createDefaultSave(starterId, stableName);
     this.data.draftCompleted = true;
+    this.data.hero = structuredClone(WRESTLER_TEMPLATES[starterId]);
     this.hasExistingSave = true;
     await deleteState(SAVE_KEY);
     await this.saveNow();
@@ -1392,7 +1400,8 @@ class GameStateManager {
     const rawOrdered =
       holder.holderIds.length > 0 && !holder.isPlayer
         ? [
-            ...holder.holderIds.filter((id) => !this.isWrestlerJailed(id)),
+            // A champion who has since left the stable does not wrestle for it
+            ...holder.holderIds.filter((id) => stable.memberIds.includes(id) && !this.isWrestlerJailed(id)),
             ...stable.memberIds.filter((id) => !holder.holderIds.includes(id) && !this.isWrestlerJailed(id)),
           ]
         : stable.memberIds.filter((id) => !this.isWrestlerJailed(id));
@@ -2271,9 +2280,15 @@ class GameStateManager {
     return { ok: true, cost };
   }
 
+  /** Officer Ironclad: a roster man in police blue. */
+  getCopTemplate(): WrestlerTemplate {
+    const tpl = ALL_WRESTLER_LIST[26] ?? ALL_WRESTLER_LIST[4];
+    return { ...tpl, accentColor: '#1d4ed8', appearance: { ...tpl.appearance, primaryColor: '#1d4ed8', secondaryColor: '#0f172a' } };
+  }
+
   createCopWrestlerMatch(): MatchDef {
     const avgLevel = this.getAverageLevel();
-    const copA = ALL_WRESTLER_LIST[26] ?? ALL_WRESTLER_LIST[4];
+    const copA = this.getCopTemplate();
     const copB = ALL_WRESTLER_LIST[27] ?? ALL_WRESTLER_LIST[5];
     const buildCop = (tpl: typeof copA, titleName: string, uid: string): import('../types').RivalUnitDef => ({
       id: uid,

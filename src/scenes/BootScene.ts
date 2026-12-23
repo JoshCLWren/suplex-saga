@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { DOLL_ASSETS, registerDollImage } from '../systems/paperDoll';
+import { WEAPON_ART, WEAPON_CELL } from '../systems/weaponArt';
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -12,9 +13,14 @@ export class BootScene extends Phaser.Scene {
     this.load.image('arena_indie', 'assets/backgrounds/arena_indie.png');
     this.load.image('arena_warehouse', 'assets/backgrounds/arena_warehouse.png');
     this.load.image('arena_stadium', 'assets/backgrounds/arena_stadium.png');
+    for (const ring of ['indie', 'warehouse', 'stadium']) {
+      this.load.image(`arena_${ring}_ropes`, `assets/backgrounds/arena_${ring}_ropes.webp`);
+    }
 
     // Painted wrestler layers, dressed per wrestler at runtime
     DOLL_ASSETS.forEach(([key, url]) => this.load.image(key, url));
+    this.load.spritesheet('referee', 'assets/sprites/doll/referee.webp', { frameWidth: 384, frameHeight: 384 });
+    this.load.spritesheet('weapons', WEAPON_ART[1], { frameWidth: WEAPON_CELL, frameHeight: WEAPON_CELL });
 
     // Dojo props & icons
     this.load.image('prop_ring', 'assets/sprites/prop_ring.png');

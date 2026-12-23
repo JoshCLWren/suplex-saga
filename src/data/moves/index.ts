@@ -1,0 +1,47 @@
+import edits from './edits.json';
+import { moveId, type MoveKey, type MoveRules, type MoveSpec } from './format';
+import { BASE_MOVES } from './library';
+
+export * from './format';
+
+/** What the move editor saves: the whole animation and the whole rule set of one move. */
+type MoveEdit = { keys?: MoveKey[]; rules?: MoveRules };
+const EDITS = edits as unknown as Record<string, MoveEdit>;
+
+/** Every move in the game, with the changes saved in the move editor laid over the originals. */
+export const MOVES: ReadonlyMap<string, MoveSpec> = new Map(
+  BASE_MOVES.map((m) => {
+    const edit = EDITS[m.id];
+    return [m.id, edit ? { ...m, keys: edit.keys ?? m.keys, rules: { ...m.rules, ...edit.rules } } : m];
+  })
+);
+
+/** Finds a move by name. A variant such as "Master Kendo Stick" uses the move it is named after. */
+export function findMove(name: string): MoveSpec | undefined {
+  const exact = MOVES.get(moveId(name));
+  if (exact) return exact;
+  const n = name.toLowerCase();
+  return [...MOVES.values()]
+    .filter((m) => n.includes(m.name.toLowerCase()))
+    .sort((a, b) => b.name.length - a.name.length)[0];
+}
+
+export function getMove(name: string): MoveSpec {
+  const found = findMove(name) ?? MOVES.get(/suplex/i.test(name) ? 'snap_suplex' : 'body_slam');
+  if (!found) throw new Error(`No move called ${name}`);
+  return found;
+}
+
+/** Moves every wrestler knows, so there is something to do wherever the other man is. */
+export const COMMON_MOVES = [
+  'Body Kick',
+  'Body Slam',
+  'Forearm to the Back',
+  'Roll-Up',
+  'Stomp',
+  'Elbow Drop',
+  'Leg Drop',
+  'Camel Clutch',
+  'Shove Him Off',
+  'Superplex',
+] as const;

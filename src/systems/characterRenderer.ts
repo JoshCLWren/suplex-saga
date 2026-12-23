@@ -13,6 +13,7 @@ import type {
   WrestlerAppearance,
 } from '../types';
 import {
+  POSE,
   DOLL_FRAME_COUNT,
   DOLL_FRAME_H,
   DOLL_FRAME_W,
@@ -360,4 +361,14 @@ export function renderWrestlerPreviewCanvas(
   const scale = Math.min(canvas.height / 690, canvas.width / 470);
   const y = canvas.height - 16 * scale;
   drawDoll(ctx, appearance, [{ pose, x: canvas.width / 2 + 5 * scale, y }], scale);
+}
+
+/** Draws his head and shoulders to fill a DOM canvas, for when he is talking to the player. */
+export function renderWrestlerFaceCanvas(canvas: HTMLCanvasElement, appearance: WrestlerAppearance, hurt = false): void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const pose = hurt ? POSE.HURT : POSE.IDLE;
+  const scale = (canvas.height / 690) * 2.05;
+  drawDoll(ctx, appearance, [{ pose, x: canvas.width / 2 - 12 * scale, y: 668 * scale }], scale);
 }

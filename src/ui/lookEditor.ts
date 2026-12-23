@@ -84,7 +84,7 @@ export function openLookEditor(
     closeOpen = null;
   };
   const onKey = (e: KeyboardEvent) => {
-    // The draft screen behind also listens for keys; nothing should reach it while this is open.
+    // The create screen behind also listens for keys; nothing should reach it while this is open.
     e.stopImmediatePropagation();
     if (e.code === 'Escape') close();
   };

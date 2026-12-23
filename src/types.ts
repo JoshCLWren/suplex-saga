@@ -141,7 +141,6 @@ export interface MoveDef {
   staminaCost: number;
   power: number; // multiplier on strike or grapple stat
   description: string;
-  needsTiming: boolean;
   suplexArc?: boolean;
   submission?: boolean; // hold that can make a worn-down wrestler tap out
   launch?: LaunchKind;
@@ -536,6 +535,7 @@ export interface SaveData {
   schemaVersion: number;
   draftCompleted: boolean;
   stableName: string;
+  hero: WrestlerTemplate | null; // the wrestler the player created; null on saves from before that
   cash: number;
   wins: number;
   losses: number;

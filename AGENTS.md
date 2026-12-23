@@ -28,15 +28,21 @@ The page loads Phaser from a CDN, so running the game needs a network connection
 | `src/systems/gameState.ts` | `gameState` singleton: save data, booking, rewards, jail, promises |
 | `src/systems/worldSimulation.ts` | NPCs, rival stables, betrayals, promise evaluation |
 | `src/systems/matchRules.ts` | How matches are won: falls, tap-outs, throw-outs, escapes, rope breaks, disqualification, difficulty |
+| `src/systems/moveRules.ts` | What a move costs, when it is allowed, how likely it is to land |
+| `src/data/moves/` | Every move as keyframes and rules. `library.ts` holds the originals, `edits.json` the changes |
+| `src/scenes/MoveStage.ts` | Plays a move: both men, held weapons, referee and camera |
 | `src/systems/relationships.ts` | Pair chemistry and team moves |
 | `src/systems/championships.ts` | Belt ownership and history |
 | `src/systems/paperDoll.ts` | Assembles each wrestler from painted layers; pose numbers and neck anchors |
 | `src/systems/characterRenderer.ts` | Looks, palettes, randomizing, and the sprite textures built from them |
+| `src/ui/createWrestler.ts` | New-game screen: look, name, stable and type |
+| `src/ui/talk.ts` | Conversations: a large talking face, a short line, answer buttons |
 | `src/ui/lookEditor.ts` | Look editor: tap a body part or RANDOMIZE |
+| `scripts/build-ropes.py` | Cuts the side ropes out of the ring paintings, so partners can stand behind them |
 | `scripts/build-doll.py` | Cuts `assets/sprites/parts/` into the layers in `assets/sprites/doll/` |
 | `src/scenes/` | Phaser scenes: `BootScene`, `DojoScene` (whole overworld), `BattleScene` |
 | `src/ui/thumbstick.ts` | Touch movement stick. It sits outside `#ui-root` so HUD redraws cannot interrupt it |
-| `src/ui/UIManager.ts` | All menus, HUD and minigames, as HTML over the canvas |
+| `src/ui/UIManager.ts` | All menus, HUD and gym minigames, as HTML over the canvas |
 | `vendor/web-kit/` | Pillowfort's save and audio helpers |
 | `tests/` | Vitest tests for game rules |
 
@@ -59,7 +65,11 @@ The page loads Phaser from a CDN, so running the game needs a network connection
   it. If it grows or shrinks mid-match, the mat slides out from under the wrestlers.
 - The overworld map is fitted between the menus using their measured size (`ow-ui-layout`). Keep the
   goal line to one short line: a taller menu shrinks the map.
-- Match sides are fixed at the bell. Do not add tag-ins or substitutions.
+- Tweak a move in `src/data/moves/edits.json` as `{"move_id": {"keys": [...], "rules": {...}}}`. The owner and
+  other agents edit that file, so check its diff and never overwrite it.
+- Matches have no timing mini-games. A move lands or misses on its price, conditions and situation.
+- Match sides are fixed at the bell. Partners wait on the apron and step in for their own turn
+  (`changeMen`). Do not add tag-ins that skip a man's turn, or substitutions.
 - The code uses semicolons, single quotes and 2-space indents. Do not reformat files you are not
   otherwise changing; it buries the real diff in the next Pillowfort import.
 

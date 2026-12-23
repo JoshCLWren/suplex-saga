@@ -3,7 +3,6 @@ import { ALL_WRESTLER_LIST, buildEliminationMatch, shuffleWrestlerTemplate } fro
 import { createDefaultSave, gameState } from '../src/systems/gameState';
 import {
   climbChance,
-  crashChance,
   describeWinCondition,
   getFinishRule,
   getMatchWinner,
@@ -11,7 +10,6 @@ import {
   pinChance,
   pullDownChance,
   rivalCheatChance,
-  reversalChance,
   rivalEdge,
   ropeBreakChance,
   softenHit,
@@ -63,6 +61,7 @@ describe('odds', () => {
 
   it('never taps a fresh wrestler and taps a worn one more often', () => {
     expect(tapOutChance(fresh)).toBe(0);
+    expect(tapOutChance({ ...worn, hpRatio: 0.6 }, { specialist: true })).toBe(0);
     expect(tapOutChance(worn)).toBeGreaterThan(tapOutChance({ ...worn, hpRatio: 0.5 }));
     expect(tapOutChance(worn, { specialist: true })).toBeGreaterThan(tapOutChance(worn));
   });
@@ -143,10 +142,8 @@ describe('difficulty', () => {
     expect(first.hp).toBeLessThan(1.2);
     expect(mid.damage).toBeGreaterThan(first.damage);
     expect(mid.hp).toBeGreaterThan(first.hp);
-    expect(mid.perfect).toBeGreaterThan(first.perfect);
     expect(late.damage).toBeLessThanOrEqual(1.6);
     expect(late.hp).toBeLessThanOrEqual(1.5);
-    expect(late.perfect + late.miss).toBeLessThan(1);
   });
 
   it('never lets one move flatten a healthy wrestler, but bigger hits still hurt more', () => {
@@ -158,20 +155,6 @@ describe('difficulty', () => {
 });
 
 describe('running the ropes and flying', () => {
-  const fresh = { hpRatio: 1, staRatio: 1, down: false };
-  const tired = { hpRatio: 0.4, staRatio: 0.1, down: false };
-
-  it('is riskier from the top rope, and against a fresh man', () => {
-    expect(crashChance('top_rope', fresh, 'good')).toBeGreaterThan(crashChance('ropes', fresh, 'good'));
-    expect(crashChance('top_rope', fresh, 'good')).toBeGreaterThan(crashChance('top_rope', tired, 'good'));
-  });
-
-  it('rewards good timing and never misses a man who is down', () => {
-    expect(crashChance('top_rope', fresh, 'perfect')).toBeLessThan(crashChance('top_rope', fresh, 'good'));
-    expect(crashChance('top_rope', fresh, 'miss')).toBeGreaterThan(crashChance('top_rope', fresh, 'good'));
-    expect(crashChance('top_rope', { hpRatio: 0, staRatio: 0.5, down: true }, 'miss')).toBe(0);
-  });
-
   it('gives every wrestler one running move and one flying move', () => {
     for (const w of ALL_WRESTLER_LIST) {
       expect(w.moves.filter((m) => m.launch === 'ropes'), w.name).toHaveLength(1);
@@ -187,29 +170,5 @@ describe('running the ropes and flying', () => {
       new Set(ALL_WRESTLER_LIST.flatMap((w) => w.moves.filter((m) => m.launch === launch).map((m) => m.name)));
     expect(names('ropes').size).toBeGreaterThanOrEqual(5);
     expect(names('top_rope').size).toBeGreaterThanOrEqual(5);
-  });
-});
-
-describe('reversals', () => {
-  const fresh = { hpRatio: 1, staRatio: 1, down: false };
-  const spent = { hpRatio: 0.2, staRatio: 0.1, down: false };
-
-  it('punishes using the same move over and over', () => {
-    const chance = (repeats: number) => reversalChance(fresh, { repeats, quality: 'good' });
-    expect(chance(0)).toBeLessThan(0.15);
-    expect(chance(1)).toBeGreaterThan(chance(0) + 0.1);
-    expect(chance(3)).toBeGreaterThan(0.5);
-  });
-
-  it('is less likely against a spent man or with perfect timing, and impossible when he is down', () => {
-    const opts = { repeats: 2, quality: 'good' as const };
-    expect(reversalChance(spent, opts)).toBeLessThan(reversalChance(fresh, opts));
-    expect(reversalChance(fresh, { ...opts, quality: 'perfect' })).toBeLessThan(reversalChance(fresh, opts));
-    expect(reversalChance({ ...fresh, down: true }, opts)).toBe(0);
-  });
-
-  it('lets a first punch or two through', () => {
-    expect(reversalChance(fresh, { repeats: 1, quality: 'good', strike: true })).toBe(0);
-    expect(reversalChance(fresh, { repeats: 3, quality: 'good', strike: true })).toBeGreaterThan(0.3);
   });
 });

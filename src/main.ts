@@ -37,7 +37,7 @@ async function bootstrap(): Promise<void> {
   const isTouch = window.matchMedia?.('(pointer: coarse)').matches;
   const hintEl = document.getElementById('title-controls-hint');
   if (hintEl && isTouch) {
-    hintEl.textContent = 'DRAFT FROM 64 WRESTLERS • TAP FLOOR TO WALK • TAP CONTROLS TO TRAIN & FIGHT';
+    hintEl.textContent = 'MAKE YOUR WRESTLER • TAP FLOOR TO WALK • TAP CONTROLS TO TRAIN & FIGHT';
   }
 
   const titleOverlay = document.getElementById('title-overlay')!;
@@ -73,7 +73,7 @@ async function bootstrap(): Promise<void> {
   game.events.once('assets-ready', () => {
     assetsReady = true;
     btnStartNew.disabled = false;
-    btnStartNew.textContent = hasSave ? 'NEW SAGA (64 DRAFT)' : 'PRESS START';
+    btnStartNew.textContent = hasSave ? 'NEW SAGA' : 'PRESS START';
     if (hasSave && gameState.data.draftCompleted) {
       btnContinue.classList.remove('hidden');
     }

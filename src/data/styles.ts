@@ -181,22 +181,23 @@ export function getStyleEffectiveness(
   return { multiplier: bestMult, usedStyle: bestStyle, label, color };
 }
 
+/** The fighting style each type of wrestler is known for. */
+export const MAIN_STYLE: Record<Archetype, WrestlingStyle> = {
+  'All-Rounder': 'Strong Style',
+  Powerhouse: 'Powerhouse',
+  'High-Flyer': 'High Flyer',
+  Technician: 'Technician',
+  Brawler: 'Brawler',
+  Submissionist: 'Submission',
+  Showman: 'Showman',
+  Giant: 'Giant',
+};
+
 /**
  * Deterministically assigns 1 or 2 Wrestling Styles to any of the 64 wrestlers at launch.
  */
 export function assignWrestlerStyles(draftNumber: number, archetype: Archetype): WrestlingStyle[] {
-  const primaryMap: Record<Archetype, WrestlingStyle> = {
-    'All-Rounder': 'Strong Style',
-    Powerhouse: 'Powerhouse',
-    'High-Flyer': 'High Flyer',
-    Technician: 'Technician',
-    Brawler: 'Brawler',
-    Submissionist: 'Submission',
-    Showman: 'Showman',
-    Giant: 'Giant',
-  };
-
-  let primary: WrestlingStyle = primaryMap[archetype] ?? 'Strong Style';
+  let primary: WrestlingStyle = MAIN_STYLE[archetype];
   // Give a few wrestlers specialized primary styles so all 12 styles are richly represented across the 64 roster!
   if (draftNumber % 16 === 0) primary = 'Jobber';
   else if (draftNumber % 11 === 0) primary = 'Supernatural';
@@ -250,4 +251,12 @@ export function renderStyleBadgesHtml(styles: WrestlingStyle[]): string {
       return `<span style="display:inline-block;padding:1px 6px;border-radius:3px;font-size:10px;font-weight:700;letter-spacing:0.4px;background:${c.bg};border:1px solid ${c.border};color:${c.text}">${s.toUpperCase()}</span>`;
     })
     .join(' ');
+}
+
+/** Which styles this wrestler beats up on, and which ones beat up on him. */
+export function getMatchups(styles: WrestlingStyle[]): { strong: WrestlingStyle[]; weak: WrestlingStyle[] } {
+  return {
+    strong: ALL_WRESTLING_STYLES.filter((s) => getStyleEffectiveness(styles, [s]).multiplier >= 2),
+    weak: ALL_WRESTLING_STYLES.filter((s) => getStyleEffectiveness([s], styles).multiplier >= 2),
+  };
 }
