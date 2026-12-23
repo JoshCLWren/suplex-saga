@@ -153,7 +153,7 @@ export function renderWrestlerInspectorHtml(wrestlerId: string): string {
       </div>
 
       <div>
-        <div style="font-size:11px;font-weight:800;color:#38d9ff;margin-bottom:4px">PAIRWISE RELATIONSHIPS & TEAM CHEMISTRY</div>
+        <div style="font-size:14px;font-weight:800;color:#38d9ff;margin-bottom:4px">PAIRWISE RELATIONSHIPS & TEAM CHEMISTRY</div>
         ${relRowsHtml}
       </div>
     </div>
@@ -169,31 +169,30 @@ export function renderSpotterSelectorHtml(
   const currentId = d.selectedSpotterId;
   const breakdown = computeSpotterBreakdown(d, traineeId, station, currentId);
 
+  const help = !breakdown.spotterId
+    ? 'On your own. Nobody helps when you tire.'
+    : station === 'heavy_bag'
+      ? `${breakdown.spotterName} calls each punch, steadies the bag so it is easier to time, and picks you up once if you run out of breath.`
+      : `${breakdown.spotterName} steadies the bar, so each rep is easier to time and a dropped bar is ${breakdown.injuryRiskReductionPct}% less likely to hurt you.`;
+
   const buttonsHtml = [
-    `<button class="btn-retro ${!currentId ? 'gold' : ''}" data-select-spotter="" style="font-size:11px;padding:6px 8px">SOLO (NO SPOTTER)</button>`,
+    `<button class="btn-retro ${!currentId ? 'gold' : ''}" data-select-spotter="" style="font-size:14px;padding:8px 10px">NOBODY</button>`,
     ...candidates.map((c) => {
       const selected = currentId === c.id;
       const label = c.eligible
-        ? `${c.name.split(' ')[0]} (SC ${c.spotterScore} • CHEM ${c.chemistry})`
-        : `${c.name.split(' ')[0]} (${c.ineligibleReason})`;
+        ? `${c.name} `
+        : `${c.name} (${c.ineligibleReason})`;
       return `<button class="btn-retro ${selected ? 'gold' : ''}" data-select-spotter="${c.id}" ${
         c.eligible ? '' : 'disabled'
-      } style="font-size:11px;padding:6px 8px">${label}</button>`;
+      } style="font-size:14px;padding:8px 10px">${label}</button>`;
     }),
   ].join('');
 
   return `
     <div style="padding:8px 10px;border-radius:8px;background:rgba(15,23,42,0.8);border:1px solid rgba(56,217,255,0.3);margin-bottom:8px;text-align:left">
-      <div style="font-size:11px;font-weight:800;color:#38d9ff;margin-bottom:5px">SELECT TRAINING PARTNER / SPOTTER:</div>
+      <div style="font-size:14px;font-weight:800;color:#38d9ff;margin-bottom:5px">WHO SPOTS YOU?</div>
       <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px">${buttonsHtml}</div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:4px;font-size:11px;color:#cbd5e1">
-        <div>Partner: <strong style="color:#ffd447">${breakdown.spotterName}</strong></div>
-        <div>O2 Drain: <strong>${Math.round(breakdown.o2DrainMult * 100)}%</strong></div>
-        <div>Extra Time: <strong>+${breakdown.extraTimeSec}s</strong></div>
-        <div>Timing Window: <strong>${Math.round(breakdown.rhythmWindowMult * 100)}%</strong></div>
-        <div>Injury Risk Red.: <strong>-${breakdown.injuryRiskReductionPct}%</strong></div>
-        <div>Bonus Gain: <strong>+${breakdown.statBonus}</strong> • Chem: <strong>+${breakdown.expectedChemGain}</strong></div>
-      </div>
+      <div style="font-size:14px;color:#cbd5e1">${help}</div>
     </div>
   `;
 }

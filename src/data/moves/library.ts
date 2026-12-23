@@ -14,9 +14,28 @@ type Step = readonly [ms: number, a: Body, d: Body, opts?: Opts];
 
 const body = ([p, x, y = 0, r = 0, f = 1, extra]: Body): BodyKey => ({ p, x, y, r, f, ...extra });
 
+/** How long a struck man stands there before he reels. Without it he seems to dodge into the blow. */
+const FLINCH_MS = 45;
+/** The blow lands on a man who is still standing; the reeling pose follows a beat later. */
+const flinch = (steps: readonly Step[]): Step[] =>
+  steps.flatMap((step): Step[] => {
+    const [ms, a, d, o] = step;
+    if (o?.fx !== 'hit' || d[0] !== 'hurt') return [step];
+    const [, x, y = 0, r = 0, f = 1, extra] = d;
+    return [[ms, a, ['stand', x / 2, y / 2, r / 4, f, extra], o], [FLINCH_MS, a, d, { e: 'speedup', w: o.w }]];
+  });
+
+/** How far a lying body sits below the middle of its cell, which is the point a pose turns about. */
+const LYING_DROP = 0.4;
+/** A lying pose in mid-air, placed by the middle of the body: `cx` along the mat, `cy` above it. */
+const airborne = (p: PoseName, cx: number, cy: number, r = 0, f: 1 | -1 = 1): Body => {
+  const rad = (r * Math.PI) / 180;
+  return [p, cx + LYING_DROP * Math.sin(rad), cy - 0.5 + LYING_DROP * Math.cos(rad), r, f];
+};
+
 function keys(steps: readonly Step[]): MoveKey[] {
   let t = 0;
-  return steps.map(([ms, a, d, o = {}]) => {
+  return flinch(steps).map(([ms, a, d, o = {}]) => {
     t += ms;
     return { t, a: body(a), d: body(d), e: o.e ?? 'smooth', ...(o.fx && { fx: o.fx }), ...(o.front && { front: o.front }), ...(o.w !== undefined && { w: o.w }) };
   });
@@ -36,10 +55,15 @@ const runUp = (d: Body = FOE): Step[] => [
   [330, ['hurt', 0, 0, -8, -1, { at: 'nearRope' }], d, { e: 'steady', fx: 'rope' }],
   [110, ['run', 0.05, 0, 0, 1, { at: 'nearRope' }], d, { e: 'slowdown' }],
 ];
+/** Tips over backwards and lands flat. The painted lying pose takes over halfway, at the same angle. */
+const topple = (a1: Body, a2: Body, x: number): Step[] => [
+  [100, a1, ['hurt', x * 0.45, 0.05, 36], { e: 'slowdown' }],
+  [1, a1, airborne('onback', x * 0.5, 0.5, -54)],
+  [140, a2, ['onback', x], { e: 'speedup', fx: 'slam' }],
+];
 /** Knocked off his feet, head away from the attacker. */
 const fall = (a1: Body, a2: Body, x = 0.62): Step[] => [
-  [210, a1, ['hurt', x, 0, 82, 1, { arc: 0.14 }], { e: 'speedup', fx: 'slam' }],
-  [10, a2, ['onback', x]],
+  ...topple(a1, a2, x),
   [80, a2, ['onback', x, 0.05], { e: 'slowdown' }],
   [80, a2, ['onback', x], { e: 'speedup' }],
   [260, a2, ['onback', x]],
@@ -53,25 +77,25 @@ const stagger = (a: Body, x = 0.16): Step[] => [
 
 const jabs = () => keys([
   ...walkIn(0.62),
-  [90, ['punch', -0.54, 0, -8], ['hurt', 0.03, 0, 5], { e: 'speedup', fx: 'hit' }],
+  [90, ['punch', -0.46, 0, -8], ['hurt', 0.03, 0, 5], { e: 'speedup', fx: 'hit' }],
   [110, ['stand', -0.6], ['stand', 0.04]],
-  [90, ['punch', -0.5, 0, -8], ['hurt', 0.07, 0, 7], { e: 'speedup', fx: 'hit' }],
+  [90, ['punch', -0.42, 0, -8], ['hurt', 0.07, 0, 7], { e: 'speedup', fx: 'hit' }],
   [120, ['windup', -0.62, 0, -8], ['hurt', 0.08, 0, 4]],
-  [90, ['punch', -0.42, 0, -14], ['hurt', 0.12, 0, 14], { e: 'speedup', fx: 'hit' }],
-  ...stagger(['punch', -0.42, 0, -10], 0.2),
+  [90, ['punch', -0.36, 0, -14], ['hurt', 0.12, 0, 14], { e: 'speedup', fx: 'hit' }],
+  ...stagger(['punch', -0.36, 0, -10], 0.2),
 ]);
 const chop = () => keys([
   ...walkIn(0.52),
   [200, ['windup', -0.6, 0, -10], FOE, { e: 'slowdown' }],
-  [90, ['clothesline', -0.44, 0, 8], ['hurt', 0.05, 0, 10], { e: 'speedup', fx: 'hit' }],
-  [150, ['clothesline', -0.42, 0, 10], ['hurt', 0.12, 0, 16], { e: 'slowdown' }],
+  [90, ['clothesline', -0.38, 0, 4], ['hurt', 0.05, 0, 10], { e: 'speedup', fx: 'hit' }],
+  [150, ['clothesline', -0.36, 0, 8], ['hurt', 0.12, 0, 16], { e: 'slowdown' }],
   ...stagger(['stand', -0.5], 0.18),
 ]);
 const forearm = (wind: number) => keys([
   ...walkIn(0.5),
   [170, ['windup', -0.6, 0, -wind], FOE, { e: 'slowdown' }],
-  [80, ['swing', -0.42, 0, -4], ['hurt', 0.04, 0, 12], { e: 'speedup', fx: 'hit' }],
-  [140, ['swing', -0.36, 0, 6], ['hurt', 0.14, 0, 18], { e: 'slowdown' }],
+  [80, ['swing', -0.34, 0, -6], ['hurt', 0.04, 0, 12], { e: 'speedup', fx: 'hit' }],
+  [140, ['swing', -0.3, 0, 4], ['hurt', 0.14, 0, 18], { e: 'slowdown' }],
   ...stagger(['stand', -0.5], 0.2),
 ]);
 const headbutt = () => keys([
@@ -85,8 +109,8 @@ const headbutt = () => keys([
 const uppercut = () => keys([
   ...walkIn(0.44),
   [190, ['kneel', -0.4, 0, 6], FOE, { e: 'slowdown' }],
-  [90, ['armsup', -0.26, 0.06, -4], ['hurt', 0.02, 0.05, 14], { e: 'speedup', fx: 'hit' }],
-  [150, ['armsup', -0.26, 0.1, -8], ['hurt', 0.1, 0.14, 24], { e: 'slowdown' }],
+  [90, ['punch', -0.36, 0.06, -34], ['hurt', 0.02, 0.05, 14], { e: 'speedup', fx: 'hit' }],
+  [150, ['punch', -0.36, 0.12, -40], ['hurt', 0.1, 0.14, 24], { e: 'slowdown' }],
   [130, ['stand', -0.4], ['hurt', 0.16, 0, 14], { e: 'speedup' }],
   ...stagger(['stand', -0.5], 0.2),
 ]);
@@ -100,40 +124,42 @@ const spinFist = () => keys([
   ...walkIn(0.62),
   [100, ['backturned', -0.6], FOE],
   [90, ['stand', -0.56, 0, 0, -1], FOE],
-  [90, ['clothesline', -0.46, 0, -4], ['hurt', 0.06, 0, 12], { e: 'speedup', fx: 'hit' }],
+  [90, ['clothesline', -0.38, 0, -4], ['hurt', 0.06, 0, 12], { e: 'speedup', fx: 'hit' }],
   ...stagger(['clothesline', -0.42, 0, 4], 0.22),
 ]);
 /** A standing kick. `lift` tips him back so the foot reaches higher. */
 const kick = (lift: number, drops: boolean) => keys([
   ...walkIn(0.66),
   [150, ['kneel', -0.62, 0.04, -6], FOE, { e: 'slowdown' }],
-  [90, ['kick', -0.5, 0, -lift], ['hurt', 0.05, 0, 12], { e: 'speedup', fx: 'hit' }],
-  [120, ['kick', -0.48, 0, -lift], ['hurt', 0.12, 0, 22], { e: 'slowdown' }],
+  [90, ['kick', -0.42, 0, -lift], ['hurt', 0.05, 0, 12], { e: 'speedup', fx: 'hit' }],
+  [120, ['kick', -0.41, 0, -lift], ['hurt', 0.12, 0, 22], { e: 'slowdown' }],
   ...(drops ? fall(['stand', -0.5], ['stand', -0.52]) : stagger(['stand', -0.5], 0.2)),
 ]);
 const enzuigiri = () => keys([
   ...walkIn(0.6),
   [130, ['kneel', -0.6], FOE],
-  [170, ['kick', -0.44, 0.3, -30], ['hurt', 0.04, 0, 10], { e: 'slowdown', fx: 'hit' }],
-  [200, ['kick', -0.4, 0.02, -70], ['hurt', 0.1, 0, -12], { e: 'speedup' }],
-  [20, ['onbelly', -0.5, 0, 0, -1], ['hurt', 0.1, 0, -16]],
-  [240, ['onbelly', -0.5, 0, 0, -1], ['onbelly', 0, 0], { e: 'speedup', fx: 'slam' }],
-  [280, ['kneel', -0.6], ['onbelly', 0, 0]],
+  [170, ['kick', -0.36, 0.3, -14], ['hurt', 0.04, 0, 10], { e: 'slowdown', fx: 'hit' }],
+  [200, ['kick', -0.5, 0.1, -50], ['hurt', 0.1, 0, -12], { e: 'speedup' }],
+  [1, airborne('onback', -0.85, 0.3, 30), ['reach', 0.08, 0, -16]],
+  [220, ['onback', -0.95], ['onbelly', 0.05, 0], { e: 'speedup', fx: 'slam' }],
+  [280, ['kneel', -0.9], ['onbelly', 0.05, 0]],
 ]);
+/** Flat in the air with both boots together, then down on his own back. */
 const dropkickHit = (from: number): Step[] => [
-  [190, ['kick', -0.42, 0.34, -62], ['hurt', 0.06, 0, 14], { e: 'slowdown', fx: 'hit' }],
-  [90, ['kick', -0.44, 0.3, -70], ['hurt', 0.3, 0.05, 44], { e: 'steady' }],
-  [150, ['kick', from, -0.24, -84], ['hurt', 0.7, 0, 84], { e: 'speedup', fx: 'slam' }],
-  [10, ['onback', from], ['onback', 0.72]],
+  [90, airborne('onback', -0.86, 0.5, 14), ['stand', 0], { e: 'slowdown' }],
+  [90, airborne('onback', -0.62, 0.66, -4), ['hurt', 0.06, 0, 14], { e: 'speedup', fx: 'hit' }],
+  [100, airborne('onback', -0.68, 0.5, 4), ['hurt', 0.3, 0.05, 36], { e: 'slowdown' }],
+  [1, airborne('onback', -0.68, 0.5, 4), airborne('onback', 0.34, 0.5, -54)],
+  [150, ['onback', from], ['onback', 0.72], { e: 'speedup', fx: 'slam' }],
   [280, ['onback', from], ['onback', 0.72]],
   [200, ['kneel', from - 0.05], ['onback', 0.72]],
 ];
-const dropkick = () => keys([...walkIn(0.8), [90, ['kneel', -0.72], FOE], ...dropkickHit(-0.6)]);
+const dropkick = () => keys([...walkIn(0.8), [90, ['kneel', -0.72], FOE], ...dropkickHit(-0.7)]);
 const lowBlow = () => keys([
   ...walkIn(0.46),
   [170, ['kneel', -0.44], FOE],
-  [90, ['kneel', -0.34, 0.05, 6], ['folded', 0, 0], { e: 'speedup', fx: 'hit' }],
-  [260, ['kneel', -0.4], ['folded', 0.02, 0]],
+  [90, ['kneel', -0.32, 0.05, 8], FOE, { e: 'speedup', fx: 'hit' }],
+  [260, ['kneel', -0.4], ['reach', 0.04, 0, -8]],
   [200, ['stand', -0.6], ['kneel', 0.04]],
   [260, ['stand', -0.62], ['onbelly', 0, 0], { fx: 'slam' }],
 ]);
@@ -142,7 +168,7 @@ const lowBlow = () => keys([
 const lockUp = (gap = 0.32): Step[] => [
   ...walkIn(0.5),
   [140, ['reach', -0.42], ['reach', 0.02], { fx: 'hit' }],
-  [180, ['grip', -gap], ['folded', 0.05, 0], { e: 'slowdown' }],
+  [180, ['grip', -gap], ['grip', 0.03, 0], { e: 'slowdown' }],
 ];
 const dust = (a: Body, x: number, f: 1 | -1 = 1): Step[] => [
   [80, a, ['onback', x, 0.06, 0, f], { e: 'slowdown' }],
@@ -152,17 +178,20 @@ const dust = (a: Body, x: number, f: 1 | -1 = 1): Step[] => [
 /** Over the attacker's head and down behind him. */
 const suplex = (hang: number, bridge: boolean) => keys([
   ...lockUp(),
-  [190, ['grip', -0.34, 0, -6], ['folded', -0.12, 0.42, -40], { e: 'slowdown', front: 'd' }],
-  [170, ['armsup', -0.36, 0, -8], ['upsidedown', -0.36, 0.86, 0], { e: 'slowdown' }],
-  [hang, ['armsup', -0.36, 0, -10], ['upsidedown', -0.4, 0.88, -4], { fx: 'crowd' }],
-  [230, ['hurt', -0.62, -0.1, -74], ['upsidedown', -1.2, -0.2, -82], { e: 'speedup', fx: 'slam' }],
-  [10, bridge ? ['bridge', -0.6] : ['onback', -0.7], ['onback', -1.3], { front: 'a' }],
-  ...dust(bridge ? ['bridge', -0.6] : ['onback', -0.7], -1.3),
+  [150, ['grip', -0.34, 0, -6], ['folded', -0.1, 0.36, -30], { e: 'slowdown', front: 'd' }],
+  [1, ['grip', -0.34, 0, -6], ['upsidedown', -0.2, 0.5, 58]],
+  [210, ['armsup', -0.36, 0, -8], ['upsidedown', -0.36, 0.8, 0], { e: 'slowdown' }],
+  [hang, ['armsup', -0.36, 0, -10], ['upsidedown', -0.39, 0.82, -4], { fx: 'crowd' }],
+  [130, ['armsup', -0.46, 0, -34], ['upsidedown', -0.85, 0.62, -42], { e: 'speedup' }],
+  [1, bridge ? ['bridge', -0.5] : airborne('onback', -0.6, 0.45, 56), airborne('onback', -0.95, 0.62, 48)],
+  [120, bridge ? ['bridge', -0.5] : ['onback', -0.6], ['onback', -1.42], { e: 'speedup', fx: 'slam', front: 'a' }],
+  ...dust(bridge ? ['bridge', -0.5] : ['onback', -0.6], -1.42),
 ]);
 /** Belly-to-belly, exploder, gutwrench: thrown clear instead of falling with him. */
 const throwBack = (far: number, high: number) => keys([
   ...lockUp(0.24),
   [170, ['grip', -0.26, 0, -12], ['folded', -0.06, 0.4, -20], { e: 'slowdown', front: 'd' }],
+  [1, ['grip', -0.26, 0, -12], ['upsidedown', -0.14, 0.48, 58]],
   [200, ['armsup', -0.34, 0, -20], ['upsidedown', -0.6, high, -20], { e: 'slowdown', fx: 'whoosh' }],
   [260, ['bridge', -0.4], ['upsidedown', -far, -0.2, -86], { e: 'speedup', fx: 'slam', front: 'a' }],
   [10, ['kneel', -0.4, 0, 0, -1], ['onback', -far]],
@@ -180,7 +209,7 @@ const slam = (high: number, hang: number, end: PoseName) => keys([
 ]);
 const powerbomb = (hang: number) => keys([
   ...lockUp(0.3),
-  [130, ['grip', -0.3, 0, 8], ['folded', -0.06, 0]],
+  [130, ['grip', -0.3, 0, 8], ['reach', -0.02, 0, -12]],
   [250, ['grip', -0.26, 0, -6], ['upsidedown', 0, 0.5, 40], { e: 'slowdown', front: 'd' }],
   [190, ['armsup', -0.22, 0, -4], ['sit', 0.08, 0.92, 0], { e: 'slowdown' }],
   [hang, ['armsup', -0.22, 0, -6], ['sit', 0.06, 0.95, -4], { fx: 'crowd' }],
@@ -195,34 +224,41 @@ const piledriver = (hang: number) => keys([
   [hang, ['grip', -0.22, 0.04, -4], ['upsidedown', 0.02, 0.4, 0], { fx: 'crowd' }],
   [130, ['sit', -0.2, 0, 0], ['upsidedown', 0.04, 0, 0], { e: 'speedup', fx: 'slam' }],
   [170, ['sit', -0.2], ['upsidedown', 0.06, 0.02, 6]],
-  [240, ['sit', -0.22], ['hurt', 0.55, 0, 86], { e: 'speedup' }],
-  [10, ['kneel', -0.3], ['onback', 0.56]],
-  [260, ['kneel', -0.3], ['onback', 0.56]],
+  [130, ['sit', -0.22], ['upsidedown', 0.2, 0, 44], { e: 'speedup' }],
+  [1, ['sit', -0.22], airborne('onback', 0.3, 0.45, -46, -1)],
+  [120, ['kneel', -0.3], ['onback', 0.56, 0, 0, -1], { e: 'speedup' }],
+  [260, ['kneel', -0.3], ['onback', 0.56, 0, 0, -1]],
 ]);
 /** Front headlock, then falls back and plants him face first. */
 const ddt = (spin: boolean) => keys([
   ...lockUp(0.3),
-  [200, ['headlock', -0.32], ['folded', 0, 0], { front: 'a' }],
+  [200, ['headlock', -0.32], ['reach', 0, 0, -10], { front: 'a' }],
   ...(spin
     ? ([
-        [130, ['headlock', 0, 0.1, 0, -1], ['folded', 0, 0]],
-        [130, ['headlock', -0.34, 0.12, 0, 1], ['folded', -0.02, 0]],
+        [130, ['headlock', 0, 0.1, 0, -1], ['reach', 0, 0, -10]],
+        [130, ['headlock', -0.34, 0.12, 0, 1], ['reach', -0.02, 0, -10]],
       ] as Step[])
     : []),
-  [90, ['headlock', -0.32, 0.06, 4], ['folded', 0, 0.03]],
-  [170, ['hurt', -0.6, -0.1, -80], ['folded', -0.12, -0.1, -46], { e: 'speedup', fx: 'slam' }],
-  [10, ['onback', -0.72], ['onbelly', 0.05, 0]],
-  [90, ['onback', -0.72], ['onbelly', 0.05, 0.05], { e: 'slowdown' }],
-  [90, ['onback', -0.72], ['onbelly', 0.05, 0], { e: 'speedup' }],
-  [260, ['onback', -0.72], ['onbelly', 0.05, 0]],
+  [90, ['headlock', -0.32, 0.06, 4], ['reach', 0, 0.03, -10]],
+  [110, ['headlock', -0.44, 0, -34], ['reach', -0.08, 0.06, -40], { e: 'speedup' }],
+  [1, airborne('onback', -0.6, 0.42, 56), airborne('onbelly', -0.1, 0.46, -44)],
+  [100, ['onback', -0.72], airborne('onbelly', -0.12, 0.36, -40), { e: 'speedup', fx: 'slam' }],
+  ...facePlant(['onback', -0.72], -0.02),
 ]);
+/** Head on the mat, legs still in the air, then the rest of him comes down. */
+const facePlant = (a: Body, x: number): Step[] => [
+  [90, a, airborne('onbelly', x - 0.08, 0.4, -46), { e: 'slowdown' }],
+  [150, a, ['onbelly', x], { e: 'speedup' }],
+  [280, a, ['onbelly', x]],
+];
+/** Turns his back, hooks the head over his shoulder and drops with him. */
 const cutter = () => keys([
   ...walkIn(0.42),
-  [150, ['headlock', -0.24, 0, 0, -1], ['folded', 0.02, 0]],
-  [150, ['headlock', -0.3, 0.18, 0, -1], ['folded', 0, 0.12], { e: 'slowdown', fx: 'crowd' }],
-  [150, ['hurt', -0.5, -0.1, -80, -1], ['folded', -0.05, -0.1, -46], { e: 'speedup', fx: 'slam' }],
-  [10, ['onback', -0.7], ['onbelly', 0.08, 0]],
-  [330, ['onback', -0.7], ['onbelly', 0.08, 0]],
+  [150, ['headlock', -0.24, 0, 0, -1], ['reach', 0.02, 0, -8], { front: 'a' }],
+  [150, ['headlock', -0.32, 0.2, 14, -1], ['reach', 0, 0.12, -24], { e: 'slowdown', fx: 'crowd' }],
+  [1, airborne('onback', -0.5, 0.62, -60, -1), airborne('onbelly', -0.02, 0.6, -40)],
+  [150, ['onback', -0.74, 0, 0, -1], airborne('onbelly', -0.04, 0.36, -38), { e: 'speedup', fx: 'slam' }],
+  ...facePlant(['onback', -0.74, 0, 0, -1], 0.04),
 ]);
 /** Swung round the attacker's body before the drop. */
 const whirl = () => keys([
@@ -269,8 +305,8 @@ const german = (hang: number, bridge: boolean) => keys([
 const backAttack = () => keys([
   ...walkIn(0.56, BACK),
   [170, ['armsup', -0.5, 0.02, -8], BACK, { e: 'slowdown' }],
-  [90, ['reach', -0.32, 0, 12], ['hurt', 0.05, 0, 14, -1], { e: 'speedup', fx: 'hit' }],
-  [210, ['reach', -0.3, 0, 8], ['folded', 0.12, 0, 0, -1]],
+  [90, ['swing', -0.32, 0, 10], ['hurt', 0.05, 0, 14, -1], { e: 'speedup', fx: 'hit' }],
+  [210, ['swing', -0.3, 0, 8], ['reach', 0.12, 0, 6, -1]],
   [220, ['stand', -0.5], ['kneel', 0.1, 0, 0, -1]],
   [230, ['stand', -0.55], ['stand', 0]],
 ]);
@@ -295,7 +331,7 @@ const stomp = () => keys([
 const elbowDrop = () => keys([
   ...walkIn(0.5, DOWN),
   [170, ['armsup', -0.42, 0, -6], DOWN],
-  [180, ['folded', -0.18, 0.42, 6], DOWN, { e: 'slowdown' }],
+  [180, airborne('onbelly', -0.16, 0.72, -14), DOWN, { e: 'slowdown' }],
   [150, ['onbelly', 0.05, 0.06], ['onback', 0, 0], { e: 'speedup', fx: 'slam' }],
   [90, ['onbelly', 0.03, 0.1], ['onback', 0, 0.04], { e: 'slowdown' }],
   [100, ['onbelly', 0, 0], DOWN, { e: 'speedup' }],
@@ -381,40 +417,37 @@ const whip = () => keys([
   [360, ['stand', -0.4], ['hurt', 0, 0, 8, 1, { at: 'farRope' }], { e: 'steady', fx: 'rope' }],
   [110, ['step1', -0.4], ['run', -0.06, 0, 0, 1, { at: 'farRope' }]],
   [330, ['clothesline', -0.3], ['hurt', 0.1, 0, 10], { e: 'steady', fx: 'hit' }],
-  [90, ['clothesline', -0.18, 0, 8], ['hurt', 0.12, 0.16, 50], { e: 'steady' }],
-  [140, ['clothesline', -0.14, 0, 6], ['hurt', 0.2, 0, 88], { e: 'speedup', fx: 'slam' }],
-  [10, ['stand', -0.3], ['onback', 0.22]],
-  [300, ['stand', -0.4], ['onback', 0.22]],
+  ...topple(['clothesline', -0.16, 0, 8], ['clothesline', -0.2], 0.3),
+  [300, ['stand', -0.4], ['onback', 0.3]],
 ]);
 const lariat = () => keys([
   ...runUp(),
-  [330, ['clothesline', -0.46, 0, 4], ['stand', 0], { e: 'steady' }],
-  [70, ['clothesline', -0.22, 0, 10], ['hurt', 0.06, 0.05, 24], { e: 'steady', fx: 'hit' }],
-  [110, ['clothesline', 0.02, 0, 10], ['hurt', 0.2, 0.22, 64], { e: 'steady' }],
-  [140, ['clothesline', 0.2, 0, 6], ['hurt', 0.36, 0, 92], { e: 'speedup', fx: 'slam' }],
-  [10, ['step1', 0.3], ['onback', 0.38]],
-  [300, ['stand', 0.42, 0, 0, -1], ['onback', 0.38]],
+  [330, ['clothesline', -0.56, 0, 4], ['stand', 0], { e: 'steady' }],
+  [70, ['clothesline', -0.36, 0, 6], ['hurt', 0.06, 0.05, 24], { e: 'steady', fx: 'hit' }],
+  ...topple(['clothesline', -0.04, 0, 12], ['step1', 0.16, 0, 6], 0.5),
+  [300, ['stand', 0.24], ['onback', 0.5]],
 ]);
 const runningBoot = () => keys([
   ...runUp(),
-  [330, ['kick', -0.62, 0.04, -10], FOE, { e: 'steady' }],
-  [80, ['kick', -0.44, 0.04, -12], ['hurt', 0.06, 0, 18], { e: 'steady', fx: 'hit' }],
+  [330, ['kick', -0.6, 0.04, -10], FOE, { e: 'steady' }],
+  [80, ['kick', -0.4, 0.04, -12], ['hurt', 0.06, 0, 18], { e: 'steady', fx: 'hit' }],
   ...fall(['kick', -0.3, 0, -4], ['stand', -0.34], 0.7),
 ]);
 const runningDropkick = () => keys([
   ...runUp(),
   [300, ['kneel', -0.95, 0], FOE, { e: 'steady' }],
-  ...dropkickHit(-0.5),
+  ...dropkickHit(-0.65),
 ]);
 /** Shoulder first at the waist, then rides him down. */
 const spear = () => keys([
   ...runUp(),
-  [290, ['folded', -0.7, 0, 20], FOE, { e: 'steady' }],
-  [110, ['folded', -0.26, 0.16, 20], ['folded', 0.04, 0.05], { e: 'steady', fx: 'hit' }],
-  [190, ['onbelly', 0.3, 0.12], ['hurt', 0.52, 0, 84], { e: 'speedup', fx: 'slam' }],
-  [10, ['onbelly', 0.38, 0.1], ['onback', 0.6]],
-  [120, ['onbelly', 0.46, 0.08], ['onback', 0.68], { e: 'slowdown' }],
-  [280, ['onbelly', 0.46, 0.08], ['onback', 0.68]],
+  [290, airborne('onbelly', -0.95, 0.42, 4), FOE, { e: 'steady' }],
+  [90, airborne('onbelly', -0.56, 0.46, 2), ['hurt', 0.04, 0, 10], { e: 'steady', fx: 'hit' }],
+  [100, airborne('onbelly', -0.2, 0.46, 4), ['hurt', 0.3, 0.05, 36], { e: 'steady' }],
+  [1, airborne('onbelly', -0.2, 0.46, 4), airborne('onback', 0.34, 0.45, -54)],
+  [130, ['onbelly', 0.32, 0.1], ['onback', 0.6], { e: 'speedup', fx: 'slam' }],
+  [120, ['onbelly', 0.42, 0.08], ['onback', 0.68], { e: 'slowdown' }],
+  [280, ['onbelly', 0.42, 0.08], ['onback', 0.68]],
 ]);
 const shoulderBlock = () => keys([
   ...runUp(),
@@ -425,8 +458,9 @@ const shoulderBlock = () => keys([
 /** Sideways through the air, chest to chest. */
 const crossbodyHit = (): Step[] => [
   [90, ['onbelly', -0.14, 0.52, -4], ['hurt', 0.08, 0, 16], { e: 'steady', fx: 'hit' }],
-  [220, ['onbelly', 0.36, 0.1], ['hurt', 0.5, 0, 86], { e: 'speedup', fx: 'slam' }],
-  [10, ['onbelly', 0.5, 0.1], ['onback', 0.56]],
+  [100, ['onbelly', 0.08, 0.42, 4], ['hurt', 0.24, 0.03, 36], { e: 'steady' }],
+  [1, ['onbelly', 0.08, 0.42, 4], airborne('onback', 0.28, 0.48, -54)],
+  [130, ['onbelly', 0.42, 0.12], ['onback', 0.56], { e: 'speedup', fx: 'slam' }],
   [320, ['onbelly', 0.5, 0.1], ['onback', 0.56]],
 ];
 const crossbody = () => keys([
@@ -474,18 +508,18 @@ const moonsault = () => keys([
 ]);
 const divingElbow = () => keys([
   ...perch(DOWN),
-  [260, ['folded', -0.8, 1.2, 0], DOWN, { e: 'slowdown', fx: 'whoosh' }],
-  [280, ['folded', -0.05, 0.05, 10], DOWN, { e: 'speedup', fx: 'slam' }],
-  [10, ['onbelly', 0, 0.1], DOWN],
+  [260, airborne('onbelly', -0.8, 1.6, -12), DOWN, { e: 'slowdown', fx: 'whoosh' }],
+  [280, ['onbelly', 0, 0.1], DOWN, { e: 'speedup', fx: 'slam' }],
   ...land(0),
 ]);
 const missileDropkick = () => keys([
   ...perch(FOE),
-  [270, ['kick', -1, 0.95, -40], FOE, { e: 'slowdown', fx: 'whoosh' }],
-  [150, ['kick', -0.44, 0.36, -66], ['hurt', 0.05, 0, 14], { e: 'steady', fx: 'hit' }],
-  [230, ['kick', -0.3, -0.24, -86], ['hurt', 0.72, 0, 88], { e: 'speedup', fx: 'slam' }],
-  [10, ['onback', -0.35], ['onback', 0.76]],
-  [340, ['onback', -0.35], ['onback', 0.76]],
+  [270, airborne('onback', -1.25, 1.3, 24), FOE, { e: 'slowdown', fx: 'whoosh' }],
+  [150, airborne('onback', -0.64, 0.72, 8), ['hurt', 0.05, 0, 14], { e: 'steady', fx: 'hit' }],
+  [90, airborne('onback', -0.6, 0.5, 4), ['hurt', 0.34, 0.05, 36], { e: 'steady' }],
+  [1, airborne('onback', -0.6, 0.5, 4), airborne('onback', 0.38, 0.5, -54)],
+  [150, ['onback', -0.6], ['onback', 0.76], { e: 'speedup', fx: 'slam' }],
+  [340, ['onback', -0.6], ['onback', 0.76]],
 ]);
 const divingCrossbody = () => keys([
   ...perch(FOE),
@@ -509,7 +543,7 @@ const superplex = () => keys([
   [260, ['grip', -0.26, 0.4, 0, 1, { at: 'farRope' }], ['sit', 0, 0.62, 0, 1, { at: 'farRope' }], { fx: 'hit' }],
   [260, ['armsup', -0.3, 0.44, -8, 1, { at: 'farRope' }], ['upsidedown', -0.3, 1.24, 0, 1, { at: 'farRope' }], { e: 'slowdown', front: 'd' }],
   [240, ['armsup', -0.3, 0.44, -10, 1, { at: 'farRope' }], ['upsidedown', -0.32, 1.26, -4, 1, { at: 'farRope' }], { fx: 'crowd' }],
-  [330, ['hurt', -0.9, -0.1, -80, 1, { at: 'farRope' }], ['upsidedown', -1.4, -0.2, -84, 1, { at: 'farRope' }], { e: 'speedup', fx: 'slam' }],
+  [330, ['armsup', -0.7, 0.1, -76, 1, { at: 'farRope' }], ['upsidedown', -1.4, -0.2, -84, 1, { at: 'farRope' }], { e: 'speedup', fx: 'slam' }],
   [10, ['onback', -0.9, 0, 0, 1, { at: 'farRope' }], ['onback', -1.5, 0, 0, 1, { at: 'farRope' }]],
   [90, ['onback', -0.9, 0.06, 0, 1, { at: 'farRope' }], ['onback', -1.5, 0.08, 0, 1, { at: 'farRope' }], { e: 'slowdown' }],
   [340, ['onback', -0.9, 0, 0, 1, { at: 'farRope' }], ['onback', -1.5, 0, 0, 1, { at: 'farRope' }]],
@@ -521,7 +555,7 @@ const overheadSmash = (wind: number, follow: number) => keys([
   [280, ['armsup', -0.66, 0, 0], FOE, { e: 'slowdown', w: -100 }],
   [wind, ['armsup', -0.74, 0, -12], FOE, { e: 'slowdown', w: -135 }],
   [100, ['swing', -0.56, 0, 6], ['hurt', 0.05, 0, 8], { e: 'speedup', w: 0, fx: 'hit' }],
-  [90, ['swing', -0.54, 0, 10], ['folded', 0.05, 0], { w: follow }],
+  [90, ['swing', -0.54, 0, 10], ['reach', 0.05, 0, -10], { w: follow }],
   [230, ['swing', -0.56, 0, 6], ['kneel', 0.08], { w: follow }],
   [240, ['stand', -0.7], ['onbelly', 0.1, 0], { w: 40, fx: 'slam' }],
   [220, ['stand', -0.7], ['onbelly', 0.1, 0], { w: 40 }],
@@ -531,18 +565,17 @@ const sideSwing = (reach: number) => keys([
   [280, ['windup', -0.72, 0, 0], FOE, { e: 'slowdown', w: -110 }],
   [220, ['windup', -0.78, 0, -10], FOE, { e: 'slowdown', w: -130 }],
   [90, ['swing', -reach, 0, 4], ['hurt', 0.06, 0, 14], { e: 'speedup', w: -4, fx: 'hit' }],
-  ...([
-    [210, ['swing', -reach + 0.04, 0, 10], ['hurt', 0.62, 0, 84, 1, { arc: 0.12 }], { e: 'speedup', w: 30, fx: 'slam' }],
-    [10, ['swing', -reach, 0, 6], LAID, { w: 34 }],
-    [320, ['stand', -0.7], LAID, { w: 40 }],
-  ] as Step[]),
+  [100, ['swing', -reach + 0.04, 0, 10], ['hurt', 0.28, 0.05, 36], { e: 'slowdown', w: 26 }],
+  [1, ['swing', -reach + 0.04, 0, 10], airborne('onback', 0.32, 0.5, -54), { w: 26 }],
+  [140, ['swing', -reach, 0, 6], LAID, { e: 'speedup', w: 34, fx: 'slam' }],
+  [320, ['stand', -0.7], LAID, { w: 40 }],
 ]);
 const poke = () => keys([
   [0, ['walk', START], FOE, { w: -10 }],
   [280, ['grip', -0.86, 0, 0], FOE, { e: 'slowdown', w: 0 }],
-  [120, ['swing', -0.66, 0, 4], ['folded', 0.03, 0], { e: 'speedup', w: 6, fx: 'hit' }],
-  [210, ['swing', -0.68], ['folded', 0.05, 0], { w: 6 }],
-  [200, ['armsup', -0.62, 0, -10], ['folded', 0.05, 0], { w: -130, e: 'slowdown' }],
+  [120, ['swing', -0.66, 0, 4], FOE, { e: 'speedup', w: 6, fx: 'hit' }],
+  [210, ['swing', -0.68], ['reach', 0.05, 0, -8], { w: 6 }],
+  [200, ['armsup', -0.62, 0, -10], ['reach', 0.05, 0, -12], { w: -130, e: 'slowdown' }],
   [100, ['swing', -0.54, 0, 10], ['onbelly', 0.05, 0], { w: 24, e: 'speedup', fx: 'hit' }],
   [330, ['stand', -0.7], ['onbelly', 0.05, 0], { w: 40 }],
 ]);

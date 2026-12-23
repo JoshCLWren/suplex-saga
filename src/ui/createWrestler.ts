@@ -90,12 +90,12 @@ export function openCreateWrestler(root: HTMLElement, onStart: (hero: WrestlerTe
       <div>His moves: <span style="color:var(--cyan)">${own.join(', ')}</span></div>
     `;
   };
-  /** A new body and move list, keeping whatever the player has already chosen. */
+  /** New stats and moves, keeping whatever the player has already chosen. */
   const newType = (type: Archetype) => {
     const { name, appearance: look } = hero;
     hero = shuffleWrestlerTemplate(id, type);
     hero.name = name;
-    hero.appearance = { ...look, build: hero.appearance.build };
+    hero.appearance = { ...look };
     hero.accentColor = look.primaryColor;
     draw();
   };

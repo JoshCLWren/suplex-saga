@@ -34,15 +34,19 @@ import {
   renderSpotterSelectorHtml,
   renderWrestlerInspectorHtml,
 } from './wrestlerInspector';
+import { BAG_CANVAS, HeavyBagGame, type BagResult } from './heavyBag';
+import { bagTarget } from '../systems/heavyBag';
 import type {
   InfightingEvent,
   InventoryState,
   MatchDef,
+  MatchFormat,
   OverworldPostFightData,
   OverworldRoomId,
   RivalStable,
   RovingAltercation,
   TitleTier,
+  WrestlerAppearance,
   WrestlerTemplate,
 } from '../types';
 
@@ -54,14 +58,23 @@ interface RhythmNote {
   result?: 'perfect' | 'good' | 'miss';
 }
 
-/** How well one wrestler's style works on another, in a word or two. */
+/** What the two styles do to your damage. The styles themselves are named under each man's health. */
 function styleHint(attacker: { styles: CombatUnit['styles'] }, target: { styles: CombatUnit['styles'] }): string {
   const { multiplier } = getStyleEffectiveness(attacker.styles, target.styles);
   if (multiplier === 1) return '';
   const strong = multiplier > 1;
-  const word = strong ? 'STYLE EDGE' : multiplier === 0 ? 'STYLE NO GOOD' : 'STYLE WEAK';
-  return `<span class="style-hint" style="color:${strong ? '#5cf08b' : '#ffa07a'}">${word}</span>`;
+  const words = strong ? `Your style beats his: x${multiplier} damage` : multiplier === 0 ? 'Your style barely hurts him' : `Your style is weak on him: x${multiplier} damage`;
+  return `<span class="style-hint" style="color:${strong ? '#5cf08b' : '#ffa07a'}">${words}</span>`;
 }
+
+const FIGHT_SIZES = [
+  { format: '1v1', size: 1, label: '1 v 1', short: '1v1', sub: 'Singles' },
+  { format: 'tag', size: 2, label: 'TAG TEAM', short: 'TAG', sub: '2 v 2, partners on the apron' },
+  { format: 'trios', size: 3, label: 'TRIOS', short: '3v3', sub: '3 v 3' },
+] as const satisfies ReadonlyArray<{ format: MatchFormat; size: number; label: string; short: string; sub: string }>;
+
+const SPECIAL_FEES = { royal: 0, gauntlet: 0, elimination: 0, hardcore: 120, cage: 150, handicap_1v2: 125, handicap_2v3: 180 } as const;
+type SpecialMatch = keyof typeof SPECIAL_FEES;
 
 export class UIManager {
   private root: HTMLElement;
@@ -72,6 +85,10 @@ export class UIManager {
   private lastHudHtml = '';
   private proximityTarget: DojoInteractable | null = null;
   private battleSnap: BattleUISnapshot | null = null;
+  /** The match menu shows as many moves as fit, then a button for the next page. */
+  private menuFits = 12;
+  private menuPage = 0;
+  private menuTurnKey = '';
   /** The opponent the match menu is aimed at. */
   private battleTargetUid: string | null = null;
   private pendingExpelWarningId: string | null = null;
@@ -116,17 +133,7 @@ export class UIManager {
   private trainResultText = '';
   private trainResultBad = false;
 
-  // Heavy Bag Minigame state (Alternating L/R punch + O2 + timer)
-  private bagActive = false;
-  private bagRaf = 0;
-  private bagPunches = 0;
-  private bagTarget = 16;
-  private bagTimeLeft = 12;
-  private bagMaxTime = 12;
-  private bagO2 = 100;
-  private bagLastHand: 'left' | 'right' | null = null;
-  private bagFeedback = 'Press A/LEFT and D/RIGHT alternately!';
-  private bagO2Drain = 7.5;
+  private bag: HeavyBagGame | null = null;
 
   // Squat Rack Rhythm Minigame state (3-lane falling notes + neck injury risk)
   private squatActive = false;
@@ -249,13 +256,13 @@ export class UIManager {
       if (gameState.screen === 'title') return;
 
       // Heavy Bag L/R Punch input
-      if (this.bagActive) {
+      if (this.bag) {
         if (e.code === 'KeyA' || e.code === 'ArrowLeft') {
           e.preventDefault();
-          this.handleBagPunch('left');
+          this.bag?.punch('left');
         } else if (e.code === 'KeyD' || e.code === 'ArrowRight') {
           e.preventDefault();
-          this.handleBagPunch('right');
+          this.bag?.punch('right');
         }
         return;
       }
@@ -474,12 +481,13 @@ export class UIManager {
     this.game.scene.start('BattleScene', { match });
   }
 
+  private lookOf(id: string): WrestlerAppearance {
+    return (WRESTLER_TEMPLATES[id] ?? ALL_WRESTLER_LIST[0]).appearance;
+  }
+
   private stopAllMinigames(): void {
-    this.bagActive = false;
-    if (this.bagRaf) {
-      cancelAnimationFrame(this.bagRaf);
-      this.bagRaf = 0;
-    }
+    this.bag?.stop();
+    this.bag = null;
     this.squatActive = false;
     if (this.squatRaf) {
       cancelAnimationFrame(this.squatRaf);
@@ -539,7 +547,7 @@ export class UIManager {
       {
         id: 'jail',
         label: d.inJail
-          ? 'JAIL (LOCKED)'
+          ? 'JAIL'
           : d.jailedRosterIds.length > 0
           ? `JAIL (${d.jailedRosterIds.length})`
           : 'JAIL',
@@ -580,7 +588,7 @@ export class UIManager {
       : '';
 
     const wpnShortLabel = equippedWpn
-      ? `${equippedWpn.def.name.split(' ')[0].toUpperCase()} (${equippedWpn.owned.durability})`
+      ? `${equippedWpn.def.name.toUpperCase()} (${equippedWpn.owned.durability})`
       : 'WPN / GRAB';
 
     let bottomControlsHtml = '';
@@ -602,7 +610,7 @@ export class UIManager {
                   : this.proximityTarget
                   ? `<button id="btn-touch-interact" class="touch-act-btn act-gold span-2">OPEN ${this.proximityTarget.label}</button>`
                   : this.talkTarget
-                  ? `<button id="btn-ow-talk" class="touch-act-btn act-gold span-2">TALK: ${this.talkTarget.name.split(' ')[0].toUpperCase()}</button>`
+                  ? `<button id="btn-ow-talk" class="touch-act-btn act-gold span-2">TALK: ${this.talkTarget.name.toUpperCase()}</button>`
                   : ''
               }
               <button id="btn-ow-punch" class="touch-act-btn">PUNCH</button>
@@ -633,7 +641,7 @@ export class UIManager {
                 }
                 ${
                   this.talkTarget && !this.proximityTarget
-                    ? `<button id="btn-ow-talk" class="btn-retro gold hud-btn-sm">TALK TO ${this.talkTarget.name.split(' ')[0].toUpperCase()} [Z]</button>`
+                    ? `<button id="btn-ow-talk" class="btn-retro gold hud-btn-sm">TALK TO ${this.talkTarget.name.toUpperCase()} [Z]</button>`
                     : ''
                 }
                 <button id="btn-ow-punch" class="btn-retro hud-btn-sm">PUNCH [J]</button>
@@ -845,100 +853,75 @@ export class UIManager {
         })
         .join('');
 
-      const rivalCards = d.rivalStables
-        .slice(0, 4)
+      const crew = gameState.getActiveRoster().length;
+      const ready = (id: string) => {
+        const st = d.rivalStables.find((r) => r.id === id);
+        return st ? gameState.getAvailableMembersForStable(st).length : 0;
+      };
+      const most = Math.max(0, ...d.rivalStables.map((r) => ready(r.id)));
+      const why = (size: number) => (crew < size ? `Needs ${size} of your men` : most < size ? 'No rival team is ready' : '');
+      const quick = FIGHT_SIZES.map(
+        ({ format, size, label, sub }) => `
+          <button class="fight-btn" data-quick-fight="${format}" ${why(size) ? 'disabled' : ''}>
+            <b>${label}</b><span>${why(size) || sub}</span>
+          </button>`
+      ).join('');
+
+      const specials: Array<{ id: SpecialMatch; name: string; what: string; purse: string; locked: string }> = [
+        { id: 'royal', name: 'BATTLE ROYAL', what: '10 men at once. Throw them over the top. Last man in wins.', purse: '$320', locked: '' },
+        ...(d.battleRoyalAvailable
+          ? [{ id: 'gauntlet' as const, name: '20-MAN GAUNTLET', what: 'Special event. One at a time, over the top. Wins a title shot.', purse: '$450', locked: '' }]
+          : []),
+        { id: 'elimination', name: 'ELIMINATION', what: '2v2 or 3v3. Beat every man on their team.', purse: 'Free entry', locked: why(2) },
+        { id: 'hardcore', name: 'HARDCORE', what: 'Weapons are legal. No disqualification.', purse: '$265', locked: '' },
+        { id: 'cage', name: 'STEEL CAGE', what: 'Pin him, make him tap, or climb out.', purse: '$280', locked: '' },
+        { id: 'handicap_1v2', name: 'HANDICAP 1v2', what: 'You against two.', purse: '$250', locked: '' },
+        { id: 'handicap_2v3', name: 'HANDICAP 2v3', what: 'Two of you against three.', purse: '$360', locked: crew < 2 ? 'Needs 2 of your men' : '' },
+      ];
+      const special = specials.map((m) => {
+        const fee = SPECIAL_FEES[m.id];
+        return { ...m, fee, locked: m.locked || (d.cash < fee ? `Costs $${fee}` : '') };
+      });
+      const specialRow = (m: (typeof special)[number]) => `
+        <button class="fight-row" data-special="${m.id}" ${m.locked ? 'disabled' : ''}>
+          <span><b>${m.name}</b><small>${m.what}</small></span>
+          <em>${m.locked || (m.fee ? `Pay $${m.fee}` : 'Free')}<small>${m.purse === 'Free entry' ? '' : `Win ${m.purse}`}</small></em>
+        </button>`;
+      const locked = special.filter((m) => m.locked);
+
+      const rivalRows = d.rivalStables
         .map((st) => {
+          const n = ready(st.id);
           const rank = gameState.getRankings().find((r) => r.id === st.id)?.rank ?? 1;
-          const availCount = gameState.getAvailableMembersForStable(st).length;
           return `
-            <div class="jrpg-card ${availCount === 0 ? 'disabled-card' : ''}">
-              <div style="display:flex;justify-content:space-between;gap:6px">
-                <span class="card-title">RK ${rank} ${st.name}</span>
-                <span style="font-size:15px;color:var(--cyan)">${st.wins}W-${st.losses}L • ${availCount} READY</span>
-              </div>
-              <div class="card-meta">${availCount === 0 ? 'All members are currently jailed/unavailable.' : 'Free Entry • 1v1, 2v2 or 3v3, based on who is ready. First fall wins.'}</div>
-              <button class="btn-retro primary" data-fight-stable="${st.id}" ${availCount === 0 ? 'disabled' : ''}>${availCount === 0 ? 'UNAVAILABLE (JAILED)' : 'FIGHT (FREE ENTRY)'}</button>
-            </div>
-          `;
+            <div class="fight-row">
+              <span><b>#${rank} ${st.name}</b><small>${st.wins} wins, ${st.losses} losses${n === 0 ? '. Nobody free to fight' : ''}</small></span>
+              <div class="fight-sizes">${FIGHT_SIZES.map(
+                ({ format, size, short }) =>
+                  `<button class="btn-retro hud-btn-sm" data-fight-stable="${st.id}" data-format="${format}" ${crew < size || n < size ? 'disabled' : ''}>${short}</button>`
+              ).join('')}</div>
+            </div>`;
         })
         .join('');
-
-      const hardcoreFee = 120;
-      const cageFee = 150;
-      const h1v2Fee = 125;
-      const h2v3Fee = 180;
-      const canHardcore = d.cash >= hardcoreFee;
-      const canCage = d.cash >= cageFee;
-      const canH1v2 = d.cash >= h1v2Fee;
-      const canElimination =
-        gameState.getActiveRoster().length >= 2 &&
-        d.rivalStables.some((s) => gameState.getAvailableMembersForStable(s).length >= 2);
-      const canH2v3 = d.cash >= h2v3Fee && d.rosterIds.length >= 2;
 
       return `
         <div class="modal-backdrop">
           <div class="jrpg-box modal-panel">
             <div class="modal-header">
-              <h2 class="modal-title">RING BOOKINGS & TITLE TIERS</h2>
+              <h2 class="modal-title">BOOK A MATCH</h2>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
                 <button id="btn-ring-drills" class="btn-retro gold hud-btn-sm">RING DRILLS</button>
                 <button id="btn-close-modal" class="btn-retro hud-btn-sm">CLOSE</button>
               </div>
             </div>
-            ${
-              d.battleRoyalAvailable
-                ? `
-              <div class="jrpg-card active-card" style="border-color:#ff4757">
-                <div class="card-title" style="color:#ffd447">★ SPECIAL EVENT: 20-MAN GAUNTLET! ★</div>
-                <div class="card-meta">20 random wrestlers enter one at a time! You're only out over the top rope. <strong>THROW THEM OUT</strong> for massive cash & a free Title Shot!</div>
-                <button id="btn-start-gauntlet" class="btn-retro primary">ENTER GAUNTLET! (FREE)</button>
-              </div>
-            `
-                : ''
-            }
-            <div class="modal-title" style="font-size:16px">CHAMPIONSHIP TIERS (POPULARITY: ${d.popularity} | CASH: $${d.cash})</div>
+            <div class="fight-now">${quick}</div>
+            <h3 class="fight-head">SPECIAL MATCHES</h3>
+            ${special.filter((m) => !m.locked).map(specialRow).join('')}
+            ${locked.length ? `<details class="fight-more"><summary>${locked.length} more you can't enter yet</summary>${locked.map(specialRow).join('')}</details>` : ''}
+            <h3 class="fight-head">PICK YOUR RIVAL</h3>
+            ${rivalRows}
+            <h3 class="fight-head">TITLES</h3>
             <div class="card-grid">${titleCards}</div>
-            <div class="jrpg-card ${canHardcore ? '' : 'disabled-card'}" style="border-color:#ff4757">
-              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-                <div>
-                  <div class="card-title" style="color:#ff8a93">SPECIAL STIPULATION: HARDCORE NO-DQ MATCH</div>
-                  <div class="card-meta">Entry Fee: <strong>$${hardcoreFee}</strong> • Win Purse: <strong style="color:var(--gold)">$265</strong> • Weapons 100% LEGAL with zero DQ risk!</div>
-                </div>
-                <button id="btn-start-hardcore" class="btn-retro primary" ${canHardcore ? '' : 'disabled'}>${canHardcore ? `ENTER HARDCORE ($${hardcoreFee})` : `NOT ENOUGH CASH ($${hardcoreFee})`}</button>
-              </div>
-            </div>
-            <div class="jrpg-card ${canCage ? '' : 'disabled-card'}" style="border-color:#cbd5e8">
-              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-                <div>
-                  <div class="card-title" style="color:#cbd5e8">SPECIAL STIPULATION: STEEL CAGE MATCH</div>
-                  <div class="card-meta">Entry Fee: <strong>$${cageFee}</strong> • Win Purse: <strong style="color:var(--gold)">$280</strong> • Win by pin, tap-out or <strong>climbing out</strong>!</div>
-                </div>
-                <button id="btn-start-steel-cage" class="btn-retro primary" ${canCage ? '' : 'disabled'}>${canCage ? `ENTER STEEL CAGE ($${cageFee})` : `NOT ENOUGH CASH ($${cageFee})`}</button>
-              </div>
-            </div>
-            <div class="jrpg-card ${canElimination ? '' : 'disabled-card'}" style="border-color:var(--cyan)">
-              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-                <div>
-                  <div class="card-title" style="color:var(--cyan)">ELIMINATION MATCH</div>
-                  <div class="card-meta">Free Entry • 2v2 or 3v3 • <strong>Beat every rival</strong>. Each fall removes one wrestler.</div>
-                </div>
-                <button id="btn-start-elimination" class="btn-retro primary" ${canElimination ? '' : 'disabled'}>${canElimination ? 'ENTER ELIMINATION (FREE)' : d.rosterIds.length < 2 ? 'NEED 2 WRESTLERS' : 'NO RIVAL TEAM READY'}</button>
-              </div>
-            </div>
-            <div class="jrpg-card ${canH1v2 || canH2v3 ? '' : 'disabled-card'}" style="border-color:var(--gold)">
-              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-                <div>
-                  <div class="card-title" style="color:var(--gold)">HANDICAP MATCHES (OUTNUMBERED!)</div>
-                  <div class="card-meta">1v2 Fee: <strong>$${h1v2Fee}</strong> (Purse $250) • 2v3 Fee: <strong>$${h2v3Fee}</strong> (Purse $360, needs 2+ crew). First fall wins.</div>
-                </div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap">
-                  <button id="btn-start-handicap-1v2" class="btn-retro gold" ${canH1v2 ? '' : 'disabled'}>${canH1v2 ? `1v2 HANDICAP ($${h1v2Fee})` : `NOT ENOUGH CASH ($${h1v2Fee})`}</button>
-                  <button id="btn-start-handicap-2v3" class="btn-retro primary" ${canH2v3 ? '' : 'disabled'}>${d.rosterIds.length < 2 ? 'NEED 2 WRESTLERS' : canH2v3 ? `2v3 HANDICAP ($${h2v3Fee})` : `NOT ENOUGH CASH ($${h2v3Fee})`}</button>
-                </div>
-              </div>
-            </div>
-            <div class="modal-title" style="font-size:16px;margin-top:4px">RANKED RIVAL STABLES</div>
-            <div class="card-grid">${rivalCards}</div>
           </div>
         </div>
       `;
@@ -1228,9 +1211,9 @@ export class UIManager {
               <span class="card-title" style="color:${col.text}">${s.toUpperCase()}</span>
               ${renderStyleBadgesHtml([s])}
             </div>
-            <div style="font-size:14px;color:var(--emerald)"><strong>2x SUPER:</strong> ${m.strong.length > 0 ? m.strong.join(', ') : 'None'}</div>
-            <div style="font-size:14px;color:#ffa94d"><strong>0.5x RESIST:</strong> ${m.weak.length > 0 ? m.weak.join(', ') : 'None'}</div>
-            ${m.immune.length > 0 ? `<div style="font-size:14px;color:#94a3b8"><strong>0x IMMUNE:</strong> ${m.immune.join(', ')}</div>` : ''}
+            <div style="font-size:14px;color:var(--emerald)"><strong>Hurts double:</strong> ${m.strong.length > 0 ? m.strong.join(', ') : 'None'}</div>
+            <div style="font-size:14px;color:#ffa94d"><strong>Hurts half:</strong> ${m.weak.length > 0 ? m.weak.join(', ') : 'None'}</div>
+            ${m.immune.length > 0 ? `<div style="font-size:14px;color:#94a3b8"><strong>No effect on:</strong> ${m.immune.join(', ')}</div>` : ''}
           </div>
         `;
       }).join('');
@@ -1620,8 +1603,8 @@ export class UIManager {
                Click the Expel button again to confirm.
              </div>`
           : '';
-      const firstA = nameA.split(' ')[0];
-      const firstB = nameB.split(' ')[0];
+      const firstA = nameA;
+      const firstB = nameB;
       return talkHtml({
         who: WRESTLER_TEMPLATES[inf.fighterAId] ?? ALL_WRESTLER_LIST[1],
         and: WRESTLER_TEMPLATES[inf.fighterBId],
@@ -1708,7 +1691,7 @@ export class UIManager {
       const rosterFull = gameState.data.rosterIds.length >= maxRoster;
 
       const cash = gameState.data.cash;
-      const first = tpl.name.split(' ')[0];
+      const first = tpl.name;
       const bye = (label: string) => `<button id="btn-enc-walk" class="btn-retro">${label}</button>`;
       const fightInstead = `<button id="btn-enc-fight" class="btn-retro primary">Fight him instead</button>`;
       let says = "You're in my way. Let's settle this in the ring!";
@@ -1794,64 +1777,42 @@ export class UIManager {
       .map((m) => {
         const tpl = WRESTLER_TEMPLATES[m.id] ?? ALL_WRESTLER_LIST[0];
         const sel = this.trainWrestlerId === m.id ? 'selected' : '';
-        return `<button class="btn-retro hud-btn-sm ${sel}" data-train-pick="${m.id}" ${this.bagActive || this.squatActive ? 'disabled' : ''}>${tpl.name.split(' ')[0]} (LV ${m.level})${m.neckInjury ? ' ⚠' : ''}</button>`;
+        return `<button class="btn-retro hud-btn-sm ${sel}" data-train-pick="${m.id}" ${this.bag || this.squatActive ? 'disabled' : ''}>${tpl.name} (LV ${m.level})${m.neckInjury ? ' ⚠' : ''}</button>`;
       })
       .join('');
 
     if (station === 'heavy_bag') {
-      const spot = gameState.getSpotterBonus(w.id, 'heavy_bag');
-      const targetPunches = 12 + w.level * 4;
-      const spotterLine =
-        spot.spotters.length > 0
-          ? spot.spotters.map((s) => `${s.name.split(' ')[0]} (+${s.score})`).join(', ')
-          : 'None yet — recruit stablemates to spot you!';
-
+      const result = this.trainResultText
+        ? `<div class="jrpg-card active-card" style="color:${this.trainResultBad ? 'var(--crimson)' : 'var(--emerald)'};text-align:center;font-weight:700">${this.trainResultText}</div>`
+        : '';
+      const body = this.bag
+        ? `
+          <div class="bag-arena">
+            <div class="bag-stats">
+              <span>PUNCHES <strong id="bag-count"></strong></span>
+              <span>BREATH</span>
+              <div class="bar-track"><div id="bag-o2-bar" class="bar-fill o2-bar-fill"></div></div>
+            </div>
+            <canvas id="bag-canvas" width="${BAG_CANVAS.w * 2}" height="${BAG_CANVAS.h * 2}"></canvas>
+            <div class="bag-buttons">
+              <button id="btn-punch-left" class="btn-retro primary bag-punch-btn">LEFT</button>
+              <button id="btn-punch-right" class="btn-retro primary bag-punch-btn">RIGHT</button>
+            </div>
+          </div>`
+        : `
+          ${result}
+          <div class="card-meta">Punch with the hand that lights up, just as the bag swings back. Miss and you lose breath.</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">${rosterOpts}</div>
+          ${renderSpotterSelectorHtml(w.id, 'heavy_bag')}
+          <button id="btn-bag-start" class="btn-retro primary">START: ${bagTarget(w.level)} PUNCHES</button>`;
       return `
         <div class="modal-backdrop">
           <div class="jrpg-box modal-panel">
             <div class="modal-header">
-              <h2 class="modal-title">HEAVY BAG — ALTERNATING L/R PUNCH + O2</h2>
+              <h2 class="modal-title">HEAVY BAG</h2>
               <button id="btn-close-modal" class="btn-retro hud-btn-sm">CLOSE</button>
             </div>
-            <div class="card-meta">
-              Alternate <strong>A / ← (LEFT)</strong> and <strong>D / → (RIGHT)</strong> to hit <strong>${targetPunches} punches</strong> before time runs out! Pause briefly to recover <strong>O2</strong> — if O2 hits 0%, you gas out!
-            </div>
-            ${renderSpotterSelectorHtml(w.id, 'heavy_bag')}
-            <div style="display:flex;gap:8px;flex-wrap:wrap">${rosterOpts}</div>
-
-            ${
-              this.bagActive
-                ? `
-              <div class="bag-arena">
-                <div style="display:flex;justify-content:space-between;width:100%;font-size:15px">
-                  <span style="color:var(--gold)">PUNCHES: <strong id="bag-count">${this.bagPunches} / ${this.bagTarget}</strong></span>
-                  <span style="color:var(--cyan)">TIME: <strong id="bag-time">${this.bagTimeLeft.toFixed(1)}s</strong></span>
-                </div>
-                <div style="width:100%">
-                  <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:2px">
-                    <span>O2 METER (Pause briefly to breathe!)</span>
-                    <span id="bag-o2-label">${Math.round(this.bagO2)}%</span>
-                  </div>
-                  <div class="bar-track" style="width:100%;height:14px">
-                    <div id="bag-o2-bar" class="bar-fill o2-bar-fill" style="width:${this.bagO2}%"></div>
-                  </div>
-                </div>
-                <img id="bag-img" src="assets/sprites/prop_heavy_bag.png" class="bag-visual" alt="Heavy Bag" />
-                <div id="bag-feedback" style="font-size:14px;color:var(--gold)">${this.bagFeedback}</div>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%">
-                  <button id="btn-punch-left" class="btn-retro primary bag-punch-btn">← LEFT JAB</button>
-                  <button id="btn-punch-right" class="btn-retro primary bag-punch-btn">RIGHT CROSS →</button>
-                </div>
-              </div>
-            `
-                : `<button id="btn-bag-start" class="btn-retro primary">START HEAVY BAG SET (TARGET: ${targetPunches})</button>`
-            }
-
-            ${
-              this.trainResultText
-                ? `<div class="jrpg-card active-card" style="color:${this.trainResultBad ? 'var(--crimson)' : 'var(--emerald)'};text-align:center;font-weight:700">${this.trainResultText}</div>`
-                : ''
-            }
+            ${body}
           </div>
         </div>
       `;
@@ -1861,7 +1822,7 @@ export class UIManager {
       const spot = gameState.getSpotterBonus(w.id, 'squat_rack');
       const spotterLine =
         spot.spotters.length > 0
-          ? spot.spotters.map((s) => `${s.name.split(' ')[0]} (+${s.score})`).join(', ')
+          ? spot.spotters.map((s) => `${s.name} (+${s.score})`).join(', ')
           : 'None yet — recruit stablemates to spot you!';
 
       return `
@@ -1871,11 +1832,15 @@ export class UIManager {
               <h2 class="modal-title">SQUAT RACK — RHYTHM REP LIFTING</h2>
               <button id="btn-close-modal" class="btn-retro hud-btn-sm">CLOSE</button>
             </div>
-            <div class="card-meta">
+            ${
+              this.squatActive
+                ? ''
+                : `<div class="card-meta">
               Time each phase of every squat rep as notes cross the GOLD hit line! Miss 4+ notes and you <strong>DROP THE BAR ON YOUR NECK</strong> (carries injury penalty into matches until cleared with a Physio Kit!).
             </div>
             ${renderSpotterSelectorHtml(w.id, 'squat_rack')}
-            <div style="display:flex;gap:8px;flex-wrap:wrap">${rosterOpts}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">${rosterOpts}</div>`
+            }
 
             ${
               this.squatActive
@@ -1961,46 +1926,40 @@ export class UIManager {
       this.openModal('train', { station: 'ring_drills' });
     });
 
-    document.getElementById('btn-start-hardcore')?.addEventListener('click', () => {
-      if (gameState.data.cash < 120) return;
-      gameState.data.cash = Math.max(0, gameState.data.cash - 120);
-      void gameState.saveNow();
-      sound.playSfx('sfx_bell');
-      this.startCustomMatch(gameState.createHardcoreMatch());
+    document.querySelectorAll<HTMLButtonElement>('[data-special]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const kind = btn.dataset.special as SpecialMatch;
+        const fee = SPECIAL_FEES[kind];
+        if (gameState.data.cash < fee) return;
+        const book: Record<SpecialMatch, () => MatchDef | null> = {
+          royal: () => gameState.createRoyal(),
+          gauntlet: () => gameState.createGauntlet(),
+          elimination: () => gameState.createEliminationMatch(),
+          hardcore: () => gameState.createHardcoreMatch(),
+          cage: () => gameState.createSteelCageMatch(),
+          handicap_1v2: () => gameState.createHandicapMatch('handicap_1v2'),
+          handicap_2v3: () => gameState.createHandicapMatch('handicap_2v3'),
+        };
+        const match = book[kind]();
+        // Only a match that is really on costs anything
+        if (match && fee > 0) {
+          gameState.data.cash -= fee;
+          void gameState.saveNow();
+        }
+        sound.playSfx('sfx_bell');
+        this.startCustomMatch(match);
+      });
     });
 
-    document.getElementById('btn-start-gauntlet')?.addEventListener('click', () => {
-      sound.playSfx('sfx_bell');
-      this.startCustomMatch(gameState.createGauntlet());
-    });
-
-    document.getElementById('btn-start-steel-cage')?.addEventListener('click', () => {
-      if (gameState.data.cash < 150) return;
-      gameState.data.cash = Math.max(0, gameState.data.cash - 150);
-      void gameState.saveNow();
-      sound.playSfx('sfx_bell');
-      this.startCustomMatch(gameState.createSteelCageMatch());
-    });
-
-    document.getElementById('btn-start-elimination')?.addEventListener('click', () => {
-      sound.playSfx('sfx_bell');
-      this.startCustomMatch(gameState.createEliminationMatch());
-    });
-
-    document.getElementById('btn-start-handicap-1v2')?.addEventListener('click', () => {
-      if (gameState.data.cash < 125) return;
-      gameState.data.cash = Math.max(0, gameState.data.cash - 125);
-      void gameState.saveNow();
-      sound.playSfx('sfx_bell');
-      this.startCustomMatch(gameState.createHandicapMatch('handicap_1v2'));
-    });
-
-    document.getElementById('btn-start-handicap-2v3')?.addEventListener('click', () => {
-      if (gameState.data.cash < 180 || gameState.data.rosterIds.length < 2) return;
-      gameState.data.cash = Math.max(0, gameState.data.cash - 180);
-      void gameState.saveNow();
-      sound.playSfx('sfx_bell');
-      this.startCustomMatch(gameState.createHandicapMatch('handicap_2v3'));
+    document.querySelectorAll<HTMLButtonElement>('[data-quick-fight]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const { format, size } = FIGHT_SIZES.find((f) => f.format === btn.dataset.quickFight)!;
+        const able = gameState.data.rivalStables.filter((r) => gameState.getAvailableMembersForStable(r).length >= size);
+        const pick = able[Math.floor(Math.random() * able.length)];
+        if (!pick) return;
+        sound.playSfx('sfx_bell');
+        this.startCustomMatch(gameState.createRandomMatchForStable(pick.id, format));
+      });
     });
 
     document.getElementById('btn-jump-managers')?.addEventListener('click', () => {
@@ -2141,7 +2100,7 @@ export class UIManager {
       btn.addEventListener('click', () => {
         const stId = btn.dataset.fightStable!;
         sound.playSfx('sfx_menu_confirm');
-        this.startCustomMatch(gameState.createRandomMatchForStable(stId));
+        this.startCustomMatch(gameState.createRandomMatchForStable(stId, btn.dataset.format as MatchFormat | undefined));
       });
     });
 
@@ -2182,11 +2141,11 @@ export class UIManager {
     });
     document.getElementById('btn-punch-left')?.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      this.handleBagPunch('left');
+      this.bag?.punch('left');
     });
     document.getElementById('btn-punch-right')?.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      this.handleBagPunch('right');
+      this.bag?.punch('right');
     });
 
     // Squat Rack start & lane pads (pointerdown for zero-latency mobile rhythm timing)
@@ -2599,104 +2558,28 @@ export class UIManager {
     });
   }
 
-  // --- Heavy Bag Logic (Alternating L/R + O2 + Scaling Target) ---
-
   private startHeavyBagMinigame(): void {
     const w = gameState.getWrestler(this.trainWrestlerId) ?? gameState.getLeadWrestler();
     const spot = gameState.getSpotterBonus(w.id, 'heavy_bag');
-    this.bagActive = true;
-    this.bagPunches = 0;
-    this.bagTarget = 12 + w.level * 4;
-    this.bagMaxTime = 12 + spot.extraTimeSec;
-    this.bagTimeLeft = this.bagMaxTime;
-    this.bagO2 = 100;
-    this.bagO2Drain = 8.2 * spot.o2DrainMult;
-    this.bagLastHand = null;
-    this.bagFeedback = 'ALTERNATE LEFT (A/←) & RIGHT (D/→)!';
+    this.trainWrestlerId = w.id;
     this.trainResultText = '';
-    this.renderOverworldHUD();
-
-    let last = performance.now();
-    const tick = (now: number) => {
-      if (!this.bagActive) return;
-      const dt = Math.min(now - last, 50) / 1000;
-      last = now;
-
-      this.bagTimeLeft = Math.max(0, this.bagTimeLeft - dt);
-      // Recover O2 steadily while breathing between bursts
-      this.bagO2 = Math.min(100, this.bagO2 + 24 * dt);
-
-      const timeEl = document.getElementById('bag-time');
-      if (timeEl) timeEl.textContent = `${this.bagTimeLeft.toFixed(1)}s`;
-      const o2Bar = document.getElementById('bag-o2-bar');
-      const o2Lbl = document.getElementById('bag-o2-label');
-      if (o2Bar) {
-        o2Bar.style.width = `${Math.round(this.bagO2)}%`;
-        o2Bar.classList.toggle('danger', this.bagO2 < 28);
-      }
-      if (o2Lbl) o2Lbl.textContent = `${Math.round(this.bagO2)}%`;
-
-      if (this.bagTimeLeft <= 0) {
-        this.finishHeavyBagMinigame(false);
-        return;
-      }
-      this.bagRaf = requestAnimationFrame(tick);
-    };
-    this.bagRaf = requestAnimationFrame(tick);
-  }
-
-  private handleBagPunch(hand: 'left' | 'right'): void {
-    if (!this.bagActive) return;
-    if (this.bagLastHand === hand) {
-      sound.playSfx('sfx_timing_miss', { volume: 0.5 });
-      const fb = document.getElementById('bag-feedback');
-      if (fb) fb.textContent = 'ALTERNATE HANDS! Switch Left / Right!';
-      return;
-    }
-
-    this.bagLastHand = hand;
-    this.bagPunches += 1;
-    this.bagO2 = Math.max(0, this.bagO2 - this.bagO2Drain);
-    sound.playSfx('sfx_hit', { rate: hand === 'left' ? 0.96 : 1.08 });
-
-    const img = document.getElementById('bag-img');
-    if (img) {
-      img.classList.remove('hit-left', 'hit-right');
-      void img.offsetWidth;
-      img.classList.add(hand === 'left' ? 'hit-left' : 'hit-right');
-    }
-
-    const cnt = document.getElementById('bag-count');
-    if (cnt) cnt.textContent = `${this.bagPunches} / ${this.bagTarget}`;
-    const fb = document.getElementById('bag-feedback');
-    if (fb) fb.textContent = hand === 'left' ? 'BAM! LEFT JAB!' : 'POW! RIGHT CROSS!';
-
-    if (this.bagO2 <= 0) {
-      this.finishHeavyBagMinigame(true);
-      return;
-    }
-    if (this.bagPunches >= this.bagTarget) {
-      this.finishHeavyBagMinigame(false);
-    }
-  }
-
-  private finishHeavyBagMinigame(gassedOut: boolean): void {
-    this.stopAllMinigames();
-    const res = gameState.applyHeavyBagResult(
-      this.trainWrestlerId,
-      this.bagPunches,
-      this.bagTarget,
-      gassedOut
+    this.bag = new HeavyBagGame(
+      w.level,
+      { hasSpotter: Boolean(spot.spotterId), windowMult: spot.rhythmWindowMult, breathMult: spot.o2DrainMult },
+      this.lookOf(w.id),
+      spot.spotterId ? this.lookOf(spot.spotterId) : null,
+      (r) => this.finishHeavyBagMinigame(r)
     );
-    const tpl = WRESTLER_TEMPLATES[this.trainWrestlerId];
+    this.renderOverworldHUD();
+  }
+
+  private finishHeavyBagMinigame({ landed, target, gassed }: BagResult): void {
+    this.stopAllMinigames();
+    const res = gameState.applyHeavyBagResult(this.trainWrestlerId, landed, target, gassed);
     sound.playSfx(res.passed ? 'sfx_timing_perfect' : 'sfx_timing_miss');
     if (res.passed) this.getDojoScene()?.celebrateEffect();
     this.trainResultBad = !res.passed;
-    this.trainResultText = gassedOut
-      ? `GASSED OUT (O2 HIT 0%)! Landed ${this.bagPunches}/${this.bagTarget} — ${tpl?.name}: ${res.statText} (+$${res.cashEarned})`
-      : res.passed
-      ? `TARGET SMASHED (${this.bagPunches}/${this.bagTarget})!! ${tpl?.name}: ${res.statText} (+$${res.cashEarned})`
-      : `TIME UP (${this.bagPunches}/${this.bagTarget})! ${tpl?.name}: ${res.statText} (+$${res.cashEarned})`;
+    this.trainResultText = `${res.passed ? 'Set finished!' : `Out of breath after ${landed} of ${target}.`} ${res.statText} (+$${res.cashEarned})`;
     this.renderOverworldHUD();
   }
 
@@ -2867,19 +2750,35 @@ export class UIManager {
 
     const activePlayer = snap.players.find((u) => u.uid === snap.activeUnitUid);
     const aliveRivals = snap.rivals.filter((r) => !r.ko && r.activeSlot >= 0 && !r.onApron);
+    const target = aliveRivals.find((r) => r.uid === this.battleTargetUid) ?? aliveRivals.find((r) => r.down) ?? aliveRivals[0];
+    const targetUid = target?.uid;
     const renderFighter = (u: BattleUISnapshot['players'][number]) => {
       const hpPct = Math.round((u.hp / u.maxHp) * 100);
       const staPct = Math.round((u.sta / u.maxSta) * 100);
       const state = u.ko ? 'OUT' : u.down ? 'BEATEN' : u.onApron ? 'APRON' : u.climbing ? 'CLIMBING' : u.stance === 'down' ? 'DOWN' : u.stance === 'back' ? 'TURNED' : u.stance === 'top' ? 'UP TOP' : u.injury || u.neckInjury ? 'HURT' : '';
+      if (slim(u)) {
+        return `
+        <div class="fighter waiting ${u.ko ? 'ko' : ''}">
+          <div class="fighter-name"><span>${u.name}</span></div>
+          <div class="bar-track fighter-hp" role="img" aria-label="Health ${u.hp} of ${u.maxHp}"><div class="bar-fill bar-hp ${hpPct < 30 ? 'low' : ''}" style="width:${hpPct}%"></div></div>
+        </div>
+      `;
+      }
       return `
-        <div class="fighter ${u.uid === snap.activeUnitUid ? 'active-turn' : ''} ${u.ko ? 'ko' : ''}">
-          <div class="fighter-name"><span>${u.name.split(' ')[0]}</span>${state ? `<b>${state}</b>` : ''}</div>
+        <div class="fighter ${u.uid === snap.activeUnitUid ? 'active-turn' : ''} ${snap.phase === 'player_menu' && u.uid === targetUid ? 'aimed-at' : ''} ${u.ko ? 'ko' : ''}">
+          <div class="fighter-name"><span>${u.name}</span>${state ? `<b>${state}</b>` : ''}</div>
           <div class="bar-track fighter-hp" role="img" aria-label="Health ${u.hp} of ${u.maxHp}"><div class="bar-fill bar-hp ${hpPct < 30 ? 'low' : ''}" style="width:${hpPct}%"></div></div>
           <div class="bar-track fighter-sta" role="img" aria-label="Stamina ${u.sta} of ${u.maxSta}"><div class="bar-fill bar-sta" style="width:${staPct}%"></div></div>
-          <div class="bar-track fighter-mom" role="img" aria-label="Momentum ${Math.round(u.momentum)} of 100"><div class="bar-fill bar-mom" style="width:${Math.round(u.momentum)}%"></div></div>
+          <div class="fighter-style">${u.styles[0]}</div>
         </div>
       `;
     };
+    // With partners on the apron, only the men in the ring get full bars, listed first so nothing jumps about
+    const teams = [...snap.players, ...snap.rivals].some((u) => u.onApron);
+    function slim(u: BattleUISnapshot['players'][number]): boolean {
+      return teams && (u.onApron || u.ko);
+    }
+    const ringFirst = (side: BattleUISnapshot['players']) => (teams ? [...side].sort((a, b) => Number(slim(a)) - Number(slim(b))) : side);
     // Beaten wrestlers stay listed so the bars never change height during a match
     const listedRivals = snap.match.isGauntlet
       ? snap.rivals.filter((r) => r.activeSlot >= 0).slice(0, 3)
@@ -2887,14 +2786,14 @@ export class UIManager {
 
     const topHtml = `
       <div class="battle-top">
-        <div class="fighter-side">${snap.players.map(renderFighter).join('')}</div>
+        <div class="fighter-side">${ringFirst(snap.players).map(renderFighter).join('')}</div>
         <div class="battle-info">
-          <span>${snap.match.isGauntlet ? `OUT ${snap.gauntletEliminations}/${snap.gauntletTotal}` : `ROUND ${snap.roundNumber}`}</span>
+          ${snap.match.isGauntlet ? `<span>OUT ${snap.gauntletEliminations}/${snap.gauntletTotal}</span>` : ''}
           <div class="bar-track" role="img" aria-label="Crowd hype ${snap.crowdHype}%"><div class="bar-fill bar-hype" style="width:${snap.crowdHype}%"></div></div>
           <small>${snap.areaMechanicStatus ?? 'CROWD'}</small>
           <button id="btn-battle-mute" class="btn-retro" aria-label="${sound.isMuted() ? 'Turn sound on' : 'Turn sound off'}">${sound.isMuted() ? '🔇' : '🔊'}</button>
         </div>
-        <div class="fighter-side rivals">${listedRivals.map(renderFighter).join('')}</div>
+        <div class="fighter-side rivals">${ringFirst(listedRivals).map(renderFighter).join('')}</div>
       </div>
     `;
 
@@ -2912,19 +2811,38 @@ export class UIManager {
         : '';
 
     // One menu: everything he can do right now, then everything he cannot do yet and why
-    let cmdHtml = `<div class="battle-log" aria-live="polite">${snap.logText}</div>`;
-    const target = aliveRivals.find((r) => r.uid === this.battleTargetUid) ?? aliveRivals.find((r) => r.down) ?? aliveRivals[0];
+    const acting = [...snap.players, ...snap.rivals].find((u) => u.uid === snap.activeUnitUid);
+    const theirs = acting !== undefined && !activePlayer;
+    let cmdHtml = `
+      <div class="battle-log" aria-live="polite">
+        ${acting && snap.phase !== 'intro' ? `<div class="turn-tag ${theirs ? 'theirs' : ''}">${theirs ? 'THEIR TURN' : 'YOUR TURN'}: ${acting.name}</div>` : ''}
+        <div>${snap.logText}</div>
+      </div>`;
     if (snap.phase === 'player_menu' && activePlayer && target) {
       this.battleTargetUid = target.uid;
-      const menu = this.getBattleScene()?.getMenu(target.uid) ?? [];
+      const battle = this.getBattleScene();
+      if (battle) battle.aimedAt = target.uid;
+      // What he can do comes first; what he cannot do yet fills the later pages
+      const all = battle?.getMenu(target.uid) ?? [];
+      const turnKey = `${snap.exchange}:${activePlayer.uid}:${target.uid}:${target.stance}`;
+      if (turnKey !== this.menuTurnKey) {
+        this.menuTurnKey = turnKey;
+        this.menuPage = 0;
+      }
+      const sorted = [...all.filter((m) => !m.locked), ...all.filter((m) => m.locked)];
+      const fits = sorted.length <= this.menuFits;
+      const per = fits ? sorted.length : Math.max(1, this.menuFits - 1);
+      const pages = Math.max(1, Math.ceil(sorted.length / Math.max(1, per)));
+      this.menuPage %= pages;
+      const menu = sorted.slice(this.menuPage * per, (this.menuPage + 1) * per);
       cmdHtml = `
         <div class="cmd-head">
-          <span>${activePlayer.name.split(' ')[0].toUpperCase()}</span>
-          <span class="cmd-purse">${Math.round(activePlayer.sta)} STA <b>${Math.round(activePlayer.momentum)} MOM</b></span>
+          <span>YOUR TURN: ${activePlayer.name} <em>on ${target.name}</em></span>
+          <span class="cmd-purse">Stamina ${Math.round(activePlayer.sta)} <b>Momentum ${Math.round(activePlayer.momentum)}</b></span>
         ${
           aliveRivals.length > 1
             ? `<div class="cmd-targets">${aliveRivals
-                .map((r) => `<button class="btn-retro ${r.uid === target.uid ? 'primary' : ''}" data-target="${r.uid}">${r.name.split(' ')[0]}</button>`)
+                .map((r) => `<button class="btn-retro ${r.uid === target.uid ? 'primary' : ''}" data-target="${r.uid}">${r.name}</button>`)
                 .join('')}</div>`
             : ''
         }
@@ -2938,6 +2856,7 @@ export class UIManager {
               </button>`
             )
             .join('')}
+          ${pages > 1 ? `<button class="cmd-btn more" data-more><span>More moves</span><span class="cmd-sub">Page ${this.menuPage + 1} of ${pages}</span></button>` : ''}
         </div>
       `;
     }
@@ -2954,7 +2873,7 @@ export class UIManager {
           <div class="jrpg-box modal-panel" style="max-width:560px;text-align:center;align-items:center">
             ${r.victory && r.isChampionship ? `<img src="assets/sprites/prop_belt.png" class="title-belt" alt="Championship Belt" />` : ''}
             <h2 class="modal-title" style="color:${r.victory ? 'var(--gold)' : 'var(--crimson)'}">
-              ${r.victory ? (r.isDQ ? 'WIN BY DISQUALIFICATION!' : r.isGauntlet ? 'GAUNTLET WINNER!!' : r.isChampionship ? 'NEW CHAMPION!!' : 'MATCH VICTORY!') : r.isDQ ? 'DISQUALIFIED!! (CAUGHT CHEATING)' : 'DEFEATED...'}
+              ${r.victory ? (r.isDQ ? 'WIN BY DISQUALIFICATION!' : r.isGauntlet ? `${snap.match.isRoyal ? 'BATTLE ROYAL' : 'GAUNTLET'} WINNER!!` : r.isChampionship ? 'NEW CHAMPION!!' : 'MATCH VICTORY!') : r.isDQ ? 'DISQUALIFIED!! (CAUGHT CHEATING)' : 'DEFEATED...'}
             </h2>
             ${r.finishText ? `<div style="font-size:16px;color:var(--cyan);font-weight:700">${r.finishText}</div>` : ''}
             ${r.victory && r.isDQ && snap.match.titleTier ? `<div style="font-size:16px;color:var(--gold)">Titles do not change hands on a disqualification.</div>` : ''}
@@ -2974,35 +2893,18 @@ export class UIManager {
               }
             </div>
             ${
-              moment
-                ? `<div class="jrpg-card active-card" style="width:100%;border-color:${moment.kind === 'celebration' ? 'var(--emerald)' : 'var(--crimson)'}">
-                    <div style="color:${moment.kind === 'celebration' ? 'var(--emerald)' : '#ff8a93'};font-weight:700;font-size:16px">
-                      ${moment.kind === 'celebration' ? '★ POST-MATCH CELEBRATION: ' : '☠ POST-MATCH HUMILIATION: '}${moment.title}
-                    </div>
-                    <div style="font-size:14px;color:var(--text);margin-top:2px">${moment.description}</div>
-                    <div style="font-size:14px;color:var(--gold);margin-top:2px">
-                      ${moment.moralityDelta >= 0 ? `+${moment.moralityDelta} FACE` : `+${Math.abs(moment.moralityDelta)} HEEL`} • ${moment.popDelta >= 0 ? `+${moment.popDelta}` : moment.popDelta} POP
-                    </div>
-                  </div>`
-                : ''
-            }
-            ${
               pop
-                ? `<div class="jrpg-card active-card" style="width:100%">
-                    <div style="color:var(--gold);font-weight:700">${pop.ratingLabel} (+${pop.popularityGain} POPULARITY)</div>
-                    <div style="font-size:15px;color:var(--muted)">Action Ratio: ${pop.turnToMoveRatio} moves/turn • Decisiveness: ${pop.decisivenessScore}%</div>
-                    ${pop.managerNote ? `<div style="font-size:15px;color:var(--cyan)">${pop.managerNote}</div>` : ''}
-                    ${pop.ruleBreakerPenaltyPct ? `<div style="font-size:15px;color:#ff8a93">Rule Breaker Penalty: -${pop.ruleBreakerPenaltyPct}% Match Payout</div>` : ''}
-                    ${pop.unlockedTitleShots.length > 0 ? `<div style="color:var(--emerald);font-weight:700">UNLOCKED TITLE SHOT: ${pop.unlockedTitleShots.map((t) => t.toUpperCase()).join(', ')}!</div>` : ''}
-                  </div>`
+                ? `<div class="result-stars" aria-label="${pop.stars} out of 5 stars">${'★'.repeat(pop.stars)}<i>${'★'.repeat(5 - pop.stars)}</i></div>
+                   <div class="result-line"><b>${pop.ratingLabel}</b> +${pop.popularityGain} popularity</div>
+                   <div class="result-note">Close, varied, noisy matches rate higher. Popularity gets you title shots.</div>
+                   ${pop.managerNote ? `<div class="result-line">${pop.managerNote}</div>` : ''}
+                   ${pop.ruleBreakerPenaltyPct ? `<div class="result-line bad">Known cheat: ${pop.ruleBreakerPenaltyPct}% less pay</div>` : ''}
+                   ${pop.unlockedTitleShots.length > 0 ? `<div class="result-line good">You earned a title shot: ${pop.unlockedTitleShots.join(', ')}!</div>` : ''}`
                 : ''
             }
-            ${
-              r.levelUps.length > 0
-                ? `<div class="jrpg-card active-card" style="width:100%;color:var(--emerald)">${r.levelUps.join('<br/>')}</div>`
-                : ''
-            }
-            <button id="btn-return-dojo" class="btn-retro primary">RETURN TO DOJO</button>
+            ${moment ? `<div class="result-line">${moment.kind === 'celebration' ? 'You showed respect' : 'You rubbed it in'}: ${moment.moralityDelta >= 0 ? `+${moment.moralityDelta} good guy` : `+${Math.abs(moment.moralityDelta)} bad guy`}, ${moment.popDelta >= 0 ? '+' : ''}${moment.popDelta} popularity</div>` : ''}
+            ${r.levelUps.map((l) => `<div class="result-line ${/BROKEN|furious/i.test(l) ? 'bad' : 'good'}">${l}</div>`).join('')}
+            <button id="btn-return-dojo" class="btn-retro primary">LEAVE THE RING</button>
           </div>
         </div>
       `;
@@ -3027,6 +2929,23 @@ export class UIManager {
       this.lastBattleLayoutKey = layoutKey;
       this.game.events.emit('battle-ui-layout');
     }
+
+    const grid = this.root.querySelector<HTMLElement>('.cmd-scroll');
+    const cell = grid?.querySelector<HTMLElement>('.cmd-btn');
+    if (grid && cell) {
+      const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+      const rows = Math.max(1, Math.floor((grid.clientHeight + 5) / (cell.offsetHeight + 5)));
+      if (columns * rows !== this.menuFits) {
+        this.menuFits = columns * rows;
+        this.renderBattleUI();
+        return;
+      }
+    }
+    this.root.querySelector('[data-more]')?.addEventListener('click', () => {
+      sound.playSfx('sfx_menu_move');
+      this.menuPage += 1;
+      this.renderBattleUI();
+    });
 
     const firstCmd = this.root.querySelector<HTMLButtonElement>('.cmd-btn:not(:disabled)');
     firstCmd?.classList.add('selected');

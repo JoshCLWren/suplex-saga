@@ -1,3 +1,5 @@
+import { ROYAL } from '../systems/battleRoyal';
+import { makeRingNames, randomRingName } from './ringNames';
 import {
   generateDeterministicAppearance,
   randomizeAppearancePart,
@@ -123,25 +125,25 @@ export const ITEMS: Record<ItemDef['id'], ItemDef> = {
     id: 'protein_shake',
     name: 'Protein Shake',
     cost: 35,
-    description: 'Restores +85 HP to an active wrestler.',
+    description: 'Your manager hands it over in a match: +85 health.',
   },
   electrolyte: {
     id: 'electrolyte',
     name: 'Electro-Bolt',
     cost: 30,
-    description: 'Restores +55 Stamina immediately.',
+    description: 'Energy drink. Your manager hands it over in a match: +55 stamina.',
   },
   smelling_salts: {
     id: 'smelling_salts',
     name: 'Smelling Salts',
     cost: 65,
-    description: 'Gets a downed teammate back up with 55% HP & 40 STA.',
+    description: 'Wakes a fallen partner. Your manager brings it to the ring.',
   },
   neck_brace: {
     id: 'neck_brace',
     name: 'Physio Kit',
     cost: 55,
-    description: 'Clears Squat Neck Injury & heals mid-match Move Lock injuries!',
+    description: 'Tape for an injury, at the dojo or from your manager in a match.',
   },
 };
 
@@ -346,11 +348,10 @@ export function generateRandomStableName(exclude: Set<string> = new Set()): stri
 
 // --- 64-Wrestler Catalog (4 Handcrafted + 60 Authored Procedural) ---
 
-const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
+const HANDCRAFTED_FOUR: Array<Omit<WrestlerTemplate, 'name'>> = [
   {
     id: 'rocco',
     draftNumber: 1,
-    name: 'Rocco Blaze',
     nickname: 'The Rookie Firebrand',
     archetype: 'All-Rounder',
     styles: ['Strong Style', 'Showman'],
@@ -416,7 +417,6 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
   {
     id: 'troy',
     draftNumber: 2,
-    name: 'Troy Vance',
     nickname: 'The Anvil',
     archetype: 'Powerhouse',
     styles: ['Powerhouse', 'Brawler'],
@@ -482,7 +482,6 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
   {
     id: 'kaito',
     draftNumber: 3,
-    name: 'Kaito Sato',
     nickname: 'Volt',
     archetype: 'High-Flyer',
     styles: ['High Flyer', 'Technician'],
@@ -548,7 +547,6 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
   {
     id: 'bruno',
     draftNumber: 4,
-    name: 'Bruno Kowalski',
     nickname: 'Ironjaw',
     archetype: 'Submissionist',
     styles: ['Submission', 'Technician'],
@@ -615,23 +613,8 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
 ];
 
 // Deterministic 60 additional male wrestlers to bring the roster to exactly 64
-const FIRST_NAMES = [
-  'Dante', 'Marcus', 'Victor', 'Kenji', 'Hector', 'Bjorn', 'Bram', 'Nikolai', 'Leo', 'Zane',
-  'Milo', 'Koji', 'Gideon', 'Tomas', 'Rufus', 'Yuto', 'Caleb', 'Carlos', 'Axel', 'Silas',
-  'Otis', 'Haruto', 'Declan', 'Roman', 'Julian', 'Samson', 'Lorenzo', 'Kieran', 'Brock', 'Taro',
-  'Maverick', 'Mateo', 'Gunnar', 'Vaughn', 'Enzo', 'Minho', 'Colt', 'Anders', 'Darius', 'Nolan',
-  'Buster', 'Clyde', 'Renji', 'Kobe', 'Vance', 'Jude', 'Soren', 'Travis', 'Flint', 'Lukas',
-  'Maddox', 'Shinji', 'Hank', 'Zeke', 'Cruz', 'Emil', 'Rex', 'Ivan', 'Boone', 'Akira',
-];
-
-const LAST_NAMES = [
-  'Vega', 'Steel', 'Morales', 'Kuroda', 'Graves', 'Lindqvist', 'Thorne', 'Volkov', 'Sterling', 'Cruz',
-  'Halloway', 'Takahashi', 'Mercer', 'Rios', 'Callahan', 'Tanaka', 'Vaughn', 'Delgado', 'Richter', 'Shaw',
-  'Kowalski', 'Okafor', 'Driscoll', 'Serrano', 'Mendoza', 'Bauer', 'Nakamura', 'Gallagher', 'Vargas', 'Frost',
-  'Strickland', 'Ortega', 'Nyman', 'Patel', 'Romano', 'Cho', 'Hargrove', 'Solberg', 'Boone', 'Valdez',
-  'Cunningham', 'Ferreira', 'Sato', 'Keller', 'Navarro', 'Benson', 'Halvorsen', 'Moreau', 'Redd', 'Watanabe',
-  'Kincaid', 'Hayashi', 'Pryor', 'Alvarez', 'Doyle', 'Mori', 'Caldwell', 'Silva', 'Hutton', 'Fujimoto',
-];
+const ROSTER_SIZE = 60;
+const ROSTER_SEED = 1987;
 
 const NICKNAMES = [
   'The Hammer', 'Neon Flash', 'Mat Viper', 'Iron Clad', 'Sky Breaker', 'The Brawler', 'Velvet Fury', 'Granite',
@@ -823,16 +806,16 @@ function archetypeProfile(arch: Archetype) {
 
 function buildAll64Wrestlers(): Record<string, WrestlerTemplate> {
   const map: Record<string, WrestlerTemplate> = {};
-  for (const w of HANDCRAFTED_FOUR) {
-    map[w.id] = { ...w, moves: [...w.moves, BASIC_HOLD, ...launchMoves(w.id, w.archetype, w.draftNumber)] };
+  // The first names stay put as the list grows, so the four at the end do not rename anybody else
+  const ringNames = makeRingNames(ROSTER_SIZE + HANDCRAFTED_FOUR.length, ROSTER_SEED);
+  for (const [i, w] of HANDCRAFTED_FOUR.entries()) {
+    map[w.id] = { ...w, name: ringNames[ROSTER_SIZE + i], moves: [...w.moves, BASIC_HOLD, ...launchMoves(w.id, w.archetype, w.draftNumber)] };
   }
 
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < ROSTER_SIZE; i++) {
     const draftNumber = i + 5;
     const id = `w_${String(draftNumber).padStart(2, '0')}`;
-    const first = FIRST_NAMES[i];
-    const last = LAST_NAMES[i];
-    const name = `${first} ${last}`;
+    const name = ringNames[i];
     const nickname = NICKNAMES[(i * 7 + 3) % NICKNAMES.length];
     const archetype = ARCHETYPES[i % ARCHETYPES.length];
     const prof = archetypeProfile(archetype);
@@ -960,8 +943,7 @@ export function restoreWrestlerTemplate(saved: WrestlerTemplate): void {
 }
 
 export function randomWrestlerName(): string {
-  const pick = (from: readonly string[]) => from[Math.floor(Math.random() * from.length)];
-  return `${pick(FIRST_NAMES)} ${pick(LAST_NAMES)}`;
+  return randomRingName();
 }
 
 export function shuffleWrestlerTemplate(id: string, type?: Archetype): WrestlerTemplate {
@@ -1354,6 +1336,39 @@ export function buildGauntletMatch(playerAvgLevel: number, excludeIds: Set<strin
     isGauntlet: true,
     description:
       'SPECIAL EVENT! 20 random wrestlers enter one at a time! The only way out is over the top rope!',
+    rivals,
+  };
+}
+
+/** Everybody in the ring at once, every man for himself. */
+export function buildRoyalMatch(playerAvgLevel: number, excludeIds: Set<string>): MatchDef {
+  const level = Math.max(1, playerAvgLevel);
+  const rivals = ALL_WRESTLER_LIST.filter((w) => !excludeIds.has(w.id))
+    .sort(() => Math.random() - 0.5)
+    .slice(0, ROYAL.men - 1)
+    .map((tpl) => {
+      const unit = templateToRivalUnit(tpl, level, 'Every man for himself');
+      unit.maxHp = Math.round(unit.maxHp * ROYAL.healthShare);
+      unit.maxSta = Math.round(unit.maxSta * ROYAL.staminaShare);
+      return unit;
+    });
+  return {
+    id: `royal_${Date.now()}`,
+    venueId: 'stadium',
+    venueName: 'Titan Dome Stadium',
+    bgKey: 'arena_stadium',
+    bgmKey: 'bgm_boss',
+    name: `${ROYAL.men}-Man Battle Royal`,
+    format: '1v1',
+    formatLabel: `BATTLE ROYAL (${ROYAL.men} MEN AT ONCE)`,
+    activeSlots: 1,
+    minPartySize: 1,
+    recommendedLevel: level,
+    rewardCash: 320,
+    rewardXp: 220,
+    isGauntlet: true,
+    isRoyal: true,
+    description: 'Everybody is in the ring from the start. Throw them over the top rope. Last man in wins!',
     rivals,
   };
 }

@@ -103,7 +103,8 @@ export class MoveStage {
     // A man on the top rope is fought in his corner, so the attacker goes back there to meet him
     const floorTo = upTop ? g.postY + 0.62 * unit : floorFrom;
     const fromX = upTop ? farPost : this.middle(o.target).x;
-    const toX = upTop ? fromX : this.fitInRing(keys, fromX, dir, unit);
+    // Nobody drags a man across the mat to stomp him: moves on a downed man happen where he lies
+    const toX = upTop || o.move.group === 'ground' ? fromX : this.fitInRing(keys, fromX, dir, unit);
     const ring: RingAnchors = {
       nearRope: (((dir > 0 ? g.left : g.right) - toX) * dir) / unit,
       farRope: ((upTop ? farPost : dir > 0 ? g.right : g.left) - toX) * dir / unit,

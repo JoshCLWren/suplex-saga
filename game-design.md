@@ -69,7 +69,7 @@ Draw varied bookings as the stable grows. Preview opponents, sides, fees, stipul
 
 **Turn flow.** Pick an eligible wrestler, target and action. Resolve style, stamina, damage, status and any legal response. Display the outcome beside the action. Guarding and taunting recover stamina in Gemini’s described version. Random injuries can lock specific moves. Explain the cause, duration and recovery path. Preserve a usable action after injury.
 
-**Round boundary.** The original trigger is stamina exhaustion. Proposed rule for larger lineups: the first active wrestler to drop from positive stamina to zero ends the round after the current action and its responses. Advance once, announce who tired and restore enough stamina to act. Show turns separately. Recovery amount remains open.
+**No rounds (December 23 ruling).** A wrestling match has no rounds, so the game never shows or mentions them. The two sides alternate turns until somebody wins. In a tag match each man takes two turns before he tags out. A wrestler who is out of stamina gets a second wind once both sides have had a go.
 
 **Pin drama.** Worn-down opponents struggle to kick out. Fresh teammates can interrupt a count. Distinguish kick-out, save and completed fall on screen. A save costs the helper effort.
 
@@ -92,11 +92,18 @@ Draw varied bookings as the stable grows. Preview opponents, sides, fees, stipul
 - **Show the finish.** A referee counts, disqualifies and raises the winner's arm before any results card.
 - **Tag partners wait on the apron,** outside the ropes, in every ring match with teams. Cages, street fights and the Gauntlet have everyone inside.
 - **Weapons are held in the hand** and have their own swings.
+- **Tags are shown.** Partners slap hands on the way in and out. A beaten man's partner cannot come in for free.
+- **Drinks come from a manager.** A hired manager stands on the apron, hands the drink over, and the wrestler is seen drinking it. No manager, no drink.
+- **The Battle Royal is back,** with everyone in the ring at once. The Gauntlet stays as its own event.
+- **Five stars should be rare.** Every match shows its rating.
+- **Everything selectable has its own clear animation.** Show, don't tell.
 - **Moves are data.** Every move's animation, price and conditions can be changed in the move editor.
 
 *How it works now (proposals):*
 
 - Hits, takedowns and playing to the crowd earn momentum. Everyone regains some stamina each turn.
+- A manager helps from the apron only in ring matches. A rival manager helps his man once a match.
+- Battle Royal: 10 men. Spare men fight each other, and can help with or break up a throw-out.
 - Each man still gets his own turn: he steps in, and his partner steps out. Only men in the ring can be hit. A man who is down stays in until he gets up. Partners can still break up a pin or help with a double team.
 - Diving takes two turns: climb, then jump. A man on the turnbuckle can be shoved off or superplexed.
 - A man who is put down or turned around may lose one turn, never two in a row.
@@ -114,6 +121,7 @@ Draw varied bookings as the stable grows. Preview opponents, sides, fees, stipul
 | Singles, teams, trios, handicap | Fixed sides, including unequal numbers. First fall wins. Reward established pairs with earned team moves. |
 | Survivor-style elimination | Each fall removes a competitor. Keep remaining sides visible until one side is out. |
 | Gauntlet | Random event with 20 random wrestlers entering one at a time. Replace Pin with Throw Out the Ring, the only way to eliminate anyone. Last remaining wrestler wins. |
+| Battle Royal | 10 men in the ring together. Out only when thrown over the top rope. Last man standing wins. |
 | Steel cage | Win by pin, tap-out or escape. Cage-specific attacks can draw blood and injure attacker or opponent. |
 | Hardcore | Allow weapons under the posted rules. Other cards expose illegal use to disqualification. |
 
@@ -166,7 +174,7 @@ Punch, kick, pick up or wield a weapon in the overworld. A robbery requires a fi
 | Streets | Fans challenge wrestling’s credibility. Win a quick fight for reputation or suffer public humiliation. |
 | Jail | Cellmate relationships, riots, bail and escape. Proposed local bout: beat a guard’s chosen opponent for early release. |
 | Bank | A distinct challenge is required. Proposed: protect a purse through a timed handicap fight. |
-| Grocery store | A distinct challenge is required. Proposed: a one-use prop fight with a new object each round. |
+| Grocery store | A distinct challenge is required. Proposed: a one-use prop fight with a new object each turn. |
 
 **Arrest sequence.** Explain the arrest, sentence and bail in a popup. Confine the wrestler to a cell with an interactive cellmate who can become a friend or enemy. Track a sentence on each wrestler in Fibonacci minutes starting at 3, 5, 8, 13, 21. The log leaves escalation and offline time unspecified. Earned Face buffs shorten future terms. Keep bail available throughout.
 
@@ -208,7 +216,7 @@ Design for portrait, landscape and desktop. Reserve space for the ring before pl
 4. Create a wrestler: randomize, change a part, type both names, pick a type. All of it survives a reload.
 5. Compare starting HP in the Dojo and opening bout. Explain any difference.
 6. Repeat early encounters. Compare with the reported 137 → 59 and 157 → 46 HP drops. Record whether the player can act before a disabling injury.
-7. Exhaust two wrestlers on one exchange. Show one understandable round transition.
+7. Exhaust two wrestlers on one exchange. Show who gets a second wind.
 8. With $110, try a $265 card. Block entry and preserve cash.
 9. Flee a roaming clash. Return control without immediately reopening the encounter.
 
@@ -234,7 +242,6 @@ Design for portrait, landscape and desktop. Reserve space for the ring before pl
 
 - Title defenses always book the first eligible stable.
 - Ambushes do not check whether the attacker is in jail.
-- Rounds end after everyone acts. Section 5 proposes ending them on exhaustion. This is still an open decision.
 
 **Confirmed by rule tests** • Revenge needs the named opponent. A broken pact triggers betrayal. Jailed and duplicate opponents are declined at booking. Pin saves build chemistry for the right pair. Used weapons stay gone after a reload.
 

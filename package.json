@@ -1,6 +1,6 @@
 {
   "name": "suplex-saga",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "private": true,
   "description": "16-bit pro-wrestling JRPG built with Phaser",
   "type": "module",
@@ -19,7 +19,11 @@
   "devDependencies": {
     "esbuild": "0.28.2",
     "phaser": "4.2.1",
+    "playwright-core": "^1.66.1",
     "typescript": "7.1.2",
     "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@faker-js/faker": "^10.6.0"
   }
 }

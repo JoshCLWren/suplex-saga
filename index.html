@@ -661,6 +661,24 @@
       }
     }
 
+    /* Booking a match */
+    .fight-now { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .fight-btn, .fight-row { font-family: var(--font-ui); color: var(--text); background: rgba(15, 27, 70, 0.9); border: 2px solid #597cd4; border-radius: 7px; }
+    .fight-btn { min-height: 76px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; border-color: var(--gold); }
+    .fight-btn b { font-size: 20px; color: var(--gold); }
+    .fight-btn span { font-size: 13px; color: var(--muted); text-align: center; }
+    .fight-head { margin: 6px 0 0; font-size: 15px; color: var(--cyan); }
+    .fight-now, .fight-row, .fight-more, .fight-head { flex: none; }
+    .fight-row { width: 100%; min-height: 48px; padding: 6px 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; font-size: 15px; }
+    button.fight-row { cursor: pointer; }
+    .fight-row b { display: block; }
+    .fight-row small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+    .fight-row em { flex: none; font-style: normal; font-weight: 700; color: var(--gold); text-align: right; }
+    .fight-row:disabled, .fight-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .fight-sizes { display: flex; gap: 5px; flex: none; }
+    .fight-more summary { padding: 8px 2px; font-size: 15px; color: var(--muted); cursor: pointer; }
+    .fight-more .fight-row { margin-top: 6px; }
+
     /* Battle UI */
     .battle-top {
       display: grid;
@@ -702,7 +720,17 @@
     .fighter-name b { color: var(--gold); font-size: 13px; }
     .rivals .fighter-name { flex-direction: row-reverse; color: #ff9f9f; }
 
-    .bar-track.fighter-hp { width: 100%; height: 10px; border-width: 1px; }
+    .fighter-name span { overflow: hidden; text-overflow: ellipsis; }
+    .fighter-style { font-size: 13px; line-height: 14px; margin-top: 2px; color: var(--muted); }
+    .rivals .fighter-style { text-align: right; }
+    .fighter.waiting { display: grid; grid-template-columns: minmax(0, 1fr) 34%; align-items: center; gap: 6px; padding: 0 7px; opacity: 0.85; }
+    .fighter.waiting .fighter-name { font-size: 13px; line-height: 17px; font-weight: 600; }
+    .fighter.waiting .bar-track.fighter-hp { height: 6px; }
+    .rivals .fighter.waiting { grid-template-columns: 34% minmax(0, 1fr); }
+    .rivals .fighter.waiting .fighter-name { order: 1; }
+    .turn-tag { width: fit-content; margin: 0 auto 6px; padding: 1px 12px; border-radius: 4px; background: var(--gold); color: #1b1300; font-size: 15px; }
+    .turn-tag.theirs { background: #c0263a; color: #fff; }
+    .bar-track.fighter-hp { width: 100%; height: 14px; border-width: 1px; }
     .bar-track.fighter-sta { width: 100%; height: 5px; border-width: 1px; margin-top: 2px; }
     .rivals .bar-fill { margin-left: auto; }
 
@@ -765,7 +793,7 @@
     }
 
     .cmd-panel {
-      height: 158px;
+      height: 182px;
       padding: 7px 9px;
       display: flex;
       flex-direction: column;
@@ -811,8 +839,8 @@
       font-weight: 700;
       font-size: 15px;
       text-align: left;
-      padding: 6px 8px;
-      min-height: 48px;
+      padding: 3px 8px;
+      min-height: 42px;
       background: rgba(15, 27, 70, 0.9);
       border: 2px solid #597cd4;
       border-radius: 6px;
@@ -835,7 +863,17 @@
       .cmd-btn:hover { border-color: var(--gold); background: rgba(45, 76, 165, 0.96); }
     }
 
-    .cmd-scroll { flex: 1 1 0; min-height: 0; overflow-y: auto; align-content: start; -webkit-overflow-scrolling: touch; }
+    .cmd-scroll { flex: 1 1 0; min-height: 0; overflow: hidden; align-content: start; }
+    .cmd-head em { font-style: normal; color: #ff8a93; }
+    .cmd-btn.more { border-style: dashed; color: var(--gold); }
+    .fighter.aimed-at { outline: 2px solid #ff4757; }
+    .result-stars { font-size: 34px; line-height: 1; color: var(--gold); letter-spacing: 3px; }
+    .result-stars i { font-style: normal; color: #3a4470; }
+    .result-line { font-size: 16px; color: var(--text); }
+    .result-line b { color: var(--gold); }
+    .result-line.good { color: var(--emerald); }
+    .result-line.bad { color: #ff8a93; }
+    .result-note { font-size: 14px; color: var(--muted); }
     .cmd-purse { color: var(--gold); }
     .cmd-purse b { color: #4cc9ff; margin-left: 6px; }
     .cmd-targets { display: flex; gap: 5px; flex: 1; max-width: 420px; }
@@ -846,6 +884,9 @@
     .bar-fill.bar-mom { background: #4cc9ff; }
 
     .cmd-btn.hot { border-color: var(--gold); box-shadow: 0 0 10px rgba(255, 212, 71, 0.55); }
+
+    /* One line each, so every row on the page fits */
+    .cmd-btn > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .cmd-btn:disabled {
       opacity: 0.4;
@@ -1190,16 +1231,19 @@
       border-radius: 7px;
     }
 
-    .bag-visual {
-      width: 88px;
-      height: 88px;
-      object-fit: contain;
-      image-rendering: pixelated;
-      transition: transform 0.06s ease;
+    #bag-canvas { width: min(100%, 560px, 74dvh); height: auto; aspect-ratio: 8 / 5; border-radius: 6px; background: #141b35; }
+    .bag-stats { width: 100%; display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--gold); }
+    .bag-stats .bar-track { flex: 1; height: 14px; }
+    .bag-buttons { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .bag-punch-btn { opacity: 0.45; }
+    .bag-punch-btn.called { opacity: 1; }
+    @media (max-height: 460px) and (orientation: landscape) {
+      .bag-arena { position: relative; padding: 8px; gap: 6px; }
+      #bag-canvas { width: min(56%, 80dvh); }
+      .bag-buttons { position: absolute; inset: 38px 8px 8px; width: auto; grid-template-columns: 20% 20%; justify-content: space-between; pointer-events: none; }
+      .bag-buttons button { pointer-events: auto; height: 100%; }
     }
-
-    .bag-visual.hit-left { transform: rotate(-16deg) translateX(-10px); }
-    .bag-visual.hit-right { transform: rotate(16deg) translateX(10px); }
+    .bag-punch-btn.now { background: var(--gold); color: #10172f; }
 
     .bag-punch-btn {
       min-height: 58px;
@@ -1219,7 +1263,7 @@
       position: relative;
       width: 100%;
       max-width: 380px;
-      height: clamp(165px, 28dvh, 224px);
+      height: clamp(135px, 28dvh, 224px);
       margin: 0 auto;
       background: linear-gradient(180deg, #090e24 0%, #15214d 100%);
       border: 3px solid #9db4eb;
@@ -1311,6 +1355,8 @@
 
     @media (max-width: 600px) and (orientation: portrait) {
       .cmd-panel { height: clamp(214px, 38dvh, 340px); }
+      .cmd-panel:has(> .battle-log) { background: none; border-color: transparent; box-shadow: none; }
+      .battle-log { width: 100%; margin: 0 auto auto; padding: 12px; border: 2px solid #9db4eb; border-radius: 8px; background: rgba(12, 20, 56, 0.92); }
       .cmd-head { flex-wrap: wrap; }
       .cmd-targets { flex: 1 0 100%; max-width: none; order: 1; }
       .cmd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1330,21 +1376,23 @@
       .hud-pill .hud-name, .hud-pill .hud-stat-label:not(.pop-label) { display: none; }
       .hud-actions { flex-wrap: nowrap; gap: 4px; }
       .hud-actions > .btn-retro { padding: 6px 8px; font-size: 14px; }
-      .room-pill { padding: 6px 9px; }
+      .room-nav-bar { gap: 4px; }
+      .room-pill { padding: 6px 3px; flex: 1 1 auto; font-size: 13px; letter-spacing: 0; }
     }
 
     @media (max-height: 460px) {
       #ui-root {
         padding: 4px 8px;
       }
-      /* One line: cash, rooms, buttons; the goal sits under it */
+      /* Cash, goal and buttons on one line, every room under it */
       .ow-top-stack { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
       .hud-top-bar { display: contents; }
       .hud-pill { order: 1; flex: 0 0 auto; }
       .hud-pill .hud-name, .hud-pill .hud-stat-label:not(.pop-label) { display: none; }
-      .room-nav-bar { order: 2; flex: 1 1 0; min-width: 0; }
+      .room-nav-bar { order: 4; flex: 1 0 100%; }
+      .room-pill { flex: 1 1 0; }
       .hud-actions { order: 3; flex-wrap: nowrap; }
-      .news-ticker { order: 4; }
+      .news-ticker { order: 2; flex: 1 1 0; min-width: 0; align-self: center; }
       .hud-extra { display: none; }
       .news-ticker { padding: 1px 8px; }
       .hud-pill {
@@ -1387,24 +1435,12 @@
       .cmd-btn { min-height: 44px; }
       .battle-top { grid-template-columns: 210px 84px 210px; justify-content: space-between; }
       .fighter-side { gap: 2px; }
-      /* One slim line each, so three-man teams do not cover the wrestlers at the back */
-      .fighter {
-        display: grid;
-        grid-template-columns: 104px minmax(0, 1fr);
-        column-gap: 6px;
-        align-items: center;
-        padding: 0 5px;
-        border-width: 1px;
-      }
-      .fighter-name { grid-row: 1 / 3; font-size: 13px; line-height: 16px; gap: 3px; }
-      .fighter-name b { font-size: 13px; }
-      .bar-track.fighter-hp { height: 7px; align-self: end; }
-      .bar-track.fighter-sta { height: 4px; margin-top: 1px; align-self: start; }
-      .rivals .fighter { grid-template-columns: minmax(0, 1fr) 104px; }
-      .rivals .fighter-name { grid-column: 2; }
-      .rivals .bar-track { grid-column: 1; }
-      .rivals .fighter-hp { grid-row: 1; }
-      .rivals .fighter-sta { grid-row: 2; }
+      .fighter { padding: 0 6px 2px; border-width: 1px; }
+      .fighter-name { font-size: 14px; line-height: 16px; }
+      .bar-track.fighter-hp { height: 9px; }
+      .bar-track.fighter-sta { height: 4px; margin-top: 1px; }
+      .fighter-style { display: none; }
+      .fighter.waiting .fighter-name { line-height: 14px; }
       .battle-info { position: relative; }
       .battle-info .btn-retro { top: 0; right: calc(100% + 10px); }
       .cmd-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_WRESTLER_LIST, randomizeWrestlerLook } from '../src/data/roster';
-import { randomizeAppearancePart } from '../src/systems/characterRenderer';
+import { generateDeterministicAppearance, randomizeAppearancePart } from '../src/systems/characterRenderer';
 import { faceIndex } from '../src/systems/paperDoll';
 import type { AppearancePart, WrestlerAppearance } from '../src/types';
 import { partAtHeight } from '../src/ui/lookEditor';
 
 const FIELD: Record<AppearancePart, keyof WrestlerAppearance> = {
+  build: 'build',
   hair: 'hairStyle',
   hairColor: 'hairColor',
   headgear: 'headgear',
@@ -38,6 +39,13 @@ describe('look editor', () => {
     expect(after.appearance).not.toEqual(before.appearance);
     expect(after.appearance.build).toBe(before.appearance.build);
     expect({ ...after, appearance: 0, accentColor: 0 }).toEqual({ ...before, appearance: 0, accentColor: 0 });
+  });
+
+  it('lets any type of wrestler have any body', () => {
+    for (const type of new Set(ALL_WRESTLER_LIST.map((w) => w.archetype))) {
+      const builds = new Set(Array.from({ length: 400 }, (_, n) => generateDeterministicAppearance(n + 1, type).build));
+      expect(builds.size, type).toBe(4);
+    }
   });
 
   it('keeps a stable face for saves made before faces existed', () => {

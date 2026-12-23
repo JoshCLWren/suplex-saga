@@ -2,7 +2,10 @@
 # requires-python = ">=3.11"
 # dependencies = ["pillow"]
 # ///
-"""Cuts the side ropes and near posts out of each painted ring, so partners can stand behind them.
+"""Cuts the ropes and near posts out of each painted ring.
+
+`<ring>_ropes.webp` is the side ropes and posts, which partners on the apron stand behind.
+`<ring>_front.webp` is the near ropes, which everybody in the ring stands behind.
 
 Points are fractions of the picture, for the left side. Every ring is painted symmetrically.
 """
@@ -40,8 +43,36 @@ ROPES: dict[str, dict[str, list[Line]]] = {
     },
 }
 
+# The near ropes, from the left corner pad to the middle of the ring. The warehouse ones sag in steps.
+FRONT: dict[str, list[Line]] = {
+    'arena_warehouse': [
+        (0.128, 0.6375, 0.318, 0.6425), (0.318, 0.6435, 0.408, 0.6445), (0.408, 0.6455, 0.502, 0.6455),
+        (0.128, 0.707, 0.292, 0.7105), (0.291, 0.7125, 0.373, 0.7135), (0.372, 0.7145, 0.502, 0.7145),
+        (0.128, 0.776, 0.208, 0.7785), (0.206, 0.78, 0.292, 0.78), (0.291, 0.7825, 0.37, 0.7825), (0.37, 0.7845, 0.502, 0.7845),
+    ],
+    'arena_stadium': [(0.108, 0.579, 0.502, 0.579), (0.108, 0.678, 0.502, 0.678), (0.108, 0.776, 0.502, 0.776)],
+}
+FRONT_THICKNESS = {'arena_warehouse': 0.0112, 'arena_stadium': 0.0135}
+
+
+def cut_front(name: str) -> None:
+    art = Image.open(BACKGROUNDS / f'{name}.png').convert('RGB')
+    w, h = art.size
+    mask = Image.new('L', art.size, 0)
+    draw = ImageDraw.Draw(mask)
+    half = FRONT_THICKNESS[name] / 2
+    for x0, y0, x1, y1 in FRONT[name]:
+        corners = [(x0, y0 - half), (x1, y1 - half), (x1, y1 + half), (x0, y0 + half)]
+        draw.polygon([(x * w, y * h) for x, y in corners], fill=255)
+    mask = ImageChops.lighter(mask, ImageOps.mirror(mask))
+    out = Image.composite(art, Image.new('RGB', art.size), mask).convert('RGBA')
+    out.putalpha(mask)
+    out.save(BACKGROUNDS / f'{name}_front.webp', quality=92)
+
 
 def main() -> None:
+    for name in FRONT:
+        cut_front(name)
     for name, cut in ROPES.items():
         art = Image.open(BACKGROUNDS / f'{name}.png').convert('RGB')
         w, h = art.size

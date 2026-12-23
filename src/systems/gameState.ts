@@ -3,6 +3,7 @@ import {
   ALL_WRESTLER_LIST,
   buildAreaMatch,
   buildGauntletMatch,
+  buildRoyalMatch,
   buildDoubleCrossMatch,
   buildEliminationMatch,
   buildHandicapMatch,
@@ -221,6 +222,7 @@ export interface MatchPopularitySummary {
   turnToMoveRatio: number;
   decisivenessScore: number;
   ratingLabel: string;
+  stars: number;
   unlockedTitleShots: TitleTier[];
   championBonusCash: number;
   managerNote?: string;
@@ -1433,13 +1435,21 @@ class GameStateManager {
   }
 
   createGauntlet(): MatchDef {
-    const excluded = new Set<string>([
+    return buildGauntletMatch(this.getAverageLevel(), this.notFreeToEnter());
+  }
+
+  createRoyal(): MatchDef {
+    return buildRoyalMatch(this.getAverageLevel(), this.notFreeToEnter());
+  }
+
+  /** Your own men, and anybody in jail. */
+  private notFreeToEnter(): Set<string> {
+    return new Set<string>([
       ...this.data.rosterIds,
       ...Object.values(this.data.wrestlers)
         .filter((w) => w.criminalRecord?.inJail)
         .map((w) => w.id),
     ]);
-    return buildGauntletMatch(this.getAverageLevel(), excluded);
   }
 
   createDoubleCrossMatch(turncoatId: string): MatchDef | null {
@@ -2677,6 +2687,7 @@ class GameStateManager {
       pinSavedIds?: string[];
       cheatedInMatch?: boolean;
       byDisqualification?: boolean;
+      stars?: number;
     }
   ): {
     levelUps: string[];
@@ -2780,7 +2791,9 @@ class GameStateManager {
       this.pushNews(`${this.data.stableName} WON THE ${match.titleTier.toUpperCase()} CHAMPIONSHIP!`);
     }
 
-    if (match.isGauntlet) {
+    if (match.isRoyal) {
+      this.pushNews(`${this.data.stableName} WON THE BATTLE ROYAL!`);
+    } else if (match.isGauntlet) {
       this.data.battleRoyalAvailable = false;
       this.data.titleShots.singles = true;
       this.pushNews(`${this.data.stableName} WON THE 20-MAN GAUNTLET! Free Title Shot earned!`);
@@ -2867,11 +2880,9 @@ class GameStateManager {
     const turns = Math.max(1, metrics.totalTurns);
     const ratio = metrics.totalMoves / turns;
     const decisiveness = Math.round(metrics.remainingHpRatio * 100);
-    const hypeBonus = Math.round(metrics.crowdHype * 0.12);
-    let popularityGain = Math.max(
-      8,
-      Math.min(35, Math.round(ratio * 14 + metrics.remainingHpRatio * 12 + hypeBonus))
-    );
+    // Popularity comes from how good the match was, not from how easily you won it
+    const stars = Math.max(1, Math.min(5, metrics.stars ?? 3));
+    let popularityGain = 3 + stars * 6;
     if (match.isFanChallenge) {
       popularityGain += 10;
       this.pushNews(`DEFENDED WRESTLING! Crushed the loudmouth street fan (+10 Bonus Popularity)!`);
@@ -2886,10 +2897,7 @@ class GameStateManager {
     }
     this.data.popularity += popularityGain;
 
-    let ratingLabel = 'SOLID BOUT';
-    if (popularityGain >= 26) ratingLabel = '5-STAR CLASSIC!!';
-    else if (popularityGain >= 19) ratingLabel = 'SHOWSTEALER!';
-    else if (popularityGain >= 14) ratingLabel = 'CROWD PLEASER';
+    const ratingLabel = ['DUD', 'SOLID BOUT', 'CROWD PLEASER', 'SHOWSTEALER!', '5-STAR CLASSIC!!'][stars - 1];
 
     const unlockedTitleShots = this.checkPopularityTitleShots();
 
@@ -2971,6 +2979,7 @@ class GameStateManager {
         turnToMoveRatio: Math.round(ratio * 100) / 100,
         decisivenessScore: decisiveness,
         ratingLabel,
+        stars,
         unlockedTitleShots,
         championBonusCash,
         managerNote,
@@ -2993,7 +3002,7 @@ class GameStateManager {
       this.data.cash > 0 ? Math.min(this.data.cash, Math.max(25, Math.round(this.data.cash * 0.25))) : 0;
     this.data.cash = Math.max(0, this.data.cash - cashLost);
 
-    if (match.isGauntlet) {
+    if (match.isGauntlet && !match.isRoyal) {
       this.data.battleRoyalAvailable = false;
     }
 
@@ -3140,7 +3149,7 @@ class GameStateManager {
     }
     if (this.data.jailedRosterIds.length > 0) {
       const locked = this.data.jailedRosterIds;
-      const first = (WRESTLER_TEMPLATES[locked[0]]?.name ?? 'Stablemate').split(' ')[0];
+      const first = (WRESTLER_TEMPLATES[locked[0]]?.name ?? 'Stablemate');
       return `Get ${locked.length > 1 ? `${locked.length} stablemates` : first} out of JAIL`;
     }
     // Highlight urgent Revenge Pacts first so the player never forgets!

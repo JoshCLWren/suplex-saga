@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { DOLL_ASSETS, registerDollImage } from '../systems/paperDoll';
+import { ITEM_CELL, MANAGER_CELL } from './Ringside';
 import { WEAPON_ART, WEAPON_CELL } from '../systems/weaponArt';
 
 export class BootScene extends Phaser.Scene {
@@ -16,11 +17,16 @@ export class BootScene extends Phaser.Scene {
     for (const ring of ['indie', 'warehouse', 'stadium']) {
       this.load.image(`arena_${ring}_ropes`, `assets/backgrounds/arena_${ring}_ropes.webp`);
     }
+    for (const ring of ['warehouse', 'stadium']) {
+      this.load.image(`arena_${ring}_front`, `assets/backgrounds/arena_${ring}_front.webp`);
+    }
 
     // Painted wrestler layers, dressed per wrestler at runtime
     DOLL_ASSETS.forEach(([key, url]) => this.load.image(key, url));
     this.load.spritesheet('referee', 'assets/sprites/doll/referee.webp', { frameWidth: 384, frameHeight: 384 });
     this.load.spritesheet('weapons', WEAPON_ART[1], { frameWidth: WEAPON_CELL, frameHeight: WEAPON_CELL });
+    this.load.spritesheet('managers', 'assets/sprites/doll/managers.webp', { frameWidth: MANAGER_CELL, frameHeight: MANAGER_CELL });
+    this.load.spritesheet('items', 'assets/sprites/doll/items.webp', { frameWidth: ITEM_CELL, frameHeight: ITEM_CELL });
 
     // Dojo props & icons
     this.load.image('prop_ring', 'assets/sprites/prop_ring.png');

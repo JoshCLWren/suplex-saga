@@ -187,6 +187,27 @@ function pickDifferent<T>(arr: readonly T[], current: T): T {
   return others[Math.floor(Math.random() * others.length)];
 }
 
+/** How often each body turns up, out of 100. A type leans towards a body but is never locked to it. */
+const BUILD_ODDS: Record<Archetype, Record<BodyBuild, number>> = {
+  'All-Rounder': { lean: 28, average: 42, heavyweight: 24, giant: 6 },
+  Giant: { lean: 5, average: 10, heavyweight: 25, giant: 60 },
+  Powerhouse: { lean: 5, average: 20, heavyweight: 50, giant: 25 },
+  'High-Flyer': { lean: 55, average: 30, heavyweight: 10, giant: 5 },
+  Brawler: { lean: 15, average: 35, heavyweight: 40, giant: 10 },
+  Submissionist: { lean: 25, average: 40, heavyweight: 28, giant: 7 },
+  Showman: { lean: 30, average: 40, heavyweight: 20, giant: 10 },
+  Technician: { lean: 30, average: 42, heavyweight: 22, giant: 6 },
+};
+
+function rollBuild(archetype: Archetype, rng: () => number): BodyBuild {
+  let left = rng() * 100;
+  for (const build of BODY_BUILDS) {
+    left -= BUILD_ODDS[archetype][build];
+    if (left < 0) return build;
+  }
+  return 'average';
+}
+
 /**
  * Deterministically generates a unique modular WrestlerAppearance for any draftNumber (1..64+).
  * Uses stratified coprime indexing combined with Mulberry32 so all 64 wrestlers are guaranteed
@@ -199,15 +220,7 @@ export function generateDeterministicAppearance(
   const n = Math.max(1, draftNumber);
   const rng = mulberry32(n * 2654435761 + 0x9e3779b9);
 
-  let build: BodyBuild = 'average';
-  if (archetype === 'Giant') build = 'giant';
-  else if (archetype === 'Powerhouse') build = rng() < 0.7 ? 'heavyweight' : 'giant';
-  else if (archetype === 'High-Flyer') build = rng() < 0.78 ? 'lean' : 'average';
-  else if (archetype === 'Brawler' || archetype === 'Submissionist') {
-    build = rng() < 0.55 ? 'heavyweight' : 'average';
-  } else {
-    build = BODY_BUILDS[(n * 3) % 3];
-  }
+  const build = rollBuild(archetype, rng);
 
   const skinTone = SKIN_TONES[(n * 5 + Math.floor(rng() * 3)) % SKIN_TONES.length];
   const hairStyle = HAIR_STYLES[(n * 7 + Math.floor(rng() * 5)) % HAIR_STYLES.length];
@@ -218,7 +231,7 @@ export function generateDeterministicAppearance(
   if (archetype === 'High-Flyer' && hgRoll < 0.55) {
     headgear = rng() < 0.65 ? 'lucha_mask' : 'headband';
   } else if (archetype === 'Showman' && hgRoll < 0.65) {
-    headgear = pick(['sunglasses', 'visor', 'crown', 'headband'] as const, rng);
+    headgear = pick(['sunglasses', 'visor', 'bandana', 'headband'] as const, rng);
   } else if (hgRoll < 0.44) {
     headgear = HEADGEAR_STYLES[1 + ((n * 5 + Math.floor(rng() * 6)) % (HEADGEAR_STYLES.length - 1))];
   }
@@ -267,6 +280,9 @@ export function randomizeAppearancePart(
 ): { appearance: WrestlerAppearance; label: string } {
   const next: WrestlerAppearance = { ...app };
   switch (part) {
+    case 'build':
+      next.build = pickDifferent(BODY_BUILDS, app.build);
+      return { appearance: next, label: `Body: ${next.build}` };
     case 'hair':
       next.hairStyle = pickDifferent(HAIR_STYLES, app.hairStyle);
       return { appearance: next, label: `Hair: ${words(next.hairStyle)}` };
@@ -300,7 +316,7 @@ export function randomizeAppearancePart(
   }
 }
 
-/** A fresh look on the same body: build stays tied to the wrestler's archetype and height. */
+/** A fresh look on the same body: the player changes his build separately. */
 export function randomizeLook(app: WrestlerAppearance, archetype: Archetype): WrestlerAppearance {
   const seed = 65 + Math.floor(Math.random() * 1_000_000);
   return { ...generateDeterministicAppearance(seed, archetype), build: app.build };

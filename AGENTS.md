@@ -3,6 +3,8 @@
 Suplex Saga is a 16-bit pro-wrestling JRPG: TypeScript, Phaser 4, and an HTML overlay UI. It is
 designed in Pillowfort, where Gemini writes the code, and imported here.
 
+**Start with `HANDOFF.md`:** what is in progress, what is unproven, and what comes next. Update it before you stop.
+
 `game-design.md` is the source of truth for intended behavior. Read the relevant section before
 changing gameplay. It separates explicit rulings from proposals and open questions. Do not settle
 an open question silently; ask.
@@ -30,6 +32,14 @@ The page loads Phaser from a CDN, so running the game needs a network connection
 | `src/systems/matchRules.ts` | How matches are won: falls, tap-outs, throw-outs, escapes, rope breaks, disqualification, difficulty |
 | `src/systems/moveRules.ts` | What a move costs, when it is allowed, how likely it is to land |
 | `src/data/moves/` | Every move as keyframes and rules. `library.ts` holds the originals, `edits.json` the changes |
+| `src/scenes/Ringside.ts` | Managers on the apron |
+| `src/scenes/RoyalBrawl.ts`, `src/systems/battleRoyal.ts` | Battle royal: spare men fighting, helping, breaking up |
+| `src/systems/cornerHelp.ts` | What managers hand over, and when |
+| `src/systems/brawl.ts` | Fights on the map |
+| `src/systems/heavyBag.ts`, `src/ui/heavyBag.ts` | Heavy bag rules and picture |
+| `src/data/ringNames.ts` | Generated ring names (Faker). Never hard-code a wrestler's name |
+| `src/data/banter.ts`, `src/ui/balloon.ts` | Speech balloons |
+| `tools/playtest/` | Scripts that play the game in Chrome and take pictures |
 | `src/scenes/MoveStage.ts` | Plays a move: both men, held weapons, referee and camera |
 | `src/systems/relationships.ts` | Pair chemistry and team moves |
 | `src/systems/championships.ts` | Belt ownership and history |
@@ -68,8 +78,9 @@ The page loads Phaser from a CDN, so running the game needs a network connection
 - Tweak a move in `src/data/moves/edits.json` as `{"move_id": {"keys": [...], "rules": {...}}}`. The owner and
   other agents edit that file, so check its diff and never overwrite it.
 - Matches have no timing mini-games. A move lands or misses on its price, conditions and situation.
-- Match sides are fixed at the bell. Partners wait on the apron and step in for their own turn
-  (`changeMen`). Do not add tag-ins that skip a man's turn, or substitutions.
+- Match sides are fixed at the bell. Partners wait on the apron and tag in for their turns
+  (`changeMen`): two turns each, then the next man. Do not add substitutions, or tags that let a
+  beaten man's partner in for free.
 - The code uses semicolons, single quotes and 2-space indents. Do not reformat files you are not
   otherwise changing; it buries the real diff in the next Pillowfort import.
 

@@ -147,3 +147,57 @@ export function hitCap(power: number): number {
 
 /** Share of his own health a wrestler loses when he throws himself at a man who moves. */
 export const CRASH_DAMAGE = { running: 0.06, diving: 0.14 } as const;
+
+/** Turns a man wrestles before he tags a partner. */
+export const TURNS_BEFORE_TAG = 2;
+
+/**
+ * One pass of turns. The two sides always alternate, however many men each has left, so a bigger team
+ * gets fresher men and not more turns. The shorter side's men go again.
+ */
+export function alternateTurns(first: string[], second: string[]): string[] {
+  if (first.length === 0 || second.length === 0) return [...first, ...second];
+  const order: string[] = [];
+  for (let i = 0; i < Math.max(first.length, second.length); i++) {
+    order.push(first[i % first.length], second[i % second.length]);
+  }
+  return order;
+}
+
+export interface TagMan {
+  uid: string;
+  onApron: boolean;
+  /** On his feet and free to walk to his corner. */
+  canLeave: boolean;
+  turnsIn: number;
+}
+
+/** Who wrestles his side's next turn: the man in the ring, or the next partner if he is due a tag. */
+export function manForTurn(team: TagMan[]): string | null {
+  if (team.length === 0) return null;
+  const at = team.findIndex((m) => !m.onApron);
+  if (at < 0) return team[0].uid;
+  const legal = team[at];
+  if (team.length === 1 || !legal.canLeave || legal.turnsIn < TURNS_BEFORE_TAG) return legal.uid;
+  return team[(at + 1) % team.length].uid;
+}
+
+export type MatchStars = 1 | 2 | 3 | 4 | 5;
+
+/** How good the match was to watch: close, varied, long enough and loud. Five stars should be rare. */
+export function rateMatch(m: {
+  crowdHype: number;
+  winnerHpRatio: number;
+  /** How many times both sides have had a go. */
+  exchanges: number;
+  differentMoves: number;
+  nearFalls: number;
+}): MatchStars {
+  let score = 0;
+  score += Math.min(1, m.crowdHype / 100);
+  score += m.winnerHpRatio <= 0.25 ? 1 : m.winnerHpRatio <= 0.5 ? 0.5 : 0;
+  score += m.exchanges >= 8 ? 1 : m.exchanges >= 5 ? 0.5 : 0;
+  score += Math.min(1, m.differentMoves / 9);
+  score += Math.min(1, m.nearFalls * 0.5);
+  return Math.max(1, Math.min(5, Math.floor(score + 0.25))) as MatchStars;
+}
