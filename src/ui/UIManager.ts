@@ -15,10 +15,11 @@ import {
 import {
   ALL_WRESTLING_STYLES,
   getStyleMatchups,
+  getStyleEffectiveness,
   renderStyleBadgesHtml,
   STYLE_COLORS,
 } from '../data/styles';
-import { getInjuryLabel, type BattleScene, type BattleUISnapshot } from '../scenes/BattleScene';
+import { getInjuryLabel, type BattleScene, type BattleUISnapshot, CombatUnit } from '../scenes/BattleScene';
 import type { DojoInteractable, DojoScene } from '../scenes/DojoScene';
 import { sound } from '../systems/audio';
 import { renderWrestlerPreviewCanvas } from '../systems/characterRenderer';
@@ -50,6 +51,7 @@ import type {
 type BattleSubMenu =
   | 'root'
   | 'grapple'
+  | 'launch'
   | 'weapon_menu'
   | 'cage_moves'
   | 'more'
@@ -74,9 +76,21 @@ interface RhythmNote {
   result?: 'perfect' | 'good' | 'miss';
 }
 
+/** How well one wrestler's style works on another, in a word or two. */
+function styleHint(attacker: { styles: CombatUnit['styles'] }, target: { styles: CombatUnit['styles'] }): string {
+  const { multiplier } = getStyleEffectiveness(attacker.styles, target.styles);
+  if (multiplier === 1) return '';
+  const strong = multiplier > 1;
+  const word = strong ? 'STYLE EDGE' : multiplier === 0 ? 'STYLE NO GOOD' : 'STYLE WEAK';
+  return `<span class="style-hint" style="color:${strong ? '#5cf08b' : '#ffa07a'}">${word}</span>`;
+}
+
 export class UIManager {
   private root: HTMLElement;
   private game: Phaser.Game;
+  private talkTarget: { id: string; name: string } | null = null;
+  private newsShownUntil = 0;
+  private lastOwLayout = '';
   private proximityTarget: DojoInteractable | null = null;
   private battleSnap: BattleUISnapshot | null = null;
   private battleSubMenu: BattleSubMenu = 'root';
@@ -167,6 +181,13 @@ export class UIManager {
       }
     });
 
+    this.game.events.on('dojo-talk-target', (target: { id: string; name: string } | null) => {
+      this.talkTarget = target;
+      if (gameState.screen === 'playing' && this.activeModal === 'none') {
+        this.renderOverworldHUD();
+      }
+    });
+
     this.game.events.on('room-changed', () => {
       if (gameState.screen === 'playing' && this.activeModal === 'none') {
         this.renderOverworldHUD();
@@ -223,6 +244,13 @@ export class UIManager {
     });
 
     this.game.events.on('dojo-news', () => {
+      // News shows for a moment, then the line goes back to what to do next
+      this.newsShownUntil = Date.now() + 6000;
+      window.setTimeout(() => {
+        if (Date.now() >= this.newsShownUntil && gameState.screen === 'playing' && this.activeModal === 'none') {
+          this.renderOverworldHUD();
+        }
+      }, 6100);
       if (gameState.screen === 'playing' && this.activeModal === 'none') {
         this.renderOverworldHUD();
       }
@@ -986,6 +1014,23 @@ export class UIManager {
 
   // --- Overworld HUD & Modals ---
 
+  /** Tells the map how much of the screen the menus leave free, so nothing is hidden behind them. */
+  private reportOverworldLayout(): void {
+    const top = this.root.querySelector('.ow-top-stack')?.getBoundingClientRect().bottom ?? 0;
+    const row = this.root.querySelector('.touch-controls-row, .ow-desktop-actions')?.getBoundingClientRect();
+    const dpad = this.root.querySelector('.v-dpad')?.getBoundingClientRect();
+    const layout = {
+      top: Math.ceil(top),
+      bottom: Math.floor(dpad?.top ?? row?.top ?? window.innerHeight),
+      left: dpad ? Math.ceil(dpad.right) : 0,
+      right: dpad ? Math.floor(window.innerWidth - 148) : window.innerWidth,
+    };
+    const key = JSON.stringify(layout);
+    if (key === this.lastOwLayout) return;
+    this.lastOwLayout = key;
+    this.game.events.emit('ow-ui-layout', layout);
+  }
+
   renderOverworldHUD(): void {
     if (gameState.screen === 'draft') {
       this.renderDraftScreen();
@@ -1045,14 +1090,14 @@ export class UIManager {
     const jailClock = js ? this.formatSentenceClock(js.remainingSeconds) : '';
 
     // Contextual Interact Banner ONLY shown when standing near a station
-    const interactHtml = this.proximityTarget
+    const interactHtml = this.proximityTarget && !useTouchUI
       ? `
         <div class="jrpg-box interact-bar">
           <div style="min-width:0">
             <div style="color:var(--gold);font-weight:700;font-size:15px">▸ ${this.proximityTarget.label}</div>
             <div style="color:#dce7ff;font-size:12px">${this.proximityTarget.sublabel}</div>
           </div>
-          <button id="btn-interact-now" class="btn-retro primary hud-btn-sm">${useTouchUI ? 'OPEN' : 'OPEN [Z]'}</button>
+          <button id="btn-interact-now" class="btn-retro primary hud-btn-sm">OPEN [Z]</button>
         </div>
       `
       : '';
@@ -1078,7 +1123,9 @@ export class UIManager {
                 activeInfighting
                   ? `<button id="btn-ow-intervene" class="touch-act-btn act-primary span-2">⚠ INTERVENE</button>`
                   : this.proximityTarget
-                  ? `<button id="btn-touch-interact" class="touch-act-btn act-gold span-2">▸ ${this.proximityTarget.label.split(' ')[0]}</button>`
+                  ? `<button id="btn-touch-interact" class="touch-act-btn act-gold span-2">OPEN ${this.proximityTarget.label}</button>`
+                  : this.talkTarget
+                  ? `<button id="btn-ow-talk" class="touch-act-btn act-gold span-2">TALK: ${this.talkTarget.name.split(' ')[0].toUpperCase()}</button>`
                   : ''
               }
               <button id="btn-ow-punch" class="touch-act-btn">PUNCH</button>
@@ -1113,6 +1160,11 @@ export class UIManager {
                     ? `<span class="jrpg-box" style="padding:8px 10px;font-size:13px;color:#ff8a93;font-weight:700">HP ${pHp.hp}/${pHp.maxHp}</span>`
                     : ''
                 }
+                ${
+                  this.talkTarget && !this.proximityTarget
+                    ? `<button id="btn-ow-talk" class="btn-retro gold hud-btn-sm">TALK TO ${this.talkTarget.name.split(' ')[0].toUpperCase()} [Z]</button>`
+                    : ''
+                }
                 <button id="btn-ow-punch" class="btn-retro hud-btn-sm">PUNCH [J]</button>
                 <button id="btn-ow-kick" class="btn-retro hud-btn-sm" style="border-color:var(--cyan)">KICK [K]</button>
                 <button id="btn-ow-weapon" class="btn-retro hud-btn-sm" style="border-color:var(--gold)">${wpnShortLabel} [L]</button>
@@ -1129,22 +1181,24 @@ export class UIManager {
     const tickerText =
       d.inJail && js
         ? `⛓ LOCKED IN CELL #2 (${jailClock}) — Talk to Cellmate, Attempt Breakout, or Pay Bail.`
-        : latestNews || gameState.getNextObjectiveText();
+        : Date.now() < this.newsShownUntil && latestNews
+        ? latestNews
+        : `NEXT: ${gameState.getNextObjectiveText()}`;
 
     this.root.innerHTML = `
       <div class="ow-top-stack">
         <div class="hud-top-bar">
           <div class="jrpg-box hud-pill">
-            <span style="color:var(--gold);font-weight:700">${d.champion ? '★ ' : ''}${d.stableName}</span>
-            <span class="hud-stat"><span class="hud-stat-label">RK</span>#${rank}</span>
-            <span class="hud-stat"><span class="hud-stat-label">$</span><span class="hud-gold">${d.cash}</span></span>
-            <span class="hud-stat"><span class="hud-stat-label">POP</span><span style="color:var(--cyan)">${d.popularity}</span></span>
-            <span class="hud-stat" title="Face & Heel Alignment">
+            <span class="hud-name">${d.champion ? '★ ' : ''}${d.stableName}</span>
+            <span class="hud-stat"><span class="hud-stat-label">RANK</span>#${rank}</span>
+            <span class="hud-stat"><span class="hud-gold">$${d.cash}</span></span>
+            <span class="hud-stat"><span class="hud-stat-label pop-label">POP</span><span style="color:var(--cyan)">${d.popularity}</span></span>
+            <span class="hud-stat hud-extra" title="Face & Heel Alignment">
               <span style="color:#2ed573;font-weight:700">F:${moral.face}</span>
               <span style="color:var(--muted)">/</span>
               <span style="color:#ff4757;font-weight:700">H:${moral.heel}</span>
             </span>
-            <span class="hud-stat"><span class="hud-stat-label">CREW</span>${gameState.getActiveRoster().length}/${maxRoster}</span>
+            <span class="hud-stat hud-extra"><span class="hud-stat-label">CREW</span>${gameState.getActiveRoster().length}/${maxRoster}</span>
             ${d.wantedLevel > 0 ? `<span class="wanted-badge">★${wantedStars}</span>` : ''}
             ${d.protectionMatches > 0 ? `<span class="badge-good">SEC x${d.protectionMatches}</span>` : ''}
           </div>
@@ -1162,6 +1216,8 @@ export class UIManager {
         ${bottomControlsHtml}
       </div>
     `;
+
+    this.reportOverworldLayout();
 
     // Wire Virtual D-pad pointer events for smooth mobile steering
     const dpadEl = document.getElementById('v-dpad');
@@ -1208,15 +1264,20 @@ export class UIManager {
       sound.playSfx('sfx_menu_confirm');
       this.openModal('jail_desk');
     });
-    document.getElementById('btn-ow-punch')?.addEventListener('click', () => {
+    // These act on touch-down: the HUD can redraw mid-tap, and a click would be lost with the old button
+    document.getElementById('btn-ow-talk')?.addEventListener('pointerdown', () => {
+      sound.unlock();
+      this.getDojoScene()?.talkToNearest();
+    });
+    document.getElementById('btn-ow-punch')?.addEventListener('pointerdown', () => {
       sound.unlock();
       this.getDojoScene()?.performOverworldAttack('punch');
     });
-    document.getElementById('btn-ow-kick')?.addEventListener('click', () => {
+    document.getElementById('btn-ow-kick')?.addEventListener('pointerdown', () => {
       sound.unlock();
       this.getDojoScene()?.performOverworldAttack('kick');
     });
-    document.getElementById('btn-ow-weapon')?.addEventListener('click', () => {
+    document.getElementById('btn-ow-weapon')?.addEventListener('pointerdown', () => {
       sound.unlock();
       this.getDojoScene()?.performOverworldAttack('weapon');
     });
@@ -1227,7 +1288,7 @@ export class UIManager {
         this.openModal('infighting', { infighting: inf });
       }
     });
-    document.getElementById('btn-touch-interact')?.addEventListener('click', () => {
+    document.getElementById('btn-touch-interact')?.addEventListener('pointerdown', () => {
       sound.unlock();
       this.getDojoScene()?.triggerNearestInteract();
     });
@@ -1385,9 +1446,9 @@ export class UIManager {
               d.battleRoyalAvailable
                 ? `
               <div class="jrpg-card active-card" style="border-color:#ff4757">
-                <div class="card-title" style="color:#ffd447">★ SPECIAL EVENT: 20-WRESTLER BATTLE ROYAL! ★</div>
+                <div class="card-title" style="color:#ffd447">★ SPECIAL EVENT: 20-MAN GAUNTLET! ★</div>
                 <div class="card-meta">20 random wrestlers enter one at a time! You're only out over the top rope. <strong>THROW THEM OUT</strong> for massive cash & a free Title Shot!</div>
-                <button id="btn-start-battle-royal" class="btn-retro primary">ENTER BATTLE ROYAL! (FREE)</button>
+                <button id="btn-start-gauntlet" class="btn-retro primary">ENTER GAUNTLET! (FREE)</button>
               </div>
             `
                 : ''
@@ -2602,9 +2663,9 @@ export class UIManager {
       this.startCustomMatch(gameState.createHardcoreMatch());
     });
 
-    document.getElementById('btn-start-battle-royal')?.addEventListener('click', () => {
+    document.getElementById('btn-start-gauntlet')?.addEventListener('click', () => {
       sound.playSfx('sfx_bell');
-      this.startCustomMatch(gameState.createBattleRoyal());
+      this.startCustomMatch(gameState.createGauntlet());
     });
 
     document.getElementById('btn-start-steel-cage')?.addEventListener('click', () => {
@@ -3524,7 +3585,7 @@ export class UIManager {
       `;
     };
     // Beaten wrestlers stay listed so the bars never change height during a match
-    const listedRivals = snap.match.isBattleRoyal
+    const listedRivals = snap.match.isGauntlet
       ? snap.rivals.filter((r) => r.activeSlot >= 0).slice(0, 3)
       : snap.rivals;
 
@@ -3532,7 +3593,7 @@ export class UIManager {
       <div class="battle-top">
         <div class="fighter-side">${snap.players.map(renderFighter).join('')}</div>
         <div class="battle-info">
-          <span>${snap.match.isBattleRoyal ? `OUT ${snap.battleRoyalEliminations}/${snap.battleRoyalTotal}` : `ROUND ${snap.roundNumber}`}</span>
+          <span>${snap.match.isGauntlet ? `OUT ${snap.gauntletEliminations}/${snap.gauntletTotal}` : `ROUND ${snap.roundNumber}`}</span>
           <div class="bar-track" role="img" aria-label="Crowd hype ${snap.crowdHype}%"><div class="bar-fill bar-hype" style="width:${snap.crowdHype}%"></div></div>
           <small>${snap.areaMechanicStatus ?? 'CROWD'}</small>
           <button id="btn-battle-mute" class="btn-retro" aria-label="${sound.isMuted() ? 'Turn sound on' : 'Turn sound off'}">${sound.isMuted() ? '🔇' : '🔊'}</button>
@@ -3602,10 +3663,13 @@ export class UIManager {
                 : ''
             }
 `
-          : tauntHtml;
+          : `<button class="cmd-btn" data-cmd="launch" style="border-color:var(--cyan)">
+              <span>RUN / FLY</span><span class="cmd-sub">Ropes and top rope</span>
+            </button>`;
         cmdHtml = `
           <div class="cmd-head">
             <span>${activePlayer.name.split(' ')[0].toUpperCase()}: YOUR MOVE</span>
+            ${aliveRivals.length === 1 && !activePlayer.injury ? styleHint(activePlayer, aliveRivals[0]) : ''}
             ${activePlayer.injury ? `<span class="badge-danger">${getInjuryLabel(activePlayer.injury)}</span>` : ''}
           </div>
           <div class="cmd-grid">
@@ -3616,7 +3680,7 @@ export class UIManager {
               <span>GRAPPLE</span><span class="cmd-sub">Slams and holds</span>
             </button>
             ${
-              snap.match.isBattleRoyal
+              snap.match.isGauntlet
                 ? `<button class="cmd-btn ${rivalDown ? 'hot' : ''}" data-cmd="throw_out">
                     <span>THROW OUT</span><span class="cmd-sub">${rivalDown ? "He's down! Do it!" : 'Best when he is down'}</span>
                   </button>`
@@ -3634,7 +3698,6 @@ export class UIManager {
           </div>
         `;
       } else if (this.battleSubMenu === 'more') {
-        const displacesTaunt = Boolean(snap.match.isSteelCage || snap.match.areaMatchType);
         const rbLv = gameState.data.ruleBreakerLevel;
         cmdHtml = `
           <div class="cmd-head">
@@ -3658,7 +3721,7 @@ export class UIManager {
                   </button>`
                 : ''
             }
-            ${displacesTaunt ? tauntHtml : ''}
+            ${tauntHtml}
             <button class="cmd-btn" data-cmd="item">
               <span>ITEMS</span><span class="cmd-sub">Heal / Physio Kit</span>
             </button>
@@ -3726,7 +3789,7 @@ export class UIManager {
               <span class="cmd-sub">0 STA • Heavy DMG, -28 Rival STA, -6 POP${noDq ? '' : ', Risk DQ!'}</span>
             </button>
             ${
-              !snap.match.isBattleRoyal
+              !snap.match.isGauntlet
                 ? `<button class="cmd-btn" data-pick-cheat="cheat_pin" style="border-color:var(--crimson)" ${activePlayer.sta >= 8 ? '' : 'disabled'}>
                     <span>FEET ON ROPES PIN</span>
                     <span class="cmd-sub">8 STA • Huge Pin Odds, -6 POP${noDq ? '' : ', Risk DQ!'}</span>
@@ -3756,6 +3819,25 @@ export class UIManager {
             </button>
           </div>
         `;
+      } else if (this.battleSubMenu === 'launch') {
+        const launches = activePlayer.moves.filter((m) => m.launch);
+        cmdHtml = `
+          <div class="cmd-head">
+            <span style="color:var(--cyan);font-weight:700">RUN THE ROPES OR FLY</span>
+            <button class="btn-retro cmd-back" data-cmd="back">BACK</button>
+          </div>
+          <div class="cmd-grid">
+            ${launches
+              .map(
+                (m) => `<button class="cmd-btn" data-pick-grapple="${m.id}" ${activePlayer.sta >= m.staminaCost ? '' : 'disabled'}>
+                  <span>${m.name}</span>
+                  <span class="cmd-sub">${m.staminaCost} STA • ${m.launch === 'top_rope' ? 'Top rope: huge, risky' : 'Off the ropes: fast'}</span>
+                </button>`
+              )
+              .join('')}
+          </div>
+          <div class="cmd-note">A fresh rival can dodge. Wear him down first.</div>
+        `;
       } else if (this.battleSubMenu === 'grapple') {
         const grapples = activePlayer.moves.filter((m) => m.kind === 'grapple');
         cmdHtml = `
@@ -3772,7 +3854,7 @@ export class UIManager {
                 const ok = !locked && activePlayer.sta >= m.staminaCost;
                 return `<button class="cmd-btn" data-pick-grapple="${m.id}" ${ok ? '' : 'disabled'}>
                   <span>${m.name}</span>
-                  <span class="cmd-sub">${locked ? 'INJURED!' : `${m.staminaCost} STA • ${m.submission && !snap.match.isBattleRoyal ? 'Can make him tap!' : 'Timed'}`}</span>
+                  <span class="cmd-sub">${locked ? 'INJURED!' : `${m.staminaCost} STA • ${m.submission && !snap.match.isGauntlet ? 'Can make him tap!' : 'Timed'}`}</span>
                 </button>`;
               })
               .join('')}
@@ -3799,7 +3881,7 @@ export class UIManager {
               .map(
                 (r) => `<button class="cmd-btn" data-pick-target="${r.uid}">
                   <span>${r.name}</span>
-                  <span class="cmd-sub">${r.down ? 'DOWN!' : `HP ${r.hp}/${r.maxHp}`}</span>
+                  <span class="cmd-sub">${r.down ? 'DOWN!' : `HP ${r.hp}/${r.maxHp}`} ${styleHint(activePlayer, r)}</span>
                 </button>`
               )
               .join('')}
@@ -3844,7 +3926,7 @@ export class UIManager {
           <div class="jrpg-box modal-panel" style="max-width:560px;text-align:center;align-items:center">
             ${r.victory && r.isChampionship ? `<img src="assets/sprites/prop_belt.png" class="title-belt" alt="Championship Belt" />` : ''}
             <h2 class="modal-title" style="color:${r.victory ? 'var(--gold)' : 'var(--crimson)'}">
-              ${r.victory ? (r.isDQ ? 'WIN BY DISQUALIFICATION!' : r.isBattleRoyal ? 'BATTLE ROYAL WINNER!!' : r.isChampionship ? 'NEW CHAMPION!!' : 'MATCH VICTORY!') : r.isDQ ? 'DISQUALIFIED!! (CAUGHT CHEATING)' : 'DEFEATED...'}
+              ${r.victory ? (r.isDQ ? 'WIN BY DISQUALIFICATION!' : r.isGauntlet ? 'GAUNTLET WINNER!!' : r.isChampionship ? 'NEW CHAMPION!!' : 'MATCH VICTORY!') : r.isDQ ? 'DISQUALIFIED!! (CAUGHT CHEATING)' : 'DEFEATED...'}
             </h2>
             ${r.finishText ? `<div style="font-size:15px;color:var(--cyan);font-weight:700">${r.finishText}</div>` : ''}
             ${r.victory && r.isDQ && snap.match.titleTier ? `<div style="font-size:14px;color:var(--gold)">Titles do not change hands on a disqualification.</div>` : ''}
@@ -3961,6 +4043,9 @@ export class UIManager {
             this.battleSubMenu = 'target_strike';
             this.renderBattleUI();
           }
+        } else if (cmd === 'launch') {
+          this.battleSubMenu = 'launch';
+          this.renderBattleUI();
         } else if (cmd === 'grapple') {
           this.battleSubMenu = 'grapple';
           this.renderBattleUI();

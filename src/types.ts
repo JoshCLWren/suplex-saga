@@ -131,6 +131,9 @@ export interface WrestlerAppearance {
   face?: number;
 }
 
+/** Moves that need a run-up: off the ropes, or off the top turnbuckle. */
+export type LaunchKind = 'ropes' | 'top_rope';
+
 export interface MoveDef {
   id: string;
   name: string;
@@ -141,6 +144,7 @@ export interface MoveDef {
   needsTiming: boolean;
   suplexArc?: boolean;
   submission?: boolean; // hold that can make a worn-down wrestler tap out
+  launch?: LaunchKind;
   crowdBonus: number;
 }
 
@@ -423,7 +427,7 @@ export interface MatchDef {
   rewardCash: number;
   rewardXp: number;
   isChampionship?: boolean;
-  isBattleRoyal?: boolean;
+  isGauntlet?: boolean;
   isElimination?: boolean; // every rival must be beaten; all other team matches end on one fall
   isDoubleCross?: boolean;
   isSteelCage?: boolean;
@@ -548,7 +552,7 @@ export interface SaveData {
   champion: boolean; // true if holding any championship
   titles: Record<TitleTier, boolean>;
   titleShots: Record<TitleTier, boolean>; // unlocked via bribe or popularity
-  battleRoyalAvailable: boolean; // randomly triggered 20-wrestler Battle Royal event
+  battleRoyalAvailable: boolean; // randomly triggered 20-man Gauntlet event
   pendingDoubleCrossId: string | null; // low-loyalty or betrayed stablemate challenging you!
   pendingBetrayalReason: string | null; // reason for double-cross (e.g., broken revenge promise)
   protectionMatches: number; // hired security/bodyguards reducing/blocking champion ambushes

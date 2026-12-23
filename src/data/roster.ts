@@ -764,6 +764,57 @@ const BASIC_HOLD: MoveDef = {
   crowdBonus: 12,
 };
 
+const RUNNING_NAMES: Record<Archetype, string[]> = {
+  'All-Rounder': ['Irish Whip Clothesline', 'Running Dropkick', 'Flying Shoulder Block'],
+  Powerhouse: ['Spear', 'Flying Shoulder Block', 'Irish Whip Clothesline'],
+  'High-Flyer': ['Flying Crossbody', 'Running Dropkick'],
+  Technician: ['Running Dropkick', 'Irish Whip Clothesline', 'Flying Crossbody'],
+  Brawler: ['Irish Whip Clothesline', 'Spear', 'Running Big Boot'],
+  Submissionist: ['Flying Shoulder Block', 'Irish Whip Clothesline'],
+  Showman: ['Flying Crossbody', 'Irish Whip Clothesline', 'Running Dropkick'],
+  Giant: ['Running Big Boot', 'Spear'],
+};
+const FLYING_NAMES: Record<Archetype, string[]> = {
+  'All-Rounder': ['Diving Elbow Drop', 'Missile Dropkick', 'Diving Crossbody'],
+  Powerhouse: ['Top Rope Splash', 'Diving Elbow Drop'],
+  'High-Flyer': ['Moonsault', 'Missile Dropkick', 'Frog Splash'],
+  Technician: ['Missile Dropkick', 'Diving Crossbody', 'Diving Elbow Drop'],
+  Brawler: ['Diving Elbow Drop', 'Top Rope Splash'],
+  Submissionist: ['Diving Elbow Drop', 'Diving Crossbody'],
+  Showman: ['Frog Splash', 'Moonsault', 'Diving Elbow Drop'],
+  Giant: ['Top Rope Splash'],
+};
+
+/** One move off the ropes and one off the top turnbuckle, picked to suit the wrestler. */
+function launchMoves(id: string, archetype: Archetype, seed: number): MoveDef[] {
+  const running = RUNNING_NAMES[archetype];
+  const flying = FLYING_NAMES[archetype];
+  return [
+    {
+      id: `${id}_running`,
+      name: running[seed % running.length],
+      kind: 'strike',
+      staminaCost: 14,
+      power: 1.45,
+      description: 'Hits off the ropes. A fresh rival can dodge it.',
+      needsTiming: true,
+      launch: 'ropes',
+      crowdBonus: 14,
+    },
+    {
+      id: `${id}_flying`,
+      name: flying[Math.floor(seed / 2) % flying.length],
+      kind: 'strike',
+      staminaCost: 26,
+      power: 2.3,
+      description: 'Off the top rope. Huge if it lands, painful if it misses.',
+      needsTiming: true,
+      launch: 'top_rope',
+      crowdBonus: 26,
+    },
+  ];
+}
+
 function archetypeProfile(arch: Archetype) {
   switch (arch) {
     case 'Powerhouse':
@@ -788,7 +839,7 @@ function archetypeProfile(arch: Archetype) {
 function buildAll64Wrestlers(): Record<string, WrestlerTemplate> {
   const map: Record<string, WrestlerTemplate> = {};
   for (const w of HANDCRAFTED_FOUR) {
-    map[w.id] = { ...w, moves: [...w.moves, BASIC_HOLD] };
+    map[w.id] = { ...w, moves: [...w.moves, BASIC_HOLD, ...launchMoves(w.id, w.archetype, w.draftNumber)] };
   }
 
   for (let i = 0; i < 60; i++) {
@@ -888,6 +939,7 @@ function buildAll64Wrestlers(): Record<string, WrestlerTemplate> {
           crowdBonus: archetype === 'Showman' ? 35 : 28,
         },
         BASIC_HOLD,
+        ...launchMoves(id, archetype, draftNumber),
       ],
     };
   }
@@ -1013,6 +1065,7 @@ export function shuffleWrestlerTemplate(id: string): WrestlerTemplate {
         crowdBonus: archetype === 'Showman' ? 35 : 28,
       },
       BASIC_HOLD,
+      ...launchMoves(id, archetype, Math.floor(Math.random() * 60)),
     ],
   };
 
@@ -1285,7 +1338,7 @@ export function buildMatchAgainstWrestler(
   };
 }
 
-export function buildBattleRoyalMatch(playerAvgLevel: number, excludeIds: Set<string>): MatchDef {
+export function buildGauntletMatch(playerAvgLevel: number, excludeIds: Set<string>): MatchDef {
   const pool = ALL_WRESTLER_LIST.filter((w) => !excludeIds.has(w.id));
   const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, 20);
   const rivals: RivalUnitDef[] = shuffled.map((tpl, idx) => {
@@ -1297,20 +1350,20 @@ export function buildBattleRoyalMatch(playerAvgLevel: number, excludeIds: Set<st
   });
 
   return {
-    id: `battle_royal_${Date.now()}`,
+    id: `gauntlet_${Date.now()}`,
     venueId: 'stadium',
     venueName: 'Titan Dome Stadium',
     bgKey: 'arena_stadium',
     bgmKey: 'bgm_boss',
-    name: '20-Wrestler Battle Royal',
+    name: '20-Man Gauntlet',
     format: '1v1',
-    formatLabel: 'BATTLE ROYAL (20 ENTRANTS)',
+    formatLabel: 'GAUNTLET (20 MEN, ONE AT A TIME)',
     activeSlots: 1,
     minPartySize: 1,
     recommendedLevel: Math.max(1, playerAvgLevel),
     rewardCash: 450,
     rewardXp: 320,
-    isBattleRoyal: true,
+    isGauntlet: true,
     description:
       'SPECIAL EVENT! 20 random wrestlers enter one at a time! The only way out is over the top rope!',
     rivals,

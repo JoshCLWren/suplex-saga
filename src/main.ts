@@ -148,8 +148,8 @@ async function bootstrap(): Promise<void> {
         titleOverlay.classList.add('hidden');
       }
       sound.unlock();
-      if (matchId === 'battle_royal') {
-        ui.startCustomMatch(gameState.createBattleRoyal());
+      if (matchId === 'gauntlet') {
+        ui.startCustomMatch(gameState.createGauntlet());
       } else if (matchId === 'steel_cage') {
         ui.startCustomMatch(gameState.createSteelCageMatch());
       } else if (matchId === 'hardcore') {

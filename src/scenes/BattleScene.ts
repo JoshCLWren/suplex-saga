@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import {
   climbChance,
   type Condition,
+  CRASH_DAMAGE,
+  crashChance,
   DOWN_CHANCES,
   type FinishRule,
   GET_UP_HP_RATIO,
@@ -10,10 +12,13 @@ import {
   isNoDqMatch,
   pinChance,
   pullDownChance,
+  type Quality,
   RIVAL_CAUGHT_CHANCE,
   rivalCheatChance,
+  rivalEdge,
   ropeBreakChance,
   type Side,
+  softenHit,
   tapOutChance,
   throwOutChance,
 } from '../systems/matchRules';
@@ -66,7 +71,7 @@ export interface CombatUnit {
   neckInjury: boolean;
   loyalty: number;
   injury: InjuryKind | null; // Random mid-match injury locking a move
-  activeSlot: number; // 0..activeSlots-1 if in-ring, -1 if KO'd or waiting Battle Royal entrant
+  activeSlot: number; // 0..activeSlots-1 if in-ring, -1 if KO'd or waiting Gauntlet entrant
   moves: MoveDef[];
   signatureName?: string;
   sprite?: Phaser.GameObjects.Sprite;
@@ -86,8 +91,8 @@ export interface BattleUISnapshot {
   rivals: CombatUnit[];
   crowdHype: number;
   logText: string;
-  battleRoyalEliminations: number;
-  battleRoyalTotal: number;
+  gauntletEliminations: number;
+  gauntletTotal: number;
   areaMechanicStatus?: string;
   groceryPropsLeft?: number;
   bankTurnsLeft?: number;
@@ -116,7 +121,7 @@ export interface BattleUISnapshot {
     xpEarned: number;
     levelUps: string[];
     isChampionship: boolean;
-    isBattleRoyal: boolean;
+    isGauntlet: boolean;
     eliminations?: number;
     popSummary?: MatchPopularitySummary;
     defeatStakes?: DefeatStakesSummary;
@@ -133,11 +138,11 @@ export interface BattleUISnapshot {
 // Where feet may stand on the painted canvas, and the back top rope, for each arena background PNG (2048x1024)
 const ARENA_RING_BOUNDS: Record<
   string,
-  { matLeft: number; matRight: number; matTop: number; matBottom: number; topRopeY: number }
+  { matLeft: number; matRight: number; matTop: number; matBottom: number; topRopeY: number; postX: number; postTopY: number }
 > = {
-  arena_indie: { matLeft: 0.19, matRight: 0.81, matTop: 0.76, matBottom: 0.93, topRopeY: 0.478 },
-  arena_warehouse: { matLeft: 0.19, matRight: 0.81, matTop: 0.75, matBottom: 0.85, topRopeY: 0.57 },
-  arena_stadium: { matLeft: 0.19, matRight: 0.81, matTop: 0.73, matBottom: 0.86, topRopeY: 0.575 },
+  arena_indie: { matLeft: 0.19, matRight: 0.81, matTop: 0.76, matBottom: 0.93, topRopeY: 0.478, postX: 0.145, postTopY: 0.45 },
+  arena_warehouse: { matLeft: 0.19, matRight: 0.81, matTop: 0.75, matBottom: 0.85, topRopeY: 0.57, postX: 0.237, postTopY: 0.555 },
+  arena_stadium: { matLeft: 0.19, matRight: 0.81, matTop: 0.73, matBottom: 0.86, topRopeY: 0.575, postX: 0.27, postTopY: 0.52 },
 };
 
 // Layout works in the original 118px-tall wrestler; WRESTLER_SPRITE_UNIT converts to painted frames
@@ -185,7 +190,9 @@ export class BattleScene extends Phaser.Scene {
   private fallWonBy: Side | null = null;
   private wonByDisqualification = false;
   private finishText = '';
-  private battleRoyalEliminations = 0;
+  private gauntletEliminations = 0;
+  /** Where the ropes and the top turnbuckle are on screen. */
+  private ring = { left: 0, right: 0, postLeft: 0, postRight: 0, postY: 0 };
   private groceryPropsLeft = 3;
   private bankTurnsLeft = 6;
   private bankAlarmTriggered = false;
@@ -244,7 +251,7 @@ export class BattleScene extends Phaser.Scene {
     this.fallWonBy = null;
     this.wonByDisqualification = false;
     this.finishText = '';
-    this.battleRoyalEliminations = 0;
+    this.gauntletEliminations = 0;
     this.pinSavedIds.clear();
     this.timingActive = false;
     this.timingMode = 'grapple';
@@ -322,13 +329,15 @@ export class BattleScene extends Phaser.Scene {
       });
     });
 
-    // Build Rival units (Battle Royal keeps all 20 entrants queued; all other formats spawn exact rivalMaxSlots)
-    const matchRivals = this.match.isBattleRoyal
+    // Build Rival units (Gauntlet keeps all 20 entrants queued; all other formats spawn exact rivalMaxSlots)
+    const matchRivals = this.match.isGauntlet
       ? this.match.rivals
       : this.match.rivals.slice(0, rivalMaxSlots);
+    const edge = rivalEdge(gameState.data.wins);
     matchRivals.forEach((r, idx) => {
       const tpl = WRESTLER_TEMPLATES[r.id];
       const app = r.appearance ?? tpl?.appearance ?? WRESTLER_TEMPLATES.rocco.appearance;
+      const maxHp = this.match.isGauntlet ? r.maxHp : Math.round(r.maxHp * edge.hp);
       const texKey = r.spriteKey || `wrestler_tex_${r.id}`;
       const hasBelt = gameState.isWrestlerChampion(r.id);
       ensureWrestlerTexture(this, texKey, app, undefined, true, hasBelt);
@@ -344,8 +353,8 @@ export class BattleScene extends Phaser.Scene {
         unitScale: 1.5,
         visibleHeight: 170,
         appearance: app,
-        hp: r.maxHp,
-        maxHp: r.maxHp,
+        hp: maxHp,
+        maxHp,
         sta: r.maxSta,
         maxSta: r.maxSta,
         strike: r.strike,
@@ -362,7 +371,7 @@ export class BattleScene extends Phaser.Scene {
         loyalty: 100,
         injury: null,
         activeSlot: idx < rivalMaxSlots ? idx : -1,
-        moves: [],
+        moves: tpl?.moves ?? [],
         signatureName: r.signatureName,
         signatureIsHold: r.signatureIsHold,
         homeX: 0,
@@ -392,8 +401,8 @@ export class BattleScene extends Phaser.Scene {
       this.spawnPyroBurst();
     }
 
-    this.logText = this.match.isBattleRoyal
-      ? `DING! DING! 20-WRESTLER BATTLE ROYAL! THROW THEM OVER THE TOP ROPE!`
+    this.logText = this.match.isGauntlet
+      ? `DING! DING! 20-MAN GAUNTLET! THROW THEM OVER THE TOP ROPE!`
       : this.match.isJailbreakRiot
       ? `SIRENS BLARING!! JAILBREAK RIOT! SMASH THE GUARDS TO BUST THE CELL OPEN!`
       : `DING! DING! ${this.match.name.toUpperCase()} — ROUND 1!`;
@@ -676,6 +685,15 @@ export class BattleScene extends Phaser.Scene {
       this.cageGraphics.clear();
     }
 
+    this.ring = {
+      left: matLeftX,
+      right: matRightX,
+      // On a narrow screen the painted corner is out of view, so he climbs the ropes at the edge instead
+      postLeft: Math.max(minLeftX + 14, bgLeft + bgW * bounds.postX),
+      postRight: Math.min(maxRightX - 14, bgLeft + bgW * (1 - bounds.postX)),
+      postY: bgTop + bgH * bounds.postTopY,
+    };
+
     const placeTeam = (units: CombatUnit[], isPlayer: boolean) => {
       const activeUnits = units.filter((u) => u.activeSlot >= 0 && !u.ko);
       const benchUnits = units.filter((u) => u.activeSlot < 0 && !u.ko);
@@ -744,7 +762,7 @@ export class BattleScene extends Phaser.Scene {
         }
       });
 
-      // Hide any queued/inactive units (e.g., waiting Battle Royal entrants); no apron/tag bench
+      // Hide any queued/inactive units (e.g., waiting Gauntlet entrants); no apron/tag bench
       benchUnits.forEach((u) => {
         u.sprite?.setVisible(false);
         u.shadow?.setVisible(false);
@@ -773,7 +791,7 @@ export class BattleScene extends Phaser.Scene {
     // Random competing stable ambush on Round 2+ (much higher rate when Champion!)
     const ambushChance = gameState.data.champion ? 0.62 : 0.28;
     if (
-      !this.match.isBattleRoyal &&
+      !this.match.isGauntlet &&
       !this.match.isDoubleCross &&
       !this.ambushTriggered &&
       this.roundNumber >= 2 &&
@@ -980,7 +998,7 @@ export class BattleScene extends Phaser.Scene {
     this.setIdleExpression(target);
     sound.playSfx('sfx_crowd_pop', { volume: 0.85 });
     this.showFloatingText(target.homeX, target.homeY - 105, 'DOWN!', '#ffd447');
-    const next = this.match.isBattleRoyal ? 'THROW HIM OUT!' : 'COVER HIM!';
+    const next = this.match.isGauntlet ? 'THROW HIM OUT!' : 'COVER HIM!';
     this.logText = `${target.name.toUpperCase()} IS DOWN!${target.team === 'rival' ? ` ${next}` : ''}`;
   }
 
@@ -1025,7 +1043,7 @@ export class BattleScene extends Phaser.Scene {
     quality: 'perfect' | 'good' | 'miss',
     dmg: number
   ): HoldOutcome {
-    if (!move.submission || this.match.isBattleRoyal || quality === 'miss') return 'none';
+    if (!move.submission || this.match.isGauntlet || quality === 'miss') return 'none';
     const hp = Math.max(0, target.hp - dmg);
     const after: Condition = { ...this.conditionOf(target), hpRatio: hp / target.maxHp, down: hp <= 0 };
     if (Math.random() < ropeBreakChance(this.match, after)) return 'rope_break';
@@ -1167,6 +1185,10 @@ export class BattleScene extends Phaser.Scene {
     this.performAttack(attacker, target, strikeMove, 'good');
   }
 
+  hasRopes(): boolean {
+    return !this.match.areaMatchType;
+  }
+
   handlePlayerGrapple(moveId: string, targetUid: string): void {
     if (this.phase !== 'player_menu') return;
     const attacker = this.getUnit(this.activeUnitUid);
@@ -1175,6 +1197,7 @@ export class BattleScene extends Phaser.Scene {
     const moveIdx = attacker.moves.findIndex((m) => m.id === moveId);
     const move = attacker.moves[moveIdx];
     if (!move || attacker.sta < move.staminaCost) return;
+    if (move.launch && !this.hasRopes()) return;
     if (moveIdx === 1 && attacker.injury === 'tweaked_back') return;
     if (moveIdx === 2 && attacker.injury === 'sore_shoulder') return;
 
@@ -1266,7 +1289,10 @@ export class BattleScene extends Phaser.Scene {
     const power = kind === 'cage_dive' ? 2.85 : 2.2;
     const moveName = kind === 'cage_dive' ? 'CAGE TOP DIVE' : 'STEEL CAGE SLAM';
     const baseStat = attacker.grapple;
-    const dmg = Math.max(18, Math.round((baseStat * power - target.def * 0.35) * (target.guarding ? 0.55 : 1)));
+    const dmg = softenHit(
+      Math.max(18, Math.round((baseStat * power - target.def * 0.35) * (target.guarding ? 0.55 : 1))),
+      target.maxHp
+    );
     const recoilDmg = Math.max(6, Math.round(attacker.maxHp * (kind === 'cage_dive' ? 0.12 : 0.06)));
 
     this.logText = `${attacker.name} unleashes ${moveName}!! CRASHING INTO THE STEEL MESH!`;
@@ -1343,7 +1369,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   handlePlayerPin(targetUid: string): void {
-    if (this.phase !== 'player_menu' || this.match.isBattleRoyal) return;
+    if (this.phase !== 'player_menu' || this.match.isGauntlet) return;
     const attacker = this.getUnit(this.activeUnitUid);
     const target = this.getUnit(targetUid);
     if (!attacker || !target || target.ko) return;
@@ -1464,7 +1490,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   handlePlayerThrowOut(targetUid: string): void {
-    if (this.phase !== 'player_menu' || !this.match.isBattleRoyal) return;
+    if (this.phase !== 'player_menu' || !this.match.isGauntlet) return;
     const attacker = this.getUnit(this.activeUnitUid);
     const target = this.getUnit(targetUid);
     if (!attacker || !target || target.ko) return;
@@ -1474,7 +1500,7 @@ export class BattleScene extends Phaser.Scene {
     this.executeThrowOut(attacker, target);
   }
 
-  /** The only way out of a battle royal, for either side. */
+  /** The only way out of a gauntlet, for either side. */
   private executeThrowOut(attacker: CombatUnit, target: CombatUnit): void {
     const dir = attacker.team === 'player' ? 1 : -1;
     const thrown = Math.random() < throwOutChance(this.conditionOf(target));
@@ -1486,14 +1512,14 @@ export class BattleScene extends Phaser.Scene {
       const freedSlot = target.activeSlot;
       this.recordFall(attacker.team, target, `${attacker.name} threw ${target.name} over the top rope`);
       if (target.team === 'rival') {
-        this.battleRoyalEliminations += 1;
+        this.gauntletEliminations += 1;
         this.addCrowdHype(14);
         // Adrenaline refill for surviving another entrant
         attacker.hp = Math.min(attacker.maxHp, attacker.hp + 18);
         attacker.sta = Math.min(attacker.maxSta, attacker.sta + 22);
         const nextEntrant = this.rivals.find((u) => !u.ko && u.activeSlot < 0);
-        if (nextEntrant && freedSlot >= 0) nextEntrant.activeSlot = freedSlot;
-        this.logText = `ELIMINATED (${this.battleRoyalEliminations}/${this.rivals.length})! ${
+        if (nextEntrant && freedSlot >= 0) this.bringIn(nextEntrant, freedSlot);
+        this.logText = `ELIMINATED (${this.gauntletEliminations}/${this.rivals.length})! ${
           nextEntrant ? `${nextEntrant.name} storms into the ring!` : 'LAST WRESTLER STANDING!!'
         }`;
       } else {
@@ -1547,6 +1573,23 @@ export class BattleScene extends Phaser.Scene {
     } else {
       resolve();
     }
+  }
+
+  /** Puts a waiting wrestler in the ring and has him run in from his side. */
+  private bringIn(u: CombatUnit, slot: number): void {
+    u.activeSlot = slot;
+    this.layoutArena();
+    const spr = u.sprite;
+    if (!spr) return;
+    const fromX = u.team === 'rival' ? this.scale.width + u.visibleHeight * 0.4 : -u.visibleHeight * 0.4;
+    spr.setPosition(fromX, u.homeY).setFrame(POSE.WALK_2);
+    this.tweens.add({
+      targets: spr,
+      x: u.homeX,
+      duration: 420,
+      ease: 'Quad.easeOut',
+      onComplete: () => this.setIdleExpression(u),
+    });
   }
 
   private returnAttackerAndAdvance(attacker: CombatUnit): void {
@@ -1614,7 +1657,7 @@ export class BattleScene extends Phaser.Scene {
       this.match.isChampionship ||
       this.match.isDoubleCross ||
       this.match.isJailBreak ||
-      this.match.isBattleRoyal
+      this.match.isGauntlet
     ) {
       return false;
     }
@@ -1671,12 +1714,15 @@ export class BattleScene extends Phaser.Scene {
     const atkSpr = attacker.sprite;
     const partSpr = partner.sprite;
     const tgtSpr = target.sprite;
-    const dmg = Math.max(
-      20,
-      Math.round(
-        ((attacker.grapple + partner.strike * 0.72) * 1.38 - target.def * 0.35) *
-          (target.guarding ? 0.6 : 1)
-      )
+    const dmg = softenHit(
+      Math.max(
+        20,
+        Math.round(
+          ((attacker.grapple + partner.strike * 0.72) * 1.38 - target.def * 0.35) *
+            (target.guarding ? 0.6 : 1)
+        )
+      ),
+      target.maxHp
     );
 
     const moveLabel = `${attacker.name.split(' ')[0]} & ${partner.name.split(' ')[0]} DOUBLE TEAM SLAM`;
@@ -1969,7 +2015,7 @@ export class BattleScene extends Phaser.Scene {
 
   handlePlayerCheat(kind: 'cheat_strike' | 'cheat_pin', targetUid: string): void {
     if (this.phase !== 'player_menu') return;
-    if (kind === 'cheat_pin' && this.match.isBattleRoyal) return;
+    if (kind === 'cheat_pin' && this.match.isGauntlet) return;
     const attacker = this.getUnit(this.activeUnitUid);
     const target = this.getUnit(targetUid);
     if (!attacker || !target || target.ko) return;
@@ -2041,8 +2087,8 @@ export class BattleScene extends Phaser.Scene {
       xpEarned: 0,
       levelUps: [],
       isChampionship: false,
-      isBattleRoyal: Boolean(this.match.isBattleRoyal),
-      eliminations: this.battleRoyalEliminations,
+      isGauntlet: Boolean(this.match.isGauntlet),
+      eliminations: this.gauntletEliminations,
       defeatStakes,
     });
   }
@@ -2239,7 +2285,7 @@ export class BattleScene extends Phaser.Scene {
 
     const eff = getStyleEffectiveness([...attacker.styles, ...partner.styles], target.styles);
     const effectiveMult = eff.multiplier === 0 ? 0.35 : eff.multiplier;
-    const finalDmg = Math.max(8, Math.round(dmg * effectiveMult * (0.95 + Math.random() * 0.1)));
+    const finalDmg = softenHit(Math.max(8, Math.round(dmg * effectiveMult * (0.95 + Math.random() * 0.1))), target.maxHp);
 
     const qualityTag = quality === 'perfect' ? 'PERFECT!! ' : quality === 'good' ? 'GOOD! ' : 'SLOPPY... ';
     this.logText = `${attacker.name} & ${partner.name} hit ${move.name.toUpperCase()}!! ${qualityTag}${finalDmg} DMG!`;
@@ -2375,6 +2421,25 @@ export class BattleScene extends Phaser.Scene {
     });
   }
 
+  /** He moves, and the attacker hits nothing but mat. */
+  private crashAndMiss(attacker: CombatUnit, target: CombatUnit, move: MoveDef): void {
+    const hurt = Math.min(attacker.hp - 1, Math.round(attacker.maxHp * CRASH_DAMAGE[move.launch ?? 'ropes']));
+    this.logText = `${target.name} DODGES! ${attacker.name} misses the ${move.name}!`;
+    this.emitSnapshot();
+    const settle = () => {
+      attacker.hp = Math.max(1, attacker.hp - hurt);
+      this.showFloatingText(attacker.homeX, attacker.homeY - 115, `-${hurt} CRASHED!`, '#ff8a47');
+      this.setIdleExpression(target);
+      this.emitSnapshot();
+      this.returnAttackerAndAdvance(attacker);
+    };
+    if (attacker.sprite && target.sprite) {
+      void this.animateMove(attacker, target, attacker.sprite, target.sprite, move, 'good', false, 'none', true).then(settle);
+    } else {
+      settle();
+    }
+  }
+
   private performAttack(
     attacker: CombatUnit,
     target: CombatUnit,
@@ -2382,6 +2447,10 @@ export class BattleScene extends Phaser.Scene {
     quality: 'perfect' | 'good' | 'miss'
   ): void {
     if (this.pullDownClimber(attacker, target)) return;
+    if (move.launch && Math.random() < crashChance(move.launch, this.conditionOf(target), quality)) {
+      this.crashAndMiss(attacker, target, move);
+      return;
+    }
     const baseStat = move.kind === 'strike' ? attacker.strike : attacker.grapple;
     let dmg = baseStat * move.power - target.def * 0.45;
     dmg = Math.max(8, dmg);
@@ -2414,11 +2483,10 @@ export class BattleScene extends Phaser.Scene {
     // Early-game damage spike protection for rival attacks so Lv 1-2 matches & roving clashes feel fair
     const avgLv = gameState.getAverageLevel();
     if (attacker.team === 'rival') {
+      dmg *= rivalEdge(gameState.data.wins).damage;
       if (avgLv <= 1) {
-        dmg *= 0.80;
         effectiveMult = Math.min(effectiveMult, 1.45);
       } else if (avgLv === 2) {
-        dmg *= 0.88;
         effectiveMult = Math.min(effectiveMult, 1.55);
       } else {
         effectiveMult = Math.min(effectiveMult, 2.0);
@@ -2426,13 +2494,14 @@ export class BattleScene extends Phaser.Scene {
     }
     dmg *= effectiveMult;
 
-    let finalDmg = effectiveMult === 0 ? 0 : Math.max(4, Math.round(dmg * (0.94 + Math.random() * 0.12)));
+    let finalDmg = effectiveMult === 0 ? 0 : Math.max(4, softenHit(Math.round(dmg * (0.94 + Math.random() * 0.12)), target.maxHp));
 
     // Cap single rival opener / early-game hit so a rival never chunks 50-70% HP before the player acts
     if (attacker.team === 'rival' && finalDmg > 0) {
-      if (this.totalTurns === 0 || this.roundNumber === 1) {
+      const learning = gameState.data.wins < 3;
+      if (this.totalTurns === 0 || (learning && this.roundNumber === 1)) {
         finalDmg = Math.min(finalDmg, Math.max(12, Math.round(target.maxHp * 0.26)));
-      } else if (avgLv <= 2) {
+      } else if (learning) {
         finalDmg = Math.min(finalDmg, Math.max(16, Math.round(target.maxHp * 0.36)));
       }
     }
@@ -2552,7 +2621,8 @@ export class BattleScene extends Phaser.Scene {
     move: MoveDef,
     quality: 'perfect' | 'good' | 'miss',
     finishes: boolean,
-    hold: HoldOutcome
+    hold: HoldOutcome,
+    crashed = false
   ): Promise<void> {
     const V = Phaser.Math.Vector2;
     const dir = attacker.team === 'player' ? 1 : -1;
@@ -2607,31 +2677,292 @@ export class BattleScene extends Phaser.Scene {
       this.setIdleExpression(target);
     };
 
-    if (move.kind === 'strike') {
-      const kick = has('kick', 'boot');
-      await this.tween({ targets: atk, x: attacker.homeX - dir * 14, duration: 90, ease: 'Quad.easeOut' });
-      await approach(H * 0.56);
-      atk.setFrame(kick ? POSE.KICK : POSE.STRIKE);
+    const face = (spr: Phaser.GameObjects.Sprite, d: number) => spr.setFlipX(d < 0);
+    /** Runs along the mat with a real stride. */
+    const runTo = async (unit: CombatUnit, spr: Phaser.GameObjects.Sprite, x: number, ms: number) => {
+      const start = this.time.now;
+      await this.tween({
+        targets: spr,
+        x,
+        y: floorY,
+        duration: ms,
+        ease: 'Linear',
+        onUpdate: () => {
+          unit.groundY = floorY;
+          spr.setFrame(Math.floor((this.time.now - start) / 75) % 2 ? POSE.WALK_1 : POSE.WALK_2);
+        },
+      });
+    };
+    const bounceOffRope = async (spr: Phaser.GameObjects.Sprite, d: number) => {
+      sound.playSfx('sfx_menu_move');
+      spr.setFrame(POSE.HURT);
+      await this.tween({ targets: spr, x: spr.x + d * 12, duration: 70, yoyo: true, ease: 'Quad.easeOut' });
+    };
+    /** Knocks him off his feet, head away from the attacker. */
+    const knockBack = async (heavy: boolean, distance = 0.45) => {
+      const from = new V(tgt.x, floorY - T / 2);
+      const to = new V(onScreen(tgt.x + dir * T * distance), floorY - T * 0.1);
+      face(tgt, -dir);
       tgt.setFrame(POSE.HURT);
+      await this.carry(target, tgt, { from, to, arc: T * 0.18 }, { from: 0, to: dir * 90 }, 230, 'Quad.easeIn');
+      tgt.setFrame(POSE.FLAT).setAngle(0).setPosition(to.x, floorY);
+      impact(to.x, heavy);
+    };
+    const smack = (height: number) => {
       sound.playSfx('sfx_hit');
-      this.cameras.main.shake(quality === 'perfect' ? 185 : 115, quality === 'perfect' ? 0.012 : 0.007);
-      this.spawnImpactBurst(target.homeX - dir * T * 0.1, floorY - Math.round(T * 0.7), 0xffffff, 16);
+      this.cameras.main.shake(110, 0.008);
+      this.spawnImpactBurst(tgt.x - dir * T * 0.1, floorY - Math.round(T * height), 0xffffff, 16);
       this.flashDamage(tgt);
+    };
+    /** The dodge: he slips aside while the attacker eats the mat. */
+    const crashLanding = async (x: number) => {
+      atk.setAngle(0).setFrame(POSE.COVER).setPosition(onScreen(x), floorY);
+      sound.playSfx('sfx_slam');
+      this.cameras.main.shake(170, 0.011);
+      this.spawnShockwave(atk.x, floorY - 6, 0xffffff);
+      this.flashDamage(atk);
+      await this.wait(430);
+      face(atk, dir);
+      atk.setFrame(POSE.EXHAUSTED);
+      await this.wait(260);
+      face(tgt, -dir);
+      tgt.setFrame(POSE.WALK_1).setAngle(0);
+      await this.tween({ targets: tgt, x: target.homeX, y: target.homeY, duration: 170, ease: 'Quad.easeOut' });
+      this.setIdleExpression(target);
+    };
+    const nearRope = dir > 0 ? this.ring.left + H * 0.22 : this.ring.right - H * 0.22;
+    const farRope = dir > 0 ? this.ring.right - T * 0.16 : this.ring.left + T * 0.16;
+    const offRopes = move.launch === 'ropes' || has('lariat');
+    const offTopRope = this.hasRopes() && (move.launch === 'top_rope' || has('splash', 'moonsault'));
+
+    if (offTopRope) {
+      const ontoStanding = !target.down && has('missile', 'crossbody');
+      if (!target.down) {
+        // Put him where the dive needs him: flat for a splash, dazed on his feet for a dropkick
+        await approach(H * 0.5);
+        atk.setFrame(POSE.STRIKE);
+        smack(0.7);
+        if (ontoStanding) tgt.setFrame(POSE.HURT);
+        else await knockBack(false, 0.25);
+      }
+      face(atk, -dir);
+      await runTo(attacker, atk, nearRope, 260);
+      face(atk, dir);
+      atk.setFrame(POSE.OVERHEAD).setDepth(depth + 8);
+      const perch = Math.max(this.lastTopHudSafeY + H * 0.86, Math.min(this.ring.postY, floorY - H * 0.3));
+      const postX = dir > 0 ? this.ring.postLeft : this.ring.postRight;
+      await this.tween({ targets: atk, x: postX, y: perch, duration: 260, ease: 'Quad.easeOut' });
+      atk.setFrame(POSE.TAUNT);
+      sound.playSfx('sfx_crowd_pop', { volume: 0.6 });
+      await this.wait(quality === 'perfect' ? 420 : 280);
+
+      if (crashed) {
+        tgt.setFrame(ontoStanding ? POSE.WALK_1 : POSE.COVER);
+        this.tweens.add({ targets: tgt, x: onScreen(tgt.x + dir * T * 0.6), duration: 240, delay: 90, ease: 'Quad.easeOut' });
+      }
+      const landing = tgt.x;
+      const missile = has('missile');
+      atk.setFrame(missile ? POSE.KICK : has('elbow') ? POSE.AIRBORNE : POSE.COVER);
+      const flip = has('moonsault') ? -dir * 360 : 0;
+      await this.carry(
+        attacker,
+        atk,
+        {
+          from: new V(atk.x, perch - H / 2),
+          to: new V(landing - dir * (ontoStanding ? T * 0.3 : 0), floorY - H / 2 - (ontoStanding ? T * 0.2 : T * 0.08)),
+          arc: H * (has('moonsault', 'frog') ? 0.42 : 0.24),
+        },
+        missile ? { from: -dir * 20, to: -dir * 62 } : { from: 0, to: flip },
+        has('moonsault') ? 470 : 380,
+        'Sine.easeIn'
+      );
+      attacker.groundY = floorY;
+      if (crashed) {
+        await crashLanding(landing);
+        return;
+      }
+      if (ontoStanding) {
+        smack(0.65);
+        const down = knockBack(true, 0.5);
+        await this.tween({ targets: atk, y: floorY, angle: 0, duration: 190, ease: 'Quad.easeIn' });
+        atk.setFrame(POSE.COVER);
+        await down;
+      } else {
+        impact(landing, true);
+        await this.tween({ targets: atk, y: atk.y - T * 0.12, duration: 90, yoyo: true, ease: 'Quad.easeOut' });
+      }
+      await this.wait(180);
+      await recover();
+      return;
+    }
+
+    if (offRopes && has('whip', 'lariat')) {
+      // Irish whip: send him into the far ropes and meet him on the way back.
+      await approach(H * 0.36);
+      atk.setFrame(POSE.REACH);
+      tgt.setFrame(POSE.HURT);
+      await this.wait(130);
+      atk.setFrame(POSE.STRIKE);
+      face(tgt, dir);
+      await runTo(target, tgt, farRope, 270);
+      await bounceOffRope(tgt, dir);
+      face(tgt, -dir);
+      atk.setFrame(POSE.WALK_1);
+      if (crashed) {
+        await runTo(target, tgt, atk.x + dir * T * 0.35, 190);
+        atk.setFrame(POSE.STRIKE);
+        tgt.setFrame(POSE.EXHAUSTED);
+        await this.tween({ targets: tgt, x: onScreen(atk.x - dir * T * 0.5), duration: 170, ease: 'Linear' });
+        await crashLanding(atk.x + dir * H * 0.4);
+        return;
+      }
+      await runTo(target, tgt, atk.x + dir * H * 0.42, 210);
+      atk.setFrame(POSE.STRIKE);
+      smack(0.75);
+      await knockBack(true, 0.2);
+      await recover();
+      return;
+    }
+
+    if (offRopes) {
+      // Bounce off his own ropes and hit at full speed.
+      face(atk, -dir);
+      await runTo(attacker, atk, nearRope, 200);
+      await bounceOffRope(atk, -dir);
+      face(atk, dir);
+      atk.setDepth(depth + 4);
+      const boot = has('boot');
+      const airborne = has('dropkick', 'crossbody');
+      const hitX = tgt.x - dir * H * (boot ? 0.5 : 0.62);
+      await runTo(attacker, atk, hitX, 230);
+      if (crashed) {
+        tgt.setFrame(POSE.WALK_1);
+        this.tweens.add({ targets: tgt, x: onScreen(tgt.x - dir * T * 0.55), y: floorY - T * 0.1, duration: 170 });
+        atk.setFrame(boot ? POSE.KICK : POSE.COVER);
+        await this.tween({ targets: atk, x: onScreen(hitX + dir * H * 0.9), duration: 200, ease: 'Quad.easeOut' });
+        await crashLanding(atk.x);
+        return;
+      }
+      if (boot) {
+        atk.setFrame(POSE.KICK);
+        smack(0.75);
+        await knockBack(true, 0.5);
+      } else {
+        const kick = has('dropkick');
+        atk.setFrame(kick ? POSE.KICK : has('shoulder') ? POSE.WAIST_LOCK : POSE.COVER);
+        const lift = airborne ? T * 0.34 : has('shoulder') ? T * 0.12 : T * 0.2;
+        const tilt = kick ? -dir * 58 : 0;
+        await this.carry(
+          attacker,
+          atk,
+          { from: new V(atk.x, floorY - H / 2), to: new V(tgt.x - dir * T * 0.28, floorY - H / 2 - lift), arc: H * 0.08 },
+          { from: 0, to: tilt },
+          150,
+          'Quad.easeOut'
+        );
+        smack(airborne ? 0.7 : 0.45);
+        const down = knockBack(true, 0.55);
+        await this.tween({ targets: atk, x: atk.x + dir * T * 0.18, y: floorY, angle: 0, duration: 200, ease: 'Quad.easeIn' });
+        atk.setFrame(POSE.COVER);
+        await down;
+      }
+      await recover();
+      return;
+    }
+
+    if (move.kind === 'strike' && target.down) {
+      // Nobody throws a jab at a man on his back: drop an elbow on him.
+      const x = tgt.x;
+      await approach(H * 0.4);
+      atk.setFrame(POSE.OVERHEAD);
+      await this.wait(150);
+      atk.setFrame(POSE.AIRBORNE);
+      await this.carry(
+        attacker,
+        atk,
+        { from: new V(atk.x, floorY - H / 2), to: new V(x, floorY - H / 2 - T * 0.06), arc: H * 0.3 },
+        { from: 0, to: 0 },
+        260,
+        'Sine.easeIn'
+      );
+      impact(x, false);
+      await this.wait(160);
+      await recover();
+      return;
+    }
+
+    if (move.kind === 'strike') {
+      const jabs = has('jab', 'combo');
+      const spin = has('backfist', 'enzuigiri');
+      const flying = has('dropkick', 'enzuigiri');
+      const kick = has('kick', 'boot', 'enzuigiri');
+      const chop = has('chop');
+      const boot = has('boot');
+      await this.tween({ targets: atk, x: attacker.homeX - dir * 14, duration: 90, ease: 'Quad.easeOut' });
+      await approach(H * (has('elbow', 'forearm') ? 0.42 : 0.56));
+      if (chop) {
+        atk.setFrame(POSE.OVERHEAD);
+        await this.wait(190);
+      }
+      if (spin) {
+        for (let i = 0; i < 2; i++) {
+          face(atk, -dir);
+          await this.wait(65);
+          face(atk, dir);
+          await this.wait(65);
+        }
+      }
+      if (jabs) {
+        for (let i = 0; i < 2; i++) {
+          atk.setFrame(POSE.STRIKE);
+          tgt.setFrame(POSE.HURT);
+          smack(0.72);
+          await this.wait(110);
+          atk.setFrame(POSE.IDLE);
+          await this.wait(80);
+        }
+      }
+      if (flying) {
+        atk.setFrame(POSE.KICK);
+        const tilt = -dir * (has('dropkick') ? 58 : 28);
+        const x = tgt.x - dir * H * 0.34;
+        await this.carry(
+          attacker,
+          atk,
+          { from: new V(atk.x, floorY - H / 2), to: new V(x, floorY - H / 2 - T * 0.3), arc: H * 0.06 },
+          { from: 0, to: tilt },
+          160,
+          'Quad.easeOut'
+        );
+      } else {
+        atk.setFrame(kick ? POSE.KICK : has('elbow', 'forearm') ? POSE.REACH : POSE.STRIKE);
+      }
+      tgt.setFrame(POSE.HURT);
+      smack(chop ? 0.6 : 0.72);
+      const drops = finishes || boot || has('dropkick');
+      if (drops) {
+        const down = knockBack(false, 0.3);
+        if (flying) {
+          await this.tween({ targets: atk, y: floorY, angle: 0, duration: 180, ease: 'Quad.easeIn' });
+          atk.setFrame(POSE.COVER);
+        }
+        await down;
+        await recover();
+        return;
+      }
+      if (flying) {
+        await this.tween({ targets: atk, y: floorY, angle: 0, duration: 160, ease: 'Quad.easeIn' });
+        atk.setFrame(POSE.IDLE);
+      }
       await this.tween({
         targets: tgt,
         x: target.homeX + dir * T * 0.16,
         duration: 120,
         hold: 130,
         ease: 'Quad.easeOut',
-        yoyo: !finishes,
+        yoyo: true,
       });
       atk.setFrame(POSE.IDLE);
-      if (finishes) {
-        tgt.setFrame(POSE.FLAT).setX(onScreen(tgt.x));
-        impact(tgt.x, false);
-        await this.wait(320);
-        return;
-      }
       this.setIdleExpression(target);
       return;
     }
@@ -2681,6 +3012,76 @@ export class BattleScene extends Phaser.Scene {
       await this.wait(110);
       tgt.setFrame(POSE.COVER).setPosition(onScreen(up.x + dir * T * 0.4), floorY);
       await recover();
+      return;
+    }
+
+    if (has('whirl', 'tornado', 'sidewalk', 'cyclone')) {
+      // Scoops him up sideways and swings him around before planting him.
+      await approach(gap);
+      atk.setFrame(POSE.WAIST_LOCK);
+      tgt.setFrame(POSE.HURT);
+      await this.wait(140);
+      const chest = floorY - H * 0.42;
+      tgt.setAngle(0).setFrame(POSE.FLAT);
+      await new Promise<void>((resolve) => {
+        this.tweens.addCounter({
+          from: 0,
+          to: quality === 'perfect' ? 2.5 : 1.5,
+          duration: quality === 'perfect' ? 880 : 580,
+          ease: 'Sine.easeIn',
+          onUpdate: (tw) => {
+            const side = Math.cos((tw.getValue() ?? 0) * Math.PI * 2);
+            face(atk, side >= 0 ? dir : -dir);
+            face(tgt, side >= 0 ? -dir : dir);
+            tgt.setPosition(lockX + dir * side * H * 0.3, chest).setDepth(side > -0.2 ? depth + 6 : depth - 2);
+          },
+          onComplete: () => resolve(),
+        });
+      });
+      face(atk, dir);
+      face(tgt, -dir);
+      atk.setFrame(POSE.REACH);
+      const plantX = onScreen(lockX + dir * H * 0.6);
+      await this.tween({ targets: tgt, x: plantX, y: floorY, duration: 140, ease: 'Cubic.easeIn' });
+      impact(plantX, true);
+      await recover();
+      return;
+    }
+
+    if (has('gutwrench', 'exploder', 'belly', 'hurricanrana')) {
+      // A throw: he leaves the attacker's hands and flies across the ring.
+      const rana = has('hurricanrana');
+      await approach(gap);
+      atk.setFrame(rana ? POSE.OVERHEAD : POSE.WAIST_LOCK);
+      tgt.setFrame(POSE.HURT).setDepth(depth + 6);
+      await this.wait(170);
+      const farX = onScreen(lockX - dir * H * 1.15);
+      if (rana) {
+        // Up onto his shoulders, then over backwards, taking him along
+        atk.setFrame(POSE.UPSIDE_DOWN);
+        await this.tween({ targets: atk, x: target.homeX, y: floorY - T * 0.62, duration: 210, ease: 'Quad.easeOut' });
+        await this.wait(90);
+        this.tweens.add({ targets: atk, x: lockX, y: floorY, duration: 230, ease: 'Quad.easeIn' });
+      } else {
+        atk.setFrame(POSE.OVERHEAD);
+      }
+      await this.carry(
+        target,
+        tgt,
+        { from: standing, to: new V(farX, floorY - T * 0.1), arc: H * 0.75 },
+        { from: 0, to: -dir * 450 },
+        quality === 'perfect' ? 520 : 430,
+        'Sine.easeIn'
+      );
+      face(tgt, dir);
+      tgt.setFrame(POSE.FLAT).setAngle(0).setPosition(farX, floorY);
+      atk.setAngle(0).setFrame(rana ? POSE.EXHAUSTED : POSE.TAUNT).setPosition(lockX, floorY);
+      face(atk, -dir);
+      impact(farX, true);
+      await this.wait(220);
+      face(atk, dir);
+      await recover();
+      face(tgt, -dir);
       return;
     }
 
@@ -2804,7 +3205,7 @@ export class BattleScene extends Phaser.Scene {
       }
     } else if (hold === 'rope_break') {
       this.breakAtTheRopes(target);
-    } else if (move.submission && quality !== 'miss' && !this.match.isBattleRoyal) {
+    } else if (move.submission && quality !== 'miss' && !this.match.isGauntlet) {
       this.logText += ` ${target.name} won't tap!`;
     }
 
@@ -2819,7 +3220,7 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
 
-    const inRoyal = Boolean(this.match.isBattleRoyal);
+    const inGauntlet = Boolean(this.match.isGauntlet);
     const downed = activePlayers.find((p) => p.down);
     const climber = activePlayers.find((p) => p.climbing);
     if (rival.climbing) {
@@ -2828,7 +3229,7 @@ export class BattleScene extends Phaser.Scene {
     }
     if (climber && this.pullDownClimber(rival, climber)) return;
     if (downed && Math.random() < 0.9) {
-      if (inRoyal) this.executeThrowOut(rival, downed);
+      if (inGauntlet) this.executeThrowOut(rival, downed);
       else if (this.match.isSteelCage && Math.random() < 0.3) this.executeClimb(rival);
       else this.executeRivalPin(rival, downed);
       return;
@@ -2848,7 +3249,7 @@ export class BattleScene extends Phaser.Scene {
       this.executeRivalCheat(rival, worn ?? activePlayers[Math.floor(Math.random() * activePlayers.length)]);
       return;
     }
-    if (worn && inRoyal && Math.random() < 0.18) {
+    if (worn && inGauntlet && Math.random() < 0.18) {
       this.executeThrowOut(rival, worn);
       return;
     }
@@ -2857,17 +3258,17 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
 
-    // If a player unit is low on HP/stamina in a non-Battle-Royal match, rival may go for a pin
+    // If a player unit is low on HP/stamina in a non-Gauntlet match, rival may go for a pin
     // giving active teammates a chance to rush in for a PIN SAVE!
     const vulnerableTarget = activePlayers.find((p) => !p.down && p.hp / p.maxHp <= 0.35);
-    if (!this.match.isBattleRoyal && vulnerableTarget && this.totalTurns >= 2 && rival.sta >= 10 && Math.random() < 0.25) {
+    if (!this.match.isGauntlet && vulnerableTarget && this.totalTurns >= 2 && rival.sta >= 10 && Math.random() < Math.min(0.45, 0.22 + gameState.data.wins * 0.02)) {
       this.executeRivalPin(rival, vulnerableTarget);
       return;
     }
 
     const standing = activePlayers.filter((p) => !p.down);
     const targets = standing.length > 0 ? standing : activePlayers;
-    if (worn && !inRoyal && rival.sta >= 18 && Math.random() < 0.18) {
+    if (worn && !inGauntlet && rival.sta >= 18 && Math.random() < 0.18) {
       const holdMove: MoveDef = {
         id: 'rival_hold',
         name: rival.signatureIsHold ? rival.signatureName ?? 'Camel Clutch' : 'Camel Clutch',
@@ -2885,39 +3286,65 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
 
-    const target = targets[Math.floor(Math.random() * targets.length)];
-    const avgLv = gameState.getAverageLevel();
-    const sigChance = avgLv <= 2 ? 0.34 : 0.48;
-    // Never open with a heavy signature slam before the player has even taken their first turn
-    const useSig = this.totalTurns > 0 && rival.sta >= 24 && Math.random() < sigChance;
-    const rivalMove: MoveDef = useSig
-      ? {
-          id: 'rival_sig',
-          name: rival.signatureName ?? 'Heavy Slam',
-          kind: 'grapple',
-          staminaCost: 24,
-          power: avgLv <= 2 ? 1.35 : 1.5,
-          description: '',
-          needsTiming: false,
-          suplexArc: !rival.signatureIsHold,
-          submission: rival.signatureIsHold,
-          crowdBonus: 0,
-        }
-      : {
-          id: 'rival_strike',
-          name: 'Heavy Clothesline',
-          kind: 'strike',
-          staminaCost: 0,
-          power: 1.0,
-          description: '',
-          needsTiming: false,
-          crowdBonus: 0,
-        };
+    const wins = gameState.data.wins;
+    const edge = rivalEdge(wins);
+    // The better the opposition, the more they gang up on whoever is hurting
+    const weakest = [...targets].sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0];
+    const target =
+      Math.random() < Math.min(0.75, 0.2 + wins * 0.05) ? weakest : targets[Math.floor(Math.random() * targets.length)];
+    const move = this.pickRivalMove(rival);
+    rival.sta = Math.max(0, rival.sta - move.staminaCost);
+    const roll = Math.random();
+    const quality: Quality = roll < edge.perfect ? 'perfect' : roll > 1 - edge.miss ? 'miss' : 'good';
+    this.time.delayedCall(360, () => this.performAttack(rival, target, move, quality));
+  }
 
-    if (useSig) rival.sta = Math.max(0, rival.sta - 24);
-    this.time.delayedCall(360, () => {
-      this.performAttack(rival, target, rivalMove, 'good');
-    });
+  /** Rivals wrestle with their own move list: strikes, throws, rope running, dives and a signature. */
+  private pickRivalMove(rival: CombatUnit): MoveDef {
+    const strike: MoveDef = rival.moves.find((m) => m.kind === 'strike' && !m.launch) ?? {
+      id: 'rival_strike',
+      name: 'Heavy Forearm',
+      kind: 'strike',
+      staminaCost: 0,
+      power: 1.0,
+      description: '',
+      needsTiming: false,
+      crowdBonus: 0,
+    };
+    // Nothing heavy before the player has had a turn
+    if (this.totalTurns === 0) return strike;
+    const avgLv = gameState.getAverageLevel();
+    const options: Array<[number, MoveDef]> = [[0.36, strike]];
+    const add = (weight: number, m: MoveDef | undefined, power: number) => {
+      if (m && rival.sta >= m.staminaCost) options.push([weight, { ...m, power }]);
+    };
+    if (this.hasRopes()) {
+      add(0.22, rival.moves.find((m) => m.launch === 'ropes'), 1.2);
+      add(rival.styles.includes('High Flyer') ? 0.26 : 0.12, rival.moves.find((m) => m.launch === 'top_rope'), 1.6);
+    }
+    add(0.24, rival.moves.find((m) => m.kind === 'grapple' && m.suplexArc), 1.25);
+    add(
+      avgLv <= 2 ? 0.14 : 0.24,
+      {
+        id: 'rival_sig',
+        name: rival.signatureName ?? 'Heavy Slam',
+        kind: 'grapple',
+        staminaCost: 24,
+        power: 1,
+        description: '',
+        needsTiming: true,
+        suplexArc: !rival.signatureIsHold,
+        submission: rival.signatureIsHold,
+        crowdBonus: 0,
+      },
+      avgLv <= 2 ? 1.4 : 1.6
+    );
+    let pick = Math.random() * options.reduce((sum, [w]) => sum + w, 0);
+    for (const [w, m] of options) {
+      pick -= w;
+      if (pick <= 0) return m;
+    }
+    return strike;
   }
 
   /** Heels bend the rules, and sometimes the referee sees it. */
@@ -3049,7 +3476,7 @@ export class BattleScene extends Phaser.Scene {
         totalMoves: Math.max(1, this.totalOffensiveMoves),
         crowdHype: this.crowdHype,
         remainingHpRatio: totalHpLeft / totalMaxHp,
-        eliminations: this.battleRoyalEliminations,
+        eliminations: this.gauntletEliminations,
         participatedIds,
         koPlayerIds,
         pinSavedIds: Array.from(this.pinSavedIds),
@@ -3087,8 +3514,8 @@ export class BattleScene extends Phaser.Scene {
         }
       }
 
-      this.logText = this.match.isBattleRoyal
-        ? `BATTLE ROYAL WINNER!! ALL 20 RIVALS ELIMINATED!!`
+      this.logText = this.match.isGauntlet
+        ? `GAUNTLET WINNER!! ALL 20 RIVALS ELIMINATED!!`
         : byDisqualification
         ? `YOU WIN BY DISQUALIFICATION!${this.match.titleTier ? ' TITLES DO NOT CHANGE HANDS ON A DQ!' : ''}`
         : this.match.titleTier
@@ -3103,8 +3530,8 @@ export class BattleScene extends Phaser.Scene {
         xpEarned: reward.xpEarned,
         levelUps: reward.levelUps,
         isChampionship: Boolean(this.match.isChampionship) && !byDisqualification,
-        isBattleRoyal: Boolean(this.match.isBattleRoyal),
-        eliminations: this.battleRoyalEliminations,
+        isGauntlet: Boolean(this.match.isGauntlet),
+        eliminations: this.gauntletEliminations,
         popSummary: reward.popSummary,
         postMatchMoment,
       });
@@ -3125,8 +3552,8 @@ export class BattleScene extends Phaser.Scene {
         xpEarned: 0,
         levelUps: [],
         isChampionship: false,
-        isBattleRoyal: Boolean(this.match.isBattleRoyal),
-        eliminations: this.battleRoyalEliminations,
+        isGauntlet: Boolean(this.match.isGauntlet),
+        eliminations: this.gauntletEliminations,
         defeatStakes,
       });
       return true;
@@ -3241,8 +3668,8 @@ export class BattleScene extends Phaser.Scene {
       rivals: this.rivals,
       crowdHype: this.crowdHype,
       logText: this.logText,
-      battleRoyalEliminations: this.battleRoyalEliminations,
-      battleRoyalTotal: this.match.isBattleRoyal ? this.rivals.length : 0,
+      gauntletEliminations: this.gauntletEliminations,
+      gauntletTotal: this.match.isGauntlet ? this.rivals.length : 0,
       areaMechanicStatus,
       groceryPropsLeft: this.match.areaMatchType === 'supermarket_brawl' ? this.groceryPropsLeft : undefined,
       bankTurnsLeft: this.match.areaMatchType === 'vault_heist' ? this.bankTurnsLeft : undefined,

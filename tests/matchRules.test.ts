@@ -3,6 +3,7 @@ import { ALL_WRESTLER_LIST, buildEliminationMatch, shuffleWrestlerTemplate } fro
 import { createDefaultSave, gameState } from '../src/systems/gameState';
 import {
   climbChance,
+  crashChance,
   describeWinCondition,
   getFinishRule,
   getMatchWinner,
@@ -10,7 +11,9 @@ import {
   pinChance,
   pullDownChance,
   rivalCheatChance,
+  rivalEdge,
   ropeBreakChance,
+  softenHit,
   tapOutChance,
   throwOutChance,
 } from '../src/systems/matchRules';
@@ -44,7 +47,7 @@ describe('how a match is won', () => {
   it('describes the win condition of every kind of match', () => {
     expect(describeWinCondition({})).toMatch(/first pin or tap-out/i);
     expect(describeWinCondition({ isElimination: true })).toMatch(/every rival/i);
-    expect(describeWinCondition({ isBattleRoyal: true })).toMatch(/over the top rope/i);
+    expect(describeWinCondition({ isGauntlet: true })).toMatch(/over the top rope/i);
     expect(describeWinCondition({ isSteelCage: true })).toMatch(/escape/i);
   });
 });
@@ -128,5 +131,61 @@ describe('roster and bookings', () => {
     expect(gameState.data.titles.singles).toBeTruthy();
     gameState.applyMatchDefeat(defense);
     expect(gameState.data.titles.singles).toBeFalsy();
+  });
+});
+
+describe('difficulty', () => {
+  it('starts gentle and gets tougher with every win, up to a limit', () => {
+    const first = rivalEdge(0);
+    const mid = rivalEdge(5);
+    const late = rivalEdge(50);
+    expect(first.damage).toBeLessThan(1);
+    expect(first.hp).toBe(1);
+    expect(mid.damage).toBeGreaterThan(first.damage);
+    expect(mid.hp).toBeGreaterThan(first.hp);
+    expect(mid.perfect).toBeGreaterThan(first.perfect);
+    expect(late.damage).toBeLessThanOrEqual(1.35);
+    expect(late.hp).toBeLessThanOrEqual(1.35);
+    expect(late.perfect + late.miss).toBeLessThan(1);
+  });
+
+  it('never lets one move flatten a healthy wrestler, but bigger hits still hurt more', () => {
+    expect(softenHit(15, 100)).toBe(15);
+    expect(softenHit(400, 100)).toBeLessThanOrEqual(40);
+    expect(softenHit(200, 100)).toBeGreaterThanOrEqual(softenHit(100, 100));
+    expect(softenHit(100, 100)).toBeGreaterThan(softenHit(50, 100));
+  });
+});
+
+describe('running the ropes and flying', () => {
+  const fresh = { hpRatio: 1, staRatio: 1, down: false };
+  const tired = { hpRatio: 0.4, staRatio: 0.1, down: false };
+
+  it('is riskier from the top rope, and against a fresh man', () => {
+    expect(crashChance('top_rope', fresh, 'good')).toBeGreaterThan(crashChance('ropes', fresh, 'good'));
+    expect(crashChance('top_rope', fresh, 'good')).toBeGreaterThan(crashChance('top_rope', tired, 'good'));
+  });
+
+  it('rewards good timing and never misses a man who is down', () => {
+    expect(crashChance('top_rope', fresh, 'perfect')).toBeLessThan(crashChance('top_rope', fresh, 'good'));
+    expect(crashChance('top_rope', fresh, 'miss')).toBeGreaterThan(crashChance('top_rope', fresh, 'good'));
+    expect(crashChance('top_rope', { hpRatio: 0, staRatio: 0.5, down: true }, 'miss')).toBe(0);
+  });
+
+  it('gives every wrestler one running move and one flying move', () => {
+    for (const w of ALL_WRESTLER_LIST) {
+      expect(w.moves.filter((m) => m.launch === 'ropes'), w.name).toHaveLength(1);
+      expect(w.moves.filter((m) => m.launch === 'top_rope'), w.name).toHaveLength(1);
+      expect(w.moves.find((m) => m.kind === 'strike')?.launch, w.name).toBeUndefined();
+    }
+    const reshuffled = shuffleWrestlerTemplate(ALL_WRESTLER_LIST[20].id);
+    expect(reshuffled.moves.filter((m) => m.launch)).toHaveLength(2);
+  });
+
+  it('spreads the flying and running moves around the roster', () => {
+    const names = (launch: string) =>
+      new Set(ALL_WRESTLER_LIST.flatMap((w) => w.moves.filter((m) => m.launch === launch).map((m) => m.name)));
+    expect(names('ropes').size).toBeGreaterThanOrEqual(5);
+    expect(names('top_rope').size).toBeGreaterThanOrEqual(5);
   });
 });

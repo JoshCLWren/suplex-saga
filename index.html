@@ -267,6 +267,10 @@
       font-weight: 700;
     }
 
+    .hud-name { color: var(--gold); font-weight: 700; }
+    .style-hint { font-size: 12px; font-weight: 700; }
+    .cmd-note { color: #a9bce8; font-size: 13px; text-align: center; margin-top: 8px; }
+
     .hud-gold {
       color: var(--gold);
       font-weight: 700;
@@ -330,6 +334,9 @@
 
     .news-ticker {
       align-self: flex-start;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       padding: 4px 10px;
       font-size: 12px;
       color: #d4e4ff;
@@ -1417,6 +1424,7 @@
       .hud-top-bar {
         gap: 6px;
       }
+      .hud-extra { display: none; }
       .hud-pill {
         padding: 5px 10px;
         font-size: 13px;
@@ -1460,27 +1468,22 @@
         width: 72px;
         height: 88px;
       }
-      .hud-actions {
-        width: 100%;
-        justify-content: flex-end;
-      }
-      .hud-actions > .btn-retro {
-        flex: 1 1 auto;
-      }
-      .hud-actions > #btn-toggle-mute {
-        flex: 0 0 46px;
-      }
-      .interact-bar {
-        flex-direction: column;
-        align-items: stretch;
-        text-align: center;
-      }
+      /* One row: cash and rank, then the three buttons */
+      .hud-top-bar { flex-wrap: nowrap; }
+      .hud-pill { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; overflow: hidden; justify-content: space-around; gap: 6px; padding: 5px 8px; }
+      .hud-pill .hud-name, .hud-pill .hud-stat-label:not(.pop-label) { display: none; }
+      .hud-actions { flex-wrap: nowrap; gap: 4px; }
+      .hud-actions > .btn-retro { padding: 6px 8px; font-size: 12px; }
+      .room-pill { padding: 6px 9px; }
     }
 
     @media (max-height: 460px) {
       #ui-root {
         padding: 4px 8px;
       }
+      .ow-top-stack { gap: 3px; }
+      .hud-extra { display: none; }
+      .news-ticker { padding: 1px 8px; }
       .hud-pill {
         min-height: 36px;
         padding: 4px 8px;

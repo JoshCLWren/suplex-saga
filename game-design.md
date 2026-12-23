@@ -76,9 +76,12 @@ Draw varied bookings as the stable grows. Preview opponents, sides, fees, stipul
 - **Zero health is not a loss.** The wrestler goes down and must still be pinned, made to tap or thrown out. He rarely kicks out. If nobody finishes him in two enemy turns, he gets up with a little health.
 - **Submissions win matches.** Any hold can make a worn-down wrestler tap, on either side. Everyone knows at least one basic hold.
 - **One fall wins a team match.** Elimination is its own booking, labeled before the bell.
-- **Battle royal eliminations are over the top rope only.** Rivals can throw the player out too.
+- **Gauntlet eliminations are over the top rope only.** Rivals can throw the player out too.
 - **Dirty Heels cheat and can be caught.** A caught cheater is disqualified, or removed if it is an elimination match. Clean rivals never cheat.
 - **A cage match is won by pin, tap-out or escape.** Escaping takes two climbs, and the other wrestler can pull the climber down.
+- **Every wrestler can run the ropes and dive off the top.** Running moves are fast and cheap; dives hit hardest. A fresh rival can dodge, which hurts the attacker. A man who is down cannot dodge.
+- **No single hit takes more than about a third of a wrestler's health** (proposal). The style chart is unchanged, but its biggest multipliers are capped here so a match lasts several exchanges.
+- **Rivals get tougher as the player wins** (proposal): more health and damage up to a limit, and better timing and choices.
 - **Rope breaks can save a pinned or trapped wrestler,** more often with stamina left. None in hardcore, cage or area matches, which also have no disqualifications.
 - **No countouts yet.** Fighting outside the ring would be its own project.
 
@@ -88,7 +91,7 @@ Draw varied bookings as the stable grows. Preview opponents, sides, fees, stipul
 |---|---|
 | Singles, teams, trios, handicap | Fixed sides, including unequal numbers. First fall wins. Reward established pairs with earned team moves. |
 | Survivor-style elimination | Each fall removes a competitor. Keep remaining sides visible until one side is out. |
-| Battle Royal | Random event with 20 random wrestlers entering one at a time. Replace Pin with Throw Out the Ring, the only way to eliminate anyone. Last remaining wrestler wins. |
+| Gauntlet | Random event with 20 random wrestlers entering one at a time. Replace Pin with Throw Out the Ring, the only way to eliminate anyone. Last remaining wrestler wins. |
 | Steel cage | Win by pin, tap-out or escape. Cage-specific attacks can draw blood and injure attacker or opponent. |
 | Hardcore | Allow weapons under the posted rules. Other cards expose illegal use to disqualification. |
 

@@ -5,7 +5,7 @@ A single-player, 16-bit pro-wrestling JRPG for the browser. Draft one of 64 wres
 ## Features
 
 - **Stable building:** recruit with cash, items, a good fight or a promise. Break a promise and that wrestler can turn on you.
-- **Turn-based matches:** singles, tag, trios, handicap, steel cage, hardcore and a 20-wrestler Battle Royal, with timed signature holds, pin saves and team moves.
+- **Turn-based matches:** singles, tag, trios, handicap, steel cage, hardcore and a 20-man Gauntlet, with timed signature holds, pin saves and team moves.
 - **Twelve wrestling styles** with strengths, weaknesses and immunities.
 - **A living city:** a dojo, arena, streets, jail, bank and grocery store, where rival stables roam and fight each other.
 - **Training:** heavy bag, squat rack and ring drills, with stablemates as spotters.

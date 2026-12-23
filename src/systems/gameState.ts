@@ -2,7 +2,7 @@ import { deleteState, loadState, registerAutoSave, saveState } from '@pillowfort
 import {
   ALL_WRESTLER_LIST,
   buildAreaMatch,
-  buildBattleRoyalMatch,
+  buildGauntletMatch,
   buildDoubleCrossMatch,
   buildEliminationMatch,
   buildHandicapMatch,
@@ -1423,14 +1423,14 @@ class GameStateManager {
     return hydrated;
   }
 
-  createBattleRoyal(): MatchDef {
+  createGauntlet(): MatchDef {
     const excluded = new Set<string>([
       ...this.data.rosterIds,
       ...Object.values(this.data.wrestlers)
         .filter((w) => w.criminalRecord?.inJail)
         .map((w) => w.id),
     ]);
-    return buildBattleRoyalMatch(this.getAverageLevel(), excluded);
+    return buildGauntletMatch(this.getAverageLevel(), excluded);
   }
 
   createDoubleCrossMatch(turncoatId: string): MatchDef | null {
@@ -2672,7 +2672,7 @@ class GameStateManager {
     this.data.wins += 1;
     this.data.totalWorldMatches = (this.data.totalWorldMatches ?? 0) + 1;
 
-    const bonusElimCash = match.isBattleRoyal ? (metrics.eliminations ?? 0) * 15 : 0;
+    const bonusElimCash = match.isGauntlet ? (metrics.eliminations ?? 0) * 15 : 0;
     const beltsHeld = (['singles', 'tag', 'trios'] as TitleTier[]).filter((t) => this.data.titles[t]).length;
     const championBonusCash =
       beltsHeld > 0 ? Math.round(match.rewardCash * (0.4 + (beltsHeld - 1) * 0.15)) : 0;
@@ -2702,7 +2702,7 @@ class GameStateManager {
     }
 
     this.data.cash += cashEarned;
-    this.data.playerRankPoints += match.isChampionship ? 120 : match.isBattleRoyal ? 140 : 65;
+    this.data.playerRankPoints += match.isChampionship ? 120 : match.isGauntlet ? 140 : 65;
 
     if (!this.data.completedMatches.includes(match.id)) {
       this.data.completedMatches.push(match.id);
@@ -2765,13 +2765,13 @@ class GameStateManager {
       this.pushNews(`${this.data.stableName} WON THE ${match.titleTier.toUpperCase()} CHAMPIONSHIP!`);
     }
 
-    if (match.isBattleRoyal) {
+    if (match.isGauntlet) {
       this.data.battleRoyalAvailable = false;
       this.data.titleShots.singles = true;
-      this.pushNews(`${this.data.stableName} WON THE 20-WRESTLER BATTLE ROYAL! Free Title Shot earned!`);
+      this.pushNews(`${this.data.stableName} WON THE 20-MAN GAUNTLET! Free Title Shot earned!`);
     } else if (!this.data.battleRoyalAvailable && Math.random() < 0.28) {
       this.data.battleRoyalAvailable = true;
-      this.pushNews(`SPECIAL EVENT! A 20-Wrestler Battle Royal just opened at the Ring!`);
+      this.pushNews(`SPECIAL EVENT! A 20-Man Gauntlet just opened at the Ring!`);
     }
 
     const riotFreedIds: string[] = [];
@@ -2978,7 +2978,7 @@ class GameStateManager {
       this.data.cash > 0 ? Math.min(this.data.cash, Math.max(25, Math.round(this.data.cash * 0.25))) : 0;
     this.data.cash = Math.max(0, this.data.cash - cashLost);
 
-    if (match.isBattleRoyal) {
+    if (match.isGauntlet) {
       this.data.battleRoyalAvailable = false;
     }
 
@@ -3121,37 +3121,35 @@ class GameStateManager {
 
   getNextObjectiveText(): string {
     if (this.data.inJail) {
-      return `LOCKED UP IN COUNTY JAIL! Pay Bail at the Warden Desk OR trigger a JAILBREAK RIOT to bust out free!`;
+      return 'Pay bail or start a riot to get out';
     }
     if (this.data.jailedRosterIds.length > 0) {
-      const lockedNames = this.data.jailedRosterIds
-        .map((id) => WRESTLER_TEMPLATES[id]?.name ?? 'Stablemate')
-        .join(', ');
-      return `STABLEMATE LOCKED UP (${lockedNames})! Visit County Jail to Pay Bail or trigger a JAILBREAK RIOT!`;
+      const locked = this.data.jailedRosterIds;
+      const first = (WRESTLER_TEMPLATES[locked[0]]?.name ?? 'Stablemate').split(' ')[0];
+      return `Get ${locked.length > 1 ? `${locked.length} stablemates` : first} out of JAIL`;
     }
     // Highlight urgent Revenge Pacts first so the player never forgets!
     for (let i = 1; i < this.data.rosterIds.length; i++) {
       const w = this.data.wrestlers[this.data.rosterIds[i]];
       if (w?.revengePact) {
-        const tpl = WRESTLER_TEMPLATES[w.id];
-        return `REVENGE PACT (${w.revengePact.matchesLeft} LEFT): Beat ${w.revengePact.targetStableName} for ${tpl?.name ?? 'ally'} or face BETRAYAL!`;
+        return `Beat ${w.revengePact.targetStableName} (${w.revengePact.matchesLeft} matches left)`;
       }
     }
     if (this.data.battleRoyalAvailable) {
-      return '★ SPECIAL EVENT: 20-WRESTLER BATTLE ROYAL OPEN AT THE RING! ★';
+      return '20-Man Gauntlet is open at the ring!';
     }
     const heldCount = (['singles', 'tag', 'trios'] as TitleTier[]).filter((t) => this.data.titles[t]).length;
     if (heldCount === 3) {
-      return 'TRIPLE CROWN CHAMPIONS! Defend your Singles, Tag & Trios Belts!';
+      return 'Defend your three belts';
     }
     const nextShot = (['singles', 'tag', 'trios'] as TitleTier[]).find((t) => this.data.titleShots[t]);
     if (nextShot) {
-      return `TITLE SHOT READY! Head to the Ring for your ${nextShot.toUpperCase()} CHAMPIONSHIP bout!`;
+      return `${nextShot.toUpperCase()} title shot ready: tap MATCHES`;
     }
     if (this.data.rosterIds.length < 2) {
-      return 'Confront roving wrestlers to fight or recruit them, and train at the Heavy Bag / Squat Rack!';
+      return 'Walk up to a wrestler, talk, recruit him';
     }
-    return `RANK ${this.getPlayerRank()} • POP ${this.data.popularity} — Build Popularity or Bribe Promoter for Title Shots!`;
+    return 'Win matches to earn a title shot';
   }
 
   getScore(): number {

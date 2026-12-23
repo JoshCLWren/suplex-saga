@@ -27,7 +27,7 @@ The page loads Phaser from a CDN, so running the game needs a network connection
 | `src/data/` | Roster, match builders, items, managers, style chart |
 | `src/systems/gameState.ts` | `gameState` singleton: save data, booking, rewards, jail, promises |
 | `src/systems/worldSimulation.ts` | NPCs, rival stables, betrayals, promise evaluation |
-| `src/systems/matchRules.ts` | How matches are won: falls, tap-outs, throw-outs, escapes, rope breaks, disqualification |
+| `src/systems/matchRules.ts` | How matches are won: falls, tap-outs, throw-outs, escapes, rope breaks, disqualification, difficulty |
 | `src/systems/relationships.ts` | Pair chemistry and team moves |
 | `src/systems/championships.ts` | Belt ownership and history |
 | `src/systems/paperDoll.ts` | Assembles each wrestler from painted layers; pose numbers and neck anchors |
@@ -56,6 +56,8 @@ The page loads Phaser from a CDN, so running the game needs a network connection
   `gameState.lastBookingError`. Handle `null`; never substitute a jailed or duplicate wrestler.
 - The battle command panel keeps one fixed height per screen size, because the ring art is fitted above
   it. If it grows or shrinks mid-match, the mat slides out from under the wrestlers.
+- The overworld map is fitted between the menus using their measured size (`ow-ui-layout`). Keep the
+  goal line to one short line: a taller menu shrinks the map.
 - Match sides are fixed at the bell. Do not add tag-ins or substitutions.
 - The code uses semicolons, single quotes and 2-space indents. Do not reformat files you are not
   otherwise changing; it buries the real diff in the next Pillowfort import.
