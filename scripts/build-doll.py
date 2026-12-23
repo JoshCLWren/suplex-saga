@@ -1,0 +1,251 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["numpy", "pillow", "scipy"]
+# ///
+"""Cut Gemini's painted sheets (assets/sprites/parts) into game-ready layers (assets/sprites/doll).
+
+Run from the repo root: uv run scripts/build-doll.py
+
+Output cells are 384px. Bodies are 8x3 (cells 0-7 from body_*.png, 8-15 from moves_*.png, 16-23 from
+poses2_*.png), each with a
+matching *_mask.png whose grey value names the region: 40 skin, 80 leg skin, 120 trunks, 160 boots, 200 tape.
+"""
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+from scipy import ndimage as nd
+
+SRC, OUT = Path('assets/sprites/parts'), Path('assets/sprites/doll')
+N, H = 768, 384
+ROW2_SHIFT = 11  # the head sheets' second row was painted 11px high
+
+SKIN, LEG, TRUNKS, BOOTS, TAPE = 40, 80, 120, 160, 200
+
+
+def load(name: str) -> np.ndarray:
+    return np.array(Image.open(SRC / f'{name}.png').convert('RGB')).astype(int)
+
+
+def cell(sheet: np.ndarray, i: int) -> np.ndarray:
+    return sheet[i // 4 * N : (i // 4 + 1) * N, i % 4 * N : (i % 4 + 1) * N]
+
+
+def head_cell(sheet: np.ndarray, i: int) -> np.ndarray:
+    c = cell(sheet, i)
+    return np.roll(c, ROW2_SHIFT, 0) if i > 3 else c
+
+
+def is_bg(c: np.ndarray) -> np.ndarray:
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    flat = (r > 170) & (b > 170) & (g < 110)
+    return flat | (nd.binary_dilation(flat, iterations=3) & (np.minimum(r, b) - g > 45) & (b > r * 0.55))
+
+
+def shrink(rgb: np.ndarray, alpha: np.ndarray) -> Image.Image:
+    a = alpha.astype(float)[..., None]
+    small = (rgb * a).reshape(H, 2, H, 2, 3).sum((1, 3))
+    weight = a.reshape(H, 2, H, 2, 1).sum((1, 3))
+    out = np.where(weight > 0, small / np.maximum(weight, 1), 0)
+    return Image.fromarray(np.dstack([out, weight * 63.75]).astype('uint8'))
+
+
+def warm_red(c: np.ndarray) -> np.ndarray:
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    return (r > 112) & (g < r * 0.40) & (b < r * 0.42)
+
+
+UPRIGHT = {0, 1, 2, 3, 4, 7, 8, 12, 13, 16, 19, 20, 21, 22}
+KNEEL, PIN, BRIDGE = 14, 15, 9
+SITPULL, BELLYPULL, SIT = 17, 18, 23
+
+
+def body_regions(c: np.ndarray, solid: np.ndarray, i: int) -> tuple[np.ndarray, tuple[int, int]]:
+    """Label every body pixel, and return the hip point used to hang a belt."""
+    yy, xx = np.mgrid[0:N, 0:N]
+    red = nd.binary_opening(warm_red(c) & solid, iterations=2)
+    # Poses where a boot touches the trunks need cutting apart before labelling.
+    boots_zone = np.zeros_like(red)
+    if i in UPRIGHT:
+        boots_zone = yy > 505
+    elif i == KNEEL:
+        boots_zone = (yy > 590) & ((xx < 300) | (xx > 455))
+    elif i == PIN:
+        boots_zone = xx < 285
+    elif i == BRIDGE:
+        boots_zone = (yy > 555) & (xx > 420)
+    elif i == SITPULL:
+        boots_zone = (yy > 555) | (xx > 420)
+    elif i == BELLYPULL:
+        boots_zone = xx < 330
+    elif i == SIT:
+        boots_zone = xx > 440
+    region = np.where(solid, SKIN, 0)
+    region[red & boots_zone] = BOOTS
+    lab, n = nd.label(nd.binary_closing(red & ~boots_zone, iterations=2))
+    idx = range(1, n + 1)
+    size = nd.sum(red, lab, idx)
+    centre = [np.array(v) for v in nd.center_of_mass(lab > 0, lab, idx)]
+    body_c = np.array(nd.center_of_mass(solid))
+    if i == KNEEL:
+        body_c = np.array([530, 330])
+    trunks = max(range(n), key=lambda k: size[k] / (60 + np.linalg.norm(centre[k] - body_c)))
+    for k in range(n):
+        here = (lab == k + 1) & red
+        if k == trunks or (i == KNEEL and 485 < centre[k][0] < 580 and centre[k][1] < 470 and not (centre[k][0] > 560 and centre[k][1] > 335)):
+            region[here] = TRUNKS
+        elif size[k] >= 2600:
+            region[here] = BOOTS
+        elif size[k] >= 220:
+            # The first "average" sheet was painted with knee pads; they follow the boots.
+            pad = (i == 5 and centre[k][1] < 330 and centre[k][0] > 300) or (i == 6 and centre[k][1] > 470)
+            region[here] = BOOTS if pad else TAPE
+    for code in (TRUNKS, BOOTS):  # scraps of shading belong to the large red part they touch
+        zone = nd.binary_dilation(region == code, iterations=7)
+        region[zone & warm_red(c) & (region == SKIN)] = code
+
+    skin = solid & (c[..., 0] > 150) & (c[..., 1] > c[..., 0] * 0.46) & (region == SKIN)
+    sl, sn = nd.label(nd.binary_erosion(skin, iterations=2))
+    by_trunks = nd.binary_dilation(region == TRUNKS, iterations=14)
+    by_boots = nd.binary_dilation(region == BOOTS, iterations=14)
+    for k in range(1, sn + 1):
+        patch = sl == k
+        area = patch.sum()
+        if not 60 < area < 24000:
+            continue
+        low = i in UPRIGHT and nd.center_of_mass(patch)[0] > 515
+        if i == BRIDGE and nd.center_of_mass(patch)[1] < 400:
+            continue
+        py, px = nd.center_of_mass(patch)
+        sole = py > 682 or (i == 10 and py < 100) or (i in (6, 11) and px > 610)
+        if sole:
+            continue
+        if low or ((patch & by_boots).any() and ((patch & by_trunks).any() or area < 9000)):
+            region[nd.binary_dilation(patch, iterations=5) & (region == SKIN)] = LEG
+    # Hands and wrists that rest near the legs in the seated and belly-down poses
+    hands = {SITPULL: (yy < 480) & (xx > 380), BELLYPULL: xx > 500, SIT: (xx < 200) | ((yy < 545) & (xx > 470) & (xx < 545))}.get(i)
+    if hands is not None:
+        region[hands & np.isin(region, (TRUNKS, BOOTS)) & red] = TAPE
+        region[hands & (region == LEG)] = SKIN
+    hip = centre[trunks]
+    return region, (round(float(hip[1]) / 2), round(float(hip[0]) / 2))
+
+
+def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    with ProcessPoolExecutor(5) as pool:
+        jobs = [pool.submit(heads), pool.submit(referee), pool.submit(weapons)]
+        jobs += [pool.submit(body, b) for b in ('lean', 'average', 'heavyweight', 'giant')]
+        for job in jobs:
+            job.result()
+
+
+def body(build: str) -> None:
+    sheets = [load(f'{kind}_{build}') for kind in ('body', 'moves', 'poses2')]
+    art, mask = Image.new('RGBA', (8 * H, 3 * H)), Image.new('L', (8 * H, 3 * H))
+    hips = []
+    for i in range(24):
+        c = cell(sheets[i // 8], i % 8)
+        solid = nd.binary_opening(~is_bg(c))
+        region, hip = body_regions(c, solid, i)
+        hips.append(hip)
+        at = (i % 8 * H, i // 8 * H)
+        art.paste(shrink(c, solid), at)
+        mask.paste(Image.fromarray(region.astype('uint8')[::2, ::2]), at)
+    art.save(OUT / f'body_{build}.webp', quality=92, method=6)
+    mask.save(OUT / f'body_{build}_mask.png', optimize=True)
+    print(build, 'hips', hips)
+
+
+def referee() -> None:
+    sheet = load('referee')
+    strip = Image.new('RGBA', (8 * H, H))
+    for i in range(8):
+        c = cell(sheet, i)
+        strip.paste(shrink(c, nd.binary_opening(~is_bg(c))), (i * H, 0))
+    strip.save(OUT / 'referee.webp', quality=92, method=6)
+
+
+def weapons() -> None:
+    """Every weapon spans x 16-368 of its cell with the grip on the left, so one pivot suits them all."""
+    sheet = load('weapons')
+    strip = Image.new('RGBA', (8 * H, H))
+    for i in range(8):
+        c = cell(sheet, i)
+        art = shrink(c, nd.binary_opening(~is_bg(c)))
+        art = art.crop(art.getbbox())
+        art = art.resize((352, round(art.height * 352 / art.width)), Image.Resampling.LANCZOS)
+        strip.paste(art, (i * H + 16, (H - art.height) // 2))
+    strip.save(OUT / 'weapons.webp', quality=92, method=6)
+
+
+def heads() -> None:
+    hair_a, hair_b, beard, faces = (load(n) for n in ('hair_a', 'hair_b', 'facial_hair', 'faces'))
+    scalp = np.median([head_cell(beard, i) for i in range(7)], 0)
+    chin = np.median([head_cell(hair_a, i) for i in (0, 2, 3, 4, 6, 7)] + [head_cell(hair_b, i) for i in (0, 2, 5, 6, 7)], 0)
+    base = np.where(np.arange(N)[:, None, None] < 390, scalp, chin)
+
+    strip = Image.new('RGBA', (8 * H, H))
+    brows = Image.new('L', (8 * H, H))
+    yy, xx = np.mgrid[0:N, 0:N]
+    for i in range(8):
+        c = head_cell(faces, i)
+        solid = nd.binary_opening(~is_bg(c))
+        solid &= (yy < 596) | (((xx - 385) / 78) ** 2 + ((yy - 596) / 42) ** 2 < 1)
+        solid &= (yy < 500) | (xx > 292 + (yy - 500) * 0.12) & (xx < 545 - (yy - 500) * 0.6)  # no shoulder stubs
+        strip.paste(shrink(c, solid), (i * H, 0))
+        dark = solid & (c.sum(2) < 300) & (yy > 318) & (yy < 366) & (xx > 330)
+        dark = nd.binary_opening(dark, iterations=2)
+        brows.paste(Image.fromarray((dark * 255).astype('uint8')[::2, ::2]), (i * H, 0))
+    strip.save(OUT / 'faces.webp', quality=92, method=6)
+    brows.save(OUT / 'faces_brows.png', optimize=True)
+
+    def overlay(sheet: np.ndarray, i: int, kind: str) -> Image.Image:
+        c = head_cell(sheet, i)
+        bg = is_bg(c)
+        diff = (np.abs(c - base).sum(2) > 70) & ~bg
+        if kind != 'gear':
+            diff &= c[..., 0] < 185
+        if kind == 'hair':  # the jaw line differs a little in every cell; it is never hair
+            diff &= ~((yy > 500) & (xx > 285) & (xx < 495))
+        if kind == 'beard':
+            diff &= (yy < 610) & (xx > 275)
+            if i not in (1, 4):
+                diff &= (yy < 566) & ~((yy > 500) & (xx < 390) & (i != 6))
+            if i == 5:
+                diff &= yy > 470
+        core = nd.binary_opening(diff, iterations=3)
+        keep = nd.binary_propagation(core, mask=diff & nd.binary_dilation(core, iterations=9))
+        lab, n = nd.label(nd.binary_dilation(keep, iterations=3))
+        sizes = nd.sum(keep, lab, range(1, n + 1))
+        floor = max(sizes) * (0.5 if kind == 'gear' else 0.04)
+        keep &= np.isin(lab, [k + 1 for k in range(n) if sizes[k] >= floor])
+        padded = np.pad(keep, 12)
+        keep = nd.binary_closing(padded, iterations=7 if kind != 'beard' else 2)[12:-12, 12:-12] & ~bg
+        if kind == 'gear' and i != 3:  # everything except the mask is solid
+            keep = nd.binary_fill_holes(keep)
+        return shrink(c, keep)
+
+    def stubble() -> Image.Image:
+        c = head_cell(beard, 3)
+        dark = np.clip((base - c).sum(2) / 200, 0, 1) * ((yy > 440) & (yy < 575) & (xx > 290) & (xx < 535))
+        dark[is_bg(c)] = 0
+        small = dark.reshape(H, 2, H, 2).mean((1, 3))
+        rgb = np.full((H, H, 3), (92, 56, 34))
+        return Image.fromarray(np.dstack([rgb, small * 230]).astype('uint8'))
+
+    sheets = {
+        'hair': [overlay(hair_a, i, 'hair') for i in range(8)] + [overlay(hair_b, i, 'hair') for i in range(3)],
+        'gear': [overlay(hair_b, i, 'gear') for i in range(3, 8)] + [overlay(beard, 7, 'gear')],
+        'beards': [stubble() if i == 3 else overlay(beard, i, 'beard') for i in range(7)],
+    }
+    for name, cells in sheets.items():
+        sheet = Image.new('RGBA', (len(cells) * H, H))
+        for k, art in enumerate(cells):
+            sheet.paste(art, (k * H, 0))
+        sheet.save(OUT / f'{name}.webp', quality=92, method=6)
+
+
+if __name__ == '__main__':
+    main()

@@ -405,12 +405,110 @@ export function imprisonWrestler(
   return sentence;
 }
 
+function pushWorldNews(data: SaveData, msg: string): void {
+  data.recentNews = [msg, ...(data.recentNews ?? [])].slice(0, 6);
+}
+
+export function resolveJailEscapePromises(
+  data: SaveData,
+  targetId: string,
+  outcome: 'fulfilled' | 'voided',
+  reasonNote?: string
+): string[] {
+  const leadId = data.rosterIds[0];
+  const targetName = WRESTLER_TEMPLATES[targetId]?.name ?? targetId;
+  const logs: string[] = [];
+
+  for (let i = 1; i < data.rosterIds.length; i++) {
+    const wid = data.rosterIds[i];
+    const w = data.wrestlers[wid];
+    const tpl = WRESTLER_TEMPLATES[wid];
+    if (!w || !tpl || !Array.isArray(w.promises) || w.promises.length === 0) continue;
+
+    const remaining: WrestlerPromise[] = [];
+    for (const p of w.promises) {
+      if (p.type === 'jail_escape' && p.targetWrestlerId === targetId) {
+        if (outcome === 'fulfilled') {
+          w.loyalty = Math.min(100, w.loyalty + 24);
+          recordPromiseKept(data, leadId, wid, `Freed ${targetName} from jail (${reasonNote ?? 'bail'})`);
+          const msg = `PROMISE FULFILLED! ${tpl.name}: "${p.criteriaText}" (${reasonNote ?? 'Bail paid'}! +24 Loyalty, +22 Affinity)`;
+          logs.push(msg);
+          pushWorldNews(data, msg);
+        } else {
+          const msg = `PROMISE VOIDED: ${tpl.name}'s jailbreak promise for ${targetName} was voided (${reasonNote ?? 'released from jail'}) — no penalty.`;
+          logs.push(msg);
+          pushWorldNews(data, msg);
+        }
+      } else {
+        remaining.push(p);
+      }
+    }
+    w.promises = remaining;
+  }
+
+  return logs;
+}
+
+export function resolveProtectTeammatePromises(
+  data: SaveData,
+  departedId: string,
+  outcome: 'broken' | 'voided',
+  reasonNote?: string
+): { logs: string[]; triggeredBetrayerId: string | null; betrayalReason: string | null } {
+  const leadId = data.rosterIds[0];
+  const targetName = WRESTLER_TEMPLATES[departedId]?.name ?? departedId;
+  const logs: string[] = [];
+  let triggeredBetrayerId: string | null = null;
+  let betrayalReason: string | null = null;
+
+  for (let i = 1; i < data.rosterIds.length; i++) {
+    const wid = data.rosterIds[i];
+    if (wid === departedId) continue;
+    const w = data.wrestlers[wid];
+    const tpl = WRESTLER_TEMPLATES[wid];
+    if (!w || !tpl || !Array.isArray(w.promises) || w.promises.length === 0) continue;
+
+    const remaining: WrestlerPromise[] = [];
+    for (const p of w.promises) {
+      if (p.type === 'protect_teammate' && p.targetWrestlerId === departedId) {
+        if (outcome === 'broken') {
+          w.loyalty = Math.max(0, w.loyalty - 40);
+          recordPromiseBroken(data, leadId, wid, `Dismissed protected teammate ${targetName}`);
+          const msg = `PROMISE BROKEN! ${tpl.name} is furious: you dismissed ${targetName} (${reasonNote ?? 'released from stable'})!`;
+          logs.push(msg);
+          pushWorldNews(data, msg);
+          if (!triggeredBetrayerId) {
+            triggeredBetrayerId = wid;
+            betrayalReason = `You broke your promise to ${tpl.name} by dismissing ${targetName}!`;
+          }
+        } else {
+          const msg = `PROMISE VOIDED: ${tpl.name}'s protection promise for ${targetName} was voided (${reasonNote ?? 'left stable'}) — no penalty.`;
+          logs.push(msg);
+          pushWorldNews(data, msg);
+        }
+      } else {
+        remaining.push(p);
+      }
+    }
+    w.promises = remaining;
+  }
+
+  return { logs, triggeredBetrayerId, betrayalReason };
+}
+
 export function releaseWrestlerFromJail(
   data: SaveData,
   wrestlerId: string,
-  destinationRoom: OverworldRoomId = 'dojo'
+  destinationRoom: OverworldRoomId = 'dojo',
+  releaseCause: 'bail' | 'riot' | 'other' = 'other'
 ): void {
   const w = data.wrestlers[wrestlerId];
+  const wasJailed = Boolean(
+    w?.criminalRecord?.inJail ||
+      (data.jailedRosterIds ?? []).includes(wrestlerId) ||
+      (data.jailedWrestlerIds ?? []).includes(wrestlerId) ||
+      (data.rosterIds[0] === wrestlerId && data.inJail)
+  );
   if (w) {
     w.criminalRecord.inJail = false;
     w.criminalRecord.sentence = null;
@@ -422,6 +520,15 @@ export function releaseWrestlerFromJail(
   }
   data.jailedRosterIds = (data.jailedRosterIds ?? []).filter((id) => id !== wrestlerId);
   data.jailedWrestlerIds = (data.jailedWrestlerIds ?? []).filter((id) => id !== wrestlerId);
+
+  if (wasJailed) {
+    if (releaseCause === 'bail') {
+      resolveJailEscapePromises(data, wrestlerId, 'fulfilled', 'bail paid');
+    } else if (releaseCause === 'other') {
+      resolveJailEscapePromises(data, wrestlerId, 'voided', 'released without riot');
+    }
+    // When releaseCause === 'riot', leave jail_escape promises intact for evaluatePromisesAfterMatch!
+  }
 }
 
 /**
@@ -488,6 +595,9 @@ export function resolveBetrayalDefeat(
   // Remove defectors from player's roster WITHOUT deleting their persistent WrestlerState!
   data.rosterIds = data.rosterIds.filter((id) => !defectorIds.includes(id));
   data.jailedRosterIds = (data.jailedRosterIds ?? []).filter((id) => !defectorIds.includes(id));
+  for (const did of defectorIds) {
+    resolveProtectTeammatePromises(data, did, 'voided', 'defected from stable');
+  }
 
   // Form a brand new competing stable with generated name, color, and identity
   const existingNames = new Set<string>([
@@ -563,6 +673,7 @@ export function resolveBetrayalVictory(data: SaveData, turncoatId: string): stri
 
   data.rosterIds = data.rosterIds.filter((id) => id !== turncoatId);
   data.jailedRosterIds = (data.jailedRosterIds ?? []).filter((id) => id !== turncoatId);
+  resolveProtectTeammatePromises(data, turncoatId, 'voided', 'left after betrayal');
 
   const w = data.wrestlers[turncoatId];
   if (w) {
@@ -874,6 +985,7 @@ export interface PromiseMatchContext {
   participatedIds?: string[];
   koPlayerIds?: string[];
   pinSavedIds?: string[];
+  freedJailIds?: string[];
 }
 
 /**
@@ -888,10 +1000,17 @@ export function evaluatePromisesAfterMatch(
   match: MatchDef,
   won: boolean,
   ctx?: PromiseMatchContext
-): { fulfilledLogs: string[]; brokenLogs: string[]; triggeredBetrayerId: string | null; betrayalReason: string | null } {
+): {
+  fulfilledLogs: string[];
+  brokenLogs: string[];
+  voidedLogs: string[];
+  triggeredBetrayerId: string | null;
+  betrayalReason: string | null;
+} {
   const leadId = data.rosterIds[0];
   const fulfilledLogs: string[] = [];
   const brokenLogs: string[] = [];
+  const voidedLogs: string[] = [];
   let triggeredBetrayerId: string | null = null;
   let betrayalReason: string | null = null;
 
@@ -899,6 +1018,14 @@ export function evaluatePromisesAfterMatch(
   const participatedSet = new Set(ctx?.participatedIds ?? []);
   const koSet = new Set(ctx?.koPlayerIds ?? []);
   const savedSet = new Set(ctx?.pinSavedIds ?? []);
+  const freedJailSet = new Set(ctx?.freedJailIds ?? []);
+
+  const isTargetJailed = (id: string): boolean =>
+    Boolean(
+      data.wrestlers[id]?.criminalRecord?.inJail ||
+        (data.jailedRosterIds ?? []).includes(id) ||
+        (data.jailedWrestlerIds ?? []).includes(id)
+    );
 
   for (let i = 1; i < data.rosterIds.length; i++) {
     const wid = data.rosterIds[i];
@@ -926,6 +1053,8 @@ export function evaluatePromisesAfterMatch(
     const remaining: WrestlerPromise[] = [];
     for (const p of w.promises) {
       let fulfilled = false;
+      let voided = false;
+      let voidReason = '';
 
       if (won) {
         if (p.type === 'revenge') {
@@ -936,7 +1065,9 @@ export function evaluatePromisesAfterMatch(
         } else if (p.type === 'jail_escape') {
           fulfilled = Boolean(
             (match.isJailbreakRiot || match.isJailBreak) &&
-              (!p.targetWrestlerId || match.jailbreakTargetId === p.targetWrestlerId)
+              (!p.targetWrestlerId ||
+                match.jailbreakTargetId === p.targetWrestlerId ||
+                freedJailSet.has(p.targetWrestlerId))
           );
         } else if (p.type === 'win_match_type') {
           if (p.requiredMatchType === 'hardcore') fulfilled = Boolean(match.isHardcore);
@@ -958,11 +1089,23 @@ export function evaluatePromisesAfterMatch(
         }
       }
 
+      if (!fulfilled) {
+        if (p.type === 'jail_escape' && p.targetWrestlerId && !isTargetJailed(p.targetWrestlerId)) {
+          voided = true;
+          voidReason = `${p.targetWrestlerName ?? p.targetWrestlerId} is no longer in jail`;
+        } else if (p.type === 'protect_teammate' && p.targetWrestlerId && !data.rosterIds.includes(p.targetWrestlerId)) {
+          voided = true;
+          voidReason = `${p.targetWrestlerName ?? p.targetWrestlerId} is no longer in your stable`;
+        }
+      }
+
       if (fulfilled) {
         w.loyalty = Math.min(100, w.loyalty + 24);
         recordPromiseKept(data, leadId, wid, `Fulfilled ${p.type} promise for ${tpl.name}`);
         fulfilledLogs.push(`PROMISE FULFILLED! ${tpl.name}: "${p.criteriaText}" (+24 Loyalty, +22 Affinity)`);
         if (p.type === 'revenge') w.revengePact = null;
+      } else if (voided) {
+        voidedLogs.push(`PROMISE VOIDED: ${tpl.name}'s promise (${p.reason}) was voided (${voidReason}) — no penalty.`);
       } else {
         p.matchesLeft -= 1;
         if (p.type === 'revenge' && w.revengePact) {
@@ -985,5 +1128,35 @@ export function evaluatePromisesAfterMatch(
     w.promises = remaining;
   }
 
-  return { fulfilledLogs, brokenLogs, triggeredBetrayerId, betrayalReason };
+  return { fulfilledLogs, brokenLogs, voidedLogs, triggeredBetrayerId, betrayalReason };
+}
+
+export interface AmbushCandidate {
+  stableId: string;
+  stableName: string;
+  wrestlerId: string;
+}
+
+export function pickCompetingAmbushCandidate(
+  rivalStables: Array<{ id: string; name: string; memberIds: string[] }>,
+  matchRivalStableId: string | undefined,
+  inMatchIds: Set<string>,
+  isJailed: (id: string) => boolean
+): AmbushCandidate | null {
+  const others = rivalStables.filter((s) => s.id !== matchRivalStableId);
+  const poolStables = others.length > 0 ? others : rivalStables;
+  const candidates: AmbushCandidate[] = [];
+  const seen = new Set<string>();
+  for (const s of poolStables) {
+    for (const mid of s.memberIds) {
+      if (seen.has(mid)) continue;
+      if (!WRESTLER_TEMPLATES[mid]) continue;
+      if (isJailed(mid)) continue;
+      if (inMatchIds.has(mid)) continue;
+      seen.add(mid);
+      candidates.push({ stableId: s.id, stableName: s.name, wrestlerId: mid });
+    }
+  }
+  if (candidates.length === 0) return null;
+  return candidates[Math.floor(Math.random() * candidates.length)];
 }

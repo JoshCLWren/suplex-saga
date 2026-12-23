@@ -2,8 +2,9 @@ import { deleteState, loadState, registerAutoSave, saveState } from '@pillowfort
 import {
   ALL_WRESTLER_LIST,
   buildAreaMatch,
-  buildBattleRoyalMatch,
+  buildGauntletMatch,
   buildDoubleCrossMatch,
+  buildEliminationMatch,
   buildHandicapMatch,
   buildHardcoreMatch,
   buildJailbreakRiotMatch,
@@ -18,6 +19,7 @@ import {
   TEAM_COLOR_SCHEMES,
   TEAM_OUTFITS,
   WEAPON_CATALOG,
+  restoreWrestlerTemplate,
   WRESTLER_TEMPLATES,
 } from '../data/roster';
 import type {
@@ -38,6 +40,7 @@ import type {
   WrestlerPromise,
   WrestlerPromiseType,
   WrestlerState,
+  WrestlerTemplate,
 } from '../types';
 import {
   awardChampionship,
@@ -73,6 +76,7 @@ import {
   releaseWrestlerFromJail,
   resolveBetrayalDefeat,
   resolveBetrayalVictory,
+  resolveProtectTeammatePromises,
   simulateRivalStableMatch,
   tickAllJailSentences,
 } from './worldSimulation';
@@ -118,6 +122,7 @@ export function createDefaultSave(starterId = 'rocco', customStableName?: string
     schemaVersion: 4,
     draftCompleted: false,
     stableName,
+    hero: null,
     cash: 110,
     wins: 0,
     losses: 0,
@@ -302,6 +307,9 @@ class GameStateManager {
     const customAppearances: Record<string, WrestlerAppearance> =
       raw.customAppearances && typeof raw.customAppearances === 'object' ? raw.customAppearances : {};
 
+    const hero = raw.hero && raw.hero.id && Array.isArray(raw.hero.moves) ? raw.hero : null;
+    if (hero) restoreWrestlerTemplate(hero);
+
     // Restore any customized modular appearances onto WRESTLER_TEMPLATES
     for (const [wid, app] of Object.entries(customAppearances)) {
       if (WRESTLER_TEMPLATES[wid] && app) {
@@ -325,6 +333,7 @@ class GameStateManager {
       ...raw,
       schemaVersion: 4,
       draftCompleted: Boolean(raw.draftCompleted ?? true),
+      hero,
       cash: Number.isFinite(raw.cash) ? Math.max(0, raw.cash!) : def.cash,
       wins: Number.isFinite(raw.wins) ? Math.max(0, raw.wins!) : 0,
       losses: Number.isFinite(raw.losses) ? Math.max(0, raw.losses!) : 0,
@@ -435,6 +444,7 @@ class GameStateManager {
   async startDraftedGame(starterId: string, stableName: string): Promise<void> {
     this.data = createDefaultSave(starterId, stableName);
     this.data.draftCompleted = true;
+    this.data.hero = structuredClone(WRESTLER_TEMPLATES[starterId]);
     this.hasExistingSave = true;
     await deleteState(SAVE_KEY);
     await this.saveNow();
@@ -699,10 +709,78 @@ class GameStateManager {
 
   // --- Scouting & Recruitment (Preserves Authoritative Persistent Record!) ---
 
+  getActiveRevengePactBlockingTarget(targetId: string): {
+    requesterId: string;
+    requesterName: string;
+    targetName: string;
+    reason: string;
+  } | null {
+    for (let i = 1; i < this.data.rosterIds.length; i++) {
+      const wid = this.data.rosterIds[i];
+      const w = this.data.wrestlers[wid];
+      if (!w) continue;
+      const hasOpenRevenge =
+        w.revengePact?.targetWrestlerId === targetId ||
+        (w.promises ?? []).some((p) => p.type === 'revenge' && p.targetWrestlerId === targetId);
+      if (hasOpenRevenge) {
+        const requesterName = WRESTLER_TEMPLATES[wid]?.name ?? wid;
+        const targetName = WRESTLER_TEMPLATES[targetId]?.name ?? targetId;
+        return {
+          requesterId: wid,
+          requesterName,
+          targetName,
+          reason: `Cannot recruit ${targetName}: ${requesterName} has an open Revenge Pact against them!`,
+        };
+      }
+    }
+    return null;
+  }
+
+  getProtectTeammatePromisesForTarget(targetId: string): Array<{
+    requesterId: string;
+    requesterName: string;
+    targetName: string;
+  }> {
+    const out: Array<{ requesterId: string; requesterName: string; targetName: string }> = [];
+    const targetName = WRESTLER_TEMPLATES[targetId]?.name ?? targetId;
+    for (let i = 1; i < this.data.rosterIds.length; i++) {
+      const wid = this.data.rosterIds[i];
+      if (wid === targetId) continue;
+      const w = this.data.wrestlers[wid];
+      if (!w) continue;
+      if ((w.promises ?? []).some((p) => p.type === 'protect_teammate' && p.targetWrestlerId === targetId)) {
+        out.push({
+          requesterId: wid,
+          requesterName: WRESTLER_TEMPLATES[wid]?.name ?? wid,
+          targetName,
+        });
+      }
+    }
+    return out;
+  }
+
+  canTriggerPendingDoubleCross(): boolean {
+    const tcId = this.data.pendingDoubleCrossId;
+    if (!tcId) return false;
+    if (!WRESTLER_TEMPLATES[tcId] || !this.data.rosterIds.includes(tcId)) {
+      this.data.pendingDoubleCrossId = null;
+      this.data.pendingBetrayalReason = null;
+      return false;
+    }
+    const captainId = this.data.rosterIds[0];
+    if (this.data.inJail || (captainId && this.isWrestlerJailed(captainId))) return false;
+    if (this.isWrestlerJailed(tcId)) return false;
+    return true;
+  }
+
   canRecruit(id: string): { ok: boolean; reason?: string } {
     const tpl = WRESTLER_TEMPLATES[id];
     if (!tpl) return { ok: false, reason: 'Unknown wrestler' };
     if (this.data.rosterIds.includes(id)) return { ok: false, reason: 'Already in stable' };
+    const revengeBlock = this.getActiveRevengePactBlockingTarget(id);
+    if (revengeBlock) {
+      return { ok: false, reason: revengeBlock.reason };
+    }
     const limit = this.data.maxRosterSize || 4;
     if (this.data.rosterIds.length >= limit) return { ok: false, reason: `Stable full (${limit}/${limit})` };
     if (this.data.cash < tpl.recruitCost) {
@@ -713,7 +791,13 @@ class GameStateManager {
 
   recruitWrestler(id: string): boolean {
     const check = this.canRecruit(id);
-    if (!check.ok) return false;
+    if (!check.ok) {
+      if (check.reason) {
+        this.lastBookingError = check.reason;
+        this.pushNews(check.reason);
+      }
+      return false;
+    }
     const tpl = WRESTLER_TEMPLATES[id];
     return this.recruitWrestlerWithCondition(id, { costCash: tpl.recruitCost });
   }
@@ -731,6 +815,12 @@ class GameStateManager {
     const tpl = WRESTLER_TEMPLATES[id];
     if (!tpl) return false;
     if (this.data.rosterIds.includes(id)) return false;
+    const revengeBlock = this.getActiveRevengePactBlockingTarget(id);
+    if (revengeBlock) {
+      this.lastBookingError = revengeBlock.reason;
+      this.pushNews(revengeBlock.reason);
+      return false;
+    }
     if (this.data.rosterIds.length >= (this.data.maxRosterSize || 4)) return false;
 
     const costCash = opts.costCash ?? 0;
@@ -818,9 +908,14 @@ class GameStateManager {
     return true;
   }
 
-  dismissWrestler(id: string, reason = 'Released from stable'): boolean {
+  dismissWrestler(
+    id: string,
+    reason = 'Released from stable',
+    opts: { byPlayer?: boolean } = {}
+  ): boolean {
     const idx = this.data.rosterIds.indexOf(id);
     if (idx <= 0) return false; // Cannot dismiss player captain
+    const byPlayer = opts.byPlayer !== false;
     this.data.rosterIds.splice(idx, 1);
     this.data.jailedRosterIds = (this.data.jailedRosterIds ?? []).filter((x) => x !== id);
     if (this.data.selectedSpotterId === id) this.data.selectedSpotterId = null;
@@ -833,6 +928,19 @@ class GameStateManager {
     }
     syncLegacyTitleFlags(this.data);
     this.pushNews(`${WRESTLER_TEMPLATES[id]?.name ?? 'Wrestler'} left ${this.data.stableName} (${reason}).`);
+
+    // Resolve any protect_teammate promises targeting this departed wrestler
+    const protectRes = resolveProtectTeammatePromises(
+      this.data,
+      id,
+      byPlayer ? 'broken' : 'voided',
+      reason
+    );
+    if (protectRes.triggeredBetrayerId && !this.data.pendingDoubleCrossId) {
+      this.data.pendingDoubleCrossId = protectRes.triggeredBetrayerId;
+      this.data.pendingBetrayalReason = protectRes.betrayalReason;
+    }
+
     void this.saveNow();
     return true;
   }
@@ -1273,12 +1381,18 @@ class GameStateManager {
     const format: MatchFormat = tier === 'singles' ? '1v1' : tier === 'tag' ? 'tag' : 'trios';
     const requiredCount = tier === 'trios' ? 3 : tier === 'tag' ? 2 : 1;
 
-    const stable =
-      holder.stable ??
-      this.data.rivalStables.find((s) => this.getAvailableMembersForStable(s).length >= requiredCount) ??
-      this.data.rivalStables[0];
+    let stable = holder.stable;
     if (!stable) {
-      this.lastBookingError = `Booking declined: no rival stable available for ${tier.toUpperCase()} title bout!`;
+      const eligibleStables = this.data.rivalStables.filter(
+        (s) => this.getAvailableMembersForStable(s).length >= requiredCount
+      );
+      stable =
+        eligibleStables.length > 0
+          ? eligibleStables[Math.floor(Math.random() * eligibleStables.length)]
+          : undefined;
+    }
+    if (!stable) {
+      this.lastBookingError = `Booking declined: no rival stable has ${requiredCount} distinct eligible wrestler(s) for ${tier.toUpperCase()} title bout!`;
       return null;
     }
 
@@ -1286,7 +1400,8 @@ class GameStateManager {
     const rawOrdered =
       holder.holderIds.length > 0 && !holder.isPlayer
         ? [
-            ...holder.holderIds.filter((id) => !this.isWrestlerJailed(id)),
+            // A champion who has since left the stable does not wrestle for it
+            ...holder.holderIds.filter((id) => stable.memberIds.includes(id) && !this.isWrestlerJailed(id)),
             ...stable.memberIds.filter((id) => !holder.holderIds.includes(id) && !this.isWrestlerJailed(id)),
           ]
         : stable.memberIds.filter((id) => !this.isWrestlerJailed(id));
@@ -1317,20 +1432,39 @@ class GameStateManager {
     return hydrated;
   }
 
-  createBattleRoyal(): MatchDef {
+  createGauntlet(): MatchDef {
     const excluded = new Set<string>([
       ...this.data.rosterIds,
       ...Object.values(this.data.wrestlers)
         .filter((w) => w.criminalRecord?.inJail)
         .map((w) => w.id),
     ]);
-    return buildBattleRoyalMatch(this.getAverageLevel(), excluded);
+    return buildGauntletMatch(this.getAverageLevel(), excluded);
   }
 
-  createDoubleCrossMatch(turncoatId: string): MatchDef {
-    return this.hydrateMatchWithPersistentRivals(
+  createDoubleCrossMatch(turncoatId: string): MatchDef | null {
+    this.lastBookingError = null;
+    if (!turncoatId || !WRESTLER_TEMPLATES[turncoatId]) {
+      this.lastBookingError = 'Booking declined: turncoat wrestler not found!';
+      return null;
+    }
+    if (this.isWrestlerJailed(turncoatId)) {
+      const name = WRESTLER_TEMPLATES[turncoatId]?.name ?? turncoatId;
+      this.lastBookingError = `Booking declined: ${name} is currently in County Jail!`;
+      return null;
+    }
+    if (this.data.inJail || this.isWrestlerJailed(this.data.rosterIds[0])) {
+      this.lastBookingError = 'Booking declined: your captain is currently in County Jail!';
+      return null;
+    }
+    const hydrated = this.hydrateMatchWithPersistentRivals(
       buildDoubleCrossMatch(turncoatId, this.getAverageLevel())
     );
+    if (hydrated.rivals.length === 0) {
+      this.lastBookingError = 'Booking declined: no eligible rival available for Double-Cross match!';
+      return null;
+    }
+    return hydrated;
   }
 
   createSteelCageMatch(): MatchDef | null {
@@ -1371,6 +1505,31 @@ class GameStateManager {
     }
     const hydrated = this.hydrateMatchWithPersistentRivals(built);
     return hydrated.rivals.length > 0 ? hydrated : null;
+  }
+
+  createEliminationMatch(): MatchDef | null {
+    this.lastBookingError = null;
+    const rosterSize = this.getActiveRoster().length;
+    if (rosterSize < 2) {
+      this.lastBookingError = 'Booking declined: an elimination match needs 2 of your wrestlers!';
+      return null;
+    }
+    const eligibleStables = this.data.rivalStables.filter(
+      (s) => this.getAvailableMembersForStable(s).length >= 2
+    );
+    if (eligibleStables.length === 0) {
+      this.lastBookingError = 'Booking declined: no rival stable has 2 available wrestlers for an elimination match!';
+      return null;
+    }
+    const stable = eligibleStables[Math.floor(Math.random() * eligibleStables.length)];
+    const effectiveStable: RivalStable = { ...stable, memberIds: this.getAvailableMembersForStable(stable) };
+    const built = buildEliminationMatch(effectiveStable, this.getAverageLevel(), rosterSize);
+    if (!built) {
+      this.lastBookingError = 'Booking declined: not enough eligible elimination opponents!';
+      return null;
+    }
+    const hydrated = this.hydrateMatchWithPersistentRivals(built);
+    return hydrated.rivals.length === built.rivals.length ? hydrated : null;
   }
 
   createHandicapMatch(mode: 'handicap_1v2' | 'handicap_2v3'): MatchDef | null {
@@ -2121,9 +2280,15 @@ class GameStateManager {
     return { ok: true, cost };
   }
 
+  /** Officer Ironclad: a roster man in police blue. */
+  getCopTemplate(): WrestlerTemplate {
+    const tpl = ALL_WRESTLER_LIST[26] ?? ALL_WRESTLER_LIST[4];
+    return { ...tpl, accentColor: '#1d4ed8', appearance: { ...tpl.appearance, primaryColor: '#1d4ed8', secondaryColor: '#0f172a' } };
+  }
+
   createCopWrestlerMatch(): MatchDef {
     const avgLevel = this.getAverageLevel();
-    const copA = ALL_WRESTLER_LIST[26] ?? ALL_WRESTLER_LIST[4];
+    const copA = this.getCopTemplate();
     const copB = ALL_WRESTLER_LIST[27] ?? ALL_WRESTLER_LIST[5];
     const buildCop = (tpl: typeof copA, titleName: string, uid: string): import('../types').RivalUnitDef => ({
       id: uid,
@@ -2234,7 +2399,7 @@ class GameStateManager {
       const sentence = this.imprisonPlayer(`Caught robbing in ${roomId.toUpperCase()}`);
       const freeAllies = this.data.rosterIds
         .slice(1)
-        .filter((id) => !this.isWrestlerJailed(id));
+        .filter((id) => !this.isWrestlerJailed(id) && id !== this.data.pendingDoubleCrossId);
       let pinchedName = '';
       if (freeAllies.length > 0 && Math.random() < 0.55) {
         const pinchedId = freeAllies[Math.floor(Math.random() * freeAllies.length)];
@@ -2283,7 +2448,7 @@ class GameStateManager {
       return { ok: false, paid: 0, reason: `Needs $${bailDue}` };
     }
     this.data.cash = Math.max(0, this.data.cash - bailDue);
-    releaseWrestlerFromJail(this.data, this.data.rosterIds[0], 'dojo');
+    releaseWrestlerFromJail(this.data, this.data.rosterIds[0], 'dojo', 'bail');
     this.pushNews(`POSTED BAIL ($${bailDue})! Back on the streets!`);
     void this.saveNow();
     return { ok: true, paid: bailDue };
@@ -2296,12 +2461,12 @@ class GameStateManager {
     const cost = 50 + this.data.wantedLevel * 15;
     if (this.data.cash < cost) return { ok: false, reason: `Needs $${cost}` };
     this.data.cash -= cost;
-    releaseWrestlerFromJail(this.data, wrestlerId, this.data.currentRoom);
+    const tpl = WRESTLER_TEMPLATES[wrestlerId];
+    this.pushNews(`BAILED OUT STABLEMATE! Paid $${cost} to free ${tpl?.name ?? 'stablemate'} cleanly.`);
+    releaseWrestlerFromJail(this.data, wrestlerId, this.data.currentRoom, 'bail');
     const w = this.data.wrestlers[wrestlerId];
     if (w) w.loyalty = Math.min(100, w.loyalty + 10);
     recordOverworldAssist(this.data, this.data.rosterIds[0], wrestlerId, 'Paid bail to free stablemate');
-    const tpl = WRESTLER_TEMPLATES[wrestlerId];
-    this.pushNews(`BAILED OUT STABLEMATE! Paid $${cost} to free ${tpl?.name ?? 'stablemate'} cleanly.`);
     void this.saveNow();
     return { ok: true };
   }
@@ -2323,14 +2488,20 @@ class GameStateManager {
       return { ok: false, reason: `Stable full (${maxRoster}/${maxRoster})` };
     }
     if (this.data.rosterIds.includes(wrestlerId)) return { ok: false, reason: 'Already in stable' };
+    const revengeBlock = this.getActiveRevengePactBlockingTarget(wrestlerId);
+    if (revengeBlock) {
+      this.lastBookingError = revengeBlock.reason;
+      this.pushNews(revengeBlock.reason);
+      return { ok: false, reason: revengeBlock.reason };
+    }
     if (this.data.cash < bailCost) return { ok: false, reason: `Needs $${bailCost}` };
 
-    releaseWrestlerFromJail(this.data, wrestlerId, 'dojo');
     const ok = this.recruitWrestlerWithCondition(wrestlerId, {
       costCash: bailCost,
       initialLoyalty: 80,
     });
-    if (!ok) return { ok: false, reason: 'Could not recruit' };
+    if (!ok) return { ok: false, reason: this.lastBookingError ?? 'Could not recruit' };
+    releaseWrestlerFromJail(this.data, wrestlerId, 'dojo', 'bail');
 
     recordOverworldAssist(this.data, this.data.rosterIds[0], wrestlerId, 'Paid bail & recruited from County Jail');
     const tpl = WRESTLER_TEMPLATES[wrestlerId];
@@ -2505,6 +2676,7 @@ class GameStateManager {
       koPlayerIds?: string[];
       pinSavedIds?: string[];
       cheatedInMatch?: boolean;
+      byDisqualification?: boolean;
     }
   ): {
     levelUps: string[];
@@ -2515,7 +2687,7 @@ class GameStateManager {
     this.data.wins += 1;
     this.data.totalWorldMatches = (this.data.totalWorldMatches ?? 0) + 1;
 
-    const bonusElimCash = match.isBattleRoyal ? (metrics.eliminations ?? 0) * 15 : 0;
+    const bonusElimCash = match.isGauntlet ? (metrics.eliminations ?? 0) * 15 : 0;
     const beltsHeld = (['singles', 'tag', 'trios'] as TitleTier[]).filter((t) => this.data.titles[t]).length;
     const championBonusCash =
       beltsHeld > 0 ? Math.round(match.rewardCash * (0.4 + (beltsHeld - 1) * 0.15)) : 0;
@@ -2545,7 +2717,7 @@ class GameStateManager {
     }
 
     this.data.cash += cashEarned;
-    this.data.playerRankPoints += match.isChampionship ? 120 : match.isBattleRoyal ? 140 : 65;
+    this.data.playerRankPoints += match.isChampionship ? 120 : match.isGauntlet ? 140 : 65;
 
     if (!this.data.completedMatches.includes(match.id)) {
       this.data.completedMatches.push(match.id);
@@ -2587,8 +2759,10 @@ class GameStateManager {
         ? metrics.participatedIds
         : [this.data.rosterIds[0]];
 
-    // Award Physical Championship Belt to the actual participating winners!
-    if (match.titleTier) {
+    // A title cannot change hands on a disqualification: the champion keeps it and the shot stays open
+    if (match.titleTier && metrics.byDisqualification) {
+      this.pushNews(`${this.data.stableName} won by disqualification. Titles do not change hands on a DQ.`);
+    } else if (match.titleTier) {
       const slotCount = match.titleTier === 'singles' ? 1 : match.titleTier === 'tag' ? 2 : 3;
       const beltWinners = participatedList
         .filter((id) => this.data.rosterIds.includes(id))
@@ -2606,27 +2780,31 @@ class GameStateManager {
       this.pushNews(`${this.data.stableName} WON THE ${match.titleTier.toUpperCase()} CHAMPIONSHIP!`);
     }
 
-    if (match.isBattleRoyal) {
+    if (match.isGauntlet) {
       this.data.battleRoyalAvailable = false;
       this.data.titleShots.singles = true;
-      this.pushNews(`${this.data.stableName} WON THE 20-WRESTLER BATTLE ROYAL! Free Title Shot earned!`);
+      this.pushNews(`${this.data.stableName} WON THE 20-MAN GAUNTLET! Free Title Shot earned!`);
     } else if (!this.data.battleRoyalAvailable && Math.random() < 0.28) {
       this.data.battleRoyalAvailable = true;
-      this.pushNews(`SPECIAL EVENT! A 20-Wrestler Battle Royal just opened at the Ring!`);
+      this.pushNews(`SPECIAL EVENT! A 20-Man Gauntlet just opened at the Ring!`);
     }
 
+    const riotFreedIds: string[] = [];
     if (match.isJailBreak && this.data.inJail) {
-      releaseWrestlerFromJail(this.data, this.data.rosterIds[0], 'dojo');
+      releaseWrestlerFromJail(this.data, this.data.rosterIds[0], 'dojo', 'riot');
+      riotFreedIds.push(this.data.rosterIds[0]);
       this.pushNews(`EARLY RELEASE! Won ${match.name} and walked out of County Jail!`);
     }
     if (match.isJailbreakRiot) {
-      releaseWrestlerFromJail(this.data, this.data.rosterIds[0], 'dojo');
+      releaseWrestlerFromJail(this.data, this.data.rosterIds[0], 'dojo', 'riot');
+      riotFreedIds.push(this.data.rosterIds[0]);
       this.data.wantedLevel = Math.min(5, this.data.wantedLevel + 1);
       this.data.ruleBreakerXp += 1;
       this.data.ruleBreakerLevel = Math.min(5, Math.floor(this.data.ruleBreakerXp / 2));
       const targetId = match.jailbreakTargetId;
       if (targetId && match.jailbreakTargetIsStablemate) {
-        releaseWrestlerFromJail(this.data, targetId, 'dojo');
+        releaseWrestlerFromJail(this.data, targetId, 'dojo', 'riot');
+        riotFreedIds.push(targetId);
         const freedW = this.data.wrestlers[targetId];
         if (freedW) freedW.loyalty = Math.min(100, freedW.loyalty + 15);
         recordOverworldAssist(this.data, this.data.rosterIds[0], targetId, 'Rescued in Jailbreak Riot');
@@ -2635,7 +2813,8 @@ class GameStateManager {
           `JAILBREAK RIOT SUCCESS!! Busted ${tpl?.name ?? 'stablemate'} out for FREE (+15 Loyalty, +1 Wanted Heat)!`
         );
       } else if (targetId && this.isWrestlerJailed(targetId)) {
-        releaseWrestlerFromJail(this.data, targetId, 'dojo');
+        releaseWrestlerFromJail(this.data, targetId, 'dojo', 'riot');
+        riotFreedIds.push(targetId);
         const tpl = WRESTLER_TEMPLATES[targetId];
         const taken = new Set<string>([
           ...this.data.rosterIds,
@@ -2650,10 +2829,15 @@ class GameStateManager {
           this.data.rosterIds.length < (this.data.maxRosterSize || 4) &&
           !this.data.rosterIds.includes(targetId)
         ) {
-          this.recruitWrestlerWithCondition(targetId, { initialLoyalty: 85 });
-          this.pushNews(
-            `JAILBREAK RIOT!! Busted ${tpl?.name ?? 'inmate'} out for $0 bail — joined your stable with 85 Loyalty! (+1 Wanted Heat)`
-          );
+          if (this.recruitWrestlerWithCondition(targetId, { initialLoyalty: 85 })) {
+            this.pushNews(
+              `JAILBREAK RIOT!! Busted ${tpl?.name ?? 'inmate'} out for $0 bail — joined your stable with 85 Loyalty! (+1 Wanted Heat)`
+            );
+          } else {
+            this.pushNews(
+              `JAILBREAK RIOT!! Busted ${tpl?.name ?? 'inmate'} out of County Jail! (+1 Wanted Heat)`
+            );
+          }
         } else {
           this.pushNews(
             `JAILBREAK RIOT!! Busted ${tpl?.name ?? 'inmate'} out of County Jail! (+1 Wanted Heat)`
@@ -2661,7 +2845,8 @@ class GameStateManager {
         }
       } else if (this.data.jailedRosterIds.length > 0) {
         const freedId = this.data.jailedRosterIds[0];
-        releaseWrestlerFromJail(this.data, freedId, 'dojo');
+        releaseWrestlerFromJail(this.data, freedId, 'dojo', 'riot');
+        riotFreedIds.push(freedId);
         const freedW = this.data.wrestlers[freedId];
         if (freedW) freedW.loyalty = Math.min(100, freedW.loyalty + 15);
         recordOverworldAssist(this.data, this.data.rosterIds[0], freedId, 'Rescued in Jailbreak Riot');
@@ -2722,8 +2907,13 @@ class GameStateManager {
       participatedIds: participatedList,
       koPlayerIds: metrics.koPlayerIds ?? [],
       pinSavedIds: metrics.pinSavedIds ?? [],
+      freedJailIds: riotFreedIds,
     });
     for (const msg of promiseRes.fulfilledLogs) {
+      levelUps.push(msg);
+      this.pushNews(msg);
+    }
+    for (const msg of promiseRes.voidedLogs) {
       levelUps.push(msg);
       this.pushNews(msg);
     }
@@ -2789,7 +2979,7 @@ class GameStateManager {
     };
   }
 
-  applyMatchDefeat(match: MatchDef): DefeatStakesSummary {
+  applyMatchDefeat(match: MatchDef, opts: { byDisqualification?: boolean } = {}): DefeatStakesSummary {
     this.data.losses += 1;
     this.data.totalWorldMatches = (this.data.totalWorldMatches ?? 0) + 1;
     this.data.playerRankPoints = Math.max(700, this.data.playerRankPoints - 45);
@@ -2803,7 +2993,7 @@ class GameStateManager {
       this.data.cash > 0 ? Math.min(this.data.cash, Math.max(25, Math.round(this.data.cash * 0.25))) : 0;
     this.data.cash = Math.max(0, this.data.cash - cashLost);
 
-    if (match.isBattleRoyal) {
+    if (match.isGauntlet) {
       this.data.battleRoyalAvailable = false;
     }
 
@@ -2819,7 +3009,7 @@ class GameStateManager {
     }
 
     // If this was a Championship Defense and the player lost, transfer physical belt to winning rivals!
-    if (match.isChampionship && match.titleTier && this.data.titles[match.titleTier]) {
+    if (match.isChampionship && match.titleTier && this.data.titles[match.titleTier] && !opts.byDisqualification) {
       const newHolders = match.rivals.map((r) => r.id);
       awardChampionship(
         this.data,
@@ -2842,6 +3032,9 @@ class GameStateManager {
 
     // Tick promises strictly on defeat
     const promiseRes = evaluatePromisesAfterMatch(this.data, match, false);
+    for (const msg of promiseRes.voidedLogs) {
+      this.pushNews(msg);
+    }
     for (const msg of promiseRes.brokenLogs) {
       this.pushNews(msg);
     }
@@ -2866,7 +3059,7 @@ class GameStateManager {
 
       const freeAllies = this.data.rosterIds
         .slice(1)
-        .filter((id) => !this.isWrestlerJailed(id));
+        .filter((id) => !this.isWrestlerJailed(id) && id !== this.data.pendingDoubleCrossId);
       if (freeAllies.length > 0) {
         const pinchedId = freeAllies[Math.floor(Math.random() * freeAllies.length)];
         imprisonWrestler(this.data, pinchedId, 'Arrested alongside captain');
@@ -2914,7 +3107,7 @@ class GameStateManager {
       if (!this.data.pendingDoubleCrossId && lowLoyalty.length > 0 && Math.random() < 0.25) {
         const quitter = lowLoyalty[Math.floor(Math.random() * lowLoyalty.length)];
         const tpl = WRESTLER_TEMPLATES[quitter.id];
-        this.dismissWrestler(quitter.id, `Walked out after losing to ${match.name}`);
+        this.dismissWrestler(quitter.id, `Walked out after losing to ${match.name}`, { byPlayer: false });
         departedWrestlerName = tpl?.name ?? 'A teammate';
       }
     }
@@ -2943,37 +3136,35 @@ class GameStateManager {
 
   getNextObjectiveText(): string {
     if (this.data.inJail) {
-      return `LOCKED UP IN COUNTY JAIL! Pay Bail at the Warden Desk OR trigger a JAILBREAK RIOT to bust out free!`;
+      return 'Pay bail or start a riot to get out';
     }
     if (this.data.jailedRosterIds.length > 0) {
-      const lockedNames = this.data.jailedRosterIds
-        .map((id) => WRESTLER_TEMPLATES[id]?.name ?? 'Stablemate')
-        .join(', ');
-      return `STABLEMATE LOCKED UP (${lockedNames})! Visit County Jail to Pay Bail or trigger a JAILBREAK RIOT!`;
+      const locked = this.data.jailedRosterIds;
+      const first = (WRESTLER_TEMPLATES[locked[0]]?.name ?? 'Stablemate').split(' ')[0];
+      return `Get ${locked.length > 1 ? `${locked.length} stablemates` : first} out of JAIL`;
     }
     // Highlight urgent Revenge Pacts first so the player never forgets!
     for (let i = 1; i < this.data.rosterIds.length; i++) {
       const w = this.data.wrestlers[this.data.rosterIds[i]];
       if (w?.revengePact) {
-        const tpl = WRESTLER_TEMPLATES[w.id];
-        return `REVENGE PACT (${w.revengePact.matchesLeft} LEFT): Beat ${w.revengePact.targetStableName} for ${tpl?.name ?? 'ally'} or face BETRAYAL!`;
+        return `Beat ${w.revengePact.targetStableName} (${w.revengePact.matchesLeft} matches left)`;
       }
     }
     if (this.data.battleRoyalAvailable) {
-      return '★ SPECIAL EVENT: 20-WRESTLER BATTLE ROYAL OPEN AT THE RING! ★';
+      return '20-Man Gauntlet is open at the ring!';
     }
     const heldCount = (['singles', 'tag', 'trios'] as TitleTier[]).filter((t) => this.data.titles[t]).length;
     if (heldCount === 3) {
-      return 'TRIPLE CROWN CHAMPIONS! Defend your Singles, Tag & Trios Belts!';
+      return 'Defend your three belts';
     }
     const nextShot = (['singles', 'tag', 'trios'] as TitleTier[]).find((t) => this.data.titleShots[t]);
     if (nextShot) {
-      return `TITLE SHOT READY! Head to the Ring for your ${nextShot.toUpperCase()} CHAMPIONSHIP bout!`;
+      return `${nextShot.toUpperCase()} title shot ready: tap MATCHES`;
     }
     if (this.data.rosterIds.length < 2) {
-      return 'Confront roving wrestlers to fight or recruit them, and train at the Heavy Bag / Squat Rack!';
+      return 'Walk up to a wrestler, talk, recruit him';
     }
-    return `RANK ${this.getPlayerRank()} • POP ${this.data.popularity} — Build Popularity or Bribe Promoter for Title Shots!`;
+    return 'Win matches to earn a title shot';
   }
 
   getScore(): number {

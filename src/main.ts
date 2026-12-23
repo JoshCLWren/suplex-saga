@@ -23,7 +23,7 @@ async function bootstrap(): Promise<void> {
     backgroundColor: '#090b16',
     pixelArt: true,
     antialias: false,
-    roundPixels: true,
+    roundPixels: false,
     scale: {
       mode: Phaser.Scale.RESIZE,
       autoCenter: Phaser.Scale.NO_CENTER,
@@ -37,7 +37,7 @@ async function bootstrap(): Promise<void> {
   const isTouch = window.matchMedia?.('(pointer: coarse)').matches;
   const hintEl = document.getElementById('title-controls-hint');
   if (hintEl && isTouch) {
-    hintEl.textContent = 'DRAFT FROM 64 WRESTLERS • TAP FLOOR TO WALK • TAP CONTROLS TO TRAIN & FIGHT';
+    hintEl.textContent = 'MAKE YOUR WRESTLER • TAP FLOOR TO WALK • TAP CONTROLS TO TRAIN & FIGHT';
   }
 
   const titleOverlay = document.getElementById('title-overlay')!;
@@ -73,7 +73,7 @@ async function bootstrap(): Promise<void> {
   game.events.once('assets-ready', () => {
     assetsReady = true;
     btnStartNew.disabled = false;
-    btnStartNew.textContent = hasSave ? 'NEW SAGA (64 DRAFT)' : 'PRESS START';
+    btnStartNew.textContent = hasSave ? 'NEW SAGA' : 'PRESS START';
     if (hasSave && gameState.data.draftCompleted) {
       btnContinue.classList.remove('hidden');
     }
@@ -148,10 +148,14 @@ async function bootstrap(): Promise<void> {
         titleOverlay.classList.add('hidden');
       }
       sound.unlock();
-      if (matchId === 'battle_royal') {
-        ui.startCustomMatch(gameState.createBattleRoyal());
+      if (matchId === 'gauntlet') {
+        ui.startCustomMatch(gameState.createGauntlet());
       } else if (matchId === 'steel_cage') {
         ui.startCustomMatch(gameState.createSteelCageMatch());
+      } else if (matchId === 'hardcore') {
+        ui.startCustomMatch(gameState.createHardcoreMatch());
+      } else if (matchId === 'elimination') {
+        ui.startCustomMatch(gameState.createEliminationMatch());
       } else if (matchId === 'handicap_1v2' || matchId === 'handicap_2v3') {
         ui.startCustomMatch(gameState.createHandicapMatch(matchId));
       } else if (matchId === 'singles' || matchId === 'tag' || matchId === 'trios') {

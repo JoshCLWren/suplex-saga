@@ -1,8 +1,9 @@
 import {
   generateDeterministicAppearance,
   randomizeAppearancePart,
+  randomizeLook,
 } from '../systems/characterRenderer';
-import { assignWrestlerStyles } from './styles';
+import { assignWrestlerStyles, MAIN_STYLE } from './styles';
 import type {
   AppearancePart,
   Archetype,
@@ -12,6 +13,7 @@ import type {
   ManagerDef,
   MatchDef,
   MatchFormat,
+  MoveDef,
   RivalStable,
   RivalUnitDef,
   SpotterSpecialty,
@@ -133,7 +135,7 @@ export const ITEMS: Record<ItemDef['id'], ItemDef> = {
     id: 'smelling_salts',
     name: 'Smelling Salts',
     cost: 65,
-    description: 'Revives a KO’d teammate with 55% HP & 40 STA.',
+    description: 'Gets a downed teammate back up with 55% HP & 40 STA.',
   },
   neck_brace: {
     id: 'neck_brace',
@@ -387,7 +389,6 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
         staminaCost: 0,
         power: 1.0,
         description: 'Crisp knife-edge chop. Costs 0 STA and restores +8 STA.',
-        needsTiming: false,
         crowdBonus: 6,
       },
       {
@@ -396,8 +397,7 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
         kind: 'grapple',
         staminaCost: 22,
         power: 1.65,
-        description: 'High-angle bridging suplex! Nail the timing bar for bonus damage.',
-        needsTiming: true,
+        description: 'High-angle bridging suplex!',
         suplexArc: true,
         crowdBonus: 18,
       },
@@ -408,7 +408,6 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
         staminaCost: 36,
         power: 2.25,
         description: 'Signature ring-shaking powerbomb! Huge damage & crowd pop.',
-        needsTiming: true,
         suplexArc: true,
         crowdBonus: 28,
       },
@@ -456,7 +455,6 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
         staminaCost: 0,
         power: 1.05,
         description: 'Heavy clothesline strike. Costs 0 STA and restores +8 STA.',
-        needsTiming: false,
         crowdBonus: 7,
       },
       {
@@ -465,8 +463,7 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
         kind: 'grapple',
         staminaCost: 24,
         power: 1.75,
-        description: 'Plant your rival flat on the canvas! Timing boosts impact.',
-        needsTiming: true,
+        description: 'Plant your rival flat on the canvas!',
         suplexArc: true,
         crowdBonus: 20,
       },
@@ -477,7 +474,6 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
         staminaCost: 40,
         power: 2.4,
         description: 'Overhead military press into a thunderous slam.',
-        needsTiming: true,
         suplexArc: true,
         crowdBonus: 30,
       },
@@ -525,7 +521,6 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
         staminaCost: 0,
         power: 1.05,
         description: 'Snappy flying dropkick. Costs 0 STA and restores +10 STA.',
-        needsTiming: false,
         crowdBonus: 9,
       },
       {
@@ -535,7 +530,6 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
         staminaCost: 20,
         power: 1.7,
         description: 'Acrobatic headscissors throw! High crowd pop.',
-        needsTiming: true,
         suplexArc: true,
         crowdBonus: 24,
       },
@@ -546,7 +540,6 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
         staminaCost: 34,
         power: 2.3,
         description: 'Full-nelson bridging suplex with electric impact!',
-        needsTiming: true,
         suplexArc: true,
         crowdBonus: 32,
       },
@@ -594,7 +587,6 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
         staminaCost: 0,
         power: 1.0,
         description: 'Heavy European uppercut. Costs 0 STA and restores +8 STA.',
-        needsTiming: false,
         crowdBonus: 6,
       },
       {
@@ -604,7 +596,6 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
         staminaCost: 26,
         power: 1.85,
         description: 'High-angle belly-to-back driver straight onto the canvas.',
-        needsTiming: true,
         suplexArc: true,
         crowdBonus: 22,
       },
@@ -615,8 +606,8 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
         staminaCost: 38,
         power: 2.45,
         description: 'Devastating veteran submission hold that crushes rival stamina.',
-        needsTiming: true,
         suplexArc: false,
+        submission: true,
         crowdBonus: 28,
       },
     ],
@@ -740,6 +731,75 @@ const FINISHER_NAMES = [
   'Gravity Bomb', 'Crown Breaker', 'Hyper Dragon', 'Iron Coffin', 'Solar Flare Slam',
 ];
 
+// Submissionists finish with a hold, so theirs are named like one
+const HOLD_FINISHER_NAMES = [
+  'Iron Vise Crab', 'Anchor Armbar', 'Midnight Sleeper', 'Keystone Ankle Lock', 'Grindstone Leglock',
+  'Undertow Crossface', 'Eclipse Lock', 'Vortex Clutch',
+];
+const SLAM_FINISHER_NAMES = FINISHER_NAMES.filter((n) => !HOLD_FINISHER_NAMES.includes(n));
+
+/** Every wrestler knows one basic hold, so anyone can win by tap-out. */
+const BASIC_HOLD: MoveDef = {
+  id: 'basic_hold',
+  name: 'Camel Clutch',
+  kind: 'grapple',
+  staminaCost: 18,
+  power: 1.0,
+  description: 'Submission hold. Low damage, but a worn-down rival can tap out.',
+  suplexArc: false,
+  submission: true,
+  crowdBonus: 12,
+};
+
+const RUNNING_NAMES: Record<Archetype, string[]> = {
+  'All-Rounder': ['Irish Whip Clothesline', 'Running Dropkick', 'Flying Shoulder Block'],
+  Powerhouse: ['Spear', 'Flying Shoulder Block', 'Irish Whip Clothesline'],
+  'High-Flyer': ['Flying Crossbody', 'Running Dropkick'],
+  Technician: ['Running Dropkick', 'Irish Whip Clothesline', 'Flying Crossbody'],
+  Brawler: ['Irish Whip Clothesline', 'Spear', 'Running Big Boot'],
+  Submissionist: ['Flying Shoulder Block', 'Irish Whip Clothesline'],
+  Showman: ['Flying Crossbody', 'Irish Whip Clothesline', 'Running Dropkick'],
+  Giant: ['Running Big Boot', 'Spear'],
+};
+const FLYING_NAMES: Record<Archetype, string[]> = {
+  'All-Rounder': ['Diving Elbow Drop', 'Missile Dropkick', 'Diving Crossbody'],
+  Powerhouse: ['Top Rope Splash', 'Diving Elbow Drop'],
+  'High-Flyer': ['Moonsault', 'Missile Dropkick', 'Frog Splash'],
+  Technician: ['Missile Dropkick', 'Diving Crossbody', 'Diving Elbow Drop'],
+  Brawler: ['Diving Elbow Drop', 'Top Rope Splash'],
+  Submissionist: ['Diving Elbow Drop', 'Diving Crossbody'],
+  Showman: ['Frog Splash', 'Moonsault', 'Diving Elbow Drop'],
+  Giant: ['Top Rope Splash'],
+};
+
+/** One move off the ropes and one off the top turnbuckle, picked to suit the wrestler. */
+function launchMoves(id: string, archetype: Archetype, seed: number): MoveDef[] {
+  const running = RUNNING_NAMES[archetype];
+  const flying = FLYING_NAMES[archetype];
+  return [
+    {
+      id: `${id}_running`,
+      name: running[seed % running.length],
+      kind: 'strike',
+      staminaCost: 14,
+      power: 1.8,
+      description: 'Hits off the ropes. A fresh rival can dodge it.',
+      launch: 'ropes',
+      crowdBonus: 14,
+    },
+    {
+      id: `${id}_flying`,
+      name: flying[Math.floor(seed / 2) % flying.length],
+      kind: 'strike',
+      staminaCost: 26,
+      power: 3.1,
+      description: 'Off the top rope. Huge if it lands, painful if it misses.',
+      launch: 'top_rope',
+      crowdBonus: 26,
+    },
+  ];
+}
+
 function archetypeProfile(arch: Archetype) {
   switch (arch) {
     case 'Powerhouse':
@@ -764,7 +824,7 @@ function archetypeProfile(arch: Archetype) {
 function buildAll64Wrestlers(): Record<string, WrestlerTemplate> {
   const map: Record<string, WrestlerTemplate> = {};
   for (const w of HANDCRAFTED_FOUR) {
-    map[w.id] = w;
+    map[w.id] = { ...w, moves: [...w.moves, BASIC_HOLD, ...launchMoves(w.id, w.archetype, w.draftNumber)] };
   }
 
   for (let i = 0; i < 60; i++) {
@@ -788,7 +848,10 @@ function buildAll64Wrestlers(): Record<string, WrestlerTemplate> {
 
     const strikeName = STRIKE_NAMES[i % STRIKE_NAMES.length];
     const grappleName = GRAPPLE_NAMES[(i * 3) % GRAPPLE_NAMES.length];
-    const finisherName = FINISHER_NAMES[(i * 5) % FINISHER_NAMES.length];
+    const finisherName =
+      archetype === 'Submissionist'
+        ? HOLD_FINISHER_NAMES[Math.floor(i / ARCHETYPES.length) % HOLD_FINISHER_NAMES.length]
+        : FINISHER_NAMES[(i * 5) % FINISHER_NAMES.length];
 
     const appearance = generateDeterministicAppearance(draftNumber, archetype);
 
@@ -834,7 +897,6 @@ function buildAll64Wrestlers(): Record<string, WrestlerTemplate> {
           staminaCost: 0,
           power: 1.0 + (archetype === 'Brawler' ? 0.08 : 0),
           description: `Signature strike. Costs 0 STA and restores +8 STA.`,
-          needsTiming: false,
           crowdBonus: archetype === 'Showman' ? 10 : 7,
         },
         {
@@ -843,8 +905,7 @@ function buildAll64Wrestlers(): Record<string, WrestlerTemplate> {
           kind: 'grapple',
           staminaCost: 22,
           power: 1.72,
-          description: `Timed grapple hold! Hit the gold zone for massive damage.`,
-          needsTiming: true,
+          description: 'A big grapple move for when he is standing in front of you.',
           suplexArc: true,
           crowdBonus: 20,
         },
@@ -855,10 +916,12 @@ function buildAll64Wrestlers(): Record<string, WrestlerTemplate> {
           staminaCost: 36,
           power: 2.32,
           description: `${name}'s signature finisher! Huge damage & crowd pop.`,
-          needsTiming: true,
           suplexArc: archetype !== 'Submissionist',
+          submission: archetype === 'Submissionist',
           crowdBonus: archetype === 'Showman' ? 35 : 28,
         },
+        BASIC_HOLD,
+        ...launchMoves(id, archetype, draftNumber),
       ],
     };
   }
@@ -883,14 +946,30 @@ export function customizeWrestlerPart(
   return { template: existing, label: res.label };
 }
 
-export function shuffleWrestlerTemplate(id: string): WrestlerTemplate {
+export function randomizeWrestlerLook(id: string): WrestlerTemplate | null {
+  const existing = WRESTLER_TEMPLATES[id];
+  if (!existing) return null;
+  existing.appearance = randomizeLook(existing.appearance, existing.archetype);
+  existing.accentColor = existing.appearance.primaryColor;
+  return existing;
+}
+
+/** Puts a wrestler the player created back in his slot after loading a save. */
+export function restoreWrestlerTemplate(saved: WrestlerTemplate): void {
+  if (WRESTLER_TEMPLATES[saved.id]) Object.assign(WRESTLER_TEMPLATES[saved.id], saved);
+}
+
+export function randomWrestlerName(): string {
+  const pick = (from: readonly string[]) => from[Math.floor(Math.random() * from.length)];
+  return `${pick(FIRST_NAMES)} ${pick(LAST_NAMES)}`;
+}
+
+export function shuffleWrestlerTemplate(id: string, type?: Archetype): WrestlerTemplate {
   const existing = WRESTLER_TEMPLATES[id];
   const draftNumber = existing?.draftNumber ?? 1;
-  const first = FIRST_NAMES[Math.floor(Math.random() * FIRST_NAMES.length)];
-  const last = LAST_NAMES[Math.floor(Math.random() * LAST_NAMES.length)];
-  const name = `${first} ${last}`;
+  const name = randomWrestlerName();
   const nickname = NICKNAMES[Math.floor(Math.random() * NICKNAMES.length)];
-  const archetype = ARCHETYPES[Math.floor(Math.random() * ARCHETYPES.length)];
+  const archetype = type ?? ARCHETYPES[Math.floor(Math.random() * ARCHETYPES.length)];
   const prof = archetypeProfile(archetype);
   const heightInfo = computeWrestlerHeight(archetype, Math.random());
   const appearance = generateDeterministicAppearance(
@@ -904,7 +983,8 @@ export function shuffleWrestlerTemplate(id: string): WrestlerTemplate {
 
   const strikeName = STRIKE_NAMES[Math.floor(Math.random() * STRIKE_NAMES.length)];
   const grappleName = GRAPPLE_NAMES[Math.floor(Math.random() * GRAPPLE_NAMES.length)];
-  const finisherName = FINISHER_NAMES[Math.floor(Math.random() * FINISHER_NAMES.length)];
+  const finisherPool = archetype === 'Submissionist' ? HOLD_FINISHER_NAMES : SLAM_FINISHER_NAMES;
+  const finisherName = finisherPool[Math.floor(Math.random() * finisherPool.length)];
 
   const updated: WrestlerTemplate = {
     id,
@@ -912,7 +992,8 @@ export function shuffleWrestlerTemplate(id: string): WrestlerTemplate {
     name,
     nickname,
     archetype,
-    styles: assignWrestlerStyles(draftNumber + Math.floor(Math.random() * 64), archetype),
+    // The type the player picked is the style he gets, so the matchups on screen never surprise him
+    styles: [MAIN_STYLE[archetype]],
     role: `${archetype} Specialist`,
     bio: `Draft NO. ${draftNumber} (${heightInfo.heightLabel}) — ${nickname} brings relentless ${archetype.toLowerCase()} style and a ${spotterScore}/10 gym spotting ethic.`,
     spriteKey: `wrestler_tex_${id}`,
@@ -948,7 +1029,6 @@ export function shuffleWrestlerTemplate(id: string): WrestlerTemplate {
         staminaCost: 0,
         power: 1.0 + (archetype === 'Brawler' ? 0.08 : 0),
         description: `Signature strike. Costs 0 STA and restores +8 STA.`,
-        needsTiming: false,
         crowdBonus: archetype === 'Showman' ? 10 : 7,
       },
       {
@@ -957,8 +1037,7 @@ export function shuffleWrestlerTemplate(id: string): WrestlerTemplate {
         kind: 'grapple',
         staminaCost: 22,
         power: 1.72,
-        description: `Timed grapple hold! Hit the gold zone for massive damage.`,
-        needsTiming: true,
+        description: 'A big grapple move for when he is standing in front of you.',
         suplexArc: true,
         crowdBonus: 20,
       },
@@ -969,10 +1048,12 @@ export function shuffleWrestlerTemplate(id: string): WrestlerTemplate {
         staminaCost: 36,
         power: 2.32,
         description: `${name}'s signature finisher! Huge damage & crowd pop.`,
-        needsTiming: true,
         suplexArc: archetype !== 'Submissionist',
+          submission: archetype === 'Submissionist',
         crowdBonus: archetype === 'Showman' ? 35 : 28,
       },
+      BASIC_HOLD,
+      ...launchMoves(id, archetype, Math.floor(Math.random() * 60)),
     ],
   };
 
@@ -1036,6 +1117,7 @@ export function templateToRivalUnit(tpl: WrestlerTemplate, level: number, title:
     def: Math.round(tpl.baseStats.def + tpl.growth.def * scale * 0.8),
     spd: Math.round(tpl.baseStats.spd + tpl.growth.spd * scale * 0.8),
     signatureName: tpl.moves[2]?.name ?? 'Heavy Suplex',
+    signatureIsHold: Boolean(tpl.moves[2]?.submission),
   };
 }
 
@@ -1244,7 +1326,7 @@ export function buildMatchAgainstWrestler(
   };
 }
 
-export function buildBattleRoyalMatch(playerAvgLevel: number, excludeIds: Set<string>): MatchDef {
+export function buildGauntletMatch(playerAvgLevel: number, excludeIds: Set<string>): MatchDef {
   const pool = ALL_WRESTLER_LIST.filter((w) => !excludeIds.has(w.id));
   const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, 20);
   const rivals: RivalUnitDef[] = shuffled.map((tpl, idx) => {
@@ -1256,22 +1338,22 @@ export function buildBattleRoyalMatch(playerAvgLevel: number, excludeIds: Set<st
   });
 
   return {
-    id: `battle_royal_${Date.now()}`,
+    id: `gauntlet_${Date.now()}`,
     venueId: 'stadium',
     venueName: 'Titan Dome Stadium',
     bgKey: 'arena_stadium',
     bgmKey: 'bgm_boss',
-    name: '20-Wrestler Battle Royal',
+    name: '20-Man Gauntlet',
     format: '1v1',
-    formatLabel: 'BATTLE ROYAL (20 ENTRANTS)',
+    formatLabel: 'GAUNTLET (20 MEN, ONE AT A TIME)',
     activeSlots: 1,
     minPartySize: 1,
     recommendedLevel: Math.max(1, playerAvgLevel),
     rewardCash: 450,
     rewardXp: 320,
-    isBattleRoyal: true,
+    isGauntlet: true,
     description:
-      'SPECIAL EVENT! 20 random wrestlers enter one at a time! Use THROW OUT THE RING to eliminate them over the top rope!',
+      'SPECIAL EVENT! 20 random wrestlers enter one at a time! The only way out is over the top rope!',
     rivals,
   };
 }
@@ -1323,7 +1405,7 @@ export function buildSteelCageMatch(stable: RivalStable, playerAvgLevel: number)
     isSteelCage: true,
     rivalStableId: stable.id,
     rivalStableName: stable.name,
-    description: `Brutal Steel Cage stipulation vs ${stable.name}! Unleash Cage Slam & Cage Top Dive — massive damage & grit, with injury risk to both wrestlers!`,
+    description: `Brutal Steel Cage stipulation vs ${stable.name}! Win by pin, tap-out or climbing out of the cage!`,
     rivals: [rival],
   };
 }
@@ -1355,6 +1437,26 @@ export function buildHardcoreMatch(stable: RivalStable, playerAvgLevel: number):
     rivalStableName: stable.name,
     description: `No-DQ Hardcore Match vs ${stable.name}! Weapons are 100% LEGAL — swing Steel Chairs, Kendo Sticks & Barbed Bats with zero DQ risk!`,
     rivals: [rival],
+  };
+}
+
+/** Survivor-style match: the only team match where every rival has to be beaten. */
+export function buildEliminationMatch(
+  stable: RivalStable,
+  playerAvgLevel: number,
+  playerRosterSize: number
+): MatchDef | null {
+  const format: MatchFormat = playerRosterSize >= 3 && stable.memberIds.length >= 3 ? 'trios' : 'tag';
+  const base = buildMatchForStable(stable, playerAvgLevel, playerRosterSize, format);
+  if (!base) return null;
+  const size = base.activeSlots;
+  return {
+    ...base,
+    id: `elimination_${stable.id}_${Date.now()}`,
+    name: `ELIMINATION: vs ${stable.name}`,
+    formatLabel: `${size}v${size} ELIMINATION`,
+    isElimination: true,
+    description: `${size}v${size} elimination match against ${stable.name}! Beat every rival to win.`,
   };
 }
 
@@ -1398,7 +1500,7 @@ export function buildHandicapMatch(
     rewardXp: mode === 'handicap_2v3' ? 240 : 170,
     rivalStableId: stable.id,
     rivalStableName: stable.name,
-    description: `Outnumbered ${playerSlots}v${rivalSlots} Handicap Match against ${stable.name}! Survive the odds with sharp timing holds and grit!`,
+    description: `Outnumbered ${playerSlots}v${rivalSlots} Handicap Match against ${stable.name}! Survive the odds with sharp holds and grit!`,
     rivals,
   };
 }
@@ -1564,3 +1666,15 @@ export function buildJailbreakRiotMatch(
     rivals: [unitA, unitB],
   };
 }
+
+/** Free strikes rotate through these, so no two in a row look the same. */
+export const FREE_STRIKES: Record<Archetype, string[]> = {
+  Powerhouse: ['Knife-Edge Chop', 'Heavy Forearm', 'Big Boot', 'Headbutt'],
+  'High-Flyer': ['Dropkick', 'Snap Jab Combo', 'Enzuigiri Kick', 'Knife-Edge Chop'],
+  Technician: ['European Uppercut', 'Knife-Edge Chop', 'Enzuigiri Kick', 'Snap Jab Combo'],
+  Showman: ['Snap Jab Combo', 'Spinning Backfist', 'Dropkick', 'Knife-Edge Chop'],
+  Giant: ['Big Boot', 'Knife-Edge Chop', 'Headbutt', 'Heavy Forearm'],
+  Submissionist: ['European Uppercut', 'Enzuigiri Kick', 'Knife-Edge Chop', 'Snap Jab Combo'],
+  Brawler: ['Haymaker', 'Snap Jab Combo', 'Spinning Backfist', 'Big Boot'],
+  'All-Rounder': ['Knife-Edge Chop', 'Dropkick', 'Snap Jab Combo', 'Spinning Backfist'],
+};

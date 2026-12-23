@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest';
+import { COMMON_MOVES, findMove, getMove, MOVES, moveLength, sampleMove } from '../src/data/moves';
+import { ALL_WRESTLER_LIST, FREE_STRIKES, WEAPON_CATALOG } from '../src/data/roster';
+import { hitCap } from '../src/systems/matchRules';
+import { landChance, momentumGain, type Mover, recoverChance, refSeesChance, type Victim, whyNot } from '../src/systems/moveRules';
+
+const me: Mover = { sta: 100, maxSta: 100, momentum: 100, injury: null, onTop: false };
+const up: Victim = { stance: 'up', hpRatio: 1, staRatio: 1 };
+const worn: Victim = { stance: 'up', hpRatio: 0.3, staRatio: 0.2 };
+
+describe('the move list', () => {
+  it('has a real animation for everything anyone can do', () => {
+    const names = [
+      ...ALL_WRESTLER_LIST.flatMap((w) => w.moves.map((m) => m.name)),
+      ...Object.values(FREE_STRIKES).flat(),
+      ...Object.values(WEAPON_CATALOG).map((w) => w.name),
+      ...COMMON_MOVES,
+      'Low Blow',
+    ];
+    expect(names.filter((n) => !findMove(n))).toEqual([]);
+  });
+
+  it('plays every move without a broken number', () => {
+    const ring = { nearRope: -3, farRope: 3, post: -3, postY: 1.2 };
+    for (const m of MOVES.values()) {
+      expect(moveLength(m.keys), m.name).toBeGreaterThan(400);
+      for (let ms = 0; ms <= moveLength(m.keys); ms += 90) {
+        const f = sampleMove(m.keys, ms, ring);
+        for (const n of [f.a.x, f.a.y, f.a.r, f.d.x, f.d.y, f.d.r]) expect(Number.isFinite(n), `${m.name} at ${ms}`).toBe(true);
+      }
+    }
+  });
+});
+
+describe('prices and conditions', () => {
+  const bomb = getMove('Meteor Powerbomb');
+
+  it('says exactly what is missing', () => {
+    expect(whyNot(bomb, me, up)).toContain('health');
+    expect(whyNot(bomb, me, worn)).toBeNull();
+    expect(whyNot(bomb, { ...me, momentum: 0 }, worn)).toBe(`Needs ${bomb.rules.momentum} momentum`);
+    expect(whyNot(bomb, { ...me, sta: 5 }, worn)).toContain('stamina');
+    expect(whyNot(getMove('Stomp'), me, up)).toBe('He must be down');
+  });
+
+  it('only dives from the top rope, and only where there are ropes', () => {
+    const dive = getMove('Diving Elbow Drop');
+    const down: Victim = { ...worn, stance: 'down' };
+    expect(whyNot(dive, me, down)).toContain('turnbuckle');
+    expect(whyNot(dive, { ...me, onTop: true }, down)).toBeNull();
+    expect(whyNot(dive, { ...me, onTop: true }, down, false)).toBe('No ropes here');
+  });
+
+  it('always leaves a tired wrestler with something to earn momentum', () => {
+    const cheap = [...MOVES.values()].filter((m) => m.rules.momentum === 0 && m.rules.stamina <= 7 && m.group === 'strike');
+    expect(cheap.length).toBeGreaterThan(0);
+    expect(momentumGain(cheap[0])).toBeGreaterThan(0);
+  });
+});
+
+describe('does it land', () => {
+  it('is likelier on a worn man and unlikelier when repeated or tired', () => {
+    const m = getMove('Body Slam');
+    expect(landChance(m, me, worn)).toBeGreaterThan(landChance(m, me, up));
+    expect(landChance(m, me, up, 2)).toBeLessThan(landChance(m, me, up));
+    expect(landChance(m, { sta: 5, maxSta: 100 }, up)).toBeLessThan(landChance(m, me, up));
+  });
+
+  it('keeps every other chance inside sensible limits', () => {
+    expect(recoverChance({ hpRatio: 1, staRatio: 1 })).toBeGreaterThan(recoverChance({ hpRatio: 0.1, staRatio: 0 }));
+    expect(refSeesChance(5, 0.06)).toBeLessThan(refSeesChance(0));
+    expect(refSeesChance(9, 1)).toBeGreaterThan(0);
+    expect(hitCap(2)).toBeGreaterThan(hitCap(1));
+    expect(hitCap(9)).toBeLessThanOrEqual(0.38);
+  });
+});

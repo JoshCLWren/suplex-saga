@@ -101,7 +101,17 @@ export type LegStyle =
 
 export type BootStyle = 'tall_boots' | 'wrestling_shoes' | 'knee_pads' | 'shin_guards';
 
-export type AppearancePart = 'head' | 'face' | 'torso' | 'legs';
+export type AppearancePart =
+  | 'hair'
+  | 'hairColor'
+  | 'headgear'
+  | 'facialHair'
+  | 'face'
+  | 'skin'
+  | 'gear'
+  | 'trim'
+  | 'legs'
+  | 'boots';
 
 export interface WrestlerAppearance {
   build: BodyBuild;
@@ -117,7 +127,12 @@ export interface WrestlerAppearance {
   legStyle: LegStyle;
   bootStyle: BootStyle;
   bootColor: string;
+  /** Painted face 0-7. Missing on older saves, which fall back to eyeStyle. */
+  face?: number;
 }
+
+/** Moves that need a run-up: off the ropes, or off the top turnbuckle. */
+export type LaunchKind = 'ropes' | 'top_rope';
 
 export interface MoveDef {
   id: string;
@@ -126,8 +141,9 @@ export interface MoveDef {
   staminaCost: number;
   power: number; // multiplier on strike or grapple stat
   description: string;
-  needsTiming: boolean;
   suplexArc?: boolean;
+  submission?: boolean; // hold that can make a worn-down wrestler tap out
+  launch?: LaunchKind;
   crowdBonus: number;
 }
 
@@ -313,6 +329,7 @@ export interface RivalUnitDef {
   def: number;
   spd: number;
   signatureName: string;
+  signatureIsHold?: boolean;
 }
 
 export interface RivalStable {
@@ -409,7 +426,8 @@ export interface MatchDef {
   rewardCash: number;
   rewardXp: number;
   isChampionship?: boolean;
-  isBattleRoyal?: boolean;
+  isGauntlet?: boolean;
+  isElimination?: boolean; // every rival must be beaten; all other team matches end on one fall
   isDoubleCross?: boolean;
   isSteelCage?: boolean;
   isHardcore?: boolean;
@@ -517,6 +535,7 @@ export interface SaveData {
   schemaVersion: number;
   draftCompleted: boolean;
   stableName: string;
+  hero: WrestlerTemplate | null; // the wrestler the player created; null on saves from before that
   cash: number;
   wins: number;
   losses: number;
@@ -533,7 +552,7 @@ export interface SaveData {
   champion: boolean; // true if holding any championship
   titles: Record<TitleTier, boolean>;
   titleShots: Record<TitleTier, boolean>; // unlocked via bribe or popularity
-  battleRoyalAvailable: boolean; // randomly triggered 20-wrestler Battle Royal event
+  battleRoyalAvailable: boolean; // randomly triggered 20-man Gauntlet event
   pendingDoubleCrossId: string | null; // low-loyalty or betrayed stablemate challenging you!
   pendingBetrayalReason: string | null; // reason for double-cross (e.g., broken revenge promise)
   protectionMatches: number; // hired security/bodyguards reducing/blocking champion ambushes

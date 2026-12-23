@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
 import { ALL_WRESTLER_LIST, GROUND_WEAPONS, WEAPON_CATALOG, WRESTLER_TEMPLATES } from '../data/roster';
 import { sound } from '../systems/audio';
-import { ensureWrestlerTexture } from '../systems/characterRenderer';
+import { ensureWrestlerTexture, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
 import { gameState } from '../systems/gameState';
+import { POSE } from '../systems/paperDoll';
 import {
   getRelationshipReadonly,
   recordConflict,
@@ -46,6 +47,7 @@ interface RovingWrestlerEntity {
   hp: number;
   maxHp: number;
   hostileTo: string | null; // 'player' or another wrestlerId
+  recoverIn: number; // seconds until a knocked out wrestler gets up
   heldWeaponId: string | null;
   attackCooldown: number;
   stunTimer: number;
@@ -69,11 +71,17 @@ interface GroundWeaponEntity {
 const WORLD_W = 960;
 const WORLD_H = 640;
 
+/** Screen edges the menus leave free for the map. */
+export interface OverworldUiLayout {
+  top: number;
+  bottom: number;
+}
+
 export class DojoScene extends Phaser.Scene {
   private roomLayer!: Phaser.GameObjects.Container;
   private player!: Phaser.GameObjects.Sprite;
   private playerShadow!: Phaser.GameObjects.Ellipse;
-  private playerBaseScale = 0.86;
+  private playerBaseScale = 0.86 * WRESTLER_SPRITE_UNIT;
   private playerHp = 135;
   private playerMaxHp = 135;
   private playerAttackCooldown = 0;
@@ -111,6 +119,9 @@ export class DojoScene extends Phaser.Scene {
   private virtualMoveX = 0;
   private virtualMoveY = 0;
   private resizeHandler?: () => void;
+  private talkTargetId: string | null = null;
+  private uiLayout: OverworldUiLayout | null = null;
+  private uiLayoutHandler?: (layout: OverworldUiLayout) => void;
 
   constructor() {
     super({ key: 'DojoScene' });
@@ -276,7 +287,13 @@ export class DojoScene extends Phaser.Scene {
     this.updateCameraLayout();
     this.resizeHandler = () => this.updateCameraLayout();
     this.scale.on('resize', this.resizeHandler);
+    this.uiLayoutHandler = (layout) => {
+      this.uiLayout = layout;
+      this.updateCameraLayout();
+    };
+    this.game.events.on('ow-ui-layout', this.uiLayoutHandler);
     this.events.once('shutdown', () => {
+      if (this.uiLayoutHandler) this.game.events.off('ow-ui-layout', this.uiLayoutHandler);
       if (this.resizeHandler) {
         this.scale.off('resize', this.resizeHandler);
       }
@@ -309,7 +326,9 @@ export class DojoScene extends Phaser.Scene {
     this.roomLayer.removeAll(true);
     this.beltSprite = null;
     this.interactables = [];
+    if (this.nearestTarget) this.game.events.emit('dojo-proximity', null);
     this.nearestTarget = null;
+    this.setTalkTarget(null);
     this.moveTarget = null;
     this.targetWrestlerId = null;
     this.activeInfighting = null;
@@ -564,7 +583,7 @@ export class DojoScene extends Phaser.Scene {
         id: 'ring',
         kind: 'ring',
         label: 'MAIN EVENT RING & PROMOTER',
-        sublabel: 'Title Matches, Handicap Bouts, Steel Cage & Battle Royal!',
+        sublabel: 'Title Matches, Handicap Bouts, Steel Cage & Gauntlet!',
         x: 480,
         y: 356,
         radius: 96,
@@ -891,7 +910,8 @@ export class DojoScene extends Phaser.Scene {
     ensureWrestlerTexture(this, tpl.spriteKey, tpl.appearance, overrideHex, true, hasBelt);
     this.player.setTexture(tpl.spriteKey, 0);
     this.player.clearTint();
-    this.playerBaseScale = Phaser.Math.Clamp(0.84 * (tpl.heightScale ?? 1.0), 0.72, 1.05);
+    this.playerBaseScale =
+      Phaser.Math.Clamp(0.84 * (tpl.heightScale ?? 1.0), 0.72, 1.05) * WRESTLER_SPRITE_UNIT;
     this.player.setScale(this.playerBaseScale);
     this.player.setFlipX(false);
     const wasFull = this.playerHp >= this.playerMaxHp;
@@ -994,7 +1014,7 @@ export class DojoScene extends Phaser.Scene {
       const label = this.add
         .text(pt.x, pt.y - 24, `${def.name.toUpperCase()} [1-USE]`, {
           fontFamily: 'ChakraPetch, sans-serif',
-          fontSize: '11px',
+          fontSize: '15px',
           fontStyle: 'bold',
           color: '#ffd447',
           backgroundColor: '#0b1230d8',
@@ -1217,11 +1237,11 @@ export class DojoScene extends Phaser.Scene {
     const nextX = Phaser.Math.Clamp(target.sprite.x + knockDir * (dmg >= 35 ? 30 : 16), 62, WORLD_W - 62);
     target.sprite.setPosition(nextX, target.sprite.y).setFrame(5);
     target.shadow.setPosition(nextX, target.sprite.y - 4);
-    target.label.setPosition(nextX, target.sprite.y - 108);
-    target.sprite.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
+    target.label.setPosition(nextX, target.sprite.y - 124);
+    target.sprite.setTint(0xff8a8a);
     this.time.delayedCall(110, () => {
       if (target.sprite.active) {
-        target.sprite.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
+        target.sprite.clearTint();
       }
     });
 
@@ -1235,7 +1255,7 @@ export class DojoScene extends Phaser.Scene {
       if (targetState && dmg >= 28 && !targetState.injuries.includes('bruised_ribs')) {
         targetState.injuries.push('bruised_ribs');
       }
-      target.sprite.setAngle(knockDir * 85).setAlpha(0.65).setFrame(5);
+      target.sprite.setAlpha(0.65).setFrame(POSE.FLAT);
       target.hpBarBg.setVisible(false);
       target.hpBarFill.setVisible(false);
       sound.playSfx('sfx_bell');
@@ -1274,16 +1294,10 @@ export class DojoScene extends Phaser.Scene {
             Math.max(0.12, (riskMap[this.currentRoom] ?? 0.3) + gameState.data.wantedLevel * 0.05 - gameState.data.ruleBreakerLevel * 0.04)
           ),
         };
+        target.recoverIn = 8;
         this.game.events.emit('dojo-post-fight', postData);
       } else {
-        // Recover KO'd NPC/ally after 6 seconds
-        this.time.delayedCall(6000, () => {
-          if (target.sprite.active) {
-            target.knockedOut = false;
-            target.hp = target.maxHp;
-            target.sprite.setAngle(0).setAlpha(1).setFrame(0);
-          }
-        });
+        target.recoverIn = 6;
       }
     }
   }
@@ -1456,7 +1470,8 @@ export class DojoScene extends Phaser.Scene {
       );
 
       const pos = entry.fixedPos ?? spawnSpots[idx % spawnSpots.length];
-      const baseScale = Phaser.Math.Clamp(0.82 * (tpl.heightScale ?? 1.0), 0.7, 1.02);
+      const baseScale =
+        Phaser.Math.Clamp(0.82 * (tpl.heightScale ?? 1.0), 0.7, 1.02) * WRESTLER_SPRITE_UNIT;
 
       const shadow = this.add.ellipse(pos.x, pos.y - 4, 42, 13, 0x000000, 0.4).setDepth(pos.y - 1);
       const sprite = this.add
@@ -1509,9 +1524,9 @@ export class DojoScene extends Phaser.Scene {
       }
 
       const label = this.add
-        .text(pos.x, pos.y - 108, labelText, {
+        .text(pos.x, pos.y - 124, labelText, {
           fontFamily: 'ChakraPetch, sans-serif',
-          fontSize: '13px',
+          fontSize: '16px',
           fontStyle: 'bold',
           align: 'center',
           color: '#ffffff',
@@ -1543,6 +1558,7 @@ export class DojoScene extends Phaser.Scene {
         hp: maxHp,
         maxHp,
         hostileTo: null,
+        recoverIn: 0,
         heldWeaponId: gameState.getWrestler(entry.wrestlerId)?.equippedWeaponId ?? null,
         attackCooldown: 0.4,
         stunTimer: 0,
@@ -1610,7 +1626,7 @@ export class DojoScene extends Phaser.Scene {
     const t = this.add
       .text(x, y, text, {
         fontFamily: 'ChakraPetch, sans-serif',
-        fontSize: '14px',
+        fontSize: '16px',
         fontStyle: 'bold',
         color,
         backgroundColor: '#0b1230e8',
@@ -1656,28 +1672,72 @@ export class DojoScene extends Phaser.Scene {
     }
   }
 
+  /** Nearest man the player could speak to, including one he has just been fighting. */
+  private findTalkTarget(): RovingWrestlerEntity | null {
+    let nearest: RovingWrestlerEntity | null = null;
+    let nearestDist = 96;
+    for (const r of this.rovingWrestlers) {
+      if (r.isAlly || r.knockedOut || (r.hostileTo && r.hostileTo !== 'player')) continue;
+      const d = Phaser.Math.Distance.Between(this.player.x, this.player.y, r.sprite.x, r.sprite.y);
+      if (d < nearestDist) {
+        nearest = r;
+        nearestDist = d;
+      }
+    }
+    return nearest;
+  }
+
+  private setTalkTarget(r: RovingWrestlerEntity | null): void {
+    const id = r?.wrestlerId ?? null;
+    if (id === this.talkTargetId) return;
+    this.talkTargetId = id;
+    this.game.events.emit(
+      'dojo-talk-target',
+      r ? { id: r.wrestlerId, name: WRESTLER_TEMPLATES[r.wrestlerId]?.name ?? 'Him' } : null
+    );
+  }
+
+  talkToNearest(): void {
+    const r = this.findTalkTarget();
+    if (r) this.talkTo(r);
+  }
+
+  /** Talking ends the brawl, though the conversation itself can still lead to a match. */
+  private talkTo(r: RovingWrestlerEntity): void {
+    if (r.hostileTo === 'player') {
+      r.hostileTo = null;
+      for (const other of this.rovingWrestlers) {
+        if (other.hostileTo === r.wrestlerId) other.hostileTo = null;
+      }
+    }
+    this.triggerWrestlerAltercation(r);
+  }
+
   private updateCameraLayout(): void {
     const w = this.scale.width;
     const h = this.scale.height;
     const cam = this.cameras.main;
     if (!cam) return;
+    // Until the menus have been measured, assume they take a normal amount of room
+    const ui = this.uiLayout ?? { top: h < 500 ? 74 : 112, bottom: h - 62 };
     if (w < h * 0.85) {
-      const zoomY = h / WORLD_H;
-      const zoom = Phaser.Math.Clamp(zoomY * 0.78, 0.76, 1.05);
-      cam.setBounds(0, 0, WORLD_W, WORLD_H);
+      // Upright phone: the whole height of the room fits between the menus; the camera follows sideways
+      const zoom = Phaser.Math.Clamp((ui.bottom - ui.top) / WORLD_H, 0.5, 1.4);
       cam.setZoom(zoom);
-      cam.startFollow(this.player, true, 0.14, 0.14);
+      cam.setBounds(0, -ui.top / zoom, WORLD_W, h / zoom);
+      cam.startFollow(this.player, false, 0.18, 0.18);
+    } else if (h < 500) {
+      // Sideways phone: fill the width and follow him up and down, or everything is too small to read
+      const zoom = w / WORLD_W;
+      cam.setZoom(zoom);
+      cam.setBounds(0, -ui.top / zoom, WORLD_W, WORLD_H + (ui.top + 28) / zoom);
+      cam.startFollow(this.player, false, 0.18, 0.18, 0, 30);
     } else {
       cam.stopFollow();
       cam.removeBounds();
-      // Reserve top HUD bar (stats + MATCHES/MENU + room nav) and bottom action bar so Dojo flags & bottom exit never overlap HUD!
-      const topHudPx = h < 500 ? 74 : 112;
-      const bottomHudPx = h < 500 ? 48 : 62;
-      const availH = Math.max(220, h - topHudPx - bottomHudPx);
-      const zoom = Math.max(0.45, Math.min(w / WORLD_W, availH / WORLD_H));
-      const deltaScreenY = (topHudPx - bottomHudPx) / 2;
+      const zoom = Math.max(0.35, Math.min(w / WORLD_W, (ui.bottom - ui.top) / WORLD_H));
       cam.setZoom(zoom);
-      cam.centerOn(WORLD_W / 2, WORLD_H / 2 - deltaScreenY / zoom);
+      cam.centerOn(WORLD_W / 2, WORLD_H / 2 - ((ui.top + ui.bottom) / 2 - h / 2) / zoom);
     }
   }
 
@@ -1804,6 +1864,8 @@ export class DojoScene extends Phaser.Scene {
         this.jailHudTick = 0;
         this.game.events.emit('dojo-hud-refresh');
       }
+    } else if (gameState.data.pendingDoubleCrossId && gameState.canTriggerPendingDoubleCross()) {
+      this.game.events.emit('dojo-hud-refresh');
     }
     if (this.encounterCooldown > 0) {
       this.encounterCooldown = Math.max(0, this.encounterCooldown - dt);
@@ -1854,7 +1916,17 @@ export class DojoScene extends Phaser.Scene {
 
     for (let idx = 0; idx < this.rovingWrestlers.length; idx++) {
       const r = this.rovingWrestlers[idx];
-      if (r.knockedOut) continue;
+      if (r.knockedOut) {
+        r.recoverIn -= dt;
+        if (r.recoverIn <= 0) {
+          r.knockedOut = false;
+          r.hostileTo = null;
+          r.hp = Math.round(r.maxHp * 0.6);
+          r.sprite.setAlpha(1).setFrame(0);
+          this.showOverworldFloat(r.sprite.x, r.sprite.y - 98, 'BACK ON HIS FEET', '#cbd5e1');
+        }
+        continue;
+      }
 
       if (r.isJailed) {
         const pDist = Phaser.Math.Distance.Between(this.player.x, this.player.y, r.sprite.x, r.sprite.y + 42);
@@ -2001,7 +2073,7 @@ export class DojoScene extends Phaser.Scene {
         const nextY = Phaser.Math.Clamp(r.sprite.y + ny * moveSpeed * dt, minY, WORLD_H - 48);
         r.sprite.setPosition(nextX, nextY);
         r.shadow.setPosition(nextX, nextY - 4);
-        r.label.setPosition(nextX, nextY - 108);
+        r.label.setPosition(nextX, nextY - 124);
         r.sprite.setDepth(nextY);
         r.shadow.setDepth(nextY - 1);
 
@@ -2027,11 +2099,11 @@ export class DojoScene extends Phaser.Scene {
         this.moveTarget = { x: r.sprite.x, y: r.sprite.y };
       }
 
-      if (!r.isAlly && !r.hostileTo) {
+      if (!r.isAlly && (!r.hostileTo || r.hostileTo === 'player')) {
         const pDist = Phaser.Math.Distance.Between(this.player.x, this.player.y, r.sprite.x, r.sprite.y);
         // Only open altercation modal when the player explicitly clicked/targeted this NPC (never force-interrupt menus or standing players!)
         if (this.targetWrestlerId === r.wrestlerId && pDist < 78) {
-          this.triggerWrestlerAltercation(r);
+          this.talkTo(r);
           return;
         }
       }
@@ -2086,9 +2158,10 @@ export class DojoScene extends Phaser.Scene {
       }
     }
 
-    const speed = 245;
+    const speed = 265;
     if (vx !== 0 || vy !== 0) {
-      const len = Math.hypot(vx, vy);
+      // A gentle push on the stick walks slowly; diagonals are no faster than straight lines
+      const len = Math.max(1, Math.hypot(vx, vy));
       const nx = vx / len;
       const ny = vy / len;
       const trappedInCell = this.currentRoom === 'jail' && gameState.data.inJail;
@@ -2105,9 +2178,16 @@ export class DojoScene extends Phaser.Scene {
       let nextX = Phaser.Math.Clamp(this.player.x + nx * speed * dt, minX, maxX);
       let nextY = Phaser.Math.Clamp(this.player.y + ny * speed * dt, minY, maxY);
 
-      if (this.currentRoom === 'dojo' && nextX > 345 && nextX < 615 && nextY > 130 && nextY < 285) {
-        nextX = this.player.x;
-        nextY = this.player.y;
+      // Slide along the ring instead of sticking to it
+      const inRing = (x: number, y: number) =>
+        this.currentRoom === 'dojo' && x > 345 && x < 615 && y > 130 && y < 285;
+      if (inRing(nextX, nextY)) {
+        if (!inRing(nextX, this.player.y)) nextY = this.player.y;
+        else if (!inRing(this.player.x, nextY)) nextX = this.player.x;
+        else {
+          nextX = this.player.x;
+          nextY = this.player.y;
+        }
       }
 
       this.player.setPosition(nextX, nextY);
@@ -2145,6 +2225,8 @@ export class DojoScene extends Phaser.Scene {
       this.game.events.emit('dojo-proximity', best);
     }
 
+    this.setTalkTarget(best ? null : this.findTalkTarget());
+
     if (best) {
       this.highlightRing.setPosition(best.x, best.y + 8).setVisible(true);
     } else {
@@ -2165,20 +2247,7 @@ export class DojoScene extends Phaser.Scene {
       } else if (best) {
         this.triggerInteract(best);
       } else {
-        // Allow pressing Z/Enter/Space when standing right next to a roving NPC to talk to them intentionally
-        let nearestNpc: RovingWrestlerEntity | null = null;
-        let nearestNpcDist = 86;
-        for (const r of this.rovingWrestlers) {
-          if (r.isAlly || r.knockedOut || r.hostileTo) continue;
-          const d = Phaser.Math.Distance.Between(this.player.x, this.player.y, r.sprite.x, r.sprite.y);
-          if (d < nearestNpcDist) {
-            nearestNpc = r;
-            nearestNpcDist = d;
-          }
-        }
-        if (nearestNpc) {
-          this.triggerWrestlerAltercation(nearestNpc);
-        }
+        this.talkToNearest();
       }
     }
   }
