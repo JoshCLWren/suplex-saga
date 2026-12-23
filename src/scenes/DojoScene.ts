@@ -1,4 +1,4 @@
-import { addShadow } from './shadow';
+import { addShadow, solesY } from './shadow';
 import { addRoomStaff } from './roomStaff';
 import Phaser from 'phaser';
 import { banter } from '../data/banter';
@@ -207,7 +207,7 @@ export class DojoScene extends Phaser.Scene {
     const locked = gameState.data.inJail;
     const startX = locked ? 515 : Phaser.Math.Clamp(gameState.data.playerPos.x, 70, WORLD_W - 70);
     const startY = locked ? CELL_STAND_Y : Phaser.Math.Clamp(gameState.data.playerPos.y, 355, WORLD_H - 55);
-    this.playerShadow = addShadow(this, startX, startY - 4).setDisplaySize(60, 18).setDepth(startY - 1);
+    this.playerShadow = addShadow(this, startX, startY).setDisplaySize(60, 18).setDepth(startY - 1);
 
     const lead = gameState.getLeadWrestler();
     const leadTpl = WRESTLER_TEMPLATES[lead.id] ?? WRESTLER_TEMPLATES.rocco;
@@ -226,6 +226,7 @@ export class DojoScene extends Phaser.Scene {
       .setScale(this.playerBaseScale)
       .setDepth(startY);
     this.refreshPlayerSprite();
+    this.playerShadow.setY(solesY(this.player, startY));
     this.playerName = this.add
       .text(startX, startY + 4, leadTpl.name.toUpperCase(), {
         fontFamily: 'ChakraPetch, sans-serif',
@@ -400,7 +401,7 @@ export class DojoScene extends Phaser.Scene {
   releaseFromCell(): void {
     if (this.currentRoom === 'jail' && this.player) {
       this.player.setPosition(480, 345).setDepth(345);
-      this.playerShadow.setPosition(480, 341).setDepth(344);
+      this.playerShadow.setPosition(480, solesY(this.player, 345)).setDepth(344);
       gameState.data.playerPos = { x: 480, y: 345 };
       this.buildRoom('jail', false);
       this.celebrateEffect(480, 325);
@@ -439,7 +440,7 @@ export class DojoScene extends Phaser.Scene {
       const px = trappedInCell ? 515 : door?.x ?? 480;
       const py = trappedInCell ? CELL_STAND_Y : door ? door.y + DOORSTEP : room === 'jail' ? 460 : 520;
       this.player.setPosition(px, py).setDepth(py);
-      this.playerShadow.setPosition(px, py - 4).setDepth(py - 1);
+      this.playerShadow.setPosition(px, solesY(this.player, py)).setDepth(py - 1);
       gameState.data.playerPos = { x: px, y: py };
     }
 
@@ -711,11 +712,8 @@ export class DojoScene extends Phaser.Scene {
     if (!this.player) return;
     const lead = gameState.getLeadWrestler();
     const tpl = WRESTLER_TEMPLATES[lead.id] ?? WRESTLER_TEMPLATES.rocco;
-    const teamColorScheme = gameState.getTeamTint();
-    const overrideHex =
-      teamColorScheme !== null ? `#${teamColorScheme.toString(16).padStart(6, '0')}` : undefined;
     const hasBelt = gameState.isWrestlerChampion(lead.id);
-    ensureWrestlerTexture(this, tpl.spriteKey, tpl.appearance, overrideHex, true, hasBelt);
+    ensureWrestlerTexture(this, tpl.spriteKey, gameState.inStableGear(lead.id, tpl.appearance), undefined, true, hasBelt);
     this.player.setTexture(tpl.spriteKey, 0);
     this.player.clearTint();
     this.playerBaseScale =
@@ -1068,7 +1066,7 @@ export class DojoScene extends Phaser.Scene {
     const nextX = Phaser.Math.Clamp(target.sprite.x + knockDir * (braced ? 0 : dmg >= 35 ? 30 : 16), 62, WORLD_W - 62);
     target.sprite.setPosition(nextX, target.sprite.y);
     if (target.swingFor <= 0) target.sprite.setFrame(POSE.HURT);
-    target.shadow.setPosition(nextX, target.sprite.y - 4);
+    target.shadow.setPosition(nextX, solesY(target.sprite, target.sprite.y));
     target.label.setPosition(nextX, target.sprite.y - 124);
     target.sprite.setTint(0xff8a8a);
     this.time.delayedCall(110, () => {
@@ -1284,10 +1282,6 @@ export class DojoScene extends Phaser.Scene {
       { x: 755, y: 530 },
       { x: 350, y: 545 },
     ];
-    const teamTint = gameState.getTeamTint();
-    const teamOverrideHex =
-      teamTint !== null ? `#${teamTint.toString(16).padStart(6, '0')}` : undefined;
-
     entries.forEach((entry, idx) => {
       const tpl = WRESTLER_TEMPLATES[entry.wrestlerId];
       if (!tpl) return;
@@ -1299,8 +1293,8 @@ export class DojoScene extends Phaser.Scene {
       ensureWrestlerTexture(
         this,
         spriteKey,
-        offDuty ? dressedAsFan(tpl.appearance) : tpl.appearance,
-        entry.isAlly ? teamOverrideHex : undefined,
+        offDuty ? dressedAsFan(tpl.appearance) : gameState.inStableGear(tpl.id, tpl.appearance),
+        undefined,
         true,
         hasBelt
       );
@@ -1309,12 +1303,13 @@ export class DojoScene extends Phaser.Scene {
       const baseScale =
         Phaser.Math.Clamp(0.82 * (tpl.heightScale ?? 1.0), 0.7, 1.02) * WRESTLER_SPRITE_UNIT;
 
-      const shadow = addShadow(this, pos.x, pos.y - 4).setDisplaySize(56, 17).setDepth(pos.y - 1);
+      const shadow = addShadow(this, pos.x, pos.y).setDisplaySize(56, 17).setDepth(pos.y - 1);
       const sprite = this.add
         .sprite(pos.x, pos.y, spriteKey, 0)
         .setOrigin(0.5, 1)
         .setScale(baseScale)
         .setDepth(entry.isJailed ? 210 : pos.y);
+      shadow.setY(solesY(sprite, pos.y));
       sprite.setInteractive({ useHandCursor: true });
       sprite.setFlipX(pos.x >= WORLD_W / 2);
 
@@ -1944,7 +1939,7 @@ export class DojoScene extends Phaser.Scene {
         const nextX = Phaser.Math.Clamp(r.sprite.x + nx * moveSpeed * dt, 62, WORLD_W - 62);
         const nextY = Phaser.Math.Clamp(r.sprite.y + ny * moveSpeed * dt, minY, WORLD_H - 48);
         r.sprite.setPosition(nextX, nextY);
-        r.shadow.setPosition(nextX, nextY - 4);
+        r.shadow.setPosition(nextX, solesY(r.sprite, nextY));
         r.label.setPosition(nextX, nextY - 124);
         r.sprite.setDepth(nextY);
         r.shadow.setDepth(nextY - 1);
@@ -2056,7 +2051,7 @@ export class DojoScene extends Phaser.Scene {
       }
 
       this.player.setPosition(nextX, nextY);
-      this.playerShadow.setPosition(nextX, nextY - 4);
+      this.playerShadow.setPosition(nextX, solesY(this.player, nextY));
       this.player.setDepth(nextY);
       this.playerShadow.setDepth(nextY - 1);
 
