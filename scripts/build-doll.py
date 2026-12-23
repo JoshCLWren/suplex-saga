@@ -326,6 +326,22 @@ def back_heads() -> None:
     strip.save(OUT / 'backs.webp', quality=92, method=6)
 
 
+HAIR_REF = np.array((112, 64, 34))  # the brown the game dyes from; the same value is in paperDoll.ts
+
+
+def loose(name: str, i: int) -> Image.Image:
+    """A piece painted on its own in green: drop the background and turn its light and shade brown."""
+    c = head_cell(load(name), i)
+    solid = nd.binary_opening(~is_bg(c))
+    light = c[..., 1].astype(float)
+    # pale specks along an edge would dye as white flecks, so no edge is lighter than the paint inside it
+    inner = nd.binary_erosion(solid, iterations=4)
+    near = nd.distance_transform_edt(~inner, return_distances=False, return_indices=True)
+    light = np.where(inner, light, np.minimum(light, light[near[0], near[1]]))
+    brown = np.clip(HAIR_REF * np.minimum(light / np.median(light[solid]), 1.3)[..., None], 0, 255)
+    return shrink(brown, solid)
+
+
 def heads() -> None:
     hair_a, hair_b, beard, faces = (load(n) for n in ('hair_a', 'hair_b', 'facial_hair', 'faces'))
     scalp = np.median([head_cell(beard, i) for i in range(7)], 0)
@@ -334,7 +350,6 @@ def heads() -> None:
 
     strip = Image.new('RGBA', (8 * H, H))
     skulls = np.zeros((N, N), bool)
-    brows = Image.new('L', (8 * H, H))
     yy, xx = np.mgrid[0:N, 0:N]
     for i in range(8):
         c = head_cell(faces, i)
@@ -343,37 +358,22 @@ def heads() -> None:
         solid &= (xx > 240 - (560 - yy) * 1.2) & ((yy < 540) | (xx < 565 - (yy - 540) * 0.6))  # no shoulder stubs
         strip.paste(shrink(c, solid), (i * H, 0))
         skulls |= solid
-        dark = solid & (c.sum(2) < 300) & (yy > 318) & (yy < 366) & (xx > 330)
-        dark = nd.binary_opening(dark, iterations=2)
-        brows.paste(Image.fromarray((dark * 255).astype('uint8')[::2, ::2]), (i * H, 0))
     strip.save(OUT / 'faces.webp', quality=92, method=6)
-    brows.save(OUT / 'faces_brows.png', optimize=True)
 
-    def overlay(sheet: np.ndarray, i: int, kind: str) -> Image.Image:
+    def overlay(sheet: np.ndarray, i: int) -> Image.Image:
         c = head_cell(sheet, i)
         bg = is_bg(c)
         diff = (np.abs(c - base).sum(2) > 70) & ~bg
-        if kind != 'gear':
-            diff &= c[..., 0] < 185
-        if kind == 'hair':  # the jaw line differs a little in every cell; it is never hair
-            diff &= ~((yy > 500) & (xx > 285) & (xx < 495))
-        if kind == 'beard':
-            diff &= (yy < 610) & (xx > 275)
-            if i not in (1, 4):
-                diff &= (yy < 566) & ~((yy > 500) & (xx < 390) & (i != 6))
-            if i == 5:
-                diff &= yy > 470
         core = nd.binary_opening(diff, iterations=3)
         keep = nd.binary_propagation(core, mask=diff & nd.binary_dilation(core, iterations=9))
         lab, n = nd.label(nd.binary_dilation(keep, iterations=3))
         sizes = nd.sum(keep, lab, range(1, n + 1))
-        floor = max(sizes) * (0.5 if kind == 'gear' else 0.04)
-        keep &= np.isin(lab, [k + 1 for k in range(n) if sizes[k] >= floor])
+        keep &= np.isin(lab, [k + 1 for k in range(n) if sizes[k] >= max(sizes) * 0.5])
         padded = np.pad(keep, 12)
-        keep = nd.binary_closing(padded, iterations=7 if kind != 'beard' else 2)[12:-12, 12:-12] & ~bg
-        if kind == 'gear' and i != 3:  # everything except the mask is solid
+        keep = nd.binary_closing(padded, iterations=7)[12:-12, 12:-12] & ~bg
+        if i != 3:  # everything except the mask is solid
             keep = nd.binary_fill_holes(keep)
-        if kind == 'gear' and i == 3:  # the mask: stretch its edge over the whole head, holes left open
+        if i == 3:  # the mask: stretch its edge over the whole head, holes left open
             worn = nd.binary_fill_holes(keep)
             chin = np.where(worn.any(1))[0][-1] - 8
             extra = skulls & ~worn & (yy < chin)
@@ -391,9 +391,10 @@ def heads() -> None:
         return Image.fromarray(np.dstack([rgb, small * 230]).astype('uint8'))
 
     sheets = {
-        'hair': [overlay(hair_a, i, 'hair') for i in range(8)] + [overlay(hair_b, i, 'hair') for i in range(3)],
-        'gear': [overlay(hair_b, i, 'gear') for i in range(3, 8)] + [overlay(beard, 7, 'gear')],
-        'beards': [stubble() if i == 3 else overlay(beard, i, 'beard') for i in range(7)],
+        'hair': [loose('hair_layer_a', i) for i in range(8)] + [loose('hair_layer_b', i) for i in range(3)],
+        'gear': [overlay(hair_b, i) for i in range(3, 8)] + [overlay(beard, 7)],
+        'beards': [stubble() if i == 3 else loose('beard_layer', i) for i in range(7)],
+        'brows': [loose('brow_layer', i) for i in range(8)],
     }
     for name, cells in sheets.items():
         sheet = Image.new('RGBA', (len(cells) * H, H))
