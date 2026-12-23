@@ -1,7 +1,7 @@
 /** Short things wrestlers shout in the ring. Shown in speech balloons between moves. */
 export type BanterEvent =
   | 'bighit' | 'hit' | 'dodge' | 'reversal' | 'kickout' | 'tag' | 'taunt' | 'weapon' | 'down' | 'save' | 'humiliate' | 'celebrate' | 'drink' | 'low'
-  | 'fightback' | 'stablemate' | 'even' | 'standover';
+  | 'fightback' | 'stablemate' | 'even' | 'standover' | 'handoff' | 'tapeup' | 'corner' | 'hangon';
 
 const LINES: Record<BanterEvent, readonly string[]> = {
   bighit: ['Stay down!', 'Feel that?!', 'Goodnight!', 'That one had your name on it!', 'Who wants some more?'],
@@ -21,6 +21,10 @@ const LINES: Record<BanterEvent, readonly string[]> = {
   stablemate: ['Hey! I am on your side!', 'What was that for?!', 'Watch it, partner!'],
   even: ['Now we are even.', 'Do not do that again.'],
   standover: ['Stay down!', 'Thanks for the cash!', 'Pick on somebody your own size!'],
+  handoff: ['Here, drink this!', 'Get this down you!', 'Fuel up, champ!'],
+  hangon: ['No! No! No!', 'Not today!', 'Let go of me!'],
+  tapeup: ['Hold still!', 'I will patch you up!'],
+  corner: ['That is my boy!', 'Finish him!', 'Stick to the plan!', 'Now! Now!'],
   low: ['Ref! Ref, did you see that?!', 'Oooof...'],
 };
 

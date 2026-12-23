@@ -6,9 +6,8 @@
 
 Run from the repo root: uv run scripts/build-doll.py
 
-Output cells are 384px. Bodies are 8x3 (cells 0-7 from body_*.png, 8-15 from moves_*.png, 16-23 from
-poses2_*.png), each with a
-matching *_mask.png whose grey value names the region: 40 skin, 80 leg skin, 120 trunks, 160 boots, 200 tape.
+Output cells are 384px. Bodies are 8x4 (cells 0-7 from body_*.png, 8-15 from moves_*.png, 16-23 from
+poses2_*.png, 24-31 from throws_*.png), each with a matching *_mask.png whose grey value names the region: 40 skin, 80 leg skin, 120 trunks, 160 boots, 200 tape.
 """
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -56,9 +55,10 @@ def warm_red(c: np.ndarray) -> np.ndarray:
     return (r > 112) & (g < r * 0.40) & (b < r * 0.42)
 
 
-UPRIGHT = {0, 1, 2, 3, 4, 7, 8, 12, 13, 16, 19, 20, 21, 22}
+UPRIGHT = {0, 1, 2, 3, 4, 7, 8, 12, 13, 16, 19, 20, 21, 22, 25, 26, 27, 28, 29, 30, 31}
 KNEEL, PIN, BRIDGE = 14, 15, 9
 SITPULL, BELLYPULL, SIT = 17, 18, 23
+THROWN, CLING = 24, 26
 
 
 def body_regions(c: np.ndarray, solid: np.ndarray, i: int) -> tuple[np.ndarray, tuple[int, int]]:
@@ -81,6 +81,10 @@ def body_regions(c: np.ndarray, solid: np.ndarray, i: int) -> tuple[np.ndarray, 
         boots_zone = xx < 330
     elif i == SIT:
         boots_zone = xx > 440
+    elif i == THROWN:
+        boots_zone = ((xx > 440) & (yy > 290)) | (xx > 545)
+    if i == CLING:  # the raised knee and boot
+        boots_zone |= (xx > 480) & (yy > 420)
     region = np.where(solid, SKIN, 0)
     region[red & boots_zone] = BOOTS
     lab, n = nd.label(nd.binary_closing(red & ~boots_zone, iterations=2))
@@ -124,7 +128,7 @@ def body_regions(c: np.ndarray, solid: np.ndarray, i: int) -> tuple[np.ndarray, 
         if low or ((patch & by_boots).any() and ((patch & by_trunks).any() or area < 9000)):
             region[nd.binary_dilation(patch, iterations=5) & (region == SKIN)] = LEG
     # Hands and wrists that rest near the legs in the seated and belly-down poses
-    hands = {SITPULL: (yy < 480) & (xx > 380), BELLYPULL: xx > 500, SIT: (xx < 200) | ((yy < 545) & (xx > 470) & (xx < 545))}.get(i)
+    hands = {SITPULL: (yy < 480) & (xx > 380), BELLYPULL: xx > 500, THROWN: (yy < 288) & (xx > 410) & (xx < 530), SIT: (xx < 200) | ((yy < 545) & (xx > 470) & (xx < 545))}.get(i)
     if hands is not None:
         region[hands & np.isin(region, (TRUNKS, BOOTS)) & red] = TAPE
         region[hands & (region == LEG)] = SKIN
@@ -135,17 +139,17 @@ def body_regions(c: np.ndarray, solid: np.ndarray, i: int) -> tuple[np.ndarray, 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(5) as pool:
-        jobs = [pool.submit(heads), pool.submit(referee), pool.submit(weapons)]
+        jobs = [pool.submit(f) for f in (heads, back_heads, referee, weapons, managers, items)]
         jobs += [pool.submit(body, b) for b in ('lean', 'average', 'heavyweight', 'giant')]
         for job in jobs:
             job.result()
 
 
 def body(build: str) -> None:
-    sheets = [load(f'{kind}_{build}') for kind in ('body', 'moves', 'poses2')]
-    art, mask = Image.new('RGBA', (8 * H, 3 * H)), Image.new('L', (8 * H, 3 * H))
+    sheets = [load(f'{kind}_{build}') for kind in ('body', 'moves', 'poses2', 'throws')]
+    art, mask = Image.new('RGBA', (8 * H, 4 * H)), Image.new('L', (8 * H, 4 * H))
     hips = []
-    for i in range(24):
+    for i in range(32):
         c = cell(sheets[i // 8], i % 8)
         solid = nd.binary_opening(~is_bg(c))
         region, hip = body_regions(c, solid, i)
@@ -178,6 +182,60 @@ def weapons() -> None:
         art = art.resize((352, round(art.height * 352 / art.width)), Image.Resampling.LANCZOS)
         strip.paste(art, (i * H + 16, (H - art.height) // 2))
     strip.save(OUT / 'weapons.webp', quality=92, method=6)
+
+
+def managers() -> None:
+    """Four men by four poses: standing, offering, shouting, knocked flat."""
+    sheets = [load('managers'), load('managers2')]
+    art = Image.new('RGBA', (4 * H, 4 * H))
+    for i in range(16):
+        c = cell(sheets[i // 8], i % 8)
+        art.paste(shrink(c, nd.binary_opening(~is_bg(c))), (i % 4 * H, i // 4 * H))
+    art.save(OUT / 'managers.webp', quality=92, method=6)
+
+
+def items() -> None:
+    """Each item is centred in its cell, 176px on its long side."""
+    sheet = load('items')
+    side = 192
+    strip = Image.new('RGBA', (8 * side, side))
+    for i in range(8):
+        c = cell(sheet, i)
+        art = shrink(c, nd.binary_opening(~is_bg(c)))
+        art = art.crop(art.getbbox())
+        k = 176 / max(art.size)
+        art = art.resize((round(art.width * k), round(art.height * k)), Image.Resampling.LANCZOS)
+        strip.paste(art, (i * side + (side - art.width) // 2, (side - art.height) // 2))
+    strip.save(OUT / 'items.webp', quality=92, method=6)
+
+
+def back_heads() -> None:
+    """Heads from behind: a bald head, then each hair style and each piece of headgear as a layer over it."""
+    a, b = load('back_hair_a'), load('back_hair_b')
+    bald = cell(b, 6)
+    yy, xx = np.mgrid[0:N, 0:N]
+    neck = (yy < 560) | (((xx - 374) / 100) ** 2 + ((yy - 560) / 46) ** 2 < 1)
+
+    def layer(c: np.ndarray, gear: bool) -> Image.Image:
+        solid = nd.binary_opening(~is_bg(c))
+        diff = solid & ((np.abs(c - bald).sum(2) > 70) | is_bg(bald))
+        if not gear:  # hair is dark; the shaved sides and the neck are skin
+            diff &= c[..., 0] < 172
+        core = nd.binary_opening(diff, iterations=3)
+        keep = nd.binary_propagation(core, mask=diff & nd.binary_dilation(core, iterations=9))
+        lab, n = nd.label(nd.binary_dilation(keep, iterations=3))
+        sizes = nd.sum(keep, lab, range(1, n + 1))
+        keep &= np.isin(lab, [k + 1 for k in range(n) if sizes[k] >= max(sizes) * 0.06])
+        keep = nd.binary_closing(np.pad(keep, 12), iterations=5)[12:-12, 12:-12] & solid
+        return shrink(c, nd.binary_fill_holes(keep) & solid if gear else keep)
+
+    cells = [shrink(bald, nd.binary_opening(~is_bg(bald)) & neck)]
+    cells += [layer(cell(a, i), False) for i in range(8)] + [layer(cell(b, i), False) for i in range(3)]
+    cells += [layer(cell(b, i), True) for i in (3, 4, 5, 7)]
+    strip = Image.new('RGBA', (8 * H, 2 * H))
+    for k, art in enumerate(cells):
+        strip.paste(art, (k % 8 * H, k // 8 * H))
+    strip.save(OUT / 'backs.webp', quality=92, method=6)
 
 
 def heads() -> None:

@@ -124,25 +124,25 @@ export const ITEMS: Record<ItemDef['id'], ItemDef> = {
     id: 'protein_shake',
     name: 'Protein Shake',
     cost: 35,
-    description: 'Restores +85 HP to an active wrestler.',
+    description: 'Your manager hands it over in a match: +85 health.',
   },
   electrolyte: {
     id: 'electrolyte',
     name: 'Electro-Bolt',
     cost: 30,
-    description: 'Restores +55 Stamina immediately.',
+    description: 'Energy drink. Your manager hands it over in a match: +55 stamina.',
   },
   smelling_salts: {
     id: 'smelling_salts',
     name: 'Smelling Salts',
     cost: 65,
-    description: 'Gets a downed teammate back up with 55% HP & 40 STA.',
+    description: 'Wakes a fallen partner. Your manager brings it to the ring.',
   },
   neck_brace: {
     id: 'neck_brace',
     name: 'Physio Kit',
     cost: 55,
-    description: 'Clears Squat Neck Injury & heals mid-match Move Lock injuries!',
+    description: 'Tape for an injury, at the dojo or from your manager in a match.',
   },
 };
 

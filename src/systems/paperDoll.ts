@@ -19,6 +19,7 @@ export const DOLL_ASSETS: ReadonlyArray<readonly [key: string, url: string]> = [
   ['doll_hair', 'assets/sprites/doll/hair.webp'],
   ['doll_beards', 'assets/sprites/doll/beards.webp'],
   ['doll_gear', 'assets/sprites/doll/gear.webp'],
+  ['doll_backs', 'assets/sprites/doll/backs.webp'],
 ];
 
 /** Frame numbers used with sprite.setFrame(). 0-7 keep the meaning they had before painted art. */
@@ -47,9 +48,18 @@ export const POSE = {
   SWING: 21,
   HEADLOCK: 22,
   SIT: 23,
+  THROWN: 24,
+  HANG: 25,
+  CLING: 26,
+  HEAVE: 27,
+  DRINK: 28,
+  TAG: 29,
+  HOOK: 30,
+  SPOT: 31,
 } as const;
 
-const POSE_TO_CELL = [0, 1, 12, 2, 4, 13, 14, 7, 3, 8, 9, 10, 11, 5, 6, 15, 16, 17, 18, 19, 20, 21, 22, 23];
+const POSE_TO_CELL = [0, 1, 12, 2, 4, 13, 14, 7, 3, 8, 9, 10, 11, 5, 6, 15, 16, 17, 18, 19, 20, 21, 22, 23,
+  24, 25, 26, 27, 28, 29, 30, 31];
 
 type Neck = readonly [x: number, y: number, angle: number];
 /** Neck stump and head tilt (degrees, clockwise) for each body cell. */
@@ -60,6 +70,7 @@ const NECKS: Record<Build, readonly Neck[]> = {
     [460, 245, 12], [270, 225, -20], [445, 365, 40], [580, 540, 70],
     [392, 184, 0], [252, 300, -20], [552, 356, 5], [396, 236, 5], [388, 228, 0], [304, 220, 5], [448, 250, 15],
     [268, 388, -5],
+    [204, 268, -32], [388, 226, 0], [328, 230, -5], [406, 284, 15], [370, 212, -12], [372, 226, 5], [366, 240, 8], [398, 242, 5],
   ],
   average: [
     [405, 250, 0], [390, 225, 0], [385, 245, 5], [440, 300, 20], [370, 220, 0], [590, 355, 110],
@@ -67,6 +78,7 @@ const NECKS: Record<Build, readonly Neck[]> = {
     [465, 245, 12], [320, 235, -18], [455, 365, 40], [595, 555, 70],
     [388, 190, 0], [232, 305, -20], [616, 372, 5], [368, 220, 5], [368, 224, 0], [292, 224, 5], [432, 240, 15],
     [296, 392, -5],
+    [244, 326, -30], [388, 220, 0], [354, 224, 0], [404, 282, 15], [374, 196, -12], [370, 226, 5], [378, 234, 8], [362, 226, 5],
   ],
   heavyweight: [
     [405, 255, 0], [390, 225, 0], [385, 245, 5], [440, 300, 20], [370, 220, 0], [590, 355, 110],
@@ -74,6 +86,7 @@ const NECKS: Record<Build, readonly Neck[]> = {
     [465, 240, 12], [310, 225, -18], [430, 355, 40], [575, 530, 70],
     [404, 212, 0], [244, 320, -20], [624, 396, 5], [396, 224, 5], [360, 224, 0], [288, 216, 5], [452, 232, 12],
     [280, 404, -5],
+    [244, 326, -30], [388, 220, 0], [354, 224, 0], [404, 282, 15], [374, 196, -12], [370, 226, 5], [378, 234, 8], [362, 226, 5],
   ],
   giant: [
     [380, 175, 0], [375, 170, 0], [370, 190, 5], [410, 240, 15], [375, 185, 0], [125, 280, -75],
@@ -81,6 +94,7 @@ const NECKS: Record<Build, readonly Neck[]> = {
     [470, 195, 12], [255, 185, -18], [455, 365, 40], [570, 555, 70],
     [384, 168, 0], [188, 380, -30], [664, 532, 50], [356, 192, 5], [348, 208, 0], [296, 200, 5], [444, 220, 15],
     [264, 392, -5],
+    [244, 326, -30], [388, 220, 0], [354, 224, 0], [404, 282, 15], [374, 196, -12], [370, 226, 5], [378, 234, 8], [362, 226, 5],
   ],
 };
 const FLOOR_Y: Record<Build, number> = { lean: 720, average: 720, heavyweight: 720, giant: 738 };
@@ -88,16 +102,22 @@ const FLOOR_Y: Record<Build, number> = { lean: 720, average: 720, heavyweight: 7
 const BUILD_SCALE: Record<Build, number> = { lean: 1, average: 1, heavyweight: 1, giant: 0.88 };
 /** Poses whose neck points at the viewer: the head goes over the body, not behind it. */
 const HEAD_IN_FRONT = new Set([14, 15]);
+/** Poses painted from behind: we see the back of the head, with the hair falling over the back. */
+const FROM_BEHIND = new Set([16]);
+/** The last sheet painted giants at everybody else's size, so those cells are not shrunk. */
+const GIANT_AS_AVERAGE_FROM = 24;
 /** Nudges (painted px) that keep long or inverted poses inside their frame. */
 const CELL_SHIFT: Partial<Record<number, readonly [number, number]>> = { 6: [64, 0], 10: [0, -84] };
 const HEAD_SCALE = 0.31;
 const HEAD_NECK_X = 365;
 const HEAD_NECK_Y = 606;
+const BACK_NECK_X = 374;
+const BACK_NECK_Y = 590;
 const HEAD_PX = 192;
 
 export const DOLL_FRAME_W = 256;
 export const DOLL_FRAME_H = 224;
-export const DOLL_FRAME_COUNT = 24;
+export const DOLL_FRAME_COUNT = 32;
 /** Feet to crown of a standing wrestler inside a frame. */
 export const DOLL_STANDING_PX = 184;
 const FRAME_FEET_Y = 220;
@@ -242,7 +262,10 @@ function paintBody(
   return canvas;
 }
 
-function paintHead(a: WrestlerAppearance, primary: string): HTMLCanvasElement {
+const BACK_HAIR_FIRST = 1; // same order as HAIR_CELL
+const BACK_GEAR_CELL: Partial<Record<HeadgearStyle, number>> = { lucha_mask: 12, bandana: 13, headband: 14, visor: 15 };
+
+function paintHead(a: WrestlerAppearance, primary: string, behind = false): HTMLCanvasElement {
   const [canvas, ctx] = makeCanvas(HEAD_PX);
   const [layer, layerCtx] = makeCanvas(HEAD_PX);
   const skin = hexRgb(a.skinTone);
@@ -259,6 +282,25 @@ function paintHead(a: WrestlerAppearance, primary: string): HTMLCanvasElement {
   const hairTint = (d: Uint8ClampedArray, i: number) =>
     shade(d, i, hairColor, (d[i] * 0.5 + d[i + 1] * 0.35 + d[i + 2] * 0.15) / (HAIR_REF[0] * 0.5 + HAIR_REF[1] * 0.35 + HAIR_REF[2] * 0.15));
 
+  const main = hexRgb(primary);
+  const trim = hexRgb(a.secondaryColor);
+  const masked = a.headgear === 'lucha_mask';
+  const covered = masked || (a.headgear === 'bandana' && a.hairStyle !== 'long' && a.hairStyle !== 'mullet');
+  const hair = HAIR_CELL[a.hairStyle];
+  const dye = (d: Uint8ClampedArray, i: number) => {
+    const [r, g, b] = [d[i], d[i + 1], d[i + 2]];
+    if (r > 70 && g < r * 0.5 && b < r * 0.5) shade(d, i, main, r / 215);
+    else if (masked && Math.min(r, g, b) > 120) shade(d, i, trim, (r + g + b) / 690);
+  };
+
+  if (behind) {
+    add('doll_backs', 0, 8, (d, i) => multiply(d, i, skin, SKIN_REF));
+    if (hair !== undefined && !covered) add('doll_backs', BACK_HAIR_FIRST + hair, 8, hairTint);
+    const back = BACK_GEAR_CELL[a.headgear];
+    if (back !== undefined) add('doll_backs', back, 8, a.headgear === 'visor' ? () => {} : dye);
+    return canvas;
+  }
+
   const face = faceIndex(a);
   const brows = readCell('doll_brows', face, 8, HEAD_PX).data;
   add('doll_faces', face, 8, (d, i) => {
@@ -266,25 +308,12 @@ function paintHead(a: WrestlerAppearance, primary: string): HTMLCanvasElement {
     else multiply(d, i, skin, SKIN_REF);
   });
 
-  const masked = a.headgear === 'lucha_mask';
   const beard = BEARD_CELL[a.facialHair];
   if (beard !== undefined && !masked) add('doll_beards', beard, 7, hairTint);
-  const hair = HAIR_CELL[a.hairStyle];
-  const covered = masked || (a.headgear === 'bandana' && a.hairStyle !== 'long' && a.hairStyle !== 'mullet');
   if (hair !== undefined && !covered) add('doll_hair', hair, 11, hairTint);
 
   const gear = GEAR_CELL[a.headgear];
-  if (gear !== undefined) {
-    const main = hexRgb(primary);
-    const trim = hexRgb(a.secondaryColor);
-    const dyed = gear <= 2;
-    add('doll_gear', gear, 6, (d, i) => {
-      if (!dyed) return;
-      const [r, g, b] = [d[i], d[i + 1], d[i + 2]];
-      if (r > 70 && g < r * 0.5 && b < r * 0.5) shade(d, i, main, r / 215);
-      else if (masked && Math.min(r, g, b) > 120) shade(d, i, trim, (r + g + b) / 690);
-    });
-  }
+  if (gear !== undefined) add('doll_gear', gear, 6, gear <= 2 ? dye : () => {});
   return canvas;
 }
 
@@ -304,29 +333,35 @@ export function drawDoll(
   if (!dollReady()) return;
   const primary = options.primary ?? appearance.primaryColor;
   const build: Build = appearance.build;
-  const s = scale * BUILD_SCALE[build];
-  const size = s * 768 > CELL * 0.62 ? CELL : Math.round(CELL * 0.6);
-  const head = paintHead(appearance, primary);
+  const headScale = scale * BUILD_SCALE[build];
+  const size = headScale * 768 > CELL * 0.62 ? CELL : Math.round(CELL * 0.6);
+  const front = paintHead(appearance, primary);
+  const back = poses.some(({ pose }) => FROM_BEHIND.has(POSE_TO_CELL[pose])) ? paintHead(appearance, primary, true) : front;
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   for (const { pose, x, y } of poses) {
     const cell = POSE_TO_CELL[pose] ?? 0;
     const [nx, ny, angle] = NECKS[build][cell];
+    const late = cell >= GIANT_AS_AVERAGE_FROM;
+    const s = late ? scale : headScale;
     const [dx, dy] = CELL_SHIFT[cell] ?? [0, 0];
     const left = x + (dx - 384) * s;
-    const top = y + (dy - FLOOR_Y[build]) * s;
-    const h = HEAD_SCALE * s;
+    const top = y + (dy - (late ? FLOOR_Y.average : FLOOR_Y[build])) * s;
+    const h = HEAD_SCALE * headScale;
+    const behind = FROM_BEHIND.has(cell);
+    const headFirst = !behind && !HEAD_IN_FRONT.has(cell);
     const drawHead = () => {
       ctx.save();
       ctx.translate(left + nx * s, top + ny * s);
       ctx.rotate((angle * Math.PI) / 180);
-      ctx.drawImage(head, -HEAD_NECK_X * h, -HEAD_NECK_Y * h, 768 * h, 768 * h);
+      const [hx, hy] = behind ? [BACK_NECK_X, BACK_NECK_Y] : [HEAD_NECK_X, HEAD_NECK_Y];
+      ctx.drawImage(behind ? back : front, -hx * h, -hy * h, 768 * h, 768 * h);
       ctx.restore();
     };
     const body = paintBody(appearance, cell, size, primary, options.hasBelt ?? false);
-    if (!HEAD_IN_FRONT.has(cell)) drawHead();
+    if (headFirst) drawHead();
     ctx.drawImage(body, left, top, 768 * s, 768 * s);
-    if (HEAD_IN_FRONT.has(cell)) drawHead();
+    if (!headFirst) drawHead();
   }
 }
 
