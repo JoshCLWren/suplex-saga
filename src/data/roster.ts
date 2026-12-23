@@ -348,11 +348,10 @@ export function generateRandomStableName(exclude: Set<string> = new Set()): stri
 
 // --- 64-Wrestler Catalog (4 Handcrafted + 60 Authored Procedural) ---
 
-const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
+const HANDCRAFTED_FOUR: Array<Omit<WrestlerTemplate, 'name'>> = [
   {
     id: 'rocco',
     draftNumber: 1,
-    name: 'Rocco Blaze',
     nickname: 'The Rookie Firebrand',
     archetype: 'All-Rounder',
     styles: ['Strong Style', 'Showman'],
@@ -418,7 +417,6 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
   {
     id: 'troy',
     draftNumber: 2,
-    name: 'Troy Vance',
     nickname: 'The Anvil',
     archetype: 'Powerhouse',
     styles: ['Powerhouse', 'Brawler'],
@@ -484,7 +482,6 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
   {
     id: 'kaito',
     draftNumber: 3,
-    name: 'Kaito Sato',
     nickname: 'Volt',
     archetype: 'High-Flyer',
     styles: ['High Flyer', 'Technician'],
@@ -550,7 +547,6 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
   {
     id: 'bruno',
     draftNumber: 4,
-    name: 'Bruno Kowalski',
     nickname: 'Ironjaw',
     archetype: 'Submissionist',
     styles: ['Submission', 'Technician'],
@@ -810,11 +806,12 @@ function archetypeProfile(arch: Archetype) {
 
 function buildAll64Wrestlers(): Record<string, WrestlerTemplate> {
   const map: Record<string, WrestlerTemplate> = {};
-  for (const w of HANDCRAFTED_FOUR) {
-    map[w.id] = { ...w, moves: [...w.moves, BASIC_HOLD, ...launchMoves(w.id, w.archetype, w.draftNumber)] };
+  // The first names stay put as the list grows, so the four at the end do not rename anybody else
+  const ringNames = makeRingNames(ROSTER_SIZE + HANDCRAFTED_FOUR.length, ROSTER_SEED);
+  for (const [i, w] of HANDCRAFTED_FOUR.entries()) {
+    map[w.id] = { ...w, name: ringNames[ROSTER_SIZE + i], moves: [...w.moves, BASIC_HOLD, ...launchMoves(w.id, w.archetype, w.draftNumber)] };
   }
 
-  const ringNames = makeRingNames(ROSTER_SIZE, ROSTER_SEED);
   for (let i = 0; i < ROSTER_SIZE; i++) {
     const draftNumber = i + 5;
     const id = `w_${String(draftNumber).padStart(2, '0')}`;

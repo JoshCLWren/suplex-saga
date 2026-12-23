@@ -5,6 +5,7 @@ import { sound } from '../systems/audio';
 import { BRAWL, npcBlowDamage, recordBlow } from '../systems/brawl';
 import { ensureWrestlerTexture, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
 import { gameState } from '../systems/gameState';
+import { weaponLook, weaponScale } from '../systems/weaponArt';
 import { POSE } from '../systems/paperDoll';
 import {
   getRelationshipReadonly,
@@ -75,6 +76,10 @@ interface GroundWeaponEntity {
 
 const WORLD_W = 960;
 const WORLD_H = 640;
+const SIGN_MARGIN = 6;
+const MAP_MAN_HEIGHT = 112;
+/** How close you must be to read a man's name, unless you are pointing at him. */
+const NAME_TAG_RANGE = 115;
 
 /** Screen edges the menus leave free for the map. */
 export interface OverworldUiLayout {
@@ -84,6 +89,7 @@ export interface OverworldUiLayout {
 
 export class DojoScene extends Phaser.Scene {
   private roomLayer!: Phaser.GameObjects.Container;
+  private signs: Array<{ text: Phaser.GameObjects.Text; words: string; x: number }> = [];
   private player!: Phaser.GameObjects.Sprite;
   private playerShadow!: Phaser.GameObjects.Ellipse;
   private playerBaseScale = 0.86 * WRESTLER_SPRITE_UNIT;
@@ -335,6 +341,7 @@ export class DojoScene extends Phaser.Scene {
     this.balloon?.destroy();
     this.balloon = undefined;
     this.roomLayer.removeAll(true);
+    this.signs = [];
     this.beltSprite = null;
     this.interactables = [];
     if (this.nearestTarget) this.game.events.emit('dojo-proximity', null);
@@ -995,35 +1002,15 @@ export class DojoScene extends Phaser.Scene {
     spots.forEach((pt, idx) => {
       const def = GROUND_WEAPONS[(idx + Math.floor(Math.random() * GROUND_WEAPONS.length)) % GROUND_WEAPONS.length];
       const container = this.add.container(pt.x, pt.y).setDepth(pt.y - 2);
-      const glow = this.add.ellipse(0, 4, 34, 14, 0xffd447, 0.25).setStrokeStyle(1.5, 0xffd447, 0.85);
-      const g = this.add.graphics();
-      // Draw recognizable mini 16-bit weapon icon on the floor
-      if (def.id.includes('chair')) {
-        g.fillStyle(def.color, 1);
-        g.fillRect(-10, -14, 20, 14);
-        g.lineStyle(2, 0x0f172a, 1);
-        g.strokeRect(-10, -14, 20, 14);
-        g.lineStyle(2, 0xe2e8f0, 1);
-        g.lineBetween(-8, 0, -10, 10);
-        g.lineBetween(8, 0, 10, 10);
-      } else if (def.id.includes('trash')) {
-        g.fillStyle(def.color, 1);
-        g.fillCircle(0, -4, 11);
-        g.lineStyle(2, 0x0f172a, 1);
-        g.strokeCircle(0, -4, 11);
-        g.lineStyle(2, 0xf8fafc, 0.9);
-        g.lineBetween(-4, -4, 4, -4);
-      } else {
-        // Cane, plank, or pipe
-        g.fillStyle(def.color, 1);
-        g.fillRoundedRect(-14, -7, 28, 7, 2);
-        g.lineStyle(2, 0x0f172a, 1);
-        g.strokeRoundedRect(-14, -7, 28, 7, 2);
-      }
-      container.add([glow, g]);
+      const glow = this.add.ellipse(0, 2, 62, 20, 0xffd447, 0.25).setStrokeStyle(1.5, 0xffd447, 0.85);
+      const art = this.add
+        .image(0, -4, 'weapons', weaponLook(def.name).cell)
+        .setScale(weaponScale(def.name, MAP_MAN_HEIGHT))
+        .setAngle(-12);
+      container.add([glow, art]);
 
       const label = this.add
-        .text(pt.x, pt.y - 24, `${def.name.toUpperCase()} [1-USE]`, {
+        .text(pt.x, pt.y + 26, def.name.toUpperCase(), {
           fontFamily: 'ChakraPetch, sans-serif',
           fontSize: '15px',
           fontStyle: 'bold',
@@ -1633,19 +1620,13 @@ export class DojoScene extends Phaser.Scene {
   }
 
   private updateNameplateVisibility(): void {
+    const away = (r: RovingWrestlerEntity) =>
+      this.player ? Phaser.Math.Distance.Between(this.player.x, this.player.y, r.sprite.x, r.sprite.y) : Infinity;
+    const standing = this.rovingWrestlers.filter((r) => !r.knockedOut);
+    const nearest = standing.filter((r) => away(r) < NAME_TAG_RANGE).sort((a, b) => away(a) - away(b))[0];
     for (const r of this.rovingWrestlers) {
-      if (r.knockedOut) {
-        r.label.setVisible(false);
-        continue;
-      }
-      if (r.isJailed || r.isAlly || r.hostileTo) {
-        r.label.setVisible(true);
-        continue;
-      }
-      const dist = this.player
-        ? Phaser.Math.Distance.Between(this.player.x, this.player.y, r.sprite.x, r.sprite.y)
-        : 999;
-      r.label.setVisible(r.wrestlerId === this.hoveredWrestlerId || dist < 115);
+      const shown = r === nearest || r.hostileTo || r.wrestlerId === this.hoveredWrestlerId;
+      r.label.setVisible(!r.knockedOut && Boolean(shown));
     }
 
     for (const gw of this.groundWeapons) {
@@ -1693,7 +1674,20 @@ export class DojoScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(900);
     this.roomLayer.add(t);
+    this.signs.push({ text: t, words: text, x });
     return t;
+  }
+
+  /** A sign whose place is off the side of the screen waits at that edge with an arrow. */
+  private keepSignsInView(): void {
+    const { left, right } = this.cameras.main.worldView;
+    for (const { text, words, x } of this.signs) {
+      if (!text.active) continue;
+      const side = x < left ? -1 : x > right ? 1 : 0;
+      text.setText(side < 0 ? `◀ ${words}` : side > 0 ? `${words} ▶` : words);
+      const half = text.width / 2 + SIGN_MARGIN;
+      text.setX(Phaser.Math.Clamp(x, Math.min(left + half, right - half), Math.max(left + half, right - half)));
+    }
   }
 
   refreshNpcBadges(): void {
@@ -1907,6 +1901,7 @@ export class DojoScene extends Phaser.Scene {
 
   update(_time: number, delta: number): void {
     if (!this.player) return;
+    this.keepSignsInView();
     if (gameState.screen !== 'playing' || this.modalOpen) {
       return;
     }

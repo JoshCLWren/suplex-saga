@@ -1376,21 +1376,23 @@
       .hud-pill .hud-name, .hud-pill .hud-stat-label:not(.pop-label) { display: none; }
       .hud-actions { flex-wrap: nowrap; gap: 4px; }
       .hud-actions > .btn-retro { padding: 6px 8px; font-size: 14px; }
-      .room-pill { padding: 6px 9px; }
+      .room-nav-bar { gap: 4px; }
+      .room-pill { padding: 6px 3px; flex: 1 1 auto; font-size: 13px; letter-spacing: 0; }
     }
 
     @media (max-height: 460px) {
       #ui-root {
         padding: 4px 8px;
       }
-      /* One line: cash, rooms, buttons; the goal sits under it */
+      /* Cash, goal and buttons on one line, every room under it */
       .ow-top-stack { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
       .hud-top-bar { display: contents; }
       .hud-pill { order: 1; flex: 0 0 auto; }
       .hud-pill .hud-name, .hud-pill .hud-stat-label:not(.pop-label) { display: none; }
-      .room-nav-bar { order: 2; flex: 1 1 0; min-width: 0; }
+      .room-nav-bar { order: 4; flex: 1 0 100%; }
+      .room-pill { flex: 1 1 0; }
       .hud-actions { order: 3; flex-wrap: nowrap; }
-      .news-ticker { order: 4; }
+      .news-ticker { order: 2; flex: 1 1 0; min-width: 0; align-self: center; }
       .hud-extra { display: none; }
       .news-ticker { padding: 1px 8px; }
       .hud-pill {

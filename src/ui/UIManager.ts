@@ -547,7 +547,7 @@ export class UIManager {
       {
         id: 'jail',
         label: d.inJail
-          ? 'JAIL (LOCKED)'
+          ? 'JAIL'
           : d.jailedRosterIds.length > 0
           ? `JAIL (${d.jailedRosterIds.length})`
           : 'JAIL',
