@@ -154,6 +154,26 @@ def main() -> None:
             job.result()
 
 
+def claim_rims(c: np.ndarray, solid: np.ndarray, region: np.ndarray) -> np.ndarray:
+    """Gear is painted red to be recoloured, and so are its dark outline and folds.
+
+    Too dark to pass for gear red, they would be tinted as skin and leave a red rim round every boot.
+    """
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    dark_red = solid & (r > 20) & (g < r * 0.36) & (b < r * 0.48) & np.isin(region, (SKIN, LEG))
+    for code in (BOOTS, TRUNKS, TAPE):
+        grown = nd.binary_dilation(region == code, mask=dark_red | (region == code), iterations=14)
+        region[grown & dark_red] = code
+        dark_red &= ~grown
+    # red blended into white laces and soles is paler: take it only inside the gear or hard against it
+    for code in (BOOTS, TRUNKS, TAPE):
+        pale = solid & np.isin(region, (SKIN, LEG)) & (g < r * 0.62)
+        region[nd.binary_closing(region == code, iterations=7) & pale] = code
+        band = nd.binary_dilation(region == code, iterations=4)
+        region[band & pale & (g < r * 0.54)] = code
+    return region
+
+
 def reach_edges(region: np.ndarray, solid: np.ndarray) -> np.ndarray:
     """Give unlabelled pixels, and the soft edge around the man, the nearest region.
 
@@ -174,7 +194,7 @@ def body(build: str) -> None:
         solid = nd.binary_opening(~is_bg(c))
         # standing is cut apart like the idle stance
         region, hip = body_regions(c, solid, 0 if i == STAND else i, build)
-        region = reach_edges(region, solid)
+        region = reach_edges(claim_rims(c, solid, region), solid)
         hips.append(hip)
         at = (i % 8 * H, i // 8 * H)
         art.paste(shrink(c, solid), at)
@@ -204,6 +224,7 @@ def outfit(name: str) -> None:
         if name == 'fan':
             shirt = solid & (r > 60) & (g < r * 0.38) & (b < r * 0.40)
             region[nd.binary_opening(shirt, iterations=2)] = TRUNKS
+            region = claim_rims(c, solid, region)
         region = reach_edges(region, solid)
         at = (i % 8 * H, i // 8 * H)
         art.paste(shrink(c, solid), at)
