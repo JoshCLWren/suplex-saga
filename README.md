@@ -26,8 +26,7 @@ A single-player, 16-bit pro-wrestling JRPG for the browser. Create a wrestler, b
 
 ## Known gaps
 
-- Injuries from a match are not carried into the next one.
-- Cops do not chase you after a jailbreak.
+The full list is in [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 
 ## Getting Started
 

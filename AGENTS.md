@@ -81,6 +81,9 @@ The page loads Phaser from a CDN, so running the game needs a network connection
 - Match sides are fixed at the bell. Partners wait on the apron and tag in for their turns
   (`changeMen`): two turns each, then the next man. Do not add substitutions, or tags that let a
   beaten man's partner in for free.
+- Every merge to `main` bumps `version` in `package.json` and gets a matching tag: minor for anything a
+  player would notice, patch for fixes and upkeep.
+- Every loose end goes in the open checklist issue before you stop, not only in chat or `HANDOFF.md`.
 - The code uses semicolons, single quotes and 2-space indents. Do not reformat files you are not
   otherwise changing; it buries the real diff in the next Pillowfort import.
 
