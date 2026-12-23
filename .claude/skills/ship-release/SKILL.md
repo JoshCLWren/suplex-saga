@@ -1,11 +1,11 @@
 ---
 name: ship-release
-description: Release Suplex Saga - checks, version, pull request, merge, tag, checklist, handoff and the claude.ai pages. Use when the owner asks to merge, release, push to main or wrap up a session.
+description: Release Suplex Saga - checks, version, pull request, merge, tag, checklist, handoff and the claude.ai pages. Use when work is finished and verified, or the owner asks to merge or wrap up. The owner has said never to hesitate on releases.
 ---
 
 # Ship a release
 
-Only when the owner asks. Leave no pull request open.
+Ship finished, verified work without asking (owner, December 23, 2026). Leave no pull request open.
 
 1. `pnpm check` and `pnpm build`. Commit `dist/bundle.js` with the source. Watch what changed (`watch-the-game`).
 2. Bump `version` in `package.json`: minor if a player would notice, patch if not. Do not ask which.

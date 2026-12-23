@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated December 23, 2026, at version 0.13.1. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 23, 2026, at version 0.14.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 ## Where things stand
@@ -11,9 +11,9 @@ finish only; the finish burst was fired by hand, never seen at the end of a real
 
 0.13.1 fixed the cell bars, the necks, colour patches in floor poses, and moved the part buttons beside the wrestler.
 
-**On branch `feat/cops-and-fans`, not released (checklist 83, 84):** police wear a uniform and cap, loudmouth fans
+**0.14.0 (checklist 83, 84):** police wear a uniform and cap, loudmouth fans
 a T-shirt and jeans. `appearance.outfit` picks painted sheets `*_fan` / `*_cop` (`dressedAsFan` / `dressedAsCop` in
-`paperDoll.ts`); each outfit is painted on one build's poses. Release as 0.14.0 when the owner says. The cap is not
+`paperDoll.ts`); each outfit is painted on one build's poses.  The cap is not
 drawn when a cop is seen from behind (checklist 90).
 
 **Women (owner ruling, December 23):** see section 2 of `game-design.md`; checklist 88, 89.
