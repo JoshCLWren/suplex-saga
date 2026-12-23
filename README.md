@@ -27,7 +27,6 @@ A single-player, 16-bit pro-wrestling JRPG for the browser. Draft one of 64 wres
 ## Known gaps
 
 - Injuries from a match are not carried into the next one.
-- Matches do not spell out how you win.
 - Cops do not chase you after a jailbreak.
 
 ## Getting Started

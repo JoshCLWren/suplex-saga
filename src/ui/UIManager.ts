@@ -1,3 +1,4 @@
+import { describeWinCondition, getFinishRuleLabel, isNoDqMatch } from '../systems/matchRules';
 import {
   ALL_WRESTLER_LIST,
   CLOSET_UPGRADES,
@@ -1350,7 +1351,7 @@ export class UIManager {
                 <span class="card-title">RK ${rank} ${st.name}</span>
                 <span style="font-size:13px;color:var(--cyan)">${st.wins}W-${st.losses}L • ${availCount} READY</span>
               </div>
-              <div class="card-meta">${availCount === 0 ? 'All members are currently jailed/unavailable.' : 'Free Entry • Fixed format (1v1 / 2v2 / 3v3 based on eligible rosters).'}</div>
+              <div class="card-meta">${availCount === 0 ? 'All members are currently jailed/unavailable.' : 'Free Entry • 1v1, 2v2 or 3v3, based on who is ready. First fall wins.'}</div>
               <button class="btn-retro primary" data-fight-stable="${st.id}" ${availCount === 0 ? 'disabled' : ''}>${availCount === 0 ? 'UNAVAILABLE (JAILED)' : 'FIGHT (FREE ENTRY)'}</button>
             </div>
           `;
@@ -1364,6 +1365,9 @@ export class UIManager {
       const canHardcore = d.cash >= hardcoreFee;
       const canCage = d.cash >= cageFee;
       const canH1v2 = d.cash >= h1v2Fee;
+      const canElimination =
+        gameState.getActiveRoster().length >= 2 &&
+        d.rivalStables.some((s) => gameState.getAvailableMembersForStable(s).length >= 2);
       const canH2v3 = d.cash >= h2v3Fee && d.rosterIds.length >= 2;
 
       return `
@@ -1381,7 +1385,7 @@ export class UIManager {
                 ? `
               <div class="jrpg-card active-card" style="border-color:#ff4757">
                 <div class="card-title" style="color:#ffd447">★ SPECIAL EVENT: 20-WRESTLER BATTLE ROYAL! ★</div>
-                <div class="card-meta">20 random wrestlers enter one at a time! Use <strong>THROW OUT THE RING</strong> to eliminate them for massive cash & a free Title Shot!</div>
+                <div class="card-meta">20 random wrestlers enter one at a time! You're only out over the top rope. <strong>THROW THEM OUT</strong> for massive cash & a free Title Shot!</div>
                 <button id="btn-start-battle-royal" class="btn-retro primary">ENTER BATTLE ROYAL! (FREE)</button>
               </div>
             `
@@ -1402,16 +1406,25 @@ export class UIManager {
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
                 <div>
                   <div class="card-title" style="color:#cbd5e8">SPECIAL STIPULATION: STEEL CAGE MATCH</div>
-                  <div class="card-meta">Entry Fee: <strong>$${cageFee}</strong> • Win Purse: <strong style="color:var(--gold)">$280</strong> • Unleash <strong>Cage Slam</strong> & <strong>Cage Top Dive</strong>!</div>
+                  <div class="card-meta">Entry Fee: <strong>$${cageFee}</strong> • Win Purse: <strong style="color:var(--gold)">$280</strong> • Win by pin, tap-out or <strong>climbing out</strong>!</div>
                 </div>
                 <button id="btn-start-steel-cage" class="btn-retro primary" ${canCage ? '' : 'disabled'}>${canCage ? `ENTER STEEL CAGE ($${cageFee})` : `NOT ENOUGH CASH ($${cageFee})`}</button>
+              </div>
+            </div>
+            <div class="jrpg-card ${canElimination ? '' : 'disabled-card'}" style="border-color:var(--cyan)">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                <div>
+                  <div class="card-title" style="color:var(--cyan)">ELIMINATION MATCH</div>
+                  <div class="card-meta">Free Entry • 2v2 or 3v3 • <strong>Beat every rival</strong>. Each fall removes one wrestler.</div>
+                </div>
+                <button id="btn-start-elimination" class="btn-retro primary" ${canElimination ? '' : 'disabled'}>${canElimination ? 'ENTER ELIMINATION (FREE)' : d.rosterIds.length < 2 ? 'NEED 2 WRESTLERS' : 'NO RIVAL TEAM READY'}</button>
               </div>
             </div>
             <div class="jrpg-card ${canH1v2 || canH2v3 ? '' : 'disabled-card'}" style="border-color:var(--gold)">
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
                 <div>
                   <div class="card-title" style="color:var(--gold)">HANDICAP MATCHES (OUTNUMBERED!)</div>
-                  <div class="card-meta">1v2 Fee: <strong>$${h1v2Fee}</strong> (Purse $250) • 2v3 Fee: <strong>$${h2v3Fee}</strong> (Purse $360, needs 2+ crew).</div>
+                  <div class="card-meta">1v2 Fee: <strong>$${h1v2Fee}</strong> (Purse $250) • 2v3 Fee: <strong>$${h2v3Fee}</strong> (Purse $360, needs 2+ crew). First fall wins.</div>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap">
                   <button id="btn-start-handicap-1v2" class="btn-retro gold" ${canH1v2 ? '' : 'disabled'}>${canH1v2 ? `1v2 HANDICAP ($${h1v2Fee})` : `NOT ENOUGH CASH ($${h1v2Fee})`}</button>
@@ -2601,6 +2614,11 @@ export class UIManager {
       this.startCustomMatch(gameState.createSteelCageMatch());
     });
 
+    document.getElementById('btn-start-elimination')?.addEventListener('click', () => {
+      sound.playSfx('sfx_bell');
+      this.startCustomMatch(gameState.createEliminationMatch());
+    });
+
     document.getElementById('btn-start-handicap-1v2')?.addEventListener('click', () => {
       if (gameState.data.cash < 125) return;
       gameState.data.cash = Math.max(0, gameState.data.cash - 125);
@@ -3482,8 +3500,9 @@ export class UIManager {
     const activePlayer = snap.players.find((u) => u.uid === snap.activeUnitUid);
     const aliveRivals = snap.rivals.filter((r) => !r.ko && r.activeSlot >= 0);
     const activePlayers = snap.players.filter((p) => !p.ko && p.activeSlot >= 0);
+    const noDq = isNoDqMatch(snap.match);
     const activePartner = activePlayer
-      ? activePlayers.find((p) => p.uid !== activePlayer.uid)
+      ? activePlayers.find((p) => !p.down && p.uid !== activePlayer.uid)
       : undefined;
 
     const unlockedTeam = snap.unlockedTeamMove ?? null;
@@ -3504,6 +3523,7 @@ export class UIManager {
           <div class="jrpg-box hud-pill">
             <span style="color:var(--gold);font-weight:700">${snap.match.venueName.toUpperCase()}</span>
             <span style="color:var(--cyan)">${snap.match.formatLabel}</span>
+            <span style="color:#fff">${getFinishRuleLabel(snap.match)}</span>
             <span style="color:#fff">ROUND ${snap.roundNumber}</span>
             ${turnBadgeHtml}
             ${
@@ -3528,6 +3548,19 @@ export class UIManager {
         <div class="jrpg-box battle-log">${snap.logText}</div>
       </div>
     `;
+
+    // Before the bell: say how this match is won
+    const introHtml =
+      snap.phase === 'intro'
+        ? `
+        <div id="battle-win-card" class="jrpg-box timing-overlay" style="cursor:pointer">
+          <div class="timing-title">${snap.match.name.toUpperCase()}</div>
+          <div style="color:var(--cyan);font-weight:700">${snap.match.formatLabel} • ${getFinishRuleLabel(snap.match)}</div>
+          <div style="font-size:15px;color:#fff;line-height:1.35">${describeWinCondition(snap.match)}</div>
+          <button id="btn-ring-bell" class="btn-retro primary">RING THE BELL</button>
+        </div>
+      `
+        : '';
 
     // Timing bar overlay (Signature Holds OR Cheat Skill Challenge!)
     let timingHtml = '';
@@ -3569,10 +3602,10 @@ export class UIManager {
             ${
               snap.match.isBattleRoyal
                 ? `<button class="cmd-btn" data-cmd="throw_out" style="border-color:var(--gold)">
-                    <span>THROW OUT RING</span><span class="cmd-sub">12 STA • Eliminate!</span>
+                    <span>THROW OUT RING</span><span class="cmd-sub">12 STA • Easy when he's down!</span>
                   </button>`
                 : `<button class="cmd-btn" data-cmd="pin" style="border-color:var(--gold)">
-                    <span>PIN ATTEMPT</span><span class="cmd-sub">10 STA • High on Low STA</span>
+                    <span>PIN ATTEMPT</span><span class="cmd-sub">10 STA • Best when he's down!</span>
                   </button>`
             }
             <button class="cmd-btn" data-cmd="guard">
@@ -3623,13 +3656,13 @@ export class UIManager {
             }
             <button class="cmd-btn" data-cmd="cheat_moves" style="grid-column:1/-1;border-color:var(--crimson)">
               <span style="color:#ff8a93">CHEAT (RULE BREAKER LV ${rbLv})</span>
-              <span class="cmd-sub">Skill Challenge • Risk DQ! -6 POP & Lower Payouts!</span>
+              <span class="cmd-sub">Skill Challenge • ${noDq ? 'No DQ here!' : 'Risk DQ!'} -6 POP & Lower Payouts!</span>
             </button>
             ${
               snap.match.isSteelCage
                 ? `<button class="cmd-btn" data-cmd="cage_moves" style="grid-column:1/-1;border-color:#cbd5e8">
                     <span style="color:#cbd5e8">⛓ STEEL CAGE MOVES</span>
-                    <span class="cmd-sub">Cage Slam / Cage Top Dive (High DMG & Injury Risk!)</span>
+                    <span class="cmd-sub">Climb out to win, Cage Slam, Cage Top Dive</span>
                   </button>`
                 : ''
             }
@@ -3685,13 +3718,13 @@ export class UIManager {
           <div class="cmd-grid">
             <button class="cmd-btn" data-pick-cheat="cheat_strike" style="border-color:var(--crimson)">
               <span>LOW BLOW / OBJECT</span>
-              <span class="cmd-sub">0 STA • Heavy DMG, -28 Rival STA, -6 POP, Risk DQ!</span>
+              <span class="cmd-sub">0 STA • Heavy DMG, -28 Rival STA, -6 POP${noDq ? '' : ', Risk DQ!'}</span>
             </button>
             ${
               !snap.match.isBattleRoyal
                 ? `<button class="cmd-btn" data-pick-cheat="cheat_pin" style="border-color:var(--crimson)" ${activePlayer.sta >= 8 ? '' : 'disabled'}>
                     <span>FEET ON ROPES PIN</span>
-                    <span class="cmd-sub">8 STA • Huge Pin Odds, -6 POP, Risk DQ!</span>
+                    <span class="cmd-sub">8 STA • Huge Pin Odds, -6 POP${noDq ? '' : ', Risk DQ!'}</span>
                   </button>`
                 : ''
             }
@@ -3704,6 +3737,10 @@ export class UIManager {
             <button class="btn-retro hud-btn-sm" style="min-height:34px;padding:2px 8px" data-cmd="back">BACK</button>
           </div>
           <div class="cmd-grid">
+            <button class="cmd-btn" data-climb-cage style="grid-column:1/-1;border-color:var(--gold)" ${activePlayer.sta >= 14 ? '' : 'disabled'}>
+              <span style="color:var(--gold)">${activePlayer.climbing ? 'GO OVER THE TOP!' : 'CLIMB THE CAGE'}</span>
+              <span class="cmd-sub">14 STA • ${activePlayer.climbing ? 'Escape and win!' : 'Two climbs to escape. Best when he is down!'}</span>
+            </button>
             <button class="cmd-btn" data-pick-cage="cage_slam" ${activePlayer.sta >= 24 ? '' : 'disabled'}>
               <span>STEEL CAGE SLAM</span>
               <span class="cmd-sub">24 STA • Heavy Grit & Injury Risk</span>
@@ -3730,7 +3767,7 @@ export class UIManager {
                 const ok = !locked && activePlayer.sta >= m.staminaCost;
                 return `<button class="cmd-btn" data-pick-grapple="${m.id}" ${ok ? '' : 'disabled'}>
                   <span>${m.name}</span>
-                  <span class="cmd-sub">${locked ? 'INJURED!' : `${m.staminaCost} STA • Timed`}</span>
+                  <span class="cmd-sub">${locked ? 'INJURED!' : `${m.staminaCost} STA • ${m.submission && !snap.match.isBattleRoyal ? 'Can make him tap!' : 'Timed'}`}</span>
                 </button>`;
               })
               .join('')}
@@ -3757,7 +3794,7 @@ export class UIManager {
               .map(
                 (r) => `<button class="cmd-btn" data-pick-target="${r.uid}">
                   <span>${r.name}</span>
-                  <span class="cmd-sub">HP ${r.hp}/${r.maxHp} • STA ${r.sta}</span>
+                  <span class="cmd-sub">${r.down ? 'DOWN! ' : ''}HP ${r.hp}/${r.maxHp} • STA ${r.sta}</span>
                 </button>`
               )
               .join('')}
@@ -3765,7 +3802,7 @@ export class UIManager {
         `;
       } else if (this.battleSubMenu === 'item') {
         const inv = gameState.data.inventory;
-        const hasKo = snap.players.some((p) => p.ko);
+        const hasDownAlly = snap.players.some((p) => p.down && !p.ko);
         const hasInjury = Boolean(activePlayer.injury || activePlayer.neckInjury);
         cmdHtml = `
           <div style="display:flex;justify-content:space-between;align-items:center">
@@ -3782,8 +3819,8 @@ export class UIManager {
             <button class="cmd-btn" data-use-item="neck_brace" ${inv.neck_brace > 0 && hasInjury ? '' : 'disabled'}>
               <span>Physio Kit (x${inv.neck_brace})</span><span class="cmd-sub">Cure Injury</span>
             </button>
-            <button class="cmd-btn" data-use-item="smelling_salts" ${inv.smelling_salts > 0 && hasKo ? '' : 'disabled'}>
-              <span>Smelling Salts (x${inv.smelling_salts})</span><span class="cmd-sub">Revive Ally</span>
+            <button class="cmd-btn" data-use-item="smelling_salts" ${inv.smelling_salts > 0 && hasDownAlly ? '' : 'disabled'}>
+              <span>Smelling Salts (x${inv.smelling_salts})</span><span class="cmd-sub">Get downed ally up</span>
             </button>
           </div>
         `;
@@ -3794,7 +3831,7 @@ export class UIManager {
       const hpPct = Math.round((u.hp / u.maxHp) * 100);
       const staPct = Math.round((u.sta / u.maxSta) * 100);
       const isTurn = u.uid === snap.activeUnitUid;
-      const stateLabel = u.ko ? 'KO' : '';
+      const stateLabel = u.ko ? 'OUT' : u.down ? 'DOWN' : u.climbing ? 'CLIMBING' : '';
       const injTag = u.neckInjury ? ' [NECK]' : u.injury ? ' [INJ]' : '';
       return `
         <div class="unit-row ${isTurn ? 'active-turn' : ''} ${u.ko ? 'ko' : ''}">
@@ -3835,8 +3872,10 @@ export class UIManager {
           <div class="jrpg-box modal-panel" style="max-width:560px;text-align:center;align-items:center">
             ${r.victory && r.isChampionship ? `<img src="assets/sprites/prop_belt.png" class="title-belt" alt="Championship Belt" />` : ''}
             <h2 class="modal-title" style="color:${r.victory ? 'var(--gold)' : 'var(--crimson)'}">
-              ${r.victory ? (r.isBattleRoyal ? 'BATTLE ROYAL WINNER!!' : r.isChampionship ? 'NEW CHAMPION!!' : 'MATCH VICTORY!') : r.isDQ ? 'DISQUALIFIED!! (CAUGHT CHEATING)' : 'DEFEATED...'}
+              ${r.victory ? (r.isDQ ? 'WIN BY DISQUALIFICATION!' : r.isBattleRoyal ? 'BATTLE ROYAL WINNER!!' : r.isChampionship ? 'NEW CHAMPION!!' : 'MATCH VICTORY!') : r.isDQ ? 'DISQUALIFIED!! (CAUGHT CHEATING)' : 'DEFEATED...'}
             </h2>
+            ${r.finishText ? `<div style="font-size:15px;color:var(--cyan);font-weight:700">${r.finishText}</div>` : ''}
+            ${r.victory && r.isDQ && snap.match.titleTier ? `<div style="font-size:14px;color:var(--gold)">Titles do not change hands on a disqualification.</div>` : ''}
             <div class="card-meta" style="font-size:15px;color:var(--text)">
               ${
                 r.victory
@@ -3889,6 +3928,7 @@ export class UIManager {
 
     this.root.innerHTML = `
       ${topHtml}
+      ${introHtml}
       ${timingHtml}
       <div class="battle-bottom">
         <div class="jrpg-box cmd-panel">${cmdHtml}</div>
@@ -3915,6 +3955,10 @@ export class UIManager {
     document.getElementById('btn-battle-mute')?.addEventListener('click', () => {
       sound.toggleMute();
       this.renderBattleUI();
+    });
+
+    document.getElementById('battle-win-card')?.addEventListener('click', () => {
+      this.getBattleScene()?.ringBell();
     });
 
     document.getElementById('btn-timing-hit')?.addEventListener('pointerdown', (e) => {
@@ -4081,6 +4125,11 @@ export class UIManager {
           this.getBattleScene()?.handlePlayerCheat(this.pendingCheatKind, tgtUid);
         }
       });
+    });
+
+    document.querySelector<HTMLButtonElement>('[data-climb-cage]')?.addEventListener('click', () => {
+      sound.playSfx('sfx_menu_confirm');
+      this.getBattleScene()?.handlePlayerClimb();
     });
 
     document.querySelectorAll<HTMLButtonElement>('[data-pick-cage]').forEach((btn) => {

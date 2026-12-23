@@ -69,14 +69,27 @@ Draw varied bookings as the stable grows. Preview opponents, sides, fees, stipul
 
 **Round boundary.** The original trigger is stamina exhaustion. Proposed rule for larger lineups: the first active wrestler to drop from positive stamina to zero ends the round after the current action and its responses. Advance once, announce who tired and restore enough stamina to act. Show turns separately. Recovery amount remains open.
 
-**Pin drama.** Worn-down opponents struggle to kick out. Fresh teammates can interrupt a count. Distinguish kick-out, save and completed fall on screen. A save costs the helper effort. Proposed default for multi-person elimination bouts follows the tester’s two-pin win. State explicitly whether the card needs one fall or every opponent eliminated.
+**Pin drama.** Worn-down opponents struggle to kick out. Fresh teammates can interrupt a count. Distinguish kick-out, save and completed fall on screen. A save costs the helper effort.
+
+**December 22 rulings: play by real pro wrestling rules.**
+
+- **Zero health is not a loss.** The wrestler goes down and must still be pinned, made to tap or thrown out. He rarely kicks out. If nobody finishes him in two enemy turns, he gets up with a little health.
+- **Submissions win matches.** Any hold can make a worn-down wrestler tap, on either side. Everyone knows at least one basic hold.
+- **One fall wins a team match.** Elimination is its own booking, labeled before the bell.
+- **Battle royal eliminations are over the top rope only.** Rivals can throw the player out too.
+- **Dirty Heels cheat and can be caught.** A caught cheater is disqualified, or removed if it is an elimination match. Clean rivals never cheat.
+- **A cage match is won by pin, tap-out or escape.** Escaping takes two climbs, and the other wrestler can pull the climber down.
+- **Rope breaks can save a pinned or trapped wrestler,** more often with stamina left. None in hardcore, cage or area matches, which also have no disqualifications.
+- **No countouts yet.** Fighting outside the ring would be its own project.
+
+*Builder's choice, not yet ruled on:* titles do not change hands on a disqualification.
 
 | Booking | Distinct rule |
 |---|---|
-| Singles, teams, trios, handicap | Fixed sides, including unequal numbers. Reward established pairs with earned team moves. |
+| Singles, teams, trios, handicap | Fixed sides, including unequal numbers. First fall wins. Reward established pairs with earned team moves. |
 | Survivor-style elimination | Each fall removes a competitor. Keep remaining sides visible until one side is out. |
-| Battle Royal | Random event with 20 random wrestlers entering one at a time. Replace Pin with Throw Out the Ring. Last remaining wrestler wins. |
-| Steel cage | Cage-specific attacks can draw blood and injure attacker or opponent. |
+| Battle Royal | Random event with 20 random wrestlers entering one at a time. Replace Pin with Throw Out the Ring, the only way to eliminate anyone. Last remaining wrestler wins. |
+| Steel cage | Win by pin, tap-out or escape. Cage-specific attacks can draw blood and injure attacker or opponent. |
 | Hardcore | Allow weapons under the posted rules. Other cards expose illegal use to disqualification. |
 
 After any match or battle win, offer a celebration or humiliation. Randomize the actual scene in light of the winner’s morality. An overworld win separately permits Rob or Spare. Losing costs money and may cost members.
@@ -213,6 +226,6 @@ suplexes, slams, drivers, holds and pins each have their own animation.
 **Still missing from this design**
 
 - Injuries are not saved after a match, and saved injuries are ignored at the bell.
-- Matches do not state how you win, and unaffordable ones do not show how much cash is short.
+- Unaffordable matches do not show how much cash is short.
 - Cops do not chase you after a jailbreak.
 - Nothing stops two wrestlers from looking alike.

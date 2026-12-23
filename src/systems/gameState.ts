@@ -4,6 +4,7 @@ import {
   buildAreaMatch,
   buildBattleRoyalMatch,
   buildDoubleCrossMatch,
+  buildEliminationMatch,
   buildHandicapMatch,
   buildHardcoreMatch,
   buildJailbreakRiotMatch,
@@ -1497,6 +1498,31 @@ class GameStateManager {
     return hydrated.rivals.length > 0 ? hydrated : null;
   }
 
+  createEliminationMatch(): MatchDef | null {
+    this.lastBookingError = null;
+    const rosterSize = this.getActiveRoster().length;
+    if (rosterSize < 2) {
+      this.lastBookingError = 'Booking declined: an elimination match needs 2 of your wrestlers!';
+      return null;
+    }
+    const eligibleStables = this.data.rivalStables.filter(
+      (s) => this.getAvailableMembersForStable(s).length >= 2
+    );
+    if (eligibleStables.length === 0) {
+      this.lastBookingError = 'Booking declined: no rival stable has 2 available wrestlers for an elimination match!';
+      return null;
+    }
+    const stable = eligibleStables[Math.floor(Math.random() * eligibleStables.length)];
+    const effectiveStable: RivalStable = { ...stable, memberIds: this.getAvailableMembersForStable(stable) };
+    const built = buildEliminationMatch(effectiveStable, this.getAverageLevel(), rosterSize);
+    if (!built) {
+      this.lastBookingError = 'Booking declined: not enough eligible elimination opponents!';
+      return null;
+    }
+    const hydrated = this.hydrateMatchWithPersistentRivals(built);
+    return hydrated.rivals.length === built.rivals.length ? hydrated : null;
+  }
+
   createHandicapMatch(mode: 'handicap_1v2' | 'handicap_2v3'): MatchDef | null {
     this.lastBookingError = null;
     const needed = mode === 'handicap_2v3' ? 3 : 2;
@@ -2635,6 +2661,7 @@ class GameStateManager {
       koPlayerIds?: string[];
       pinSavedIds?: string[];
       cheatedInMatch?: boolean;
+      byDisqualification?: boolean;
     }
   ): {
     levelUps: string[];
@@ -2717,8 +2744,10 @@ class GameStateManager {
         ? metrics.participatedIds
         : [this.data.rosterIds[0]];
 
-    // Award Physical Championship Belt to the actual participating winners!
-    if (match.titleTier) {
+    // A title cannot change hands on a disqualification: the champion keeps it and the shot stays open
+    if (match.titleTier && metrics.byDisqualification) {
+      this.pushNews(`${this.data.stableName} won by disqualification. Titles do not change hands on a DQ.`);
+    } else if (match.titleTier) {
       const slotCount = match.titleTier === 'singles' ? 1 : match.titleTier === 'tag' ? 2 : 3;
       const beltWinners = participatedList
         .filter((id) => this.data.rosterIds.includes(id))
@@ -2935,7 +2964,7 @@ class GameStateManager {
     };
   }
 
-  applyMatchDefeat(match: MatchDef): DefeatStakesSummary {
+  applyMatchDefeat(match: MatchDef, opts: { byDisqualification?: boolean } = {}): DefeatStakesSummary {
     this.data.losses += 1;
     this.data.totalWorldMatches = (this.data.totalWorldMatches ?? 0) + 1;
     this.data.playerRankPoints = Math.max(700, this.data.playerRankPoints - 45);
@@ -2965,7 +2994,7 @@ class GameStateManager {
     }
 
     // If this was a Championship Defense and the player lost, transfer physical belt to winning rivals!
-    if (match.isChampionship && match.titleTier && this.data.titles[match.titleTier]) {
+    if (match.isChampionship && match.titleTier && this.data.titles[match.titleTier] && !opts.byDisqualification) {
       const newHolders = match.rivals.map((r) => r.id);
       awardChampionship(
         this.data,

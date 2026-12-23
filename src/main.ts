@@ -152,6 +152,10 @@ async function bootstrap(): Promise<void> {
         ui.startCustomMatch(gameState.createBattleRoyal());
       } else if (matchId === 'steel_cage') {
         ui.startCustomMatch(gameState.createSteelCageMatch());
+      } else if (matchId === 'hardcore') {
+        ui.startCustomMatch(gameState.createHardcoreMatch());
+      } else if (matchId === 'elimination') {
+        ui.startCustomMatch(gameState.createEliminationMatch());
       } else if (matchId === 'handicap_1v2' || matchId === 'handicap_2v3') {
         ui.startCustomMatch(gameState.createHandicapMatch(matchId));
       } else if (matchId === 'singles' || matchId === 'tag' || matchId === 'trios') {

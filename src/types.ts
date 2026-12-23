@@ -140,6 +140,7 @@ export interface MoveDef {
   description: string;
   needsTiming: boolean;
   suplexArc?: boolean;
+  submission?: boolean; // hold that can make a worn-down wrestler tap out
   crowdBonus: number;
 }
 
@@ -325,6 +326,7 @@ export interface RivalUnitDef {
   def: number;
   spd: number;
   signatureName: string;
+  signatureIsHold?: boolean;
 }
 
 export interface RivalStable {
@@ -422,6 +424,7 @@ export interface MatchDef {
   rewardXp: number;
   isChampionship?: boolean;
   isBattleRoyal?: boolean;
+  isElimination?: boolean; // every rival must be beaten; all other team matches end on one fall
   isDoubleCross?: boolean;
   isSteelCage?: boolean;
   isHardcore?: boolean;

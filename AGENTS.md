@@ -27,6 +27,7 @@ The page loads Phaser from a CDN, so running the game needs a network connection
 | `src/data/` | Roster, match builders, items, managers, style chart |
 | `src/systems/gameState.ts` | `gameState` singleton: save data, booking, rewards, jail, promises |
 | `src/systems/worldSimulation.ts` | NPCs, rival stables, betrayals, promise evaluation |
+| `src/systems/matchRules.ts` | How matches are won: falls, tap-outs, throw-outs, escapes, rope breaks, disqualification |
 | `src/systems/relationships.ts` | Pair chemistry and team moves |
 | `src/systems/championships.ts` | Belt ownership and history |
 | `src/systems/paperDoll.ts` | Assembles each wrestler from painted layers; pose numbers and neck anchors |

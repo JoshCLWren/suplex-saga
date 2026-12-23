@@ -1,4 +1,22 @@
 import Phaser from 'phaser';
+import {
+  climbChance,
+  type Condition,
+  DOWN_CHANCES,
+  type FinishRule,
+  GET_UP_HP_RATIO,
+  getFinishRule,
+  getMatchWinner,
+  isNoDqMatch,
+  pinChance,
+  pullDownChance,
+  RIVAL_CAUGHT_CHANCE,
+  rivalCheatChance,
+  ropeBreakChance,
+  type Side,
+  tapOutChance,
+  throwOutChance,
+} from '../systems/matchRules';
 import { WEAPON_CATALOG, WRESTLER_TEMPLATES } from '../data/roster';
 import { getStyleEffectiveness } from '../data/styles';
 import { sound } from '../systems/audio';
@@ -12,6 +30,10 @@ import {
 import { applyPinSave, getUnlockedTeamMoves } from '../systems/relationships';
 import { pickCompetingAmbushCandidate, type AmbushCandidate } from '../systems/worldSimulation';
 import type { InjuryKind, InventoryState, MatchDef, MoveDef, TeamMoveDef, WrestlerAppearance, WrestlingStyle } from '../types';
+
+type HoldOutcome = 'none' | 'tap' | 'rope_break';
+
+const CLIMB_STAMINA = 14;
 
 export interface CombatUnit {
   uid: string;
@@ -36,7 +58,11 @@ export interface CombatUnit {
   spd: number;
   guarding: boolean;
   tauntBuff: boolean;
-  ko: boolean;
+  ko: boolean; // out of the match: pinned, tapped out, thrown out or disqualified
+  down: boolean; // out of health and flat on the mat, but still in the match
+  downChances: number; // turns the other side has had to finish him while he is down
+  climbing: boolean; // halfway up the steel cage
+  signatureIsHold?: boolean;
   neckInjury: boolean;
   loyalty: number;
   injury: InjuryKind | null; // Random mid-match injury locking a move
@@ -85,6 +111,7 @@ export interface BattleUISnapshot {
   result?: {
     victory: boolean;
     isDQ?: boolean;
+    finishText?: string;
     cashEarned: number;
     xpEarned: number;
     levelUps: string[];
@@ -115,6 +142,9 @@ const ARENA_RING_BOUNDS: Record<
 
 // Layout works in the original 118px-tall wrestler; WRESTLER_SPRITE_UNIT converts to painted frames
 const OPAQUE_WRESTLER_PX = 118;
+
+// How far up the cage a climber hangs, as a share of his own height
+const CLIMB_HEIGHT = 0.45;
 
 export function getInjuryLabel(injury: InjuryKind): string {
   switch (injury) {
@@ -151,6 +181,9 @@ export class BattleScene extends Phaser.Scene {
   private logText = '';
   private ambushTriggered = false;
   private cheatedInMatch = false;
+  private fallWonBy: Side | null = null;
+  private wonByDisqualification = false;
+  private finishText = '';
   private battleRoyalEliminations = 0;
   private groceryPropsLeft = 3;
   private bankTurnsLeft = 6;
@@ -207,6 +240,9 @@ export class BattleScene extends Phaser.Scene {
     this.crowdHype = gameState.data.activeManagerId === 'glamour_gus' ? 35 : 20;
     this.ambushTriggered = false;
     this.cheatedInMatch = false;
+    this.fallWonBy = null;
+    this.wonByDisqualification = false;
+    this.finishText = '';
     this.battleRoyalEliminations = 0;
     this.pinSavedIds.clear();
     this.timingActive = false;
@@ -272,6 +308,9 @@ export class BattleScene extends Phaser.Scene {
         guarding: false,
         tauntBuff: false,
         ko: false,
+        down: false,
+        downChances: 0,
+        climbing: false,
         neckInjury: w.neckInjury,
         loyalty: w.loyalty,
         injury: null,
@@ -315,12 +354,16 @@ export class BattleScene extends Phaser.Scene {
         guarding: false,
         tauntBuff: false,
         ko: false,
+        down: false,
+        downChances: 0,
+        climbing: false,
         neckInjury: false,
         loyalty: 100,
         injury: null,
         activeSlot: idx < rivalMaxSlots ? idx : -1,
         moves: [],
         signatureName: r.signatureName,
+        signatureIsHold: r.signatureIsHold,
         homeX: 0,
         homeY: 0,
       });
@@ -343,7 +386,6 @@ export class BattleScene extends Phaser.Scene {
     });
 
     sound.playBgm(this.match.bgmKey as 'bgm_battle' | 'bgm_boss');
-    sound.playSfx('sfx_bell');
     sound.playSfx('sfx_crowd_pop', { volume: 0.55 });
     if (gameState.data.purchasedClosetUpgrades.includes('pyro_walkout')) {
       this.spawnPyroBurst();
@@ -356,9 +398,16 @@ export class BattleScene extends Phaser.Scene {
       : `DING! DING! ${this.match.name.toUpperCase()} — ROUND 1!`;
     this.emitSnapshot();
 
-    this.time.delayedCall(900, () => {
-      this.startRoundTurns();
-    });
+    // Long enough to read how the match is won; tapping the card starts it sooner
+    this.time.delayedCall(3200, () => this.ringBell());
+  }
+
+  ringBell(): void {
+    if (this.phase !== 'intro') return;
+    this.phase = 'animating';
+    sound.playSfx('sfx_bell');
+    this.emitSnapshot();
+    this.time.delayedCall(350, () => this.startRoundTurns());
   }
 
   private spawnAllUnitSprites(): void {
@@ -377,8 +426,33 @@ export class BattleScene extends Phaser.Scene {
     u.sprite.setFlipX(u.team === 'rival');
   }
 
+  /** How high a climber hangs. Short screens have less room before his head leaves the top. */
+  private climbRise(u: CombatUnit): number {
+    const room = u.homeY - u.visibleHeight * 1.12 - this.lastTopHudSafeY;
+    return Phaser.Math.Clamp(room, u.visibleHeight * 0.16, u.visibleHeight * CLIMB_HEIGHT);
+  }
+
+  /** Where he waits between turns: his own spot, flat inside the screen edges, or up the cage. */
+  private restingSpot(u: CombatUnit): { x: number; y: number } {
+    if (u.climbing) return { x: u.homeX, y: u.homeY - this.climbRise(u) };
+    if (!u.down) return { x: u.homeX, y: u.homeY };
+    const reach = Math.ceil(u.visibleHeight * 0.62) + 4;
+    return {
+      x: Phaser.Math.Clamp(u.homeX, reach, Math.max(reach, this.scale.width - reach)),
+      y: u.homeY,
+    };
+  }
+
   private setIdleExpression(u: CombatUnit): void {
     if (!u.sprite || u.ko) return;
+    if (u.down) {
+      u.sprite.setAngle(0).setFrame(POSE.FLAT);
+      return;
+    }
+    if (u.climbing) {
+      u.sprite.setAngle(0).setFrame(POSE.OVERHEAD);
+      return;
+    }
     // Frame 6 = exhausted (panting/sweating) when low stamina; Frame 0 = normal determined idle
     u.sprite.setFrame(u.sta / Math.max(1, u.maxSta) <= 0.28 ? 6 : 0);
   }
@@ -621,15 +695,19 @@ export class BattleScene extends Phaser.Scene {
         let xPos = isPlayer ? matLeftX + inset : matRightX - inset;
         let yPos = matMidY + matH * 0.14;
 
+        // On short landscape phones the front men stay clear of the message box in the middle
+        const short = h < 500;
         if (count === 2) {
+          const across = short ? 0.08 + slot * 0.12 : 0.16 + slot * 0.16;
           xPos = isPlayer
-            ? matLeftX + matW * (0.16 + slot * 0.16)
-            : matRightX - matW * (0.16 + slot * 0.16);
+            ? matLeftX + matW * across
+            : matRightX - matW * across;
           yPos = matTopY + matH * (0.20 + slot * 0.68);
         } else if (count >= 3) {
+          const across = short ? 0.04 + slot * 0.08 : 0.12 + slot * 0.12;
           xPos = isPlayer
-            ? matLeftX + matW * (0.12 + slot * 0.12)
-            : matRightX - matW * (0.12 + slot * 0.12);
+            ? matLeftX + matW * across
+            : matRightX - matW * across;
           yPos = matTopY + matH * (0.12 + slot * 0.40);
         }
 
@@ -658,7 +736,8 @@ export class BattleScene extends Phaser.Scene {
           u.sprite.setVisible(true).setAlpha(1).setAngle(0).setScale(unitScale * WRESTLER_SPRITE_UNIT);
           if (this.phase !== 'animating') {
             this.setIdleExpression(u);
-            u.sprite.setPosition(u.homeX, u.homeY);
+            const rest = this.restingSpot(u);
+            u.sprite.setPosition(rest.x, rest.y);
             u.shadow.setPosition(u.homeX, u.homeY - 6);
           }
           u.shadow.setVisible(true).setScale(unitScale * 0.55);
@@ -742,7 +821,7 @@ export class BattleScene extends Phaser.Scene {
   private triggerCompetingStableAmbush(candidate: AmbushCandidate): void {
     this.phase = 'animating';
     const ambusherTpl = WRESTLER_TEMPLATES[candidate.wrestlerId];
-    const activePlayers = this.players.filter((p) => !p.ko && p.activeSlot >= 0);
+    const activePlayers = this.players.filter((p) => !p.ko && !p.down && p.activeSlot >= 0);
     const victim = activePlayers[Math.floor(Math.random() * activePlayers.length)];
 
     if (!victim || !ambusherTpl) {
@@ -772,6 +851,8 @@ export class BattleScene extends Phaser.Scene {
       onComplete: () => {
         const dmg = Math.max(10, Math.round(victim.maxHp * 0.12));
         victim.hp = Math.max(1, victim.hp - dmg);
+        victim.climbing = false; // a hit from behind knocks him off the cage
+        victim.sprite?.setPosition(victim.homeX, victim.homeY);
         sound.playSfx('sfx_slam');
         this.cameras.main.shake(200, 0.014);
         this.spawnImpactBurst(victim.homeX, victim.homeY - 55, 0xff4757, 18);
@@ -849,6 +930,23 @@ export class BattleScene extends Phaser.Scene {
       this.activeUnitUid = u.uid;
       this.turnsInCurrentRound += 1;
 
+      if (u.down) {
+        this.phase = 'animating';
+        if (u.downChances >= DOWN_CHANCES) {
+          this.getBackUp(u);
+          this.logText = `${u.name.toUpperCase()} GETS BACK TO HIS FEET!`;
+          sound.playSfx('sfx_crowd_pop', { volume: 0.6 });
+        } else {
+          this.logText = `${u.name} is still down!`;
+        }
+        this.emitSnapshot();
+        this.time.delayedCall(700, () => this.advanceTurn());
+        return;
+      }
+      for (const foe of u.team === 'player' ? this.rivals : this.players) {
+        if (foe.down) foe.downChances += 1;
+      }
+
       if (u.team === 'player') {
         this.totalTurns += 1;
         this.phase = 'player_menu';
@@ -865,6 +963,197 @@ export class BattleScene extends Phaser.Scene {
 
     // Everyone active has acted once -> advance cleanly to the next round!
     this.endCurrentRound();
+  }
+
+  // --- Falls: every way a wrestler can leave the match ends up here ---
+
+  private conditionOf(u: CombatUnit): Condition {
+    return { hpRatio: u.hp / u.maxHp, staRatio: u.sta / u.maxSta, down: u.down };
+  }
+
+  /** Out of health is not a loss. He drops, and somebody still has to beat him. */
+  private knockDown(target: CombatUnit): void {
+    target.hp = 0;
+    target.guarding = false;
+    target.climbing = false;
+    const alreadyDown = target.down;
+    target.down = true;
+    if (!alreadyDown) target.downChances = 0;
+    this.setIdleExpression(target);
+    sound.playSfx('sfx_crowd_pop', { volume: 0.85 });
+    this.showFloatingText(target.homeX, target.homeY - 105, 'DOWN!', '#ffd447');
+    const next = this.match.isBattleRoyal ? 'THROW HIM OUT!' : 'COVER HIM!';
+    this.logText = `${target.name.toUpperCase()} IS DOWN!${target.team === 'rival' ? ` ${next}` : ''}`;
+  }
+
+  private getBackUp(u: CombatUnit): void {
+    u.down = false;
+    u.downChances = 0;
+    u.hp = Math.max(1, Math.round(u.maxHp * GET_UP_HP_RATIO));
+    u.sta = Math.min(u.maxSta, u.sta + 15);
+    this.setIdleExpression(u);
+    if (u.sprite) {
+      this.tweens.add({ targets: u.sprite, x: u.homeX, y: u.homeY, duration: 220, ease: 'Quad.easeOut' });
+    }
+  }
+
+  private recordFall(winner: Side, loser: CombatUnit, finishText: string, byDisqualification = false): void {
+    loser.hp = 0;
+    loser.down = false;
+    loser.climbing = false;
+    loser.ko = true;
+    loser.activeSlot = -1;
+    this.finishText = finishText;
+    if (this.finishRule() === 'one_fall') {
+      this.fallWonBy = winner;
+      this.wonByDisqualification = byDisqualification;
+    }
+  }
+
+  private finishRule(): FinishRule {
+    return getFinishRule(this.match);
+  }
+
+  private breakAtTheRopes(target: CombatUnit): void {
+    sound.playSfx('sfx_crowd_pop', { volume: 0.55 });
+    this.showFloatingText(target.homeX, target.homeY - 120, 'ROPE BREAK!', '#38d9ff');
+    this.logText = `ROPE BREAK! ${target.name} gets a hand on the ropes and the ref forces the break!`;
+  }
+
+  private rollSubmission(
+    attacker: CombatUnit,
+    target: CombatUnit,
+    move: MoveDef,
+    quality: 'perfect' | 'good' | 'miss',
+    dmg: number
+  ): HoldOutcome {
+    if (!move.submission || this.match.isBattleRoyal || quality === 'miss') return 'none';
+    const hp = Math.max(0, target.hp - dmg);
+    const after: Condition = { ...this.conditionOf(target), hpRatio: hp / target.maxHp, down: hp <= 0 };
+    if (Math.random() < ropeBreakChance(this.match, after)) return 'rope_break';
+    const odds = tapOutChance(after, {
+      perfect: quality === 'perfect',
+      specialist: attacker.styles.includes('Submission'),
+    });
+    return Math.random() < odds ? 'tap' : 'none';
+  }
+
+  // --- Steel cage: climbing out ---
+
+  handlePlayerClimb(): void {
+    if (this.phase !== 'player_menu' || !this.match.isSteelCage) return;
+    const u = this.getUnit(this.activeUnitUid);
+    if (!u || u.sta < CLIMB_STAMINA) return;
+    this.totalOffensiveMoves += 1;
+    this.phase = 'animating';
+    this.executeClimb(u);
+  }
+
+  private executeClimb(u: CombatUnit): void {
+    const foes = (u.team === 'player' ? this.rivals : this.players).filter((f) => !f.ko && f.activeSlot >= 0);
+    const foe = foes.find((f) => !f.down) ?? foes[0];
+    if (!foe) {
+      this.advanceTurn();
+      return;
+    }
+    const overTheTop = u.climbing;
+    const success = Math.random() < climbChance(this.conditionOf(foe), overTheTop);
+    u.sta = Math.max(0, u.sta - CLIMB_STAMINA);
+    this.logText = overTheTop
+      ? `${u.name} REACHES FOR THE TOP OF THE CAGE!`
+      : `${u.name} starts climbing the steel cage!`;
+    this.emitSnapshot();
+    sound.playSfx('sfx_hit', { volume: 0.5 });
+    u.sprite?.setFrame(POSE.OVERHEAD);
+    const riseTo = u.homeY - this.climbRise(u) * (overTheTop ? 1.9 : 1);
+
+    const settle = () => {
+      if (!success) {
+        u.climbing = false;
+        sound.playSfx('sfx_timing_miss');
+        this.showFloatingText(u.homeX, u.homeY - 115, 'SLIPPED!', '#ff7675');
+        this.logText = `${u.name} loses his grip and drops back into the cage!`;
+        this.emitSnapshot();
+        this.returnAttackerAndAdvance(u);
+        return;
+      }
+      if (!overTheTop) {
+        u.climbing = true;
+        this.logText = `${u.name} is halfway up the cage! One more climb and he's out!`;
+        this.emitSnapshot();
+        this.time.delayedCall(420, () => this.advanceTurn());
+        return;
+      }
+      u.climbing = false;
+      this.fallWonBy = u.team;
+      this.finishText = `${u.name} escaped the steel cage`;
+      sound.playSfx('sfx_crowd_pop', { volume: 0.95 });
+      this.showFloatingText(u.homeX, u.homeY - 125, 'ESCAPED!', '#ffd447');
+      this.logText = `${u.name.toUpperCase()} IS OVER THE TOP AND OUT OF THE CAGE!!`;
+      this.emitSnapshot();
+      this.time.delayedCall(700, () => {
+        u.sprite?.setPosition(u.homeX, u.homeY);
+        this.advanceTurn();
+      });
+    };
+    if (u.sprite) {
+      this.tweens.add({ targets: u.sprite, y: riseTo, duration: 520, ease: 'Sine.easeInOut', onComplete: settle });
+    } else {
+      settle();
+    }
+  }
+
+  /** A man on the cage has to be dragged down before anything else can be done to him. */
+  private pullDownClimber(attacker: CombatUnit, target: CombatUnit): boolean {
+    if (!target.climbing) return false;
+    const pulled = Math.random() < pullDownChance(this.conditionOf(attacker));
+    this.logText = `${attacker.name} grabs ${target.name}'s boot...`;
+    this.emitSnapshot();
+    const resolve = () => {
+      if (!pulled) {
+        this.showFloatingText(target.homeX, target.homeY - 120, 'KICKED AWAY!', '#38d9ff');
+        this.logText = `${target.name} kicks ${attacker.name} away and hangs on to the cage!`;
+        this.emitSnapshot();
+        this.returnAttackerAndAdvance(attacker);
+        return;
+      }
+      target.climbing = false;
+      const land = () => {
+        const dmg = Math.max(8, Math.round(target.maxHp * 0.1));
+        target.hp = Math.max(0, target.hp - dmg);
+        sound.playSfx('sfx_slam');
+        this.cameras.main.shake(200, 0.014);
+        this.spawnImpactBurst(target.homeX, target.homeY - 18, 0xcbd5e8, 18);
+        this.showFloatingText(target.homeX, target.homeY - 115, `-${dmg} PULLED DOWN!`, '#ff4757');
+        this.logText = `${attacker.name} DRAGS ${target.name} OFF THE CAGE!`;
+        if (target.hp <= 0) this.knockDown(target);
+        target.sprite?.setFrame(POSE.FLAT);
+        this.emitSnapshot();
+        this.time.delayedCall(320, () => {
+          this.setIdleExpression(target);
+          this.returnAttackerAndAdvance(attacker);
+        });
+      };
+      if (target.sprite) {
+        this.tweens.add({ targets: target.sprite, y: target.homeY, duration: 170, ease: 'Cubic.easeIn', onComplete: land });
+      } else {
+        land();
+      }
+    };
+    if (attacker.sprite) {
+      attacker.sprite.setFrame(POSE.OVERHEAD);
+      const dir = attacker.team === 'player' ? 1 : -1;
+      this.tweens.add({
+        targets: attacker.sprite,
+        x: target.homeX - dir * target.visibleHeight * 0.25,
+        y: target.homeY,
+        duration: 240,
+        onComplete: resolve,
+      });
+    } else {
+      resolve();
+    }
+    return true;
   }
 
   // --- Player Commands (invoked by UIManager) ---
@@ -904,7 +1193,7 @@ export class BattleScene extends Phaser.Scene {
 
   private getBestUnlockedTeamMoveForUnit(attacker: CombatUnit | null): BattleUISnapshot['unlockedTeamMove'] {
     if (!attacker || attacker.team !== 'player') return null;
-    const alivePartners = this.players.filter((p) => p.uid !== attacker.uid && !p.ko && p.activeSlot >= 0);
+    const alivePartners = this.players.filter((p) => p.uid !== attacker.uid && !p.ko && !p.down && p.activeSlot >= 0);
     if (alivePartners.length === 0) return null;
 
     let best: BattleUISnapshot['unlockedTeamMove'] = null;
@@ -967,6 +1256,11 @@ export class BattleScene extends Phaser.Scene {
 
     const staCost = kind === 'cage_dive' ? 34 : 24;
     if (attacker.sta < staCost) return;
+    if (target.climbing) {
+      this.phase = 'animating';
+      this.pullDownClimber(attacker, target);
+      return;
+    }
     attacker.sta = Math.max(0, attacker.sta - staCost);
     this.totalOffensiveMoves += 1;
     this.phase = 'animating';
@@ -1009,9 +1303,7 @@ export class BattleScene extends Phaser.Scene {
       }
 
       if (target.hp <= 0) {
-        target.ko = true;
-        target.activeSlot = -1;
-        this.logText = `${target.name.toUpperCase()} IS KNOCKED OUT COLD IN THE STEEL CAGE!!`;
+        this.knockDown(target);
       }
       this.emitSnapshot();
       this.returnAttackerAndAdvance(attacker);
@@ -1060,22 +1352,20 @@ export class BattleScene extends Phaser.Scene {
 
     this.totalOffensiveMoves += 1;
     this.phase = 'animating';
+    if (this.pullDownClimber(attacker, target)) return;
     attacker.sta = Math.max(0, attacker.sta - 10);
 
     // Compute pin success rate: dramatically higher when wrestlers are in low stamina!
-    const hpRatio = target.hp / target.maxHp;
-    const targetStaRatio = target.sta / target.maxSta;
     const activeAll = [
       ...this.players.filter((u) => !u.ko && u.activeSlot >= 0),
       ...this.rivals.filter((u) => !u.ko && u.activeSlot >= 0),
     ];
-    const allLowSta = activeAll.every((u) => u.sta / u.maxSta <= 0.35);
-
-    let pinChance = 0.12 + (1 - hpRatio) * 0.55 + (1 - targetStaRatio) * 0.32 + (allLowSta ? 0.22 : 0);
-    pinChance = Phaser.Math.Clamp(pinChance, 0.08, 0.94);
+    const everyoneTired = activeAll.every((u) => u.sta / u.maxSta <= 0.35);
+    const pinOdds = pinChance(this.conditionOf(target), { everyoneTired });
+    const ropeOdds = ropeBreakChance(this.match, this.conditionOf(target));
 
     // Check opposing team stamina for Interference!
-    const otherRivals = this.rivals.filter((r) => !r.ko && r.uid !== target.uid);
+    const otherRivals = this.rivals.filter((r) => !r.ko && !r.down && r.uid !== target.uid);
     const rivalTeamStaRatio =
       otherRivals.length > 0
         ? otherRivals.reduce((s, r) => s + r.sta / r.maxSta, 0) / otherRivals.length
@@ -1122,7 +1412,15 @@ export class BattleScene extends Phaser.Scene {
         return;
       }
 
-      if (Math.random() < pinChance) {
+      if (Math.random() < ropeOdds) {
+        resetPinPoses();
+        this.breakAtTheRopes(target);
+        this.emitSnapshot();
+        this.returnAttackerAndAdvance(attacker);
+        return;
+      }
+
+      if (Math.random() < pinOdds) {
         // CLEAN 3-COUNT PINFALL!
         atkSpr?.setAngle(0).setFrame(POSE.TAUNT);
         if (tgtSpr) {
@@ -1136,9 +1434,7 @@ export class BattleScene extends Phaser.Scene {
           });
         }
         target.shadow?.setVisible(false);
-        target.hp = 0;
-        target.ko = true;
-        target.activeSlot = -1;
+        this.recordFall('player', target, `${attacker.name} pinned ${target.name}`);
         sound.playSfx('sfx_bell');
         sound.playSfx('sfx_crowd_pop', { volume: 0.9 });
         this.addCrowdHype(25);
@@ -1148,6 +1444,7 @@ export class BattleScene extends Phaser.Scene {
         this.returnAttackerAndAdvance(attacker);
       } else {
         // EXPLOSIVE KICKOUT AT 2!
+        if (target.down) this.getBackUp(target);
         resetPinPoses();
         if (tgtSpr) {
           this.tweens.add({
@@ -1176,84 +1473,86 @@ export class BattleScene extends Phaser.Scene {
 
     this.totalOffensiveMoves += 1;
     this.phase = 'animating';
+    this.executeThrowOut(attacker, target);
+  }
+
+  /** The only way out of a battle royal, for either side. */
+  private executeThrowOut(attacker: CombatUnit, target: CombatUnit): void {
+    const dir = attacker.team === 'player' ? 1 : -1;
+    const thrown = Math.random() < throwOutChance(this.conditionOf(target));
     attacker.sta = Math.max(0, attacker.sta - 12);
-
-    const hpRatio = target.hp / target.maxHp;
-    const staRatio = target.sta / target.maxSta;
-    const tossChance = Phaser.Math.Clamp(0.24 + (1 - hpRatio) * 0.56 + (1 - staRatio) * 0.28, 0.18, 0.95);
-
     this.logText = `${attacker.name} hoists ${target.name} toward the top rope!`;
     this.emitSnapshot();
 
-    const atkSpr = attacker.sprite;
-    const tgtSpr = target.sprite;
-    if (atkSpr) {
+    const eliminate = () => {
+      const freedSlot = target.activeSlot;
+      this.recordFall(attacker.team, target, `${attacker.name} threw ${target.name} over the top rope`);
+      if (target.team === 'rival') {
+        this.battleRoyalEliminations += 1;
+        this.addCrowdHype(14);
+        // Adrenaline refill for surviving another entrant
+        attacker.hp = Math.min(attacker.maxHp, attacker.hp + 18);
+        attacker.sta = Math.min(attacker.maxSta, attacker.sta + 22);
+        const nextEntrant = this.rivals.find((u) => !u.ko && u.activeSlot < 0);
+        if (nextEntrant && freedSlot >= 0) nextEntrant.activeSlot = freedSlot;
+        this.logText = `ELIMINATED (${this.battleRoyalEliminations}/${this.rivals.length})! ${
+          nextEntrant ? `${nextEntrant.name} storms into the ring!` : 'LAST WRESTLER STANDING!!'
+        }`;
+      } else {
+        this.logText = `${target.name.toUpperCase()} GOES OVER THE TOP ROPE! ELIMINATED!`;
+      }
+      this.showFloatingText(target.homeX, target.homeY - 120, 'OVER THE TOP!', '#ffd447');
+      this.emitSnapshot();
+      this.returnAttackerAndAdvance(attacker);
+    };
+
+    const resolve = () => {
+      attacker.sprite?.setFrame(POSE.OVERHEAD);
+      if (!thrown) {
+        sound.playSfx('sfx_timing_miss');
+        this.showFloatingText(target.homeX, target.homeY - 115, 'HELD THE ROPES!', '#ff7675');
+        this.logText = `${target.name} skins the cat and hangs onto the top rope!`;
+        this.emitSnapshot();
+        this.returnAttackerAndAdvance(attacker);
+        return;
+      }
+      sound.playSfx('sfx_slam');
+      sound.playSfx('sfx_crowd_pop', { volume: 0.9 });
+      this.cameras.main.shake(220, 0.015);
+      const spr = target.sprite;
+      if (!spr) {
+        eliminate();
+        return;
+      }
       this.tweens.add({
-        targets: atkSpr,
-        x: target.homeX - 42,
-        y: target.homeY,
-        duration: 220,
+        targets: spr,
+        x: dir > 0 ? this.scale.width + 80 : -80,
+        y: target.homeY - 140,
+        angle: dir * 220,
+        duration: 420,
+        ease: 'Quad.easeOut',
         onComplete: () => {
-          atkSpr.setFrame(2);
-          if (Math.random() < tossChance) {
-            // ELIMINATED OVER THE TOP ROPE!
-            sound.playSfx('sfx_slam');
-            sound.playSfx('sfx_crowd_pop', { volume: 0.9 });
-            this.cameras.main.shake(220, 0.015);
-            this.battleRoyalEliminations += 1;
-            this.addCrowdHype(14);
-            // Adrenaline refill for surviving another entrant
-            attacker.hp = Math.min(attacker.maxHp, attacker.hp + 18);
-            attacker.sta = Math.min(attacker.maxSta, attacker.sta + 22);
-
-            if (tgtSpr) {
-              this.tweens.add({
-                targets: tgtSpr,
-                x: this.scale.width + 80,
-                y: target.homeY - 140,
-                angle: 220,
-                duration: 420,
-                ease: 'Quad.easeOut',
-                onComplete: () => {
-                  tgtSpr.setAngle(0);
-                  target.hp = 0;
-                  target.ko = true;
-                  const freedSlot = target.activeSlot;
-                  target.activeSlot = -1;
-
-                  const nextEntrant = this.rivals.find((u) => !u.ko && u.activeSlot < 0);
-                  if (nextEntrant && freedSlot >= 0) {
-                    nextEntrant.activeSlot = freedSlot;
-                    this.logText = `ELIMINATED (${this.battleRoyalEliminations}/20)! ${nextEntrant.name} storms into the ring!`;
-                  } else {
-                    this.logText = `ELIMINATED (${this.battleRoyalEliminations}/20)! LAST WRESTLER STANDING!!`;
-                  }
-                  this.showFloatingText(target.homeX, target.homeY - 120, 'OVER THE TOP!', '#ffd447');
-                  this.emitSnapshot();
-                  this.returnAttackerAndAdvance(attacker);
-                },
-              });
-            } else {
-              target.hp = 0;
-              target.ko = true;
-              this.returnAttackerAndAdvance(attacker);
-            }
-          } else {
-            // Clung to the ropes!
-            sound.playSfx('sfx_timing_miss');
-            this.showFloatingText(target.homeX, target.homeY - 115, 'HELD THE ROPES!', '#ff7675');
-            this.logText = `${target.name} skins the cat and hangs onto the top rope!`;
-            this.emitSnapshot();
-            this.returnAttackerAndAdvance(attacker);
-          }
+          spr.setAngle(0).setVisible(false);
+          eliminate();
         },
       });
+    };
+
+    if (attacker.sprite) {
+      this.tweens.add({
+        targets: attacker.sprite,
+        x: target.homeX - dir * 42,
+        y: target.homeY,
+        duration: 220,
+        onComplete: resolve,
+      });
     } else {
-      this.returnAttackerAndAdvance(attacker);
+      resolve();
     }
   }
 
   private returnAttackerAndAdvance(attacker: CombatUnit): void {
+    attacker.climbing = false;
     const atkSpr = attacker.sprite;
     if (atkSpr) {
       this.tweens.add({
@@ -1351,6 +1650,7 @@ export class BattleScene extends Phaser.Scene {
       !target ||
       partner.uid === attacker.uid ||
       partner.ko ||
+      partner.down ||
       partner.activeSlot < 0 ||
       target.ko ||
       attacker.sta < 26
@@ -1542,21 +1842,17 @@ export class BattleScene extends Phaser.Scene {
     if (!target) return;
 
     if (itemId === 'smelling_salts') {
-      const koAlly = this.players.find((p) => p.ko);
-      if (!koAlly) return;
+      const downAlly = this.players.find((p) => p.down && !p.ko);
+      if (!downAlly) return;
       gameState.data.inventory.smelling_salts -= 1;
-      koAlly.ko = false;
-      koAlly.hp = Math.round(koAlly.maxHp * 0.55);
-      koAlly.sta = Math.min(koAlly.maxSta, 40);
-      const usedSlots = new Set(this.players.filter((p) => !p.ko && p.activeSlot >= 0).map((p) => p.activeSlot));
-      let nextSlot = 0;
-      while (usedSlots.has(nextSlot)) nextSlot += 1;
-      koAlly.activeSlot = nextSlot;
+      this.getBackUp(downAlly);
+      downAlly.hp = Math.round(downAlly.maxHp * 0.55);
+      downAlly.sta = Math.max(downAlly.sta, Math.min(downAlly.maxSta, 40));
       this.phase = 'animating';
       sound.playSfx('sfx_timing_perfect');
-      this.logText = `${u.name} uses Smelling Salts! ${koAlly.name} is back in the fight!`;
+      this.logText = `${u.name} uses Smelling Salts! ${downAlly.name} is back in the fight!`;
       this.layoutArena();
-      this.showFloatingText(koAlly.homeX, koAlly.homeY - 110, 'REVIVED!', '#2ed573');
+      this.showFloatingText(downAlly.homeX, downAlly.homeY - 110, 'REVIVED!', '#2ed573');
       this.emitSnapshot();
       this.time.delayedCall(820, () => this.advanceTurn());
       return;
@@ -1609,7 +1905,7 @@ export class BattleScene extends Phaser.Scene {
   // --- Weapons in Matches (Legal in Hardcore/Area/Cage; DQ Risk in Standard Matches) ---
 
   isWeaponLegalInMatch(): boolean {
-    return Boolean(this.match.isHardcore || this.match.areaMatchType || this.match.isSteelCage);
+    return isNoDqMatch(this.match);
   }
 
   handlePlayerWeapon(weaponUid: string, targetUid: string): void {
@@ -1682,6 +1978,11 @@ export class BattleScene extends Phaser.Scene {
     const staCost = kind === 'cheat_pin' ? 8 : 0;
     if (attacker.sta < staCost) return;
 
+    if (target.climbing) {
+      this.phase = 'animating';
+      this.pullDownClimber(attacker, target);
+      return;
+    }
     attacker.sta = Math.max(0, attacker.sta - staCost);
     this.totalOffensiveMoves += 1;
 
@@ -1714,21 +2015,30 @@ export class BattleScene extends Phaser.Scene {
       needsTiming: true,
       crowdBonus: 0,
     };
-    this.logText = `REF WATCHING!! Nail the safe zone or face IMMEDIATE DQ! (Rule Breaker LV ${rbLv})`;
+    this.logText = isNoDqMatch(this.match)
+      ? `NO DISQUALIFICATIONS! Nail the safe zone or he sees it coming! (Rule Breaker LV ${rbLv})`
+      : `REF WATCHING!! Nail the safe zone or face IMMEDIATE DQ! (Rule Breaker LV ${rbLv})`;
     this.emitSnapshot();
   }
 
   private triggerDisqualification(attacker: CombatUnit): void {
-    this.phase = 'defeat';
     gameState.recordCheatCaughtDQ();
+    // In an elimination match only the cheater goes, as long as he has teammates left
+    if (this.finishRule() === 'elimination' && this.players.some((p) => !p.ko && p.uid !== attacker.uid)) {
+      this.phase = 'animating';
+      this.disqualifyFromElimination('rival', attacker);
+      return;
+    }
+    this.phase = 'defeat';
     sound.playSfx('sfx_bell');
     sound.playSfx('sfx_timing_miss');
     this.showFloatingText(attacker.homeX, attacker.homeY - Math.round(attacker.visibleHeight * 0.8), 'DISQUALIFIED!!', '#ff4757');
-    const defeatStakes = gameState.applyMatchDefeat(this.match);
+    const defeatStakes = gameState.applyMatchDefeat(this.match, { byDisqualification: true });
     this.logText = `RING THE BELL!! ${attacker.name.toUpperCase()} CAUGHT CHEATING! IMMEDIATE DQ! (-8 POP, -$${defeatStakes.cashLost})`;
     this.emitSnapshot({
       victory: false,
       isDQ: true,
+      finishText: `${attacker.name} was disqualified for cheating`,
       cashEarned: 0,
       xpEarned: 0,
       levelUps: [],
@@ -1737,6 +2047,16 @@ export class BattleScene extends Phaser.Scene {
       eliminations: this.battleRoyalEliminations,
       defeatStakes,
     });
+  }
+
+  private disqualifyFromElimination(winner: Side, cheater: CombatUnit): void {
+    sound.playSfx('sfx_bell');
+    this.showFloatingText(cheater.homeX, cheater.homeY - 120, 'DISQUALIFIED!!', '#ff4757');
+    this.recordFall(winner, cheater, `${cheater.name} was disqualified`, true);
+    this.logText = `${cheater.name.toUpperCase()} IS DISQUALIFIED AND OUT OF THE MATCH!`;
+    this.emitSnapshot();
+    this.layoutArena();
+    this.time.delayedCall(900, () => this.advanceTurn());
   }
 
   // --- Timing Bar System (Signature Holds, Weapons & Cheat Challenges) ---
@@ -1835,6 +2155,14 @@ export class BattleScene extends Phaser.Scene {
       const viperSlip =
         gameState.data.activeManagerId === 'viper_vance' && quality === 'good' && Math.random() < 0.28;
       if (quality === 'miss' || viperSlip) {
+        if (isNoDqMatch(this.match)) {
+          this.phase = 'animating';
+          this.showFloatingText(tgt.homeX, tgt.homeY - 120, 'SAW IT COMING!', '#38d9ff');
+          this.logText = `${tgt.name} sees the dirty trick coming and shoves ${atk.name} off!`;
+          this.emitSnapshot();
+          this.returnAttackerAndAdvance(atk);
+          return;
+        }
         this.triggerDisqualification(atk);
         return;
       }
@@ -1846,24 +2174,24 @@ export class BattleScene extends Phaser.Scene {
       this.showFloatingText(atk.homeX, atk.homeY - Math.round(atk.visibleHeight * 0.9), `CHEAT! -${rb.popLost} POP`, '#ff4757');
 
       if (mode === 'cheat_pin') {
-        const hpRatio = tgt.hp / tgt.maxHp;
-        const staRatio = tgt.sta / tgt.maxSta;
-        const dirtyChance = Phaser.Math.Clamp(
-          0.48 + (1 - hpRatio) * 0.42 + (1 - staRatio) * 0.25 + (quality === 'perfect' ? 0.14 : 0),
-          0.42,
-          0.96
+        const dirtyChance = Math.min(
+          0.98,
+          pinChance(this.conditionOf(tgt), { feetOnRopes: true }) + (quality === 'perfect' ? 0.1 : 0)
         );
         this.logText = `${atk.name} puts FEET ON THE ROPES behind the ref's back!${rbMsg} 1... 2...`;
         this.emitSnapshot();
+        this.poseForPin(atk, tgt, Math.max(atk.sprite?.depth ?? 25, tgt.sprite?.depth ?? 25) + 10);
         this.time.delayedCall(750, () => {
+          atk.sprite?.setAngle(0).setFrame(POSE.WALK_1);
           if (Math.random() < dirtyChance) {
-            tgt.hp = 0;
-            tgt.ko = true;
-            tgt.activeSlot = -1;
+            this.recordFall('player', tgt, `${atk.name} pinned ${tgt.name} with his feet on the ropes`);
             sound.playSfx('sfx_bell');
             this.showFloatingText(tgt.homeX, tgt.homeY - 125, 'DIRTY 1-2-3!!', '#ff4757');
             this.logText = `1... 2... 3!! ${atk.name} STEALS THE PIN WITH FEET ON THE ROPES!! (Crowd Boos! -6 POP)`;
           } else {
+            if (tgt.down) this.getBackUp(tgt);
+            else tgt.sprite?.setPosition(tgt.homeX, tgt.homeY);
+            this.setIdleExpression(tgt);
             this.showFloatingText(tgt.homeX, tgt.homeY - 120, 'KICKOUT!', '#38d9ff');
             this.logText = `${tgt.name} STILL KICKED OUT OF THE DIRTY PIN! (-6 POP)`;
           }
@@ -1879,7 +2207,7 @@ export class BattleScene extends Phaser.Scene {
     }
 
     this.phase = 'animating';
-    if (partner && !partner.ko) {
+    if (partner && !partner.ko && !partner.down) {
       this.executeTeamMoveAnimation(atk, partner, tgt, mv, quality);
       return;
     }
@@ -2055,6 +2383,7 @@ export class BattleScene extends Phaser.Scene {
     move: MoveDef,
     quality: 'perfect' | 'good' | 'miss'
   ): void {
+    if (this.pullDownClimber(attacker, target)) return;
     const baseStat = move.kind === 'strike' ? attacker.strike : attacker.grapple;
     let dmg = baseStat * move.power - target.def * 0.45;
     dmg = Math.max(8, dmg);
@@ -2134,15 +2463,17 @@ export class BattleScene extends Phaser.Scene {
         : `${attacker.name} hits ${move.name.toUpperCase()}! ${qualityTag}${finalDmg} DMG!${effTag}`;
     this.emitSnapshot();
 
+    const hold = this.rollSubmission(attacker, target, move, quality, finalDmg);
     const atkSpr = attacker.sprite;
     const tgtSpr = target.sprite;
     if (!atkSpr || !tgtSpr) {
-      this.applyDamageAndFinish(attacker, target, move, quality, finalDmg);
+      this.applyDamageAndFinish(attacker, target, move, quality, finalDmg, hold);
       return;
     }
 
-    void this.animateMove(attacker, target, atkSpr, tgtSpr, move, quality, finalDmg >= target.hp).then(
-      () => this.applyDamageAndFinish(attacker, target, move, quality, finalDmg)
+    const staysDown = hold === 'tap' || finalDmg >= target.hp;
+    void this.animateMove(attacker, target, atkSpr, tgtSpr, move, quality, staysDown, hold).then(
+      () => this.applyDamageAndFinish(attacker, target, move, quality, finalDmg, hold)
     );
   }
 
@@ -2198,7 +2529,7 @@ export class BattleScene extends Phaser.Scene {
     const dir = attacker.team === 'player' ? 1 : -1;
     const reach = Math.ceil(target.visibleHeight * 0.62) + 4;
     const w = this.scale.width;
-    const x = Phaser.Math.Clamp(target.homeX, reach, Math.max(reach, w - reach));
+    const x = Phaser.Math.Clamp(target.down ? target.sprite?.x ?? target.homeX : target.homeX, reach, Math.max(reach, w - reach));
     const y = target.homeY;
     target.sprite?.setDepth(depth).setAngle(0).setFrame(POSE.FLAT).setPosition(x, y);
     const atkSpr = attacker.sprite;
@@ -2222,7 +2553,8 @@ export class BattleScene extends Phaser.Scene {
     tgt: Phaser.GameObjects.Sprite,
     move: MoveDef,
     quality: 'perfect' | 'good' | 'miss',
-    finishes: boolean
+    finishes: boolean,
+    hold: HoldOutcome
   ): Promise<void> {
     const V = Phaser.Math.Vector2;
     const dir = attacker.team === 'player' ? 1 : -1;
@@ -2315,6 +2647,10 @@ export class BattleScene extends Phaser.Scene {
         await this.tween({ targets: atk, angle: -dir * 13, duration: 130, yoyo: true, ease: 'Sine.easeInOut' });
         this.flashDamage(tgt);
         this.cameras.main.shake(80, 0.005);
+      }
+      if (hold === 'tap') {
+        this.showFloatingText(tgt.x, floorY - T * 0.45, 'TAP! TAP! TAP!', '#ffd447');
+        await this.wait(420);
       }
       atk.setAngle(0);
       await recover();
@@ -2416,7 +2752,8 @@ export class BattleScene extends Phaser.Scene {
     target: CombatUnit,
     move: MoveDef,
     quality: 'perfect' | 'good' | 'miss',
-    dmg: number
+    dmg: number,
+    hold: HoldOutcome = 'none'
   ): void {
     target.hp = Math.max(0, target.hp - dmg);
     // Heavy hits also sap a little target stamina
@@ -2453,27 +2790,20 @@ export class BattleScene extends Phaser.Scene {
       this.logText += ` INJURY: ${target.name} suffered ${getInjuryLabel(target.injury)}!`;
     }
 
-    // Check KO
-    if (target.hp <= 0) {
-      target.ko = true;
-      const freedSlot = target.activeSlot;
-      target.activeSlot = -1;
-      sound.playSfx('sfx_crowd_pop', { volume: 0.85 });
-
-      if (this.match.isBattleRoyal && target.team === 'rival') {
-        this.battleRoyalEliminations += 1;
-        attacker.hp = Math.min(attacker.maxHp, attacker.hp + 14);
-        attacker.sta = Math.min(attacker.maxSta, attacker.sta + 18);
-        this.logText = `${target.name.toUpperCase()} KNOCKED OUT (${this.battleRoyalEliminations}/20)!`;
-
-        const nextEntrant = this.rivals.find((u) => !u.ko && u.activeSlot < 0);
-        if (nextEntrant && freedSlot >= 0) {
-          nextEntrant.activeSlot = freedSlot;
-          this.logText += ` ${nextEntrant.name} leaps in!`;
-        }
-      } else {
-        this.logText = `${target.name.toUpperCase()} IS PINNED! 1... 2... 3!!`;
+    if (hold === 'tap') {
+      this.recordFall(attacker.team, target, `${attacker.name} made ${target.name} tap out to the ${move.name}`);
+      sound.playSfx('sfx_bell');
+      sound.playSfx('sfx_crowd_pop', { volume: 0.9 });
+      this.logText = `${target.name.toUpperCase()} TAPS OUT TO THE ${move.name.toUpperCase()}!!`;
+    } else if (target.hp <= 0) {
+      this.knockDown(target);
+      if (hold === 'rope_break') {
+        this.breakAtTheRopes(target);
       }
+    } else if (hold === 'rope_break') {
+      this.breakAtTheRopes(target);
+    } else if (move.submission && quality !== 'miss' && !this.match.isBattleRoyal) {
+      this.logText += ` ${target.name} won't tap!`;
     }
 
     this.emitSnapshot();
@@ -2487,6 +2817,21 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
 
+    const inRoyal = Boolean(this.match.isBattleRoyal);
+    const downed = activePlayers.find((p) => p.down);
+    const climber = activePlayers.find((p) => p.climbing);
+    if (rival.climbing) {
+      this.executeClimb(rival);
+      return;
+    }
+    if (climber && this.pullDownClimber(rival, climber)) return;
+    if (downed && Math.random() < 0.9) {
+      if (inRoyal) this.executeThrowOut(rival, downed);
+      else if (this.match.isSteelCage && Math.random() < 0.3) this.executeClimb(rival);
+      else this.executeRivalPin(rival, downed);
+      return;
+    }
+
     if (rival.sta < 16 && Math.random() < 0.45) {
       rival.guarding = true;
       rival.sta = Math.min(rival.maxSta, rival.sta + 30);
@@ -2496,15 +2841,49 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
 
+    const worn = activePlayers.find((p) => !p.down && p.hp / p.maxHp <= 0.45);
+    if (this.totalTurns >= 2 && Math.random() < rivalCheatChance(this.match, rival.styles)) {
+      this.executeRivalCheat(rival, worn ?? activePlayers[Math.floor(Math.random() * activePlayers.length)]);
+      return;
+    }
+    if (worn && inRoyal && Math.random() < 0.18) {
+      this.executeThrowOut(rival, worn);
+      return;
+    }
+    if (worn && this.match.isSteelCage && rival.sta >= CLIMB_STAMINA && Math.random() < 0.22) {
+      this.executeClimb(rival);
+      return;
+    }
+
     // If a player unit is low on HP/stamina in a non-Battle-Royal match, rival may go for a pin
     // giving active teammates a chance to rush in for a PIN SAVE!
-    const vulnerableTarget = activePlayers.find((p) => p.hp / p.maxHp <= 0.35);
+    const vulnerableTarget = activePlayers.find((p) => !p.down && p.hp / p.maxHp <= 0.35);
     if (!this.match.isBattleRoyal && vulnerableTarget && this.totalTurns >= 2 && rival.sta >= 10 && Math.random() < 0.25) {
       this.executeRivalPin(rival, vulnerableTarget);
       return;
     }
 
-    const target = activePlayers[Math.floor(Math.random() * activePlayers.length)];
+    const standing = activePlayers.filter((p) => !p.down);
+    const targets = standing.length > 0 ? standing : activePlayers;
+    if (worn && !inRoyal && rival.sta >= 18 && Math.random() < 0.18) {
+      const holdMove: MoveDef = {
+        id: 'rival_hold',
+        name: rival.signatureIsHold ? rival.signatureName ?? 'Camel Clutch' : 'Camel Clutch',
+        kind: 'grapple',
+        staminaCost: 18,
+        power: 0.9,
+        description: '',
+        needsTiming: false,
+        suplexArc: false,
+        submission: true,
+        crowdBonus: 0,
+      };
+      rival.sta = Math.max(0, rival.sta - holdMove.staminaCost);
+      this.time.delayedCall(360, () => this.performAttack(rival, worn, holdMove, 'good'));
+      return;
+    }
+
+    const target = targets[Math.floor(Math.random() * targets.length)];
     const avgLv = gameState.getAverageLevel();
     const sigChance = avgLv <= 2 ? 0.34 : 0.48;
     // Never open with a heavy signature slam before the player has even taken their first turn
@@ -2518,7 +2897,8 @@ export class BattleScene extends Phaser.Scene {
           power: avgLv <= 2 ? 1.35 : 1.5,
           description: '',
           needsTiming: false,
-          suplexArc: true,
+          suplexArc: !rival.signatureIsHold,
+          submission: rival.signatureIsHold,
           crowdBonus: 0,
         }
       : {
@@ -2538,19 +2918,61 @@ export class BattleScene extends Phaser.Scene {
     });
   }
 
-  private executeRivalPin(rival: CombatUnit, target: CombatUnit): void {
+  /** Heels bend the rules, and sometimes the referee sees it. */
+  private executeRivalCheat(rival: CombatUnit, target: CombatUnit): void {
+    const caught = Math.random() < RIVAL_CAUGHT_CHANCE;
+    this.logText = `${rival.name} checks if the ref is looking...`;
+    this.emitSnapshot();
+    this.time.delayedCall(700, () => {
+      if (caught) {
+        this.showFloatingText(rival.homeX, rival.homeY - 125, 'CAUGHT CHEATING!', '#ff4757');
+        if (this.finishRule() === 'elimination') {
+          this.disqualifyFromElimination('player', rival);
+          return;
+        }
+        this.recordFall('player', rival, `${rival.name} was disqualified for cheating`, true);
+        this.logText = `RING THE BELL!! THE REF CAUGHT ${rival.name.toUpperCase()} CHEATING! DISQUALIFIED!`;
+        this.emitSnapshot();
+        this.time.delayedCall(1100, () => this.advanceTurn());
+        return;
+      }
+      if (target.hp / target.maxHp <= 0.45) {
+        this.executeRivalPin(rival, target, true);
+        return;
+      }
+      target.sta = Math.max(0, target.sta - 20);
+      this.performAttack(
+        rival,
+        target,
+        {
+          id: 'rival_low_blow',
+          name: 'Low Blow',
+          kind: 'strike',
+          staminaCost: 0,
+          power: 1.5,
+          description: '',
+          needsTiming: false,
+          crowdBonus: 0,
+        },
+        'good'
+      );
+    });
+  }
+
+  private executeRivalPin(rival: CombatUnit, target: CombatUnit, feetOnRopes = false): void {
     rival.sta = Math.max(0, rival.sta - 10);
-    const otherPlayers = this.players.filter((p) => !p.ko && p.activeSlot >= 0 && p.uid !== target.uid);
+    const otherPlayers = this.players.filter((p) => !p.ko && !p.down && p.activeSlot >= 0 && p.uid !== target.uid);
     const playerTeamStaRatio =
       otherPlayers.length > 0
         ? otherPlayers.reduce((s, p) => s + p.sta / p.maxSta, 0) / otherPlayers.length
         : 0;
     const saveChance = otherPlayers.length > 0 && playerTeamStaRatio > 0.3 ? Math.min(0.85, 0.35 + playerTeamStaRatio * 0.5) : 0;
-    const hpRatio = target.hp / target.maxHp;
-    const staRatio = target.sta / target.maxSta;
-    const pinChance = Phaser.Math.Clamp(0.15 + (1 - hpRatio) * 0.48 + (1 - staRatio) * 0.25, 0.1, 0.85);
+    const pinOdds = pinChance(this.conditionOf(target), { feetOnRopes });
+    const ropeOdds = feetOnRopes ? 0 : ropeBreakChance(this.match, this.conditionOf(target));
 
-    this.logText = `${rival.name} hooks ${target.name}'s leg for a PIN! 1... 2...`;
+    this.logText = feetOnRopes
+      ? `${rival.name} pins ${target.name} with his FEET ON THE ROPES! 1... 2...`
+      : `${rival.name} hooks ${target.name}'s leg for a PIN! 1... 2...`;
     sound.playSfx('sfx_slam', { volume: 0.65 });
     this.emitSnapshot();
     const pinDepth = Math.max(rival.sprite?.depth ?? 25, target.sprite?.depth ?? 25) + 10;
@@ -2558,7 +2980,7 @@ export class BattleScene extends Phaser.Scene {
 
     this.time.delayedCall(780, () => {
       rival.sprite?.setAngle(0).setFrame(POSE.WALK_1);
-      target.sprite?.setPosition(target.homeX, target.homeY).setAngle(0);
+      if (!target.down) target.sprite?.setPosition(target.homeX, target.homeY).setAngle(0);
       this.setIdleExpression(target);
       if (otherPlayers.length > 0 && Math.random() < saveChance) {
         const saver = otherPlayers[0];
@@ -2573,14 +2995,19 @@ export class BattleScene extends Phaser.Scene {
         return;
       }
 
-      if (Math.random() < pinChance) {
-        target.hp = 0;
-        target.ko = true;
-        target.activeSlot = -1;
+      if (Math.random() < ropeOdds) {
+        this.breakAtTheRopes(target);
+      } else if (Math.random() < pinOdds) {
+        this.recordFall(
+          'rival',
+          target,
+          `${rival.name} pinned ${target.name}${feetOnRopes ? ' with his feet on the ropes' : ''}`
+        );
         sound.playSfx('sfx_bell');
         this.showFloatingText(target.homeX, target.homeY - 125, '3!! PINNED!', '#ff4757');
         this.logText = `1... 2... 3!! ${rival.name} PINS ${target.name.toUpperCase()}!!`;
       } else {
+        if (target.down) this.getBackUp(target);
         target.sta = Math.min(target.maxSta, target.sta + 8);
         sound.playSfx('sfx_crowd_pop', { volume: 0.65 });
         this.showFloatingText(target.homeX, target.homeY - 120, 'KICKOUT AT 2!', '#38d9ff');
@@ -2592,15 +3019,21 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private checkBattleEnd(): boolean {
-    const playersAlive = this.players.some((u) => !u.ko);
-    const rivalsAlive = this.rivals.some((u) => !u.ko);
+    if (this.phase === 'victory' || this.phase === 'defeat') return true;
+    const winner = getMatchWinner({
+      rule: this.finishRule(),
+      fallWonBy: this.fallWonBy,
+      playersLeft: this.players.filter((u) => !u.ko).length,
+      rivalsLeft: this.rivals.filter((u) => !u.ko).length,
+    });
+    const byDisqualification = this.wonByDisqualification;
 
-    if (!rivalsAlive) {
+    if (winner === 'player') {
       this.phase = 'victory';
       sound.playSfx('sfx_bell');
       sound.playSfx('sfx_victory');
       this.players.forEach((p) => {
-        if (!p.ko) p.sprite?.setFrame(7);
+        if (!p.ko && !p.down) p.sprite?.setFrame(7);
       });
 
       const totalHpLeft = this.players.reduce((s, p) => s + p.hp, 0);
@@ -2619,6 +3052,7 @@ export class BattleScene extends Phaser.Scene {
         koPlayerIds,
         pinSavedIds: Array.from(this.pinSavedIds),
         cheatedInMatch: this.cheatedInMatch,
+        byDisqualification,
       });
 
       const postMatchMoment = gameState.rollPostMatchMoment();
@@ -2631,12 +3065,12 @@ export class BattleScene extends Phaser.Scene {
         this.players.forEach((p) => {
           const hasBelt = gameState.isWrestlerChampion(p.templateId);
           ensureWrestlerTexture(this, p.spriteKey, p.appearance, teamOverrideHex, true, hasBelt);
-          p.sprite?.setTexture(p.spriteKey, 7);
+          p.sprite?.setTexture(p.spriteKey, p.down ? POSE.FLAT : POSE.TAUNT);
         });
       }
 
       // Play Post-Match Celebration (Face) or Humiliation (Heel) visual!
-      const leadP = this.players.find((p) => !p.ko) ?? this.players[0];
+      const leadP = this.players.find((p) => !p.ko && !p.down) ?? this.players[0];
       if (postMatchMoment.kind === 'celebration') {
         this.spawnPyroBurst();
         if (leadP) {
@@ -2653,16 +3087,20 @@ export class BattleScene extends Phaser.Scene {
 
       this.logText = this.match.isBattleRoyal
         ? `BATTLE ROYAL WINNER!! ALL 20 RIVALS ELIMINATED!!`
+        : byDisqualification
+        ? `YOU WIN BY DISQUALIFICATION!${this.match.titleTier ? ' TITLES DO NOT CHANGE HANDS ON A DQ!' : ''}`
         : this.match.titleTier
         ? `NEW ${this.match.titleTier.toUpperCase()} CHAMPIONS!! ${gameState.data.stableName} CLAIMS THE BELT!!`
         : `VICTORY!! ${this.match.name.toUpperCase()} WON!`;
 
       this.emitSnapshot({
         victory: true,
+        isDQ: byDisqualification,
+        finishText: this.finishText,
         cashEarned: reward.cashEarned,
         xpEarned: reward.xpEarned,
         levelUps: reward.levelUps,
-        isChampionship: Boolean(this.match.isChampionship),
+        isChampionship: Boolean(this.match.isChampionship) && !byDisqualification,
         isBattleRoyal: Boolean(this.match.isBattleRoyal),
         eliminations: this.battleRoyalEliminations,
         popSummary: reward.popSummary,
@@ -2671,7 +3109,7 @@ export class BattleScene extends Phaser.Scene {
       return true;
     }
 
-    if (!playersAlive) {
+    if (winner === 'rival') {
       this.phase = 'defeat';
       sound.playSfx('sfx_bell');
       const defeatStakes = gameState.applyMatchDefeat(this.match);
@@ -2680,6 +3118,7 @@ export class BattleScene extends Phaser.Scene {
       }`;
       this.emitSnapshot({
         victory: false,
+        finishText: this.finishText,
         cashEarned: 0,
         xpEarned: 0,
         levelUps: [],
@@ -2811,9 +3250,10 @@ export class BattleScene extends Phaser.Scene {
         ? {
             moveName: this.timingMove?.name ?? '',
             isCheat:
-              this.timingMode === 'cheat_strike' ||
-              this.timingMode === 'cheat_pin' ||
-              this.timingMode === 'weapon_illegal',
+              !isNoDqMatch(this.match) &&
+              (this.timingMode === 'cheat_strike' ||
+                this.timingMode === 'cheat_pin' ||
+                this.timingMode === 'weapon_illegal'),
             pos: this.timingPos,
             goodStart: this.curGoodStart,
             goodEnd: this.curGoodEnd,

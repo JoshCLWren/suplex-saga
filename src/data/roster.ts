@@ -13,6 +13,7 @@ import type {
   ManagerDef,
   MatchDef,
   MatchFormat,
+  MoveDef,
   RivalStable,
   RivalUnitDef,
   SpotterSpecialty,
@@ -134,7 +135,7 @@ export const ITEMS: Record<ItemDef['id'], ItemDef> = {
     id: 'smelling_salts',
     name: 'Smelling Salts',
     cost: 65,
-    description: 'Revives a KO’d teammate with 55% HP & 40 STA.',
+    description: 'Gets a downed teammate back up with 55% HP & 40 STA.',
   },
   neck_brace: {
     id: 'neck_brace',
@@ -618,6 +619,7 @@ const HANDCRAFTED_FOUR: WrestlerTemplate[] = [
         description: 'Devastating veteran submission hold that crushes rival stamina.',
         needsTiming: true,
         suplexArc: false,
+        submission: true,
         crowdBonus: 28,
       },
     ],
@@ -741,6 +743,27 @@ const FINISHER_NAMES = [
   'Gravity Bomb', 'Crown Breaker', 'Hyper Dragon', 'Iron Coffin', 'Solar Flare Slam',
 ];
 
+// Submissionists finish with a hold, so theirs are named like one
+const HOLD_FINISHER_NAMES = [
+  'Iron Vise Crab', 'Anchor Armbar', 'Midnight Sleeper', 'Keystone Ankle Lock', 'Grindstone Leglock',
+  'Undertow Crossface', 'Eclipse Lock', 'Vortex Clutch',
+];
+const SLAM_FINISHER_NAMES = FINISHER_NAMES.filter((n) => !HOLD_FINISHER_NAMES.includes(n));
+
+/** Every wrestler knows one basic hold, so anyone can win by tap-out. */
+const BASIC_HOLD: MoveDef = {
+  id: 'basic_hold',
+  name: 'Camel Clutch',
+  kind: 'grapple',
+  staminaCost: 18,
+  power: 1.0,
+  description: 'Submission hold. Low damage, but a worn-down rival can tap out.',
+  needsTiming: true,
+  suplexArc: false,
+  submission: true,
+  crowdBonus: 12,
+};
+
 function archetypeProfile(arch: Archetype) {
   switch (arch) {
     case 'Powerhouse':
@@ -765,7 +788,7 @@ function archetypeProfile(arch: Archetype) {
 function buildAll64Wrestlers(): Record<string, WrestlerTemplate> {
   const map: Record<string, WrestlerTemplate> = {};
   for (const w of HANDCRAFTED_FOUR) {
-    map[w.id] = w;
+    map[w.id] = { ...w, moves: [...w.moves, BASIC_HOLD] };
   }
 
   for (let i = 0; i < 60; i++) {
@@ -789,7 +812,10 @@ function buildAll64Wrestlers(): Record<string, WrestlerTemplate> {
 
     const strikeName = STRIKE_NAMES[i % STRIKE_NAMES.length];
     const grappleName = GRAPPLE_NAMES[(i * 3) % GRAPPLE_NAMES.length];
-    const finisherName = FINISHER_NAMES[(i * 5) % FINISHER_NAMES.length];
+    const finisherName =
+      archetype === 'Submissionist'
+        ? HOLD_FINISHER_NAMES[Math.floor(i / ARCHETYPES.length) % HOLD_FINISHER_NAMES.length]
+        : FINISHER_NAMES[(i * 5) % FINISHER_NAMES.length];
 
     const appearance = generateDeterministicAppearance(draftNumber, archetype);
 
@@ -858,8 +884,10 @@ function buildAll64Wrestlers(): Record<string, WrestlerTemplate> {
           description: `${name}'s signature finisher! Huge damage & crowd pop.`,
           needsTiming: true,
           suplexArc: archetype !== 'Submissionist',
+          submission: archetype === 'Submissionist',
           crowdBonus: archetype === 'Showman' ? 35 : 28,
         },
+        BASIC_HOLD,
       ],
     };
   }
@@ -913,7 +941,8 @@ export function shuffleWrestlerTemplate(id: string): WrestlerTemplate {
 
   const strikeName = STRIKE_NAMES[Math.floor(Math.random() * STRIKE_NAMES.length)];
   const grappleName = GRAPPLE_NAMES[Math.floor(Math.random() * GRAPPLE_NAMES.length)];
-  const finisherName = FINISHER_NAMES[Math.floor(Math.random() * FINISHER_NAMES.length)];
+  const finisherPool = archetype === 'Submissionist' ? HOLD_FINISHER_NAMES : SLAM_FINISHER_NAMES;
+  const finisherName = finisherPool[Math.floor(Math.random() * finisherPool.length)];
 
   const updated: WrestlerTemplate = {
     id,
@@ -980,8 +1009,10 @@ export function shuffleWrestlerTemplate(id: string): WrestlerTemplate {
         description: `${name}'s signature finisher! Huge damage & crowd pop.`,
         needsTiming: true,
         suplexArc: archetype !== 'Submissionist',
+          submission: archetype === 'Submissionist',
         crowdBonus: archetype === 'Showman' ? 35 : 28,
       },
+      BASIC_HOLD,
     ],
   };
 
@@ -1045,6 +1076,7 @@ export function templateToRivalUnit(tpl: WrestlerTemplate, level: number, title:
     def: Math.round(tpl.baseStats.def + tpl.growth.def * scale * 0.8),
     spd: Math.round(tpl.baseStats.spd + tpl.growth.spd * scale * 0.8),
     signatureName: tpl.moves[2]?.name ?? 'Heavy Suplex',
+    signatureIsHold: Boolean(tpl.moves[2]?.submission),
   };
 }
 
@@ -1280,7 +1312,7 @@ export function buildBattleRoyalMatch(playerAvgLevel: number, excludeIds: Set<st
     rewardXp: 320,
     isBattleRoyal: true,
     description:
-      'SPECIAL EVENT! 20 random wrestlers enter one at a time! Use THROW OUT THE RING to eliminate them over the top rope!',
+      'SPECIAL EVENT! 20 random wrestlers enter one at a time! The only way out is over the top rope!',
     rivals,
   };
 }
@@ -1332,7 +1364,7 @@ export function buildSteelCageMatch(stable: RivalStable, playerAvgLevel: number)
     isSteelCage: true,
     rivalStableId: stable.id,
     rivalStableName: stable.name,
-    description: `Brutal Steel Cage stipulation vs ${stable.name}! Unleash Cage Slam & Cage Top Dive — massive damage & grit, with injury risk to both wrestlers!`,
+    description: `Brutal Steel Cage stipulation vs ${stable.name}! Win by pin, tap-out or climbing out of the cage!`,
     rivals: [rival],
   };
 }
@@ -1364,6 +1396,26 @@ export function buildHardcoreMatch(stable: RivalStable, playerAvgLevel: number):
     rivalStableName: stable.name,
     description: `No-DQ Hardcore Match vs ${stable.name}! Weapons are 100% LEGAL — swing Steel Chairs, Kendo Sticks & Barbed Bats with zero DQ risk!`,
     rivals: [rival],
+  };
+}
+
+/** Survivor-style match: the only team match where every rival has to be beaten. */
+export function buildEliminationMatch(
+  stable: RivalStable,
+  playerAvgLevel: number,
+  playerRosterSize: number
+): MatchDef | null {
+  const format: MatchFormat = playerRosterSize >= 3 && stable.memberIds.length >= 3 ? 'trios' : 'tag';
+  const base = buildMatchForStable(stable, playerAvgLevel, playerRosterSize, format);
+  if (!base) return null;
+  const size = base.activeSlots;
+  return {
+    ...base,
+    id: `elimination_${stable.id}_${Date.now()}`,
+    name: `ELIMINATION: vs ${stable.name}`,
+    formatLabel: `${size}v${size} ELIMINATION`,
+    isElimination: true,
+    description: `${size}v${size} elimination match against ${stable.name}! Beat every rival to win.`,
   };
 }
 
