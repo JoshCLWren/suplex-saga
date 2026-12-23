@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated December 23, 2026, at version 0.13.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 23, 2026, at version 0.13.1. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 ## Where things stand
@@ -8,6 +8,13 @@ Last updated December 23, 2026, at version 0.13.0. The task list is [issue #8](h
 0.13.0 put the six painted rooms on the map (floor lines and solid furniture are in `src/data/rooms.ts`), the painted
 alley behind street fights, and the stadium without painted pyro. Pyro now fires off the corners at the bell and the
 finish only; the finish burst was fired by hand, never seen at the end of a real match.
+
+0.13.1 fixed the cell bars, the necks, colour patches in floor poses, and moved the part buttons beside the wrestler.
+
+**In progress (checklist 83, 84):** cops and loudmouth fans still look like wrestlers. Gemini painted a trial
+`assets/sprites/parts/body_fan.png` in Pillowfort (a street-clothes repaint of `body_average`, red shirt so it can be
+tinted). If it holds the poses, order the `moves`, `poses2` and `throws` sheets to match, then the same four for a cop
+on the heavyweight body (with a police cap). The owner approved downloading those Pillowfort zips on December 23.
 
 ## Do next, in this order
 

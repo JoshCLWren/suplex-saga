@@ -1,6 +1,5 @@
 import { customizeWrestlerPart, randomizeWrestlerLook } from '../data/roster';
 import { sound } from '../systems/audio';
-import { renderWrestlerPreviewCanvas } from '../systems/characterRenderer';
 import type { AppearancePart, WrestlerTemplate } from '../types';
 
 const PARTS: ReadonlyArray<readonly [part: AppearancePart, label: string]> = [
@@ -28,97 +27,72 @@ export function partAtHeight(y: number): AppearancePart {
   return 'boots';
 }
 
-let closeOpen: (() => void) | null = null;
+export interface LookEditor {
+  swap(part: AppearancePart): void;
+  close(): void;
+}
 
+/**
+ * The part buttons, shown in place of `side`'s contents. The caller's picture of the wrestler stays on screen and
+ * is redrawn through `onChange`.
+ */
 export function openLookEditor(
+  side: HTMLElement,
   template: WrestlerTemplate,
-  onChange: (updated: WrestlerTemplate) => void
-): void {
-  closeOpen?.();
+  onChange: (updated: WrestlerTemplate) => void,
+  onClose: () => void
+): LookEditor {
   const original = { ...template.appearance };
   let current = template;
 
-  const overlay = document.createElement('div');
-  overlay.className = 'look-editor';
-  overlay.setAttribute('role', 'dialog');
-  overlay.setAttribute('aria-modal', 'true');
-  overlay.setAttribute('aria-label', 'Edit look');
-  overlay.innerHTML = `
-    <div class="jrpg-box look-editor-panel">
-      <div class="look-editor-stage"><canvas width="640" height="940"></canvas></div>
-      <div class="look-editor-side">
-        <div class="card-title" data-look-name style="font-size:16px"></div>
-        <div data-look-status role="status" style="font-size:13px;color:var(--cyan);min-height:18px">Tap a body part or a button to change just that.</div>
-        <div class="look-editor-parts">
-          ${PARTS.map(([part, label]) => `<button class="btn-retro hud-btn-sm" data-look-part="${part}">${label}</button>`).join('')}
-        </div>
-        <button class="btn-retro primary" data-look-random style="min-height:46px">RANDOMIZE</button>
-        <div class="look-editor-actions">
-          <button class="btn-retro hud-btn-sm" data-look-undo style="min-height:42px">START OVER</button>
-          <button class="btn-retro primary hud-btn-sm" data-look-done style="min-height:42px">DONE</button>
-        </div>
-      </div>
+  const panel = document.createElement('div');
+  panel.className = 'look-editor';
+  panel.setAttribute('role', 'group');
+  panel.setAttribute('aria-label', 'Edit look');
+  panel.innerHTML = `
+    <div data-look-status role="status">Tap a part of him, or a button, to change just that.</div>
+    <div class="look-editor-parts">
+      ${PARTS.map(([part, label]) => `<button class="btn-retro hud-btn-sm" data-look-part="${part}">${label}</button>`).join('')}
+    </div>
+    <div class="look-editor-actions">
+      <button class="btn-retro hud-btn-sm" data-look-undo>START OVER</button>
+      <button class="btn-retro primary hud-btn-sm" data-look-done>DONE</button>
     </div>
   `;
-  const find = <T extends HTMLElement>(sel: string) => overlay.querySelector<T>(sel)!;
-  const canvas = find<HTMLCanvasElement>('canvas');
-  const status = find('[data-look-status]');
-  find('[data-look-name]').textContent = template.name.toUpperCase();
-
+  const status = panel.querySelector<HTMLElement>('[data-look-status]')!;
   const show = (updated: WrestlerTemplate, message: string) => {
     current = updated;
     status.textContent = message;
-    renderWrestlerPreviewCanvas(canvas, updated.appearance);
-    find('.look-editor-stage').style.background =
-      `radial-gradient(circle at 50% 45%, ${updated.accentColor}55 0%, rgba(8, 14, 38, 0.95) 75%)`;
+    onChange(updated);
   };
   const swap = (part: AppearancePart) => {
     const res = customizeWrestlerPart(current.id, part);
     if (!res) return;
     sound.playSfx('sfx_menu_move');
     show(res.template, res.label);
-    onChange(res.template);
   };
   const close = () => {
-    overlay.remove();
-    window.removeEventListener('keydown', onKey, true);
-    closeOpen = null;
+    panel.remove();
+    side.classList.remove('editing');
+    window.removeEventListener('keydown', onKey);
+    onClose();
   };
   const onKey = (e: KeyboardEvent) => {
-    // The create screen behind also listens for keys; nothing should reach it while this is open.
-    e.stopImmediatePropagation();
     if (e.code === 'Escape') close();
   };
 
-  overlay.querySelectorAll<HTMLElement>('[data-look-part]').forEach((btn) => {
+  panel.querySelectorAll<HTMLElement>('[data-look-part]').forEach((btn) => {
     btn.addEventListener('click', () => swap(btn.dataset.lookPart as AppearancePart));
   });
-  find('.look-editor-stage').addEventListener('click', (e) => {
-    const rect = canvas.getBoundingClientRect();
-    const drawn = Math.min(rect.height, (rect.width * canvas.height) / canvas.width);
-    const y = (e.clientY - rect.top - (rect.height - drawn) / 2) / drawn;
-    // The figure's crown sits about 9% below the canvas top and his soles 2% above the bottom.
-    const figureY = (y - 0.09) / 0.89;
-    if (figureY > -0.1 && figureY < 1.02) swap(partAtHeight(figureY));
-  });
-  find('[data-look-random]').addEventListener('click', () => {
-    const updated = randomizeWrestlerLook(current.id);
-    if (!updated) return;
-    sound.playSfx('sfx_train');
-    show(updated, 'Whole new look. Name and stats are unchanged.');
-    onChange(updated);
-  });
-  find('[data-look-undo]').addEventListener('click', () => {
+  panel.querySelector('[data-look-undo]')!.addEventListener('click', () => {
     current.appearance = { ...original };
     current.accentColor = original.primaryColor;
     show(current, 'Back to the look you started with.');
-    onChange(current);
   });
-  find('[data-look-done]').addEventListener('click', close);
+  panel.querySelector('[data-look-done]')!.addEventListener('click', close);
 
-  window.addEventListener('keydown', onKey, true);
-  closeOpen = close;
-  document.body.append(overlay);
-  show(template, status.textContent ?? '');
-  find<HTMLButtonElement>('[data-look-random]').focus();
+  window.addEventListener('keydown', onKey);
+  side.classList.add('editing');
+  side.append(panel);
+  return { swap, close };
 }

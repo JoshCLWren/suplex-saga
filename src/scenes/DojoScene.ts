@@ -121,6 +121,7 @@ export class DojoScene extends Phaser.Scene {
   private activeInfighting: InfightingEvent | null = null;
   private infightingTimer = 0;
   private beltSprite: Phaser.GameObjects.Image | null = null;
+  private cellBars?: Phaser.GameObjects.Graphics;
   private highlightRing!: Phaser.GameObjects.Arc;
   private nearestTarget: DojoInteractable | null = null;
   private moveTarget: { x: number; y: number } | null = null;
@@ -342,6 +343,8 @@ export class DojoScene extends Phaser.Scene {
     this.balloon?.destroy();
     this.balloon = undefined;
     this.roomLayer.removeAll(true);
+    this.cellBars?.destroy();
+    this.cellBars = undefined;
     this.signs = [];
     this.beltSprite = null;
     this.interactables = [];
@@ -562,8 +565,8 @@ export class DojoScene extends Phaser.Scene {
     const { xs, halfWidth, top, bottom } = JAIL_CELLS;
     xs.forEach((cx, i) => this.addStationLabel(cx, top - 58, `CELL #${i + 1}`, '#cbd5e8'));
 
-    // Iron bars, drawn in front of the men standing in the cells
-    const bars = this.add.graphics().setDepth(bottom);
+    // Iron bars in front of the men in the cells. Not in roomLayer: its children ignore their own depth.
+    const bars = (this.cellBars = this.add.graphics().setDepth(bottom));
     xs.forEach((cx) => {
       bars.lineStyle(4, 0x94a3b8, 0.95);
       for (let bx = cx - halfWidth + 12; bx < cx + halfWidth; bx += 23) {
@@ -572,7 +575,6 @@ export class DojoScene extends Phaser.Scene {
       bars.lineStyle(5, 0x475569, 1);
       bars.lineBetween(cx - halfWidth, (top + bottom) / 2, cx + halfWidth, (top + bottom) / 2);
     });
-    this.roomLayer.add(bars);
 
     this.addStationLabel(125, 340, 'WARDEN / BAIL DESK', '#ffd447');
     this.addStationLabel(480, WORLD_H - 27, '▼ EXIT TO STREETS ▼', '#38d9ff');

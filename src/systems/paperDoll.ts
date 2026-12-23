@@ -110,7 +110,10 @@ const GIANT_AS_AVERAGE_FROM = 24;
 const CELL_SHIFT: Partial<Record<number, readonly [number, number]>> = { 6: [64, 0], 10: [0, -84] };
 const HEAD_SCALE = 0.31;
 const HEAD_NECK_X = 365;
-const HEAD_NECK_Y = 606;
+const HEAD_NECK_Y = 566;
+/** Half size (painted px) of the patch of neck drawn again over the body, hiding the flat cut of its stump. */
+const NECK_PATCH_X = 48;
+const NECK_PATCH_Y = 34;
 const BACK_NECK_X = 374;
 const BACK_NECK_Y = 590;
 const HEAD_PX = 192;
@@ -362,6 +365,14 @@ export function drawDoll(
     if (headFirst) drawHead();
     ctx.drawImage(body, left, top, 768 * s, 768 * s);
     if (!headFirst) drawHead();
+    else {
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(left + nx * s, top + ny * s, NECK_PATCH_X * s, NECK_PATCH_Y * s, (angle * Math.PI) / 180, 0, Math.PI * 2);
+      ctx.clip();
+      drawHead();
+      ctx.restore();
+    }
   }
 }
 
