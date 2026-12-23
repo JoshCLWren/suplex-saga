@@ -20,7 +20,7 @@ SRC, OUT = Path('assets/sprites/parts'), Path('assets/sprites/doll')
 N, H = 768, 384
 ROW2_SHIFT = 11  # the head sheets' second row was painted 11px high
 
-SKIN, LEG, TRUNKS, BOOTS, TAPE = 40, 80, 120, 160, 200
+SKIN, LEG, TRUNKS, BOOTS, TAPE, PAINTED = 40, 80, 120, 160, 200, 240
 
 
 def load(name: str) -> np.ndarray:
@@ -145,6 +145,8 @@ def main() -> None:
     with ProcessPoolExecutor(5) as pool:
         jobs = [pool.submit(f) for f in (heads, back_heads, referee, weapons, managers, items)]
         jobs += [pool.submit(body, b) for b in ('lean', 'average', 'heavyweight', 'giant')]
+        jobs += [pool.submit(outfit, name) for name in ('fan', 'cop')]
+        jobs.append(pool.submit(cap))
         for job in jobs:
             job.result()
 
@@ -164,6 +166,44 @@ def body(build: str) -> None:
     art.save(OUT / f'body_{build}.webp', quality=92, method=6)
     mask.save(OUT / f'body_{build}_mask.png', optimize=True)
     print(build, 'hips', hips)
+
+
+def outfit(name: str) -> None:
+    """Clothed bodies: bare skin takes the man's tone, a red shirt his colour, and the rest stays as painted."""
+    sheets = [load(f'{kind}_{name}') for kind in ('body', 'moves', 'poses2', 'throws')]
+    art, mask = Image.new('RGBA', (8 * H, 4 * H)), Image.new('L', (8 * H, 4 * H))
+    for i in range(32):
+        c = cell(sheets[i // 8], i % 8)
+        solid = nd.binary_opening(~is_bg(c))
+        r, g, b = c[..., 0], c[..., 1], c[..., 2]
+        skin = (r > 90) & (g > r * 0.40) & (g < r * 0.85) & (b < r * 0.70) & (b > r * 0.28)
+        region = np.where(solid, PAINTED, 0)
+        # grow from the clear skin into its highlights and outlines, or they keep the painted man's tone
+        warm = solid & (r > 35) & (r > g * 1.12) & (r - b > 12)
+        region[nd.binary_dilation(solid & nd.binary_opening(skin), mask=warm, iterations=7)] = SKIN
+        if name == 'fan':
+            shirt = solid & (r > 60) & (g < r * 0.38) & (b < r * 0.40)
+            region[nd.binary_opening(shirt, iterations=2)] = TRUNKS
+        at = (i % 8 * H, i // 8 * H)
+        art.paste(shrink(c, solid), at)
+        mask.paste(Image.fromarray(region.astype('uint8')[::2, ::2]), at)
+    art.save(OUT / f'body_{name}.webp', quality=92, method=6)
+    mask.save(OUT / f'body_{name}_mask.png', optimize=True)
+
+
+CAP_WIDTH, CAP_CENTRE_X, CAP_PEAK_Y = 366, 390, 322  # in the 768px cell the faces are painted in
+
+
+def cap() -> None:
+    c = load('cap_cop')
+    art = shrink(c, nd.binary_opening(~is_bg(c)))
+    art = art.crop(art.getbbox())
+    # painted far larger than a head: seat it with the crown over the scalp and the peak at the brow
+    width = CAP_WIDTH // 2
+    art = art.resize((width, round(art.height * width / art.width)), Image.LANCZOS)
+    seated = Image.new('RGBA', (H, H))
+    seated.paste(art, (CAP_CENTRE_X // 2 - width // 2, CAP_PEAK_Y // 2 - art.height))
+    seated.save(OUT / 'cap_cop.webp', quality=92, method=6)
 
 
 def referee() -> None:

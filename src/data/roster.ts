@@ -1,3 +1,4 @@
+import { dressedAsCop, dressedAsFan } from '../systems/paperDoll';
 import { ROYAL } from '../systems/battleRoyal';
 import { makeRingNames, randomRingName } from './ringNames';
 import {
@@ -1596,7 +1597,9 @@ export function buildAreaMatch(
     opts.isFanChallenge ? 'Cocky Street Fan' : opts.stable?.name ?? m.titlePrefix
   );
   if (opts.isFanChallenge) {
-    // Quick street fight against a loudmouth fan
+    // Quick street fight against a loudmouth fan, in the clothes he was heckling in
+    rival.spriteKey = `${rival.spriteKey}_fan`;
+    rival.appearance = dressedAsFan(rival.appearance);
     rival.maxHp = Math.max(70, Math.round(rival.maxHp * 0.72));
   }
 
@@ -1649,6 +1652,10 @@ export function buildJailbreakRiotMatch(
   const unitB = templateToRivalUnit(guardB, level, 'Cellblock Enforcer');
   // Scale guard toughness slightly with Wanted Heat, but keep 1v2 winnable
   const hpMult = (playerSlots === 1 ? 0.78 : 0.92) + wanted * 0.05;
+  for (const guard of [unitA, unitB]) {
+    guard.spriteKey = `${guard.spriteKey}_cop`;
+    guard.appearance = dressedAsCop(guard.appearance);
+  }
   unitA.maxHp = Math.max(70, Math.round(unitA.maxHp * hpMult));
   unitB.maxHp = Math.max(65, Math.round(unitB.maxHp * hpMult));
 

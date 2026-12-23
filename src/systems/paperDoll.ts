@@ -1,4 +1,4 @@
-import type { FacialHairStyle, HairStyle, HeadgearStyle, WrestlerAppearance } from '../types';
+import type { FacialHairStyle, HairStyle, HeadgearStyle, WrestlerAppearance, Outfit } from '../types';
 
 /**
  * Paper-doll wrestler renderer. Painted layers from assets/sprites/doll (cut by scripts/build-doll.py)
@@ -9,8 +9,11 @@ const CELL = 384; // source cell; painted at 768, so anchors below are in 768 un
 const BUILDS = ['lean', 'average', 'heavyweight', 'giant'] as const;
 type Build = (typeof BUILDS)[number];
 
+/** Outfits are painted over one build's poses, so they share its neck positions. */
+const OUTFIT_BUILD: Record<Outfit, Build> = { fan: 'average', cop: 'heavyweight' };
+
 export const DOLL_ASSETS: ReadonlyArray<readonly [key: string, url: string]> = [
-  ...BUILDS.flatMap((b) => [
+  ...[...BUILDS, ...(Object.keys(OUTFIT_BUILD) as Outfit[])].flatMap((b) => [
     [`doll_body_${b}`, `assets/sprites/doll/body_${b}.webp`] as const,
     [`doll_mask_${b}`, `assets/sprites/doll/body_${b}_mask.png`] as const,
   ]),
@@ -20,7 +23,18 @@ export const DOLL_ASSETS: ReadonlyArray<readonly [key: string, url: string]> = [
   ['doll_beards', 'assets/sprites/doll/beards.webp'],
   ['doll_gear', 'assets/sprites/doll/gear.webp'],
   ['doll_backs', 'assets/sprites/doll/backs.webp'],
+  ['doll_cap', 'assets/sprites/doll/cap_cop.webp'],
 ];
+
+/** A man off the street: T-shirt and jeans, the shirt in his own colour. */
+export function dressedAsFan(a: WrestlerAppearance): WrestlerAppearance {
+  return { ...a, outfit: 'fan', build: OUTFIT_BUILD.fan };
+}
+
+/** A police officer: uniform and cap. His face and skin stay his own. */
+export function dressedAsCop(a: WrestlerAppearance): WrestlerAppearance {
+  return { ...a, outfit: 'cop', build: OUTFIT_BUILD.cop, headgear: 'police_cap', hairStyle: 'buzz' };
+}
 
 /** Frame numbers used with sprite.setFrame(). 0-7 keep the meaning they had before painted art. */
 export const POSE = {
@@ -152,7 +166,7 @@ type Rgb = readonly [number, number, number];
 const SKIN_REF: Rgb = [245, 175, 120];
 const HAIR_REF: Rgb = [112, 64, 34];
 const GOLD: Rgb = [255, 205, 60];
-const REGION = { LEG: 80, TRUNKS: 120, BOOTS: 160, TAPE: 200 } as const;
+const REGION = { LEG: 80, TRUNKS: 120, BOOTS: 160, TAPE: 200, PAINTED: 240 } as const;
 
 const images = new Map<string, CanvasImageSource>();
 const cells = new Map<string, ImageData>();
@@ -228,8 +242,9 @@ function paintBody(
   primary: string,
   hasBelt: boolean
 ): HTMLCanvasElement {
-  const art = readCell(`doll_body_${a.build}`, cell, 8, size);
-  const mask = readCell(`doll_mask_${a.build}`, cell, 8, size).data;
+  const body = a.outfit ?? a.build;
+  const art = readCell(`doll_body_${body}`, cell, 8, size);
+  const mask = readCell(`doll_mask_${body}`, cell, 8, size).data;
   const [canvas, ctx] = makeCanvas(size);
   const out = ctx.createImageData(size, size);
   out.data.set(art.data);
@@ -242,6 +257,7 @@ function paintBody(
   for (let i = 0; i < d.length; i += 4) {
     if (d[i + 3] === 0) continue;
     const region = mask[i];
+    if (region === REGION.PAINTED) continue;
     if (region === REGION.TRUNKS) shade(d, i, main, d[i] / 212);
     else if (region === REGION.BOOTS) shade(d, i, boots, d[i] / 205);
     else if (region === REGION.TAPE) shade(d, i, trim, d[i] / 205);
@@ -314,6 +330,8 @@ function paintHead(a: WrestlerAppearance, primary: string, behind = false): HTML
   const beard = BEARD_CELL[a.facialHair];
   if (beard !== undefined && !masked) add('doll_beards', beard, 7, hairTint);
   if (hair !== undefined && !covered) add('doll_hair', hair, 11, hairTint);
+
+  if (a.headgear === 'police_cap') add('doll_cap', 0, 1, () => {});
 
   const gear = GEAR_CELL[a.headgear];
   if (gear !== undefined) add('doll_gear', gear, 6, gear <= 2 ? dye : () => {});

@@ -64,6 +64,7 @@ export type HairStyle =
   | 'manbun';
 
 export type HeadgearStyle =
+  | 'police_cap'
   | 'none'
   | 'lucha_mask'
   | 'bandana'
@@ -133,7 +134,11 @@ export interface WrestlerAppearance {
   bootColor: string;
   /** Painted face 0-7. Missing on older saves, which fall back to eyeStyle. */
   face?: number;
+  /** Street clothes or a uniform, for the men who are not wrestling. Set by `dressedAsFan`/`dressedAsCop`. */
+  outfit?: Outfit;
 }
+
+export type Outfit = 'fan' | 'cop';
 
 /** Moves that need a run-up: off the ropes, or off the top turnbuckle. */
 export type LaunchKind = 'ropes' | 'top_rope';

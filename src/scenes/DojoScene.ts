@@ -7,7 +7,7 @@ import { BRAWL, npcBlowDamage, recordBlow } from '../systems/brawl';
 import { ensureWrestlerTexture, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
 import { gameState } from '../systems/gameState';
 import { weaponLook, weaponScale } from '../systems/weaponArt';
-import { POSE } from '../systems/paperDoll';
+import { dressedAsFan, POSE } from '../systems/paperDoll';
 import {
   getRelationshipReadonly,
   recordOverworldAssist,
@@ -1260,10 +1260,12 @@ export class DojoScene extends Phaser.Scene {
       const tpl = WRESTLER_TEMPLATES[entry.wrestlerId];
       if (!tpl) return;
       const hasBelt = gameState.isWrestlerChampion(entry.wrestlerId);
+      // A heckling fan is dressed off the street, not in trunks
+      const spriteKey = entry.isFan ? `${tpl.spriteKey}_fan` : tpl.spriteKey;
       ensureWrestlerTexture(
         this,
-        tpl.spriteKey,
-        tpl.appearance,
+        spriteKey,
+        entry.isFan ? dressedAsFan(tpl.appearance) : tpl.appearance,
         entry.isAlly ? teamOverrideHex : undefined,
         true,
         hasBelt
@@ -1275,7 +1277,7 @@ export class DojoScene extends Phaser.Scene {
 
       const shadow = this.add.ellipse(pos.x, pos.y - 4, 42, 13, 0x000000, 0.4).setDepth(pos.y - 1);
       const sprite = this.add
-        .sprite(pos.x, pos.y, tpl.spriteKey, 0)
+        .sprite(pos.x, pos.y, spriteKey, 0)
         .setOrigin(0.5, 1)
         .setScale(baseScale)
         .setDepth(entry.isJailed ? 210 : pos.y);

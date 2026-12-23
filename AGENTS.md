@@ -46,7 +46,7 @@ The page loads Phaser from a CDN, so running the game needs a network connection
 | `src/scenes/MoveStage.ts` | Plays a move: both men, held weapons, referee and camera |
 | `src/systems/relationships.ts` | Pair chemistry and team moves |
 | `src/systems/championships.ts` | Belt ownership and history |
-| `src/systems/paperDoll.ts` | Assembles each wrestler from painted layers; pose numbers and neck anchors |
+| `src/systems/paperDoll.ts` | Assembles each wrestler from painted layers; pose numbers and neck anchors; fan and cop outfits |
 | `src/systems/characterRenderer.ts` | Looks, palettes, randomizing, and the sprite textures built from them |
 | `src/ui/createWrestler.ts` | New-game screen: look, name, stable and type |
 | `src/ui/talk.ts` | Conversations: a large talking face, a short line, answer buttons |
@@ -63,7 +63,8 @@ The page loads Phaser from a CDN, so running the game needs a network connection
 
 - The painted art comes from Pillowfort. Never draw characters in code. After changing a sheet in
   `assets/sprites/parts/`, run `uv run scripts/build-doll.py` and commit `assets/sprites/doll/`.
-- Every wrestler is male, and so is anyone else the player can fight or rob.
+- Men and women never fight each other. For now every wrestler, and anyone the player can fight or rob, is male;
+  women appear only where nothing can target them. See section 2 of `game-design.md`.
 - `dist/bundle.js` is committed because `index.html` loads it. Never edit it by hand. When `src/`
   changes, run `pnpm build` and commit the result with the source.
 - `vendor/web-kit/` is not on npm. It was recovered from the bundle's source map. Do not edit it:
