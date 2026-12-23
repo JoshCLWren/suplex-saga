@@ -1,21 +1,19 @@
 # Handoff
 
-Last updated December 23, 2026, at version 0.12.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 23, 2026, at version 0.12.1. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 ## What was happening when we stopped
 
-1. **Gemini was painting 8 backgrounds in Pillowfort.** Nobody has collected or looked at them yet. They go in
-   `assets/backgrounds/`: `room_dojo`, `room_streets`, `room_arena`, `room_jail`, `room_bank`, `room_grocery`
-   (1536x1024), `arena_street` (2048x1152, no ring) and `arena_stadium_nopyro` (all `.png`).
+1. **Gemini's 8 new backgrounds are in `assets/backgrounds/` but the game does not use them yet:** `room_dojo`,
+   `room_streets`, `room_arena`, `room_jail`, `room_bank`, `room_grocery` (1536x1024), `arena_street` (2048x1152, no
+   ring) and `arena_stadium_nopyro`. They were looked over: no people, no lettering, doors and stations in place.
 2. **Double teams (24) and moving ropes (25) were next.** Only reading was done; no code was written.
 
 ## Do next, in this order
 
-1. **Collect the art.** Open the Suplex Saga project in Pillowfort (signed in, in Chrome). Share, then Download
-   project. Never press Publish, Update or Unpublish. Copy only the 8 new files. The project's game code there is
-   old, so do not import it. Check: no people, no lettering, floor clear, doors where the order put them.
-2. **Use it.**
+1. **Ask the owner** the three questions under "Needs the owner's answer" in issue #8, one at a time, multiple choice.
+2. **Use the new paintings.**
    - Rooms: in `src/scenes/DojoScene.ts` each `build…Room()` draws flat shapes with `this.add.graphics()`. Replace
      those with the painting, stretched to the 960x640 world. Keep the `interactables`, the station labels, the ring,
      bag and rack images, and the jail bars. Move a label only if the painting puts the thing elsewhere.
@@ -29,21 +27,21 @@ Last updated December 23, 2026, at version 0.12.0. The task list is [issue #8](h
    are also painted into the background, so a wobble shows a double. Idea: have `build-ropes.py` paint them out of
    the background first.
 5. **Watch what is built but unseen:** 8 tag slap, 11 run-ins, 12 humiliation, 14 star ratings (measure how rare 5 is),
-   15 referee's distance, 16 elbow drop near the ropes, 17 crowns, 31 BODY button in the look editor, 46 no "Round".
+   15 referee's distance, 16 elbow drop near the ropes, 17 crowns, 75 rival managers, 76 spotter save, 77 cage managers, 31 BODY button in the look editor, 46 no "Round".
 6. **The biggest complaint left: 20 and 21.** Moves must visibly connect, and men must not overlap badly. Film real
    matches with `tools/playtest/acts.mjs`, look at the frame of impact, and fix the keyframes in
    `src/data/moves/library.ts`.
-7. Then 22, 27, 32 to 34, 41, 45, 56, 57 and the cage part of 58.
+7. Then everything else open in issue #8. It is the complete list; nothing is tracked only here.
 
 ## Known problems
 
-- Smelling Salts cannot be used in tag matches. Idea: offer them on a downed man's skipped turn.
-- The referee overlaps the wrestlers in street fights.
-- The dojo ring on the map has its ropes drawn behind the wrestlers (`prop_ring`).
-- Difficulty has not been measured since turns began to alternate (45). Battle royal odds are unmeasured too.
-- Not built from the design doc: injuries carrying over, cops chasing after a jailbreak.
-- The phone copy and the move editor pages on claude.ai are older than this version. Rebuild them with `pnpm build` and
-  `node scripts/build-editor.mjs`, then republish to the same pages.
+All are in issue #8: 61 to 63 (Smelling Salts in tag matches, street referee, dojo ring ropes), 64 (old pages on claude.ai),
+45 (difficulty unmeasured), 65 and 66 (injuries, cops).
+
+- For 61, one idea: offer the salts on a downed man's skipped turn.
+- For 64: `pnpm build` and `node scripts/build-editor.mjs`, then republish to the same pages.
+- To order more art: Pillowfort, star button, art only. Then Share, Download project, and copy only the new files.
+  Never press Publish, Update or Unpublish, and never import its game code: it is older than this repo.
 
 ## How the owner wants it
 
