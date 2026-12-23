@@ -428,6 +428,8 @@ export interface MatchDef {
   rewardXp: number;
   isChampionship?: boolean;
   isGauntlet?: boolean;
+  /** Everybody starts in the ring. Set together with isGauntlet, which makes it over the top only. */
+  isRoyal?: boolean;
   isElimination?: boolean; // every rival must be beaten; all other team matches end on one fall
   isDoubleCross?: boolean;
   isSteelCage?: boolean;

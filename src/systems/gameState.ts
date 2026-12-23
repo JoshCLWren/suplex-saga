@@ -3,6 +3,7 @@ import {
   ALL_WRESTLER_LIST,
   buildAreaMatch,
   buildGauntletMatch,
+  buildRoyalMatch,
   buildDoubleCrossMatch,
   buildEliminationMatch,
   buildHandicapMatch,
@@ -1434,13 +1435,21 @@ class GameStateManager {
   }
 
   createGauntlet(): MatchDef {
-    const excluded = new Set<string>([
+    return buildGauntletMatch(this.getAverageLevel(), this.notFreeToEnter());
+  }
+
+  createRoyal(): MatchDef {
+    return buildRoyalMatch(this.getAverageLevel(), this.notFreeToEnter());
+  }
+
+  /** Your own men, and anybody in jail. */
+  private notFreeToEnter(): Set<string> {
+    return new Set<string>([
       ...this.data.rosterIds,
       ...Object.values(this.data.wrestlers)
         .filter((w) => w.criminalRecord?.inJail)
         .map((w) => w.id),
     ]);
-    return buildGauntletMatch(this.getAverageLevel(), excluded);
   }
 
   createDoubleCrossMatch(turncoatId: string): MatchDef | null {
@@ -2782,7 +2791,9 @@ class GameStateManager {
       this.pushNews(`${this.data.stableName} WON THE ${match.titleTier.toUpperCase()} CHAMPIONSHIP!`);
     }
 
-    if (match.isGauntlet) {
+    if (match.isRoyal) {
+      this.pushNews(`${this.data.stableName} WON THE BATTLE ROYAL!`);
+    } else if (match.isGauntlet) {
       this.data.battleRoyalAvailable = false;
       this.data.titleShots.singles = true;
       this.pushNews(`${this.data.stableName} WON THE 20-MAN GAUNTLET! Free Title Shot earned!`);
@@ -2991,7 +3002,7 @@ class GameStateManager {
       this.data.cash > 0 ? Math.min(this.data.cash, Math.max(25, Math.round(this.data.cash * 0.25))) : 0;
     this.data.cash = Math.max(0, this.data.cash - cashLost);
 
-    if (match.isGauntlet) {
+    if (match.isGauntlet && !match.isRoyal) {
       this.data.battleRoyalAvailable = false;
     }
 

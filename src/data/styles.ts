@@ -162,19 +162,19 @@ export function getStyleEffectiveness(
   let label = '';
   let color = '#ffffff';
   if (bestMult === 0) {
-    label = 'IMMUNE! (0x)';
+    label = 'HE SHRUGS IT OFF!';
     color = '#94a3b8';
   } else if (bestMult >= 4) {
-    label = '4x QUAD EFFECTIVE!!';
+    label = 'THAT WRECKED HIM! x4';
     color = '#ffd447';
   } else if (bestMult >= 2) {
-    label = 'SUPER EFFECTIVE! (2x)';
+    label = 'THAT REALLY HURT! x2';
     color = '#2ed573';
   } else if (bestMult <= 0.25) {
-    label = 'QUAD RESISTED... (0.25x)';
+    label = 'BARELY FELT IT';
     color = '#ff8a47';
   } else if (bestMult < 1) {
-    label = 'RESISTED... (0.5x)';
+    label = 'HE TOOK IT WELL';
     color = '#ffa94d';
   }
 

@@ -38,6 +38,7 @@ import type {
   InfightingEvent,
   InventoryState,
   MatchDef,
+  MatchFormat,
   OverworldPostFightData,
   OverworldRoomId,
   RivalStable,
@@ -62,6 +63,15 @@ function styleHint(attacker: { styles: CombatUnit['styles'] }, target: { styles:
   const words = strong ? `Your style beats his: x${multiplier} damage` : multiplier === 0 ? 'Your style barely hurts him' : `Your style is weak on him: x${multiplier} damage`;
   return `<span class="style-hint" style="color:${strong ? '#5cf08b' : '#ffa07a'}">${words}</span>`;
 }
+
+const FIGHT_SIZES = [
+  { format: '1v1', size: 1, label: '1 v 1', short: '1v1', sub: 'Singles' },
+  { format: 'tag', size: 2, label: 'TAG TEAM', short: 'TAG', sub: '2 v 2, partners on the apron' },
+  { format: 'trios', size: 3, label: 'TRIOS', short: '3v3', sub: '3 v 3' },
+] as const satisfies ReadonlyArray<{ format: MatchFormat; size: number; label: string; short: string; sub: string }>;
+
+const SPECIAL_FEES = { royal: 0, gauntlet: 0, elimination: 0, hardcore: 120, cage: 150, handicap_1v2: 125, handicap_2v3: 180 } as const;
+type SpecialMatch = keyof typeof SPECIAL_FEES;
 
 export class UIManager {
   private root: HTMLElement;
@@ -849,100 +859,75 @@ export class UIManager {
         })
         .join('');
 
-      const rivalCards = d.rivalStables
-        .slice(0, 4)
+      const crew = gameState.getActiveRoster().length;
+      const ready = (id: string) => {
+        const st = d.rivalStables.find((r) => r.id === id);
+        return st ? gameState.getAvailableMembersForStable(st).length : 0;
+      };
+      const most = Math.max(0, ...d.rivalStables.map((r) => ready(r.id)));
+      const why = (size: number) => (crew < size ? `Needs ${size} of your men` : most < size ? 'No rival team is ready' : '');
+      const quick = FIGHT_SIZES.map(
+        ({ format, size, label, sub }) => `
+          <button class="fight-btn" data-quick-fight="${format}" ${why(size) ? 'disabled' : ''}>
+            <b>${label}</b><span>${why(size) || sub}</span>
+          </button>`
+      ).join('');
+
+      const specials: Array<{ id: SpecialMatch; name: string; what: string; purse: string; locked: string }> = [
+        { id: 'royal', name: 'BATTLE ROYAL', what: '10 men at once. Throw them over the top. Last man in wins.', purse: '$320', locked: '' },
+        ...(d.battleRoyalAvailable
+          ? [{ id: 'gauntlet' as const, name: '20-MAN GAUNTLET', what: 'Special event. One at a time, over the top. Wins a title shot.', purse: '$450', locked: '' }]
+          : []),
+        { id: 'elimination', name: 'ELIMINATION', what: '2v2 or 3v3. Beat every man on their team.', purse: 'Free entry', locked: why(2) },
+        { id: 'hardcore', name: 'HARDCORE', what: 'Weapons are legal. No disqualification.', purse: '$265', locked: '' },
+        { id: 'cage', name: 'STEEL CAGE', what: 'Pin him, make him tap, or climb out.', purse: '$280', locked: '' },
+        { id: 'handicap_1v2', name: 'HANDICAP 1v2', what: 'You against two.', purse: '$250', locked: '' },
+        { id: 'handicap_2v3', name: 'HANDICAP 2v3', what: 'Two of you against three.', purse: '$360', locked: crew < 2 ? 'Needs 2 of your men' : '' },
+      ];
+      const special = specials.map((m) => {
+        const fee = SPECIAL_FEES[m.id];
+        return { ...m, fee, locked: m.locked || (d.cash < fee ? `Costs $${fee}` : '') };
+      });
+      const specialRow = (m: (typeof special)[number]) => `
+        <button class="fight-row" data-special="${m.id}" ${m.locked ? 'disabled' : ''}>
+          <span><b>${m.name}</b><small>${m.what}</small></span>
+          <em>${m.locked || (m.fee ? `Pay $${m.fee}` : 'Free')}<small>${m.purse === 'Free entry' ? '' : `Win ${m.purse}`}</small></em>
+        </button>`;
+      const locked = special.filter((m) => m.locked);
+
+      const rivalRows = d.rivalStables
         .map((st) => {
+          const n = ready(st.id);
           const rank = gameState.getRankings().find((r) => r.id === st.id)?.rank ?? 1;
-          const availCount = gameState.getAvailableMembersForStable(st).length;
           return `
-            <div class="jrpg-card ${availCount === 0 ? 'disabled-card' : ''}">
-              <div style="display:flex;justify-content:space-between;gap:6px">
-                <span class="card-title">RK ${rank} ${st.name}</span>
-                <span style="font-size:15px;color:var(--cyan)">${st.wins}W-${st.losses}L • ${availCount} READY</span>
-              </div>
-              <div class="card-meta">${availCount === 0 ? 'All members are currently jailed/unavailable.' : 'Free Entry • 1v1, 2v2 or 3v3, based on who is ready. First fall wins.'}</div>
-              <button class="btn-retro primary" data-fight-stable="${st.id}" ${availCount === 0 ? 'disabled' : ''}>${availCount === 0 ? 'UNAVAILABLE (JAILED)' : 'FIGHT (FREE ENTRY)'}</button>
-            </div>
-          `;
+            <div class="fight-row">
+              <span><b>#${rank} ${st.name}</b><small>${st.wins} wins, ${st.losses} losses${n === 0 ? '. Nobody free to fight' : ''}</small></span>
+              <div class="fight-sizes">${FIGHT_SIZES.map(
+                ({ format, size, short }) =>
+                  `<button class="btn-retro hud-btn-sm" data-fight-stable="${st.id}" data-format="${format}" ${crew < size || n < size ? 'disabled' : ''}>${short}</button>`
+              ).join('')}</div>
+            </div>`;
         })
         .join('');
-
-      const hardcoreFee = 120;
-      const cageFee = 150;
-      const h1v2Fee = 125;
-      const h2v3Fee = 180;
-      const canHardcore = d.cash >= hardcoreFee;
-      const canCage = d.cash >= cageFee;
-      const canH1v2 = d.cash >= h1v2Fee;
-      const canElimination =
-        gameState.getActiveRoster().length >= 2 &&
-        d.rivalStables.some((s) => gameState.getAvailableMembersForStable(s).length >= 2);
-      const canH2v3 = d.cash >= h2v3Fee && d.rosterIds.length >= 2;
 
       return `
         <div class="modal-backdrop">
           <div class="jrpg-box modal-panel">
             <div class="modal-header">
-              <h2 class="modal-title">RING BOOKINGS & TITLE TIERS</h2>
+              <h2 class="modal-title">BOOK A MATCH</h2>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
                 <button id="btn-ring-drills" class="btn-retro gold hud-btn-sm">RING DRILLS</button>
                 <button id="btn-close-modal" class="btn-retro hud-btn-sm">CLOSE</button>
               </div>
             </div>
-            ${
-              d.battleRoyalAvailable
-                ? `
-              <div class="jrpg-card active-card" style="border-color:#ff4757">
-                <div class="card-title" style="color:#ffd447">★ SPECIAL EVENT: 20-MAN GAUNTLET! ★</div>
-                <div class="card-meta">20 random wrestlers enter one at a time! You're only out over the top rope. <strong>THROW THEM OUT</strong> for massive cash & a free Title Shot!</div>
-                <button id="btn-start-gauntlet" class="btn-retro primary">ENTER GAUNTLET! (FREE)</button>
-              </div>
-            `
-                : ''
-            }
-            <div class="modal-title" style="font-size:16px">CHAMPIONSHIP TIERS (POPULARITY: ${d.popularity} | CASH: $${d.cash})</div>
+            <div class="fight-now">${quick}</div>
+            <h3 class="fight-head">SPECIAL MATCHES</h3>
+            ${special.filter((m) => !m.locked).map(specialRow).join('')}
+            ${locked.length ? `<details class="fight-more"><summary>${locked.length} more you can't enter yet</summary>${locked.map(specialRow).join('')}</details>` : ''}
+            <h3 class="fight-head">PICK YOUR RIVAL</h3>
+            ${rivalRows}
+            <h3 class="fight-head">TITLES</h3>
             <div class="card-grid">${titleCards}</div>
-            <div class="jrpg-card ${canHardcore ? '' : 'disabled-card'}" style="border-color:#ff4757">
-              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-                <div>
-                  <div class="card-title" style="color:#ff8a93">SPECIAL STIPULATION: HARDCORE NO-DQ MATCH</div>
-                  <div class="card-meta">Entry Fee: <strong>$${hardcoreFee}</strong> • Win Purse: <strong style="color:var(--gold)">$265</strong> • Weapons 100% LEGAL with zero DQ risk!</div>
-                </div>
-                <button id="btn-start-hardcore" class="btn-retro primary" ${canHardcore ? '' : 'disabled'}>${canHardcore ? `ENTER HARDCORE ($${hardcoreFee})` : `NOT ENOUGH CASH ($${hardcoreFee})`}</button>
-              </div>
-            </div>
-            <div class="jrpg-card ${canCage ? '' : 'disabled-card'}" style="border-color:#cbd5e8">
-              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-                <div>
-                  <div class="card-title" style="color:#cbd5e8">SPECIAL STIPULATION: STEEL CAGE MATCH</div>
-                  <div class="card-meta">Entry Fee: <strong>$${cageFee}</strong> • Win Purse: <strong style="color:var(--gold)">$280</strong> • Win by pin, tap-out or <strong>climbing out</strong>!</div>
-                </div>
-                <button id="btn-start-steel-cage" class="btn-retro primary" ${canCage ? '' : 'disabled'}>${canCage ? `ENTER STEEL CAGE ($${cageFee})` : `NOT ENOUGH CASH ($${cageFee})`}</button>
-              </div>
-            </div>
-            <div class="jrpg-card ${canElimination ? '' : 'disabled-card'}" style="border-color:var(--cyan)">
-              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-                <div>
-                  <div class="card-title" style="color:var(--cyan)">ELIMINATION MATCH</div>
-                  <div class="card-meta">Free Entry • 2v2 or 3v3 • <strong>Beat every rival</strong>. Each fall removes one wrestler.</div>
-                </div>
-                <button id="btn-start-elimination" class="btn-retro primary" ${canElimination ? '' : 'disabled'}>${canElimination ? 'ENTER ELIMINATION (FREE)' : d.rosterIds.length < 2 ? 'NEED 2 WRESTLERS' : 'NO RIVAL TEAM READY'}</button>
-              </div>
-            </div>
-            <div class="jrpg-card ${canH1v2 || canH2v3 ? '' : 'disabled-card'}" style="border-color:var(--gold)">
-              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-                <div>
-                  <div class="card-title" style="color:var(--gold)">HANDICAP MATCHES (OUTNUMBERED!)</div>
-                  <div class="card-meta">1v2 Fee: <strong>$${h1v2Fee}</strong> (Purse $250) • 2v3 Fee: <strong>$${h2v3Fee}</strong> (Purse $360, needs 2+ crew). First fall wins.</div>
-                </div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap">
-                  <button id="btn-start-handicap-1v2" class="btn-retro gold" ${canH1v2 ? '' : 'disabled'}>${canH1v2 ? `1v2 HANDICAP ($${h1v2Fee})` : `NOT ENOUGH CASH ($${h1v2Fee})`}</button>
-                  <button id="btn-start-handicap-2v3" class="btn-retro primary" ${canH2v3 ? '' : 'disabled'}>${d.rosterIds.length < 2 ? 'NEED 2 WRESTLERS' : canH2v3 ? `2v3 HANDICAP ($${h2v3Fee})` : `NOT ENOUGH CASH ($${h2v3Fee})`}</button>
-                </div>
-              </div>
-            </div>
-            <div class="modal-title" style="font-size:16px;margin-top:4px">RANKED RIVAL STABLES</div>
-            <div class="card-grid">${rivalCards}</div>
           </div>
         </div>
       `;
@@ -1232,9 +1217,9 @@ export class UIManager {
               <span class="card-title" style="color:${col.text}">${s.toUpperCase()}</span>
               ${renderStyleBadgesHtml([s])}
             </div>
-            <div style="font-size:14px;color:var(--emerald)"><strong>2x SUPER:</strong> ${m.strong.length > 0 ? m.strong.join(', ') : 'None'}</div>
-            <div style="font-size:14px;color:#ffa94d"><strong>0.5x RESIST:</strong> ${m.weak.length > 0 ? m.weak.join(', ') : 'None'}</div>
-            ${m.immune.length > 0 ? `<div style="font-size:14px;color:#94a3b8"><strong>0x IMMUNE:</strong> ${m.immune.join(', ')}</div>` : ''}
+            <div style="font-size:14px;color:var(--emerald)"><strong>Hurts double:</strong> ${m.strong.length > 0 ? m.strong.join(', ') : 'None'}</div>
+            <div style="font-size:14px;color:#ffa94d"><strong>Hurts half:</strong> ${m.weak.length > 0 ? m.weak.join(', ') : 'None'}</div>
+            ${m.immune.length > 0 ? `<div style="font-size:14px;color:#94a3b8"><strong>No effect on:</strong> ${m.immune.join(', ')}</div>` : ''}
           </div>
         `;
       }).join('');
@@ -1965,46 +1950,40 @@ export class UIManager {
       this.openModal('train', { station: 'ring_drills' });
     });
 
-    document.getElementById('btn-start-hardcore')?.addEventListener('click', () => {
-      if (gameState.data.cash < 120) return;
-      gameState.data.cash = Math.max(0, gameState.data.cash - 120);
-      void gameState.saveNow();
-      sound.playSfx('sfx_bell');
-      this.startCustomMatch(gameState.createHardcoreMatch());
+    document.querySelectorAll<HTMLButtonElement>('[data-special]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const kind = btn.dataset.special as SpecialMatch;
+        const fee = SPECIAL_FEES[kind];
+        if (gameState.data.cash < fee) return;
+        const book: Record<SpecialMatch, () => MatchDef | null> = {
+          royal: () => gameState.createRoyal(),
+          gauntlet: () => gameState.createGauntlet(),
+          elimination: () => gameState.createEliminationMatch(),
+          hardcore: () => gameState.createHardcoreMatch(),
+          cage: () => gameState.createSteelCageMatch(),
+          handicap_1v2: () => gameState.createHandicapMatch('handicap_1v2'),
+          handicap_2v3: () => gameState.createHandicapMatch('handicap_2v3'),
+        };
+        const match = book[kind]();
+        // Only a match that is really on costs anything
+        if (match && fee > 0) {
+          gameState.data.cash -= fee;
+          void gameState.saveNow();
+        }
+        sound.playSfx('sfx_bell');
+        this.startCustomMatch(match);
+      });
     });
 
-    document.getElementById('btn-start-gauntlet')?.addEventListener('click', () => {
-      sound.playSfx('sfx_bell');
-      this.startCustomMatch(gameState.createGauntlet());
-    });
-
-    document.getElementById('btn-start-steel-cage')?.addEventListener('click', () => {
-      if (gameState.data.cash < 150) return;
-      gameState.data.cash = Math.max(0, gameState.data.cash - 150);
-      void gameState.saveNow();
-      sound.playSfx('sfx_bell');
-      this.startCustomMatch(gameState.createSteelCageMatch());
-    });
-
-    document.getElementById('btn-start-elimination')?.addEventListener('click', () => {
-      sound.playSfx('sfx_bell');
-      this.startCustomMatch(gameState.createEliminationMatch());
-    });
-
-    document.getElementById('btn-start-handicap-1v2')?.addEventListener('click', () => {
-      if (gameState.data.cash < 125) return;
-      gameState.data.cash = Math.max(0, gameState.data.cash - 125);
-      void gameState.saveNow();
-      sound.playSfx('sfx_bell');
-      this.startCustomMatch(gameState.createHandicapMatch('handicap_1v2'));
-    });
-
-    document.getElementById('btn-start-handicap-2v3')?.addEventListener('click', () => {
-      if (gameState.data.cash < 180 || gameState.data.rosterIds.length < 2) return;
-      gameState.data.cash = Math.max(0, gameState.data.cash - 180);
-      void gameState.saveNow();
-      sound.playSfx('sfx_bell');
-      this.startCustomMatch(gameState.createHandicapMatch('handicap_2v3'));
+    document.querySelectorAll<HTMLButtonElement>('[data-quick-fight]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const { format, size } = FIGHT_SIZES.find((f) => f.format === btn.dataset.quickFight)!;
+        const able = gameState.data.rivalStables.filter((r) => gameState.getAvailableMembersForStable(r).length >= size);
+        const pick = able[Math.floor(Math.random() * able.length)];
+        if (!pick) return;
+        sound.playSfx('sfx_bell');
+        this.startCustomMatch(gameState.createRandomMatchForStable(pick.id, format));
+      });
     });
 
     document.getElementById('btn-jump-managers')?.addEventListener('click', () => {
@@ -2145,7 +2124,7 @@ export class UIManager {
       btn.addEventListener('click', () => {
         const stId = btn.dataset.fightStable!;
         sound.playSfx('sfx_menu_confirm');
-        this.startCustomMatch(gameState.createRandomMatchForStable(stId));
+        this.startCustomMatch(gameState.createRandomMatchForStable(stId, btn.dataset.format as MatchFormat | undefined));
       });
     });
 
@@ -2994,7 +2973,7 @@ export class UIManager {
           <div class="jrpg-box modal-panel" style="max-width:560px;text-align:center;align-items:center">
             ${r.victory && r.isChampionship ? `<img src="assets/sprites/prop_belt.png" class="title-belt" alt="Championship Belt" />` : ''}
             <h2 class="modal-title" style="color:${r.victory ? 'var(--gold)' : 'var(--crimson)'}">
-              ${r.victory ? (r.isDQ ? 'WIN BY DISQUALIFICATION!' : r.isGauntlet ? 'GAUNTLET WINNER!!' : r.isChampionship ? 'NEW CHAMPION!!' : 'MATCH VICTORY!') : r.isDQ ? 'DISQUALIFIED!! (CAUGHT CHEATING)' : 'DEFEATED...'}
+              ${r.victory ? (r.isDQ ? 'WIN BY DISQUALIFICATION!' : r.isGauntlet ? `${snap.match.isRoyal ? 'BATTLE ROYAL' : 'GAUNTLET'} WINNER!!` : r.isChampionship ? 'NEW CHAMPION!!' : 'MATCH VICTORY!') : r.isDQ ? 'DISQUALIFIED!! (CAUGHT CHEATING)' : 'DEFEATED...'}
             </h2>
             ${r.finishText ? `<div style="font-size:16px;color:var(--cyan);font-weight:700">${r.finishText}</div>` : ''}
             ${r.victory && r.isDQ && snap.match.titleTier ? `<div style="font-size:16px;color:var(--gold)">Titles do not change hands on a disqualification.</div>` : ''}

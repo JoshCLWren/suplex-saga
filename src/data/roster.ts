@@ -1,3 +1,4 @@
+import { ROYAL } from '../systems/battleRoyal';
 import { makeRingNames, randomRingName } from './ringNames';
 import {
   generateDeterministicAppearance,
@@ -1338,6 +1339,39 @@ export function buildGauntletMatch(playerAvgLevel: number, excludeIds: Set<strin
     isGauntlet: true,
     description:
       'SPECIAL EVENT! 20 random wrestlers enter one at a time! The only way out is over the top rope!',
+    rivals,
+  };
+}
+
+/** Everybody in the ring at once, every man for himself. */
+export function buildRoyalMatch(playerAvgLevel: number, excludeIds: Set<string>): MatchDef {
+  const level = Math.max(1, playerAvgLevel);
+  const rivals = ALL_WRESTLER_LIST.filter((w) => !excludeIds.has(w.id))
+    .sort(() => Math.random() - 0.5)
+    .slice(0, ROYAL.men - 1)
+    .map((tpl) => {
+      const unit = templateToRivalUnit(tpl, level, 'Every man for himself');
+      unit.maxHp = Math.round(unit.maxHp * ROYAL.healthShare);
+      unit.maxSta = Math.round(unit.maxSta * ROYAL.staminaShare);
+      return unit;
+    });
+  return {
+    id: `royal_${Date.now()}`,
+    venueId: 'stadium',
+    venueName: 'Titan Dome Stadium',
+    bgKey: 'arena_stadium',
+    bgmKey: 'bgm_boss',
+    name: `${ROYAL.men}-Man Battle Royal`,
+    format: '1v1',
+    formatLabel: `BATTLE ROYAL (${ROYAL.men} MEN AT ONCE)`,
+    activeSlots: 1,
+    minPartySize: 1,
+    recommendedLevel: level,
+    rewardCash: 320,
+    rewardXp: 220,
+    isGauntlet: true,
+    isRoyal: true,
+    description: 'Everybody is in the ring from the start. Throw them over the top rope. Last man in wins!',
     rivals,
   };
 }

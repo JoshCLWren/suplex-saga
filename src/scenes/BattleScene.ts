@@ -53,11 +53,13 @@ import {
   type DefeatStakesSummary,
   type MatchPopularitySummary,
 } from '../systems/gameState';
+import { otherMenFight, ROYAL, whoJoinsIn } from '../systems/battleRoyal';
 import { CORNER, noCornerHelp, rivalWants } from '../systems/cornerHelp';
 import { applyPinSave, getUnlockedTeamMoves } from '../systems/relationships';
 import { pickCompetingAmbushCandidate, type AmbushCandidate } from '../systems/worldSimulation';
 import { MoveStage, REF } from './MoveStage';
 import { Ringside } from './Ringside';
+import { RoyalBrawl } from './RoyalBrawl';
 import type { InjuryKind, InventoryState, MatchDef, MoveDef, TeamMoveDef, WrestlerAppearance, WrestlerTemplate, WrestlingStyle } from '../types';
 
 type HoldOutcome = 'none' | 'tap' | 'rope_break';
@@ -233,6 +235,8 @@ export class BattleScene extends Phaser.Scene {
   private backArt?: Phaser.GameObjects.Image;
   private ringside!: Ringside;
   private rivalWasHelped = false;
+  private brawl?: RoyalBrawl;
+  private brawledFor = 0;
   private ropesImage?: Phaser.GameObjects.Image;
   private frontRopes?: Phaser.GameObjects.Image;
   private areaBackdropGraphics: Phaser.GameObjects.Graphics | null = null;
@@ -339,6 +343,8 @@ export class BattleScene extends Phaser.Scene {
 
     this.ringside = new Ringside(this);
     this.rivalWasHelped = false;
+    this.brawl = this.match.isRoyal ? new RoyalBrawl(this) : undefined;
+    this.brawledFor = 1;
     if (!this.match.areaMatchType) {
       const theirs = gameState.data.rivalStables.find((r) => r.id === this.match.rivalStableId)?.managerId;
       this.ringside.add('player', gameState.data.activeManagerId, MANAGER_DEPTH);
@@ -470,6 +476,7 @@ export class BattleScene extends Phaser.Scene {
     this.scale.on('resize', this.resizeHandler);
     this.game.events.on('battle-ui-layout', this.layoutEventHandler);
     this.events.once('shutdown', () => {
+      this.brawl?.stop();
       if (this.resizeHandler) {
         this.scale.off('resize', this.resizeHandler);
       }
@@ -485,7 +492,7 @@ export class BattleScene extends Phaser.Scene {
     }
 
     this.logText = this.match.isGauntlet
-      ? `DING! DING! 20-MAN GAUNTLET! THROW THEM OVER THE TOP ROPE!`
+      ? `DING! DING! ${this.match.name.toUpperCase()}! THROW THEM OVER THE TOP ROPE!`
       : this.match.isJailbreakRiot
       ? `SIRENS BLARING!! JAILBREAK RIOT! SMASH THE GUARDS TO BUST THE CELL OPEN!`
       : `DING! DING! ${this.match.name.toUpperCase()}!`;
@@ -855,8 +862,9 @@ export class BattleScene extends Phaser.Scene {
         }
       });
 
-      // Hide any queued/inactive units (e.g., waiting Gauntlet entrants); no apron/tag bench
-      benchUnits.forEach((u) => {
+      // Gauntlet men wait backstage. In a battle royal they are all in here, fighting each other.
+      if (this.brawl && !isPlayer) this.placeBrawlers(benchUnits);
+      else benchUnits.forEach((u) => {
         u.sprite?.setVisible(false);
         u.shadow?.setVisible(false);
       });
@@ -882,6 +890,41 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
+  private placeBrawlers(men: CombatUnit[]): void {
+    const typical = this.players[0]?.unitScale ?? 1;
+    for (const m of men) {
+      m.unitScale = typical * (m.heightScale / (this.players[0]?.heightScale || 1));
+      m.visibleHeight = m.unitScale * OPAQUE_WRESTLER_PX;
+      m.sprite?.setScale(m.unitScale * WRESTLER_SPRITE_UNIT);
+      m.shadow?.setScale(m.unitScale * 0.55);
+    }
+    this.brawl?.arrange(men, this.ringBox);
+  }
+
+  /** Everyone in the ring who is not in the fight whose turn it is. */
+  private otherMen(): CombatUnit[] {
+    return this.brawl ? this.rivals.filter((r) => !r.ko && r.activeSlot < 0) : [];
+  }
+
+  /** Between turns the others try to throw each other out. */
+  private async othersFight(): Promise<void> {
+    const go = otherMenFight(this.otherMen());
+    if (!go || !this.brawl) return;
+    const { thrower, victim, out } = go;
+    this.phase = 'animating';
+    this.activeUnitUid = null;
+    this.brawl.release(thrower, victim);
+    const middle = (this.ringBox.left + this.ringBox.right) / 2;
+    await this.heaveOver(thrower, victim, (victim.sprite?.x ?? middle) < middle ? -1 : 1, out);
+    if (out) this.recordFall('rival', victim, `${thrower.name} threw ${victim.name} over the top rope`, 'throw', thrower);
+    if (out) this.logText = `${thrower.name} threw out ${victim.name}! ${this.rivals.filter((r) => !r.ko).length} left to beat.`;
+    this.brawl.takeBack(thrower, victim);
+    this.stage.focus(null);
+    this.layoutArena();
+    this.emitSnapshot();
+    await this.wait(out ? 700 : 350);
+  }
+
   private getUnit(uid: string | null): CombatUnit | undefined {
     if (!uid) return undefined;
     return this.players.find((u) => u.uid === uid) ?? this.rivals.find((u) => u.uid === uid);
@@ -889,6 +932,11 @@ export class BattleScene extends Phaser.Scene {
 
   private startTurns(): void {
     if (this.checkBattleEnd()) return;
+    if (this.brawl && this.brawledFor !== this.exchange) {
+      this.brawledFor = this.exchange;
+      void this.othersFight().then(() => this.startTurns());
+      return;
+    }
 
     // Random competing stable ambush once both sides have had a go (much higher rate when Champion!)
     const ambushChance = gameState.data.champion ? 0.62 : 0.28;
@@ -2289,18 +2337,50 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** The only way out of a gauntlet, for either side. */
-  /** Drives him back to the ropes, heaves, and he either sails over or hangs on. */
   private async executeThrowOut(attacker: CombatUnit, target: CombatUnit): Promise<void> {
-    const a = attacker.sprite;
-    const t = target.sprite;
-    if (!a || !t) return this.finishTurn(attacker);
-    const dir = attacker.team === 'player' ? 1 : -1;
-    const tall = target.visibleHeight;
-    const thrown = Math.random() < throwOutChance(this.conditionOf(target));
-    const ropeX = (dir > 0 ? this.ringBox.right : this.ringBox.left) - dir * tall * 0.08;
-    const floor = Phaser.Math.Clamp(target.homeY, this.ringBox.top, this.ringBox.bottom);
+    const joiner = whoJoinsIn(this.otherMen());
+    const chance = throwOutChance(this.conditionOf(target)) + (joiner?.assists ? ROYAL.assistBonus : 0);
+    const thrown = (!joiner || joiner.assists) && Math.random() < chance;
     attacker.sta = Math.max(0, attacker.sta - THROW_STAMINA);
     this.phase = 'animating';
+    if (joiner) this.brawl?.release(joiner.man);
+    await this.heaveOver(attacker, target, attacker.team === 'player' ? 1 : -1, thrown, joiner);
+    if (joiner) this.brawl?.takeBack(joiner.man);
+    if (thrown) this.eliminated(attacker, target);
+    this.finishTurn(attacker);
+  }
+
+  /** Another man runs over: he lends a hand, or he breaks it up. */
+  private async joinIn(man: CombatUnit, assists: boolean, attacker: CombatUnit, target: CombatUnit, dir: 1 | -1): Promise<void> {
+    const s = man.sprite;
+    const a = attacker.sprite;
+    const t = target.sprite;
+    if (!s || !a || !t) return;
+    this.logText = assists ? `${man.name} helps heave ${target.name} out!` : `${man.name} breaks it up!`;
+    this.emitSnapshot();
+    s.setFlipX(dir < 0).setFrame(POSE.WALK_2).setDepth(a.depth + 1);
+    await this.tween({ targets: s, x: a.x - dir * man.visibleHeight * (assists ? 0.22 : 0.42), y: a.y, duration: 320 });
+    if (assists) {
+      s.setFrame(POSE.HEAVE);
+      void this.say(man, banter('assist'), 700);
+      for (let i = 0; i < 2; i++) await this.tween({ targets: [a, s], x: `+=${dir * 5}`, duration: 150, yoyo: true });
+      return;
+    }
+    s.setFrame(POSE.STRIKE);
+    a.setFrame(POSE.HURT);
+    sound.playSfx('sfx_hit');
+    this.spawnImpactBurst(a.x, a.y - attacker.visibleHeight * 0.7, 0xffd447, 8);
+    await this.say(man, banter('breakup'), 650);
+  }
+
+  /** Drives him back to the ropes, heaves, and he either sails over or hangs on. */
+  private async heaveOver(attacker: CombatUnit, target: CombatUnit, dir: 1 | -1, thrown: boolean, joiner?: { man: CombatUnit; assists: boolean } | null): Promise<void> {
+    const a = attacker.sprite;
+    const t = target.sprite;
+    if (!a || !t) return;
+    const tall = target.visibleHeight;
+    const ropeX = (dir > 0 ? this.ringBox.right : this.ringBox.left) - dir * tall * 0.08;
+    const floor = Phaser.Math.Clamp(target.homeY, this.ringBox.top, this.ringBox.bottom);
     this.logText = `${attacker.name} drags ${target.name} to the ropes!`;
     this.emitSnapshot();
 
@@ -2323,6 +2403,8 @@ export class BattleScene extends Phaser.Scene {
       if (i === 0) void this.mouthOff(target, 'hangon', 0.6);
     }
 
+    if (joiner) await this.joinIn(joiner.man, joiner.assists, attacker, target, dir);
+
     a.setFrame(POSE.OVERHEAD);
     if (!thrown) {
       // Over he goes, but his hands never leave the rope
@@ -2335,7 +2417,7 @@ export class BattleScene extends Phaser.Scene {
       await this.tween({ targets: t, angle: dir * 7, duration: 220, yoyo: true });
       t.setFrame(POSE.AIRBORNE).setDepth(25 + Math.round(floor));
       await this.tween({ targets: t, x: ropeX - dir * tall * 0.3, y: floor, duration: 300, ease: 'Sine.easeOut' });
-      return this.finishTurn(attacker);
+      return;
     }
 
     const outX = ropeX + dir * tall * 0.72;
@@ -2353,8 +2435,7 @@ export class BattleScene extends Phaser.Scene {
     await this.wait(620);
     await this.tween({ targets: t, alpha: 0, duration: 200 });
     t.setVisible(false).setAlpha(1);
-    this.eliminated(attacker, target);
-    this.finishTurn(attacker);
+    target.shadow?.setVisible(false);
   }
 
   /** Counts a man thrown over the top, and lets the next one in. */
@@ -2369,8 +2450,8 @@ export class BattleScene extends Phaser.Scene {
       attacker.sta = Math.min(attacker.maxSta, attacker.sta + 22);
       const next = this.rivals.find((u) => !u.ko && u.activeSlot < 0);
       if (next && freedSlot >= 0) this.bringIn(next, freedSlot);
-      this.logText = `ELIMINATED (${this.gauntletEliminations}/${this.rivals.length})! ${
-        next ? `${next.name} storms into the ring!` : 'LAST WRESTLER STANDING!!'
+      this.logText = `ELIMINATED (${this.rivals.filter((r) => r.ko).length}/${this.rivals.length})! ${
+        next ? (this.brawl ? `Now ${next.name} turns on you!` : `${next.name} storms into the ring!`) : 'LAST WRESTLER STANDING!!'
       }`;
     } else {
       this.logText = `${target.name.toUpperCase()} GOES OVER THE TOP ROPE! ELIMINATED!`;
@@ -2384,6 +2465,7 @@ export class BattleScene extends Phaser.Scene {
     this.layoutArena();
     const spr = u.sprite;
     if (!spr) return;
+    if (this.brawl) return this.goHome(u, 420);
     const fromX = u.team === 'rival' ? this.scale.width + u.visibleHeight * 0.4 : -u.visibleHeight * 0.4;
     spr.setPosition(fromX, u.homeY).setFrame(POSE.WALK_2);
     this.tweens.add({
@@ -2884,7 +2966,9 @@ export class BattleScene extends Phaser.Scene {
       await this.playMoment(postMatchMoment.kind);
 
       this.logText = this.match.isGauntlet
-        ? `GAUNTLET WINNER!! ALL 20 RIVALS ELIMINATED!!`
+        ? this.match.isRoyal
+          ? 'BATTLE ROYAL WINNER!! LAST MAN STANDING!!'
+          : `GAUNTLET WINNER!! ALL ${this.rivals.length} RIVALS ELIMINATED!!`
         : byDisqualification
         ? `YOU WIN BY DISQUALIFICATION!${this.match.titleTier ? ' TITLES DO NOT CHANGE HANDS ON A DQ!' : ''}`
         : this.match.titleTier
@@ -2954,8 +3038,8 @@ export class BattleScene extends Phaser.Scene {
 
   private spawnImpactBurst(x: number, y: number, color: number, count: number): void {
     const emitter = this.add.particles(x, y, 'px_spark', {
-      speed: { min: 90, max: 260 },
-      scale: { start: 1.5, end: 0 },
+      speed: { min: 90, max: 340 },
+      scale: { start: 0.6, end: 0 },
       tint: [color, 0xffffff],
       lifespan: 340,
       quantity: count,
@@ -3036,7 +3120,7 @@ export class BattleScene extends Phaser.Scene {
       rivals: this.rivals,
       crowdHype: this.crowdHype,
       logText: this.logText,
-      gauntletEliminations: this.gauntletEliminations,
+      gauntletEliminations: this.rivals.filter((r) => r.ko).length,
       gauntletTotal: this.match.isGauntlet ? this.rivals.length : 0,
       areaMechanicStatus,
       groceryPropsLeft: this.match.areaMatchType === 'supermarket_brawl' ? this.groceryPropsLeft : undefined,
