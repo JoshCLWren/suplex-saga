@@ -201,3 +201,18 @@ Design for portrait, landscape and desktop. Reserve space for the ring before pl
 **Confirmed by rule tests** • Revenge needs the named opponent. A broken pact triggers betrayal. Jailed and duplicate opponents are declined at booking. Pin saves build chemistry for the right pair. Used weapons stay gone after a reload.
 
 The Carlos and Rocco scenario and most of the section 10 checks still need a real playthrough.
+
+## 12 • After V11
+
+*December 22, 2026. Based on rule tests and scripted browser matches. Not a full playtest.*
+
+The seven items to fix in section 11, plus title challengers and jailed ambushers, are fixed. Wrestlers
+are now assembled from painted parts, any one of which can be changed or randomized. Strikes,
+suplexes, slams, drivers, holds and pins each have their own animation.
+
+**Still missing from this design**
+
+- Injuries are not saved after a match, and saved injuries are ignored at the bell.
+- Matches do not state how you win, and unaffordable ones do not show how much cash is short.
+- Cops do not chase you after a jailbreak.
+- Nothing stops two wrestlers from looking alike.

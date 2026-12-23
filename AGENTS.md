@@ -29,7 +29,10 @@ The page loads Phaser from a CDN, so running the game needs a network connection
 | `src/systems/worldSimulation.ts` | NPCs, rival stables, betrayals, promise evaluation |
 | `src/systems/relationships.ts` | Pair chemistry and team moves |
 | `src/systems/championships.ts` | Belt ownership and history |
-| `src/systems/characterRenderer.ts` | Procedural wrestler sprites; there is no source art for faces |
+| `src/systems/paperDoll.ts` | Assembles each wrestler from painted layers; pose numbers and neck anchors |
+| `src/systems/characterRenderer.ts` | Looks, palettes, randomizing, and the sprite textures built from them |
+| `src/ui/lookEditor.ts` | Look editor: tap a body part or RANDOMIZE |
+| `scripts/build-doll.py` | Cuts `assets/sprites/parts/` into the layers in `assets/sprites/doll/` |
 | `src/scenes/` | Phaser scenes: `BootScene`, `DojoScene` (whole overworld), `BattleScene` |
 | `src/ui/UIManager.ts` | All menus, HUD and minigames, as HTML over the canvas |
 | `vendor/web-kit/` | Pillowfort's save and audio helpers |
@@ -37,6 +40,9 @@ The page loads Phaser from a CDN, so running the game needs a network connection
 
 ## Rules
 
+- The painted art comes from Pillowfort. Never draw characters in code. After changing a sheet in
+  `assets/sprites/parts/`, run `uv run scripts/build-doll.py` and commit `assets/sprites/doll/`.
+- Every wrestler is male, and so is anyone else the player can fight or rob.
 - `dist/bundle.js` is committed because `index.html` loads it. Never edit it by hand. When `src/`
   changes, run `pnpm build` and commit the result with the source.
 - `vendor/web-kit/` is not on npm. It was recovered from the bundle's source map. Do not edit it:

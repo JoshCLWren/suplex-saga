@@ -24,13 +24,11 @@ A single-player, 16-bit pro-wrestling JRPG for the browser. Draft one of 64 wres
 | Heavy bag, left and right | A and D, or left and right arrows | On-screen buttons |
 | Squat rack, three lanes | A, S, D, or left, down, right arrows | On-screen buttons |
 
-## Known issues in V11
+## Known gaps
 
-- In phone portrait, wrestlers stand off-screen during matches. Use landscape or desktop.
-- Losing a jailbreak riot as a promise expires can leave you stuck on the betrayal screen.
-- Some promises can become impossible to keep but still count down to a betrayal.
-
-The [V11 build check](./game-design.md#11--v11-build-check) has the full list.
+- Injuries from a match are not carried into the next one.
+- Matches do not spell out how you win.
+- Cops do not chase you after a jailbreak.
 
 ## Getting Started
 

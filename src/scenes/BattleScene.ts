@@ -45,6 +45,8 @@ export interface CombatUnit {
   signatureName?: string;
   sprite?: Phaser.GameObjects.Sprite;
   shadow?: Phaser.GameObjects.Ellipse;
+  /** Mat line the wrestler is over while he is out of his own spot. */
+  groundY?: number;
   homeX: number;
   homeY: number;
 }
@@ -101,14 +103,14 @@ export interface BattleUISnapshot {
   };
 }
 
-// Normalized ring canvas & back top-rope bounds for each arena background PNG (2048x1024)
+// Where feet may stand on the painted canvas, and the back top rope, for each arena background PNG (2048x1024)
 const ARENA_RING_BOUNDS: Record<
   string,
   { matLeft: number; matRight: number; matTop: number; matBottom: number; topRopeY: number }
 > = {
-  arena_indie: { matLeft: 0.19, matRight: 0.81, matTop: 0.72, matBottom: 0.88, topRopeY: 0.478 },
-  arena_warehouse: { matLeft: 0.19, matRight: 0.81, matTop: 0.73, matBottom: 0.85, topRopeY: 0.57 },
-  arena_stadium: { matLeft: 0.19, matRight: 0.81, matTop: 0.71, matBottom: 0.85, topRopeY: 0.575 },
+  arena_indie: { matLeft: 0.19, matRight: 0.81, matTop: 0.76, matBottom: 0.93, topRopeY: 0.478 },
+  arena_warehouse: { matLeft: 0.19, matRight: 0.81, matTop: 0.75, matBottom: 0.85, topRopeY: 0.57 },
+  arena_stadium: { matLeft: 0.19, matRight: 0.81, matTop: 0.73, matBottom: 0.86, topRopeY: 0.575 },
 };
 
 // Layout works in the original 118px-tall wrestler; WRESTLER_SPRITE_UNIT converts to painted frames
@@ -135,7 +137,6 @@ export class BattleScene extends Phaser.Scene {
   private layoutEventHandler?: () => void;
   private bgImage!: Phaser.GameObjects.Image;
   private areaBackdropGraphics: Phaser.GameObjects.Graphics | null = null;
-  private ropesGraphics: Phaser.GameObjects.Graphics | null = null;
   private cageGraphics: Phaser.GameObjects.Graphics | null = null;
   private players: CombatUnit[] = [];
   private rivals: CombatUnit[] = [];
@@ -217,7 +218,6 @@ export class BattleScene extends Phaser.Scene {
     this.timingTarget = null;
     this.pyroTimer = 0;
     this.areaBackdropGraphics = null;
-    this.ropesGraphics = null;
     this.cageGraphics = null;
     gameState.activeMatchId = this.match.id;
     gameState.screen = 'battle';
@@ -508,7 +508,7 @@ export class BattleScene extends Phaser.Scene {
     this.lastVisibleH = visibleH;
 
     // Measure the real top HUD height (battle-top + battle-log) so heads never overlap the top HUD
-    const fallbackTopHudSafeY = h < 500 ? 78 : isPortraitPhone ? 124 : 112;
+    const fallbackTopHudSafeY = h < 500 ? 44 : isPortraitPhone ? 124 : 112;
     let measuredTopHudBottom = 0;
     if (typeof document !== 'undefined') {
       const topEl = document.querySelector<HTMLElement>('.battle-top');
@@ -518,7 +518,8 @@ export class BattleScene extends Phaser.Scene {
           measuredTopHudBottom = Math.ceil(rect.bottom);
         }
       }
-      const logEl = document.querySelector<HTMLElement>('.battle-log');
+      // On short landscape phones the log floats between the wrestlers, so heads may rise beside it
+      const logEl = h < 500 ? null : document.querySelector<HTMLElement>('.battle-log');
       if (logEl) {
         const rect = logEl.getBoundingClientRect();
         if (rect.height > 10 && rect.bottom < visibleH - 60) {
@@ -541,18 +542,12 @@ export class BattleScene extends Phaser.Scene {
     let bgH = h;
 
     if (this.bgImage && !this.match.areaMatchType) {
-      const sx = w / this.bgImage.width;
-      const sy = h / this.bgImage.height;
-      const s = Math.max(sx, sy);
+      // Fill only the space above the command panel, so the painted mat is never hidden behind it
+      const artBottom = measuredBottomReserve > 0 ? h - measuredBottomReserve + 24 : visibleH;
+      const s = Math.max(w / this.bgImage.width, artBottom / this.bgImage.height);
       bgW = this.bgImage.width * s;
       bgH = this.bgImage.height * s;
-      const matMidNorm = (bounds.matTop + bounds.matBottom) * 0.5;
-      const desiredMatCenterY = topHudSafeY + (visibleH - topHudSafeY) * 0.76;
-      let centerY = desiredMatCenterY - (matMidNorm - 0.5) * bgH;
-      const minCenterY = h - bgH / 2;
-      const maxCenterY = bgH / 2;
-      centerY = Phaser.Math.Clamp(centerY, minCenterY, maxCenterY);
-
+      const centerY = artBottom - bgH / 2;
       this.bgImage.setScale(s).setPosition(w / 2, centerY);
       bgLeft = w / 2 - bgW / 2;
       bgTop = centerY - bgH / 2;
@@ -585,39 +580,6 @@ export class BattleScene extends Phaser.Scene {
       : Math.max(topHudSafeY + 6, Math.min(matTopY - 30, bgTop + bgH * bounds.topRopeY));
     const matH = Math.max(minMatH, matBottomY - matTopY);
     const matMidY = (matTopY + matBottomY) * 0.5;
-
-    // Draw crisp Ring Ropes overlay at depth 18 from clamped matLeftX / matRightX
-    if (!this.ropesGraphics) {
-      this.ropesGraphics = this.add.graphics().setDepth(18);
-    }
-    this.ropesGraphics.clear();
-    if (!this.match.areaMatchType) {
-      const rg = this.ropesGraphics;
-      const ropeYs = [
-        topRopeScreenY,
-        topRopeScreenY + (matTopY - topRopeScreenY) * 0.44,
-        topRopeScreenY + (matTopY - topRopeScreenY) * 0.86,
-      ];
-      const ropeColors = [0xe63946, 0xf8fafc, 0x2563eb];
-      const ropeLeft = Math.max(2, matLeftX - 4);
-      const ropeRight = Math.min(w - 2, matRightX + 4);
-      ropeYs.forEach((ry, i) => {
-        rg.lineStyle(4, 0x090b16, 0.85);
-        rg.lineBetween(ropeLeft, ry + 2, ropeRight, ry + 2);
-        rg.lineStyle(3, ropeColors[i], 0.96);
-        rg.lineBetween(ropeLeft, ry, ropeRight, ry);
-      });
-      // Left & right corner ring posts from clamped values
-      const leftPostX = Math.max(2, matLeftX - 10);
-      const rightPostX = Math.min(w - 14, matRightX - 2);
-      const postH = Math.max(28, matTopY - topRopeScreenY + 26);
-      rg.fillStyle(0x1e293b, 1);
-      rg.fillRect(leftPostX, topRopeScreenY - 12, 12, postH);
-      rg.fillRect(rightPostX, topRopeScreenY - 12, 12, postH);
-      rg.fillStyle(0xffd447, 1);
-      rg.fillRect(leftPostX, topRopeScreenY - 12, 12, 7);
-      rg.fillRect(rightPostX, topRopeScreenY - 12, 12, 7);
-    }
 
     // Steel Cage surround when in a Steel Cage stipulation match (from clamped values)
     if (this.match.isSteelCage) {
@@ -654,7 +616,9 @@ export class BattleScene extends Phaser.Scene {
 
       activeUnits.forEach((u, activeIdx) => {
         const slot = activeIdx;
-        let xPos = isPlayer ? matLeftX + matW * 0.28 : matRightX - matW * 0.28;
+        // Short landscape phones: stand wider apart so the turn banner fits between the heads
+        const inset = matW * (h < 500 ? 0.2 : 0.28);
+        let xPos = isPlayer ? matLeftX + inset : matRightX - inset;
         let yPos = matMidY + matH * 0.14;
 
         if (count === 2) {
@@ -672,13 +636,13 @@ export class BattleScene extends Phaser.Scene {
         // Clamp vertical feet inside [matTopY, matBottomY]
         yPos = Phaser.Math.Clamp(yPos, matTopY, matBottomY);
 
-        const ropeHeightPx = Math.max(54, yPos - topRopeScreenY);
         const maxHeadroom = Math.max(60, yPos - topHudSafeY);
-        const horizBudgetScale = matW / (count >= 3 ? 275 : count === 2 ? 235 : 190);
-        const desiredVisibleH = Math.min(maxHeadroom, ropeHeightPx * 1.18 * (u.heightScale ?? 1.0));
-        const rawScale = Math.min(desiredVisibleH / OPAQUE_WRESTLER_PX, horizBudgetScale);
-        const minScale = isPortraitPhone || h < 500 ? 0.56 : 0.78;
-        const unitScale = Phaser.Math.Clamp(rawScale, minScale, 1.95);
+        const widthBudget = (matW / (count >= 3 ? 340 : count === 2 ? 290 : 245)) * OPAQUE_WRESTLER_PX;
+        const desiredVisibleH = Math.min(
+          maxHeadroom,
+          Math.min(visibleH * (h < 500 ? 0.6 : 0.44), widthBudget) * (u.heightScale ?? 1.0)
+        );
+        const unitScale = Phaser.Math.Clamp(desiredVisibleH / OPAQUE_WRESTLER_PX, 0.56, 2.6);
 
         // Keep full sprite width strictly on-screen (opaque torso/arms span ~72px * scale)
         const halfSpriteW = Math.ceil(36 * unitScale) + 4;
@@ -2290,7 +2254,9 @@ export class BattleScene extends Phaser.Scene {
         y: floorY,
         duration: 190,
         ease: 'Quad.easeOut',
+        onUpdate: () => (attacker.groundY = atk.y),
       });
+      attacker.groundY = floorY;
     };
     /** Both bodies bounce once, the attacker rises first, then the target if he still can. */
     const recover = async () => {
@@ -2410,12 +2376,15 @@ export class BattleScene extends Phaser.Scene {
         fallMs,
         'Quad.easeIn'
       );
-      const arch = this.tween({ targets: atk, angle: -dir * 62, duration: fallMs, ease: 'Quad.easeIn' });
-      this.time.delayedCall(fallMs * 0.45, () => {
+      const arch = this.tween({
+        targets: atk,
+        angle: -dir * (bridges ? 26 : 62),
+        duration: bridges ? fallMs * 0.45 : fallMs,
+        ease: 'Quad.easeIn',
+      }).then(() => {
         if (bridges) atk.setAngle(0).setFrame(POSE.BRIDGE).setX(lockX - dir * H * 0.22);
       });
-      if (bridges) this.time.delayedCall(fallMs * 0.4, () => this.tweens.killTweensOf(atk));
-      await (bridges ? fallen : Promise.all([fallen, arch]));
+      await Promise.all([fallen, arch]);
       tgt.setFrame(POSE.FLAT).setAngle(0).setPosition(landX, floorY);
       atk.setAngle(0);
       if (!bridges) atk.setFrame(POSE.FLAT).setPosition(lockX - dir * H * 0.3, floorY + 3);
@@ -2857,9 +2826,20 @@ export class BattleScene extends Phaser.Scene {
     this.game.events.emit('battle-ui-update', snap);
   }
 
+  /** Keeps each shadow on the mat under the middle of the body, however far it is lifted or turned. */
+  private trackShadows(): void {
+    for (const u of [...this.players, ...this.rivals]) {
+      if (!u.sprite?.visible || !u.shadow) continue;
+      if (this.phase !== 'animating') u.groundY = undefined;
+      const lean = Math.sin(u.sprite.rotation) * u.visibleHeight * 0.5;
+      u.shadow.setPosition(u.sprite.x + lean, (u.groundY ?? u.homeY) - 6);
+    }
+  }
+
   update(_time: number, delta: number): void {
     if (!this.hasValidMatch || !this.match) return;
     const dt = Math.min(delta, 50) / 1000;
+    this.trackShadows();
 
     if (this.match.venueId === 'stadium') {
       this.pyroTimer += dt;
