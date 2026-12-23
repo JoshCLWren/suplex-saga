@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated December 23, 2026, at version 0.12.1. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 23, 2026, at version 0.12.2. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 ## What was happening when we stopped
@@ -39,9 +39,7 @@ All are in issue #8: 61 to 63 (Smelling Salts in tag matches, street referee, do
 45 (difficulty unmeasured), 65 and 66 (injuries, cops).
 
 - For 61, one idea: offer the salts on a downed man's skipped turn.
-- For 64: `pnpm build` and `node scripts/build-editor.mjs`, then republish to the same pages.
-- To order more art: Pillowfort, star button, art only. Then Share, Download project, and copy only the new files.
-  Never press Publish, Update or Unpublish, and never import its game code: it is older than this repo.
+- For 64, and for ordering art or releasing, follow the skills in `.claude/skills/`.
 
 ## How the owner wants it
 
