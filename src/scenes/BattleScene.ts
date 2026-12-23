@@ -627,9 +627,14 @@ export class BattleScene extends Phaser.Scene {
 
   private addWatcher(): void {
     this.watcher = undefined;
-    if (this.match.areaMatchType !== 'cellblock_brawl') return;
+    const area = this.match.areaMatchType;
+    const inCharge =
+      area === 'cellblock_brawl' ? [STAFF.officer, STAFF.captain]
+      : area === 'vault_heist' ? [STAFF.banker]
+      : area === 'supermarket_brawl' ? [STAFF.grocer]
+      : [];
     const fighting = new Set(this.match.rivals.map((r) => r.spriteKey));
-    const man = [STAFF.officer, STAFF.captain].find((m) => !fighting.has(m.spriteKey));
+    const man = inCharge.find((m) => !fighting.has(m.spriteKey));
     if (!man) return;
     ensureWrestlerTexture(this, man.spriteKey, man.appearance, undefined, true, false);
     this.watcher = this.add.sprite(0, 0, man.spriteKey, POSE.WALK_1).setOrigin(0.5, 1).setFlipX(true).setDepth(1);

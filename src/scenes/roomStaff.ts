@@ -11,7 +11,12 @@ interface Post {
   y: number;
   faceLeft?: boolean;
   /** Outline of the furniture he is behind, in the painting's own pixels, and where its foot is on the map. */
-  furniture?: { outline: ReadonlyArray<readonly [number, number]>; baseY: number };
+  furniture?: {
+    outline: ReadonlyArray<readonly [number, number]>;
+    baseY: number;
+    /** A brass cage he stands behind: only its bright pixels in this box go in front, not the wall seen through it. */
+    bars?: readonly [x: number, y: number, width: number, height: number];
+  };
 }
 
 const POSTS: Partial<Record<OverworldRoomId, Post[]>> = {
@@ -31,10 +36,50 @@ const POSTS: Partial<Record<OverworldRoomId, Post[]>> = {
     },
     { man: STAFF.captain, x: 880, y: 500, faceLeft: true },
   ],
+  bank: [
+    {
+      man: STAFF.banker,
+      x: 198,
+      y: 262,
+      furniture: {
+        baseY: 288,
+        outline: [[143, 350], [175, 352], [440, 352], [491, 318], [491, 375], [480, 430], [408, 460], [222, 460], [148, 420]],
+        bars: [152, 178, 328, 176],
+      },
+    },
+  ],
+  grocery: [
+    {
+      man: STAFF.grocer,
+      x: 66,
+      y: 515,
+      furniture: {
+        baseY: 569,
+        outline: [[0, 758], [150, 758], [168, 685], [170, 635], [282, 618], [283, 655], [278, 680], [263, 855], [200, 910], [0, 910]],
+      },
+    },
+  ],
 };
 
+/** Copies just the brass of a cage, leaving the gaps between its bars open. */
+function addBars(ctx: CanvasRenderingContext2D, art: HTMLImageElement, [x, y, width, height]: readonly [number, number, number, number]): void {
+  const copy = document.createElement('canvas');
+  copy.width = width;
+  copy.height = height;
+  const from = copy.getContext('2d');
+  if (!from) return;
+  from.drawImage(art, x, y, width, height, 0, 0, width, height);
+  const pixels = from.getImageData(0, 0, width, height);
+  const d = pixels.data;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i] < 115 || d[i + 1] < 80) d[i + 3] = 0;
+  }
+  from.putImageData(pixels, 0, 0);
+  ctx.drawImage(copy, x, y);
+}
+
 /** A copy of part of the room painting, to draw in front of whoever stands behind it. */
-function cutOut(scene: Phaser.Scene, room: OverworldRoomId, outline: ReadonlyArray<readonly [number, number]>): string {
+function cutOut(scene: Phaser.Scene, room: OverworldRoomId, { outline, bars }: NonNullable<Post['furniture']>): string {
   const key = `front_${room}_${outline[0][0]}_${outline[0][1]}`;
   if (scene.textures.exists(key)) return key;
   const art = scene.textures.get(`room_${room}`).getSourceImage() as HTMLImageElement;
@@ -43,11 +88,14 @@ function cutOut(scene: Phaser.Scene, room: OverworldRoomId, outline: ReadonlyArr
   canvas.height = art.height;
   const ctx = canvas.getContext('2d');
   if (ctx) {
+    ctx.save();
     ctx.beginPath();
     outline.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
     ctx.closePath();
     ctx.clip();
     ctx.drawImage(art, 0, 0);
+    ctx.restore();
+    if (bars) addBars(ctx, art, bars);
   }
   scene.textures.addCanvas(key, canvas);
   return key;
@@ -86,7 +134,7 @@ export function addRoomStaff(
     else {
       made.push(
         scene.add
-          .image(0, 0, cutOut(scene, room, post.furniture.outline))
+          .image(0, 0, cutOut(scene, room, post.furniture))
           .setOrigin(0)
           .setDisplaySize(mapWidth, mapHeight)
           .setDepth(post.furniture.baseY)
