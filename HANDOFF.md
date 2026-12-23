@@ -1,15 +1,13 @@
 # Handoff
 
-Last updated December 23, 2026, after version 0.12.3. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 23, 2026, at version 0.13.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 ## Where things stand
 
-Branch `feat/painted-backgrounds` is committed and **not merged or released** (main is 0.12.3). It puts the six painted
-rooms on the map (floor lines and solid furniture are in `src/data/rooms.ts`), puts the painted alley behind street
-fights, swaps in the stadium without painted pyro, and fires pyro off the corners at the bell and the finish only.
-The finish burst was fired by hand in the browser, not seen at the end of a real match. Release it with `ship-release`
-(minor version), then tick 39, note 58 (only the cage is left) and update the claude.ai pages.
+0.13.0 put the six painted rooms on the map (floor lines and solid furniture are in `src/data/rooms.ts`), the painted
+alley behind street fights, and the stadium without painted pyro. Pyro now fires off the corners at the bell and the
+finish only; the finish burst was fired by hand, never seen at the end of a real match.
 
 ## Do next, in this order
 
