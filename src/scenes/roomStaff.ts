@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { STAFF } from '../data/roster';
 import type { OverworldRoomId, WrestlerTemplate } from '../types';
-import { ensureWrestlerTexture, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
+import { ensureWrestlerTexture, ROOM_PEOPLE, ROOM_SPRITE_UNIT } from '../systems/characterRenderer';
 import { addShadow, solesY } from './shadow';
 import { POSE } from '../systems/paperDoll';
 
@@ -116,7 +116,7 @@ export function addRoomStaff(
   return (POSTS[room] ?? []).flatMap((post) => {
     const { man } = post;
     ensureWrestlerTexture(scene, man.spriteKey, man.appearance, undefined, true, false);
-    const scale = Phaser.Math.Clamp(0.82 * man.heightScale, 0.7, 1.02) * WRESTLER_SPRITE_UNIT;
+    const scale = Phaser.Math.Clamp(0.82 * man.heightScale, 0.7, 1.02) * ROOM_SPRITE_UNIT;
     const sprite = scene.add
       .sprite(post.x, post.y, man.spriteKey, post.stands ? POSE.STAND : POSE.IDLE)
       .setOrigin(0.5, 1)
@@ -124,7 +124,7 @@ export function addRoomStaff(
       .setFlipX(Boolean(post.faceLeft))
       .setDepth(post.y);
     const name = scene.add
-      .text(post.x + (post.faceLeft ? 0 : 30), post.y - 138, man.name.toUpperCase(), {
+      .text(post.x + (post.faceLeft ? 0 : 30), post.y - 138 * ROOM_PEOPLE, man.name.toUpperCase(), {
         fontFamily: 'ChakraPetch, sans-serif',
         fontSize: '16px',
         fontStyle: 'bold',
@@ -135,7 +135,7 @@ export function addRoomStaff(
       .setOrigin(0.5)
       .setDepth(905);
     const made: Phaser.GameObjects.GameObject[] = [sprite, name];
-    if (!post.furniture) made.push(addShadow(scene, post.x, solesY(sprite, post.y)).setDisplaySize(56, 17).setDepth(post.y - 1));
+    if (!post.furniture) made.push(addShadow(scene, post.x, solesY(sprite, post.y)).setDisplaySize(56 * ROOM_PEOPLE, 17 * ROOM_PEOPLE).setDepth(post.y - 1));
     else {
       made.push(
         scene.add

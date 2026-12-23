@@ -324,6 +324,9 @@ export function randomizeLook(app: WrestlerAppearance, archetype: Archetype): Wr
 
 /** Sprite scale that makes a standing wrestler as tall as the old 118px frame did at scale 1. */
 export const WRESTLER_SPRITE_UNIT = 118 / DOLL_STANDING_PX;
+/** People in the walk-around rooms are drawn this much larger, to match the painted furniture and doors. */
+export const ROOM_PEOPLE = 1.45;
+export const ROOM_SPRITE_UNIT = WRESTLER_SPRITE_UNIT * ROOM_PEOPLE;
 
 /** Phaser.Textures.FilterMode.LINEAR; the rule tests import this file, so Phaser stays type-only. */
 const LINEAR_FILTER = 0;
