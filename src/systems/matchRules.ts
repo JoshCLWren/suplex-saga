@@ -80,7 +80,7 @@ export function getMatchWinner(state: {
 
 export function pinChance(c: Condition, opts: { everyoneTired?: boolean; feetOnRopes?: boolean } = {}): number {
   if (c.down) return opts.feetOnRopes ? 0.98 : 0.94;
-  const base = 0.12 + (1 - c.hpRatio) * 0.55 + (1 - c.staRatio) * 0.32;
+  const base = 0.04 + (1 - c.hpRatio) * 0.42 + (1 - c.staRatio) * 0.24;
   return clamp(base + (opts.everyoneTired ? 0.22 : 0) + (opts.feetOnRopes ? 0.3 : 0), 0.08, 0.92);
 }
 
@@ -126,10 +126,10 @@ export type Quality = 'perfect' | 'good' | 'miss';
 /** Rivals start gentle and sharpen with every match the player wins. */
 export function rivalEdge(wins: number): { damage: number; hp: number; perfect: number; miss: number } {
   return {
-    damage: clamp(0.85 + wins * 0.025, 0.85, 1.15),
-    hp: clamp(1 + wins * 0.015, 1, 1.2),
-    perfect: clamp(0.06 + wins * 0.03, 0.06, 0.4),
-    miss: clamp(0.3 - wins * 0.02, 0.1, 0.3),
+    damage: clamp(1.22 + wins * 0.03, 1.22, 1.6),
+    hp: clamp(1.16 + wins * 0.03, 1.16, 1.5),
+    perfect: clamp(0.18 + wins * 0.03, 0.18, 0.5),
+    miss: clamp(0.22 - wins * 0.015, 0.08, 0.22),
   };
 }
 
@@ -137,10 +137,29 @@ export function rivalEdge(wins: number): { damage: number; hp: number; perfect: 
  * Takes the top off huge hits, for both sides, so a match lasts long enough to have a story.
  * Bigger multipliers still hurt more; nobody goes from fresh to finished in one move.
  */
-export function softenHit(dmg: number, maxHp: number): number {
+export function softenHit(dmg: number, maxHp: number, cap = 0.27): number {
   const ratio = dmg / maxHp;
-  if (ratio <= 0.16) return dmg;
-  return Math.round(maxHp * Math.min(0.36, 0.16 + (ratio - 0.16) * 0.2));
+  if (ratio <= 0.12) return dmg;
+  return Math.round(maxHp * Math.min(cap, 0.12 + (ratio - 0.12) * 0.2));
+}
+
+/** Diving and running attacks are a gamble, so they are allowed to hurt more. */
+export const LAUNCH_HIT_CAP: Record<LaunchKind, number> = { ropes: 0.3, top_rope: 0.4 };
+
+/**
+ * Chance a man sees a move coming and turns it around. Repeating yourself is the surest way to be
+ * reversed; a hurt or tired man is slower to react, and one who is down cannot.
+ */
+export function reversalChance(
+  foe: Condition,
+  opts: { repeats: number; quality: Quality; strike?: boolean }
+): number {
+  if (foe.down) return 0;
+  const alert = 0.4 + foe.staRatio * 0.35 + foe.hpRatio * 0.25;
+  const base = opts.strike ? 0 : 0.08;
+  const learned = Math.min(3, Math.max(0, opts.strike ? opts.repeats - 1 : opts.repeats)) * 0.36;
+  const timing = opts.quality === 'perfect' ? 0.7 : opts.quality === 'miss' ? 1.35 : 1;
+  return clamp((base + learned) * alert * timing, 0, 0.8);
 }
 
 // --- Running the ropes and diving off the top ---
@@ -148,7 +167,7 @@ export function softenHit(dmg: number, maxHp: number): number {
 /** Chance a running or flying move hits nothing but mat. A man who is down cannot get out of the way. */
 export function crashChance(launch: LaunchKind, foe: Condition, quality: Quality): number {
   if (foe.down) return 0;
-  const base = launch === 'top_rope' ? 0.12 + foe.staRatio * 0.28 : 0.05 + foe.staRatio * 0.12;
+  const base = launch === 'top_rope' ? 0.06 + foe.staRatio * 0.24 : 0.02 + foe.staRatio * 0.1;
   if (quality === 'perfect') return base * 0.2;
   return clamp(base + (quality === 'miss' ? 0.3 : 0), 0, 0.75);
 }

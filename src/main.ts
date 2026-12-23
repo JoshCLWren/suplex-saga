@@ -23,7 +23,7 @@ async function bootstrap(): Promise<void> {
     backgroundColor: '#090b16',
     pixelArt: true,
     antialias: false,
-    roundPixels: true,
+    roundPixels: false,
     scale: {
       mode: Phaser.Scale.RESIZE,
       autoCenter: Phaser.Scale.NO_CENTER,

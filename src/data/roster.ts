@@ -795,7 +795,7 @@ function launchMoves(id: string, archetype: Archetype, seed: number): MoveDef[] 
       name: running[seed % running.length],
       kind: 'strike',
       staminaCost: 14,
-      power: 1.45,
+      power: 1.8,
       description: 'Hits off the ropes. A fresh rival can dodge it.',
       needsTiming: true,
       launch: 'ropes',
@@ -806,7 +806,7 @@ function launchMoves(id: string, archetype: Archetype, seed: number): MoveDef[] 
       name: flying[Math.floor(seed / 2) % flying.length],
       kind: 'strike',
       staminaCost: 26,
-      power: 2.3,
+      power: 3.1,
       description: 'Off the top rope. Huge if it lands, painful if it misses.',
       needsTiming: true,
       launch: 'top_rope',
@@ -1678,3 +1678,15 @@ export function buildJailbreakRiotMatch(
     rivals: [unitA, unitB],
   };
 }
+
+/** Free strikes rotate through these, so no two in a row look the same. */
+export const FREE_STRIKES: Record<Archetype, string[]> = {
+  Powerhouse: ['Knife-Edge Chop', 'Heavy Forearm', 'Big Boot', 'Headbutt'],
+  'High-Flyer': ['Dropkick', 'Snap Jab Combo', 'Enzuigiri Kick', 'Knife-Edge Chop'],
+  Technician: ['European Uppercut', 'Knife-Edge Chop', 'Enzuigiri Kick', 'Snap Jab Combo'],
+  Showman: ['Snap Jab Combo', 'Spinning Backfist', 'Dropkick', 'Knife-Edge Chop'],
+  Giant: ['Big Boot', 'Knife-Edge Chop', 'Headbutt', 'Heavy Forearm'],
+  Submissionist: ['European Uppercut', 'Enzuigiri Kick', 'Knife-Edge Chop', 'Snap Jab Combo'],
+  Brawler: ['Haymaker', 'Snap Jab Combo', 'Spinning Backfist', 'Big Boot'],
+  'All-Rounder': ['Knife-Edge Chop', 'Dropkick', 'Snap Jab Combo', 'Spinning Backfist'],
+};

@@ -75,8 +75,6 @@ const WORLD_H = 640;
 export interface OverworldUiLayout {
   top: number;
   bottom: number;
-  left: number;
-  right: number;
 }
 
 export class DojoScene extends Phaser.Scene {
@@ -1016,7 +1014,7 @@ export class DojoScene extends Phaser.Scene {
       const label = this.add
         .text(pt.x, pt.y - 24, `${def.name.toUpperCase()} [1-USE]`, {
           fontFamily: 'ChakraPetch, sans-serif',
-          fontSize: '11px',
+          fontSize: '15px',
           fontStyle: 'bold',
           color: '#ffd447',
           backgroundColor: '#0b1230d8',
@@ -1239,7 +1237,7 @@ export class DojoScene extends Phaser.Scene {
     const nextX = Phaser.Math.Clamp(target.sprite.x + knockDir * (dmg >= 35 ? 30 : 16), 62, WORLD_W - 62);
     target.sprite.setPosition(nextX, target.sprite.y).setFrame(5);
     target.shadow.setPosition(nextX, target.sprite.y - 4);
-    target.label.setPosition(nextX, target.sprite.y - 108);
+    target.label.setPosition(nextX, target.sprite.y - 124);
     target.sprite.setTint(0xff8a8a);
     this.time.delayedCall(110, () => {
       if (target.sprite.active) {
@@ -1526,9 +1524,9 @@ export class DojoScene extends Phaser.Scene {
       }
 
       const label = this.add
-        .text(pos.x, pos.y - 108, labelText, {
+        .text(pos.x, pos.y - 124, labelText, {
           fontFamily: 'ChakraPetch, sans-serif',
-          fontSize: '13px',
+          fontSize: '16px',
           fontStyle: 'bold',
           align: 'center',
           color: '#ffffff',
@@ -1628,7 +1626,7 @@ export class DojoScene extends Phaser.Scene {
     const t = this.add
       .text(x, y, text, {
         fontFamily: 'ChakraPetch, sans-serif',
-        fontSize: '14px',
+        fontSize: '16px',
         fontStyle: 'bold',
         color,
         backgroundColor: '#0b1230e8',
@@ -1721,27 +1719,25 @@ export class DojoScene extends Phaser.Scene {
     const cam = this.cameras.main;
     if (!cam) return;
     // Until the menus have been measured, assume they take a normal amount of room
-    const ui = this.uiLayout ?? { top: h < 500 ? 74 : 112, bottom: h - (h < 500 ? 48 : 62), left: 0, right: w };
+    const ui = this.uiLayout ?? { top: h < 500 ? 74 : 112, bottom: h - 62 };
     if (w < h * 0.85) {
       // Upright phone: the whole height of the room fits between the menus; the camera follows sideways
       const zoom = Phaser.Math.Clamp((ui.bottom - ui.top) / WORLD_H, 0.5, 1.4);
       cam.setZoom(zoom);
       cam.setBounds(0, -ui.top / zoom, WORLD_W, h / zoom);
-      cam.startFollow(this.player, true, 0.14, 0.14);
+      cam.startFollow(this.player, false, 0.18, 0.18);
+    } else if (h < 500) {
+      // Sideways phone: fill the width and follow him up and down, or everything is too small to read
+      const zoom = w / WORLD_W;
+      cam.setZoom(zoom);
+      cam.setBounds(0, -ui.top / zoom, WORLD_W, WORLD_H + (ui.top + 28) / zoom);
+      cam.startFollow(this.player, false, 0.18, 0.18, 0, 30);
     } else {
       cam.stopFollow();
       cam.removeBounds();
-      // Short screens put the thumb controls beside the map instead of on top of it
-      const beside = h < 500 && ui.left > 0;
-      const left = beside ? ui.left : 0;
-      const right = beside ? ui.right : w;
-      const bottom = beside ? h - 4 : ui.bottom;
-      const zoom = Math.max(0.35, Math.min((right - left) / WORLD_W, (bottom - ui.top) / WORLD_H));
+      const zoom = Math.max(0.35, Math.min(w / WORLD_W, (ui.bottom - ui.top) / WORLD_H));
       cam.setZoom(zoom);
-      cam.centerOn(
-        WORLD_W / 2 - ((left + right) / 2 - w / 2) / zoom,
-        WORLD_H / 2 - ((ui.top + bottom) / 2 - h / 2) / zoom
-      );
+      cam.centerOn(WORLD_W / 2, WORLD_H / 2 - ((ui.top + ui.bottom) / 2 - h / 2) / zoom);
     }
   }
 
@@ -2077,7 +2073,7 @@ export class DojoScene extends Phaser.Scene {
         const nextY = Phaser.Math.Clamp(r.sprite.y + ny * moveSpeed * dt, minY, WORLD_H - 48);
         r.sprite.setPosition(nextX, nextY);
         r.shadow.setPosition(nextX, nextY - 4);
-        r.label.setPosition(nextX, nextY - 108);
+        r.label.setPosition(nextX, nextY - 124);
         r.sprite.setDepth(nextY);
         r.shadow.setDepth(nextY - 1);
 
@@ -2162,9 +2158,10 @@ export class DojoScene extends Phaser.Scene {
       }
     }
 
-    const speed = 245;
+    const speed = 265;
     if (vx !== 0 || vy !== 0) {
-      const len = Math.hypot(vx, vy);
+      // A gentle push on the stick walks slowly; diagonals are no faster than straight lines
+      const len = Math.max(1, Math.hypot(vx, vy));
       const nx = vx / len;
       const ny = vy / len;
       const trappedInCell = this.currentRoom === 'jail' && gameState.data.inJail;
@@ -2181,9 +2178,16 @@ export class DojoScene extends Phaser.Scene {
       let nextX = Phaser.Math.Clamp(this.player.x + nx * speed * dt, minX, maxX);
       let nextY = Phaser.Math.Clamp(this.player.y + ny * speed * dt, minY, maxY);
 
-      if (this.currentRoom === 'dojo' && nextX > 345 && nextX < 615 && nextY > 130 && nextY < 285) {
-        nextX = this.player.x;
-        nextY = this.player.y;
+      // Slide along the ring instead of sticking to it
+      const inRing = (x: number, y: number) =>
+        this.currentRoom === 'dojo' && x > 345 && x < 615 && y > 130 && y < 285;
+      if (inRing(nextX, nextY)) {
+        if (!inRing(nextX, this.player.y)) nextY = this.player.y;
+        else if (!inRing(this.player.x, nextY)) nextX = this.player.x;
+        else {
+          nextX = this.player.x;
+          nextY = this.player.y;
+        }
       }
 
       this.player.setPosition(nextX, nextY);

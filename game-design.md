@@ -80,7 +80,10 @@ Draw varied bookings as the stable grows. Preview opponents, sides, fees, stipul
 - **Dirty Heels cheat and can be caught.** A caught cheater is disqualified, or removed if it is an elimination match. Clean rivals never cheat.
 - **A cage match is won by pin, tap-out or escape.** Escaping takes two climbs, and the other wrestler can pull the climber down.
 - **Every wrestler can run the ropes and dive off the top.** Running moves are fast and cheap; dives hit hardest. A fresh rival can dodge, which hurts the attacker. A man who is down cannot dodge.
-- **No single hit takes more than about a third of a wrestler's health** (proposal). The style chart is unchanged, but its biggest multipliers are capped here so a match lasts several exchanges.
+- **Repeating a move gets it reversed** (proposal). A rival remembers your last three moves. Each repeat raises the chance he turns it around and hurts you; a tired or hurt man is slower to react, and a man who is down cannot reverse. Rivals can be reversed the same way.
+- **Strikes vary by style** (proposal). Each free strike is the next one in that style's list, such as a chop, headbutt or uppercut.
+- **The timing target moves** (proposal). It lands somewhere new each time and narrows a little as you win.
+- **No single slam or strike takes more than about a quarter of a wrestler's health** (proposal). Running attacks can take up to 30% and top rope dives up to 40%, because they can miss. The style chart is unchanged, but its biggest multipliers are capped here so a match lasts several exchanges.
 - **Rivals get tougher as the player wins** (proposal): more health and damage up to a limit, and better timing and choices.
 - **Rope breaks can save a pinned or trapped wrestler,** more often with stamina left. None in hardcore, cage or area matches, which also have no disqualifications.
 - **No countouts yet.** Fighting outside the ring would be its own project.

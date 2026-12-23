@@ -1,3 +1,4 @@
+import { Thumbstick } from './thumbstick';
 import { describeWinCondition, getFinishRuleLabel, isNoDqMatch } from '../systems/matchRules';
 import {
   ALL_WRESTLER_LIST,
@@ -91,6 +92,7 @@ export class UIManager {
   private talkTarget: { id: string; name: string } | null = null;
   private newsShownUntil = 0;
   private lastOwLayout = '';
+  private lastHudHtml = '';
   private proximityTarget: DojoInteractable | null = null;
   private battleSnap: BattleUISnapshot | null = null;
   private battleSubMenu: BattleSubMenu = 'root';
@@ -173,6 +175,10 @@ export class UIManager {
   constructor(game: Phaser.Game) {
     this.game = game;
     this.root = document.getElementById('ui-root')!;
+    new Thumbstick(this.root, (x, y) => {
+      sound.unlock();
+      this.getDojoScene()?.setVirtualMove(x, y);
+    });
 
     this.game.events.on('dojo-proximity', (target: DojoInteractable | null) => {
       this.proximityTarget = target;
@@ -694,14 +700,14 @@ export class UIManager {
           role="option"
           aria-selected="${w.id === sel.id ? 'true' : 'false'}"
         >
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:12px;color:${w.accentColor}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:14px;color:${w.accentColor}">
             <span>NO. ${w.draftNumber}</span>
             <span class="draft-focus-tag">✓ SELECTED</span>
             <span class="draft-card-height">${w.heightLabel}</span>
           </div>
-          <div class="draft-card-name" style="font-size:14px;font-weight:700;color:var(--gold);line-height:1.25">${w.name}</div>
-          <div class="draft-card-arch" style="font-size:12px;color:var(--muted)">${w.archetype}</div>
-          <div class="draft-card-stats" style="font-size:12px;color:#d6e6ff">STR ${w.baseStats.strike} • GRP ${w.baseStats.grapple}</div>
+          <div class="draft-card-name" style="font-size:16px;font-weight:700;color:var(--gold);line-height:1.25">${w.name}</div>
+          <div class="draft-card-arch" style="font-size:14px;color:var(--muted)">${w.archetype}</div>
+          <div class="draft-card-stats" style="font-size:14px;color:#d6e6ff">STR ${w.baseStats.strike} • GRP ${w.baseStats.grapple}</div>
         </button>
       `
       )
@@ -713,7 +719,7 @@ export class UIManager {
           <div class="modal-header" style="padding-bottom:6px;flex-shrink:0">
             <h2 class="modal-title" style="font-size:clamp(14px,2.2vw,18px)">64-WRESTLER DRAFT — PICK YOUR CAPTAIN</h2>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-              <span style="font-size:13px;color:var(--cyan)">TEAM: <strong id="draft-team-name" style="color:var(--gold)">${this.draftStableName}</strong></span>
+              <span style="font-size:15px;color:var(--cyan)">TEAM: <strong id="draft-team-name" style="color:var(--gold)">${this.draftStableName}</strong></span>
               <button id="btn-reroll-team" class="btn-retro hud-btn-sm" style="min-height:36px;padding:4px 10px">REROLL TEAM</button>
             </div>
           </div>
@@ -727,7 +733,7 @@ export class UIManager {
                 <span class="badge-good">SELECTED CAPTAIN</span>
                 <div id="draft-spotlight-name" class="card-title" style="font-size:16px">#${sel.draftNumber} ${sel.name.toUpperCase()} — "${sel.nickname}" (${sel.heightLabel})</div>
               </div>
-              <div id="draft-spotlight-meta" class="card-meta" style="font-size:13px">${sel.archetype} • Finisher: <strong style="color:var(--gold)">${sel.moves[2]?.name ?? 'Suplex'}</strong> • Spotter: <strong style="color:var(--emerald)">${sel.spotterScore}/10</strong></div>
+              <div id="draft-spotlight-meta" class="card-meta" style="font-size:15px">${sel.archetype} • Finisher: <strong style="color:var(--gold)">${sel.moves[2]?.name ?? 'Suplex'}</strong> • Spotter: <strong style="color:var(--emerald)">${sel.spotterScore}/10</strong></div>
               <div id="draft-spotlight-stats" class="draft-stats-strip">
                 <span>HP: <strong>${sel.baseStats.maxHp}</strong></span>
                 <span>STA: <strong>${sel.baseStats.maxSta}</strong></span>
@@ -736,7 +742,7 @@ export class UIManager {
                 <span>DEF: <strong>${sel.baseStats.def}</strong></span>
                 <span>SPD: <strong>${sel.baseStats.spd}</strong></span>
               </div>
-              <div id="draft-swap-hint" style="font-size:12px;color:var(--cyan);margin-top:2px">✦ ${this.draftSwapFeedback}</div>
+              <div id="draft-swap-hint" style="font-size:14px;color:var(--cyan);margin-top:2px">✦ ${this.draftSwapFeedback}</div>
             </div>
             <div class="draft-spotlight-actions">
               <button id="btn-draft-confirm" class="btn-retro primary hud-btn-sm" style="min-height:42px">DRAFT ${sel.name.toUpperCase()} ✓</button>
@@ -1018,12 +1024,10 @@ export class UIManager {
   private reportOverworldLayout(): void {
     const top = this.root.querySelector('.ow-top-stack')?.getBoundingClientRect().bottom ?? 0;
     const row = this.root.querySelector('.touch-controls-row, .ow-desktop-actions')?.getBoundingClientRect();
-    const dpad = this.root.querySelector('.v-dpad')?.getBoundingClientRect();
+    const slot = this.root.querySelector('.stick-slot')?.getBoundingClientRect();
     const layout = {
       top: Math.ceil(top),
-      bottom: Math.floor(dpad?.top ?? row?.top ?? window.innerHeight),
-      left: dpad ? Math.ceil(dpad.right) : 0,
-      right: dpad ? Math.floor(window.innerWidth - 148) : window.innerWidth,
+      bottom: Math.floor(slot?.top ?? row?.top ?? window.innerHeight),
     };
     const key = JSON.stringify(layout);
     if (key === this.lastOwLayout) return;
@@ -1094,8 +1098,8 @@ export class UIManager {
       ? `
         <div class="jrpg-box interact-bar">
           <div style="min-width:0">
-            <div style="color:var(--gold);font-weight:700;font-size:15px">▸ ${this.proximityTarget.label}</div>
-            <div style="color:#dce7ff;font-size:12px">${this.proximityTarget.sublabel}</div>
+            <div style="color:var(--gold);font-weight:700;font-size:16px">▸ ${this.proximityTarget.label}</div>
+            <div style="color:#dce7ff;font-size:14px">${this.proximityTarget.sublabel}</div>
           </div>
           <button id="btn-interact-now" class="btn-retro primary hud-btn-sm">OPEN [Z]</button>
         </div>
@@ -1136,13 +1140,7 @@ export class UIManager {
 
       bottomControlsHtml = `
         <div class="touch-controls-row">
-          <div class="v-dpad" id="v-dpad" aria-label="Movement D-Pad">
-            <button class="dpad-btn dpad-up" data-dpad="up" aria-label="Move Up">▲</button>
-            <button class="dpad-btn dpad-down" data-dpad="down" aria-label="Move Down">▼</button>
-            <button class="dpad-btn dpad-left" data-dpad="left" aria-label="Move Left">◀</button>
-            <button class="dpad-btn dpad-right" data-dpad="right" aria-label="Move Right">▶</button>
-            <div class="dpad-center"></div>
-          </div>
+          <div class="stick-slot"></div>
           ${rightPadHtml}
         </div>
       `;
@@ -1152,12 +1150,12 @@ export class UIManager {
         <div class="ow-desktop-actions">
           ${
             d.inJail && js
-              ? `<span class="jrpg-box" style="padding:8px 12px;font-size:13px;color:#ff8a93;font-weight:700;border-color:var(--crimson)">⛓ SENTENCE ${jailClock} (#${js.offenseNumber})</span>
+              ? `<span class="jrpg-box" style="padding:8px 12px;font-size:15px;color:#ff8a93;font-weight:700;border-color:var(--crimson)">⛓ SENTENCE ${jailClock} (#${js.offenseNumber})</span>
                  <button id="btn-ow-cellmate" class="btn-retro gold hud-btn-sm">CELLMATE</button>
                  <button id="btn-ow-breakout" class="btn-retro primary hud-btn-sm">BREAKOUT / BAIL</button>`
               : `${
                   pHp && pHp.hp < pHp.maxHp
-                    ? `<span class="jrpg-box" style="padding:8px 10px;font-size:13px;color:#ff8a93;font-weight:700">HP ${pHp.hp}/${pHp.maxHp}</span>`
+                    ? `<span class="jrpg-box" style="padding:8px 10px;font-size:15px;color:#ff8a93;font-weight:700">HP ${pHp.hp}/${pHp.maxHp}</span>`
                     : ''
                 }
                 ${
@@ -1185,7 +1183,7 @@ export class UIManager {
         ? latestNews
         : `NEXT: ${gameState.getNextObjectiveText()}`;
 
-    this.root.innerHTML = `
+    const hudHtml = `
       <div class="ow-top-stack">
         <div class="hud-top-bar">
           <div class="jrpg-box hud-pill">
@@ -1216,43 +1214,15 @@ export class UIManager {
         ${bottomControlsHtml}
       </div>
     `;
+    // Rebuilding an unchanged HUD only costs frames and drops taps
+    if (hudHtml === this.lastHudHtml && this.root.querySelector('.ow-top-stack')) return;
+    this.lastHudHtml = hudHtml;
+    const roomScroll = this.root.querySelector('.room-nav-bar')?.scrollLeft ?? 0;
+    this.root.innerHTML = hudHtml;
+    const roomBar = this.root.querySelector('.room-nav-bar');
+    if (roomBar) roomBar.scrollLeft = roomScroll;
 
     this.reportOverworldLayout();
-
-    // Wire Virtual D-pad pointer events for smooth mobile steering
-    const dpadEl = document.getElementById('v-dpad');
-    if (dpadEl) {
-      const activeDirs = new Set<string>();
-      const pushVec = () => {
-        let vx = 0;
-        let vy = 0;
-        if (activeDirs.has('left')) vx -= 1;
-        if (activeDirs.has('right')) vx += 1;
-        if (activeDirs.has('up')) vy -= 1;
-        if (activeDirs.has('down')) vy += 1;
-        this.getDojoScene()?.setVirtualMove(vx, vy);
-      };
-      dpadEl.querySelectorAll<HTMLButtonElement>('[data-dpad]').forEach((btn) => {
-        const dir = btn.dataset.dpad!;
-        const start = (e: Event) => {
-          e.preventDefault();
-          sound.unlock();
-          activeDirs.add(dir);
-          btn.classList.add('pressed');
-          pushVec();
-        };
-        const stop = (e: Event) => {
-          e.preventDefault();
-          activeDirs.delete(dir);
-          btn.classList.remove('pressed');
-          pushVec();
-        };
-        btn.addEventListener('pointerdown', start);
-        btn.addEventListener('pointerup', stop);
-        btn.addEventListener('pointercancel', stop);
-        btn.addEventListener('pointerleave', stop);
-      });
-    }
 
     document.getElementById('btn-ow-cellmate')?.addEventListener('click', () => {
       sound.unlock();
@@ -1387,7 +1357,7 @@ export class UIManager {
             <div class="jrpg-card ${held ? 'active-card' : !shot && !canBribe ? 'disabled-card' : ''}">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
                 <span class="card-title">${label}</span>
-                <span style="font-size:13px;color:${held ? 'var(--emerald)' : 'var(--gold)'}">${held ? 'CHAMPION!' : `HOLDER: ${holder.name}`}</span>
+                <span style="font-size:15px;color:${held ? 'var(--emerald)' : 'var(--gold)'}">${held ? 'CHAMPION!' : `HOLDER: ${holder.name}`}</span>
               </div>
               <div class="card-meta">Earn shot at <strong>${popReq} Popularity</strong> (You: ${d.popularity}) OR bribe promoter.</div>
               ${
@@ -1411,7 +1381,7 @@ export class UIManager {
             <div class="jrpg-card ${availCount === 0 ? 'disabled-card' : ''}">
               <div style="display:flex;justify-content:space-between;gap:6px">
                 <span class="card-title">RK ${rank} ${st.name}</span>
-                <span style="font-size:13px;color:var(--cyan)">${st.wins}W-${st.losses}L • ${availCount} READY</span>
+                <span style="font-size:15px;color:var(--cyan)">${st.wins}W-${st.losses}L • ${availCount} READY</span>
               </div>
               <div class="card-meta">${availCount === 0 ? 'All members are currently jailed/unavailable.' : 'Free Entry • 1v1, 2v2 or 3v3, based on who is ready. First fall wins.'}</div>
               <button class="btn-retro primary" data-fight-stable="${st.id}" ${availCount === 0 ? 'disabled' : ''}>${availCount === 0 ? 'UNAVAILABLE (JAILED)' : 'FIGHT (FREE ENTRY)'}</button>
@@ -1453,7 +1423,7 @@ export class UIManager {
             `
                 : ''
             }
-            <div class="modal-title" style="font-size:15px">CHAMPIONSHIP TIERS (POPULARITY: ${d.popularity} | CASH: $${d.cash})</div>
+            <div class="modal-title" style="font-size:16px">CHAMPIONSHIP TIERS (POPULARITY: ${d.popularity} | CASH: $${d.cash})</div>
             <div class="card-grid">${titleCards}</div>
             <div class="jrpg-card ${canHardcore ? '' : 'disabled-card'}" style="border-color:#ff4757">
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
@@ -1494,7 +1464,7 @@ export class UIManager {
                 </div>
               </div>
             </div>
-            <div class="modal-title" style="font-size:15px;margin-top:4px">RANKED RIVAL STABLES</div>
+            <div class="modal-title" style="font-size:16px;margin-top:4px">RANKED RIVAL STABLES</div>
             <div class="card-grid">${rivalCards}</div>
           </div>
         </div>
@@ -1511,10 +1481,10 @@ export class UIManager {
           <div class="jrpg-card ${active ? 'active-card' : ''}" style="border-left:4px solid ${m.accentColor}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
               <span class="card-title" style="color:${m.accentColor}">${m.name}</span>
-              <span style="font-size:13px;color:var(--muted)">${m.title}</span>
+              <span style="font-size:15px;color:var(--muted)">${m.title}</span>
             </div>
-            <div style="font-size:13px;color:var(--emerald)"><strong>BONUS:</strong> ${m.bonusText}</div>
-            <div style="font-size:13px;color:#ff8a93"><strong>DRAWBACK:</strong> ${m.drawbackText}</div>
+            <div style="font-size:15px;color:var(--emerald)"><strong>BONUS:</strong> ${m.bonusText}</div>
+            <div style="font-size:15px;color:#ff8a93"><strong>DRAWBACK:</strong> ${m.drawbackText}</div>
             ${
               active
                 ? `<button class="btn-retro" data-set-manager="none">FIRE / RIDE SOLO</button>`
@@ -1555,7 +1525,7 @@ export class UIManager {
         <div class="modal-backdrop">
           <div class="jrpg-box modal-panel" style="max-width:560px;text-align:center;border-color:var(--crimson)">
             <h2 class="modal-title" style="color:var(--crimson)">YOU HAVE BEEN PUT IN JAIL!!</h2>
-            <div class="card-meta" style="font-size:15px;color:var(--text)">
+            <div class="card-meta" style="font-size:16px;color:var(--text)">
               <strong>${js?.reason ?? 'Arrested by County Police!'}</strong><br/>
               You are now locked inside <strong>Cell #2</strong> with cellmate <strong style="color:var(--gold)">${cmName}</strong>!
             </div>
@@ -1564,7 +1534,7 @@ export class UIManager {
               <div class="stat-row"><span>BABYFACE / MORALITY BUFF</span><strong style="color:var(--emerald)">${js && js.reductionPct > 0 ? `-${js.reductionPct}% SENTENCE TIME!` : '0% (Raise Face Meter for reductions!)'}</strong></div>
               <div class="stat-row"><span>REMAINING SENTENCE</span><strong style="color:#ff8a93">${clock}</strong></div>
             </div>
-            <div style="font-size:12px;color:var(--muted)">
+            <div style="font-size:14px;color:var(--muted)">
               Talk to your cellmate to make a friend or enemy, attempt a Breakout (Cop Wrestlers will confront you!), serve your sentence, or Pay Bail anytime.
             </div>
             <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
@@ -1595,7 +1565,7 @@ export class UIManager {
               <div class="stat-row"><span>RELATIONSHIP</span><strong style="color:${statusCol}">${status.toUpperCase()} (Affinity ${aff})</strong></div>
               <div class="stat-row"><span>ARCHETYPE</span><span>${cmTpl.archetype} (${cmTpl.heightLabel})</span></div>
             </div>
-            <div class="card-meta" style="font-size:14px;color:var(--text)">
+            <div class="card-meta" style="font-size:16px;color:var(--text)">
               ${
                 status === 'friend'
                   ? `"We're tight now, champ. Need backup in here, I got you."`
@@ -1628,7 +1598,7 @@ export class UIManager {
               <h2 class="modal-title" style="color:#60a5fa">🚨 COP WRESTLERS INTERCEPT YOU!!</h2>
               <button id="btn-close-modal" class="btn-retro hud-btn-sm">BACK TO CELL</button>
             </div>
-            <div class="card-meta" style="font-size:14px;color:var(--text)">
+            <div class="card-meta" style="font-size:16px;color:var(--text)">
               <strong style="color:#60a5fa">Officer Ironclad</strong> and <strong style="color:#60a5fa">Sgt. Nightstick</strong> slam their nightsticks against the bars and gang up on you!<br/><br/>
               <em>"Trying to break out, tough guy? We'll let you walk early — if you take one of our stipulations, or pay your bail!"</em>
             </div>
@@ -1672,7 +1642,7 @@ export class UIManager {
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-top:1px solid rgba(255,255,255,0.1)">
                     <div>
                       <strong style="color:var(--gold)">${tpl?.name ?? id}</strong>
-                      <div style="font-size:12px;color:var(--muted)">Locked in cell — unavailable for matches until freed!</div>
+                      <div style="font-size:14px;color:var(--muted)">Locked in cell — unavailable for matches until freed!</div>
                     </div>
                     <div style="display:flex;gap:6px;flex-wrap:wrap">
                       <button class="btn-retro gold hud-btn-sm" data-bail-ally="${id}" ${d.cash >= allyBail ? '' : 'disabled'} title="Safe release with no extra Wanted Heat">PAY BAIL ($${allyBail})</button>
@@ -1693,9 +1663,9 @@ export class UIManager {
             </div>
             <div class="jrpg-card" style="display:flex;flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;text-align:left">
               <div>
-                <div style="font-size:13px;color:var(--muted)">POLICE HEAT / WANTED LEVEL • FACE REDUCTION BUFF: -${faceRed}%</div>
+                <div style="font-size:15px;color:var(--muted)">POLICE HEAT / WANTED LEVEL • FACE REDUCTION BUFF: -${faceRed}%</div>
                 <div style="font-size:16px;font-weight:700;color:${d.wantedLevel > 0 ? '#ff6b6b' : 'var(--emerald)'}">${wantedStars}</div>
-                <div style="font-size:12px;color:var(--muted)">Fibonacci sentences scale 3m → 5m → 8m → 13m → 21m per offense. High Face Meter cuts sentence time!</div>
+                <div style="font-size:14px;color:var(--muted)">Fibonacci sentences scale 3m → 5m → 8m → 13m → 21m per offense. High Face Meter cuts sentence time!</div>
               </div>
               ${
                 d.wantedLevel > 0
@@ -1715,7 +1685,7 @@ export class UIManager {
                     <button id="btn-attempt-breakout" class="btn-retro primary">ATTEMPT BREAKOUT! (COP WRESTLERS)</button>
                     <button id="btn-jailbreak-brawl" class="btn-retro">JAILBREAK RIOT ($0)</button>
                   </div>`
-                : `<div class="card-meta" style="font-size:14px;color:var(--text)">
+                : `<div class="card-meta" style="font-size:16px;color:var(--text)">
                     Click any wrestler behind the iron bars in <strong>Cells #1–#3</strong> to either <strong>Pay Bail (Safe)</strong> or trigger a <strong>Jailbreak Riot ($0 Free)</strong> to bust them out!
                   </div>
                   <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
@@ -1738,7 +1708,7 @@ export class UIManager {
           <div class="jrpg-card ${equipped ? 'active-card' : ''}" style="border-left:5px solid ${c.accentColor}">
             <div style="display:flex;justify-content:space-between;align-items:center">
               <span class="card-title" style="color:${c.accentColor}">${c.name}</span>
-              <span style="font-size:13px;color:${equipped ? 'var(--emerald)' : 'var(--muted)'}">${equipped ? 'EQUIPPED' : owned ? 'OWNED' : `$${c.cost}`}</span>
+              <span style="font-size:15px;color:${equipped ? 'var(--emerald)' : 'var(--muted)'}">${equipped ? 'EQUIPPED' : owned ? 'OWNED' : `$${c.cost}`}</span>
             </div>
             <button class="btn-retro ${equipped ? 'gold' : ''}" data-pick-color="${c.id}" ${!owned && !canAfford ? 'disabled' : ''}>
               ${equipped ? 'ACTIVE SCHEME' : owned ? 'EQUIP COLORS' : `UNLOCK ($${c.cost})`}
@@ -1794,11 +1764,11 @@ export class UIManager {
               <div class="card-meta" style="color:var(--text)">
                 CASH: <strong style="color:var(--gold)">$${d.cash}</strong> &nbsp;|&nbsp; POPULARITY: <strong style="color:var(--cyan)">${d.popularity}</strong> &nbsp;|&nbsp; Customize your stable's gear & buy flashy entrance upgrades!
               </div>
-              <div class="modal-title" style="font-size:15px">TEAM COLOR SCHEME (DOJO & RING)</div>
+              <div class="modal-title" style="font-size:16px">TEAM COLOR SCHEME (DOJO & RING)</div>
               <div class="card-grid">${colorCards}</div>
-              <div class="modal-title" style="font-size:15px;margin-top:4px">STABLE OUTFIT / THEME</div>
+              <div class="modal-title" style="font-size:16px;margin-top:4px">STABLE OUTFIT / THEME</div>
               <div class="card-grid">${outfitCards}</div>
-              <div class="modal-title" style="font-size:15px;margin-top:4px">ENTRANCE UPGRADES (+POPULARITY)</div>
+              <div class="modal-title" style="font-size:16px;margin-top:4px">ENTRANCE UPGRADES (+POPULARITY)</div>
               <div class="card-grid">${upgradeCards}</div>
             </div>
           </div>
@@ -1816,9 +1786,9 @@ export class UIManager {
               <span class="card-title" style="color:${col.text}">${s.toUpperCase()}</span>
               ${renderStyleBadgesHtml([s])}
             </div>
-            <div style="font-size:12px;color:var(--emerald)"><strong>2x SUPER:</strong> ${m.strong.length > 0 ? m.strong.join(', ') : 'None'}</div>
-            <div style="font-size:12px;color:#ffa94d"><strong>0.5x RESIST:</strong> ${m.weak.length > 0 ? m.weak.join(', ') : 'None'}</div>
-            ${m.immune.length > 0 ? `<div style="font-size:12px;color:#94a3b8"><strong>0x IMMUNE:</strong> ${m.immune.join(', ')}</div>` : ''}
+            <div style="font-size:14px;color:var(--emerald)"><strong>2x SUPER:</strong> ${m.strong.length > 0 ? m.strong.join(', ') : 'None'}</div>
+            <div style="font-size:14px;color:#ffa94d"><strong>0.5x RESIST:</strong> ${m.weak.length > 0 ? m.weak.join(', ') : 'None'}</div>
+            ${m.immune.length > 0 ? `<div style="font-size:14px;color:#94a3b8"><strong>0x IMMUNE:</strong> ${m.immune.join(', ')}</div>` : ''}
           </div>
         `;
       }).join('');
@@ -1871,12 +1841,12 @@ export class UIManager {
           <div class="mgr-inspector">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
               <div>
-                <div style="font-size:12px;color:#e5b8ff;letter-spacing:0.8px;font-weight:700">MANAGER BUFFS & DRAWBACKS INSPECTOR</div>
+                <div style="font-size:14px;color:#e5b8ff;letter-spacing:0.8px;font-weight:700">MANAGER BUFFS & DRAWBACKS INSPECTOR</div>
                 <div style="font-size:16px;font-weight:700;color:${inspected.accentColor}">
                   #${inspected.rank} ${inspected.name}${inspected.isPlayer ? ' (YOUR STABLE)' : ''} —
                   ${
                     inspectedMgr
-                      ? `<span style="color:${inspectedMgr.accentColor}">${inspectedMgr.name}</span> <span style="font-size:13px;color:var(--muted)">(${inspectedMgr.title})</span>`
+                      ? `<span style="color:${inspectedMgr.accentColor}">${inspectedMgr.name}</span> <span style="font-size:15px;color:var(--muted)">(${inspectedMgr.title})</span>`
                       : `<span style="color:var(--muted)">No Ringside Manager (Riding Solo)</span>`
                   }
                 </div>
@@ -1941,7 +1911,7 @@ export class UIManager {
             .map((mid, idx) => {
               const tpl = WRESTLER_TEMPLATES[mid];
               if (!tpl) return '';
-              return `<div style="font-size:12px;color:#dce7ff;display:flex;justify-content:space-between;gap:6px;padding:2px 0;border-bottom:1px solid rgba(255,255,255,0.06)">
+              return `<div style="font-size:14px;color:#dce7ff;display:flex;justify-content:space-between;gap:6px;padding:2px 0;border-bottom:1px solid rgba(255,255,255,0.06)">
                 <span>${idx === 0 ? '★ ' : '• '}<strong>${tpl.name}</strong> (${tpl.heightLabel})</span>
                 <span style="color:var(--muted)">${tpl.archetype}</span>
               </div>`;
@@ -1951,9 +1921,9 @@ export class UIManager {
             <div class="jrpg-card ${r.isPlayer || isSel ? 'active-card' : ''}" style="border-left:4px solid ${r.accentColor}">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
                 <span class="card-title" style="color:${r.accentColor}">#${r.rank} ${r.name}${r.isPlayer ? ' (YOU)' : ''}</span>
-                <span style="font-size:12px;color:var(--cyan)">${r.wins}W-${r.losses}L</span>
+                <span style="font-size:14px;color:var(--cyan)">${r.wins}W-${r.losses}L</span>
               </div>
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:#f3d9fa">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px;color:#f3d9fa">
                 <span><strong>MANAGER:</strong> ${mgr ? `${mgr.name} (${mgr.title})` : '<span style="color:var(--muted)">None</span>'}</span>
                 <button class="inspect-pill ${isSel ? 'active' : ''}" data-inspect-stable="${r.id}">INSPECT MGR</button>
               </div>
@@ -1964,7 +1934,7 @@ export class UIManager {
         .join('');
 
       const newsItems = gameState.data.recentNews
-        .map((n) => `<div style="font-size:13px;color:#d6e6ff;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.08)">• ${n}</div>`)
+        .map((n) => `<div style="font-size:15px;color:#d6e6ff;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.08)">• ${n}</div>`)
         .join('');
 
       return `
@@ -1976,7 +1946,7 @@ export class UIManager {
             </div>
             ${this.renderHubTabsHtml('rankings')}
             <div class="hub-body">
-              <div class="modal-title" style="font-size:14px;margin-bottom:4px">PHYSICAL CHAMPIONSHIPS</div>
+              <div class="modal-title" style="font-size:16px;margin-bottom:4px">PHYSICAL CHAMPIONSHIPS</div>
               ${renderChampionshipsBoardHtml()}
               ${inspectorHtml}
               <div class="table-scroll">
@@ -1985,7 +1955,7 @@ export class UIManager {
                   <tbody>${rows}</tbody>
                 </table>
               </div>
-              <div class="modal-title" style="font-size:14px;margin-top:4px">ALL STABLES — ROSTERS & MANAGERS</div>
+              <div class="modal-title" style="font-size:16px;margin-top:4px">ALL STABLES — ROSTERS & MANAGERS</div>
               <div class="card-grid">${stableRosterCards}</div>
               <div class="jrpg-card">
                 <div class="card-title">OVERWORLD FEED</div>
@@ -2034,7 +2004,7 @@ export class UIManager {
             <div class="jrpg-card ${idx === 0 ? 'active-card' : ''}" style="${isLocked ? 'border-color:var(--crimson)' : ''}">
               <div style="display:flex;justify-content:space-between;align-items:center">
                 <span class="card-title">${idx + 1}. ${tpl.name} (${tpl.heightLabel})${hasBelt ? ' ★BELT' : ''}</span>
-                <span style="color:var(--cyan);font-size:14px">${isLocked ? '<span class="badge-danger">IN JAIL</span>' : `LV ${w.level}`}</span>
+                <span style="color:var(--cyan);font-size:16px">${isLocked ? '<span class="badge-danger">IN JAIL</span>' : `LV ${w.level}`}</span>
               </div>
               <div style="margin:2px 0">${renderStyleBadgesHtml(tpl.styles)}</div>
               <div class="stat-row"><span>HP / STA</span><span>${w.maxHp} / ${w.maxSta}</span></div>
@@ -2068,7 +2038,7 @@ export class UIManager {
                   idx > 0 && !isLocked
                     ? `<button class="btn-retro hud-btn-sm" data-promote-idx="${idx}">MAKE CAPTAIN</button>`
                     : idx === 0
-                    ? `<span style="font-size:12px;color:var(--gold);align-self:center">★ CAPTAIN</span>`
+                    ? `<span style="font-size:14px;color:var(--gold);align-self:center">★ CAPTAIN</span>`
                     : ''
                 }
               </div>
@@ -2088,7 +2058,7 @@ export class UIManager {
                   <div class="jrpg-card ${isEq ? 'active-card' : ''}">
                     <div style="display:flex;justify-content:space-between;align-items:center">
                       <span class="card-title" style="color:${def.accentHex}">${def.name}</span>
-                      <span style="font-size:12px;color:var(--gold)">USES ${ow.durability}/${ow.maxDurability}</span>
+                      <span style="font-size:14px;color:var(--gold)">USES ${ow.durability}/${ow.maxDurability}</span>
                     </div>
                     <div class="stat-row"><span>BRUTALITY: <strong>${def.brutality}/10</strong></span><span>SHOCK: <strong>${def.shockValue}/10</strong></span></div>
                     <button class="btn-retro hud-btn-sm ${isEq ? 'gold' : ''}" data-equip-weapon="${ow.uid}">${isEq ? '★ EQUIPPED' : 'EQUIP'}</button>
@@ -2146,7 +2116,7 @@ export class UIManager {
             </div>
             ${this.renderHubTabsHtml('roster')}
             <div class="hub-body">
-              <div class="stat-row" style="font-size:13px;color:var(--cyan)">
+              <div class="stat-row" style="font-size:15px;color:var(--cyan)">
                 <span>SALARY MULT: <strong style="color:var(--gold)">${salaryPct}%</strong></span>
                 <span>GOALS DONE: <strong style="color:var(--emerald)">${d.goalsCompleted ?? 0}</strong></span>
               </div>
@@ -2159,9 +2129,9 @@ export class UIManager {
                   : ''
               }
               <div class="card-grid">${rosterCards}</div>
-              <div class="modal-title" style="font-size:15px;margin-top:4px">YOUR WEAPON ARSENAL (${d.weapons.length}/12)</div>
+              <div class="modal-title" style="font-size:16px;margin-top:4px">YOUR WEAPON ARSENAL (${d.weapons.length}/12)</div>
               <div class="card-grid">${arsenalCards}</div>
-              <div class="modal-title" style="font-size:15px;margin-top:4px">HARDCORE WEAPONS SHOP</div>
+              <div class="modal-title" style="font-size:16px;margin-top:4px">HARDCORE WEAPONS SHOP</div>
               <div class="card-grid">${weaponShopCards}</div>
               <div class="jrpg-card active-card">
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
@@ -2172,7 +2142,7 @@ export class UIManager {
                   <button id="btn-hire-security" class="btn-retro gold" ${d.cash >= 75 ? '' : 'disabled'}>HIRE ($75 / 3 MATCHES)</button>
                 </div>
               </div>
-              <div class="modal-title" style="font-size:15px;margin-top:4px">DOJO SUPPLY SHOP</div>
+              <div class="modal-title" style="font-size:16px;margin-top:4px">DOJO SUPPLY SHOP</div>
               <div class="card-grid">${shopCards}</div>
             </div>
           </div>
@@ -2187,7 +2157,7 @@ export class UIManager {
         <div class="modal-backdrop">
           <div class="jrpg-box modal-panel" style="max-width:540px;text-align:center">
             <h2 class="modal-title" style="color:var(--gold)">OVERWORLD KNOCKOUT!!</h2>
-            <div class="card-meta" style="font-size:15px;color:var(--text)">
+            <div class="card-meta" style="font-size:16px;color:var(--text)">
               You knocked out <strong style="color:var(--gold)">${tpl.name}</strong> in <strong>${pf.roomId.toUpperCase()}</strong>!<br/><br/>
               Will you <strong>ROB</strong> them while they're down, or <strong>SPARE</strong> them and walk away?
             </div>
@@ -2212,7 +2182,7 @@ export class UIManager {
       const warnPromises = warnTargetId ? gameState.getProtectTeammatePromisesForTarget(warnTargetId) : [];
       const warnHtml =
         warnTargetId && warnPromises.length > 0
-          ? `<div class="jrpg-card" style="border-color:var(--crimson);background:rgba(127,29,29,0.55);color:#ffd4d8;font-size:13px">
+          ? `<div class="jrpg-card" style="border-color:var(--crimson);background:rgba(127,29,29,0.55);color:#ffd4d8;font-size:15px">
                <strong>WARNING!</strong> Expelling <strong>${WRESTLER_TEMPLATES[warnTargetId]?.name ?? 'this wrestler'}</strong> will IMMEDIATELY BREAK
                <strong>${warnPromises.map((p) => p.requesterName).join(', ')}</strong>'s Protect Teammate promise and trigger a betrayal!
                Click the Expel button again to confirm.
@@ -2222,7 +2192,7 @@ export class UIManager {
         <div class="modal-backdrop">
           <div class="jrpg-box modal-panel" style="max-width:560px;text-align:center">
             <h2 class="modal-title" style="color:var(--crimson)">STABLE INFIGHTING!!</h2>
-            <div class="card-meta" style="font-size:15px;color:var(--text)">
+            <div class="card-meta" style="font-size:16px;color:var(--text)">
               <strong style="color:var(--gold)">${nameA}</strong> and <strong style="color:var(--cyan)">${nameB}</strong> are throwing hands in your own crew! How do you handle it?
             </div>
             ${warnHtml}
@@ -2253,12 +2223,12 @@ export class UIManager {
           <div class="jrpg-card ${picked ? 'active-card' : ''}" style="border-color:${borderCol}">
             <div style="display:flex;justify-content:space-between;align-items:center">
               <span class="card-title" style="color:${isGood ? 'var(--emerald)' : '#ff8a93'}">${isGood ? '★ FACE GOAL' : '☠ HEEL GOAL'}</span>
-              <span style="font-size:12px;color:var(--gold)">${opt.progress}/${opt.target}</span>
+              <span style="font-size:14px;color:var(--gold)">${opt.progress}/${opt.target}</span>
             </div>
-            <div style="font-weight:700;font-size:15px;color:#fff">${opt.title}</div>
+            <div style="font-weight:700;font-size:16px;color:#fff">${opt.title}</div>
             <div class="card-meta">${opt.description}</div>
-            <div style="font-size:12px;color:var(--cyan)">REWARD: <strong style="color:var(--gold)">${opt.rewardLabel}</strong></div>
-            <div style="font-size:12px;color:${isGood ? '#a7f3d0' : '#ffb8c0'}">${isGood ? `+${opt.faceDelta} FACE METER` : `+${opt.heelDelta} HEEL METER`}</div>
+            <div style="font-size:14px;color:var(--cyan)">REWARD: <strong style="color:var(--gold)">${opt.rewardLabel}</strong></div>
+            <div style="font-size:14px;color:${isGood ? '#a7f3d0' : '#ffb8c0'}">${isGood ? `+${opt.faceDelta} FACE METER` : `+${opt.heelDelta} HEEL METER`}</div>
             <button class="btn-retro ${picked ? 'gold' : isGood ? '' : 'primary'}" data-choose-goal="${opt.alignment}">
               ${picked ? '✓ ACTIVE FOCUS' : `FOCUS THIS GOAL`}
             </button>
@@ -2321,7 +2291,7 @@ export class UIManager {
       if (alt.kind === 'fan_challenge') {
         title = 'STREET FAN CHALLENGE!';
         titleColor = '#fbbf24';
-        pitchHtml = `<strong style="color:var(--gold)">${tpl.name}</strong> (Loudmouth Street Fan) laughs in your face:<br/><br/>"Pro wrestling is FAKE! Prove you're tough in a quick <strong>STREET FIGHT</strong> right here, or walk away humiliated!"<br/><span style="font-size:12px;color:var(--emerald)">WIN: +10 Bonus Popularity & Cash • LOSE: -12 Popularity Humiliation!</span>`;
+        pitchHtml = `<strong style="color:var(--gold)">${tpl.name}</strong> (Loudmouth Street Fan) laughs in your face:<br/><br/>"Pro wrestling is FAKE! Prove you're tough in a quick <strong>STREET FIGHT</strong> right here, or walk away humiliated!"<br/><span style="font-size:14px;color:var(--emerald)">WIN: +10 Bonus Popularity & Cash • LOSE: -12 Popularity Humiliation!</span>`;
         buttonsHtml = `
           <button id="btn-enc-area-fight" class="btn-retro primary">DEFEND WRESTLING (STREET FIGHT!)</button>
           <button id="btn-enc-walk" class="btn-retro">WALK AWAY</button>
@@ -2332,7 +2302,7 @@ export class UIManager {
           const canPay = gameState.data.cash >= bail;
           title = 'LOCKED STABLEMATE (COUNTY JAIL)';
           titleColor = 'var(--crimson)';
-          pitchHtml = `<strong style="color:var(--gold)">${tpl.name}</strong> (${tpl.archetype}, ${tpl.heightLabel}) rattles the cell bars:<br/><br/>"Boss, get me out of here! Pay <strong>$${bail} Bail</strong> cleanly — OR start a <strong>JAILBREAK RIOT</strong> against the guards to bust me out for <strong>$0 FREE</strong>!"<br/><span style="font-size:12px;color:#ff9f9f">RIOT RISK: Win = Free +15 Loyalty (+1 Wanted Heat) • Lose = +2 Wanted Heat & Lockdown!</span>`;
+          pitchHtml = `<strong style="color:var(--gold)">${tpl.name}</strong> (${tpl.archetype}, ${tpl.heightLabel}) rattles the cell bars:<br/><br/>"Boss, get me out of here! Pay <strong>$${bail} Bail</strong> cleanly — OR start a <strong>JAILBREAK RIOT</strong> against the guards to bust me out for <strong>$0 FREE</strong>!"<br/><span style="font-size:14px;color:#ff9f9f">RIOT RISK: Win = Free +15 Loyalty (+1 Wanted Heat) • Lose = +2 Wanted Heat & Lockdown!</span>`;
           buttonsHtml = `
             <button id="btn-enc-bail-ally" class="btn-retro gold" ${canPay ? '' : 'disabled'}>${canPay ? `PAY BAIL ($${bail} — SAFE)` : `NEED $${bail}`}</button>
             <button id="btn-enc-jailbreak-riot" class="btn-retro primary">TRIGGER JAILBREAK RIOT! ($0 FREE)</button>
@@ -2342,7 +2312,7 @@ export class UIManager {
           const canBail = !rosterFull && gameState.data.cash >= bail;
           title = 'JAILED WRESTLER (COUNTY JAIL)';
           titleColor = 'var(--cyan)';
-          pitchHtml = `<strong style="color:var(--gold)">${tpl.name}</strong> (${tpl.archetype}, ${tpl.heightLabel}) grabs the cell bars:<br/><br/>"Hey champ! Pay my <strong>$${bail}</strong> bail cleanly to recruit me with <strong>80 Loyalty</strong> — OR start a <strong>JAILBREAK RIOT</strong> to bust me out for <strong>$0 FREE</strong> (85 Loyalty)!"<br/><span style="font-size:12px;color:#ff9f9f">RIOT RISK: Win = Free Recruit (+1 Wanted Heat) • Lose = +2 Wanted Heat & Lockdown!</span>`;
+          pitchHtml = `<strong style="color:var(--gold)">${tpl.name}</strong> (${tpl.archetype}, ${tpl.heightLabel}) grabs the cell bars:<br/><br/>"Hey champ! Pay my <strong>$${bail}</strong> bail cleanly to recruit me with <strong>80 Loyalty</strong> — OR start a <strong>JAILBREAK RIOT</strong> to bust me out for <strong>$0 FREE</strong> (85 Loyalty)!"<br/><span style="font-size:14px;color:#ff9f9f">RIOT RISK: Win = Free Recruit (+1 Wanted Heat) • Lose = +2 Wanted Heat & Lockdown!</span>`;
           buttonsHtml = `
             <button id="btn-enc-bail-recruit" class="btn-retro gold" ${canBail ? '' : 'disabled'}>${rosterFull ? `STABLE FULL (${maxRoster}/${maxRoster})` : canBail ? `PAY BAIL & RECRUIT ($${bail})` : `NEED $${bail}`}</button>
             <button id="btn-enc-jailbreak-riot" class="btn-retro primary">JAILBREAK RIOT! ($0 FREE)</button>
@@ -2443,12 +2413,12 @@ export class UIManager {
           <div class="jrpg-box modal-panel" style="max-width:600px;text-align:center">
             <h2 class="modal-title" style="color:${titleColor}">${title}</h2>
             <div style="margin:-4px 0 2px">${renderStyleBadgesHtml(tpl.styles)}</div>
-            <div class="card-meta" style="font-size:15px;color:var(--text)">${pitchHtml}</div>
+            <div class="card-meta" style="font-size:16px;color:var(--text)">${pitchHtml}</div>
             <div class="jrpg-card" style="text-align:left">
               <div class="stat-row"><span>STATS</span><span>HP ${tpl.baseStats.maxHp} • STR ${tpl.baseStats.strike} • GRP ${tpl.baseStats.grapple}</span></div>
               <div class="stat-row"><span>FINISHER / SPOTTER</span><span style="color:var(--gold)">${tpl.moves[2]?.name ?? 'Suplex'} • ${tpl.spotterScore}/10</span></div>
             </div>
-            <div style="font-size:12px;color:var(--muted)">Tip: To rob someone, knock them out directly in the overworld with Punch [J], Kick [K], or Weapon [L]!</div>
+            <div style="font-size:14px;color:var(--muted)">Tip: To rob someone, knock them out directly in the overworld with Punch [J], Kick [K], or Weapon [L]!</div>
             <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
               ${buttonsHtml}
             </div>
@@ -2464,7 +2434,7 @@ export class UIManager {
         <div class="modal-backdrop">
           <div class="jrpg-box modal-panel" style="max-width:560px;text-align:center">
             <h2 class="modal-title" style="color:var(--crimson)">BETRAYAL!! DOUBLE-CROSS!!</h2>
-            <div class="card-meta" style="font-size:15px;color:var(--text)">
+            <div class="card-meta" style="font-size:16px;color:var(--text)">
               <strong style="color:#ff8a93">${reason}</strong><br/><br/>
               <strong style="color:var(--gold)">${tpl.name}</strong> turned on ${gameState.data.stableName} and demands a Grudge Match!<br/><br/>
               <span style="color:#ff9f9f">WARNING: If you lose, ${tpl.name} will poach stablemates from your roster!</span>
@@ -2517,12 +2487,12 @@ export class UIManager {
               this.bagActive
                 ? `
               <div class="bag-arena">
-                <div style="display:flex;justify-content:space-between;width:100%;font-size:13px">
+                <div style="display:flex;justify-content:space-between;width:100%;font-size:15px">
                   <span style="color:var(--gold)">PUNCHES: <strong id="bag-count">${this.bagPunches} / ${this.bagTarget}</strong></span>
                   <span style="color:var(--cyan)">TIME: <strong id="bag-time">${this.bagTimeLeft.toFixed(1)}s</strong></span>
                 </div>
                 <div style="width:100%">
-                  <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:2px">
+                  <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:2px">
                     <span>O2 METER (Pause briefly to breathe!)</span>
                     <span id="bag-o2-label">${Math.round(this.bagO2)}%</span>
                   </div>
@@ -2531,7 +2501,7 @@ export class UIManager {
                   </div>
                 </div>
                 <img id="bag-img" src="assets/sprites/prop_heavy_bag.png" class="bag-visual" alt="Heavy Bag" />
-                <div id="bag-feedback" style="font-size:12px;color:var(--gold)">${this.bagFeedback}</div>
+                <div id="bag-feedback" style="font-size:14px;color:var(--gold)">${this.bagFeedback}</div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%">
                   <button id="btn-punch-left" class="btn-retro primary bag-punch-btn">← LEFT JAB</button>
                   <button id="btn-punch-right" class="btn-retro primary bag-punch-btn">RIGHT CROSS →</button>
@@ -2575,7 +2545,7 @@ export class UIManager {
               this.squatActive
                 ? `
               <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
-                <div style="display:flex;justify-content:space-between;width:100%;max-width:380px;font-size:12px">
+                <div style="display:flex;justify-content:space-between;width:100%;max-width:380px;font-size:14px">
                   <span style="color:var(--emerald)">HITS: <strong id="sq-hits">${this.squatHits}</strong></span>
                   <span style="color:var(--gold)">PERFECT: <strong id="sq-perf">${this.squatPerfects}</strong></span>
                   <span style="color:var(--crimson)">MISSES: <strong id="sq-miss">${this.squatMisses} / 4</strong></span>
@@ -2586,7 +2556,7 @@ export class UIManager {
                   <div class="rhythm-lane" id="rhythm-lane-2"></div>
                   <div class="rhythm-hit-line"></div>
                 </div>
-                <div id="sq-feedback" style="font-size:12px;color:var(--gold)">${this.squatFeedback}</div>
+                <div id="sq-feedback" style="font-size:14px;color:var(--gold)">${this.squatFeedback}</div>
                 <div class="rhythm-pads">
                   <button class="btn-retro rhythm-pad-btn" data-squat-lane="0" style="border-color:#ff7675"><span>A / ←</span><small>DESCEND</small></button>
                   <button class="btn-retro rhythm-pad-btn" data-squat-lane="1" style="border-color:#ffd447"><span>S / ↓</span><small>DRIVE</small></button>
@@ -3609,7 +3579,7 @@ export class UIManager {
         <div id="battle-win-card" class="jrpg-box timing-overlay" style="cursor:pointer">
           <div class="timing-title">${snap.match.name.toUpperCase()}</div>
           <div style="color:var(--cyan);font-weight:700">${snap.match.formatLabel} • ${getFinishRuleLabel(snap.match)}</div>
-          <div style="font-size:15px;color:#fff;line-height:1.35">${describeWinCondition(snap.match)}</div>
+          <div style="font-size:16px;color:#fff;line-height:1.35">${describeWinCondition(snap.match)}</div>
           <button id="btn-ring-bell" class="btn-retro primary">RING THE BELL</button>
         </div>
       `
@@ -3854,7 +3824,7 @@ export class UIManager {
                 const ok = !locked && activePlayer.sta >= m.staminaCost;
                 return `<button class="cmd-btn" data-pick-grapple="${m.id}" ${ok ? '' : 'disabled'}>
                   <span>${m.name}</span>
-                  <span class="cmd-sub">${locked ? 'INJURED!' : `${m.staminaCost} STA • ${m.submission && !snap.match.isGauntlet ? 'Can make him tap!' : 'Timed'}`}</span>
+                  <span class="cmd-sub">${locked ? 'INJURED!' : `${m.staminaCost} STA • ${this.getBattleScene()?.repeatsOf(activePlayer.uid, m) ? 'HE EXPECTS IT!' : m.submission && !snap.match.isGauntlet ? 'Can make him tap!' : 'Timed'}`}</span>
                 </button>`;
               })
               .join('')}
@@ -3928,9 +3898,9 @@ export class UIManager {
             <h2 class="modal-title" style="color:${r.victory ? 'var(--gold)' : 'var(--crimson)'}">
               ${r.victory ? (r.isDQ ? 'WIN BY DISQUALIFICATION!' : r.isGauntlet ? 'GAUNTLET WINNER!!' : r.isChampionship ? 'NEW CHAMPION!!' : 'MATCH VICTORY!') : r.isDQ ? 'DISQUALIFIED!! (CAUGHT CHEATING)' : 'DEFEATED...'}
             </h2>
-            ${r.finishText ? `<div style="font-size:15px;color:var(--cyan);font-weight:700">${r.finishText}</div>` : ''}
-            ${r.victory && r.isDQ && snap.match.titleTier ? `<div style="font-size:14px;color:var(--gold)">Titles do not change hands on a disqualification.</div>` : ''}
-            <div class="card-meta" style="font-size:15px;color:var(--text)">
+            ${r.finishText ? `<div style="font-size:16px;color:var(--cyan);font-weight:700">${r.finishText}</div>` : ''}
+            ${r.victory && r.isDQ && snap.match.titleTier ? `<div style="font-size:16px;color:var(--gold)">Titles do not change hands on a disqualification.</div>` : ''}
+            <div class="card-meta" style="font-size:16px;color:var(--text)">
               ${
                 r.victory
                   ? `Earned <strong style="color:var(--gold)">$${r.cashEarned}</strong>${pop?.championBonusCash ? ` (incl. +$${pop.championBonusCash} Champ Bonus)` : ''} & <strong style="color:var(--cyan)">+${r.xpEarned} XP</strong>!`
@@ -3948,11 +3918,11 @@ export class UIManager {
             ${
               moment
                 ? `<div class="jrpg-card active-card" style="width:100%;border-color:${moment.kind === 'celebration' ? 'var(--emerald)' : 'var(--crimson)'}">
-                    <div style="color:${moment.kind === 'celebration' ? 'var(--emerald)' : '#ff8a93'};font-weight:700;font-size:14px">
+                    <div style="color:${moment.kind === 'celebration' ? 'var(--emerald)' : '#ff8a93'};font-weight:700;font-size:16px">
                       ${moment.kind === 'celebration' ? '★ POST-MATCH CELEBRATION: ' : '☠ POST-MATCH HUMILIATION: '}${moment.title}
                     </div>
-                    <div style="font-size:12px;color:var(--text);margin-top:2px">${moment.description}</div>
-                    <div style="font-size:11px;color:var(--gold);margin-top:2px">
+                    <div style="font-size:14px;color:var(--text);margin-top:2px">${moment.description}</div>
+                    <div style="font-size:14px;color:var(--gold);margin-top:2px">
                       ${moment.moralityDelta >= 0 ? `+${moment.moralityDelta} FACE` : `+${Math.abs(moment.moralityDelta)} HEEL`} • ${moment.popDelta >= 0 ? `+${moment.popDelta}` : moment.popDelta} POP
                     </div>
                   </div>`
@@ -3962,9 +3932,9 @@ export class UIManager {
               pop
                 ? `<div class="jrpg-card active-card" style="width:100%">
                     <div style="color:var(--gold);font-weight:700">${pop.ratingLabel} (+${pop.popularityGain} POPULARITY)</div>
-                    <div style="font-size:13px;color:var(--muted)">Action Ratio: ${pop.turnToMoveRatio} moves/turn • Decisiveness: ${pop.decisivenessScore}%</div>
-                    ${pop.managerNote ? `<div style="font-size:13px;color:var(--cyan)">${pop.managerNote}</div>` : ''}
-                    ${pop.ruleBreakerPenaltyPct ? `<div style="font-size:13px;color:#ff8a93">Rule Breaker Penalty: -${pop.ruleBreakerPenaltyPct}% Match Payout</div>` : ''}
+                    <div style="font-size:15px;color:var(--muted)">Action Ratio: ${pop.turnToMoveRatio} moves/turn • Decisiveness: ${pop.decisivenessScore}%</div>
+                    ${pop.managerNote ? `<div style="font-size:15px;color:var(--cyan)">${pop.managerNote}</div>` : ''}
+                    ${pop.ruleBreakerPenaltyPct ? `<div style="font-size:15px;color:#ff8a93">Rule Breaker Penalty: -${pop.ruleBreakerPenaltyPct}% Match Payout</div>` : ''}
                     ${pop.unlockedTitleShots.length > 0 ? `<div style="color:var(--emerald);font-weight:700">UNLOCKED TITLE SHOT: ${pop.unlockedTitleShots.map((t) => t.toUpperCase()).join(', ')}!</div>` : ''}
                   </div>`
                 : ''

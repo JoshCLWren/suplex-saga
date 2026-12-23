@@ -35,6 +35,7 @@ The page loads Phaser from a CDN, so running the game needs a network connection
 | `src/ui/lookEditor.ts` | Look editor: tap a body part or RANDOMIZE |
 | `scripts/build-doll.py` | Cuts `assets/sprites/parts/` into the layers in `assets/sprites/doll/` |
 | `src/scenes/` | Phaser scenes: `BootScene`, `DojoScene` (whole overworld), `BattleScene` |
+| `src/ui/thumbstick.ts` | Touch movement stick. It sits outside `#ui-root` so HUD redraws cannot interrupt it |
 | `src/ui/UIManager.ts` | All menus, HUD and minigames, as HTML over the canvas |
 | `vendor/web-kit/` | Pillowfort's save and audio helpers |
 | `tests/` | Vitest tests for game rules |

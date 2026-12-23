@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { awardChampionship, isWrestlerBeltHolder } from '../src/systems/championships';
 import { createDefaultSave, gameState } from '../src/systems/gameState';
 import { applyPinSave, getRelationshipReadonly, getStylePairTeamMoves, getUnlockedTeamMoves } from '../src/systems/relationships';
@@ -100,7 +100,11 @@ describe('Suplex Saga â€” Persistent Wrestling World Verification (Scenarios 1â€
     for (let i = 0; i < 4; i++) {
       gameState.applyHeavyBagResult('rocco', 22, 16, false);
     }
-    const match = gameState.createRandomMatchForStable(gameState.data.rivalStables[0].id, 'tag')!;
+    // The world is random, so pick a stable that really has two men free
+    const tagStable = gameState.data.rivalStables.find(
+      (st) => st.memberIds.filter((id) => !gameState.isWrestlerJailed(id)).length >= 2
+    )!;
+    const match = gameState.createRandomMatchForStable(tagStable.id, 'tag')!;
     expect(match).not.toBeNull();
     gameState.applyMatchVictory(match, {
       totalTurns: 5,
@@ -259,7 +263,11 @@ describe('Suplex Saga â€” Persistent Wrestling World Verification (Scenarios 1â€
 
     // Troy betrays player and forms a rival stable -> Singles belt MUST follow Troy!
     const dc = gameState.createDoubleCrossMatch(holderId)!;
+    // Hold the background rival match still: Troy could fairly lose the belt in it straight away
+    const world = vi.spyOn(gameState, 'simulateOverworldRivalClash' as any).mockImplementation(() => undefined as any);
     gameState.applyMatchDefeat(dc);
+    expect(world).toHaveBeenCalled();
+    world.mockRestore();
 
     expect(gameState.data.titles.singles).toBe(false);
     expect(isWrestlerBeltHolder(gameState.data, holderId)).toBe(true);
@@ -539,8 +547,10 @@ describe('Suplex Saga â€” Persistent Wrestling World Verification (Scenarios 1â€
   });
 
   it('20. Impossible promises: revenge blocks recruiting target, protect_teammate breaks on dismiss / voids on other exit, jail_escape fulfills on bail or riot win / voids on expiry', () => {
-    const rivalStable = gameState.data.rivalStables[0];
-    const revengeTargetId = rivalStable.memberIds[0];
+    // Not one of the three this test recruits: the pact would rightly block him
+    const ownPicks = ['troy', 'kaito', 'bruno'];
+    const rivalStable = gameState.data.rivalStables.find((st) => st.memberIds.some((id) => !ownPicks.includes(id)))!;
+    const revengeTargetId = rivalStable.memberIds.find((id) => !ownPicks.includes(id))!;
 
     // 1) Revenge pact blocks recruiting target through every path without charging cash or items
     expect(gameState.recruitWrestlerWithCondition('troy', {

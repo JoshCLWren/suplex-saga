@@ -103,7 +103,7 @@
     .btn-retro {
       font-family: var(--font-ui);
       font-weight: 700;
-      font-size: 14px;
+      font-size: 16px;
       letter-spacing: 0.45px;
       color: var(--text);
       background: linear-gradient(180deg, #2b4899 0%, #162557 100%);
@@ -162,7 +162,7 @@
     .hud-btn-sm {
       min-height: 44px;
       padding: 6px 12px;
-      font-size: 13px;
+      font-size: 15px;
     }
 
     /* Title Screen */
@@ -220,7 +220,7 @@
     }
 
     .title-hint {
-      font-size: 13px;
+      font-size: 15px;
       color: var(--muted);
       margin-top: 2px;
     }
@@ -248,7 +248,7 @@
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      font-size: 14px;
+      font-size: 16px;
       flex-wrap: wrap;
       min-height: 44px;
       max-width: 100%;
@@ -263,13 +263,13 @@
 
     .hud-stat-label {
       color: var(--muted);
-      font-size: 11px;
+      font-size: 13px;
       font-weight: 700;
     }
 
     .hud-name { color: var(--gold); font-weight: 700; }
-    .style-hint { font-size: 12px; font-weight: 700; }
-    .cmd-note { color: #a9bce8; font-size: 13px; text-align: center; margin-top: 8px; }
+    .style-hint { font-size: 14px; font-weight: 700; }
+    .cmd-note { color: #a9bce8; font-size: 15px; text-align: center; margin-top: 8px; }
 
     .hud-gold {
       color: var(--gold);
@@ -301,7 +301,7 @@
     .room-pill {
       font-family: var(--font-ui);
       font-weight: 700;
-      font-size: 13px;
+      font-size: 15px;
       letter-spacing: 0.4px;
       padding: 6px 12px;
       min-height: 38px;
@@ -338,7 +338,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
       padding: 4px 10px;
-      font-size: 12px;
+      font-size: 14px;
       color: #d4e4ff;
       background: rgba(10, 17, 44, 0.82);
       border: 1px solid rgba(106, 139, 224, 0.55);
@@ -387,71 +387,64 @@
       pointer-events: none;
     }
 
-    .v-dpad {
-      position: relative;
-      width: 138px;
-      height: 138px;
-      pointer-events: auto;
+    .stick-slot { width: 150px; height: 150px; flex-shrink: 0; }
+    /* Bigger than it looks: anywhere in the lower left starts the stick under the thumb */
+    #thumb-zone {
+      position: fixed;
+      left: 0;
+      bottom: 0;
+      width: 50vw;
+      height: 172px;
+      z-index: 11;
       touch-action: none;
-      flex-shrink: 0;
+      user-select: none;
+      -webkit-user-select: none;
     }
-
-    .dpad-btn {
+    #thumb-zone[hidden] { display: none; }
+    .thumb-base {
       position: absolute;
-      width: 46px;
-      height: 46px;
-      border-radius: 10px;
-      border: 2px solid rgba(215, 226, 255, 0.72);
-      background: rgba(15, 28, 72, 0.76);
-      color: #f5f7ff;
-      font-family: var(--font-ui);
-      font-weight: 700;
-      font-size: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      touch-action: none;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
-    }
-    .dpad-btn.pressed, .dpad-btn:active {
-      background: rgba(255, 212, 71, 0.85);
-      color: #161002;
-      border-color: #fff6cc;
-    }
-    .dpad-up { top: 0; left: 46px; }
-    .dpad-down { bottom: 0; left: 46px; }
-    .dpad-left { top: 46px; left: 0; }
-    .dpad-right { top: 46px; right: 0; }
-    .dpad-center {
-      position: absolute;
-      top: 48px;
-      left: 48px;
-      width: 42px;
-      height: 42px;
+      left: 84px;
+      top: 88px;
+      width: 124px;
+      height: 124px;
+      transform: translate(-50%, -50%);
       border-radius: 50%;
-      background: rgba(12, 20, 52, 0.55);
-      border: 1.5px solid rgba(157, 180, 235, 0.35);
+      border: 2px solid rgba(215, 226, 255, 0.55);
+      background: rgba(15, 28, 72, 0.5);
       pointer-events: none;
     }
+    .thumb-base.held { border-color: var(--gold); }
+    .thumb-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 58px;
+      height: 58px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 2px solid #f5f7ff;
+      background: rgba(94, 127, 212, 0.9);
+    }
+    .thumb-base.held .thumb-knob { background: var(--gold); }
 
     .touch-action-pad {
       display: grid;
-      grid-template-columns: repeat(2, 64px);
+      grid-template-columns: repeat(2, 76px);
       gap: 8px;
       pointer-events: auto;
       flex-shrink: 0;
     }
 
     .touch-act-btn {
-      width: 64px;
-      height: 52px;
+      width: 76px;
+      height: 56px;
       border-radius: 10px;
       border: 2px solid #9db4eb;
       background: rgba(18, 33, 84, 0.86);
       color: #f5f7ff;
       font-family: var(--font-ui);
       font-weight: 700;
-      font-size: 12px;
+      font-size: 14px;
       line-height: 1.1;
       display: flex;
       flex-direction: column;
@@ -544,7 +537,7 @@
     .hub-tab {
       font-family: var(--font-ui);
       font-weight: 700;
-      font-size: 13px;
+      font-size: 15px;
       padding: 8px 12px;
       min-height: 44px;
       border-radius: 6px;
@@ -609,13 +602,13 @@
 
     .card-title {
       font-weight: 700;
-      font-size: 15px;
+      font-size: 16px;
       color: var(--gold);
       overflow-wrap: break-word;
     }
 
     .card-meta {
-      font-size: 13px;
+      font-size: 15px;
       color: var(--muted);
       line-height: 1.4;
       overflow-wrap: break-word;
@@ -625,7 +618,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 13px;
+      font-size: 15px;
       gap: 8px;
       flex-wrap: wrap;
     }
@@ -642,7 +635,7 @@
       width: 100%;
       min-width: 460px;
       border-collapse: collapse;
-      font-size: 13px;
+      font-size: 15px;
     }
     .rank-table th, .rank-table td {
       padding: 8px;
@@ -699,14 +692,14 @@
       display: flex;
       justify-content: space-between;
       gap: 6px;
-      font-size: 13px;
+      font-size: 15px;
       font-weight: 700;
       line-height: 17px;
       color: #d6e6ff;
       white-space: nowrap;
       overflow: hidden;
     }
-    .fighter-name b { color: var(--gold); font-size: 11px; }
+    .fighter-name b { color: var(--gold); font-size: 13px; }
     .rivals .fighter-name { flex-direction: row-reverse; color: #ff9f9f; }
 
     .bar-track.fighter-hp { width: 100%; height: 10px; border-width: 1px; }
@@ -718,13 +711,13 @@
       flex-direction: column;
       align-items: center;
       gap: 2px;
-      font-size: 12px;
+      font-size: 14px;
       font-weight: 700;
       line-height: 15px;
       text-align: center;
       text-shadow: 0 1px 3px #000, 0 0 6px #000;
     }
-    .battle-info small { font-size: 10px; line-height: 11px; color: var(--muted); }
+    .battle-info small { font-size: 13px; line-height: 11px; color: var(--muted); }
     .battle-info .bar-track { width: 72px; height: 7px; border-width: 1px; }
     .battle-info .btn-retro {
       position: absolute;
@@ -794,11 +787,11 @@
       gap: 6px;
       min-height: 24px;
       flex: none;
-      font-size: 14px;
+      font-size: 16px;
       font-weight: 700;
       color: var(--gold);
     }
-    .cmd-back { min-height: 30px; padding: 2px 14px; font-size: 13px; }
+    .cmd-back { min-height: 30px; padding: 2px 14px; font-size: 15px; }
 
     .timing-panel {
       flex: 1;
@@ -824,7 +817,7 @@
     .cmd-btn {
       font-family: var(--font-ui);
       font-weight: 700;
-      font-size: 13px;
+      font-size: 15px;
       text-align: left;
       padding: 6px 8px;
       min-height: 40px;
@@ -858,7 +851,7 @@
     }
 
     .cmd-sub {
-      font-size: 11px;
+      font-size: 13px;
       color: var(--muted);
       font-weight: 400;
       line-height: 1.2;
@@ -891,7 +884,7 @@
       border: 1.5px solid var(--emerald);
       border-radius: 5px;
       padding: 10px;
-      font-size: 13px;
+      font-size: 15px;
       color: #d7ffe6;
       line-height: 1.4;
     }
@@ -901,7 +894,7 @@
       border: 1.5px solid var(--crimson);
       border-radius: 5px;
       padding: 10px;
-      font-size: 13px;
+      font-size: 15px;
       color: #ffd4d8;
       line-height: 1.4;
     }
@@ -909,7 +902,7 @@
     .inspect-pill {
       font-family: var(--font-ui);
       font-weight: 700;
-      font-size: 12px;
+      font-size: 14px;
       padding: 6px 10px;
       min-height: 36px;
       border-radius: 5px;
@@ -933,7 +926,7 @@
       padding: 2px 7px;
       border-radius: 4px;
       font-weight: 700;
-      font-size: 12px;
+      font-size: 14px;
       white-space: nowrap;
     }
 
@@ -941,7 +934,7 @@
       padding: 3px 8px;
       border-radius: 4px;
       font-weight: 700;
-      font-size: 12px;
+      font-size: 14px;
       letter-spacing: 0.4px;
       white-space: nowrap;
     }
@@ -985,7 +978,7 @@
     .timing-title {
       font-family: var(--font-ui);
       font-weight: 700;
-      font-size: 15px;
+      font-size: 16px;
       color: var(--gold);
     }
 
@@ -1182,7 +1175,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 4px 12px;
-      font-size: 13px;
+      font-size: 15px;
       color: #e4eeff;
     }
 
@@ -1199,7 +1192,7 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 6px;
-      font-size: 12px;
+      font-size: 14px;
       color: var(--muted);
     }
 
@@ -1257,7 +1250,7 @@
 
     .draft-focus-tag {
       display: none;
-      font-size: 10px;
+      font-size: 13px;
       font-weight: 700;
       color: #1c1002;
       background: var(--gold);
@@ -1283,7 +1276,7 @@
     .filter-pill {
       font-family: var(--font-ui);
       font-weight: 700;
-      font-size: 13px;
+      font-size: 15px;
       padding: 6px 12px;
       min-height: 38px;
       border-radius: 5px;
@@ -1327,7 +1320,7 @@
 
     .bag-punch-btn {
       min-height: 58px;
-      font-size: 15px;
+      font-size: 16px;
       touch-action: manipulation;
     }
 
@@ -1403,7 +1396,7 @@
       border-radius: 4px;
       background: #991c25;
       color: #fff;
-      font-size: 11px;
+      font-size: 13px;
       font-weight: 700;
       white-space: nowrap;
     }
@@ -1414,7 +1407,7 @@
       border-radius: 4px;
       background: #1b7a43;
       color: #fff;
-      font-size: 11px;
+      font-size: 13px;
       font-weight: 700;
       white-space: nowrap;
     }
@@ -1427,7 +1420,7 @@
       .hud-extra { display: none; }
       .hud-pill {
         padding: 5px 10px;
-        font-size: 13px;
+        font-size: 15px;
         gap: 6px 10px;
         flex: 1 1 auto;
       }
@@ -1473,7 +1466,7 @@
       .hud-pill { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; overflow: hidden; justify-content: space-around; gap: 6px; padding: 5px 8px; }
       .hud-pill .hud-name, .hud-pill .hud-stat-label:not(.pop-label) { display: none; }
       .hud-actions { flex-wrap: nowrap; gap: 4px; }
-      .hud-actions > .btn-retro { padding: 6px 8px; font-size: 12px; }
+      .hud-actions > .btn-retro { padding: 6px 8px; font-size: 14px; }
       .room-pill { padding: 6px 9px; }
     }
 
@@ -1481,46 +1474,42 @@
       #ui-root {
         padding: 4px 8px;
       }
-      .ow-top-stack { gap: 3px; }
+      /* One line: cash, rooms, buttons; the goal sits under it */
+      .ow-top-stack { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+      .hud-top-bar { display: contents; }
+      .hud-pill { order: 1; flex: 0 0 auto; }
+      .hud-pill .hud-name, .hud-pill .hud-stat-label:not(.pop-label) { display: none; }
+      .room-nav-bar { order: 2; flex: 1 1 0; min-width: 0; }
+      .hud-actions { order: 3; flex-wrap: nowrap; }
+      .news-ticker { order: 4; }
       .hud-extra { display: none; }
       .news-ticker { padding: 1px 8px; }
       .hud-pill {
         min-height: 36px;
         padding: 4px 8px;
-        font-size: 12px;
+        font-size: 14px;
       }
       .hud-btn-sm {
         min-height: 36px;
         padding: 4px 10px;
-        font-size: 12px;
+        font-size: 14px;
       }
       .room-pill {
         min-height: 32px;
         padding: 4px 9px;
-        font-size: 12px;
+        font-size: 14px;
       }
-      .v-dpad {
-        width: 120px;
-        height: 120px;
-      }
-      .dpad-btn {
-        width: 40px;
-        height: 40px;
-        font-size: 16px;
-      }
-      .dpad-up { left: 40px; }
-      .dpad-down { left: 40px; }
-      .dpad-left { top: 40px; }
-      .dpad-right { top: 40px; }
-      .dpad-center { top: 42px; left: 42px; width: 36px; height: 36px; }
+      .stick-slot { width: 150px; height: 130px; }
+      #thumb-zone { width: 42vw; height: 200px; }
+      .thumb-base { top: 128px; }
       .touch-action-pad {
-        grid-template-columns: repeat(2, 58px);
+        grid-template-columns: repeat(2, 72px);
         gap: 6px;
       }
       .touch-act-btn {
-        width: 58px;
-        height: 44px;
-        font-size: 11px;
+        width: 72px;
+        height: 46px;
+        font-size: 13px;
       }
       .cmd-panel {
         height: 134px;
@@ -1529,7 +1518,7 @@
       }
       .cmd-head {
         min-height: 18px;
-        font-size: 12px;
+        font-size: 14px;
       }
       .cmd-back { min-height: 24px; }
       .cmd-grid { grid-auto-rows: minmax(44px, auto); }
@@ -1544,8 +1533,8 @@
         padding: 0 5px;
         border-width: 1px;
       }
-      .fighter-name { grid-row: 1 / 3; font-size: 11px; line-height: 16px; gap: 3px; }
-      .fighter-name b { font-size: 9px; }
+      .fighter-name { grid-row: 1 / 3; font-size: 13px; line-height: 16px; gap: 3px; }
+      .fighter-name b { font-size: 13px; }
       .bar-track.fighter-hp { height: 7px; align-self: end; }
       .bar-track.fighter-sta { height: 4px; margin-top: 1px; align-self: start; }
       .rivals .fighter { grid-template-columns: minmax(0, 1fr) 74px; }
@@ -1557,7 +1546,7 @@
       .cmd-btn {
         min-height: 38px;
         padding: 5px 8px;
-        font-size: 12px;
+        font-size: 14px;
       }
       .battle-log { font-size: 16px; }
       .title-card {

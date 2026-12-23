@@ -15,7 +15,7 @@ A single-player, 16-bit pro-wrestling JRPG for the browser. Draft one of 64 wres
 
 | Action | Keyboard | Touch |
 | --- | --- | --- |
-| Move | WASD or arrow keys | On-screen D-pad, or tap the floor |
+| Move | WASD or arrow keys | Thumbstick (touch anywhere in the lower left), or tap the floor |
 | Interact or confirm | Z, Enter or Space | Tap |
 | Back or close menu | X or Esc | Tap the menu's close button |
 | Punch, kick, weapon (city) | J, K, L | On-screen buttons |
