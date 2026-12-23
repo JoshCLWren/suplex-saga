@@ -84,6 +84,10 @@ const MAP_MAN_HEIGHT = 112;
 /** How close you must be to read a man's name, unless you are pointing at him. */
 const NAME_TAG_RANGE = 115;
 
+/** How close to a door counts as going through it, and how far outside one you come out. */
+const DOORWAY = 34;
+const DOORSTEP = 56;
+
 /** Screen edges the menus leave free for the map. */
 export interface OverworldUiLayout {
   top: number;
@@ -128,6 +132,7 @@ export class DojoScene extends Phaser.Scene {
   /** A dim copy of the room filling whatever the map and the menus leave bare. */
   private surround?: Phaser.GameObjects.Image;
   private highlightRing!: Phaser.GameObjects.Arc;
+  private playerName!: Phaser.GameObjects.Text;
   private nearestTarget: DojoInteractable | null = null;
   private moveTarget: { x: number; y: number } | null = null;
   private targetWrestlerId: string | null = null;
@@ -221,6 +226,17 @@ export class DojoScene extends Phaser.Scene {
       .setScale(this.playerBaseScale)
       .setDepth(startY);
     this.refreshPlayerSprite();
+    this.playerName = this.add
+      .text(startX, startY + 4, leadTpl.name.toUpperCase(), {
+        fontFamily: 'ChakraPetch, sans-serif',
+        fontSize: '14px',
+        fontStyle: 'bold',
+        color: '#ffd447',
+        stroke: '#090b16',
+        strokeThickness: 4,
+      })
+      .setOrigin(0.5, 0)
+      .setDepth(906);
 
     // Build current overworld room
     this.buildRoom(this.currentRoom, false);
@@ -340,9 +356,10 @@ export class DojoScene extends Phaser.Scene {
     this.moveTarget = null;
     this.targetWrestlerId = null;
     this.encounterCooldown = 4.0;
+    const from = this.currentRoom;
     this.currentRoom = room;
     gameState.setCurrentRoom(room);
-    this.buildRoom(room, true);
+    this.buildRoom(room, true, from);
     this.game.events.emit('room-changed', room);
   }
 
@@ -391,7 +408,7 @@ export class DojoScene extends Phaser.Scene {
     }
   }
 
-  private buildRoom(room: OverworldRoomId, repositionPlayer: boolean): void {
+  private buildRoom(room: OverworldRoomId, repositionPlayer: boolean, from?: OverworldRoomId): void {
     this.clearRoomVisuals();
     this.encounterCooldown = 1.4;
 
@@ -417,8 +434,10 @@ export class DojoScene extends Phaser.Scene {
 
     if (repositionPlayer && this.player) {
       const trappedInCell = room === 'jail' && gameState.data.inJail;
-      const px = trappedInCell ? 515 : 480;
-      const py = trappedInCell ? CELL_STAND_Y : room === 'jail' ? 460 : 520;
+      // Out on the street you stand in front of the building you just left
+      const door = room === 'streets' ? this.interactables.find((i) => i.id === `door_${from}`) : undefined;
+      const px = trappedInCell ? 515 : door?.x ?? 480;
+      const py = trappedInCell ? CELL_STAND_Y : door ? door.y + DOORSTEP : room === 'jail' ? 460 : 520;
       this.player.setPosition(px, py).setDepth(py);
       this.playerShadow.setPosition(px, py - 4).setDepth(py - 1);
       gameState.data.playerPos = { x: px, y: py };
@@ -2072,8 +2091,15 @@ export class DojoScene extends Phaser.Scene {
     }
 
     this.setTalkTarget(best ? null : this.findTalkTarget());
+    this.playerName.setPosition(this.player.x, this.player.y + 4);
 
-    if (best) {
+    // Walking into a doorway takes you through it
+    if (best?.kind === 'door' && bestDist <= DOORWAY && (vx !== 0 || vy !== 0)) {
+      this.triggerInteract(best);
+      return;
+    }
+
+    if (best && best.kind !== 'door' && best.id !== 'cell_bars') {
       this.highlightRing.setPosition(best.x, best.y + 8).setVisible(true);
     } else {
       this.highlightRing.setVisible(false);
