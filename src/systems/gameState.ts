@@ -3149,7 +3149,7 @@ class GameStateManager {
     }
     if (this.data.jailedRosterIds.length > 0) {
       const locked = this.data.jailedRosterIds;
-      const first = (WRESTLER_TEMPLATES[locked[0]]?.name ?? 'Stablemate').split(' ')[0];
+      const first = (WRESTLER_TEMPLATES[locked[0]]?.name ?? 'Stablemate');
       return `Get ${locked.length > 1 ? `${locked.length} stablemates` : first} out of JAIL`;
     }
     // Highlight urgent Revenge Pacts first so the player never forgets!

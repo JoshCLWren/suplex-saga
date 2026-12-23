@@ -1231,16 +1231,19 @@
       border-radius: 7px;
     }
 
-    .bag-visual {
-      width: 88px;
-      height: 88px;
-      object-fit: contain;
-      image-rendering: pixelated;
-      transition: transform 0.06s ease;
+    #bag-canvas { width: min(100%, 560px, 74dvh); height: auto; aspect-ratio: 8 / 5; border-radius: 6px; background: #141b35; }
+    .bag-stats { width: 100%; display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--gold); }
+    .bag-stats .bar-track { flex: 1; height: 14px; }
+    .bag-buttons { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .bag-punch-btn { opacity: 0.45; }
+    .bag-punch-btn.called { opacity: 1; }
+    @media (max-height: 460px) and (orientation: landscape) {
+      .bag-arena { position: relative; padding: 8px; gap: 6px; }
+      #bag-canvas { width: min(56%, 80dvh); }
+      .bag-buttons { position: absolute; inset: 38px 8px 8px; width: auto; grid-template-columns: 20% 20%; justify-content: space-between; pointer-events: none; }
+      .bag-buttons button { pointer-events: auto; height: 100%; }
     }
-
-    .bag-visual.hit-left { transform: rotate(-16deg) translateX(-10px); }
-    .bag-visual.hit-right { transform: rotate(16deg) translateX(10px); }
+    .bag-punch-btn.now { background: var(--gold); color: #10172f; }
 
     .bag-punch-btn {
       min-height: 58px;

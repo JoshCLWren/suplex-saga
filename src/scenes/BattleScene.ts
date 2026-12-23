@@ -1527,10 +1527,10 @@ export class BattleScene extends Phaser.Scene {
       }
       const team = this.getBestUnlockedTeamMoveForUnit(u);
       if (team) {
-        add('team', team.move.name, `${price(team.move.staminaCost, TEAM_MOMENTUM)} with ${team.partnerName.split(' ')[0]}`, upTop ?? this.needs(u, team.move.staminaCost, TEAM_MOMENTUM), 'team');
+        add('team', team.move.name, `${price(team.move.staminaCost, TEAM_MOMENTUM)} with ${team.partnerName}`, upTop ?? this.needs(u, team.move.staminaCost, TEAM_MOMENTUM), 'team');
       }
       for (const p of this.partnersOf(u)) {
-        add(`double:${p.uid}`, `Double team with ${p.name.split(' ')[0]}`, price(DOUBLE_TEAM_STAMINA), upTop ?? this.needs(u, DOUBLE_TEAM_STAMINA), 'team');
+        add(`double:${p.uid}`, `Double team with ${p.name}`, price(DOUBLE_TEAM_STAMINA), upTop ?? this.needs(u, DOUBLE_TEAM_STAMINA), 'team');
       }
       if (this.match.isSteelCage) {
         for (const kind of ['cage_slam', 'cage_dive'] as const) {
@@ -2509,7 +2509,7 @@ export class BattleScene extends Phaser.Scene {
       target.maxHp
     );
 
-    const moveLabel = `${attacker.name.split(' ')[0]} & ${partner.name.split(' ')[0]} DOUBLE TEAM SLAM`;
+    const moveLabel = `${attacker.name} & ${partner.name} DOUBLE TEAM SLAM`;
     this.logText = `${moveLabel}!! ${dmg} DMG!`;
     this.emitSnapshot();
 

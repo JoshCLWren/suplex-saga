@@ -34,6 +34,8 @@ import {
   renderSpotterSelectorHtml,
   renderWrestlerInspectorHtml,
 } from './wrestlerInspector';
+import { BAG_CANVAS, HeavyBagGame, type BagResult } from './heavyBag';
+import { bagTarget } from '../systems/heavyBag';
 import type {
   InfightingEvent,
   InventoryState,
@@ -44,6 +46,7 @@ import type {
   RivalStable,
   RovingAltercation,
   TitleTier,
+  WrestlerAppearance,
   WrestlerTemplate,
 } from '../types';
 
@@ -130,17 +133,7 @@ export class UIManager {
   private trainResultText = '';
   private trainResultBad = false;
 
-  // Heavy Bag Minigame state (Alternating L/R punch + O2 + timer)
-  private bagActive = false;
-  private bagRaf = 0;
-  private bagPunches = 0;
-  private bagTarget = 16;
-  private bagTimeLeft = 12;
-  private bagMaxTime = 12;
-  private bagO2 = 100;
-  private bagLastHand: 'left' | 'right' | null = null;
-  private bagFeedback = 'Press A/LEFT and D/RIGHT alternately!';
-  private bagO2Drain = 7.5;
+  private bag: HeavyBagGame | null = null;
 
   // Squat Rack Rhythm Minigame state (3-lane falling notes + neck injury risk)
   private squatActive = false;
@@ -263,13 +256,13 @@ export class UIManager {
       if (gameState.screen === 'title') return;
 
       // Heavy Bag L/R Punch input
-      if (this.bagActive) {
+      if (this.bag) {
         if (e.code === 'KeyA' || e.code === 'ArrowLeft') {
           e.preventDefault();
-          this.handleBagPunch('left');
+          this.bag?.punch('left');
         } else if (e.code === 'KeyD' || e.code === 'ArrowRight') {
           e.preventDefault();
-          this.handleBagPunch('right');
+          this.bag?.punch('right');
         }
         return;
       }
@@ -488,12 +481,13 @@ export class UIManager {
     this.game.scene.start('BattleScene', { match });
   }
 
+  private lookOf(id: string): WrestlerAppearance {
+    return (WRESTLER_TEMPLATES[id] ?? ALL_WRESTLER_LIST[0]).appearance;
+  }
+
   private stopAllMinigames(): void {
-    this.bagActive = false;
-    if (this.bagRaf) {
-      cancelAnimationFrame(this.bagRaf);
-      this.bagRaf = 0;
-    }
+    this.bag?.stop();
+    this.bag = null;
     this.squatActive = false;
     if (this.squatRaf) {
       cancelAnimationFrame(this.squatRaf);
@@ -594,7 +588,7 @@ export class UIManager {
       : '';
 
     const wpnShortLabel = equippedWpn
-      ? `${equippedWpn.def.name.split(' ')[0].toUpperCase()} (${equippedWpn.owned.durability})`
+      ? `${equippedWpn.def.name.toUpperCase()} (${equippedWpn.owned.durability})`
       : 'WPN / GRAB';
 
     let bottomControlsHtml = '';
@@ -616,7 +610,7 @@ export class UIManager {
                   : this.proximityTarget
                   ? `<button id="btn-touch-interact" class="touch-act-btn act-gold span-2">OPEN ${this.proximityTarget.label}</button>`
                   : this.talkTarget
-                  ? `<button id="btn-ow-talk" class="touch-act-btn act-gold span-2">TALK: ${this.talkTarget.name.split(' ')[0].toUpperCase()}</button>`
+                  ? `<button id="btn-ow-talk" class="touch-act-btn act-gold span-2">TALK: ${this.talkTarget.name.toUpperCase()}</button>`
                   : ''
               }
               <button id="btn-ow-punch" class="touch-act-btn">PUNCH</button>
@@ -647,7 +641,7 @@ export class UIManager {
                 }
                 ${
                   this.talkTarget && !this.proximityTarget
-                    ? `<button id="btn-ow-talk" class="btn-retro gold hud-btn-sm">TALK TO ${this.talkTarget.name.split(' ')[0].toUpperCase()} [Z]</button>`
+                    ? `<button id="btn-ow-talk" class="btn-retro gold hud-btn-sm">TALK TO ${this.talkTarget.name.toUpperCase()} [Z]</button>`
                     : ''
                 }
                 <button id="btn-ow-punch" class="btn-retro hud-btn-sm">PUNCH [J]</button>
@@ -1609,8 +1603,8 @@ export class UIManager {
                Click the Expel button again to confirm.
              </div>`
           : '';
-      const firstA = nameA.split(' ')[0];
-      const firstB = nameB.split(' ')[0];
+      const firstA = nameA;
+      const firstB = nameB;
       return talkHtml({
         who: WRESTLER_TEMPLATES[inf.fighterAId] ?? ALL_WRESTLER_LIST[1],
         and: WRESTLER_TEMPLATES[inf.fighterBId],
@@ -1697,7 +1691,7 @@ export class UIManager {
       const rosterFull = gameState.data.rosterIds.length >= maxRoster;
 
       const cash = gameState.data.cash;
-      const first = tpl.name.split(' ')[0];
+      const first = tpl.name;
       const bye = (label: string) => `<button id="btn-enc-walk" class="btn-retro">${label}</button>`;
       const fightInstead = `<button id="btn-enc-fight" class="btn-retro primary">Fight him instead</button>`;
       let says = "You're in my way. Let's settle this in the ring!";
@@ -1783,64 +1777,42 @@ export class UIManager {
       .map((m) => {
         const tpl = WRESTLER_TEMPLATES[m.id] ?? ALL_WRESTLER_LIST[0];
         const sel = this.trainWrestlerId === m.id ? 'selected' : '';
-        return `<button class="btn-retro hud-btn-sm ${sel}" data-train-pick="${m.id}" ${this.bagActive || this.squatActive ? 'disabled' : ''}>${tpl.name.split(' ')[0]} (LV ${m.level})${m.neckInjury ? ' ⚠' : ''}</button>`;
+        return `<button class="btn-retro hud-btn-sm ${sel}" data-train-pick="${m.id}" ${this.bag || this.squatActive ? 'disabled' : ''}>${tpl.name} (LV ${m.level})${m.neckInjury ? ' ⚠' : ''}</button>`;
       })
       .join('');
 
     if (station === 'heavy_bag') {
-      const spot = gameState.getSpotterBonus(w.id, 'heavy_bag');
-      const targetPunches = 12 + w.level * 4;
-      const spotterLine =
-        spot.spotters.length > 0
-          ? spot.spotters.map((s) => `${s.name.split(' ')[0]} (+${s.score})`).join(', ')
-          : 'None yet — recruit stablemates to spot you!';
-
+      const result = this.trainResultText
+        ? `<div class="jrpg-card active-card" style="color:${this.trainResultBad ? 'var(--crimson)' : 'var(--emerald)'};text-align:center;font-weight:700">${this.trainResultText}</div>`
+        : '';
+      const body = this.bag
+        ? `
+          <div class="bag-arena">
+            <div class="bag-stats">
+              <span>PUNCHES <strong id="bag-count"></strong></span>
+              <span>BREATH</span>
+              <div class="bar-track"><div id="bag-o2-bar" class="bar-fill o2-bar-fill"></div></div>
+            </div>
+            <canvas id="bag-canvas" width="${BAG_CANVAS.w * 2}" height="${BAG_CANVAS.h * 2}"></canvas>
+            <div class="bag-buttons">
+              <button id="btn-punch-left" class="btn-retro primary bag-punch-btn">LEFT</button>
+              <button id="btn-punch-right" class="btn-retro primary bag-punch-btn">RIGHT</button>
+            </div>
+          </div>`
+        : `
+          ${result}
+          <div class="card-meta">Punch with the hand that lights up, just as the bag swings back. Miss and you lose breath.</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">${rosterOpts}</div>
+          ${renderSpotterSelectorHtml(w.id, 'heavy_bag')}
+          <button id="btn-bag-start" class="btn-retro primary">START: ${bagTarget(w.level)} PUNCHES</button>`;
       return `
         <div class="modal-backdrop">
           <div class="jrpg-box modal-panel">
             <div class="modal-header">
-              <h2 class="modal-title">HEAVY BAG — ALTERNATING L/R PUNCH + O2</h2>
+              <h2 class="modal-title">HEAVY BAG</h2>
               <button id="btn-close-modal" class="btn-retro hud-btn-sm">CLOSE</button>
             </div>
-            <div class="card-meta">
-              Alternate <strong>A / ← (LEFT)</strong> and <strong>D / → (RIGHT)</strong> to hit <strong>${targetPunches} punches</strong> before time runs out! Pause briefly to recover <strong>O2</strong> — if O2 hits 0%, you gas out!
-            </div>
-            ${renderSpotterSelectorHtml(w.id, 'heavy_bag')}
-            <div style="display:flex;gap:8px;flex-wrap:wrap">${rosterOpts}</div>
-
-            ${
-              this.bagActive
-                ? `
-              <div class="bag-arena">
-                <div style="display:flex;justify-content:space-between;width:100%;font-size:15px">
-                  <span style="color:var(--gold)">PUNCHES: <strong id="bag-count">${this.bagPunches} / ${this.bagTarget}</strong></span>
-                  <span style="color:var(--cyan)">TIME: <strong id="bag-time">${this.bagTimeLeft.toFixed(1)}s</strong></span>
-                </div>
-                <div style="width:100%">
-                  <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:2px">
-                    <span>O2 METER (Pause briefly to breathe!)</span>
-                    <span id="bag-o2-label">${Math.round(this.bagO2)}%</span>
-                  </div>
-                  <div class="bar-track" style="width:100%;height:14px">
-                    <div id="bag-o2-bar" class="bar-fill o2-bar-fill" style="width:${this.bagO2}%"></div>
-                  </div>
-                </div>
-                <img id="bag-img" src="assets/sprites/prop_heavy_bag.png" class="bag-visual" alt="Heavy Bag" />
-                <div id="bag-feedback" style="font-size:14px;color:var(--gold)">${this.bagFeedback}</div>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%">
-                  <button id="btn-punch-left" class="btn-retro primary bag-punch-btn">← LEFT JAB</button>
-                  <button id="btn-punch-right" class="btn-retro primary bag-punch-btn">RIGHT CROSS →</button>
-                </div>
-              </div>
-            `
-                : `<button id="btn-bag-start" class="btn-retro primary">START HEAVY BAG SET (TARGET: ${targetPunches})</button>`
-            }
-
-            ${
-              this.trainResultText
-                ? `<div class="jrpg-card active-card" style="color:${this.trainResultBad ? 'var(--crimson)' : 'var(--emerald)'};text-align:center;font-weight:700">${this.trainResultText}</div>`
-                : ''
-            }
+            ${body}
           </div>
         </div>
       `;
@@ -1850,7 +1822,7 @@ export class UIManager {
       const spot = gameState.getSpotterBonus(w.id, 'squat_rack');
       const spotterLine =
         spot.spotters.length > 0
-          ? spot.spotters.map((s) => `${s.name.split(' ')[0]} (+${s.score})`).join(', ')
+          ? spot.spotters.map((s) => `${s.name} (+${s.score})`).join(', ')
           : 'None yet — recruit stablemates to spot you!';
 
       return `
@@ -1860,11 +1832,15 @@ export class UIManager {
               <h2 class="modal-title">SQUAT RACK — RHYTHM REP LIFTING</h2>
               <button id="btn-close-modal" class="btn-retro hud-btn-sm">CLOSE</button>
             </div>
-            <div class="card-meta">
+            ${
+              this.squatActive
+                ? ''
+                : `<div class="card-meta">
               Time each phase of every squat rep as notes cross the GOLD hit line! Miss 4+ notes and you <strong>DROP THE BAR ON YOUR NECK</strong> (carries injury penalty into matches until cleared with a Physio Kit!).
             </div>
             ${renderSpotterSelectorHtml(w.id, 'squat_rack')}
-            <div style="display:flex;gap:8px;flex-wrap:wrap">${rosterOpts}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">${rosterOpts}</div>`
+            }
 
             ${
               this.squatActive
@@ -2165,11 +2141,11 @@ export class UIManager {
     });
     document.getElementById('btn-punch-left')?.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      this.handleBagPunch('left');
+      this.bag?.punch('left');
     });
     document.getElementById('btn-punch-right')?.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      this.handleBagPunch('right');
+      this.bag?.punch('right');
     });
 
     // Squat Rack start & lane pads (pointerdown for zero-latency mobile rhythm timing)
@@ -2582,104 +2558,28 @@ export class UIManager {
     });
   }
 
-  // --- Heavy Bag Logic (Alternating L/R + O2 + Scaling Target) ---
-
   private startHeavyBagMinigame(): void {
     const w = gameState.getWrestler(this.trainWrestlerId) ?? gameState.getLeadWrestler();
     const spot = gameState.getSpotterBonus(w.id, 'heavy_bag');
-    this.bagActive = true;
-    this.bagPunches = 0;
-    this.bagTarget = 12 + w.level * 4;
-    this.bagMaxTime = 12 + spot.extraTimeSec;
-    this.bagTimeLeft = this.bagMaxTime;
-    this.bagO2 = 100;
-    this.bagO2Drain = 8.2 * spot.o2DrainMult;
-    this.bagLastHand = null;
-    this.bagFeedback = 'ALTERNATE LEFT (A/←) & RIGHT (D/→)!';
+    this.trainWrestlerId = w.id;
     this.trainResultText = '';
-    this.renderOverworldHUD();
-
-    let last = performance.now();
-    const tick = (now: number) => {
-      if (!this.bagActive) return;
-      const dt = Math.min(now - last, 50) / 1000;
-      last = now;
-
-      this.bagTimeLeft = Math.max(0, this.bagTimeLeft - dt);
-      // Recover O2 steadily while breathing between bursts
-      this.bagO2 = Math.min(100, this.bagO2 + 24 * dt);
-
-      const timeEl = document.getElementById('bag-time');
-      if (timeEl) timeEl.textContent = `${this.bagTimeLeft.toFixed(1)}s`;
-      const o2Bar = document.getElementById('bag-o2-bar');
-      const o2Lbl = document.getElementById('bag-o2-label');
-      if (o2Bar) {
-        o2Bar.style.width = `${Math.round(this.bagO2)}%`;
-        o2Bar.classList.toggle('danger', this.bagO2 < 28);
-      }
-      if (o2Lbl) o2Lbl.textContent = `${Math.round(this.bagO2)}%`;
-
-      if (this.bagTimeLeft <= 0) {
-        this.finishHeavyBagMinigame(false);
-        return;
-      }
-      this.bagRaf = requestAnimationFrame(tick);
-    };
-    this.bagRaf = requestAnimationFrame(tick);
-  }
-
-  private handleBagPunch(hand: 'left' | 'right'): void {
-    if (!this.bagActive) return;
-    if (this.bagLastHand === hand) {
-      sound.playSfx('sfx_timing_miss', { volume: 0.5 });
-      const fb = document.getElementById('bag-feedback');
-      if (fb) fb.textContent = 'ALTERNATE HANDS! Switch Left / Right!';
-      return;
-    }
-
-    this.bagLastHand = hand;
-    this.bagPunches += 1;
-    this.bagO2 = Math.max(0, this.bagO2 - this.bagO2Drain);
-    sound.playSfx('sfx_hit', { rate: hand === 'left' ? 0.96 : 1.08 });
-
-    const img = document.getElementById('bag-img');
-    if (img) {
-      img.classList.remove('hit-left', 'hit-right');
-      void img.offsetWidth;
-      img.classList.add(hand === 'left' ? 'hit-left' : 'hit-right');
-    }
-
-    const cnt = document.getElementById('bag-count');
-    if (cnt) cnt.textContent = `${this.bagPunches} / ${this.bagTarget}`;
-    const fb = document.getElementById('bag-feedback');
-    if (fb) fb.textContent = hand === 'left' ? 'BAM! LEFT JAB!' : 'POW! RIGHT CROSS!';
-
-    if (this.bagO2 <= 0) {
-      this.finishHeavyBagMinigame(true);
-      return;
-    }
-    if (this.bagPunches >= this.bagTarget) {
-      this.finishHeavyBagMinigame(false);
-    }
-  }
-
-  private finishHeavyBagMinigame(gassedOut: boolean): void {
-    this.stopAllMinigames();
-    const res = gameState.applyHeavyBagResult(
-      this.trainWrestlerId,
-      this.bagPunches,
-      this.bagTarget,
-      gassedOut
+    this.bag = new HeavyBagGame(
+      w.level,
+      { hasSpotter: Boolean(spot.spotterId), windowMult: spot.rhythmWindowMult, breathMult: spot.o2DrainMult },
+      this.lookOf(w.id),
+      spot.spotterId ? this.lookOf(spot.spotterId) : null,
+      (r) => this.finishHeavyBagMinigame(r)
     );
-    const tpl = WRESTLER_TEMPLATES[this.trainWrestlerId];
+    this.renderOverworldHUD();
+  }
+
+  private finishHeavyBagMinigame({ landed, target, gassed }: BagResult): void {
+    this.stopAllMinigames();
+    const res = gameState.applyHeavyBagResult(this.trainWrestlerId, landed, target, gassed);
     sound.playSfx(res.passed ? 'sfx_timing_perfect' : 'sfx_timing_miss');
     if (res.passed) this.getDojoScene()?.celebrateEffect();
     this.trainResultBad = !res.passed;
-    this.trainResultText = gassedOut
-      ? `GASSED OUT (O2 HIT 0%)! Landed ${this.bagPunches}/${this.bagTarget} — ${tpl?.name}: ${res.statText} (+$${res.cashEarned})`
-      : res.passed
-      ? `TARGET SMASHED (${this.bagPunches}/${this.bagTarget})!! ${tpl?.name}: ${res.statText} (+$${res.cashEarned})`
-      : `TIME UP (${this.bagPunches}/${this.bagTarget})! ${tpl?.name}: ${res.statText} (+$${res.cashEarned})`;
+    this.trainResultText = `${res.passed ? 'Set finished!' : `Out of breath after ${landed} of ${target}.`} ${res.statText} (+$${res.cashEarned})`;
     this.renderOverworldHUD();
   }
 
