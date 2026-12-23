@@ -99,8 +99,8 @@ const NECKS: Record<Build, readonly Neck[]> = {
     [405, 220, 0],
   ],
   average: [
-    [405, 250, 0], [390, 225, 0], [385, 245, 5], [440, 300, 20], [370, 220, 0], [590, 355, 110],
-    [120, 570, -90], [390, 195, 0], [410, 250, 12], [230, 540, -130], [390, 630, 180], [235, 215, -18],
+    [412, 234, 0], [392, 206, 0], [396, 230, 5], [440, 280, 20], [370, 212, 0], [610, 348, 110],
+    [108, 564, -90], [388, 188, 0], [410, 250, 12], [230, 540, -130], [390, 630, 180], [235, 215, -18],
     [465, 245, 12], [320, 235, -18], [455, 365, 40], [595, 555, 70],
     [388, 190, 0], [232, 305, -20], [616, 372, 5], [368, 220, 5], [368, 224, 0], [292, 224, 5], [432, 240, 15],
     [296, 392, -5],
@@ -129,8 +129,8 @@ const NECKS: Record<Build, readonly Neck[]> = {
 const FLOOR_Y: Record<Build, number> = { lean: 720, average: 720, heavyweight: 720, giant: 738 };
 /** Giants are painted taller; frames are normalised and the scenes apply each wrestler's height. */
 const BUILD_SCALE: Record<Build, number> = { lean: 1, average: 1, heavyweight: 1, giant: 0.88 };
-/** Poses whose neck points at the viewer: the head goes over the body, not behind it. */
-const HEAD_IN_FRONT = new Set([14, 15]);
+/** Poses with an arm held in front of the face: the body goes over the head. Everywhere else the head is on top. */
+const ARM_OVER_HEAD = new Set([27]);
 /** Poses painted from behind: we see the back of the head, with the hair falling over the back. */
 const FROM_BEHIND = new Set([16]);
 /** The last sheet painted giants at everybody else's size, so those cells are not shrunk. */
@@ -138,11 +138,8 @@ const GIANT_AS_AVERAGE_FROM = 24;
 /** Nudges (painted px) that keep long or inverted poses inside their frame. */
 const CELL_SHIFT: Partial<Record<number, readonly [number, number]>> = { 6: [64, 0], 10: [0, -84] };
 const HEAD_SCALE = 0.31;
-const HEAD_NECK_X = 365;
-const HEAD_NECK_Y = 566;
-/** Half size (painted px) of the patch of neck drawn again over the body, hiding the flat cut of its stump. */
-const NECK_PATCH_X = 48;
-const NECK_PATCH_Y = 34;
+const HEAD_NECK_X = 345;
+const HEAD_NECK_Y = 575;
 const BACK_NECK_X = 374;
 const BACK_NECK_Y = 590;
 const HEAD_PX = 192;
@@ -188,9 +185,10 @@ const OUTFIT_SKIN_REF: Record<Outfit, Rgb> = {
   banker: [214, 130, 96],
   grocer: [228, 144, 101],
 };
+// A little under each face's measured tone, which brings it up to the lit chest below it.
 const FACE_SKIN_REF: readonly Rgb[] = [
-  [245, 178, 125], [238, 162, 114], [247, 177, 124], [232, 152, 108],
-  [225, 150, 107], [247, 180, 126], [242, 169, 120], [232, 149, 105],
+  [233, 162, 114], [226, 147, 104], [235, 161, 113], [220, 138, 98],
+  [214, 137, 97], [235, 164, 115], [230, 154, 109], [220, 136, 96],
 ];
 const HAIR_REF: Rgb = [112, 64, 34];
 const GOLD: Rgb = [255, 205, 60];
@@ -395,7 +393,7 @@ export function drawDoll(
     const top = y + (dy - (late ? FLOOR_Y.average : FLOOR_Y[build])) * s;
     const h = HEAD_SCALE * headScale;
     const behind = FROM_BEHIND.has(cell);
-    const headFirst = !behind && !HEAD_IN_FRONT.has(cell);
+    const headFirst = !behind && ARM_OVER_HEAD.has(cell);
     const drawHead = () => {
       ctx.save();
       ctx.translate(left + nx * s, top + ny * s);
@@ -408,14 +406,6 @@ export function drawDoll(
     if (headFirst) drawHead();
     ctx.drawImage(body, left, top, 768 * s, 768 * s);
     if (!headFirst) drawHead();
-    else {
-      ctx.save();
-      ctx.beginPath();
-      ctx.ellipse(left + nx * s, top + ny * s, NECK_PATCH_X * s, NECK_PATCH_Y * s, (angle * Math.PI) / 180, 0, Math.PI * 2);
-      ctx.clip();
-      drawHead();
-      ctx.restore();
-    }
   }
 }
 
