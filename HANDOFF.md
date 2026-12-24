@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated December 24, 2026, at version 0.34.1. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 24, 2026, at version 0.34.2. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 
@@ -14,7 +14,7 @@ The owner has ADHD and asked where their recurring asks stand. Keep this table c
 | Move editor tools | Done |
 | Editor local, hosted, claude.ai | Runs all three; not put on a web host |
 | Layers per step | Done (0.33.0); the owner has not tried it yet |
-| Pose editor (bend or move limbs) | Built (0.34.0, the Bend tab); the owner has not tried it yet |
+| Pose editor (bend or move limbs) | Bend tab (0.34.1) rejected by the owner; puppet of separate parts next, docs/puppet-parts.md |
 | Base moves others inherit | Draft list only, `docs/move-tree.md` |
 | Shared animations between moves | Same draft; not built |
 | Agents fixing moves with the editor | Not tried |
@@ -22,7 +22,10 @@ The owner has ADHD and asked where their recurring asks stand. Keep this table c
 | Body types | 8 concepts in Gemini, not in the game |
 | Custom poses per move | Not started |
 
-**Next:** the owner tries the Bend tab. Then B (base moves, starting with suplexes) or C (agent trial).
+**Next: the puppet.** The owner tried the Bend tab and rejected it: they want to pose the wrestler, not slide cut
+pictures about. Their direction: separate drawings of every appendage, with variations. The first order is written in
+[docs/puppet-parts.md](./docs/puppet-parts.md), **not yet sent** (no Chrome extension was connected). Then cut it,
+build a skeleton with draggable hands, feet, elbows and knees, and let the owner judge before painting more.
 
 **0.34.0, bending:** a `Piece` on a body key (`pieces` in `format.ts`) is a looped limb with a joint, angle, shift and
 layer. It swings between steps in the same pose; matches draw each one as its own sprite (`MoveStage.tuck`). Checked in
