@@ -1,8 +1,17 @@
 # Handoff
 
-Last updated December 23, 2026, at version 0.21.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 23, 2026, at version 0.27.3. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
+
+## 3D trial (night of December 23): waiting on the owner
+
+On branch `trial/3d` (folder `trial3d/`, not merged, not part of the game). The owner liked a mannequin dropkick and
+chose "a real-looking wrestler", then asked for work to continue overnight without questions. Built since: CC0
+wrestler bodies with hair, beards and gear; dropkick, German suplex and lariat checked against New Japan clips;
+12 body types and 24 faces made from numbers. Private page: https://claude.ai/artifact/6xKEBzMmYNpqn73MYLkzZY
+Read `trial3d/README.md` on that branch. No 3D or Roblox direction is decided. The 2D "16 new faces" art order was
+never sent.
 
 ## German suplex (released in 0.23.0)
 
