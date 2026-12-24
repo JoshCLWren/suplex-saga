@@ -57,6 +57,29 @@ export function retime(keys: MoveKey[], step: number, ms: number): void {
 export function pastePose(target: BodyKey, copied: BodyKey): void {
   delete target.at;
   delete target.tuck;
+  delete target.cut;
   const { arc: _, ...pose } = copied;
   Object.assign(target, pose);
+}
+
+/** Gives every step where he is in the same pose the layers this step has. Returns how many steps have it. */
+export function copyLayers(keys: MoveKey[], step: number, who: 'a' | 'd'): number {
+  const from = keys[step][who];
+  const same = keys.map((k) => k[who]).filter((b) => b.p === from.p);
+  for (const b of same) {
+    if (b === from) continue;
+    delete b.tuck;
+    delete b.cut;
+    if (from.tuck) b.tuck = true;
+    if (from.cut) b.cut = from.cut;
+  }
+  return same.length;
+}
+
+/** A new pose starts whole: loops drawn round a leg in one picture mean nothing on another. */
+export function setPose(b: BodyKey, pose: BodyKey['p']): void {
+  if (b.p === pose) return;
+  delete b.tuck;
+  delete b.cut;
+  b.p = pose;
 }

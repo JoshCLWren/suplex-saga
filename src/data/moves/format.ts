@@ -43,6 +43,8 @@ export interface BodyKey {
   arc?: number;
   /** The marked part of this pose (cuts.json) is drawn behind the other man. */
   tuck?: boolean;
+  /** This step's own loops. Without them a tucked man uses the ones for his pose. */
+  cut?: Loop[];
 }
 
 export interface MoveKey {
@@ -110,6 +112,8 @@ export interface BodyPose {
   r: number;
   f: 1 | -1;
   tuck?: boolean;
+  /** This step's own loops. Without them a tucked man uses the ones for his pose. */
+  cut?: Loop[];
 }
 
 /** A loop drawn round part of a pose, in the pixels of its sprite frame. */
@@ -150,6 +154,7 @@ function between(from: BodyKey, to: BodyKey, raw: number, ease: Ease, ms: number
     r: from.r + (to.r - from.r) * t,
     f: from.f,
     ...(from.tuck && { tuck: true }),
+    ...(from.cut && { cut: from.cut }),
   };
 }
 

@@ -1,3 +1,4 @@
+import type { Loop } from '../data/moves/format';
 import type Phaser from 'phaser';
 import { POSE_NAMES, sampleMove, type BodyPose, type MoveKey, type MoveSpec, type RingAnchors } from '../data/moves';
 import { PAINTED_KEYS } from '../data/moves/painted';
@@ -234,8 +235,8 @@ export class MoveStage {
   }
 
   /** Draws the marked part of his pose as its own sprite, behind both men. */
-  private tuck(u: CombatUnit, pose: string, depth: number): void {
-    const cut = cutFrames(pose);
+  private tuck(u: CombatUnit, body: { p: string; cut?: Loop[] }, depth: number): void {
+    const cut = cutFrames(body);
     if (!cut) return;
     const s = u.sprite!;
     this.tucked.set(u.uid, Number(s.frame.name));
@@ -336,8 +337,8 @@ export class MoveStage {
     this.pose(m, target, d, -1, ox, dFloor, aFront ? depth : depth + 4);
     this.pose(m, attacker, a, 1, ox, floor, depth + 2);
     this.wrap(attacker, FRAME_OF[a.p], depth + 5);
-    if (d.tuck) this.tuck(target, d.p, depth - 1);
-    if (a.tuck) this.tuck(attacker, a.p, depth - 1);
+    if (d.tuck) this.tuck(target, d, depth - 1);
+    if (a.tuck) this.tuck(attacker, a, depth - 1);
     if (m.weapon) this.hold(attacker, m.weapon, a, f.w, ox, floor, m.dir, unit, depth + 3);
 
     while (m.lastKey < f.index || (m.outcome === 'block' && !m.whiffed && m.ms >= m.contact)) {

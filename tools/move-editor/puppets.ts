@@ -1,6 +1,6 @@
 import type { WrestlerAppearance } from '../../src/types';
-import { CUTS } from '../../src/data/moves';
-import { POSE_NAMES, type BodyPose, type Loop, type MoveFrame } from '../../src/data/moves/format';
+import { cutId, loopsOf } from '../../src/data/moves';
+import { POSE_NAMES, type BodyPose, type MoveFrame } from '../../src/data/moves/format';
 import { cutFrame } from '../../src/systems/poseCut';
 import { DOLL_FRAME_H, DOLL_FRAME_W, DOLL_STANDING_PX, dollFrameOrigin, drawDollSheet, DOLL_SHEET_H, DOLL_SHEET_W } from '../../src/systems/paperDoll';
 
@@ -24,19 +24,17 @@ export interface Stage {
   unit: number;
 }
 
-/** The loops in use: those in the game, with any drawn in this editor laid over them. */
-export const loops = new Map<string, Loop[]>(Object.entries(CUTS) as Array<[string, Loop[]]>);
 let cache = new WeakMap<Puppet, Map<string, ReturnType<typeof cutFrame>>>();
-export const forgetCuts = (): void => void (cache = new WeakMap());
 
-function cutPose(puppet: Puppet, pose: BodyPose['p']): ReturnType<typeof cutFrame> | undefined {
-  const drawn = loops.get(pose);
-  if (!drawn?.length) return undefined;
+function cutPose(puppet: Puppet, b: BodyPose): ReturnType<typeof cutFrame> | undefined {
+  const loops = loopsOf(b);
+  if (!loops.length) return undefined;
   const mine = cache.get(puppet) ?? new Map<string, ReturnType<typeof cutFrame>>();
   cache.set(puppet, mine);
-  const [sx, sy] = dollFrameOrigin(POSE_INDEX[pose]);
-  const cut = mine.get(pose) ?? cutFrame(puppet, sx, sy, DOLL_FRAME_W, DOLL_FRAME_H, drawn);
-  mine.set(pose, cut);
+  const id = cutId(b.p, loops);
+  const [sx, sy] = dollFrameOrigin(POSE_INDEX[b.p]);
+  const cut = mine.get(id) ?? cutFrame(puppet, sx, sy, DOLL_FRAME_W, DOLL_FRAME_H, loops);
+  mine.set(id, cut);
   return cut;
 }
 
@@ -57,7 +55,7 @@ export function paintedPoints(puppet: Puppet, pose: BodyPose['p']): Array<[numbe
 
 /** `side` is 1 for the attacker (he looks towards positive x) and -1 for the opponent. */
 export function drawBody(ctx: CanvasRenderingContext2D, puppet: Puppet, b: BodyPose, side: 1 | -1, stage: Stage, layer: 'part' | 'rest' = 'rest'): void {
-  const cut = b.tuck ? cutPose(puppet, b.p) : undefined;
+  const cut = b.tuck ? cutPose(puppet, b) : undefined;
   if (!cut && layer === 'part') return;
   const [sx, sy] = cut ? [0, 0] : dollFrameOrigin(POSE_INDEX[b.p]);
   const s = stage.unit / DOLL_STANDING_PX;

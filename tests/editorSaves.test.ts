@@ -3,13 +3,13 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { importSaves, readSaves, writeCut, writeMove } from '../scripts/editor-saves';
-import { newest } from '../tools/move-editor/store';
+import { importSaves, readSaves, writeMove } from '../scripts/editor-saves';
+import { newest, pack, unpack } from '../tools/move-editor/store';
 
 let dir: string;
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'saves-'));
-  for (const f of ['edits', 'cuts', 'cut-times']) writeFileSync(join(dir, `${f}.json`), '{}\n');
+  writeFileSync(join(dir, 'edits.json'), '{}\n');
 });
 
 const entry = { keys: [], rules: {}, note: 'x', savedAt: '2026-01-02T00:00:00.000Z' };
@@ -26,21 +26,12 @@ describe('saving from the local editor', () => {
     expect(readSaves(dir).moves.camel_clutch).toEqual({ savedAt: '2026-01-03T00:00:00.000Z' });
   });
 
-  it('adds and clears loops, dating both', () => {
-    writeCut(dir, 'sitpull', [[[1, 2], [3, 4], [5, 6]]], '2026-01-02');
-    expect(readSaves(dir).cuts.sitpull).toHaveLength(1);
-    writeCut(dir, 'sitpull', [], '2026-01-03');
-    expect(readSaves(dir).cuts.sitpull).toBeUndefined();
-    expect(readSaves(dir).cutTimes.sitpull).toBe('2026-01-03');
-  });
-
   it('imports a downloaded file without undoing newer work', () => {
     writeMove(dir, 'camel_clutch', entry);
     const taken = importSaves(dir, {
       moves: { camel_clutch: { ...entry, note: 'old', savedAt: '2026-01-01' }, big_boot: entry },
-      cuts: { kneel: { loops: [[[1, 1], [2, 2], [3, 3]]], savedAt: '2026-01-02' } },
     });
-    expect(taken).toEqual(['big_boot', 'loops of kneel']);
+    expect(taken).toEqual(['big_boot']);
     expect(readSaves(dir).moves.camel_clutch).toEqual(entry);
   });
 
@@ -48,7 +39,17 @@ describe('saving from the local editor', () => {
     expect(() => writeMove(dir, '__proto__', entry)).toThrow();
     expect(() => writeMove(dir, '../x', entry)).toThrow();
     expect(() => writeMove(dir, 'a', { keys: 'no', savedAt: 'now' })).toThrow();
-    expect(() => writeCut(dir, 'sitpull', [[['a', 1]]], 'now')).toThrow();
+  });
+});
+
+describe('saving to claude.ai', () => {
+  it('sends no list inside a list, and gets the loops back', () => {
+    const body = { p: 'sitpull' as const, x: 0, y: 0, r: 0, f: 1 as const, tuck: true, cut: [[[1, 2], [3, 4], [5, 6]] as Array<[number, number]>] };
+    const full = { ...entry, keys: [{ t: 0, a: body, d: body, e: 'smooth' as const }] };
+    const sent = pack(full);
+    expect(sent.keys).toBeUndefined();
+    expect(unpack(sent)).toEqual(full);
+    expect(unpack({ ...entry })).toEqual(entry);
   });
 });
 

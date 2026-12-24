@@ -1,4 +1,5 @@
-import { CUTS, POSE_NAMES } from '../data/moves';
+import type { Loop } from '../data/moves/format';
+import { cutId, loopsOf, MOVES, POSE_NAMES } from '../data/moves';
 import { cutFrame } from './poseCut';
 import type Phaser from 'phaser';
 import type {
@@ -355,12 +356,20 @@ const LINEAR_FILTER = 0;
 const builtLooks = new WeakMap<Phaser.Textures.Texture, string>();
 
 /** Poses with a part that can go behind the other man get two more frames after the poses: the part, then the rest. */
-const CUT_POSES = Object.keys(CUTS);
-export const cutFrames = (pose: string): [part: number, rest: number] | undefined => {
-  const i = CUT_POSES.indexOf(pose);
+/** Every different way any move cuts a pose. Each is baked into the sheet as two extra frames. */
+const CUT_SETS = new Map(
+  [...MOVES.values()].flatMap((m) =>
+    m.keys.flatMap((k) =>
+      [k.a, k.d].filter((b) => b.tuck && b.p !== 'walk' && b.p !== 'run' && loopsOf(b).length).map((b) => [cutId(b.p, loopsOf(b)), b] as const)
+    )
+  )
+);
+const CUT_IDS = [...CUT_SETS.keys()];
+export const cutFrames = (body: { p: string; cut?: Loop[] }): [part: number, rest: number] | undefined => {
+  const i = CUT_IDS.indexOf(cutId(body.p, loopsOf(body)));
   return i < 0 ? undefined : [DOLL_FRAME_COUNT + i * 2, DOLL_FRAME_COUNT + i * 2 + 1];
 };
-const SHEET_FRAMES = DOLL_FRAME_COUNT + CUT_POSES.length * 2;
+const SHEET_FRAMES = DOLL_FRAME_COUNT + CUT_IDS.length * 2;
 const SHEET_H = Math.max(DOLL_SHEET_H, dollFrameOrigin(SHEET_FRAMES - 1)[1] + DOLL_FRAME_H);
 
 /** Builds (or refreshes) a wrestler's pose sheet. Unchanged looks are not repainted. */
@@ -385,10 +394,10 @@ export function ensureWrestlerTexture(
   const ctx = canvasTex.getContext();
   ctx.clearRect(0, 0, DOLL_SHEET_W, SHEET_H);
   drawDollSheet(ctx, appearance, { primary: overridePrimary, hasBelt });
-  for (const pose of CUT_POSES) {
-    const [sx, sy] = dollFrameOrigin((POSE_NAMES as readonly string[]).indexOf(pose));
-    const cut = cutFrame(ctx.canvas, sx, sy, DOLL_FRAME_W, DOLL_FRAME_H, CUTS[pose]!);
-    cutFrames(pose)!.forEach((f, i) => ctx.drawImage(i ? cut.rest : cut.part, ...dollFrameOrigin(f)));
+  for (const body of CUT_SETS.values()) {
+    const [sx, sy] = dollFrameOrigin((POSE_NAMES as readonly string[]).indexOf(body.p));
+    const cut = cutFrame(ctx.canvas, sx, sy, DOLL_FRAME_W, DOLL_FRAME_H, loopsOf(body));
+    cutFrames(body)!.forEach((f, i) => ctx.drawImage(i ? cut.rest : cut.part, ...dollFrameOrigin(f)));
   }
   if (!exists) {
     for (let f = 0; f < SHEET_FRAMES; f++) {
