@@ -177,6 +177,8 @@ const GEAR_CELL: Partial<Record<HeadgearStyle, number>> = {
 const FACE_FOR_EYES = { determined: 0, fierce: 7, cool: 5, wide: 2, scarred: 6 } as const;
 export const FACE_NAMES = [
   'Hero jaw', 'Gaunt', 'Round', 'Broken nose', 'Old veteran', 'Pretty boy', 'Scarred', 'Heavy brow',
+  'Farm boy', 'Long face', 'Boxer', 'Hawk nose', 'Baby face', 'Sharp eyes', 'Cleft chin', 'Droopy eyes',
+  'Wild grin', 'Smirk', 'Bulldog', 'Deep set', 'Freckled', 'Crooked nose', 'Brute', 'Stern',
 ] as const;
 
 export function faceIndex(a: WrestlerAppearance): number {
@@ -200,6 +202,10 @@ const OUTFIT_SKIN_REF: Record<Outfit, Rgb> = {
 const FACE_SKIN_REF: readonly Rgb[] = [
   [233, 162, 114], [226, 147, 104], [235, 161, 113], [220, 138, 98],
   [214, 137, 97], [235, 164, 115], [230, 154, 109], [220, 136, 96],
+  [232, 168, 118], [231, 164, 113], [221, 146, 101], [227, 155, 105],
+  [235, 165, 115], [229, 170, 119], [232, 163, 112], [217, 144, 101],
+  [223, 149, 105], [229, 164, 115], [227, 155, 107], [223, 150, 107],
+  [233, 171, 121], [227, 152, 104], [227, 151, 105], [230, 161, 110],
 ];
 const HAIR_REF: Rgb = [112, 64, 34];
 const GOLD: Rgb = [255, 205, 60];
