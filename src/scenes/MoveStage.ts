@@ -2,7 +2,7 @@ import type Phaser from 'phaser';
 import { POSE_NAMES, sampleMove, type BodyPose, type MoveKey, type MoveSpec, type RingAnchors } from '../data/moves';
 import { PAINTED_KEYS } from '../data/moves/painted';
 import { POSE } from '../systems/paperDoll';
-import { WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
+import { cutFrames, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
 import { carryAngle, heldWeapon, WEAPON_CELL, WEAPON_GRIP, weaponLook, weaponScale } from '../systems/weaponArt';
 import type { CombatUnit } from './BattleScene';
 
@@ -91,6 +91,9 @@ export class MoveStage {
   private refUnit = 80;
   private weapons = new Map<string, Phaser.GameObjects.Sprite>();
   private arms = new Map<string, Phaser.GameObjects.Sprite>();
+  private parts = new Map<string, Phaser.GameObjects.Sprite>();
+  /** The whole frame of each man now showing what was left after a part was cut off. */
+  private tucked = new Map<string, number>();
 
   constructor(private scene: Phaser.Scene) {
     this.referee = scene.add.sprite(0, 0, 'referee', REF.STAND).setOrigin(0.5, REF_FEET).setDepth(22);
@@ -230,6 +233,38 @@ export class MoveStage {
     if (s && pose >= 0 && pose <= 3) s.setFrame(POSE.GERMAN + pose);
   }
 
+  /** Draws the marked part of his pose as its own sprite, behind both men. */
+  private tuck(u: CombatUnit, pose: string, depth: number): void {
+    const cut = cutFrames(pose);
+    if (!cut) return;
+    const s = u.sprite!;
+    this.tucked.set(u.uid, Number(s.frame.name));
+    s.setFrame(cut[1]);
+    let part = this.parts.get(u.uid);
+    if (!part) {
+      part = this.scene.add.sprite(0, 0, s.texture.key);
+      this.parts.set(u.uid, part);
+    }
+    part
+      .setTexture(s.texture.key, cut[0])
+      .setOrigin(s.originX, s.originY)
+      .setScale(s.scaleX, s.scaleY)
+      .setFlipX(s.flipX)
+      .setAngle(s.angle)
+      .setPosition(s.x, s.y)
+      .setDepth(depth)
+      .setVisible(true);
+  }
+
+  /** Puts him back together: a man left on the cut frame would really be missing the part. */
+  private untuck(u: CombatUnit): void {
+    this.parts.get(u.uid)?.setVisible(false);
+    const whole = this.tucked.get(u.uid);
+    if (whole === undefined) return;
+    this.tucked.delete(u.uid);
+    u.sprite?.setFrame(whole);
+  }
+
   private step(m: Playing, dtMs: number): void {
     const { attacker, target, dir, unit } = m;
     const depth = 1200;
@@ -296,9 +331,13 @@ export class MoveStage {
       if (d.p === 'stand') d.p = t < 0.8 ? 'punch' : 'stand';
     }
     const aFront = f.front === 'a';
+    this.untuck(target);
+    this.untuck(attacker);
     this.pose(m, target, d, -1, ox, dFloor, aFront ? depth : depth + 4);
     this.pose(m, attacker, a, 1, ox, floor, depth + 2);
     this.wrap(attacker, FRAME_OF[a.p], depth + 5);
+    if (d.tuck) this.tuck(target, d.p, depth - 1);
+    if (a.tuck) this.tuck(attacker, a.p, depth - 1);
     if (m.weapon) this.hold(attacker, m.weapon, a, f.w, ox, floor, m.dir, unit, depth + 3);
 
     while (m.lastKey < f.index || (m.outcome === 'block' && !m.whiffed && m.ms >= m.contact)) {
@@ -333,6 +372,8 @@ export class MoveStage {
     this.follow();
     if (m.ms >= m.end) {
       this.unwrap(attacker);
+      this.untuck(attacker);
+      this.untuck(target);
       this.now = null;
       m.resolve();
     }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COMMON_MOVES, findMove, getMove, MOVES, moveLength, sampleMove } from '../src/data/moves';
+import { COMMON_MOVES, CUTS, findMove, getMove, MOVES, moveLength, sampleMove } from '../src/data/moves';
 import { ALL_WRESTLER_LIST, FREE_STRIKES, WEAPON_CATALOG } from '../src/data/roster';
 import { hitCap } from '../src/systems/matchRules';
 import { landChance, momentumGain, type Mover, recoverChance, refSeesChance, type Victim, whyNot } from '../src/systems/moveRules';
@@ -72,5 +72,28 @@ describe('does it land', () => {
     expect(refSeesChance(9, 1)).toBeGreaterThan(0);
     expect(hitCap(2)).toBeGreaterThan(hitCap(1));
     expect(hitCap(9)).toBeLessThanOrEqual(0.38);
+  });
+});
+
+describe('putting part of a man behind the other', () => {
+  const ring = { nearRope: -3, farRope: 3, post: -3, postY: 1.2 };
+  const body = { p: 'sitpull' as const, x: 0, y: 0, r: 0, f: 1 as const };
+
+  it('lasts from the step that says so until the next step', () => {
+    const keys = [
+      { t: 0, a: { ...body }, d: { ...body }, e: 'steady' as const },
+      { t: 100, a: { ...body, tuck: true }, d: { ...body }, e: 'steady' as const },
+      { t: 200, a: { ...body }, d: { ...body }, e: 'steady' as const },
+    ];
+    expect([50, 150, 200].map((ms) => sampleMove(keys, ms, ring).a.tuck ?? false)).toEqual([false, true, false]);
+  });
+
+  it('has a marked part for every pose a move tucks', () => {
+    for (const m of MOVES.values()) {
+      for (const k of m.keys) {
+        for (const b of [k.a, k.d]) if (b.tuck) expect(CUTS[b.p as keyof typeof CUTS], `${m.name} ${b.p}`).toBeDefined();
+      }
+    }
+    expect(MOVES.get('camel_clutch')!.keys.some((k) => k.a.tuck)).toBe(true);
   });
 });

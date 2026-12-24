@@ -434,7 +434,8 @@ export function drawDoll(
   }
 }
 
-const SHEET_COLUMNS = 4;
+// wide enough that the cut frames added under the poses keep the sheet within a phone's texture limit
+const SHEET_COLUMNS = 8;
 export const DOLL_SHEET_W = DOLL_FRAME_W * SHEET_COLUMNS;
 export const DOLL_SHEET_H = DOLL_FRAME_H * Math.ceil(DOLL_FRAME_COUNT / SHEET_COLUMNS);
 

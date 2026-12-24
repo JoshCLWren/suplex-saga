@@ -1,12 +1,12 @@
 import { WRESTLER_TEMPLATES as ROSTER } from '../../src/data/roster';
 import {
   GROUP_LABEL, moveLength, POSE_NAMES, sampleMove, STANCE_LABEL,
-  type Anchor, type BodyKey, type Ease, type Fx, type MoveGroup, type MoveKey, type MoveRules, type MoveSpec, type RingAnchors, type Stance,
+  type Anchor, type BodyKey, type Ease, type Fx, type Loop, type MoveGroup, type MoveKey, type MoveRules, type MoveSpec, type RingAnchors, type Stance,
 } from '../../src/data/moves/format';
 import { MOVES } from '../../src/data/moves';
 import { DOLL_ASSETS, DOLL_FRAME_H, DOLL_FRAME_W, dollFrameOrigin, registerDollImage } from '../../src/systems/paperDoll';
 import { drawHeldWeapon, WEAPON_ART } from '../../src/systems/weaponArt';
-import { drawFrame, makePuppet, POSE_INDEX, type Puppet, type Stage } from './puppets';
+import { drawFrame, forgetCuts, loops, makePuppet, POSE_INDEX, type Puppet, type Stage } from './puppets';
 
 interface Saved { keys: MoveKey[]; rules: MoveRules; note: string }
 interface Snap { exists: boolean; id: string; data(): Record<string, unknown> }
@@ -189,6 +189,96 @@ function drawPoses(): void {
   }
 }
 
+const cutCanvas = $<HTMLCanvasElement>('cut');
+const CUT_ZOOM = cutCanvas.width / DOLL_FRAME_W;
+let tracing: Loop | null = null;
+
+const shownPose = (): (typeof POSE_NAMES)[number] => {
+  const p = draft.keys[step][who].p;
+  return p === 'walk' || p === 'run' ? 'step1' : p;
+};
+
+/** Tucks or untucks this pose for this man on every step of the move that uses it. */
+function setTuck(on: boolean): void {
+  const pose = draft.keys[step][who].p;
+  remember();
+  for (const k of draft.keys) {
+    if (k[who].p !== pose) continue;
+    if (on) k[who].tuck = true;
+    else delete k[who].tuck;
+  }
+  changed();
+}
+
+function drawCut(): void {
+  const c = cutCanvas.getContext('2d')!;
+  c.clearRect(0, 0, cutCanvas.width, cutCanvas.height);
+  const [sx, sy] = dollFrameOrigin(POSE_INDEX[shownPose()]);
+  c.drawImage(puppets[who], sx, sy, DOLL_FRAME_W, DOLL_FRAME_H, 0, 0, cutCanvas.width, cutCanvas.height);
+  c.lineWidth = 3;
+  c.strokeStyle = '#ffcb3d';
+  c.fillStyle = 'rgba(111,183,255,.35)';
+  for (const loop of [...(loops.get(shownPose()) ?? []), ...(tracing ? [tracing] : [])]) {
+    c.beginPath();
+    for (const [x, y] of loop) c.lineTo(x * CUT_ZOOM, y * CUT_ZOOM);
+    if (loop !== tracing) {
+      c.closePath();
+      c.fill();
+    }
+    c.stroke();
+  }
+  const on = !!draft.keys[step][who].tuck;
+  $('tuck').classList.toggle('on', on);
+  $('tuck').setAttribute('aria-pressed', String(on));
+}
+
+async function saveLoops(pose: string, drawn: Loop[]): Promise<void> {
+  loops.set(pose, drawn);
+  forgetCuts();
+  drawCut();
+  try {
+    if (!db) throw new Error('no database');
+    await db.doc(`cuts/${pose}`).set({ pose, loops: JSON.stringify(drawn) });
+    say('Loop saved. Press Save to keep the move too.', 'good');
+  } catch {
+    say('The loop did not save. It stays until you close the page.', 'bad');
+  }
+}
+
+function wireCuts(): void {
+  const at = (e: PointerEvent): [number, number] => {
+    const r = cutCanvas.getBoundingClientRect();
+    return [Math.round(((e.clientX - r.left) / r.width) * DOLL_FRAME_W), Math.round(((e.clientY - r.top) / r.height) * DOLL_FRAME_H)];
+  };
+  cutCanvas.onpointerdown = (e) => {
+    goTo(step);
+    tracing = [at(e)];
+    cutCanvas.setPointerCapture(e.pointerId);
+  };
+  cutCanvas.onpointermove = (e) => {
+    if (!tracing) return;
+    const [x, y] = at(e);
+    const [px, py] = tracing[tracing.length - 1];
+    if (Math.hypot(x - px, y - py) < 2) return;
+    tracing.push([x, y]);
+    drawCut();
+  };
+  cutCanvas.onpointerup = () => {
+    const loop = tracing;
+    tracing = null;
+    if (!loop || loop.length < 3) return drawCut();
+    const pose = shownPose();
+    setTuck(true);
+    void saveLoops(pose, [...(loops.get(pose) ?? []), loop]);
+  };
+  cutCanvas.onpointercancel = () => {
+    tracing = null;
+    drawCut();
+  };
+  $('tuck').onclick = () => setTuck(!draft.keys[step][who].tuck);
+  $('cut-clear').onclick = () => void saveLoops(shownPose(), []);
+}
+
 function drawFields(): void {
   const key = draft.keys[step];
   const b = key[who];
@@ -309,6 +399,7 @@ function refresh(): void {
   $('save').toggleAttribute('disabled', !db || !isDirty());
   for (const b of document.querySelectorAll<HTMLElement>('[data-who]')) b.classList.toggle('on', b.dataset.who === who);
   drawPoses();
+  drawCut();
   drawFields();
   drawRules();
   fillMoves();
@@ -510,6 +601,11 @@ async function loadSaves(): Promise<void> {
     return;
   }
   try {
+    for (const d of (await got.collection('cuts').get()).docs) {
+      const v = d.data();
+      if (typeof v.loops === 'string') loops.set(d.id, JSON.parse(v.loops) as Loop[]);
+    }
+    forgetCuts();
     const all = await got.collection('moves').get();
     for (const d of all.docs) {
       const v = d.data() as unknown as Saved;
@@ -537,6 +633,7 @@ async function start(): Promise<void> {
     for (const [id, d] of JSON.parse(localStorage.getItem(DRAFT_STORE) ?? '[]') as Array<[string, Saved]>) drafts.set(id, d);
   } catch { /* No stored drafts. */ }
   wire();
+  wireCuts();
   open(ALL_MOVES[0].id);
   requestAnimationFrame(tick);
   window.editorReady = true;
