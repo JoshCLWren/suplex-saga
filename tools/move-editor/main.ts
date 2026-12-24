@@ -397,9 +397,9 @@ function drawPieces(): void {
   drawPosing();
   lit('piece-new', posing === 'cut');
   lit('piece-joint', posing === 'joint');
-  $('piece-joint').toggleAttribute('disabled', !pieces.length);
-  $('piece-delete').toggleAttribute('disabled', !pieces.length);
-  $('piece-all').toggleAttribute('disabled', !pieces.length);
+  // until a limb is cut there is nothing for these to work on
+  for (const id of ['piece-joint', 'piece-delete', 'piece-all']) $(id).hidden = !pieces.length;
+  $('piece-none').hidden = pieces.length > 0;
   $('pieces').replaceChildren(
     ...pieces.map((_, i) =>
       button(`Limb ${i + 1}`, () => {
