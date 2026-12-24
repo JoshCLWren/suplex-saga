@@ -17,7 +17,8 @@ describe('stable gear', () => {
   });
 
   it('dresses a rival stable in one colour of its own', () => {
-    const [first, second] = gameState.data.rivalStables[0].memberIds;
+    // stables are drawn at random and can hold kaito, who this test has put on your crew
+    const [first, second] = gameState.data.rivalStables[0].memberIds.filter((id) => !gameState.data.rosterIds.includes(id));
     expect(gear(second)).toEqual(gear(first));
     expect(look(first).primaryColor).toBe(gameState.data.rivalStables[0].accentColor);
   });

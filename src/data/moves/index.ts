@@ -1,18 +1,23 @@
 import edits from './edits.json';
 import { moveId, type MoveKey, type MoveRules, type MoveSpec } from './format';
 import { BASE_MOVES } from './library';
+import { REAL_MAT } from './real/mat';
+import { REAL_SLAMS } from './real/slams';
+import { REAL_STRIKES } from './real/strikes';
 
 export * from './format';
 
 /** What the move editor saves: the whole animation and the whole rule set of one move. */
 type MoveEdit = { keys?: MoveKey[]; rules?: MoveRules };
 const EDITS = edits as unknown as Record<string, MoveEdit>;
+const REAL: Record<string, MoveKey[]> = { ...REAL_STRIKES, ...REAL_SLAMS, ...REAL_MAT };
 
 /** Every move in the game, with the changes saved in the move editor laid over the originals. */
 export const MOVES: ReadonlyMap<string, MoveSpec> = new Map(
   BASE_MOVES.map((m) => {
     const edit = EDITS[m.id];
-    return [m.id, edit ? { ...m, keys: edit.keys ?? m.keys, rules: { ...m.rules, ...edit.rules } } : m];
+    const keys = edit?.keys ?? REAL[m.id] ?? m.keys;
+    return [m.id, { ...m, keys, rules: { ...m.rules, ...edit?.rules } }];
   })
 );
 

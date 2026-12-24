@@ -15,6 +15,13 @@ Weak spot: the landing (A4 + D4) is hard to read.
 painted necks; the other sheets looked right on their stumps, so they were not reordered. Pillowfort also painted
 region maps (`*_map.png`) on December 23; they are in its project, not imported or wired in.
 
+**0.25.0, moves from footage:** every move but the painted German suplex has new keys in
+`src/data/moves/real/` (`strikes`, `slams`, `mat`), which win over `library.ts`; `edits.json` still wins over
+both. Film a move without playing a match: `node tools/playtest/film.mjs <id>...`. Much of the footage was poor
+and some moves had none, so those rest on knowledge of the move. Weakest: tornado neckbreaker, volt
+hurricanrana, flying shoulder block, elbow smash, low blow. Most "passable" moves need a new painted pose
+(listed on #8). Seen in a real match: body slam, superplex, camel clutch.
+
 ## December 23, evening (0.16.0 to 0.21.0)
 
 Done: brawls have no pins or referee; staff (`STAFF` in `roster.ts`, posts in `scenes/roomStaff.ts`) are the same
