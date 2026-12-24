@@ -64,7 +64,7 @@ import { applyPinSave, getUnlockedTeamMoves } from '../systems/relationships';
 import { pickCompetingAmbushCandidate, type AmbushCandidate } from '../systems/worldSimulation';
 import { MoveStage, REF, ROPE_GIVE_MS } from './MoveStage';
 import { Ringside } from './Ringside';
-import { RoyalBrawl } from './RoyalBrawl';
+import { RoyalBrawl, walkTo } from './RoyalBrawl';
 import type { InjuryKind, InventoryState, MatchDef, MoveDef, TeamMoveDef, WrestlerAppearance, WrestlerTemplate, WrestlingStyle } from '../types';
 
 type HoldOutcome = 'none' | 'tap' | 'rope_break';
@@ -1324,6 +1324,14 @@ export class BattleScene extends Phaser.Scene {
   private goHome(u: CombatUnit, ms: number): void {
     if (!u.sprite) return;
     const rest = this.restingSpot(u);
+    // on his feet he walks back; lying or climbing he is only nudged into place
+    if (u.stance === 'up' && !u.climbing) {
+      const far = Math.hypot(rest.x - u.sprite.x, rest.y - u.sprite.y);
+      if (far > u.visibleHeight * 0.25) {
+        walkTo(this, u, rest.x, rest.y, { maxMs: ms, arrived: () => this.setIdleExpression(u) });
+        return;
+      }
+    }
     this.tweens.add({ targets: u.sprite, x: rest.x, y: rest.y, duration: ms, ease: 'Quad.easeOut' });
   }
 
@@ -2466,8 +2474,9 @@ export class BattleScene extends Phaser.Scene {
     if (!s || !a || !t) return;
     this.logText = assists ? `${man.name} helps heave ${target.name} out!` : `${man.name} breaks it up!`;
     this.emitSnapshot();
-    s.setFlipX(dir < 0).setFrame(POSE.WALK_2).setDepth(a.depth + 1);
-    await this.tween({ targets: s, x: a.x - dir * man.visibleHeight * (assists ? 0.22 : 0.42), y: a.y, duration: 320 });
+    s.setDepth(a.depth + 1);
+    await this.walk(man, a.x - dir * man.visibleHeight * (assists ? 0.22 : 0.42), a.y);
+    s.setFlipX(dir < 0);
     if (assists) {
       s.setFrame(POSE.HEAVE);
       void this.say(man, banter('assist'), 700);
@@ -2479,6 +2488,14 @@ export class BattleScene extends Phaser.Scene {
     sound.playSfx('sfx_hit');
     this.spawnImpactBurst(a.x, a.y - attacker.visibleHeight * 0.7, 0xffd447, 8);
     await this.say(man, banter('breakup'), 650);
+  }
+
+  /** Resolves once he has walked there. */
+  private walk(u: CombatUnit, x: number, y: number): Promise<void> {
+    return new Promise((done) => {
+      walkTo(this, u, x, y, { arrived: () => done() });
+      if (!u.sprite) done();
+    });
   }
 
   /** Drives him back to the ropes, heaves, and he either sails over or hangs on. */
@@ -2494,7 +2511,8 @@ export class BattleScene extends Phaser.Scene {
 
     // Grab him where he is and run him backwards
     a.setFlipX(dir < 0).setFrame(POSE.WALK_1).setAngle(0);
-    await this.tween({ targets: a, x: t.x - dir * tall * 0.42, y: floor, duration: 260 });
+    await this.walk(attacker, t.x - dir * tall * 0.42, floor);
+    a.setFlipX(dir < 0);
     this.stage.focus({ x: ropeX - dir * tall * 0.4, y: floor - tall * 0.6, spread: tall * 1.3 });
     a.setFrame(POSE.REACH).setDepth(26 + Math.round(floor));
     t.setAngle(0).setFlipX(dir > 0).setFrame(POSE.HURT).setDepth(25 + Math.round(floor));
@@ -2570,10 +2588,15 @@ export class BattleScene extends Phaser.Scene {
   /** Puts a waiting wrestler in the ring and has him run in from his side. */
   private bringIn(u: CombatUnit, slot: number): void {
     u.activeSlot = slot;
+    const stood = u.sprite && { x: u.sprite.x, y: u.sprite.y };
     this.layoutArena();
     const spr = u.sprite;
     if (!spr) return;
-    if (this.brawl) return this.goHome(u, 420);
+    // in a battle royal he is already in the ring: he walks over from where he stands
+    if (this.brawl && stood) {
+      spr.setPosition(stood.x, stood.y);
+      return this.goHome(u, 900);
+    }
     const fromX = u.team === 'rival' ? this.scale.width + u.visibleHeight * 0.4 : -u.visibleHeight * 0.4;
     spr.setPosition(fromX, u.homeY).setFrame(POSE.WALK_2);
     this.tweens.add({
