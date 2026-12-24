@@ -22,6 +22,12 @@ and some moves had none, so those rest on knowledge of the move. Weakest: tornad
 hurricanrana, flying shoulder block, elbow smash, low blow. Most "passable" moves need a new painted pose
 (listed on #8). Seen in a real match: body slam, superplex, camel clutch.
 
+**0.27.0:** contact and likeness pass after the owner said the moves float, miss and do not look like their
+namesakes. Fixed: big boot, superkick, running big boot, both lariats and the Irish whip (the victim falls where
+he is hit instead of riding the arm), low blow (kneeling strike, was a flying kick), powerbomb lifts,
+sledgehammer (now swings overhead), forearm to the back, shoulder block and two leg holds. Check moves with
+`node tools/playtest/contact.mjs` and `sheet.mjs`. The owner asked for no subagents.
+
 **0.26.0:** moves play faster (`MOVE_TEMPO` 1.1, was 0.65; owner found them slow). A key with `fx: 'rope'`
 now holds the man in the side ropes while they stretch and spring back (`ROPE_GIVE_MS` in `MoveStage.ts`), and
 rope positions no longer drift while a move slides to fit. The owner also called the new moves "weird"; which
