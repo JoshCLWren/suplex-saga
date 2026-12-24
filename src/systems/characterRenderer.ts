@@ -209,6 +209,21 @@ function rollBuild(archetype: Archetype, rng: () => number): BodyBuild {
 }
 
 /**
+ * Out of 100, in the order of FACE_NAMES and HAIR_COLORS. A wrestling roster is mostly men in their prime,
+ * so the lined faces and the grey and platinum hair are rare.
+ */
+export const FACE_ODDS = [24, 4, 17, 14, 2, 22, 9, 8] as const;
+export const HAIR_COLOR_ODDS = [28, 22, 17, 12, 3, 6, 6, 1, 2, 3] as const;
+
+/** An index into `odds`, never `not`. `roll` is from 0 up to 1. */
+function weighted(odds: readonly number[], roll: number, not?: number): number {
+  const weights = odds.map((w, i) => (i === not ? 0 : w));
+  let left = roll * weights.reduce((sum, w) => sum + w, 0);
+  const found = weights.findIndex((w) => (left -= w) < 0);
+  return found < 0 ? 0 : found;
+}
+
+/**
  * Deterministically generates a unique modular WrestlerAppearance for any draftNumber (1..64+).
  * Uses stratified coprime indexing combined with Mulberry32 so all 64 wrestlers are guaranteed
  * visually distinct across build, skin tone, hair, facial hair, headgear, outfit, and colors.
@@ -224,7 +239,7 @@ export function generateDeterministicAppearance(
 
   const skinTone = SKIN_TONES[(n * 5 + Math.floor(rng() * 3)) % SKIN_TONES.length];
   const hairStyle = HAIR_STYLES[(n * 7 + Math.floor(rng() * 5)) % HAIR_STYLES.length];
-  const hairColor = HAIR_COLORS[(n * 3 + Math.floor(rng() * 4)) % HAIR_COLORS.length];
+  const hairColor = HAIR_COLORS[weighted(HAIR_COLOR_ODDS, rng())];
 
   let headgear: HeadgearStyle = 'none';
   const hgRoll = rng();
@@ -267,7 +282,7 @@ export function generateDeterministicAppearance(
     legStyle,
     bootStyle,
     bootColor,
-    face: Math.floor(rng() * FACE_NAMES.length),
+    face: weighted(FACE_ODDS, rng()),
   };
 }
 
@@ -287,7 +302,7 @@ export function randomizeAppearancePart(
       next.hairStyle = pickDifferent(HAIR_STYLES, app.hairStyle);
       return { appearance: next, label: `Hair: ${words(next.hairStyle)}` };
     case 'hairColor':
-      next.hairColor = pickDifferent(HAIR_COLORS, app.hairColor);
+      next.hairColor = HAIR_COLORS[weighted(HAIR_COLOR_ODDS, Math.random(), HAIR_COLORS.indexOf(app.hairColor))];
       return { appearance: next, label: 'New hair color' };
     case 'headgear':
       next.headgear = pickDifferent(HEADGEAR_STYLES, app.headgear);
@@ -296,7 +311,7 @@ export function randomizeAppearancePart(
       next.facialHair = pickDifferent(FACIAL_HAIR_STYLES, app.facialHair);
       return { appearance: next, label: `Facial hair: ${words(next.facialHair)}` };
     case 'face':
-      next.face = pickDifferent(FACE_NAMES.map((_, i) => i), faceIndex(app));
+      next.face = weighted(FACE_ODDS, Math.random(), faceIndex(app));
       return { appearance: next, label: `Face: ${FACE_NAMES[next.face].toLowerCase()}` };
     case 'skin':
       next.skinTone = pickDifferent(SKIN_TONES, app.skinTone);
