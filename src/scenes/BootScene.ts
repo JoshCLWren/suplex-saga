@@ -42,6 +42,9 @@ export class BootScene extends Phaser.Scene {
   create(): void {
     DOLL_ASSETS.forEach(([key]) => {
       registerDollImage(key, this.textures.get(key).getSourceImage() as HTMLImageElement);
+      // These are only source art for building wrestlers. Left as textures they also sit on the graphics
+      // chip, hundreds of MB that a phone browser answers by reloading the page.
+      this.textures.remove(key);
     });
 
     // Create reusable 8x8 pixel particle texture if not already present
