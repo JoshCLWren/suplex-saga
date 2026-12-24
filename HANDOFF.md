@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated December 24, 2026, at version 0.30.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 24, 2026, at version 0.31.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 
@@ -12,7 +12,7 @@ Hand-keying 3D moves was the weak point. Bought paired animations and Fire Pro W
 alternatives; the owner picked neither.
 
 **0.30.0:** the editor has Snap to mat, Same height on every step like this, Grid (drags snap to 0.05) and a ghost of
-the last step. The owner's camel clutch and loops (kneel, reach, sitpull, stand) were copied into the game.
+the last step or (0.31.0) of all earlier steps. The owner's camel clutch and loops (kneel, reach, sitpull, stand) were copied into the game.
 
 **0.29.0, layers:** the move editor's Layers tab: drag a loop round part of a pose and it draws behind the other man on
 the steps marked `tuck`. Loops are per pose (all builds) in `src/data/moves/cuts.json`; the editor saves new ones to
