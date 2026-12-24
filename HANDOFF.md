@@ -22,6 +22,8 @@ and some moves had none, so those rest on knowledge of the move. Weakest: tornad
 hurricanrana, flying shoulder block, elbow smash, low blow. Most "passable" moves need a new painted pose
 (listed on #8). Seen in a real match: body slam, superplex, camel clutch.
 
+**0.27.1:** dropkicks jump straight up tucked, then level out (owner saw a strange arc).
+
 **0.27.0:** contact and likeness pass after the owner said the moves float, miss and do not look like their
 namesakes. Fixed: big boot, superkick, running big boot, both lariats and the Irish whip (the victim falls where
 he is hit instead of riding the arm), low blow (kneeling strike, was a flying kick), powerbomb lifts,
