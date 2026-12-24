@@ -63,6 +63,7 @@ UPRIGHT = {0, 1, 2, 3, 4, 7, 8, 12, 13, 16, 19, 20, 21, 22, 25, 26, 27, 28, 29, 
 KNEEL, PIN, BRIDGE = 14, 15, 9
 SITPULL, BELLYPULL, SIT = 17, 18, 23
 THROWN, CLING = 24, 26
+ARMS_UP = 4
 
 
 def body_regions(c: np.ndarray, solid: np.ndarray, i: int, build: str) -> tuple[np.ndarray, tuple[int, int]]:
@@ -254,6 +255,9 @@ def body(build: str) -> None:
             region = reach_edges(claim_rims(c, solid, region), solid)
             if move_start > CELLS:
                 region = fix_vertical(region, k)
+            if i == ARMS_UP:  # the lit armpit passes for yellow tape
+                zone = region[250:315, 285:350]
+                zone[zone == TAPE] = SKIN
         regions.append(region)
         hips.append(hip)
         at = (i % 8 * H, i // 8 * H)
