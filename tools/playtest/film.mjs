@@ -26,7 +26,7 @@ await page.goto(`http://127.0.0.1:${server.address().port}/`);
 const ids = process.argv.slice(2);
 await page.evaluate((i) => window.film(i), ids);
 for (const id of ids) {
-  await page.locator(`#${id}`).screenshot({ path: path.join(out, `film_${id}.png`) });
+  await page.locator(`[id="${id}"]`).screenshot({ path: path.join(out, `film_${id}.png`) });
   console.log(`shots/film_${id}.png`);
 }
 await browser.close();

@@ -8,6 +8,7 @@ run at most three at once. `<size>` is `port` (390x844), `land` (844x390) or `de
 |---|---|
 | `bout.mjs fast\|shots <size> singles,trios,elimination,steel_cage,...` | A bot plays whole matches; `fast` prints results, `shots` saves pictures |
 | `acts.mjs <size> <mode\|street> move:body_slam,taunt,...` | Performs chosen actions and films them. `MGR=<id>` hires a manager |
+| `film.mjs <move_id>...` | Filmstrips of moves from their data alone, without playing a match |
 | `royal.mjs <size> royal <n>`, `royalend.mjs <size> royal win\|lose` | Battle royal turns, and its ending |
 | `map.mjs <size> x` | City map; reports room buttons that are cut off |
 | `rooms.mjs <size> x` | Every map room |

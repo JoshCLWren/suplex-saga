@@ -2,13 +2,14 @@
 import { MOVES, moveLength, sampleMove, type RingAnchors } from '../../src/data/moves';
 import { WRESTLER_TEMPLATES } from '../../src/data/roster';
 import { DOLL_ASSETS, registerDollImage } from '../../src/systems/paperDoll';
+import { drawHeldWeapon } from '../../src/systems/weaponArt';
 import { drawFrame, makePuppet } from '../move-editor/puppets';
 
 const RING: RingAnchors = { nearRope: -2.3, farRope: 1.5, post: -2.45, postY: 0.62 };
 const W = 400, H = 330, COLUMNS = 4;
 
 async function film(ids: string[]): Promise<void> {
-  await Promise.all(DOLL_ASSETS.map(async ([key, url]) => {
+  await Promise.all([...DOLL_ASSETS, ['doll_weapons', 'assets/sprites/doll/weapons.webp'] as const].map(async ([key, url]) => {
     const i = new Image();
     i.src = '/' + url;
     await i.decode();
@@ -44,7 +45,9 @@ async function film(ids: string[]): Promise<void> {
       x.fillRect(ox, oy, W, H);
       x.fillStyle = '#cfd5e2';
       x.fillRect(ox, stage.y, W, H);
-      drawFrame(x, a, d, frame, stage);
+      drawFrame(x, a, d, frame, stage, () => {
+        if (move.group === 'weapon') drawHeldWeapon(x, move.name, frame.a, frame.w, 1, stage);
+      });
       x.fillStyle = '#fff';
       x.font = '16px sans-serif';
       x.fillText(`${id}  ${t}/${moveLength(move.keys)}ms  a:${frame.a.p} d:${frame.d.p}`, ox + 6, oy + 18);
