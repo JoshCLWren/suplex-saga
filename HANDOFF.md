@@ -1,17 +1,18 @@
 # Handoff
 
-Last updated December 23, 2026, at version 0.27.3. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 24, 2026, at version 0.27.4. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 
-## 3D trial (night of December 23): waiting on the owner
+## Back to 2D (December 24)
 
-On branch `trial/3d` (folder `trial3d/`, not merged, not part of the game). The owner liked a mannequin dropkick and
-chose "a real-looking wrestler", then asked for work to continue overnight without questions. Built since: CC0
-wrestler bodies with hair, beards and gear; dropkick, German suplex and lariat checked against New Japan clips;
-12 body types and 24 faces made from numbers. Private page: https://claude.ai/artifact/6xKEBzMmYNpqn73MYLkzZY
-Read `trial3d/README.md` on that branch. No 3D or Roblox direction is decided. The 2D "16 new faces" art order was
-never sent.
+The owner tried the 3D trial and chose to stay with the 2D game: the moves were stiff, arms went through bodies of
+other sizes and the faces looked bad. Do not continue it unless asked. It stays on branch `trial/3d`, unmerged.
+Hand-keying 3D moves was the weak point. Bought paired animations and Fire Pro Wrestling World were raised as
+alternatives; the owner picked neither.
+
+**Next:** more variety, in the order the owner chose: faces (16 new, order not yet sent), then body types, then
+custom poses per move.
 
 ## German suplex (released in 0.23.0)
 
