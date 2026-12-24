@@ -4,6 +4,14 @@ Last updated December 23, 2026, at version 0.21.0. The task list is [issue #8](h
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 
+## German suplex (released in 0.23.0)
+
+Eight painted poses plus armless bodies and near arms for A1-A4, average build only; other builds play the
+old move. `src/data/moves/painted.ts` holds the keys, `parts/german_average.png` and `german_layers.png` the
+art, `MoveStage.wrap` draws the arm over the opponent. Owner approved it ("release, move to necks").
+Weak spot: the landing (A4 + D4) is hard to read. Next: necks (the body owns the neck, heads have none;
+trial in the `neck trial` git stash).
+
 ## December 23, evening (0.16.0 to 0.21.0)
 
 Done: brawls have no pins or referee; staff (`STAFF` in `roster.ts`, posts in `scenes/roomStaff.ts`) are the same

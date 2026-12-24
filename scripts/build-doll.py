@@ -184,17 +184,40 @@ def reach_edges(region: np.ndarray, solid: np.ndarray) -> np.ndarray:
     return region[near[0], near[1]] * nd.binary_dilation(labelled | solid, iterations=3)
 
 
+def layer_regions(c: np.ndarray, solid: np.ndarray, whole: np.ndarray) -> np.ndarray:
+    """Labels for part of a man who is already labelled whole."""
+    near = nd.distance_transform_edt(whole == 0, return_distances=False, return_indices=True)
+    region = np.where(solid, whole[tuple(near)], 0)
+    # where the arm came off, its wrist tape would otherwise be printed on the chest
+    region[(region == TAPE) & ~warm_red(c)] = SKIN
+    return region
+
+
 def body(build: str) -> None:
     sheets = [load(f'{kind}_{build}') for kind in ('body', 'moves', 'poses2', 'throws')]
-    art, mask = Image.new('RGBA', (8 * H, ROWS * H)), Image.new('L', (8 * H, ROWS * H))
-    hips = []
+    # the average build also has the German suplex: eight more cells after standing
+    # then A1-A4 again without their near arms, and those arms alone, to lie across the other man
+    german = load('german_average') if build == 'average' else None
+    layers = load('german_layers') if german is not None else None
+    cells, rows = (CELLS + 16, ROWS + 2) if german is not None else (CELLS, ROWS)
+    art, mask = Image.new('RGBA', (8 * H, rows * H)), Image.new('L', (8 * H, rows * H))
+    hips, regions = [], []
     stand = cell(load('stand'), ('lean', 'average', 'heavyweight', 'giant').index(build))
-    for i in range(CELLS):
-        c = stand if i == STAND else cell(sheets[i // 8], i % 8)
+    for i in range(cells):
+        k = i - CELLS  # which German pose, when not negative
+        if k >= 8:
+            c = cell(layers, k - 8)
+        else:
+            c = cell(german, k) if k >= 0 else stand if i == STAND else cell(sheets[i // 8], i % 8)
         solid = nd.binary_opening(~is_bg(c))
         # standing is cut apart like the idle stance
-        region, hip = body_regions(c, solid, 0 if i == STAND else i, build)
-        region = reach_edges(claim_rims(c, solid, region), solid)
+        if k >= 8:
+            # same man in the same place as A1-A4, so their labels carry over; guessing again dyes skin
+            region, hip = layer_regions(c, solid, regions[CELLS + k % 4]), hips[CELLS + k % 4]
+        else:
+            region, hip = body_regions(c, solid, i if k < 0 and i != STAND else 0 if k in (-1, 0, 1, 4) else 5, build)
+            region = reach_edges(claim_rims(c, solid, region), solid)
+        regions.append(region)
         hips.append(hip)
         at = (i % 8 * H, i // 8 * H)
         art.paste(shrink(c, solid), at)

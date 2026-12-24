@@ -81,10 +81,16 @@ export const POSE = {
   SPOT: 31,
   /** Upright with his feet together: waiting on the apron, or standing by. */
   STAND: 32,
+  /** First of the German suplex poses: A1-A4 then D1-D4. */
+  GERMAN: 33,
+  /** A1-A4 without the near arm, and that arm alone, drawn over the man being held. */
+  GERMAN_BODY: 41,
+  GERMAN_ARM: 45,
 } as const;
 
 const POSE_TO_CELL = [0, 1, 12, 2, 4, 13, 14, 7, 3, 8, 9, 10, 11, 5, 6, 15, 16, 17, 18, 19, 20, 21, 22, 23,
-  24, 25, 26, 27, 28, 29, 30, 31, 32];
+  24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40,
+  41, 42, 43, 44, 45, 46, 47, 48];
 
 type Neck = readonly [x: number, y: number, angle: number];
 /** Neck stump and head tilt (degrees, clockwise) for each body cell. */
@@ -106,6 +112,11 @@ const NECKS: Record<Build, readonly Neck[]> = {
     [296, 392, -5],
     [244, 326, -30], [388, 220, 0], [354, 224, 0], [404, 282, 15], [374, 196, -12], [370, 226, 5], [378, 234, 8], [362, 226, 5],
     [405, 214, 0],
+    // German suplex
+    [370, 244, 5], [380, 273, 8], [288, 285, -45], [188, 656, -110],
+    [339, 244, 5], [310, 266, 5], [309, 695, 165], [205, 683, -100],
+    // A1-A4 without the near arm
+    [370, 244, 5], [380, 273, 8], [288, 285, -45], [188, 656, -110],
   ],
   heavyweight: [
     [405, 255, 0], [390, 225, 0], [385, 245, 5], [440, 300, 20], [370, 220, 0], [590, 355, 110],
@@ -136,7 +147,7 @@ const FROM_BEHIND = new Set([16]);
 /** The last sheet painted giants at everybody else's size, so those cells are not shrunk. */
 const GIANT_AS_AVERAGE_FROM = 24;
 /** Nudges (painted px) that keep long or inverted poses inside their frame. */
-const CELL_SHIFT: Partial<Record<number, readonly [number, number]>> = { 6: [64, 0], 10: [0, -84] };
+const CELL_SHIFT: Partial<Record<number, readonly [number, number]>> = { 6: [64, 0], 10: [0, -84], 39: [0, -140] };
 const HEAD_SCALE = 0.31;
 const HEAD_NECK_X = 365;
 const HEAD_NECK_Y = 566;
@@ -149,7 +160,7 @@ const HEAD_PX = 192;
 
 export const DOLL_FRAME_W = 256;
 export const DOLL_FRAME_H = 224;
-export const DOLL_FRAME_COUNT = 33;
+export const DOLL_FRAME_COUNT = 49;
 /** Feet to crown of a standing wrestler inside a frame. */
 export const DOLL_STANDING_PX = 184;
 const FRAME_FEET_Y = 220;
@@ -386,8 +397,12 @@ export function drawDoll(
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   for (const { pose, x, y } of poses) {
-    const cell = POSE_TO_CELL[pose] ?? 0;
-    const [nx, ny, angle] = NECKS[build][cell];
+    // only the plain average sheet has the poses painted after STAND; the others stand
+    const has = pose <= POSE.STAND || (build === 'average' && !appearance.outfit);
+    const cell = POSE_TO_CELL[has ? pose : POSE.STAND] ?? 0;
+    // the cells past the end of NECKS are lone arms, which have no head
+    const neck = NECKS[build][cell];
+    const [nx, ny, angle] = neck ?? [0, 0, 0];
     const late = cell >= GIANT_AS_AVERAGE_FROM;
     const s = late ? scale : headScale;
     const [dx, dy] = CELL_SHIFT[cell] ?? [0, 0];
@@ -405,6 +420,10 @@ export function drawDoll(
       ctx.restore();
     };
     const body = paintBody(appearance, cell, size, primary, options.hasBelt ?? false);
+    if (!neck) {
+      ctx.drawImage(body, left, top, 768 * s, 768 * s);
+      continue;
+    }
     if (headFirst) drawHead();
     ctx.drawImage(body, left, top, 768 * s, 768 * s);
     if (!headFirst) drawHead();

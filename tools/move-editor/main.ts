@@ -162,6 +162,8 @@ const POSE_LABEL: Record<(typeof POSE_NAMES)[number], string> = {
   reach: 'Reach', grip: 'Grip', bridge: 'Bridge', upsidedown: 'Upside down', kick: 'Kick', folded: 'Bent over', onback: 'On his back',
   onbelly: 'On his belly', backturned: 'Back turned', sitpull: 'Sit and pull', bellypulled: 'Chin pulled up', clothesline: 'Clothesline',
   windup: 'Wind up', swing: 'Swing', headlock: 'Headlock', sit: 'Sitting',
+  ger_a1: 'German: waistlock', ger_a2: 'German: load', ger_a3: 'German: arch', ger_a4: 'German: bridge',
+  ger_d1: 'German: grabbed', ger_d2: 'German: lifted', ger_d3: 'German: going over', ger_d4: 'German: landed',
 };
 
 function drawPoses(): void {

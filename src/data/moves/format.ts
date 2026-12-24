@@ -11,6 +11,8 @@ export const POSE_NAMES = [
   'stand', 'step1', 'step2', 'punch', 'armsup', 'hurt', 'kneel', 'flex', 'reach', 'grip', 'bridge', 'upsidedown',
   'kick', 'folded', 'onback', 'onbelly', 'backturned', 'sitpull', 'bellypulled', 'clothesline', 'windup', 'swing',
   'headlock', 'sit',
+  // painted for one move, average build only: see painted.ts
+  'ger_a1', 'ger_a2', 'ger_a3', 'ger_a4', 'ger_d1', 'ger_d2', 'ger_d3', 'ger_d4',
 ] as const;
 /** 'walk' and 'run' are not painted poses: they flip between the two steps. */
 export type PoseName = (typeof POSE_NAMES)[number] | 'walk' | 'run';
