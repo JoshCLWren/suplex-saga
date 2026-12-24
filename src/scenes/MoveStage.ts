@@ -6,8 +6,11 @@ import { WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
 import { carryAngle, heldWeapon, WEAPON_CELL, WEAPON_GRIP, weaponLook, weaponScale } from '../systems/weaponArt';
 import type { CombatUnit } from './BattleScene';
 
-/** Moves are played slower than they are keyed, so a lift and a landing can be seen. */
-const MOVE_TEMPO = 0.65;
+/** How fast moves play against the times they are keyed at. */
+const MOVE_TEMPO = 1.1;
+/** How long a man sinks into the ropes before they throw him back, and how far, in body heights. */
+export const ROPE_GIVE_MS = 260;
+export const ROPE_GIVE = 0.2;
 
 /** Painted referee, one 384px cell per pose. */
 export const REF = { STAND: 0, WALK: 1, CROUCH: 2, HAND_UP: 3, SLAP: 4, POINT: 5, WAVE: 6, RAISE: 7 } as const;
@@ -41,6 +44,8 @@ export interface PlayOptions {
   weapon?: string;
   onImpact: (kind: 'hit' | 'slam', first: boolean, x: number, y: number) => void;
   onWhiff?: () => void;
+  /** A man has run into the side ropes at this x. */
+  onRope?: (x: number) => void;
 }
 
 interface Playing extends PlayOptions {
@@ -58,6 +63,8 @@ interface Playing extends PlayOptions {
   d0: { x: number; y: number; r: number };
   ms: number;
   freeze: number;
+  /** The man in the ropes, and how long he has been there. */
+  rope?: { u: CombatUnit; out: 1 | -1; x: number; ms: number };
   contact: number;
   end: number;
   lastKey: number;
@@ -252,9 +259,21 @@ export class MoveStage {
       s.x += (Math.floor(m.freeze / 22) % 2 ? 1 : -1) * unit * 0.02;
       return;
     }
+    if (m.rope) {
+      // Time stands still for the move while the ropes stretch and send him back
+      m.rope.ms += dtMs;
+      const t = Math.min(1, m.rope.ms / ROPE_GIVE_MS);
+      m.rope.u.sprite!.x = m.rope.x + m.rope.out * Math.sin(t * Math.PI) * ROPE_GIVE * unit;
+      if (t >= 1) m.rope = undefined;
+      this.follow();
+      return;
+    }
     m.ms = Math.min(m.end, m.ms + dtMs * MOVE_TEMPO);
-    const f = sampleMove(m.move.keys, m.outcome === 'block' ? Math.min(m.ms, m.contact - 1) : m.ms, m.ring);
     const ox = m.fromX + (m.toX - m.fromX) * smooth(clamp(m.ms / Math.max(1, m.contact), 0, 1));
+    // the ropes and posts stay put while the rest of the move slides to where it fits
+    const slid = ((m.toX - ox) * dir) / unit;
+    const ring = { ...m.ring, nearRope: m.ring.nearRope + slid, farRope: m.ring.farRope + slid, post: m.ring.post + slid };
+    const f = sampleMove(m.move.keys, m.outcome === 'block' ? Math.min(m.ms, m.contact - 1) : m.ms, ring);
     const floor = m.floorTo;
     let a = f.a;
     let d = f.d;
@@ -289,6 +308,13 @@ export class MoveStage {
         break;
       }
       const key = m.move.keys[++m.lastKey];
+      if (key.fx === 'rope') {
+        const u = key.d.at ? target : attacker;
+        const x = u.sprite!.x;
+        const out = x < (this.ring.left + this.ring.right) / 2 ? -1 : 1;
+        m.rope = { u, out, x, ms: 0 };
+        m.onRope?.(x);
+      }
       if (key.fx === 'hit' || key.fx === 'slam') {
         if (m.outcome === 'dodge') {
           if (!m.whiffed) m.onWhiff?.();

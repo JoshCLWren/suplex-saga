@@ -22,6 +22,11 @@ and some moves had none, so those rest on knowledge of the move. Weakest: tornad
 hurricanrana, flying shoulder block, elbow smash, low blow. Most "passable" moves need a new painted pose
 (listed on #8). Seen in a real match: body slam, superplex, camel clutch.
 
+**0.26.0:** moves play faster (`MOVE_TEMPO` 1.1, was 0.65; owner found them slow). A key with `fx: 'rope'`
+now holds the man in the side ropes while they stretch and spring back (`ROPE_GIVE_MS` in `MoveStage.ts`), and
+rope positions no longer drift while a move slides to fit. The owner also called the new moves "weird"; which
+ones is not yet known.
+
 ## December 23, evening (0.16.0 to 0.21.0)
 
 Done: brawls have no pins or referee; staff (`STAFF` in `roster.ts`, posts in `scenes/roomStaff.ts`) are the same
