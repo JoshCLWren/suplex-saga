@@ -284,8 +284,10 @@ const hoist = (seat: number): Step[] => [
   [130, ['kick', -0.36, 0, -4], ['reach', 0.02, 0, -16], { e: 'speedup', fx: 'hit' }],
   [180, ['grip', -0.2, 0, 8], ['reach', -0.08, -0.12, -52], { front: 'a' }],
   [160, ['kneel', -0.2, 0, 8], ['reach', -0.08, -0.12, -58]],
-  [180, ['grip', -0.22, 0, -8], ['folded', -0.04, 0.42, 34], { e: 'slowdown', fx: 'whoosh', front: 'd' }],
-  [190, ['armsup', -0.2, 0, -4], ['sit', -0.04, seat, 0], { e: 'slowdown' }],
+  [180, ['grip', -0.22, 0, -8], ['folded', -0.04, 0.3, 34], { fx: 'whoosh', front: 'd' }],
+  // his arms go up as the man leaves the mat, so the man never climbs past empty hands
+  [60, ['armsup', -0.2, 0, -2], ['sit', -0.04, 0.46, 8]],
+  [130, ['armsup', -0.2, 0, -4], ['sit', -0.04, seat, 0]],
 ];
 /** Sits out: he lands seated-side down with the attacker folded forward over him. */
 const powerbomb = () => keys([

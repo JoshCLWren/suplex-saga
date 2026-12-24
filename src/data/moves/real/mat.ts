@@ -41,9 +41,9 @@ const forearmToBack = () => keys([
   ...walkIn(0.42, BACK),
   [200, ['armsup', -0.34, 0.02, -12], BACK, { e: 'slowdown' }],
   [90, ['swing', -0.22, 0, 14], ['backturned', 0.02, -0.02, 6, -1], { e: 'speedup', fx: 'hit' }],
-  [50, ['swing', -0.2, 0, 20], ['hurt', 0.08, 0, 24, -1], { e: 'speedup' }],
-  [200, ['swing', -0.2, 0, 18], ['reach', 0.14, 0, 14, -1], { e: 'slowdown' }],
-  [220, ['stand', -0.45], ['kneel', 0.12, 0, 0, -1]],
+  [50, ['swing', -0.2, 0, 20], ['backturned', 0.08, 0, 22, -1], { e: 'speedup' }],
+  [200, ['swing', -0.2, 0, 18], ['backturned', 0.14, 0, 14, -1], { e: 'slowdown' }],
+  [220, ['stand', -0.45], ['backturned', 0.1, -0.04, 8, -1]],
   [230, ['stand', -0.55], ['stand', 0]],
 ]);
 
@@ -217,7 +217,7 @@ const armbar = () => keys([
 const ankleLock = () => keys([
   ...walkIn(0.7, DOWN),
   [180, ['reach', -0.82], DOWN, { front: 'a' }],
-  [220, ['reach', -0.9], BELLY, { fx: 'hit' }],
+  [220, ['reach', -0.62], BELLY, { fx: 'hit' }],
   [220, ['grip', -0.76, 0, -6], ['onbelly', 0, 0.07, 38, -1], { e: 'slowdown' }],
   ...wrench(
     ['grip', -0.76, 0, -4],
@@ -230,7 +230,7 @@ const ankleLock = () => keys([
 /** Figure four: a leg taken, a spin through it, then down on his own back with the legs knotted. */
 const figureFour = () => keys([
   ...walkIn(0.8, DOWN),
-  [180, ['reach', -0.8], DOWN, { fx: 'hit', front: 'a' }],
+  [180, ['reach', -0.72], DOWN, { fx: 'hit', front: 'a' }],
   [150, ['grip', -0.62, 0, 0, -1], ['onback', 0, 0, 8]],
   [150, ['grip', -0.56], ['onback', 0, 0, 14]],
   [200, ['sit', -0.66, 0, 0], ['onback', 0, 0.02, 10], { e: 'speedup', fx: 'slam' }],
