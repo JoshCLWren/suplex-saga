@@ -1,15 +1,15 @@
 import { WRESTLER_TEMPLATES as ROSTER } from '../../src/data/roster';
 import {
   GROUP_LABEL, moveLength, POSE_NAMES, sampleMove, STANCE_LABEL,
-  type Anchor, type BodyKey, type Ease, type Fx, type Loop, type Piece, type MoveGroup, type MoveKey, type MoveRules, type MoveSpec, type RingAnchors, type Stance,
+  type Anchor, type BodyKey, type Ease, type Fx, type Loop, type MoveGroup, type MoveKey, type MoveRules, type MoveSpec, type RingAnchors, type Stance,
 } from '../../src/data/moves/format';
 import { EDITS, loopsOf, ORIGINALS } from '../../src/data/moves';
 import { DOLL_ASSETS, DOLL_FRAME_H, DOLL_FRAME_W, dollFrameOrigin, frameOfPose, registerDollImage } from '../../src/systems/paperDoll';
 import { drawHeldWeapon, WEAPON_ART } from '../../src/systems/weaponArt';
-import { carryLater, copyLayers, offsetOf, pastePose, pinPoint, retime, setPose, turnPinned, addPiece, removePiece, setJoint, sharePieces, copyBends, type Pin } from './edit';
+import { carryLater, copyLayers, offsetOf, pastePose, pinPoint, retime, setPose, turnPinned, type Pin } from './edit';
 import { floorHeight } from './snap';
 import { newest, openStore, type Entry, type Store } from './store';
-import { drawFrame, drawPose, makePuppet, paintedPoints, type Puppet, type Stage } from './puppets';
+import { drawFrame, makePuppet, paintedPoints, type Puppet, type Stage } from './puppets';
 
 interface Saved { keys: MoveKey[]; rules: MoveRules; note: string }
 declare global {
@@ -237,7 +237,6 @@ function drawPoses(): void {
     const b = button('', () => {
       remember();
       setPose(draft.keys[step][who], p);
-      sharePieces(draft.keys, step, who);
       changed();
     }, p === current);
     const c = document.createElement('canvas');
@@ -344,169 +343,6 @@ function wireCuts(): void {
   };
 }
 
-const poseCanvas = $<HTMLCanvasElement>('pose');
-const POSE_ZOOM = 3;
-/** Frame pixels of spare room round the pose, for a limb turned past its edge. */
-const POSE_SPARE = 32;
-/** The piece being worked on, and what the next touch on the pose does. */
-let picked = 0;
-let posing: 'turn' | 'cut' | 'joint' = 'turn';
-
-const piecesHere = (): Piece[] => draft.keys[step][who].pieces ?? [];
-
-function drawPosing(): void {
-  const c = poseCanvas.getContext('2d')!;
-  const b = draft.keys[step][who];
-  const pieces = piecesHere();
-  picked = Math.max(0, Math.min(picked, pieces.length - 1));
-  c.resetTransform();
-  c.clearRect(0, 0, poseCanvas.width, poseCanvas.height);
-  c.scale(POSE_ZOOM, POSE_ZOOM);
-  c.translate(POSE_SPARE, POSE_SPARE);
-  const shown = { ...b, p: shownPose() };
-  drawPose(c, puppets[who], shown, 'part');
-  drawPose(c, puppets[who], shown, 'rest');
-  c.lineWidth = 1;
-  c.strokeStyle = '#ffcb3d';
-  const piece = pieces[picked];
-  if (piece && posing !== 'cut') {
-    const [jx, jy] = [piece.joint[0] + piece.x, piece.joint[1] + piece.y];
-    c.save();
-    c.translate(jx, jy);
-    c.rotate((piece.r * Math.PI) / 180);
-    c.translate(-piece.joint[0], -piece.joint[1]);
-    c.setLineDash([3, 3]);
-    c.beginPath();
-    for (const [x, y] of piece.loop) c.lineTo(x, y);
-    c.closePath();
-    c.stroke();
-    c.restore();
-    c.fillStyle = '#ff6b6b';
-    c.beginPath();
-    c.arc(jx, jy, 3, 0, Math.PI * 2);
-    c.fill();
-    c.stroke();
-  }
-  if (tracing && posing === 'cut') {
-    c.beginPath();
-    for (const [x, y] of tracing) c.lineTo(x, y);
-    c.stroke();
-  }
-}
-
-function drawPieces(): void {
-  const pieces = piecesHere();
-  drawPosing();
-  lit('piece-new', posing === 'cut');
-  lit('piece-joint', posing === 'joint');
-  // until a limb is cut there is nothing for these to work on
-  for (const id of ['piece-joint', 'piece-delete', 'piece-all']) $(id).hidden = !pieces.length;
-  $('piece-none').hidden = pieces.length > 0;
-  $('pieces').replaceChildren(
-    ...pieces.map((_, i) =>
-      button(`Limb ${i + 1}`, () => {
-        picked = i;
-        posing = 'turn';
-        refresh();
-      }, i === picked)
-    )
-  );
-  const piece = pieces[picked];
-  if (!piece) return $('piece-fields').replaceChildren();
-  $('piece-fields').replaceChildren(
-    slider('Bend', piece.r, -180, 180, 1, '°', (v) => (piece.r = v)),
-    slider('Slide left / right', piece.x, -60, 60, 1, '', (v) => (piece.x = v)),
-    slider('Slide up / down', piece.y, -60, 60, 1, '', (v) => (piece.y = v)),
-    choice<Piece['layer']>('Drawn', piece.layer, [['front', 'Over his body'], ['back', 'Behind his body'], ['under', 'Behind the other man']], (v) => (piece.layer = v))
-  );
-}
-
-function wirePieces(): void {
-  const at = (e: PointerEvent): [number, number] => {
-    const r = poseCanvas.getBoundingClientRect();
-    const to = (v: number, size: number, pixels: number) => Math.round((v / size) * (pixels / POSE_ZOOM) - POSE_SPARE);
-    return [to(e.clientX - r.left, r.width, poseCanvas.width), to(e.clientY - r.top, r.height, poseCanvas.height)];
-  };
-  let turning: { from: number; r: number; moved: boolean } | null = null;
-  const angle = ([x, y]: [number, number], p: Piece) => (Math.atan2(y - p.joint[1] - p.y, x - p.joint[0] - p.x) * 180) / Math.PI;
-  poseCanvas.onpointerdown = (e) => {
-    const b = draft.keys[step][who];
-    if (b.p === 'walk' || b.p === 'run') return say('A walking man cannot be bent. Give this step a still pose.', 'bad');
-    goTo(step);
-    const point = at(e);
-    const piece = piecesHere()[picked];
-    if (posing === 'joint' && piece) {
-      remember();
-      setJoint(draft.keys, step, who, picked, point);
-      posing = 'turn';
-      changed();
-      return say('Now drag the limb to bend it.', 'good');
-    }
-    if (posing === 'cut') tracing = [point];
-    else if (piece) turning = { from: angle(point, piece), r: piece.r, moved: false };
-    else return say('Press "Cut a limb" first.', 'bad');
-    poseCanvas.setPointerCapture(e.pointerId);
-  };
-  poseCanvas.onpointermove = (e) => {
-    const piece = piecesHere()[picked];
-    if (turning && piece) {
-      // the short way round, so passing behind the joint does not spin him a full turn
-      const by = ((((angle(at(e), piece) - turning.from + 180) % 360) + 360) % 360) - 180;
-      if (!turning.moved && Math.abs(by) < 2) return;
-      remember(!turning.moved);
-      turning.moved = true;
-      piece.r = Math.round(turning.r + by);
-      return drawPosing();
-    }
-    if (!tracing || posing !== 'cut') return;
-    const [x, y] = at(e);
-    const [px, py] = tracing[tracing.length - 1];
-    if (Math.hypot(x - px, y - py) < 2) return;
-    tracing.push([x, y]);
-    drawPosing();
-  };
-  poseCanvas.onpointerup = poseCanvas.onpointercancel = () => {
-    if (turning) {
-      const { moved } = turning;
-      turning = null;
-      if (moved) changed();
-      return;
-    }
-    const loop = tracing;
-    tracing = null;
-    if (!loop || loop.length < 3) return drawPosing();
-    remember();
-    addPiece(draft.keys, step, who, loop, loop[0]);
-    picked = piecesHere().length - 1;
-    posing = 'joint';
-    changed();
-    say('Now tap its joint: shoulder, elbow, hip or knee.', 'good');
-  };
-  $('piece-new').onclick = () => {
-    posing = posing === 'cut' ? 'turn' : 'cut';
-    if (posing === 'cut') say('Drag a loop around one limb.');
-    goTo(step);
-  };
-  $('piece-joint').onclick = () => {
-    posing = posing === 'joint' ? 'turn' : 'joint';
-    if (posing === 'joint') say('Tap where the limb should turn.');
-    goTo(step);
-  };
-  $('piece-delete').onclick = () => {
-    if (!piecesHere().length) return;
-    remember();
-    removePiece(draft.keys, step, who, picked);
-    posing = 'turn';
-    changed();
-  };
-  $('piece-all').onclick = () => {
-    remember();
-    const n = copyBends(draft.keys, step, who);
-    changed();
-    say(`This bend is now on ${n} ${n === 1 ? 'step' : 'steps'}.`, 'good');
-  };
-}
-
 function drawFields(): void {
   const key = draft.keys[step];
   const b = key[who];
@@ -560,7 +396,7 @@ function drawFields(): void {
     button('Snap to mat', () => {
       if (lockedOut()) return;
       remember();
-      b.y = Math.round(floorHeight(paintedPoints(puppets[who], { ...b, p: shownPose() }), b.r, flipOf(who, b)) * 100) / 100;
+      b.y = Math.round(floorHeight(paintedPoints(puppets[who], shownPose()), b.r, flipOf(who, b)) * 100) / 100;
       commit();
     }),
     button('Same height on every step like this', () => {
@@ -664,7 +500,6 @@ function refresh(): void {
   for (const b of document.querySelectorAll<HTMLElement>('[data-who]')) b.classList.toggle('on', b.dataset.who === who);
   drawPoses();
   drawCut();
-  drawPieces();
   drawFields();
   drawRules();
   fillMoves();
@@ -1189,7 +1024,6 @@ async function start(): Promise<void> {
   for (const [id, entry] of Object.entries(EDITS)) adopt(id, entry);
   wire();
   wireCuts();
-  wirePieces();
   open(ALL_MOVES[0].id);
   requestAnimationFrame(tick);
   window.editorReady = true;

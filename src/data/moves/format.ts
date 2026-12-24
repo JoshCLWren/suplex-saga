@@ -31,20 +31,6 @@ export type Anchor = 'nearRope' | 'farRope' | 'post';
 export type Ease = 'steady' | 'speedup' | 'slowdown' | 'smooth' | 'snap';
 export type Fx = 'hit' | 'slam' | 'rope' | 'crowd' | 'whoosh';
 
-/**
- * A limb cut out of a pose and moved on its own, turning about its joint. The loop, joint and shift are in
- * the pixels of the pose's sprite frame, and everything is as painted, so it mirrors with the man.
- */
-export interface Piece {
-  loop: Loop;
-  joint: [x: number, y: number];
-  r: number;
-  x: number;
-  y: number;
-  /** Over his own body, behind his own body, or behind the other man too. */
-  layer: 'front' | 'back' | 'under';
-}
-
 export interface BodyKey {
   p: PoseName;
   x: number;
@@ -60,8 +46,6 @@ export interface BodyKey {
   tuck?: boolean;
   /** This step's own loops. Without them a tucked man uses the ones for his pose. */
   cut?: Loop[];
-  /** Limbs bent away from how the pose was painted. */
-  pieces?: Piece[];
 }
 
 export interface MoveKey {
@@ -131,7 +115,6 @@ export interface BodyPose {
   tuck?: boolean;
   /** This step's own loops. Without them a tucked man uses the ones for his pose. */
   cut?: Loop[];
-  pieces?: Piece[];
 }
 
 /** A loop drawn round part of a pose, in the pixels of its sprite frame. */
@@ -159,27 +142,12 @@ function place(b: BodyKey, ring: RingAnchors): [x: number, y: number] {
   return [(b.at ? ring[b.at] : 0) + b.x, b.y];
 }
 
-/** Names a piece by what is cut, so the same limb is known from one step to the next. */
-export const pieceId = (piece: Piece): string => JSON.stringify([piece.loop, piece.joint]);
-
-/** A limb swings between two steps. A step without the piece has it as painted. */
-function swing(from: Piece[] = [], to: Piece[] = [], t: number): Piece[] {
-  const [before, after] = [new Map(from.map((p) => [pieceId(p), p])), new Map(to.map((p) => [pieceId(p), p]))];
-  return [...new Set([...before.keys(), ...after.keys()])].map((id) => {
-    const a = before.get(id) ?? { ...after.get(id)!, r: 0, x: 0, y: 0 };
-    const b = after.get(id) ?? { ...a, r: 0, x: 0, y: 0 };
-    return { ...a, r: a.r + (b.r - a.r) * t, x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
-  });
-}
-
 function between(from: BodyKey, to: BodyKey, raw: number, ease: Ease, ms: number, ring: RingAnchors): BodyPose {
   const t = raw >= 1 ? 1 : EASES[ease](raw);
   const [x0, y0] = place(from, ring);
   const [x1, y1] = place(to, ring);
   let p = from.p;
   if (p === 'walk' || p === 'run') p = Math.floor(ms / (p === 'run' ? 80 : 130)) % 2 ? 'step1' : 'step2';
-  // loops drawn on one picture mean nothing on another, so a change of pose does not swing
-  const pieces = from.p === to.p ? swing(from.pieces, to.pieces, t) : (from.pieces ?? []);
   return {
     p,
     x: x0 + (x1 - x0) * t,
@@ -188,7 +156,6 @@ function between(from: BodyKey, to: BodyKey, raw: number, ease: Ease, ms: number
     f: from.f,
     ...(from.tuck && { tuck: true }),
     ...(from.cut && { cut: from.cut }),
-    ...(pieces.length && { pieces }),
   };
 }
 

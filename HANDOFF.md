@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated December 24, 2026, at version 0.39.2. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 24, 2026, at version 0.40.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 
@@ -14,7 +14,7 @@ The owner has ADHD and asked where their recurring asks stand. Keep this table c
 | Move editor tools | Done |
 | Editor local, hosted, claude.ai | Runs all three; not put on a web host |
 | Layers per step | Done (0.33.0); the owner has not tried it yet |
-| Pose editor (bend or move limbs) | Bend tab (0.34.1) rejected by the owner; painted base moves chosen instead, docs/suplex-order.md |
+| Pose editor (bend or move limbs) | Removed in 0.40.0 at the owner's request; painted base moves instead, docs/suplex-order.md |
 | Base moves others inherit | Draft list only, `docs/move-tree.md` |
 | Shared animations between moves | Same draft; not built |
 | Agents fixing moves with the editor | Not tried |
@@ -22,10 +22,9 @@ The owner has ADHD and asked where their recurring asks stand. Keep this table c
 | Body types | 8 concepts in Gemini, not in the game |
 | Custom poses per move | Not started |
 
-**0.36.0, vertical suplex:** painted (lock, lift, hang, crash) for plain average-build pairs, on snap suplex and
-superplex: `PAINTED_KEYS` in `painted.ts`, frames `POSE.VERTICAL*`, `vertical_*.png` (the opponent was painted facing
-left and is mirrored by `build-doll.py`; its colour labels need `VERTICAL_FIXES`). Other builds play Astra's keys from
-`edits.json`. Snap suplex filmed in a match; superplex checked only as a filmstrip. Cyclone and fisherman still to do.
+**0.36.0, vertical suplex:** painted (lock, lift, hang, crash), frames `POSE.VERTICAL*`, `vertical_*.png` (the
+opponent was painted facing left and is mirrored by `build-doll.py`; its colour labels need `VERTICAL_FIXES`). Not
+used since 0.40.0: the owner chose Astra's snap suplex and superplex for every build. Cyclone and fisherman still to do.
 
 **0.38.0, Astra's moves and layers:** Astra (`codex exec -m gpt-6.3-astra -c model_reasoning_effort="low"`)
 reanimated 85 moves (0.37.0; the owner judged them better) and then drew the behind-layer loops in `cuts.json` from
@@ -33,12 +32,6 @@ gridded pose pictures (`-i`), for all seven poses that tuck. The owner chose its
 25k tokens for the loops, 300k for the moves. One loop set serves every build; only average has been looked at.
 
 The owner lets agents drive their Firefox with `xdotool` when they are away (screenshots see the whole screen).
-
-**0.34.0, bending:** a `Piece` on a body key (`pieces` in `format.ts`) is a looped limb with a joint, angle, shift and
-layer. It swings between steps in the same pose; matches draw each one as its own sprite (`MoveStage.tuck`). Checked in
-the editor at 1280 and 390 wide and in one desktop match. Limits: nothing is painted under a limb, so big bends leave a
-gap at the joint; no forearm that rides on an upper arm; loops are per step, shared by all body types (giant and others
-not checked).
 
 ## Back to 2D (December 24)
 

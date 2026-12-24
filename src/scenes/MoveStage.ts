@@ -2,7 +2,7 @@ import type { Loop } from '../data/moves/format';
 import type Phaser from 'phaser';
 import { POSE_NAMES, sampleMove, type BodyPose, type MoveKey, type MoveSpec, type RingAnchors } from '../data/moves';
 import { PAINTED_KEYS } from '../data/moves/painted';
-import { DOLL_FRAME_H, DOLL_FRAME_W, frameOfPose, POSE } from '../systems/paperDoll';
+import { frameOfPose, POSE } from '../systems/paperDoll';
 import { cutFrames, SHEET_SCALE, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
 import { carryAngle, heldWeapon, WEAPON_CELL, WEAPON_GRIP, weaponLook, weaponScale } from '../systems/weaponArt';
 import type { CombatUnit } from './BattleScene';
@@ -95,7 +95,7 @@ export class MoveStage {
   private refUnit = 80;
   private weapons = new Map<string, Phaser.GameObjects.Sprite>();
   private arms = new Map<string, Phaser.GameObjects.Sprite>();
-  private parts = new Map<string, Phaser.GameObjects.Sprite[]>();
+  private parts = new Map<string, Phaser.GameObjects.Sprite>();
   /** The whole frame of each man now showing what was left after a part was cut off. */
   private tucked = new Map<string, number>();
 
@@ -240,45 +240,32 @@ export class MoveStage {
     if (s && hold) s.setFrame(hold[0] + shown - hold[1]);
   }
 
-  /** Draws him from cut pictures: limbs on their joints, and the marked part behind both men. */
-  private tuck(u: CombatUnit, body: BodyPose, depth: number, under: number): void {
+  /** Draws the marked part of his pose as its own sprite, behind both men. */
+  private tuck(u: CombatUnit, body: { p: string; cut?: Loop[] }, depth: number): void {
     const cut = cutFrames(body);
     if (!cut) return;
     const s = u.sprite!;
     this.tucked.set(u.uid, Number(s.frame.name));
-    s.setFrame(cut.rest);
-    const pool = this.parts.get(u.uid) ?? [];
-    this.parts.set(u.uid, pool);
-    let used = 0;
-    const show = (frame: number) => {
-      const part = (pool[used] ??= this.scene.add.sprite(0, 0, s.texture.key));
-      used++;
-      return part.setTexture(s.texture.key, frame).setScale(s.scaleX, s.scaleY).setFlipX(s.flipX).setVisible(true);
-    };
-    if (cut.tuck !== undefined) {
-      show(cut.tuck).setOrigin(s.originX, s.originY).setAngle(s.angle).setPosition(s.x, s.y).setDepth(under);
+    s.setFrame(cut[1]);
+    let part = this.parts.get(u.uid);
+    if (!part) {
+      part = this.scene.add.sprite(0, 0, s.texture.key);
+      this.parts.set(u.uid, part);
     }
-    const mirror = s.flipX ? -1 : 1;
-    const [c, sn] = [Math.cos(s.rotation), Math.sin(s.rotation)];
-    (body.pieces ?? []).forEach((piece, i) => {
-      const [jx, jy] = piece.joint;
-      // where the joint is, from the sprite's own origin
-      // the sprite's scale is per sheet pixel; these are painted pixels
-      const lx = mirror * (jx + piece.x - s.originX * DOLL_FRAME_W) * s.scaleX * SHEET_SCALE;
-      const ly = (jy + piece.y - s.originY * DOLL_FRAME_H) * s.scaleY * SHEET_SCALE;
-      const jointX = jx / DOLL_FRAME_W;
-      show(cut.pieces[i])
-        // a flipped frame is mirrored about its middle, so the joint is at the mirrored spot
-        .setOrigin(s.flipX ? 1 - jointX : jointX, jy / DOLL_FRAME_H)
-        .setAngle(s.angle + mirror * piece.r)
-        .setPosition(s.x + lx * c - ly * sn, s.y + lx * sn + ly * c)
-        .setDepth(piece.layer === 'under' ? under : depth + (piece.layer === 'front' ? 0.5 : -0.5));
-    });
+    part
+      .setTexture(s.texture.key, cut[0])
+      .setOrigin(s.originX, s.originY)
+      .setScale(s.scaleX, s.scaleY)
+      .setFlipX(s.flipX)
+      .setAngle(s.angle)
+      .setPosition(s.x, s.y)
+      .setDepth(depth)
+      .setVisible(true);
   }
 
   /** Puts him back together: a man left on the cut frame would really be missing the part. */
   private untuck(u: CombatUnit): void {
-    for (const part of this.parts.get(u.uid) ?? []) part.setVisible(false);
+    this.parts.get(u.uid)?.setVisible(false);
     const whole = this.tucked.get(u.uid);
     if (whole === undefined) return;
     this.tucked.delete(u.uid);
@@ -356,8 +343,8 @@ export class MoveStage {
     this.pose(m, target, d, -1, ox, dFloor, aFront ? depth : depth + 4);
     this.pose(m, attacker, a, 1, ox, floor, depth + 2);
     this.wrap(attacker, FRAME_OF[a.p], depth + 5);
-    this.tuck(target, d, aFront ? depth : depth + 4, depth - 1);
-    this.tuck(attacker, a, depth + 2, depth - 1);
+    if (d.tuck) this.tuck(target, d, depth - 1);
+    if (a.tuck) this.tuck(attacker, a, depth - 1);
     if (m.weapon) this.hold(attacker, m.weapon, a, f.w, ox, floor, m.dir, unit, depth + 3);
 
     while (m.lastKey < f.index || (m.outcome === 'block' && !m.whiffed && m.ms >= m.contact)) {

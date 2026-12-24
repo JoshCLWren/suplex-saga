@@ -1,6 +1,6 @@
 import type { Loop } from '../data/moves/format';
-import { cutId, loopsOf, MOVES, sampleMove, type BodyPose, type Piece } from '../data/moves';
-import { cutPose } from './poseCut';
+import { cutId, loopsOf, MOVES, type BodyPose } from '../data/moves';
+import { cutFrame } from './poseCut';
 import type Phaser from 'phaser';
 import type {
   AppearancePart,
@@ -365,34 +365,22 @@ const LINEAR_FILTER = 0;
 
 const builtLooks = new WeakMap<Phaser.Textures.Texture, string>();
 
-type CutBody = Parameters<typeof cutId>[0] & { pieces?: Piece[] };
-/** Where a cut man's pictures are in his sheet. */
-export interface CutFrames {
-  rest: number;
-  tuck?: number;
-  pieces: number[];
-}
-
-/** Every different way any move cuts a pose. Each is baked into the sheet as extra frames after the poses. */
-const CUT_SETS = new Map<string, { body: BodyPose; frames: CutFrames }>();
-let sheetFrames = DOLL_FRAME_COUNT;
-const NO_RING = { nearRope: 0, farRope: 0, post: 0, postY: 0 };
-for (const move of MOVES.values()) {
-  for (const key of move.keys) {
-    // the sampled step also has the pieces that are about to swing into place
-    const at = sampleMove(move.keys, key.t, NO_RING);
-    for (const body of [at.a, at.d]) {
-      const id = cutId(body);
-      if (!id || CUT_SETS.has(id)) continue;
-      const frames: CutFrames = { rest: sheetFrames++, pieces: (body.pieces ?? []).map(() => sheetFrames++) };
-      if (body.tuck && loopsOf(body).length) frames.tuck = sheetFrames++;
-      CUT_SETS.set(id, { body, frames });
-    }
-  }
-}
-export const cutFrames = (body: CutBody): CutFrames | undefined => CUT_SETS.get(cutId(body))?.frames;
-const SHEET_FRAMES = sheetFrames;
-export const WRESTLER_SHEET_H = Math.max(DOLL_SHEET_H, dollFrameOrigin(SHEET_FRAMES - 1)[1] + DOLL_FRAME_H);
+/** Poses with a part that can go behind the other man get two more frames after the poses: the part, then the rest. */
+/** Every different way any move cuts a pose. Each is baked into the sheet as two extra frames. */
+const CUT_SETS = new Map(
+  [...MOVES.values()].flatMap((m) =>
+    m.keys.flatMap((k) =>
+      [k.a, k.d].filter((b) => b.tuck && b.p !== 'walk' && b.p !== 'run' && loopsOf(b).length).map((b) => [cutId(b.p, loopsOf(b)), b] as const)
+    )
+  )
+);
+const CUT_IDS = [...CUT_SETS.keys()];
+export const cutFrames = (body: { p: string; cut?: Loop[] }): [part: number, rest: number] | undefined => {
+  const i = CUT_IDS.indexOf(cutId(body.p, loopsOf(body)));
+  return i < 0 ? undefined : [DOLL_FRAME_COUNT + i * 2, DOLL_FRAME_COUNT + i * 2 + 1];
+};
+const SHEET_FRAMES = DOLL_FRAME_COUNT + CUT_IDS.length * 2;
+const SHEET_H = Math.max(DOLL_SHEET_H, dollFrameOrigin(SHEET_FRAMES - 1)[1] + DOLL_FRAME_H);
 
 /** Builds (or refreshes) a wrestler's pose sheet. Unchanged looks are not repainted. */
 export function ensureWrestlerTexture(
@@ -410,7 +398,7 @@ export function ensureWrestlerTexture(
   const look = JSON.stringify([appearance, overridePrimary ?? null, hasBelt]);
   const canvasTex = exists
     ? (texMgr.get(textureKey) as Phaser.Textures.CanvasTexture)
-    : texMgr.createCanvas(textureKey, DOLL_SHEET_W * SHEET_SCALE, WRESTLER_SHEET_H * SHEET_SCALE);
+    : texMgr.createCanvas(textureKey, DOLL_SHEET_W * SHEET_SCALE, SHEET_H * SHEET_SCALE);
   if (!canvasTex || builtLooks.get(canvasTex) === look) return textureKey;
 
   // painted at full size, then shrunk into the sheet where the screen is small
@@ -420,19 +408,16 @@ export function ensureWrestlerTexture(
   if (SHEET_SCALE !== 1) {
     const full = document.createElement('canvas');
     full.width = DOLL_SHEET_W;
-    full.height = WRESTLER_SHEET_H;
+    full.height = SHEET_H;
     ctx = full.getContext('2d')!;
   }
   drawDollSheet(ctx, appearance, { primary: overridePrimary, hasBelt });
-  for (const { body, frames } of CUT_SETS.values()) {
-    const [sx, sy] = dollFrameOrigin(frameOfPose(body.p));
-    const cut = cutPose(ctx.canvas, sx, sy, DOLL_FRAME_W, DOLL_FRAME_H, body.tuck ? loopsOf(body) : [], body.pieces ?? []);
-    const put = (picture: HTMLCanvasElement, frame: number) => ctx.drawImage(picture, ...dollFrameOrigin(frame));
-    put(cut.rest, frames.rest);
-    cut.pieces.forEach((p, i) => put(p, frames.pieces[i]));
-    if (cut.tuck) put(cut.tuck, frames.tuck!);
+  for (const body of CUT_SETS.values()) {
+    const [sx, sy] = dollFrameOrigin(frameOfPose(body.p as BodyPose['p']));
+    const cut = cutFrame(ctx.canvas, sx, sy, DOLL_FRAME_W, DOLL_FRAME_H, loopsOf(body));
+    cutFrames(body)!.forEach((f, i) => ctx.drawImage(i ? cut.rest : cut.part, ...dollFrameOrigin(f)));
     // a phone counts every canvas until it is collected, so give them back now
-    for (const done of [cut.rest, cut.tuck, ...cut.pieces]) if (done) done.width = done.height = 0;
+    for (const done of [cut.part, cut.rest]) done.width = done.height = 0;
   }
   if (ctx !== sheet) {
     sheet.imageSmoothingQuality = 'high';
