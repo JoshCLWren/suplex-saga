@@ -202,10 +202,11 @@ const superkick = () => keys([
 /** Spring, turn flat in the air, both boots to the chest, and land face down. */
 const dropkickFlight = (from: number): Step[] => [
   [110, ['kneel', from, 0, 6], FOE],
-  [120, airborne('onback', -0.95, 0.62, 34), FOE, { e: 'slowdown', fx: 'whoosh' }],
-  [90, airborne('onback', -0.66, 0.74, -2), ['hurt', 0.05, 0, 14], { e: 'steady', fx: 'hit' }],
-  [100, airborne('onback', -0.76, 0.66, -10), ['hurt', 0.3, 0.08, 36], { e: 'slowdown' }],
-  [1, airborne('onbelly', -0.78, 0.55, 14, -1), airborne('onback', 0.36, 0.52, -54)],
+  // straight up with the knees tucked, then both legs snap out level; he only ever travels forwards
+  [130, ['sit', from + 0.1, 0.48, -12], FOE, { e: 'slowdown', fx: 'whoosh' }],
+  [90, airborne('onback', -0.66, 0.74, -10), ['hurt', 0.05, 0, 14], { e: 'speedup', fx: 'hit' }],
+  [100, airborne('onback', -0.68, 0.68, -16), ['hurt', 0.3, 0.08, 36], { e: 'slowdown' }],
+  [1, airborne('onbelly', -0.76, 0.46, 14, -1), airborne('onback', 0.36, 0.52, -54)],
   [150, ['onbelly', -0.82, 0, 0, -1], ['onback', 0.72], { e: 'speedup', fx: 'slam' }],
   [90, ['onbelly', -0.82, 0.05, 0, -1], ['onback', 0.72, 0.05], { e: 'slowdown' }],
   [160, ['onbelly', -0.82, 0, 0, -1], ['onback', 0.72], { e: 'speedup' }],

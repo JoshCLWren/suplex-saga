@@ -364,7 +364,7 @@ const airborne = (p: PoseName, cx: number, cy: number, r = 0): Body => {
 const missileDropkick = () => keys([
   ...perch(['stand', 0]),
   [180, ['sit', -1.25, 1.1, -10], ['stand', 0], { e: 'slowdown', fx: 'whoosh' }],
-  [120, airborne('onback', -0.95, 1.15, 16), ['stand', 0], { e: 'steady' }],
+  [120, airborne('onback', -0.95, 1.15, -6), ['stand', 0], { e: 'steady' }],
   [110, airborne('onback', -0.6, 0.72, 4), ['hurt', 0.05, 0, 14], { e: 'steady', fx: 'hit' }],
   [100, airborne('onback', -0.62, 0.58, -6), ['hurt', 0.34, 0.05, 36], { e: 'slowdown' }],
   [1, airborne('onback', -0.62, 0.58, -6), airborne('onback', 0.38, 0.5, -54)],
