@@ -24,12 +24,14 @@
   <button id="men">NEW MEN</button>
   <button id="sound">SOUND: OFF</button>
   <button id="roster">ROSTER</button>
+  <button id="style">LOOK: PAINTED</button>
   <label>CAMERA <input id="view" type="range" min="-90" max="90" value="0"></label>
 </div>
 <script>
   addEventListener('error', (e) => (document.getElementById('msg').textContent = 'Error: ' + (e.message || 'could not load ' + (e.target.src || 'a file'))), true);
 </script>
 <script src="assets.js"></script>
+<script src="faces.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

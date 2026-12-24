@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { BUILDS, FACES, SKINS } from './looks.js';
+import { PAINTED_FACES, PAINTED_SKINS, faced, outline, toon } from './painted.js';
 
 const loader = new GLTFLoader();
 const textures = new THREE.TextureLoader();
@@ -52,14 +53,18 @@ function shapeHead(geometry, f) {
     nx += Math.sign(x) * f.cheek * bump(Math.abs(x) - 0.055, y - 1.65, z - 0.055, 0.028);
     p.setXYZ(i, x + (nx - x) * k, y + (ny - y) * k, z + (nz - z) * k);
   }
+  out.setAttribute('rest', geometry.attributes.position);
   out.computeVertexNormals();
   return out;
 }
 
 /** Paints gear onto the skin by where a point sits on the resting body, so it moves with him. */
-function bodyMaterial(look) {
-  const tone = SKINS[look.skin];
-  const material = new THREE.MeshStandardMaterial({ map: maps.body, normalMap: maps.bodyNormal, roughness: 0.55 });
+function bodyMaterial(look, painted) {
+  const tone = painted ? [1, 1, 1] : SKINS[look.skin];
+  const skinColour = PAINTED_SKINS[Math.min(PAINTED_SKINS.length - 1, Math.max(0, look.skin - 1))];
+  const material = painted
+    ? toon({ color: skinColour })
+    : new THREE.MeshStandardMaterial({ map: maps.body, normalMap: maps.bodyNormal, roughness: 0.55 });
   const uniforms = {
     uSkin: { value: new THREE.Color().setRGB(...tone) },
     uGear: { value: new THREE.Color(look.gear) },
@@ -67,7 +72,7 @@ function bodyMaterial(look) {
     uBoots: { value: new THREE.Color(look.boots) },
     uFlags: { value: new THREE.Vector3(look.tights ? 1 : 0, look.kneepads ? 1 : 0, look.elbowpad ? 1 : 0) },
   };
-  material.onBeforeCompile = (shader) => {
+  const paint = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vRest;')
@@ -76,7 +81,7 @@ function bodyMaterial(look) {
       .replace('#include <common>', '#include <common>\nvarying vec3 vRest;\nuniform vec3 uSkin, uGear, uTrim, uBoots, uFlags;')
       .replace('#include <map_fragment>', `#include <map_fragment>
       {
-        float shade = clamp(dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)) * 2.2, 0.55, 1.15);
+        float shade = ${painted ? '1.0' : 'clamp(dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)) * 2.2, 0.55, 1.15)'};
         float x = abs(vRest.x), y = vRest.y;
         diffuseColor.rgb *= uSkin;
         vec3 cloth = vec3(-1.0);
@@ -91,40 +96,50 @@ function bodyMaterial(look) {
         if (cloth.r >= 0.0) diffuseColor.rgb = cloth * shade;
       }`);
   };
+  if (painted) faced(material, PAINTED_FACES[look.face % PAINTED_FACES.length], skinColour, paint);
+  else material.onBeforeCompile = paint;
+  material.customProgramCacheKey = () => (painted ? 'painted-body' : 'real-body');
   return material;
 }
 
-export function makeWrestler(look) {
+export function makeWrestler(look, painted) {
   const root = clone(parts.body.scene);
   const bones = {};
   root.traverse((o) => o.isBone && (bones[o.name] = o));
-  const head = FACES[look.face];
+  // painted faces bring their own features, so the head underneath stays nearly the same
+  const head = painted ? FACES[0] : FACES[look.face];
+  const cell = PAINTED_FACES[look.face % PAINTED_FACES.length];
+  const tone = PAINTED_SKINS[Math.min(PAINTED_SKINS.length - 1, Math.max(0, look.skin - 1))];
   const hairColour = new THREE.Color(look.hairColor);
   let skin;
   root.traverse((o) => {
     if (!o.isSkinnedMesh) return;
     const name = o.material.name;
     if (name === 'MI_Superhero_Male') skin = o;
-    else if (name === 'MI_Eyes') o.material = new THREE.MeshStandardMaterial({ map: maps.eye, roughness: 0.3 });
-    else o.material = new THREE.MeshStandardMaterial({ map: maps.hair1, color: hairColour, roughness: 0.8 });
+    else if (name === 'MI_Eyes') {
+      o.material = painted ? faced(toon({ color: tone }), cell, tone) : new THREE.MeshStandardMaterial({ map: maps.eye, roughness: 0.3 });
+    } else {
+      o.material = painted ? toon({ color: hairColour }) : new THREE.MeshStandardMaterial({ map: maps.hair1, color: hairColour, roughness: 0.8 });
+      o.visible = !painted; // the painting has its own eyebrows
+    }
     o.geometry = shapeHead(o.geometry, head);
   });
-  skin.material = bodyMaterial(look);
+  skin.material = bodyMaterial(look, painted);
+  if (painted) outline(skin);
 
   const extras = [look.hair !== 'none' && look.hair, look.beard && 'beard'].filter(Boolean);
   for (const part of extras) {
     const source = clone(parts[part].scene);
     source.traverse((o) => {
       if (!o.isSkinnedMesh) return;
-      const mesh = new THREE.SkinnedMesh(shapeHead(o.geometry, head), new THREE.MeshStandardMaterial({
-        map: part === 'long' || part === 'buns' ? maps.hair2 : maps.hair1,
-        color: hairColour,
-        roughness: 0.8,
-        side: THREE.DoubleSide,
-        alphaTest: 0.4,
-      }));
+      const map = part === 'long' || part === 'buns' ? maps.hair2 : maps.hair1;
+      const shared = { map, color: hairColour, side: THREE.DoubleSide, alphaTest: 0.4 };
+      // the strand texture is dark; flat colour reads as painted hair
+      const material = painted ? toon({ ...shared, map: null }) : new THREE.MeshStandardMaterial({ ...shared, roughness: 0.8 });
+      const mesh = new THREE.SkinnedMesh(shapeHead(o.geometry, head), material);
       skin.parent.add(mesh);
       mesh.bind(new THREE.Skeleton(o.skeleton.bones.map((b) => bones[b.name]), o.skeleton.boneInverses), o.bindMatrix);
+      if (painted) outline(mesh, 0.005);
     });
   }
   root.traverse((o) => {

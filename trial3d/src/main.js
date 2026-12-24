@@ -38,9 +38,9 @@ const ring = makeRing(scene);
 
 /* ---------- Men ---------- */
 
-let seed = 7, men = [], roster = [], move = MOVES[0];
+let seed = 7, men = [], roster = [], move = MOVES[0], painted = true;
 function newMan(look) {
-  const man = rig(makeWrestler(look), scene);
+  const man = rig(makeWrestler(look, painted), scene);
   applyBuild(man, look.build);
   return man;
 }
@@ -204,6 +204,12 @@ $('men').onclick = () => {
   newPair(seed);
   showRoster(rosterOn);
   restart();
+};
+$('style').onclick = () => {
+  painted = !painted;
+  newPair(seed);
+  showRoster(rosterOn);
+  $('style').textContent = `LOOK: ${painted ? 'PAINTED' : 'REALISTIC'}`;
 };
 $('roster').onclick = () => {
   rosterOn = !rosterOn;

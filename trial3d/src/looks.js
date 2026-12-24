@@ -34,7 +34,7 @@ export const FACES = [
 ];
 
 export const SKINS = [[1.3, 1.38, 1.42], [1.14, 1.12, 1.1], [1.0, 0.98, 0.95], [0.92, 0.82, 0.72], [0.74, 0.62, 0.54], [0.56, 0.45, 0.38], [0.4, 0.31, 0.26]];
-export const HAIRS = ['parted', 'long', 'buzzed', 'buns', 'cropped', 'none'];
+export const HAIRS = ['parted', 'long', 'buzzed', 'cropped', 'none'];
 export const HAIR_COLORS = [0x15130f, 0x2b1a0e, 0x5a3416, 0x15130f, 0x2b1a0e, 0xd8b45a, 0x8a2a14, 0x15130f];
 export const GEAR = [0xc8102e, 0x1d4ed8, 0x0f9d58, 0x111111, 0xd4a017, 0x7c3aed, 0xea580c, 0xf2f2f2, 0x0891b2, 0xdb2777];
 
