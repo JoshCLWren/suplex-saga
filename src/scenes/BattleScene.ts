@@ -58,7 +58,7 @@ import {
   type DefeatStakesSummary,
   type MatchPopularitySummary,
 } from '../systems/gameState';
-import { otherMenFight, ROYAL, whoJoinsIn } from '../systems/battleRoyal';
+import { otherMenFight, ropesTry, ROYAL, whoJoinsIn } from '../systems/battleRoyal';
 import { CORNER, noCornerHelp, rivalWants } from '../systems/cornerHelp';
 import { applyPinSave, getUnlockedTeamMoves } from '../systems/relationships';
 import { pickCompetingAmbushCandidate, type AmbushCandidate } from '../systems/worldSimulation';
@@ -270,6 +270,8 @@ export class BattleScene extends Phaser.Scene {
   private crowdHype = 20;
   private logText = '';
   private ambushTriggered = false;
+  /** You are out of a battle royal and the rest are still at it. */
+  private watching = false;
   private cheatedInMatch = false;
   private turnArrow?: Phaser.GameObjects.Triangle;
   private fallWonBy: Side | null = null;
@@ -330,6 +332,7 @@ export class BattleScene extends Phaser.Scene {
     this.totalOffensiveMoves = 0;
     this.crowdHype = gameState.data.activeManagerId === 'glamour_gus' ? 35 : 20;
     this.ambushTriggered = false;
+    this.watching = false;
     this.cheatedInMatch = false;
     this.fallWonBy = null;
     this.wonByDisqualification = false;
@@ -914,6 +917,47 @@ export class BattleScene extends Phaser.Scene {
     this.layoutArena();
     this.emitSnapshot();
     await this.wait(out ? 700 : 350);
+  }
+
+  /** Thrown out of a battle royal: the others carry on until one is left. */
+  private async fightOnWithoutYou(): Promise<void> {
+    this.phase = 'animating';
+    this.activeUnitUid = null;
+    this.turnQueue = [];
+    const left = () => this.rivals.filter((r) => !r.ko);
+    for (const r of left()) {
+      r.activeSlot = -1;
+      r.stance = 'up';
+      r.down = false;
+      r.climbing = false;
+    }
+    this.stage.focus(null);
+    this.stage.refereeHome();
+    this.layoutArena();
+    this.logText = `You are out! ${left().length} men fight on.`;
+    this.emitSnapshot();
+    await this.wait(1100);
+    const middle = (this.ringBox.left + this.ringBox.right) / 2;
+    while (left().length > 1) {
+      const { thrower, victim, out } = ropesTry(left(), ROYAL.outChanceWatching);
+      this.brawl?.release(thrower, victim);
+      await this.heaveOver(thrower, victim, (victim.sprite?.x ?? middle) < middle ? -1 : 1, out);
+      if (out) {
+        this.recordFall('rival', victim, `${thrower.name} threw ${victim.name} over the top rope`, 'throw', thrower);
+        this.logText = `${thrower.name} threw out ${victim.name}! ${left().length} left.`;
+      }
+      this.brawl?.takeBack(thrower, victim);
+      this.stage.focus(null);
+      this.layoutArena();
+      this.emitSnapshot();
+      await this.wait(out ? 600 : 300);
+    }
+    // the winner stops brawling, or he would be posed over while the referee raises his arm
+    this.brawl?.release(...left());
+    this.phase = 'ending';
+    this.firePyro();
+    await this.playFinish('rival');
+    await this.conclude('rival');
   }
 
   private getUnit(uid: string | null): CombatUnit | undefined {
@@ -2933,14 +2977,20 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private checkBattleEnd(): boolean {
-    if (this.phase === 'victory' || this.phase === 'defeat' || this.phase === 'ending') return true;
+    if (this.watching || this.phase === 'victory' || this.phase === 'defeat' || this.phase === 'ending') return true;
     const winner = getMatchWinner({
       rule: this.finishRule(),
       fallWonBy: this.fallWonBy,
       playersLeft: this.players.filter((u) => !u.ko).length,
       rivalsLeft: this.rivals.filter((u) => !u.ko).length,
+      lastManStanding: this.match.isRoyal,
     });
-    if (!winner) return false;
+    if (!winner) {
+      if (!this.match.isRoyal || this.players.some((u) => !u.ko)) return false;
+      this.watching = true;
+      void this.fightOnWithoutYou();
+      return true;
+    }
     this.phase = 'ending';
     this.firePyro();
     void this.playFinish(winner).then(() => this.conclude(winner));

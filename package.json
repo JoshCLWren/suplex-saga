@@ -1,6 +1,6 @@
 {
   "name": "suplex-saga",
-  "version": "0.38.3",
+  "version": "0.39.0",
   "private": true,
   "license": "UNLICENSED",
   "description": "16-bit pro-wrestling JRPG built with Phaser",

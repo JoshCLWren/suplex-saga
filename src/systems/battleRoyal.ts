@@ -10,6 +10,8 @@ export const ROYAL = {
   assistBonus: 0.3,
   healthShare: 0.7,
   staminaShare: 0.8,
+  /** Once you are out there is nothing to do but watch, so fewer of them hang on. */
+  outChanceWatching: 0.8,
 } as const;
 
 type Rand = () => number;
@@ -23,9 +25,14 @@ export interface RopesTry<T> {
 /** What the men you are not fighting do to each other between turns. */
 export function otherMenFight<T>(others: readonly T[], rand: Rand = Math.random): RopesTry<T> | null {
   if (others.length < 2 || rand() >= ROYAL.tryChance) return null;
+  return ropesTry(others, ROYAL.outChance, rand);
+}
+
+/** Two of these men go to the ropes. Needs at least two. */
+export function ropesTry<T>(others: readonly T[], outChance: number, rand: Rand = Math.random): RopesTry<T> {
   const pick = Math.floor(rand() * others.length);
   const next = (pick + 1 + Math.floor(rand() * (others.length - 1))) % others.length;
-  return { thrower: others[pick], victim: others[next], out: rand() < ROYAL.outChance };
+  return { thrower: others[pick], victim: others[next], out: rand() < outChance };
 }
 
 /** Whether one of the others joins in on a throw, and on whose side. */
