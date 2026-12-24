@@ -36,7 +36,8 @@ let time = 0;
 let playing = true;
 let speed = 1;
 let grid = false;
-let ghost = false;
+/** How many steps back are drawn faintly under the one being worked on. */
+let ghosts: 'none' | 'last' | 'all' = 'none';
 /** With the grid on, dragging lands on these, in body heights. */
 const GRID = 0.05;
 let puppets: { a: Puppet; d: Puppet };
@@ -498,9 +499,12 @@ function tick(now: number): void {
   if (flash > 0) ctx.translate((Math.random() - 0.5) * 10 * flash, (Math.random() - 0.5) * 8 * flash);
   drawRing(s);
   if (grid) drawGrid(s);
-  if (ghost && !playing && step > 0) {
-    ctx.globalAlpha = 0.3;
-    drawFrame(ctx, puppets.a, puppets.d, sampleMove(draft.keys, draft.keys[step - 1].t, RING), s);
+  if (ghosts !== 'none' && !playing) {
+    // oldest first and faintest, so the step just before reads clearest
+    for (let i = ghosts === 'last' ? Math.max(0, step - 1) : 0; i < step; i++) {
+      ctx.globalAlpha = 0.3 - Math.min(0.22, (step - 1 - i) * 0.05);
+      drawFrame(ctx, puppets.a, puppets.d, sampleMove(draft.keys, draft.keys[i].t, RING), s);
+    }
     ctx.globalAlpha = 1;
   }
   drawFrame(ctx, puppets.a, puppets.d, f, s, () => {
@@ -522,13 +526,18 @@ function wire(): void {
     speed = speed === 1 ? 0.5 : speed === 0.5 ? 0.2 : 1;
     $('speed').textContent = `Speed ${speed}x`;
   };
-  for (const id of ['grid', 'ghost'] as const) {
+  const lit = (id: string, on: boolean) => {
+    $(id).classList.toggle('on', on);
+    $(id).setAttribute('aria-pressed', String(on));
+  };
+  $('grid').onclick = () => lit('grid', (grid = !grid));
+  for (const [id, mode] of [['ghost', 'last'], ['ghost-all', 'all']] as const) {
     $(id).onclick = () => {
-      const on = id === 'grid' ? (grid = !grid) : (ghost = !ghost);
-      $(id).classList.toggle('on', on);
-      $(id).setAttribute('aria-pressed', String(on));
-      // the ghost only shows on a held step
-      if (id === 'ghost' && on) goTo(step);
+      ghosts = ghosts === mode ? 'none' : mode;
+      lit('ghost', ghosts === 'last');
+      lit('ghost-all', ghosts === 'all');
+      // ghosts only show on a held step
+      if (ghosts !== 'none') goTo(step);
     };
   }
   $<HTMLInputElement>('scrub').oninput = (e) => {
