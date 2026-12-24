@@ -1,8 +1,32 @@
 # Handoff
 
-Last updated December 24, 2026, at version 0.33.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 24, 2026, at version 0.33.1. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
+
+## Start here: waiting on the owner
+
+The owner has ADHD and asked where their recurring asks stand. Keep this table current and answer from it.
+
+| Ask | Status |
+|---|---|
+| Moves look weird (all of them) | Not fixed. Only the camel clutch has had the owner's hand on it |
+| Move editor tools | Done |
+| Editor local, hosted, claude.ai | Runs all three; not put on a web host |
+| Layers per step | Done (0.33.0); the owner has not tried it yet |
+| Pose editor (bend or move limbs) | Not built |
+| Base moves others inherit | Draft list only, `docs/move-tree.md` |
+| Shared animations between moves | Same draft; not built |
+| Agents fixing moves with the editor | Not tried |
+| Faces | 24 in the game; new ones not all seen in matches |
+| Body types | 8 concepts in Gemini, not in the game |
+| Custom poses per move | Not started |
+
+**Asked, not yet answered:** what next?
+A. Pose editing: cut a loop out as a piece to drag and rotate (recommended).
+B. Base moves, starting with suplexes.
+C. Agent trial: an apply-edits-and-film command, a checklist from the camel clutch, one file per move, three Sonnet
+agents with one move each, the owner judges. My view: agents can tidy moves today but not make them look great.
 
 ## Back to 2D (December 24)
 
