@@ -1,0 +1,10 @@
+{
+  "name": "suplex-saga-3d-trial",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --format=iife --charset=utf8 --outfile=site/app.js --log-level=warning"
+  },
+  "dependencies": { "three": "0.188.0" },
+  "devDependencies": { "esbuild": "^0.25.0" }
+}
