@@ -1,1 +1,268 @@
-{}
+{
+ "camel_clutch": {
+  "keys": [
+   {
+    "a": {
+     "f": 1,
+     "p": "walk",
+     "r": 0,
+     "x": -1.25,
+     "y": 0
+    },
+    "d": {
+     "f": 1,
+     "p": "onback",
+     "r": 0,
+     "x": 0,
+     "y": 0
+    },
+    "e": "smooth",
+    "t": 0
+   },
+   {
+    "a": {
+     "f": 1,
+     "p": "stand",
+     "r": 0,
+     "tuck": true,
+     "x": -0.42,
+     "y": 0.01
+    },
+    "d": {
+     "f": 1,
+     "p": "onback",
+     "r": 0,
+     "x": 0,
+     "y": 0
+    },
+    "e": "slowdown",
+    "t": 260
+   },
+   {
+    "a": {
+     "f": 1,
+     "p": "reach",
+     "r": 0,
+     "tuck": true,
+     "x": -0.36,
+     "y": 0
+    },
+    "d": {
+     "f": 1,
+     "p": "onback",
+     "r": 0,
+     "x": 0,
+     "y": 0
+    },
+    "e": "smooth",
+    "t": 430
+   },
+   {
+    "a": {
+     "f": 1,
+     "p": "reach",
+     "r": 0,
+     "tuck": true,
+     "x": -0.3,
+     "y": 0
+    },
+    "d": {
+     "f": -1,
+     "p": "onbelly",
+     "r": 0,
+     "x": 0,
+     "y": 0
+    },
+    "e": "smooth",
+    "front": "a",
+    "fx": "hit",
+    "t": 630
+   },
+   {
+    "a": {
+     "f": 1,
+     "p": "kneel",
+     "r": 0,
+     "tuck": true,
+     "x": 0.04,
+     "y": 0.04
+    },
+    "d": {
+     "f": -1,
+     "p": "onbelly",
+     "r": 0,
+     "x": 0,
+     "y": 0
+    },
+    "e": "smooth",
+    "t": 800
+   },
+   {
+    "a": {
+     "f": 1,
+     "p": "sitpull",
+     "r": 31,
+     "tuck": true,
+     "x": 0.38,
+     "y": -0.01
+    },
+    "d": {
+     "f": -1,
+     "p": "bellypulled",
+     "r": 0,
+     "x": 0,
+     "y": 0
+    },
+    "e": "slowdown",
+    "t": 980
+   },
+   {
+    "a": {
+     "f": 1,
+     "p": "sitpull",
+     "r": 25,
+     "tuck": true,
+     "x": 0.34,
+     "y": 0.09
+    },
+    "d": {
+     "f": -1,
+     "p": "bellypulled",
+     "r": 0,
+     "x": -0.03,
+     "y": -0.02
+    },
+    "e": "speedup",
+    "fx": "hit",
+    "t": 1180
+   },
+   {
+    "a": {
+     "f": 1,
+     "p": "sitpull",
+     "r": 17,
+     "tuck": true,
+     "x": 0.38,
+     "y": 0.05
+    },
+    "d": {
+     "f": -1,
+     "p": "bellypulled",
+     "r": 0,
+     "x": 0,
+     "y": 0
+    },
+    "e": "smooth",
+    "t": 1580
+   },
+   {
+    "a": {
+     "f": 1,
+     "p": "sitpull",
+     "r": 16,
+     "tuck": true,
+     "x": 0.33,
+     "y": 0
+    },
+    "d": {
+     "f": -1,
+     "p": "bellypulled",
+     "r": -9,
+     "x": -0.03,
+     "y": -0.07
+    },
+    "e": "speedup",
+    "fx": "hit",
+    "t": 1780
+   },
+   {
+    "a": {
+     "f": 1,
+     "p": "sitpull",
+     "r": 36,
+     "tuck": true,
+     "x": 0.39,
+     "y": 0
+    },
+    "d": {
+     "f": -1,
+     "p": "bellypulled",
+     "r": -9,
+     "x": 0.06,
+     "y": -0.08
+    },
+    "e": "smooth",
+    "t": 1980
+   },
+   {
+    "a": {
+     "f": 1,
+     "p": "sitpull",
+     "r": 2,
+     "tuck": true,
+     "x": 0.37,
+     "y": 0.05
+    },
+    "d": {
+     "f": -1,
+     "p": "bellypulled",
+     "r": 0,
+     "x": 0,
+     "y": 0
+    },
+    "e": "smooth",
+    "t": 2180
+   },
+   {
+    "a": {
+     "f": 1,
+     "p": "sitpull",
+     "r": 28,
+     "tuck": true,
+     "x": 0.31,
+     "y": 0.08
+    },
+    "d": {
+     "f": -1,
+     "p": "bellypulled",
+     "r": -9,
+     "x": -0.03,
+     "y": 0
+    },
+    "e": "speedup",
+    "fx": "crowd",
+    "t": 2380
+   },
+   {
+    "a": {
+     "f": 1,
+     "p": "sitpull",
+     "r": 13,
+     "tuck": true,
+     "x": 0.35,
+     "y": 0
+    },
+    "d": {
+     "f": -1,
+     "p": "bellypulled",
+     "r": -9,
+     "x": -0.03,
+     "y": 0
+    },
+    "e": "smooth",
+    "t": 2600
+   }
+  ],
+  "rules": {
+   "foe": [
+    "down"
+   ],
+   "foeHealthMax": 100,
+   "leaves": "down",
+   "momentum": 0,
+   "myStaminaMin": 0,
+   "power": 0.8,
+   "stamina": 16
+  }
+ }
+}

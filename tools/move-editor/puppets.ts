@@ -40,6 +40,21 @@ function cutPose(puppet: Puppet, pose: BodyPose['p']): ReturnType<typeof cutFram
   return cut;
 }
 
+/** Where a pose has paint, for snapping him to the mat: body heights from his middle, y downwards. */
+export function paintedPoints(puppet: Puppet, pose: BodyPose['p']): Array<[number, number]> {
+  const [sx, sy] = dollFrameOrigin(POSE_INDEX[pose]);
+  const { data } = puppet.getContext('2d')!.getImageData(sx, sy, DOLL_FRAME_W, DOLL_FRAME_H);
+  const points: Array<[number, number]> = [];
+  for (let y = 0; y < DOLL_FRAME_H; y++) {
+    for (let x = 0; x < DOLL_FRAME_W; x++) {
+      // faint pixels are the soft edge, not him
+      if (data[(y * DOLL_FRAME_W + x) * 4 + 3] < 128) continue;
+      points.push([(x - DOLL_FRAME_W / 2) / DOLL_STANDING_PX, (y + DOLL_STANDING_PX / 2 - FEET_Y) / DOLL_STANDING_PX]);
+    }
+  }
+  return points;
+}
+
 /** `side` is 1 for the attacker (he looks towards positive x) and -1 for the opponent. */
 export function drawBody(ctx: CanvasRenderingContext2D, puppet: Puppet, b: BodyPose, side: 1 | -1, stage: Stage, layer: 'part' | 'rest' = 'rest'): void {
   const cut = b.tuck ? cutPose(puppet, b.p) : undefined;

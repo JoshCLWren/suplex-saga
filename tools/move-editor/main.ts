@@ -6,7 +6,8 @@ import {
 import { MOVES } from '../../src/data/moves';
 import { DOLL_ASSETS, DOLL_FRAME_H, DOLL_FRAME_W, dollFrameOrigin, registerDollImage } from '../../src/systems/paperDoll';
 import { drawHeldWeapon, WEAPON_ART } from '../../src/systems/weaponArt';
-import { drawFrame, forgetCuts, loops, makePuppet, POSE_INDEX, type Puppet, type Stage } from './puppets';
+import { floorHeight } from './snap';
+import { drawFrame, forgetCuts, loops, makePuppet, paintedPoints, POSE_INDEX, type Puppet, type Stage } from './puppets';
 
 interface Saved { keys: MoveKey[]; rules: MoveRules; note: string }
 interface Snap { exists: boolean; id: string; data(): Record<string, unknown> }
@@ -34,6 +35,10 @@ let who: 'a' | 'd' = 'a';
 let time = 0;
 let playing = true;
 let speed = 1;
+let grid = false;
+let ghost = false;
+/** With the grid on, dragging lands on these, in body heights. */
+const GRID = 0.05;
 let puppets: { a: Puppet; d: Puppet };
 const canvas = $<HTMLCanvasElement>('stage');
 const ctx = canvas.getContext('2d')!;
@@ -314,10 +319,28 @@ function drawFields(): void {
     })
   );
   const before = draft.keys[step - 1]?.t ?? 0;
+  const snaps = document.createElement('div');
+  snaps.className = 'chips';
+  snaps.style.marginBottom = '10px';
+  snaps.append(
+    button('Snap to mat', () => {
+      remember();
+      b.y = Math.round(floorHeight(paintedPoints(puppets[who], shownPose()), b.r, b.f === 1 ? (who === 'a' ? 1 : -1) : who === 'a' ? -1 : 1) * 100) / 100;
+      changed();
+    }),
+    button('Same height on every step like this', () => {
+      remember();
+      const same = draft.keys.filter((k) => k[who].p === b.p);
+      for (const k of same) k[who].y = b.y;
+      changed();
+      say(`Set the height on ${same.length} ${same.length === 1 ? 'step' : 'steps'}.`, 'good');
+    })
+  );
   box.replaceChildren(
     chips,
     slider('Left / right', b.x, -3, 3, 0.01, '', (v) => (b.x = v)),
     slider('Height', b.y, -0.3, 2, 0.01, '', (v) => (b.y = v)),
+    snaps,
     slider('Tilt', b.r, -180, 180, 1, '°', (v) => (b.r = v)),
     ...(move.group === 'weapon' ? [slider('Weapon angle', key.w ?? 0, -180, 180, 1, '°', (v) => (key.w = v))] : []),
     ...(step > 0
@@ -432,6 +455,26 @@ function drawRing(s: Stage): void {
   for (const x of [RING.post, RING.farRope + 0.15]) ctx.fillRect(at(x) - 8, s.y - s.unit * 0.9, 16, s.unit * 0.68);
 }
 
+/** Lines every tenth of a body height, with the mat itself picked out. */
+function drawGrid(s: Stage): void {
+  ctx.lineWidth = 1;
+  const line = (x0: number, y0: number, x1: number, y1: number, strong: boolean) => {
+    ctx.strokeStyle = strong ? 'rgba(255,203,61,.9)' : 'rgba(111,183,255,.3)';
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1, y1);
+    ctx.stroke();
+  };
+  for (let i = -40; i <= 30; i++) {
+    const x = s.x + (i / 10) * s.unit;
+    line(x, 0, x, canvas.height, i === 0);
+  }
+  for (let i = -2; i <= 30; i++) {
+    const y = s.y - (i / 10) * s.unit;
+    line(0, y, canvas.width, y, i === 0);
+  }
+}
+
 let last = 0;
 let flash = 0;
 function tick(now: number): void {
@@ -454,6 +497,12 @@ function tick(now: number): void {
   ctx.save();
   if (flash > 0) ctx.translate((Math.random() - 0.5) * 10 * flash, (Math.random() - 0.5) * 8 * flash);
   drawRing(s);
+  if (grid) drawGrid(s);
+  if (ghost && !playing && step > 0) {
+    ctx.globalAlpha = 0.3;
+    drawFrame(ctx, puppets.a, puppets.d, sampleMove(draft.keys, draft.keys[step - 1].t, RING), s);
+    ctx.globalAlpha = 1;
+  }
   drawFrame(ctx, puppets.a, puppets.d, f, s, () => {
     if (move.group === 'weapon') drawHeldWeapon(ctx, move.name, f.a, f.w, 1, s);
   });
@@ -473,6 +522,15 @@ function wire(): void {
     speed = speed === 1 ? 0.5 : speed === 0.5 ? 0.2 : 1;
     $('speed').textContent = `Speed ${speed}x`;
   };
+  for (const id of ['grid', 'ghost'] as const) {
+    $(id).onclick = () => {
+      const on = id === 'grid' ? (grid = !grid) : (ghost = !ghost);
+      $(id).classList.toggle('on', on);
+      $(id).setAttribute('aria-pressed', String(on));
+      // the ghost only shows on a held step
+      if (id === 'ghost' && on) goTo(step);
+    };
+  }
   $<HTMLInputElement>('scrub').oninput = (e) => {
     playing = false;
     time = (Number((e.target as HTMLInputElement).value) / 1000) * (moveLength(draft.keys) + 350);
@@ -571,8 +629,9 @@ function wire(): void {
     if (!drag) return;
     const [px, py] = point(e);
     const b = draft.keys[step][who];
-    b.x = Math.round((drag.x + (px - drag.px) / stage().unit) * 100) / 100;
-    b.y = Math.round((drag.y - (py - drag.py) / stage().unit) * 100) / 100;
+    const to = (v: number) => Math.round((grid ? Math.round(v / GRID) * GRID : v) * 100) / 100;
+    b.x = to(drag.x + (px - drag.px) / stage().unit);
+    b.y = to(drag.y - (py - drag.py) / stage().unit);
   };
   canvas.onpointerup = canvas.onpointercancel = () => {
     if (!drag) return;
