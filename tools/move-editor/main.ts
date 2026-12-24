@@ -4,12 +4,12 @@ import {
   type Anchor, type BodyKey, type Ease, type Fx, type Loop, type Piece, type MoveGroup, type MoveKey, type MoveRules, type MoveSpec, type RingAnchors, type Stance,
 } from '../../src/data/moves/format';
 import { EDITS, loopsOf, ORIGINALS } from '../../src/data/moves';
-import { DOLL_ASSETS, DOLL_FRAME_H, DOLL_FRAME_W, dollFrameOrigin, registerDollImage } from '../../src/systems/paperDoll';
+import { DOLL_ASSETS, DOLL_FRAME_H, DOLL_FRAME_W, dollFrameOrigin, frameOfPose, registerDollImage } from '../../src/systems/paperDoll';
 import { drawHeldWeapon, WEAPON_ART } from '../../src/systems/weaponArt';
 import { carryLater, copyLayers, offsetOf, pastePose, pinPoint, retime, setPose, turnPinned, addPiece, removePiece, setJoint, sharePieces, copyBends, type Pin } from './edit';
 import { floorHeight } from './snap';
 import { newest, openStore, type Entry, type Store } from './store';
-import { drawFrame, drawPose, makePuppet, paintedPoints, POSE_INDEX, type Puppet, type Stage } from './puppets';
+import { drawFrame, drawPose, makePuppet, paintedPoints, type Puppet, type Stage } from './puppets';
 
 interface Saved { keys: MoveKey[]; rules: MoveRules; note: string }
 declare global {
@@ -223,6 +223,8 @@ const POSE_LABEL: Record<(typeof POSE_NAMES)[number], string> = {
   windup: 'Wind up', swing: 'Swing', headlock: 'Headlock', sit: 'Sitting',
   ger_a1: 'German: waistlock', ger_a2: 'German: load', ger_a3: 'German: arch', ger_a4: 'German: bridge',
   ger_d1: 'German: grabbed', ger_d2: 'German: lifted', ger_d3: 'German: going over', ger_d4: 'German: landed',
+  ver_a1: 'Suplex: lock', ver_a2: 'Suplex: lift', ver_a3: 'Suplex: hang', ver_a4: 'Suplex: crashed',
+  ver_d1: 'Suplex: grabbed', ver_d2: 'Suplex: rising', ver_d3: 'Suplex: upside down', ver_d4: 'Suplex: landed',
 };
 
 function drawPoses(): void {
@@ -241,7 +243,7 @@ function drawPoses(): void {
     const c = document.createElement('canvas');
     c.width = 136;
     c.height = 120;
-    const [sx, sy] = dollFrameOrigin(POSE_INDEX[real]);
+    const [sx, sy] = dollFrameOrigin(frameOfPose(real));
     c.getContext('2d')!.drawImage(puppets[who], sx, sy, DOLL_FRAME_W, DOLL_FRAME_H, 0, 0, 136, 119);
     b.append(c, p === 'walk' ? 'Walking' : p === 'run' ? 'Running' : POSE_LABEL[real]);
     box.append(b);
@@ -284,7 +286,7 @@ function setLoops(loops: Loop[]): void {
 function drawCut(): void {
   const c = cutCanvas.getContext('2d')!;
   c.clearRect(0, 0, cutCanvas.width, cutCanvas.height);
-  const [sx, sy] = dollFrameOrigin(POSE_INDEX[shownPose()]);
+  const [sx, sy] = dollFrameOrigin(frameOfPose(shownPose()));
   c.drawImage(puppets[who], sx, sy, DOLL_FRAME_W, DOLL_FRAME_H, 0, 0, cutCanvas.width, cutCanvas.height);
   c.lineWidth = 3;
   c.strokeStyle = '#ffcb3d';

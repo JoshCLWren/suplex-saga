@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated December 24, 2026, at version 0.34.3. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 24, 2026, at version 0.36.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 
@@ -22,10 +22,15 @@ The owner has ADHD and asked where their recurring asks stand. Keep this table c
 | Body types | 8 concepts in Gemini, not in the game |
 | Custom poses per move | Not started |
 
-**Next: the vertical suplex.** The owner rejected the Bend tab (they want to pose him, not slide cut pictures) and,
-after talking it through, chose painted base moves family by family, plus a few spare parts later; suplexes first. The
-order is in [docs/suplex-order.md](./docs/suplex-order.md). The owner places it in Firefox (no browser control there);
-collect the zip from `~/Downloads`, cut it like the German suplex, hold the hang, then show them.
+**0.36.0, vertical suplex:** painted (lock, lift, hang, crash) for plain average-build pairs, on snap suplex and
+superplex: `PAINTED_KEYS` in `painted.ts`, frames `POSE.VERTICAL*`, `vertical_*.png` (the opponent was painted facing
+left and is mirrored by `build-doll.py`; its colour labels need `VERTICAL_FIXES`). Other builds play Astra's keys from
+`edits.json`. Snap suplex filmed in a match; superplex checked only as a filmstrip. Cyclone and fisherman still to do.
+
+**Astra** (`codex exec -m gpt-6.3-astra -c model_reasoning_effort="low"`) reanimated the other 85 moves; those wait for
+the owner to judge them side by side and are not in the game.
+
+The owner lets agents drive their Firefox with `xdotool` when they are away (screenshots see the whole screen).
 
 **0.34.0, bending:** a `Piece` on a body key (`pieces` in `format.ts`) is a looped limb with a joint, angle, shift and
 layer. It swings between steps in the same pose; matches draw each one as its own sprite (`MoveStage.tuck`). Checked in

@@ -1,3 +1,4 @@
+import { POSE_NAMES } from '../data/moves/format';
 import type { FacialHairStyle, HairStyle, HeadgearStyle, WrestlerAppearance, Outfit } from '../types';
 
 /**
@@ -86,11 +87,23 @@ export const POSE = {
   /** A1-A4 without the near arm, and that arm alone, drawn over the man being held. */
   GERMAN_BODY: 41,
   GERMAN_ARM: 45,
+  /** The vertical suplex, laid out like the German: A1-A4, D1-D4, A1-A4 without the near arm, those arms. */
+  VERTICAL: 49,
+  VERTICAL_BODY: 57,
+  VERTICAL_ARM: 61,
 } as const;
+
+const PAINTED_MOVES = [['ger_', POSE.GERMAN], ['ver_', POSE.VERTICAL]] as const;
+/** The sheet frame that shows a named pose. */
+export function frameOfPose(pose: (typeof POSE_NAMES)[number]): number {
+  const painted = PAINTED_MOVES.find(([prefix]) => pose.startsWith(prefix));
+  return painted ? painted[1] + POSE_NAMES.indexOf(pose) - POSE_NAMES.findIndex((p) => p.startsWith(painted[0])) : POSE_NAMES.indexOf(pose);
+}
 
 const POSE_TO_CELL = [0, 1, 12, 2, 4, 13, 14, 7, 3, 8, 9, 10, 11, 5, 6, 15, 16, 17, 18, 19, 20, 21, 22, 23,
   24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40,
-  41, 42, 43, 44, 45, 46, 47, 48];
+  41, 42, 43, 44, 45, 46, 47, 48,
+  49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64];
 
 type Neck = readonly [x: number, y: number, angle: number];
 /** Neck stump and head tilt (degrees, clockwise) for each body cell. */
@@ -137,6 +150,15 @@ const NECKS: Record<Build, readonly Neck[]> = {
     [398, 150, 0],
   ],
 };
+// Vertical suplex: A1-A4, D1-D4, then A1-A4 again. The gap before them is the German's lone arms.
+const VERTICAL_NECKS: readonly Neck[] = [
+  [454, 286, 15], [328, 204, 0], [398, 204, 0], [120, 578, -90],
+  [416, 274, 50], [626, 546, 110], [384, 664, 180], [112, 602, -90],
+];
+const averageNecks = NECKS.average as Neck[];
+[...VERTICAL_NECKS, ...VERTICAL_NECKS.slice(0, 4)].forEach((neck, i) => {
+  averageNecks[POSE.VERTICAL + i] = neck;
+});
 const FLOOR_Y: Record<Build, number> = { lean: 720, average: 720, heavyweight: 720, giant: 738 };
 /** Giants are painted taller; frames are normalised and the scenes apply each wrestler's height. */
 const BUILD_SCALE: Record<Build, number> = { lean: 1, average: 1, heavyweight: 1, giant: 0.88 };
@@ -147,7 +169,7 @@ const FROM_BEHIND = new Set([16]);
 /** The last sheet painted giants at everybody else's size, so those cells are not shrunk. */
 const GIANT_AS_AVERAGE_FROM = 24;
 /** Nudges (painted px) that keep long or inverted poses inside their frame. */
-const CELL_SHIFT: Partial<Record<number, readonly [number, number]>> = { 6: [64, 0], 10: [0, -84], 39: [0, -140] };
+const CELL_SHIFT: Partial<Record<number, readonly [number, number]>> = { 6: [64, 0], 10: [0, -84], 39: [0, -140], 55: [0, -100] };
 const HEAD_SCALE = 0.31;
 const HEAD_NECK_X = 420;
 const HEAD_NECK_Y = 525;
@@ -157,7 +179,7 @@ const HEAD_PX = 192;
 
 export const DOLL_FRAME_W = 256;
 export const DOLL_FRAME_H = 224;
-export const DOLL_FRAME_COUNT = 49;
+export const DOLL_FRAME_COUNT = 65;
 /** Feet to crown of a standing wrestler inside a frame. */
 export const DOLL_STANDING_PX = 184;
 const FRAME_FEET_Y = 220;
@@ -387,7 +409,7 @@ export interface DollOptions {
 export function drawDoll(
   ctx: CanvasRenderingContext2D,
   appearance: WrestlerAppearance,
-  poses: ReadonlyArray<{ pose: number; x: number; y: number }>,
+  poses: ReadonlyArray<{ pose: number; x: number; y: number; clip?: readonly [x: number, y: number, w: number, h: number] }>,
   scale: number,
   options: DollOptions = {}
 ): void {
@@ -400,7 +422,7 @@ export function drawDoll(
   const back = poses.some(({ pose }) => FROM_BEHIND.has(POSE_TO_CELL[pose])) ? paintHead(appearance, primary, true) : front;
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  for (const { pose, x, y } of poses) {
+  for (const { pose, x, y, clip } of poses) {
     // only the plain average sheet has the poses painted after STAND; the others stand
     const has = pose <= POSE.STAND || (build === 'average' && !appearance.outfit);
     const cell = POSE_TO_CELL[has ? pose : POSE.STAND] ?? 0;
@@ -424,13 +446,17 @@ export function drawDoll(
       ctx.restore();
     };
     const body = paintBody(appearance, cell, size, primary, options.hasBelt ?? false);
-    if (!neck) {
-      ctx.drawImage(body, left, top, 768 * s, 768 * s);
-      continue;
+    ctx.save();
+    // a head hanging past the edge of its frame would otherwise turn up in the frame next to it
+    if (clip) {
+      ctx.beginPath();
+      ctx.rect(...clip);
+      ctx.clip();
     }
-    if (headFirst) drawHead();
+    if (neck && headFirst) drawHead();
     ctx.drawImage(body, left, top, 768 * s, 768 * s);
-    if (!headFirst) drawHead();
+    if (neck && !headFirst) drawHead();
+    ctx.restore();
   }
 }
 
@@ -450,7 +476,7 @@ export function drawDollSheet(
 ): void {
   const poses = Array.from({ length: DOLL_FRAME_COUNT }, (_, pose) => {
     const [fx, fy] = dollFrameOrigin(pose);
-    return { pose, x: fx + DOLL_FRAME_W / 2, y: fy + FRAME_FEET_Y };
+    return { pose, x: fx + DOLL_FRAME_W / 2, y: fy + FRAME_FEET_Y, clip: [fx, fy, DOLL_FRAME_W, DOLL_FRAME_H] as const };
   });
   drawDoll(ctx, appearance, poses, FRAME_SCALE, options);
 }
