@@ -5,7 +5,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
-import { readSaves, writeCut, writeMove } from './editor-saves.ts';
+import { readSaves, writeMove } from './editor-saves.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const data = path.join(root, 'src/data/moves');
@@ -32,11 +32,9 @@ http
       if (request.method === 'PUT') {
         // another website cannot send this type here without asking first, and it is never told yes
         if (request.headers['content-type'] !== 'application/json') return send(415, 'text/plain', 'JSON only');
-        const [, kind, name] = url.match(/^\/api\/(moves|cuts)\/([^/]+)$/) ?? [];
-        if (!kind) return send(404, 'text/plain', 'No such thing');
-        const sent = await body(request);
-        if (kind === 'moves') writeMove(data, name, sent);
-        else writeCut(data, name, sent.loops, sent.savedAt);
+        const [, name] = url.match(/^\/api\/moves\/([^/]+)$/) ?? [];
+        if (!name) return send(404, 'text/plain', 'No such thing');
+        writeMove(data, name, await body(request));
         return send(200, types['.json'], '{}');
       }
       if (url === '/api/saves') return send(200, types['.json'], JSON.stringify(readSaves(data)));

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { BodyKey, MoveKey } from '../src/data/moves/format';
-import { carryLater, offsetOf, pastePose, pinPoint, retime, turnPinned } from '../tools/move-editor/edit';
+import { carryLater, copyLayers, offsetOf, pastePose, pinPoint, retime, setPose, turnPinned } from '../tools/move-editor/edit';
 
 const body = (x = 0, y = 0, r = 0): BodyKey => ({ p: 'stand', x, y, r, f: 1 });
 const key = (t: number, a = body()): MoveKey => ({ t, a, d: body(), e: 'smooth' });
@@ -46,6 +46,17 @@ describe('changing several steps', () => {
     expect(keys.map((k) => k.t)).toEqual([0, 150, 350]);
     retime(keys, 1, -90);
     expect(keys.map((k) => k.t)).toEqual([0, 10, 210]);
+  });
+
+  it('keeps layers to their step until they are copied to steps in the same pose', () => {
+    const keys = [key(0), key(100), key(200, { ...body(), p: 'kneel' })];
+    Object.assign(keys[0].a, { tuck: true, cut: [[[1, 1]]] });
+    expect(keys[1].a.tuck).toBeUndefined();
+    expect(copyLayers(keys, 0, 'a')).toBe(2);
+    expect(keys[1].a).toEqual(keys[0].a);
+    expect(keys[2].a.tuck).toBeUndefined();
+    setPose(keys[1].a, 'kneel');
+    expect(keys[1].a).toEqual({ ...body(), p: 'kneel' });
   });
 
   it('pastes a copied pose without keeping what the new step had', () => {

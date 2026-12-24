@@ -6,7 +6,7 @@ One page, three places to run it. Save goes wherever that copy can keep things.
 |---|---|---|
 | This machine | `pnpm editor`, then http://127.0.0.1:8001 | `src/data/moves/` (commit the change) |
 | Any static host | `pnpm editor:build`, serve `tools/move-editor/dist/` | the browser; **Notes → Download all my changes**, then `pnpm editor:import <file>` |
-| claude.ai | https://claude.ai/artifact/QeaX7EkQyTyLxfu9RzYUA7 | that page's `moves` and `cuts` collections |
+| claude.ai | https://claude.ai/artifact/QeaX7EkQyTyLxfu9RzYUA7 | that page's `moves` collection |
 
 `HOST=0.0.0.0 pnpm editor` lets other devices reach it. Anyone who can reach it can change the game's moves, so only
 do that on a network you trust.

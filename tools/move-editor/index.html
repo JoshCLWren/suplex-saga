@@ -94,10 +94,10 @@ p{margin:0 0 10px;color:var(--dim)}
 <div id="fields"></div>
 </section>
 <section id="tab-layers" hidden>
-<p>Drag a loop around the part that belongs behind the other man. Pick a step first. A loop belongs to the pose, so every move using that pose can tuck it.</p>
+<p>Drag a loop around the part that belongs behind the other man. Loops belong to the step you are on. Copy them to the other steps when you want the same there.</p>
 <div class="chips" style="margin-bottom:10px"><button data-who="a">Attacker</button><button data-who="d">Opponent</button></div>
 <canvas id="cut" width="768" height="672" style="display:block;width:100%;touch-action:none;background:#0f1730;border:1px solid var(--line);border-radius:8px" aria-label="The pose, to draw a loop on"></canvas>
-<div class="row"><button id="tuck">Behind him</button><button id="cut-clear">Clear loops</button></div>
+<div class="row"><button id="tuck">Behind him</button><button id="cut-clear">Clear loops</button><button id="cut-all">Same layers on every step like this</button></div>
 </section>
 <section id="tab-rules" hidden><p id="summary"></p><div id="rules"></div></section>
 <section id="tab-note" hidden>

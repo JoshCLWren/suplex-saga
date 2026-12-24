@@ -29,5 +29,5 @@ read its live version first.
 - Move editor also runs locally and writes straight into `src/data/moves/` (`tools/move-editor/README.md`); commit
   those changes rather than overwriting them.
 - Move editor: moves the owner saves are in the page's `moves` collection. Read them before republishing, and copy
-  them into `src/data/moves/edits.json` without overwriting what is there. Layer loops are in its `cuts` collection;
-  copy them into `src/data/moves/cuts.json` the same way.
+  them into `src/data/moves/edits.json` without overwriting what is there. A move with layers keeps its keys as text in `keysText`;
+  unpack it with `unpack` from `tools/move-editor/store.ts`.

@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated December 24, 2026, at version 0.32.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 24, 2026, at version 0.33.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 
@@ -10,6 +10,9 @@ The owner tried the 3D trial and chose to stay with the 2D game: the moves were 
 other sizes and the faces looked bad. Do not continue it unless asked. It stays on branch `trial/3d`, unmerged.
 Hand-keying 3D moves was the weak point. Bought paired animations and Fire Pro Wrestling World were raised as
 alternatives; the owner picked neither.
+
+**0.33.0:** layers are set per step (`cut` and `tuck` on a body key); `cuts.json` is only the starting loops for a
+pose. The editor cannot bend limbs inside a pose, and base moves are still only the draft in `docs/move-tree.md`.
 
 **0.32.0:** the editor runs locally (`pnpm editor`), on any static host, and on claude.ai; see
 `tools/move-editor/README.md`. It gained redo, copy and paste, arrow-key nudging, looping, a next-step ghost, motion

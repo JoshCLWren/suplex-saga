@@ -1,4 +1,3 @@
-import cutTimes from './cut-times.json';
 import cuts from './cuts.json';
 import edits from './edits.json';
 import { moveId, type Loop, type MoveKey, type MoveRules, type MoveSpec } from './format';
@@ -12,8 +11,11 @@ export * from './format';
 /** Parts of a pose that can go behind the other man, drawn as loops in the move editor. */
 export const CUTS = cuts as unknown as Partial<Record<string, Loop[]>>;
 
-/** When each pose's loops were last saved from the local editor, to tell which copy is newer. */
-export const CUT_TIMES = cutTimes as Partial<Record<string, string>>;
+/** The loops a tucked man is drawn with: the step's own, or else the ones for his pose. */
+export const loopsOf = (b: { p: string; cut?: Loop[] }): Loop[] => b.cut ?? CUTS[b.p] ?? [];
+
+/** Names one cut picture, so steps that are cut alike share it. */
+export const cutId = (pose: string, loops: Loop[]): string => `${pose}:${JSON.stringify(loops)}`;
 
 /** What the move editor saves: the whole animation and the whole rule set of one move. */
 type MoveEdit = { keys?: MoveKey[]; rules?: MoveRules; note?: string; savedAt?: string };

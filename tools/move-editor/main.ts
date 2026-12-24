@@ -3,13 +3,13 @@ import {
   GROUP_LABEL, moveLength, POSE_NAMES, sampleMove, STANCE_LABEL,
   type Anchor, type BodyKey, type Ease, type Fx, type Loop, type MoveGroup, type MoveKey, type MoveRules, type MoveSpec, type RingAnchors, type Stance,
 } from '../../src/data/moves/format';
-import { CUT_TIMES, EDITS, ORIGINALS } from '../../src/data/moves';
+import { EDITS, loopsOf, ORIGINALS } from '../../src/data/moves';
 import { DOLL_ASSETS, DOLL_FRAME_H, DOLL_FRAME_W, dollFrameOrigin, registerDollImage } from '../../src/systems/paperDoll';
 import { drawHeldWeapon, WEAPON_ART } from '../../src/systems/weaponArt';
-import { carryLater, offsetOf, pastePose, pinPoint, retime, turnPinned, type Pin } from './edit';
+import { carryLater, copyLayers, offsetOf, pastePose, pinPoint, retime, setPose, turnPinned, type Pin } from './edit';
 import { floorHeight } from './snap';
 import { newest, openStore, type Entry, type Store } from './store';
-import { drawFrame, forgetCuts, loops, makePuppet, paintedPoints, POSE_INDEX, type Puppet, type Stage } from './puppets';
+import { drawFrame, makePuppet, paintedPoints, POSE_INDEX, type Puppet, type Stage } from './puppets';
 
 interface Saved { keys: MoveKey[]; rules: MoveRules; note: string }
 declare global {
@@ -234,7 +234,7 @@ function drawPoses(): void {
     const real = p === 'walk' || p === 'run' ? 'step1' : p;
     const b = button('', () => {
       remember();
-      draft.keys[step][who].p = p;
+      setPose(draft.keys[step][who], p);
       changed();
     }, p === current);
     const c = document.createElement('canvas');
@@ -256,15 +256,27 @@ const shownPose = (): (typeof POSE_NAMES)[number] => {
   return p === 'walk' || p === 'run' ? 'step1' : p;
 };
 
-/** Tucks or untucks this pose for this man on every step of the move that uses it. */
+/** This step's loops, whether or not he is tucked. */
+const stepLoops = (): Loop[] => loopsOf({ p: shownPose(), cut: draft.keys[step][who].cut });
+
+/** Tucks or untucks him on this step only. */
 function setTuck(on: boolean): void {
-  const pose = draft.keys[step][who].p;
+  const b = draft.keys[step][who];
+  if (on && (b.p === 'walk' || b.p === 'run')) return say('A walking man cannot be cut. Give this step a still pose.', 'bad');
+  if (on && !stepLoops().length) return say('Drag a loop round the part first.', 'bad');
   remember();
-  for (const k of draft.keys) {
-    if (k[who].p !== pose) continue;
-    if (on) k[who].tuck = true;
-    else delete k[who].tuck;
-  }
+  if (on) b.tuck = true;
+  else delete b.tuck;
+  changed();
+}
+
+function setLoops(loops: Loop[]): void {
+  const b = draft.keys[step][who];
+  if (b.p === 'walk' || b.p === 'run') return say('A walking man cannot be cut. Give this step a still pose.', 'bad');
+  remember();
+  b.cut = loops;
+  if (loops.length) b.tuck = true;
+  else delete b.tuck;
   changed();
 }
 
@@ -276,7 +288,7 @@ function drawCut(): void {
   c.lineWidth = 3;
   c.strokeStyle = '#ffcb3d';
   c.fillStyle = 'rgba(111,183,255,.35)';
-  for (const loop of [...(loops.get(shownPose()) ?? []), ...(tracing ? [tracing] : [])]) {
+  for (const loop of [...stepLoops(), ...(tracing ? [tracing] : [])]) {
     c.beginPath();
     for (const [x, y] of loop) c.lineTo(x * CUT_ZOOM, y * CUT_ZOOM);
     if (loop !== tracing) {
@@ -288,19 +300,6 @@ function drawCut(): void {
   const on = !!draft.keys[step][who].tuck;
   $('tuck').classList.toggle('on', on);
   $('tuck').setAttribute('aria-pressed', String(on));
-}
-
-async function saveLoops(pose: string, drawn: Loop[]): Promise<void> {
-  loops.set(pose, drawn);
-  forgetCuts();
-  drawCut();
-  try {
-    if (!store) throw new Error('nowhere to save');
-    await store.saveCut(pose, { loops: drawn, savedAt: new Date().toISOString() });
-    say('Loop saved. Press Save to keep the move too.', 'good');
-  } catch {
-    say('The loop did not save. It stays until you close the page.', 'bad');
-  }
 }
 
 function wireCuts(): void {
@@ -325,16 +324,21 @@ function wireCuts(): void {
     const loop = tracing;
     tracing = null;
     if (!loop || loop.length < 3) return drawCut();
-    const pose = shownPose();
-    setTuck(true);
-    void saveLoops(pose, [...(loops.get(pose) ?? []), loop]);
+    setLoops([...stepLoops(), loop]);
+    drawCut();
   };
   cutCanvas.onpointercancel = () => {
     tracing = null;
     drawCut();
   };
   $('tuck').onclick = () => setTuck(!draft.keys[step][who].tuck);
-  $('cut-clear').onclick = () => void saveLoops(shownPose(), []);
+  $('cut-clear').onclick = () => setLoops([]);
+  $('cut-all').onclick = () => {
+    remember();
+    const n = copyLayers(draft.keys, step, who);
+    changed();
+    say(`These layers are now on ${n} ${n === 1 ? 'step' : 'steps'}.`, 'good');
+  };
 }
 
 function drawFields(): void {
@@ -994,10 +998,6 @@ async function loadSaves(): Promise<void> {
     const got = await openStore();
     const all = await got.load();
     for (const [id, entry] of Object.entries(all.moves)) adopt(id, newest<Entry>(EDITS[id] ?? {}, entry));
-    for (const [pose, cut] of Object.entries(all.cuts)) {
-      loops.set(pose, newest({ loops: loops.get(pose) ?? [], savedAt: CUT_TIMES[pose] }, cut).loops);
-    }
-    forgetCuts();
     store = got;
     say(`Ready. ${got.where}`);
     if (!drafts.has(move.id)) draft = clone(saved.get(move.id) ?? original(move));
