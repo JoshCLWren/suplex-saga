@@ -212,7 +212,11 @@ function rollBuild(archetype: Archetype, rng: () => number): BodyBuild {
  * Out of 100, in the order of FACE_NAMES and HAIR_COLORS. A wrestling roster is mostly men in their prime,
  * so the lined faces and the grey and platinum hair are rare.
  */
-export const FACE_ODDS = [24, 4, 17, 14, 2, 22, 9, 8] as const;
+export const FACE_ODDS = [
+  8, 2, 6, 5, 1, 7, 3, 3,
+  7, 3, 5, 4, 5, 2, 6, 1,
+  3, 6, 4, 4, 6, 3, 3, 3,
+] as const;
 export const HAIR_COLOR_ODDS = [28, 22, 17, 12, 3, 6, 6, 1, 2, 3] as const;
 
 /** An index into `odds`, never `not`. `roll` is from 0 up to 1. */

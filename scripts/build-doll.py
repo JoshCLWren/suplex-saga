@@ -18,6 +18,8 @@ from scipy import ndimage as nd
 
 SRC, OUT = Path('assets/sprites/parts'), Path('assets/sprites/doll')
 N, H = 768, 384
+# eight faces a sheet, in the order of FACE_NAMES in paperDoll.ts, each with its eyebrow layer
+FACE_SHEETS = (('faces', 'brow_layer'), ('faces2', 'brows2'), ('faces3', 'brows3'))
 ROW2_SHIFT = 11  # the head sheets' second row was painted 11px high
 
 SKIN, LEG, TRUNKS, BOOTS, TAPE, PAINTED = 40, 80, 120, 160, 200, 240
@@ -366,19 +368,23 @@ def loose(name: str, i: int) -> Image.Image:
 
 
 def heads() -> None:
-    hair_a, hair_b, beard, faces = (load(n) for n in ('hair_a', 'hair_b', 'facial_hair', 'faces'))
+    hair_a, hair_b, beard = (load(n) for n in ('hair_a', 'hair_b', 'facial_hair'))
     scalp = np.median([head_cell(beard, i) for i in range(7)], 0)
     chin = np.median([head_cell(hair_a, i) for i in (0, 2, 3, 4, 6, 7)] + [head_cell(hair_b, i) for i in (0, 2, 5, 6, 7)], 0)
     base = np.where(np.arange(N)[:, None, None] < 390, scalp, chin)
 
-    strip = Image.new('RGBA', (8 * H, H))
+    strip = Image.new('RGBA', (8 * H, len(FACE_SHEETS) * H))
     skulls = np.zeros((N, N), bool)
     yy, xx = np.mgrid[0:N, 0:N]
-    for i in range(8):
-        c = head_cell(faces, i)
-        solid = nd.binary_opening(~is_bg(c))
-        strip.paste(shrink(c, solid), (i * H, 0))
-        skulls |= solid
+    for row, (name, _) in enumerate(FACE_SHEETS):
+        faces = load(name)
+        for i in range(8):
+            c = head_cell(faces, i)
+            # some jaws came with a pink glow round them: skin is never bluer than it is green
+            glow = nd.binary_dilation(is_bg(c), iterations=12) & (c[..., 2] - c[..., 1] > 25)
+            solid = nd.binary_opening(~is_bg(c) & ~glow)
+            strip.paste(shrink(c, solid), (i * H, row * H))
+            skulls |= solid
     strip.save(OUT / 'faces.webp', quality=92, method=6)
 
     def overlay(sheet: np.ndarray, i: int) -> Image.Image:
@@ -415,12 +421,14 @@ def heads() -> None:
         'hair': [loose('hair_layer_a', i) for i in range(8)] + [loose('hair_layer_b', i) for i in range(3)],
         'gear': [overlay(hair_b, i) for i in range(3, 8)] + [overlay(beard, 7)],
         'beards': [stubble() if i == 3 else loose('beard_layer', i) for i in range(7)],
-        'brows': [loose('brow_layer', i) for i in range(8)],
+        'brows': [loose(brows, i) for _, brows in FACE_SHEETS for i in range(8)],
     }
     for name, cells in sheets.items():
-        sheet = Image.new('RGBA', (len(cells) * H, H))
+        # the game reads faces and brows eight to a row; the other sheets are one long strip
+        columns = 8 if name == 'brows' else len(cells)
+        sheet = Image.new('RGBA', (columns * H, len(cells) // columns * H))
         for k, art in enumerate(cells):
-            sheet.paste(art, (k * H, 0))
+            sheet.paste(art, (k % columns * H, k // columns * H))
         sheet.save(OUT / f'{name}.webp', quality=92, method=6)
 
 

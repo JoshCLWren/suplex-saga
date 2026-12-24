@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated December 24, 2026, at version 0.27.4. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 24, 2026, at version 0.28.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 
@@ -11,8 +11,15 @@ other sizes and the faces looked bad. Do not continue it unless asked. It stays 
 Hand-keying 3D moves was the weak point. Bought paired animations and Fire Pro Wrestling World were raised as
 alternatives; the owner picked neither.
 
-**Next:** more variety, in the order the owner chose: faces (16 new, order not yet sent), then body types, then
-custom poses per move.
+**0.28.0:** 16 new faces (24 in all). Seen cut out and on the new-game screen's build, not one by one in a match.
+
+**Next:** the owner wants to fix the moves in the move editor (updated December 24, private claude.ai page) and wants
+a base-animation tree with class inheritance: see [docs/move-tree.md](./docs/move-tree.md), drafted, not built.
+Read the editor's `moves` collection before republishing it. The owner said **all** the moves look weird.
+Then body types (8 concepts in the owner's Gemini chat "Wrestler Sprite Sheet", not downloaded), then custom poses.
+
+Art tools have free allowances with limits: Pillowfort and the Gemini app. AI Studio's Nano Banana costs money.
+Open Chrome only when needed and close it afterward.
 
 ## German suplex (released in 0.23.0)
 

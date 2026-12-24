@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_WRESTLER_LIST, randomizeWrestlerLook } from '../src/data/roster';
-import { generateDeterministicAppearance, randomizeAppearancePart } from '../src/systems/characterRenderer';
-import { faceIndex } from '../src/systems/paperDoll';
+import { FACE_ODDS, generateDeterministicAppearance, randomizeAppearancePart } from '../src/systems/characterRenderer';
+import { FACE_NAMES, faceIndex } from '../src/systems/paperDoll';
 import type { AppearancePart, WrestlerAppearance } from '../src/types';
 import { partAtHeight } from '../src/ui/lookEditor';
 
@@ -52,6 +52,12 @@ describe('look editor', () => {
     const old: WrestlerAppearance = { ...ALL_WRESTLER_LIST[0].appearance, eyeStyle: 'scarred' };
     delete old.face;
     expect(faceIndex(old)).toBe(6);
+  });
+
+  it('has twenty-four faces, each of which can be rolled', () => {
+    expect(FACE_NAMES.length).toBe(24);
+    expect(FACE_ODDS.length).toBe(FACE_NAMES.length);
+    expect(faceIndex({ ...ALL_WRESTLER_LIST[0].appearance, face: 23 })).toBe(23);
   });
 
   it('maps taps from hair down to boots', () => {
