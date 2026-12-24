@@ -3,7 +3,7 @@ import type Phaser from 'phaser';
 import { POSE_NAMES, sampleMove, type BodyPose, type MoveKey, type MoveSpec, type RingAnchors } from '../data/moves';
 import { PAINTED_KEYS } from '../data/moves/painted';
 import { DOLL_FRAME_H, DOLL_FRAME_W, frameOfPose, POSE } from '../systems/paperDoll';
-import { cutFrames, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
+import { cutFrames, SHEET_SCALE, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
 import { carryAngle, heldWeapon, WEAPON_CELL, WEAPON_GRIP, weaponLook, weaponScale } from '../systems/weaponArt';
 import type { CombatUnit } from './BattleScene';
 
@@ -263,8 +263,9 @@ export class MoveStage {
     (body.pieces ?? []).forEach((piece, i) => {
       const [jx, jy] = piece.joint;
       // where the joint is, from the sprite's own origin
-      const lx = mirror * (jx + piece.x - s.originX * DOLL_FRAME_W) * s.scaleX;
-      const ly = (jy + piece.y - s.originY * DOLL_FRAME_H) * s.scaleY;
+      // the sprite's scale is per sheet pixel; these are painted pixels
+      const lx = mirror * (jx + piece.x - s.originX * DOLL_FRAME_W) * s.scaleX * SHEET_SCALE;
+      const ly = (jy + piece.y - s.originY * DOLL_FRAME_H) * s.scaleY * SHEET_SCALE;
       const jointX = jx / DOLL_FRAME_W;
       show(cut.pieces[i])
         // a flipped frame is mirrored about its middle, so the joint is at the mirrored spot
