@@ -83,6 +83,7 @@ export class MoveStage {
   private referee: Phaser.GameObjects.Sprite;
   private refUnit = 80;
   private weapons = new Map<string, Phaser.GameObjects.Sprite>();
+  private arms = new Map<string, Phaser.GameObjects.Sprite>();
 
   constructor(private scene: Phaser.Scene) {
     this.referee = scene.add.sprite(0, 0, 'referee', REF.STAND).setOrigin(0.5, REF_FEET).setDepth(22);
@@ -192,6 +193,36 @@ export class MoveStage {
     u.groundY = floor;
   }
 
+  /** Holding a man from behind: the near arm is its own sprite, so it can lie across him. */
+  private wrap(u: CombatUnit, frame: number, depth: number): void {
+    const pose = frame - POSE.GERMAN;
+    if (pose < 0 || pose > 3) return this.unwrap(u);
+    const s = u.sprite!;
+    s.setFrame(POSE.GERMAN_BODY + pose);
+    let arm = this.arms.get(u.uid);
+    if (!arm) {
+      arm = this.scene.add.sprite(0, 0, s.texture.key);
+      this.arms.set(u.uid, arm);
+    }
+    arm
+      .setTexture(s.texture.key, POSE.GERMAN_ARM + pose)
+      .setOrigin(s.originX, s.originY)
+      .setScale(s.scaleX, s.scaleY)
+      .setFlipX(s.flipX)
+      .setAngle(s.angle)
+      .setPosition(s.x, s.y)
+      .setDepth(depth)
+      .setVisible(true);
+  }
+
+  /** Puts the arm back: a man left on the armless frame would really be one short. */
+  private unwrap(u: CombatUnit): void {
+    this.arms.get(u.uid)?.setVisible(false);
+    const s = u.sprite;
+    const pose = Number(s?.frame.name) - POSE.GERMAN_BODY;
+    if (s && pose >= 0 && pose <= 3) s.setFrame(POSE.GERMAN + pose);
+  }
+
   private step(m: Playing, dtMs: number): void {
     const { attacker, target, dir, unit } = m;
     const depth = 1200;
@@ -248,6 +279,7 @@ export class MoveStage {
     const aFront = f.front === 'a';
     this.pose(m, target, d, -1, ox, dFloor, aFront ? depth : depth + 4);
     this.pose(m, attacker, a, 1, ox, floor, depth + 2);
+    this.wrap(attacker, FRAME_OF[a.p], depth + 5);
     if (m.weapon) this.hold(attacker, m.weapon, a, f.w, ox, floor, m.dir, unit, depth + 3);
 
     while (m.lastKey < f.index || (m.outcome === 'block' && !m.whiffed && m.ms >= m.contact)) {
@@ -274,6 +306,7 @@ export class MoveStage {
     }
     this.follow();
     if (m.ms >= m.end) {
+      this.unwrap(attacker);
       this.now = null;
       m.resolve();
     }
