@@ -10,7 +10,9 @@ Eight painted poses plus armless bodies and near arms for A1-A4, average build o
 old move. `src/data/moves/painted.ts` holds the keys, `parts/german_average.png` and `german_layers.png` the
 art, `MoveStage.wrap` draws the arm over the opponent. Owner approved it ("release, move to necks").
 Weak spot: the landing (A4 + D4) is hard to read. Next: necks (the body owns the neck, heads have none;
-trial in the `neck trial` git stash).
+branch `feat/painted-necks`, average
+build's first sheet only, not merged. Releasing needs every body sheet necked, since the heads are shared;
+about 35 pictures. Open faults: a pink rim on the new art, and the sheet came back at under half size).
 
 ## December 23, evening (0.16.0 to 0.21.0)
 
