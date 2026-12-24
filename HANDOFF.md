@@ -12,7 +12,9 @@ art, `MoveStage.wrap` draws the arm over the opponent. Owner approved it ("relea
 Weak spot: the landing (A4 + D4) is hard to read. Next: necks (the body owns the neck, heads have none;
 branch `feat/painted-necks`, average
 build's first sheet only, not merged. Releasing needs every body sheet necked, since the heads are shared;
-about 35 pictures. Open faults: a pink rim on the new art, and the sheet came back at under half size).
+Order four bodies per
+picture on flat green (2x2, download at 1024px): that fixes the softness and pink rim; cells 0, 1, 4 and 5 are done
+this way. The neckless heads still have the rim: redo them the same way.)
 
 ## December 23, evening (0.16.0 to 0.21.0)
 
