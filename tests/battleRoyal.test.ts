@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { getMatchWinner } from '../src/systems/matchRules';
+import { ropesTry } from '../src/systems/battleRoyal';
 import { buildRoyalMatch } from '../src/data/roster';
 import { otherMenFight, ROYAL, whoJoinsIn } from '../src/systems/battleRoyal';
 import { getFinishRule } from '../src/systems/matchRules';
@@ -26,5 +28,25 @@ describe('battle royal', () => {
     expect(whoJoinsIn([], () => 0)).toBeNull();
     expect(whoJoinsIn(['a'], () => 0)).toEqual({ man: 'a', assists: true });
     expect(whoJoinsIn(['a'], () => 0.99)).toBeNull();
+  });
+});
+
+describe('when you have been thrown out', () => {
+  const over = { rule: 'over_the_top', fallWonBy: null, playersLeft: 0, lastManStanding: true } as const;
+
+  it('goes on while two or more are left', () => {
+    expect(getMatchWinner({ ...over, rivalsLeft: 5 })).toBeNull();
+    expect(getMatchWinner({ ...over, rivalsLeft: 2 })).toBeNull();
+  });
+
+  it('ends when one man is left', () => {
+    expect(getMatchWinner({ ...over, rivalsLeft: 1 })).toBe('rival');
+  });
+
+  it('always has two different men go to the ropes', () => {
+    for (const roll of [0, 0.3, 0.6, 0.999]) {
+      const go = ropesTry(['a', 'b', 'c'], 0.8, () => roll);
+      expect(go.thrower).not.toBe(go.victim);
+    }
   });
 });

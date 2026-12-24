@@ -72,10 +72,12 @@ export function getMatchWinner(state: {
   fallWonBy: Side | null;
   playersLeft: number;
   rivalsLeft: number;
+  /** A battle royal: losing your own man does not settle it while others are still fighting. */
+  lastManStanding?: boolean;
 }): Side | null {
   if (state.rule === 'one_fall' && state.fallWonBy) return state.fallWonBy;
   if (state.rivalsLeft === 0) return 'player';
-  if (state.playersLeft === 0) return 'rival';
+  if (state.playersLeft === 0) return state.lastManStanding && state.rivalsLeft > 1 ? null : 'rival';
   return null;
 }
 

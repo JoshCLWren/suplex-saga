@@ -125,7 +125,7 @@ Draw varied bookings as the stable grows. Preview opponents, sides, fees, stipul
 | Singles, teams, trios, handicap | Fixed sides, including unequal numbers. First fall wins. Reward established pairs with earned team moves. |
 | Survivor-style elimination | Each fall removes a competitor. Keep remaining sides visible until one side is out. |
 | Gauntlet | Random event with 20 random wrestlers entering one at a time. Replace Pin with Throw Out the Ring, the only way to eliminate anyone. Last remaining wrestler wins. |
-| Battle Royal | 10 men in the ring together. Out only when thrown over the top rope. Last man standing wins. |
+| Battle Royal | 10 men in the ring together. Out only when thrown over the top rope. Last man standing wins. If you are thrown out, the others fight on until one is left, and you watch (owner, December 24). |
 | Steel cage | Win by pin, tap-out or escape. Cage-specific attacks can draw blood and injure attacker or opponent. |
 | Hardcore | Allow weapons under the posted rules. Other cards expose illegal use to disqualification. |
 
