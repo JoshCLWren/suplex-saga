@@ -62,7 +62,7 @@ import { otherMenFight, ROYAL, whoJoinsIn } from '../systems/battleRoyal';
 import { CORNER, noCornerHelp, rivalWants } from '../systems/cornerHelp';
 import { applyPinSave, getUnlockedTeamMoves } from '../systems/relationships';
 import { pickCompetingAmbushCandidate, type AmbushCandidate } from '../systems/worldSimulation';
-import { MoveStage, REF } from './MoveStage';
+import { MoveStage, REF, ROPE_GIVE_MS } from './MoveStage';
 import { Ringside } from './Ringside';
 import { RoyalBrawl } from './RoyalBrawl';
 import type { InjuryKind, InventoryState, MatchDef, MoveDef, TeamMoveDef, WrestlerAppearance, WrestlerTemplate, WrestlingStyle } from '../types';
@@ -1626,6 +1626,37 @@ export class BattleScene extends Phaser.Scene {
     return this.players.filter((p) => p.uid !== u.uid && !p.ko && p.stance === 'up' && !p.climbing && p.activeSlot >= 0);
   }
 
+  /** The side ropes on his side stretch out and spring back. */
+  private giveRopes(x: number): void {
+    const ropes = this.ropesImage;
+    if (!ropes) return;
+    const left = x < ropes.x;
+    const half = ropes.width / 2;
+    const unit = this.stage.ring.right - this.stage.ring.left;
+    const moving = this.add.image(ropes.x, ropes.y, ropes.texture.key).setScale(ropes.scaleX, ropes.scaleY).setDepth(ropes.depth);
+    moving.setCrop(left ? 0 : half, 0, half, ropes.height);
+    ropes.setCrop(left ? half : 0, 0, half, ropes.height);
+    sound.playSfx('sfx_hit');
+    this.tweens.add({
+      targets: moving,
+      x: ropes.x + (left ? -1 : 1) * unit * 0.035,
+      duration: ROPE_GIVE_MS / 2,
+      ease: 'Sine.Out',
+      yoyo: true,
+      onComplete: () => this.tweens.add({
+        targets: moving,
+        x: ropes.x + (left ? 1 : -1) * unit * 0.012,
+        duration: 70,
+        yoyo: true,
+        repeat: 1,
+        onComplete: () => {
+          moving.destroy();
+          ropes.setCrop();
+        },
+      }),
+    });
+  }
+
   hasRopes(): boolean {
     return !this.match.areaMatchType;
   }
@@ -1744,6 +1775,7 @@ export class BattleScene extends Phaser.Scene {
         if (target.sprite) this.flashDamage(target.sprite);
         pay(x, y);
       },
+      onRope: (x) => this.giveRopes(x),
     });
     pay(this.bodyX(target), target.homeY - target.visibleHeight / 2);
 
