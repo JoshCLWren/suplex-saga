@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated December 24, 2026, at version 0.33.1. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 24, 2026, at version 0.34.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 
@@ -14,7 +14,7 @@ The owner has ADHD and asked where their recurring asks stand. Keep this table c
 | Move editor tools | Done |
 | Editor local, hosted, claude.ai | Runs all three; not put on a web host |
 | Layers per step | Done (0.33.0); the owner has not tried it yet |
-| Pose editor (bend or move limbs) | Not built |
+| Pose editor (bend or move limbs) | Built (0.34.0, the Bend tab); the owner has not tried it yet |
 | Base moves others inherit | Draft list only, `docs/move-tree.md` |
 | Shared animations between moves | Same draft; not built |
 | Agents fixing moves with the editor | Not tried |
@@ -22,11 +22,13 @@ The owner has ADHD and asked where their recurring asks stand. Keep this table c
 | Body types | 8 concepts in Gemini, not in the game |
 | Custom poses per move | Not started |
 
-**Asked, not yet answered:** what next?
-A. Pose editing: cut a loop out as a piece to drag and rotate (recommended).
-B. Base moves, starting with suplexes.
-C. Agent trial: an apply-edits-and-film command, a checklist from the camel clutch, one file per move, three Sonnet
-agents with one move each, the owner judges. My view: agents can tidy moves today but not make them look great.
+**Next:** the owner tries the Bend tab. Then B (base moves, starting with suplexes) or C (agent trial).
+
+**0.34.0, bending:** a `Piece` on a body key (`pieces` in `format.ts`) is a looped limb with a joint, angle, shift and
+layer. It swings between steps in the same pose; matches draw each one as its own sprite (`MoveStage.tuck`). Checked in
+the editor at 1280 and 390 wide and in one desktop match. Limits: nothing is painted under a limb, so big bends leave a
+gap at the joint; no forearm that rides on an upper arm; loops are per step, shared by all body types (giant and others
+not checked).
 
 ## Back to 2D (December 24)
 
@@ -36,7 +38,7 @@ Hand-keying 3D moves was the weak point. Bought paired animations and Fire Pro W
 alternatives; the owner picked neither.
 
 **0.33.0:** layers are set per step (`cut` and `tuck` on a body key); `cuts.json` is only the starting loops for a
-pose. The editor cannot bend limbs inside a pose, and base moves are still only the draft in `docs/move-tree.md`.
+pose. Base moves are still only the draft in `docs/move-tree.md`.
 
 **0.32.0:** the editor runs locally (`pnpm editor`), on any static host, and on claude.ai; see
 `tools/move-editor/README.md`. It gained redo, copy and paste, arrow-key nudging, looping, a next-step ghost, motion

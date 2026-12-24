@@ -2,7 +2,7 @@
  * The editor's changes to a move, as plain functions, so that a script or an agent can make the same edits
  * as the buttons do.
  */
-import type { BodyKey, MoveKey } from '../../src/data/moves/format';
+import { pieceId, type BodyKey, type Loop, type MoveKey, type Piece } from '../../src/data/moves/format';
 
 /** A spot on a man, in body heights from the middle he turns about, as painted: y downwards, not mirrored. */
 export interface Pin {
@@ -58,8 +58,9 @@ export function pastePose(target: BodyKey, copied: BodyKey): void {
   delete target.at;
   delete target.tuck;
   delete target.cut;
+  delete target.pieces;
   const { arc: _, ...pose } = copied;
-  Object.assign(target, pose);
+  Object.assign(target, structuredClone(pose));
 }
 
 /** Gives every step where he is in the same pose the layers this step has. Returns how many steps have it. */
@@ -76,10 +77,47 @@ export function copyLayers(keys: MoveKey[], step: number, who: 'a' | 'd'): numbe
   return same.length;
 }
 
+/** Holds this step's bend on every step where he is in the same pose. Returns how many steps have it. */
+export function copyBends(keys: MoveKey[], step: number, who: 'a' | 'd'): number {
+  const from = keys[step][who];
+  const same = alike(keys, step, who);
+  for (const b of same) if (b !== from && from.pieces) b.pieces = structuredClone(from.pieces);
+  return same.length;
+}
+
 /** A new pose starts whole: loops drawn round a leg in one picture mean nothing on another. */
 export function setPose(b: BodyKey, pose: BodyKey['p']): void {
   if (b.p === pose) return;
   delete b.tuck;
   delete b.cut;
+  delete b.pieces;
   b.p = pose;
+}
+
+/** Every step where he is in the same pose as this one. */
+const alike = (keys: MoveKey[], step: number, who: 'a' | 'd'): BodyKey[] => keys.map((k) => k[who]).filter((b) => b.p === keys[step][who].p);
+
+/** Cuts a new limb out on every step in this pose, as painted, so each step only has to turn it. */
+export function addPiece(keys: MoveKey[], step: number, who: 'a' | 'd', loop: Loop, joint: Piece['joint']): void {
+  for (const b of alike(keys, step, who)) (b.pieces ??= []).push({ loop, joint, r: 0, x: 0, y: 0, layer: 'front' });
+}
+
+/** Moves a limb's joint on every step that has it, or the steps would no longer know it is the same limb. */
+export function setJoint(keys: MoveKey[], step: number, who: 'a' | 'd', index: number, joint: Piece['joint']): void {
+  const id = pieceId(keys[step][who].pieces![index]);
+  for (const b of alike(keys, step, who)) for (const p of b.pieces ?? []) if (pieceId(p) === id) p.joint = joint;
+}
+
+export function removePiece(keys: MoveKey[], step: number, who: 'a' | 'd', index: number): void {
+  const id = pieceId(keys[step][who].pieces![index]);
+  for (const b of alike(keys, step, who)) {
+    b.pieces = b.pieces?.filter((p) => pieceId(p) !== id);
+    if (!b.pieces?.length) delete b.pieces;
+  }
+}
+
+/** A step just given a pose takes that pose's limbs from another step, as painted. */
+export function sharePieces(keys: MoveKey[], step: number, who: 'a' | 'd'): void {
+  const found = alike(keys, step, who).find((b) => b.pieces)?.pieces;
+  if (found) keys[step][who].pieces ??= found.map((p) => ({ ...structuredClone(p), r: 0, x: 0, y: 0 }));
 }
