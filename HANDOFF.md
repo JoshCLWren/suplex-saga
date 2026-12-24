@@ -22,6 +22,8 @@ and some moves had none, so those rest on knowledge of the move. Weakest: tornad
 hurricanrana, flying shoulder block, elbow smash, low blow. Most "passable" moves need a new painted pose
 (listed on #8). Seen in a real match: body slam, superplex, camel clutch.
 
+**0.27.2:** old and gaunt faces and grey or platinum hair are rare (`FACE_ODDS`, `HAIR_COLOR_ODDS`).
+
 **0.27.1:** dropkicks jump straight up tucked, then level out (owner saw a strange arc).
 
 **0.27.0:** contact and likeness pass after the owner said the moves float, miss and do not look like their
