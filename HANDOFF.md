@@ -9,8 +9,11 @@ Last updated December 23, 2026, at version 0.21.0. The task list is [issue #8](h
 Eight painted poses plus armless bodies and near arms for A1-A4, average build only; other builds play the
 old move. `src/data/moves/painted.ts` holds the keys, `parts/german_average.png` and `german_layers.png` the
 art, `MoveStage.wrap` draws the arm over the opponent. Owner approved it ("release, move to necks").
-Weak spot: the landing (A4 + D4) is hard to read. Next: necks (the body owns the neck, heads have none;
-trial in the `neck trial` git stash).
+Weak spot: the landing (A4 + D4) is hard to read. 
+**0.24.0, necks:** heads end at the jaw (`parts/faces.png`) and sit on the body's neck or stump
+(`HEAD_NECK_X/Y` in `paperDoll.ts`), normally drawn over the body. All eight average first-sheet bodies have
+painted necks; the other sheets looked right on their stumps, so they were not reordered. Pillowfort also painted
+region maps (`*_map.png`) on December 23; they are in its project, not imported or wired in.
 
 ## December 23, evening (0.16.0 to 0.21.0)
 

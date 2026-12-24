@@ -377,8 +377,6 @@ def heads() -> None:
     for i in range(8):
         c = head_cell(faces, i)
         solid = nd.binary_opening(~is_bg(c))
-        solid &= (yy < 596) | (((xx - 385) / 78) ** 2 + ((yy - 596) / 42) ** 2 < 1)
-        solid &= (xx > 240 - (560 - yy) * 1.2) & ((yy < 540) | (xx < 565 - (yy - 540) * 0.6))  # no shoulder stubs
         strip.paste(shrink(c, solid), (i * H, 0))
         skulls |= solid
     strip.save(OUT / 'faces.webp', quality=92, method=6)
