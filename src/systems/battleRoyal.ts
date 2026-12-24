@@ -40,3 +40,24 @@ export function whoJoinsIn<T>(others: readonly T[], rand: Rand = Math.random): {
   if (others.length === 0 || rand() >= ROYAL.joinInChance) return null;
   return { man: others[Math.floor(rand() * others.length)], assists: rand() < ROYAL.assistShare };
 }
+
+/**
+ * The men outside your fight stay where they are. This says which of those with nobody left to fight now
+ * walks over to somebody, given who was fighting whom. The man who has stood about longest in the list stays put.
+ */
+export function newTargets(
+  partners: ReadonlyMap<string, string>,
+  men: ReadonlyArray<{ uid: string; x: number; y: number }>,
+): Array<{ walker: string; target: string }> {
+  const here = new Set(men.map((m) => m.uid));
+  const idle = men.filter((m) => !here.has(partners.get(m.uid) ?? ''));
+  const moves: Array<{ walker: string; target: string }> = [];
+  while (idle.length > 1) {
+    const target = idle.shift()!;
+    const far = (m: { x: number; y: number }) => Math.hypot(m.x - target.x, m.y - target.y);
+    const nearest = idle.reduce((best, m) => (far(m) < far(best) ? m : best));
+    idle.splice(idle.indexOf(nearest), 1);
+    moves.push({ walker: nearest.uid, target: target.uid });
+  }
+  return moves;
+}
