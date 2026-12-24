@@ -939,7 +939,7 @@ export class BattleScene extends Phaser.Scene {
     await this.wait(1100);
     const middle = (this.ringBox.left + this.ringBox.right) / 2;
     while (left().length > 1) {
-      const { thrower, victim, out } = ropesTry(left(), ROYAL.outChanceWatching);
+      const { thrower, victim, out } = ropesTry(left(), ROYAL.outChance);
       this.brawl?.release(thrower, victim);
       await this.heaveOver(thrower, victim, (victim.sprite?.x ?? middle) < middle ? -1 : 1, out);
       if (out) {

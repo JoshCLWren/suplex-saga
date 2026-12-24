@@ -204,10 +204,12 @@ export class RoyalBrawl {
       b.sprite!.setFlipX(true);
       const phase = this.beat + i;
       const share = (b.sprite!.x - this.box.left) / (this.box.right - this.box.left);
-      if (share > 0.82 && phase % 12 < 7) {
-        // by the right-hand ropes the inside man does the lifting
-        a.sprite!.setFrame(AT_THE_ROPES[0]);
-        b.sprite!.setFrame(AT_THE_ROPES[1]);
+      const insideShare = (a.sprite!.x - this.box.left) / (this.box.right - this.box.left);
+      if ((share > 0.82 || insideShare < 0.18) && phase % 12 < 7) {
+        // by either side's ropes the inside man does the lifting
+        const [lifter, lifted] = share > 0.82 ? [a, b] : [b, a];
+        lifter.sprite!.setFrame(AT_THE_ROPES[0]);
+        lifted.sprite!.setFrame(AT_THE_ROPES[1]);
         return;
       }
       const [pa, pb] = TRADING[phase % TRADING.length];
