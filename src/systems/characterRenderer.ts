@@ -345,8 +345,17 @@ export function randomizeLook(app: WrestlerAppearance, archetype: Archetype): Wr
   return { ...generateDeterministicAppearance(seed, archetype), build: app.build };
 }
 
+/**
+ * A phone keeps half-size sheets. A battle royal needs fifteen, and at full size they are more picture
+ * memory than a phone browser allows, so it closes the game. Half size is still about what the screen shows.
+ */
+function sheetScale(): number {
+  return typeof window !== 'undefined' && Math.min(window.innerWidth, window.innerHeight) < 600 ? 0.5 : 1;
+}
+export const SHEET_SCALE = sheetScale();
+
 /** Sprite scale that makes a standing wrestler as tall as the old 118px frame did at scale 1. */
-export const WRESTLER_SPRITE_UNIT = 118 / DOLL_STANDING_PX;
+export const WRESTLER_SPRITE_UNIT = 118 / DOLL_STANDING_PX / sheetScale();
 /** People in the walk-around rooms are drawn this much larger, to match the painted furniture and doors. */
 export const ROOM_PEOPLE = 1.45;
 export const ROOM_SPRITE_UNIT = WRESTLER_SPRITE_UNIT * ROOM_PEOPLE;
@@ -401,11 +410,19 @@ export function ensureWrestlerTexture(
   const look = JSON.stringify([appearance, overridePrimary ?? null, hasBelt]);
   const canvasTex = exists
     ? (texMgr.get(textureKey) as Phaser.Textures.CanvasTexture)
-    : texMgr.createCanvas(textureKey, DOLL_SHEET_W, WRESTLER_SHEET_H);
+    : texMgr.createCanvas(textureKey, DOLL_SHEET_W * SHEET_SCALE, WRESTLER_SHEET_H * SHEET_SCALE);
   if (!canvasTex || builtLooks.get(canvasTex) === look) return textureKey;
 
-  const ctx = canvasTex.getContext();
-  ctx.clearRect(0, 0, DOLL_SHEET_W, WRESTLER_SHEET_H);
+  // painted at full size, then shrunk into the sheet where the screen is small
+  const sheet = canvasTex.getContext();
+  sheet.clearRect(0, 0, canvasTex.width, canvasTex.height);
+  let ctx = sheet;
+  if (SHEET_SCALE !== 1) {
+    const full = document.createElement('canvas');
+    full.width = DOLL_SHEET_W;
+    full.height = WRESTLER_SHEET_H;
+    ctx = full.getContext('2d')!;
+  }
   drawDollSheet(ctx, appearance, { primary: overridePrimary, hasBelt });
   for (const { body, frames } of CUT_SETS.values()) {
     const [sx, sy] = dollFrameOrigin(frameOfPose(body.p));
@@ -414,11 +431,18 @@ export function ensureWrestlerTexture(
     put(cut.rest, frames.rest);
     cut.pieces.forEach((p, i) => put(p, frames.pieces[i]));
     if (cut.tuck) put(cut.tuck, frames.tuck!);
+    // a phone counts every canvas until it is collected, so give them back now
+    for (const done of [cut.rest, cut.tuck, ...cut.pieces]) if (done) done.width = done.height = 0;
+  }
+  if (ctx !== sheet) {
+    sheet.imageSmoothingQuality = 'high';
+    sheet.drawImage(ctx.canvas, 0, 0, canvasTex.width, canvasTex.height);
+    ctx.canvas.width = ctx.canvas.height = 0;
   }
   if (!exists) {
     for (let f = 0; f < SHEET_FRAMES; f++) {
       const [x, y] = dollFrameOrigin(f);
-      canvasTex.add(f, 0, x, y, DOLL_FRAME_W, DOLL_FRAME_H);
+      canvasTex.add(f, 0, x * SHEET_SCALE, y * SHEET_SCALE, DOLL_FRAME_W * SHEET_SCALE, DOLL_FRAME_H * SHEET_SCALE);
     }
     // Painted art is drawn smaller than its source; nearest-neighbour would shred the faces.
     canvasTex.setFilter(LINEAR_FILTER);

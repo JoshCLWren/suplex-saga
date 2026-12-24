@@ -260,7 +260,7 @@ function readCell(key: string, index: number, columns: number, size: number): Im
   const id = `${key}:${index}:${size}`;
   let data = cells.get(id);
   if (!data) {
-    const [, ctx] = makeCanvas(size);
+    const [canvas, ctx] = makeCanvas(size);
     ctx.imageSmoothingEnabled = !key.startsWith('doll_mask');
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(
@@ -269,6 +269,7 @@ function readCell(key: string, index: number, columns: number, size: number): Im
       0, 0, size, size
     );
     data = ctx.getImageData(0, 0, size, size);
+    canvas.width = canvas.height = 0;
     cells.set(id, data);
   }
   return data;
@@ -397,6 +398,7 @@ function paintHead(a: WrestlerAppearance, primary: string, behind = false): HTML
 
   const gear = GEAR_CELL[a.headgear];
   if (gear !== undefined) add('doll_gear', gear, 6, gear <= 2 ? dye : () => {});
+  layer.width = layer.height = 0;
   return canvas;
 }
 
@@ -457,7 +459,10 @@ export function drawDoll(
     ctx.drawImage(body, left, top, 768 * s, 768 * s);
     if (neck && !headFirst) drawHead();
     ctx.restore();
+    // one of these per pose: a phone counts them all until they are collected, so give each back now
+    body.width = body.height = 0;
   }
+  front.width = front.height = back.width = back.height = 0;
 }
 
 // wide enough that the cut frames added under the poses keep the sheet within a phone's texture limit
