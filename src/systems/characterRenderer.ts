@@ -1,5 +1,5 @@
 import type { Loop } from '../data/moves/format';
-import { cutId, loopsOf, MOVES, POSE_NAMES, sampleMove, type BodyPose, type Piece } from '../data/moves';
+import { cutId, loopsOf, MOVES, sampleMove, type BodyPose, type Piece } from '../data/moves';
 import { cutPose } from './poseCut';
 import type Phaser from 'phaser';
 import type {
@@ -21,6 +21,7 @@ import {
   DOLL_FRAME_H,
   DOLL_FRAME_W,
   DOLL_SHEET_H,
+  frameOfPose,
   DOLL_SHEET_W,
   DOLL_STANDING_PX,
   FACE_NAMES,
@@ -407,7 +408,7 @@ export function ensureWrestlerTexture(
   ctx.clearRect(0, 0, DOLL_SHEET_W, WRESTLER_SHEET_H);
   drawDollSheet(ctx, appearance, { primary: overridePrimary, hasBelt });
   for (const { body, frames } of CUT_SETS.values()) {
-    const [sx, sy] = dollFrameOrigin((POSE_NAMES as readonly string[]).indexOf(body.p));
+    const [sx, sy] = dollFrameOrigin(frameOfPose(body.p));
     const cut = cutPose(ctx.canvas, sx, sy, DOLL_FRAME_W, DOLL_FRAME_H, body.tuck ? loopsOf(body) : [], body.pieces ?? []);
     const put = (picture: HTMLCanvasElement, frame: number) => ctx.drawImage(picture, ...dollFrameOrigin(frame));
     put(cut.rest, frames.rest);

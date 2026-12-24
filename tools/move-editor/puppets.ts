@@ -1,10 +1,9 @@
 import type { WrestlerAppearance } from '../../src/types';
 import { cutId, loopsOf } from '../../src/data/moves';
-import { POSE_NAMES, type BodyPose, type MoveFrame, type Piece } from '../../src/data/moves/format';
+import { type BodyPose, type MoveFrame, type Piece } from '../../src/data/moves/format';
 import { cutPose, type CutPose } from '../../src/systems/poseCut';
-import { DOLL_FRAME_H, DOLL_FRAME_W, DOLL_STANDING_PX, dollFrameOrigin, drawDollSheet, DOLL_SHEET_H, DOLL_SHEET_W } from '../../src/systems/paperDoll';
+import { DOLL_FRAME_H, DOLL_FRAME_W, DOLL_STANDING_PX, dollFrameOrigin, drawDollSheet, frameOfPose, DOLL_SHEET_H, DOLL_SHEET_W } from '../../src/systems/paperDoll';
 
-export const POSE_INDEX = Object.fromEntries(POSE_NAMES.map((p, i) => [p, i])) as Record<(typeof POSE_NAMES)[number], number>;
 const FEET_Y = 220;
 
 export type Puppet = HTMLCanvasElement;
@@ -31,7 +30,7 @@ function cutOf(puppet: Puppet, b: BodyPose): CutPose | undefined {
   if (!id) return undefined;
   const mine = cache.get(puppet) ?? new Map<string, CutPose>();
   cache.set(puppet, mine);
-  const [sx, sy] = dollFrameOrigin(POSE_INDEX[b.p]);
+  const [sx, sy] = dollFrameOrigin(frameOfPose(b.p));
   const cut = mine.get(id) ?? cutPose(puppet, sx, sy, DOLL_FRAME_W, DOLL_FRAME_H, b.tuck ? loopsOf(b) : [], b.pieces ?? []);
   mine.set(id, cut);
   return cut;
@@ -59,7 +58,7 @@ export function drawPose(ctx: CanvasRenderingContext2D, puppet: Puppet, b: BodyP
   pieces('back');
   if (cut) ctx.drawImage(cut.rest, 0, 0);
   else {
-    const [sx, sy] = dollFrameOrigin(POSE_INDEX[b.p]);
+    const [sx, sy] = dollFrameOrigin(frameOfPose(b.p));
     ctx.drawImage(puppet, sx, sy, DOLL_FRAME_W, DOLL_FRAME_H, 0, 0, DOLL_FRAME_W, DOLL_FRAME_H);
   }
   pieces('front');

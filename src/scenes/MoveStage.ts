@@ -2,7 +2,7 @@ import type { Loop } from '../data/moves/format';
 import type Phaser from 'phaser';
 import { POSE_NAMES, sampleMove, type BodyPose, type MoveKey, type MoveSpec, type RingAnchors } from '../data/moves';
 import { PAINTED_KEYS } from '../data/moves/painted';
-import { DOLL_FRAME_H, DOLL_FRAME_W, POSE } from '../systems/paperDoll';
+import { DOLL_FRAME_H, DOLL_FRAME_W, frameOfPose, POSE } from '../systems/paperDoll';
 import { cutFrames, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
 import { carryAngle, heldWeapon, WEAPON_CELL, WEAPON_GRIP, weaponLook, weaponScale } from '../systems/weaponArt';
 import type { CombatUnit } from './BattleScene';
@@ -19,9 +19,12 @@ const REF_FEET = 362 / 384;
 const REF_STANDING_PX = 299;
 const FEET_ORIGIN = 220 / 224;
 /** Named poses are the sheet's first frames, in order; painted ones come after the unnamed rest. */
-const FRAME_OF = Object.fromEntries(
-  POSE_NAMES.map((p, i) => [p, p.startsWith('ger_') ? POSE.GERMAN + i - POSE_NAMES.indexOf('ger_a1') : i]),
-) as Record<BodyPose['p'], number>;
+const FRAME_OF = Object.fromEntries(POSE_NAMES.map((p) => [p, frameOfPose(p)])) as Record<BodyPose['p'], number>;
+/** Holds painted in two layers: the whole man, the man without his near arm, and that arm. */
+const WRAPS = [
+  [POSE.GERMAN, POSE.GERMAN_BODY, POSE.GERMAN_ARM],
+  [POSE.VERTICAL, POSE.VERTICAL_BODY, POSE.VERTICAL_ARM],
+] as const;
 const NAME_OF = new Map(Object.entries(FRAME_OF).map(([p, frame]) => [frame, p as BodyPose['p']]));
 const plain = (u: CombatUnit) => u.appearance.build === 'average' && !u.appearance.outfit;
 
@@ -206,17 +209,19 @@ export class MoveStage {
 
   /** Holding a man from behind: the near arm is its own sprite, so it can lie across him. */
   private wrap(u: CombatUnit, frame: number, depth: number): void {
-    const pose = frame - POSE.GERMAN;
-    if (pose < 0 || pose > 3) return this.unwrap(u);
+    const hold = WRAPS.find(([whole]) => frame >= whole && frame < whole + 4);
+    if (!hold) return this.unwrap(u);
+    const [whole, body, armFrame] = hold;
+    const pose = frame - whole;
     const s = u.sprite!;
-    s.setFrame(POSE.GERMAN_BODY + pose);
+    s.setFrame(body + pose);
     let arm = this.arms.get(u.uid);
     if (!arm) {
       arm = this.scene.add.sprite(0, 0, s.texture.key);
       this.arms.set(u.uid, arm);
     }
     arm
-      .setTexture(s.texture.key, POSE.GERMAN_ARM + pose)
+      .setTexture(s.texture.key, armFrame + pose)
       .setOrigin(s.originX, s.originY)
       .setScale(s.scaleX, s.scaleY)
       .setFlipX(s.flipX)
@@ -230,8 +235,9 @@ export class MoveStage {
   private unwrap(u: CombatUnit): void {
     this.arms.get(u.uid)?.setVisible(false);
     const s = u.sprite;
-    const pose = Number(s?.frame.name) - POSE.GERMAN_BODY;
-    if (s && pose >= 0 && pose <= 3) s.setFrame(POSE.GERMAN + pose);
+    const shown = Number(s?.frame.name);
+    const hold = WRAPS.find(([, body]) => shown >= body && shown < body + 4);
+    if (s && hold) s.setFrame(hold[0] + shown - hold[1]);
   }
 
   /** Draws him from cut pictures: limbs on their joints, and the marked part behind both men. */

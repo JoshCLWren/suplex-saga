@@ -195,30 +195,65 @@ def layer_regions(c: np.ndarray, solid: np.ndarray, whole: np.ndarray) -> np.nda
     return region
 
 
+# Where the colour rules above misread the vertical suplex (lying, mirrored and inverted men they were not
+# written for): per pose, (box in painted cell pixels, regions found there, what they really are)
+VERTICAL_FIXES = {
+    0: [((440, 240, 520, 310), (TAPE,), SKIN)],
+    1: [((350, 200, 420, 265), (TAPE,), SKIN)],
+    2: [((320, 235, 380, 300), (TAPE,), SKIN)],
+    3: [((0, 0, 292, 768), (LEG, BOOTS), SKIN), ((420, 0, 560, 768), (TAPE,), BOOTS), ((400, 0, 560, 768), (SKIN,), LEG)],
+    4: [((310, 315, 395, 365), (TAPE,), SKIN), ((410, 445, 480, 520), (LEG, BOOTS), SKIN)],
+    6: [((420, 250, 500, 325), (TAPE,), BOOTS), ((200, 340, 300, 480), (LEG, BOOTS), SKIN)],
+}
+
+
+def fix_vertical(region: np.ndarray, pose: int) -> np.ndarray:
+    for (x0, y0, x1, y1), found, real in VERTICAL_FIXES.get(pose, []):
+        zone = region[y0:y1, x0:x1]
+        zone[np.isin(zone, found)] = real
+    return region
+
+
 def body(build: str) -> None:
     sheets = [load(f'{kind}_{build}') for kind in ('body', 'moves', 'poses2', 'throws')]
     # the average build also has the German suplex: eight more cells after standing
     # then A1-A4 again without their near arms, and those arms alone, to lie across the other man
     german = load('german_average') if build == 'average' else None
     layers = load('german_layers') if german is not None else None
-    cells, rows = (CELLS + 16, ROWS + 2) if german is not None else (CELLS, ROWS)
+    # the vertical suplex is laid out the same way; its opponent was painted facing left, so he is mirrored
+    # to face right like all the art, or his head would be on backwards
+    vertical = load('vertical_average') if build == 'average' else None
+    vertical_layers = load('vertical_layers') if vertical is not None else None
+    cells = CELLS + (32 if vertical is not None else 0)
+    rows = -(-cells // 8)
     art, mask = Image.new('RGBA', (8 * H, rows * H)), Image.new('L', (8 * H, rows * H))
     hips, regions = [], []
     stand = cell(load('stand'), ('lean', 'average', 'heavyweight', 'giant').index(build))
     for i in range(cells):
-        k = i - CELLS  # which German pose, when not negative
+        k = i - CELLS  # which painted-move cell, when not negative
+        move_start = CELLS + 16 if k >= 16 else CELLS
+        k = k - 16 if k >= 16 else k
+        painted, extra = (vertical, vertical_layers) if move_start > CELLS else (german, layers)
         if k >= 8:
-            c = cell(layers, k - 8)
+            c = cell(extra, k - 8)
+        elif k >= 0:
+            c = cell(painted, k)
+            if painted is vertical and k >= 4:
+                c = c[:, ::-1]
         else:
-            c = cell(german, k) if k >= 0 else stand if i == STAND else cell(sheets[i // 8], i % 8)
+            c = stand if i == STAND else cell(sheets[i // 8], i % 8)
         solid = nd.binary_opening(~is_bg(c))
         # standing is cut apart like the idle stance
         if k >= 8:
             # same man in the same place as A1-A4, so their labels carry over; guessing again dyes skin
-            region, hip = layer_regions(c, solid, regions[CELLS + k % 4]), hips[CELLS + k % 4]
+            region, hip = layer_regions(c, solid, regions[move_start + k % 4]), hips[move_start + k % 4]
         else:
-            region, hip = body_regions(c, solid, i if k < 0 and i != STAND else 0 if k in (-1, 0, 1, 4) else 5, build)
+            upright = (0, 1, 2, 4) if move_start > CELLS else (0, 1, 4)
+            kind = i if i < STAND else 0 if i == STAND or k in upright else 5
+            region, hip = body_regions(c, solid, kind, build)
             region = reach_edges(claim_rims(c, solid, region), solid)
+            if move_start > CELLS:
+                region = fix_vertical(region, k)
         regions.append(region)
         hips.append(hip)
         at = (i % 8 * H, i // 8 * H)
