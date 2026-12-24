@@ -3,7 +3,7 @@ import {
   GROUP_LABEL, moveLength, POSE_NAMES, sampleMove, STANCE_LABEL,
   type Anchor, type BodyKey, type Ease, type Fx, type MoveGroup, type MoveKey, type MoveRules, type MoveSpec, type RingAnchors, type Stance,
 } from '../../src/data/moves/format';
-import { BASE_MOVES } from '../../src/data/moves/library';
+import { MOVES } from '../../src/data/moves';
 import { DOLL_ASSETS, DOLL_FRAME_H, DOLL_FRAME_W, dollFrameOrigin, registerDollImage } from '../../src/systems/paperDoll';
 import { drawHeldWeapon, WEAPON_ART } from '../../src/systems/weaponArt';
 import { drawFrame, makePuppet, POSE_INDEX, type Puppet, type Stage } from './puppets';
@@ -17,6 +17,7 @@ declare global {
 }
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const ALL_MOVES = [...MOVES.values()];
 const WRESTLER_TEMPLATES = Object.values(ROSTER);
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 const RING: RingAnchors = { nearRope: -2.3, farRope: 1.5, post: -2.45, postY: 0.62 };
@@ -25,7 +26,7 @@ const DRAFT_STORE = 'suplex_move_drafts';
 const saved = new Map<string, Saved>();
 const drafts = new Map<string, Saved>();
 let db: Db | null = null;
-let move: MoveSpec = BASE_MOVES[0];
+let move: MoveSpec = ALL_MOVES[0];
 let draft: Saved = original(move);
 let undo: string[] = [];
 let step = 0;
@@ -69,7 +70,7 @@ function fillMoves(): void {
   for (const group of Object.keys(GROUP_LABEL) as MoveGroup[]) {
     const box = document.createElement('optgroup');
     box.label = GROUP_LABEL[group];
-    for (const m of BASE_MOVES.filter((x) => x.group === group)) {
+    for (const m of ALL_MOVES.filter((x) => x.group === group)) {
       const o = document.createElement('option');
       o.value = m.id;
       o.textContent = m.name + (drafts.has(m.id) ? ' (not saved)' : saved.has(m.id) ? ' (changed)' : '');
@@ -81,7 +82,7 @@ function fillMoves(): void {
 }
 
 function open(id: string): void {
-  move = BASE_MOVES.find((m) => m.id === id) ?? BASE_MOVES[0];
+  move = ALL_MOVES.find((m) => m.id === id) ?? ALL_MOVES[0];
   draft = clone(drafts.get(move.id) ?? saved.get(move.id) ?? original(move));
   undo = [];
   step = 0;
@@ -536,7 +537,7 @@ async function start(): Promise<void> {
     for (const [id, d] of JSON.parse(localStorage.getItem(DRAFT_STORE) ?? '[]') as Array<[string, Saved]>) drafts.set(id, d);
   } catch { /* No stored drafts. */ }
   wire();
-  open(BASE_MOVES[0].id);
+  open(ALL_MOVES[0].id);
   requestAnimationFrame(tick);
   window.editorReady = true;
   await loadSaves();
