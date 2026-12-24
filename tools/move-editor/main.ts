@@ -3,22 +3,21 @@ import {
   GROUP_LABEL, moveLength, POSE_NAMES, sampleMove, STANCE_LABEL,
   type Anchor, type BodyKey, type Ease, type Fx, type Loop, type MoveGroup, type MoveKey, type MoveRules, type MoveSpec, type RingAnchors, type Stance,
 } from '../../src/data/moves/format';
-import { MOVES } from '../../src/data/moves';
+import { CUT_TIMES, EDITS, ORIGINALS } from '../../src/data/moves';
 import { DOLL_ASSETS, DOLL_FRAME_H, DOLL_FRAME_W, dollFrameOrigin, registerDollImage } from '../../src/systems/paperDoll';
 import { drawHeldWeapon, WEAPON_ART } from '../../src/systems/weaponArt';
+import { carryLater, offsetOf, pastePose, pinPoint, retime, turnPinned, type Pin } from './edit';
 import { floorHeight } from './snap';
+import { newest, openStore, type Entry, type Store } from './store';
 import { drawFrame, forgetCuts, loops, makePuppet, paintedPoints, POSE_INDEX, type Puppet, type Stage } from './puppets';
 
 interface Saved { keys: MoveKey[]; rules: MoveRules; note: string }
-interface Snap { exists: boolean; id: string; data(): Record<string, unknown> }
-interface Doc { set(v: object): Promise<void>; delete(): Promise<void> }
-interface Db { doc(path: string): Doc; collection(path: string): { get(): Promise<{ docs: Snap[] }> } }
 declare global {
-  interface Window { claude?: { use(name: string): Promise<unknown> }; editorReady?: boolean }
+  interface Window { editorReady?: boolean }
 }
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-const ALL_MOVES = [...MOVES.values()];
+const ALL_MOVES = [...ORIGINALS.values()];
 const WRESTLER_TEMPLATES = Object.values(ROSTER);
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 const RING: RingAnchors = { nearRope: -2.3, farRope: 1.5, post: -2.45, postY: 0.62 };
@@ -26,10 +25,11 @@ const DRAFT_STORE = 'suplex_move_drafts';
 
 const saved = new Map<string, Saved>();
 const drafts = new Map<string, Saved>();
-let db: Db | null = null;
+let store: Store | null = null;
 let move: MoveSpec = ALL_MOVES[0];
 let draft: Saved = original(move);
 let undo: string[] = [];
+let redo: string[] = [];
 let step = 0;
 let who: 'a' | 'd' = 'a';
 let time = 0;
@@ -38,6 +38,19 @@ let speed = 1;
 let grid = false;
 /** How many steps back are drawn faintly under the one being worked on. */
 let ghosts: 'none' | 'last' | 'all' = 'none';
+let ghostNext = false;
+let showPaths = false;
+let zoom = 1;
+/** The point the zoomed view is centred on, held still while dragging. */
+let focus = { x: 0, y: 0 };
+let showBodies = false;
+let copied: BodyKey | null = null;
+let pinning = false;
+let pin: (Pin & { who: 'a' | 'd' }) | null = null;
+let locked: 'a' | 'd' | null = null;
+let carry = false;
+/** First and last step of the part being replayed. */
+let loop: { from?: number; to?: number } = {};
 /** With the grid on, dragging lands on these, in body heights. */
 const GRID = 0.05;
 let puppets: { a: Puppet; d: Puppet };
@@ -57,6 +70,7 @@ function say(text: string, tone: '' | 'good' | 'bad' = ''): void {
 /** Call before changing the draft. Dragging passes false after the first change, so it undoes in one go. */
 function remember(first = true): void {
   if (!first) return;
+  redo = [];
   undo.push(JSON.stringify(draft));
   if (undo.length > 100) undo.shift();
 }
@@ -68,6 +82,40 @@ function changed(): void {
     localStorage.setItem(DRAFT_STORE, JSON.stringify([...drafts]));
   } catch { /* Private windows have no storage; the draft still lives in this page. */ }
   refresh();
+}
+
+/** Which way he faces on screen: -1 is mirrored. */
+const flipOf = (w: 'a' | 'd', b: BodyKey): 1 | -1 => (b.f === (w === 'a' ? 1 : -1) ? 1 : -1);
+
+/** After moving or tilting the picked man: the later steps follow if that is on. */
+function commit(): void {
+  const before = undo.length ? (JSON.parse(undo[undo.length - 1]) as Saved) : null;
+  if (carry && before && before.keys.length === draft.keys.length) carryLater(draft.keys, step, who, before.keys[step][who]);
+  changed();
+}
+
+/** Tilts him, about the pinned spot when he has one. */
+function tilt(b: BodyKey, degrees: number): void {
+  if (pin?.who === who) turnPinned(b, pin, degrees, flipOf(who, b));
+  else b.r = degrees;
+}
+
+function lockedOut(): boolean {
+  if (locked !== who) return false;
+  say('He is locked. Unlock him to move him.', 'bad');
+  return true;
+}
+
+/** Puts an earlier or later version of the draft back. */
+function restore(from: string[], to: string[]): void {
+  const back = from.pop();
+  if (!back) return;
+  to.push(JSON.stringify(draft));
+  draft = JSON.parse(back) as Saved;
+  step = Math.min(step, draft.keys.length - 1);
+  time = draft.keys[step].t;
+  $<HTMLTextAreaElement>('note').value = draft.note;
+  changed();
 }
 
 function fillMoves(): void {
@@ -91,6 +139,9 @@ function open(id: string): void {
   move = ALL_MOVES.find((m) => m.id === id) ?? ALL_MOVES[0];
   draft = clone(drafts.get(move.id) ?? saved.get(move.id) ?? original(move));
   undo = [];
+  redo = [];
+  loop = {};
+  pin = null;
   step = 0;
   time = 0;
   playing = true;
@@ -102,6 +153,7 @@ function goTo(i: number): void {
   step = Math.max(0, Math.min(draft.keys.length - 1, i));
   time = draft.keys[step].t;
   playing = false;
+  centre();
   refresh();
 }
 
@@ -115,7 +167,7 @@ function button(text: string, on: () => void, active = false): HTMLButtonElement
 }
 
 /** A slider with fine-step buttons. */
-function slider(label: string, value: number, min: number, max: number, inc: number, unit: string, set: (v: number) => void): HTMLElement {
+function slider(label: string, value: number, min: number, max: number, inc: number, unit: string, set: (v: number) => void, done: () => void = changed): HTMLElement {
   const row = document.createElement('label');
   row.className = 'f';
   const name = document.createElement('span');
@@ -133,11 +185,11 @@ function slider(label: string, value: number, min: number, max: number, inc: num
     set(Number(input.value));
     show(Number(input.value));
   };
-  input.onchange = () => changed();
+  input.onchange = () => done();
   const nudge = (d: number) => () => {
     remember();
     set(Math.round((Number(input.value) + d * inc) * 1000) / 1000);
-    changed();
+    done();
   };
   const less = button('−', nudge(-1));
   const more = button('+', nudge(1));
@@ -243,8 +295,8 @@ async function saveLoops(pose: string, drawn: Loop[]): Promise<void> {
   forgetCuts();
   drawCut();
   try {
-    if (!db) throw new Error('no database');
-    await db.doc(`cuts/${pose}`).set({ pose, loops: JSON.stringify(drawn) });
+    if (!store) throw new Error('nowhere to save');
+    await store.saveCut(pose, { loops: drawn, savedAt: new Date().toISOString() });
     say('Loop saved. Press Save to keep the move too.', 'good');
   } catch {
     say('The loop did not save. It stays until you close the page.', 'bad');
@@ -293,7 +345,18 @@ function drawFields(): void {
   chips.className = 'chips';
   chips.style.marginBottom = '10px';
   chips.append(
-    button('Turn him around', () => { remember(); b.f = b.f === 1 ? -1 : 1; changed(); }),
+    button('Turn him around', () => {
+      if (lockedOut()) return;
+      remember();
+      const turned = b.f === 1 ? -1 : 1;
+      if (pin?.who === who) {
+        const [was] = offsetOf(pin, b.r, flipOf(who, b));
+        const [now] = offsetOf(pin, b.r, flipOf(who, { ...b, f: turned }));
+        b.x = Math.round((b.x + was - now) * 1000) / 1000;
+      }
+      b.f = turned;
+      changed();
+    }),
     button('Bring to front', () => { remember(); key.front = who; changed(); })
   );
   const steps = document.createElement('div');
@@ -325,9 +388,10 @@ function drawFields(): void {
   snaps.style.marginBottom = '10px';
   snaps.append(
     button('Snap to mat', () => {
+      if (lockedOut()) return;
       remember();
-      b.y = Math.round(floorHeight(paintedPoints(puppets[who], shownPose()), b.r, b.f === 1 ? (who === 'a' ? 1 : -1) : who === 'a' ? -1 : 1) * 100) / 100;
-      changed();
+      b.y = Math.round(floorHeight(paintedPoints(puppets[who], shownPose()), b.r, flipOf(who, b)) * 100) / 100;
+      commit();
     }),
     button('Same height on every step like this', () => {
       remember();
@@ -339,10 +403,10 @@ function drawFields(): void {
   );
   box.replaceChildren(
     chips,
-    slider('Left / right', b.x, -3, 3, 0.01, '', (v) => (b.x = v)),
-    slider('Height', b.y, -0.3, 2, 0.01, '', (v) => (b.y = v)),
+    slider('Left / right', b.x, -3, 3, 0.01, '', (v) => { if (locked !== who) b.x = v; }, commit),
+    slider('Height', b.y, -0.3, 2, 0.01, '', (v) => { if (locked !== who) b.y = v; }, commit),
     snaps,
-    slider('Tilt', b.r, -180, 180, 1, '°', (v) => (b.r = v)),
+    slider('Tilt', b.r, -180, 180, 1, '°', (v) => { if (locked !== who) tilt(b, v); }, commit),
     ...(move.group === 'weapon' ? [slider('Weapon angle', key.w ?? 0, -180, 180, 1, '°', (v) => (key.w = v))] : []),
     ...(step > 0
       ? [
@@ -420,13 +484,152 @@ function refresh(): void {
   );
   list.scrollLeft = left;
   $('undo').toggleAttribute('disabled', undo.length === 0);
-  $('save').toggleAttribute('disabled', !db || !isDirty());
+  $('redo').toggleAttribute('disabled', redo.length === 0);
+  $('paste-pose').toggleAttribute('disabled', !copied);
+  $('loop-off').toggleAttribute('disabled', loop.from === undefined && loop.to === undefined);
+  lit('lock', locked === who);
+  lit('pin', pinning || pin?.who === who);
+  drawTimeline();
+  $('save').toggleAttribute('disabled', !store || !isDirty());
   for (const b of document.querySelectorAll<HTMLElement>('[data-who]')) b.classList.toggle('on', b.dataset.who === who);
   drawPoses();
   drawCut();
   drawFields();
   drawRules();
   fillMoves();
+}
+
+function lit(id: string, on: boolean): void {
+  $(id).classList.toggle('on', on);
+  $(id).setAttribute('aria-pressed', String(on));
+}
+
+/** Where the playback starts and stops: the looped steps, or the whole move with a breath at the end. */
+function span(): [start: number, end: number] {
+  const last = draft.keys.length - 1;
+  const from = Math.min(loop.from ?? 0, last);
+  const to = Math.max(from, Math.min(loop.to ?? last, last));
+  return [draft.keys[from].t, draft.keys[to].t + (loop.to === undefined ? 350 : 150)];
+}
+
+function drawTimeline(): void {
+  const box = $('timeline');
+  const length = moveLength(draft.keys) || 1;
+  const marks = draft.keys.map((k, i) => {
+    const mark = document.createElement('i');
+    mark.style.left = `${(k.t / length) * 100}%`;
+    mark.dataset.step = String(i);
+    mark.title = `Step ${i + 1}, ${k.t}ms`;
+    if (i === step) mark.className = 'on';
+    if (k.fx === 'hit' || k.fx === 'slam') mark.dataset.fx = k.fx;
+    return mark;
+  });
+  box.replaceChildren(...marks, document.createElement('b'));
+}
+
+function wireTimeline(): void {
+  const box = $('timeline');
+  let held: { step: number; length: number; moved: boolean } | null = null;
+  box.onpointerdown = (e) => {
+    const mark = (e.target as HTMLElement).closest('i');
+    if (!mark) return;
+    goTo(Number(mark.dataset.step));
+    // the scale stays as it was at the grab, or the marker would run from the finger
+    held = { step, length: moveLength(draft.keys) || 1, moved: false };
+    box.setPointerCapture(e.pointerId);
+  };
+  box.onpointermove = (e) => {
+    if (!held || held.step === 0) return;
+    const r = box.getBoundingClientRect();
+    const ms = ((e.clientX - r.left) / r.width) * held.length;
+    if (!held.moved && Math.abs(ms - draft.keys[held.step].t) < 20) return;
+    remember(!held.moved);
+    held.moved = true;
+    retime(draft.keys, held.step, ms);
+    time = draft.keys[held.step].t;
+    drawTimeline();
+  };
+  box.onpointerup = box.onpointercancel = () => {
+    if (held?.moved) changed();
+    held = null;
+  };
+}
+
+/** Puts the zoomed view on the picked man. */
+function centre(): void {
+  const s = stage();
+  const f = sampleMove(draft.keys, draft.keys[step].t, RING)[who];
+  focus = { x: s.x + f.x * s.unit, y: s.y - (f.y + 0.45) * s.unit };
+}
+
+/** Each man's middle through the whole move, with a dot at every step. */
+function drawPaths(s: Stage): void {
+  for (const [w, color] of [['a', '#ff6b6b'], ['d', '#6fb7ff']] as const) {
+    const at = (ms: number): [number, number] => {
+      const b = sampleMove(draft.keys, ms, RING)[w];
+      return [s.x + b.x * s.unit, s.y - (b.y + 0.5) * s.unit];
+    };
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2 / zoom;
+    ctx.beginPath();
+    for (let ms = 0; ms <= moveLength(draft.keys); ms += 16) ctx.lineTo(...at(ms));
+    ctx.stroke();
+    draft.keys.forEach((k, i) => {
+      ctx.fillStyle = i === step ? '#ffcb3d' : color;
+      ctx.beginPath();
+      ctx.arc(...at(k.t), (i === step ? 7 : 4) / zoom, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+}
+
+const tinted = document.createElement('canvas');
+/** The step after this one, washed in one colour so it is not mistaken for an earlier one. */
+function drawNext(s: Stage): void {
+  tinted.width = canvas.width;
+  tinted.height = canvas.height;
+  const t = tinted.getContext('2d')!;
+  t.setTransform(ctx.getTransform());
+  drawFrame(t, puppets.a, puppets.d, sampleMove(draft.keys, draft.keys[step + 1].t, RING), s);
+  t.resetTransform();
+  t.globalCompositeOperation = 'source-atop';
+  t.fillStyle = 'rgba(80,230,255,.75)';
+  t.fillRect(0, 0, tinted.width, tinted.height);
+  ctx.save();
+  ctx.resetTransform();
+  ctx.globalAlpha = 0.45;
+  ctx.drawImage(tinted, 0, 0);
+  ctx.restore();
+}
+
+const BUILDS = ['lean', 'average', 'heavyweight', 'giant'] as const;
+let builds: Array<{ a: Puppet; d: Puppet }> | null = null;
+
+/** The same moment with both men in each body type, side by side. */
+function drawBodies(ms: number): void {
+  const strip = $<HTMLCanvasElement>('bodies');
+  const c = strip.getContext('2d')!;
+  builds ??= BUILDS.map((build) => ({
+    a: makePuppet({ ...WRESTLER_TEMPLATES[0].appearance, build }),
+    d: makePuppet({ ...WRESTLER_TEMPLATES[1].appearance, build }),
+  }));
+  const f = sampleMove(draft.keys, ms, RING);
+  const wide = strip.width / BUILDS.length;
+  const middle = (f.a.x + f.d.x) / 2;
+  c.clearRect(0, 0, strip.width, strip.height);
+  builds.forEach((pair, i) => {
+    c.save();
+    c.beginPath();
+    c.rect(i * wide, 0, wide, strip.height);
+    c.clip();
+    c.fillStyle = '#cfd5e2';
+    c.fillRect(i * wide, strip.height - 34, wide, 34);
+    drawFrame(c, pair.a, pair.d, f, { x: i * wide + wide / 2 - middle * 90, y: strip.height - 24, unit: 90 });
+    c.fillStyle = '#eef2ff';
+    c.font = '18px system-ui,sans-serif';
+    c.fillText(BUILDS[i], i * wide + 8, 22);
+    c.restore();
+  });
 }
 
 function stage(): Stage {
@@ -483,10 +686,11 @@ function tick(now: number): void {
   last = now;
   const end = moveLength(draft.keys) + 350;
   if (playing) {
+    const [start, stop] = span();
     const was = time;
     time += dt * speed;
     if (draft.keys.some((k) => (k.fx === 'hit' || k.fx === 'slam') && k.t > was && k.t <= time)) flash = 1;
-    if (time > end) time = 0;
+    if (time > stop || time < start) time = start;
   }
   flash = Math.max(0, flash - dt / 160);
   const s = stage();
@@ -497,6 +701,11 @@ function tick(now: number): void {
   }
   ctx.save();
   if (flash > 0) ctx.translate((Math.random() - 0.5) * 10 * flash, (Math.random() - 0.5) * 8 * flash);
+  if (zoom > 1) {
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.scale(zoom, zoom);
+    ctx.translate(-focus.x, -focus.y);
+  }
   drawRing(s);
   if (grid) drawGrid(s);
   if (ghosts !== 'none' && !playing) {
@@ -510,7 +719,21 @@ function tick(now: number): void {
   drawFrame(ctx, puppets.a, puppets.d, f, s, () => {
     if (move.group === 'weapon') drawHeldWeapon(ctx, move.name, f.a, f.w, 1, s);
   });
+  if (ghostNext && !playing && step < draft.keys.length - 1) drawNext(s);
+  if (showPaths) drawPaths(s);
+  if (pin) {
+    const b = f[pin.who];
+    const [ox, oy] = offsetOf(pin, b.r, flipOf(pin.who, b));
+    ctx.strokeStyle = '#ffcb3d';
+    ctx.lineWidth = 3 / zoom;
+    ctx.beginPath();
+    ctx.arc(s.x + (b.x + ox) * s.unit, s.y - (b.y + 0.5 - oy) * s.unit, 9 / zoom, 0, Math.PI * 2);
+    ctx.stroke();
+  }
   ctx.restore();
+  if (showBodies) drawBodies(time);
+  const playhead = $('timeline').querySelector('b');
+  if (playhead) playhead.style.left = `${Math.min(100, (time / (moveLength(draft.keys) || 1)) * 100)}%`;
   $<HTMLInputElement>('scrub').value = String(Math.round((time / end) * 1000));
   $('play').textContent = playing ? 'Pause' : 'Play';
   requestAnimationFrame(tick);
@@ -526,10 +749,6 @@ function wire(): void {
     speed = speed === 1 ? 0.5 : speed === 0.5 ? 0.2 : 1;
     $('speed').textContent = `Speed ${speed}x`;
   };
-  const lit = (id: string, on: boolean) => {
-    $(id).classList.toggle('on', on);
-    $(id).setAttribute('aria-pressed', String(on));
-  };
   $('grid').onclick = () => lit('grid', (grid = !grid));
   for (const [id, mode] of [['ghost', 'last'], ['ghost-all', 'all']] as const) {
     $(id).onclick = () => {
@@ -540,20 +759,95 @@ function wire(): void {
       if (ghosts !== 'none') goTo(step);
     };
   }
+  $('ghost-next').onclick = () => {
+    lit('ghost-next', (ghostNext = !ghostNext));
+    if (ghostNext) goTo(step);
+  };
+  $('paths').onclick = () => lit('paths', (showPaths = !showPaths));
+  $('zoom').onclick = () => {
+    zoom = zoom === 3 ? 1 : zoom + 1;
+    $('zoom').textContent = `Zoom ${zoom}x`;
+    lit('zoom', zoom > 1);
+    centre();
+  };
+  $('all-bodies').onclick = () => {
+    lit('all-bodies', (showBodies = !showBodies));
+    $('bodies').hidden = !showBodies;
+  };
+  $('copy-pose').onclick = () => {
+    copied = clone(draft.keys[step][who]);
+    say(`Copied the ${who === 'a' ? 'attacker' : 'opponent'} from step ${step + 1}.`, 'good');
+    refresh();
+  };
+  $('paste-pose').onclick = () => {
+    if (!copied || lockedOut()) return;
+    remember();
+    pastePose(draft.keys[step][who], copied);
+    commit();
+  };
+  $('pin').onclick = () => {
+    if (pinning || pin?.who === who) {
+      pinning = false;
+      pin = null;
+    } else {
+      pinning = true;
+      goTo(step);
+      say('Tap the spot on him that should stay put.');
+    }
+    refresh();
+  };
+  $('lock').onclick = () => {
+    locked = locked === who ? null : who;
+    refresh();
+  };
+  $('later').onclick = () => lit('later', (carry = !carry));
+  $('loop-from').onclick = () => {
+    loop = { from: step, to: loop.to !== undefined && loop.to >= step ? loop.to : undefined };
+    refresh();
+  };
+  $('loop-to').onclick = () => {
+    loop = { from: loop.from !== undefined && loop.from <= step ? loop.from : undefined, to: step };
+    playing = true;
+    refresh();
+  };
+  $('loop-off').onclick = () => {
+    loop = {};
+    refresh();
+  };
+  wireTimeline();
+  document.onkeydown = (e) => {
+    if ((e.target as HTMLElement).closest('input, select, textarea')) return;
+    const combo = e.ctrlKey || e.metaKey;
+    const name = e.key.toLowerCase();
+    if (combo && name === 'z') restore(e.shiftKey ? redo : undo, e.shiftKey ? undo : redo);
+    else if (combo && name === 'y') restore(redo, undo);
+    else if (combo && name === 'c') $('copy-pose').click();
+    else if (combo && name === 'v') $('paste-pose').click();
+    else if (e.key.startsWith('Arrow') && !combo) {
+      if (lockedOut()) return e.preventDefault();
+      // a run of nudges undoes in one go
+      remember(!e.repeat);
+      const by = e.shiftKey ? 0.05 : 0.01;
+      const b = draft.keys[step][who];
+      const round = (v: number) => Math.round(v * 100) / 100;
+      if (e.key === 'ArrowLeft') b.x = round(b.x - by);
+      if (e.key === 'ArrowRight') b.x = round(b.x + by);
+      if (e.key === 'ArrowUp') b.y = round(b.y + by);
+      if (e.key === 'ArrowDown') b.y = round(b.y - by);
+      playing = false;
+      time = draft.keys[step].t;
+      commit();
+    } else return;
+    e.preventDefault();
+  };
   $<HTMLInputElement>('scrub').oninput = (e) => {
     playing = false;
     time = (Number((e.target as HTMLInputElement).value) / 1000) * (moveLength(draft.keys) + 350);
     step = sampleMove(draft.keys, time, RING).index;
     refresh();
   };
-  $('undo').onclick = () => {
-    const back = undo.pop();
-    if (!back) return;
-    draft = JSON.parse(back) as Saved;
-    step = Math.min(step, draft.keys.length - 1);
-    $<HTMLTextAreaElement>('note').value = draft.note;
-    changed();
-  };
+  $('undo').onclick = () => restore(undo, redo);
+  $('redo').onclick = () => restore(redo, undo);
   $('reset').onclick = () => {
     remember();
     draft = original(move);
@@ -564,26 +858,36 @@ function wire(): void {
     say('Back to the original. Press Save to keep it, or Undo.');
   };
   $('save').onclick = async () => {
-    if (!db) return;
+    if (!store) return;
     const id = move.id;
     const copy = clone(draft);
     const isOriginal = JSON.stringify(copy) === JSON.stringify(original(move));
+    const savedAt = new Date().toISOString();
     say('Saving…');
     try {
-      if (isOriginal) await db.doc(`moves/${id}`).delete();
-      else await db.doc(`moves/${id}`).set({ id, name: move.name, ...copy, savedAt: new Date().toISOString() });
+      await store.saveMove(id, move.name, isOriginal ? { savedAt } : { ...copy, savedAt });
       if (isOriginal) saved.delete(id);
       else saved.set(id, copy);
       if (move.id === id) changed();
-      say('Saved. Tell Claude to use your moves when you are ready.', 'good');
+      say(`Saved. ${store.where}`, 'good');
     } catch {
       say('That did not save. Your change is still here, so try again.', 'bad');
     }
   };
+  $('download').onclick = async () => {
+    if (!store) return;
+    const link = document.createElement('a');
+    // what the store holds, with its dates, so an import can tell which copy is newer
+    const file = await store.load();
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(file)], { type: 'application/json' }));
+    link.download = 'suplex-moves.json';
+    link.click();
+    URL.revokeObjectURL(link.href);
+  };
   $<HTMLTextAreaElement>('note').oninput = (e) => {
     draft.note = (e.target as HTMLTextAreaElement).value;
     if (isDirty()) drafts.set(move.id, clone(draft));
-    $('save').toggleAttribute('disabled', !db || !isDirty());
+    $('save').toggleAttribute('disabled', !store || !isDirty());
   };
   $('copy').onclick = async () => {
     try {
@@ -620,15 +924,29 @@ function wire(): void {
   let drag: { px: number; py: number; x: number; y: number } | null = null;
   const point = (e: PointerEvent) => {
     const r = canvas.getBoundingClientRect();
-    return [((e.clientX - r.left) / r.width) * canvas.width, ((e.clientY - r.top) / r.height) * canvas.height] as const;
+    const [px, py] = [((e.clientX - r.left) / r.width) * canvas.width, ((e.clientY - r.top) / r.height) * canvas.height];
+    if (zoom === 1) return [px, py] as const;
+    return [(px - canvas.width / 2) / zoom + focus.x, (py - canvas.height / 2) / zoom + focus.y] as const;
   };
   canvas.onpointerdown = (e) => {
+    // a paused view is already centred; a playing one is centred first, so the tap lands where it looks
+    if (playing) goTo(step);
     const [px, py] = point(e);
     const s = stage();
     const f = sampleMove(draft.keys, draft.keys[step].t, RING);
+    if (pinning) {
+      const spot = pinPoint(f[who], (px - s.x) / s.unit, (s.y - py) / s.unit, flipOf(who, f[who]));
+      pin = { ...spot, who };
+      pinning = false;
+      say('Pinned. Tilting or turning him now goes round that spot.', 'good');
+      return refresh();
+    }
     const far = (b: { x: number; y: number }) => Math.hypot(px - (s.x + b.x * s.unit), py - (s.y - (b.y + 0.4) * s.unit));
-    who = far(f.a) <= far(f.d) ? 'a' : 'd';
-    goTo(step);
+    const nearest = far(f.a) <= far(f.d) ? 'a' : 'd';
+    who = nearest === locked ? (nearest === 'a' ? 'd' : 'a') : nearest;
+    playing = false;
+    time = draft.keys[step].t;
+    refresh();
     const b = draft.keys[step][who];
     drag = { px, py, x: b.x, y: b.y };
     remember();
@@ -645,9 +963,13 @@ function wire(): void {
   canvas.onpointerup = canvas.onpointercancel = () => {
     if (!drag) return;
     const b = draft.keys[step][who];
-    if (b.x === drag.x && b.y === drag.y) undo.pop();
+    const still = b.x === drag.x && b.y === drag.y;
     drag = null;
-    changed();
+    if (still) {
+      undo.pop();
+      return changed();
+    }
+    commit();
   };
 }
 
@@ -659,29 +981,26 @@ const image = (src: string) =>
     i.src = src;
   });
 
+/** Takes a saved entry into the editor. One with only a date puts the move back to its original. */
+function adopt(id: string, entry: Entry): void {
+  const m = ORIGINALS.get(id);
+  if (!m) return;
+  if (!entry.keys && !entry.rules) return void saved.delete(id);
+  saved.set(id, clone({ keys: entry.keys ?? m.keys, rules: { ...m.rules, ...entry.rules }, note: entry.note ?? '' }));
+}
+
 async function loadSaves(): Promise<void> {
-  const got = (await Promise.race([
-    window.claude?.use('db') ?? Promise.resolve(null),
-    new Promise((r) => setTimeout(() => r(null), 12000)),
-  ])) as Db | null;
-  if (!got) {
-    say('Saving is not available here. You can still try changes and copy them from Notes.', 'bad');
-    return;
-  }
   try {
-    for (const d of (await got.collection('cuts').get()).docs) {
-      const v = d.data();
-      if (typeof v.loops === 'string') loops.set(d.id, JSON.parse(v.loops) as Loop[]);
+    const got = await openStore();
+    const all = await got.load();
+    for (const [id, entry] of Object.entries(all.moves)) adopt(id, newest<Entry>(EDITS[id] ?? {}, entry));
+    for (const [pose, cut] of Object.entries(all.cuts)) {
+      loops.set(pose, newest({ loops: loops.get(pose) ?? [], savedAt: CUT_TIMES[pose] }, cut).loops);
     }
     forgetCuts();
-    const all = await got.collection('moves').get();
-    for (const d of all.docs) {
-      const v = d.data() as unknown as Saved;
-      if (Array.isArray(v.keys) && v.rules) saved.set(d.id, clone({ keys: v.keys, rules: v.rules, note: v.note ?? '' }));
-    }
-    db = got;
-    say(saved.size ? `${saved.size} changed ${saved.size === 1 ? 'move' : 'moves'} loaded.` : 'Ready. Your changes save here.');
-    if (!drafts.has(move.id)) draft = clone(saved.get(move.id) ?? draft);
+    store = got;
+    say(`Ready. ${got.where}`);
+    if (!drafts.has(move.id)) draft = clone(saved.get(move.id) ?? original(move));
     $<HTMLTextAreaElement>('note').value = draft.note;
     refresh();
   } catch {
@@ -700,6 +1019,7 @@ async function start(): Promise<void> {
   try {
     for (const [id, d] of JSON.parse(localStorage.getItem(DRAFT_STORE) ?? '[]') as Array<[string, Saved]>) drafts.set(id, d);
   } catch { /* No stored drafts. */ }
+  for (const [id, entry] of Object.entries(EDITS)) adopt(id, entry);
   wire();
   wireCuts();
   open(ALL_MOVES[0].id);

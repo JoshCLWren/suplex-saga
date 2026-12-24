@@ -1,3 +1,4 @@
+import cutTimes from './cut-times.json';
 import cuts from './cuts.json';
 import edits from './edits.json';
 import { moveId, type Loop, type MoveKey, type MoveRules, type MoveSpec } from './format';
@@ -11,17 +12,24 @@ export * from './format';
 /** Parts of a pose that can go behind the other man, drawn as loops in the move editor. */
 export const CUTS = cuts as unknown as Partial<Record<string, Loop[]>>;
 
+/** When each pose's loops were last saved from the local editor, to tell which copy is newer. */
+export const CUT_TIMES = cutTimes as Partial<Record<string, string>>;
+
 /** What the move editor saves: the whole animation and the whole rule set of one move. */
-type MoveEdit = { keys?: MoveKey[]; rules?: MoveRules };
-const EDITS = edits as unknown as Record<string, MoveEdit>;
+type MoveEdit = { keys?: MoveKey[]; rules?: MoveRules; note?: string; savedAt?: string };
+export const EDITS = edits as unknown as Record<string, MoveEdit>;
 const REAL: Record<string, MoveKey[]> = { ...REAL_STRIKES, ...REAL_SLAMS, ...REAL_MAT };
+
+/** Every move as it was before anything saved in the editor. */
+export const ORIGINALS: ReadonlyMap<string, MoveSpec> = new Map(
+  BASE_MOVES.map((m) => [m.id, { ...m, keys: REAL[m.id] ?? m.keys }])
+);
 
 /** Every move in the game, with the changes saved in the move editor laid over the originals. */
 export const MOVES: ReadonlyMap<string, MoveSpec> = new Map(
-  BASE_MOVES.map((m) => {
+  [...ORIGINALS.values()].map((m) => {
     const edit = EDITS[m.id];
-    const keys = edit?.keys ?? REAL[m.id] ?? m.keys;
-    return [m.id, { ...m, keys, rules: { ...m.rules, ...edit?.rules } }];
+    return [m.id, { ...m, keys: edit?.keys ?? m.keys, rules: { ...m.rules, ...edit?.rules } }];
   })
 );
 
