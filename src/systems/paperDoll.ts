@@ -149,8 +149,8 @@ const GIANT_AS_AVERAGE_FROM = 24;
 /** Nudges (painted px) that keep long or inverted poses inside their frame. */
 const CELL_SHIFT: Partial<Record<number, readonly [number, number]>> = { 6: [64, 0], 10: [0, -84], 39: [0, -140] };
 const HEAD_SCALE = 0.31;
-const HEAD_NECK_X = 345;
-const HEAD_NECK_Y = 620;
+const HEAD_NECK_X = 420;
+const HEAD_NECK_Y = 525;
 const BACK_NECK_X = 374;
 const BACK_NECK_Y = 590;
 const HEAD_PX = 192;
