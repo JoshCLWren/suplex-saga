@@ -1,6 +1,6 @@
 import cuts from './cuts.json';
 import edits from './edits.json';
-import { moveId, pieceId, type Loop, type MoveKey, type MoveRules, type MoveSpec, type Piece } from './format';
+import { moveId, type Loop, type MoveKey, type MoveRules, type MoveSpec } from './format';
 import { BASE_MOVES } from './library';
 import { REAL_MAT } from './real/mat';
 import { REAL_SLAMS } from './real/slams';
@@ -14,14 +14,8 @@ export const CUTS = cuts as unknown as Partial<Record<string, Loop[]>>;
 /** The loops a tucked man is drawn with: the step's own, or else the ones for his pose. */
 export const loopsOf = (b: { p: string; cut?: Loop[] }): Loop[] => b.cut ?? CUTS[b.p] ?? [];
 
-type Cuttable = { p: string; tuck?: boolean; cut?: Loop[]; pieces?: Piece[] };
-
-/** Names one set of cut pictures, so steps that are cut alike share them. Empty when he is whole. */
-export function cutId(b: Cuttable): string {
-  const tucked = b.tuck ? loopsOf(b) : [];
-  const pieces = b.pieces ?? [];
-  return tucked.length || pieces.length ? JSON.stringify([b.p, tucked, pieces.map(pieceId)]) : '';
-}
+/** Names one cut picture, so steps that are cut alike share it. */
+export const cutId = (pose: string, loops: Loop[]): string => `${pose}:${JSON.stringify(loops)}`;
 
 /** What the move editor saves: the whole animation and the whole rule set of one move. */
 type MoveEdit = { keys?: MoveKey[]; rules?: MoveRules; note?: string; savedAt?: string };

@@ -81,7 +81,7 @@ p{margin:0 0 10px;color:var(--dim)}
 <div id="steps" aria-label="Steps of the move"></div>
 </div>
 <div>
-<div class="tabs"><button data-tab="anim" class="on">Animation</button><button data-tab="pose">Bend</button><button data-tab="rules">Price and rules</button><button data-tab="layers">Layers</button><button data-tab="note">Notes</button></div>
+<div class="tabs"><button data-tab="anim" class="on">Animation</button><button data-tab="rules">Price and rules</button><button data-tab="layers">Layers</button><button data-tab="note">Notes</button></div>
 <section id="tab-anim">
 <p>Pick a step, then drag either wrestler in the ring or use the controls.</p>
 <div class="tools">
@@ -92,15 +92,6 @@ p{margin:0 0 10px;color:var(--dim)}
 <div class="chips" style="margin-bottom:10px"><button data-who="a">Attacker</button><button data-who="d">Opponent</button></div>
 <div id="poses"></div>
 <div id="fields"></div>
-</section>
-<section id="tab-pose" hidden>
-<p>Cut a limb, tap its joint, then drag it to bend it. It swings between steps that share a pose. Set the bend on each step.</p>
-<div class="chips" style="margin-bottom:10px"><button data-who="a">Attacker</button><button data-who="d">Opponent</button></div>
-<canvas id="pose" width="960" height="864" style="display:block;width:100%;touch-action:none;background:#0f1730;border:1px solid var(--line);border-radius:8px" aria-label="The pose, to cut and bend limbs on"></canvas>
-<div class="row"><button id="piece-new" aria-pressed="false">Cut a limb</button><button id="piece-joint" aria-pressed="false">Move joint</button><button id="piece-delete">Delete limb</button><button id="piece-all">Same bend on every step like this</button></div>
-<p id="piece-none" style="margin:10px 0 0;color:var(--ink)">No limb cut on this pose yet. Tap <b>Cut a limb</b>, draw around an arm or leg, then tap its joint.</p>
-<div class="chips" id="pieces" style="margin:10px 0"></div>
-<div id="piece-fields"></div>
 </section>
 <section id="tab-layers" hidden>
 <p>Drag a loop around the part that belongs behind the other man. Loops belong to the step you are on. Copy them to the other steps when you want the same there.</p>
