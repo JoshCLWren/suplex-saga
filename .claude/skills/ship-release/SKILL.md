@@ -27,4 +27,5 @@ read its live version first.
 - Game: publish a copy of the bundle without its last `//# sourceMappingURL=` line. Keep the page's
   `<meta name="claude:search" ...>` line in the head of `index.html`; the repo's copy does not have it.
 - Move editor: moves the owner saves are in the page's `moves` collection. Read them before republishing, and copy
-  them into `src/data/moves/edits.json` without overwriting what is there.
+  them into `src/data/moves/edits.json` without overwriting what is there. Layer loops are in its `cuts` collection;
+  copy them into `src/data/moves/cuts.json` the same way.

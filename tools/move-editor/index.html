@@ -69,12 +69,18 @@ p{margin:0 0 10px;color:var(--dim)}
 <div id="steps" aria-label="Steps of the move"></div>
 </div>
 <div>
-<div class="tabs"><button data-tab="anim" class="on">Animation</button><button data-tab="rules">Price and rules</button><button data-tab="note">Notes</button></div>
+<div class="tabs"><button data-tab="anim" class="on">Animation</button><button data-tab="rules">Price and rules</button><button data-tab="layers">Layers</button><button data-tab="note">Notes</button></div>
 <section id="tab-anim">
 <p>Pick a step, then drag either wrestler in the ring or use the controls.</p>
 <div class="chips" style="margin-bottom:10px"><button data-who="a">Attacker</button><button data-who="d">Opponent</button></div>
 <div id="poses"></div>
 <div id="fields"></div>
+</section>
+<section id="tab-layers" hidden>
+<p>Drag a loop around the part that belongs behind the other man. Pick a step first. A loop belongs to the pose, so every move using that pose can tuck it.</p>
+<div class="chips" style="margin-bottom:10px"><button data-who="a">Attacker</button><button data-who="d">Opponent</button></div>
+<canvas id="cut" width="768" height="672" style="display:block;width:100%;touch-action:none;background:#0f1730;border:1px solid var(--line);border-radius:8px" aria-label="The pose, to draw a loop on"></canvas>
+<div class="row"><button id="tuck">Behind him</button><button id="cut-clear">Clear loops</button></div>
 </section>
 <section id="tab-rules" hidden><p id="summary"></p><div id="rules"></div></section>
 <section id="tab-note" hidden>

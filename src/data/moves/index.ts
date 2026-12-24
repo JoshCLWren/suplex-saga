@@ -1,11 +1,15 @@
+import cuts from './cuts.json';
 import edits from './edits.json';
-import { moveId, type MoveKey, type MoveRules, type MoveSpec } from './format';
+import { moveId, type Loop, type MoveKey, type MoveRules, type MoveSpec } from './format';
 import { BASE_MOVES } from './library';
 import { REAL_MAT } from './real/mat';
 import { REAL_SLAMS } from './real/slams';
 import { REAL_STRIKES } from './real/strikes';
 
 export * from './format';
+
+/** Parts of a pose that can go behind the other man, drawn as loops in the move editor. */
+export const CUTS = cuts as unknown as Partial<Record<string, Loop[]>>;
 
 /** What the move editor saves: the whole animation and the whole rule set of one move. */
 type MoveEdit = { keys?: MoveKey[]; rules?: MoveRules };

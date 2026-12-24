@@ -1,7 +1,7 @@
 /** Moves reworked from footage of the real thing: moves from behind, ground moves, holds and dives. */
 import type { BodyKey, Ease, Fx, MoveKey, PoseName } from '../format';
 
-type Extra = { at?: BodyKey['at']; arc?: number };
+type Extra = { at?: BodyKey['at']; arc?: number; tuck?: boolean };
 type Body = readonly [p: PoseName, x: number, y?: number, r?: number, f?: 1 | -1, extra?: Extra];
 type Opts = { e?: Ease; fx?: Fx; front?: 'a' | 'd' };
 /** Time since the key before, the attacker, the opponent. */
@@ -169,14 +169,17 @@ const turnOver = (): Step[] => [
   [200, ['reach', -0.3], BELLY, { fx: 'hit', front: 'a' }],
 ];
 
+/** His far leg goes the other side of the man he sits on. */
+const STRADDLE = { tuck: true };
+
 /** Sat on the small of his back, hands locked under the chin, leaning back. */
 const camelClutch = () => keys([
   ...turnOver(),
   [170, ['kneel', 0.04, 0.14], BELLY],
-  [180, ['sitpull', 0.34, 0.05, 6], ['bellypulled', 0, 0, 0, -1], { e: 'slowdown' }],
+  [180, ['sitpull', 0.34, 0.05, 6, 1, STRADDLE], ['bellypulled', 0, 0, 0, -1], { e: 'slowdown' }],
   ...wrench(
-    ['sitpull', 0.34, 0.05, 2],
-    ['sitpull', 0.27, 0.08, -14],
+    ['sitpull', 0.34, 0.05, 2, 1, STRADDLE],
+    ['sitpull', 0.27, 0.08, -14, 1, STRADDLE],
     ['bellypulled', 0, 0, 0, -1],
     ['bellypulled', -0.03, 0.04, -9, -1]
   ),

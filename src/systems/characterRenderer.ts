@@ -1,3 +1,5 @@
+import { CUTS, POSE_NAMES } from '../data/moves';
+import { cutFrame } from './poseCut';
 import type Phaser from 'phaser';
 import type {
   AppearancePart,
@@ -352,6 +354,15 @@ const LINEAR_FILTER = 0;
 
 const builtLooks = new WeakMap<Phaser.Textures.Texture, string>();
 
+/** Poses with a part that can go behind the other man get two more frames after the poses: the part, then the rest. */
+const CUT_POSES = Object.keys(CUTS);
+export const cutFrames = (pose: string): [part: number, rest: number] | undefined => {
+  const i = CUT_POSES.indexOf(pose);
+  return i < 0 ? undefined : [DOLL_FRAME_COUNT + i * 2, DOLL_FRAME_COUNT + i * 2 + 1];
+};
+const SHEET_FRAMES = DOLL_FRAME_COUNT + CUT_POSES.length * 2;
+const SHEET_H = Math.max(DOLL_SHEET_H, dollFrameOrigin(SHEET_FRAMES - 1)[1] + DOLL_FRAME_H);
+
 /** Builds (or refreshes) a wrestler's pose sheet. Unchanged looks are not repainted. */
 export function ensureWrestlerTexture(
   scene: Phaser.Scene,
@@ -368,14 +379,19 @@ export function ensureWrestlerTexture(
   const look = JSON.stringify([appearance, overridePrimary ?? null, hasBelt]);
   const canvasTex = exists
     ? (texMgr.get(textureKey) as Phaser.Textures.CanvasTexture)
-    : texMgr.createCanvas(textureKey, DOLL_SHEET_W, DOLL_SHEET_H);
+    : texMgr.createCanvas(textureKey, DOLL_SHEET_W, SHEET_H);
   if (!canvasTex || builtLooks.get(canvasTex) === look) return textureKey;
 
   const ctx = canvasTex.getContext();
-  ctx.clearRect(0, 0, DOLL_SHEET_W, DOLL_SHEET_H);
+  ctx.clearRect(0, 0, DOLL_SHEET_W, SHEET_H);
   drawDollSheet(ctx, appearance, { primary: overridePrimary, hasBelt });
+  for (const pose of CUT_POSES) {
+    const [sx, sy] = dollFrameOrigin((POSE_NAMES as readonly string[]).indexOf(pose));
+    const cut = cutFrame(ctx.canvas, sx, sy, DOLL_FRAME_W, DOLL_FRAME_H, CUTS[pose]!);
+    cutFrames(pose)!.forEach((f, i) => ctx.drawImage(i ? cut.rest : cut.part, ...dollFrameOrigin(f)));
+  }
   if (!exists) {
-    for (let f = 0; f < DOLL_FRAME_COUNT; f++) {
+    for (let f = 0; f < SHEET_FRAMES; f++) {
       const [x, y] = dollFrameOrigin(f);
       canvasTex.add(f, 0, x, y, DOLL_FRAME_W, DOLL_FRAME_H);
     }

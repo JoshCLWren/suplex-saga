@@ -41,6 +41,8 @@ export interface BodyKey {
   at?: Anchor;
   /** Extra height in the middle of the movement that ends at this key. */
   arc?: number;
+  /** The marked part of this pose (cuts.json) is drawn behind the other man. */
+  tuck?: boolean;
 }
 
 export interface MoveKey {
@@ -107,7 +109,11 @@ export interface BodyPose {
   y: number;
   r: number;
   f: 1 | -1;
+  tuck?: boolean;
 }
+
+/** A loop drawn round part of a pose, in the pixels of its sprite frame. */
+export type Loop = Array<[x: number, y: number]>;
 
 export interface MoveFrame {
   a: BodyPose;
@@ -143,6 +149,7 @@ function between(from: BodyKey, to: BodyKey, raw: number, ease: Ease, ms: number
     y: y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * (to.arc ?? 0),
     r: from.r + (to.r - from.r) * t,
     f: from.f,
+    ...(from.tuck && { tuck: true }),
   };
 }
 

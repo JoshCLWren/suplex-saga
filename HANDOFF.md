@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated December 24, 2026, at version 0.28.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 24, 2026, at version 0.29.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 
@@ -10,6 +10,12 @@ The owner tried the 3D trial and chose to stay with the 2D game: the moves were 
 other sizes and the faces looked bad. Do not continue it unless asked. It stays on branch `trial/3d`, unmerged.
 Hand-keying 3D moves was the weak point. Bought paired animations and Fire Pro Wrestling World were raised as
 alternatives; the owner picked neither.
+
+**0.29.0, layers:** the move editor's Layers tab: drag a loop round part of a pose and it draws behind the other man on
+the steps marked `tuck`. Loops are per pose (all builds) in `src/data/moves/cuts.json`; the editor saves new ones to
+its `cuts` collection as `{pose, loops}` with `loops` a JSON string. Only the camel clutch's far leg is done. Seen in a
+match with `GPU=1`; without it headless Chrome drops parts of sprites in some frames. Clothing colour maps do not
+separate near and far limbs, so loops are drawn by hand.
 
 **0.28.0:** 16 new faces (24 in all). Seen cut out and on the new-game screen's build, not one by one in a match.
 
