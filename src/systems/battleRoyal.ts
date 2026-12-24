@@ -10,8 +10,6 @@ export const ROYAL = {
   assistBonus: 0.3,
   healthShare: 0.7,
   staminaShare: 0.8,
-  /** Once you are out there is nothing to do but watch, so fewer of them hang on. */
-  outChanceWatching: 0.8,
 } as const;
 
 type Rand = () => number;

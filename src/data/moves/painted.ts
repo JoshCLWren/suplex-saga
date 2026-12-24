@@ -38,8 +38,12 @@ export const PAINTED_KEYS: Record<string, MoveKey[]> = {
   ],
   superplex: [
     { t: 0, a: man('run', -1.25), d: { ...man('sit', 0, 0.62), at: 'farRope' }, e: 'smooth' },
-    { t: 355, a: { ...man('reach', -0.33), at: 'farRope' }, d: { ...man('sit', 0, 0.62), at: 'farRope' }, e: 'steady', front: 'a' },
-    ...vertical(650, 0.45, 'farRope'),
+    { t: 355, a: { ...man('reach', -0.36), at: 'farRope' }, d: { ...man('sit', 0, 0.62), at: 'farRope' }, e: 'slowdown', front: 'a' },
+    // up the turnbuckle after him: he cannot lift anybody from thin air
+    { t: 470, a: { ...man('step1', -0.33, 0.16), at: 'farRope' }, d: { ...man('sit', 0, 0.62), at: 'farRope' }, e: 'speedup', fx: 'rope' },
+    { t: 610, a: { ...man('kneel', -0.31, 0.34), at: 'farRope' }, d: { ...man('sit', 0, 0.62), at: 'farRope' }, e: 'slowdown' },
+    { t: 745, a: { ...man('reach', -0.29, 0.45), at: 'farRope' }, d: { ...man('sit', 0, 0.62), at: 'farRope' }, e: 'smooth' },
+    ...vertical(900, 0.45, 'farRope'),
   ],
   german_suplex: [
     { t: 0, a: man('walk', -0.8), d: foe('backturned', 0), e: 'steady' },
