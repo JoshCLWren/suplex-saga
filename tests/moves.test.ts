@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { COMMON_MOVES, CUTS, findMove, getMove, MOVES, moveLength, sampleMove } from '../src/data/moves';
+import { floorHeight } from '../tools/move-editor/snap';
 import { ALL_WRESTLER_LIST, FREE_STRIKES, WEAPON_CATALOG } from '../src/data/roster';
 import { hitCap } from '../src/systems/matchRules';
 import { landChance, momentumGain, type Mover, recoverChance, refSeesChance, type Victim, whyNot } from '../src/systems/moveRules';
@@ -95,5 +96,16 @@ describe('putting part of a man behind the other', () => {
       }
     }
     expect(MOVES.get('camel_clutch')!.keys.some((k) => k.a.tuck)).toBe(true);
+  });
+});
+
+describe('snapping a man to the mat', () => {
+  // a post one body tall, standing on the middle of the frame's feet line
+  const post: Array<[number, number]> = [[0, -0.5], [0, 0.5]];
+
+  it('puts his lowest point on the floor however he is tilted', () => {
+    expect(floorHeight(post, 0, 1)).toBeCloseTo(0);
+    expect(floorHeight(post, 90, 1)).toBeCloseTo(-0.5);
+    expect(floorHeight([[0.3, 0]], 90, -1)).toBeCloseTo(-0.8);
   });
 });
