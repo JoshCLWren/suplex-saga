@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated December 24, 2026, at version 0.37.1. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 24, 2026, at version 0.38.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 
@@ -27,10 +27,10 @@ superplex: `PAINTED_KEYS` in `painted.ts`, frames `POSE.VERTICAL*`, `vertical_*.
 left and is mirrored by `build-doll.py`; its colour labels need `VERTICAL_FIXES`). Other builds play Astra's keys from
 `edits.json`. Snap suplex filmed in a match; superplex checked only as a filmstrip. Cyclone and fisherman still to do.
 
-**0.37.0, Astra's moves:** `codex exec -m gpt-6.3-astra -c model_reasoning_effort="low"` reanimated the other 85 moves
-from text alone; the owner judged them better than the old ones and they are in `edits.json`. It chose when to `tuck`
-without seeing the pictures, so layers may be wrong in places. Next: have Astra draw the loops (`codex exec -i`),
-starting with headlock, grip and armsup, compared against the existing ones in `cuts.json`.
+**0.38.0, Astra's moves and layers:** Astra (`codex exec -m gpt-6.3-astra -c model_reasoning_effort="low"`)
+reanimated 85 moves (0.37.0; the owner judged them better) and then drew the behind-layer loops in `cuts.json` from
+gridded pose pictures (`-i`), for all seven poses that tuck. The owner chose its loops over theirs and Claude's. About
+25k tokens for the loops, 300k for the moves. One loop set serves every build; only average has been looked at.
 
 The owner lets agents drive their Firefox with `xdotool` when they are away (screenshots see the whole screen).
 
