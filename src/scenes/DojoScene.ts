@@ -9,7 +9,7 @@ import { BRAWL, npcBlowDamage, recordBlow } from '../systems/brawl';
 import { ensureWrestlerTexture, ROOM_PEOPLE, ROOM_SPRITE_UNIT } from '../systems/characterRenderer';
 import { gameState } from '../systems/gameState';
 import { weaponLook, weaponScale } from '../systems/weaponArt';
-import { dressedAsFan, POSE } from '../systems/paperDoll';
+import { dressedAsFan, POSE, walkFrame } from '../systems/paperDoll';
 import {
   getRelationshipReadonly,
   recordOverworldAssist,
@@ -1902,8 +1902,7 @@ export class DojoScene extends Phaser.Scene {
         else if (nx > 0.06) r.sprite.setFlipX(false);
 
         r.walkPhase += dt * 7.5;
-        const stepIdx = Math.floor(r.walkPhase) % 4;
-        r.sprite.setFrame(stepIdx === 1 ? 1 : stepIdx === 3 ? 2 : 0);
+        r.sprite.setFrame(walkFrame(r.walkPhase));
       } else {
         if (!r.isAlly && !r.hostileTo) {
           const next = this.pickRovingWaypoint();
@@ -2014,9 +2013,7 @@ export class DojoScene extends Phaser.Scene {
 
       if (this.playerAttackAnimTimer <= 0) {
         this.walkTimer += dt * 9;
-        const stepIdx = Math.floor(this.walkTimer) % 4;
-        const walkFrame = stepIdx === 1 ? 1 : stepIdx === 3 ? 2 : 0;
-        this.player.setFrame(walkFrame);
+        this.player.setFrame(walkFrame(this.walkTimer));
       }
       gameState.data.playerPos = { x: Math.round(nextX), y: Math.round(nextY) };
     } else if (this.playerAttackAnimTimer <= 0) {

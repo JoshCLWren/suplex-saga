@@ -1059,9 +1059,7 @@ export class BattleScene extends Phaser.Scene {
       .setFlipX(true)
       .setDepth(26 + Math.round(victim.homeY));
     const body = { sprite: spr, visibleHeight: h };
-    const jog = this.time.addEvent({ delay: 110, loop: true, callback: () => spr.setFrame(Number(spr.frame.name) === POSE.WALK_1 ? POSE.WALK_2 : POSE.WALK_1) });
-    await this.tween({ targets: spr, x: victim.homeX + h * 1.15, duration: 900 });
-    jog.paused = true;
+    await this.walk(body, victim.homeX + h * 1.15, victim.homeY, 900);
     spr.setFrame(POSE.IDLE);
     this.stage.focus({ x: victim.homeX + h * 0.5, y: victim.homeY - h * 0.5, spread: h * 1.2 });
     const why = this.match.titleTier || gameState.data.champion
@@ -1088,10 +1086,7 @@ export class BattleScene extends Phaser.Scene {
     this.emitSnapshot();
     await this.wait(900);
     this.stage.focus(null);
-    spr.setFlipX(false);
-    jog.paused = false;
-    await this.tween({ targets: spr, x: this.scale.width + h, duration: 800 });
-    jog.remove();
+    await this.walk(body, this.scale.width + h, victim.homeY, 800);
     spr.destroy();
     this.setIdleExpression(victim);
     this.startTurns();
@@ -1189,9 +1184,8 @@ export class BattleScene extends Phaser.Scene {
     if (tired?.sprite && fresh.sprite) {
       const side = fresh.team === 'player' ? 1 : -1;
       const x = fresh.sprite.x + side * fresh.visibleHeight * 0.62;
-      tired.sprite.setFlipX(side > 0).setFrame(POSE.WALK_1);
-      await this.tween({ targets: tired.sprite, x, y: Math.max(this.ringBox.top, fresh.homeY), duration: 420, ease: 'Sine.easeInOut' });
-      tired.sprite.setFrame(POSE.TAG);
+      await this.walk(tired, x, Math.max(this.ringBox.top, fresh.homeY), 700);
+      tired.sprite.setFlipX(side > 0).setFrame(POSE.TAG);
       fresh.sprite.setFrame(POSE.TAG);
       await this.wait(120);
       sound.playSfx('sfx_hit', { volume: 0.5 });
@@ -1277,7 +1271,13 @@ export class BattleScene extends Phaser.Scene {
       const rest = this.restingSpot(m);
       m.sprite.setPosition(x, y);
       if (Math.hypot(rest.x - x, rest.y - y) < 2) continue;
-      if (next.has(m) && m.stance === 'up') m.sprite.setFrame(POSE.WALK_1);
+      if (next.has(m) && m.stance === 'up') {
+        void this.walk(m, rest.x, rest.y, STEP_IN_MS - 60).then(() => {
+          this.applyUnitFacing(m);
+          this.setIdleExpression(m);
+        });
+        continue;
+      }
       this.tweens.add({
         targets: m.sprite,
         x: rest.x,
@@ -1328,7 +1328,11 @@ export class BattleScene extends Phaser.Scene {
     if (u.stance === 'up' && !u.climbing) {
       const far = Math.hypot(rest.x - u.sprite.x, rest.y - u.sprite.y);
       if (far > u.visibleHeight * 0.25) {
-        walkTo(this, u, rest.x, rest.y, { maxMs: ms, arrived: () => this.setIdleExpression(u) });
+        const arrived = () => {
+          this.applyUnitFacing(u);
+          this.setIdleExpression(u);
+        };
+        walkTo(this, u, rest.x, rest.y, { maxMs: ms, arrived });
         return;
       }
     }
@@ -2083,16 +2087,15 @@ export class BattleScene extends Phaser.Scene {
     this.phase = 'animating';
     this.logText = `${u.name} ${verb} a ${weapon}!`;
     this.emitSnapshot();
-    u.sprite.setAngle(0).setFrame(POSE.WALK_1);
     const prop = this.floorProps.find((p) => p.name === weapon && p.sprite.visible);
     const at = prop ? { x: prop.sprite.x, y: prop.sprite.y } : { x: u.sprite.x, y: Math.max(u.homeY, this.ringBox.bottom - 2) };
-    await this.tween({ targets: u.sprite, x: at.x, y: at.y, duration: 300 });
+    await this.walk(u, at.x, at.y, 600);
     u.sprite.setFrame(POSE.EXHAUSTED);
     await this.wait(300);
     prop?.sprite.setVisible(false);
     u.holding = weapon;
-    u.sprite.setFrame(POSE.WALK_1);
-    if (prop) await this.tween({ targets: u.sprite, x: u.homeX, y: u.homeY, duration: 300 });
+    if (prop) await this.walk(u, u.homeX, u.homeY, 600);
+    this.applyUnitFacing(u);
     u.sprite.setFrame(POSE.IDLE);
     sound.playSfx('sfx_hit', { volume: 0.4 });
     await this.say(u, banter('weapon'), 900);
@@ -2412,14 +2415,14 @@ export class BattleScene extends Phaser.Scene {
     const h = hero.visibleHeight;
     const mid = (this.ringBox.left + this.ringBox.right) / 2;
     const floor = Math.min(this.ringBox.bottom - 4, hero.homeY + h * 0.12);
-    hero.sprite.setAngle(0).setFlipX(false).setFrame(POSE.WALK_1).setDepth(1300);
+    hero.sprite.setDepth(1300);
     this.stage.focus({ x: mid, y: floor - h * 0.5, spread: h });
     await Promise.all([
-      this.tween({ targets: hero.sprite, x: mid + h * 0.22, y: floor, duration: 480 }),
+      this.walk(hero, mid + h * 0.22, floor, 900),
       this.stage.refereeTo(mid - h * 0.24, floor, REF.RAISE, 480),
     ]);
     this.stage.refereeShows(REF.RAISE, false, 1299);
-    hero.sprite.setFrame(POSE.TAUNT);
+    hero.sprite.setFlipX(false).setFrame(POSE.TAUNT);
     sound.playSfx('sfx_crowd_pop');
     this.showFloatingText(mid, floor - h * 1.1, 'WINNER!', '#ffd447');
     this.logText = `THE WINNER: ${hero.name.toUpperCase()}!`;
@@ -2491,9 +2494,9 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** Resolves once he has walked there. */
-  private walk(u: CombatUnit, x: number, y: number): Promise<void> {
+  private walk(u: Parameters<typeof walkTo>[1], x: number, y: number, maxMs?: number): Promise<void> {
     return new Promise((done) => {
-      walkTo(this, u, x, y, { arrived: () => done() });
+      walkTo(this, u, x, y, { maxMs, arrived: () => done() });
       if (!u.sprite) done();
     });
   }
@@ -2598,13 +2601,10 @@ export class BattleScene extends Phaser.Scene {
       return this.goHome(u, 900);
     }
     const fromX = u.team === 'rival' ? this.scale.width + u.visibleHeight * 0.4 : -u.visibleHeight * 0.4;
-    spr.setPosition(fromX, u.homeY).setFrame(POSE.WALK_2);
-    this.tweens.add({
-      targets: spr,
-      x: u.homeX,
-      duration: 420,
-      ease: 'Quad.easeOut',
-      onComplete: () => this.setIdleExpression(u),
+    spr.setPosition(fromX, u.homeY);
+    void this.walk(u, u.homeX, u.homeY, 900).then(() => {
+      this.applyUnitFacing(u);
+      this.setIdleExpression(u);
     });
   }
 
@@ -2726,9 +2726,8 @@ export class BattleScene extends Phaser.Scene {
     const x = corner.sprite.x + dir * tall * 0.66;
     const y = Phaser.Math.Clamp(corner.sprite.y, this.ringBox.top, this.ringBox.bottom);
     this.stage.focus({ x: x - dir * tall * 0.3, y: y - tall * 0.5, spread: tall * 1.6 });
-    u.sprite.setFlipX(dir > 0).setFrame(POSE.WALK_1);
-    await this.tween({ targets: u.sprite, x, y, duration: 420, ease: 'Sine.easeInOut' });
-    u.sprite.setFrame(POSE.REACH).setDepth(25 + Math.round(y));
+    await this.walk(u, x, y, 900);
+    u.sprite.setFlipX(dir > 0).setFrame(POSE.REACH).setDepth(25 + Math.round(y));
     const held = this.ringside.offer(u.team, item, HANDED_DEPTH);
     if (!held) return this.advanceTurn();
     const { prop, done } = held;
@@ -3042,9 +3041,9 @@ export class BattleScene extends Phaser.Scene {
       const x = Phaser.Math.Clamp(this.bodyX(loser), this.ringBox.left + h * 0.6, this.ringBox.right - h * 0.6);
       loser.sprite.setVisible(true).setAlpha(1).setAngle(0).setFrame(POSE.FLAT).setPosition(x, loser.homeY).setDepth(1200);
       this.stage.focus({ x, y: loser.homeY - h * 0.5, spread: h * 1.2 });
-      hero.sprite.setAngle(0).setFlipX(false).setFrame(POSE.WALK_1).setDepth(1202);
-      await this.tween({ targets: hero.sprite, x: x - h * 0.3, y: loser.homeY + 2, duration: 520 });
-      hero.sprite.setFrame(POSE.KICK);
+      hero.sprite.setDepth(1202);
+      await this.walk(hero, x - h * 0.3, loser.homeY + 2, 900);
+      hero.sprite.setFlipX(false).setFrame(POSE.KICK);
       sound.playSfx('sfx_hit');
       await this.wait(350);
       hero.sprite.setFrame(POSE.TAUNT);
