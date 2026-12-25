@@ -12,14 +12,14 @@ export class BootScene extends Phaser.Scene {
   preload(): void {
     // Backgrounds
     for (const room of Object.keys(ROOM_FLOORS)) {
-      this.load.image(`room_${room}`, `assets/backgrounds/room_${room}.png`);
+      this.load.image(`room_${room}`, `assets/backgrounds/room_${room}.webp`);
     }
-    this.load.image('arena_indie', 'assets/backgrounds/arena_indie.png');
-    this.load.image('arena_warehouse', 'assets/backgrounds/arena_warehouse.png');
-    this.load.image('arena_stadium', 'assets/backgrounds/arena_stadium.png');
-    this.load.image('arena_street', 'assets/backgrounds/arena_street.png');
+    this.load.image('arena_indie', 'assets/backgrounds/arena_indie.webp');
+    this.load.image('arena_warehouse', 'assets/backgrounds/arena_warehouse.webp');
+    this.load.image('arena_stadium', 'assets/backgrounds/arena_stadium.webp');
+    this.load.image('arena_street', 'assets/backgrounds/arena_street.webp');
     for (const ring of ['indie', 'warehouse', 'stadium']) {
-      this.load.image(`ringside_${ring}`, `assets/backgrounds/ringside_${ring}.png`);
+      this.load.image(`ringside_${ring}`, `assets/backgrounds/ringside_${ring}.webp`);
       this.load.image(`arena_${ring}_ropes`, `assets/backgrounds/arena_${ring}_ropes.webp`);
     }
     for (const ring of ['warehouse', 'stadium']) {

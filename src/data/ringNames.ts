@@ -11,6 +11,7 @@ const TERRORS =
   /^(blight|cannon|casket|devil|ghost|giant|hawk|hornet|hyena|knight|monster|outlaw|ruin|scorn|siege|spear|thorn|tomb|trench|turret|tusk|venom)$/i;
 /** Names the owner will not have. Each is swapped out on its own, so nobody else is renamed. */
 const BANNED = new Set(['The Devil']);
+export const isBannedName = (name: string): boolean => BANNED.has(name);
 const NAME_TRIES = 2000;
 const LONGEST_NAME = 18;
 
