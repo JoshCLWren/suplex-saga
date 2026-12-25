@@ -1,0 +1,26 @@
+# Sprite list
+
+Owner, December 25: "Keep ordering every sprite we need." Traditional method: each man a separate headless sprite, painted to fit the other, heads apart.
+Order top to bottom, four files an order (about 15 minutes each). Tick a line when its files are in `assets/sprites/parts/` and looked at.
+
+## 1. One man, average build
+- [ ] base_average_walk: 8-step walk cycle
+- [ ] base_average_react: lock-up, hit, stagger, on back, face down, getting up, kneeling, sitting hurt
+- [ ] base_average_ring: run x4, climbing, on the top rope, tapping out, arms up celebrating
+- [ ] base_average_strikes: jab, chop, forearm, elbow, headbutt wind-up and hit, uppercut, haymaker
+- [ ] base_average_kicks: body kick, big boot, superkick, dropkick x2, enzuigiri, low blow, stomp
+- [ ] base_average_weapons: swing wind-up and follow-through (two-handed, one-handed), thrust, overhead
+- [ ] base_average_dives: splash, elbow drop, moonsault, crossbody, missile dropkick, leg drop, fist drop, spear
+
+## 2. The same seven files for lean, heavyweight and giant (guide: the average files)
+
+## 3. Heads, one layer per body file
+
+## 4. Two-man moves, average build (lifter, thrown man, lifter's front arms per move)
+- [x] vertical suplex (all four builds done)
+- [ ] grapples: snap_suplex northern_lights fisherman_buster cyclone_suplex belly_to_belly exploder_suplex gutwrench_throw sidewalk_slam body_slam anvil_press_slam titan_pile_slam solar_flare_slam tilt_a_whirl_slam iron_spinebuster foundry_buster ddt_spike tornado_neckbreaker apex_cutter crown_breaker volt_hurricanrana blaze_powerbomb meteor_powerbomb gravity_bomb avalanche_driver iron_coffin
+- [ ] from behind: german_suplex storm_dragon_suplex backdrop_driver hyper_dragon roll_up forearm_to_the_back
+- [ ] holds: camel_clutch ironjaw_boston_crab iron_vise_crab anchor_armbar keystone_ankle_lock grindstone_leglock undertow_crossface vortex_clutch midnight_sleeper eclipse_lock
+- [ ] top rope and running: superplex shove_him_off irish_whip_clothesline running_lariat flying_shoulder_block
+
+## 5. Two-man moves for the other three builds
