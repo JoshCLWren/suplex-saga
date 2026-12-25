@@ -158,14 +158,14 @@ describe('difficulty', () => {
 });
 
 describe('running the ropes and flying', () => {
-  it('gives every wrestler one running move and one flying move', () => {
+  it('gives every wrestler one running move, one flying move and a splash', () => {
     for (const w of ALL_WRESTLER_LIST) {
       expect(w.moves.filter((m) => m.launch === 'ropes'), w.name).toHaveLength(1);
-      expect(w.moves.filter((m) => m.launch === 'top_rope'), w.name).toHaveLength(1);
+      expect(w.moves.filter((m) => m.launch === 'top_rope' && !m.id.endsWith('_splash')), w.name).toHaveLength(1);
       expect(w.moves.find((m) => m.kind === 'strike')?.launch, w.name).toBeUndefined();
     }
     const reshuffled = shuffleWrestlerTemplate(ALL_WRESTLER_LIST[20].id);
-    expect(reshuffled.moves.filter((m) => m.launch)).toHaveLength(2);
+    expect(reshuffled.moves.filter((m) => m.launch && !m.id.endsWith('_splash'))).toHaveLength(2);
   });
 
   it('spreads the flying and running moves around the roster', () => {

@@ -759,7 +759,24 @@ const FLYING_NAMES: Record<Archetype, string[]> = {
   Giant: ['Top Rope Splash'],
 };
 
-/** One move off the ropes and one off the top turnbuckle, picked to suit the wrestler. */
+/** Whatever else he does up there, every man can drop a splash on somebody lying down. */
+function splashFor(id: string, flying: string): MoveDef[] {
+  if (flying === 'Top Rope Splash') return [];
+  return [
+    {
+      id: `${id}_splash`,
+      name: 'Top Rope Splash',
+      kind: 'strike',
+      staminaCost: 18,
+      power: 1.45,
+      description: 'Off the top turnbuckle onto a downed man.',
+      launch: 'top_rope',
+      crowdBonus: 16,
+    },
+  ];
+}
+
+/** One move off the ropes and what he does off the top turnbuckle, picked to suit the wrestler. */
 function launchMoves(id: string, archetype: Archetype, seed: number): MoveDef[] {
   const running = RUNNING_NAMES[archetype];
   const flying = FLYING_NAMES[archetype];
@@ -784,6 +801,7 @@ function launchMoves(id: string, archetype: Archetype, seed: number): MoveDef[] 
       launch: 'top_rope',
       crowdBonus: 26,
     },
+    ...splashFor(id, flying[Math.floor(seed / 2) % flying.length]),
   ];
 }
 
