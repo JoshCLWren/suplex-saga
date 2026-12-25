@@ -2588,12 +2588,21 @@ export class BattleScene extends Phaser.Scene {
       this.stage.refereeShows(REF.WAVE);
       // the man on top has let go: he drops out of the hold, onto his face
       fall.loser.sprite?.setAngle(0).setFrame(POSE.FLAT + 1).setPosition(x, fall.loser.homeY);
+      const tapper = fall.loser.sprite;
       for (let i = 0; i < TAPS; i++) {
+        // hand up, on its way down, then flat on the mat: the noise comes with the slap
+        for (const step of [0, 1]) {
+          tapper?.setFrame(POSE.TAP + step);
+          await this.wait(90);
+        }
+        tapper?.setFrame(POSE.TAP + 2);
         sound.playSfx('sfx_hit', { volume: 0.9 });
         this.cameras.main.shake(90, 0.006);
         this.showFloatingText(x + (i - 1) * fall.loser.visibleHeight * 0.3, fall.loser.homeY - fall.loser.visibleHeight * 0.45, 'TAP!', '#ffd447');
-        if (fall.loser.sprite) this.spawnImpactBurst(x + fall.loser.visibleHeight * 0.4, fall.loser.homeY - 6, 0xffffff, 6);
-        await this.wait(330);
+        if (tapper) this.spawnImpactBurst(x + fall.loser.visibleHeight * 0.4, fall.loser.homeY - 6, 0xffffff, 6);
+        await this.wait(130);
+        tapper?.setFrame(POSE.TAP + 3);
+        await this.wait(90);
       }
     }
     sound.playSfx('sfx_bell');
