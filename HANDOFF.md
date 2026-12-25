@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated December 24, 2026, at version 0.47.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 24, 2026, at version 0.47.1. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 
@@ -8,6 +8,13 @@ Last updated December 24, 2026, at version 0.47.0. The task list is [issue #8](h
 
 64 painted body parts for the average build, and a posing page. See `docs/puppet-parts.md`. Waiting on the owner to try it: whether the look is good enough decides whether to order the other builds and draw moves from it.
 
+
+## December 25 morning
+
+The owner's rulings are in section 13 of `game-design.md`; open items are the checklist in issue #8.
+Release each finished piece without asking. Never click or type on the owner's desktop while they are at it:
+put art orders on the clipboard (`docs/guides/*_order.txt`). Waiting on: ringside floor paintings
+(`docs/guides/ringside_order.txt`, sent to Gemini December 25).
 
 ## Start here: waiting on the owner
 

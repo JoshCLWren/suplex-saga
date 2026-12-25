@@ -265,3 +265,37 @@ suplexes, slams, drivers, holds and pins each have their own animation.
 - Unaffordable matches do not show how much cash is short.
 - Cops do not chase you after a jailbreak.
 - Nothing stops two wrestlers from looking alike.
+
+## 13 • Owner rulings, December 25, 2026
+
+**Outside the ring.** Fights can leave the ring, onto a separate ringside screen. The count-out depends on
+the venue and match stipulation, as WWE and New Japan differ; hardcore shows have none. Stadium counts 10,
+indie hall 20, warehouse none (proposed mapping; stipulations may override).
+
+**Managers** behave like wrestling managers: distract the referee, cheat for their man or let him cheat,
+pep talk and inspire him, and slip him foreign objects such as brass knuckles. The current item hand-overs
+are not liked. They move on the apron, cheer their wrestler, and heckle the opponent and the referee.
+
+**Run-ins** open a dialogue explaining why they are happening. Some are in your favor: stables courting or
+recruiting you, and your opponent's enemies.
+
+**Civilians.** The "protect the business" angle stays, but loudmouth fans are not wrestlers: they are never
+pinned and never in a match. Replace the fight with something impressive, such as arm wrestling or taking a
+punch, with a choice to be mean or nice. The design is still open.
+
+**Fighting on the map** needs rethinking: you should not lose a match to a man and then knock him out on the
+street and rob him. Weapon use is part of the same rethink. The design is still open.
+
+**The jail** has no map fights. The guards can be talked to, and people in general need non-combat actions.
+The options are still open.
+
+**Winning without a referee** gets real fanfare that says why and how you won.
+
+**Menus** are art and character driven: you see who you are dealing with.
+
+**Moves and props** that look wrong get custom painted sprites and animations, not code nudges. This covers
+the DDT, the protein shake in the hand, and standing on the apron with both feet.
+
+**Smaller rulings.** Every wrestler has a top rope splash. Running the ropes reaches the ropes. Men are sized
+to the doors. A carried weapon shows in the hand. No chair at the jail desk. Nobody is named "The Devil".
+
