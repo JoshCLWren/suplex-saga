@@ -1,56 +1,58 @@
 import Phaser from 'phaser';
-import type { CornerItem } from '../systems/cornerHelp';
 
 type Side = 'player' | 'rival';
 
-/** Painted managers: one column each, one row per pose. */
+/** Painted managers, head and shoulders used by the menus. */
 export const MANAGER_CELL = 384;
 const COLUMNS: Record<string, number> = { eddie_vane: 0, coach_kowal: 1, viper_vance: 2, glamour_gus: 3 };
-const PER_ROW = 4;
-const STAND = 0;
-const OFFER = 1;
-const SHOUT = 2;
-/** In painted pixels: his feet, his height, and his open hand when he offers something. */
-const FEET_Y = 361;
-const PAINTED_HEIGHT = 302;
-const HAND = { x: 303, y: 172 } as const;
+/** The moving sheet: twelve per man, four steps of a walk then eight things he does at ringside. */
+const PER_MAN = 12;
+export const ACT = { cheer: 4, clap: 5, point: 6, shout: 7, argue: 8, jab: 9, knux: 10, rest: 11 } as const;
+export type Act = keyof typeof ACT;
+/** What he gets up to unprompted: mostly standing with his arms folded. */
+const FIDGETS: readonly Act[] = ['rest', 'rest', 'rest', 'clap', 'point', 'shout', 'cheer'];
+/** In painted pixels: his feet and his height. */
+export const FEET_Y = 361;
+export const PAINTED_HEIGHT = 302;
+export const HEIGHT_AGAINST_WRESTLER = 0.96;
 
-export const ITEM_CELL = 192;
-const ITEM_PAINTED = 176;
-/** Which painting, and its size against a man's height. Bigger than life so it reads on a phone. */
-const ITEM_LOOK: Record<CornerItem, { cell: number; size: number }> = {
-  protein_shake: { cell: 0, size: 0.26 },
-  electrolyte: { cell: 1, size: 0.22 },
-  smelling_salts: { cell: 2, size: 0.2 },
-  neck_brace: { cell: 3, size: 0.2 },
-};
-const SHOUT_MS = 800;
-const HEIGHT_AGAINST_WRESTLER = 0.96;
+export const managerFrame = (managerId: string, step: number): number => (COLUMNS[managerId] ?? 0) * PER_MAN + step;
 
 export interface Corner {
   sprite: Phaser.GameObjects.Sprite;
   visibleHeight: number;
-  column: number;
+  managerId: string;
   dir: 1 | -1;
+  /** Holding a pose until then, so he does not fidget out of it. */
+  busyUntil: number;
 }
 
-/** The managers on the apron, one per side, and the things they hand over. */
+/** The managers on the apron, one per side. */
 export class Ringside {
   private corners = new Map<Side, Corner>();
 
   constructor(private scene: Phaser.Scene) {}
 
   add(side: Side, managerId: string | null | undefined, depth: number): void {
-    const column = managerId ? COLUMNS[managerId] : undefined;
-    if (column === undefined) return;
+    if (!managerId || COLUMNS[managerId] === undefined) return;
     const dir = side === 'player' ? 1 : -1;
+    // both sides can hire the same man: the rival's then wears other colours
+    const sheet = side === 'rival' && this.corners.get('player')?.managerId === managerId ? 'manager_moves_alt' : 'manager_moves';
     const sprite = this.scene.add
-      // both sides can hire the same man: the rival's then wears other colours
-      .sprite(0, 0, side === 'rival' && this.corners.get('player')?.column === column ? 'managers_alt' : 'managers', column)
+      .sprite(0, 0, sheet, managerFrame(managerId, ACT.rest))
       .setOrigin(0.5, FEET_Y / MANAGER_CELL)
       .setFlipX(dir < 0)
       .setDepth(depth);
-    this.corners.set(side, { sprite, visibleHeight: 100, column, dir });
+    const corner: Corner = { sprite, visibleHeight: 100, managerId, dir, busyUntil: 0 };
+    this.corners.set(side, corner);
+    const fidget = this.scene.time.addEvent({
+      delay: 850 + this.corners.size * 130,
+      loop: true,
+      callback: () => {
+        if (!sprite.active) return fidget.remove();
+        if (this.scene.time.now >= corner.busyUntil) sprite.setFrame(managerFrame(managerId, ACT[Phaser.Math.RND.pick([...FIDGETS])]));
+      },
+    });
   }
 
   at(side: Side): Corner | undefined {
@@ -64,37 +66,16 @@ export class Ringside {
     c.sprite.setPosition(x, y).setScale(c.visibleHeight / PAINTED_HEIGHT);
   }
 
-  private pose(c: Corner, row: number): void {
-    c.sprite.setFrame(row * PER_ROW + c.column);
-  }
-
-  /** Fist in the air when his man does something good. */
-  shout(side: Side): void {
+  act(side: Side, act: Act, ms: number): void {
     const c = this.corners.get(side);
     if (!c) return;
-    this.pose(c, SHOUT);
-    this.scene.time.delayedCall(SHOUT_MS, () => {
-      if (c.sprite.active && Number(c.sprite.frame.name) === SHOUT * PER_ROW + c.column) this.pose(c, STAND);
-    });
+    c.busyUntil = this.scene.time.now + ms;
+    c.sprite.setFrame(managerFrame(c.managerId, ACT[act]));
   }
 
-  /** Holds the item out. The caller moves it from there and calls `done`. */
-  offer(side: Side, item: CornerItem, depth: number): { prop: Phaser.GameObjects.Sprite; done: () => void } | null {
-    const c = this.corners.get(side);
-    if (!c) return null;
-    this.pose(c, OFFER);
-    const k = c.sprite.scaleX;
-    const look = ITEM_LOOK[item];
-    const size = look.size * c.visibleHeight;
-    const prop = this.scene.add
-      .sprite(
-        c.sprite.x + c.dir * (HAND.x - MANAGER_CELL / 2) * k,
-        c.sprite.y - (FEET_Y - HAND.y) * k - size * 0.4,
-        'items',
-        look.cell
-      )
-      .setScale(size / ITEM_PAINTED)
-      .setDepth(depth);
-    return { prop, done: () => this.pose(c, STAND) };
+  /** Fists in the air when his man does something good; the other one has something to say about it. */
+  shout(side: Side): void {
+    this.act(side, 'cheer', 900);
+    this.act(side === 'player' ? 'rival' : 'player', 'point', 900);
   }
 }

@@ -413,10 +413,33 @@ def managers() -> None:
         c = cell(sheets[i // 8], i % 8)
         art.paste(shrink(c, nd.binary_opening(~is_bg(c))), (i % 4 * H, i // 4 * H))
     art.save(OUT / 'managers.webp', quality=92, method=6)
-    other_colours(art).save(OUT / 'managers_alt.webp', quality=92, method=6)
+    other_colours(art, [[(col * H, 0, (col + 1) * H, 4 * H)] for col in range(4)]).save(OUT / 'managers_alt.webp', quality=92, method=6)
+    manager_moves()
 
 
-def other_colours(art: Image.Image) -> Image.Image:
+MANAGER_ACTS = 12  # four steps of his walk, then eight things he does at ringside
+
+
+def manager_moves() -> None:
+    """One run of twelve per man: walk, then cheer, clap, point, shout, argue, jab, knuckles, rest."""
+    walks = [load('managers_walk_1'), load('managers_walk_2')]
+    columns = 8
+    art = Image.new('RGBA', (columns * H, 4 * MANAGER_ACTS // columns * H))
+    boxes: list[list[tuple[int, int, int, int]]] = []
+    for man, name in enumerate(('suit', 'coach', 'leopard', 'purple')):
+        ring = load(f'managers_ring_{name}')
+        cells = [cell(walks[man // 2], man % 2 * 4 + k) for k in range(4)] + [cell(ring, k) for k in range(8)]
+        boxes.append([])
+        for k, c in enumerate(cells):
+            i = man * MANAGER_ACTS + k
+            x, y = i % columns * H, i // columns * H
+            art.paste(shrink(c, nd.binary_opening(~is_bg(c))), (x, y))
+            boxes[man].append((x, y, x + H, y + H))
+    art.save(OUT / 'manager_moves.webp', quality=92, method=6)
+    other_colours(art, boxes).save(OUT / 'manager_moves_alt.webp', quality=92, method=6)
+
+
+def other_colours(art: Image.Image, per_man: list[list[tuple[int, int, int, int]]]) -> Image.Image:
     """The same four men dressed differently, so a rival with your manager is not his twin.
 
     Only clothes change: skin is painted at hues 8-28, and none of these ranges touches it.
@@ -433,7 +456,8 @@ def other_colours(art: Image.Image) -> Image.Image:
     )
     for col, (clothes, new_hue, least) in enumerate(swaps):
         where = np.zeros(hue.shape, bool)
-        where[:, col * H : (col + 1) * H] = clothes[:, col * H : (col + 1) * H]
+        for left, top, right, bottom in per_man[col]:
+            where[top:bottom, left:right] = clothes[top:bottom, left:right]
         hsv[..., 0][where] = new_hue * 255 / 360
         hsv[..., 1][where] = np.maximum(hsv[..., 1][where], least * 255)
     out = Image.fromarray(hsv.astype(np.uint8), 'HSV').convert('RGB').convert('RGBA')

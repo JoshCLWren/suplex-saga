@@ -37,7 +37,7 @@ The page loads Phaser from a CDN, so running the game needs a network connection
 | `src/data/moves/` | Every move as keyframes and rules. `library.ts` holds the originals, `edits.json` the changes |
 | `src/scenes/Ringside.ts` | Managers on the apron |
 | `src/scenes/RoyalBrawl.ts`, `src/systems/battleRoyal.ts` | Battle royal: spare men fighting, helping, breaking up |
-| `src/systems/cornerHelp.ts` | What managers hand over, and when |
+| `src/systems/managerPlay.ts`, `src/scenes/managerOnMap.ts` | What a manager does at ringside and when; him walking with you |
 | `src/systems/brawl.ts` | Fights on the map |
 | `src/systems/heavyBag.ts`, `src/ui/heavyBag.ts` | Heavy bag rules and picture |
 | `src/data/ringNames.ts` | Generated ring names (Faker). Never hard-code a wrestler's name |
