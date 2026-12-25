@@ -214,11 +214,11 @@ const PYRO_MS = 1400;
 
 const ARENA_RING_BOUNDS: Record<
   string,
-  { matLeft: number; matRight: number; matTop: number; matBottom: number; topRopeY: number; postX: number; postTopY: number; man: number; apron: [number, number][]; manager: [number, number] }
+  { matLeft: number; matRight: number; matTop: number; matBottom: number; topRopeY: number; postX: number; postTopY: number; man: number; apron: [number, number][]; manager: [number, number]; side: readonly [backX: number, backY: number, frontX: number, frontY: number] }
 > = {
-  arena_indie: { matLeft: 0.19, matRight: 0.81, matTop: 0.76, matBottom: 0.93, topRopeY: 0.478, postX: 0.145, postTopY: 0.45, man: 0.41, apron: [[0.055, 0.73], [0.112, 0.69]], manager: [0.05, 0.735] },
-  arena_warehouse: { matLeft: 0.19, matRight: 0.81, matTop: 0.75, matBottom: 0.85, topRopeY: 0.57, postX: 0.237, postTopY: 0.555, man: 0.36, apron: [[0.155, 0.765], [0.207, 0.722]], manager: [0.103, 0.812] },
-  arena_stadium: { matLeft: 0.19, matRight: 0.81, matTop: 0.73, matBottom: 0.86, topRopeY: 0.575, postX: 0.27, postTopY: 0.52, man: 0.35, apron: [[0.178, 0.745], [0.214, 0.718]], manager: [0.137, 0.785] },
+  arena_indie: { matLeft: 0.19, matRight: 0.81, matTop: 0.76, matBottom: 0.93, topRopeY: 0.478, postX: 0.145, postTopY: 0.45, man: 0.41, apron: [[0.055, 0.73], [0.112, 0.69]], manager: [0.05, 0.735], side: [0.15, 0.67, 0, 0.807] },
+  arena_warehouse: { matLeft: 0.19, matRight: 0.81, matTop: 0.75, matBottom: 0.85, topRopeY: 0.57, postX: 0.237, postTopY: 0.555, man: 0.36, apron: [[0.155, 0.765], [0.207, 0.722]], manager: [0.103, 0.812], side: [0.237, 0.716, 0.08, 0.86] },
+  arena_stadium: { matLeft: 0.19, matRight: 0.81, matTop: 0.73, matBottom: 0.86, topRopeY: 0.575, postX: 0.27, postTopY: 0.52, man: 0.35, apron: [[0.178, 0.745], [0.214, 0.718]], manager: [0.137, 0.785], side: [0.176, 0.69, 0.055, 0.88] },
 };
 
 // Layout works in the original 118px-tall wrestler; WRESTLER_SPRITE_UNIT converts to painted frames
@@ -766,6 +766,14 @@ export class BattleScene extends Phaser.Scene {
       postLeft: bgLeft + bgW * bounds.postX,
       postRight: bgLeft + bgW * (1 - bounds.postX),
       postY: bgTop + bgH * bounds.postTopY,
+      // where the painted left side rope is for a man standing at this height; the right side mirrors it
+      ropeAt: this.match.areaMatchType
+        ? undefined
+        : (y: number) => {
+            const [backX, backY, frontX, frontY] = bounds.side;
+            const down = ((y - bgTop) / bgH - backY) / (frontY - backY);
+            return bgLeft + bgW * Math.max(0.04, backX + (frontX - backX) * down);
+          },
     };
     this.stage.view = { top: topHudSafeY, bottom: visibleH, width: w };
     this.time.delayedCall(0, () => this.placeFloorProps());
@@ -2507,8 +2515,9 @@ export class BattleScene extends Phaser.Scene {
     const t = target.sprite;
     if (!a || !t) return;
     const tall = target.visibleHeight;
-    const ropeX = (dir > 0 ? this.ringBox.right : this.ringBox.left) - dir * tall * 0.08;
     const floor = Phaser.Math.Clamp(target.homeY, this.ringBox.top, this.ringBox.bottom);
+    const leftRope = this.stage.ring.ropeAt?.(floor) ?? this.ringBox.left;
+    const ropeX = (dir > 0 ? this.ringBox.left + this.ringBox.right - leftRope : leftRope) - dir * tall * 0.08;
     this.logText = `${attacker.name} drags ${target.name} to the ropes!`;
     this.emitSnapshot();
 

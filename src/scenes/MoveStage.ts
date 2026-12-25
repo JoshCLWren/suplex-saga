@@ -35,7 +35,11 @@ export interface RingGeometry {
   postLeft: number;
   postRight: number;
   postY: number;
+  /** The left side rope at a standing height, where there is one. The mat edge stands in for it if not. */
+  ropeAt?: (y: number) => number;
 }
+/** A man's middle stays this far in from the rope his back is against, in body heights. */
+const BACK_TO_ROPE = 0.1;
 
 export type Outcome = 'land' | 'dodge' | 'block';
 
@@ -131,9 +135,12 @@ export class MoveStage {
     const fromX = upTop ? farPost : this.middle(o.target).x;
     // Nobody drags a man across the mat to stomp him: moves on a downed man happen where he lies
     const toX = upTop || o.move.group === 'ground' ? fromX : this.fitInRing(keys, fromX, dir, unit);
+    // A man running the ropes goes all the way to them, which is well outside where men stand to fight
+    const leftRope = g.ropeAt ? g.ropeAt(floorTo) + BACK_TO_ROPE * unit : g.left;
+    const rightRope = g.ropeAt ? g.left + g.right - leftRope : g.right;
     const ring: RingAnchors = {
-      nearRope: (((dir > 0 ? g.left : g.right) - toX) * dir) / unit,
-      farRope: ((upTop ? farPost : dir > 0 ? g.right : g.left) - toX) * dir / unit,
+      nearRope: (((dir > 0 ? leftRope : rightRope) - toX) * dir) / unit,
+      farRope: ((upTop ? farPost : dir > 0 ? rightRope : leftRope) - toX) * dir / unit,
       post: ((nearPost - toX) * dir) / unit,
       postY: (floorTo - g.postY) / unit,
     };
