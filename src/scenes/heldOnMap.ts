@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
-import { POSE_NAMES, type BodyPose } from '../data/moves/format';
 import { SHEET_SCALE } from '../systems/characterRenderer';
 import { DOLL_STANDING_PX, POSE } from '../systems/paperDoll';
-import { carryAngle, heldWeapon, WEAPON_CELL, WEAPON_GRIP, weaponLook, weaponScale } from '../systems/weaponArt';
+import type { BodyBuild } from '../types';
+import { carryAngle, mapHand, WEAPON_CELL, WEAPON_GRIP, weaponLook, weaponScale } from '../systems/weaponArt';
 import { solesY } from './shadow';
 
 /** How long a weapon swing takes on the map; the first part of it is the wind-up. */
@@ -25,26 +25,25 @@ export class MapWeapon {
       .setVisible(false);
   }
 
-  update(man: Phaser.GameObjects.Sprite, name: string | null): void {
+  update(man: Phaser.GameObjects.Sprite, build: BodyBuild, name: string | null): void {
     const frame = Number(man.frame.name);
-    const down = frame === POSE.FLAT;
-    if (!name || down || !man.visible) {
+    // knocked flat, or in a pose with no free fist: nothing to hold it with
+    const hand = mapHand(build, frame);
+    if (!name || !hand || !man.visible) {
       this.image.setVisible(false);
       return;
     }
-    const pose = frame === POSE.WIND_UP ? 'windup' : frame === POSE.SWING ? 'swing' : frame < 24 ? POSE_NAMES[frame] : 'stand';
     const facing = man.flipX ? -1 : 1;
-    const body: BodyPose = { p: pose, x: 0, y: 0, r: 0, f: facing };
     const angle = frame === POSE.WIND_UP ? -125 : frame === POSE.SWING ? 5 : carryAngle(name);
-    const at = heldWeapon(body, angle, 1);
     const unit = man.scaleY * DOLL_STANDING_PX * SHEET_SCALE;
     const scale = weaponScale(name, unit);
+    const k = 0.3 / 184;
     this.image
       .setVisible(true)
       .setFrame(weaponLook(name).cell)
-      .setPosition(man.x + at.x * unit, solesY(man, man.y) - at.y * unit)
-      .setScale(at.flip ? -scale : scale, scale)
-      .setAngle(at.angle)
+      .setPosition(man.x + facing * (hand[0] - 384) * k * unit, solesY(man, man.y) - (720 - hand[1]) * k * unit)
+      .setScale(facing * scale, scale)
+      .setAngle(facing * angle)
       .setDepth(man.depth + 0.5);
   }
 
