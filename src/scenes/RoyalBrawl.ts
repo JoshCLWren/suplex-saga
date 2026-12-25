@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { newTargets } from '../systems/battleRoyal';
-import { POSE } from '../systems/paperDoll';
+import { POSE, walkFrame } from '../systems/paperDoll';
 
 export interface Brawler {
   uid: string;
@@ -54,7 +54,7 @@ export function walkTo(
   }
   const ms = Math.min(opts.maxMs ?? 2000, (far / man.visibleHeight / PACE) * 1000);
   if (Math.abs(x - fromX) > 1) s.setFlipX(x < fromX);
-  s.setAngle(0).setFrame(POSE.WALK_1);
+  s.setAngle(0).setFrame(walkFrame(0));
   const shadowDrop = man.shadow ? man.shadow.y - fromY : 0;
   return scene.tweens.add({
     targets: s,
@@ -62,7 +62,7 @@ export function walkTo(
     y,
     duration: ms,
     onUpdate: (tween: Phaser.Tweens.Tween) => {
-      s.setFrame(Math.floor(tween.progress * ms / STEP_MS) % 2 ? POSE.WALK_2 : POSE.WALK_1);
+      s.setFrame(walkFrame((tween.progress * ms) / STEP_MS));
       man.shadow?.setPosition(s.x, s.y + shadowDrop);
     },
     onComplete: () => {

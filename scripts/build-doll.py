@@ -215,6 +215,24 @@ def fix_vertical(region: np.ndarray, pose: int) -> np.ndarray:
     return region
 
 
+WALK_STEPS = 4
+
+
+def walk_cells(build: str) -> list[np.ndarray]:
+    """The four steps of his walk, slid sideways so the neck stays put over the standing step's."""
+    builds = ('lean', 'average', 'heavyweight', 'giant')
+    n = builds.index(build)
+    sheet = load('walk_lean_average' if n < 2 else 'walk_heavy_giant')
+
+    def neck_x(c: np.ndarray) -> int:
+        ys, xs = np.nonzero(nd.binary_opening(~is_bg(c)))
+        return int(np.median(xs[ys < ys.min() + 14]))
+
+    home = neck_x(cell(load(f'body_{build}'), 1))
+    steps = [cell(sheet, n % 2 * 4 + k) for k in range(WALK_STEPS)]
+    return [np.roll(c, home - neck_x(c), 1) for c in steps]
+
+
 def body(build: str) -> None:
     sheets = [load(f'{kind}_{build}') for kind in ('body', 'moves', 'poses2', 'throws')]
     # the average build also has the German suplex: eight more cells after standing
@@ -225,7 +243,10 @@ def body(build: str) -> None:
     # to face right like all the art, or his head would be on backwards
     vertical = load('vertical_average') if build == 'average' else None
     vertical_layers = load('vertical_layers') if vertical is not None else None
-    cells = CELLS + (32 if vertical is not None else 0)
+    # the walk comes after everything else
+    walk = walk_cells(build)
+    first_step = CELLS + (32 if vertical is not None else 0)
+    cells = first_step + WALK_STEPS
     rows = -(-cells // 8)
     art, mask = Image.new('RGBA', (8 * H, rows * H)), Image.new('L', (8 * H, rows * H))
     hips, regions = [], []
@@ -235,7 +256,9 @@ def body(build: str) -> None:
         move_start = CELLS + 16 if k >= 16 else CELLS
         k = k - 16 if k >= 16 else k
         painted, extra = (vertical, vertical_layers) if move_start > CELLS else (german, layers)
-        if k >= 8:
+        if i >= first_step:
+            k, move_start, c = -1, CELLS, walk[i - first_step]
+        elif k >= 8:
             c = cell(extra, k - 8)
         elif k >= 0:
             c = cell(painted, k)
@@ -250,7 +273,7 @@ def body(build: str) -> None:
             region, hip = layer_regions(c, solid, regions[move_start + k % 4]), hips[move_start + k % 4]
         else:
             upright = (0, 1, 2, 4) if move_start > CELLS else (0, 1, 4)
-            kind = i if i < STAND else 0 if i == STAND or k in upright else 5
+            kind = 0 if i >= first_step else i if i < STAND else 0 if i == STAND or k in upright else 5
             region, hip = body_regions(c, solid, kind, build)
             region = reach_edges(claim_rims(c, solid, region), solid)
             if move_start > CELLS:

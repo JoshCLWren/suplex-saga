@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { COMMON_MOVES, CUTS, cutId, loopsOf, findMove, getMove, MOVES, moveLength, sampleMove } from '../src/data/moves';
-import { DOLL_FRAME_COUNT } from '../src/systems/paperDoll';
+import { DOLL_FRAME_COUNT, frameOfPose, POSE, walkFrame } from '../src/systems/paperDoll';
 import { floorHeight } from '../tools/move-editor/snap';
 import { ALL_WRESTLER_LIST, FREE_STRIKES, WEAPON_CATALOG } from '../src/data/roster';
 import { hitCap } from '../src/systems/matchRules';
@@ -123,5 +123,15 @@ describe('snapping a man to the mat', () => {
     expect(floorHeight(post, 0, 1)).toBeCloseTo(0);
     expect(floorHeight(post, 90, 1)).toBeCloseTo(-0.5);
     expect(floorHeight([[0.3, 0]], 90, -1)).toBeCloseTo(-0.8);
+  });
+});
+
+describe('walking', () => {
+  it('plays four different painted steps, never the punch', () => {
+    const frames = [0, 1, 2, 3].map(walkFrame);
+    expect(new Set(frames).size).toBe(4);
+    expect(frames).not.toContain(POSE.WALK_2);
+    expect(walkFrame(4)).toBe(frames[0]);
+    expect(['walk_1', 'walk_2', 'walk_3', 'walk_4'].map((p) => frameOfPose(p as Parameters<typeof frameOfPose>[0]))).toEqual(frames);
   });
 });

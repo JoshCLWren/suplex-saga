@@ -91,9 +91,15 @@ export const POSE = {
   VERTICAL: 49,
   VERTICAL_BODY: 57,
   VERTICAL_ARM: 61,
+  /** First of the four steps of the walk. Only the four wrestler builds have them painted. */
+  CYCLE: 65,
 } as const;
 
-const PAINTED_MOVES = [['ger_', POSE.GERMAN], ['ver_', POSE.VERTICAL]] as const;
+export const WALK_STEPS = 4;
+/** The walking frame for this many steps taken. */
+export const walkFrame = (step: number): number => POSE.CYCLE + (Math.floor(step) % WALK_STEPS);
+
+const PAINTED_MOVES = [['ger_', POSE.GERMAN], ['ver_', POSE.VERTICAL], ['walk_', POSE.CYCLE]] as const;
 /** The sheet frame that shows a named pose. */
 export function frameOfPose(pose: (typeof POSE_NAMES)[number]): number {
   const painted = PAINTED_MOVES.find(([prefix]) => pose.startsWith(prefix));
@@ -104,6 +110,8 @@ const POSE_TO_CELL = [0, 1, 12, 2, 4, 13, 14, 7, 3, 8, 9, 10, 11, 5, 6, 15, 16, 
   24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40,
   41, 42, 43, 44, 45, 46, 47, 48,
   49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64];
+/** The walk is cut after everything else on a body sheet, which is further along for the average build. */
+const WALK_CELL: Record<Build, number> = { lean: 33, average: 65, heavyweight: 33, giant: 33 };
 
 type Neck = readonly [x: number, y: number, angle: number];
 /** Neck stump and head tilt (degrees, clockwise) for each body cell. */
@@ -159,6 +167,18 @@ const averageNecks = NECKS.average as Neck[];
 [...VERTICAL_NECKS, ...VERTICAL_NECKS.slice(0, 4)].forEach((neck, i) => {
   averageNecks[POSE.VERTICAL + i] = neck;
 });
+/** Neck stumps of the four steps. */
+const WALK_NECKS: Record<Build, readonly Neck[]> = {
+  lean: [[395, 229, 0], [395, 200, 0], [395, 229, 0], [395, 226, 0]],
+  average: [[392, 225, 0], [392, 196, 0], [392, 225, 0], [392, 215, 0]],
+  heavyweight: [[390, 225, 0], [390, 211, 0], [390, 225, 0], [390, 214, 0]],
+  giant: [[375, 169, 0], [375, 158, 0], [375, 169, 0], [375, 164, 0]],
+};
+for (const build of Object.keys(WALK_NECKS) as Build[]) {
+  WALK_NECKS[build].forEach((neck, i) => {
+    (NECKS[build] as Neck[])[WALK_CELL[build] + i] = neck;
+  });
+}
 const FLOOR_Y: Record<Build, number> = { lean: 720, average: 720, heavyweight: 720, giant: 738 };
 /** Giants are painted taller; frames are normalised and the scenes apply each wrestler's height. */
 const BUILD_SCALE: Record<Build, number> = { lean: 1, average: 1, heavyweight: 1, giant: 0.88 };
@@ -179,7 +199,7 @@ const HEAD_PX = 192;
 
 export const DOLL_FRAME_W = 256;
 export const DOLL_FRAME_H = 224;
-export const DOLL_FRAME_COUNT = 65;
+export const DOLL_FRAME_COUNT = 69;
 /** Feet to crown of a standing wrestler inside a frame. */
 export const DOLL_STANDING_PX = 184;
 const FRAME_FEET_Y = 220;
@@ -426,12 +446,17 @@ export function drawDoll(
   ctx.imageSmoothingQuality = 'high';
   for (const { pose, x, y, clip } of poses) {
     // only the plain average sheet has the poses painted after STAND; the others stand
+    const step = pose - POSE.CYCLE;
+    const walking = step >= 0 && !appearance.outfit;
+    // only the plain average sheet has the poses painted after STAND; the others stand
     const has = pose <= POSE.STAND || (build === 'average' && !appearance.outfit);
-    const cell = POSE_TO_CELL[has ? pose : POSE.STAND] ?? 0;
+    // clothed staff have no walk painted: one step, then feet together
+    const stand = step >= 0 ? (step % 2 ? POSE.STAND : POSE.WALK_1) : has ? pose : POSE.STAND;
+    const cell = walking ? WALK_CELL[build] + step : (POSE_TO_CELL[stand] ?? 0);
     // the cells past the end of NECKS are lone arms, which have no head
     const neck = NECKS[build][cell];
     const [nx, ny, angle] = neck ?? [0, 0, 0];
-    const late = cell >= GIANT_AS_AVERAGE_FROM;
+    const late = !walking && cell >= GIANT_AS_AVERAGE_FROM;
     const s = late ? scale : headScale;
     const [dx, dy] = CELL_SHIFT[cell] ?? [0, 0];
     const left = x + (dx - 384) * s;

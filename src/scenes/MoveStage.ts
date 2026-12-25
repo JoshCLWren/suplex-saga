@@ -417,7 +417,7 @@ export class MoveStage {
       if (busy && this.now?.weapon) continue;
       const p = NAME_OF.get(Number(s?.frame.name)) ?? 'stand';
       // Only on his feet with his hands free: nobody applies a hold with a trash can under his arm
-      const handsFree = !busy && (p === 'stand' || p === 'step1' || p === 'step2');
+      const handsFree = !busy && (p === 'stand' || p === 'step1' || p === 'step2' || p.startsWith('walk_'));
       if (!u.holding || !s?.visible || !handsFree || u.stance === 'down' || u.ko) {
         this.weapons.get(u.uid)?.setVisible(false);
         continue;
