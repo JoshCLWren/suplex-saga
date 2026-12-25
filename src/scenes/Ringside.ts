@@ -45,7 +45,8 @@ export class Ringside {
     if (column === undefined) return;
     const dir = side === 'player' ? 1 : -1;
     const sprite = this.scene.add
-      .sprite(0, 0, 'managers', column)
+      // both sides can hire the same man: the rival's then wears other colours
+      .sprite(0, 0, side === 'rival' && this.corners.get('player')?.column === column ? 'managers_alt' : 'managers', column)
       .setOrigin(0.5, FEET_Y / MANAGER_CELL)
       .setFlipX(dir < 0)
       .setDepth(depth);

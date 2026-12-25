@@ -30,6 +30,7 @@ export class BootScene extends Phaser.Scene {
     this.load.spritesheet('referee', 'assets/sprites/doll/referee.webp', { frameWidth: 384, frameHeight: 384 });
     this.load.spritesheet('weapons', WEAPON_ART[1], { frameWidth: WEAPON_CELL, frameHeight: WEAPON_CELL });
     this.load.spritesheet('managers', 'assets/sprites/doll/managers.webp', { frameWidth: MANAGER_CELL, frameHeight: MANAGER_CELL });
+    this.load.spritesheet('managers_alt', 'assets/sprites/doll/managers_alt.webp', { frameWidth: MANAGER_CELL, frameHeight: MANAGER_CELL });
     this.load.spritesheet('items', 'assets/sprites/doll/items.webp', { frameWidth: ITEM_CELL, frameHeight: ITEM_CELL });
 
     // Dojo props & icons
