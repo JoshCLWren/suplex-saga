@@ -1,4 +1,7 @@
 import { Thumbstick } from './thumbstick';
+import { civilianName } from '../data/roster';
+import { dressedAsFan } from '../systems/paperDoll';
+import { fightsAllowed } from '../systems/brawl';
 import { describeWinCondition, getFinishRuleLabel } from '../systems/matchRules';
 import {
   ALL_WRESTLER_LIST, STAFF,
@@ -574,6 +577,7 @@ export class UIManager {
       ? `${equippedWpn.def.name.toUpperCase()} (${equippedWpn.owned.durability})`
       : 'WPN / GRAB';
 
+    const canFight = fightsAllowed(curRoom);
     let bottomControlsHtml = '';
     if (useTouchUI) {
       // Compact, non-overlapping Virtual D-pad (bottom-left) + Context-sensitive Action Pad (bottom-right)
@@ -596,9 +600,13 @@ export class UIManager {
                   ? `<button id="btn-ow-talk" class="touch-act-btn act-gold span-2">TALK: ${this.talkTarget.name.toUpperCase()}</button>`
                   : ''
               }
-              <button id="btn-ow-punch" class="touch-act-btn">PUNCH</button>
+              ${
+                canFight
+                  ? `<button id="btn-ow-punch" class="touch-act-btn">PUNCH</button>
               <button id="btn-ow-kick" class="touch-act-btn act-cyan">KICK</button>
-              <button id="btn-ow-weapon" class="touch-act-btn act-gold span-2">${wpnShortLabel}</button>
+              <button id="btn-ow-weapon" class="touch-act-btn act-gold span-2">${wpnShortLabel}</button>`
+                  : ''
+              }
             </div>
           `;
 
@@ -627,9 +635,13 @@ export class UIManager {
                     ? `<button id="btn-ow-talk" class="btn-retro gold hud-btn-sm">TALK TO ${this.talkTarget.name.toUpperCase()} [Z]</button>`
                     : ''
                 }
-                <button id="btn-ow-punch" class="btn-retro hud-btn-sm">PUNCH [J]</button>
+                ${
+                  canFight
+                    ? `<button id="btn-ow-punch" class="btn-retro hud-btn-sm">PUNCH [J]</button>
                 <button id="btn-ow-kick" class="btn-retro hud-btn-sm" style="border-color:var(--cyan)">KICK [K]</button>
-                <button id="btn-ow-weapon" class="btn-retro hud-btn-sm" style="border-color:var(--gold)">${wpnShortLabel} [L]</button>
+                <button id="btn-ow-weapon" class="btn-retro hud-btn-sm" style="border-color:var(--gold)">${wpnShortLabel} [L]</button>`
+                    : ''
+                }
                 ${
                   activeInfighting
                     ? `<button id="btn-ow-intervene" class="btn-retro primary hud-btn-sm">⚠ INTERVENE!</button>`
@@ -1731,7 +1743,16 @@ export class UIManager {
         note = `${po.criteriaText} You have ${po.matchesLeft} matches. ${po.failureConsequence}`;
         buttons = `<button id="btn-enc-accept-promise" class="btn-retro gold">You have my word<small>He joins your stable</small></button>${fightInstead}${bye('No thanks')}`;
       }
-      return talkHtml({ who: tpl, about: `${tpl.archetype} • ${affil}`, says, note, buttons });
+      // A heckler is a man off the street, not the wrestler whose face he borrows: his own name and clothes
+      const fan = alt.kind === 'fan_challenge';
+      return talkHtml({
+        who: fan ? { ...tpl, appearance: dressedAsFan(tpl.appearance) } : tpl,
+        name: fan ? civilianName(tpl.id) : undefined,
+        about: fan ? 'Loudmouth fan' : `${tpl.archetype} • ${affil}`,
+        says,
+        note,
+        buttons,
+      });
     }
 
     if (this.activeModal === 'double_cross' && gameState.data.pendingDoubleCrossId) {

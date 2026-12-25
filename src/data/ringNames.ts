@@ -9,6 +9,8 @@ const MOODS =
   /^(bulky|burly|cruel|crazy|deadly|evil|fearless|grim|grizzled|gruesome|haunting|infamous|ironclad|mad|mammoth|massive|menacing|rowdy|royal|savage|snarling|stormy|ugly|vengeful|violent|warlike|wicked|wrathful)$/i;
 const TERRORS =
   /^(blight|cannon|casket|devil|ghost|giant|hawk|hornet|hyena|knight|monster|outlaw|ruin|scorn|siege|spear|thorn|tomb|trench|turret|tusk|venom)$/i;
+/** Names the owner will not have. Each is swapped out on its own, so nobody else is renamed. */
+const BANNED = new Set(['The Devil']);
 const NAME_TRIES = 2000;
 const LONGEST_NAME = 18;
 
@@ -42,11 +44,22 @@ function gimmick(f: Faker): string {
 export function makeRingNames(count: number, seed: number): string[] {
   const f = new Faker({ locale: [en, base], seed });
   const names = new Set<string>();
-  while (names.size < count) {
-    const name = gimmick(f);
-    if (name.length <= LONGEST_NAME) names.add(name);
+  const draw = (until: number) => {
+    while (names.size < until) {
+      const name = gimmick(f);
+      if (name.length <= LONGEST_NAME) names.add(name);
+    }
+  };
+  draw(count);
+  const list = [...names];
+  for (const [i, name] of list.entries()) {
+    if (!BANNED.has(name)) continue;
+    do {
+      draw(names.size + 1);
+      list[i] = [...names][names.size - 1];
+    } while (BANNED.has(list[i]));
   }
-  return [...names];
+  return list;
 }
 
 export function randomRingName(): string {

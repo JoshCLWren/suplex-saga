@@ -5,8 +5,9 @@ import { banter } from '../data/banter';
 import { CELL_PEN, CELL_STAND_Y, isSolid, JAIL_CELLS, ROOM_FLOORS } from '../data/rooms';
 import { ALL_WRESTLER_LIST, civilianName, GROUND_WEAPONS, WEAPON_CATALOG, WRESTLER_TEMPLATES } from '../data/roster';
 import { sound } from '../systems/audio';
-import { BRAWL, npcBlowDamage, recordBlow } from '../systems/brawl';
-import { ensureWrestlerTexture, ROOM_PEOPLE, ROOM_SPRITE_UNIT } from '../systems/characterRenderer';
+import { BRAWL, fightsAllowed, npcBlowDamage, recordBlow } from '../systems/brawl';
+import { ensureWrestlerTexture, ROOM_PEOPLE, roomPeople, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
+import { MapWeapon, SWING_SECONDS, swingFrame } from './heldOnMap';
 import { gameState } from '../systems/gameState';
 import { weaponLook, weaponScale } from '../systems/weaponArt';
 import { dressedAsFan, POSE, walkFrame } from '../systems/paperDoll';
@@ -80,7 +81,6 @@ interface GroundWeaponEntity {
 const WORLD_W = 960;
 const WORLD_H = 640;
 const SIGN_MARGIN = 6;
-const MAP_MAN_HEIGHT = 112 * ROOM_PEOPLE;
 /** How close you must be to read a man's name, unless you are pointing at him. */
 const NAME_TAG_RANGE = 115;
 
@@ -93,7 +93,11 @@ export class DojoScene extends Phaser.Scene {
   private signs: Array<{ text: Phaser.GameObjects.Text; words: string; x: number }> = [];
   private player!: Phaser.GameObjects.Sprite;
   private playerShadow!: Phaser.GameObjects.Image;
-  private playerBaseScale = 0.86 * ROOM_SPRITE_UNIT;
+  private playerBaseScale = 0.86 * WRESTLER_SPRITE_UNIT * ROOM_PEOPLE;
+  private playerWeapon?: MapWeapon;
+  /** The weapon he is swinging, kept in his hand even if that swing breaks it. */
+  private playerSwing: string | null = null;
+  private npcWeapons = new Map<RovingWrestlerEntity, { art: MapWeapon; swinging: string | null }>();
   private playerHp = 135;
   private playerMaxHp = 135;
   private playerDownFor = 0;
@@ -163,6 +167,9 @@ export class DojoScene extends Phaser.Scene {
     this.rovingWrestlers = [];
     this.groundWeapons = [];
     this.activeInfighting = null;
+    this.playerWeapon = undefined;
+    this.playerSwing = null;
+    this.npcWeapons.clear();
     this.infightingTimer = 8;
     this.hoveredWrestlerId = null;
     this.beltSprite = null;
@@ -218,6 +225,8 @@ export class DojoScene extends Phaser.Scene {
       .setDepth(startY);
     this.refreshPlayerSprite();
     this.playerShadow.setY(solesY(this.player, startY));
+    this.events.off('postupdate', this.syncWeapons, this);
+    this.events.on('postupdate', this.syncWeapons, this);
     this.playerName = this.add
       .text(startX, startY + 4, leadTpl.name.toUpperCase(), {
         fontFamily: 'ChakraPetch, sans-serif',
@@ -272,7 +281,7 @@ export class DojoScene extends Phaser.Scene {
 
       for (const r of this.rovingWrestlers) {
         if (r.knockedOut) continue;
-        const dist = Phaser.Math.Distance.Between(worldPt.x, worldPt.y, r.sprite.x, r.sprite.y - 44 * ROOM_PEOPLE);
+        const dist = Phaser.Math.Distance.Between(worldPt.x, worldPt.y, r.sprite.x, r.sprite.y - 44 * this.people);
         if (dist <= 48) {
           // Clicking an ally involved in infighting opens mediation!
           if (r.isAlly) {
@@ -428,6 +437,11 @@ export class DojoScene extends Phaser.Scene {
 
     this.rebuildDojoScouts();
     this.spawnGroundWeapons();
+    if (this.player) {
+      this.refreshPlayerSprite();
+      this.playerShadow.setDisplaySize(60 * this.people, 18 * this.people).setY(solesY(this.player, this.player.y));
+    }
+    this.syncWeapons();
   }
 
   private buildDojoRoom(): void {
@@ -699,7 +713,7 @@ export class DojoScene extends Phaser.Scene {
     this.player.setTexture(tpl.spriteKey, 0);
     this.player.clearTint();
     this.playerBaseScale =
-      Phaser.Math.Clamp(0.84 * (tpl.heightScale ?? 1.0), 0.72, 1.05) * ROOM_SPRITE_UNIT;
+      Phaser.Math.Clamp(0.84 * (tpl.heightScale ?? 1.0), 0.72, 1.05) * WRESTLER_SPRITE_UNIT * this.people;
     this.player.setScale(this.playerBaseScale);
     this.player.setFlipX(false);
     const wasFull = this.playerHp >= this.playerMaxHp;
@@ -768,6 +782,7 @@ export class DojoScene extends Phaser.Scene {
       ],
     };
 
+    if (!fightsAllowed(this.currentRoom)) return;
     const spots = spotsByRoom[this.currentRoom] ?? spotsByRoom.streets;
     spots.forEach((pt, idx) => {
       const def = GROUND_WEAPONS[(idx + Math.floor(Math.random() * GROUND_WEAPONS.length)) % GROUND_WEAPONS.length];
@@ -775,7 +790,7 @@ export class DojoScene extends Phaser.Scene {
       const glow = this.add.ellipse(0, 2, 62, 20, 0xffd447, 0.25).setStrokeStyle(1.5, 0xffd447, 0.85);
       const art = this.add
         .image(0, -4, 'weapons', weaponLook(def.name).cell)
-        .setScale(weaponScale(def.name, MAP_MAN_HEIGHT))
+        .setScale(weaponScale(def.name, 112 * this.people))
         .setAngle(-12);
       container.add([glow, art]);
 
@@ -871,7 +886,7 @@ export class DojoScene extends Phaser.Scene {
     }
     const name = WRESTLER_TEMPLATES[by.wrestlerId]?.name ?? 'He';
     this.say(by.sprite, banter('standover'), BRAWL.floorSeconds * 1000);
-    if (lost > 0) this.showOverworldFloat(this.player.x, this.player.y - 40 * ROOM_PEOPLE, `-$${lost}`, '#ff4757');
+    if (lost > 0) this.showOverworldFloat(this.player.x, this.player.y - 40 * this.people, `-$${lost}`, '#ff4757');
     this.game.events.emit('dojo-news', `${name} knocked you out${lost > 0 ? ` and took $${lost}` : ''}!`);
     this.game.events.emit('dojo-hud-refresh');
   }
@@ -880,6 +895,7 @@ export class DojoScene extends Phaser.Scene {
    * Direct Overworld Combat: Punch (J), Kick (K), or Wield/Swing Weapon (L)!
    */
   performOverworldAttack(mode: 'punch' | 'kick' | 'weapon'): void {
+    if (!fightsAllowed(this.currentRoom)) return;
     if (this.modalOpen || gameState.screen !== 'playing' || !this.player || this.playerDownFor > 0) return;
     if (this.playerAttackCooldown > 0) return;
 
@@ -892,7 +908,7 @@ export class DojoScene extends Phaser.Scene {
         this.pickupGroundWeaponEntity(nearGw);
         return;
       }
-      this.showOverworldFloat(this.player.x, this.player.y - 95 * ROOM_PEOPLE, 'NO WEAPON! PICK ONE UP OR BUY!', '#ff8a47');
+      this.showOverworldFloat(this.player.x, this.player.y - 95 * this.people, 'NO WEAPON! PICK ONE UP OR BUY!', '#ff8a47');
       return;
     }
 
@@ -900,11 +916,12 @@ export class DojoScene extends Phaser.Scene {
     if (mode === 'weapon' && !equipped) return;
 
     this.playerAttackCooldown = mode === 'kick' ? 0.42 : mode === 'weapon' ? 0.5 : 0.3;
-    this.playerAttackAnimTimer = 0.22;
-    this.player.setFrame(mode === 'weapon' ? POSE.OVERHEAD : mode === 'kick' ? POSE.KICK : POSE.STRIKE);
+    this.playerSwing = equipped?.def.name ?? null;
+    this.playerAttackAnimTimer = equipped ? SWING_SECONDS : 0.22;
+    this.player.setFrame(equipped ? POSE.WIND_UP : mode === 'kick' ? POSE.KICK : POSE.STRIKE);
 
     const dir = this.player.flipX ? -1 : 1;
-    const reach = mode === 'weapon' ? 105 : mode === 'kick' ? 92 : 78;
+    const reach = (mode === 'weapon' ? 105 : mode === 'kick' ? 92 : 78) * this.fit;
     const lead = gameState.getLeadWrestler();
 
     // Find closest non-jailed, non-KO'd target in range (preferring enemies over allies, but two-way street!)
@@ -926,7 +943,7 @@ export class DojoScene extends Phaser.Scene {
       sound.playSfx('sfx_menu_move');
       this.showOverworldFloat(
         this.player.x + dir * 24,
-        this.player.y - 72 * ROOM_PEOPLE,
+        this.player.y - 72 * this.people,
         mode === 'weapon' ? `${equipped!.def.name.toUpperCase()} SWING!` : mode === 'kick' ? 'KICK!' : 'PUNCH!',
         '#cbd5e1'
       );
@@ -1028,7 +1045,7 @@ export class DojoScene extends Phaser.Scene {
     if (realAttackerId && realAttackerId !== target.wrestlerId) {
       const blow = recordBlow(gameState.data, realAttackerId, target.wrestlerId, this.currentRoom);
       if (wasCalm && target.hp > 0) this.say(target.sprite, banter(blow.sameStable ? 'stablemate' : 'fightback'));
-      if (blow.sameStable) this.showOverworldFloat(target.sprite.x, target.sprite.y - 70 * ROOM_PEOPLE, 'LOYALTY DOWN', '#ff8a47');
+      if (blow.sameStable) this.showOverworldFloat(target.sprite.x, target.sprite.y - 70 * this.people, 'LOYALTY DOWN', '#ff8a47');
     }
 
     // Stablemates defend attacked teammates too!
@@ -1045,11 +1062,11 @@ export class DojoScene extends Phaser.Scene {
     this.cameras.main.shake(dmg >= 35 ? 160 : 90, dmg >= 35 ? 0.01 : 0.005);
 
     const knockDir = target.sprite.x >= attackerX ? 1 : -1;
-    const nextX = Phaser.Math.Clamp(target.sprite.x + knockDir * (braced ? 0 : dmg >= 35 ? 30 : 16), 62, WORLD_W - 62);
+    const nextX = Phaser.Math.Clamp(target.sprite.x + knockDir * (braced ? 0 : dmg >= 35 ? 30 : 16) * this.fit, 62, WORLD_W - 62);
     target.sprite.setPosition(nextX, target.sprite.y);
     if (target.swingFor <= 0) target.sprite.setFrame(POSE.HURT);
     target.shadow.setPosition(nextX, solesY(target.sprite, target.sprite.y));
-    target.label.setPosition(nextX, target.sprite.y - 124 * ROOM_PEOPLE);
+    target.label.setPosition(nextX, target.sprite.y - 124 * this.people);
     target.sprite.setTint(0xff8a8a);
     this.time.delayedCall(110, () => {
       if (target.sprite.active) {
@@ -1058,7 +1075,7 @@ export class DojoScene extends Phaser.Scene {
     });
 
     this.celebrateEffect(target.sprite.x, target.sprite.y);
-    this.showOverworldFloat(target.sprite.x, target.sprite.y - 95 * ROOM_PEOPLE, `-${dmg} ${label}`, color);
+    this.showOverworldFloat(target.sprite.x, target.sprite.y - 95 * this.people, `-${dmg} ${label}`, color);
     this.updateEntityHpBar(target);
 
     if (target.hp <= 0) {
@@ -1116,11 +1133,11 @@ export class DojoScene extends Phaser.Scene {
 
   private updateEntityHpBar(r: RovingWrestlerEntity): void {
     const show = !r.isJailed && !r.knockedOut && (r.hp < r.maxHp || Boolean(r.hostileTo));
-    r.hpBarBg.setVisible(show).setPosition(r.sprite.x, r.sprite.y - 90 * ROOM_PEOPLE).setDepth(904);
+    r.hpBarBg.setVisible(show).setPosition(r.sprite.x, r.sprite.y - 90 * this.people).setDepth(904);
     const pct = Math.max(0, Math.min(1, r.hp / Math.max(1, r.maxHp)));
     r.hpBarFill
       .setVisible(show)
-      .setPosition(r.sprite.x - 20, r.sprite.y - 90 * ROOM_PEOPLE)
+      .setPosition(r.sprite.x - 20, r.sprite.y - 90 * this.people)
       .setDisplaySize(Math.max(1, Math.round(40 * pct)), 5)
       .setFillStyle(r.isAlly ? 0x2ed573 : pct < 0.35 ? 0xff4757 : 0xffd447)
       .setDepth(905);
@@ -1283,9 +1300,9 @@ export class DojoScene extends Phaser.Scene {
 
       const pos = entry.fixedPos ?? spawnSpots[idx % spawnSpots.length];
       const baseScale =
-        Phaser.Math.Clamp(0.82 * (tpl.heightScale ?? 1.0), 0.7, 1.02) * ROOM_SPRITE_UNIT;
+        Phaser.Math.Clamp(0.82 * (tpl.heightScale ?? 1.0), 0.7, 1.02) * WRESTLER_SPRITE_UNIT * this.people;
 
-      const shadow = addShadow(this, pos.x, pos.y).setDisplaySize(56 * ROOM_PEOPLE, 17 * ROOM_PEOPLE).setDepth(pos.y - 1);
+      const shadow = addShadow(this, pos.x, pos.y).setDisplaySize(56 * this.people, 17 * this.people).setDepth(pos.y - 1);
       const sprite = this.add
         .sprite(pos.x, pos.y, spriteKey, 0)
         .setOrigin(0.5, 1)
@@ -1337,7 +1354,7 @@ export class DojoScene extends Phaser.Scene {
       }
 
       const label = this.add
-        .text(pos.x, pos.y - 124 * ROOM_PEOPLE, labelText, {
+        .text(pos.x, pos.y - 124 * this.people, labelText, {
           fontFamily: 'ChakraPetch, sans-serif',
           fontSize: '16px',
           fontStyle: 'bold',
@@ -1350,8 +1367,8 @@ export class DojoScene extends Phaser.Scene {
         .setDepth(905)
         .setVisible(Boolean(entry.isJailed || entry.isAlly));
 
-      const hpBarBg = this.add.rectangle(pos.x, pos.y - 90 * ROOM_PEOPLE, 42, 7, 0x090b16, 0.85).setVisible(false).setDepth(904);
-      const hpBarFill = this.add.rectangle(pos.x - 20, pos.y - 90 * ROOM_PEOPLE, 40, 5, 0xffd447, 1).setOrigin(0, 0.5).setVisible(false).setDepth(905);
+      const hpBarBg = this.add.rectangle(pos.x, pos.y - 90 * this.people, 42, 7, 0x090b16, 0.85).setVisible(false).setDepth(904);
+      const hpBarFill = this.add.rectangle(pos.x - 20, pos.y - 90 * this.people, 40, 5, 0xffd447, 1).setOrigin(0, 0.5).setVisible(false).setDepth(905);
 
       const savedAlly = entry.isAlly ? gameState.getWrestler(entry.wrestlerId) : undefined;
       const maxHp = savedAlly ? savedAlly.maxHp : Math.round(tpl.baseStats.maxHp * 0.72);
@@ -1537,6 +1554,56 @@ export class DojoScene extends Phaser.Scene {
   }
 
   /** The room always fills the screen, and the camera follows him to whatever is out of view. */
+  /** How big people are drawn in this room. */
+  private get people(): number {
+    return roomPeople(this.currentRoom);
+  }
+
+  /** What distances between men are multiplied by here: smaller men stand closer to hit each other. */
+  private get fit(): number {
+    return this.people / ROOM_PEOPLE;
+  }
+
+  /** What walking speed is multiplied by here, so smaller men do not race across the room. */
+  private get pace(): number {
+    return Math.sqrt(this.fit);
+  }
+
+  private startNpcSwing(r: RovingWrestlerEntity, name: string | null): void {
+    this.npcWeapon(r).swinging = name;
+  }
+
+  private npcWeapon(r: RovingWrestlerEntity): { art: MapWeapon; swinging: string | null } {
+    let held = this.npcWeapons.get(r);
+    if (!held) {
+      held = { art: new MapWeapon(this), swinging: null };
+      this.npcWeapons.set(r, held);
+    }
+    return held;
+  }
+
+  /** Puts every carried weapon in its owner's hand, and plays any swing that is under way. */
+  private syncWeapons(): void {
+    if (!this.player?.active) return;
+    if (this.playerAttackAnimTimer <= 0) this.playerSwing = null;
+    else if (this.playerSwing) this.player.setFrame(swingFrame(this.playerAttackAnimTimer));
+    this.playerWeapon ??= new MapWeapon(this);
+    this.playerWeapon.update(this.player, this.playerSwing ?? gameState.getEquippedWeapon()?.def.name ?? null);
+
+    for (const [r, held] of this.npcWeapons) {
+      if (this.rovingWrestlers.includes(r)) continue;
+      held.art.destroy();
+      this.npcWeapons.delete(r);
+    }
+    for (const r of this.rovingWrestlers) {
+      const held = this.npcWeapon(r);
+      if (r.swingFor <= 0 || r.knockedOut) held.swinging = null;
+      else if (held.swinging) r.sprite.setFrame(swingFrame(r.swingFor));
+      const carried = r.heldWeaponId ? (WEAPON_CATALOG[r.heldWeaponId]?.name ?? null) : null;
+      held.art.update(r.sprite, r.isJailed ? null : (held.swinging ?? carried));
+    }
+  }
+
   private updateCameraLayout(): void {
     const cam = this.cameras.main;
     if (!cam) return;
@@ -1606,7 +1673,7 @@ export class DojoScene extends Phaser.Scene {
   }
 
   private maybeTriggerTwoWayBrawl(): void {
-    if (this.activeInfighting) return;
+    if (this.activeInfighting || !fightsAllowed(this.currentRoom)) return;
     const allies = this.rovingWrestlers.filter((r) => r.isAlly && !r.knockedOut && !r.hostileTo);
     const npcs = this.rovingWrestlers.filter((r) => !r.isAlly && !r.isJailed && !r.knockedOut && !r.hostileTo);
 
@@ -1724,7 +1791,7 @@ export class DojoScene extends Phaser.Scene {
     // Update roving wrestlers (Allies follow & help fight; Hostiles chase & attack; Neutrals roam!)
     const champAggro = gameState.data.champion && gameState.data.protectionMatches <= 0;
     const speedMult = champAggro ? 1.15 : 1.0;
-    const collideDist = gameState.data.protectionMatches > 0 ? 34 : champAggro ? 44 : 38;
+    const collideDist = (gameState.data.protectionMatches > 0 ? 34 : champAggro ? 44 : 38) * this.fit;
 
     for (let idx = 0; idx < this.rovingWrestlers.length; idx++) {
       const r = this.rovingWrestlers[idx];
@@ -1735,7 +1802,7 @@ export class DojoScene extends Phaser.Scene {
           r.hostileTo = null;
           r.hp = Math.round(r.maxHp * 0.6);
           r.sprite.setAlpha(1).setFrame(0);
-          this.showOverworldFloat(r.sprite.x, r.sprite.y - 98 * ROOM_PEOPLE, 'BACK ON HIS FEET', '#cbd5e1');
+          this.showOverworldFloat(r.sprite.x, r.sprite.y - 98 * this.people, 'BACK ON HIS FEET', '#cbd5e1');
         }
         continue;
       }
@@ -1767,7 +1834,7 @@ export class DojoScene extends Phaser.Scene {
           r.heldWeaponId = nearGw.weaponId;
           gameState.setWrestlerEquippedWeapon(r.wrestlerId, nearGw.weaponId);
           const def = WEAPON_CATALOG[nearGw.weaponId];
-          this.showOverworldFloat(r.sprite.x, r.sprite.y - 98 * ROOM_PEOPLE, `GRABBED ${def?.name.toUpperCase() ?? 'WEAPON'}!`, '#ffd447');
+          this.showOverworldFloat(r.sprite.x, r.sprite.y - 98 * this.people, `GRABBED ${def?.name.toUpperCase() ?? 'WEAPON'}!`, '#ffd447');
           nearGw.container.destroy();
           nearGw.label.destroy();
           this.groundWeapons = this.groundWeapons.filter((item) => item.id !== nearGw.id);
@@ -1807,8 +1874,8 @@ export class DojoScene extends Phaser.Scene {
         } else {
           // Follow player in loose formation!
           const angleOffset = (idx * 2.1) + 2.2;
-          desiredX = Phaser.Math.Clamp(this.player.x + Math.cos(angleOffset) * 74, 64, WORLD_W - 64);
-          desiredY = Phaser.Math.Clamp(this.player.y + Math.sin(angleOffset) * 44, 240, WORLD_H - 48);
+          desiredX = Phaser.Math.Clamp(this.player.x + Math.cos(angleOffset) * 74 * this.fit, 64, WORLD_W - 64);
+          desiredY = Phaser.Math.Clamp(this.player.y + Math.sin(angleOffset) * 44 * this.fit, 240, WORLD_H - 48);
           moveSpeed = 175;
         }
       }
@@ -1816,14 +1883,16 @@ export class DojoScene extends Phaser.Scene {
       // Real-time melee exchange if in combat range
       if (combatTargetIsPlayer) {
         const dPlayer = Phaser.Math.Distance.Between(r.sprite.x, r.sprite.y, this.player.x, this.player.y);
-        if (dPlayer <= 66 && r.attackCooldown <= 0) {
+        if (dPlayer <= 66 * this.fit && r.attackCooldown <= 0) {
           r.attackCooldown = 1.15;
           const wpn = r.heldWeaponId ? WEAPON_CATALOG[r.heldWeaponId] : null;
-          r.swingFor = BRAWL.swingSeconds;
-          r.sprite.setFrame(wpn ? POSE.OVERHEAD : POSE.STRIKE).setFlipX(this.player.x < r.sprite.x);
+          r.swingFor = wpn ? SWING_SECONDS : BRAWL.swingSeconds;
+          this.startNpcSwing(r, wpn?.name ?? null);
+          r.sprite.setFrame(wpn ? POSE.WIND_UP : POSE.STRIKE).setFlipX(this.player.x < r.sprite.x);
           const dmg = npcBlowDamage(gameState.getWrestler(r.wrestlerId)?.strike ?? 20, wpn?.brutality);
           if (this.playerAttackAnimTimer <= 0) {
             this.playerAttackAnimTimer = BRAWL.swingSeconds;
+            this.playerSwing = null;
             this.player.setFrame(POSE.HURT);
           }
           if (wpn) {
@@ -1833,7 +1902,7 @@ export class DojoScene extends Phaser.Scene {
           this.playerHp = Math.max(0, this.playerHp - dmg);
           sound.playSfx('sfx_hit');
           this.cameras.main.shake(100, 0.007);
-          this.showOverworldFloat(this.player.x, this.player.y - 95 * ROOM_PEOPLE, `-${dmg}${wpn ? ` ${wpn.name.toUpperCase()}!` : '!'}`, '#ff4757');
+          this.showOverworldFloat(this.player.x, this.player.y - 95 * this.people, `-${dmg}${wpn ? ` ${wpn.name.toUpperCase()}!` : '!'}`, '#ff4757');
           this.game.events.emit('dojo-hud-refresh');
 
           // Allies jump in to protect the player!
@@ -1857,8 +1926,10 @@ export class DojoScene extends Phaser.Scene {
         const dFoe = Phaser.Math.Distance.Between(r.sprite.x, r.sprite.y, combatTargetEntity.sprite.x, combatTargetEntity.sprite.y);
         if (dFoe <= 64 && r.attackCooldown <= 0) {
           r.attackCooldown = 1.05;
-          r.swingFor = BRAWL.swingSeconds;
-          r.sprite.setFrame(POSE.STRIKE).setFlipX(combatTargetEntity.sprite.x < r.sprite.x);
+          const swung = r.heldWeaponId ? (WEAPON_CATALOG[r.heldWeaponId]?.name ?? null) : null;
+          r.swingFor = swung ? SWING_SECONDS : BRAWL.swingSeconds;
+          this.startNpcSwing(r, swung);
+          r.sprite.setFrame(swung ? POSE.WIND_UP : POSE.STRIKE).setFlipX(combatTargetEntity.sprite.x < r.sprite.x);
           const wpn = r.heldWeaponId ? WEAPON_CATALOG[r.heldWeaponId] : null;
           const dmg = wpn ? 22 + wpn.brutality * 3 : r.isAlly ? 16 : 12;
           if (wpn) {
@@ -1886,15 +1957,15 @@ export class DojoScene extends Phaser.Scene {
         r.sprite.setFrame(0);
       } else if (r.swingFor > 0) {
         // Hold the punch long enough to see it
-      } else if (dist > (r.isAlly && !r.hostileTo ? 22 : r.hostileTo ? 54 : 10)) {
+      } else if (dist > (r.isAlly && !r.hostileTo ? 22 * this.fit : r.hostileTo ? 54 * this.fit : 10)) {
         const nx = dx / dist;
         const ny = dy / dist;
         const minY = this.currentRoom === 'streets' ? 240 : 260;
-        const nextX = Phaser.Math.Clamp(r.sprite.x + nx * moveSpeed * dt, 62, WORLD_W - 62);
-        const nextY = Phaser.Math.Clamp(r.sprite.y + ny * moveSpeed * dt, minY, WORLD_H - 48);
+        const nextX = Phaser.Math.Clamp(r.sprite.x + nx * moveSpeed * this.pace * dt, 62, WORLD_W - 62);
+        const nextY = Phaser.Math.Clamp(r.sprite.y + ny * moveSpeed * this.pace * dt, minY, WORLD_H - 48);
         r.sprite.setPosition(nextX, nextY);
         r.shadow.setPosition(nextX, solesY(r.sprite, nextY));
-        r.label.setPosition(nextX, nextY - 124 * ROOM_PEOPLE);
+        r.label.setPosition(nextX, nextY - 124 * this.people);
         r.sprite.setDepth(nextY);
         r.shadow.setDepth(nextY - 1);
 
@@ -1978,7 +2049,7 @@ export class DojoScene extends Phaser.Scene {
       }
     }
 
-    const speed = 265;
+    const speed = 265 * this.pace;
     if (vx !== 0 || vy !== 0) {
       // A gentle push on the stick walks slowly; diagonals are no faster than straight lines
       const len = Math.max(1, Math.hypot(vx, vy));
