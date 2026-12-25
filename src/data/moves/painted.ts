@@ -10,7 +10,18 @@ const man = (p: PoseName, x: number, y = 0) => at(p, x, y, 1);
 const foe = (p: PoseName, x: number, y = 0) => at(p, x, y, -1);
 
 // ger_d3 is raised 0.23 of a body inside its frame, so his hanging head stays in it: add that to y.
+/** Moves painted for all four bodies; the rest only exist for two average-build men. */
+export const PAINTED_FOR_ALL: ReadonlySet<string> = new Set(['ddt_spike']);
+
 export const PAINTED_KEYS: Record<string, MoveKey[]> = {
+  ddt_spike: [
+    { t: 0, a: man('walk', -0.8), d: man('stand', 0), e: 'steady', front: 'a' },
+    { t: 260, a: man('ddt_a1', -0.2), d: man('ddt_d1', 0.22), e: 'steady', front: 'a' },
+    { t: 620, a: man('ddt_a2', -0.16), d: man('ddt_d2', 0.0), e: 'slowdown', front: 'a' },
+    { t: 820, a: man('ddt_a3', -0.2), d: man('ddt_d3', -0.12), e: 'speedup', fx: 'whoosh', front: 'a' },
+    { t: 960, a: man('ddt_a4', -0.1), d: man('ddt_d4', -0.24), e: 'snap', fx: 'slam', front: 'd' },
+    { t: 1700, a: man('ddt_a4', -0.1), d: man('ddt_d4', -0.24), e: 'steady', front: 'd' },
+  ],
   // placed where the guides drew them, so his hands stay on the other man (docs/guides)
   snap_suplex: [
     { t: 0, a: man('walk', -0.8), d: man('stand', 0), e: 'steady', front: 'a' },

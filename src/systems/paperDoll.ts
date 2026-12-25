@@ -96,6 +96,8 @@ export const POSE = {
   BREATH: 69,
   /** Face down, slapping the mat: hand high, halfway, flat on the mat, lifting. */
   TAP: 73,
+  /** The DDT: four stages for the man doing it, then four for the man taking it. */
+  DDT: 77,
 } as const;
 
 export const WALK_STEPS = 4;
@@ -109,7 +111,7 @@ export const isStanding = (frame: number): boolean => frame === POSE.IDLE || (fr
 export const walkFrame = (step: number): number => POSE.CYCLE + (Math.floor(step) % WALK_STEPS);
 export const runFrame = (step: number): number => POSE.RUN + (Math.floor(step) % WALK_STEPS);
 
-const PAINTED_MOVES = [['ger_', POSE.GERMAN], ['sup_', POSE.SUPLEX], ['walk_', POSE.CYCLE], ['run_', POSE.RUN]] as const;
+const PAINTED_MOVES = [['ger_', POSE.GERMAN], ['sup_', POSE.SUPLEX], ['walk_', POSE.CYCLE], ['run_', POSE.RUN], ['ddt_', POSE.DDT]] as const;
 /** The sheet frame that shows a named pose. */
 export function frameOfPose(pose: (typeof POSE_NAMES)[number]): number {
   const painted = PAINTED_MOVES.find(([prefix]) => pose.startsWith(prefix));
@@ -182,19 +184,23 @@ const WALK_NECKS: Record<Build, readonly Neck[]> = {
   lean: [[395, 229, 0], [395, 200, 0], [395, 229, 0], [395, 226, 0],
     [395, 218, 0], [395, 215, 0], [395, 224, 0], [395, 215, 0],
     [395, 230, 0], [360, 208, 0], [350, 205, 0], [375, 235, 0],
-    [587, 538, 35], [590, 538, 35], [585, 543, 35], [587, 538, 35]],
+    [587, 538, 35], [590, 538, 35], [585, 543, 35], [587, 538, 35],
+    [416, 256, 10], [288, 232, -30], [188, 300, -45], [96, 610, -100], [452, 382, 70], [486, 288, 45], [580, 312, 50], [422, 676, 140]],
   average: [[392, 225, 0], [392, 196, 0], [392, 225, 0], [392, 215, 0],
     [392, 237, 0], [392, 209, 0], [392, 242, 0], [392, 233, 0],
     [392, 220, 0], [369, 214, 0], [360, 211, 0], [381, 223, 0],
-    [595, 533, 35], [593, 535, 35], [590, 540, 35], [592, 535, 35]],
+    [595, 533, 35], [593, 535, 35], [590, 540, 35], [592, 535, 35],
+    [416, 256, 10], [288, 232, -30], [188, 300, -45], [96, 610, -100], [452, 382, 70], [486, 288, 45], [580, 312, 50], [422, 676, 140]],
   heavyweight: [[390, 225, 0], [390, 211, 0], [390, 225, 0], [390, 214, 0],
     [390, 220, 0], [390, 219, 0], [390, 227, 0], [390, 219, 0],
     [390, 220, 0], [371, 214, 0], [367, 208, 0], [397, 235, 0],
-    [570, 538, 35], [568, 536, 35], [565, 551, 35], [570, 545, 35]],
+    [570, 538, 35], [568, 536, 35], [565, 551, 35], [570, 545, 35],
+    [416, 256, 10], [288, 232, -30], [188, 300, -45], [96, 610, -100], [452, 382, 70], [486, 288, 45], [580, 312, 50], [422, 676, 140]],
   giant: [[375, 169, 0], [375, 158, 0], [375, 169, 0], [375, 164, 0],
     [375, 197, 0], [375, 167, 0], [375, 205, 0], [375, 194, 0],
     [375, 155, 0], [371, 157, 0], [372, 149, 0], [386, 174, 0],
-    [585, 528, 35], [590, 533, 35], [585, 548, 35], [587, 533, 35]],
+    [585, 528, 35], [590, 533, 35], [585, 548, 35], [587, 533, 35],
+    [420, 210, 10], [282, 186, -30], [160, 264, -45], [56, 596, -100], [478, 352, 70], [492, 242, 45], [604, 272, 50], [428, 688, 140]],
 };
 for (const build of Object.keys(WALK_NECKS) as Build[]) {
   WALK_NECKS[build].forEach((neck, i) => {
@@ -229,7 +235,7 @@ const HEAD_PX = 192;
 
 export const DOLL_FRAME_W = 256;
 export const DOLL_FRAME_H = 224;
-export const DOLL_FRAME_COUNT = 77;
+export const DOLL_FRAME_COUNT = 85;
 /** Feet to crown of a standing wrestler inside a frame. */
 export const DOLL_STANDING_PX = 184;
 const FRAME_FEET_Y = 220;

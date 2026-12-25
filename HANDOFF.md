@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated December 24, 2026, at version 0.55.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 24, 2026, at version 0.56.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 
@@ -185,6 +185,6 @@ All are in issue #8: 61 to 63 (Smelling Salts in tag matches, street referee, do
 | Tapping out | `parts/tap_*` | Wired in, 0.54.0 |
 | Managers | `parts/managers_walk_*`, `managers_ring_*` | Wired in, 0.55.0 |
 | Supermarket | `arena_grocery`, `parts/food*` | New brawl setting; throw food off the shelves |
-| DDT | `parts/ddt_*` (all four builds) | Cut and replace the keyframed DDT |
+| DDT | `parts/ddt_*` (all four builds) | Wired in, 0.56.0 |
 | Contests | `parts/contest_*` | Arm wrestling and taking a punch against loud fans |
 | Breathing | `parts/idle_fan_cop`, `idle_banker_grocer`, `idle_referee` | Cut and play |
