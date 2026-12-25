@@ -19,6 +19,8 @@ interface Post {
     baseY: number;
     /** A brass cage he stands behind: only its bright pixels in this box go in front, not the wall seen through it. */
     bars?: readonly [x: number, y: number, width: number, height: number];
+    /** He stands beside it rather than behind it, so his shadow shows. */
+    openFeet?: boolean;
   };
 }
 
@@ -26,8 +28,10 @@ const POSTS: Partial<Record<OverworldRoomId, Post[]>> = {
   jail: [
     {
       man: STAFF.officer,
-      x: 84,
-      y: 520,
+      x: 44,
+      y: 505,
+      stands: true,
+      // the desk, so that men walking behind it are hidden by it
       furniture: {
         baseY: 567,
         outline: [
@@ -35,6 +39,7 @@ const POSTS: Partial<Record<OverworldRoomId, Post[]>> = {
           [270, 775], [268, 840], [252, 908], [238, 908], [238, 893], [148, 893], [145, 908], [134, 908],
           [132, 810], [125, 802],
         ],
+        openFeet: true,
       },
     },
     { man: STAFF.captain, x: 880, y: 500, faceLeft: true, stands: true },
@@ -135,8 +140,8 @@ export function addRoomStaff(
       .setOrigin(0.5)
       .setDepth(905);
     const made: Phaser.GameObjects.GameObject[] = [sprite, name];
-    if (!post.furniture) made.push(addShadow(scene, post.x, solesY(sprite, post.y)).setDisplaySize(56 * ROOM_PEOPLE, 17 * ROOM_PEOPLE).setDepth(post.y - 1));
-    else {
+    if (!post.furniture || post.furniture.openFeet) made.push(addShadow(scene, post.x, solesY(sprite, post.y)).setDisplaySize(56 * ROOM_PEOPLE, 17 * ROOM_PEOPLE).setDepth(post.y - 1));
+    if (post.furniture) {
       made.push(
         scene.add
           .image(0, 0, cutOut(scene, room, post.furniture))

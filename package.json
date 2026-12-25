@@ -1,6 +1,6 @@
 {
   "name": "suplex-saga",
-  "version": "0.45.0",
+  "version": "0.46.0",
   "private": true,
   "license": "UNLICENSED",
   "description": "16-bit pro-wrestling JRPG built with Phaser",
@@ -10,7 +10,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "node scripts/build.mjs --serve",
+    "dev": "nodemon --watch src --watch scripts --watch assets --watch index.html --ext ts,js,mjs,json,html,css,png,webp --exec \"node scripts/build.mjs --serve\"",
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit",
     "editor": "node scripts/editor.mjs",
@@ -23,6 +23,7 @@
   "devDependencies": {
     "@types/node": "^22.20.8",
     "esbuild": "0.28.2",
+    "nodemon": "^3.1.14",
     "phaser": "4.2.1",
     "playwright-core": "^1.66.1",
     "typescript": "7.1.2",

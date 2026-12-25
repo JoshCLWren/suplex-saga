@@ -30,6 +30,11 @@ const BLOW = {
   friendsTakeItPersonally: 3,
 } as const;
 
+/** Nobody throws hands in the jail: the police are right there. Booked matches there still happen. */
+export function fightsAllowed(room: string): boolean {
+  return room !== 'jail';
+}
+
 export function npcBlowDamage(strike: number, brutality = 0): number {
   return Math.round(BRAWL.npcBaseDamage + strike * BRAWL.npcStrikeShare + brutality * BRAWL.weaponBrutalityDamage);
 }

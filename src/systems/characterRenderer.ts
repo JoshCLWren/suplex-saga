@@ -359,6 +359,10 @@ export const WRESTLER_SPRITE_UNIT = 118 / DOLL_STANDING_PX / sheetScale();
 /** People in the walk-around rooms are drawn this much larger, to match the painted furniture and doors. */
 export const ROOM_PEOPLE = 1.45;
 export const ROOM_SPRITE_UNIT = WRESTLER_SPRITE_UNIT * ROOM_PEOPLE;
+/** The street shows whole buildings, so a man out there has to be much smaller to fit through their doors. */
+export function roomPeople(room: string): number {
+  return room === 'streets' ? ROOM_PEOPLE * 0.45 : ROOM_PEOPLE;
+}
 
 /** Phaser.Textures.FilterMode.LINEAR; the rule tests import this file, so Phaser stays type-only. */
 const LINEAR_FILTER = 0;
