@@ -299,3 +299,6 @@ the DDT, the protein shake in the hand, and standing on the apron with both feet
 **Smaller rulings.** Every wrestler has a top rope splash. Running the ropes reaches the ropes. Men are sized
 to the doors. A carried weapon shows in the hand. No chair at the jail desk. Nobody is named "The Devil".
 
+
+**Idle animation.** Every character breathes and shifts while standing: wrestlers, managers, the referee,
+officers and townspeople. Painted frames, not code.

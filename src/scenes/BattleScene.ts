@@ -3,6 +3,7 @@ import { weaponLook, weaponScale } from '../systems/weaponArt';
 import Phaser from 'phaser';
 import { makeBalloon } from '../ui/balloon';
 import {
+  callTheFinish,
   alternateTurns,
   climbChance,
   type Condition,
@@ -163,6 +164,8 @@ export interface BattleUISnapshot {
     tierLabel: string;
     move: TeamMoveDef;
   } | null;
+  /** Up while a match with no referee is being called. */
+  finishCall?: { title: string; why: string };
   result?: {
     victory: boolean;
     isDQ?: boolean;
@@ -277,6 +280,7 @@ export class BattleScene extends Phaser.Scene {
   private fallWonBy: Side | null = null;
   private wonByDisqualification = false;
   private finishText = '';
+  private finishCall?: { title: string; why: string };
   private gauntletEliminations = 0;
   private groceryPropsLeft = 3;
   private bankTurnsLeft = 6;
@@ -337,6 +341,7 @@ export class BattleScene extends Phaser.Scene {
     this.fallWonBy = null;
     this.wonByDisqualification = false;
     this.finishText = '';
+    this.finishCall = undefined;
     this.gauntletEliminations = 0;
     this.pinSavedIds.clear();
     this.lastFall = null;
@@ -2417,6 +2422,14 @@ export class BattleScene extends Phaser.Scene {
       this.showFloatingText(x, fall.loser.homeY - fall.loser.visibleHeight * 0.7, 'HE TAPS!', '#ffd447');
     }
     sound.playSfx('sfx_bell');
+    if (isBrawl(this.match) && (fall?.kind === 'ko' || fall?.kind === 'quit') && fall.winner) {
+      this.finishCall = callTheFinish(fall.kind, fall.winner.name, fall.loser.name);
+      this.cameras.main.shake(350, 0.012);
+      this.cameras.main.flash(250, 255, 236, 150);
+      sound.playSfx('sfx_crowd_pop', { volume: 1 });
+      this.emitSnapshot();
+      await this.wait(1800);
+    }
     await this.wait(750);
     if (!hero?.sprite) {
       this.stage.focus(null);
@@ -3258,6 +3271,7 @@ export class BattleScene extends Phaser.Scene {
     const snap: BattleUISnapshot = {
       match: this.match,
       phase: this.phase,
+      finishCall: this.finishCall,
       exchange: this.exchange,
       activeUnitUid: this.activeUnitUid,
       players: this.players,

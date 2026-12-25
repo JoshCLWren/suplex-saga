@@ -2922,6 +2922,11 @@ export class UIManager {
     this.root.innerHTML = `
       ${topHtml}
       ${introHtml}
+      ${
+        snap.phase === 'ending' && snap.finishCall
+          ? `<div class="jrpg-box win-card finish-call" role="status"><div class="finish-title">${snap.finishCall.title}</div><div style="font-size:18px;color:#fff;line-height:1.35">${snap.finishCall.why}</div></div>`
+          : ''
+      }
       <div class="battle-bottom">
         <div class="jrpg-box cmd-panel">${cmdHtml}</div>
       </div>
