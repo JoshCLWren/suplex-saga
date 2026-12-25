@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated December 24, 2026, at version 0.53.1. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 24, 2026, at version 0.53.2. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 
@@ -176,3 +176,15 @@ All are in issue #8: 61 to 63 (Smelling Salts in tag matches, street referee, do
 `pnpm check` covers rules only. For anything on screen, run `pnpm build` and the scripts in
 [tools/playtest](./tools/playtest/README.md) at all three sizes, and look at the pictures. In tests, never fix
 `Math.random` to a constant: Phaser names textures with it.
+
+## Art painted December 25, not yet wired in
+
+| Art | Files | Still to do |
+| --- | --- | --- |
+| Separate ropes | `ring_*_bare`, `parts/ropes_*` | Draw ropes as their own layer; bend and bounce them |
+| Tapping out | `parts/tap_*` | Cut into the body sheets, play on a tap |
+| Managers | `parts/managers_walk_*`, `managers_ring_*` | Walk with the player; cheer, heckle, distract, brass knuckles |
+| Supermarket | `arena_grocery`, `parts/food*` | New brawl setting; throw food off the shelves |
+| DDT | `parts/ddt_*` (all four builds) | Cut and replace the keyframed DDT |
+| Contests | `parts/contest_*` | Arm wrestling and taking a punch against loud fans |
+| Breathing | `parts/idle_fan_cop`, `idle_banker_grocer`, `idle_referee` | Cut and play |
