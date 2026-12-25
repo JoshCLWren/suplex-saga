@@ -217,6 +217,21 @@ def cycle_cells(who: str, sheet_name: str, row: int) -> list[np.ndarray]:
     return [np.roll(c, home - neck_x(c), 1) for c in steps]
 
 
+def idle_cells(who: str, sheet_name: str, row: int) -> list[np.ndarray]:
+    """His four breaths. All slid by the same amount, so his feet stay planted and only he moves."""
+    sheet = load(sheet_name)
+
+    def neck(c: np.ndarray) -> tuple[int, int]:
+        ys, xs = np.nonzero(nd.binary_opening(~is_bg(c)))
+        return int(np.median(xs[ys < ys.min() + 14])), int(ys.min())
+
+    steps = [cell(sheet, row * 4 + k) for k in range(CYCLE_STEPS)]
+    shift = neck(cell(load(f'body_{who}'), 1))[0] - neck(steps[0])[0]
+    steps = [np.roll(c, shift, 1) for c in steps]
+    print(who, 'idle necks', [neck(c) for c in steps])
+    return steps
+
+
 def fix_cycle(region: np.ndarray, c: np.ndarray) -> np.ndarray:
     """What the colour rules misread on walking and running men."""
     # a wrist band is solid: thin red is the outline of an arm, not tape
@@ -251,6 +266,7 @@ def body(build: str) -> None:
     n = ('lean', 'average', 'heavyweight', 'giant').index(build)
     pair = 'lean_average' if n < 2 else 'heavy_giant'
     cycles = [c for gait in ('walk', 'run') for c in cycle_cells(build, f'{gait}_{pair}', n % 2)]
+    cycles += idle_cells(build, f'idle_{pair}', n % 2)
     first_step = CELLS + (16 + SUPLEX_CELLS if suplex else 0)
     cells = first_step + len(cycles)
     rows = -(-cells // 8)
