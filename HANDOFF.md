@@ -1,8 +1,14 @@
 # Handoff
 
-Last updated December 24, 2026, at version 0.42.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 24, 2026, at version 0.43.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
+
+## Puppet posing (new)
+
+64 painted body parts for the average build, and a posing page. See `docs/puppet-parts.md`. Waiting on the owner to try it: whether the look is good enough decides whether to order the other builds and draw moves from it.
+
+`walk_fan_cop.png` and `walk_banker_grocer.png` are painted but not yet wired in; the staff run sheets were ordered after them.
 
 ## Start here: waiting on the owner
 

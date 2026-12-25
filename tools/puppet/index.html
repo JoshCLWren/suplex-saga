@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suplex Saga Puppet</title>
+<style>
+:root{color-scheme:dark;--bg:#0f1730;--line:#39415f;--ink:#eef1fa;--on:#ffd447}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif;padding:8px}
+main{max-width:1100px;margin:0 auto}
+@media(min-width:900px){main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}}
+canvas#stage{width:100%;touch-action:none;border:1px solid var(--line);border-radius:8px;display:block}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+button{background:#1b2036;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit;min-height:42px}
+button[aria-pressed=true]{border-color:var(--on);color:var(--on)}
+button.thumb{display:flex;flex-direction:column;align-items:center;padding:4px;width:76px;font-size:12px}
+button.thumb canvas{width:64px;height:64px}
+input{background:#1b2036;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}
+h2{font-size:15px;margin:10px 0 0}
+</style>
+<main>
+<div>
+<canvas id="stage" width="900" height="960" aria-label="Drag the dots to pose him"></canvas>
+<div class="row" id="men"></div>
+<div class="row" id="views"></div>
+</div>
+<div>
+<p id="hint">Drag a hand or foot and the arm or leg follows. Drag an elbow, knee or any other dot to turn that part. The middle dot moves him.</p>
+<div id="part" hidden><h2 id="part-name"></h2><div class="row" id="variants"></div><div class="row" id="tools"></div></div>
+<h2>Poses</h2>
+<div class="row"><input id="pose-name" placeholder="Name this pose"><button id="save">Save</button><button id="reset">Start over</button></div>
+<div class="row" id="saved"></div>
+<div id="said" role="status"></div>
+</div>
+</main>
+<script src="puppet.js"></script>
