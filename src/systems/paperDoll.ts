@@ -88,12 +88,10 @@ export const POSE = {
   GERMAN_BODY: 41,
   GERMAN_ARM: 45,
   /** The vertical suplex, laid out like the German: A1-A4, D1-D4, A1-A4 without the near arm, those arms. */
-  VERTICAL: 49,
-  VERTICAL_BODY: 57,
-  VERTICAL_ARM: 61,
+  SUPLEX: 49,
   /** Four steps of the walk, then four of the run. Only the four wrestler builds have them painted. */
-  CYCLE: 65,
-  RUN: 69,
+  CYCLE: 61,
+  RUN: 65,
 } as const;
 
 export const WALK_STEPS = 4;
@@ -101,7 +99,7 @@ export const WALK_STEPS = 4;
 export const walkFrame = (step: number): number => POSE.CYCLE + (Math.floor(step) % WALK_STEPS);
 export const runFrame = (step: number): number => POSE.RUN + (Math.floor(step) % WALK_STEPS);
 
-const PAINTED_MOVES = [['ger_', POSE.GERMAN], ['ver_', POSE.VERTICAL], ['walk_', POSE.CYCLE], ['run_', POSE.RUN]] as const;
+const PAINTED_MOVES = [['ger_', POSE.GERMAN], ['sup_', POSE.SUPLEX], ['walk_', POSE.CYCLE], ['run_', POSE.RUN]] as const;
 /** The sheet frame that shows a named pose. */
 export function frameOfPose(pose: (typeof POSE_NAMES)[number]): number {
   const painted = PAINTED_MOVES.find(([prefix]) => pose.startsWith(prefix));
@@ -111,9 +109,9 @@ export function frameOfPose(pose: (typeof POSE_NAMES)[number]): number {
 const POSE_TO_CELL = [0, 1, 12, 2, 4, 13, 14, 7, 3, 8, 9, 10, 11, 5, 6, 15, 16, 17, 18, 19, 20, 21, 22, 23,
   24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40,
   41, 42, 43, 44, 45, 46, 47, 48,
-  49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64];
+  49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60];
 /** The walk and run are cut after everything else on a body sheet, which is further along for the average build. */
-const WALK_CELL: Record<Build, number> = { lean: 33, average: 65, heavyweight: 33, giant: 33 };
+const WALK_CELL: Record<Build, number> = { lean: 33, average: 61, heavyweight: 33, giant: 33 };
 
 type Neck = readonly [x: number, y: number, angle: number];
 /** Neck stump and head tilt (degrees, clockwise) for each body cell. */
@@ -160,14 +158,14 @@ const NECKS: Record<Build, readonly Neck[]> = {
     [398, 150, 0],
   ],
 };
-// Vertical suplex: A1-A4, D1-D4, then A1-A4 again. The gap before them is the German's lone arms.
-const VERTICAL_NECKS: readonly Neck[] = [
-  [454, 286, 15], [328, 204, 0], [398, 204, 0], [120, 578, -90],
-  [416, 274, 50], [626, 546, 110], [384, 664, 180], [112, 602, -90],
+// Vertical suplex: the attacker's six stages, then the other man's.
+const SUPLEX_NECKS: readonly Neck[] = [
+  [408, 278, 15], [362, 300, 15], [362, 218, 0], [380, 212, 0], [250, 395, -50], [225, 655, -90],
+  [450, 390, 70], [425, 350, 70], [536, 483, 120], [371, 588, 180], [199, 340, -95], [230, 643, -90],
 ];
 const averageNecks = NECKS.average as Neck[];
-[...VERTICAL_NECKS, ...VERTICAL_NECKS.slice(0, 4)].forEach((neck, i) => {
-  averageNecks[POSE.VERTICAL + i] = neck;
+SUPLEX_NECKS.forEach((neck, i) => {
+  averageNecks[POSE.SUPLEX + i] = neck;
 });
 /** Neck stumps of the four walking steps, then the four running ones. */
 const WALK_NECKS: Record<Build, readonly Neck[]> = {
@@ -189,13 +187,13 @@ const FLOOR_Y: Record<Build, number> = { lean: 720, average: 720, heavyweight: 7
 /** Giants are painted taller; frames are normalised and the scenes apply each wrestler's height. */
 const BUILD_SCALE: Record<Build, number> = { lean: 1, average: 1, heavyweight: 1, giant: 0.88 };
 /** Poses with an arm held in front of the face: the body goes over the head. Everywhere else the head is on top. */
-const ARM_OVER_HEAD = new Set([27]);
+const ARM_OVER_HEAD = new Set([27, 51]);
 /** Poses painted from behind: we see the back of the head, with the hair falling over the back. */
 const FROM_BEHIND = new Set([16]);
 /** The last sheet painted giants at everybody else's size, so those cells are not shrunk. */
 const GIANT_AS_AVERAGE_FROM = 24;
 /** Nudges (painted px) that keep long or inverted poses inside their frame. */
-const CELL_SHIFT: Partial<Record<number, readonly [number, number]>> = { 6: [64, 0], 10: [0, -84], 39: [0, -140], 55: [0, -100] };
+const CELL_SHIFT: Partial<Record<number, readonly [number, number]>> = { 6: [64, 0], 10: [0, -84], 39: [0, -140], 50: [0, -31], 51: [0, -14], 52: [0, -11], 53: [0, -43], 55: [0, -24], 58: [0, -40] };
 const HEAD_SCALE = 0.31;
 const HEAD_NECK_X = 420;
 const HEAD_NECK_Y = 525;
@@ -205,7 +203,7 @@ const HEAD_PX = 192;
 
 export const DOLL_FRAME_W = 256;
 export const DOLL_FRAME_H = 224;
-export const DOLL_FRAME_COUNT = 73;
+export const DOLL_FRAME_COUNT = 69;
 /** Feet to crown of a standing wrestler inside a frame. */
 export const DOLL_STANDING_PX = 184;
 const FRAME_FEET_Y = 220;
@@ -512,7 +510,9 @@ export function drawDollSheet(
 ): void {
   const poses = Array.from({ length: DOLL_FRAME_COUNT }, (_, pose) => {
     const [fx, fy] = dollFrameOrigin(pose);
-    return { pose, x: fx + DOLL_FRAME_W / 2, y: fy + FRAME_FEET_Y, clip: [fx, fy, DOLL_FRAME_W, DOLL_FRAME_H] as const };
+    // an empty row above and below, or one man's boots show over the head of the man in the next frame
+    const clip = [fx, fy + 1, DOLL_FRAME_W, DOLL_FRAME_H - 3] as const;
+    return { pose, x: fx + DOLL_FRAME_W / 2, y: fy + FRAME_FEET_Y, clip };
   });
   drawDoll(ctx, appearance, poses, FRAME_SCALE, options);
 }

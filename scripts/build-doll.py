@@ -198,21 +198,7 @@ def layer_regions(c: np.ndarray, solid: np.ndarray, whole: np.ndarray) -> np.nda
 
 # Where the colour rules above misread the vertical suplex (lying, mirrored and inverted men they were not
 # written for): per pose, (box in painted cell pixels, regions found there, what they really are)
-VERTICAL_FIXES = {
-    0: [((440, 240, 520, 310), (TAPE,), SKIN)],
-    1: [((350, 200, 420, 265), (TAPE,), SKIN)],
-    2: [((320, 235, 380, 300), (TAPE,), SKIN)],
-    3: [((0, 0, 292, 768), (LEG, BOOTS), SKIN), ((420, 0, 560, 768), (TAPE,), BOOTS), ((400, 0, 560, 768), (SKIN,), LEG)],
-    4: [((310, 315, 395, 365), (TAPE,), SKIN), ((410, 445, 480, 520), (LEG, BOOTS), SKIN)],
-    6: [((420, 250, 500, 325), (TAPE,), BOOTS), ((200, 340, 300, 480), (LEG, BOOTS), SKIN)],
-}
-
-
-def fix_vertical(region: np.ndarray, pose: int) -> np.ndarray:
-    for (x0, y0, x1, y1), found, real in VERTICAL_FIXES.get(pose, []):
-        zone = region[y0:y1, x0:x1]
-        zone[np.isin(zone, found)] = real
-    return region
+SUPLEX_CELLS = 12
 
 
 CYCLE_STEPS = 4
@@ -261,13 +247,11 @@ def body(build: str) -> None:
     # then A1-A4 again without their near arms, and those arms alone, to lie across the other man
     german = load('german_average') if build == 'average' else None
     layers = load('german_layers') if german is not None else None
-    # the vertical suplex is laid out the same way; its opponent was painted facing left, so he is mirrored
-    # to face right like all the art, or his head would be on backwards
-    vertical = load('vertical_average') if build == 'average' else None
-    vertical_layers = load('vertical_layers') if vertical is not None else None
+    # and a vertical suplex in six stages, painted over the guides in docs/guides: the attacker, then the other man
+    suplex = [load(f'suplex_average_{n}') for n in (1, 2)] if build == 'average' else []
     # the walk and then the run come after everything else
     cycles = cycle_cells(build, 'walk') + cycle_cells(build, 'run')
-    first_step = CELLS + (32 if vertical is not None else 0)
+    first_step = CELLS + (16 + SUPLEX_CELLS if suplex else 0)
     cells = first_step + len(cycles)
     rows = -(-cells // 8)
     art, mask = Image.new('RGBA', (8 * H, rows * H)), Image.new('L', (8 * H, rows * H))
@@ -275,17 +259,20 @@ def body(build: str) -> None:
     stand = cell(load('stand'), ('lean', 'average', 'heavyweight', 'giant').index(build))
     for i in range(cells):
         k = i - CELLS  # which painted-move cell, when not negative
-        move_start = CELLS + 16 if k >= 16 else CELLS
-        k = k - 16 if k >= 16 else k
-        painted, extra = (vertical, vertical_layers) if move_start > CELLS else (german, layers)
+        s = k - 16 if suplex and 16 <= k < 16 + SUPLEX_CELLS else -1  # which suplex cell, when not negative
+        move_start = CELLS
         if i >= first_step:
             k, move_start, c = -1, CELLS, cycles[i - first_step]
-        elif k >= 8:
-            c = cell(extra, k - 8)
-        elif k >= 0:
-            c = cell(painted, k)
-            if painted is vertical and k >= 4:
+        elif s >= 0:
+            who, stage = divmod(s, 6)
+            c = cell(suplex[stage // 4], who * 4 + stage % 4)
+            if who:  # painted facing left; all art faces right, or his head would be on backwards
                 c = c[:, ::-1]
+            k = -1
+        elif k >= 8:
+            c = cell(layers, k - 8)
+        elif k >= 0:
+            c = cell(german, k)
         else:
             c = stand if i == STAND else cell(sheets[i // 8], i % 8)
         solid = nd.binary_opening(~is_bg(c))
@@ -294,13 +281,11 @@ def body(build: str) -> None:
             # same man in the same place as A1-A4, so their labels carry over; guessing again dyes skin
             region, hip = layer_regions(c, solid, regions[move_start + k % 4]), hips[move_start + k % 4]
         else:
-            upright = (0, 1, 2, 4) if move_start > CELLS else (0, 1, 4)
-            kind = 0 if i >= first_step else i if i < STAND else 0 if i == STAND or k in upright else 5
+            upright = s in (0, 1, 2, 3, 6, 7) if s >= 0 else i == STAND or k in (0, 1, 4)
+            kind = 0 if i >= first_step else i if i < STAND else 0 if upright else 5
             region, hip = body_regions(c, solid, kind, build)
             region = reach_edges(claim_rims(c, solid, region), solid)
-            if move_start > CELLS:
-                region = fix_vertical(region, k)
-            if i >= first_step:
+            if i >= first_step or s >= 0:
                 region = fix_cycle(region, c)
             if i == ARMS_UP:  # the lit armpit passes for yellow tape
                 zone = region[250:315, 285:350]

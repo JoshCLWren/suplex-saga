@@ -1,5 +1,13 @@
 # Vertical suplex art
 
+## Vertical suplex, six stages (December 25, 2026): this works
+
+`uv run scripts/build-guide.py` draws stick-figure guides with fixed limb lengths, both men of a move in one shared
+space (`docs/guides/`). Attach `vertical_suplex_1.png` and `_2.png` to the order in Pillowfort (the + button) and send
+`docs/guides/vertical_suplex_order.txt`. Gemini paints over them closely enough that the guide's own positions place
+the two men: `painted.ts` has `snap_suplex`, held pose by pose (`e: 'snap'`). Average build only; other builds play
+the move as before. Use the same method for the next move. The order below is the older one it replaces.
+
 Owner's direction (December 24, 2026): paint the base moves properly, family by family, with a few spare parts later
 for ad hoc poses. Suplexes first. This order replaces the full puppet in `puppet-parts.md`. Beats: lock, lift, hang,
 crash. The vertical suplex is the base for snap, cyclone, fisherman and superplex. Average build first.

@@ -1,0 +1,50 @@
+{
+ "lock up/attacker": [
+  361,
+  720
+ ],
+ "lock up/opponent": [
+  296,
+  720
+ ],
+ "load/attacker": [
+  340,
+  720
+ ],
+ "load/opponent": [
+  335,
+  720
+ ],
+ "halfway/attacker": [
+  409,
+  720
+ ],
+ "halfway/opponent": [
+  353,
+  995
+ ],
+ "straight up/attacker": [
+  367,
+  720
+ ],
+ "straight up/opponent": [
+  377,
+  1024
+ ],
+ "falling/attacker": [
+  426,
+  720
+ ],
+ "falling/opponent": [
+  615,
+  697
+ ],
+ "impact/attacker": [
+  425,
+  720
+ ],
+ "impact/opponent": [
+  637,
+  720
+ ]
+}

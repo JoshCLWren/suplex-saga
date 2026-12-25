@@ -1,6 +1,7 @@
 /** Draws moves as filmstrips, using the same data and art the match does. See film.mjs. */
 import { MOVES, moveLength, sampleMove, type RingAnchors } from '../../src/data/moves';
 import { WRESTLER_TEMPLATES } from '../../src/data/roster';
+import { PAINTED_KEYS } from '../../src/data/moves/painted';
 import { DOLL_ASSETS, registerDollImage } from '../../src/systems/paperDoll';
 import { drawHeldWeapon } from '../../src/systems/weaponArt';
 import { drawFrame, makePuppet } from '../move-editor/puppets';
@@ -19,8 +20,10 @@ async function film(ids: string[]): Promise<void> {
   const a = makePuppet({ ...men[0].appearance, primaryColor: '#d62828' });
   const d = makePuppet({ ...men[1].appearance, primaryColor: '#1d4ed8' });
   for (const id of ids) {
-    const move = MOVES.get(id);
-    if (!move) throw new Error(`No move ${id}`);
+    const found = MOVES.get(id);
+    if (!found) throw new Error(`No move ${id}`);
+    // these men are average build, so they see the painted version where there is one
+    const move = { ...found, keys: PAINTED_KEYS[id] ?? found.keys };
     // every key, and the middle of every gap long enough to show travel
     const times = [...new Set(move.keys.flatMap((k, i) => {
       const next = move.keys[i + 1];
