@@ -385,6 +385,32 @@ def managers() -> None:
         c = cell(sheets[i // 8], i % 8)
         art.paste(shrink(c, nd.binary_opening(~is_bg(c))), (i % 4 * H, i // 4 * H))
     art.save(OUT / 'managers.webp', quality=92, method=6)
+    other_colours(art).save(OUT / 'managers_alt.webp', quality=92, method=6)
+
+
+def other_colours(art: Image.Image) -> Image.Image:
+    """The same four men dressed differently, so a rival with your manager is not his twin.
+
+    Only clothes change: skin is painted at hues 8-28, and none of these ranges touches it.
+    """
+    hsv = np.array(art.convert('RGB').convert('HSV'), float)
+    hue, sat, val = hsv[..., 0] * 360 / 255, hsv[..., 1] / 255, hsv[..., 2] / 255
+    cold = (hue > 180) | (sat < 0.12)
+    # per man: which pixels are his clothes, then their new hue and least saturation
+    swaps = (
+        (cold & (sat < 0.3) & (val > 0.12) & (val < 0.62), 350, 0.55),  # grey suit to burgundy
+        ((hue > 190) & (hue < 265) & (sat > 0.2), 2, 0.6),  # navy tracksuit to red
+        ((hue >= 29) & (hue < 62) & (sat > 0.2), 212, 0.45),  # tan snakeskin to blue
+        ((hue > 240) & (hue < 335) & (sat > 0.2), 172, 0.5),  # purple sequins to teal
+    )
+    for col, (clothes, new_hue, least) in enumerate(swaps):
+        where = np.zeros(hue.shape, bool)
+        where[:, col * H : (col + 1) * H] = clothes[:, col * H : (col + 1) * H]
+        hsv[..., 0][where] = new_hue * 255 / 360
+        hsv[..., 1][where] = np.maximum(hsv[..., 1][where], least * 255)
+    out = Image.fromarray(hsv.astype(np.uint8), 'HSV').convert('RGB').convert('RGBA')
+    out.putalpha(art.getchannel('A'))
+    return out
 
 
 def items() -> None:

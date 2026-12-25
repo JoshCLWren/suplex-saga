@@ -503,6 +503,9 @@ export interface ManagerDef {
   accentColor: string;
   bonusText: string;
   drawbackText: string;
+  /** What he says to sell himself, and what he says once he works for you. */
+  pitch: string;
+  hiredLine: string;
 }
 
 export type GoalRewardKind = 'stable_size' | 'salary_mult' | 'stat_boost';

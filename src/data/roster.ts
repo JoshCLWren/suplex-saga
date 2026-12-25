@@ -94,6 +94,8 @@ export const MANAGERS: ManagerDef[] = [
     accentColor: '#ffd447',
     bonusText: '+35% Match Cash Payouts & +12% wider Cheat Skill Window.',
     drawbackText: 'Takes 35% cut of Training Pay AND -6 Popularity every match (fans hate sellouts!).',
+    pitch: 'Every bell is a business opportunity, kid. Let me handle the money.',
+    hiredLine: 'Smile for the cameras. We are getting paid.',
   },
   {
     id: 'coach_kowal',
@@ -103,6 +105,8 @@ export const MANAGERS: ManagerDef[] = [
     accentColor: '#74b9ff',
     bonusText: '+2 extra STRIKE / GRAPPLE on every Heavy Bag & Squat Rack workout!',
     drawbackText: 'Overtrains your crew: -20% Max Stamina in matches & +20% mid-match injury risk!',
+    pitch: "You're soft. Give me a month and you won't be.",
+    hiredLine: 'Again! Nobody rests on my watch.',
   },
   {
     id: 'viper_vance',
@@ -112,6 +116,8 @@ export const MANAGERS: ManagerDef[] = [
     accentColor: '#ff4757',
     bonusText: '+25% wider Cheat Skill Window & +35% Cheat Move damage!',
     drawbackText: '2x Ref DQ risk on sloppy cheats AND +25% rival ambush rate!',
+    pitch: "The referee can't count what he can't see.",
+    hiredLine: "Keep him looking at you. I'll keep him looking at me.",
   },
   {
     id: 'glamour_gus',
@@ -121,6 +127,8 @@ export const MANAGERS: ManagerDef[] = [
     accentColor: '#da77f2',
     bonusText: '+50% Popularity gain per win & +15 starting Crowd Hype!',
     drawbackText: 'Demands a hefty 40% agent cut of ALL match prize money!',
+    pitch: 'Baby, talent is nothing until somebody sells it.',
+    hiredLine: 'Feel that crowd? I did that. We did that.',
   },
 ];
 
