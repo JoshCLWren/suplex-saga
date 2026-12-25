@@ -32,6 +32,7 @@ import {
   throwOutChance,
   TURNS_BEFORE_TAG,
 } from '../systems/matchRules';
+import { canLeaveTheRing, countLimit, nextCount } from '../systems/ringside';
 import {
   CLIMB_POST_STAMINA,
   landChance,
@@ -226,6 +227,10 @@ const ARENA_RING_BOUNDS: Record<
 
 // Layout works in the original 118px-tall wrestler; WRESTLER_SPRITE_UNIT converts to painted frames
 const OPAQUE_WRESTLER_PX = 118;
+/** On the ringside paintings: where the floor is, and where a man still in the ring stands behind the ropes. */
+const RINGSIDE_BOUNDS = { matLeft: 0.17, matRight: 0.83, matTop: 0.77, matBottom: 0.92, mat: 0.478 } as const;
+const THROW_OUT_STAMINA = 22;
+const GET_IN_STAMINA = 8;
 const PORTRAIT_RING_ZOOM = 1.45;
 
 // The painted rings start this far down their pictures; everything above is rafters and lights
@@ -280,6 +285,9 @@ export class BattleScene extends Phaser.Scene {
   private fallWonBy: Side | null = null;
   private wonByDisqualification = false;
   private finishText = '';
+  /** Men who are out on the floor, and how far the referee has counted. */
+  private outside = new Set<string>();
+  private ringCount = 0;
   private finishCall?: { title: string; why: string };
   private gauntletEliminations = 0;
   private groceryPropsLeft = 3;
@@ -302,7 +310,7 @@ export class BattleScene extends Phaser.Scene {
   /** Outside the ring there is no referee. Whoever is in charge of the place stands by instead. */
   private watcher?: Phaser.GameObjects.Sprite;
   private hpAtTurnStart = new Map<string, number>();
-  private lastFall: { winner?: CombatUnit; loser: CombatUnit; kind: 'pin' | 'tap' | 'dq' | 'escape' | 'throw' | 'ko' | 'quit' } | null = null;
+  private lastFall: { winner?: CombatUnit; loser: CombatUnit; kind: 'pin' | 'tap' | 'dq' | 'escape' | 'throw' | 'ko' | 'quit' | 'countout' } | null = null;
 
   constructor() {
     super({ key: 'BattleScene' });
@@ -342,6 +350,8 @@ export class BattleScene extends Phaser.Scene {
     this.wonByDisqualification = false;
     this.finishText = '';
     this.finishCall = undefined;
+    this.outside.clear();
+    this.ringCount = 0;
     this.gauntletEliminations = 0;
     this.pinSavedIds.clear();
     this.lastFall = null;
@@ -701,7 +711,16 @@ export class BattleScene extends Phaser.Scene {
       .setPosition(w / 2, h / 2)
       .setScale(Math.max(w / 2048, h / 1024) * 1.05);
 
-    const bounds = ARENA_RING_BOUNDS[this.match.bgKey] ?? ARENA_RING_BOUNDS.arena_indie;
+    const floorView = this.outside.size > 0;
+    const inside = ARENA_RING_BOUNDS[this.match.bgKey] ?? ARENA_RING_BOUNDS.arena_indie;
+    const bounds = floorView ? { ...inside, ...RINGSIDE_BOUNDS } : inside;
+    if (this.bgImage && !this.match.areaMatchType) {
+      const art = floorView ? this.match.bgKey.replace('arena_', 'ringside_') : this.match.bgKey;
+      if (this.bgImage.texture.key !== art) this.bgImage.setTexture(art);
+      this.ropesImage?.setVisible(!floorView);
+      this.frontRopes?.setVisible(!floorView);
+    }
+    this.stage.showReferee(!isBrawl(this.match) && !floorView);
     let bgLeft = 0;
     let bgTop = 0;
     let bgW = w;
@@ -772,7 +791,7 @@ export class BattleScene extends Phaser.Scene {
       postRight: bgLeft + bgW * (1 - bounds.postX),
       postY: bgTop + bgH * bounds.postTopY,
       // where the painted left side rope is for a man standing at this height; the right side mirrors it
-      ropeAt: this.match.areaMatchType
+      ropeAt: this.match.areaMatchType || floorView
         ? undefined
         : (y: number) => {
             const [backX, backY, frontX, frontY] = bounds.side;
@@ -823,6 +842,9 @@ export class BattleScene extends Phaser.Scene {
 
         // Clamp vertical feet inside [matTopY, matBottomY]
         yPos = Phaser.Math.Clamp(yPos, matTopY, matBottomY);
+        // seen from the floor, the man who stayed in the ring stands up on the mat behind
+        const upInTheRing = floorView && !this.outside.has(u.uid);
+        if (upInTheRing) yPos = bgTop + bgH * RINGSIDE_BOUNDS.mat;
         if (u.onApron) {
           const [ax, ay] = bounds.apron[Math.min(slot - inRing, bounds.apron.length - 1)] ?? bounds.apron[0];
           xPos = bgLeft + bgW * (isPlayer ? ax : 1 - ax);
@@ -860,7 +882,7 @@ export class BattleScene extends Phaser.Scene {
             u.sprite.setPosition(rest.x, rest.y).setAngle(0);
             u.shadow.setPosition(u.homeX, solesY(u.sprite, u.homeY));
           }
-          u.shadow.setVisible(true).setScale(unitScale * 0.55);
+          u.shadow.setVisible(!upInTheRing).setScale(unitScale * 0.55);
           u.sprite.setDepth(u.onApron ? APRON_DEPTH + activeUnits.length - slot : 25 + Math.round(u.homeY));
           u.shadow.setDepth(20 + Math.round(u.homeY));
         }
@@ -892,8 +914,10 @@ export class BattleScene extends Phaser.Scene {
         .setPosition(w * 0.9, this.ringBox.top + typical * 0.14);
       const [mx, my] = bounds.manager;
       const edge = typical * 0.24;
-      this.ringside.place('player', Math.max(edge, bgLeft + bgW * mx), bgTop + bgH * my, typical);
-      this.ringside.place('rival', Math.min(w - edge, bgLeft + bgW * (1 - mx)), bgTop + bgH * my, typical);
+      // on the ringside painting the managers stand by the barricades
+      const managerY = floorView ? matTopY : bgTop + bgH * my;
+      this.ringside.place('player', Math.max(edge, floorView ? matLeftX - edge : bgLeft + bgW * mx), managerY, typical);
+      this.ringside.place('rival', Math.min(w - edge, floorView ? matRightX + edge : bgLeft + bgW * (1 - mx)), managerY, typical);
     }
   }
 
@@ -992,6 +1016,7 @@ export class BattleScene extends Phaser.Scene {
       !this.match.isGauntlet &&
       !this.match.isDoubleCross &&
       !this.ambushTriggered &&
+      this.outside.size === 0 &&
       this.exchange >= 2 &&
       Math.random() < ambushChance
     ) {
@@ -1158,6 +1183,7 @@ export class BattleScene extends Phaser.Scene {
       const u = next.startsWith('side:') ? this.manUp(next === 'side:player' ? this.players : this.rivals) : this.getUnit(next);
       if (!u || u.ko || u.activeSlot < 0) continue;
 
+      if (this.countThemOut()) return;
       u.guarding = false;
       this.hpAtTurnStart = new Map([...this.players, ...this.rivals].map((m) => [m.uid, m.hp]));
       this.activeUnitUid = u.uid;
@@ -1255,7 +1281,7 @@ export class BattleScene extends Phaser.Scene {
 
   /** Partners wait on the apron in ring matches. Cages, streets and the Gauntlet have everyone inside. */
   private usesApron(): boolean {
-    return this.hasRopes() && !this.match.isGauntlet && !this.match.isSteelCage;
+    return !this.match.areaMatchType && !this.match.isGauntlet && !this.match.isSteelCage;
   }
 
   /**
@@ -1395,7 +1421,7 @@ export class BattleScene extends Phaser.Scene {
     winner: Side,
     loser: CombatUnit,
     finishText: string,
-    kind: 'pin' | 'tap' | 'dq' | 'throw' | 'ko' | 'quit',
+    kind: 'pin' | 'tap' | 'dq' | 'throw' | 'ko' | 'quit' | 'countout',
     by?: CombatUnit
   ): void {
     loser.hp = 0;
@@ -1584,10 +1610,25 @@ export class BattleScene extends Phaser.Scene {
     const add = (key: string, label: string, sub: string, locked?: string | null, tone: MenuEntry['tone'] = 'plain') =>
       list.push({ key, label, sub, locked: locked ?? undefined, tone });
 
+    // one man in and one out: all either can do is close the gap, or wait
+    if (this.outside.has(u.uid) !== this.outside.has(target.uid)) {
+      if (this.outside.has(u.uid)) add('get_in', 'GET BACK IN THE RING', price(GET_IN_STAMINA), this.needs(u, 0), 'hot');
+      else add('go_out', 'Go out after him', price(GET_IN_STAMINA), onTop, 'hot');
+      add('rest', 'Catch your breath', `+${REST_STAMINA} stamina, take half damage`);
+      add('taunt', 'Play to the crowd', `+${TAUNT_MOMENTUM} momentum, next hit harder`, u.injury === 'bruised_ribs' ? 'You are hurt' : null);
+      return list;
+    }
+    const onTheFloor = this.outside.has(u.uid);
+
     if (target.climbing) add('pull', 'DRAG HIM DOWN', 'Off the cage', onTop, 'hot');
     else {
       if (this.match.isGauntlet) add('throw', 'THROW HIM OUT', price(THROW_STAMINA), upTop ?? this.needs(u, THROW_STAMINA), 'hot');
-      else if (!isBrawl(this.match)) add('pin', 'PIN HIM', price(PIN_STAMINA), mustBeDown ?? this.needs(u, PIN_STAMINA), 'hot');
+      // where nobody counts them out, falls count anywhere
+      else if (!isBrawl(this.match) && (!onTheFloor || countLimit(this.match) === null)) add('pin', 'PIN HIM', price(PIN_STAMINA), mustBeDown ?? this.needs(u, PIN_STAMINA), 'hot');
+      if (onTheFloor) add('get_in', 'Get back in the ring', price(GET_IN_STAMINA), undefined, 'hot');
+      else if (this.canGoOutside()) {
+        add('out_throw', 'Throw him out of the ring', price(THROW_OUT_STAMINA), upTop ?? this.needs(u, THROW_OUT_STAMINA), 'hot');
+      }
       for (const m of this.knownMoves(u)) {
         add(`move:${m.id}`, m.name, price(m.rules.stamina, m.rules.momentum), this.whyNotMove(u, target, m), m.rules.momentum >= 25 ? 'hot' : 'plain');
       }
@@ -1614,7 +1655,7 @@ export class BattleScene extends Phaser.Scene {
         add(`weapon:${w.uid}`, `Hit him: ${def.name}`, `${price(m.rules.stamina)}${legal ? '' : ', illegal'}`, this.whyNotMove(u, target, m), legal ? 'plain' : 'dirty');
       }
       add('cheat_strike', 'Low blow', legal ? 'No rules here' : 'Illegal: the ref may see', this.whyNotMove(u, target, getMove('Low Blow')), 'dirty');
-      if (!this.match.isGauntlet) {
+      if (!this.match.isGauntlet && !onTheFloor) {
         add('cheat_pin', 'Pin with feet on the ropes', 'Illegal: the ref may see', this.hasRopes() ? mustBeDown ?? this.needs(u, PIN_STAMINA) : 'No ropes here', 'dirty');
       }
     }
@@ -1667,6 +1708,9 @@ export class BattleScene extends Phaser.Scene {
     if (kind === 'rest') return this.rest(u);
     if (kind === 'taunt') return this.taunt(u);
     if (kind === 'post') return this.climbPost(u);
+    if (kind === 'get_in') return this.getInTheRing(u);
+    if (kind === 'go_out') return this.goOutAfter(u);
+    if (kind === 'out_throw') return void this.throwOutside(u, target);
 
     this.totalOffensiveMoves += 1;
     if (kind === 'cage') return this.executeClimb(u);
@@ -1698,6 +1742,81 @@ export class BattleScene extends Phaser.Scene {
       if (best.move.kind === 'assist') u.guarding = partner.guarding = true;
       this.executeTeamMoveAnimation(u, partner, target, best.move);
     }
+  }
+
+  private canGoOutside(): boolean {
+    return canLeaveTheRing(this.match, this.players.length, this.rivals.length);
+  }
+
+  /** Changes who is out on the floor. Anybody going through the ropes starts the count again. */
+  private putOutside(u: CombatUnit, out: boolean): void {
+    if (out) this.outside.add(u.uid);
+    else this.outside.delete(u.uid);
+    this.ringCount = 0;
+    this.cameras.main.flash(220, 9, 11, 22);
+    this.layoutArena();
+    for (const m of [...this.players, ...this.rivals]) {
+      if (m.ko || m.activeSlot < 0 || !m.sprite) continue;
+      this.tweens.killTweensOf(m.sprite);
+      const rest = this.restingSpot(m);
+      m.sprite.setPosition(rest.x, rest.y).setAngle(0);
+      m.shadow?.setPosition(rest.x, solesY(m.sprite, m.homeY));
+      this.applyUnitFacing(m);
+      this.setIdleExpression(m);
+    }
+  }
+
+  private async throwOutside(attacker: CombatUnit, target: CombatUnit): Promise<void> {
+    attacker.sta -= THROW_OUT_STAMINA;
+    if (Math.random() >= throwOutChance(this.conditionOf(target))) {
+      this.logText = `${target.name} hangs onto the top rope!`;
+      this.emitSnapshot();
+      await this.wait(700);
+      return this.finishTurn(attacker);
+    }
+    sound.playSfx('sfx_crowd_pop', { volume: 0.9 });
+    this.logText = `${attacker.name.toUpperCase()} DUMPS ${target.name.toUpperCase()} OUT TO THE FLOOR!`;
+    target.stance = 'down';
+    target.stunned = 0;
+    target.lieX = 0;
+    target.lieFace = 'up';
+    target.hp = Math.max(1, target.hp - Math.round(target.maxHp * 0.06));
+    this.putOutside(target, true);
+    this.emitSnapshot();
+    await this.wait(900);
+    this.finishTurn(attacker);
+  }
+
+  private goOutAfter(u: CombatUnit): void {
+    u.sta = Math.max(0, u.sta - GET_IN_STAMINA);
+    this.logText = `${u.name} goes out after him!`;
+    this.putOutside(u, true);
+    this.emitSnapshot();
+    this.time.delayedCall(700, () => this.finishTurn(u));
+  }
+
+  private getInTheRing(u: CombatUnit): void {
+    u.sta = Math.max(0, u.sta - GET_IN_STAMINA);
+    this.logText = `${u.name} slides back into the ring!`;
+    this.putOutside(u, false);
+    this.emitSnapshot();
+    this.time.delayedCall(700, () => this.finishTurn(u));
+  }
+
+  /** The referee counts whoever is outside, once a turn. True if that settled the match. */
+  private countThemOut(): boolean {
+    const limit = countLimit(this.match);
+    if (this.outside.size === 0 || limit === null) return false;
+    const { count, out } = nextCount(this.ringCount, limit);
+    this.ringCount = count;
+    const men = [...this.players, ...this.rivals].filter((m) => this.outside.has(m.uid));
+    this.showFloatingText(this.scale.width / 2, this.lastTopHudSafeY + 60, `${count}!`, out ? '#ff6b6b' : '#ffd447');
+    if (!out) return false;
+    // both still out there is nobody's win, and a challenger who has not won has lost
+    const gone = men.find((m) => m.team === 'player') ?? men[0];
+    this.recordFall(gone.team === 'player' ? 'rival' : 'player', gone, men.length > 1 ? 'Both men were counted out' : `${gone.name} was counted out`, 'countout');
+    this.logText = `${count}! ${gone.name.toUpperCase()} IS COUNTED OUT!`;
+    return this.checkBattleEnd();
   }
 
   private partnersOf(u: CombatUnit): CombatUnit[] {
@@ -1736,7 +1855,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   hasRopes(): boolean {
-    return !this.match.areaMatchType;
+    return !this.match.areaMatchType && this.outside.size === 0;
   }
 
   isWeaponLegalInMatch(): boolean {
@@ -2338,6 +2457,17 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
     if (rival.climbing) return this.executeClimb(rival);
+    const out = this.outside.has(rival.uid);
+    const limit = countLimit(this.match);
+    if (out !== this.outside.has(foes[0].uid)) {
+      // outside, he hurries back; inside, he waits for the count, unless there is none
+      if (out) return this.getInTheRing(rival);
+      return limit === null || Math.random() < 0.3 ? this.goOutAfter(rival) : this.rest(rival);
+    }
+    if (out && limit !== null && this.ringCount >= limit - 6) return this.getInTheRing(rival);
+    if (!out && this.canGoOutside() && this.totalTurns >= 3 && rival.sta >= THROW_OUT_STAMINA && foes[0].hp < foes[0].maxHp * 0.7 && Math.random() < 0.12) {
+      return void this.throwOutside(rival, foes[0]);
+    }
     const climber = foes.find((p) => p.climbing);
     if (climber && this.pullDownClimber(rival, climber)) return;
 
@@ -2349,18 +2479,18 @@ export class BattleScene extends Phaser.Scene {
     if (beaten && rival.stance !== 'top' && Math.random() < 0.9) {
       if (inGauntlet) return void this.executeThrowOut(rival, beaten);
       if (cage && Math.random() < 0.3) return this.executeClimb(rival);
-      return void this.executePin(rival, beaten);
+      if (!out || limit === null) return void this.executePin(rival, beaten);
     }
     const weakest = [...foes].sort((a, b) => ratio(a) - ratio(b))[0];
     const target = Math.random() < Math.min(0.75, 0.2 + wins * 0.05) ? weakest : foes[Math.floor(Math.random() * foes.length)];
 
     if (rival.stance !== 'top') {
       const worn = ratio(target) <= 0.45;
-      if (!inGauntlet && !isBrawl(this.match) && target.stance === 'down' && ratio(target) <= 0.4 && this.totalTurns >= 2 && Math.random() < Math.min(0.6, 0.3 + wins * 0.03)) {
+      if (!inGauntlet && !isBrawl(this.match) && (!out || limit === null) && target.stance === 'down' && ratio(target) <= 0.4 && this.totalTurns >= 2 && Math.random() < Math.min(0.6, 0.3 + wins * 0.03)) {
         return void this.executePin(rival, target);
       }
       if (this.totalTurns >= 5 && Math.random() < rivalCheatChance(this.match, rival.styles)) {
-        if (!isBrawl(this.match) && target.stance === 'down' && worn) return void this.executePin(rival, target, { feetOnRopes: true });
+        if (!isBrawl(this.match) && !out && target.stance === 'down' && worn) return void this.executePin(rival, target, { feetOnRopes: true });
         if (!this.whyNotMove(rival, target, getMove('Low Blow'))) return void this.lowBlow(rival, target);
       }
       if (worn && inGauntlet && target.stance !== 'top' && rival.sta >= THROW_STAMINA && Math.random() < 0.18) {
@@ -3262,7 +3392,10 @@ export class BattleScene extends Phaser.Scene {
       activeUnit?.team === 'player' ? this.getBestUnlockedTeamMoveForUnit(activeUnit) : null;
 
     let areaMechanicStatus: string | undefined;
-    if (this.match.areaMatchType === 'supermarket_brawl') {
+    if (this.outside.size > 0) {
+      const limit = countLimit(this.match);
+      areaMechanicStatus = limit === null ? 'RINGSIDE' : `COUNT ${this.ringCount}/${limit}`;
+    } else if (this.match.areaMatchType === 'supermarket_brawl') {
       areaMechanicStatus = `PROPS ${this.groceryPropsLeft}/3`;
     } else if (this.match.areaMatchType === 'vault_heist') {
       areaMechanicStatus =
