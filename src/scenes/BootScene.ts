@@ -14,13 +14,15 @@ export class BootScene extends Phaser.Scene {
     for (const room of Object.keys(ROOM_FLOORS)) {
       this.load.image(`room_${room}`, `assets/backgrounds/room_${room}.webp`);
     }
-    this.load.image('arena_indie', 'assets/backgrounds/arena_indie.webp');
-    this.load.image('arena_warehouse', 'assets/backgrounds/arena_warehouse.webp');
-    this.load.image('arena_stadium', 'assets/backgrounds/arena_stadium.webp');
+    this.load.image('arena_indie', 'assets/backgrounds/ring_indie_bare.webp');
+    this.load.image('arena_warehouse', 'assets/backgrounds/ring_warehouse_bare.webp');
+    this.load.image('arena_stadium', 'assets/backgrounds/ring_stadium_bare.webp');
     this.load.image('arena_street', 'assets/backgrounds/arena_street.webp');
     for (const ring of ['indie', 'warehouse', 'stadium']) {
       this.load.image(`ringside_${ring}`, `assets/backgrounds/ringside_${ring}.webp`);
       this.load.image(`arena_${ring}_ropes`, `assets/backgrounds/arena_${ring}_ropes.webp`);
+      this.load.image(`arena_${ring}_back`, `assets/backgrounds/arena_${ring}_back.webp`);
+      this.load.image(`arena_${ring}_posts`, `assets/backgrounds/arena_${ring}_posts.webp`);
     }
     for (const ring of ['warehouse', 'stadium']) {
       this.load.image(`arena_${ring}_front`, `assets/backgrounds/arena_${ring}_front.webp`);

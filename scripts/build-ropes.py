@@ -2,17 +2,20 @@
 # requires-python = ">=3.11"
 # dependencies = ["pillow"]
 # ///
-"""Cuts the ropes and near posts out of each painted ring.
+"""Splits each ring's painted ropes into the layers men stand between.
 
-`<ring>_ropes.webp` is the side ropes and posts, which partners on the apron stand behind.
-`<ring>_front.webp` is the near ropes, which everybody in the ring stands behind.
+The ring without ropes is `ring_<name>_bare`; the ropes alone are `assets/sprites/parts/ropes_<name>.png`.
+`arena_<name>_back.webp`  the far ropes, behind everybody
+`arena_<name>_ropes.webp` the side ropes, in front of partners on the apron, behind the men in the ring
+`arena_<name>_posts.webp` the near posts, which partners on the apron stand behind
+`arena_<name>_front.webp` the near ropes, which everybody in the ring stands behind
 
 Points are fractions of the picture, for the left side. Every ring is painted symmetrically.
 """
 
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
 BACKGROUNDS = Path(__file__).resolve().parent.parent / 'assets' / 'backgrounds'
 Line = tuple[float, float, float, float]
@@ -55,39 +58,63 @@ FRONT: dict[str, list[Line]] = {
 FRONT_THICKNESS = {'arena_warehouse': 0.0112, 'arena_stadium': 0.0135}
 
 
-def cut_front(name: str) -> None:
-    art = Image.open(BACKGROUNDS / f'{name}.png').convert('RGB')
-    w, h = art.size
-    mask = Image.new('L', art.size, 0)
+PARTS = BACKGROUNDS.parent / 'sprites' / 'parts'
+
+
+def rope_art(name: str) -> Image.Image:
+    """The painted ropes with the magenta behind them cleared."""
+    art = Image.open(PARTS / f'ropes_{name.removeprefix("arena_")}.png').convert('RGB')
+    r, g, b = art.split()
+    magenta = ImageChops.multiply(
+        ImageChops.multiply(r.point(lambda v: 255 if v > 150 else 0), b.point(lambda v: 255 if v > 150 else 0)),
+        g.point(lambda v: 255 if v < 120 else 0),
+    )
+    # shave the outline too, or a pink rim shows round every rope
+    alpha = ImageChops.invert(magenta.filter(ImageFilter.MaxFilter(3)))
+    out = art.convert('RGBA')
+    out.putalpha(alpha)
+    return out
+
+
+def symmetric_mask(size: tuple[int, int], cut: dict[str, list[Line]], front: list[Line], thickness: float) -> Image.Image:
+    w, h = size
+    mask = Image.new('L', size, 0)
     draw = ImageDraw.Draw(mask)
-    half = FRONT_THICKNESS[name] / 2
-    for x0, y0, x1, y1 in FRONT[name]:
-        corners = [(x0, y0 - half), (x1, y1 - half), (x1, y1 + half), (x0, y0 + half)]
+    for x0, y0, x1, y1 in cut.get('lines', []):
+        if x1 >= 0.39:
+            continue  # that one is a near rope, which belongs to the front layer
+        draw.line((x0 * w, y0 * h, x1 * w, y1 * h), fill=255, width=round(h * 0.024))
+    for x, y, rx, ry in cut.get('pads', []):
+        draw.ellipse(((x - rx * 1.4) * w, (y - ry * 1.4) * h, (x + rx * 1.4) * w, (y + ry * 1.4) * h), fill=255)
+    for x0, y0, x1, y1 in front:
+        corners = [(x0, y0 - thickness), (x1, y1 - thickness), (x1, y1 + thickness), (x0, y0 + thickness)]
         draw.polygon([(x * w, y * h) for x, y in corners], fill=255)
-    mask = ImageChops.lighter(mask, ImageOps.mirror(mask))
-    out = Image.composite(art, Image.new('RGB', art.size), mask).convert('RGBA')
-    out.putalpha(mask)
-    out.save(BACKGROUNDS / f'{name}_front.webp', quality=92)
+    return ImageChops.lighter(mask, ImageOps.mirror(mask))
+
+
+def layer(art: Image.Image, mask: Image.Image, name: str) -> None:
+    out = art.copy()
+    out.putalpha(ImageChops.multiply(art.getchannel('A'), mask))
+    out.save(BACKGROUNDS / f'{name}.webp', quality=90, method=6)
 
 
 def main() -> None:
-    for name in FRONT:
-        cut_front(name)
     for name, cut in ROPES.items():
-        art = Image.open(BACKGROUNDS / f'{name}.png').convert('RGB')
+        art = rope_art(name)
+        front = symmetric_mask(art.size, {}, FRONT.get(name, []), FRONT_THICKNESS.get(name, 0) * 0.65)
+        side = ImageChops.subtract(symmetric_mask(art.size, cut, [], 0), front)
+        layer(art, side, f'{name}_ropes')
+        layer(art, ImageChops.invert(ImageChops.lighter(side, front)), f'{name}_back')
+        if name in FRONT:
+            layer(art, front, f'{name}_front')
+
         w, h = art.size
-        mask = Image.new('L', art.size, 0)
-        draw = ImageDraw.Draw(mask)
-        for x0, y0, x1, y1 in cut['lines']:
-            draw.line((x0 * w, y0 * h, x1 * w, y1 * h), fill=255, width=round(h * 0.013))
+        posts = Image.new('L', art.size, 0)
+        draw = ImageDraw.Draw(posts)
         for x0, y0, x1, y1 in cut['boxes']:
             draw.rectangle((x0 * w, y0 * h, x1 * w, y1 * h), fill=255)
-        for x, y, rx, ry in cut['pads']:
-            draw.ellipse(((x - rx) * w, (y - ry) * h, (x + rx) * w, (y + ry) * h), fill=255)
-        mask = ImageChops.lighter(mask, ImageOps.mirror(mask))
-        out = Image.composite(art, Image.new('RGB', art.size), mask).convert('RGBA')
-        out.putalpha(mask)
-        out.save(BACKGROUNDS / f'{name}_ropes.webp', quality=88)
+        bare = Image.open(BACKGROUNDS / f'ring_{name.removeprefix("arena_")}_bare.png').convert('RGBA')
+        layer(bare, ImageChops.lighter(posts, ImageOps.mirror(posts)), f'{name}_posts')
         print(name)
 
 

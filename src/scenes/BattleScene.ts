@@ -192,6 +192,9 @@ export interface BattleUISnapshot {
 
 // Where feet may stand on the painted canvas, and the back top rope, for each arena background PNG (2048x1024)
 const APRON_DEPTH = 8;
+/** Where each ring's side ropes run, as fractions of the painting, left side. */
+const ROPE_RUN: Record<string, readonly [number, number]> = { arena_indie: [0, 0.152], arena_warehouse: [0.135, 0.245], arena_stadium: [0.12, 0.258] };
+const ROPE_SLATS = 48;
 /** Above every man in the ring, below sparks, balloons and floating words. */
 const FRONT_ROPES_DEPTH = 1400;
 /** In front of the waiting partners, behind the side ropes. */
@@ -267,6 +270,8 @@ export class BattleScene extends Phaser.Scene {
   private brawledFor = 0;
   private ropesImage?: Phaser.GameObjects.Image;
   private frontRopes?: Phaser.GameObjects.Image;
+  private backRopes?: Phaser.GameObjects.Image;
+  private nearPosts?: Phaser.GameObjects.Image;
   private cageGraphics: Phaser.GameObjects.Graphics | null = null;
   private players: CombatUnit[] = [];
   private rivals: CombatUnit[] = [];
@@ -379,6 +384,10 @@ export class BattleScene extends Phaser.Scene {
     this.bgImage = this.add.image(0, 0, artKey).setOrigin(0.5, 0.5).setDepth(0);
     // The side ropes again, in front of the men on the apron and behind everyone in the ring
     this.ropesImage = !this.match.areaMatchType ? this.add.image(0, 0, `${this.match.bgKey}_ropes`).setDepth(APRON_DEPTH + 4) : undefined;
+    // The far ropes and the near posts are their own paintings too: the ring underneath has none
+    const layer = (name: string, depth: number) => (!this.match.areaMatchType ? this.add.image(0, 0, `${this.match.bgKey}_${name}`).setDepth(depth) : undefined);
+    this.backRopes = layer('back', 0.5);
+    this.nearPosts = layer('posts', APRON_DEPTH + 3);
     // The near ropes pass in front of everybody in the ring. The indie ring is painted from inside them.
     const front = `${this.match.bgKey}_front`;
     this.frontRopes = !this.match.areaMatchType && this.textures.exists(front) ? this.add.image(0, 0, front).setDepth(FRONT_ROPES_DEPTH) : undefined;
@@ -723,8 +732,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.bgImage && !this.match.areaMatchType) {
       const art = floorView ? this.match.bgKey.replace('arena_', 'ringside_') : this.match.bgKey;
       if (this.bgImage.texture.key !== art) this.bgImage.setTexture(art);
-      this.ropesImage?.setVisible(!floorView);
-      this.frontRopes?.setVisible(!floorView);
+      for (const part of [this.backRopes, this.nearPosts, this.ropesImage, this.frontRopes]) part?.setVisible(!floorView);
     }
     this.stage.showReferee(!isBrawl(this.match) && !floorView);
     let bgLeft = 0;
@@ -745,6 +753,8 @@ export class BattleScene extends Phaser.Scene {
       this.bgImage.setScale(s).setPosition(w / 2, centerY);
       this.ropesImage?.setScale(s).setPosition(w / 2, centerY);
       this.frontRopes?.setScale(s).setPosition(w / 2, centerY);
+      this.backRopes?.setScale(s).setPosition(w / 2, centerY);
+      this.nearPosts?.setScale(s).setPosition(w / 2, centerY);
       bgLeft = w / 2 - bgW / 2;
       bgTop = centerY - bgH / 2;
     }
@@ -1835,34 +1845,39 @@ export class BattleScene extends Phaser.Scene {
     return this.players.filter((p) => p.uid !== u.uid && !p.ko && p.stance === 'up' && !p.climbing && p.activeSlot >= 0);
   }
 
-  /** The side ropes on his side stretch out and spring back. */
+  /** The side ropes on his side bow out where he hits them and spring back. */
   private giveRopes(x: number): void {
     const ropes = this.ropesImage;
-    if (!ropes) return;
+    const run = ROPE_RUN[this.match.bgKey];
+    if (!ropes?.visible || !run) return;
     const left = x < ropes.x;
-    const half = ropes.width / 2;
-    const unit = this.stage.ring.right - this.stage.ring.left;
-    const moving = this.add.image(ropes.x, ropes.y, ropes.texture.key).setScale(ropes.scaleX, ropes.scaleY).setDepth(ropes.depth);
-    moving.setCrop(left ? 0 : half, 0, half, ropes.height);
-    ropes.setCrop(left ? half : 0, 0, half, ropes.height);
+    const { width, height } = ropes;
+    // the stretch between post and pad on his side; every ring is painted symmetrically
+    const from = (left ? run[0] : 1 - run[1]) * width;
+    const span = (run[1] - run[0]) * width;
+    const copy = (cropX: number, cropW: number) =>
+      this.add.image(ropes.x, ropes.y, ropes.texture.key).setScale(ropes.scaleX, ropes.scaleY).setDepth(ropes.depth).setCrop(cropX, 0, cropW, height);
+    const still = [copy(0, from), copy(from + span, width - from - span)];
+    const reach = (this.stage.ring.right - this.stage.ring.left) * 0.045 * (left ? -1 : 1);
+    // each slat overlaps its neighbours by as far as they can part, or the rope breaks into dashes
+    const lap = (Math.abs(reach / ropes.scaleX) * Math.PI) / ROPE_SLATS + 1;
+    const slats = Array.from({ length: ROPE_SLATS }, (_, i) => copy(from + (i * span) / ROPE_SLATS - lap, span / ROPE_SLATS + lap * 2));
+    ropes.setVisible(false);
     sound.playSfx('sfx_hit');
-    this.tweens.add({
-      targets: moving,
-      x: ropes.x + (left ? -1 : 1) * unit * 0.035,
-      duration: ROPE_GIVE_MS / 2,
-      ease: 'Sine.Out',
-      yoyo: true,
-      onComplete: () => this.tweens.add({
-        targets: moving,
-        x: ropes.x + (left ? 1 : -1) * unit * 0.012,
-        duration: 70,
-        yoyo: true,
-        repeat: 1,
-        onComplete: () => {
-          moving.destroy();
-          ropes.setCrop();
-        },
-      }),
+    this.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration: ROPE_GIVE_MS * 2,
+      onUpdate: (tween) => {
+        const t = tween.getValue() ?? 0;
+        // out, back past straight, and again smaller each time
+        const swing = Math.sin(t * Math.PI * 3) * (1 - t);
+        slats.forEach((slat, i) => (slat.x = ropes.x + reach * swing * Math.sin((Math.PI * (i + 0.5)) / ROPE_SLATS)));
+      },
+      onComplete: () => {
+        [...still, ...slats].forEach((part) => part.destroy());
+        ropes.setVisible(this.outside.size === 0);
+      },
     });
   }
 

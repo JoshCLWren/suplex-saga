@@ -35,5 +35,5 @@ Look at every picture before using it. Close the tab afterward.
 
 - Sheets go in `assets/sprites/parts/`. Run `uv run scripts/build-doll.py` (about a minute, so in the background).
   Pose numbers are in `POSE` in `src/systems/paperDoll.ts`.
-- Rings go in `assets/backgrounds/`. Run `uv run scripts/build-ropes.py`.
+- Rings go in `assets/backgrounds/`. Paint the ring bare plus its ropes, then run `uv run scripts/build-ropes.py`.
 - Commit both the sheets and the cut layers. Check a cut by viewing it on a magenta background.
