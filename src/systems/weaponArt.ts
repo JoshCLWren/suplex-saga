@@ -1,6 +1,6 @@
 import { POSE_NAMES, type BodyPose } from '../data/moves/format';
 import type { BodyBuild } from '../types';
-import { dollImage, POSE, runFrame, walkFrame } from './paperDoll';
+import { dollImage, POSE, runFrame, walkFrame, isStanding } from './paperDoll';
 
 /** Painted weapons, one 384px cell each, lying flat with the grip at the left end. */
 export const WEAPON_ART = ['doll_weapons', 'assets/sprites/doll/weapons.webp'] as const;
@@ -70,6 +70,7 @@ const CARRY_FRAMES: readonly number[] = [POSE.IDLE, POSE.HURT, POSE.TAUNT, POSE.
 
 export function mapHand(build: BodyBuild, frame: number): readonly [number, number] | undefined {
   const hands = MAP_HANDS[build];
+  if (isStanding(frame)) return hands.carry[0];
   for (let n = 0; n < 4; n++) {
     if (frame === walkFrame(n)) return hands.walk[n];
     if (frame === runFrame(n)) return hands.run[n];

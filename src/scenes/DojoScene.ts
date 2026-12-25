@@ -1,4 +1,5 @@
 import type { BodyBuild } from '../types';
+import { breathe } from '../systems/breathing';
 import { addShadow, solesY } from './shadow';
 import { addRoomStaff } from './roomStaff';
 import Phaser from 'phaser';
@@ -227,6 +228,7 @@ export class DojoScene extends Phaser.Scene {
     this.refreshPlayerSprite();
     this.playerShadow.setY(solesY(this.player, startY));
     this.events.off('postupdate', this.syncWeapons, this);
+    this.events.on('postupdate', this.breatheAll, this);
     this.events.on('postupdate', this.syncWeapons, this);
     this.playerName = this.add
       .text(startX, startY + 4, leadTpl.name.toUpperCase(), {
@@ -1722,6 +1724,13 @@ export class DojoScene extends Phaser.Scene {
         this.showOverworldFloat(a.sprite.x, a.sprite.y - 110, 'OVERWORLD BRAWL!', '#ff8a47');
       }
     }
+  }
+
+  /** Everybody standing about the room breathes. */
+  private breatheAll(now: number): void {
+    this.children.list.forEach((o, i) => {
+      if (o instanceof Phaser.GameObjects.Sprite) breathe(o, now, i * 0.7);
+    });
   }
 
   update(_time: number, delta: number): void {
