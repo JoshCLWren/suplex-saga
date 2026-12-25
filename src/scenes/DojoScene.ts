@@ -1,3 +1,4 @@
+import type { BodyBuild } from '../types';
 import { addShadow, solesY } from './shadow';
 import { addRoomStaff } from './roomStaff';
 import Phaser from 'phaser';
@@ -1582,13 +1583,18 @@ export class DojoScene extends Phaser.Scene {
     return held;
   }
 
+  private buildOf(wrestlerId: string): BodyBuild {
+    return (WRESTLER_TEMPLATES[wrestlerId] ?? WRESTLER_TEMPLATES.rocco).appearance.build;
+  }
+
   /** Puts every carried weapon in its owner's hand, and plays any swing that is under way. */
   private syncWeapons(): void {
     if (!this.player?.active) return;
     if (this.playerAttackAnimTimer <= 0) this.playerSwing = null;
     else if (this.playerSwing) this.player.setFrame(swingFrame(this.playerAttackAnimTimer));
     this.playerWeapon ??= new MapWeapon(this);
-    this.playerWeapon.update(this.player, this.playerSwing ?? gameState.getEquippedWeapon()?.def.name ?? null);
+    const lead = gameState.getLeadWrestler().id;
+    this.playerWeapon.update(this.player, this.buildOf(lead), this.playerSwing ?? gameState.getEquippedWeapon()?.def.name ?? null);
 
     for (const [r, held] of this.npcWeapons) {
       if (this.rovingWrestlers.includes(r)) continue;
@@ -1600,7 +1606,7 @@ export class DojoScene extends Phaser.Scene {
       if (r.swingFor <= 0 || r.knockedOut) held.swinging = null;
       else if (held.swinging) r.sprite.setFrame(swingFrame(r.swingFor));
       const carried = r.heldWeaponId ? (WEAPON_CATALOG[r.heldWeaponId]?.name ?? null) : null;
-      held.art.update(r.sprite, r.isJailed ? null : (held.swinging ?? carried));
+      held.art.update(r.sprite, this.buildOf(r.wrestlerId), r.isJailed ? null : (held.swinging ?? carried));
     }
   }
 

@@ -1,5 +1,6 @@
 import { POSE_NAMES, type BodyPose } from '../data/moves/format';
-import { dollImage } from './paperDoll';
+import type { BodyBuild } from '../types';
+import { dollImage, POSE, runFrame, walkFrame } from './paperDoll';
 
 /** Painted weapons, one 384px cell each, lying flat with the grip at the left end. */
 export const WEAPON_ART = ['doll_weapons', 'assets/sprites/doll/weapons.webp'] as const;
@@ -38,6 +39,43 @@ const HANDS: Partial<Record<(typeof POSE_NAMES)[number], readonly [number, numbe
   reach: [560, 400],
 };
 const DOWN_HAND = [500, 420] as const;
+
+/**
+ * The near fist in each frame a man is seen in on the map, in painted pixels. Measured from the body sheets:
+ * repaint a body and these move with it. `carry` is standing, hurt, taunting, winding up and swinging.
+ */
+const MAP_HANDS: Record<BodyBuild, Record<'carry' | 'walk' | 'run', ReadonlyArray<readonly [number, number]>>> = {
+  lean: {
+    carry: [[356, 336], [204, 400], [266, 144], [228, 260], [500, 326]],
+    walk: [[250, 470], [284, 460], [434, 436], [296, 460]],
+    run: [[220, 420], [242, 410], [484, 340], [232, 416]],
+  },
+  average: {
+    carry: [[360, 376], [134, 282], [256, 128], [228, 262], [494, 312]],
+    walk: [[254, 466], [306, 444], [436, 432], [298, 452]],
+    run: [[244, 428], [248, 402], [490, 348], [242, 428]],
+  },
+  heavyweight: {
+    carry: [[360, 374], [134, 314], [256, 128], [228, 264], [514, 294]],
+    walk: [[248, 464], [278, 450], [434, 434], [292, 448]],
+    run: [[216, 420], [236, 408], [484, 336], [226, 416]],
+  },
+  giant: {
+    carry: [[356, 262], [188, 312], [256, 104], [212, 236], [514, 306]],
+    walk: [[244, 460], [272, 446], [438, 410], [280, 440]],
+    run: [[220, 420], [224, 388], [494, 332], [216, 408]],
+  },
+};
+const CARRY_FRAMES: readonly number[] = [POSE.IDLE, POSE.HURT, POSE.TAUNT, POSE.WIND_UP, POSE.SWING];
+
+export function mapHand(build: BodyBuild, frame: number): readonly [number, number] | undefined {
+  const hands = MAP_HANDS[build];
+  for (let n = 0; n < 4; n++) {
+    if (frame === walkFrame(n)) return hands.walk[n];
+    if (frame === runFrame(n)) return hands.run[n];
+  }
+  return hands.carry[CARRY_FRAMES.indexOf(frame)];
+}
 
 /** Where a held weapon goes, in body heights from the opponent's spot, with its angle on screen. */
 export function heldWeapon(b: BodyPose, w: number, side: 1 | -1): { x: number; y: number; angle: number; flip: boolean } {
