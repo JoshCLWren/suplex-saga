@@ -1,4 +1,5 @@
 import type { BodyBuild } from '../types';
+import { MapManager } from './managerOnMap';
 import { breathe } from '../systems/breathing';
 import { addShadow, solesY } from './shadow';
 import { addRoomStaff } from './roomStaff';
@@ -95,6 +96,7 @@ export class DojoScene extends Phaser.Scene {
   private signs: Array<{ text: Phaser.GameObjects.Text; words: string; x: number }> = [];
   private player!: Phaser.GameObjects.Sprite;
   private playerShadow!: Phaser.GameObjects.Image;
+  private mapManager?: MapManager;
   private playerBaseScale = 0.86 * WRESTLER_SPRITE_UNIT * ROOM_PEOPLE;
   private playerWeapon?: MapWeapon;
   /** The weapon he is swinging, kept in his hand even if that swing breaks it. */
@@ -1592,6 +1594,9 @@ export class DojoScene extends Phaser.Scene {
   /** Puts every carried weapon in its owner's hand, and plays any swing that is under way. */
   private syncWeapons(): void {
     if (!this.player?.active) return;
+    this.mapManager ??= new MapManager(this);
+    // he does not follow a man into a cell
+    this.mapManager.update(this.player, gameState.data.inJail ? null : gameState.data.activeManagerId, this.game.loop.delta);
     if (this.playerAttackAnimTimer <= 0) this.playerSwing = null;
     else if (this.playerSwing) this.player.setFrame(swingFrame(this.playerAttackAnimTimer));
     this.playerWeapon ??= new MapWeapon(this);
