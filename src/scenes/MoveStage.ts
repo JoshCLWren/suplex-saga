@@ -1,7 +1,7 @@
 import type { Loop } from '../data/moves/format';
 import type Phaser from 'phaser';
 import { POSE_NAMES, sampleMove, type BodyPose, type MoveKey, type MoveSpec, type RingAnchors } from '../data/moves';
-import { PAINTED_KEYS } from '../data/moves/painted';
+import { PAINTED_FOR_ALL, PAINTED_KEYS } from '../data/moves/painted';
 import { frameOfPose, POSE, walkFrame } from '../systems/paperDoll';
 import { cutFrames, SHEET_SCALE, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
 import { carryAngle, heldWeapon, WEAPON_CELL, WEAPON_GRIP, weaponLook, weaponScale } from '../systems/weaponArt';
@@ -27,7 +27,9 @@ const WRAPS = [
   [POSE.GERMAN, POSE.GERMAN_BODY, POSE.GERMAN_ARM],
 ] as const;
 const NAME_OF = new Map(Object.entries(FRAME_OF).map(([p, frame]) => [frame, p as BodyPose['p']]));
-const plain = (u: CombatUnit) => u.appearance.build === 'average' && !u.appearance.outfit;
+/** In trunks: clothed staff have none of the painted moves. */
+const bare = (u: CombatUnit) => !u.appearance.outfit;
+const plain = (u: CombatUnit) => u.appearance.build === 'average' && bare(u);
 
 export interface RingGeometry {
   left: number;
@@ -123,7 +125,8 @@ export class MoveStage {
     const unit = (o.attacker.visibleHeight + o.target.visibleHeight) / 2;
     const atk = o.attacker.sprite;
     const tgt = o.target.sprite;
-    const painted = plain(o.attacker) && plain(o.target) ? PAINTED_KEYS[o.move.id] : undefined;
+    const fits = PAINTED_FOR_ALL.has(o.move.id) ? bare : plain;
+    const painted = fits(o.attacker) && fits(o.target) ? PAINTED_KEYS[o.move.id] : undefined;
     if (painted) o = { ...o, move: { ...o.move, keys: painted } };
     const keys = o.move.keys;
     if (!atk || !tgt || keys.length === 0) return Promise.resolve();

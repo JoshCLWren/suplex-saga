@@ -18,6 +18,7 @@ export const POSE_NAMES = [
   'walk_1', 'walk_2', 'walk_3', 'walk_4',
   // and of a run
   'run_1', 'run_2', 'run_3', 'run_4',
+  'ddt_a1', 'ddt_a2', 'ddt_a3', 'ddt_a4', 'ddt_d1', 'ddt_d2', 'ddt_d3', 'ddt_d4',
 ] as const;
 /** 'walk' and 'run' are not painted poses: each plays its four painted steps. */
 export type PoseName = (typeof POSE_NAMES)[number] | 'walk' | 'run';

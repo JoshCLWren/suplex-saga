@@ -278,6 +278,10 @@ def body(build: str) -> None:
     cycles += idle_cells(build, f'idle_{pair}', n % 2)
     taps = tap_cells(f'tap_{pair}', n % 2, 738 if build == 'giant' else 720)
     cycles += taps
+    # the DDT: the man doing it, then the man taking it, who is painted facing left
+    painted = load(f'ddt_{build}')
+    ddt = [cell(painted, k) if k < 4 else cell(painted, k)[:, ::-1] for k in range(8)]
+    cycles += ddt
     first_step = CELLS + (16 + SUPLEX_CELLS if suplex else 0)
     cells = first_step + len(cycles)
     rows = -(-cells // 8)
@@ -309,11 +313,12 @@ def body(build: str) -> None:
             region, hip = layer_regions(c, solid, regions[move_start + k % 4]), hips[move_start + k % 4]
         else:
             upright = s in (0, 1, 2, 3, 6, 7) if s >= 0 else i == STAND or k in (0, 1, 4)
-            lying = i >= first_step + len(cycles) - len(taps)
+            extra = i - (first_step + len(cycles) - len(taps) - len(ddt))  # past the gaits and breaths
+            lying = extra >= 0 and extra != len(taps)  # the DDT starts with him on his feet
             kind = 5 if lying else 0 if i >= first_step else i if i < STAND else 0 if upright else 5
             region, hip = body_regions(c, solid, kind, build)
             region = reach_edges(claim_rims(c, solid, region), solid)
-            if (i >= first_step and not lying) or s >= 0:
+            if (i >= first_step and extra < 0) or s >= 0:
                 region = fix_cycle(region, c)
             if i == ARMS_UP:  # the lit armpit passes for yellow tape
                 zone = region[250:315, 285:350]
