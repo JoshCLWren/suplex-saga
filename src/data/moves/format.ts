@@ -16,8 +16,10 @@ export const POSE_NAMES = [
   'ver_a1', 'ver_a2', 'ver_a3', 'ver_a4', 'ver_d1', 'ver_d2', 'ver_d3', 'ver_d4',
   // the four steps of a walk
   'walk_1', 'walk_2', 'walk_3', 'walk_4',
+  // and of a run
+  'run_1', 'run_2', 'run_3', 'run_4',
 ] as const;
-/** 'walk' and 'run' are not painted poses: walk plays the four painted steps, run flips between step1 and step2. */
+/** 'walk' and 'run' are not painted poses: each plays its four painted steps. */
 export type PoseName = (typeof POSE_NAMES)[number] | 'walk' | 'run';
 
 /** Where a man is, which decides what can be done to him. */
@@ -150,7 +152,7 @@ function between(from: BodyKey, to: BodyKey, raw: number, ease: Ease, ms: number
   const [x1, y1] = place(to, ring);
   let p = from.p;
   if (p === 'walk') p = (['walk_1', 'walk_2', 'walk_3', 'walk_4'] as const)[Math.floor(ms / 130) % 4];
-  else if (p === 'run') p = Math.floor(ms / 80) % 2 ? 'step1' : 'step2';
+  else if (p === 'run') p = (['run_1', 'run_2', 'run_3', 'run_4'] as const)[Math.floor(ms / 90) % 4];
   return {
     p,
     x: x0 + (x1 - x0) * t,

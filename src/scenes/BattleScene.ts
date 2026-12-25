@@ -1059,7 +1059,7 @@ export class BattleScene extends Phaser.Scene {
       .setFlipX(true)
       .setDepth(26 + Math.round(victim.homeY));
     const body = { sprite: spr, visibleHeight: h };
-    await this.walk(body, victim.homeX + h * 1.15, victim.homeY, 900);
+    await this.walk(body, victim.homeX + h * 1.15, victim.homeY, 900, true);
     spr.setFrame(POSE.IDLE);
     this.stage.focus({ x: victim.homeX + h * 0.5, y: victim.homeY - h * 0.5, spread: h * 1.2 });
     const why = this.match.titleTier || gameState.data.champion
@@ -1086,7 +1086,7 @@ export class BattleScene extends Phaser.Scene {
     this.emitSnapshot();
     await this.wait(900);
     this.stage.focus(null);
-    await this.walk(body, this.scale.width + h, victim.homeY, 800);
+    await this.walk(body, this.scale.width + h, victim.homeY, 800, true);
     spr.destroy();
     this.setIdleExpression(victim);
     this.startTurns();
@@ -2494,9 +2494,9 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** Resolves once he has walked there. */
-  private walk(u: Parameters<typeof walkTo>[1], x: number, y: number, maxMs?: number): Promise<void> {
+  private walk(u: Parameters<typeof walkTo>[1], x: number, y: number, maxMs?: number, run = false): Promise<void> {
     return new Promise((done) => {
-      walkTo(this, u, x, y, { maxMs, arrived: () => done() });
+      walkTo(this, u, x, y, { maxMs, run, arrived: () => done() });
       if (!u.sprite) done();
     });
   }

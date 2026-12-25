@@ -8,5 +8,4 @@ ART ONLY: do not change any game code, scenes, menus, data or existing assets. P
 ```
 
 Arrived and wired in (0.41.0): `walk_*.png`, `walk_cells` in `build-doll.py`, `POSE.CYCLE` and `walkFrame()` in
-`paperDoll.ts`. Clothed staff have no walk painted (they alternate a step and feet together), and `run` still flips
-between the step and the punch.
+`paperDoll.ts`. The run followed in 0.42.0 (`run_*.png`, `POSE.RUN`). Clothed staff have no walk or run painted yet.
