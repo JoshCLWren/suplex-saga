@@ -96,6 +96,11 @@ export function recoverChance(c: { hpRatio: number; staRatio: number }): number 
   return clamp(0.35 + c.hpRatio * 0.35 + c.staRatio * 0.2, 0.35, 0.85);
 }
 
+/** Chance a downed man moves before the man climbing over him can jump: less than if he were left alone. */
+export function escapeFromTopChance(c: { hpRatio: number; staRatio: number }): number {
+  return recoverChance(c) * 0.5;
+}
+
 /** Chance the referee sees a cheat. Practice and a crooked manager bring it down. */
 export function refSeesChance(ruleBreakerLevel: number, managerBonus = 0): number {
   return clamp(0.42 - ruleBreakerLevel * 0.05 - managerBonus * 1.5, 0.08, 0.42);

@@ -9,7 +9,7 @@ the two men: `painted.ts` has `snap_suplex`, held pose by pose (`e: 'snap'`). Av
 the move as before. Use the same method for the next move. The order below is the older one it replaces.
 
 Owner's direction (December 24, 2026): paint the base moves properly, family by family, with a few spare parts later
-for ad hoc poses. Suplexes first. This order replaces the full puppet in `puppet-parts.md`. Beats: lock, lift, hang,
+for ad hoc poses. Suplexes first. This replaced a full cut-out puppet, since deleted. Beats: lock, lift, hang,
 crash. The vertical suplex is the base for snap, cyclone, fisherman and superplex. Average build first.
 
 Order in Pillowfort as one line (see the `order-art` skill):

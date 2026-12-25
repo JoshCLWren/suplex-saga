@@ -4,4 +4,3 @@ node_modules/
 .DS_Store
 tools/move-editor/dist/
 tools/playtest/shots/
-tools/puppet/dist/

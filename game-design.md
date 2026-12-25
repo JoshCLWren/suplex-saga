@@ -302,3 +302,20 @@ to the doors. A carried weapon shows in the hand. No chair at the jail desk. Nob
 
 **Idle animation.** Every character breathes and shifts while standing: wrestlers, managers, the referee,
 officers and townspeople. Painted frames, not code.
+
+## 14 • Decision round, December 25, 2026
+
+- **Street fights with wrestlers:** a grudge only, never loot. It builds a feud that pays off in a booked match;
+  cops may come.
+- **Loudmouth fans:** all four contests exist: arm wrestling, taking his best punch, a feat of strength, and
+  talking him down, mean or nice.
+- **Jail guards:** talk (gossip), bribe, sign an autograph, or mouth off.
+- **Ringside items:** managers hand over no drinks or medical items. They do manager things.
+- **Referee distraction:** the manager picks his own moment, more often if he is a shady one.
+- **Count-outs:** stadium 10, indie hall 20, warehouse none; a match stipulation may override.
+- **Top rope:** a downed man sometimes gets up or rolls away while you climb, more likely the fresher he is.
+- **Friendly run-ins:** afterwards the stable makes its pitch, and turning them down risks making an enemy.
+- **Run-ins** happen only with a reason: a feud, a betrayal or a courtship.
+- **Non-combat actions** also with shop workers, your stablemates, rival wrestlers and your manager.
+- **Build order:** outside the ring first.
+- The puppet-posing experiment is deleted.

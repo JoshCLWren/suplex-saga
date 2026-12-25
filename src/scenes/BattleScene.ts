@@ -38,7 +38,7 @@ import {
   MAX_MOMENTUM,
   momentumGain,
   type Mover,
-  recoverChance,
+  escapeFromTopChance, recoverChance,
   refSeesChance,
   REST_STAMINA,
   START_MOMENTUM,
@@ -1317,9 +1317,12 @@ export class BattleScene extends Phaser.Scene {
       return false;
     }
     if (u.stance !== 'down' && u.stance !== 'back') return true;
-    // Somebody climbed while he was flat: he is still lying there when the man jumps
+    // Somebody is up top over him: he sometimes moves in time, more often the fresher he is
     const beingAimedAt = u.stance === 'down' && this.foesOf(u).some((f) => f.stance === 'top');
-    if (beingAimedAt || (u.stunned < 1 && Math.random() >= recoverChance(this.conditionOf(u)))) {
+    const stays = beingAimedAt
+      ? Math.random() >= escapeFromTopChance(this.conditionOf(u))
+      : u.stunned < 1 && Math.random() >= recoverChance(this.conditionOf(u));
+    if (stays) {
       u.stunned += 1;
       this.logText = u.stance === 'down' ? `${u.name} can't get up yet!` : `${u.name} is dazed and facing the wrong way!`;
       return false;
