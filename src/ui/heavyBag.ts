@@ -46,7 +46,7 @@ export class HeavyBagGame {
   ) {
     this.state = startBag(level, spot);
     this.bag.src = 'assets/sprites/prop_heavy_bag.png';
-    this.floor.src = 'assets/backgrounds/dojo_floor.png';
+    this.floor.src = 'assets/backgrounds/dojo_floor.webp';
     this.raf = requestAnimationFrame(this.frame);
   }
 

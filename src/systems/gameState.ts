@@ -1,4 +1,5 @@
 import { dressedAsCop } from './paperDoll';
+import { isBannedName, randomRingName } from '../data/ringNames';
 import { deleteState, loadState, registerAutoSave, saveState } from '@pillowfort/web-kit/platform';
 import {
   ALL_WRESTLER_LIST,
@@ -256,6 +257,9 @@ class GameStateManager {
       this.hasExistingSave = false;
       return false;
     }
+
+    // a name since banned is still in old saves
+    if (raw.hero && isBannedName(raw.hero.name)) raw.hero = { ...raw.hero, name: randomRingName() };
 
     const def = createDefaultSave();
     const validRoster = raw.rosterIds.filter((id) => Boolean(WRESTLER_TEMPLATES[id]));

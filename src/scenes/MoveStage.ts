@@ -2,7 +2,7 @@ import type { Loop } from '../data/moves/format';
 import type Phaser from 'phaser';
 import { POSE_NAMES, sampleMove, type BodyPose, type MoveKey, type MoveSpec, type RingAnchors } from '../data/moves';
 import { PAINTED_KEYS } from '../data/moves/painted';
-import { frameOfPose, POSE } from '../systems/paperDoll';
+import { frameOfPose, POSE, walkFrame } from '../systems/paperDoll';
 import { cutFrames, SHEET_SCALE, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
 import { carryAngle, heldWeapon, WEAPON_CELL, WEAPON_GRIP, weaponLook, weaponScale } from '../systems/weaponArt';
 import type { CombatUnit } from './BattleScene';
@@ -10,6 +10,8 @@ import type { CombatUnit } from './BattleScene';
 /** How fast moves play against the times they are keyed at. */
 const MOVE_TEMPO = 1.1;
 /** How long a man sinks into the ropes before they throw him back, and how far, in body heights. */
+/** How long each step of the walk into a move shows. */
+const APPROACH_STEP_MS = 130;
 export const ROPE_GIVE_MS = 260;
 export const ROPE_GIVE = 0.2;
 
@@ -152,7 +154,8 @@ export class MoveStage {
       this.now = {
         ...o, dir, unit, ring, fromX, toX, floorFrom, floorTo, contact, resolve,
         walk: 0,
-        walkMs: far < unit * 0.12 ? 1 : clamp((far / unit) * 190, 90, 420),
+        // a walking pace: hurried across any distance, he glides with his legs barely moving
+        walkMs: far < unit * 0.12 ? 1 : clamp((far / unit) * 420, 90, 1100),
         a0,
         d0: this.middle(o.target),
         ms: 0,
@@ -291,7 +294,7 @@ export class MoveStage {
         const y = m.floorTo - b.y * unit - u.visibleHeight / 2;
         const nx = from.x + (x - from.x) * t;
         const ny = from.y + (y - from.y) * t;
-        const frame = walking ? (Math.floor(m.walk / 95) % 2 ? 1 : 2) : FRAME_OF[b.p];
+        const frame = walking ? walkFrame(m.walk / APPROACH_STEP_MS) : FRAME_OF[b.p];
         const flip = walking && Math.abs(x - from.x) > unit * 0.2 ? x < from.x : b.f * side * dir < 0;
         this.put(u, nx, ny, from.r + (b.r * dir - from.r) * t, frame, flip, side > 0 ? depth + 2 : depth);
         u.groundY = u === target ? floor : from.y + u.visibleHeight / 2 + (m.floorTo - from.y - u.visibleHeight / 2) * t;
