@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { newTargets } from '../systems/battleRoyal';
-import { POSE, walkFrame } from '../systems/paperDoll';
+import { POSE, runFrame, walkFrame } from '../systems/paperDoll';
 
 export interface Brawler {
   uid: string;
@@ -31,6 +31,7 @@ const AT_THE_ROPES = [POSE.HEAVE, POSE.CLING] as const;
 /** Walking pace, in body heights a second, and how long each step shows. */
 const PACE = 2.4;
 const STEP_MS = 130;
+const RUN_STEP_MS = 90;
 
 /**
  * Takes a man across the mat on his feet. Without this he glides there with his legs still.
@@ -41,7 +42,7 @@ export function walkTo(
   man: { sprite?: Phaser.GameObjects.Sprite; shadow?: Phaser.GameObjects.Image; visibleHeight: number },
   x: number,
   y: number,
-  opts: { maxMs?: number; arrived?: () => void } = {}
+  opts: { maxMs?: number; arrived?: () => void; run?: boolean } = {}
 ): Phaser.Tweens.Tween | undefined {
   const s = man.sprite;
   if (!s) return undefined;
@@ -54,7 +55,8 @@ export function walkTo(
   }
   const ms = Math.min(opts.maxMs ?? 2000, (far / man.visibleHeight / PACE) * 1000);
   if (Math.abs(x - fromX) > 1) s.setFlipX(x < fromX);
-  s.setAngle(0).setFrame(walkFrame(0));
+  const frame = opts.run ? runFrame : walkFrame;
+  s.setAngle(0).setFrame(frame(0));
   const shadowDrop = man.shadow ? man.shadow.y - fromY : 0;
   return scene.tweens.add({
     targets: s,
@@ -62,7 +64,7 @@ export function walkTo(
     y,
     duration: ms,
     onUpdate: (tween: Phaser.Tweens.Tween) => {
-      s.setFrame(walkFrame((tween.progress * ms) / STEP_MS));
+      s.setFrame(frame((tween.progress * ms) / (opts.run ? RUN_STEP_MS : STEP_MS)));
       man.shadow?.setPosition(s.x, s.y + shadowDrop);
     },
     onComplete: () => {

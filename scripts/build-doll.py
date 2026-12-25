@@ -215,22 +215,44 @@ def fix_vertical(region: np.ndarray, pose: int) -> np.ndarray:
     return region
 
 
-WALK_STEPS = 4
+CYCLE_STEPS = 4
 
 
-def walk_cells(build: str) -> list[np.ndarray]:
-    """The four steps of his walk, slid sideways so the neck stays put over the standing step's."""
+def cycle_cells(build: str, gait: str) -> list[np.ndarray]:
+    """The four steps of his walk or run, slid sideways so the neck stays put over the standing step's."""
     builds = ('lean', 'average', 'heavyweight', 'giant')
     n = builds.index(build)
-    sheet = load('walk_lean_average' if n < 2 else 'walk_heavy_giant')
+    sheet = load(f"{gait}_{'lean_average' if n < 2 else 'heavy_giant'}")
 
     def neck_x(c: np.ndarray) -> int:
         ys, xs = np.nonzero(nd.binary_opening(~is_bg(c)))
         return int(np.median(xs[ys < ys.min() + 14]))
 
     home = neck_x(cell(load(f'body_{build}'), 1))
-    steps = [cell(sheet, n % 2 * 4 + k) for k in range(WALK_STEPS)]
+    steps = [cell(sheet, n % 2 * 4 + k) for k in range(CYCLE_STEPS)]
     return [np.roll(c, home - neck_x(c), 1) for c in steps]
+
+
+def fix_cycle(region: np.ndarray, c: np.ndarray) -> np.ndarray:
+    """What the colour rules misread on walking and running men."""
+    # a wrist band is solid: thin red is the outline of an arm, not tape
+    region[(region == TAPE) & ~nd.binary_opening(region == TAPE, iterations=5)] = SKIN
+    lab, n = nd.label(region == TAPE)
+    for k in range(1, n + 1):
+        patch = lab == k
+        if c[patch, 1].mean() >= 40:  # tape is a purer red than the shadow under an arm
+            region[patch] = SKIN
+        elif nd.center_of_mass(patch)[0] > 450:  # a knee pad, not a wrist
+            region[patch] = BOOTS
+    # the far leg is painted in shadow, too dark to pass for skin: everything bare below the trunks is leg
+    # but not the hands hanging past them, nor the soles
+    low = int(np.nonzero(region == TRUNKS)[0].max()) - 10
+    hands = nd.binary_dilation(region == TAPE, iterations=85)
+    sole = int(np.nonzero(region)[0].max()) - 30
+    bare = (region == SKIN) & ~hands
+    bare[:low] = bare[sole:] = False
+    region[bare] = LEG
+    return region
 
 
 def body(build: str) -> None:
@@ -243,10 +265,10 @@ def body(build: str) -> None:
     # to face right like all the art, or his head would be on backwards
     vertical = load('vertical_average') if build == 'average' else None
     vertical_layers = load('vertical_layers') if vertical is not None else None
-    # the walk comes after everything else
-    walk = walk_cells(build)
+    # the walk and then the run come after everything else
+    cycles = cycle_cells(build, 'walk') + cycle_cells(build, 'run')
     first_step = CELLS + (32 if vertical is not None else 0)
-    cells = first_step + WALK_STEPS
+    cells = first_step + len(cycles)
     rows = -(-cells // 8)
     art, mask = Image.new('RGBA', (8 * H, rows * H)), Image.new('L', (8 * H, rows * H))
     hips, regions = [], []
@@ -257,7 +279,7 @@ def body(build: str) -> None:
         k = k - 16 if k >= 16 else k
         painted, extra = (vertical, vertical_layers) if move_start > CELLS else (german, layers)
         if i >= first_step:
-            k, move_start, c = -1, CELLS, walk[i - first_step]
+            k, move_start, c = -1, CELLS, cycles[i - first_step]
         elif k >= 8:
             c = cell(extra, k - 8)
         elif k >= 0:
@@ -278,6 +300,8 @@ def body(build: str) -> None:
             region = reach_edges(claim_rims(c, solid, region), solid)
             if move_start > CELLS:
                 region = fix_vertical(region, k)
+            if i >= first_step:
+                region = fix_cycle(region, c)
             if i == ARMS_UP:  # the lit armpit passes for yellow tape
                 zone = region[250:315, 285:350]
                 zone[zone == TAPE] = SKIN
