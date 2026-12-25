@@ -1312,7 +1312,9 @@ export class BattleScene extends Phaser.Scene {
       return false;
     }
     if (u.stance !== 'down' && u.stance !== 'back') return true;
-    if (u.stunned < 1 && Math.random() >= recoverChance(this.conditionOf(u))) {
+    // Somebody climbed while he was flat: he is still lying there when the man jumps
+    const beingAimedAt = u.stance === 'down' && this.foesOf(u).some((f) => f.stance === 'top');
+    if (beingAimedAt || (u.stunned < 1 && Math.random() >= recoverChance(this.conditionOf(u)))) {
       u.stunned += 1;
       this.logText = u.stance === 'down' ? `${u.name} can't get up yet!` : `${u.name} is dazed and facing the wrong way!`;
       return false;
@@ -1610,7 +1612,11 @@ export class BattleScene extends Phaser.Scene {
     }
     if (this.hasRopes() && !u.climbing) {
       if (u.stance === 'top') add('down', 'Climb back down', 'Free');
-      else add('post', 'Climb the turnbuckle', `${price(CLIMB_POST_STAMINA)}, then dive`, this.needs(u, CLIMB_POST_STAMINA));
+      else {
+        // No use climbing when nothing he does up there works on the man as he is now
+        const canLand = this.knownMoves(u).some((m) => m.group === 'diving' && m.rules.foe.includes(target.stance));
+        add('post', 'Climb the turnbuckle', `${price(CLIMB_POST_STAMINA)}, then dive`, canLand ? this.needs(u, CLIMB_POST_STAMINA) : 'Knock him down first');
+      }
     }
     if (this.match.isSteelCage) {
       add('cage', u.climbing ? 'GO OVER THE TOP' : 'Climb the cage', price(CLIMB_STAMINA), onTop ?? this.needs(u, CLIMB_STAMINA), 'hot');
