@@ -183,6 +183,14 @@ for (const build of Object.keys(WALK_NECKS) as Build[]) {
     (NECKS[build] as Neck[])[WALK_CELL[build] + i] = neck;
   });
 }
+/** Clothed staff have their walk and run after their other cells: neck stumps, walk then run. */
+const OUTFIT_WALK_CELL = 33;
+const OUTFIT_WALK_NECKS: Record<Outfit, readonly Neck[]> = {
+  fan: [[379, 233, 0], [379, 205, 0], [379, 232, 0], [379, 230, 0], [379, 222, 0], [379, 219, 0], [379, 228, 0], [379, 219, 0]],
+  cop: [[378, 225, 0], [378, 195, 0], [378, 226, 0], [378, 215, 0], [378, 237, 0], [378, 209, 0], [378, 242, 0], [378, 233, 0]],
+  banker: [[377, 233, 0], [377, 205, 0], [377, 232, 0], [377, 230, 0], [377, 226, 0], [377, 221, 0], [377, 229, 0], [377, 223, 0]],
+  grocer: [[378, 225, 0], [378, 197, 0], [378, 225, 0], [378, 216, 0], [378, 236, 0], [378, 209, 0], [378, 242, 0], [378, 234, 0]],
+};
 const FLOOR_Y: Record<Build, number> = { lean: 720, average: 720, heavyweight: 720, giant: 738 };
 /** Giants are painted taller; frames are normalised and the scenes apply each wrestler's height. */
 const BUILD_SCALE: Record<Build, number> = { lean: 1, average: 1, heavyweight: 1, giant: 0.88 };
@@ -451,14 +459,14 @@ export function drawDoll(
   for (const { pose, x, y, clip } of poses) {
     // only the plain average sheet has the poses painted after STAND; the others stand
     const step = pose - POSE.CYCLE;
-    const walking = step >= 0 && !appearance.outfit;
+    const walking = step >= 0;
     // only the plain average sheet has the poses painted after STAND; the others stand
     const has = pose <= POSE.STAND || (build === 'average' && !appearance.outfit);
-    // clothed staff have no walk or run painted: one step, then feet together
-    const stand = step >= 0 ? (step % 2 ? POSE.STAND : POSE.WALK_1) : has ? pose : POSE.STAND;
-    const cell = walking ? WALK_CELL[build] + step : (POSE_TO_CELL[stand] ?? 0);
+    const { outfit } = appearance;
+    const walkCell = outfit ? OUTFIT_WALK_CELL : WALK_CELL[build];
+    const cell = walking ? walkCell + step : (POSE_TO_CELL[has ? pose : POSE.STAND] ?? 0);
     // the cells past the end of NECKS are lone arms, which have no head
-    const neck = NECKS[build][cell];
+    const neck = walking && outfit ? OUTFIT_WALK_NECKS[outfit][step] : NECKS[build][cell];
     const [nx, ny, angle] = neck ?? [0, 0, 0];
     const late = !walking && cell >= GIANT_AS_AVERAGE_FROM;
     const s = late ? scale : headScale;

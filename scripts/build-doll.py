@@ -204,18 +204,16 @@ SUPLEX_CELLS = 12
 CYCLE_STEPS = 4
 
 
-def cycle_cells(build: str, gait: str) -> list[np.ndarray]:
+def cycle_cells(who: str, sheet_name: str, row: int) -> list[np.ndarray]:
     """The four steps of his walk or run, slid sideways so the neck stays put over the standing step's."""
-    builds = ('lean', 'average', 'heavyweight', 'giant')
-    n = builds.index(build)
-    sheet = load(f"{gait}_{'lean_average' if n < 2 else 'heavy_giant'}")
+    sheet = load(sheet_name)
 
     def neck_x(c: np.ndarray) -> int:
         ys, xs = np.nonzero(nd.binary_opening(~is_bg(c)))
         return int(np.median(xs[ys < ys.min() + 14]))
 
-    home = neck_x(cell(load(f'body_{build}'), 1))
-    steps = [cell(sheet, n % 2 * 4 + k) for k in range(CYCLE_STEPS)]
+    home = neck_x(cell(load(f'body_{who}'), 1))
+    steps = [cell(sheet, row * 4 + k) for k in range(CYCLE_STEPS)]
     return [np.roll(c, home - neck_x(c), 1) for c in steps]
 
 
@@ -250,7 +248,9 @@ def body(build: str) -> None:
     # and a vertical suplex in six stages, painted over the guides in docs/guides: the attacker, then the other man
     suplex = [load(f'suplex_average_{n}') for n in (1, 2)] if build == 'average' else []
     # the walk and then the run come after everything else
-    cycles = cycle_cells(build, 'walk') + cycle_cells(build, 'run')
+    n = ('lean', 'average', 'heavyweight', 'giant').index(build)
+    pair = 'lean_average' if n < 2 else 'heavy_giant'
+    cycles = [c for gait in ('walk', 'run') for c in cycle_cells(build, f'{gait}_{pair}', n % 2)]
     first_step = CELLS + (16 + SUPLEX_CELLS if suplex else 0)
     cells = first_step + len(cycles)
     rows = -(-cells // 8)
@@ -303,10 +303,13 @@ def body(build: str) -> None:
 def outfit(name: str) -> None:
     """Clothed bodies: bare skin takes the man's tone, a red shirt his colour, and the rest stays as painted."""
     sheets = [load(f'{kind}_{name}') for kind in ('body', 'moves', 'poses2', 'throws')]
-    art, mask = Image.new('RGBA', (8 * H, ROWS * H)), Image.new('L', (8 * H, ROWS * H))
+    pair = 'fan_cop' if name in ('fan', 'cop') else 'banker_grocer'
+    cycles = [c for gait in ('walk', 'run') for c in cycle_cells(name, f'{gait}_{pair}', ('fan', 'cop', 'banker', 'grocer').index(name) % 2)]
+    rows = -(-(CELLS + len(cycles)) // 8)
+    art, mask = Image.new('RGBA', (8 * H, rows * H)), Image.new('L', (8 * H, rows * H))
     stand = cell(load('stand'), 4 + ('cop', 'banker', 'grocer', 'fan').index(name))
-    for i in range(CELLS):
-        c = stand if i == STAND else cell(sheets[i // 8], i % 8)
+    for i in range(CELLS + len(cycles)):
+        c = cycles[i - CELLS] if i >= CELLS else stand if i == STAND else cell(sheets[i // 8], i % 8)
         solid = nd.binary_opening(~is_bg(c))
         r, g, b = c[..., 0], c[..., 1], c[..., 2]
         skin = (r > 90) & (g > r * 0.40) & (g < r * 0.85) & (b < r * 0.70) & (b > r * 0.28)
@@ -319,8 +322,14 @@ def outfit(name: str) -> None:
         region[nd.binary_dilation(solid & nd.binary_opening(skin), mask=warm, iterations=7)] = SKIN
         if name == 'fan':
             shirt = solid & (r > 60) & (g < r * 0.38) & (b < r * 0.40)
-            region[nd.binary_opening(shirt, iterations=2)] = TRUNKS
+            # only the shirt is that big: the red shading on his hands must stay skin
+            lab, count = nd.label(nd.binary_opening(shirt, iterations=2))
+            big = [k + 1 for k, size in enumerate(nd.sum(lab > 0, lab, range(1, count + 1))) if size > 900]
+            shirt = np.isin(lab, big)
+            region[shirt] = TRUNKS
             region = claim_rims(c, solid, region)
+            if i >= CELLS:
+                region[(region == TRUNKS) & ~nd.binary_dilation(shirt, iterations=8)] = SKIN
         region = reach_edges(region, solid)
         at = (i % 8 * H, i // 8 * H)
         art.paste(shrink(c, solid), at)
