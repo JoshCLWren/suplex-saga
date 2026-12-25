@@ -13,7 +13,7 @@ export const POSE_NAMES = [
   'headlock', 'sit',
   // painted for one move, average build only: see painted.ts
   'ger_a1', 'ger_a2', 'ger_a3', 'ger_a4', 'ger_d1', 'ger_d2', 'ger_d3', 'ger_d4',
-  'ver_a1', 'ver_a2', 'ver_a3', 'ver_a4', 'ver_d1', 'ver_d2', 'ver_d3', 'ver_d4',
+  'sup_a1', 'sup_a2', 'sup_a3', 'sup_a4', 'sup_a5', 'sup_a6', 'sup_d1', 'sup_d2', 'sup_d3', 'sup_d4', 'sup_d5', 'sup_d6',
   // the four steps of a walk
   'walk_1', 'walk_2', 'walk_3', 'walk_4',
   // and of a run

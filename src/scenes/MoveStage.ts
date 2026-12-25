@@ -23,7 +23,6 @@ const FRAME_OF = Object.fromEntries(POSE_NAMES.map((p) => [p, frameOfPose(p)])) 
 /** Holds painted in two layers: the whole man, the man without his near arm, and that arm. */
 const WRAPS = [
   [POSE.GERMAN, POSE.GERMAN_BODY, POSE.GERMAN_ARM],
-  [POSE.VERTICAL, POSE.VERTICAL_BODY, POSE.VERTICAL_ARM],
 ] as const;
 const NAME_OF = new Map(Object.entries(FRAME_OF).map(([p, frame]) => [frame, p as BodyPose['p']]));
 const plain = (u: CombatUnit) => u.appearance.build === 'average' && !u.appearance.outfit;

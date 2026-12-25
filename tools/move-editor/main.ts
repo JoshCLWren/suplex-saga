@@ -223,8 +223,8 @@ const POSE_LABEL: Record<(typeof POSE_NAMES)[number], string> = {
   windup: 'Wind up', swing: 'Swing', headlock: 'Headlock', sit: 'Sitting',
   ger_a1: 'German: waistlock', ger_a2: 'German: load', ger_a3: 'German: arch', ger_a4: 'German: bridge',
   ger_d1: 'German: grabbed', ger_d2: 'German: lifted', ger_d3: 'German: going over', ger_d4: 'German: landed',
-  ver_a1: 'Suplex: lock', ver_a2: 'Suplex: lift', ver_a3: 'Suplex: hang', ver_a4: 'Suplex: crashed',
-  ver_d1: 'Suplex: grabbed', ver_d2: 'Suplex: rising', ver_d3: 'Suplex: upside down', ver_d4: 'Suplex: landed',
+  sup_a1: 'Suplex: lock up', sup_a2: 'Suplex: load', sup_a3: 'Suplex: halfway', sup_a4: 'Suplex: straight up', sup_a5: 'Suplex: falling', sup_a6: 'Suplex: impact',
+  sup_d1: 'Suplexed: locked', sup_d2: 'Suplexed: loaded', sup_d3: 'Suplexed: rising', sup_d4: 'Suplexed: upside down', sup_d5: 'Suplexed: falling', sup_d6: 'Suplexed: landed',
 };
 
 function drawPoses(): void {
