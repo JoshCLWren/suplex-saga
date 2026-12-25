@@ -232,6 +232,15 @@ def idle_cells(who: str, sheet_name: str, row: int) -> list[np.ndarray]:
     return steps
 
 
+def tap_cells(sheet_name: str, row: int, floor: int) -> list[np.ndarray]:
+    """Four frames of him slapping the mat, all dropped by the same amount onto the floor line."""
+    sheet = load(sheet_name)
+    steps = [cell(sheet, row * 4 + k) for k in range(CYCLE_STEPS)]
+    drop = floor - max(int(np.nonzero(nd.binary_opening(~is_bg(c)))[0].max()) for c in steps)
+    print(sheet_name, 'row', row, 'drop', drop)
+    return [np.roll(c, drop, 0) for c in steps]
+
+
 def fix_cycle(region: np.ndarray, c: np.ndarray) -> np.ndarray:
     """What the colour rules misread on walking and running men."""
     # a wrist band is solid: thin red is the outline of an arm, not tape
@@ -267,6 +276,8 @@ def body(build: str) -> None:
     pair = 'lean_average' if n < 2 else 'heavy_giant'
     cycles = [c for gait in ('walk', 'run') for c in cycle_cells(build, f'{gait}_{pair}', n % 2)]
     cycles += idle_cells(build, f'idle_{pair}', n % 2)
+    taps = tap_cells(f'tap_{pair}', n % 2, 738 if build == 'giant' else 720)
+    cycles += taps
     first_step = CELLS + (16 + SUPLEX_CELLS if suplex else 0)
     cells = first_step + len(cycles)
     rows = -(-cells // 8)
@@ -298,10 +309,11 @@ def body(build: str) -> None:
             region, hip = layer_regions(c, solid, regions[move_start + k % 4]), hips[move_start + k % 4]
         else:
             upright = s in (0, 1, 2, 3, 6, 7) if s >= 0 else i == STAND or k in (0, 1, 4)
-            kind = 0 if i >= first_step else i if i < STAND else 0 if upright else 5
+            lying = i >= first_step + len(cycles) - len(taps)
+            kind = 5 if lying else 0 if i >= first_step else i if i < STAND else 0 if upright else 5
             region, hip = body_regions(c, solid, kind, build)
             region = reach_edges(claim_rims(c, solid, region), solid)
-            if i >= first_step or s >= 0:
+            if (i >= first_step and not lying) or s >= 0:
                 region = fix_cycle(region, c)
             if i == ARMS_UP:  # the lit armpit passes for yellow tape
                 zone = region[250:315, 285:350]

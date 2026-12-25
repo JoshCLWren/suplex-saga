@@ -94,6 +94,8 @@ export const POSE = {
   RUN: 65,
   /** Four breaths of the idle stance, cut after the run. */
   BREATH: 69,
+  /** Face down, slapping the mat: hand high, halfway, flat on the mat, lifting. */
+  TAP: 73,
 } as const;
 
 export const WALK_STEPS = 4;
@@ -179,16 +181,20 @@ SUPLEX_NECKS.forEach((neck, i) => {
 const WALK_NECKS: Record<Build, readonly Neck[]> = {
   lean: [[395, 229, 0], [395, 200, 0], [395, 229, 0], [395, 226, 0],
     [395, 218, 0], [395, 215, 0], [395, 224, 0], [395, 215, 0],
-    [395, 230, 0], [360, 208, 0], [350, 205, 0], [375, 235, 0]],
+    [395, 230, 0], [360, 208, 0], [350, 205, 0], [375, 235, 0],
+    [587, 538, 35], [590, 538, 35], [585, 543, 35], [587, 538, 35]],
   average: [[392, 225, 0], [392, 196, 0], [392, 225, 0], [392, 215, 0],
     [392, 237, 0], [392, 209, 0], [392, 242, 0], [392, 233, 0],
-    [392, 220, 0], [369, 214, 0], [360, 211, 0], [381, 223, 0]],
+    [392, 220, 0], [369, 214, 0], [360, 211, 0], [381, 223, 0],
+    [595, 533, 35], [593, 535, 35], [590, 540, 35], [592, 535, 35]],
   heavyweight: [[390, 225, 0], [390, 211, 0], [390, 225, 0], [390, 214, 0],
     [390, 220, 0], [390, 219, 0], [390, 227, 0], [390, 219, 0],
-    [390, 220, 0], [371, 214, 0], [367, 208, 0], [397, 235, 0]],
+    [390, 220, 0], [371, 214, 0], [367, 208, 0], [397, 235, 0],
+    [570, 538, 35], [568, 536, 35], [565, 551, 35], [570, 545, 35]],
   giant: [[375, 169, 0], [375, 158, 0], [375, 169, 0], [375, 164, 0],
     [375, 197, 0], [375, 167, 0], [375, 205, 0], [375, 194, 0],
-    [375, 155, 0], [371, 157, 0], [372, 149, 0], [386, 174, 0]],
+    [375, 155, 0], [371, 157, 0], [372, 149, 0], [386, 174, 0],
+    [585, 528, 35], [590, 533, 35], [585, 548, 35], [587, 533, 35]],
 };
 for (const build of Object.keys(WALK_NECKS) as Build[]) {
   WALK_NECKS[build].forEach((neck, i) => {
@@ -223,7 +229,7 @@ const HEAD_PX = 192;
 
 export const DOLL_FRAME_W = 256;
 export const DOLL_FRAME_H = 224;
-export const DOLL_FRAME_COUNT = 73;
+export const DOLL_FRAME_COUNT = 77;
 /** Feet to crown of a standing wrestler inside a frame. */
 export const DOLL_STANDING_PX = 184;
 const FRAME_FEET_Y = 220;
@@ -477,7 +483,7 @@ export function drawDoll(
     const has = pose <= POSE.STAND || (build === 'average' && !appearance.outfit);
     const { outfit } = appearance;
     const walkCell = outfit ? OUTFIT_WALK_CELL : WALK_CELL[build];
-    const cell = walking ? walkCell + step : (POSE_TO_CELL[pose >= POSE.BREATH ? POSE.IDLE : has ? pose : POSE.STAND] ?? 0);
+    const cell = walking ? walkCell + step : (POSE_TO_CELL[pose >= POSE.TAP ? POSE.FLAT + 1 : pose >= POSE.BREATH ? POSE.IDLE : has ? pose : POSE.STAND] ?? 0);
     // the cells past the end of NECKS are lone arms, which have no head
     const neck = walking && outfit ? OUTFIT_WALK_NECKS[outfit][step] : NECKS[build][cell];
     const [nx, ny, angle] = neck ?? [0, 0, 0];
