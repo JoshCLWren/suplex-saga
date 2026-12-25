@@ -313,6 +313,7 @@ officers and townspeople. Painted frames, not code.
 - **Ringside items:** managers hand over no drinks or medical items. They do manager things.
 - **Referee distraction:** the manager picks his own moment, more often if he is a shady one.
 - **Count-outs:** stadium 10, indie hall 20, warehouse none; a match stipulation may override.
+- **Titles never change hands on a count-out.** The champion keeps the belt; the win itself counts.
 - **Top rope:** a downed man sometimes gets up or rolls away while you climb, more likely the fresher he is.
 - **Friendly run-ins:** afterwards the stable makes its pitch, and turning them down risks making an enemy.
 - **Run-ins** happen only with a reason: a feud, a betrayal or a courtship.

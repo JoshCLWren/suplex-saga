@@ -290,6 +290,7 @@ export class BattleScene extends Phaser.Scene {
   private turnArrow?: Phaser.GameObjects.Triangle;
   private fallWonBy: Side | null = null;
   private wonByDisqualification = false;
+  private wonByCountout = false;
   private finishText = '';
   /** Men who are out on the floor, and how far the referee has counted. */
   private outside = new Set<string>();
@@ -354,6 +355,7 @@ export class BattleScene extends Phaser.Scene {
     this.cheatedInMatch = false;
     this.fallWonBy = null;
     this.wonByDisqualification = false;
+    this.wonByCountout = false;
     this.finishText = '';
     this.finishCall = undefined;
     this.outside.clear();
@@ -1445,7 +1447,10 @@ export class BattleScene extends Phaser.Scene {
     this.lastFall = { winner: by, loser, kind };
     const lastOfHisSide = (loser.team === 'player' ? this.players : this.rivals).every((u) => u.ko);
     if (this.finishRule() === 'one_fall') this.fallWonBy = winner;
-    if (this.finishRule() === 'one_fall' || lastOfHisSide) this.wonByDisqualification = kind === 'dq';
+    if (this.finishRule() === 'one_fall' || lastOfHisSide) {
+      this.wonByDisqualification = kind === 'dq';
+      this.wonByCountout = kind === 'countout';
+    }
   }
 
   private finishRule(): FinishRule {
@@ -3261,6 +3266,7 @@ export class BattleScene extends Phaser.Scene {
 
   private async conclude(winner: Side): Promise<void> {
     const byDisqualification = this.wonByDisqualification;
+    const byCountout = this.wonByCountout;
     const stars = this.stars(winner);
     if (winner === 'player') {
       this.phase = 'victory';
@@ -3286,6 +3292,7 @@ export class BattleScene extends Phaser.Scene {
         pinSavedIds: Array.from(this.pinSavedIds),
         cheatedInMatch: this.cheatedInMatch,
         byDisqualification,
+        byCountout,
         stars,
       });
 
@@ -3308,6 +3315,8 @@ export class BattleScene extends Phaser.Scene {
           : `GAUNTLET WINNER!! ALL ${this.rivals.length} RIVALS ELIMINATED!!`
         : byDisqualification
         ? `YOU WIN BY DISQUALIFICATION!${this.match.titleTier ? ' TITLES DO NOT CHANGE HANDS ON A DQ!' : ''}`
+        : byCountout && this.match.titleTier
+        ? 'YOU WIN BY COUNT-OUT! THE CHAMPION KEEPS THE TITLE!'
         : this.match.titleTier
         ? `NEW ${this.match.titleTier.toUpperCase()} CHAMPIONS!! ${gameState.data.stableName} CLAIMS THE BELT!!`
         : `VICTORY!! ${this.match.name.toUpperCase()} WON!`;
@@ -3319,7 +3328,7 @@ export class BattleScene extends Phaser.Scene {
         cashEarned: reward.cashEarned,
         xpEarned: reward.xpEarned,
         levelUps: reward.levelUps,
-        isChampionship: Boolean(this.match.isChampionship) && !byDisqualification,
+        isChampionship: Boolean(this.match.isChampionship) && !byDisqualification && !byCountout,
         isGauntlet: Boolean(this.match.isGauntlet),
         eliminations: this.gauntletEliminations,
         popSummary: reward.popSummary,
@@ -3331,7 +3340,7 @@ export class BattleScene extends Phaser.Scene {
     {
       this.phase = 'defeat';
       const caught = this.wonByDisqualification;
-      const defeatStakes = gameState.applyMatchDefeat(this.match, caught ? { byDisqualification: true } : undefined);
+      const defeatStakes = gameState.applyMatchDefeat(this.match, { byDisqualification: caught, byCountout: this.wonByCountout });
       this.logText = `DEFEATED! Lost $${defeatStakes.cashLost}${
         defeatStakes.departedWrestlerName ? ` & ${defeatStakes.departedWrestlerName} quit the stable!` : '!'
       }`;

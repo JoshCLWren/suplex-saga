@@ -2698,6 +2698,7 @@ class GameStateManager {
       pinSavedIds?: string[];
       cheatedInMatch?: boolean;
       byDisqualification?: boolean;
+      byCountout?: boolean;
       stars?: number;
     }
   ): {
@@ -2781,9 +2782,9 @@ class GameStateManager {
         ? metrics.participatedIds
         : [this.data.rosterIds[0]];
 
-    // A title cannot change hands on a disqualification: the champion keeps it and the shot stays open
-    if (match.titleTier && metrics.byDisqualification) {
-      this.pushNews(`${this.data.stableName} won by disqualification. Titles do not change hands on a DQ.`);
+    // A title cannot change hands on a disqualification or a count-out: the champion keeps it and the shot stays open
+    if (match.titleTier && (metrics.byDisqualification || metrics.byCountout)) {
+      this.pushNews(`${this.data.stableName} won by ${metrics.byCountout ? 'count-out' : 'disqualification'}. The title does not change hands.`);
     } else if (match.titleTier) {
       const slotCount = match.titleTier === 'singles' ? 1 : match.titleTier === 'tag' ? 2 : 3;
       const beltWinners = participatedList
@@ -2999,7 +3000,7 @@ class GameStateManager {
     };
   }
 
-  applyMatchDefeat(match: MatchDef, opts: { byDisqualification?: boolean } = {}): DefeatStakesSummary {
+  applyMatchDefeat(match: MatchDef, opts: { byDisqualification?: boolean; byCountout?: boolean } = {}): DefeatStakesSummary {
     this.data.losses += 1;
     this.data.totalWorldMatches = (this.data.totalWorldMatches ?? 0) + 1;
     this.data.playerRankPoints = Math.max(700, this.data.playerRankPoints - 45);
@@ -3029,7 +3030,7 @@ class GameStateManager {
     }
 
     // If this was a Championship Defense and the player lost, transfer physical belt to winning rivals!
-    if (match.isChampionship && match.titleTier && this.data.titles[match.titleTier] && !opts.byDisqualification) {
+    if (match.isChampionship && match.titleTier && this.data.titles[match.titleTier] && !opts.byDisqualification && !opts.byCountout) {
       const newHolders = match.rivals.map((r) => r.id);
       awardChampionship(
         this.data,

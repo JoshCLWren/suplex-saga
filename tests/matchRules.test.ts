@@ -135,6 +135,21 @@ describe('roster and bookings', () => {
     gameState.applyMatchDefeat(defense);
     expect(gameState.data.titles.singles).toBeFalsy();
   });
+
+  it('does not move a title on a count-out, either way', () => {
+    gameState.data = createDefaultSave('rocco', 'IRON VANGUARD');
+    const metrics = { totalTurns: 5, totalMoves: 5, crowdHype: 50, remainingHpRatio: 0.5, participatedIds: ['rocco'] };
+    const challenge = gameState.createTitleMatch('singles')!;
+    gameState.data.titleShots.singles = true;
+    gameState.applyMatchVictory(challenge, { ...metrics, byCountout: true });
+    expect(gameState.data.titles.singles).toBeFalsy();
+    expect(gameState.data.titleShots.singles).toBe(true);
+
+    gameState.applyMatchVictory(challenge, metrics);
+    const defense = gameState.createTitleMatch('singles')!;
+    gameState.applyMatchDefeat(defense, { byCountout: true });
+    expect(gameState.data.titles.singles).toBeTruthy();
+  });
 });
 
 describe('difficulty', () => {
