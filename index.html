@@ -1012,6 +1012,9 @@
       touch-action: manipulation;
     }
 
+    .finish-title { font-size: 28px; font-weight: 800; color: var(--gold); line-height: 1.15; animation: finish-slam 0.45s ease-out; }
+    .finish-call { pointer-events: none; }
+    @keyframes finish-slam { from { transform: scale(2.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
     .win-card-title {
       font-family: var(--font-ui);
       font-weight: 700;

@@ -66,6 +66,13 @@ export function describeWinCondition(match: RuleFlags): string {
   return `First pin or tap-out wins${team}. Get caught cheating and you lose.`;
 }
 
+/** The announcement for a match with no referee, where nothing else tells the player it is over. */
+export function callTheFinish(kind: 'ko' | 'quit', winner: string, loser: string): { title: string; why: string } {
+  return kind === 'ko'
+    ? { title: `${winner.toUpperCase()} WINS BY KNOCKOUT!`, why: `${loser} is out cold. There is no referee out here: the last man standing wins.` }
+    : { title: `${loser.toUpperCase()} GIVES UP!`, why: `${winner} wins. There is no referee out here: when a man quits, it is over.` };
+}
+
 export function getMatchWinner(state: {
   rule: FinishRule;
   /** Side that scored the deciding fall, escape or disqualification, if there was one. */
