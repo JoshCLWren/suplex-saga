@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated December 24, 2026, at version 0.56.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 24, 2026, at version 0.57.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 
@@ -181,7 +181,7 @@ All are in issue #8: 61 to 63 (Smelling Salts in tag matches, street referee, do
 
 | Art | Files | Still to do |
 | --- | --- | --- |
-| Separate ropes | `ring_*_bare`, `parts/ropes_*` | Draw ropes as their own layer; bend and bounce them |
+| Separate ropes | `ring_*_bare`, `parts/ropes_*` | Wired in, 0.57.0 |
 | Tapping out | `parts/tap_*` | Wired in, 0.54.0 |
 | Managers | `parts/managers_walk_*`, `managers_ring_*` | Wired in, 0.55.0 |
 | Supermarket | `arena_grocery`, `parts/food*` | New brawl setting; throw food off the shelves |

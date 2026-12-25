@@ -51,7 +51,7 @@ The page loads Phaser from a CDN, so running the game needs a network connection
 | `src/ui/createWrestler.ts` | New-game screen: look, name, stable and type |
 | `src/ui/talk.ts` | Conversations: a large talking face, a short line, answer buttons |
 | `src/ui/lookEditor.ts` | Part buttons in the new-game side panel; tapping the wrestler changes that part |
-| `scripts/build-ropes.py` | Cuts the side ropes out of the ring paintings, so partners can stand behind them |
+| `scripts/build-ropes.py` | Splits the painted ropes (`parts/ropes_*`) into the layers drawn over `ring_*_bare` |
 | `scripts/build-doll.py` | Cuts `assets/sprites/parts/` into the layers in `assets/sprites/doll/` |
 | `src/scenes/` | Phaser scenes: `BootScene`, `DojoScene` (whole overworld), `BattleScene` |
 | `src/ui/thumbstick.ts` | Touch movement stick. It sits outside `#ui-root` so HUD redraws cannot interrupt it |
