@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated December 24, 2026, at version 0.50.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 24, 2026, at version 0.51.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 
@@ -8,7 +8,7 @@ Last updated December 24, 2026, at version 0.50.0. The task list is [issue #8](h
 
 The owner's rulings are in section 13 of `game-design.md`; open items are the checklist in issue #8.
 Release each finished piece without asking. Never click or type on the owner's desktop while they are at it:
-put art orders on the clipboard (`docs/guides/*_order.txt`). Collected: ringside floor paintings (in assets/backgrounds, not yet used). Waiting on: breathing loops (docs/guides/idle_order.txt). Was: ringside floor paintings
+put art orders on the clipboard (`docs/guides/*_order.txt`). Collected: ringside floor paintings (in the game since 0.51.0: src/systems/ringside.ts). Waiting on: breathing loops (docs/guides/idle_order.txt). Was: ringside floor paintings
 (`docs/guides/ringside_order.txt`, sent to Gemini December 25).
 
 ## Start here: waiting on the owner
