@@ -57,6 +57,9 @@ export function pairKeys(move: string, written: MoveKey[] = [], lands = true): M
   ];
 }
 
+/** When the move reaches a picture. */
+export const pairTime = (move: string, k: number): number => PAIR_MOVES[move].data.at[k];
+
 export const pairPicture = (move: string, ms: number): number => PAIR_MOVES[move].data.at.filter((t) => ms >= t).length - 1;
 
 export interface PairSheet {

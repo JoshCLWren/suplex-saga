@@ -4,6 +4,12 @@ Last updated December 25, 2026, at version 0.64.0. The task list is [issue #8](h
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 
+## 0.65.0 (December 26)
+
+Submission holds stay locked across turns (#120): `src/systems/holds.ts`. Played in headless Chrome: escape menu,
+reverse, wrench, let go, tap out. Not watched: switching holds, a partner breaking one up, holds in tag matches, a
+phone. Next: split the #8 checklist into issues.
+
 ## Duet agents (December 26)
 
 Three agents to start (quality, career, moves), from issues with `lane:` labels: [docs/duet.md](./docs/duet.md). Claude Code merges
