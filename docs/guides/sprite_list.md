@@ -8,9 +8,10 @@ Order top to bottom, four files an order (about 15 minutes each). Tick a line wh
 - [x] base_average_react: lock-up, hit, stagger, on back, face down, getting up, kneeling, sitting hurt
 - [x] base_average_ring: run x4, climbing, on the top rope, tapping out, arms up celebrating
 - [x] base_average_strikes: jab, chop, forearm, elbow, headbutt wind-up and hit, uppercut, haymaker
-- [ ] base_average_kicks: body kick, big boot, superkick, dropkick x2, enzuigiri, low blow, stomp
-- [ ] base_average_weapons: swing wind-up and follow-through (two-handed, one-handed), thrust, overhead
-- [ ] base_average_dives: splash, elbow drop, moonsault, crossbody, missile dropkick, leg drop, fist drop, spear
+- [x] base_average_kicks: body kick, big boot, superkick, dropkick x2, enzuigiri, low blow, stomp
+- [x] base_average_weapons: swing wind-up and follow-through (two-handed, one-handed), thrust, overhead
+- [x] base_average_dives: splash, elbow drop, moonsault, crossbody, missile dropkick, leg drop, fist drop, spear
+- [x] base_average_extra: taunts, flexing, catching breath, through the ropes, thrown, rolling
 
 ## 2. The same seven files for lean, heavyweight and giant (guide: the average files)
 
