@@ -230,11 +230,12 @@ load on demand, and rooms, arenas and manager sheets (about 300 MB of textures) 
 
 **Jail guard (0.60.0).** The jail desk has TALK TO THE GUARD: gossip, autograph, mouth off, bribe. `src/systems/guard.ts`. Autograph and mouth-off work once per arrest.
 
-## Painted two-man moves (0.63.0)
+## Painted two-man moves (#118)
 
-40 painted moves play in place of the old keyframe animations (0.64.0: where a head would miss its body a
-neighbouring picture is held; five moves wait on #118 and play their old animation); a blocked or dodged one stops at the grab.
+45 painted moves use their own eight body pictures. A blocked or dodged one stops at the grab.
 `scripts/build-pairs.py` builds them all (about 10 minutes) into one `.bin` per move and build, reading sheets it
 does not find in `assets/sprites/parts/` from the local branch `art/two-man-suplex-test` (pushed December 26).
-Head angles are measured by matching; the suplex and body slam keep hand-read ones. Strikes, kicks, weapon swings
+Neck positions and rotations come from body layers, with 189 reviewed fallbacks in REVIEWED.
+See `docs/audits/pairs-118/` for the 40 original and 45 rebuilt rows. Source clips, duplicated
+bodies and live verification with real heads remain open on #118. The offline pictures use stand-ins. Strikes, kicks, weapon swings
 and dives have no painted sheets wired yet (base art is on the art branch).
