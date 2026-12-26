@@ -1,0 +1,35 @@
+# Now: standing orders for the integrator
+
+Loaded into every Claude Code session through `CLAUDE.md`, including after a compaction. Duet agents: ignore this
+file and follow `docs/duet.md`. **Update "In flight" in the same step that changes it**, not at the end.
+
+## Standing orders (owner's words, December 2026)
+
+- **Never stop to ask what to work on.** Choose, say so, do it. Release verified work without asking.
+- **Only this session can order art.** Keep the queue full, day and night. Send every order at once: Pillowfort
+  takes several requests while painting. Never wait for one to finish before sending the next.
+- **Record every ask** in issue #8 the moment it is made.
+- **Be ambitious.** The game is not done. No ending yet.
+- Art is painted, never drawn in code. New paintings replace old keyframe animation.
+- Short reports; the owner has ADHD and is often on a phone.
+
+## Work efficiently
+
+- Do all independent steps in one go; write a script instead of repeating a step by hand.
+- Before saying "all", count against the source list (on December 26 "all moves" meant 45 of 89).
+- Before claiming art or a feature is missing, list what exists, including the art branch and the latest zip.
+- Long jobs run in the background; carry on with something else.
+
+## In flight (December 26, 9 AM Central)
+
+- **Art queued:** v4 DDT and tilt-a-whirl, `title_art_order.txt`, `career_art_order.txt`, `team_art_order.txt`
+  (all in `docs/guides/`). Firefox clicking is done by the session "Overnight PR merge queue handoff"; ask it.
+  Download the zip yourself (`~/.local/bin/ff-tab`), import new sheets into `art/two-man-suplex-test`
+  (worktree `/mnt/extra/josh/suplex-art-wt`), look at them.
+- **Duet:** three agents started from `docs/duet.md`, issues #94 to #104. Merge `reviewed` pull requests with a
+  green check; take `needs-art` and `needs-owner`.
+- **Mine to do:** wire the 45 single-man moves (strikes, kicks, weapons, dives) to the painted base sheets, unless
+  a duet agent has claimed it. Check the DDT and tilt-a-whirl repaints.
+- **Game page:** artifact `4e84d488-1d1b-445f-9c16-43d39164eae4`, updated to 0.63.0. Strip the bundle's source map
+  line; copy changed assets too.
+- **Hourly check:** a session-only cron job. If `CronList` is empty, create it again.
