@@ -39,7 +39,7 @@ export function arenaLineup(data: SaveData, taken: Set<string>, isJailed: (id: s
   for (const stable of data.rivalStables) {
     if (lineup.length >= ARENA_PLACES) break;
     if (lineup.some((e) => e.stableId === stable.id)) continue;
-    const id = stable.memberIds.find((m) => !shown.has(m)) ?? stable.memberIds[0];
+    const id = stable.memberIds.find((m) => !shown.has(m) && !isJailed(m));
     if (!id || !WRESTLER_TEMPLATES[id] || lineup.some((e) => e.wrestlerId === id)) continue;
     shown.add(id);
     lineup.push({ wrestlerId: id, stableId: stable.id });

@@ -138,6 +138,12 @@ describe('career path: recruit on a revenge promise, break it, be betrayed, meet
     expect(d.pendingDoubleCrossId).toBeNull();
   });
 
+  it('leaves jailed rivals and men already on the map out of fallback slots', () => {
+    const d = gameState.data;
+    const ids = d.rivalStables.flatMap((s) => s.memberIds);
+    expect(arenaLineup(d, new Set(ids.slice(1)), (id) => id === ids[0])).toEqual([]);
+  });
+
   it('puts the man you swore to beat where you can find him', () => {
     const { targetId } = recruitOnRevenge();
     expect(arenaIds()).toContain(targetId);
