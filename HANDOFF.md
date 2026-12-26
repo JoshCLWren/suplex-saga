@@ -4,6 +4,11 @@ Last updated December 25, 2026, at version 0.63.0. The task list is [issue #8](h
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 
+## Duet agents (December 26)
+
+Six agents work in lanes from issues labelled `lane:1` to `lane:6`: [docs/duet.md](./docs/duet.md). Claude Code merges
+and releases.
+
 ## December 25 morning
 
 The owner's rulings are in section 13 of `game-design.md`; open items are the checklist in issue #8.
@@ -215,6 +220,6 @@ load on demand, and rooms, arenas and manager sheets (about 300 MB of textures) 
 
 All 45 painted moves play in place of the old keyframe animations; a blocked or dodged one stops at the grab.
 `scripts/build-pairs.py` builds them all (about 10 minutes) into one `.bin` per move and build, reading sheets it
-does not find in `assets/sprites/parts/` from the local branch `art/two-man-suplex-test` (not pushed).
+does not find in `assets/sprites/parts/` from the local branch `art/two-man-suplex-test` (pushed December 26).
 Head angles are measured by matching; the suplex and body slam keep hand-read ones. Strikes, kicks, weapon swings
 and dives have no painted sheets wired yet (base art is on the art branch).
