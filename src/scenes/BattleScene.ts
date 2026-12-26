@@ -79,6 +79,8 @@ const THROW_STAMINA = 12;
 const THROW_HEAVES = 3;
 const DOUBLE_TEAM_STAMINA = 26;
 const AREA_STAMINA = 22;
+/** Catch your breath is offered once it would give back at least this much stamina. */
+const REST_MIN_GAIN = 10;
 const TEAM_MOMENTUM = 25;
 const CAGE = {
   cage_slam: { move: 'Exploder Suplex', name: 'Steel Cage Slam', stamina: 24, momentum: 10, power: 1.7, recoil: 0.04, foe: 'up' },
@@ -1835,7 +1837,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.outside.has(u.uid) !== this.outside.has(target.uid)) {
       if (this.outside.has(u.uid)) add('get_in', 'GET BACK IN THE RING', price(GET_IN_STAMINA), this.needs(u, 0), 'hot');
       else add('go_out', 'Go out after him', price(GET_IN_STAMINA), onTop, 'hot');
-      add('rest', 'Catch your breath', `+${REST_STAMINA} stamina, take half damage`);
+      add('rest', 'Catch your breath', `+${REST_STAMINA} stamina, take half damage`, this.restIsPointless(u));
       add('taunt', 'Play to the crowd', `+${TAUNT_MOMENTUM} momentum, next hit harder`, u.injury === 'bruised_ribs' ? 'You are hurt' : null);
       return list;
     }
@@ -1894,7 +1896,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.match.isSteelCage) {
       add('cage', u.climbing ? 'GO OVER THE TOP' : 'Climb the cage', price(CLIMB_STAMINA), onTop ?? this.needs(u, CLIMB_STAMINA), 'hot');
     }
-    add('rest', 'Catch your breath', `+${REST_STAMINA} stamina, take half damage`);
+    add('rest', 'Catch your breath', `+${REST_STAMINA} stamina, take half damage`, this.restIsPointless(u));
     add('taunt', 'Play to the crowd', `+${TAUNT_MOMENTUM} momentum, next hit harder`, u.injury === 'bruised_ribs' ? 'You are hurt' : null);
     if (this.knuckles.has(u.team)) {
       add('knux', 'Brass knuckles', this.blind === u.team ? 'The ref is not looking!' : isNoDqMatch(this.match) ? 'No rules here' : 'Illegal: the ref may see', this.whyNotKnux(u, target), 'dirty');
@@ -2428,6 +2430,11 @@ export class BattleScene extends Phaser.Scene {
     if (!u.sprite) return settle();
     u.sprite.setFrame(POSE.OVERHEAD);
     this.tweens.add({ targets: u.sprite, x: rest.x, y: rest.y, duration: 520, ease: 'Sine.easeInOut', onComplete: settle });
+  }
+
+  /** Resting with his tank nearly full gained nothing (owner saw +0), so it is offered only when it helps. */
+  private restIsPointless(u: CombatUnit): string | null {
+    return u.maxSta - u.sta < REST_MIN_GAIN ? 'You are not tired' : null;
   }
 
   private rest(u: CombatUnit): void {

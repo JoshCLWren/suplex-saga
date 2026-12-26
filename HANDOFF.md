@@ -24,7 +24,7 @@ The owner played a new game on `tools/playtest/session.mjs` while Claude read th
 Filed from the session: #213 to #227. The big ones: #223 (a manager-led story; owner's idea, open questions),
 #222 (hospital), #220 (bank), #221 (supermarket clerk with a mop), #216 to #218 (fighting on the floor), #219
 (first matches against a bad style matchup), #226 (the player out-damaged), #225 (tap things on screen), #224
-(dives and apron moves), #227 (painted reaper).
+(dives and apron moves), #227 (painted reaper), #229 (resting is never worth it; now offered only when tired).
 
 ## Plan for the moves (owner pick, December 26)
 
