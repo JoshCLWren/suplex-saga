@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated December 24, 2026, at version 0.57.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 25, 2026, at version 0.58.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 
@@ -188,3 +188,17 @@ All are in issue #8: 61 to 63 (Smelling Salts in tag matches, street referee, do
 | DDT | `parts/ddt_*` (all four builds) | Wired in, 0.56.0 |
 | Contests | `parts/contest_*` | Arm wrestling and taking a punch against loud fans |
 | Breathing | `parts/idle_fan_cop`, `idle_banker_grocer`, `idle_referee` | Cut and play |
+
+## Painted two-man suplex (0.58.0, December 25)
+
+Snap Suplex, when it lands, now shows the painted pair for all sixteen pairings of builds: `scripts/build-pairs.py` cuts
+the layers into `assets/sprites/pairs/` and `src/systems/pairArt.ts` colours them, adds each man's head and stacks them.
+A dodge or block still plays as written. It replaced the average-only painted snap suplex.
+
+The art for the other 43 moves and the base poses is painted but not wired in; it is on the local branch
+`art/two-man-suplex-test` (394 MB, never pushed). 81 files are still to paint: `docs/guides/redo_order.txt` on that branch.
+Pillowfort's image quota stopped them, and the Antigravity (Nano Banana) quota is used up until about January 1.
+
+Faults still open after an Opus review of the pictures (most need repainting): grips miss on some mixed sizes in
+pictures 2 and 5, the far arm looks detached in picture 4, and the shadows and name arrows stay put while the painted
+pair moves.

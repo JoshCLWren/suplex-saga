@@ -25,6 +25,11 @@ export const DOLL_ASSETS: ReadonlyArray<readonly [key: string, url: string]> = [
   ['doll_gear', 'assets/sprites/doll/gear.webp'],
   ['doll_backs', 'assets/sprites/doll/backs.webp'],
   ['doll_cap', 'assets/sprites/doll/cap_cop.webp'],
+  // the vertical suplex: both men painted together, in layers (scripts/build-pairs.py)
+  ...BUILDS.flatMap((b) => ['a', 'b', 'front'].flatMap((role) => [
+    [`pair_suplex_${role}_${b}`, `assets/sprites/pairs/suplex_${role}_${b}.webp`] as const,
+    [`pair_suplex_${role}_${b}_mask`, `assets/sprites/pairs/suplex_${role}_${b}_mask.png`] as const,
+  ])),
 ];
 
 /** A man off the street: T-shirt and jeans, the shirt in his own colour. */
@@ -185,22 +190,22 @@ const WALK_NECKS: Record<Build, readonly Neck[]> = {
     [395, 218, 0], [395, 215, 0], [395, 224, 0], [395, 215, 0],
     [395, 230, 0], [360, 208, 0], [350, 205, 0], [375, 235, 0],
     [587, 538, 35], [590, 538, 35], [585, 543, 35], [587, 538, 35],
-    [416, 256, 10], [288, 232, -30], [188, 300, -45], [96, 610, -100], [452, 382, 70], [486, 288, 45], [580, 312, 50], [422, 676, 140]],
+    [416, 256, 10], [288, 232, -30], [188, 300, -45], [96, 610, -100], [452, 382, 70], [486, 288, 45], [580, 312, 50], [422, 586, 140]],
   average: [[392, 225, 0], [392, 196, 0], [392, 225, 0], [392, 215, 0],
     [392, 237, 0], [392, 209, 0], [392, 242, 0], [392, 233, 0],
     [392, 220, 0], [369, 214, 0], [360, 211, 0], [381, 223, 0],
     [595, 533, 35], [593, 535, 35], [590, 540, 35], [592, 535, 35],
-    [416, 256, 10], [288, 232, -30], [188, 300, -45], [96, 610, -100], [452, 382, 70], [486, 288, 45], [580, 312, 50], [422, 676, 140]],
+    [416, 256, 10], [288, 232, -30], [188, 300, -45], [96, 610, -100], [452, 382, 70], [486, 288, 45], [580, 312, 50], [422, 586, 140]],
   heavyweight: [[390, 225, 0], [390, 211, 0], [390, 225, 0], [390, 214, 0],
     [390, 220, 0], [390, 219, 0], [390, 227, 0], [390, 219, 0],
     [390, 220, 0], [371, 214, 0], [367, 208, 0], [397, 235, 0],
     [570, 538, 35], [568, 536, 35], [565, 551, 35], [570, 545, 35],
-    [416, 256, 10], [288, 232, -30], [188, 300, -45], [96, 610, -100], [452, 382, 70], [486, 288, 45], [580, 312, 50], [422, 676, 140]],
+    [416, 256, 10], [288, 232, -30], [188, 300, -45], [96, 610, -100], [452, 382, 70], [486, 288, 45], [580, 312, 50], [422, 586, 140]],
   giant: [[375, 169, 0], [375, 158, 0], [375, 169, 0], [375, 164, 0],
     [375, 197, 0], [375, 167, 0], [375, 205, 0], [375, 194, 0],
     [375, 155, 0], [371, 157, 0], [372, 149, 0], [386, 174, 0],
     [585, 528, 35], [590, 533, 35], [585, 548, 35], [587, 533, 35],
-    [420, 210, 10], [282, 186, -30], [160, 264, -45], [56, 596, -100], [478, 352, 70], [492, 242, 45], [604, 272, 50], [428, 688, 140]],
+    [420, 210, 10], [282, 186, -30], [160, 264, -45], [56, 596, -100], [478, 352, 70], [492, 242, 45], [604, 272, 50], [428, 598, 140]],
 };
 for (const build of Object.keys(WALK_NECKS) as Build[]) {
   WALK_NECKS[build].forEach((neck, i) => {
@@ -226,7 +231,7 @@ const FROM_BEHIND = new Set([16]);
 const GIANT_AS_AVERAGE_FROM = 24;
 /** Nudges (painted px) that keep long or inverted poses inside their frame. */
 const CELL_SHIFT: Partial<Record<number, readonly [number, number]>> = { 6: [64, 0], 10: [0, -84], 39: [0, -140], 50: [0, -31], 51: [0, -14], 52: [0, -11], 53: [0, -43], 55: [0, -24], 58: [0, -40] };
-const HEAD_SCALE = 0.31;
+export const HEAD_SCALE = 0.31;
 const HEAD_NECK_X = 420;
 const HEAD_NECK_Y = 525;
 const BACK_NECK_X = 374;
@@ -357,20 +362,8 @@ export function hasLongTights(a: WrestlerAppearance): boolean {
   return LONG_LEGS.has(a.legStyle);
 }
 
-function paintBody(
-  a: WrestlerAppearance,
-  cell: number,
-  size: number,
-  primary: string,
-  hasBelt: boolean
-): HTMLCanvasElement {
-  const body = a.outfit ?? a.build;
-  const art = readCell(`doll_body_${body}`, cell, 8, size);
-  const mask = readCell(`doll_mask_${body}`, cell, 8, size).data;
-  const [canvas, ctx] = makeCanvas(size);
-  const out = ctx.createImageData(size, size);
-  out.data.set(art.data);
-  const d = out.data;
+/** Gives painted bare skin and gear the wrestler's own colours; the mask says which is which. */
+export function tintByRegion(d: Uint8ClampedArray, mask: Uint8ClampedArray, a: WrestlerAppearance, primary: string, skinRef: Rgb): void {
   const skin = hexRgb(a.skinTone);
   const main = hexRgb(primary);
   const trim = hexRgb(a.secondaryColor);
@@ -385,8 +378,25 @@ function paintBody(
     else if (region === REGION.TAPE) shade(d, i, trim, d[i] / 205);
     else if (region === REGION.LEG && longLegs) {
       shade(d, i, main, (d[i] + d[i + 1] + d[i + 2]) / 560);
-    } else multiply(d, i, skin, a.outfit ? OUTFIT_SKIN_REF[a.outfit] : BODY_SKIN_REF);
+    } else multiply(d, i, skin, skinRef);
   }
+}
+
+function paintBody(
+  a: WrestlerAppearance,
+  cell: number,
+  size: number,
+  primary: string,
+  hasBelt: boolean
+): HTMLCanvasElement {
+  const body = a.outfit ?? a.build;
+  const art = readCell(`doll_body_${body}`, cell, 8, size);
+  const mask = readCell(`doll_mask_${body}`, cell, 8, size).data;
+  const [canvas, ctx] = makeCanvas(size);
+  const out = ctx.createImageData(size, size);
+  out.data.set(art.data);
+  const d = out.data;
+  tintByRegion(d, mask, a, primary, a.outfit ? OUTFIT_SKIN_REF[a.outfit] : BODY_SKIN_REF);
   if (hasBelt) {
     const depth = Math.max(4, Math.round(size * 0.036));
     for (let x = 0; x < size; x++) {
@@ -406,7 +416,7 @@ function paintBody(
 const BACK_HAIR_FIRST = 1; // same order as HAIR_CELL
 const BACK_GEAR_CELL: Partial<Record<HeadgearStyle, number>> = { lucha_mask: 12, bandana: 13, headband: 14, visor: 15 };
 
-function paintHead(a: WrestlerAppearance, primary: string, behind = false): HTMLCanvasElement {
+export function paintHead(a: WrestlerAppearance, primary: string, behind = false): HTMLCanvasElement {
   const [canvas, ctx] = makeCanvas(HEAD_PX);
   const [layer, layerCtx] = makeCanvas(HEAD_PX);
   const skin = hexRgb(a.skinTone);

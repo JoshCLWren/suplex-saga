@@ -2,6 +2,7 @@ import type { Loop } from '../data/moves/format';
 import type Phaser from 'phaser';
 import { POSE_NAMES, sampleMove, type BodyPose, type MoveKey, type MoveSpec, type RingAnchors } from '../data/moves';
 import { PAINTED_FOR_ALL, PAINTED_KEYS } from '../data/moves/painted';
+import { composePair, PAIR_FRAME, PAIR_FRAMES, PAIR_KEYS, pairMirrored, pairPicture, pairScale, type PairSheet } from '../systems/pairArt';
 import { frameOfPose, POSE, walkFrame } from '../systems/paperDoll';
 import { cutFrames, SHEET_SCALE, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
 import { carryAngle, heldWeapon, WEAPON_CELL, WEAPON_GRIP, weaponLook, weaponScale } from '../systems/weaponArt';
@@ -105,6 +106,8 @@ export class MoveStage {
   private parts = new Map<string, Phaser.GameObjects.Sprite>();
   /** The whole frame of each man now showing what was left after a part was cut off. */
   private tucked = new Map<string, number>();
+  private pair: PairSheet | null = null;
+  private pairSprite?: Phaser.GameObjects.Sprite;
 
   constructor(private scene: Phaser.Scene) {
     this.referee = scene.add.sprite(0, 0, 'referee', REF.STAND).setOrigin(0.5, REF_FEET).setDepth(22);
@@ -126,7 +129,10 @@ export class MoveStage {
     const atk = o.attacker.sprite;
     const tgt = o.target.sprite;
     const fits = PAINTED_FOR_ALL.has(o.move.id) ? bare : plain;
-    const painted = fits(o.attacker) && fits(o.target) ? PAINTED_KEYS[o.move.id] : undefined;
+    // the painted pair only shows a suplex that lands; a dodge or block plays as written
+    const paired = o.move.id === 'snap_suplex' && o.outcome === 'land' && bare(o.attacker) && bare(o.target);
+    const painted = paired ? PAIR_KEYS : fits(o.attacker) && fits(o.target) ? PAINTED_KEYS[o.move.id] : undefined;
+    this.pair = paired ? this.paintPair(o.attacker, o.target) : null;
     if (painted) o = { ...o, move: { ...o.move, keys: painted } };
     const keys = o.move.keys;
     if (!atk || !tgt || keys.length === 0) return Promise.resolve();
@@ -171,6 +177,39 @@ export class MoveStage {
       atk.setVisible(true);
       tgt.setVisible(true);
     });
+  }
+
+  private paintPair(a: CombatUnit, d: CombatUnit): PairSheet {
+    const sheet = composePair(a.appearance, d.appearance, SHEET_SCALE);
+    const textures = this.scene.textures;
+    this.pairSprite?.setVisible(false);
+    if (textures.exists('pair_move')) textures.remove('pair_move');
+    const texture = textures.addCanvas('pair_move', sheet.canvas)!;
+    const size = PAIR_FRAME * SHEET_SCALE;
+    for (let k = 0; k < PAIR_FRAMES; k++) texture.add(k, 0, (k % 4) * size, Math.floor(k / 4) * size, size, size);
+    this.pairSprite?.setTexture('pair_move', 0);
+    this.pairSprite ??= this.scene.add.sprite(0, 0, 'pair_move', 0).setVisible(false);
+    return sheet;
+  }
+
+  /** While a painted picture is up it stands in for both men. */
+  private showPair(m: Playing, x: number, floor: number, depth: number): void {
+    const k = this.pair ? pairPicture(m.ms) : -1;
+    const shown = k >= 0 && m.ms < m.end;
+    this.pairSprite?.setVisible(shown);
+    m.attacker.sprite!.setVisible(!shown);
+    m.target.sprite!.setVisible(!shown);
+    if (!shown) return;
+    const flip = m.dir < 0 !== pairMirrored(k);
+    const at = this.pair!.anchors[k];
+    const unit = (m.unit / this.pair!.standing) * pairScale(k);
+    this.pairSprite!
+      .setFrame(k)
+      .setOrigin((flip ? PAIR_FRAME - at.x : at.x) / PAIR_FRAME, at.y / PAIR_FRAME)
+      .setFlipX(flip)
+      .setScale(unit / SHEET_SCALE)
+      .setPosition(x, floor)
+      .setDepth(depth);
   }
 
   private middle(u: CombatUnit): { x: number; y: number; r: number } {
@@ -357,6 +396,7 @@ export class MoveStage {
     this.wrap(attacker, FRAME_OF[a.p], depth + 5);
     if (d.tuck) this.tuck(target, d, depth - 1);
     if (a.tuck) this.tuck(attacker, a, depth - 1);
+    this.showPair(m, ox - dir * 0.4 * unit, floor, depth + 3);
     if (m.weapon) this.hold(attacker, m.weapon, a, f.w, ox, floor, m.dir, unit, depth + 3);
 
     while (m.lastKey < f.index || (m.outcome === 'block' && !m.whiffed && m.ms >= m.contact)) {
@@ -393,6 +433,9 @@ export class MoveStage {
       this.unwrap(attacker);
       this.untuck(attacker);
       this.untuck(target);
+      this.pairSprite?.setVisible(false);
+      attacker.sprite!.setVisible(true);
+      target.sprite!.setVisible(true);
       this.now = null;
       m.resolve();
     }
