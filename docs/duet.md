@@ -2,53 +2,65 @@
 
 Owner, December 26: "Don't limit yourself, be ambitious, think beyond the work you know about. The game isn't done."
 
-Six Sonnet agents, one lane each. Claude Code on the owner's computer is the integrator. The owner carries
+Duet runs Sonnet agents, one lane each. Claude Code on the owner's computer is the integrator. The owner carries
 messages between the two.
 
-## The finished game
+## First goal: one complete career, start to finish
 
-A player makes a wrestler, builds a stable, and after a career of grudges, betrayals and title fights ends it as
-champion, with an ending worth seeing. It looks and sounds like a 16-bit classic, plays well on a phone, loads
-fast and never loses a save. `game-design.md` says how it should behave.
-
-## Rules for every agent
-
-1. Read `AGENTS.md`, `HANDOFF.md` and the sections of `game-design.md` your job touches.
-2. Take only issues labelled `lane:N` for your lane, oldest first. Comment `claimed: agent N` before starting.
-3. One job, one branch (`duet/N-short-name`), one small pull request with `Refs #issue`. One open pull request
-   at a time. Rebase on `main` before opening it.
-4. **Never commit `dist/`, never change the version in `package.json`, never merge.** The integrator builds,
-   versions, merges and releases. This overrides AGENTS.md.
-5. **Never draw characters or scenery in code, and never use Pillowfort.** If you need art, comment on the issue
-   with the file name, size and what is in each picture, and add the label `needs-art`.
-6. **Never settle an open design question yourself.** Comment with two to four choices and your recommendation,
-   add `needs-owner`, and take the next job.
-7. A pull request says what you checked, with the output of `pnpm check`. If a screen changed, attach pictures
-   at 390x844 and 844x390. If you could not run a browser, say "not seen on screen".
-8. Found a bug or a gap outside your job? File a small issue with the right lane label. New ideas are welcome:
-   label them `idea`.
+Make a wrestler, run one rivalry with a betrayal, win a title match, see an ending. Nothing is widened until
+that path works from a new game to the ending, on a phone. After that: more rivalries, the city, match craft,
+sound and menus, and a game worth finishing again.
 
 ## Lanes
 
-| Lane               | Owns                                               | Mainly touches                                                                |
-| ------------------ | -------------------------------------------------- | ----------------------------------------------------------------------------- |
-| 1 Moves and feel   | every move looks right and hits hard               | `scripts/build-pairs.py`, `src/scenes/MoveStage.ts`, `src/systems/pairArt.ts` |
-| 2 Career and story | a season with a beginning, rivalries and an ending | `src/systems/worldSimulation.ts`, `championships.ts`, `gameState.ts`          |
-| 3 The city         | people you can talk to, contests, jail, shops      | `src/scenes/DojoScene.ts`, new files under `src/systems/`                     |
-| 4 Match craft      | ringside, count-outs, managers, run-ins, finishes  | `src/scenes/BattleScene.ts`, `Ringside.ts`, `matchRules.ts`                   |
-| 5 Show             | sound, music, menus, entrances, first five minutes | `src/ui/`, audio through `vendor/web-kit` (do not edit it)                    |
-| 6 Quality          | checks, speed, phones, saves                       | `tests/`, `tools/playtest/`, `.github/`                                       |
+Start with three. **Quality goes first:** no pull request merges until the check that runs on every pull request
+is on `main`.
+
+| Label | Lane | Mainly touches |
+| --- | --- | --- |
+| `lane:quality` | checks, save test, phone-size test, speed | `.github/`, `tests/`, `tools/playtest/` |
+| `lane:career` | rivalry, betrayal, title, ending | `src/systems/worldSimulation.ts`, `championships.ts`, `gameState.ts` |
+| `lane:moves` | every move looks right and hits hard | `scripts/build-pairs.py`, `src/scenes/MoveStage.ts`, `src/systems/pairArt.ts` |
+
+Later, once PRs are merging smoothly (two merge rounds in a row with nothing sent back): **match craft**
+(ringside, count-outs, managers, run-ins), **city** (people to talk to, contests, jail, shops), **show** (sound,
+music, menus, entrances, first five minutes).
 
 `BattleScene.ts`, `DojoScene.ts`, `UIManager.ts` and `gameState.ts` are shared and large. Keep edits there
 small and put new behaviour in new files.
+
+## Rules for every agent
+
+1. Read `AGENTS.md`, `HANDOFF.md` and the parts of `game-design.md` your job touches.
+2. Take only issues with your lane label, oldest first. Comment `claimed: <lane>` before starting.
+3. One job, one branch (`duet/<lane>-<issue>`), one small pull request with `Refs #issue`.
+4. **At most two open pull requests per lane.** Update them from `main` before starting anything new.
+5. **Never commit `dist/`, never change the version in `package.json`, never merge.** This overrides AGENTS.md.
+6. **Never draw characters or scenery in code, and never use Pillowfort.** If you need art, comment with the file
+   name, size and what is in each picture, add `needs-art`, and go on to your next issue.
+7. **Never settle an open design question yourself.** Comment with two to four choices and your recommendation,
+   add `needs-owner`, and go on to your next issue.
+8. A pull request says what you checked, with the output of `pnpm check`. If a screen changed, attach pictures
+   at 390x844 and 844x390. If you could not run a browser, say "not seen on screen".
+9. **Out of labelled issues: file `idea` issues and stop.** Nobody builds an idea until it has a lane label.
+
+## Review and merge
+
+- **Review by another agent, never the author.** Quality reviews moves, moves reviews career, career reviews
+  quality. A pass is the comment `review: pass <head sha>` plus the label `reviewed`. Any new push removes the
+  label and needs a new review.
+- **Claude Code merges**, checking about once an hour while its session is open, and whenever the owner says
+  there is work waiting. It merges only a `reviewed` pull request with a green check on that exact commit, then
+  builds `dist/`, bumps the version, releases and updates the playable page.
+- **Claude Code picks up `needs-art`** (orders the painting) and **`needs-owner`** (puts the questions to the
+  owner as one multiple-choice batch) on the same rounds.
+
+## Stopping
+
+Each agent parks after **three merged pull requests**, or as soon as it is told to park: it finishes the pull
+request it is on and takes nothing new. The owner can raise the limit.
 
 ## Art sources
 
 The painted source sheets are on the branch `art/two-man-suplex-test`. Read them with
 `git show origin/art/two-man-suplex-test:assets/sprites/parts/<name>`. Do not merge that branch.
-
-## Integrator's part
-
-Reviews and merges in order of arrival, resolves conflicts, builds `dist/`, bumps the version, releases, updates
-the playable page, orders art for `needs-art`, and brings `needs-owner` questions to the owner as one batch of
-multiple choice.

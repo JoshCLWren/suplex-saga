@@ -6,7 +6,7 @@ Last updated December 25, 2026, at version 0.63.0. The task list is [issue #8](h
 
 ## Duet agents (December 26)
 
-Six agents work in lanes from issues labelled `lane:1` to `lane:6`: [docs/duet.md](./docs/duet.md). Claude Code merges
+Three agents to start (quality, career, moves), from issues with `lane:` labels: [docs/duet.md](./docs/duet.md). Claude Code merges
 and releases.
 
 ## December 25 morning
