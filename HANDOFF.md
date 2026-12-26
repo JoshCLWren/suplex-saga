@@ -1,9 +1,32 @@
 # Handoff
 
-December 26, 2026, afternoon Central. **The owner brought Claude Code back** after the morning's hand-off to Codex.
-`AGENTS.md` has the commands, layout and rules. The morning's chat is in
-[docs/chat-log/](./docs/chat-log/2026-12-claude-session.md).
+December 26, 2026, evening Central. Claude Code has the project; the owner ended the session after a long play
+session and will start a fresh one for the next round. `AGENTS.md` has the commands, layout and rules.
 
+## Start here: next round
+
+The owner's own words on where the game stands: "the game is fun just randomly doing GTA-like stuff but there's no
+rails". Two things matter most, in this order:
+
+1. **#226, the player's man is out-damaged.** In 5 of 6 logged matches rivals hit harder (5 vs 18.5 per hit against
+   Steel Crew). Not the type chart: `rivalEdge` adds damage and health, and `hitDamage` caps a rival's type bonus
+   but not the player's type penalty. Write a test that equal fresh men trade roughly equal damage, then tune.
+   #219 (first bookings against a hard counter) and #229 (resting never worth a turn) are the same balance pass.
+2. **#223, a story led by the manager.** Nothing starts until you pick a manager; his storyline sets the goals. It
+   has four open questions for the owner. **Ask them first** (AskUserQuestion, multiple choice) before building.
+
+After those, in rough order: fighting on the floor (#216, then #217 chair and bell with a DQ if the ref sees, #218
+table), throw-outs that go over the top rope (#213), superplex landing spot (#214), bank teller, loan shark and queue
+(#220), hospital (#222, open questions), tap a thing on screen to use it (#225), dives and apron moves (#224). Art
+orders waiting: supermarket clerk with mop and bucket (#221), grim reaper for Supernatural men (#227), lead pipe
+grip (#215).
+
+Never played through yet: tag matches, the jail and guard desk, training, slipping on a phone.
+
+**How the play session worked (do it again).** `node tools/playtest/session.mjs <log>` serves the game on port
+8000, rebuilds on every page load, and writes everything that happens to the log (screens, money, each turn's health
+and stamina, menus, choices, commentary, errors). The owner plays and reports; Claude reads the log, fixes between
+matches, and tells the owner to reload. Stop the server when done. The owner's screenshots land in `~/Pictures`.
 
 ## 0.71.0: from the owner's play session (December 26)
 
