@@ -10,10 +10,6 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        try: [1, 2, 3, 4, 5, 6] # temporary: six runs to see whether the phone test is steady
     steps:
       - uses: actions/checkout@v6
         with:
@@ -45,12 +41,15 @@ jobs:
       # a new game, a match and back to the map at 390x844, in the runner's own Chrome
       - run: pnpm build
 
+      - name: temporary, push one button off the screen to see the test fail
+        run: sed -i '0,/<\/style>/s//#btn-open-matches{position:relative;left:300px}<\/style>/' index.html
+
       - run: node tools/playtest/career.mjs
         timeout-minutes: 10
 
-      - if: always()
+      - if: failure()
         uses: actions/upload-artifact@v6
         with:
-          name: phone-pictures-${{ matrix.try }}
+          name: phone-pictures
           path: tools/playtest/shots/career_*.png
           retention-days: 7
