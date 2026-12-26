@@ -4,6 +4,9 @@ Picture numbers are 1 to 8 in playing order. Checked with average on average, a 
 attacker, blond on the thrown man). **Not seen on screen:** the pictures here were stacked offline by a small script that
 follows `composePair` in `src/systems/pairArt.ts`, so check a fault in the game if it looks odd.
 
+**Checked before 0.64.0.** The head stopgap in 0.64.0 and the rebuild in #118 change these packs, so some faults below
+may already be gone. Check against the current build before fixing one.
+
 ## Some moves stand the men below the mat (also affects audits 1 and 2)
 
 In five moves the standing men's feet are drawn under the line the game stands them on. Sink, as a share of a
