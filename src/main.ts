@@ -70,6 +70,15 @@ async function bootstrap(): Promise<void> {
     ui.showOverworld();
   };
 
+  game.events.on('assets-progress', (done: number) => {
+    if (!assetsReady) btnStartNew.textContent = `LOADING RING... ${Math.round(done * 100)}%`;
+  });
+  game.events.once('assets-failed', () => {
+    btnStartNew.disabled = false;
+    btnStartNew.textContent = 'LOADING FAILED: TAP TO RETRY';
+    btnStartNew.addEventListener('click', () => location.reload(), { once: true });
+  });
+
   game.events.once('assets-ready', () => {
     assetsReady = true;
     btnStartNew.disabled = false;

@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated December 25, 2026, at version 0.58.1. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 25, 2026, at version 0.58.2. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 
@@ -202,3 +202,7 @@ Pillowfort's image quota stopped them, and the Antigravity (Nano Banana) quota i
 Faults still open after an Opus review of the pictures (most need repainting): grips miss on some mixed sizes in
 pictures 2 and 5, the far arm looks detached in picture 4, and the shadows and name arrows stay put while the painted
 pair moves.
+
+**Loading (0.58.2).** Source art for building wrestlers is loaded with `systems/loadImage.ts`, never through Phaser:
+Phaser uploads all it loads to the graphics chip, which stalled phones at boot. Still open: the four staff outfits could
+load on demand, and rooms, arenas and manager sheets (about 300 MB of textures) could load when a match is booked.

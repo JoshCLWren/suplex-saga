@@ -4,7 +4,7 @@ import { POSE_NAMES, sampleMove, type BodyPose, type MoveKey, type MoveSpec, typ
 import { PAINTED_FOR_ALL, PAINTED_KEYS } from '../data/moves/painted';
 import { composePair, pairArtReady, PAIR_FRAME, PAIR_FRAMES, PAIR_KEYS, pairMirrored, pairPicture, pairScale, type PairSheet } from '../systems/pairArt';
 import { frameOfPose, POSE, walkFrame } from '../systems/paperDoll';
-import { cutFrames, SHEET_SCALE, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
+import { cutFrames, LINEAR_FILTER, SHEET_SCALE, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
 import { carryAngle, heldWeapon, WEAPON_CELL, WEAPON_GRIP, weaponLook, weaponScale } from '../systems/weaponArt';
 import type { CombatUnit } from './BattleScene';
 
@@ -108,6 +108,7 @@ export class MoveStage {
   private tucked = new Map<string, number>();
   private pair: PairSheet | null = null;
   private pairSprite?: Phaser.GameObjects.Sprite;
+  private painted?: { look: string; sheet: PairSheet };
 
   constructor(private scene: Phaser.Scene) {
     this.referee = scene.add.sprite(0, 0, 'referee', REF.STAND).setOrigin(0.5, REF_FEET).setDepth(22);
@@ -130,10 +131,19 @@ export class MoveStage {
     const tgt = o.target.sprite;
     const fits = PAINTED_FOR_ALL.has(o.move.id) ? bare : plain;
     // the painted pair only shows a suplex that lands; a dodge or block plays as written
-    const paired = o.move.id === 'snap_suplex' && o.outcome === 'land' && bare(o.attacker) && bare(o.target)
+    let paired = o.move.id === 'snap_suplex' && o.outcome === 'land' && bare(o.attacker) && bare(o.target)
       && pairArtReady(o.attacker.appearance.build, o.target.appearance.build);
+    this.pair = null;
+    if (paired) {
+      // a phone can refuse a canvas this big: then the suplex plays the ordinary way instead of stopping the match
+      try {
+        this.pair = this.paintPair(o.attacker, o.target);
+      } catch (error) {
+        console.error(error);
+        paired = false;
+      }
+    }
     const painted = paired ? PAIR_KEYS : fits(o.attacker) && fits(o.target) ? PAINTED_KEYS[o.move.id] : undefined;
-    this.pair = paired ? this.paintPair(o.attacker, o.target) : null;
     if (painted) o = { ...o, move: { ...o.move, keys: painted } };
     const keys = o.move.keys;
     if (!atk || !tgt || keys.length === 0) return Promise.resolve();
@@ -181,6 +191,12 @@ export class MoveStage {
   }
 
   private paintPair(a: CombatUnit, d: CombatUnit): PairSheet {
+    // painting takes long enough to be felt, so the same two men are painted once
+    const look = JSON.stringify([a.appearance, d.appearance]);
+    if (this.painted?.look === look && this.scene.textures.exists('pair_move')) {
+      this.pairSprite!.setTexture('pair_move', 0);
+      return this.painted.sheet;
+    }
     const sheet = composePair(a.appearance, d.appearance, SHEET_SCALE);
     const textures = this.scene.textures;
     this.pairSprite?.setVisible(false);
@@ -190,6 +206,8 @@ export class MoveStage {
     for (let k = 0; k < PAIR_FRAMES; k++) texture.add(k, 0, (k % 4) * size, Math.floor(k / 4) * size, size, size);
     this.pairSprite?.setTexture('pair_move', 0);
     this.pairSprite ??= this.scene.add.sprite(0, 0, 'pair_move', 0).setVisible(false);
+    texture.setFilter(LINEAR_FILTER);
+    this.painted = { look, sheet };
     return sheet;
   }
 
@@ -346,6 +364,10 @@ export class MoveStage {
       go(attacker, m.a0, f.a, 1, m.walkMs > 80 && f.a.y < 0.2);
       this.follow();
       return;
+    }
+    if (this.pairSprite?.visible && (m.freeze > 0 || m.rope)) {
+      attacker.sprite!.setVisible(false);
+      target.sprite!.setVisible(false);
     }
     if (m.freeze > 0) {
       m.freeze -= dtMs;
