@@ -324,3 +324,9 @@ officers and townspeople. Painted frames, not code.
 **Moves are Astra's (owner, December 25).** Every move plays the animation in `src/data/moves/edits.json`, for every
 build. Never put a painted or hand-keyed animation over one of them without the owner seeing both side by side and
 choosing it.
+
+## 15 • Owner rulings, December 26, 2026
+
+- **Painted two-man moves replace the keyframe animations** ("All the moves now. New paintings only."). This
+  supersedes the December 25 ruling that moves are Astra's.
+- **Be ambitious.** The game is not done; plan beyond the work already listed. Agents work as in `docs/duet.md`.
