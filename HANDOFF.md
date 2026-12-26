@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated December 25, 2026, at version 0.62.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 25, 2026, at version 0.63.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 
@@ -211,10 +211,10 @@ load on demand, and rooms, arenas and manager sheets (about 300 MB of textures) 
 
 **Jail guard (0.60.0).** The jail desk has TALK TO THE GUARD: gossip, autograph, mouth off, bribe. `src/systems/guard.ts`. Autograph and mouth-off work once per arrest.
 
-## Painted two-man moves (0.62.0)
+## Painted two-man moves (0.63.0)
 
-`scripts/build-pairs.py` builds every move listed in its `MOVES` table (vertical suplex on snap suplex, body slam).
-To add one: copy its `pair_<move>*.webp` sheets from branch `art/two-man-suplex-test` into `assets/sprites/parts/`,
-read the two heads' tilt in each picture off the sheet, add the `MOVES` entry, run the script, and add the move to
-`PAIR_MOVES` in `src/systems/pairArt.ts`. Film it in a match before releasing.
-All layers for wired moves load at the bell; with many moves they must load per move instead.
+All 45 painted moves play in place of the old keyframe animations; a blocked or dodged one stops at the grab.
+`scripts/build-pairs.py` builds them all (about 10 minutes) into one `.bin` per move and build, reading sheets it
+does not find in `assets/sprites/parts/` from the local branch `art/two-man-suplex-test` (not pushed).
+Head angles are measured by matching; the suplex and body slam keep hand-read ones. Strikes, kicks, weapon swings
+and dives have no painted sheets wired yet (base art is on the art branch).

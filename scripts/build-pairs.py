@@ -1,13 +1,18 @@
 # /// script
 # dependencies = ["pillow", "numpy", "scipy", "opencv-python-headless"]
 # ///
-"""Cuts the two-man vertical suplex into game layers.
+"""Cuts every two-man painted move into game layers.
 
-Writes assets/sprites/pairs/suplex_{a,b,front}_{build}.webp with a region mask each, and
-src/data/moves/suplexPair.json: where every layer and head goes, for all sixteen pairings.
+Sheets not in assets/sprites/parts/ are read from the art branch. Writes
+assets/sprites/pairs/<move>_{a,b,front}_{build}.webp with a region mask each, and
+src/data/moves/pairs/<id>.json (plus index.ts): where every layer and head goes, for all sixteen pairings.
 Positions are in "cell" pixels of the painted sheets (768x1024 a cell, eight cells).
 """
+import io
 import json
+import re
+import subprocess
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import cv2
@@ -19,6 +24,8 @@ ROOT = Path(__file__).resolve().parent.parent
 PARTS = ROOT / 'assets/sprites/parts'
 OUT = ROOT / 'assets/sprites/pairs'
 BUILDS = ['lean', 'average', 'heavyweight', 'giant']
+ART = 'art/two-man-suplex-test'
+DATA = ROOT / 'src/data/moves/pairs'
 SKIN, TRUNKS, BOOTS, TAPE, PAINTED = 40, 120, 160, 200, 240
 # the giant being thrown was painted elsewhere in his cells: his necks and position, read by eye (half size)
 NB = [(220, 238), (598, 248), (925, 186), (1258, 198), (230, 776), (590, 784), (1060, 931), (1375, 971)]
@@ -48,7 +55,13 @@ MOVES = {
 
 def load(name: str) -> Image.Image:
     path = PARTS / f'{name}.png'
-    im = Image.open(path if path.exists() else PARTS / f'{name}.webp').convert('RGB')
+    if not path.exists():
+        path = PARTS / f'{name}.webp'
+    if not path.exists():
+        path = io.BytesIO(subprocess.check_output(['git', '-C', str(ROOT), 'show', f'{ART}:assets/sprites/parts/{name}.webp']))
+    im = Image.open(path).convert('RGB')
+    if im.size != (3072, 2048):
+        im = im.resize((3072, 2048), Image.LANCZOS)
     r, g, b = im.split()
     key = ImageChops.multiply(ImageChops.multiply(r.point(lambda v: 255 if v > 170 else 0), b.point(lambda v: 255 if v > 170 else 0)),
                               g.point(lambda v: 255 if v < 110 else 0))
@@ -94,20 +107,49 @@ def heads(sheet: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     blond = nd.binary_opening(solid & (g > r * 0.72) & (g < r * 0.92) & (b < g * 0.72) & (r > 90) & (r < 215), iterations=3)
     black = nd.binary_opening(solid & (np.maximum(np.maximum(r, g), b) < 70), iterations=4)
 
-    def centre(m: np.ndarray) -> np.ndarray:
+    def centre(m: np.ndarray) -> np.ndarray | None:
         lab, n = nd.label(m)
+        if not n:
+            return None
         big = max(range(1, n + 1), key=lambda i: (lab == i).sum())
         return np.array(nd.center_of_mass(lab == big))
 
     yy, xx = np.mgrid[0:sheet.shape[0], 0:sheet.shape[1]]
-    da = np.hypot(yy - centre(black)[0], xx - centre(black)[1])
-    db = np.hypot(yy - centre(blond)[0], xx - centre(blond)[1])
+    cs = [centre(black), centre(blond)]
+    da, db = (np.hypot(yy - c[0], xx - c[1]) if c is not None else np.full(solid.shape, 1e9) for c in cs)
     out = []
     for keep, d in ((da <= db, da), (db < da, db)):
         m = sheet.copy()
         m[..., 3] = np.where(solid & keep & (d < 80), sheet[..., 3], 0)
         out.append(m)
     return out[0], out[1]
+
+
+def patch(head: np.ndarray) -> np.ndarray | None:
+    """A head alone, grey, centred in a square."""
+    c = mass(head)
+    if c is None or area(head) < 200:
+        return None
+    g = cv2.cvtColor(head[..., :3], cv2.COLOR_RGB2GRAY).astype(np.float32)
+    g[head[..., 3] == 0] = 0
+    move = np.float32([[1, 0, 100 - c[0]], [0, 1, 100 - c[1]]])
+    return cv2.warpAffine(g, move, (200, 200))
+
+
+def tilt(head: np.ndarray, ref: np.ndarray) -> list[int]:
+    """How the painted head is turned: degrees clockwise, and 1 if he looks left. ref looks right, upright."""
+    t = patch(head)
+    if t is None:
+        return [0]
+    best = (-9.0, [0])
+    for left in (0, 1):
+        base = ref[:, ::-1] if left else ref
+        for deg in range(-170, 181, 10):
+            turned = cv2.warpAffine(base, cv2.getRotationMatrix2D((100, 100), -deg, 1), (200, 200))
+            score = float(cv2.matchTemplate(t, turned, cv2.TM_CCOEFF_NORMED)[0, 0]) - abs(deg) / 180 * 0.05
+            if score > best[0]:
+                best = (score, [deg, 1] if left else [deg])
+    return best[1]
 
 
 def neck_of(body: np.ndarray, head: np.ndarray) -> np.ndarray:
@@ -178,12 +220,38 @@ def regions(c: np.ndarray, role: str) -> np.ndarray:
     return out.astype(np.uint8)
 
 
-for move, cfg in MOVES.items():
+def settings(move: str) -> dict:
+    cfg = dict(MOVES.get(move) or {'at': [200, 420, 640, 860, 1100, 1300, 1480, 1900], 'mirrored': [], 'shrunk': False, 'headOver': [], 'end': 0.4})
+    cfg.setdefault('id', move)
+    return cfg
+
+
+def all_moves() -> list[str]:
+    names = subprocess.check_output(['git', '-C', str(ROOT), 'ls-tree', '--name-only', ART, 'assets/sprites/parts/'], text=True)
+    found = re.findall(r'/pair_(\w+)\.webp', names)
+    return ['suplex', *sorted(n for n in found if not re.search(r'_(a|b|heads|test|a_front)(_(lean|heavyweight|giant))?$', n))]
+
+
+def build(move: str) -> str:
+    cfg = settings(move)
     SF = lambda n, b: n + ('' if b == 'average' else '_' + b)
     A = {b: cells(load(SF(f'pair_{move}_a', b))) for b in BUILDS}
     B = {b: cells(load(SF(f'pair_{move}_b', b))) for b in BUILDS}
     F = {b: cells(load(SF(f'pair_{move}_a_front', b))) for b in BUILDS}
     H = [heads(c) for c in cells(load(f'pair_{move}_heads'))]
+    for k in range(8):  # a head hidden in one picture is taken from the one before
+        for i in (0, 1):
+            if area(H[k][i]) < 200:
+                donor = next((H[j][i] for j in [*range(k - 1, -1, -1), *range(k + 1, 8)] if area(H[j][i]) >= 200), None)
+                if donor is not None:
+                    pair = list(H[k])
+                    pair[i] = donor
+                    H[k] = (pair[0], pair[1])
+    if 'headsA' not in cfg:
+        ref = [cells(load('pair_suplex_heads'))[0]]
+        ra, rb = heads(ref[0])
+        cfg['headsA'] = [tilt(H[k][0], patch(ra)) for k in range(8)]
+        cfg['headsB'] = [tilt(H[k][1], patch(rb)[:, ::-1]) for k in range(8)]
     shrunk = cfg['shrunk']
     FA = {b: small_by(A[b]) if shrunk else 1.0 for b in BUILDS}
     FB = {b: small_by(B[b]) if shrunk else 1.0 for b in BUILDS}
@@ -194,7 +262,8 @@ for move, cfg in MOVES.items():
         B[b][7] = resize_about(B[b][7], FB[b] / FB['average'])
 
     if not shrunk:
-        grow = max(1.0, (area(B['average'][3]) / area(B['average'][7])) ** 0.5)
+        full = max(area(c) for c in B['average'][:4])
+        grow = min(2.0, (full / max(1, area(B['average'][7]))) ** 0.5) if area(B['average'][7]) < full * 0.6 else 1.0
         for b in BUILDS:
             B[b][7] = resize_about(B[b][7], grow)
         hb = resize_about(H[7][1], grow)
@@ -232,7 +301,7 @@ for move, cfg in MOVES.items():
                 at = ((k % 4) * 384, (k // 4) * 512)
                 art.paste(Image.fromarray(c).resize((384, 512), Image.LANCZOS), at)
                 mask.paste(Image.fromarray(regions(c, 'b' if role == 'b' else 'a')).resize((384, 512), Image.NEAREST), at)
-            art.save(OUT / f'{move}_{role}_{b}.webp', lossless=True)
+            art.save(OUT / f'{move}_{role}_{b}.webp', quality=88, alpha_quality=100, method=4)
             mask.save(OUT / f'{move}_{role}_{b}_mask.png', optimize=True)
 
     xy = lambda v: [int(round(float(v[0]))), int(round(float(v[1])))]
@@ -254,7 +323,10 @@ for move, cfg in MOVES.items():
                     by = by + np.array((-30, 130))
                 if move == 'suplex' and (a, b) == ('giant', 'lean') and k < 2:
                     by = by + np.array((0, (150, 110)[k]))
-                floor = int(np.nonzero(A[a][k][..., 3])[0].max())
+                if move == 'suplex':
+                    floor = int(np.nonzero(A[a][k][..., 3])[0].max())
+                else:  # the mat is one line across the sheet, so a man on the ropes stays up there
+                    floor = int(np.median([np.nonzero(c[..., 3])[0].max() for c in A[a][:4]]))
                 apart = np.array((60, -20)) if move == 'suplex' and k == 3 and a != 'lean' and b in ('average', 'heavyweight') else 0
                 frames.append({'b': xy(by), 'headA': xy(mass(H[k][0]) + shift_a[a][k]), 'headB': xy(mass(H[k][1]) + shift_b[b][k] + by + apart), 'floor': floor})
             data['pairs'][f'{a}_{b}'] = frames
@@ -267,5 +339,35 @@ for move, cfg in MOVES.items():
     data['planted'] = cfg.get('planted') or [planted(k) for k in range(8)]
     for key in ('at', 'headsA', 'headsB', 'mirrored', 'headOver', 'end'):
         data[key] = cfg[key]
-    (ROOT / f"src/data/moves/{cfg['out']}.json").write_text(json.dumps(data, separators=(',', ':')) + '\n')
-    print(move, 'standing', data['standing'], 'small', data['small'])
+    (DATA / f"{cfg['id']}.json").write_text(json.dumps(data, separators=(',', ':')) + '\n')
+    return f"{cfg['id']} {data['standing']}"
+
+def pack(art: str, b: str) -> None:
+    """One file per move and build: 4 bytes of header length, a JSON list of [name, size], then the pictures."""
+    names = [f'{art}_{role}_{b}{end}' for role in ('a', 'b', 'front') for end in ('.webp', '_mask.png')]
+    blobs = [(OUT / n).read_bytes() for n in names]
+    head = json.dumps([[n, len(x)] for n, x in zip(names, blobs)]).encode()
+    (OUT / f'{art}_{b}.bin').write_bytes(len(head).to_bytes(4, 'little') + head + b''.join(blobs))
+    for n in names:
+        (OUT / n).unlink()
+
+
+def main() -> None:
+    OUT.mkdir(exist_ok=True)
+    DATA.mkdir(exist_ok=True)
+    moves = all_moves()
+    with ProcessPoolExecutor(10) as pool:
+        for line in pool.map(build, moves):
+            print(line, flush=True)
+    for m in moves:
+        for b in BUILDS:
+            pack(m, b)
+    ids = [settings(m)['id'] for m in moves]
+    art = {settings(m)['id']: m for m in moves}
+    lines = ['// written by scripts/build-pairs.py', *[f"import {i} from './{i}.json';" for i in ids], '',
+             'export const PAIR_DATA = {', *[f"  {i}: {{ art: '{art[i]}', data: {i} }}," for i in ids], '};', '']
+    (DATA / 'index.ts').write_text('\n'.join(lines))
+
+
+if __name__ == '__main__':
+    main()

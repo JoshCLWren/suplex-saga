@@ -2,8 +2,7 @@
  * Moves painted as two men. Each man is his own layer, painted without a head and to fit the other,
  * for every build. Here the layers are coloured, given each wrestler's own head, and stacked.
  */
-import bodySlam from '../data/moves/bodySlamPair.json';
-import suplex from '../data/moves/suplexPair.json';
+import { PAIR_DATA } from '../data/moves/pairs';
 import type { MoveKey, PoseName } from '../data/moves/format';
 import type { WrestlerAppearance } from '../types';
 import { loadImage } from './loadImage';
@@ -13,33 +12,48 @@ import { HEAD_SCALE, paintHead, tintByRegion } from './paperDoll';
 export const PAIR_FRAME = 768;
 const PAD = 192;
 const FRAMES = 8;
-interface PairMove {
-  /** Sheet names start with this. */
-  art: string;
-  data: typeof suplex;
+interface PairData {
+  standing: number;
+  small: number;
+  at: number[];
+  headsA: number[][];
+  headsB: number[][];
+  planted: (number | null)[];
+  mirrored: number[];
+  headOver: number[];
+  end: number;
+  pairs: Record<string, { b: number[]; headA: number[]; headB: number[]; floor: number }[]>;
 }
-/** The moves that are painted as two men, by move id. */
-export const PAIR_MOVES: Record<string, PairMove> = {
-  snap_suplex: { art: 'suplex', data: suplex },
-  body_slam: { art: 'body_slam', data: bodySlam as typeof suplex },
-};
+/** The moves that are painted as two men, by move id. Sheet names start with `art`. */
+export const PAIR_MOVES: Record<string, { art: string; data: PairData }> = PAIR_DATA;
 /** The median painted skin of the pair art, divided out before the wrestler's own goes on. */
 const SKIN_REF = [228, 152, 108] as const;
 /** Painted pixels from feet to crown of the wrestlers the heads were sized for. */
 const DOLL_STANDING = 613;
 
 const pose = (p: PoseName, x: number) => ({ p, x, y: 0, r: 0, f: 1 as const });
-/** What the move engine sees: timing, noises, and where the two are left lying. */
-export function pairKeys(move: string): MoveKey[] {
+/**
+ * What the move engine sees: timing, noises, and where the two are left. They finish the way the move's own
+ * last key has them (down, or still up). A move that is blocked or dodged breaks off after the second picture.
+ */
+export function pairKeys(move: string, written: MoveKey[] = [], lands = true): MoveKey[] {
   const { at, end } = PAIR_MOVES[move].data;
-  const standing = end > 0;
-  return [
+  const last = written[written.length - 1];
+  const downD = last ? last.d.p === 'onback' : true;
+  const downA = last ? last.a.p === 'onback' : end < 0;
+  const a = pose(downA ? last?.a.p ?? 'onback' : 'stand', downA ? 0 : -0.4);
+  const d = pose(downD ? last?.d.p ?? 'onback' : 'stand', end);
+  const start: MoveKey[] = [
     { t: 0, a: pose('walk', -0.8), d: pose('stand', 0), e: 'steady' },
     { t: at[0], a: pose('stand', -0.4), d: pose('stand', 0), e: 'steady' },
+  ];
+  if (!lands) return [...start, { t: at[2], a: pose('stand', -0.4), d: pose('stand', 0), e: 'steady', fx: 'hit' }, { t: at[3], a: pose('stand', -0.4), d: pose('stand', 0), e: 'steady' }];
+  return [
+    ...start,
     { t: at[3], a: pose('stand', -0.4), d: pose('stand', 0), e: 'steady', fx: 'crowd' },
     { t: at[5], a: pose('stand', -0.4), d: pose('stand', 0), e: 'steady', fx: 'whoosh' },
-    { t: at[6], a: pose(standing ? 'stand' : 'onback', standing ? -0.4 : 0), d: pose('onback', end), e: 'snap', fx: 'slam' },
-    { t: at[7] + 650, a: pose(standing ? 'stand' : 'onback', standing ? -0.4 : 0), d: pose('onback', end), e: 'steady' },
+    { t: at[6], a, d, e: 'snap', fx: 'slam' },
+    { t: at[7] + 650, a, d, e: 'steady' },
   ];
 }
 
@@ -60,37 +74,66 @@ function canvasOf(w: number, h: number): [HTMLCanvasElement, CanvasRenderingCont
   return [c, c.getContext('2d', { willReadFrequently: true })!];
 }
 
-// Loaded when a match first needs them, never at boot: all of them at once is more memory than a phone has to spare.
-const images = new Map<string, HTMLImageElement>();
-const asked = new Set<string>();
-const keysFor = (art: string, build: string): string[] =>
-  ['a', 'b', 'front'].flatMap((role) => [`${art}_${role}_${build}.webp`, `${art}_${role}_${build}_mask.png`]);
+// Loaded when a move is first used, and only the last few kept: all of them at once is far more memory
+// than a phone has. One file per move and build holds that build's three layers and their masks.
+const packs = new Map<string, Promise<void>>();
+const ready = new Map<string, HTMLImageElement>();
+const KEEP = 6;
 
-/** Start fetching one move's layers for these builds. */
-export function loadPairArt(move: string, builds: Iterable<string>): void {
-  const { art } = PAIR_MOVES[move];
-  for (const file of [...new Set(builds)].flatMap((build) => keysFor(art, build))) {
-    if (asked.has(file)) continue;
-    asked.add(file);
-    loadImage(`assets/sprites/pairs/${file}`).then(
-      (image) => images.set(file, image),
-      () => asked.delete(file)
-    );
+const packsFor = (move: string, a: string, b: string): string[] => [...new Set([a, b])].map((build) => `${PAIR_MOVES[move].art}_${build}`);
+const filesOf = (pack: string): string[] => {
+  const cut = pack.lastIndexOf('_');
+  const [art, build] = [pack.slice(0, cut), pack.slice(cut + 1)];
+  return ['a', 'b', 'front'].flatMap((role) => [`${art}_${role}_${build}.webp`, `${art}_${role}_${build}_mask.png`]);
+};
+
+async function openPack(pack: string): Promise<void> {
+  const response = await fetch(`assets/sprites/pairs/${pack}.bin`);
+  if (!response.ok) throw new Error(`${response.status} ${pack}`);
+  const data = await response.arrayBuffer();
+  const headLength = new DataView(data).getUint32(0, true);
+  const files: [string, number][] = JSON.parse(new TextDecoder().decode(new Uint8Array(data, 4, headLength)));
+  let at = 4 + headLength;
+  await Promise.all(
+    files.map(async ([name, size]) => {
+      const url = URL.createObjectURL(new Blob([data.slice(at, at + size)], { type: name.endsWith('.png') ? 'image/png' : 'image/webp' }));
+      at += size;
+      try {
+        ready.set(name, await loadImage(url));
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    })
+  );
+}
+
+/** Fetch one move's layers for these two builds. */
+export async function loadPairArt(move: string, a: string, b: string): Promise<void> {
+  await Promise.all(
+    packsFor(move, a, b).map((pack) => {
+      const asked = packs.get(pack) ?? openPack(pack);
+      packs.delete(pack); // to the back of the queue: the oldest is dropped first
+      packs.set(pack, asked);
+      return asked.catch((error) => {
+        packs.delete(pack);
+        throw error;
+      });
+    })
+  );
+  for (const old of [...packs.keys()].slice(0, Math.max(0, packs.size - KEEP))) {
+    packs.delete(old);
+    for (const file of filesOf(old)) ready.delete(file);
   }
 }
 
-/** Are the layers for these two here? Asks for them if not. */
-export function pairArtReady(move: string, a: string, b: string): boolean {
-  loadPairArt(move, [a, b]);
-  const { art } = PAIR_MOVES[move];
-  return [...keysFor(art, a), ...keysFor(art, b)].every((file) => images.has(file));
-}
+export const pairArtReady = (move: string, a: string, b: string): boolean =>
+  packsFor(move, a, b).every((pack) => filesOf(pack).every((file) => ready.has(file)));
 
 /** One man's layer in his colours, all eight pictures. */
 function dressed(key: string, a: WrestlerAppearance): HTMLCanvasElement {
-  const art = images.get(`${key}.webp`)!;
+  const art = ready.get(`${key}.webp`)!;
   const [canvas, ctx] = canvasOf(art.width, art.height);
-  ctx.drawImage(images.get(`${key}_mask.png`)!, 0, 0);
+  ctx.drawImage(ready.get(`${key}_mask.png`)!, 0, 0);
   const mask = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(art, 0, 0);
@@ -117,7 +160,7 @@ function painted(ctx: CanvasRenderingContext2D, x: number, y: number, w: number,
 
 export function composePair(move: string, a: WrestlerAppearance, b: WrestlerAppearance, scale: number): PairSheet {
   const { art, data } = PAIR_MOVES[move];
-  const frames = data.pairs[`${a.build}_${b.build}` as keyof typeof data.pairs];
+  const frames = data.pairs[`${a.build}_${b.build}`];
   const layers = {
     a: dressed(`${art}_a_${a.build}`, a),
     b: dressed(`${art}_b_${b.build}`, b),
