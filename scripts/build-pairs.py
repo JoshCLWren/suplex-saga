@@ -27,28 +27,18 @@ BUILDS = ['lean', 'average', 'heavyweight', 'giant']
 ART = 'art/two-man-suplex-test'
 DATA = ROOT / 'src/data/moves/pairs'
 SKIN, TRUNKS, BOOTS, TAPE, PAINTED = 40, 120, 160, 200, 240
-# the giant being thrown was painted elsewhere in his cells: his necks and position, read by eye (half size)
-NB = [(220, 238), (598, 248), (925, 186), (1258, 198), (230, 776), (590, 784), (1060, 931), (1375, 971)]
-NG = [(190, 195), (538, 212), (895, 172), (1240, 155), (230, 835), (655, 800), (1040, 955), (1325, 965)]
-NUDGE = [(150, -20), (150, -20), (110, -40), (90, -50), (10, -190), (-20, -170), (-30, -60), (0, 0)]
-
-
 MOVES = {
-    # at: move time each picture comes up. headsA/B: degrees clockwise, 1 = he looks left. Read off the sheets.
+    # at: move time each picture comes up. headsA/B: degrees clockwise, 1 = he looks left.
     'suplex': {
         'id': 'snap_suplex', 'out': 'suplexPair',
         'at': [220, 460, 680, 860, 1060, 1260, 1400, 1650],
-        'headsA': [[10], [30], [-15], [-10], [0], [-40], [90, 1], [90, 1]],
-        'headsB': [[-35, 1], [-70, 1], [-30, 1], [-20, 1], [180, 1], [150, 1], [-150], [-90]],
         'planted': [250, 268, 304, 322, 396, 598, None, None],
-        'mirrored': [6, 7], 'shrunk': True, 'headOver': [6], 'end': -0.8,
+        'mirrored': [6, 7], 'end': -0.8,
     },
     'body_slam': {
         'id': 'body_slam', 'out': 'bodySlamPair',
         'at': [200, 420, 640, 860, 1100, 1300, 1480, 1900],
-        'headsA': [[10], [20], [5], [0], [-10], [20], [25], [0]],
-        'headsB': [[-10, 1], [-55, 1], [-10], [-45], [180, 1], [-130], [-90], [-90]],
-        'mirrored': [], 'shrunk': False, 'headOver': [], 'end': 0.4,
+        'mirrored': [], 'end': 0.4,
     },
 }
 
@@ -87,19 +77,6 @@ def small_by(a: list[np.ndarray]) -> float:
     return (max(area(c) for c in a[:4]) / area(a[7])) ** 0.5
 
 
-def resize_about(c: np.ndarray, f: float) -> np.ndarray:
-    im = Image.fromarray(c)
-    big = im.resize((round(768 * f), round(1024 * f)), Image.LANCZOS)
-    out = Image.new('RGBA', (768, 1024))
-    out.paste(big, (384 - round(384 * f), 860 - round(860 * f)), big)
-    return np.array(out)
-
-
-def mass(a: np.ndarray) -> np.ndarray | None:
-    ys, xs = np.nonzero(a[..., 3] > 0)
-    return np.array([xs.mean(), ys.mean()]) if len(xs) else None
-
-
 def heads(sheet: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """The two painted heads of one picture: black hair first. Each pixel goes to the nearer hair."""
     solid = sheet[..., 3] > 0
@@ -121,47 +98,12 @@ def heads(sheet: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     for keep, d in ((da <= db, da), (db < da, db)):
         m = sheet.copy()
         m[..., 3] = np.where(solid & keep & (d < 80), sheet[..., 3], 0)
+        # A fragment of the other man's jaw can survive the colour split in the preview.
+        count, labels, stats, _ = cv2.connectedComponentsWithStats(m[..., 3])
+        if count > 1:
+            m[labels != 1 + stats[1:, cv2.CC_STAT_AREA].argmax(), 3] = 0
         out.append(m)
     return out[0], out[1]
-
-
-def patch(head: np.ndarray) -> np.ndarray | None:
-    """A head alone, grey, centred in a square."""
-    c = mass(head)
-    if c is None or area(head) < 200:
-        return None
-    g = cv2.cvtColor(head[..., :3], cv2.COLOR_RGB2GRAY).astype(np.float32)
-    g[head[..., 3] == 0] = 0
-    move = np.float32([[1, 0, 100 - c[0]], [0, 1, 100 - c[1]]])
-    return cv2.warpAffine(g, move, (200, 200))
-
-
-def tilt(head: np.ndarray, ref: np.ndarray) -> list[int]:
-    """How the painted head is turned: degrees clockwise, and 1 if he looks left. ref looks right, upright."""
-    t = patch(head)
-    if t is None:
-        return [0]
-    best = (-9.0, [0])
-    for left in (0, 1):
-        base = ref[:, ::-1] if left else ref
-        for deg in range(-170, 181, 10):
-            turned = cv2.warpAffine(base, cv2.getRotationMatrix2D((100, 100), -deg, 1), (200, 200))
-            score = float(cv2.matchTemplate(t, turned, cv2.TM_CCOEFF_NORMED)[0, 0]) - abs(deg) / 180 * 0.05
-            if score > best[0]:
-                best = (score, [deg, 1] if left else [deg])
-    return best[1]
-
-
-def neck_of(body: np.ndarray, head: np.ndarray) -> np.ndarray:
-    """Where this head meets this body."""
-    both = (body[..., 3] > 0) & (head[..., 3] > 0)
-    c = mass(head)
-    if both.sum() > 30:
-        ys, xs = np.nonzero(both)
-        return np.array([xs.mean(), ys.mean()])
-    ys, xs = np.nonzero(body[..., 3] > 0)
-    i = np.argmin((xs - c[0]) ** 2 + (ys - c[1]) ** 2)
-    return np.array([xs[i], ys[i]], float)
 
 
 def find(src: np.ndarray, dst: np.ndarray, at: np.ndarray, scales: tuple[float, ...]) -> np.ndarray:
@@ -220,112 +162,53 @@ def regions(c: np.ndarray, role: str) -> np.ndarray:
     return out.astype(np.uint8)
 
 
-def sound(move: str, k: int, a: np.ndarray, b: np.ndarray, front: np.ndarray, heads_: tuple) -> bool:
-    """Whether both men's heads sit on their bodies and the bodies follow the finished painting."""
-    try:
-        whole = nd.binary_dilation(cells(load(f'pair_{move}'))[k][..., 3] > 0, iterations=6)
-    except subprocess.CalledProcessError:
-        whole = None
-    for head, body in zip(heads_, ((a[..., 3] > 0) | (front[..., 3] > 0), b[..., 3] > 0)):
-        h = head[..., 3] > 0
-        if h.sum() < 2500:
-            return False
-        cy, cx = nd.center_of_mass(h)
-        ys, xs = np.nonzero(body)
-        if np.hypot(ys - cy, xs - cx).min() > (h.sum() / np.pi) ** 0.5 * 1.1:
-            return False
-        if whole is not None and (body & whole).sum() < body.sum() * 0.7:
-            return False
-    return True
-
-
-# Too many pictures of these show a head off its body. They play their old animation until repainted.
-REPAINT = {'ddt_spike', 'gravity_bomb', 'meteor_powerbomb', 'northern_lights', 'tilt_a_whirl_slam'}
+def clean_front(arm, body, ref):
+    """Reject copied suplex gestures and isolated parts which have no supporting shoulder."""
+    drawn = arm[..., 3] > 0
+    source = ref[..., 3] > 0
+    near = cv2.dilate((body[..., 3] > 0).astype(np.uint8), np.ones((21, 21), np.uint8)) > 0
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(drawn.astype(np.uint8))
+    for i in range(1, count):
+        part = labels == i
+        size = stats[i, cv2.CC_STAT_AREA]
+        supported = (part & near).sum() / size
+        copied = (part & source).sum() / size > .80
+        if size < 140 or supported < (.78 if copied else .20):
+            arm[part, 3] = 0
 
 
 def settings(move: str) -> dict:
-    cfg = dict(MOVES.get(move) or {'at': [200, 420, 640, 860, 1100, 1300, 1480, 1900], 'mirrored': [], 'shrunk': False, 'headOver': [], 'end': 0.4})
+    cfg = dict(MOVES.get(move) or {'at': [200, 420, 640, 860, 1100, 1300, 1480, 1900], 'mirrored': [], 'end': 0.4})
     cfg.setdefault('id', move)
     return cfg
 
 
 def all_moves() -> list[str]:
     names = subprocess.check_output(['git', '-C', str(ROOT), 'ls-tree', '--name-only', ART, 'assets/sprites/parts/'], text=True)
-    found = re.findall(r'/pair_(\w+)\.webp', names)
-    names = ['suplex', *sorted(n for n in found if not re.search(r'_v\d|_(a|b|heads|test|a_front)(_(lean|heavyweight|giant))?$', n))]
-    return [n for n in names if n not in REPAINT]
+    # Discover moves by their body sheets so a painted head sheet is never required.
+    names += '\n' + '\n'.join(str(p) for p in PARTS.glob('pair_*_a.webp'))
+    moves = set(re.findall(r'/pair_(\w+)_a\.webp', names))
+    return ['suplex', *sorted(n for n in moves if n != 'suplex' and not re.search(r'_v\d|_test$', n))]
 
 
-def build(move: str) -> str:
-    cfg = settings(move)
+def layers(move):
+    cv2.setNumThreads(1)
+    cv2.ocl.setUseOpenCL(False)
     SF = lambda n, b: n + ('' if b == 'average' else '_' + b)
     A = {b: cells(load(SF(f'pair_{move}_a', b))) for b in BUILDS}
     B = {b: cells(load(SF(f'pair_{move}_b', b))) for b in BUILDS}
     F = {b: cells(load(SF(f'pair_{move}_a_front', b))) for b in BUILDS}
-    H = [heads(c) for c in cells(load(f'pair_{move}_heads'))]
-    # Some paintings disagree with themselves: the headless layers are in another pose from the pictures the
-    # heads were cut from. Such a picture would show a man's head off his body, so a good one is held instead.
-    held = [] if move == 'suplex' else [k for k in range(8) if not sound(move, k, A['average'][k], B['average'][k], F['average'][k], H[k])]
-    good = [k for k in range(8) if k not in held]
-    for k in held if good else []:
-        j = min(good, key=lambda g: (abs(g - k), -g if k >= 4 else g))
-        for sheets in (A, B, F):
-            for b in BUILDS:
-                sheets[b][k] = sheets[b][j]
-        H[k] = H[j]
-    for k in range(8):  # a head hidden in one picture is taken from the one before
-        for i in (0, 1):
-            if area(H[k][i]) < 200:
-                donor = next((H[j][i] for j in [*range(k - 1, -1, -1), *range(k + 1, 8)] if area(H[j][i]) >= 200), None)
-                if donor is not None:
-                    pair = list(H[k])
-                    pair[i] = donor
-                    H[k] = (pair[0], pair[1])
-    if 'headsA' not in cfg:
-        ref = [cells(load('pair_suplex_heads'))[0]]
-        ra, rb = heads(ref[0])
-        cfg['headsA'] = [tilt(H[k][0], patch(ra)) for k in range(8)]
-        cfg['headsB'] = [tilt(H[k][1], patch(rb)[:, ::-1]) for k in range(8)]
-    shrunk = cfg['shrunk']
-    FA = {b: small_by(A[b]) if shrunk else 1.0 for b in BUILDS}
-    FB = {b: small_by(B[b]) if shrunk else 1.0 for b in BUILDS}
-    # bring every build's last picture down to the size the average one was painted
-    for b in BUILDS:
-        A[b][7] = resize_about(A[b][7], FA[b] / FA['average'])
-        F[b][7] = resize_about(F[b][7], FA[b] / FA['average'])
-        B[b][7] = resize_about(B[b][7], FB[b] / FB['average'])
-
-    if not shrunk:
-        full = max(area(c) for c in B['average'][:4])
-        grow = min(2.0, (full / max(1, area(B['average'][7]))) ** 0.5) if area(B['average'][7]) < full * 0.6 else 1.0
+    # Keep picture eight at its painted scale. Growing B alone clips his legs and moves
+    # him away from A. The renderer already supports scaling the entire last picture.
+    if move != 'suplex':
         for b in BUILDS:
-            B[b][7] = resize_about(B[b][7], grow)
-        hb = resize_about(H[7][1], grow)
-        H[7] = (H[7][0], hb)
-
-    NA = [neck_of(A['average'][k], H[k][0]) for k in range(8)]
-    NBk = [neck_of(B['average'][k], H[k][1]) for k in range(8)]
-    SCALES = {'lean': (0.9, 1.0), 'heavyweight': (1.0, 1.1), 'giant': (1.1, 1.2, 1.3, 1.4)}
-    zero = np.zeros(2)
+            ref = cells(load(SF('pair_suplex_a_front', b)))
+            for k in range(8):
+                clean_front(F[b][k], A[b][k], ref[k])
+    return A, B, F
 
 
-    def shift(sheets: dict, necks: list, b: str, k: int) -> np.ndarray:
-        return zero if b == 'average' else find(sheets['average'][k], sheets[b][k], necks[k], SCALES[b]) - necks[k]
-
-
-    def grip(b: str, k: int) -> np.ndarray:
-        m = mass(F[b][k])
-        return m if m is not None else mass(A[b][k])
-
-
-    shift_a = {b: [shift(A, NA, b, k) for k in range(8)] for b in BUILDS}
-    shift_b = {b: [shift(B, NBk, b, k) for k in range(8)] for b in BUILDS}
-    if move == 'suplex':
-        shift_b['giant'] = [np.array([(NG[k][i] - NB[k][i]) * 2 for i in (0, 1)]) for k in range(7)] + [shift_b['giant'][7]]
-    if move == 'suplex':
-        for b in BUILDS:  # lying flat, his head is by his hands
-            shift_a[b][7] = grip(b, 7) - grip('average', 7)
-
+def save_layers(move, A, B, F):
     OUT.mkdir(exist_ok=True)
     for b in BUILDS:
         for role, sheets in (('a', A), ('b', B), ('front', F)):
@@ -338,31 +221,165 @@ def build(move: str) -> str:
             art.save(OUT / f'{move}_{role}_{b}.webp', quality=88, alpha_quality=100, method=4)
             mask.save(OUT / f'{move}_{role}_{b}_mask.png', optimize=True)
 
-    xy = lambda v: [int(round(float(v[0]))), int(round(float(v[1])))]
+
+def neck(c, role):
+    """The cut neck is a flat russet ellipse on the shoulder line."""
+    rgb = c[::2, ::2, :3].astype(np.float32)
+    solid = (c[::2, ::2, 3] > 100).astype(np.uint8)
+    target = (163, 71, 46) if role == 'a' else (202, 107, 72)
+    r,g,b = rgb.transpose(2,0,1)
+    cloth = ((b > r * 1.2) & (b > 60) if role == 'b' else (r > 70) & (g < r * .36) & (b < r * .45)) & (solid > 0)
+    cloth = cv2.morphologyEx(cloth.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((7,7),np.uint8))
+    waist = cv2.distanceTransform(cloth,cv2.DIST_L2,5)**5
+    y, x = np.ogrid[:solid.shape[0], :solid.shape[1]]
+    def centre(mask):
+        w = mask / max(1,mask.sum())
+        return (x*w).sum(),(y*w).sum()
+    hip = centre(waist)
+    skin = (g > 35) & (r > b*1.35) & (g > r*.36) & (solid > 0)
+    skin = cv2.morphologyEx(skin.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((12,12),np.uint8))
+    core = cv2.distanceTransform(skin.astype(np.uint8),cv2.DIST_L2,5)
+    off = np.hypot(x - hip[0],y - hip[1])
+    # Use the broadest upper-body pixels from each side of the waist.
+    tx,ty = np.unravel_index((core * (1 - np.clip(off - 100,0,80)*.006)).argmax(),core.shape)[::-1]
+    shoulder = (core**4) * (np.hypot(x - tx,y - ty) < 90) * np.minimum(off/80,1)
+    tx,ty = centre(shoulder)
+    expected_distance = np.clip(core.max() * 2.65,58,117)
+    theta = np.arctan2(ty-hip[1],tx-hip[0])
+    ex,ey = hip[0] + np.cos(theta)*expected_distance, hip[1]+np.sin(theta)*expected_distance
+    if np.hypot(tx-hip[0],ty-hip[1]) < 21: ex,ey=tx,ty
+    guide = np.hypot(x-ex,y-ey)
+    diff = np.minimum.reduce([np.linalg.norm(rgb - np.float32(t),axis=2) for t in (target,(210,119,79),(232,154,108),(182,89,59),(153,66,45))])
+    depth = cv2.distanceTransform(solid, cv2.DIST_L2, 5)
+    def flat():
+        mean=cv2.blur(r,(15,15))
+        sigma=np.sqrt(np.maximum(cv2.blur(r*r,(15,15)) - mean*mean,0))
+        return sigma
+    sigma=flat()
+    candidate = (diff < 21).astype(np.uint8) * solid
+    d = cv2.distanceTransform(candidate, cv2.DIST_L2, 5)
+    score = np.minimum(11,d) - .06*diff - np.minimum(10,sigma*.48) - .20 * abs(depth - 10) - .085 * guide
+    score -= np.maximum(0,80-off)*.09
+    score -= np.maximum(0,np.hypot(x-tx,y-ty)-65)*.07
+    iy, ix = np.unravel_index(score.argmax(), score.shape)
+    y, x = np.ogrid[:score.shape[0], :score.shape[1]]
+    near = (x - ix)**2 + (y - iy)**2 < 17**2
+    weights = d * near
+    if weights.sum():
+        ix, iy = [(p * weights).sum() / weights.sum() for p in (x, y)]
+    r = np.hypot(x - ix, y - iy)
+    weights = np.maximum(depth - 6, 0)**2 * np.exp(-((r - 43) / 28)**2)
+    angle = np.degrees(np.arctan2(((ix - x) * weights).sum(), ((y - iy) * weights).sum()))
+    return np.array([ix, iy]) * 2, int(round(angle)), round(float(score.max()), 1)
+
+
+# Manual fallbacks for flat shading, hidden necks, and false positives on knees and elbows.
+# Role and one-based frame to neck x, y in body pixels and outward rotation.
+REVIEWED = {
+    'anchor_armbar': {'b1': [255, 860, -90]},
+    'anvil_press_slam': {'b6': [575, 215, 90]},
+    'apex_cutter': {'b1': [495, 425, -25], 'a4': [200, 430, -20], 'b4': [375, 495, -60], 'b5': [455, 580, -105]},
+    'avalanche_driver': {'a3': [285, 410, -10], 'a5': [340, 415, -10], 'a6': [240, 560, -10], 'b3': [305, 400, -40]},
+    'backdrop_driver': {'a3': [185, 400, -15], 'a4': [160, 430, -20], 'a5': [225, 460, -20], 'a6': [305, 540, -40], 'b1': [265, 405, -25]},
+    'belly_to_belly': {'a3': [210, 425, -20], 'a4': [205, 460, -10], 'a5': [510, 400, 45], 'a6': [500, 435, 45], 'a7': [535, 895, 90], 'b5': [510, 390, 75]},
+    'blaze_powerbomb': {'a3': [185, 405, -15], 'a4': [235, 395, 0], 'a5': [380, 385, 0], 'b5': [350, 160, 0], 'b8': [425, 915, -130]},
+    'body_slam': {'a3': [185, 410, -20], 'a4': [295, 370, 0], 'b3': [305, 400, -40], 'b4': [230, 430, -60]},
+    'camel_clutch': {'a3': [360, 505, -20], 'a6': [245, 520, -20], 'a7': [240, 520, -25]},
+    'crown_breaker': {'a7': [185, 670, -10], 'a8': [205, 695, -10], 'b6': [270, 560, -45]},
+    'cyclone_suplex': {'a3': [185, 400, -20], 'a4': [270, 400, 0], 'a6': [305, 535, -30], 'b3': [295, 395, -50], 'b4': [320, 505, 160]},
+    'ddt_spike': {'a1': [300, 420, 15], 'b3': [360, 405, -40], 'b5': [260, 425, -70], 'b6': [520, 830, -160], 'b7': [450, 930, -150]},
+    'eclipse_lock': {'a3': [205, 420, 10], 'a4': [125, 805, -80], 'a6': [195, 835, -75], 'b8': [355, 730, -75]},
+    'exploder_suplex': {'a4': [195, 430, -10], 'a5': [390, 415, 15], 'a6': [345, 505, -25], 'b3': [340, 340, -30], 'b4': [235, 315, -45], 'b5': [160, 330, -70]},
+    'fisherman_buster': {'a3': [185, 405, -20], 'a4': [160, 430, -20], 'a6': [310, 530, -10], 'b4': [250, 350, -45], 'b5': [455, 505, -165], 'b6': [370, 685, 165], 'b7': [425, 830, -165]},
+    'flying_shoulder_block': {'b5': [630, 455, 0], 'b7': [685, 905, 150]},
+    'foundry_buster': {'a2': [300, 465, 25], 'a3': [185, 410, -20], 'a4': [270, 415, 0], 'a7': [570, 835, 140]},
+    'german_suplex': {'a4': [155, 430, -20], 'a6': [305, 540, -25]},
+    'gravity_bomb': {'a5': [170, 400, -20], 'b3': [305, 400, -45]},
+    'grindstone_leglock': {'a7': [100, 705, -25], 'b3': [635, 875, 90], 'b4': [615, 865, 90], 'b5': [625, 860, 90]},
+    'gutwrench_throw': {'a5': [245, 430, -20], 'a6': [270, 415, 0], 'b5': [650, 435, 145], 'b6': [660, 740, 90]},
+    'hyper_dragon': {'a4': [155, 425, -20], 'a5': [205, 475, -20], 'a6': [330, 565, -30], 'b2': [400, 430, -10], 'b3': [330, 385, -10], 'b4': [270, 345, -15], 'b5': [240, 405, -60]},
+    'irish_whip_clothesline': {'a7': [245, 455, -10], 'b6': [370, 465, -20]},
+    'iron_coffin': {'a3': [240, 415, -10], 'a4': [235, 415, -10], 'b7': [432, 810, -170]},
+    'iron_spinebuster': {'a1': [245, 425, 25], 'a2': [405, 545, 40], 'a3': [220, 400, -5], 'a4': [200, 415, -10], 'a5': [300, 420, -10], 'a6': [310, 545, -30], 'b5': [245, 290, -30], 'b8': [425, 920, -90]},
+    'ironjaw_boston_crab': {'a3': [400, 415, 20], 'a4': [340, 415, 15], 'a5': [250, 430, 15], 'b3': [245, 900, -90]},
+    'keystone_ankle_lock': {'a3': [255, 400, 15], 'a4': [155, 425, -20], 'a5': [155, 400, 5], 'a6': [105, 655, -20]},
+    'meteor_powerbomb': {'a3': [185, 400, -15], 'a4': [300, 410, 0], 'a5': [330, 415, 0], 'b4': [265, 155, -30]},
+    'midnight_sleeper': {'a3': [275, 380, 10], 'a4': [285, 385, 10], 'a5': [345, 380, 10]},
+    'northern_lights': {'a4': [185, 425, -20], 'a5': [260, 450, -20], 'a6': [330, 520, -40], 'a7': [305, 890, -120], 'a8': [295, 905, -130], 'b2': [425, 420, -25], 'b3': [335, 460, -15]},
+    'roll_up': {'a3': [185, 400, -15], 'a5': [145, 615, -20], 'a6': [150, 775, -25], 'a7': [165, 760, -25], 'b3': [315, 410, -5], 'b6': [345, 845, 150]},
+    'running_lariat': {'a3': [315, 430, 10], 'a4': [310, 425, 10], 'b7': [650, 920, 130]},
+    'shove_him_off': {'a2': [270, 440, 20], 'a3': [265, 440, 15], 'a4': [210, 435, 15], 'a6': [215, 465, 25], 'a7': [215, 465, 20], 'b5': [620, 430, 100], 'b7': [615, 945, 155]},
+    'sidewalk_slam': {'b3': [310, 345, -25], 'b5': [230, 470, -90], 'b6': [200, 630, -90]},
+    'solar_flare_slam': {'a3': [345, 370, 5], 'b2': [450, 375, -25], 'b3': [195, 360, -70], 'b4': [205, 375, -70], 'b5': [335, 345, -40], 'b6': [655, 655, 10]},
+    'storm_dragon_suplex': {'a4': [155, 445, -15], 'a5': [310, 400, -10], 'a6': [390, 475, -15], 'a7': [325, 710, -60], 'a8': [195, 840, -120], 'b2': [430, 440, 15], 'b3': [385, 480, -15], 'b4': [265, 410, 20], 'b5': [450, 435, 155]},
+    'superplex': {'a1': [270, 255, 20], 'a2': [335, 200, 20], 'a3': [305, 335, 10], 'a4': [165, 295, -20], 'a6': [315, 415, -25], 'b4': [285, 220, -20], 'b7': [450, 790, -135]},
+    'suplex': {'a3': [185, 405, -10], 'a4': [155, 435, -20], 'a6': [305, 530, -30], 'b3': [305, 405, -40]},
+    'tilt_a_whirl_slam': {'a3': [215, 410, 0], 'a5': [330, 400, 0], 'b6': [340, 620, -60]},
+    'titan_pile_slam': {'a4': [270, 390, -10], 'b4': [385, 590, 170]},
+    'tornado_neckbreaker': {'b7': [365, 950, -130]},
+    'undertow_crossface': {'a3': [140, 745, -80], 'a5': [165, 545, -20], 'a6': [120, 735, -85], 'a7': [115, 735, -85], 'b2': [190, 830, -75]},
+    'volt_hurricanrana': {'a4': [170, 285, -25], 'b7': [540, 860, 90], 'b8': [460, 870, 95]},
+    'vortex_clutch': {'a2': [350, 330, 0], 'a5': [175, 570, -85], 'a6': [180, 570, -85], 'a7': [180, 570, -85], 'b2': [335, 360, -10], 'b5': [175, 530, -105], 'b6': [170, 540, -105]},
+}
+
+
+def describe(move, A, B, F):
+    cfg = settings(move)
+    # The game stretches the entire recovery cell, never just B inside the crop.
+    small = min(small_by(A['average']), small_by(B['average']))
+    small = min(2.0, small) if small > 1.28 else 1.0
+    cfg['headOver'] = list(range(8))
     data = {
-        'small': round(FA['average'], 3),
-        # how tall the average man stands on these sheets, to match the game's wrestlers
+        'small': round(small, 3),
         'standing': int(np.ptp(np.nonzero(A['average'][0][..., 3])[0]) * 1.1),
         'pairs': {},
     }
+    heads = {}
+    scales = {'lean': (.9, 1.), 'heavyweight': (1., 1.1), 'giant': (1.1, 1.2, 1.3, 1.4)}
+    for role, bodies in (('a', A), ('b', B)):
+        angles = []
+        for k, body in enumerate(bodies['average']):
+            point, angle, _ = neck(body, role)
+            hint = REVIEWED.get(move, {}).get(role + str(k + 1))
+            if hint:
+                point, angle = np.array(hint[:2], dtype=float), hint[2]
+            if abs(angle) < 55:
+                angle = round(angle * .65)
+            # A sideways man faces up, not into the mat.
+            left = role == 'b' if abs(angle) < 65 or abs(angle) > 125 else angle > 0
+            angles.append([angle, 1] if left else [angle])
+            unit = np.array([np.sin(np.radians(angle)), -np.cos(np.radians(angle))])
+            for build in BUILDS:
+                pos = point
+                if build != 'average':
+                    pos = find(body, bodies[build][k], point, scales[build])
+                distance = (34 if build == 'giant' else 28) / (small if k == 7 else 1)
+                heads[role, build, k] = pos + unit * distance
+        cfg['heads' + role.upper()] = angles
+
+    def bottom(frame):
+        return int(np.nonzero(frame[..., 3])[0].max())
+
+    def xy(v):
+        return np.rint(v).astype(int).tolist()
+
+    mat = max(bottom(frame) for bodies in (A, B) for frame in bodies["average"])
     for a in BUILDS:
         for b in BUILDS:
             frames = []
             for k in range(8):
-                by = grip(a, k) - grip('average', k) + (np.array(NUDGE[k]) if b == 'giant' and move == 'suplex' else 0)
-                # fixes from looking at the game (cell pixels). Lying flat, the two are slid apart
-                if k == 7 and move == 'suplex':
-                    by = by + np.array((150 if (a, b) == ("lean", "giant") else 75, 0))
-                if move == 'suplex' and (a, b) == ('lean', 'giant') and k == 5:
-                    by = by + np.array((-30, 130))
-                if move == 'suplex' and (a, b) == ('giant', 'lean') and k < 2:
-                    by = by + np.array((0, (150, 110)[k]))
-                if move == 'suplex':
-                    floor = int(np.nonzero(A[a][k][..., 3])[0].max())
-                else:  # the mat is one line across the sheet, so a man on the ropes stays up there
-                    floor = int(np.median([np.nonzero(c[..., 3])[0].max() for c in A[a][:4]]))
-                apart = np.array((60, -20)) if move == 'suplex' and k == 3 and a != 'lean' and b in ('average', 'heavyweight') else 0
-                frames.append({'b': xy(by), 'headA': xy(mass(H[k][0]) + shift_a[a][k]), 'headB': xy(mass(H[k][1]) + shift_b[b][k] + by + apart), 'floor': floor})
+                ha = heads['a', a, k]
+                hb = heads['b', b, k]
+                by = (ha - heads['a', 'average', k]) - (hb - heads['b', 'average', k])
+                # Give both heads room when the painted bodies share a neck.
+                delta = hb + by - ha
+                gap = np.linalg.norm(delta)
+                required = (108 if 'giant' in (a, b) else 94) / (small if k == 7 else 1)
+                if gap < required:
+                    by += (required - gap) * (delta / gap if gap else np.array([1., 0.]))
+                # A flying attacker cannot set the mat line. Use both men's feet, including B's shift.
+                floor = max(mat, bottom(A[a][k]), bottom(B[b][k]) + round(float(by[1])))
+                frames.append({'b': xy(by), 'headA': xy(ha), 'headB': xy(hb + by), 'floor': floor})
             data['pairs'][f'{a}_{b}'] = frames
     # where the man doing it stands in each picture: the middle of what touches the mat
     def planted(k: int) -> int:
@@ -374,7 +391,17 @@ def build(move: str) -> str:
     for key in ('at', 'headsA', 'headsB', 'mirrored', 'headOver', 'end'):
         data[key] = cfg[key]
     (DATA / f"{cfg['id']}.json").write_text(json.dumps(data, separators=(',', ':')) + '\n')
-    return f"{cfg['id']} held {[k + 1 for k in held]}"
+    # A held picture would repeat both body layers from an adjacent frame.
+    held = [k + 1 for k in range(1, 8) if all(
+        np.array_equal(layer['average'][k], layer['average'][k - 1]) for layer in (A, B))]
+    return f"{cfg['id']} held {held}"
+
+
+def build(move: str) -> str:
+    a, b, front = layers(move)
+    save_layers(move, a, b, front)
+    return describe(move, a, b, front)
+
 
 def pack(art: str, b: str) -> None:
     """One file per move and build: 4 bytes of header length, a JSON list of [name, size], then the pictures."""
@@ -390,7 +417,7 @@ def main() -> None:
     OUT.mkdir(exist_ok=True)
     DATA.mkdir(exist_ok=True)
     moves = all_moves()
-    with ProcessPoolExecutor(10) as pool:
+    with ProcessPoolExecutor(6) as pool:
         for line in pool.map(build, moves):
             print(line, flush=True)
     for m in moves:
