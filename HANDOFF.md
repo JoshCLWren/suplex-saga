@@ -5,6 +5,12 @@ Last updated December 26, 2026, at version 0.65.1. Work is tracked as one issue 
 old checklist, kept in a comment on #8.
 
 
+## 0.67.0 (December 26)
+
+Move votes: `#moves` (or the title button) plays every move live with a vote per body (`src/viewer/`). The owner is
+voting on 0.66.0's moves: **do not release changes to how moves look until the votes are in.** Votes are in the game
+page's database, collection `votes`. Unreleased fixes are on local branch `release/heads`.
+
 ## 0.66.0 (December 26)
 
 Duet's first six merged as one batch (#107, #108, #110, #111, #113, #114). Release branches are named `release/` or
