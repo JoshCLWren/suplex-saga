@@ -14,6 +14,7 @@ export type AreaMatchType =
 export type MatchFormat = '1v1' | 'tag' | 'trios' | 'survivor' | 'handicap_1v2' | 'handicap_2v3';
 
 export type TitleTier = 'singles' | 'tag' | 'trios';
+export type TitleShotRoute = 'popularity' | 'bribe' | 'gauntlet';
 
 export type MoveKind = 'strike' | 'grapple';
 
@@ -566,6 +567,8 @@ export interface SaveData {
   champion: boolean; // true if holding any championship
   titles: Record<TitleTier, boolean>;
   titleShots: Record<TitleTier, boolean>; // unlocked via bribe or popularity
+  /** How each booked shot was earned. Saves from before this was recorded have none. */
+  titleShotRoutes?: Partial<Record<TitleTier, TitleShotRoute>>;
   battleRoyalAvailable: boolean; // randomly triggered 20-man Gauntlet event
   pendingDoubleCrossId: string | null; // low-loyalty or betrayed stablemate challenging you!
   pendingBetrayalReason: string | null; // reason for double-cross (e.g., broken revenge promise)

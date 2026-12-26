@@ -26,12 +26,12 @@ import { getInjuryLabel, type BattleScene, type BattleUISnapshot, CombatUnit } f
 import type { DojoInteractable, DojoScene } from '../scenes/DojoScene';
 import { sound } from '../systems/audio';
 import { openCreateWrestler } from './createWrestler';
+import { titleShotLines } from '../systems/titleShot';
 import { startTalking, talkHtml } from './talk';
 import { guardGossip } from '../systems/guard';
 import {
   gameState,
   TITLE_BRIBE_COST,
-  TITLE_POPULARITY_REQ,
   xpForNextLevel,
 } from '../systems/gameState';
 import {
@@ -822,7 +822,6 @@ export class UIManager {
           const shot = d.titleShots[tier];
           const holder = gameState.getTitleHolder(tier);
           const bribeCost = TITLE_BRIBE_COST[tier];
-          const popReq = TITLE_POPULARITY_REQ[tier];
           const enoughParty = gameState.getActiveRoster().length >= minParty;
           const canBribe = d.cash >= bribeCost;
           const defenderStable = holder.stable;
@@ -839,7 +838,9 @@ export class UIManager {
                 <span class="card-title">${label}</span>
                 <span style="font-size:15px;color:${held ? 'var(--emerald)' : 'var(--gold)'}">${held ? 'CHAMPION!' : `HOLDER: ${holder.name}`}</span>
               </div>
-              <div class="card-meta">Earn shot at <strong>${popReq} Popularity</strong> (You: ${d.popularity}) OR bribe promoter.</div>
+              <div class="card-meta">${titleShotLines(d, tier)
+                .map((line) => `<div>${line}</div>`)
+                .join('')}</div>
               ${
                 held
                   ? `<button class="btn-retro gold" data-title-match="${tier}" ${enoughParty && defendersReady ? '' : 'disabled'}>${!defendersReady ? 'NO ELIGIBLE CHALLENGERS' : 'DEFEND BELT'}</button>`

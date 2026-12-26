@@ -40,6 +40,7 @@ import type {
   RivalUnitDef,
   RovingAltercation,
   SaveData,
+  TitleShotRoute,
   TitleTier,
   WrestlerAppearance,
   WrestlerPromise,
@@ -364,6 +365,7 @@ class GameStateManager {
         tag: Boolean(raw.titleShots?.tag),
         trios: Boolean(raw.titleShots?.trios),
       },
+      titleShotRoutes: { ...raw.titleShotRoutes },
       battleRoyalAvailable: Boolean(raw.battleRoyalAvailable),
       pendingDoubleCrossId: typeof raw.pendingDoubleCrossId === 'string' ? raw.pendingDoubleCrossId : null,
       pendingBetrayalReason: typeof raw.pendingBetrayalReason === 'string' ? raw.pendingBetrayalReason : null,
@@ -1309,7 +1311,7 @@ class GameStateManager {
     const cost = TITLE_BRIBE_COST[tier];
     if (this.data.cash < cost) return { ok: false, reason: `Needs $${cost}` };
     this.data.cash -= cost;
-    this.data.titleShots[tier] = true;
+    this.bookTitleShot(tier, 'bribe');
     this.pushNews(`PROMOTER BRIBED ($${cost})! ${tier.toUpperCase()} Title Shot booked!`);
     void this.saveNow();
     return { ok: true };
@@ -2065,6 +2067,7 @@ class GameStateManager {
     const pick = celebrations[Math.floor(Math.random() * celebrations.length)];
     this.adjustMorality(pick.moralityDelta);
     this.data.popularity += pick.popDelta;
+    this.checkPopularityTitleShots();
     return { kind: 'celebration', ...pick };
   }
 
@@ -2223,6 +2226,7 @@ class GameStateManager {
     if (this.data.guard.signed) return false;
     this.data.guard.signed = true;
     this.data.popularity += GUARD.autographPopularity;
+    this.checkPopularityTitleShots();
     this.stretchSentence(1 - GUARD.autographTime);
     this.adjustMorality(GUARD.autographFace, 'Signed an autograph for a jail guard');
     void this.saveNow();
@@ -2699,6 +2703,11 @@ class GameStateManager {
     void this.saveNow();
   }
 
+  private bookTitleShot(tier: TitleTier, route: TitleShotRoute): void {
+    this.data.titleShots[tier] = true;
+    this.data.titleShotRoutes = { ...this.data.titleShotRoutes, [tier]: route };
+  }
+
   private checkPopularityTitleShots(): TitleTier[] {
     const unlocked: TitleTier[] = [];
     (['singles', 'tag', 'trios'] as TitleTier[]).forEach((tier) => {
@@ -2707,7 +2716,7 @@ class GameStateManager {
         !this.data.titleShots[tier] &&
         this.data.popularity >= TITLE_POPULARITY_REQ[tier]
       ) {
-        this.data.titleShots[tier] = true;
+        this.bookTitleShot(tier, 'popularity');
         unlocked.push(tier);
         this.pushNews(`POPULARITY MILESTONE! Earned a FREE ${tier.toUpperCase()} Title Shot!`);
       }
@@ -2832,6 +2841,7 @@ class GameStateManager {
         metrics.cheatedInMatch ? 'Dirty Pinfall' : 'Clean Victory'
       );
       this.data.titleShots[match.titleTier] = false;
+      delete this.data.titleShotRoutes?.[match.titleTier];
       this.pushNews(`${this.data.stableName} WON THE ${match.titleTier.toUpperCase()} CHAMPIONSHIP!`);
     }
 
@@ -2839,7 +2849,7 @@ class GameStateManager {
       this.pushNews(`${this.data.stableName} WON THE BATTLE ROYAL!`);
     } else if (match.isGauntlet) {
       this.data.battleRoyalAvailable = false;
-      this.data.titleShots.singles = true;
+      if (!this.data.titleShots.singles) this.bookTitleShot('singles', 'gauntlet');
       this.pushNews(`${this.data.stableName} WON THE 20-MAN GAUNTLET! Free Title Shot earned!`);
     } else if (!this.data.battleRoyalAvailable && Math.random() < 0.28) {
       this.data.battleRoyalAvailable = true;
