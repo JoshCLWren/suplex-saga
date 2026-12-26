@@ -1,5 +1,5 @@
 # Now
 
-December 26: Claude Code has the project. 0.71.0 fixes what the owner hit while playing (see HANDOFF). Owner's next idea: a manager-led story (#223). Moves
-plan (owner pick): painted pairs parked (#206); impact done in
-0.69.0 (#209); next is the move tree (#210). Read `HANDOFF.md`.
+December 26, evening: Claude Code has the project. 0.71.0 fixed what the owner hit in a long play session. Next:
+balance (#226, the player is out-damaged), then a manager-led story (#223; ask the owner its open questions first).
+Read `HANDOFF.md`, "Start here".
