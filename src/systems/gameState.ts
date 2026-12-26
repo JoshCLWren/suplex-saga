@@ -273,8 +273,11 @@ class GameStateManager {
       for (const [id, savedW] of Object.entries(raw.wrestlers)) {
         if (!WRESTLER_TEMPLATES[id] || !savedW || typeof savedW !== 'object') continue;
         const base = buildWrestlerState(id, validRoster[0] === id);
+        // Older saves kept these only for the player as a whole. Left missing, so that
+        // ensureAll64WrestlersInitialized can carry the player's totals onto the captain.
+        const { wins, losses, popularity, faceMeter, heelMeter, ruleBreakerXp, ruleBreakerLevel, criminalRecord, currentLocation, ...stats } = base;
         wrestlers[id] = {
-          ...base,
+          ...stats,
           ...savedW,
           id,
           level: Number.isFinite(savedW.level) ? Math.max(1, savedW.level) : base.level,
@@ -305,12 +308,12 @@ class GameStateManager {
     const dojoScoutIds =
       Array.isArray(raw.dojoScoutIds) && raw.dojoScoutIds.length > 0
         ? raw.dojoScoutIds.filter((id) => Boolean(WRESTLER_TEMPLATES[id]))
-        : def.dojoScoutIds;
+        : def.dojoScoutIds.filter((id) => !validRoster.includes(id));
 
     const jailedWrestlerIds =
       Array.isArray(raw.jailedWrestlerIds)
         ? raw.jailedWrestlerIds.filter((id) => Boolean(WRESTLER_TEMPLATES[id]))
-        : def.jailedWrestlerIds;
+        : def.jailedWrestlerIds.filter((id) => !validRoster.includes(id));
     const validRooms: OverworldRoomId[] = ['dojo', 'arena', 'streets', 'jail', 'bank', 'grocery'];
     const currentRoom: OverworldRoomId =
       raw.currentRoom && validRooms.includes(raw.currentRoom) ? raw.currentRoom : 'dojo';
