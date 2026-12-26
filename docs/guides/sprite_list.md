@@ -17,7 +17,7 @@ Order top to bottom, four files an order (about 15 minutes each). Tick a line wh
 
 ## 3. Heads, one layer per body file
 
-## 4. Two-man moves, average build (lifter, thrown man, lifter's front arms per move)
+## 4. Two-man moves (all 44 queued in Pillowfort December 25, orders in docs/guides/moves/, other body types queued after)
 - [x] vertical suplex (all four builds done)
 - [ ] grapples: snap_suplex northern_lights fisherman_buster cyclone_suplex belly_to_belly exploder_suplex gutwrench_throw sidewalk_slam body_slam anvil_press_slam titan_pile_slam solar_flare_slam tilt_a_whirl_slam iron_spinebuster foundry_buster ddt_spike tornado_neckbreaker apex_cutter crown_breaker volt_hurricanrana blaze_powerbomb meteor_powerbomb gravity_bomb avalanche_driver iron_coffin
 - [ ] from behind: german_suplex storm_dragon_suplex backdrop_driver hyper_dragon roll_up forearm_to_the_back
