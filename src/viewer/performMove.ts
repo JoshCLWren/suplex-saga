@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import { MOVES } from '../data/moves';
 import { loadPairArt, PAIR_MOVES } from '../systems/pairArt';
+import { PAINTED_WINS } from '../data/moves/pairs/winners';
 import { ensureWrestlerTexture } from '../systems/characterRenderer';
 import type { CombatUnit } from '../scenes/BattleScene';
 import type { MoveStage } from '../scenes/MoveStage';
@@ -22,7 +23,7 @@ interface Ring {
 /** `before` is the animation a painted move had before its painting. */
 export type Version = 'today' | 'before';
 
-export const hasBefore = (id: string): boolean => id in PAIR_MOVES;
+export const hasBefore = (id: string): boolean => PAINTED_WINS.has(id);
 
 /**
  * Puts two wrestlers of any body in the ring and has one do a move on the other, with the game's own move player.
@@ -34,7 +35,7 @@ export async function performMove(scene: Phaser.Scene, id: string, builds: [Body
   const move = MOVES.get(id)!;
   const u = s.players[0];
   const t = s.rivals[0];
-  const pair = PAIR_MOVES[id];
+  const pair = hasBefore(id) ? PAIR_MOVES[id] : undefined;
   if (pair && version === 'today') await loadPairArt(id, ...builds).catch((error) => console.error(error));
 
   [u, t].forEach((w, i) => {
@@ -67,7 +68,7 @@ export async function performMove(scene: Phaser.Scene, id: string, builds: [Body
   Object.assign(s.stage, { follow: () => {}, focus: () => {} });
   // taking the painting away for one call is what "before" means
   if (pair && version === 'before') delete PAIR_MOVES[id];
-  const keep = move.group === 'hold' && version === 'today';
+  const keep = move.group === 'hold';
   const played = s.stage.play({
     attacker: u,
     target: t,

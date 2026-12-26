@@ -1,25 +1,23 @@
 # Handoff
 
-December 26, 2026, about 11:30 AM Central. **Claude Code to Codex, at the owner's request.** `AGENTS.md` has the
-commands, layout and rules. The whole chat is in [docs/chat-log/](./docs/chat-log/2026-12-claude-session.md).
+December 26, 2026, afternoon Central. **The owner brought Claude Code back** after the morning's hand-off to Codex.
+`AGENTS.md` has the commands, layout and rules. The morning's chat is in
+[docs/chat-log/](./docs/chat-log/2026-12-claude-session.md).
 
-## The problem to fix first
+## 0.68.0: the moves are back to v0.57.0's
 
-The owner: the moves got **worse** between December 25 and 26. "Body parts are scattered", "things moving [to the]
-sides of screens", "the game just needed better moves yesterday". **Nothing is fixed yet. The released game (0.67.1)
-still has every two-man painting on.**
+Every two-man painting is off (`PAINTED_WINS` in `src/data/moves/pairs/winners.ts` is empty), so every move plays the
+animation it had in v0.57.0, the last release before the paintings. The move data is byte-for-byte v0.57.0's.
+Kept from later releases: holds stay locked across turns, now resting at the hold's crowd beat with the hold fully on
+(`src/data/moves/held.ts`; it froze half-way, kneeling, before). A held pair shakes instead of standing up (#196). A
+throw-out goes over the nearest side (#197).
 
-The cause: 0.58.0 to 0.64.0 swapped 40 moves to layered two-man paintings. Claude shipped them after watching only
-some of them. Every step before that used the older animation in `src/data/moves`.
+Watched in matches against a v0.57.0 copy: snap suplex, body slam, cyclone suplex and fisherman buster are the same
+animation in both. Camel clutch at all three sizes, anchor armbar and a throw-out on desktop. Not watched: every
+other move one by one, and tag matches.
 
-**Unfinished restore, branch `release/restore-moves` (one commit, not merged):**
-- `src/data/moves/pairs/winners.ts` is empty, so no painting plays; `painted.ts` is back to v0.57.0's.
-- Holds stay locked by freezing the old animation's gripping pose.
-- Also shakes a held pair instead of flipping pictures (#196), and throws a man out over the nearest side (#197).
-- `pnpm check` (241) and `pnpm build` passed. **Never watched in the game.** A frame-by-frame comparison with
-  v0.57.0 was stopped before the v0.57.0 half ran. Do that comparison before trusting it.
-
-Simplest alternative if in doubt: compare against tag `v0.57.0`, the last release before the paintings.
+**Next:** #206, bringing back the paintings worth keeping, one move at a time and only with the owner's pick. The
+audits name the candidates. Also #198 and #199. `release/restore-moves` and `release/heads` are superseded.
 
 ## What the owner has said about this (all current)
 
@@ -32,8 +30,8 @@ Simplest alternative if in doubt: compare against tag `v0.57.0`, the last releas
 
 ## Reported defects
 
-- #196 held men stand up during the struggle (from 0.65.0's strain effect). Fix on the restore branch.
-- #197 throwing a man out walks to the far side. Fix on the restore branch.
+- #196 held men stood up during the struggle: fixed in 0.68.0.
+- #197 a throw-out walked to the far side: fixed in 0.68.0.
 - #198 men change size between pictures and get cut off. The walking sprites draw lean and giant at about the same
   height; the paintings draw a giant much bigger. Painted gear also differs from the walking sprite's.
 - #199 Irish whip is awkward and heads sit wrong.
@@ -67,6 +65,11 @@ buster, cyclone suplex.
 - Claude's hourly job is cancelled. No Claude subagents are running.
 
 # Earlier notes
+
+## Morning of December 26 (before 0.68.0)
+
+The owner said the moves got worse from December 25 to 26: scattered body parts, men changing size. 0.58.0 to
+0.64.0 had swapped 40 moves to two-man paintings, shipped after watching only some. 0.68.0 undid that.
 
 ## 0.67.0 (December 26)
 
