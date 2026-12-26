@@ -69,6 +69,7 @@ import {
   getSpotterCandidates,
 } from './trainingSystem';
 import {
+  applyDefeatLoyaltyLoss,
   adjustWrestlerMorality,
   buildAuthoritativeWrestlerState,
   ensureAll64WrestlersInitialized,
@@ -3099,12 +3100,7 @@ class GameStateManager {
     }
 
     // Lower loyalty of non-captain stablemates on defeat
-    for (let i = 1; i < this.data.rosterIds.length; i++) {
-      const w = this.data.wrestlers[this.data.rosterIds[i]];
-      if (w && !this.isWrestlerJailed(w.id)) {
-        w.loyalty = Math.max(0, w.loyalty - 14);
-      }
-    }
+    applyDefeatLoyaltyLoss(this.data);
 
     // Tick promises strictly on defeat
     const promiseRes = evaluatePromisesAfterMatch(this.data, match, false);
