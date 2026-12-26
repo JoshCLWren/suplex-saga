@@ -13,7 +13,7 @@ Order top to bottom, four files an order (about 15 minutes each). Tick a line wh
 - [x] base_average_dives: splash, elbow drop, moonsault, crossbody, missile dropkick, leg drop, fist drop, spear
 - [x] base_average_extra: taunts, flexing, catching breath, through the ropes, thrown, rolling
 
-## 2. The same seven files for lean, heavyweight and giant (guide: the average files)
+## 2. The same eight files for lean (done), heavyweight (four done) and giant
 
 ## 3. Heads, one layer per body file
 
@@ -25,3 +25,7 @@ Order top to bottom, four files an order (about 15 minutes each). Tick a line wh
 - [ ] top rope and running: superplex shove_him_off irish_whip_clothesline running_lariat flying_shoulder_block
 
 ## 5. Two-man moves for the other three builds
+
+## 6. Looks (needed before a created wrestler can use the new art)
+- [ ] every hairstyle, face and beard on the new heads, at every head angle the poses use
+- [ ] every gear style: long tights, singlet, masks, boot and pad styles
