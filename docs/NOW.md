@@ -8,7 +8,7 @@ file and follow `docs/duet.md`. **Update "In flight" in the same step that chang
 - **Never stop to ask what to work on.** Choose, say so, do it. Release verified work without asking.
 - **Only this session can order art.** Keep the queue full, day and night. Send every order at once: Pillowfort
   takes several requests while painting. Never wait for one to finish before sending the next.
-- **Record every ask** in issue #8 the moment it is made.
+- **Record every ask** as its own issue the moment it is made. Search first. #8 is only the index.
 - **Be ambitious.** The game is not done. No ending yet.
 - Art is painted, never drawn in code. New paintings replace old keyframe animation.
 - Short reports; the owner has ADHD and is often on a phone.
@@ -27,7 +27,8 @@ file and follow `docs/duet.md`. **Update "In flight" in the same step that chang
 
 - **Holds stay locked (#120, mine).** Branch `feat/holds-lock-on`; rules in `src/systems/holds.ts`. Ruling in
   `game-design.md`. Released in 0.65.0.
-- **Next after holds (owner):** split the #8 checklist into one issue per item; skip anything that already has one.
+- **Backlog (December 26):** the checklist is now issues. `area:*` labels wait for the next duet agents (match craft, city,
+  show); give one a `lane:` label only when an agent may take it.
 - **Merge round due:** duet pull requests #107, #108, #110, #111, #113, #114 are reviewed and waiting.
 - **Browser session:** asked to pass three updates to dot (drop #104; new ruling on #97; agent for #118). No
   reply yet. 0.64.0 (head stopgap) is out, so the #118 agent may start.
