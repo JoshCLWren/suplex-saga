@@ -29,3 +29,5 @@ Order top to bottom, four files an order (about 15 minutes each). Tick a line wh
 ## 6. Looks (needed before a created wrestler can use the new art)
 - [ ] every hairstyle, face and beard on the new heads, at every head angle the poses use
 - [ ] every gear style: long tights, singlet, masks, boot and pad styles
+
+Arrived by 20:00 December 25: 500 files (every everyday pose and head, all 44 two-man moves, other body types for 24). Re-ordered: body types for 20 moves, and the superplex. The new files are in /mnt/bigdata/downloads/suplex_parts_SFCv, not yet in git (544 MB; convert to lossless WebP before committing).
