@@ -577,6 +577,8 @@ export interface SaveData {
   inJail: boolean; // true when player was arrested while robbing or after a failed riot
   jailSentence: JailSentenceState | null; // active Fibonacci sentence & cellmate state
   jailOffenses: Record<string, number>; // per-wrestler offense count for Fibonacci scaling
+  /** What you have already done to the guard, since the last arrest. */
+  guard: { signed: boolean; insulted: boolean };
   wantedLevel: number; // 0..5 police heat / wanted stars from jailbreak riots & robbing
   currentRoom: OverworldRoomId;
   wrestlers: Record<string, WrestlerState>;

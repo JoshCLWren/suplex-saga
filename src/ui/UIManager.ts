@@ -27,6 +27,7 @@ import type { DojoInteractable, DojoScene } from '../scenes/DojoScene';
 import { sound } from '../systems/audio';
 import { openCreateWrestler } from './createWrestler';
 import { startTalking, talkHtml } from './talk';
+import { guardGossip } from '../systems/guard';
 import {
   gameState,
   TITLE_BRIBE_COST,
@@ -109,6 +110,7 @@ export class UIManager {
     | 'closet'
     | 'styles'
     | 'jail_desk'
+    | 'guard_talk'
     | 'encounter'
     | 'post_fight'
     | 'infighting'
@@ -117,6 +119,7 @@ export class UIManager {
     | 'jail_cellmate'
     | 'cop_confrontation'
     | 'double_cross' = 'none';
+  private guardSays = '';
   private modalPayload: {
     station?: 'heavy_bag' | 'squat_rack' | 'ring_drills';
     npcId?: string;
@@ -395,6 +398,7 @@ export class UIManager {
       | 'closet'
       | 'styles'
       | 'jail_desk'
+      | 'guard_talk'
       | 'encounter'
       | 'post_fight'
       | 'infighting'
@@ -1045,6 +1049,23 @@ export class UIManager {
       });
     }
 
+    if (this.activeModal === 'guard_talk') {
+      const d = gameState.data;
+      const bribe = 65 + d.wantedLevel * 20;
+      return talkHtml({
+        who: STAFF.officer,
+        name: STAFF.officer.name,
+        about: 'On the desk',
+        says: this.guardSays,
+        buttons: `
+          <button id="btn-guard-gossip" class="btn-retro primary">"What's going on in here?"<small>Hear the talk</small></button>
+          <button id="btn-guard-sign" class="btn-retro gold" ${d.guard.signed ? 'disabled' : ''}>Sign him an autograph<small>${d.guard.signed ? 'He has one' : d.inJail ? '+popularity, shorter stay' : '+popularity, +face'}</small></button>
+          <button id="btn-guard-insult" class="btn-retro" ${d.guard.insulted ? 'disabled' : ''}>Mouth off<small>${d.guard.insulted ? 'He stopped listening' : d.inJail ? '+heel, longer stay' : '+heel'}</small></button>
+          ${d.inJail ? `<button id="btn-cop-bribe" class="btn-retro" ${d.cash >= bribe ? '' : 'disabled'}>Slip him $${bribe}<small>You walk free, +10 heel</small></button>` : ''}
+          <button id="btn-close-modal" class="btn-retro">Walk away</button>`,
+      });
+    }
+
     if (this.activeModal === 'jail_desk') {
       const d = gameState.data;
       const js = d.jailSentence;
@@ -1097,6 +1118,7 @@ export class UIManager {
                   : `<span class="badge-good">CLEAN RECORD</span>`
               }
             </div>
+            <button id="btn-talk-guard" class="btn-retro primary">TALK TO THE GUARD</button>
             ${lockedAlliesHtml}
             ${
               d.inJail
@@ -2031,6 +2053,31 @@ export class UIManager {
     document.getElementById('btn-attempt-breakout')?.addEventListener('click', () => {
       sound.playSfx('sfx_bell');
       this.openModal('cop_confrontation');
+    });
+
+    document.getElementById('btn-talk-guard')?.addEventListener('click', () => {
+      sound.playSfx('sfx_menu_confirm');
+      this.guardSays = gameState.data.inJail ? 'You again. What do you want?' : 'Visiting? Keep it short.';
+      this.openModal('guard_talk');
+    });
+    const guardAnswers = (id: string, says: () => string) =>
+      document.getElementById(id)?.addEventListener('click', () => {
+        this.guardSays = says();
+        sound.playSfx('sfx_menu_confirm');
+        this.renderOverworldHUD();
+      });
+    guardAnswers('btn-guard-gossip', () => {
+      const d = gameState.data;
+      const inside = [...d.jailedWrestlerIds, ...d.jailedRosterIds].map((id) => WRESTLER_TEMPLATES[id]?.name).filter((n): n is string => Boolean(n));
+      return guardGossip({ inside, champion: gameState.getTitleHolder('singles').name, latest: d.recentNews.find((n) => !n.includes('indie circuit')) }, Math.random());
+    });
+    guardAnswers('btn-guard-sign', () => {
+      gameState.signForGuard();
+      return gameState.data.inJail ? "For my kid. ...Alright, I'll lose some of your paperwork." : "For my kid. He'll flip!";
+    });
+    guardAnswers('btn-guard-insult', () => {
+      gameState.mouthOffToGuard();
+      return gameState.data.inJail ? "Funny man. Funny men stay longer." : "Say that again from inside a cell, tough guy.";
     });
 
     document.getElementById('btn-cop-bribe')?.addEventListener('click', () => {
