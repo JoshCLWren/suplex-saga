@@ -1,9 +1,72 @@
 # Handoff
 
-Last updated December 26, 2026, at version 0.65.1. Work is tracked as one issue per item;
-[#8](https://github.com/JoshCLWren/suplex-saga/issues/8) is the index. Item numbers like "checklist 90" below refer to the
-old checklist, kept in a comment on #8.
+December 26, 2026, about 11:30 AM Central. **Claude Code to Codex, at the owner's request.** `AGENTS.md` has the
+commands, layout and rules. The whole chat is in [docs/chat-log/](./docs/chat-log/2026-12-claude-session.md).
 
+## The problem to fix first
+
+The owner: the moves got **worse** between December 25 and 26. "Body parts are scattered", "things moving [to the]
+sides of screens", "the game just needed better moves yesterday". **Nothing is fixed yet. The released game (0.67.1)
+still has every two-man painting on.**
+
+The cause: 0.58.0 to 0.64.0 swapped 40 moves to layered two-man paintings. Claude shipped them after watching only
+some of them. Every step before that used the older animation in `src/data/moves`.
+
+**Unfinished restore, branch `release/restore-moves` (one commit, not merged):**
+- `src/data/moves/pairs/winners.ts` is empty, so no painting plays; `painted.ts` is back to v0.57.0's.
+- Holds stay locked by freezing the old animation's gripping pose.
+- Also shakes a held pair instead of flipping pictures (#196), and throws a man out over the nearest side (#197).
+- `pnpm check` (241) and `pnpm build` passed. **Never watched in the game.** A frame-by-frame comparison with
+  v0.57.0 was stopped before the v0.57.0 half ran. Do that comparison before trusting it.
+
+Simplest alternative if in doubt: compare against tag `v0.57.0`, the last release before the paintings.
+
+## What the owner has said about this (all current)
+
+- **Best wins, not newest.** A new painting or animation replaces an old one only if it looks better in the game.
+- **Quality before features.** Show the change on every body type before shipping it.
+- Questions to the owner: short, multiple choice, a few big answers. They have ADHD and are often on a phone. Do not
+  ask them to choose what to work on. Too much UI is a defect.
+- Release verified work without asking. No ending for the game yet.
+- Art is painted (Gemini in Pillowfort), never drawn in code. Men and women never fight each other.
+
+## Reported defects
+
+- #196 held men stand up during the struggle (from 0.65.0's strain effect). Fix on the restore branch.
+- #197 throwing a man out walks to the far side. Fix on the restore branch.
+- #198 men change size between pictures and get cut off. The walking sprites draw lean and giant at about the same
+  height; the paintings draw a giant much bigger. Painted gear also differs from the walking sprite's.
+- #199 Irish whip is awkward and heads sit wrong.
+- Scattered body parts and things moving across the screen (seen in `#moves`): **not diagnosed.** Candidates: the
+  paintings, and the loose arm and part sprites in `MoveStage` (`wrap`, `tuck`), which the viewer may leave behind
+  when it resets the men (`src/viewer/performMove.ts`).
+
+## Move votes (`#moves`, or MOVE VOTES on the title screen)
+
+One move at a time, live, one multiple-choice question. Votes are stored in the claude.ai page's database, which
+Codex cannot read. As of this handoff there are three, all "both bad" on all four bodies: snap suplex, fisherman
+buster, cyclone suplex.
+
+## State
+
+- `main` is 0.67.x. Every merge bumps `package.json` and gets a tag. The pull request check rejects changes to
+  `dist/` unless the branch starts with `release/` or `batch/`.
+- **The phone copy** is a private claude.ai page that only Claude can update. It holds 0.67.1. Use `pnpm dev`, or set
+  up other hosting.
+- Work is one issue per item; [#8](https://github.com/JoshCLWren/suplex-saga/issues/8) is the index.
+- **Pull requests open:** #190 (head fix for the paintings; **do not merge** without the owner's pick), and duet's
+  #192, #193, #195, #200, #202. Duet agents follow [docs/duet.md](./docs/duet.md); Claude was the merger, so that job
+  is now unassigned. The duet agents may still be running; the owner relays to them.
+- **Branches:** `release/restore-moves` (above), `release/heads` (older parked work, includes #190; superseded),
+  `art/two-man-suplex-test` (all painted source art), `archive/local-scratch` (untracked experiments from the local
+  machine: `art-review/`, `trial3d/`).
+- **Art orders:** Pillowfort project "Suplex Saga", sent from the owner's Firefox (share it with `~/.local/bin/ff-tab`).
+  Orders are in `docs/guides/*_order.txt`. Everything sent by December 26, 9:00 AM had finished painting; the last
+  batch (91 files: title, career, team and manager art) is not downloaded. **Never press Publish, Update or
+  Unpublish** there; copy only new art from the zip, whose game code is older than this repo.
+- Claude's hourly job is cancelled. No Claude subagents are running.
+
+# Earlier notes
 
 ## 0.67.0 (December 26)
 
