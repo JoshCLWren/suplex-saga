@@ -4,6 +4,28 @@ December 26, 2026, afternoon Central. **The owner brought Claude Code back** aft
 `AGENTS.md` has the commands, layout and rules. The morning's chat is in
 [docs/chat-log/](./docs/chat-log/2026-12-claude-session.md).
 
+
+## 0.71.0: from the owner's play session (December 26)
+
+The owner played a new game on `tools/playtest/session.mjs` while Claude read the log. Fixed in 0.71.0:
+- Standing men stand still and shift now and then; tired and hurt men breathe harder and more often.
+- A broken hold no longer leaves the escapee stuck in the hold's pose (camel clutch arch).
+- A man taps out while still caught in the hold; the hold lets go after.
+- A man who gives up says so in a balloon. The player's own man never quits on his own (Run away is his choice).
+- No crowd bar in brawls. Floor props start against the wall (one stood on a trash can).
+- Supermarket brawls: food only (chair, plank and lid gone); men slip more the more food is on the floor.
+- Bank: no fighting and no floor weapons. Supermarket map: no floor weapons.
+- The rob-or-spare choice ignores taps for 0.8 s (a punch landed on Rob and put the owner in jail).
+- Stable names come from a list of normal names; old saves' rival stables are renamed on load.
+- Ground weapons last 3 uses, not 1 (saved ones are topped up). Durability was never removed.
+- Supernatural men: a skull rises off their hits, purple mist at their feet, now and then a grim line.
+- The battle menu lists only what he can do now; no button starts yellow and special actions lost their gold glow.
+
+Filed from the session: #213 to #227. The big ones: #223 (a manager-led story; owner's idea, open questions),
+#222 (hospital), #220 (bank), #221 (supermarket clerk with a mop), #216 to #218 (fighting on the floor), #219
+(first matches against a bad style matchup), #226 (the player out-damaged), #225 (tap things on screen), #224
+(dives and apron moves), #227 (painted reaper).
+
 ## Plan for the moves (owner pick, December 26)
 
 Painted two-man moves are parked (#206). Instead: impact first, then the move tree (#210, `docs/move-tree.md`):

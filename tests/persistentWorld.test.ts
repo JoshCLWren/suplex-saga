@@ -13,7 +13,7 @@ import {
   simulateRivalStableMatch,
   tickAllJailSentences,
 } from '../src/systems/worldSimulation';
-import { ALL_WRESTLER_LIST } from '../src/data/roster';
+import { ALL_WRESTLER_LIST, GROUND_WEAPON_USES } from '../src/data/roster';
 import { getStyleEffectiveness } from '../src/data/styles';
 
 // Minimal in-memory localStorage mock for Node Vitest save/load round-trip test
@@ -489,10 +489,11 @@ describe('Suplex Saga â€” Persistent Wrestling World Verification (Scenarios 1â€
     gameState.setWrestlerEquippedWeapon(npcId, null);
     expect(gameState.getWrestler(npcId)!.equippedWeaponId).toBeNull();
 
-    // Player picks up 1-use weapon and consumes it
+    // Player picks up a ground weapon and uses it until it breaks
     const pick = gameState.pickupGroundWeapon('trash_lid');
     expect(pick.ok).toBe(true);
     expect(gameState.getWrestler('rocco')!.equippedWeaponId).toBe('trash_lid');
+    for (let n = 1; n < GROUND_WEAPON_USES; n++) gameState.consumeWeaponUse(pick.uid!);
     const used = gameState.consumeWeaponUse(pick.uid!);
     expect(used.broken).toBe(true);
     expect(gameState.getWrestler('rocco')!.equippedWeaponId).toBeNull();

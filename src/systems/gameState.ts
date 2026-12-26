@@ -19,6 +19,9 @@ import {
   CLOSET_UPGRADES,
   createInitialRivalStables,
   generateRandomStableName,
+  isOldStableName,
+  GROUND_WEAPON_USES,
+  GROUND_WEAPONS,
   ITEMS,
   MANAGERS,
   TEAM_COLOR_SCHEMES,
@@ -112,6 +115,19 @@ export function pickDojoScouts(excludeIds: Set<string>, count = 3): string[] {
   const candidates = ALL_WRESTLER_LIST.filter((w) => !excludeIds.has(w.id));
   const shuffled = [...candidates].sort(() => Math.random() - 0.5);
   return shuffled.slice(0, count).map((w) => w.id);
+}
+
+
+/** Rival stables named by the old word mixer ("VOLT CREW") get a normal name, everywhere the save mentions them. */
+export function renameOldStables<T extends Partial<SaveData>>(save: T): T {
+  const stables = Array.isArray(save.rivalStables) ? save.rivalStables : [];
+  const taken = new Set<string>(stables.map((st) => st.name));
+  let text = JSON.stringify(save);
+  for (const st of stables) {
+    if (!isOldStableName(st.name)) continue;
+    text = text.split(`${st.name}`).join(generateRandomStableName(taken));
+  }
+  return JSON.parse(text) as T;
 }
 
 export function createDefaultSave(starterId = 'rocco', customStableName?: string): SaveData {
@@ -254,12 +270,13 @@ class GameStateManager {
   private unsubAutoSave: (() => void) | null = null;
 
   async hydrate(): Promise<boolean> {
-    const raw = await loadState<Partial<SaveData> | null>(SAVE_KEY, null);
-    if (!raw || typeof raw !== 'object' || !Array.isArray(raw.rosterIds) || raw.rosterIds.length === 0) {
+    const loaded = await loadState<Partial<SaveData> | null>(SAVE_KEY, null);
+    if (!loaded || typeof loaded !== 'object' || !Array.isArray(loaded.rosterIds) || loaded.rosterIds.length === 0) {
       this.data = createDefaultSave();
       this.hasExistingSave = false;
       return false;
     }
+    const raw = { ...renameOldStables(loaded), rosterIds: loaded.rosterIds };
 
     // a name since banned is still in old saves
     if (raw.hero && isBannedName(raw.hero.name)) raw.hero = { ...raw.hero, name: randomRingName() };
@@ -416,6 +433,8 @@ class GameStateManager {
               Number.isFinite(w.durability) &&
               w.durability > 0
           )
+          // ground pickups were one use before 0.71.0; bring saved ones up to the new count
+          .map((w) => (w.maxDurability === 1 ? { ...w, durability: GROUND_WEAPON_USES, maxDurability: GROUND_WEAPON_USES } : w))
         : [],
       equippedWeaponUid:
         typeof raw.equippedWeaponUid === 'string' ? raw.equippedWeaponUid : null,
@@ -1870,9 +1889,9 @@ class GameStateManager {
   pickupGroundWeapon(weaponId: string): { ok: boolean; uid?: string; def?: import('../types').WeaponDef } {
     const def = WEAPON_CATALOG[weaponId];
     if (!def) return { ok: false };
-    // Replace oldest 1-use pickup if arsenal is full so picking up ground weapons always feels snappy
+    // Replace the oldest ground pickup if the arsenal is full so picking up ground weapons always feels snappy
     if (this.data.weapons.length >= 12) {
-      const pickupIdx = this.data.weapons.findIndex((w) => w.maxDurability === 1);
+      const pickupIdx = this.data.weapons.findIndex((w) => GROUND_WEAPONS.some((g) => g.id === w.weaponId));
       if (pickupIdx >= 0) this.data.weapons.splice(pickupIdx, 1);
       else this.data.weapons.shift();
     }

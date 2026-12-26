@@ -101,10 +101,6 @@ export const POSE = {
 } as const;
 
 export const WALK_STEPS = 4;
-/** The fourth painting draws his feet in, so it is left out of the loop. */
-const BREATHS = [0, 1, 2, 1] as const;
-const BREATH_MS = 340;
-export const breathFrame = (now: number, phase: number): number => POSE.BREATH + BREATHS[Math.floor(now / BREATH_MS + phase) % BREATHS.length];
 /** Is he just standing there, on the idle pose or part way through a breath? */
 export const isStanding = (frame: number): boolean => frame === POSE.IDLE || (frame >= POSE.BREATH && frame < POSE.BREATH + WALK_STEPS);
 /** The walking or running frame for this many steps taken. */

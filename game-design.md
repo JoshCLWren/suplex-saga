@@ -303,6 +303,26 @@ to the doors. A carried weapon shows in the hand. No chair at the jail desk. Nob
 **Idle animation.** Every character breathes and shifts while standing: wrestlers, managers, the referee,
 officers and townspeople. Painted frames, not code.
 
+## 15 • Owner rulings, December 26, 2026 (playing)
+
+- **Standing by:** a man moves by how spent he is: fresh, he shifts his weight now and then; tiring, he breathes every
+  few seconds; spent, he heaves. Never dead still, never heaving while fresh.
+- **Fighting on the floor:** a man thrown out can fight back there. Moves work on the floor, and he can pick up what is
+  at ringside: a chair, the ring bell, a table.
+- **Weapons on the floor, normal matches:** legal only if the referee misses it. He may see it and disqualify, as with
+  other cheating; a manager distracting him lowers the chance. Hardcore and street shows: always legal.
+- **Throw-outs** go over the top rope for real, and getting back in is shown (#213).
+
+
+**A story with rails (owner ruling, December 26, playing).** "The game is fun just randomly doing GTA-like stuff, but
+there are no rails and we need some kind of story guide." Nothing starts until the player chooses a manager, and the
+manager he picks decides the storyline. Each manager's story gives the next goal and points the way. Open questions are
+in #223: what each manager's story is, whether he can be changed later, and what stays open while a story runs.
+
+**Rival AI and the player's man (owner, December 26).** Only rivals give up on their own in a brawl. The player decides
+for his own man (Run away). Nobody fights in the bank or the jail; a supermarket brawl is fought with food, and a floor
+covered in food makes men slip.
+
 ## 14 • Decision round, December 25, 2026
 
 - **Street fights with wrestlers:** a grudge only, never loot. It builds a feud that pays off in a booked match;

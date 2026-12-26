@@ -1,7 +1,7 @@
 /** Short things wrestlers shout in the ring. Shown in speech balloons between moves. */
 export type BanterEvent =
   | 'bighit' | 'hit' | 'dodge' | 'reversal' | 'kickout' | 'tag' | 'taunt' | 'weapon' | 'down' | 'save' | 'humiliate' | 'celebrate' | 'drink' | 'low'
-  | 'fightback' | 'stablemate' | 'even' | 'standover' | 'distract' | 'knux' | 'corner' | 'hangon' | 'assist' | 'breakup';
+  | 'fightback' | 'stablemate' | 'even' | 'standover' | 'distract' | 'knux' | 'corner' | 'hangon' | 'assist' | 'breakup' | 'quit' | 'spooky';
 
 const LINES: Record<BanterEvent, readonly string[]> = {
   bighit: ['Stay down!', 'Feel that?!', 'Goodnight!', 'That one had your name on it!', 'Who wants some more?'],
@@ -28,6 +28,8 @@ const LINES: Record<BanterEvent, readonly string[]> = {
   breakup: ['Leave him! He is mine!', 'Not so fast!', 'Break it up!'],
   corner: ['That is my boy!', 'Finish him!', 'Stick to the plan!', 'Now! Now!'],
   low: ['Ref! Ref, did you see that?!', 'Oooof...'],
+  quit: ['I quit! I quit!', 'Enough! You win!', 'No more! No more!', 'Stop! I give up!'],
+  spooky: ['Your soul is mine...', 'I have buried better men.', 'The grave is cold. Come and see.', 'Do you hear them whispering?', 'Death rides with me tonight.'],
 };
 
 export function banter(event: BanterEvent): string {

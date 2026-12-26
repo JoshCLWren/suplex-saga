@@ -788,7 +788,8 @@ export class DojoScene extends Phaser.Scene {
       ],
     };
 
-    if (!fightsAllowed(this.currentRoom)) return;
+    // the supermarket's weapons are its food; furniture on its floor made no sense (owner, December 26)
+    if (!fightsAllowed(this.currentRoom) || this.currentRoom === 'grocery') return;
     const spots = spotsByRoom[this.currentRoom] ?? spotsByRoom.streets;
     spots.forEach((pt, idx) => {
       const def = GROUND_WEAPONS[(idx + Math.floor(Math.random() * GROUND_WEAPONS.length)) % GROUND_WEAPONS.length];

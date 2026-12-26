@@ -31,8 +31,9 @@ const BLOW = {
 } as const;
 
 /** Nobody throws hands in the jail: the police are right there. Booked matches there still happen. */
+/** Nobody throws hands in the jail or the bank: bank customers wait in line (owner, December 26). */
 export function fightsAllowed(room: string): boolean {
-  return room !== 'jail';
+  return room !== 'jail' && room !== 'bank';
 }
 
 export function npcBlowDamage(strike: number, brutality = 0): number {

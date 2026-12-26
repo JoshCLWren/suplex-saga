@@ -161,6 +161,9 @@ export const ITEMS: Record<ItemDef['id'], ItemDef> = {
 
 // --- Hardcore Wrestling Weapons (Ground Pickups + Signature Shop Weapons) ---
 
+/** Uses a weapon picked up off the ground lasts (owner, December 26: one use was too few). */
+export const GROUND_WEAPON_USES = 3;
+
 export const GROUND_WEAPONS: WeaponDef[] = [
   {
     id: 'folding_chair',
@@ -169,7 +172,7 @@ export const GROUND_WEAPONS: WeaponDef[] = [
     cost: 0,
     brutality: 5,
     shockValue: 5,
-    maxDurability: 1,
+    maxDurability: GROUND_WEAPON_USES,
     color: 0x94a3b8,
     accentHex: '#cbd5e1',
     description: 'Classic ringside steel folder. One-time-use ground pickup.',
@@ -181,7 +184,7 @@ export const GROUND_WEAPONS: WeaponDef[] = [
     cost: 0,
     brutality: 4,
     shockValue: 6,
-    maxDurability: 1,
+    maxDurability: GROUND_WEAPON_USES,
     color: 0x64748b,
     accentHex: '#94a3b8',
     description: 'Loud metallic crunch that pops the crowd! One-time-use pickup.',
@@ -193,7 +196,7 @@ export const GROUND_WEAPONS: WeaponDef[] = [
     cost: 0,
     brutality: 5,
     shockValue: 4,
-    maxDurability: 1,
+    maxDurability: GROUND_WEAPON_USES,
     color: 0xd9a05b,
     accentHex: '#f5cb86',
     description: 'Snappy street cane for fast stinging strikes. One-time-use pickup.',
@@ -205,7 +208,7 @@ export const GROUND_WEAPONS: WeaponDef[] = [
     cost: 0,
     brutality: 6,
     shockValue: 4,
-    maxDurability: 1,
+    maxDurability: GROUND_WEAPON_USES,
     color: 0xb45309,
     accentHex: '#f59e0b',
     description: 'Splintering lumber found in alleys & warehouses. One-time-use pickup.',
@@ -217,7 +220,7 @@ export const GROUND_WEAPONS: WeaponDef[] = [
     cost: 0,
     brutality: 7,
     shockValue: 5,
-    maxDurability: 1,
+    maxDurability: GROUND_WEAPON_USES,
     color: 0x475569,
     accentHex: '#a8b5c8',
     description: 'Heavy iron pipe with bone-rattling brutality. One-time-use pickup.',
@@ -291,71 +294,56 @@ export const WEAPON_CATALOG: Record<string, WeaponDef> = Object.fromEntries(
   [...GROUND_WEAPONS, ...SHOP_WEAPONS].map((w) => [w.id, w])
 );
 
-// --- Random Stable Name Generator (100% Original) ---
+// --- Stable names: whole names that sound like a real wrestling group (owner, December 26: the old
+// adjective-plus-noun mix gave "OBSIDIAN UNION" and "VOLT CREW") ---
 
-const STABLE_ADJECTIVES = [
-  'IRON',
-  'CRIMSON',
-  'NEON',
-  'THUNDER',
-  'APEX',
-  'RUSTBELT',
-  'VELVET',
-  'GOLDEN',
-  'COBALT',
-  'OBSIdian'.toUpperCase(),
-  'SOLAR',
-  'MIDNIGHT',
-  'SAVAGE',
-  'CHROME',
-  'STORM',
-  'GRANITE',
-  'SCARLET',
-  'VOLT',
-  'TITAN',
-  'PHANTOM',
-  'COPPER',
-  'EMERALD',
-  'HYPER',
-  'STEEL',
-];
-
-const STABLE_NOUNS = [
-  'LOTUS',
-  'ANVIL',
-  'SYNDICATE',
-  'VANGUARD',
-  'SUPLEXERS',
-  'CLUB',
-  'BRIGADE',
-  'CARTEL',
-  'OUTLAWS',
-  'LEGION',
-  'FOUNDRY',
-  'VIPERS',
-  'HAMMERS',
-  'DYNASTY',
-  'COBRAS',
-  'CREW',
-  'EMPIRE',
-  'JACKALS',
-  'TITANS',
-  'UNION',
-  'REBELLION',
-  'DOJO',
-];
+export const STABLE_NAMES = [
+  'THE BROTHERHOOD',
+  'THE ESTABLISHMENT',
+  'THE FIRM',
+  'THE OUTFIT',
+  'THE FAMILY',
+  'THE ORDER',
+  'THE ALLIANCE',
+  'THE WRECKING CREW',
+  'THE NIGHT SHIFT',
+  'THE HEAVY HITTERS',
+  'THE OLD GUARD',
+  'THE NEW BREED',
+  'THE HIRED GUNS',
+  'THE SOUTHSIDE CREW',
+  'THE MILL TOWN BOYS',
+  'THE IRONWORKERS',
+  'THE BRUISERS',
+  'THE REGULARS',
+  'THE GATEKEEPERS',
+  'THE RING RATS',
+  'THE LUMBERJACKS',
+  'THE DOCKHANDS',
+  'THE ROAD WARRIORS OF ROUTE 9',
+  'THE BACK ALLEY CLUB',
+  'THE MAIN EVENT MAFIA',
+  'THE DIRTY DOZEN',
+  'THE BLUE COLLAR BOYS',
+  'THE HOUSE BAND',
+  'THE STREET SWEEPERS',
+  'THE TOLL COLLECTORS',
+] as const;
 
 export function generateRandomStableName(exclude: Set<string> = new Set()): string {
-  for (let attempt = 0; attempt < 40; attempt++) {
-    const adj = STABLE_ADJECTIVES[Math.floor(Math.random() * STABLE_ADJECTIVES.length)];
-    const noun = STABLE_NOUNS[Math.floor(Math.random() * STABLE_NOUNS.length)];
-    const candidate = `${adj} ${noun}`;
-    if (!exclude.has(candidate)) {
-      exclude.add(candidate);
-      return candidate;
-    }
-  }
-  return `RING FORCE ${Math.floor(10 + Math.random() * 89)}`;
+  const free = STABLE_NAMES.filter((n) => !exclude.has(n));
+  const pick = free.length > 0 ? free[Math.floor(Math.random() * free.length)] : `THE RING FORCE ${Math.floor(10 + Math.random() * 89)}`;
+  exclude.add(pick);
+  return pick;
+}
+
+/** The words the old generator used, so saves made with it can be renamed on load. */
+const OLD_FIRST = new Set('IRON CRIMSON NEON THUNDER APEX RUSTBELT VELVET GOLDEN COBALT OBSIDIAN SOLAR MIDNIGHT SAVAGE CHROME STORM GRANITE SCARLET VOLT TITAN PHANTOM COPPER EMERALD HYPER STEEL'.split(' '));
+const OLD_SECOND = new Set('LOTUS ANVIL SYNDICATE VANGUARD SUPLEXERS CLUB BRIGADE CARTEL OUTLAWS LEGION FOUNDRY VIPERS HAMMERS DYNASTY COBRAS CREW EMPIRE JACKALS TITANS UNION REBELLION DOJO'.split(' '));
+
+export function isOldStableName(name: string): boolean {
+  const words = name.split(' ');
+  return words.length === 2 && OLD_FIRST.has(words[0]) && OLD_SECOND.has(words[1]);
 }
 
 // --- 64-Wrestler Catalog (4 Handcrafted + 60 Authored Procedural) ---

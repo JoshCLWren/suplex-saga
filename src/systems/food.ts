@@ -18,3 +18,11 @@ export const FOOD_SPLAT = FOOD.length;
 export function pickFood(roll: number): number {
   return Math.min(FOOD.length - 1, Math.floor(roll * FOOD.length));
 }
+
+/** Odds a man on his feet slips and blows his move, for each piece of food lying on the floor (owner, December 26). */
+export const SLIP_PER_ITEM = 0.05;
+export const SLIP_MAX = 0.35;
+
+export function slipChance(onFloor: number): number {
+  return Math.min(SLIP_MAX, Math.max(0, onFloor) * SLIP_PER_ITEM);
+}
