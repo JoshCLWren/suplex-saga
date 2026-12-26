@@ -44,21 +44,19 @@ audits name the candidates. Also #198 and #199. `release/restore-moves` and `rel
 - #198 men change size between pictures and get cut off. The walking sprites draw lean and giant at about the same
   height; the paintings draw a giant much bigger. Painted gear also differs from the walking sprite's.
 - #199 Irish whip is awkward and heads sit wrong.
-- Scattered body parts and things moving across the screen (seen in `#moves`): **not diagnosed.** Candidates: the
-  paintings, and the loose arm and part sprites in `MoveStage` (`wrap`, `tuck`), which the viewer may leave behind
-  when it resets the men (`src/viewer/performMove.ts`).
+- Scattered body parts and things moving across the screen: gone with the paintings in 0.68.0 (not seen since in
+  the filmed matches). The move-vote page that showed them is removed (0.70.0).
 
-## Move votes (`#moves`, or MOVE VOTES on the title screen)
+## Move votes (removed in 0.70.0, owner's request)
 
-One move at a time, live, one multiple-choice question. Votes are stored in the claude.ai page's database, which
-Codex cannot read. As of this handoff there are three, all "both bad" on all four bodies: snap suplex, fisherman
-buster, cyclone suplex.
+The votes that came in: snap suplex, fisherman buster and cyclone suplex, "both bad" on all four bodies. The suplex
+family is first in line for the move tree (#210). The move tree page replaces the vote page.
 
 ## State
 
 - `main` is 0.67.x. Every merge bumps `package.json` and gets a tag. The pull request check rejects changes to
   `dist/` unless the branch starts with `release/` or `batch/`.
-- **The phone copy** is a private claude.ai page that only Claude can update. It holds 0.68.0. Use `pnpm dev`, or set
+- **The phone copy** is a private claude.ai page that only Claude can update. It holds the latest release. Use `pnpm dev`, or set
   up other hosting.
 - Work is one issue per item; [#8](https://github.com/JoshCLWren/suplex-saga/issues/8) is the index.
 - **Pull requests open:** #190 (head fix for the paintings; **do not merge** without the owner's pick), and duet's
@@ -82,9 +80,7 @@ The owner said the moves got worse from December 25 to 26: scattered body parts,
 
 ## 0.67.0 (December 26)
 
-Move votes: `#moves` (or the title button) plays every move live with a vote per body (`src/viewer/`). The owner is
-voting on 0.66.0's moves: **do not release changes to how moves look until the votes are in.** Votes are in the game
-page's database, collection `votes`. Unreleased fixes are on local branch `release/heads`.
+Move votes: `#moves` (or the title button) played every move live with a vote per body. Removed in 0.70.0.
 
 ## 0.66.0 (December 26)
 
