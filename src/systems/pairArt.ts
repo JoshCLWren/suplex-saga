@@ -5,7 +5,7 @@
 import suplex from '../data/moves/suplexPair.json';
 import type { MoveKey, PoseName } from '../data/moves/format';
 import type { WrestlerAppearance } from '../types';
-import { dollImage, HEAD_SCALE, paintHead, tintByRegion } from './paperDoll';
+import { HEAD_SCALE, paintHead, tintByRegion } from './paperDoll';
 
 /** A frame is the painted cell (768x1024) with room around it, at half size. */
 export const PAIR_FRAME = 768;
@@ -51,11 +51,35 @@ function canvasOf(w: number, h: number): [HTMLCanvasElement, CanvasRenderingCont
   return [c, c.getContext('2d', { willReadFrequently: true })!];
 }
 
+// Loaded when a match first needs them, never at boot: all of them at once is more memory than a phone has to spare.
+const images = new Map<string, HTMLImageElement>();
+const asked = new Set<string>();
+const keysFor = (build: string): string[] =>
+  ['a', 'b', 'front'].flatMap((role) => [`suplex_${role}_${build}.webp`, `suplex_${role}_${build}_mask.png`]);
+
+/** Start fetching the layers for these builds. */
+export function loadPairArt(builds: Iterable<string>): void {
+  for (const file of [...new Set(builds)].flatMap(keysFor)) {
+    if (asked.has(file)) continue;
+    asked.add(file);
+    const image = new Image();
+    image.onload = () => images.set(file, image);
+    image.onerror = () => asked.delete(file);
+    image.src = `assets/sprites/pairs/${file}`;
+  }
+}
+
+/** Are the layers for these two here? Asks for them if not. */
+export function pairArtReady(a: string, b: string): boolean {
+  loadPairArt([a, b]);
+  return [...keysFor(a), ...keysFor(b)].every((file) => images.has(file));
+}
+
 /** One man's layer in his colours, all eight pictures. */
 function dressed(key: string, a: WrestlerAppearance): HTMLCanvasElement {
-  const art = dollImage(key) as HTMLImageElement;
+  const art = images.get(`${key}.webp`)!;
   const [canvas, ctx] = canvasOf(art.width, art.height);
-  ctx.drawImage(dollImage(`${key}_mask`)!, 0, 0);
+  ctx.drawImage(images.get(`${key}_mask.png`)!, 0, 0);
   const mask = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(art, 0, 0);
@@ -83,9 +107,9 @@ function painted(ctx: CanvasRenderingContext2D, x: number, y: number, w: number,
 export function composePair(a: WrestlerAppearance, b: WrestlerAppearance, scale: number): PairSheet {
   const frames = suplex.pairs[`${a.build}_${b.build}`];
   const layers = {
-    a: dressed(`pair_suplex_a_${a.build}`, a),
-    b: dressed(`pair_suplex_b_${b.build}`, b),
-    front: dressed(`pair_suplex_front_${a.build}`, a),
+    a: dressed(`suplex_a_${a.build}`, a),
+    b: dressed(`suplex_b_${b.build}`, b),
+    front: dressed(`suplex_front_${a.build}`, a),
   };
   const heads = [a, b].map((man) => {
     const canvas = paintHead(man, man.primaryColor);

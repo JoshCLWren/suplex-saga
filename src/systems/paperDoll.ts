@@ -25,11 +25,6 @@ export const DOLL_ASSETS: ReadonlyArray<readonly [key: string, url: string]> = [
   ['doll_gear', 'assets/sprites/doll/gear.webp'],
   ['doll_backs', 'assets/sprites/doll/backs.webp'],
   ['doll_cap', 'assets/sprites/doll/cap_cop.webp'],
-  // the vertical suplex: both men painted together, in layers (scripts/build-pairs.py)
-  ...BUILDS.flatMap((b) => ['a', 'b', 'front'].flatMap((role) => [
-    [`pair_suplex_${role}_${b}`, `assets/sprites/pairs/suplex_${role}_${b}.webp`] as const,
-    [`pair_suplex_${role}_${b}_mask`, `assets/sprites/pairs/suplex_${role}_${b}_mask.png`] as const,
-  ])),
 ];
 
 /** A man off the street: T-shirt and jeans, the shirt in his own colour. */

@@ -2,7 +2,7 @@ import type { Loop } from '../data/moves/format';
 import type Phaser from 'phaser';
 import { POSE_NAMES, sampleMove, type BodyPose, type MoveKey, type MoveSpec, type RingAnchors } from '../data/moves';
 import { PAINTED_FOR_ALL, PAINTED_KEYS } from '../data/moves/painted';
-import { composePair, PAIR_FRAME, PAIR_FRAMES, PAIR_KEYS, pairMirrored, pairPicture, pairScale, type PairSheet } from '../systems/pairArt';
+import { composePair, pairArtReady, PAIR_FRAME, PAIR_FRAMES, PAIR_KEYS, pairMirrored, pairPicture, pairScale, type PairSheet } from '../systems/pairArt';
 import { frameOfPose, POSE, walkFrame } from '../systems/paperDoll';
 import { cutFrames, SHEET_SCALE, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
 import { carryAngle, heldWeapon, WEAPON_CELL, WEAPON_GRIP, weaponLook, weaponScale } from '../systems/weaponArt';
@@ -130,7 +130,8 @@ export class MoveStage {
     const tgt = o.target.sprite;
     const fits = PAINTED_FOR_ALL.has(o.move.id) ? bare : plain;
     // the painted pair only shows a suplex that lands; a dodge or block plays as written
-    const paired = o.move.id === 'snap_suplex' && o.outcome === 'land' && bare(o.attacker) && bare(o.target);
+    const paired = o.move.id === 'snap_suplex' && o.outcome === 'land' && bare(o.attacker) && bare(o.target)
+      && pairArtReady(o.attacker.appearance.build, o.target.appearance.build);
     const painted = paired ? PAIR_KEYS : fits(o.attacker) && fits(o.target) ? PAINTED_KEYS[o.move.id] : undefined;
     this.pair = paired ? this.paintPair(o.attacker, o.target) : null;
     if (painted) o = { ...o, move: { ...o.move, keys: painted } };

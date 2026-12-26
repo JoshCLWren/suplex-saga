@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated December 25, 2026, at version 0.58.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 25, 2026, at version 0.58.1. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 
@@ -192,7 +192,7 @@ All are in issue #8: 61 to 63 (Smelling Salts in tag matches, street referee, do
 ## Painted two-man suplex (0.58.0, December 25)
 
 Snap Suplex, when it lands, now shows the painted pair for all sixteen pairings of builds: `scripts/build-pairs.py` cuts
-the layers into `assets/sprites/pairs/` and `src/systems/pairArt.ts` colours them, adds each man's head and stacks them.
+the layers into `assets/sprites/pairs/` and `src/systems/pairArt.ts` colours them, adds each man's head and stacks them. The art is fetched at the bell, never at boot (0.58.1: loading it all at boot stalled the game).
 A dodge or block still plays as written. It replaced the average-only painted snap suplex.
 
 The art for the other 43 moves and the base poses is painted but not wired in; it is on the local branch
