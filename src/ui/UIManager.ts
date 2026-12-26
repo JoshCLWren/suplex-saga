@@ -26,6 +26,7 @@ import { getInjuryLabel, type BattleScene, type BattleUISnapshot, CombatUnit } f
 import type { DojoInteractable, DojoScene } from '../scenes/DojoScene';
 import { sound } from '../systems/audio';
 import { openCreateWrestler } from './createWrestler';
+import { betrayalNotes } from '../systems/betrayalStakes';
 import { startTalking, talkHtml } from './talk';
 import { guardGossip } from '../systems/guard';
 import {
@@ -1784,12 +1785,13 @@ export class UIManager {
 
     if (this.activeModal === 'double_cross' && gameState.data.pendingDoubleCrossId) {
       const tpl = WRESTLER_TEMPLATES[gameState.data.pendingDoubleCrossId] ?? ALL_WRESTLER_LIST[1];
-      const reason = gameState.data.pendingBetrayalReason ?? 'Low loyalty boiled over!';
       return talkHtml({
         who: tpl,
         about: `Just walked out on ${gameState.data.stableName}`,
         says: "I'm done taking orders from you! You and me, in the ring, right now!",
-        note: `${reason} If you lose, ${tpl.name} takes some of your wrestlers with him.`,
+        note: betrayalNotes(gameState.data, gameState.data.pendingDoubleCrossId)
+          .map((n) => `<div><strong>${n.label}:</strong> ${n.text}</div>`)
+          .join(''),
         buttons: `<button id="btn-accept-double-cross" class="btn-retro primary">Grudge match. Let's go</button>`,
       });
     }

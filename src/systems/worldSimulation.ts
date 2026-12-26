@@ -479,7 +479,7 @@ export function resolveProtectTeammatePromises(
           pushWorldNews(data, msg);
           if (!triggeredBetrayerId) {
             triggeredBetrayerId = wid;
-            betrayalReason = `You broke your promise to ${tpl.name} by dismissing ${targetName}!`;
+            betrayalReason = `You broke your promise to ${tpl.name}. You swore to protect ${targetName}, then dismissed him.`;
           }
         } else {
           const msg = `PROMISE VOIDED: ${tpl.name}'s protection promise for ${targetName} was voided (${reasonNote ?? 'left stable'}) — no penalty.`;
@@ -553,24 +553,9 @@ export function tickAllJailSentences(data: SaveData, dtSeconds: number): string[
   return releasedNames;
 }
 
-/**
- * Betrayal resolution when a turncoat DEFEATS the player in a Double-Cross.
- * Preserves ALL persistent wrestler state, lets teammates defect based on individual
- * relationships & loyalty, forms a new competing stable (or joins one), and belts follow their holder!
- */
-export function resolveBetrayalDefeat(
-  data: SaveData,
-  turncoatId: string
-): {
-  turncoatName: string;
-  defectorNames: string[];
-  newStableName: string;
-  newStableId: string;
-} {
+/** Who walks out with the turncoat if he beats you, himself first. */
+export function betrayalDefectors(data: SaveData, turncoatId: string): string[] {
   const leadId = data.rosterIds[0];
-  const turncoat = data.wrestlers[turncoatId];
-  const turncoatTpl = WRESTLER_TEMPLATES[turncoatId];
-  const turncoatName = turncoatTpl?.name ?? 'Turncoat';
 
   // Determine which other player stablemates follow the turncoat based on relationships, loyalty & promises!
   const defectorIds: string[] = [turncoatId];
@@ -591,6 +576,46 @@ export function resolveBetrayalDefeat(
       defectorIds.push(mateId);
     }
   }
+  return defectorIds;
+}
+
+/** The free agent a turncoat who leaves alone signs up, so his new stable has a partner for him. */
+export function betrayalRecruit(data: SaveData, leavingIds: string[]) {
+  return ALL_WRESTLER_LIST.find(
+    (t) =>
+      !data.rosterIds.includes(t.id) &&
+      !data.rivalStables.some((s) => s.memberIds.includes(t.id)) &&
+      !leavingIds.includes(t.id) &&
+      !data.wrestlers[t.id]?.criminalRecord?.inJail
+  );
+}
+
+/** Who signs a turncoat you beat: the smallest rival stable with room, or nobody. */
+export function betrayalDestination(data: SaveData): RivalStable | null {
+  const smallest = [...data.rivalStables].sort((a, b) => a.memberIds.length - b.memberIds.length)[0];
+  return smallest && smallest.memberIds.length < 4 ? smallest : null;
+}
+
+/**
+ * Betrayal resolution when a turncoat DEFEATS the player in a Double-Cross.
+ * Preserves ALL persistent wrestler state, lets teammates defect based on individual
+ * relationships & loyalty, forms a new competing stable (or joins one), and belts follow their holder!
+ */
+export function resolveBetrayalDefeat(
+  data: SaveData,
+  turncoatId: string
+): {
+  turncoatName: string;
+  defectorNames: string[];
+  newStableName: string;
+  newStableId: string;
+} {
+  const leadId = data.rosterIds[0];
+  const turncoat = data.wrestlers[turncoatId];
+  const turncoatTpl = WRESTLER_TEMPLATES[turncoatId];
+  const turncoatName = turncoatTpl?.name ?? 'Turncoat';
+
+  const defectorIds = betrayalDefectors(data, turncoatId);
 
   // Remove defectors from player's roster WITHOUT deleting their persistent WrestlerState!
   data.rosterIds = data.rosterIds.filter((id) => !defectorIds.includes(id));
@@ -635,13 +660,7 @@ export function resolveBetrayalDefeat(
 
   // If only 1 defector, they can optionally recruit 1 free agent so their stable can field tag matches later
   if (newStable.memberIds.length === 1) {
-    const freeAgent = ALL_WRESTLER_LIST.find(
-      (t) =>
-        !data.rosterIds.includes(t.id) &&
-        !data.rivalStables.some((s) => s.memberIds.includes(t.id)) &&
-        !newStable.memberIds.includes(t.id) &&
-        !data.wrestlers[t.id]?.criminalRecord?.inJail
-    );
+    const freeAgent = betrayalRecruit(data, newStable.memberIds);
     if (freeAgent) {
       newStable.memberIds.push(freeAgent.id);
       if (data.wrestlers[freeAgent.id]) {
@@ -678,8 +697,8 @@ export function resolveBetrayalVictory(data: SaveData, turncoatId: string): stri
   const w = data.wrestlers[turncoatId];
   if (w) {
     // Join smallest rival stable or go free agent
-    const smallest = [...data.rivalStables].sort((a, b) => a.memberIds.length - b.memberIds.length)[0];
-    if (smallest && smallest.memberIds.length < 4) {
+    const smallest = betrayalDestination(data);
+    if (smallest) {
       smallest.memberIds.push(turncoatId);
       w.stableId = smallest.id;
       w.loyalty = 60;
@@ -1118,7 +1137,7 @@ export function evaluatePromisesAfterMatch(
           if (p.type === 'revenge') w.revengePact = null;
           if (!triggeredBetrayerId) {
             triggeredBetrayerId = wid;
-            betrayalReason = `You broke your promise to ${tpl.name}: ${p.reason}`;
+            betrayalReason = `You broke your promise to ${tpl.name}. You swore: ${p.criteriaText} You ran out of matches.`;
           }
         } else {
           remaining.push(p);
