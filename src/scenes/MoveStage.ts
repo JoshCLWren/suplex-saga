@@ -2,6 +2,7 @@ import type { Loop } from '../data/moves/format';
 import type Phaser from 'phaser';
 import { POSE_NAMES, sampleMove, type BodyPose, type MoveKey, type MoveSpec, type RingAnchors } from '../data/moves';
 import { PAINTED_FOR_ALL, PAINTED_KEYS } from '../data/moves/painted';
+import { PAINTED_WINS } from '../data/moves/pairs/winners';
 import { composePair, loadPairArt, pairArtReady, PAIR_FRAME, PAIR_FRAMES, PAIR_MOVES, pairKeys, pairMirrored, pairTime, pairPicture, pairScale, type PairSheet } from '../systems/pairArt';
 import { frameOfPose, POSE, walkFrame } from '../systems/paperDoll';
 import { cutFrames, LINEAR_FILTER, SHEET_SCALE, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
@@ -92,7 +93,7 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 
 /** Which picture of a painted hold is the one it rests on. */
 const HELD_PICTURE = 5;
-/** How long each half of a strain lasts. */
+/** A quarter of how long a strain lasts. */
 const STRAIN_MS = 260;
 
 /**
@@ -157,7 +158,7 @@ export class MoveStage {
     const fits = PAINTED_FOR_ALL.has(o.move.id) ? bare : plain;
     // civilians have no painted pair; wrestlers' moves come only from the paintings, fetched when first used
     const lands = o.outcome === 'land';
-    let paired = o.move.id in PAIR_MOVES && !o.attacker.appearance.outfit && !o.target.appearance.outfit;
+    let paired = PAINTED_WINS.has(o.move.id) && o.move.id in PAIR_MOVES && !o.attacker.appearance.outfit && !o.target.appearance.outfit;
     const builds = [o.attacker.appearance.build, o.target.appearance.build] as const;
     if (paired && !pairArtReady(o.move.id, ...builds)) {
       if (!retried) {
@@ -647,8 +648,9 @@ export class MoveStage {
   private holdStill(dt: number): void {
     const h = this.held!;
     h.ms = Math.max(0, h.ms - dt);
-    const k = Math.floor(h.ms / STRAIN_MS) % 2 ? HELD_PICTURE - 1 : HELD_PICTURE;
-    this.placePair(h.move, k, h.dir, h.size, h.x, h.floor, h.depth);
+    // strain by shaking the one picture: the one before it is often a man standing up
+    const shake = h.ms > 0 ? Math.sin(h.ms / 30) * h.size * 0.02 : 0;
+    this.placePair(h.move, HELD_PICTURE, h.dir, h.size, h.x + shake, h.floor, h.depth);
     this.pairSprite!.setVisible(true);
     // nothing else may stand them up while they are tangled
     h.attacker.sprite?.setVisible(false);

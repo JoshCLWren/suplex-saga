@@ -10,7 +10,9 @@ file and follow `docs/duet.md`. **Update "In flight" in the same step that chang
   takes several requests while painting. Never wait for one to finish before sending the next.
 - **Record every ask** as its own issue the moment it is made. Search first. #8 is only the index.
 - **Be ambitious.** The game is not done. No ending yet.
-- Art is painted, never drawn in code. New paintings replace old keyframe animation.
+- Art is painted, never drawn in code. **Best version wins, not newest**: a painting replaces old animation only when
+  it looks better in the game (`src/data/moves/pairs/winners.ts`). Film every case before shipping it.
+- **Quality before features** while moves look bad (owner, December 26).
 - Short reports; the owner has ADHD and is often on a phone.
 
 ## Work efficiently

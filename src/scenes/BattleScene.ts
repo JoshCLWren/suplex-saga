@@ -1016,7 +1016,7 @@ export class BattleScene extends Phaser.Scene {
     this.activeUnitUid = null;
     this.brawl.release(thrower, victim);
     const middle = (this.ringBox.left + this.ringBox.right) / 2;
-    await this.heaveOver(thrower, victim, (victim.sprite?.x ?? middle) < middle ? -1 : 1, out);
+    await this.heaveOver(thrower, victim, out);
     if (out) this.recordFall('rival', victim, `${thrower.name} threw ${victim.name} over the top rope`, 'throw', thrower);
     if (out) this.logText = `${thrower.name} threw out ${victim.name}! ${this.rivals.filter((r) => !r.ko).length} left to beat.`;
     this.brawl.takeBack(thrower, victim);
@@ -1048,7 +1048,7 @@ export class BattleScene extends Phaser.Scene {
     while (left().length > 1) {
       const { thrower, victim, out } = ropesTry(left(), ROYAL.outChance);
       this.brawl?.release(thrower, victim);
-      await this.heaveOver(thrower, victim, (victim.sprite?.x ?? middle) < middle ? -1 : 1, out);
+      await this.heaveOver(thrower, victim, out);
       if (out) {
         this.recordFall('rival', victim, `${thrower.name} threw ${victim.name} over the top rope`, 'throw', thrower);
         this.logText = `${thrower.name} threw out ${victim.name}! ${left().length} left.`;
@@ -1994,14 +1994,19 @@ export class BattleScene extends Phaser.Scene {
     this.phase = 'animating';
     const thrown = Math.random() < throwOutChance(this.conditionOf(target));
     // drag him to the ropes and heave: over he goes, or he hangs on and climbs back
-    await this.heaveOver(attacker, target, attacker.team === 'player' ? 1 : -1, thrown);
+    await this.heaveOver(attacker, target, thrown);
     this.stage.focus(null);
-    if (!thrown) return this.finishTurn(attacker);
+    if (!thrown) {
+      // they stay by the ropes where they fought, not back across the ring
+      this.stayPut(attacker, target);
+      return this.finishTurn(attacker);
+    }
     sound.playSfx('sfx_crowd_pop', { volume: 0.9 });
     this.logText = `${attacker.name.toUpperCase()} DUMPS ${target.name.toUpperCase()} OUT TO THE FLOOR!`;
     target.stance = 'down';
     target.stunned = 0;
-    target.lieX = 0;
+    target.lieX = target.sprite?.x ?? 0;
+    attacker.homeX = attacker.sprite?.x ?? attacker.homeX;
     target.lieFace = 'up';
     target.hp = Math.max(1, target.hp - Math.round(target.maxHp * 0.06));
     await this.wait(500);
@@ -2976,10 +2981,15 @@ export class BattleScene extends Phaser.Scene {
     attacker.sta = Math.max(0, attacker.sta - THROW_STAMINA);
     this.phase = 'animating';
     if (joiner) this.brawl?.release(joiner.man);
-    await this.heaveOver(attacker, target, attacker.team === 'player' ? 1 : -1, thrown, joiner);
+    await this.heaveOver(attacker, target, thrown, joiner);
     if (joiner) this.brawl?.takeBack(joiner.man);
     if (thrown) this.eliminated(attacker, target);
+    this.stayPut(attacker, ...(thrown ? [] : [target]));
     this.finishTurn(attacker);
+  }
+
+  private stayPut(...men: CombatUnit[]): void {
+    for (const m of men) m.homeX = m.sprite?.x ?? m.homeX;
   }
 
   /** Another man runs over: he lends a hand, or he breaks it up. */
@@ -3015,12 +3025,14 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** Drives him back to the ropes, heaves, and he either sails over or hangs on. */
-  private async heaveOver(attacker: CombatUnit, target: CombatUnit, dir: 1 | -1, thrown: boolean, joiner?: { man: CombatUnit; assists: boolean } | null): Promise<void> {
+  private async heaveOver(attacker: CombatUnit, target: CombatUnit, thrown: boolean, joiner?: { man: CombatUnit; assists: boolean } | null): Promise<void> {
     const a = attacker.sprite;
     const t = target.sprite;
     if (!a || !t) return;
     const tall = target.visibleHeight;
     const floor = Phaser.Math.Clamp(target.homeY, this.ringBox.top, this.ringBox.bottom);
+    // over whichever side he is nearer to, never across the whole ring
+    const dir = t.x < (this.ringBox.left + this.ringBox.right) / 2 ? -1 : 1;
     const leftRope = this.stage.ring.ropeAt?.(floor) ?? this.ringBox.left;
     const ropeX = (dir > 0 ? this.ringBox.left + this.ringBox.right - leftRope : leftRope) - dir * tall * 0.08;
     this.logText = `${attacker.name} drags ${target.name} to the ropes!`;
