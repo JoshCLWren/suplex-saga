@@ -1092,10 +1092,12 @@ class GameStateManager {
     const tpl = WRESTLER_TEMPLATES[wrestlerId] ?? ALL_WRESTLER_LIST[1];
     const maxRoster = this.data.maxRosterSize || 4;
     const hasRoom = this.data.rosterIds.length < maxRoster && !this.data.rosterIds.includes(wrestlerId);
+    // A man a stablemate swore to beat cannot be recruited, so he makes no offer
+    const canOffer = hasRoom && !this.getActiveRevengePactBlockingTarget(wrestlerId);
 
     // Pick a varied altercation type! Any wrestler can be an enemy OR offer to join under varied conditions.
     let kind: AltercationKind = 'brawl';
-    if (hasRoom) {
+    if (canOffer) {
       const roll = Math.random();
       if (roll < 0.24) {
         kind = 'brawl';
