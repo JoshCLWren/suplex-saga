@@ -62,12 +62,31 @@ export const pairTime = (move: string, k: number): number => PAIR_MOVES[move].da
 
 export const pairPicture = (move: string, ms: number): number => PAIR_MOVES[move].data.at.filter((t) => ms >= t).length - 1;
 
+export interface Point {
+  x: number;
+  y: number;
+}
+
+/** Where one man of a painted picture is, in frame pixels: under the middle of his body, and at his head. */
+export interface PairMan {
+  body: number;
+  head: Point;
+}
+
+/** A point of a painted picture on screen, the picture hung by `anchor` at (x, floor). */
+export const pairPoint = (point: Point, anchor: Point, unit: number, flip: boolean, x: number, floor: number): Point => ({
+  x: x + (flip ? -1 : 1) * (point.x - anchor.x) * unit,
+  y: floor + (point.y - anchor.y) * unit,
+});
+
 export interface PairSheet {
   canvas: HTMLCanvasElement;
   /** Per picture, the point (in frame pixels) that belongs on the mat where the move is done. */
   anchors: { x: number; y: number }[];
   /** Frame pixels from feet to crown of a standing man. */
   standing: number;
+  /** Both men in each picture, the one doing the move first. */
+  men: PairMan[][];
 }
 
 function canvasOf(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
@@ -177,6 +196,7 @@ export function composePair(move: string, a: WrestlerAppearance, b: WrestlerAppe
   const headPx = (768 * HEAD_SCALE * (data.standing / DOLL_STANDING)) / 2;
   const [full, ctx] = canvasOf(PAIR_FRAME * 4, PAIR_FRAME * 2);
   ctx.imageSmoothingQuality = 'high';
+  const men: PairMan[][] = [];
   const anchors = frames.map((f, k) => {
     const [ox, oy] = [(k % 4) * PAIR_FRAME, Math.floor(k / 4) * PAIR_FRAME];
     const layer = (sheet: HTMLCanvasElement, dx: number, dy: number) =>
@@ -205,6 +225,13 @@ export function composePair(move: string, a: WrestlerAppearance, b: WrestlerAppe
     if (over) head(1, f.headB, data.headsB[k]);
     head(0, f.headA, data.headsA[k]);
     ctx.restore();
+    men.push(
+      [layers.a, layers.b].map((sheet, who) => {
+        const at = who ? f.headB : f.headA;
+        const body = painted(sheet.getContext('2d')!, (k % 4) * 384, Math.floor(k / 4) * 512, 384, 512);
+        return { body: PAD + (who ? f.b[0] / 2 : 0) + body.x, head: { x: PAD + at[0] / 2, y: PAD + at[1] / 2 } };
+      }),
+    );
     const planted = data.planted[k];
     if (planted !== null) return { x: PAD + planted / 2, y: PAD + f.floor / 2 };
     const whole = painted(ctx, ox, oy, PAIR_FRAME, PAIR_FRAME);
@@ -215,7 +242,7 @@ export function composePair(move: string, a: WrestlerAppearance, b: WrestlerAppe
   small.imageSmoothingQuality = 'high';
   small.drawImage(full, 0, 0, canvas.width, canvas.height);
   full.width = full.height = 0;
-  return { canvas, anchors, standing: data.standing / 2 };
+  return { canvas, anchors, men, standing: data.standing / 2 };
 }
 
 export const PAIR_FRAMES = FRAMES;

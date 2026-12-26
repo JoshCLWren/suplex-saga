@@ -245,6 +245,8 @@ const RING_ART_TOP = 0.36;
 
 // How far up the cage a climber hangs, as a share of his own height
 const CLIMB_HEIGHT = 0.45;
+/** Crown of a painted head above its middle, as a share of a man's height. */
+const PAINTED_HEAD = 0.18;
 
 export function getInjuryLabel(injury: InjuryKind): string {
   switch (injury) {
@@ -3743,6 +3745,8 @@ export class BattleScene extends Phaser.Scene {
   /** Keeps each shadow on the mat under the middle of the body, however far it is lifted or turned. */
   private trackShadows(): void {
     for (const u of [...this.players, ...this.rivals]) {
+      const painted = this.stage.inPair(u);
+      if (painted) u.shadow?.setPosition(painted.x, painted.floor);
       if (!u.sprite?.visible || !u.shadow) continue;
       if (!this.stage.playing) u.groundY = undefined;
       const lean = Math.sin(u.sprite.rotation) * u.visibleHeight * 0.5;
@@ -3769,10 +3773,15 @@ export class BattleScene extends Phaser.Scene {
     if (!this.targetArrow?.active) {
       this.targetArrow = this.add.triangle(0, 0, 0, 0, 20, 0, 10, 13, 0xff4757).setStrokeStyle(2, 0x0b1024).setDepth(1100);
     }
+    // locked in a hold they are one painted picture, and each arrow goes over that man's painted head
+    const held = foe && this.stage.inPair(foe);
+    const mine = this.stage.inPair(u);
     this.targetArrow
       .setVisible(Boolean(foe?.sprite && !foe.ko))
       .setPosition(foe ? this.bodyX(foe) : 0, foe?.sprite ? foe.sprite.y - foe.visibleHeight * (foe.stance === 'down' ? 0.45 : 1.05) - 8 : 0);
+    if (foe && held) this.targetArrow.setPosition(held.headX, held.headY - foe.visibleHeight * PAINTED_HEAD - 8);
     this.turnArrow.setVisible(true).setPosition(u.sprite.x, u.sprite.y - u.visibleHeight * 1.05 - 8 + bob);
+    if (mine) this.turnArrow.setPosition(mine.headX, mine.headY - u.visibleHeight * PAINTED_HEAD - 8 + bob);
   }
 
   update(_time: number, delta: number): void {

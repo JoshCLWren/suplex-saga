@@ -2,7 +2,7 @@ import type { Loop } from '../data/moves/format';
 import type Phaser from 'phaser';
 import { POSE_NAMES, sampleMove, type BodyPose, type MoveKey, type MoveSpec, type RingAnchors } from '../data/moves';
 import { PAINTED_FOR_ALL, PAINTED_KEYS } from '../data/moves/painted';
-import { composePair, loadPairArt, pairArtReady, PAIR_FRAME, PAIR_FRAMES, PAIR_MOVES, pairKeys, pairMirrored, pairTime, pairPicture, pairScale, type PairSheet } from '../systems/pairArt';
+import { composePair, loadPairArt, pairArtReady, PAIR_FRAME, PAIR_FRAMES, PAIR_MOVES, pairKeys, pairMirrored, pairTime, pairPicture, pairPoint, pairScale, type PairSheet } from '../systems/pairArt';
 import { frameOfPose, POSE, walkFrame } from '../systems/paperDoll';
 import { cutFrames, LINEAR_FILTER, SHEET_SCALE, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
 import { carryAngle, heldWeapon, WEAPON_CELL, WEAPON_GRIP, weaponLook, weaponScale } from '../systems/weaponArt';
@@ -117,6 +117,8 @@ export class MoveStage {
   private pairSprite?: Phaser.GameObjects.Sprite;
   private painted?: { look: string; sheet: PairSheet };
   /** A hold that is still on: the two stay tangled, between turns, until it is let go. */
+  /** How the painted picture now up was hung, so shadows and arrows can find the men in it. */
+  private hung: { k: number; flip: boolean; unit: number; x: number; floor: number } | null = null;
   private held: { attacker: CombatUnit; target: CombatUnit; move: string; dir: 1 | -1; size: number; x: number; floor: number; depth: number; ms: number } | null = null;
 
   constructor(private scene: Phaser.Scene) {
@@ -129,6 +131,19 @@ export class MoveStage {
 
   get playing(): boolean {
     return this.now !== null;
+  }
+
+  /** Where a man stands on screen while a painted picture stands in for him. */
+  inPair(u: CombatUnit): { x: number; floor: number; headX: number; headY: number } | undefined {
+    const two = this.now ?? this.held;
+    if (!two || !this.hung || !this.pair || !this.pairSprite?.visible) return;
+    const who = [two.attacker, two.target].indexOf(u);
+    if (who < 0) return;
+    const { k, flip, unit, x, floor } = this.hung;
+    const man = this.pair.men[k][who];
+    const at = this.pair.anchors[k];
+    const head = pairPoint(man.head, at, unit, flip, x, floor);
+    return { x: pairPoint({ x: man.body, y: at.y }, at, unit, flip, x, floor).x, floor, headX: head.x, headY: head.y };
   }
 
   // --- Moves ---
@@ -262,6 +277,7 @@ export class MoveStage {
     const flip = dir < 0 !== pairMirrored(move, k);
     const at = this.pair!.anchors[k];
     const unit = (size / this.pair!.standing) * pairScale(move, k);
+    this.hung = { k, flip, unit, x, floor };
     this.pairSprite!
       .setFrame(k)
       .setOrigin((flip ? PAIR_FRAME - at.x : at.x) / PAIR_FRAME, at.y / PAIR_FRAME)
