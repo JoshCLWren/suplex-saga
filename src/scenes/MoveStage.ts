@@ -2,7 +2,7 @@ import type { Loop } from '../data/moves/format';
 import type Phaser from 'phaser';
 import { POSE_NAMES, sampleMove, type BodyPose, type MoveKey, type MoveSpec, type RingAnchors } from '../data/moves';
 import { PAINTED_FOR_ALL, PAINTED_KEYS } from '../data/moves/painted';
-import { composePair, pairArtReady, PAIR_FRAME, PAIR_FRAMES, PAIR_KEYS, pairMirrored, pairPicture, pairScale, type PairSheet } from '../systems/pairArt';
+import { composePair, pairArtReady, PAIR_FRAME, PAIR_FRAMES, PAIR_MOVES, pairKeys, pairMirrored, pairPicture, pairScale, type PairSheet } from '../systems/pairArt';
 import { frameOfPose, POSE, walkFrame } from '../systems/paperDoll';
 import { cutFrames, LINEAR_FILTER, SHEET_SCALE, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
 import { carryAngle, heldWeapon, WEAPON_CELL, WEAPON_GRIP, weaponLook, weaponScale } from '../systems/weaponArt';
@@ -131,19 +131,19 @@ export class MoveStage {
     const tgt = o.target.sprite;
     const fits = PAINTED_FOR_ALL.has(o.move.id) ? bare : plain;
     // the painted pair only shows a suplex that lands; a dodge or block plays as written
-    let paired = o.move.id === 'snap_suplex' && o.outcome === 'land' && bare(o.attacker) && bare(o.target)
-      && pairArtReady(o.attacker.appearance.build, o.target.appearance.build);
+    let paired = o.move.id in PAIR_MOVES && o.outcome === 'land' && bare(o.attacker) && bare(o.target)
+      && pairArtReady(o.move.id, o.attacker.appearance.build, o.target.appearance.build);
     this.pair = null;
     if (paired) {
       // a phone can refuse a canvas this big: then the suplex plays the ordinary way instead of stopping the match
       try {
-        this.pair = this.paintPair(o.attacker, o.target);
+        this.pair = this.paintPair(o.move.id, o.attacker, o.target);
       } catch (error) {
         console.error(error);
         paired = false;
       }
     }
-    const painted = paired ? PAIR_KEYS : fits(o.attacker) && fits(o.target) ? PAINTED_KEYS[o.move.id] : undefined;
+    const painted = paired ? pairKeys(o.move.id) : fits(o.attacker) && fits(o.target) ? PAINTED_KEYS[o.move.id] : undefined;
     if (painted) o = { ...o, move: { ...o.move, keys: painted } };
     const keys = o.move.keys;
     if (!atk || !tgt || keys.length === 0) return Promise.resolve();
@@ -190,14 +190,14 @@ export class MoveStage {
     });
   }
 
-  private paintPair(a: CombatUnit, d: CombatUnit): PairSheet {
+  private paintPair(move: string, a: CombatUnit, d: CombatUnit): PairSheet {
     // painting takes long enough to be felt, so the same two men are painted once
-    const look = JSON.stringify([a.appearance, d.appearance]);
+    const look = JSON.stringify([move, a.appearance, d.appearance]);
     if (this.painted?.look === look && this.scene.textures.exists('pair_move')) {
       this.pairSprite!.setTexture('pair_move', 0);
       return this.painted.sheet;
     }
-    const sheet = composePair(a.appearance, d.appearance, SHEET_SCALE);
+    const sheet = composePair(move, a.appearance, d.appearance, SHEET_SCALE);
     const textures = this.scene.textures;
     this.pairSprite?.setVisible(false);
     if (textures.exists('pair_move')) textures.remove('pair_move');
@@ -213,15 +213,15 @@ export class MoveStage {
 
   /** While a painted picture is up it stands in for both men. */
   private showPair(m: Playing, x: number, floor: number, depth: number): void {
-    const k = this.pair ? pairPicture(m.ms) : -1;
+    const k = this.pair ? pairPicture(m.move.id, m.ms) : -1;
     const shown = k >= 0 && m.ms < m.end;
     this.pairSprite?.setVisible(shown);
     m.attacker.sprite!.setVisible(!shown);
     m.target.sprite!.setVisible(!shown);
     if (!shown) return;
-    const flip = m.dir < 0 !== pairMirrored(k);
+    const flip = m.dir < 0 !== pairMirrored(m.move.id, k);
     const at = this.pair!.anchors[k];
-    const unit = (m.unit / this.pair!.standing) * pairScale(k);
+    const unit = (m.unit / this.pair!.standing) * pairScale(m.move.id, k);
     this.pairSprite!
       .setFrame(k)
       .setOrigin((flip ? PAIR_FRAME - at.x : at.x) / PAIR_FRAME, at.y / PAIR_FRAME)

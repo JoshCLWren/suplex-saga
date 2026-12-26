@@ -1,7 +1,8 @@
 /**
- * The two-man painted suplex. Each man is his own layer, painted without a head and to fit the other,
+ * Moves painted as two men. Each man is his own layer, painted without a head and to fit the other,
  * for every build. Here the layers are coloured, given each wrestler's own head, and stacked.
  */
+import bodySlam from '../data/moves/bodySlamPair.json';
 import suplex from '../data/moves/suplexPair.json';
 import type { MoveKey, PoseName } from '../data/moves/format';
 import type { WrestlerAppearance } from '../types';
@@ -12,13 +13,16 @@ import { HEAD_SCALE, paintHead, tintByRegion } from './paperDoll';
 export const PAIR_FRAME = 768;
 const PAD = 192;
 const FRAMES = 8;
-/** Move time each picture comes up; before the first the two walk together. */
-const AT = [220, 460, 680, 860, 1060, 1260, 1400, 1650] as const;
-/** Where the man doing it is planted in each of the first six pictures (cell pixels). */
-const PLANTED = [250, 268, 304, 322, 396, 598] as const;
-/** Head tilt in degrees, clockwise, and which of them looks left. Read off the painted sheet. */
-const HEADS_A = [[10], [30], [-15], [-10], [0], [-40], [90, 1], [90, 1]] as const;
-const HEADS_B = [[-35, 1], [-70, 1], [-30, 1], [-20, 1], [180, 1], [150, 1], [-150], [-90]] as const;
+interface PairMove {
+  /** Sheet names start with this. */
+  art: string;
+  data: typeof suplex;
+}
+/** The moves that are painted as two men, by move id. */
+export const PAIR_MOVES: Record<string, PairMove> = {
+  snap_suplex: { art: 'suplex', data: suplex },
+  body_slam: { art: 'body_slam', data: bodySlam as typeof suplex },
+};
 /** The median painted skin of the pair art, divided out before the wrestler's own goes on. */
 const SKIN_REF = [228, 152, 108] as const;
 /** Painted pixels from feet to crown of the wrestlers the heads were sized for. */
@@ -26,16 +30,20 @@ const DOLL_STANDING = 613;
 
 const pose = (p: PoseName, x: number) => ({ p, x, y: 0, r: 0, f: 1 as const });
 /** What the move engine sees: timing, noises, and where the two are left lying. */
-export const PAIR_KEYS: MoveKey[] = [
-  { t: 0, a: pose('walk', -0.8), d: pose('stand', 0), e: 'steady' },
-  { t: AT[0], a: pose('stand', -0.4), d: pose('stand', 0), e: 'steady' },
-  { t: AT[3], a: pose('stand', -0.4), d: pose('stand', 0), e: 'steady', fx: 'crowd' },
-  { t: AT[5], a: pose('stand', -0.4), d: pose('stand', 0), e: 'steady', fx: 'whoosh' },
-  { t: AT[6], a: pose('onback', 0), d: pose('onback', -0.8), e: 'snap', fx: 'slam' },
-  { t: 2300, a: pose('onback', 0), d: pose('onback', -0.8), e: 'steady' },
-];
+export function pairKeys(move: string): MoveKey[] {
+  const { at, end } = PAIR_MOVES[move].data;
+  const standing = end > 0;
+  return [
+    { t: 0, a: pose('walk', -0.8), d: pose('stand', 0), e: 'steady' },
+    { t: at[0], a: pose('stand', -0.4), d: pose('stand', 0), e: 'steady' },
+    { t: at[3], a: pose('stand', -0.4), d: pose('stand', 0), e: 'steady', fx: 'crowd' },
+    { t: at[5], a: pose('stand', -0.4), d: pose('stand', 0), e: 'steady', fx: 'whoosh' },
+    { t: at[6], a: pose(standing ? 'stand' : 'onback', standing ? -0.4 : 0), d: pose('onback', end), e: 'snap', fx: 'slam' },
+    { t: at[7] + 650, a: pose(standing ? 'stand' : 'onback', standing ? -0.4 : 0), d: pose('onback', end), e: 'steady' },
+  ];
+}
 
-export const pairPicture = (ms: number): number => AT.filter((t) => ms >= t).length - 1;
+export const pairPicture = (move: string, ms: number): number => PAIR_MOVES[move].data.at.filter((t) => ms >= t).length - 1;
 
 export interface PairSheet {
   canvas: HTMLCanvasElement;
@@ -55,12 +63,13 @@ function canvasOf(w: number, h: number): [HTMLCanvasElement, CanvasRenderingCont
 // Loaded when a match first needs them, never at boot: all of them at once is more memory than a phone has to spare.
 const images = new Map<string, HTMLImageElement>();
 const asked = new Set<string>();
-const keysFor = (build: string): string[] =>
-  ['a', 'b', 'front'].flatMap((role) => [`suplex_${role}_${build}.webp`, `suplex_${role}_${build}_mask.png`]);
+const keysFor = (art: string, build: string): string[] =>
+  ['a', 'b', 'front'].flatMap((role) => [`${art}_${role}_${build}.webp`, `${art}_${role}_${build}_mask.png`]);
 
-/** Start fetching the layers for these builds. */
-export function loadPairArt(builds: Iterable<string>): void {
-  for (const file of [...new Set(builds)].flatMap(keysFor)) {
+/** Start fetching one move's layers for these builds. */
+export function loadPairArt(move: string, builds: Iterable<string>): void {
+  const { art } = PAIR_MOVES[move];
+  for (const file of [...new Set(builds)].flatMap((build) => keysFor(art, build))) {
     if (asked.has(file)) continue;
     asked.add(file);
     loadImage(`assets/sprites/pairs/${file}`).then(
@@ -71,9 +80,10 @@ export function loadPairArt(builds: Iterable<string>): void {
 }
 
 /** Are the layers for these two here? Asks for them if not. */
-export function pairArtReady(a: string, b: string): boolean {
-  loadPairArt([a, b]);
-  return [...keysFor(a), ...keysFor(b)].every((file) => images.has(file));
+export function pairArtReady(move: string, a: string, b: string): boolean {
+  loadPairArt(move, [a, b]);
+  const { art } = PAIR_MOVES[move];
+  return [...keysFor(art, a), ...keysFor(art, b)].every((file) => images.has(file));
 }
 
 /** One man's layer in his colours, all eight pictures. */
@@ -105,29 +115,30 @@ function painted(ctx: CanvasRenderingContext2D, x: number, y: number, w: number,
   return { x: (left + right) / 2, y: (top + bottom) / 2, bottom };
 }
 
-export function composePair(a: WrestlerAppearance, b: WrestlerAppearance, scale: number): PairSheet {
-  const frames = suplex.pairs[`${a.build}_${b.build}`];
+export function composePair(move: string, a: WrestlerAppearance, b: WrestlerAppearance, scale: number): PairSheet {
+  const { art, data } = PAIR_MOVES[move];
+  const frames = data.pairs[`${a.build}_${b.build}` as keyof typeof data.pairs];
   const layers = {
-    a: dressed(`suplex_a_${a.build}`, a),
-    b: dressed(`suplex_b_${b.build}`, b),
-    front: dressed(`suplex_front_${a.build}`, a),
+    a: dressed(`${art}_a_${a.build}`, a),
+    b: dressed(`${art}_b_${b.build}`, b),
+    front: dressed(`${art}_front_${a.build}`, a),
   };
   const heads = [a, b].map((man) => {
     const canvas = paintHead(man, man.primaryColor);
     return { canvas, middle: painted(canvas.getContext('2d')!, 0, 0, canvas.width, canvas.height) };
   });
   // half-size frame pixels per pixel of the head canvas
-  const headPx = (768 * HEAD_SCALE * (suplex.standing / DOLL_STANDING)) / 2;
+  const headPx = (768 * HEAD_SCALE * (data.standing / DOLL_STANDING)) / 2;
   const [full, ctx] = canvasOf(PAIR_FRAME * 4, PAIR_FRAME * 2);
   ctx.imageSmoothingQuality = 'high';
   const anchors = frames.map((f, k) => {
     const [ox, oy] = [(k % 4) * PAIR_FRAME, Math.floor(k / 4) * PAIR_FRAME];
     const layer = (sheet: HTMLCanvasElement, dx: number, dy: number) =>
       ctx.drawImage(sheet, (k % 4) * 384, Math.floor(k / 4) * 512, 384, 512, ox + PAD + dx, oy + PAD + dy, 384, 512);
-    const head = (who: number, at: number[], [tilt, left]: readonly [number, number?]) => {
+    const head = (who: number, at: number[], [tilt, left]: number[]) => {
       const { canvas, middle } = heads[who];
       // the last picture is scaled up as a whole when shown, so its heads go on that much smaller
-      const s = (headPx * ([a, b][who].build === 'giant' ? 1.2 : 1)) / canvas.width / pairScale(k);
+      const s = (headPx * ([a, b][who].build === 'giant' ? 1.2 : 1)) / canvas.width / pairScale(move, k);
       ctx.save();
       ctx.translate(ox + PAD + at[0] / 2, oy + PAD + at[1] / 2);
       ctx.rotate((tilt * Math.PI) / 180);
@@ -142,12 +153,14 @@ export function composePair(a: WrestlerAppearance, b: WrestlerAppearance, scale:
     layer(layers.a, 0, 0);
     layer(layers.b, f.b[0] / 2, f.b[1] / 2);
     // going over and down, his head is in front of the arm that holds him
-    if (k !== 6) head(1, f.headB, HEADS_B[k]);
+    const over = data.headOver.includes(k);
+    if (!over) head(1, f.headB, data.headsB[k]);
     layer(layers.front, 0, 0);
-    if (k === 6) head(1, f.headB, HEADS_B[k]);
-    head(0, f.headA, HEADS_A[k]);
+    if (over) head(1, f.headB, data.headsB[k]);
+    head(0, f.headA, data.headsA[k]);
     ctx.restore();
-    if (k < PLANTED.length) return { x: PAD + PLANTED[k] / 2, y: PAD + f.floor / 2 };
+    const planted = data.planted[k];
+    if (planted !== null) return { x: PAD + planted / 2, y: PAD + f.floor / 2 };
     const whole = painted(ctx, ox, oy, PAIR_FRAME, PAIR_FRAME);
     return { x: whole.x, y: whole.bottom };
   });
@@ -156,10 +169,10 @@ export function composePair(a: WrestlerAppearance, b: WrestlerAppearance, scale:
   small.imageSmoothingQuality = 'high';
   small.drawImage(full, 0, 0, canvas.width, canvas.height);
   full.width = full.height = 0;
-  return { canvas, anchors, standing: suplex.standing / 2 };
+  return { canvas, anchors, standing: data.standing / 2 };
 }
 
 export const PAIR_FRAMES = FRAMES;
 /** The last pictures were painted facing the other way round, and the very last one smaller. */
-export const pairMirrored = (k: number): boolean => k >= 6;
-export const pairScale = (k: number): number => (k === 7 ? suplex.small : 1);
+export const pairMirrored = (move: string, k: number): boolean => PAIR_MOVES[move].data.mirrored.includes(k);
+export const pairScale = (move: string, k: number): number => (k === 7 ? PAIR_MOVES[move].data.small : 1);

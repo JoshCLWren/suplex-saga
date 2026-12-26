@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated December 25, 2026, at version 0.61.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 25, 2026, at version 0.62.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 
@@ -210,3 +210,11 @@ load on demand, and rooms, arenas and manager sheets (about 300 MB of textures) 
 **Supermarket food (0.59.0).** In a supermarket brawl either man can pull food off the shelf and throw it: eight foods, painted whole and burst, the mess stays on the floor. `src/systems/food.ts`.
 
 **Jail guard (0.60.0).** The jail desk has TALK TO THE GUARD: gossip, autograph, mouth off, bribe. `src/systems/guard.ts`. Autograph and mouth-off work once per arrest.
+
+## Painted two-man moves (0.62.0)
+
+`scripts/build-pairs.py` builds every move listed in its `MOVES` table (vertical suplex on snap suplex, body slam).
+To add one: copy its `pair_<move>*.webp` sheets from branch `art/two-man-suplex-test` into `assets/sprites/parts/`,
+read the two heads' tilt in each picture off the sheet, add the `MOVES` entry, run the script, and add the move to
+`PAIR_MOVES` in `src/systems/pairArt.ts`. Film it in a match before releasing.
+All layers for wired moves load at the bell; with many moves they must load per move instead.
