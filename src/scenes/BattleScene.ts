@@ -375,6 +375,40 @@ export class BattleScene extends Phaser.Scene {
     gameState.screen = 'battle';
   }
 
+  /**
+   * The match's own pictures. Not loaded at boot: every ring unpacked before the title screen cost a phone
+   * seconds and memory for backdrops it might never show. The loader keeps them for the next match.
+   */
+  preload(): void {
+    if (!this.hasValidMatch || !this.match) return;
+    const image = (key: string, file: string) => {
+      if (!this.textures.exists(key)) this.load.image(key, `assets/backgrounds/${file}.webp`);
+    };
+    const sheet = (key: string, size: number) => {
+      if (!this.textures.exists(key)) this.load.spritesheet(key, `assets/sprites/doll/${key}.webp`, { frameWidth: size, frameHeight: size });
+    };
+    sheet('referee', 384);
+    sheet('food', 192);
+    const brawl = this.match.areaMatchType ? BRAWL_ART[this.match.areaMatchType].key : undefined;
+    if (brawl?.startsWith('room_')) image(brawl, brawl);
+    for (const key of [brawl, this.match.bgKey]) {
+      if (!key) continue;
+      const ring = key.replace('arena_', '');
+      if (key === 'arena_street' || key === 'arena_grocery') image(key, key);
+      else if (key.startsWith('arena_')) {
+        image(key, `ring_${ring}_bare`);
+        image(`ringside_${ring}`, `ringside_${ring}`);
+        for (const part of ['ropes', 'back', 'posts']) image(`${key}_${part}`, `${key}_${part}`);
+        if (ring !== 'indie') image(`${key}_front`, `${key}_front`);
+      }
+    }
+    if (this.load.list.size) {
+      this.add
+        .text(this.scale.width / 2, this.scale.height / 2, 'Setting up the ring...', { fontFamily: 'sans-serif', fontSize: '20px', color: '#ffffff' })
+        .setOrigin(0.5);
+    }
+  }
+
   create(): void {
     if (!this.hasValidMatch || !this.match) {
       return;
