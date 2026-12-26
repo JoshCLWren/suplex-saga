@@ -149,7 +149,7 @@ def body_regions(c: np.ndarray, solid: np.ndarray, i: int, build: str) -> tuple[
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(5) as pool:
-        jobs = [pool.submit(f) for f in (heads, back_heads, referee, weapons, managers, items)]
+        jobs = [pool.submit(f) for f in (heads, back_heads, referee, weapons, managers, items, food)]
         jobs += [pool.submit(body, b) for b in ('lean', 'average', 'heavyweight', 'giant')]
         jobs += [pool.submit(outfit, name) for name in ('fan', 'cop', 'banker', 'grocer')]
         jobs.append(pool.submit(cap))
@@ -545,6 +545,22 @@ def items() -> None:
         art = art.resize((round(art.width * k), round(art.height * k)), Image.Resampling.LANCZOS)
         strip.paste(art, (i * side + (side - art.width) // 2, (side - art.height) // 2))
     strip.save(OUT / 'items.webp', quality=92, method=6)
+
+
+def food() -> None:
+    """Sixteen cells: the eight whole foods, then the same eight bursting."""
+    side = 192
+    strip = Image.new('RGBA', (8 * side, 2 * side))
+    for row, name in enumerate(('food', 'food_splat')):
+        sheet = load(name)
+        for i in range(8):
+            c = cell(sheet, i)
+            art = shrink(c, nd.binary_opening(~is_bg(c)))
+            art = art.crop(art.getbbox())
+            k = 180 / max(art.size)
+            art = art.resize((round(art.width * k), round(art.height * k)), Image.Resampling.LANCZOS)
+            strip.paste(art, (i * side + (side - art.width) // 2, row * side + (side - art.height) // 2))
+    strip.save(OUT / 'food.webp', quality=92, method=6)
 
 
 def back_heads() -> None:
