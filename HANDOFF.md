@@ -5,6 +5,11 @@ Last updated December 26, 2026, at version 0.65.1. Work is tracked as one issue 
 old checklist, kept in a comment on #8.
 
 
+## 0.68.0 (December 26)
+
+Every two-man painting is switched off (`winners.ts` is empty) and moves play as on December 25. The art and
+`pairArt.ts` stay. #190 (head fix) is not merged. Holds freeze the old animation's gripping pose.
+
 ## 0.67.0 (December 26)
 
 Move votes: `#moves` (or the title button) plays every move live with a vote per body (`src/viewer/`). The owner is

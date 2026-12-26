@@ -10,7 +10,9 @@ file and follow `docs/duet.md`. **Update "In flight" in the same step that chang
   takes several requests while painting. Never wait for one to finish before sending the next.
 - **Record every ask** as its own issue the moment it is made. Search first. #8 is only the index.
 - **Be ambitious.** The game is not done. No ending yet.
-- Art is painted, never drawn in code. New paintings replace old keyframe animation.
+- Art is painted, never drawn in code. **Best version wins, not newest**: a painting replaces old animation only when
+  it looks better in the game (`src/data/moves/pairs/winners.ts`). Film every case before shipping it.
+- **Quality before features** while moves look bad (owner, December 26).
 - Short reports; the owner has ADHD and is often on a phone.
 
 ## Work efficiently
@@ -23,7 +25,11 @@ file and follow `docs/duet.md`. **Update "In flight" in the same step that chang
 - Before claiming art or a feature is missing, list what exists, including the art branch and the latest zip.
 - Long jobs run in the background; carry on with something else.
 
-## In flight (December 26, 10 AM Central)
+## In flight (December 26, 11:30 AM Central)
+
+- **0.68.0 took every two-man painting out** (owner: body parts scattered; "the game just needed better moves").
+  `src/data/moves/pairs/winners.ts` is empty. Put a painting back only after the owner has watched it in `#moves` and
+  picked it. **Do not merge #190** or any art change to moves without that pick.
 
 - **Holds stay locked (#120, mine).** Branch `feat/holds-lock-on`; rules in `src/systems/holds.ts`. Ruling in
   `game-design.md`. Released in 0.65.0.

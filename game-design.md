@@ -337,3 +337,6 @@ turn he can keep wrenching it, switch to another hold, or let go.
 
 **A jailed rival (owner, December 26).** A promise to beat a jailed man still counts down. The player bails him out or
 breaks him out so he can be beaten up (#97).
+
+**Best wins, not newest (owner, December 26).** A new painting replaces an older animation only when it looks
+better in the game. This overrides "new paintings only" above. `src/data/moves/pairs/winners.ts` is the list.

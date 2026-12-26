@@ -2,6 +2,7 @@ import type { Loop } from '../data/moves/format';
 import type Phaser from 'phaser';
 import { POSE_NAMES, sampleMove, type BodyPose, type MoveKey, type MoveSpec, type RingAnchors } from '../data/moves';
 import { PAINTED_FOR_ALL, PAINTED_KEYS } from '../data/moves/painted';
+import { PAINTED_WINS } from '../data/moves/pairs/winners';
 import { composePair, loadPairArt, pairArtReady, PAIR_FRAME, PAIR_FRAMES, PAIR_MOVES, pairKeys, pairMirrored, pairTime, pairPicture, pairScale, type PairSheet } from '../systems/pairArt';
 import { frameOfPose, POSE, walkFrame } from '../systems/paperDoll';
 import { cutFrames, LINEAR_FILTER, SHEET_SCALE, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
@@ -90,9 +91,19 @@ interface Playing extends PlayOptions {
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
+interface Frozen {
+  sprite: Phaser.GameObjects.Sprite;
+  x: number;
+  y: number;
+  rotation: number;
+  frame: string | number;
+  flip: boolean;
+  depth: number;
+}
+
 /** Which picture of a painted hold is the one it rests on. */
 const HELD_PICTURE = 5;
-/** How long each half of a strain lasts. */
+/** A quarter of how long a strain lasts. */
 const STRAIN_MS = 260;
 
 /**
@@ -117,7 +128,7 @@ export class MoveStage {
   private pairSprite?: Phaser.GameObjects.Sprite;
   private painted?: { look: string; sheet: PairSheet };
   /** A hold that is still on: the two stay tangled, between turns, until it is let go. */
-  private held: { attacker: CombatUnit; target: CombatUnit; move: string; dir: 1 | -1; size: number; x: number; floor: number; depth: number; ms: number } | null = null;
+  private held: { attacker: CombatUnit; target: CombatUnit; move: string; dir: 1 | -1; size: number; x: number; floor: number; depth: number; ms: number; men: Frozen[] | null } | null = null;
 
   constructor(private scene: Phaser.Scene) {
     this.referee = scene.add.sprite(0, 0, 'referee', REF.STAND).setOrigin(0.5, REF_FEET).setDepth(22);
@@ -138,6 +149,9 @@ export class MoveStage {
     const held = this.held;
     if (!held) return;
     this.held = null;
+    this.unwrap(held.attacker);
+    this.untuck(held.attacker);
+    this.untuck(held.target);
     this.pairSprite?.setVisible(false);
     held.attacker.sprite?.setVisible(true);
     held.target.sprite?.setVisible(true);
@@ -157,7 +171,7 @@ export class MoveStage {
     const fits = PAINTED_FOR_ALL.has(o.move.id) ? bare : plain;
     // civilians have no painted pair; wrestlers' moves come only from the paintings, fetched when first used
     const lands = o.outcome === 'land';
-    let paired = o.move.id in PAIR_MOVES && !o.attacker.appearance.outfit && !o.target.appearance.outfit;
+    let paired = PAINTED_WINS.has(o.move.id) && o.move.id in PAIR_MOVES && !o.attacker.appearance.outfit && !o.target.appearance.outfit;
     const builds = [o.attacker.appearance.build, o.target.appearance.build] as const;
     if (paired && !pairArtReady(o.move.id, ...builds)) {
       if (!retried) {
@@ -208,14 +222,15 @@ export class MoveStage {
       this.now = {
         ...o, dir, unit, ring, fromX, toX, floorFrom, floorTo, contact, resolve,
         walk: 0,
-        keep: o.keep && Boolean(this.pair) && o.outcome === 'land',
+        keep: o.keep && o.outcome === 'land',
         // a walking pace: hurried across any distance, he glides with his legs barely moving
         walkMs: far < unit * 0.12 ? 1 : clamp((far / unit) * 420, 90, 1100),
         a0,
         d0: this.middle(o.target),
         ms: 0,
         freeze: 0,
-        end: o.keep && this.pair && o.outcome === 'land' ? pairTime(o.move.id, HELD_PICTURE) + 120 : o.outcome === 'block' ? contact + 300 : keys[keys.length - 1].t,
+        // a hold that stays on stops while he still has it gripped, before the animation lets go
+        end: o.keep && o.outcome === 'land' ? (this.pair ? pairTime(o.move.id, HELD_PICTURE) + 120 : Math.min(contact + 200, keys[keys.length - 1].t)) : o.outcome === 'block' ? contact + 300 : keys[keys.length - 1].t,
         lastKey: 0,
         impacts: 0,
         whiffed: false,
@@ -493,14 +508,19 @@ export class MoveStage {
     }
     this.follow();
     if (m.ms >= m.end) {
-      this.unwrap(attacker);
-      this.untuck(attacker);
-      this.untuck(target);
       if (m.keep) {
-        // the hold stays on: leave the picture up and both men inside it
-        const s = this.pairSprite!;
-        this.held = { attacker, target, move: m.move.id, dir: m.dir, size: m.unit, x: s.x, floor: s.y, depth: s.depth, ms: 0 };
+        // the hold stays on: nobody is stood back up
+        const s = this.pair ? this.pairSprite! : attacker.sprite!;
+        const freeze = (u: CombatUnit): Frozen => {
+          const p = u.sprite!;
+          return { sprite: p, x: p.x, y: p.y, rotation: p.rotation, frame: p.frame.name, flip: p.flipX, depth: p.depth };
+        };
+        const men = this.pair ? null : [freeze(attacker), freeze(target)];
+        this.held = { attacker, target, move: m.move.id, dir: m.dir, size: m.unit, x: s.x, floor: s.y, depth: s.depth, ms: 0, men };
       } else {
+        this.unwrap(attacker);
+        this.untuck(attacker);
+        this.untuck(target);
         this.pairSprite?.setVisible(false);
         attacker.sprite!.setVisible(true);
         target.sprite!.setVisible(true);
@@ -643,12 +663,17 @@ export class MoveStage {
     main.setScroll(x - main.width / 2 - (sx - main.width / 2) / c.z, y - main.height / 2 - (sy - main.height / 2) / c.z);
   }
 
-  /** Between turns the picture stays up, and rocks back and forth while he strains. */
+  /** Between turns they stay as the hold left them, and rock while he strains. */
   private holdStill(dt: number): void {
     const h = this.held!;
     h.ms = Math.max(0, h.ms - dt);
-    const k = Math.floor(h.ms / STRAIN_MS) % 2 ? HELD_PICTURE - 1 : HELD_PICTURE;
-    this.placePair(h.move, k, h.dir, h.size, h.x, h.floor, h.depth);
+    // shake what is on screen: another picture or pose is often a man standing up
+    const shake = h.ms > 0 ? Math.sin(h.ms / 30) * h.size * 0.02 : 0;
+    if (h.men) {
+      for (const m of h.men) m.sprite.setPosition(m.x + shake, m.y).setRotation(m.rotation).setFrame(m.frame).setFlipX(m.flip).setDepth(m.depth);
+      return;
+    }
+    this.placePair(h.move, HELD_PICTURE, h.dir, h.size, h.x + shake, h.floor, h.depth);
     this.pairSprite!.setVisible(true);
     // nothing else may stand them up while they are tangled
     h.attacker.sprite?.setVisible(false);
