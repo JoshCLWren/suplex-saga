@@ -1,5 +1,7 @@
 # Move tree (draft, not built)
 
+See it with pictures: the private claude.ai page "Suplex Saga move tree" (slug `470093f8-1f01-43da-ad97-051865d06a30`). Issue #210.
+
 The owner asked for base animations that other moves inherit, so moves look and play alike. Each base is a class
 holding the shared keyframes and rules; a child changes only what makes it different. Edit the **first move named**
 in each branch first: the rest follow it.
@@ -31,7 +33,8 @@ Move
 ├── Dive            off the top rope: top_rope_splash, frog_splash, starfall_splash, diving_elbow_drop,
 │                   moonsault, missile_dropkick, diving_crossbody
 ├── Weapon          folding_chair, reinforced_steel_chair, sledgehammer, lead_pipe, barbed_wire_bat,
-│                   kendo_stick, bamboo_cane, trash_can, trash_can_lid
+│                   kendo_stick, bamboo_cane, trash_can, trash_can_lid,
+│                   2x4_plank
 └── One-offs        roll_up, shove_him_off
 ```
 

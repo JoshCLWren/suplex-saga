@@ -14,7 +14,7 @@ Ship finished, verified work without asking (owner, December 23, 2026). Leave no
    `gh pr merge --merge --match-head-commit <sha>`. Never push to `main` directly. There is no CI, so your local checks are the gate.
 5. Pull `main`, confirm it matches the tested commit, and run `gh release create vX.Y.Z`.
 
-## The two claude.ai pages (private)
+## The claude.ai pages (private)
 
 Update them when the owner wants to play on a phone or edit moves. Publish to the same page, never a new one, and
 read its live version first.
@@ -22,6 +22,7 @@ read its live version first.
 | Page | Slug | Files |
 |---|---|---|
 | Game | `4e84d488-1d1b-445f-9c16-43d39164eae4` | `index.html`, `dist/bundle.js`, `assets/` except `assets/sprites/parts/` |
+| Move tree | `470093f8-1f01-43da-ad97-051865d06a30` | a picture page built from `docs/move-tree.md`; rebuild when families change |
 | Move editor | `bf815d94-708d-47f9-8931-fe2ffcbbfb44` | everything `node scripts/build-editor.mjs` puts in `tools/move-editor/dist/` |
 
 - Game: publish a copy of the bundle without its last `//# sourceMappingURL=` line. Keep the page's
