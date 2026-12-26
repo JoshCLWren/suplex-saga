@@ -190,4 +190,16 @@ describe('an old save without the newer fields', () => {
     expect(gameState.data.wrestlers.kaito).toMatchObject({ wins: 0, losses: 0, popularity: 10, faceMeter: 0 });
     expect(gameState.isWrestlerJailed('kaito')).toBe(false);
   });
+
+  it('never jails or scouts your own men, whoever the fresh lists pick', async () => {
+    const { gameState } = await loadOldSave();
+    // The lists an old save lacks are drawn at random, so one load would prove little.
+    for (let i = 0; i < 300; i++) {
+      await gameState.hydrate();
+      for (const id of oldSave.rosterIds) {
+        expect(gameState.data.jailedWrestlerIds).not.toContain(id);
+        expect(gameState.data.dojoScoutIds).not.toContain(id);
+      }
+    }
+  });
 });

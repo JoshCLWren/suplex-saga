@@ -308,12 +308,12 @@ class GameStateManager {
     const dojoScoutIds =
       Array.isArray(raw.dojoScoutIds) && raw.dojoScoutIds.length > 0
         ? raw.dojoScoutIds.filter((id) => Boolean(WRESTLER_TEMPLATES[id]))
-        : def.dojoScoutIds;
+        : def.dojoScoutIds.filter((id) => !validRoster.includes(id));
 
     const jailedWrestlerIds =
       Array.isArray(raw.jailedWrestlerIds)
         ? raw.jailedWrestlerIds.filter((id) => Boolean(WRESTLER_TEMPLATES[id]))
-        : def.jailedWrestlerIds;
+        : def.jailedWrestlerIds.filter((id) => !validRoster.includes(id));
     const validRooms: OverworldRoomId[] = ['dojo', 'arena', 'streets', 'jail', 'bank', 'grocery'];
     const currentRoom: OverworldRoomId =
       raw.currentRoom && validRooms.includes(raw.currentRoom) ? raw.currentRoom : 'dojo';
