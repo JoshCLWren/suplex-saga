@@ -53,6 +53,51 @@ MOVES = {
 }
 
 
+# Pictures where the heads sheet puts a head away from its neck: (picture, 0 the man doing it or 1 the man
+# taking it) to where the middle of the head goes, in cell pixels, then how it is turned, as in headsA.
+NECKS = {
+    'blaze_powerbomb': {
+        (1, 1): (400, 440, [20]),
+        (2, 1): (372, 555, [-20, 1]),
+        (4, 0): (233, 345, [0]),
+        (5, 0): (381, 330, [-30]),
+        (5, 1): (376, 68, [0]),
+        (6, 0): (262, 378, [10]),
+        (6, 1): (703, 550, [90, 1]),
+        (7, 0): (188, 585, [0]),
+        (7, 1): (695, 832, [100, 1]),
+    },
+    'undertow_crossface': {
+        (5, 0): (165, 492, [-10]),
+        (5, 1): (132, 745, [-90]),
+        (6, 0): (90, 702, [-70]),
+        (6, 1): (170, 852, [-100]),
+    },
+}
+# The same, for a build whose neck is somewhere the matching above does not find it: (build, picture, who).
+BUILD_NECKS = {
+    'undertow_crossface': {
+        ('giant', 6, 1): (85, 835),
+    },
+    'blaze_powerbomb': {
+        ('giant', 1, 0): (320, 225),
+        ('giant', 1, 1): (425, 105),
+        ('giant', 2, 1): (255, 245),
+        ('giant', 3, 1): (145, 155),
+    },
+    'vortex_clutch': {
+        ('giant', 1, 0): (480, 65),
+        ('giant', 2, 0): (496, 50),
+        ('giant', 3, 0): (390, 50),
+        ('giant', 1, 1): (250, 92),
+        ('giant', 2, 1): (390, 95),
+        ('giant', 3, 1): (352, 110),
+    },
+}
+# Moves whose front-arm sheet is the suplex's arms over again: they fit no body here and show as loose arms.
+NO_FRONT = {'blaze_powerbomb', 'vortex_clutch', 'undertow_crossface'}
+
+
 def load(name: str) -> Image.Image:
     path = PARTS / f'{name}.png'
     if not path.exists():
@@ -247,11 +292,20 @@ def build(move: str) -> str:
                     pair = list(H[k])
                     pair[i] = donor
                     H[k] = (pair[0], pair[1])
+    fixes = NECKS.get(move, {})
+    for (picture, who), (x, y, _) in fixes.items():
+        head = H[picture - 1][who]
+        dx, dy = np.array((x, y)) - mass(head)
+        pair = list(H[picture - 1])
+        pair[who] = cv2.warpAffine(head, np.float32([[1, 0, dx], [0, 1, dy]]), (768, 1024), flags=cv2.INTER_NEAREST)
+        H[picture - 1] = (pair[0], pair[1])
     if 'headsA' not in cfg:
         ref = [cells(load('pair_suplex_heads'))[0]]
         ra, rb = heads(ref[0])
         cfg['headsA'] = [tilt(H[k][0], patch(ra)) for k in range(8)]
         cfg['headsB'] = [tilt(H[k][1], patch(rb)[:, ::-1]) for k in range(8)]
+    for (picture, who), (_, _, turn) in fixes.items():
+        cfg[('headsA', 'headsB')[who]][picture - 1] = turn
     shrunk = cfg['shrunk']
     FA = {b: small_by(A[b]) if shrunk else 1.0 for b in BUILDS}
     FB = {b: small_by(B[b]) if shrunk else 1.0 for b in BUILDS}
@@ -280,7 +334,7 @@ def build(move: str) -> str:
 
 
     def grip(b: str, k: int) -> np.ndarray:
-        m = mass(F[b][k])
+        m = None if move in NO_FRONT else mass(F[b][k])  # arms that are not this move's say nothing of where it is held
         return m if m is not None else mass(A[b][k])
 
 
@@ -292,12 +346,17 @@ def build(move: str) -> str:
         for b in BUILDS:  # lying flat, his head is by his hands
             shift_a[b][7] = grip(b, 7) - grip('average', 7)
 
+    for (b, picture, who), spot in BUILD_NECKS.get(move, {}).items():
+        (shift_a, shift_b)[who][b][picture - 1] = np.array(spot) - mass(H[picture - 1][who])
+
     OUT.mkdir(exist_ok=True)
     for b in BUILDS:
         for role, sheets in (('a', A), ('b', B), ('front', F)):
             art = Image.new('RGBA', (1536, 1024))
             mask = Image.new('L', (1536, 1024))
             for k, c in enumerate(sheets[b]):
+                if role == 'front' and move in NO_FRONT:
+                    break
                 at = ((k % 4) * 384, (k // 4) * 512)
                 art.paste(Image.fromarray(c).resize((384, 512), Image.LANCZOS), at)
                 mask.paste(Image.fromarray(regions(c, 'b' if role == 'b' else 'a')).resize((384, 512), Image.NEAREST), at)
