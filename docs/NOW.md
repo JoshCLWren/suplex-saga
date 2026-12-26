@@ -23,8 +23,14 @@ file and follow `docs/duet.md`. **Update "In flight" in the same step that chang
 - Before claiming art or a feature is missing, list what exists, including the art branch and the latest zip.
 - Long jobs run in the background; carry on with something else.
 
-## In flight (December 26, 9 AM Central)
+## In flight (December 26, 10 AM Central)
 
+- **Holds stay locked (#120, mine).** Branch `feat/holds-lock-on`; rules in `src/systems/holds.ts`. Ruling in
+  `game-design.md`. Released in 0.65.0.
+- **Next after holds (owner):** split the #8 checklist into one issue per item; skip anything that already has one.
+- **Merge round due:** duet pull requests #107, #108, #110, #111, #113, #114 are reviewed and waiting.
+- **Browser session:** asked to pass three updates to dot (drop #104; new ruling on #97; agent for #118). No
+  reply yet. 0.64.0 (head stopgap) is out, so the #118 agent may start.
 - **Art queued:** v4 DDT and tilt-a-whirl, `title_art_order.txt`, `career_art_order.txt`, `team_art_order.txt`
   (all in `docs/guides/`). Firefox clicking is done by the session "Overnight PR merge queue handoff"; ask it.
   Download the zip yourself (`~/.local/bin/ff-tab`), import new sheets into `art/two-man-suplex-test`
@@ -33,6 +39,6 @@ file and follow `docs/duet.md`. **Update "In flight" in the same step that chang
   green check; take `needs-art` and `needs-owner`.
 - **One job, one owner.** #118 (test agent): heads and everything in `build-pairs.py`. Moves lane: audits
   #101 to #103 and the 45 single-man moves. Mine: reviewing merges, releases, art orders and checking new art.
-- **Game page:** artifact `4e84d488-1d1b-445f-9c16-43d39164eae4`, updated to 0.63.0. Strip the bundle's source map
+- **Game page:** artifact `4e84d488-1d1b-445f-9c16-43d39164eae4`, updated to 0.64.0. Strip the bundle's source map
   line; copy changed assets too.
 - **Hourly check:** a session-only cron job. If `CronList` is empty, create it again.
