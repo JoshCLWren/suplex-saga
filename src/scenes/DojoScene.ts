@@ -12,6 +12,7 @@ import { BRAWL, fightsAllowed, npcBlowDamage, recordBlow } from '../systems/braw
 import { ensureWrestlerTexture, ROOM_PEOPLE, roomPeople, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
 import { MapWeapon, SWING_SECONDS, swingFrame } from './heldOnMap';
 import { gameState } from '../systems/gameState';
+import { arenaLineup } from '../systems/storyRivals';
 import { weaponLook, weaponScale } from '../systems/weaponArt';
 import { dressedAsFan, POSE, walkFrame } from '../systems/paperDoll';
 import {
@@ -1204,12 +1205,9 @@ export class DojoScene extends Phaser.Scene {
         }
       }
     } else if (this.currentRoom === 'arena') {
-      for (const st of gameState.data.rivalStables.slice(0, 5)) {
-        const starId = st.memberIds.find((id) => !usedIds.has(id)) ?? st.memberIds[0];
-        if (starId && WRESTLER_TEMPLATES[starId]) {
-          usedIds.add(starId);
-          entries.push({ wrestlerId: starId, stableId: st.id });
-        }
+      for (const e of arenaLineup(gameState.data, usedIds, (id) => gameState.isWrestlerJailed(id))) {
+        usedIds.add(e.wrestlerId);
+        entries.push(e);
       }
     } else if (this.currentRoom === 'jail') {
       const cellXs = JAIL_CELLS.xs;
