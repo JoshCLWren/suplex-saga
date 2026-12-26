@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated December 25, 2026, at version 0.63.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 25, 2026, at version 0.64.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 
@@ -218,7 +218,8 @@ load on demand, and rooms, arenas and manager sheets (about 300 MB of textures) 
 
 ## Painted two-man moves (0.63.0)
 
-All 45 painted moves play in place of the old keyframe animations; a blocked or dodged one stops at the grab.
+40 painted moves play in place of the old keyframe animations (0.64.0: where a head would miss its body a
+neighbouring picture is held; five moves wait on #118 and play their old animation); a blocked or dodged one stops at the grab.
 `scripts/build-pairs.py` builds them all (about 10 minutes) into one `.bin` per move and build, reading sheets it
 does not find in `assets/sprites/parts/` from the local branch `art/two-man-suplex-test` (pushed December 26).
 Head angles are measured by matching; the suplex and body slam keep hand-read ones. Strikes, kicks, weapon swings

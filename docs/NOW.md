@@ -15,6 +15,9 @@ file and follow `docs/duet.md`. **Update "In flight" in the same step that chang
 
 ## Work efficiently
 
+- **Before starting or filing anything**, list open issues, claims and pull requests. If someone has it, leave it.
+  A job filed for duet is theirs; if something urgent forces a stopgap, say so on the issue first.
+
 - Do all independent steps in one go; write a script instead of repeating a step by hand.
 - Before saying "all", count against the source list (on December 26 "all moves" meant 45 of 89).
 - Before claiming art or a feature is missing, list what exists, including the art branch and the latest zip.
@@ -28,8 +31,8 @@ file and follow `docs/duet.md`. **Update "In flight" in the same step that chang
   (worktree `/mnt/extra/josh/suplex-art-wt`), look at them.
 - **Duet:** three agents started from `docs/duet.md`, issues #94 to #104. Merge `reviewed` pull requests with a
   green check; take `needs-art` and `needs-owner`.
-- **Mine to do:** wire the 45 single-man moves (strikes, kicks, weapons, dives) to the painted base sheets, unless
-  a duet agent has claimed it. Check the DDT and tilt-a-whirl repaints.
+- **One job, one owner.** #118 (test agent): heads and everything in `build-pairs.py`. Moves lane: audits
+  #101 to #103 and the 45 single-man moves. Mine: reviewing merges, releases, art orders and checking new art.
 - **Game page:** artifact `4e84d488-1d1b-445f-9c16-43d39164eae4`, updated to 0.63.0. Strip the bundle's source map
   line; copy changed assets too.
 - **Hourly check:** a session-only cron job. If `CronList` is empty, create it again.
