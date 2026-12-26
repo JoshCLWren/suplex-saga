@@ -5,6 +5,11 @@ Last updated December 26, 2026, at version 0.65.1. Work is tracked as one issue 
 old checklist, kept in a comment on #8.
 
 
+## 0.66.0 (December 26)
+
+Duet's first six merged as one batch (#107, #108, #110, #111, #113, #114). Release branches are named `release/` or
+`batch/`, or the pull request check rejects their `dist/`.
+
 ## 0.65.0 (December 26)
 
 Submission holds stay locked across turns (#120): `src/systems/holds.ts`. Played in headless Chrome: escape menu,

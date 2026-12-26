@@ -17,6 +17,8 @@ jobs:
           fetch-depth: 2
 
       - name: dist/ is left to the release build
+        # batch/ and release/ branches are Claude Code's own, and they carry the built dist/
+        if: ${{ !startsWith(github.head_ref, 'batch/') && !startsWith(github.head_ref, 'release/') }}
         run: |
           changed="$(git diff --name-only HEAD^1 HEAD -- dist/)"
           if [ -n "$changed" ]; then
