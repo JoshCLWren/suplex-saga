@@ -7,8 +7,8 @@ messages between the two.
 
 ## First goal: one complete career, start to finish
 
-Make a wrestler, run one rivalry with a betrayal, win a title match, see an ending. Nothing is widened until
-that path works from a new game to the ending, on a phone. After that: more rivalries, the city, match craft,
+Make a wrestler, run one rivalry with a betrayal, win a title match, win the title. **No ending yet** (owner,
+December 26): the career carries on. Nothing is widened until that path works from a new game to the title, on a phone. After that: more rivalries, the city, match craft,
 sound and menus, and a game worth finishing again.
 
 ## Lanes
@@ -19,7 +19,7 @@ is on `main`.
 | Label | Lane | Mainly touches |
 | --- | --- | --- |
 | `lane:quality` | checks, save test, phone-size test, speed | `.github/`, `tests/`, `tools/playtest/` |
-| `lane:career` | rivalry, betrayal, title, ending | `src/systems/worldSimulation.ts`, `championships.ts`, `gameState.ts` |
+| `lane:career` | rivalry, betrayal, title | `src/systems/worldSimulation.ts`, `championships.ts`, `gameState.ts` |
 | `lane:moves` | every move looks right and hits hard | `scripts/build-pairs.py`, `src/scenes/MoveStage.ts`, `src/systems/pairArt.ts` |
 
 Later, once PRs are merging smoothly (two merge rounds in a row with nothing sent back): **match craft**
