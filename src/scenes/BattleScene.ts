@@ -64,6 +64,7 @@ import {
 } from '../systems/gameState';
 import { otherMenFight, ropesTry, ROYAL, whoJoinsIn } from '../systems/battleRoyal';
 import { MANAGER_PLAY, managerPlay } from '../systems/managerPlay';
+import { FOOD, FOOD_HIT_CHANCE, FOOD_SPLAT, FOOD_STAMINA, pickFood } from '../systems/food';
 import { applyPinSave, getUnlockedTeamMoves } from '../systems/relationships';
 import { pickCompetingAmbushCandidate, type AmbushCandidate } from '../systems/worldSimulation';
 import { MoveStage, REF, ROPE_GIVE_MS } from './MoveStage';
@@ -212,7 +213,7 @@ const BRAWL_ART = {
   street_fight: { key: 'arena_street', floor: 0.69 },
   cellblock_brawl: { key: 'room_jail', floor: 0.47 },
   vault_heist: { key: 'room_bank', floor: 0.4 },
-  supermarket_brawl: { key: 'room_grocery', floor: 0.5 },
+  supermarket_brawl: { key: 'arena_grocery', floor: 0.72 },
 } as const;
 /** How long a turnbuckle fountain burns. */
 const PYRO_MS = 1400;
@@ -300,6 +301,7 @@ export class BattleScene extends Phaser.Scene {
   private finishCall?: { title: string; why: string };
   private gauntletEliminations = 0;
   private groceryPropsLeft = 3;
+  private splats: Phaser.GameObjects.Sprite[] = [];
   private bankTurnsLeft = 6;
   private bankAlarmTriggered = false;
   private resizeHandler?: () => void;
@@ -345,6 +347,7 @@ export class BattleScene extends Phaser.Scene {
     this.phase = 'intro';
     this.exchange = 1;
     this.groceryPropsLeft = 3;
+    this.splats = [];
     this.bankTurnsLeft = 6;
     this.bankAlarmTriggered = false;
     this.turnsThisExchange = 0;
@@ -592,6 +595,12 @@ export class BattleScene extends Phaser.Scene {
       ry: spots[i][1],
       sprite: this.add.sprite(0, 0, 'weapons', weaponLook(name).cell).setDepth(6),
     }));
+    if (area === 'supermarket_brawl') {
+      // spilled off the shelves before anybody has thrown a thing
+      for (const [cell, rx, ry] of [[0, 0.1, 0.16], [3, 0.66, 0.06], [7, 0.93, 0.3], [5, 0.4, 0.12]]) {
+        this.floorProps.push({ name: `food_${cell}`, rx, ry, sprite: this.add.sprite(0, 0, 'food', cell).setDepth(6) });
+      }
+    }
     this.placeFloorProps();
   }
 
@@ -601,7 +610,7 @@ export class BattleScene extends Phaser.Scene {
     const box = this.ringBox;
     for (const p of this.floorProps) {
       p.sprite
-        .setScale(weaponScale(p.name, unit))
+        .setScale(p.name.startsWith('food_') ? (FOOD[Number(p.name.slice(5))].size * unit) / 180 : weaponScale(p.name, unit))
         .setPosition(box.left + (box.right - box.left) * p.rx, box.top + (box.bottom - box.top) * p.ry);
     }
   }
@@ -934,7 +943,11 @@ export class BattleScene extends Phaser.Scene {
       this.stage.layoutReferee(typical);
       this.watcher
         ?.setScale((typical / OPAQUE_WRESTLER_PX) * WRESTLER_SPRITE_UNIT)
-        .setPosition(w * 0.9, this.ringBox.top + typical * 0.14);
+        .setPosition(
+          w * 0.9,
+          // the shop's shelves come further down its picture than the other rooms' walls
+          this.ringBox.top + typical * (this.match.areaMatchType === 'supermarket_brawl' ? 0.48 : 0.14)
+        );
       const [mx, my] = bounds.manager;
       const edge = typical * 0.24;
       // on the ringside painting the managers stand by the barricades
@@ -1673,6 +1686,9 @@ export class BattleScene extends Phaser.Scene {
           add(kind, c.name, `${price(c.stamina, c.momentum)}, hurts you too`, wrong ?? this.needs(u, c.stamina, c.momentum), 'hot');
         }
       }
+      if (this.match.areaMatchType === 'supermarket_brawl') {
+        add('food', 'Throw food off the shelf', price(FOOD_STAMINA), upTop ?? this.needs(u, FOOD_STAMINA), 'hot');
+      }
       if (this.match.areaMatchType) add('area', 'Use the surroundings', price(AREA_STAMINA), upTop ?? this.needs(u, AREA_STAMINA), 'hot');
       const legal = this.isWeaponLegalInMatch();
       for (const w of gameState.data.weapons) {
@@ -1749,6 +1765,7 @@ export class BattleScene extends Phaser.Scene {
     if (kind === 'knux') return void this.brassKnuckles(u, target);
     if (kind === 'cage_slam' || kind === 'cage_dive') return void this.cageMove(u, target, kind);
     if (kind === 'area') return void this.areaMove(u, target);
+    if (kind === 'food') return void this.throwFood(u, target);
     if (kind === 'double') {
       const partner = this.getUnit(id);
       if (!partner) return this.finishTurn(u);
@@ -2375,6 +2392,85 @@ export class BattleScene extends Phaser.Scene {
     this.finishTurn(attacker);
   }
 
+  /** He walks back to the shelves, pulls something off and throws it from there. */
+  private async throwFood(attacker: CombatUnit, target: CombatUnit): Promise<void> {
+    attacker.sta = Math.max(0, attacker.sta - FOOD_STAMINA);
+    const cell = pickFood(Math.random());
+    const food = FOOD[cell];
+    const a = attacker.sprite;
+    const t = target.sprite;
+    if (!a || !t) return this.finishTurn(attacker);
+    const tall = attacker.visibleHeight;
+    this.logText = `${attacker.name} pulls a ${food.name} off the shelf!`;
+    this.emitSnapshot();
+
+    // the shelves are along the back of the floor
+    await this.walk(attacker, a.x, this.ringBox.top + tall * 0.08, 600);
+    a.setFlipX(t.x < a.x);
+    a.setFrame(POSE.REACH);
+    await this.wait(260);
+    const side = t.x < a.x ? -1 : 1;
+    a.setFrame(POSE.OVERHEAD);
+    const item = this.add
+      .sprite(a.x, a.y - tall * 1.02, 'food', cell)
+      .setScale((food.size * tall) / 180)
+      .setDepth(60);
+    await this.wait(320);
+
+    const hit = Math.random() < FOOD_HIT_CHANCE;
+    const down = target.stance === 'down';
+    const aim = {
+      x: this.bodyX(target) + (hit ? 0 : side * target.visibleHeight * 0.7),
+      y: target.homeY - target.visibleHeight * (!hit || down ? 0.1 : 0.72),
+    };
+    a.setFrame(POSE.STRIKE);
+    sound.playSfx('sfx_timing_miss', { volume: 0.4 });
+    const from = { x: item.x, y: item.y };
+    const flight = { k: 0 };
+    await new Promise<void>((done) => {
+      this.tweens.add({
+        targets: flight,
+        k: 1,
+        duration: 420,
+        onUpdate: () => {
+          const k = flight.k;
+          item.setPosition(
+            from.x + (aim.x - from.x) * k,
+            from.y + (aim.y - from.y) * k - Math.sin(Math.PI * k) * tall * 0.3
+          );
+          item.setAngle(side * 360 * k);
+        },
+        onComplete: () => done(),
+      });
+    });
+    item.setFrame(FOOD_SPLAT + cell).setAngle(0).setScale(item.scaleX * 1.5);
+    sound.playSfx('sfx_hit', { volume: 0.8 });
+
+    if (hit) {
+      const { dmg } = this.hitDamage(attacker, target, getMove('Trash Can'), food.power, true);
+      target.hp = Math.max(0, target.hp - dmg);
+      if (!down) t.setFrame(POSE.HURT);
+      this.showFloatingText(this.bodyX(target), target.homeY - target.visibleHeight * 0.9, `-${dmg}`, '#ff6b6b');
+      this.gainMomentum(attacker, 10);
+      this.addCrowdHype(8);
+      this.logText = `SPLAT! ${attacker.name} nails ${target.name} with the ${food.name}! ${dmg} DMG`;
+      if (target.hp <= 0) this.knockDown(target);
+    } else {
+      this.logText = `The ${food.name} sails past ${target.name}!`;
+    }
+    this.emitSnapshot();
+    await this.wait(650);
+
+    // the mess stays on the floor for the rest of the fight
+    item.setPosition(item.x, target.homeY - (food.size * tall) / 3).setDepth(6);
+    this.splats.push(item);
+    if (hit && !down && target.hp > 0) t.setFrame(POSE.IDLE);
+    await this.walk(attacker, attacker.homeX, attacker.homeY, 500);
+    this.applyUnitFacing(attacker);
+    a.setFrame(POSE.IDLE);
+    this.finishTurn(attacker);
+  }
+
   // --- Pins: the referee gets down and counts ---
 
   private async executePin(
@@ -2513,6 +2609,9 @@ export class BattleScene extends Phaser.Scene {
     if (out && limit !== null && this.ringCount >= limit - 6) return this.getInTheRing(rival);
     if (!out && this.canGoOutside() && this.totalTurns >= 3 && rival.sta >= THROW_OUT_STAMINA && foes[0].hp < foes[0].maxHp * 0.7 && Math.random() < 0.12) {
       return void this.throwOutside(rival, foes[0]);
+    }
+    if (this.match.areaMatchType === 'supermarket_brawl' && rival.sta >= FOOD_STAMINA && Math.random() < 0.25) {
+      return void this.throwFood(rival, foes[Math.floor(Math.random() * foes.length)]);
     }
     const climber = foes.find((p) => p.climbing);
     if (climber && this.pullDownClimber(rival, climber)) return;
