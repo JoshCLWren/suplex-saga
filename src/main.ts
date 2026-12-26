@@ -6,6 +6,7 @@ import { DojoScene as DojoSceneClass } from './scenes/DojoScene';
 import { sound } from './systems/audio';
 import { gameState } from './systems/gameState';
 import { UIManager } from './ui/UIManager';
+import { openMoveViewer } from './viewer/moveViewer';
 
 async function bootstrap(): Promise<void> {
   if (document.fonts?.ready) {
@@ -81,6 +82,15 @@ async function bootstrap(): Promise<void> {
 
   game.events.once('assets-ready', () => {
     assetsReady = true;
+    const viewMoves = () => void openMoveViewer(game, () => window.game?.startMatch?.('singles'));
+    if (location.hash === '#moves') return viewMoves();
+    // a phone app may drop the #moves from a link, so there is a way in from here too
+    const votes = btnStartNew.cloneNode() as HTMLButtonElement;
+    votes.id = 'btn-move-votes';
+    votes.textContent = 'MOVE VOTES';
+    votes.disabled = false;
+    votes.addEventListener('click', viewMoves);
+    btnStartNew.parentElement!.append(votes);
     btnStartNew.disabled = false;
     btnStartNew.textContent = hasSave ? 'NEW SAGA' : 'PRESS START';
     if (hasSave && gameState.data.draftCompleted) {
