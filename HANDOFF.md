@@ -4,6 +4,15 @@ December 26, 2026, afternoon Central. **The owner brought Claude Code back** aft
 `AGENTS.md` has the commands, layout and rules. The morning's chat is in
 [docs/chat-log/](./docs/chat-log/2026-12-claude-session.md).
 
+## Plan for the moves (owner pick, December 26)
+
+Painted two-man moves are parked (#206). Instead: impact first, then the move tree (#210, `docs/move-tree.md`):
+one base move per family, the owner judges each base on all four bodies, and the family follows it.
+
+**0.69.0, impact (#209):** the pause on contact, camera shake and sparks scale with the move's power
+(`src/systems/impact.ts`): jabs stay quick, finishers land with a big pause. Watched: jabs, body slam and meteor
+powerbomb at three sizes. Shake and pause are hard to see in stills; the owner has not felt it yet.
+
 ## 0.68.0: the moves are back to v0.57.0's
 
 Every two-man painting is off (`PAINTED_WINS` in `src/data/moves/pairs/winners.ts` is empty), so every move plays the
