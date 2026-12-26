@@ -365,7 +365,7 @@ export function roomPeople(room: string): number {
 }
 
 /** Phaser.Textures.FilterMode.LINEAR; the rule tests import this file, so Phaser stays type-only. */
-const LINEAR_FILTER = 0;
+export const LINEAR_FILTER = 0;
 
 const builtLooks = new WeakMap<Phaser.Textures.Texture, string>();
 
@@ -433,10 +433,11 @@ export function ensureWrestlerTexture(
       const [x, y] = dollFrameOrigin(f);
       canvasTex.add(f, 0, x * SHEET_SCALE, y * SHEET_SCALE, DOLL_FRAME_W * SHEET_SCALE, DOLL_FRAME_H * SHEET_SCALE);
     }
-    // Painted art is drawn smaller than its source; nearest-neighbour would shred the faces.
-    canvasTex.setFilter(LINEAR_FILTER);
   }
   canvasTex.refresh();
+  // Painted art is drawn smaller than its source; nearest-neighbour would shred the faces. After the
+  // refresh, which puts the filter back to nearest.
+  canvasTex.setFilter(LINEAR_FILTER);
   builtLooks.set(canvasTex, look);
   return textureKey;
 }

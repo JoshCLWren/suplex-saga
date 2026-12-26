@@ -1,6 +1,7 @@
 import { ROOM_FLOORS } from '../data/rooms';
 import Phaser from 'phaser';
 import { DOLL_ASSETS, registerDollImage } from '../systems/paperDoll';
+import { loadImage } from '../systems/loadImage';
 import { MANAGER_CELL } from './Ringside';
 import { WEAPON_ART, WEAPON_CELL } from '../systems/weaponArt';
 
@@ -28,8 +29,7 @@ export class BootScene extends Phaser.Scene {
       this.load.image(`arena_${ring}_front`, `assets/backgrounds/arena_${ring}_front.webp`);
     }
 
-    // Painted wrestler layers, dressed per wrestler at runtime
-    DOLL_ASSETS.forEach(([key, url]) => this.load.image(key, url));
+    this.load.on('progress', (done: number) => this.game.events.emit('assets-progress', done * 0.6));
     this.load.spritesheet('referee', 'assets/sprites/doll/referee.webp', { frameWidth: 384, frameHeight: 384 });
     this.load.spritesheet('weapons', WEAPON_ART[1], { frameWidth: WEAPON_CELL, frameHeight: WEAPON_CELL });
     this.load.spritesheet('manager_moves', 'assets/sprites/doll/manager_moves.webp', { frameWidth: MANAGER_CELL, frameHeight: MANAGER_CELL });
@@ -43,13 +43,6 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
-    DOLL_ASSETS.forEach(([key]) => {
-      registerDollImage(key, this.textures.get(key).getSourceImage() as HTMLImageElement);
-      // These are only source art for building wrestlers. Left as textures they also sit on the graphics
-      // chip, hundreds of MB that a phone browser answers by reloading the page.
-      this.textures.remove(key);
-    });
-
     // Create reusable 8x8 pixel particle texture if not already present
     if (!this.textures.exists('px_spark')) {
       const g = this.make.graphics({ x: 0, y: 0 });
@@ -59,7 +52,29 @@ export class BootScene extends Phaser.Scene {
       g.destroy();
     }
 
-    this.scene.start('DojoScene');
-    this.game.events.emit('assets-ready');
+    void this.loadWrestlerArt().then(
+      () => {
+        this.scene.start('DojoScene');
+        this.game.events.emit('assets-ready');
+      },
+      (error) => {
+        console.error(error);
+        this.game.events.emit('assets-failed');
+      }
+    );
+  }
+
+  /** The layers wrestlers are built from: kept as pictures, a few at a time, and never made textures. */
+  private async loadWrestlerArt(): Promise<void> {
+    const waiting = [...DOLL_ASSETS];
+    let done = 0;
+    const worker = async () => {
+      for (let next = waiting.shift(); next; next = waiting.shift()) {
+        const [key, url] = next;
+        registerDollImage(key, await loadImage(url));
+        this.game.events.emit('assets-progress', 0.6 + (0.4 * ++done) / DOLL_ASSETS.length);
+      }
+    };
+    await Promise.all([worker(), worker(), worker(), worker()]);
   }
 }

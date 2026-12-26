@@ -5,6 +5,7 @@
 import suplex from '../data/moves/suplexPair.json';
 import type { MoveKey, PoseName } from '../data/moves/format';
 import type { WrestlerAppearance } from '../types';
+import { loadImage } from './loadImage';
 import { HEAD_SCALE, paintHead, tintByRegion } from './paperDoll';
 
 /** A frame is the painted cell (768x1024) with room around it, at half size. */
@@ -62,10 +63,10 @@ export function loadPairArt(builds: Iterable<string>): void {
   for (const file of [...new Set(builds)].flatMap(keysFor)) {
     if (asked.has(file)) continue;
     asked.add(file);
-    const image = new Image();
-    image.onload = () => images.set(file, image);
-    image.onerror = () => asked.delete(file);
-    image.src = `assets/sprites/pairs/${file}`;
+    loadImage(`assets/sprites/pairs/${file}`).then(
+      (image) => images.set(file, image),
+      () => asked.delete(file)
+    );
   }
 }
 
