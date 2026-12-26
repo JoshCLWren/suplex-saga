@@ -320,3 +320,7 @@ officers and townspeople. Painted frames, not code.
 - **Non-combat actions** also with shop workers, your stablemates, rival wrestlers and your manager.
 - **Build order:** outside the ring first.
 - The puppet-posing experiment is deleted.
+
+**Moves are Astra's (owner, December 25).** Every move plays the animation in `src/data/moves/edits.json`, for every
+build. Never put a painted or hand-keyed animation over one of them without the owner seeing both side by side and
+choosing it.

@@ -13,7 +13,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 
 SRC, OUT = Path('assets/sprites/parts'), Path('assets/sprites/doll')
@@ -241,6 +241,66 @@ def tap_cells(sheet_name: str, row: int, floor: int) -> list[np.ndarray]:
     return [np.roll(c, drop, 0) for c in steps]
 
 
+# The DDT frames are marked by hand: trunks and boot centres, and the outline of each thigh, on the average sheet.
+# Frames 4 to 7 are read as painted, before they are mirrored.
+DDT_PARTS = [
+    ((340, 450), [(220, 650), (480, 640)], [[(268, 450), (345, 490), (345, 525), (290, 610), (225, 605), (225, 560), (255, 490)],
+                                            [(385, 445), (440, 430), (525, 505), (525, 590), (435, 590), (425, 540), (355, 500)]]),
+    ((397, 420), [(352, 640), (482, 620)], [[(335, 440), (455, 430), (530, 400), (570, 500), (555, 575), (455, 560), (432, 485), (450, 540), (435, 600), (370, 590), (355, 520)]]),
+    ((290, 482), [(585, 462), (480, 612)], [[(340, 420), (465, 372), (540, 395), (520, 470), (470, 485), (420, 535), (375, 500)],
+                                            [(268, 470), (340, 465), (445, 495), (475, 565), (420, 595), (385, 550), (285, 548)]]),
+    ((327, 652), [(602, 602), (622, 672)], [[(365, 575), (500, 565), (550, 600), (548, 712), (420, 718), (340, 705), (355, 640)]]),
+    ((550, 400), [(470, 640), (600, 650)], [[(432, 440), (500, 440), (520, 415), (600, 415), (605, 600), (540, 610), (510, 560), (510, 595), (432, 595)]]),
+    ((492, 400), [(482, 645), (582, 665)], [[(385, 520), (430, 425), (480, 440), (555, 400), (560, 570), (540, 600), (430, 595), (388, 560)]]),
+    ((400, 375), [(630, 492), (520, 622)], [[(365, 420), (425, 395), (470, 405), (580, 440), (580, 505), (500, 505), (455, 470), (510, 560), (470, 590), (415, 545), (368, 470)]]),
+    ((277, 482), [(347, 245), (502, 345)], [[(232, 470), (250, 420), (300, 370), (295, 295), (385, 295), (390, 380), (375, 425), (420, 415), (432, 368), (505, 392), (485, 455), (425, 495), (330, 505), (290, 475)]]),
+]
+DDT_WRISTS = [
+    [(435, 380), (500, 375)], [(397, 207)], [(292, 280)], [(237, 542), (235, 622)],
+    [(335, 530), (393, 548)], [(204, 395), (264, 448)], [(140, 417), (240, 484)], [(392, 652), (482, 632)],
+]
+DDT_LIFT = 90  # the man planted on his head is moved up, or his head would hang out of the cell
+
+
+def ddt_regions(c: np.ndarray, solid: np.ndarray, k: int, build: str) -> tuple[np.ndarray, tuple[int, int]]:
+    """Label one DDT frame from the hand-read parts. The giant is the same pose a tenth bigger."""
+    grow = 1.1 if build == 'giant' else 1.0
+
+    def at(x: float, y: float) -> tuple[int, int]:
+        x, y = 384 + (x - 384) * grow, 720 + (y - 720) * grow
+        if k >= 4:
+            x = N - 1 - x
+        return round(x), round(y - (DDT_LIFT if k == 7 else 0))
+
+    trunks, boots, legs = DDT_PARTS[k]
+    outline = Image.new('L', (N, N), 0)
+    for leg in legs:
+        ImageDraw.Draw(outline).polygon([at(*p) for p in leg], fill=255)
+    region = np.where(solid, SKIN, 0)
+    marked = np.array(outline) > 0
+    if k < 4:  # no arm comes near his thighs, so the outline can be generous
+        marked = nd.binary_dilation(marked, iterations=10)
+    region[solid & marked] = LEG
+    red = nd.binary_opening(warm_red(c) & solid, iterations=2)
+    lab, n = nd.label(red)
+    seeds = [(at(*trunks), TRUNKS)] + [(at(*b), BOOTS) for b in boots]
+    for part in range(1, n + 1):
+        here = lab == part
+        cy, cx = nd.center_of_mass(here)
+        dist, code = min((float(np.hypot(cx - x, cy - y)), code) for (x, y), code in seeds)
+        if dist < 85 * grow and here.sum() > 900:
+            region[here] = code
+        elif here.sum() >= 120 and min(np.hypot(cx - x, cy - y) for x, y in (at(*w) for w in DDT_WRISTS[k])) < 45 * grow:
+            region[here] = TAPE  # only where a wrist is; other red marks are shading and outline
+    for code in (TRUNKS, BOOTS):  # scraps of shading belong to the large red part they touch
+        zone = nd.binary_dilation(region == code, iterations=7)
+        region[zone & warm_red(c) & np.isin(region, (SKIN, LEG))] = code
+    # the wedge of thigh between the trunks and the marked leg
+    wedge = nd.binary_dilation(region == LEG, iterations=30) & nd.binary_dilation(region == TRUNKS, iterations=30)
+    region[wedge & (region == SKIN)] = LEG
+    return region, at(*trunks)
+
+
 def fix_cycle(region: np.ndarray, c: np.ndarray) -> np.ndarray:
     """What the colour rules misread on walking and running men."""
     # a wrist band is solid: thin red is the outline of an arm, not tape
@@ -281,6 +341,7 @@ def body(build: str) -> None:
     # the DDT: the man doing it, then the man taking it, who is painted facing left
     painted = load(f'ddt_{build}')
     ddt = [cell(painted, k) if k < 4 else cell(painted, k)[:, ::-1] for k in range(8)]
+    ddt[7] = np.roll(ddt[7], -DDT_LIFT, axis=0)
     cycles += ddt
     first_step = CELLS + (16 + SUPLEX_CELLS if suplex else 0)
     cells = first_step + len(cycles)
@@ -316,7 +377,8 @@ def body(build: str) -> None:
             extra = i - (first_step + len(cycles) - len(taps) - len(ddt))  # past the gaits and breaths
             lying = extra >= 0 and extra != len(taps)  # the DDT starts with him on his feet
             kind = 5 if lying else 0 if i >= first_step else i if i < STAND else 0 if upright else 5
-            region, hip = body_regions(c, solid, kind, build)
+            step = extra - len(taps)
+            region, hip = ddt_regions(c, solid, step, build) if step >= 0 else body_regions(c, solid, kind, build)
             region = reach_edges(claim_rims(c, solid, region), solid)
             if (i >= first_step and extra < 0) or s >= 0:
                 region = fix_cycle(region, c)

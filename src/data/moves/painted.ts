@@ -19,8 +19,8 @@ export const PAINTED_KEYS: Record<string, MoveKey[]> = {
     { t: 260, a: man('ddt_a1', -0.2), d: man('ddt_d1', 0.22), e: 'steady', front: 'a' },
     { t: 620, a: man('ddt_a2', -0.16), d: man('ddt_d2', 0.0), e: 'slowdown', front: 'a' },
     { t: 820, a: man('ddt_a3', -0.2), d: man('ddt_d3', -0.12), e: 'speedup', fx: 'whoosh', front: 'a' },
-    { t: 960, a: man('ddt_a4', -0.1), d: man('ddt_d4', -0.24), e: 'snap', fx: 'slam', front: 'd' },
-    { t: 1700, a: man('ddt_a4', -0.1), d: man('ddt_d4', -0.24), e: 'steady', front: 'd' },
+    { t: 960, a: man('ddt_a4', -0.1), d: man('ddt_d4', -0.24, -0.04), e: 'snap', fx: 'slam', front: 'd' },
+    { t: 1700, a: man('ddt_a4', -0.1), d: man('ddt_d4', -0.24, -0.04), e: 'steady', front: 'd' },
   ],
   // placed where the guides drew them, so his hands stay on the other man (docs/guides)
   snap_suplex: [
