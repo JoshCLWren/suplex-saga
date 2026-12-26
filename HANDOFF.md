@@ -1,17 +1,31 @@
 # Handoff
 
-Last updated December 25, 2026, at version 0.63.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
-"Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
+Last updated December 26, 2026, at version 0.65.1. Work is tracked as one issue per item;
+[#8](https://github.com/JoshCLWren/suplex-saga/issues/8) is the index. Item numbers like "checklist 90" below refer to the
+old checklist, kept in a comment on #8.
 
+
+## 0.66.0 (December 26)
+
+Duet's first six merged as one batch (#107, #108, #110, #111, #113, #114). Release branches are named `release/` or
+`batch/`, or the pull request check rejects their `dist/`.
+
+## 0.65.0 (December 26)
+
+Submission holds stay locked across turns (#120): `src/systems/holds.ts`. Played in headless Chrome: escape menu,
+reverse, wrench, let go, tap out. Not watched: switching holds, a partner breaking one up, holds in tag matches, a
+phone. The checklist is now one issue per item.
 
 ## Duet agents (December 26)
+
+Career #97 (PR #110): the promise clock keeps running in jail. The warden lists every inmate. Bail alone or a successful riot leaves a revenge rival available to fight. Tested both routes through fulfillment. Checked the desk and bail dialog in isolation at three sizes. The full walk to the desk and riot fight still need a playthrough.
 
 Three agents to start (quality, career, moves), from issues with `lane:` labels: [docs/duet.md](./docs/duet.md). Claude Code merges
 and releases.
 
 ## December 25 morning
 
-The owner's rulings are in section 13 of `game-design.md`; open items are the checklist in issue #8.
+The owner's rulings are in section 13 of `game-design.md`; open items are the open issues.
 Release each finished piece without asking. Never click or type on the owner's desktop while they are at it:
 put art orders on the clipboard (`docs/guides/*_order.txt`). Collected: ringside floor paintings (in the game since 0.51.0: src/systems/ringside.ts). Waiting on: breathing loops (docs/guides/idle_order.txt). Was: ringside floor paintings
 (`docs/guides/ringside_order.txt`, sent to Gemini December 25).
@@ -158,7 +172,7 @@ walking through its door and come out in front of that building. The owner's scr
 4. **The biggest complaint left: 20 and 21.** Moves must visibly connect, and men must not overlap badly. Film real
    matches with `tools/playtest/acts.mjs`, look at the frame of impact, and fix the keyframes in
    `src/data/moves/library.ts`.
-5. Then everything else open in issue #8. It is the complete list; nothing is tracked only here.
+5. Then the other open issues. Nothing is tracked only here.
 
 ## Known problems
 
@@ -218,7 +232,8 @@ load on demand, and rooms, arenas and manager sheets (about 300 MB of textures) 
 
 ## Painted two-man moves (0.63.0)
 
-All 45 painted moves play in place of the old keyframe animations; a blocked or dodged one stops at the grab.
+40 painted moves play in place of the old keyframe animations (0.64.0: where a head would miss its body a
+neighbouring picture is held; five moves wait on #118 and play their old animation); a blocked or dodged one stops at the grab.
 `scripts/build-pairs.py` builds them all (about 10 minutes) into one `.bin` per move and build, reading sheets it
 does not find in `assets/sprites/parts/` from the local branch `art/two-man-suplex-test` (pushed December 26).
 Head angles are measured by matching; the suplex and body slam keep hand-read ones. Strikes, kicks, weapon swings

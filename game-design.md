@@ -330,3 +330,10 @@ choosing it.
 - **Painted two-man moves replace the keyframe animations** ("All the moves now. New paintings only."). This
   supersedes the December 25 ruling that moves are Astra's.
 - **Be ambitious.** The game is not done; plan beyond the work already listed. Agents work as in `docs/duet.md`.
+
+**Holds stay locked (owner, December 26).** A submission does not end the moment it is applied. It stays on. On his
+turn the man in it can reverse it, break free, reach the ropes or tap; wrung dry, he passes out. On the holder's
+turn he can keep wrenching it, switch to another hold, or let go.
+
+**A jailed rival (owner, December 26).** A promise to beat a jailed man still counts down. The player bails him out or
+breaks him out so he can be beaten up (#97).

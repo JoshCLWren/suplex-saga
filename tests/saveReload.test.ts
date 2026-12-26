@@ -1,0 +1,205 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+/** What the browser keeps between visits. Survives the module reset that stands in for a reload. */
+const store = new Map<string, string>();
+const localStorage = {
+  getItem: (k: string) => store.get(k) ?? null,
+  setItem: (k: string, v: string) => store.set(k, v),
+  removeItem: (k: string) => store.delete(k),
+  clear: () => store.clear(),
+};
+Object.assign(globalThis, { localStorage, window: { localStorage } });
+
+const SAVE_KEY = 'suplex_saga_save_v2';
+
+/** A new page: every module, and the wrestler templates the game edits in place, starts over. */
+async function loadGame() {
+  vi.resetModules();
+  const { gameState } = await import('../src/systems/gameState');
+  const roster = await import('../src/data/roster');
+  const championships = await import('../src/systems/championships');
+  return { gameState, roster, championships };
+}
+
+const asSaved = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
+
+async function midCareer() {
+  const { gameState, roster, championships } = await loadGame();
+
+  // The new-game screen writes the player's wrestler over a template before starting.
+  const hero = roster.shuffleWrestlerTemplate('rocco', 'Powerhouse');
+  hero.name = 'Test Hero';
+  hero.appearance = { ...hero.appearance, primaryColor: '#123456' };
+  hero.accentColor = '#123456';
+  roster.WRESTLER_TEMPLATES.rocco = hero;
+  await gameState.startDraftedGame('rocco', 'SAVE TESTERS');
+
+  const data = gameState.data;
+  const [rival] = data.rivalStables;
+  const mate = data.dojoScoutIds[0];
+  data.rosterIds.push(mate);
+  data.dojoScoutIds = data.dojoScoutIds.slice(1);
+  data.wrestlers[mate].stableId = 'player';
+
+  data.cash = 777;
+  data.wins = 9;
+  data.losses = 3;
+  data.popularity = 48;
+  data.totalWorldMatches = 14;
+  data.currentRoom = 'arena';
+  data.playerPos = { x: 210, y: 333 };
+  data.completedMatches = ['match_one', 'match_two'];
+
+  gameState.addPromiseToWrestler(mate, {
+    type: 'revenge',
+    targetStableId: rival.id,
+    targetStableName: rival.name,
+    targetWrestlerId: rival.memberIds[0],
+    targetWrestlerName: roster.WRESTLER_TEMPLATES[rival.memberIds[0]].name,
+    reason: 'He cost me a match.',
+    criteriaText: 'Beat him.',
+    matchesLeft: 2,
+    failureConsequence: 'He turns on you.',
+  });
+
+  data.pendingDoubleCrossId = mate;
+  data.pendingBetrayalReason = 'broken promise';
+  data.wrestlers[mate].loyalty = 12;
+
+  championships.awardChampionship(data, 'singles', ['rocco'], data.stableName, 'Arena', 'Beat the champion');
+
+  data.wrestlers.rocco.neckInjury = true;
+  data.wrestlers[mate].injuries = ['sore_shoulder'];
+
+  gameState.saveCustomAppearance(mate, { ...roster.WRESTLER_TEMPLATES[mate].appearance, primaryColor: '#abcdef' });
+  await gameState.saveNow();
+
+  return { before: asSaved(data), mate, hero: asSaved(hero) };
+}
+
+describe('a mid-career save survives a reload', () => {
+  beforeEach(() => store.clear());
+
+  it('brings back everything that was saved', async () => {
+    const { before } = await midCareer();
+    const { gameState } = await loadGame();
+
+    expect(await gameState.hydrate()).toBe(true);
+    expect(asSaved(gameState.data)).toEqual(before);
+  });
+
+  it('brings back the wrestler, the promise, the betrayal, the title and the injury', async () => {
+    const { mate, hero } = await midCareer();
+    const { gameState, roster, championships } = await loadGame();
+    await gameState.hydrate();
+    const data = gameState.data;
+
+    expect(roster.WRESTLER_TEMPLATES.rocco.name).toBe('Test Hero');
+    expect(roster.WRESTLER_TEMPLATES.rocco.appearance).toEqual(hero.appearance);
+    expect(roster.WRESTLER_TEMPLATES[mate].appearance.primaryColor).toBe('#abcdef');
+    expect(data.wrestlers[mate].promises.map((p) => p.type)).toContain('revenge');
+    expect(data.pendingDoubleCrossId).toBe(mate);
+    expect(data.pendingBetrayalReason).toBe('broken promise');
+    expect(championships.isWrestlerBeltHolder(data, 'rocco')).toBe(true);
+    expect(data.championships.singles.holderIds).toEqual(['rocco']);
+    expect(data.titles.singles).toBe(true);
+    expect(data.wrestlers.rocco.neckInjury).toBe(true);
+    expect(data.wrestlers[mate].injuries).toEqual(['sore_shoulder']);
+  });
+
+  it('survives a second reload unchanged', async () => {
+    await midCareer();
+    const first = await loadGame();
+    await first.gameState.hydrate();
+    await first.gameState.saveNow();
+    const saved = store.get(SAVE_KEY);
+
+    const second = await loadGame();
+    await second.gameState.hydrate();
+    await second.gameState.saveNow();
+    expect(store.get(SAVE_KEY)).toBe(saved);
+  });
+});
+
+describe('an old save without the newer fields', () => {
+  /**
+   * The shape of the first save format: no created hero, belts, relationships or guard, and wrestlers that
+   * kept no record, popularity, alignment, injuries or promises of their own.
+   */
+  const oldWrestler = (id: string, level: number) => ({
+    id, level, xp: 12, hp: 90, maxHp: 120, sta: 60, maxSta: 80, strike: 20, grapple: 22, def: 14, spd: 13,
+    bonusStrike: 1, bonusGrapple: 0, bonusSta: 0, bonusHp: 5, neckInjury: id === 'kaito', loyalty: 70,
+  });
+  const oldSave = {
+    schemaVersion: 3,
+    stableName: 'OLD GUARD',
+    rosterIds: ['troy', 'kaito'],
+    wrestlers: { troy: oldWrestler('troy', 4), kaito: oldWrestler('kaito', 2) },
+    cash: 250,
+    wins: 4,
+    losses: 1,
+    popularity: 37,
+    faceMeter: 25,
+    heelMeter: 8,
+    ruleBreakerXp: 30,
+    ruleBreakerLevel: 1,
+    titles: { singles: true, tag: false, trios: false },
+    inJail: true,
+    jailSentence: { wrestlerId: 'troy', remainingSeconds: 90, totalSeconds: 180, offenseNumber: 1 },
+  };
+
+  beforeEach(() => store.clear());
+
+  async function loadOldSave() {
+    store.set(SAVE_KEY, JSON.stringify(oldSave));
+    const game = await loadGame();
+    expect(await game.gameState.hydrate()).toBe(true);
+    return game;
+  }
+
+  it('keeps its own progress and gets working defaults for the rest', async () => {
+    const { gameState, championships } = await loadOldSave();
+    const data = gameState.data;
+
+    expect(data).toMatchObject({ stableName: 'OLD GUARD', cash: 250, wins: 4, losses: 1, popularity: 37 });
+    expect(data.draftCompleted).toBe(true);
+    expect(data.hero).toBeNull();
+    expect(data.guard).toEqual({ signed: false, insulted: false });
+    expect(data.relationships).toEqual({});
+    expect(data.wrestlers.troy).toMatchObject({ level: 4, xp: 12, maxHp: 120, stableId: 'player', injuries: [], promises: [] });
+    expect(data.wrestlers.kaito).toMatchObject({ level: 2, neckInjury: true, stableId: 'player' });
+    expect(championships.isWrestlerBeltHolder(data, 'troy')).toBe(true);
+    expect(data.championships.singles.holderIds).toEqual(['troy']);
+  });
+
+  it('gives your wrestler the record, standing and jail time the save kept for you', async () => {
+    const { gameState } = await loadOldSave();
+
+    expect(gameState.data.wrestlers.troy).toMatchObject({
+      wins: 4,
+      losses: 1,
+      popularity: 37,
+      faceMeter: 25,
+      heelMeter: 8,
+      ruleBreakerXp: 30,
+      ruleBreakerLevel: 1,
+      criminalRecord: { inJail: true, sentence: oldSave.jailSentence },
+      currentLocation: 'jail',
+    });
+    // Your stablemate does not inherit any of it.
+    expect(gameState.data.wrestlers.kaito).toMatchObject({ wins: 0, losses: 0, popularity: 10, faceMeter: 0 });
+    expect(gameState.isWrestlerJailed('kaito')).toBe(false);
+  });
+
+  it('never jails or scouts your own men, whoever the fresh lists pick', async () => {
+    const { gameState } = await loadOldSave();
+    // The lists an old save lacks are drawn at random, so one load would prove little.
+    for (let i = 0; i < 300; i++) {
+      await gameState.hydrate();
+      for (const id of oldSave.rosterIds) {
+        expect(gameState.data.jailedWrestlerIds).not.toContain(id);
+        expect(gameState.data.dojoScoutIds).not.toContain(id);
+      }
+    }
+  });
+});
