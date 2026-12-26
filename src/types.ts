@@ -391,7 +391,7 @@ export interface WeaponDef {
   cost: number;
   brutality: number; // 1..10 (damage & injury power)
   shockValue: number; // 1..10 (crowd hype & pop)
-  maxDurability: number; // 1 for ground pickups, 3..6 for shop weapons
+  maxDurability: number; // GROUND_WEAPON_USES for ground pickups, 3..6 for shop weapons
   color: number;
   accentHex: string;
   description: string;

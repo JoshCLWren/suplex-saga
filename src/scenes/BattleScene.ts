@@ -1,6 +1,6 @@
 import { breakFreeChance, escapeChoice, HOLD_COST, reverseChance, wrenchDamage, type Escape } from '../systems/holds';
 import { addShadow, solesY } from './shadow';
-import { breathe } from '../systems/breathing';
+import { breathe, condition } from '../systems/breathing';
 import { weaponLook, weaponScale } from '../systems/weaponArt';
 import Phaser from 'phaser';
 import { makeBalloon } from '../ui/balloon';
@@ -64,7 +64,7 @@ import {
 } from '../systems/gameState';
 import { otherMenFight, ropesTry, ROYAL, whoJoinsIn } from '../systems/battleRoyal';
 import { MANAGER_PLAY, managerPlay } from '../systems/managerPlay';
-import { FOOD, FOOD_HIT_CHANCE, FOOD_SPLAT, FOOD_STAMINA, pickFood } from '../systems/food';
+import { FOOD, FOOD_HIT_CHANCE, FOOD_SPLAT, FOOD_STAMINA, pickFood, slipChance } from '../systems/food';
 import { applyPinSave, getUnlockedTeamMoves } from '../systems/relationships';
 import { pickCompetingAmbushCandidate, type AmbushCandidate } from '../systems/worldSimulation';
 import { MoveStage, REF, ROPE_GIVE_MS } from './MoveStage';
@@ -79,6 +79,8 @@ const THROW_STAMINA = 12;
 const THROW_HEAVES = 3;
 const DOUBLE_TEAM_STAMINA = 26;
 const AREA_STAMINA = 22;
+/** Catch your breath is offered once it would give back at least this much stamina. */
+const REST_MIN_GAIN = 10;
 const TEAM_MOMENTUM = 25;
 const CAGE = {
   cage_slam: { move: 'Exploder Suplex', name: 'Steel Cage Slam', stamina: 24, momentum: 10, power: 1.7, recoil: 0.04, foe: 'up' },
@@ -158,7 +160,6 @@ export interface BattleUISnapshot {
   gauntletEliminations: number;
   gauntletTotal: number;
   areaMechanicStatus?: string;
-  groceryPropsLeft?: number;
   bankTurnsLeft?: number;
   unlockedTeamMove?: {
     partnerUid: string;
@@ -300,7 +301,6 @@ export class BattleScene extends Phaser.Scene {
   private ringCount = 0;
   private finishCall?: { title: string; why: string };
   private gauntletEliminations = 0;
-  private groceryPropsLeft = 3;
   private splats: Phaser.GameObjects.Sprite[] = [];
   private bankTurnsLeft = 6;
   private bankAlarmTriggered = false;
@@ -348,8 +348,8 @@ export class BattleScene extends Phaser.Scene {
     this.activeUnitUid = null;
     this.phase = 'intro';
     this.exchange = 1;
-    this.groceryPropsLeft = 3;
     this.splats = [];
+    this.mistAt.clear();
     this.bankTurnsLeft = 6;
     this.bankAlarmTriggered = false;
     this.turnsThisExchange = 0;
@@ -619,11 +619,13 @@ export class BattleScene extends Phaser.Scene {
     const area = this.match.areaMatchType;
     if (!area) return;
     const names =
-      area === 'supermarket_brawl' ? ['Folding Chair', 'Wooden Plank', 'Trash Can Lid'].slice(0, this.groceryPropsLeft)
+      // a supermarket has food, not furniture (owner, December 26)
+      area === 'supermarket_brawl' ? []
       : area === 'vault_heist' ? ['Sledgehammer']
       : area === 'cellblock_brawl' ? ['Lead Pipe']
       : ['Trash Can'];
-    const spots = [[0.24, 0.72], [0.82, 0.8], [0.52, 0.9]] as const;
+    // against the back wall and out to the sides, clear of where either man starts (one stood on a trash can)
+    const spots = [[0.1, 0.22], [0.9, 0.3], [0.5, 0.12]] as const;
     this.floorProps = names.map((name, i) => ({
       name,
       rx: spots[i][0],
@@ -690,7 +692,7 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
     // Frame 6 = exhausted (panting/sweating) when low stamina; Frame 0 = normal determined idle
-    u.sprite.setFrame(u.onApron ? POSE.STAND : u.sta / Math.max(1, u.maxSta) <= 0.28 ? 6 : 0);
+    u.sprite.setAngle(0).setFrame(u.onApron ? POSE.STAND : u.sta / Math.max(1, u.maxSta) <= 0.28 ? 6 : 0);
   }
 
   /** Brawls are fought in front of the painting of the place, its floor where the mat would start. */
@@ -1537,7 +1539,11 @@ export class BattleScene extends Phaser.Scene {
     this.stage.unlock();
     hold.by.stance = 'up';
     if (!hold.on.ko) this.leave(hold.on, hold.move);
-    for (const u of [hold.by, hold.on]) if (!u.ko) this.goHome(u, 220);
+    // the stage left both in the hold's last picture; nobody else puts them back (a man stayed arched after a break)
+    for (const u of [hold.by, hold.on]) if (!u.ko) {
+      this.setIdleExpression(u);
+      this.goHome(u, 220);
+    }
     if (say) this.logText = say;
   }
 
@@ -1548,12 +1554,17 @@ export class BattleScene extends Phaser.Scene {
   /** He cannot take any more, or says so. */
   private submit(how: 'taps out' | 'passes out'): void {
     const { by, on, name } = this.hold!;
-    this.releaseHold();
-    this.recordFall(by.team, on, `${by.name} made ${on.name} ${how === 'taps out' ? 'tap out' : 'pass out'} to the ${name}`, 'tap', by);
+    // he taps while still caught in it; the hold lets go after (owner, December 26: tapping after the dismount looked wrong)
+    this.stage.strain();
     this.logText = `${on.name.toUpperCase()} ${how.toUpperCase()} TO THE ${name.toUpperCase()}!!`;
     this.showFloatingText(this.bodyX(on), on.homeY - on.visibleHeight * 0.7, how.toUpperCase() + '!', '#ffd447');
     this.emitSnapshot();
-    this.time.delayedCall(900, () => this.finishTurn(by));
+    this.time.delayedCall(1300, () => {
+      this.releaseHold();
+      this.recordFall(by.team, on, `${by.name} made ${on.name} ${how === 'taps out' ? 'tap out' : 'pass out'} to the ${name}`, 'tap', by);
+      this.emitSnapshot();
+      this.time.delayedCall(500, () => this.finishTurn(by));
+    });
   }
 
   /** The holder's turn: he wrenches it. */
@@ -1826,7 +1837,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.outside.has(u.uid) !== this.outside.has(target.uid)) {
       if (this.outside.has(u.uid)) add('get_in', 'GET BACK IN THE RING', price(GET_IN_STAMINA), this.needs(u, 0), 'hot');
       else add('go_out', 'Go out after him', price(GET_IN_STAMINA), onTop, 'hot');
-      add('rest', 'Catch your breath', `+${REST_STAMINA} stamina, take half damage`);
+      add('rest', 'Catch your breath', `+${REST_STAMINA} stamina, take half damage`, this.restIsPointless(u));
       add('taunt', 'Play to the crowd', `+${TAUNT_MOMENTUM} momentum, next hit harder`, u.injury === 'bruised_ribs' ? 'You are hurt' : null);
       return list;
     }
@@ -1861,7 +1872,7 @@ export class BattleScene extends Phaser.Scene {
       if (this.match.areaMatchType === 'supermarket_brawl') {
         add('food', 'Throw food off the shelf', price(FOOD_STAMINA), upTop ?? this.needs(u, FOOD_STAMINA), 'hot');
       }
-      if (this.match.areaMatchType) add('area', 'Use the surroundings', price(AREA_STAMINA), upTop ?? this.needs(u, AREA_STAMINA), 'hot');
+      if (this.match.areaMatchType && this.match.areaMatchType !== 'supermarket_brawl') add('area', 'Use the surroundings', price(AREA_STAMINA), upTop ?? this.needs(u, AREA_STAMINA), 'hot');
       const legal = this.isWeaponLegalInMatch();
       for (const w of gameState.data.weapons) {
         const def = WEAPON_CATALOG[w.weaponId];
@@ -1885,7 +1896,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.match.isSteelCage) {
       add('cage', u.climbing ? 'GO OVER THE TOP' : 'Climb the cage', price(CLIMB_STAMINA), onTop ?? this.needs(u, CLIMB_STAMINA), 'hot');
     }
-    add('rest', 'Catch your breath', `+${REST_STAMINA} stamina, take half damage`);
+    add('rest', 'Catch your breath', `+${REST_STAMINA} stamina, take half damage`, this.restIsPointless(u));
     add('taunt', 'Play to the crowd', `+${TAUNT_MOMENTUM} momentum, next hit harder`, u.injury === 'bruised_ribs' ? 'You are hurt' : null);
     if (this.knuckles.has(u.team)) {
       add('knux', 'Brass knuckles', this.blind === u.team ? 'The ref is not looking!' : isNoDqMatch(this.match) ? 'No rules here' : 'Illegal: the ref may see', this.whyNotKnux(u, target), 'dirty');
@@ -2177,7 +2188,9 @@ export class BattleScene extends Phaser.Scene {
     const recent = this.recentMoves.get(attacker.uid) ?? [];
     const repeats = recent.filter((id) => id === move.id).length;
     this.recentMoves.set(attacker.uid, [...recent, move.id].slice(-3));
-    const lands = Math.random() < landChance(move, attacker, this.victimOf(target), repeats);
+    // a supermarket floor covered in food takes a man's feet out from under him
+    const slips = this.match.areaMatchType === 'supermarket_brawl' && attacker.stance === 'up' && Math.random() < slipChance(this.foodOnFloor());
+    const lands = !slips && Math.random() < landChance(move, attacker, this.victimOf(target), repeats);
     if (!opts.free) {
       attacker.sta = Math.max(0, attacker.sta - move.rules.stamina);
       attacker.momentum = Math.max(0, attacker.momentum - move.rules.momentum);
@@ -2189,6 +2202,10 @@ export class BattleScene extends Phaser.Scene {
 
     if (!lands) {
       await this.missMove(attacker, target, move, name, repeats > 0, opts.weapon);
+      if (slips) {
+        this.logText = `${attacker.name} SLIPS on the food and blows the ${name}!`;
+        this.emitSnapshot();
+      }
       if (wasTop && attacker.stance === 'top') attacker.stance = 'up';
       return false;
     }
@@ -2225,7 +2242,9 @@ export class BattleScene extends Phaser.Scene {
         const hit = impactOf(kind, power);
         sound.playSfx(kind === 'slam' ? 'sfx_slam' : 'sfx_hit');
         this.cameras.main.shake(hit.shakeMs, hit.shake);
-        this.spawnImpactBurst(x, y, 0xffd447, hit.sparks);
+        const spooky = attacker.styles.includes('Supernatural');
+        this.spawnImpactBurst(x, y, spooky ? 0xa78bfa : 0xffd447, hit.sparks);
+        if (spooky) this.haunt(attacker, x, y);
         if (target.sprite) this.flashDamage(target.sprite);
         pay(x, y);
       },
@@ -2360,12 +2379,15 @@ export class BattleScene extends Phaser.Scene {
     for (const u of [...this.players, ...this.rivals]) {
       if (u.ko || u.activeSlot < 0) continue;
       const out = u.down;
-      const quits = !out && u.team !== attacker.team && u.hp < (this.hpAtTurnStart.get(u.uid) ?? u.hp) && Math.random() < giveUpChance(this.conditionOf(u));
+      // only rivals give up on their own; the player decides for his man (Run away) (owner, December 26)
+      const quits = !out && u.team === 'rival' && u.team !== attacker.team && u.hp < (this.hpAtTurnStart.get(u.uid) ?? u.hp) && Math.random() < giveUpChance(this.conditionOf(u));
       if (!out && !quits) continue;
       const other: Side = u.team === 'player' ? 'rival' : 'player';
       this.recordFall(other, u, out ? `${attacker.name} knocked out ${u.name}` : `${u.name} gave up to ${attacker.name}`, out ? 'ko' : 'quit', attacker);
-      this.logText = out ? `${u.name.toUpperCase()} IS OUT COLD!!` : `${u.name.toUpperCase()} GIVES UP!!`;
+      // a man who quits says so himself (owner, December 26); the line only describes it
+      this.logText = out ? `${u.name.toUpperCase()} IS OUT COLD!!` : `${u.name} waves it off.`;
       u.sprite?.setAngle(0).setFrame(out ? POSE.FLAT : POSE.EXHAUSTED);
+      if (!out) void this.say(u, banter('quit'), 1600);
       this.emitSnapshot();
     }
   }
@@ -2408,6 +2430,11 @@ export class BattleScene extends Phaser.Scene {
     if (!u.sprite) return settle();
     u.sprite.setFrame(POSE.OVERHEAD);
     this.tweens.add({ targets: u.sprite, x: rest.x, y: rest.y, duration: 520, ease: 'Sine.easeInOut', onComplete: settle });
+  }
+
+  /** Resting with his tank nearly full gained nothing (owner saw +0), so it is offered only when it helps. */
+  private restIsPointless(u: CombatUnit): string | null {
+    return u.maxSta - u.sta < REST_MIN_GAIN ? 'You are not tired' : null;
   }
 
   private rest(u: CombatUnit): void {
@@ -2557,24 +2584,7 @@ export class BattleScene extends Phaser.Scene {
     let weapon: string | undefined = 'Trash Can';
     let power = 1.6;
     const area = this.match.areaMatchType;
-    if (area === 'supermarket_brawl') {
-      const props = [
-        ['Checkout Chair Shot', 'Folding Chair', 'folding_chair'],
-        ['Shelf Plank Smash', 'Wooden Plank', 'wooden_plank'],
-        ['Trash Lid Clang', 'Trash Can Lid', 'trash_lid'],
-      ] as const;
-      if (this.groceryPropsLeft > 0) {
-        const [label, held, id] = props[this.groceryPropsLeft - 1];
-        name = label;
-        weapon = held;
-        this.groceryPropsLeft -= 1;
-        power = 1.8;
-        gameState.pickupGroundWeapon(id);
-      } else {
-        name = 'Aisle Floor Suplex';
-        weapon = undefined;
-      }
-    } else if (area === 'vault_heist') {
+    if (area === 'vault_heist') {
       name = 'Vault Hammer Smash';
       weapon = 'Sledgehammer';
       power = this.bankTurnsLeft > 0 ? 1.8 : 1.6;
@@ -2670,6 +2680,10 @@ export class BattleScene extends Phaser.Scene {
     this.applyUnitFacing(attacker);
     a.setFrame(POSE.IDLE);
     this.finishTurn(attacker);
+  }
+
+  private foodOnFloor(): number {
+    return this.splats.length + this.floorProps.filter((p) => p.name.startsWith('food_')).length;
   }
 
   // --- Pins: the referee gets down and counts ---
@@ -3641,6 +3655,8 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private addCrowdHype(delta: number): void {
+    // no crowd at a brawl: nobody to cheer, no hype bonus
+    if (isBrawl(this.match)) return;
     this.crowdHype = Phaser.Math.Clamp(this.crowdHype + delta, 0, 100);
   }
 
@@ -3687,6 +3703,39 @@ export class BattleScene extends Phaser.Scene {
     });
   }
 
+  /** A Supernatural man's hit: a skull rises off it, and now and then he says something to chill the blood. */
+  private haunt(u: CombatUnit, x: number, y: number): void {
+    const skull = this.add
+      .text(x, y, '\u2620', { fontSize: `${Math.round(u.visibleHeight * 0.32)}px`, color: '#e9e4ff' })
+      .setOrigin(0.5)
+      .setDepth(950)
+      .setAlpha(0.95);
+    this.tweens.add({ targets: skull, y: y - u.visibleHeight * 0.6, alpha: 0, scale: 1.6, duration: 1100, ease: 'Quad.easeOut', onComplete: () => skull.destroy() });
+    if (Math.random() < 0.35) void this.say(u, banter('spooky'), 1300);
+  }
+
+  /** Supernatural men trail a low purple mist, thicker while they move. */
+  private mistAt = new Map<string, { x: number; due: number }>();
+  private mist(now: number): void {
+    for (const u of [...this.players, ...this.rivals]) {
+      const s = u.sprite;
+      if (!s || u.ko || !s.visible || !u.styles.includes('Supernatural')) continue;
+      const last = this.mistAt.get(u.uid) ?? { x: s.x, due: 0 };
+      const moving = Math.abs(s.x - last.x) > 0.5;
+      if (now < last.due) {
+        last.x = s.x;
+        this.mistAt.set(u.uid, last);
+        continue;
+      }
+      this.mistAt.set(u.uid, { x: s.x, due: now + (moving ? 70 : 420) });
+      const w = u.visibleHeight * (0.18 + Math.random() * 0.12);
+      const puff = this.add
+        .ellipse(s.x + (Math.random() - 0.5) * u.visibleHeight * 0.3, s.y - 2, w, w * 0.45, 0x8b5cf6, moving ? 0.32 : 0.18)
+        .setDepth(s.depth - 0.5);
+      this.tweens.add({ targets: puff, y: puff.y - u.visibleHeight * 0.12, scaleX: 1.8, scaleY: 1.5, alpha: 0, duration: 900 + Math.random() * 500, onComplete: () => puff.destroy() });
+    }
+  }
+
   private showFloatingText(x: number, y: number, text: string, color: string): void {
     const txt = this.add
       .text(x, y, text, {
@@ -3719,8 +3768,6 @@ export class BattleScene extends Phaser.Scene {
     if (this.outside.size > 0) {
       const limit = countLimit(this.match);
       areaMechanicStatus = limit === null ? 'RINGSIDE' : `COUNT ${this.ringCount}/${limit}`;
-    } else if (this.match.areaMatchType === 'supermarket_brawl') {
-      areaMechanicStatus = `PROPS ${this.groceryPropsLeft}/3`;
     } else if (this.match.areaMatchType === 'vault_heist') {
       areaMechanicStatus =
         this.bankTurnsLeft > 0
@@ -3741,7 +3788,6 @@ export class BattleScene extends Phaser.Scene {
       gauntletEliminations: this.rivals.filter((r) => r.ko).length,
       gauntletTotal: this.match.isGauntlet ? this.rivals.length : 0,
       areaMechanicStatus,
-      groceryPropsLeft: this.match.areaMatchType === 'supermarket_brawl' ? this.groceryPropsLeft : undefined,
       bankTurnsLeft: this.match.areaMatchType === 'vault_heist' ? this.bankTurnsLeft : undefined,
       unlockedTeamMove,
       result,
@@ -3796,10 +3842,11 @@ export class BattleScene extends Phaser.Scene {
     this.stage.update(delta);
     if (this.phase !== 'animating') {
       [...this.players, ...this.rivals].forEach((u, i) => {
-        if (u.sprite && !u.ko && u.stance === 'up' && !u.climbing && !this.tweens.isTweening(u.sprite)) breathe(u.sprite, _time, i * 1.3);
+        if (u.sprite && !u.ko && u.stance === 'up' && !u.climbing && !this.tweens.isTweening(u.sprite)) breathe(u.sprite, _time, i * 1.3, condition(u));
       });
     }
     this.stage.carryWeapons([...this.players, ...this.rivals]);
+    this.mist(_time);
     this.trackShadows();
     this.clearTheRopes();
     this.trackTurnArrow();

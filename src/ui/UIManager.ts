@@ -3,7 +3,7 @@ import { managerFaceHtml } from './managerFace';
 import { civilianName } from '../data/roster';
 import { dressedAsFan } from '../systems/paperDoll';
 import { fightsAllowed } from '../systems/brawl';
-import { describeWinCondition, getFinishRuleLabel } from '../systems/matchRules';
+import { describeWinCondition, getFinishRuleLabel, isBrawl } from '../systems/matchRules';
 import {
   ALL_WRESTLER_LIST, STAFF,
   CLOSET_UPGRADES,
@@ -56,6 +56,9 @@ import type {
   WrestlerTemplate,
 } from '../types';
 
+/** How long the rob-or-spare choice ignores clicks after it opens. */
+const POST_FIGHT_ARM_MS = 800;
+
 interface RhythmNote {
   id: number;
   lane: 0 | 1 | 2;
@@ -98,6 +101,7 @@ export class UIManager {
   private battleTargetUid: string | null = null;
   private pendingExpelWarningId: string | null = null;
   private lastBattleLayoutKey = '';
+  private modalOpenedAt = 0;
   private activeModal:
     | 'none'
     | 'draft'
@@ -421,6 +425,7 @@ export class UIManager {
     this.stopAllMinigames();
     this.pendingExpelWarningId = null;
     this.activeModal = kind;
+    this.modalOpenedAt = Date.now();
     this.modalPayload = payload;
     this.trainResultText = '';
     this.trainResultBad = false;
@@ -2354,7 +2359,16 @@ export class UIManager {
       });
     });
 
-    // Post-Overworld-Fight Rob / Spare
+    // Post-Overworld-Fight Rob / Spare. It opens under the player's punch button mid-fight, so for a moment it
+    // takes no clicks: a punch meant for the fight once robbed the man and landed the owner in jail.
+    if (this.activeModal === 'post_fight') {
+      const choices = ['btn-postfight-rob', 'btn-postfight-spare'].map((id) => document.getElementById(id) as HTMLButtonElement | null);
+      const wait = POST_FIGHT_ARM_MS - (Date.now() - this.modalOpenedAt);
+      if (wait > 0) {
+        for (const b of choices) if (b) b.disabled = true;
+        window.setTimeout(() => choices.forEach((b) => b && (b.disabled = false)), wait);
+      }
+    }
     document.getElementById('btn-postfight-rob')?.addEventListener('click', () => {
       const pf = this.modalPayload.postFight;
       const room = pf?.roomId ?? this.getDojoScene()?.getCurrentRoom() ?? 'streets';
@@ -2865,8 +2879,8 @@ export class UIManager {
         <div class="fighter-side">${ringFirst(snap.players).map(renderFighter).join('')}</div>
         <div class="battle-info">
           ${snap.match.isGauntlet ? `<span>OUT ${snap.gauntletEliminations}/${snap.gauntletTotal}</span>` : ''}
-          <div class="bar-track" role="img" aria-label="Crowd hype ${snap.crowdHype}%"><div class="bar-fill bar-hype" style="width:${snap.crowdHype}%"></div></div>
-          <small>${snap.areaMechanicStatus ?? 'CROWD'}</small>
+          ${isBrawl(snap.match) ? '' : `<div class="bar-track" role="img" aria-label="Crowd hype ${snap.crowdHype}%"><div class="bar-fill bar-hype" style="width:${snap.crowdHype}%"></div></div>`}
+          <small>${snap.areaMechanicStatus ?? (isBrawl(snap.match) ? '' : 'CROWD')}</small>
           <button id="btn-battle-mute" class="btn-retro" aria-label="${sound.isMuted() ? 'Turn sound on' : 'Turn sound off'}">${sound.isMuted() ? '🔇' : '🔊'}</button>
         </div>
         <div class="fighter-side rivals">${ringFirst(listedRivals).map(renderFighter).join('')}</div>
@@ -2905,7 +2919,8 @@ export class UIManager {
         this.menuTurnKey = turnKey;
         this.menuPage = 0;
       }
-      const sorted = [...all.filter((m) => !m.locked), ...all.filter((m) => m.locked)];
+      // only what he can do right now (owner, December 26: greyed-out moves were clutter)
+      const sorted = all.filter((m) => !m.locked);
       const fits = sorted.length <= this.menuFits;
       const per = fits ? sorted.length : Math.max(1, this.menuFits - 1);
       const pages = Math.max(1, Math.ceil(sorted.length / Math.max(1, per)));
@@ -3028,8 +3043,7 @@ export class UIManager {
       this.renderBattleUI();
     });
 
-    const firstCmd = this.root.querySelector<HTMLButtonElement>('.cmd-btn:not(:disabled)');
-    firstCmd?.classList.add('selected');
+    // no button starts highlighted: a yellow first button read as a hint (owner, December 26); arrow keys add the cursor
 
     document.getElementById('btn-battle-mute')?.addEventListener('click', () => {
       sound.toggleMute();
