@@ -1,3 +1,4 @@
+import { GUARD } from './guard';
 import { dressedAsCop } from './paperDoll';
 import { isBannedName, randomRingName } from '../data/ringNames';
 import { deleteState, loadState, registerAutoSave, saveState } from '@pillowfort/web-kit/platform';
@@ -162,6 +163,7 @@ export function createDefaultSave(starterId = 'rocco', customStableName?: string
     inJail: false,
     jailSentence: null,
     jailOffenses: {},
+    guard: { signed: false, insulted: false },
     wantedLevel: 0,
     currentRoom: 'dojo',
     wrestlers: {
@@ -382,6 +384,7 @@ class GameStateManager {
                 : 180,
             }
           : null,
+      guard: { signed: Boolean(raw.guard?.signed), insulted: Boolean(raw.guard?.insulted) },
       jailOffenses:
         raw.jailOffenses && typeof raw.jailOffenses === 'object' ? { ...raw.jailOffenses } : {},
       wantedLevel: Number.isFinite(raw.wantedLevel)
@@ -2210,8 +2213,37 @@ class GameStateManager {
   imprisonPlayer(reason: string): import('../types').JailSentenceState {
     const leadId = this.data.rosterIds[0] ?? 'rocco';
     const sentence = imprisonWrestler(this.data, leadId, reason)!;
+    this.data.guard = { signed: false, insulted: false };
     void this.saveNow();
     return sentence;
+  }
+
+  /** An autograph for the man on the desk. False if he already has one. */
+  signForGuard(): boolean {
+    if (this.data.guard.signed) return false;
+    this.data.guard.signed = true;
+    this.data.popularity += GUARD.autographPopularity;
+    this.stretchSentence(1 - GUARD.autographTime);
+    this.adjustMorality(GUARD.autographFace, 'Signed an autograph for a jail guard');
+    void this.saveNow();
+    return true;
+  }
+
+  mouthOffToGuard(): boolean {
+    if (this.data.guard.insulted) return false;
+    this.data.guard.insulted = true;
+    this.stretchSentence(1 + GUARD.insultTime);
+    this.adjustMorality(-GUARD.insultHeel, 'Mouthed off at a jail guard');
+    void this.saveNow();
+    return true;
+  }
+
+  private stretchSentence(by: number): void {
+    const s = this.data.jailSentence;
+    if (!this.data.inJail || !s) return;
+    s.remainingSeconds = Math.max(5, Math.round(s.remainingSeconds * by));
+    const record = this.data.wrestlers[this.data.rosterIds[0]]?.criminalRecord?.sentence;
+    if (record) record.remainingSeconds = s.remainingSeconds;
   }
 
   tickJailSentence(dtSeconds: number): boolean {

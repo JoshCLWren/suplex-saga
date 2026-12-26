@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated December 25, 2026, at version 0.59.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
+Last updated December 25, 2026, at version 0.60.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 "Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
 
 
@@ -203,8 +203,10 @@ Faults still open after an Opus review of the pictures (most need repainting): g
 pictures 2 and 5, the far arm looks detached in picture 4, and the shadows and name arrows stay put while the painted
 pair moves.
 
-**Loading (0.59.0).** Source art for building wrestlers is loaded with `systems/loadImage.ts`, never through Phaser:
+**Loading (0.60.0).** Source art for building wrestlers is loaded with `systems/loadImage.ts`, never through Phaser:
 Phaser uploads all it loads to the graphics chip, which stalled phones at boot. Still open: the four staff outfits could
 load on demand, and rooms, arenas and manager sheets (about 300 MB of textures) could load when a match is booked.
 
 **Supermarket food (0.59.0).** In a supermarket brawl either man can pull food off the shelf and throw it: eight foods, painted whole and burst, the mess stays on the floor. `src/systems/food.ts`.
+
+**Jail guard (0.60.0).** The jail desk has TALK TO THE GUARD: gossip, autograph, mouth off, bribe. `src/systems/guard.ts`. Autograph and mouth-off work once per arrest.
