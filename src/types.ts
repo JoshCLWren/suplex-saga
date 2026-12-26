@@ -567,8 +567,8 @@ export interface SaveData {
   champion: boolean; // true if holding any championship
   titles: Record<TitleTier, boolean>;
   titleShots: Record<TitleTier, boolean>; // unlocked via bribe or popularity
-  /** How each booked shot was earned. Saves from before this was recorded have none. */
-  titleShotRoutes?: Partial<Record<TitleTier, TitleShotRoute>>;
+  /** How each booked shot was earned. Shots booked before this was recorded have no entry. */
+  titleShotRoutes: Partial<Record<TitleTier, TitleShotRoute>>;
   battleRoyalAvailable: boolean; // randomly triggered 20-man Gauntlet event
   pendingDoubleCrossId: string | null; // low-loyalty or betrayed stablemate challenging you!
   pendingBetrayalReason: string | null; // reason for double-cross (e.g., broken revenge promise)

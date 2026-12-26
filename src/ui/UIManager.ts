@@ -27,6 +27,7 @@ import type { DojoInteractable, DojoScene } from '../scenes/DojoScene';
 import { sound } from '../systems/audio';
 import { openCreateWrestler } from './createWrestler';
 import { titleShotLines } from '../systems/titleShot';
+import { betrayalNotes } from '../systems/betrayalStakes';
 import { startTalking, talkHtml } from './talk';
 import { guardGossip } from '../systems/guard';
 import {
@@ -202,7 +203,7 @@ export class UIManager {
     });
 
     this.game.events.on('dojo-wrestler-altercation', (altercation: RovingAltercation) => {
-      this.openModal('encounter', { altercation });
+      if (this.activeModal === 'none') this.openModal('encounter', { altercation });
     });
 
     this.game.events.on('dojo-post-fight', (postFight: OverworldPostFightData) => {
@@ -417,10 +418,6 @@ export class UIManager {
       infighting?: InfightingEvent;
     } = {}
   ): void {
-    // Never let a roving NPC encounter interrupt an already-open menu/modal!
-    if (kind === 'encounter' && this.activeModal !== 'none') {
-      return;
-    }
     this.stopAllMinigames();
     this.pendingExpelWarningId = null;
     this.activeModal = kind;
@@ -1121,6 +1118,10 @@ export class UIManager {
             </div>
             <button id="btn-talk-guard" class="btn-retro primary">TALK TO THE GUARD</button>
             ${lockedAlliesHtml}
+            ${gameState.visitableInmateIds().map((id) => `
+              <button class="btn-retro" data-visit-inmate="${id}">Visit ${WRESTLER_TEMPLATES[id].name}
+                ${gameState.getActiveRevengePactBlockingTarget(id) ? '<small>Revenge target</small>' : ''}
+              </button>`).join('')}
             ${
               d.inJail
                 ? `<div class="jrpg-card active-card" style="text-align:left;border-color:var(--crimson)">
@@ -1133,7 +1134,7 @@ export class UIManager {
                     <button id="btn-jailbreak-brawl" class="btn-retro">JAILBREAK RIOT ($0)</button>
                   </div>`
                 : `<div class="card-meta" style="font-size:16px;color:var(--text)">
-                    Click any wrestler behind the iron bars in <strong>Cells #1–#3</strong> to either <strong>Pay Bail (Safe)</strong> or trigger a <strong>Jailbreak Riot ($0 Free)</strong> to bust them out!
+                    Choose an inmate to pay bail or fight the guards for his release.
                   </div>
                   <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
                     <button id="btn-jailbreak-brawl" class="btn-retro primary">START CELLBLOCK JAILBREAK RIOT!</button>
@@ -1729,14 +1730,16 @@ export class UIManager {
       } else if (alt.kind === 'jail_inmate') {
         const bail = alt.bailCost ?? 75;
         const mine = alt.isLockedStablemate;
-        const canBail = cash >= bail && (mine || !rosterFull);
-        says = mine
-          ? `Boss, get me out of here! Bail is $${bail}, or we could just bust out...`
-          : `Hey, champ! Get me out and I'll join your stable. Bail is $${bail}, or we could just bust out...`;
-        note = 'Lose a breakout and the cops want you even more.';
-        const bailLabel = !mine && rosterFull ? `Stable full (${maxRoster} of ${maxRoster})` : cash >= bail ? `Pay his bail, $${bail}` : `Bail is $${bail}, you have $${cash}`;
+        const revenge = gameState.getActiveRevengePactBlockingTarget(alt.wrestlerId);
+        says = mine ? 'Boss, get me out of here!' : revenge
+          ? "You want a fight? Get me out of here and meet me in the arena."
+          : 'Pay my bail or fight the guards to get me out.';
+        note = revenge ? 'The promise clock keeps running. A riot costs a match.' : 'Lose a breakout and the cops want you even more.';
         buttons = `
-          <button id="${mine ? 'btn-enc-bail-ally' : 'btn-enc-bail-recruit'}" class="btn-retro gold" ${canBail ? '' : 'disabled'}>${bailLabel}</button>
+          <button id="${mine ? 'btn-enc-bail-ally' : 'btn-enc-bail-only'}" class="btn-retro gold" ${cash >= bail ? '' : 'disabled'}>
+            ${cash >= bail ? `Pay bail, $${bail}` : `Bail is $${bail}, you have $${cash}`}
+          </button>
+          ${!mine && !revenge && !rosterFull ? `<button id="btn-enc-bail-recruit" class="btn-retro" ${cash >= bail ? '' : 'disabled'}>Pay bail and recruit, $${bail}</button>` : ''}
           <button id="btn-enc-jailbreak-riot" class="btn-retro primary">Break him out<small>Fight the guards, costs nothing</small></button>
           ${bye('Leave him there')}`;
       } else if (alt.kind === 'area_challenge' && alt.areaMatchType) {
@@ -1776,7 +1779,7 @@ export class UIManager {
       return talkHtml({
         who: fan ? { ...tpl, appearance: dressedAsFan(tpl.appearance) } : tpl,
         name: fan ? civilianName(tpl.id) : undefined,
-        about: fan ? 'Loudmouth fan' : `${tpl.archetype} • ${affil}`,
+        about: alt.kind === 'jail_inmate' ? 'Inmate' : fan ? 'Loudmouth fan' : `${tpl.archetype} • ${affil}`,
         says,
         note,
         buttons,
@@ -1785,12 +1788,13 @@ export class UIManager {
 
     if (this.activeModal === 'double_cross' && gameState.data.pendingDoubleCrossId) {
       const tpl = WRESTLER_TEMPLATES[gameState.data.pendingDoubleCrossId] ?? ALL_WRESTLER_LIST[1];
-      const reason = gameState.data.pendingBetrayalReason ?? 'Low loyalty boiled over!';
       return talkHtml({
         who: tpl,
         about: `Just walked out on ${gameState.data.stableName}`,
         says: "I'm done taking orders from you! You and me, in the ring, right now!",
-        note: `${reason} If you lose, ${tpl.name} takes some of your wrestlers with him.`,
+        note: betrayalNotes(gameState.data, gameState.data.pendingDoubleCrossId)
+          .map((n) => `<div><strong>${n.label}:</strong> ${n.text}</div>`)
+          .join(''),
         buttons: `<button id="btn-accept-double-cross" class="btn-retro primary">Grudge match. Let's go</button>`,
       });
     }
@@ -2017,6 +2021,14 @@ export class UIManager {
         sound.playSfx('sfx_timing_perfect');
         this.renderOverworldHUD();
       }
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-visit-inmate]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.visitInmate!;
+        if (!gameState.isWrestlerJailed(id)) return this.renderOverworldHUD();
+        this.openModal('encounter', { altercation: gameState.buildRoomEncounter(id, null, 'jail', { isJailed: true }) });
+      });
     });
 
     document.querySelectorAll<HTMLButtonElement>('[data-bail-ally]').forEach((btn) => {
@@ -2449,6 +2461,14 @@ export class UIManager {
         );
       }
     });
+    document.getElementById('btn-enc-bail-only')?.addEventListener('click', () => {
+      const alt = this.modalPayload.altercation;
+      if (!alt) return;
+      const res = gameState.payBailOnly(alt.wrestlerId);
+      sound.playSfx(res.ok ? 'sfx_victory' : 'sfx_timing_miss');
+      if (res.ok) this.getDojoScene()?.rebuildDojoScouts();
+      this.closeModal();
+    });
     document.getElementById('btn-enc-bail-recruit')?.addEventListener('click', () => {
       const alt = this.modalPayload.altercation;
       if (alt) {
@@ -2812,7 +2832,7 @@ export class UIManager {
     const renderFighter = (u: BattleUISnapshot['players'][number]) => {
       const hpPct = Math.round((u.hp / u.maxHp) * 100);
       const staPct = Math.round((u.sta / u.maxSta) * 100);
-      const state = u.ko ? 'OUT' : u.down ? 'BEATEN' : u.onApron ? 'APRON' : u.climbing ? 'CLIMBING' : u.stance === 'down' ? 'DOWN' : u.stance === 'back' ? 'TURNED' : u.stance === 'top' ? 'UP TOP' : u.injury || u.neckInjury ? 'HURT' : '';
+      const state = u.ko ? 'OUT' : u.down ? 'BEATEN' : u.onApron ? 'APRON' : u.climbing ? 'CLIMBING' : u.held ? 'HELD' : u.stance === 'down' ? 'DOWN' : u.stance === 'back' ? 'TURNED' : u.stance === 'top' ? 'UP TOP' : u.injury || u.neckInjury ? 'HURT' : '';
       if (slim(u)) {
         return `
         <div class="fighter waiting ${u.ko ? 'ko' : ''}">

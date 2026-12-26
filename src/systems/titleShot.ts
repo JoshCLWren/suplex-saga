@@ -8,7 +8,7 @@ export function titleShotLines(data: SaveData, tier: TitleTier): string[] {
   const needed = TITLE_POPULARITY_REQ[tier];
   const cost = TITLE_BRIBE_COST[tier];
   if (data.titleShots[tier]) {
-    const route = data.titleShotRoutes?.[tier];
+    const route = data.titleShotRoutes[tier];
     if (route === 'popularity') return [`Shot earned with popularity (${needed} reached).`];
     if (route === 'bribe') return [`Shot bought from the promoter for $${cost}.`];
     if (route === 'gauntlet') return ['Shot won in the 20-man gauntlet.'];

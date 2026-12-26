@@ -220,6 +220,29 @@ def regions(c: np.ndarray, role: str) -> np.ndarray:
     return out.astype(np.uint8)
 
 
+def sound(move: str, k: int, a: np.ndarray, b: np.ndarray, front: np.ndarray, heads_: tuple) -> bool:
+    """Whether both men's heads sit on their bodies and the bodies follow the finished painting."""
+    try:
+        whole = nd.binary_dilation(cells(load(f'pair_{move}'))[k][..., 3] > 0, iterations=6)
+    except subprocess.CalledProcessError:
+        whole = None
+    for head, body in zip(heads_, ((a[..., 3] > 0) | (front[..., 3] > 0), b[..., 3] > 0)):
+        h = head[..., 3] > 0
+        if h.sum() < 2500:
+            return False
+        cy, cx = nd.center_of_mass(h)
+        ys, xs = np.nonzero(body)
+        if np.hypot(ys - cy, xs - cx).min() > (h.sum() / np.pi) ** 0.5 * 1.1:
+            return False
+        if whole is not None and (body & whole).sum() < body.sum() * 0.7:
+            return False
+    return True
+
+
+# Too many pictures of these show a head off its body. They play their old animation until repainted.
+REPAINT = {'ddt_spike', 'gravity_bomb', 'meteor_powerbomb', 'northern_lights', 'tilt_a_whirl_slam'}
+
+
 def settings(move: str) -> dict:
     cfg = dict(MOVES.get(move) or {'at': [200, 420, 640, 860, 1100, 1300, 1480, 1900], 'mirrored': [], 'shrunk': False, 'headOver': [], 'end': 0.4})
     cfg.setdefault('id', move)
@@ -229,7 +252,8 @@ def settings(move: str) -> dict:
 def all_moves() -> list[str]:
     names = subprocess.check_output(['git', '-C', str(ROOT), 'ls-tree', '--name-only', ART, 'assets/sprites/parts/'], text=True)
     found = re.findall(r'/pair_(\w+)\.webp', names)
-    return ['suplex', *sorted(n for n in found if not re.search(r'_(a|b|heads|test|a_front)(_(lean|heavyweight|giant))?$', n))]
+    names = ['suplex', *sorted(n for n in found if not re.search(r'_v\d|_(a|b|heads|test|a_front)(_(lean|heavyweight|giant))?$', n))]
+    return [n for n in names if n not in REPAINT]
 
 
 def build(move: str) -> str:
@@ -239,6 +263,16 @@ def build(move: str) -> str:
     B = {b: cells(load(SF(f'pair_{move}_b', b))) for b in BUILDS}
     F = {b: cells(load(SF(f'pair_{move}_a_front', b))) for b in BUILDS}
     H = [heads(c) for c in cells(load(f'pair_{move}_heads'))]
+    # Some paintings disagree with themselves: the headless layers are in another pose from the pictures the
+    # heads were cut from. Such a picture would show a man's head off his body, so a good one is held instead.
+    held = [] if move == 'suplex' else [k for k in range(8) if not sound(move, k, A['average'][k], B['average'][k], F['average'][k], H[k])]
+    good = [k for k in range(8) if k not in held]
+    for k in held if good else []:
+        j = min(good, key=lambda g: (abs(g - k), -g if k >= 4 else g))
+        for sheets in (A, B, F):
+            for b in BUILDS:
+                sheets[b][k] = sheets[b][j]
+        H[k] = H[j]
     for k in range(8):  # a head hidden in one picture is taken from the one before
         for i in (0, 1):
             if area(H[k][i]) < 200:
@@ -340,7 +374,7 @@ def build(move: str) -> str:
     for key in ('at', 'headsA', 'headsB', 'mirrored', 'headOver', 'end'):
         data[key] = cfg[key]
     (DATA / f"{cfg['id']}.json").write_text(json.dumps(data, separators=(',', ':')) + '\n')
-    return f"{cfg['id']} {data['standing']}"
+    return f"{cfg['id']} held {[k + 1 for k in held]}"
 
 def pack(art: str, b: str) -> None:
     """One file per move and build: 4 bytes of header length, a JSON list of [name, size], then the pictures."""

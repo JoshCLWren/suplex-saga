@@ -1,3 +1,4 @@
+import { breakFreeChance, escapeChoice, HOLD_COST, reverseChance, wrenchDamage, type Escape } from '../systems/holds';
 import { addShadow, solesY } from './shadow';
 import { breathe } from '../systems/breathing';
 import { weaponLook, weaponScale } from '../systems/weaponArt';
@@ -71,8 +72,6 @@ import { Ringside } from './Ringside';
 import { RoyalBrawl, walkTo } from './RoyalBrawl';
 import type { InjuryKind, InventoryState, MatchDef, MoveDef, TeamMoveDef, WrestlerAppearance, WrestlerTemplate, WrestlingStyle } from '../types';
 
-type HoldOutcome = 'none' | 'tap' | 'rope_break';
-
 const CLIMB_STAMINA = 14;
 const PIN_STAMINA = 6;
 const THROW_STAMINA = 12;
@@ -128,6 +127,7 @@ export interface CombatUnit {
   lieFace: 'up' | 'down';
   holding?: string; // weapon still in his hands
   climbing: boolean; // halfway up the steel cage
+  held?: boolean; // caught in a locked submission
   signatureIsHold?: boolean;
   neckInjury: boolean;
   loyalty: number;
@@ -305,6 +305,8 @@ export class BattleScene extends Phaser.Scene {
   private bankAlarmTriggered = false;
   private resizeHandler?: () => void;
   private pinSavedIds = new Set<string>();
+  /** The submission that is on, if one is. It lasts across turns until somebody ends it. */
+  private hold: { by: CombatUnit; on: CombatUnit; move: MoveSpec; name: string } | null = null;
   private usedMoves = new Set<string>();
   private nearFalls = 0;
   private balloon?: Phaser.GameObjects.Container;
@@ -1258,7 +1260,7 @@ export class BattleScene extends Phaser.Scene {
       this.turnsThisExchange += 1;
       u.sta = Math.min(u.maxSta, u.sta + TURN_BREATHER);
 
-      if (!this.pullsHimselfTogether(u)) {
+      if (u !== this.hold?.on && u !== this.hold?.by && !this.pullsHimselfTogether(u)) {
         this.phase = 'animating';
         this.emitSnapshot();
         this.time.delayedCall(700, () => this.advanceTurn());
@@ -1278,6 +1280,8 @@ export class BattleScene extends Phaser.Scene {
 
   private manUp(team: CombatUnit[]): CombatUnit | undefined {
     const men = team.filter((m) => !m.ko && m.activeSlot >= 0);
+    const tied = men.find((m) => m === this.hold?.on || m === this.hold?.by);
+    if (tied) return tied;
     return this.getUnit(manForTurn(men.map((m) => ({ ...m, canLeave: m.stance === 'up' && !m.down && !m.climbing }))));
   }
 
@@ -1493,6 +1497,7 @@ export class BattleScene extends Phaser.Scene {
     kind: 'pin' | 'tap' | 'dq' | 'throw' | 'ko' | 'quit' | 'countout',
     by?: CombatUnit
   ): void {
+    if (this.hold && (this.hold.by === loser || this.hold.on === loser)) this.releaseHold();
     loser.hp = 0;
     loser.down = false;
     loser.climbing = false;
@@ -1518,13 +1523,129 @@ export class BattleScene extends Phaser.Scene {
     this.logText = `ROPE BREAK! ${target.name} gets a hand on the ropes and the ref forces the break!`;
   }
 
-  private rollSubmission(attacker: CombatUnit, target: CombatUnit, move: MoveSpec, dmg: number): HoldOutcome {
-    if (move.group !== 'hold' || this.match.isGauntlet) return 'none';
-    const hp = Math.max(0, target.hp - dmg);
-    const after: Condition = { ...this.conditionOf(target), hpRatio: hp / target.maxHp, down: hp <= 0 };
-    if (Math.random() < ropeBreakChance(this.match, after)) return 'rope_break';
-    const odds = tapOutChance(after, { specialist: attacker.styles.includes('Submission') });
-    return Math.random() < odds ? 'tap' : 'none';
+  /** A hold locks on rather than finishing there, unless it is put on a man who was already beaten. */
+  private holdsOn(target: CombatUnit, move: MoveSpec): boolean {
+    return move.group === 'hold' && !this.match.isGauntlet && !target.down;
+  }
+
+  private releaseHold(say?: string): void {
+    const hold = this.hold;
+    if (!hold) return;
+    this.hold = null;
+    hold.on.held = false;
+    this.stage.unlock();
+    hold.by.stance = 'up';
+    if (!hold.on.ko) this.leave(hold.on, hold.move);
+    for (const u of [hold.by, hold.on]) if (!u.ko) this.goHome(u, 220);
+    if (say) this.logText = say;
+  }
+
+  private specialist(u: CombatUnit): boolean {
+    return u.styles.includes('Submission');
+  }
+
+  /** He cannot take any more, or says so. */
+  private submit(how: 'taps out' | 'passes out'): void {
+    const { by, on, name } = this.hold!;
+    this.releaseHold();
+    this.recordFall(by.team, on, `${by.name} made ${on.name} ${how === 'taps out' ? 'tap out' : 'pass out'} to the ${name}`, 'tap', by);
+    this.logText = `${on.name.toUpperCase()} ${how.toUpperCase()} TO THE ${name.toUpperCase()}!!`;
+    this.showFloatingText(this.bodyX(on), on.homeY - on.visibleHeight * 0.7, how.toUpperCase() + '!', '#ffd447');
+    this.emitSnapshot();
+    this.time.delayedCall(900, () => this.finishTurn(by));
+  }
+
+  /** The holder's turn: he wrenches it. */
+  private wrench(): void {
+    const { by, on, move, name } = this.hold!;
+    by.sta = Math.max(0, by.sta - HOLD_COST.wrench);
+    const dmg = wrenchDamage(move.rules.power, on.maxHp, this.specialist(by));
+    on.hp = Math.max(0, on.hp - dmg);
+    on.sta = Math.max(0, on.sta - Math.round(dmg * 0.25));
+    this.stage.strain();
+    sound.playSfx('sfx_hit');
+    this.cameras.main.shake(120, 0.006);
+    this.showFloatingText(this.bodyX(on), on.homeY - on.visibleHeight * 0.6, `-${dmg}`, '#ff6b6b');
+    this.logText = `${by.name} WRENCHES the ${name}! ${dmg} DMG!`;
+    this.emitSnapshot();
+    this.time.delayedCall(1100, () => (on.hp <= 0 ? this.submit('passes out') : this.advanceTurn()));
+  }
+
+  private letGo(): void {
+    const { by, name } = this.hold!;
+    this.releaseHold(`${by.name} lets go of the ${name}.`);
+    this.emitSnapshot();
+    this.time.delayedCall(700, () => this.advanceTurn());
+  }
+
+  private switchHold(move: MoveSpec): void {
+    const { by, on } = this.hold!;
+    by.sta = Math.max(0, by.sta - HOLD_COST.switch);
+    this.releaseHold();
+    void this.takeTurnWith(by, on, move, { free: true });
+  }
+
+  /** The turn of the man in the hold. */
+  private escape(how: Escape): void {
+    const { by, on, name } = this.hold!;
+    if (how === 'tap') return this.submit('taps out');
+    on.sta = Math.max(0, on.sta - (how === 'ropes' ? HOLD_COST.ropes : how === 'reverse' ? HOLD_COST.reverse : HOLD_COST.breakFree));
+    this.stage.strain();
+    const strength = this.conditionOf(on);
+    const odds =
+      how === 'ropes'
+        ? Math.max(0.3, ropeBreakChance(this.match, strength))
+        : how === 'reverse'
+          ? reverseChance(strength, on.sta + HOLD_COST.reverse, this.specialist(by))
+          : breakFreeChance(strength, this.specialist(by));
+    const made = Math.random() < odds;
+    this.logText = `${on.name} ${how === 'ropes' ? 'claws for the ropes' : how === 'reverse' ? 'tries to turn it round' : 'fights to break free'}...`;
+    this.emitSnapshot();
+    this.time.delayedCall(850, () => {
+      if (!made) {
+        this.logText = `${by.name} HANGS ON to the ${name}!`;
+        this.emitSnapshot();
+        this.time.delayedCall(700, () => this.advanceTurn());
+        return;
+      }
+      if (how === 'ropes') {
+        this.breakAtTheRopes(on);
+        this.releaseHold();
+      } else if (how === 'break') this.releaseHold(`${on.name} BREAKS FREE of the ${name}!`);
+      else {
+        this.releaseHold(`${on.name} REVERSES the ${name}!`);
+        on.stance = 'up';
+        const counter = this.knownMoves(on).find((m) => m.group === 'hold');
+        if (counter) return void this.takeTurnWith(on, by, counter, { free: true });
+        by.stance = 'down';
+        by.stunned = 0;
+      }
+      this.emitSnapshot();
+      this.time.delayedCall(800, () => this.advanceTurn());
+    });
+  }
+
+  /** True when this turn belongs to a hold, so nothing else is on offer. */
+  private rivalHoldTurn(rival: CombatUnit): boolean {
+    const hold = this.hold;
+    if (!hold) return false;
+    if (rival === hold.on) {
+      const strength = this.conditionOf(rival);
+      const tapOdds = tapOutChance({ ...strength, down: false }, { specialist: this.specialist(hold.by) });
+      this.escape(escapeChoice(strength, rival.sta, { tapOdds, ropes: this.hasRopes(), roll: Math.random() }));
+    } else if (rival === hold.by) {
+      if (rival.sta >= HOLD_COST.wrench) this.wrench();
+      else this.letGo();
+    } else if (rival.team === hold.by.team) {
+      // whatever he is about to do, his partner has to let go for it
+      this.releaseHold();
+      return false;
+    } else if (rival.team === hold.on.team) {
+      this.releaseHold(`${rival.name} storms in and BREAKS UP the ${hold.name}!`);
+      this.emitSnapshot();
+      this.time.delayedCall(800, () => this.advanceTurn());
+    } else return false;
+    return true;
   }
 
   // --- Steel cage: climbing out ---
@@ -1682,6 +1803,24 @@ export class BattleScene extends Phaser.Scene {
     const add = (key: string, label: string, sub: string, locked?: string | null, tone: MenuEntry['tone'] = 'plain') =>
       list.push({ key, label, sub, locked: locked ?? undefined, tone });
 
+    const hold = this.hold;
+    if (hold && u === hold.on) {
+      add('escape:break', 'BREAK FREE', price(HOLD_COST.breakFree), null, 'hot');
+      add('escape:reverse', 'Reverse it', price(HOLD_COST.reverse), this.needs(u, HOLD_COST.reverse), 'hot');
+      if (this.hasRopes()) add('escape:ropes', 'Reach for the ropes', price(HOLD_COST.ropes), null, 'hot');
+      add('escape:tap', 'TAP OUT', 'Lose the fall, save your neck', null, 'dirty');
+      return list;
+    }
+    if (hold && u === hold.by) {
+      add('wrench', `WRENCH THE ${hold.name.toUpperCase()}`, price(HOLD_COST.wrench), this.needs(u, HOLD_COST.wrench), 'hot');
+      for (const m of this.knownMoves(u)) {
+        if (m.group === 'hold' && m.id !== hold.move.id) add(`switch:${m.id}`, `Switch to ${m.name}`, price(HOLD_COST.switch), this.needs(u, HOLD_COST.switch));
+      }
+      add('letgo', 'Let go', 'Free');
+      return list;
+    }
+    if (hold && u.team === hold.on.team) add('breakup', 'BREAK UP THE HOLD', `Save ${hold.on.name}`, null, 'team');
+
     // one man in and one out: all either can do is close the gap, or wait
     if (this.outside.has(u.uid) !== this.outside.has(target.uid)) {
       if (this.outside.has(u.uid)) add('get_in', 'GET BACK IN THE RING', price(GET_IN_STAMINA), this.needs(u, 0), 'hot');
@@ -1774,6 +1913,18 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
     this.phase = 'animating';
+    // a partner stepping in on the man in his side's hold ends it
+    if (this.hold && u !== this.hold.by && u.team === this.hold.by.team && !['rest', 'taunt', 'post'].includes(kind)) this.releaseHold();
+    if (kind === 'escape') return this.escape(id as Escape);
+    if (kind === 'wrench') return this.wrench();
+    if (kind === 'letgo') return this.letGo();
+    if (kind === 'switch') return this.switchHold(getMove(id));
+    if (kind === 'breakup') {
+      this.releaseHold(`${u.name} BREAKS UP the hold!`);
+      this.emitSnapshot();
+      this.time.delayedCall(800, () => this.advanceTurn());
+      return;
+    }
     if (kind === 'flee') return this.flee(u);
     if (kind === 'rest') return this.rest(u);
     if (kind === 'taunt') return this.taunt(u);
@@ -1950,9 +2101,9 @@ export class BattleScene extends Phaser.Scene {
     u.momentum = Phaser.Math.Clamp(u.momentum + n, 0, MAX_MOMENTUM);
   }
 
-  private async takeTurnWith(attacker: CombatUnit, target: CombatUnit, move: MoveSpec): Promise<void> {
+  private async takeTurnWith(attacker: CombatUnit, target: CombatUnit, move: MoveSpec, opts: { free?: boolean } = {}): Promise<void> {
     if (this.pullDownClimber(attacker, target)) return;
-    const landed = await this.performMove(attacker, target, move);
+    const landed = await this.performMove(attacker, target, move, opts);
     // A roll-up is a pin: the count starts the moment he is folded over
     if (landed && move.id === 'roll_up' && !this.match.isGauntlet) {
       await this.executePin(attacker, target, { rolledUp: true });
@@ -2037,7 +2188,10 @@ export class BattleScene extends Phaser.Scene {
     }
 
     const { dmg, label, color } = this.hitDamage(attacker, target, move, power, Boolean(opts.special || opts.weapon));
-    const hold = this.rollSubmission(attacker, target, move, dmg);
+    const locks = this.holdsOn(target, move);
+    const beaten = move.group === 'hold' && !this.match.isGauntlet && target.down;
+    // anything that lands on either of them tears the old hold loose
+    if (this.hold && (locks || [this.hold.by, this.hold.on].some((u) => u === target || u === attacker))) this.releaseHold();
     if (move.group === 'hold') void this.stage.refereeTo(
       target.homeX + (target.homeX > (this.ringBox.left + this.ringBox.right) / 2 ? -1 : 1) * target.visibleHeight * 1.15, target.homeY - target.visibleHeight * 0.12, REF.CROUCH, 320, target.homeX <= (this.ringBox.left + this.ringBox.right) / 2
     );
@@ -2045,7 +2199,8 @@ export class BattleScene extends Phaser.Scene {
     const pay = (x: number, y: number) => {
       if (paid) return;
       paid = true;
-      target.hp = Math.max(0, target.hp - dmg);
+      // a hold never finishes him on the way in: he gets his turn to do something about it
+      target.hp = Math.max(locks ? 1 : 0, target.hp - dmg);
       target.sta = Math.max(0, target.sta - Math.round(dmg * 0.18));
       this.showFloatingText(x, y - 20, dmg === 0 ? 'NO EFFECT' : `-${dmg}`, dmg === 0 ? '#cbd5e8' : '#ff6b6b');
       if (label) this.showFloatingText(x, y - 44, label, color);
@@ -2058,6 +2213,7 @@ export class BattleScene extends Phaser.Scene {
       move,
       outcome: 'land',
       weapon: opts.weapon,
+      keep: locks,
       onImpact: (kind, _first, x, y) => {
         sound.playSfx(kind === 'slam' ? 'sfx_slam' : 'sfx_hit');
         this.cameras.main.shake(kind === 'slam' ? 170 : 80, kind === 'slam' ? 0.01 : 0.005);
@@ -2072,20 +2228,24 @@ export class BattleScene extends Phaser.Scene {
     attacker.stance = 'up';
     this.gainMomentum(attacker, momentumGain(move));
     if (attacker.team === 'player') this.addCrowdHype(Math.round(4 + power * 7));
-    this.leave(target, move);
+    if (locks) {
+      target.stance = 'down';
+      target.lieX = target.sprite?.x ?? target.homeX;
+      this.hold = { by: attacker, on: target, move, name };
+      target.held = true;
+    } else this.leave(target, move);
     this.rollInjury(target, dmg);
     this.usedMoves.add(name);
     const big = power >= 1.5;
     if (big) this.ringside.shout(attacker.team);
-    const mouthy = hold === 'tap' ? undefined : this.mouthOff(attacker, big ? 'bighit' : 'hit', big ? 0.55 : 0.2);
-    if (hold === 'tap') {
-      this.recordFall(attacker.team, target, `${attacker.name} made ${target.name} tap out to the ${name}`, 'tap', attacker);
-      this.logText = `${target.name.toUpperCase()} TAPS OUT TO THE ${name.toUpperCase()}!!`;
-    } else {
-      if (target.hp <= 0) this.knockDown(target);
-      if (hold === 'rope_break') this.breakAtTheRopes(target);
-      else if (move.group === 'hold' && target.hp > 0) this.logText += ` ${target.name} won't tap!`;
-    }
+    const mouthy = beaten ? undefined : this.mouthOff(attacker, big ? 'bighit' : 'hit', big ? 0.55 : 0.2);
+    if (beaten) {
+      // already out cold when it went on
+      this.recordFall(attacker.team, target, `${attacker.name} made ${target.name} pass out to the ${name}`, 'tap', attacker);
+      this.logText = `${target.name.toUpperCase()} PASSES OUT TO THE ${name.toUpperCase()}!!`;
+    } else if (locks) {
+      this.logText = `${name.toUpperCase()} IS LOCKED IN! ${target.name} has to do something!`;
+    } else if (target.hp <= 0) this.knockDown(target);
     this.emitSnapshot();
     await mouthy;
     return true;
@@ -2212,6 +2372,7 @@ export class BattleScene extends Phaser.Scene {
     let walking = 0;
     for (const u of [...this.players, ...this.rivals]) {
       if (!u.sprite || u.ko || u.activeSlot < 0 || u.climbing || this.tweens.isTweening(u.sprite)) continue;
+      if (u === this.hold?.by || u === this.hold?.on) continue;
       u.sprite.setAngle(0);
       this.applyUnitFacing(u);
       this.setIdleExpression(u);
@@ -2630,6 +2791,7 @@ export class BattleScene extends Phaser.Scene {
       this.checkBattleEnd();
       return;
     }
+    if (this.rivalHoldTurn(rival)) return;
     if (rival.climbing) return this.executeClimb(rival);
     const out = this.outside.has(rival.uid);
     const limit = countLimit(this.match);

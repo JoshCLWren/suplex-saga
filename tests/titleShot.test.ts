@@ -84,6 +84,6 @@ describe('singles title shot', () => {
     expect(after.gameState.getTitleHolder('singles').isPlayer).toBe(true);
     expect(after.gameState.getTitleHolder('singles').holderIds).toEqual(['rocco']);
     expect(after.gameState.data.titleShots.singles).toBe(false);
-    expect(after.gameState.data.titleShotRoutes?.singles).toBeUndefined();
+    expect(after.gameState.data.titleShotRoutes.singles).toBeUndefined();
   });
 });

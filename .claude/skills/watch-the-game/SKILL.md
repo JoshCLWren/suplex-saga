@@ -12,7 +12,7 @@ Passing tests say nothing about how it looks. The owner judges what is on screen
    (`port`, `land`, `desk`), but never more than three browsers.
 3. **Open the pictures and look at them.** Pictures are in `tools/playtest/shots/`. "No errors" is not a pass.
 4. For a move, look at the frame of impact. Are they touching? Is anybody floating, backwards or hidden?
-5. In issue #8, tick only what you saw working or a test covers. Otherwise mark it "(built)".
+5. Close an issue only for what you saw working or a test covers. Otherwise leave it open and comment "built".
 
 To reach a new screen, copy a script: they all start a new game the same way, then use `window.game.startMatch('tag')`,
 `window.game.goToRoom('jail')` or `window.__ui.openModal('train', { station: 'squat_rack' })`.

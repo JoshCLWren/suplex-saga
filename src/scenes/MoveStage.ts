@@ -2,7 +2,7 @@ import type { Loop } from '../data/moves/format';
 import type Phaser from 'phaser';
 import { POSE_NAMES, sampleMove, type BodyPose, type MoveKey, type MoveSpec, type RingAnchors } from '../data/moves';
 import { PAINTED_FOR_ALL, PAINTED_KEYS } from '../data/moves/painted';
-import { composePair, loadPairArt, pairArtReady, PAIR_FRAME, PAIR_FRAMES, PAIR_MOVES, pairKeys, pairMirrored, pairPicture, pairScale, type PairSheet } from '../systems/pairArt';
+import { composePair, loadPairArt, pairArtReady, PAIR_FRAME, PAIR_FRAMES, PAIR_MOVES, pairKeys, pairMirrored, pairTime, pairPicture, pairScale, type PairSheet } from '../systems/pairArt';
 import { frameOfPose, POSE, walkFrame } from '../systems/paperDoll';
 import { cutFrames, LINEAR_FILTER, SHEET_SCALE, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
 import { carryAngle, heldWeapon, WEAPON_CELL, WEAPON_GRIP, weaponLook, weaponScale } from '../systems/weaponArt';
@@ -58,6 +58,8 @@ export interface PlayOptions {
   onWhiff?: () => void;
   /** A man has run into the side ropes at this x. */
   onRope?: (x: number) => void;
+  /** A hold that stays on afterwards. */
+  keep?: boolean;
 }
 
 interface Playing extends PlayOptions {
@@ -88,6 +90,11 @@ interface Playing extends PlayOptions {
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
+/** Which picture of a painted hold is the one it rests on. */
+const HELD_PICTURE = 5;
+/** How long each half of a strain lasts. */
+const STRAIN_MS = 260;
+
 /**
  * Everything that performs in the ring: plays move data on two wrestlers, puts weapons in hands, runs the
  * referee, and moves the camera. The whole ring is in view until something happens.
@@ -109,6 +116,8 @@ export class MoveStage {
   private pair: PairSheet | null = null;
   private pairSprite?: Phaser.GameObjects.Sprite;
   private painted?: { look: string; sheet: PairSheet };
+  /** A hold that is still on: the two stay tangled, between turns, until it is let go. */
+  private held: { attacker: CombatUnit; target: CombatUnit; move: string; dir: 1 | -1; size: number; x: number; floor: number; depth: number; ms: number } | null = null;
 
   constructor(private scene: Phaser.Scene) {
     this.referee = scene.add.sprite(0, 0, 'referee', REF.STAND).setOrigin(0.5, REF_FEET).setDepth(22);
@@ -124,7 +133,23 @@ export class MoveStage {
 
   // --- Moves ---
 
+  /** Ends a locked hold: the two are themselves again. */
+  unlock(): void {
+    const held = this.held;
+    if (!held) return;
+    this.held = null;
+    this.pairSprite?.setVisible(false);
+    held.attacker.sprite?.setVisible(true);
+    held.target.sprite?.setVisible(true);
+  }
+
+  /** Makes him strain against the hold, for a turn spent in it. */
+  strain(): void {
+    if (this.held) this.held.ms = STRAIN_MS * 4;
+  }
+
   play(o: PlayOptions, retried = false): Promise<void> {
+    this.unlock();
     const dir = o.attacker.team === 'player' ? 1 : -1;
     const unit = (o.attacker.visibleHeight + o.target.visibleHeight) / 2;
     const atk = o.attacker.sprite;
@@ -183,13 +208,14 @@ export class MoveStage {
       this.now = {
         ...o, dir, unit, ring, fromX, toX, floorFrom, floorTo, contact, resolve,
         walk: 0,
+        keep: o.keep && Boolean(this.pair) && o.outcome === 'land',
         // a walking pace: hurried across any distance, he glides with his legs barely moving
         walkMs: far < unit * 0.12 ? 1 : clamp((far / unit) * 420, 90, 1100),
         a0,
         d0: this.middle(o.target),
         ms: 0,
         freeze: 0,
-        end: o.outcome === 'block' ? contact + 300 : keys[keys.length - 1].t,
+        end: o.keep && this.pair && o.outcome === 'land' ? pairTime(o.move.id, HELD_PICTURE) + 120 : o.outcome === 'block' ? contact + 300 : keys[keys.length - 1].t,
         lastKey: 0,
         impacts: 0,
         whiffed: false,
@@ -229,9 +255,13 @@ export class MoveStage {
     m.attacker.sprite!.setVisible(!shown);
     m.target.sprite!.setVisible(!shown);
     if (!shown) return;
-    const flip = m.dir < 0 !== pairMirrored(m.move.id, k);
+    this.placePair(m.move.id, k, m.dir, m.unit, x, floor, depth);
+  }
+
+  private placePair(move: string, k: number, dir: 1 | -1, size: number, x: number, floor: number, depth: number): void {
+    const flip = dir < 0 !== pairMirrored(move, k);
     const at = this.pair!.anchors[k];
-    const unit = (m.unit / this.pair!.standing) * pairScale(m.move.id, k);
+    const unit = (size / this.pair!.standing) * pairScale(move, k);
     this.pairSprite!
       .setFrame(k)
       .setOrigin((flip ? PAIR_FRAME - at.x : at.x) / PAIR_FRAME, at.y / PAIR_FRAME)
@@ -466,9 +496,15 @@ export class MoveStage {
       this.unwrap(attacker);
       this.untuck(attacker);
       this.untuck(target);
-      this.pairSprite?.setVisible(false);
-      attacker.sprite!.setVisible(true);
-      target.sprite!.setVisible(true);
+      if (m.keep) {
+        // the hold stays on: leave the picture up and both men inside it
+        const s = this.pairSprite!;
+        this.held = { attacker, target, move: m.move.id, dir: m.dir, size: m.unit, x: s.x, floor: s.y, depth: s.depth, ms: 0 };
+      } else {
+        this.pairSprite?.setVisible(false);
+        attacker.sprite!.setVisible(true);
+        target.sprite!.setVisible(true);
+      }
       this.now = null;
       m.resolve();
     }
@@ -607,9 +643,22 @@ export class MoveStage {
     main.setScroll(x - main.width / 2 - (sx - main.width / 2) / c.z, y - main.height / 2 - (sy - main.height / 2) / c.z);
   }
 
+  /** Between turns the picture stays up, and rocks back and forth while he strains. */
+  private holdStill(dt: number): void {
+    const h = this.held!;
+    h.ms = Math.max(0, h.ms - dt);
+    const k = Math.floor(h.ms / STRAIN_MS) % 2 ? HELD_PICTURE - 1 : HELD_PICTURE;
+    this.placePair(h.move, k, h.dir, h.size, h.x, h.floor, h.depth);
+    this.pairSprite!.setVisible(true);
+    // nothing else may stand them up while they are tangled
+    h.attacker.sprite?.setVisible(false);
+    h.target.sprite?.setVisible(false);
+  }
+
   update(deltaMs: number): void {
     const dt = Math.min(deltaMs, 50);
     if (this.now) this.step(this.now, dt);
+    else if (this.held) this.holdStill(dt);
     this.moveCamera(dt);
   }
 }

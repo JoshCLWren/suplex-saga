@@ -1,6 +1,6 @@
 ---
 name: ship-release
-description: Release Suplex Saga - checks, version, pull request, merge, tag, checklist, handoff and the claude.ai pages. Use when work is finished and verified, or the owner asks to merge or wrap up. The owner has said never to hesitate on releases.
+description: Release Suplex Saga - checks, version, pull request, merge, tag, issues, handoff and the claude.ai pages. Use when work is finished and verified, or the owner asks to merge or wrap up. The owner has said never to hesitate on releases.
 ---
 
 # Ship a release
@@ -9,8 +9,8 @@ Ship finished, verified work without asking (owner, December 23, 2026). Leave no
 
 1. `pnpm check` and `pnpm build`. Commit `dist/bundle.js` with the source. Watch what changed (`watch-the-game`).
 2. Bump `version` in `package.json`: minor if a player would notice, patch if not. Do not ask which.
-3. Update issue #8 (every loose end goes there), then `HANDOFF.md`, and the docs if rules changed.
-4. Push a branch, open a pull request with `Refs #8`, and merge it with
+3. File an issue for every loose end (search first), then `HANDOFF.md`, and the docs if rules changed.
+4. Push a branch, open a pull request with `Closes #n` or `Refs #n` for its issue, and merge it with
    `gh pr merge --merge --match-head-commit <sha>`. Never push to `main` directly. There is no CI, so your local checks are the gate.
 5. Pull `main`, confirm it matches the tested commit, and run `gh release create vX.Y.Z`.
 
