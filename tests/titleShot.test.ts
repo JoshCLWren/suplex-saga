@@ -43,6 +43,20 @@ describe('singles title shot', () => {
     ]);
   });
 
+  it('says what books the shot when popularity is already enough, and a win then books it', async () => {
+    const { gameState, titleShotLines } = await newCareer();
+    gameState.data.popularity = 109;
+    gameState.data.cash = 211;
+    expect(titleShotLines(gameState.data, 'singles')).toEqual([
+      'You have the popularity. Win a match to book the shot.',
+      'Or bribe the promoter $200: you have $211.',
+    ]);
+
+    const match = gameState.createSteelCageMatch()!;
+    gameState.applyMatchVictory(match, { totalTurns: 6, totalMoves: 6, crowdHype: 50, remainingHpRatio: 0.5 });
+    expect(titleShotLines(gameState.data, 'singles')).toEqual(['Shot earned with popularity (35 reached).']);
+  });
+
   it('unlocks with popularity and stays unlocked after a reload', async () => {
     const { gameState } = await newCareer();
     gameState.data.popularity = 34;
