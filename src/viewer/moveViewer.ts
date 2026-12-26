@@ -22,52 +22,55 @@ export async function openMoveViewer(game: Phaser.Game, startMatch: () => void):
   await until(() => scene().phase === 'player_menu');
   document.getElementById('ui-root')!.style.display = 'none';
 
-  const moves = [...MOVES.values()];
+  // the repainted moves first: those are the ones with something to choose between
+  const moves = [...MOVES.values()].sort((a, b) => Number(hasBefore(b.id)) - Number(hasBefore(a.id)));
   const votes: Record<string, Vote> = {};
   try {
     Object.assign(votes, JSON.parse(localStorage.getItem('move_votes') || '{}'));
   } catch {}
-  let at = Math.min(moves.length - 1, Number(localStorage.getItem('move_at')) || 0);
-  let body: BodyBuild = 'average';
-  let foe: BodyBuild | 'same' = 'same';
-  let version: Version = 'today';
   let db: any = null;
   let status = '';
+  const voted = (i: number) => BUILDS.every((b) => votes[moves[i].id]?.[b]);
+  const firstOpen = () => Math.max(0, moves.findIndex((_, i) => !voted(i)));
+  let at = firstOpen();
+  /** Set while he is being asked about one body at a time. */
+  let only: number | null = null;
 
   const panel = document.createElement('div');
   panel.style.cssText =
-    'position:fixed;left:0;right:0;bottom:0;height:44vh;overflow-y:auto;z-index:50;background:#0f1226;color:#eef1ff;border-top:2px solid #323a6b;padding:8px 10px calc(10px + env(safe-area-inset-bottom));font:15px/1.3 system-ui,sans-serif';
-  document.body.append(panel);
+    'position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;flex-direction:column;gap:8px;background:#0f1226;color:#eef1ff;border-top:2px solid #323a6b;padding:12px 14px calc(12px + env(safe-area-inset-bottom));font:16px/1.3 system-ui,sans-serif';
+  const caption = document.createElement('div');
+  caption.style.cssText =
+    'position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:50;background:#000c;color:#ffd447;border-radius:8px;padding:6px 14px;font:800 20px system-ui,sans-serif;text-transform:uppercase;white-space:nowrap';
+  document.body.append(panel, caption);
 
-  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', css = '') => {
+  const el = (tag: string, text: string, css: string) => {
     const e = document.createElement(tag);
     e.textContent = text;
     e.style.cssText = css;
     return e;
   };
-  const button = (text: string, on: boolean, click: () => void) => {
-    const b = el('button', text, `font:700 14px system-ui;padding:8px 10px;margin:3px;border-radius:8px;border:1px solid #323a6b;cursor:pointer;background:${on ? '#ffd447' : '#283060'};color:${on ? '#1b1500' : '#eef1ff'}`);
-    b.setAttribute('aria-pressed', String(on));
+  const choice = (text: string, click: () => void, on = false) => {
+    const b = el('button', text, `font:700 17px system-ui;padding:14px;border-radius:10px;border:1px solid #323a6b;cursor:pointer;text-align:left;background:${on ? '#ffd447' : '#283060'};color:${on ? '#1b1500' : '#eef1ff'}`);
     b.onclick = click;
     return b;
   };
-  const row = (label: string, ...children: Node[]) => {
-    const r = el('div', '', 'display:flex;flex-wrap:wrap;align-items:center');
-    r.append(el('span', label, 'min-width:72px;color:#a9b0d6'), ...children);
-    return r;
-  };
 
-  // one move at a time: a tap while it is playing waits for it to finish
-  let busy = false;
-  let again = false;
-  const play = async () => {
-    if (busy) return void (again = true);
-    busy = true;
-    do {
-      again = false;
-      await performMove(scene(), moves[at].id, [body, foe === 'same' ? body : foe], version);
-    } while (again);
-    busy = false;
+  // The ring plays by itself, round and round: nothing to press to see a move
+  let round = 0;
+  const loop = async () => {
+    for (let n = 0; ; n++) {
+      const mine = round;
+      const m = moves[at];
+      const builds = only === null ? BUILDS : [BUILDS[only]];
+      const versions: Version[] = hasBefore(m.id) ? ['today', 'before'] : ['today'];
+      const shots = builds.flatMap((b) => versions.map((v) => [b, v] as const));
+      const [body, version] = shots[n % shots.length];
+      caption.textContent = versions.length > 1 ? `${version === 'today' ? 'A' : 'B'} · ${body}` : body;
+      await performMove(scene(), m.id, [body, body], version);
+      await new Promise((r) => setTimeout(r, 700));
+      if (mine !== round) n = -1;
+    }
   };
 
   let queue = Promise.resolve();
@@ -77,35 +80,34 @@ export async function openMoveViewer(game: Phaser.Game, startMatch: () => void):
       localStorage.setItem('move_votes', JSON.stringify(votes));
     } catch {}
     queue = queue.then(async () => {
-      if (!db) status = 'Saved in this browser only, so Claude cannot read it.';
-      else {
-        try {
-          await db.doc('votes/' + id).set(data);
-          status = 'Saved';
-        } catch {
-          status = 'That vote did not save. Tap it again.';
-        }
+      try {
+        if (!db) throw new Error('no database');
+        await db.doc('votes/' + id).set(data);
+        status = '';
+      } catch {
+        status = 'Not saved where Claude can read it.';
       }
       draw();
     });
   };
-  const vote = (builds: BodyBuild[], value: string) => {
-    const id = moves[at].id;
-    votes[id] ??= {};
-    for (const b of builds) votes[id][b] = value;
-    save(id);
+
+  const move_to = (i: number) => {
+    at = (i + moves.length) % moves.length;
+    only = null;
+    round++;
     draw();
   };
-  const voted = (i: number) => BUILDS.every((b) => votes[moves[i].id]?.[b]);
-  const go = (i: number) => {
-    at = (i + moves.length) % moves.length;
-    version = 'today';
-    status = '';
-    try {
-      localStorage.setItem('move_at', String(at));
-    } catch {}
-    draw();
-    void play();
+
+  const answer = (value: string) => {
+    const id = moves[at].id;
+    votes[id] ??= {};
+    for (const b of only === null ? BUILDS : [BUILDS[only]]) votes[id][b] = value;
+    save(id);
+    if (only !== null && only < BUILDS.length - 1) {
+      only++;
+      round++;
+      draw();
+    } else move_to(at + 1);
   };
 
   function draw(): void {
@@ -113,68 +115,37 @@ export async function openMoveViewer(game: Phaser.Game, startMatch: () => void):
     const v = votes[m.id] ?? {};
     const both = hasBefore(m.id);
     const options: [string, string][] = both
-      ? [['today', "Keep today's"], ['before', 'Use the one before'], ['bad', 'Both bad']]
-      : [['today', 'Good'], ['bad', 'Bad, fix it']];
-
-    const jump = el('select', '', 'flex:1;font:inherit;padding:8px;background:#1a1f3d;color:#eef1ff;border-radius:8px');
-    moves.forEach((x, i) => jump.add(new Option(`${voted(i) ? '✓ ' : ''}${i + 1}. ${x.name}`, String(i))));
-    jump.value = String(at);
-    jump.onchange = () => go(Number(jump.value));
-    const nav = el('div', '', 'display:flex;align-items:center');
-    nav.append(button('◀', false, () => go(at - 1)), jump, button('▶', false, () => go(at + 1)));
-
-    const bodyButtons = BUILDS.map((b) =>
-      button(`${v[b] ? '✓ ' : ''}${b}`, body === b, () => {
-        body = b;
-        draw();
-        void play();
-      })
-    );
-    const foeButtons = (['same', ...BUILDS] as const).map((b) =>
-      button(b, foe === b, () => {
-        foe = b;
-        draw();
-        void play();
-      })
-    );
-    const shows = (['today', 'before'] as const).map((ver) =>
-      button(ver === 'today' ? 'Today' : 'Before', version === ver, () => {
-        version = ver;
-        draw();
-        void play();
-      })
-    );
-    const note = el('textarea', '', 'width:100%;box-sizing:border-box;margin-top:6px;font:inherit;background:#1a1f3d;color:#eef1ff;border-radius:8px;padding:8px');
-    note.rows = 2;
-    note.placeholder = 'What is wrong with this move? (optional)';
-    note.value = v.note ?? '';
-    note.onchange = () => {
-      votes[m.id] ??= {};
-      votes[m.id].note = note.value;
-      save(m.id);
-    };
-
+      ? [['today', 'A: keep what is there now'], ['before', 'B: go back to the old one'], ['bad', 'Both are bad']]
+      : [['today', 'Keep it'], ['bad', 'It is bad, fix it']];
+    const shown = only === null ? BUILDS : [BUILDS[only]];
+    const head = el('div', '', 'display:flex;justify-content:space-between;align-items:center;color:#a9b0d6;font-size:14px');
+    const back = el('button', '‹ Back', 'background:none;border:0;color:#a9b0d6;font:14px system-ui;cursor:pointer;padding:4px 0');
+    back.onclick = () => move_to(at - 1);
+    head.append(back, el('span', `${at + 1} of ${moves.length}${status ? ' · ' + status : ''}`, ''));
+    const question = `${m.name}${only === null ? '' : ` (${BUILDS[only]})`}: ${both ? 'which one?' : 'keep it?'}`;
     panel.replaceChildren(
-      nav,
-      row('Body', ...bodyButtons),
-      row('Against', ...foeButtons),
-      row('Show', ...(both ? shows : []), button('↻ Replay', false, () => void play())),
-      row(`Vote: ${body}`, ...options.map(([key, label]) => button(label, v[body] === key, () => vote([body], key)))),
-      row('All bodies', ...options.map(([key, label]) => button(label, BUILDS.every((b) => v[b] === key), () => vote(BUILDS, key)))),
-      note,
-      el('div', `${moves.filter((_, i) => voted(i)).length} of ${moves.length} moves fully voted. ${status}`, 'color:#a9b0d6')
+      head,
+      el('div', question, 'font-weight:800;font-size:19px'),
+      ...options.map(([key, label]) => choice(label, () => answer(key), shown.every((b) => v[b] === key))),
+      ...(only === null
+        ? [choice('Depends on the body', () => {
+            only = 0;
+            round++;
+            draw();
+          })]
+        : [])
     );
   }
 
   draw();
-  void play();
+  void loop();
 
   db = await (window as any).claude?.use('db');
   if (!db) return;
   try {
     const snap = await db.collection('votes').get();
     for (const d of snap.docs) votes[d.id] = { ...d.data() };
-    draw();
+    move_to(firstOpen());
   } catch {
     status = 'Could not load saved votes.';
     draw();
