@@ -25,7 +25,12 @@ file and follow `docs/duet.md`. **Update "In flight" in the same step that chang
 - Before claiming art or a feature is missing, list what exists, including the art branch and the latest zip.
 - Long jobs run in the background; carry on with something else.
 
-## In flight (December 26, 10 AM Central)
+## In flight (December 26, 11 AM Central)
+
+- **The owner is voting on the moves (0.67.0, `#moves`).** Release nothing that changes how moves look or play until
+  the votes are in. Read them with `db_list` on the game page, collection `votes`. Then: ship the winners.
+- **Parked, unreleased:** local branch `release/heads` = head fix (#190) + hold shake (#196) + nearest-side throw
+  out (#197) + painted winners list. The winners list is a placeholder; the votes replace it.
 
 - **Holds stay locked (#120, mine).** Branch `feat/holds-lock-on`; rules in `src/systems/holds.ts`. Ruling in
   `game-design.md`. Released in 0.65.0.
@@ -42,6 +47,6 @@ file and follow `docs/duet.md`. **Update "In flight" in the same step that chang
   green check; take `needs-art` and `needs-owner`.
 - **One job, one owner.** #118 (test agent): heads and everything in `build-pairs.py`. Moves lane: audits
   #101 to #103 and the 45 single-man moves. Mine: reviewing merges, releases, art orders and checking new art.
-- **Game page:** artifact `4e84d488-1d1b-445f-9c16-43d39164eae4`, updated to 0.64.0. Strip the bundle's source map
+- **Game page:** artifact `4e84d488-1d1b-445f-9c16-43d39164eae4`, updated to 0.67.0. Strip the bundle's source map
   line; copy changed assets too.
 - **Hourly check:** a session-only cron job. If `CronList` is empty, create it again.
