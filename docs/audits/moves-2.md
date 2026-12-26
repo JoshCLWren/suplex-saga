@@ -21,7 +21,8 @@ Worst first to fix: meteor_powerbomb, irish_whip_clothesline, hyper_dragon, grin
 
 ### flying_shoulder_block
 
-- 8: shared fault above. Otherwise it reads well.
+- 1 to 3 and 7: the men are drawn below the line the game stands them on (about 16% of a man's height).
+- 8: shared fault above.
 
 ### foundry_buster
 
