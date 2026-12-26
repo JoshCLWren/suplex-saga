@@ -70,6 +70,7 @@ import { pickCompetingAmbushCandidate, type AmbushCandidate } from '../systems/w
 import { MoveStage, REF, ROPE_GIVE_MS } from './MoveStage';
 import { Ringside } from './Ringside';
 import { RoyalBrawl, walkTo } from './RoyalBrawl';
+import { impactOf } from '../systems/impact';
 import type { InjuryKind, InventoryState, MatchDef, MoveDef, TeamMoveDef, WrestlerAppearance, WrestlerTemplate, WrestlingStyle } from '../types';
 
 const CLIMB_STAMINA = 14;
@@ -2219,10 +2220,12 @@ export class BattleScene extends Phaser.Scene {
       outcome: 'land',
       weapon: opts.weapon,
       keep: locks,
+      power,
       onImpact: (kind, _first, x, y) => {
+        const hit = impactOf(kind, power);
         sound.playSfx(kind === 'slam' ? 'sfx_slam' : 'sfx_hit');
-        this.cameras.main.shake(kind === 'slam' ? 170 : 80, kind === 'slam' ? 0.01 : 0.005);
-        this.spawnImpactBurst(x, y, 0xffd447, kind === 'slam' ? 14 : 8);
+        this.cameras.main.shake(hit.shakeMs, hit.shake);
+        this.spawnImpactBurst(x, y, 0xffd447, hit.sparks);
         if (target.sprite) this.flashDamage(target.sprite);
         pay(x, y);
       },

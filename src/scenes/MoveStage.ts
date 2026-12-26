@@ -4,6 +4,7 @@ import { POSE_NAMES, sampleMove, type BodyPose, type MoveKey, type MoveSpec, typ
 import { PAINTED_FOR_ALL, PAINTED_KEYS } from '../data/moves/painted';
 import { PAINTED_WINS } from '../data/moves/pairs/winners';
 import { heldAt } from '../data/moves/held';
+import { impactOf } from '../systems/impact';
 import { composePair, loadPairArt, pairArtReady, PAIR_FRAME, PAIR_FRAMES, PAIR_MOVES, pairKeys, pairMirrored, pairTime, pairPicture, pairScale, type PairSheet } from '../systems/pairArt';
 import { frameOfPose, POSE, walkFrame } from '../systems/paperDoll';
 import { cutFrames, LINEAR_FILTER, SHEET_SCALE, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
@@ -62,6 +63,8 @@ export interface PlayOptions {
   onRope?: (x: number) => void;
   /** A hold that stays on afterwards. */
   keep?: boolean;
+  /** How hard it lands, when not the move's own power (specials, weapons). */
+  power?: number;
 }
 
 interface Playing extends PlayOptions {
@@ -502,7 +505,7 @@ export class MoveStage {
         const dx = ox + dir * d.x * unit;
         const x = key.fx === 'hit' ? dx + (ax - dx) * 0.3 : dx;
         const y = key.fx === 'hit' ? floor - (d.y + (m.move.rules.foe[0] === 'down' ? 0.2 : 0.7)) * unit : floor;
-        m.freeze = key.fx === 'hit' ? 85 : 110;
+        m.freeze = impactOf(key.fx, m.power ?? m.move.rules.power).freezeMs;
         m.onImpact(key.fx, m.impacts === 0, x, y);
         m.impacts += 1;
       }
