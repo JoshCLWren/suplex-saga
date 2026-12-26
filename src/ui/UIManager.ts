@@ -23,6 +23,7 @@ import {
   STYLE_COLORS,
 } from '../data/styles';
 import { getInjuryLabel, type BattleScene, type BattleUISnapshot, CombatUnit } from '../scenes/BattleScene';
+import { boutInjury } from '../systems/injuries';
 import type { DojoInteractable, DojoScene } from '../scenes/DojoScene';
 import { sound } from '../systems/audio';
 import { openCreateWrestler } from './createWrestler';
@@ -1474,7 +1475,7 @@ export class UIManager {
               ${
                 w.neckInjury || (w.injuries && w.injuries.length > 0)
                   ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-                      <span class="badge-danger">${w.neckInjury ? 'NECK INJURY' : w.injuries[0].toUpperCase()}</span>
+                      <span class="badge-danger">${w.neckInjury ? 'NECK INJURY' : getInjuryLabel(boutInjury(w.injuries)!)}</span>
                       <button class="btn-retro gold hud-btn-sm" data-cure-neck="${w.id}" ${d.inventory.neck_brace > 0 ? '' : 'disabled'}>CURE (KIT x${d.inventory.neck_brace})</button>
                     </div>`
                   : ''

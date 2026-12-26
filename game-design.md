@@ -261,7 +261,7 @@ suplexes, slams, drivers, holds and pins each have their own animation.
 
 **Still missing from this design**
 
-- Injuries are not saved after a match, and saved injuries are ignored at the bell.
+- A rival's match injury is not saved, and a saved one does not lock their moves: nothing says how a rival heals.
 - Unaffordable matches do not show how much cash is short.
 - Cops do not chase you after a jailbreak.
 - Nothing stops two wrestlers from looking alike.
