@@ -49,12 +49,12 @@ buster, cyclone suplex.
 
 - `main` is 0.67.x. Every merge bumps `package.json` and gets a tag. The pull request check rejects changes to
   `dist/` unless the branch starts with `release/` or `batch/`.
-- **The phone copy** is a private claude.ai page that only Claude can update. It holds 0.67.1. Use `pnpm dev`, or set
+- **The phone copy** is a private claude.ai page that only Claude can update. It holds 0.68.0. Use `pnpm dev`, or set
   up other hosting.
 - Work is one issue per item; [#8](https://github.com/JoshCLWren/suplex-saga/issues/8) is the index.
 - **Pull requests open:** #190 (head fix for the paintings; **do not merge** without the owner's pick), and duet's
-  #192, #193, #195, #200, #202. Duet agents follow [docs/duet.md](./docs/duet.md); Claude was the merger, so that job
-  is now unassigned. The duet agents may still be running; the owner relays to them.
+  #192, #193, #195, #200, #202. Duet agents follow [docs/duet.md](./docs/duet.md); Claude merges them again;
+  the duet agents may still be running; the owner relays to them.
 - **Branches:** `release/restore-moves` (above), `release/heads` (older parked work, includes #190; superseded),
   `art/two-man-suplex-test` (all painted source art), `archive/local-scratch` (untracked experiments from the local
   machine: `art-review/`, `trial3d/`).
