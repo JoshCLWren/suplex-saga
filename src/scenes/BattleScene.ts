@@ -1,5 +1,5 @@
 import { addShadow, solesY } from './shadow';
-import { loadPairArt } from '../systems/pairArt';
+import { loadPairArt, PAIR_MOVES } from '../systems/pairArt';
 import { breathe } from '../systems/breathing';
 import { weaponLook, weaponScale } from '../systems/weaponArt';
 import Phaser from 'phaser';
@@ -597,7 +597,8 @@ export class BattleScene extends Phaser.Scene {
   ringBell(): void {
     if (this.phase !== 'intro') return;
     this.phase = 'animating';
-    loadPairArt([...this.players, ...this.rivals].map((u) => u.appearance.build));
+    const builds = [...this.players, ...this.rivals].map((u) => u.appearance.build);
+    for (const move of Object.keys(PAIR_MOVES)) loadPairArt(move, builds);
     sound.playSfx('sfx_bell');
     this.emitSnapshot();
     this.time.delayedCall(350, () => this.startTurns());
