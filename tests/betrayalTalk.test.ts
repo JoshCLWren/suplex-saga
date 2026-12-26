@@ -112,6 +112,19 @@ describe('the turncoat talk screen', () => {
     expect(gameState.data.rosterIds).toEqual(['rocco', loyal]);
   });
 
+  it('counts the loyalty the loss itself costs', () => {
+    const shaky = freeAgent([TURNCOAT]);
+    join(shaky, 45);
+    turns('Low loyalty boiled over after the loss!');
+
+    const said = note('If you lose');
+    expect(said).toContain(name(shaky));
+    expect(said).toContain(`You keep ${name('rocco')}.`);
+
+    loseTheGrudgeMatch();
+    expect(gameState.data.rosterIds).toEqual(['rocco']);
+  });
+
   it('names the free agent a lone turncoat signs up', () => {
     turns('Low loyalty boiled over after the loss!');
     const said = note('If you lose');

@@ -553,6 +553,19 @@ export function tickAllJailSentences(data: SaveData, dtSeconds: number): string[
   return releasedNames;
 }
 
+/** Losing a match costs every free stablemate but the captain some loyalty. */
+export function applyDefeatLoyaltyLoss(data: SaveData): void {
+  for (let i = 1; i < data.rosterIds.length; i++) {
+    const id = data.rosterIds[i];
+    const w = data.wrestlers[id];
+    const jailed =
+      w?.criminalRecord?.inJail ||
+      (data.jailedRosterIds ?? []).includes(id) ||
+      (data.jailedWrestlerIds ?? []).includes(id);
+    if (w && !jailed) w.loyalty = Math.max(0, w.loyalty - 14);
+  }
+}
+
 /** Who walks out with the turncoat if he beats you, himself first. */
 export function betrayalDefectors(data: SaveData, turncoatId: string): string[] {
   const leadId = data.rosterIds[0];

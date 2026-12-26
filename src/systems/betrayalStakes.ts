@@ -1,6 +1,7 @@
 import { WRESTLER_TEMPLATES } from '../data/roster';
 import type { MatchDef, SaveData } from '../types';
 import {
+  applyDefeatLoyaltyLoss,
   betrayalDefectors,
   betrayalDestination,
   betrayalRecruit,
@@ -24,8 +25,9 @@ export function betrayalNotes(data: SaveData, turncoatId: string): BetrayalNote[
   const reason = data.pendingBetrayalReason ?? 'Low loyalty boiled over!';
   const broke = reason.startsWith('You broke your promise');
 
-  // A loss counts down your other promises before anyone walks, which can push one more man out the door
+  // A loss costs loyalty and counts down your other promises before anyone walks, so more men can go
   const afterLoss = structuredClone(data);
+  applyDefeatLoyaltyLoss(afterLoss);
   evaluatePromisesAfterMatch(afterLoss, { rivals: [] } as unknown as MatchDef, false);
   const leaving = betrayalDefectors(afterLoss, turncoatId);
   const recruit = leaving.length === 1 ? betrayalRecruit(afterLoss, leaving) : undefined;
