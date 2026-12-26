@@ -1,14 +1,15 @@
 # Handoff
 
-Last updated December 25, 2026, at version 0.64.0. The task list is [issue #8](https://github.com/JoshCLWren/suplex-saga/issues/8).
-"Ticked" there means seen working or covered by a test. "Built" means coded but never watched.
+Last updated December 26, 2026, at version 0.65.1. Work is tracked as one issue per item;
+[#8](https://github.com/JoshCLWren/suplex-saga/issues/8) is the index. Item numbers like "checklist 90" below refer to the
+old checklist, kept in a comment on #8.
 
 
 ## 0.65.0 (December 26)
 
 Submission holds stay locked across turns (#120): `src/systems/holds.ts`. Played in headless Chrome: escape menu,
 reverse, wrench, let go, tap out. Not watched: switching holds, a partner breaking one up, holds in tag matches, a
-phone. Next: split the #8 checklist into issues.
+phone. The checklist is now one issue per item.
 
 ## Duet agents (December 26)
 
@@ -17,7 +18,7 @@ and releases.
 
 ## December 25 morning
 
-The owner's rulings are in section 13 of `game-design.md`; open items are the checklist in issue #8.
+The owner's rulings are in section 13 of `game-design.md`; open items are the open issues.
 Release each finished piece without asking. Never click or type on the owner's desktop while they are at it:
 put art orders on the clipboard (`docs/guides/*_order.txt`). Collected: ringside floor paintings (in the game since 0.51.0: src/systems/ringside.ts). Waiting on: breathing loops (docs/guides/idle_order.txt). Was: ringside floor paintings
 (`docs/guides/ringside_order.txt`, sent to Gemini December 25).
@@ -164,7 +165,7 @@ walking through its door and come out in front of that building. The owner's scr
 4. **The biggest complaint left: 20 and 21.** Moves must visibly connect, and men must not overlap badly. Film real
    matches with `tools/playtest/acts.mjs`, look at the frame of impact, and fix the keyframes in
    `src/data/moves/library.ts`.
-5. Then everything else open in issue #8. It is the complete list; nothing is tracked only here.
+5. Then the other open issues. Nothing is tracked only here.
 
 ## Known problems
 
