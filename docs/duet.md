@@ -7,7 +7,7 @@ messages between the two.
 
 ## First goal: one complete career, start to finish
 
-Make a wrestler, run one rivalry with a betrayal, win a title match, win the title. **No ending yet** (owner,
+Make a wrestler, run one rivalry with a betrayal, win a title match. **No ending yet** (owner,
 December 26): the career carries on. Nothing is widened until that path works from a new game to the title, on a phone. After that: more rivalries, the city, match craft,
 sound and menus, and a game worth finishing again.
 
