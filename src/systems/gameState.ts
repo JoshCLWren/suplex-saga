@@ -2129,7 +2129,7 @@ class GameStateManager {
 
     const tpl = WRESTLER_TEMPLATES[wrestlerId] ?? ALL_WRESTLER_LIST[5];
     if (roomId === 'jail' && opts.isJailed) {
-      const isLockedStablemate = this.isWrestlerJailed(wrestlerId);
+      const isLockedStablemate = this.data.rosterIds.includes(wrestlerId) && this.isWrestlerJailed(wrestlerId);
       const bailCost = isLockedStablemate
         ? 50 + this.data.wantedLevel * 15
         : Math.max(55, Math.round(tpl.recruitCost * 0.78) + this.data.wantedLevel * 10);
@@ -2523,6 +2523,22 @@ class GameStateManager {
     return { ok: true, cost };
   }
 
+  // The desk reaches everyone, even when the three painted cells are full.
+  visitableInmateIds(): string[] {
+    return this.data.jailedWrestlerIds.filter((id) => !this.data.rosterIds.includes(id));
+  }
+
+  payBailOnly(id: string): { ok: boolean; reason?: string } {
+    if (!this.visitableInmateIds().includes(id)) return { ok: false, reason: 'Not a jailed rival' };
+    const cost = this.buildRoomEncounter(id, null, 'jail', { isJailed: true }).bailCost!;
+    if (this.data.cash < cost) return { ok: false, reason: `Needs $${cost}` };
+    this.data.cash -= cost;
+    releaseWrestlerFromJail(this.data, id, 'arena', 'bail');
+    this.pushNews(`Paid $${cost} to free ${WRESTLER_TEMPLATES[id].name}. No change of stable.`);
+    void this.saveNow();
+    return { ok: true };
+  }
+
   bailOutWrestler(wrestlerId: string, bailCost: number): { ok: boolean; reason?: string } {
     const maxRoster = this.data.maxRosterSize || 4;
     if (this.data.rosterIds.length >= maxRoster) {
@@ -2872,10 +2888,12 @@ class GameStateManager {
           `JAILBREAK RIOT SUCCESS!! Busted ${tpl?.name ?? 'stablemate'} out for FREE (+15 Loyalty, +1 Wanted Heat)!`
         );
       } else if (targetId && this.isWrestlerJailed(targetId)) {
-        releaseWrestlerFromJail(this.data, targetId, 'dojo', 'riot');
+        const revenge = this.getActiveRevengePactBlockingTarget(targetId);
+        releaseWrestlerFromJail(this.data, targetId, revenge ? 'arena' : 'dojo', 'riot');
         riotFreedIds.push(targetId);
         const tpl = WRESTLER_TEMPLATES[targetId];
         const taken = new Set<string>([
+          targetId,
           ...this.data.rosterIds,
           ...this.data.dojoScoutIds,
           ...this.data.jailedWrestlerIds,
@@ -2886,7 +2904,7 @@ class GameStateManager {
 
         if (
           this.data.rosterIds.length < (this.data.maxRosterSize || 4) &&
-          !this.data.rosterIds.includes(targetId)
+          !this.data.rosterIds.includes(targetId) && !revenge
         ) {
           if (this.recruitWrestlerWithCondition(targetId, { initialLoyalty: 85 })) {
             this.pushNews(

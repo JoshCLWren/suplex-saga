@@ -6,6 +6,8 @@ Last updated December 25, 2026, at version 0.63.0. The task list is [issue #8](h
 
 ## Duet agents (December 26)
 
+Career #97 (PR #110): the promise clock keeps running in jail. The warden lists every inmate. Bail alone or a successful riot leaves a revenge rival available to fight. Tested both routes through fulfillment. Checked the desk and bail dialog in isolation at three sizes. The full walk to the desk and riot fight still need a playthrough.
+
 Three agents to start (quality, career, moves), from issues with `lane:` labels: [docs/duet.md](./docs/duet.md). Claude Code merges
 and releases.
 

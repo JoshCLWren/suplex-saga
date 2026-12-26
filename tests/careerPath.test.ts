@@ -1,8 +1,8 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createDefaultSave, gameState } from '../src/systems/gameState';
 import { arenaLineup } from '../src/systems/storyRivals';
 import { getRelationshipReadonly } from '../src/systems/relationships';
-import { releaseWrestlerFromJail } from '../src/systems/worldSimulation';
+import { imprisonWrestler, releaseWrestlerFromJail } from '../src/systems/worldSimulation';
 import type { MatchDef } from '../src/types';
 
 const memStore = new Map<string, string>();
@@ -95,6 +95,47 @@ describe('career path: recruit on a revenge promise, break it, be betrayed, meet
     gameState.data.draftCompleted = true;
     gameState.data.cash = 1000;
     free('rocco');
+  });
+
+  it.each(['bail', 'riot'])('keeps the clock running and leaves a jailed rival bookable after %s', (route) => {
+    // Do not let a random off-screen booking arrest him again before we get to the arena.
+    using simulation = vi.spyOn(gameState, 'simulateOverworldRivalClash').mockReturnValue('');
+    const { targetId } = recruitOnRevenge();
+    const d = gameState.data;
+    const team = stableOf(targetId);
+    const partner = d.wrestlers[PARTNER];
+    const others = Object.keys(d.wrestlers).filter((id) => !d.rosterIds.includes(id) && id !== targetId);
+    for (const id of others.slice(0, 4)) imprisonWrestler(d, id, 'Brawl');
+    imprisonWrestler(d, targetId, 'Brawl');
+    expect(gameState.visitableInmateIds().indexOf(targetId)).toBeGreaterThanOrEqual(3);
+    expect(gameState.createMatchAgainstWrestler(targetId, team)).toBeNull();
+    const visit = gameState.buildRoomEncounter(targetId, null, 'jail', { isJailed: true });
+    expect(visit.isLockedStablemate).toBe(false);
+    if (route === 'bail') {
+      winElsewhere(targetId);
+      d.maxRosterSize = d.rosterIds.length;
+      const cost = visit.bailCost!;
+      d.cash = cost - 1;
+      expect(gameState.payBailOnly(targetId).ok).toBe(false);
+      expect(gameState.isWrestlerJailed(targetId)).toBe(true);
+      d.cash = cost;
+      expect(gameState.payBailOnly(targetId).ok).toBe(true);
+      expect(d.cash).toBe(0);
+      expect(gameState.payBailOnly(targetId).ok).toBe(false);
+    } else {
+      gameState.applyMatchVictory(gameState.createJailbreakRiot(targetId, visit.isLockedStablemate), METRICS);
+    }
+    expect(partner.revengePact?.matchesLeft).toBe(2);
+    expect(gameState.isWrestlerJailed(targetId)).toBe(false);
+    expect(d.rosterIds).not.toContain(targetId);
+    expect(stableOf(targetId)).toBe(team);
+    expect(arenaIds()).toContain(targetId);
+    const match = gameState.createMatchAgainstWrestler(targetId, team, { forcedFormat: '1v1' })!;
+    expect(match.rivals.map((r) => r.id)).toEqual([targetId]);
+    gameState.applyMatchVictory(match, METRICS);
+    expect(partner.revengePact).toBeNull();
+    expect(partner.promises.some((p) => p.type === 'revenge')).toBe(false);
+    expect(d.pendingDoubleCrossId).toBeNull();
   });
 
   it('puts the man you swore to beat where you can find him', () => {
