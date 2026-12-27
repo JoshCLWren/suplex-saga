@@ -88,7 +88,11 @@ export class BattleScene extends Phaser.Scene {
   /** Outside the ring there is no referee. Whoever is in charge of the place stands by instead. */
   watcher?: Phaser.GameObjects.Sprite;
   hpAtTurnStart = new Map<string, number>();
-  lastFall: { winner?: CombatUnit; loser: CombatUnit; kind: 'pin' | 'tap' | 'dq' | 'escape' | 'throw' | 'ko' | 'quit' | 'countout' } | null = null;
+  lastFall: {
+    winner?: CombatUnit;
+    loser: CombatUnit;
+    kind: 'pin' | 'tap' | 'dq' | 'escape' | 'throw' | 'ko' | 'quit' | 'countout';
+  } | null = null;
 
   /** The scene as Phaser knows it, for helpers that take a whole scene. */
   readonly phaserScene: Phaser.Scene = this;
@@ -155,7 +159,8 @@ export class BattleScene extends Phaser.Scene {
       if (!this.textures.exists(key)) this.load.image(key, `assets/backgrounds/${file}.webp`);
     };
     const sheet = (key: string, size: number) => {
-      if (!this.textures.exists(key)) this.load.spritesheet(key, `assets/sprites/doll/${key}.webp`, { frameWidth: size, frameHeight: size });
+      if (!this.textures.exists(key))
+        this.load.spritesheet(key, `assets/sprites/doll/${key}.webp`, { frameWidth: size, frameHeight: size });
     };
     sheet('referee', 384);
     sheet('food', 192);
@@ -174,7 +179,11 @@ export class BattleScene extends Phaser.Scene {
     }
     if (this.load.list.size) {
       this.add
-        .text(this.scale.width / 2, this.scale.height / 2, 'Setting up the ring...', { fontFamily: 'sans-serif', fontSize: '20px', color: '#ffffff' })
+        .text(this.scale.width / 2, this.scale.height / 2, 'Setting up the ring...', {
+          fontFamily: 'sans-serif',
+          fontSize: '20px',
+          color: '#ffffff',
+        })
         .setOrigin(0.5);
     }
   }
@@ -191,14 +200,20 @@ export class BattleScene extends Phaser.Scene {
     this.backArt = this.add.image(0, 0, artKey).setDepth(-1).setTint(0x6a7298);
     this.bgImage = this.add.image(0, 0, artKey).setOrigin(0.5, 0.5).setDepth(0);
     // The side ropes again, in front of the men on the apron and behind everyone in the ring
-    this.ropesImage = !this.match.areaMatchType ? this.add.image(0, 0, `${this.match.bgKey}_ropes`).setDepth(APRON_DEPTH + 4) : undefined;
+    this.ropesImage = !this.match.areaMatchType
+      ? this.add.image(0, 0, `${this.match.bgKey}_ropes`).setDepth(APRON_DEPTH + 4)
+      : undefined;
     // The far ropes and the near posts are their own paintings too: the ring underneath has none
-    const layer = (name: string, depth: number) => (!this.match.areaMatchType ? this.add.image(0, 0, `${this.match.bgKey}_${name}`).setDepth(depth) : undefined);
+    const layer = (name: string, depth: number) =>
+      !this.match.areaMatchType ? this.add.image(0, 0, `${this.match.bgKey}_${name}`).setDepth(depth) : undefined;
     this.backRopes = layer('back', 0.5);
     this.nearPosts = layer('posts', APRON_DEPTH + 3);
     // The near ropes pass in front of everybody in the ring. The indie ring is painted from inside them.
     const front = `${this.match.bgKey}_front`;
-    this.frontRopes = !this.match.areaMatchType && this.textures.exists(front) ? this.add.image(0, 0, front).setDepth(FRONT_ROPES_DEPTH) : undefined;
+    this.frontRopes =
+      !this.match.areaMatchType && this.textures.exists(front)
+        ? this.add.image(0, 0, front).setDepth(FRONT_ROPES_DEPTH)
+        : undefined;
 
     this.stage.showReferee(!isBrawl(this.match));
 
@@ -243,8 +258,8 @@ export class BattleScene extends Phaser.Scene {
     this.logText = this.match.isGauntlet
       ? `DING! DING! ${this.match.name.toUpperCase()}! THROW THEM OVER THE TOP ROPE!`
       : this.match.isJailbreakRiot
-      ? `SIRENS BLARING!! JAILBREAK RIOT! SMASH THE GUARDS TO BUST THE CELL OPEN!`
-      : `DING! DING! ${this.match.name.toUpperCase()}!`;
+        ? `SIRENS BLARING!! JAILBREAK RIOT! SMASH THE GUARDS TO BUST THE CELL OPEN!`
+        : `DING! DING! ${this.match.name.toUpperCase()}!`;
     for (const p of this.players) {
       if (p.injury) this.logText += ` ${p.name} is still hurt: ${getInjuryLabel(p.injury)}. A Physio Kit heals it.`;
     }
@@ -308,7 +323,12 @@ export class BattleScene extends Phaser.Scene {
     layoutArena(this);
   }
 
-  performMove(attacker: CombatUnit, target: CombatUnit, move: MoveSpec, opts: { name?: string; power?: number; weapon?: string; free?: boolean; special?: boolean } = {}): Promise<boolean> {
+  performMove(
+    attacker: CombatUnit,
+    target: CombatUnit,
+    move: MoveSpec,
+    opts: { name?: string; power?: number; weapon?: string; free?: boolean; special?: boolean } = {}
+  ): Promise<boolean> {
     return performMove(this, attacker, target, move, opts);
   }
 
@@ -346,7 +366,8 @@ export class BattleScene extends Phaser.Scene {
     this.stage.update(delta);
     if (this.phase !== 'animating') {
       [...this.players, ...this.rivals].forEach((u, i) => {
-        if (u.sprite && !u.ko && u.stance === 'up' && !u.climbing && !this.tweens.isTweening(u.sprite)) breathe(u.sprite, _time, i * 1.3, condition(u));
+        if (u.sprite && !u.ko && u.stance === 'up' && !u.climbing && !this.tweens.isTweening(u.sprite))
+          breathe(u.sprite, _time, i * 1.3, condition(u));
       });
     }
     this.stage.carryWeapons([...this.players, ...this.rivals]);

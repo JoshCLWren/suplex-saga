@@ -116,7 +116,13 @@ export function performOverworldAttack(dojo: MapFightDojo, mode: 'punch' | 'kick
       pickupGroundWeaponEntity(dojo, nearGw);
       return;
     }
-    showOverworldFloat(dojo, dojo.player.x, dojo.player.y - 95 * dojo.people, 'NO WEAPON! PICK ONE UP OR BUY!', '#ff8a47');
+    showOverworldFloat(
+      dojo,
+      dojo.player.x,
+      dojo.player.y - 95 * dojo.people,
+      'NO WEAPON! PICK ONE UP OR BUY!',
+      '#ff8a47'
+    );
     return;
   }
 
@@ -141,7 +147,10 @@ export function performOverworldAttack(dojo: MapFightDojo, mode: 'punch' | 'kick
     const d = Phaser.Math.Distance.Between(dojo.player.x, dojo.player.y, r.sprite.x, r.sprite.y);
     if (d > reach) continue;
     // Your own men are only hit when nobody else is in reach
-    const better = !bestTarget || (bestTarget.isAlly && !r.isAlly) || (Boolean(bestTarget.isAlly) === Boolean(r.isAlly) && d < bestDist);
+    const better =
+      !bestTarget ||
+      (bestTarget.isAlly && !r.isAlly) ||
+      (Boolean(bestTarget.isAlly) === Boolean(r.isAlly) && d < bestDist);
     if (better) {
       bestTarget = r;
       bestDist = d;
@@ -150,7 +159,8 @@ export function performOverworldAttack(dojo: MapFightDojo, mode: 'punch' | 'kick
 
   if (!bestTarget) {
     sound.playSfx('sfx_menu_move');
-    showOverworldFloat(dojo, 
+    showOverworldFloat(
+      dojo,
       dojo.player.x + dir * 24,
       dojo.player.y - 72 * dojo.people,
       mode === 'weapon' ? `${equipped!.def.name.toUpperCase()} SWING!` : mode === 'kick' ? 'KICK!' : 'PUNCH!',
@@ -172,7 +182,13 @@ export function performOverworldAttack(dojo: MapFightDojo, mode: 'punch' | 'kick
     color = '#ff4757';
     const used = gameState.consumeWeaponUse(equipped.owned.uid);
     if (used.broken) {
-      showOverworldFloat(dojo, dojo.player.x, dojo.player.y - 110, `${equipped.def.name.toUpperCase()} BROKE!`, '#ff8a47');
+      showOverworldFloat(
+        dojo,
+        dojo.player.x,
+        dojo.player.y - 110,
+        `${equipped.def.name.toUpperCase()} BROKE!`,
+        '#ff8a47'
+      );
     }
     dojo.game.events.emit('dojo-hud-refresh');
   }
@@ -185,7 +201,10 @@ export function performOverworldAttack(dojo: MapFightDojo, mode: 'punch' | 'kick
 
   if (bestTarget.isAlly) {
     if (wasUnprovoked) bestTarget.owes = BRAWL.stablemateGetsBack;
-    gameState.adjustMorality(-8, `Struck your own stablemate ${WRESTLER_TEMPLATES[bestTarget.wrestlerId]?.name ?? ''}!`);
+    gameState.adjustMorality(
+      -8,
+      `Struck your own stablemate ${WRESTLER_TEMPLATES[bestTarget.wrestlerId]?.name ?? ''}!`
+    );
   }
 
   applyOverworldDamageToEntity(dojo, bestTarget, dmg, label, color, dojo.player.x, 'player');
@@ -255,7 +274,8 @@ export function applyOverworldDamageToEntity(
   if (realAttackerId && realAttackerId !== target.wrestlerId) {
     const blow = recordBlow(gameState.data, realAttackerId, target.wrestlerId, dojo.currentRoom);
     if (wasCalm && target.hp > 0) say(dojo, target.sprite, banter(blow.sameStable ? 'stablemate' : 'fightback'));
-    if (blow.sameStable) showOverworldFloat(dojo, target.sprite.x, target.sprite.y - 70 * dojo.people, 'LOYALTY DOWN', '#ff8a47');
+    if (blow.sameStable)
+      showOverworldFloat(dojo, target.sprite.x, target.sprite.y - 70 * dojo.people, 'LOYALTY DOWN', '#ff8a47');
   }
 
   // Stablemates defend attacked teammates too!
@@ -272,7 +292,11 @@ export function applyOverworldDamageToEntity(
   dojo.cameras.main.shake(dmg >= 35 ? 160 : 90, dmg >= 35 ? 0.01 : 0.005);
 
   const knockDir = target.sprite.x >= attackerX ? 1 : -1;
-  const nextX = Phaser.Math.Clamp(target.sprite.x + knockDir * (braced ? 0 : dmg >= 35 ? 30 : 16) * dojo.fit, 62, WORLD_W - 62);
+  const nextX = Phaser.Math.Clamp(
+    target.sprite.x + knockDir * (braced ? 0 : dmg >= 35 ? 30 : 16) * dojo.fit,
+    62,
+    WORLD_W - 62
+  );
   target.sprite.setPosition(nextX, target.sprite.y);
   if (target.swingFor <= 0) target.sprite.setFrame(POSE.HURT);
   target.shadow.setPosition(nextX, solesY(target.sprite, target.sprite.y));
@@ -330,7 +354,12 @@ export function applyOverworldDamageToEntity(
         robCash: robCashMap[dojo.currentRoom] ?? 55,
         arrestRisk: Math.min(
           0.85,
-          Math.max(0.12, (riskMap[dojo.currentRoom] ?? 0.3) + gameState.data.wantedLevel * 0.05 - gameState.data.ruleBreakerLevel * 0.04)
+          Math.max(
+            0.12,
+            (riskMap[dojo.currentRoom] ?? 0.3) +
+              gameState.data.wantedLevel * 0.05 -
+              gameState.data.ruleBreakerLevel * 0.04
+          )
         ),
       };
       target.recoverIn = 8;
@@ -343,7 +372,10 @@ export function applyOverworldDamageToEntity(
 
 export function updateEntityHpBar(dojo: MapFightDojo, r: RovingWrestlerEntity): void {
   const show = !r.isJailed && !r.knockedOut && (r.hp < r.maxHp || Boolean(r.hostileTo));
-  r.hpBarBg.setVisible(show).setPosition(r.sprite.x, r.sprite.y - 90 * dojo.people).setDepth(904);
+  r.hpBarBg
+    .setVisible(show)
+    .setPosition(r.sprite.x, r.sprite.y - 90 * dojo.people)
+    .setDepth(904);
   const pct = Math.max(0, Math.min(1, r.hp / Math.max(1, r.maxHp)));
   r.hpBarFill
     .setVisible(show)

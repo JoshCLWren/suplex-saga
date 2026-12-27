@@ -18,19 +18,13 @@ import type { BattleScene } from '../BattleScene';
 
 /** All this module may touch of the scene. */
 export type FallsBout = Pick<
-    BattleScene,
-    | 'crowdHype'
-    | 'fallWonBy'
-    | 'finishText'
-    | 'lastFall'
-    | 'totalTurns'
-    | 'wonByCountout'
-    | 'wonByDisqualification'
-  >
-  & BoutRulesBout
-  & EffectsBout
-  & HoldLockBout
-  & PosingBout;
+  BattleScene,
+  'crowdHype' | 'fallWonBy' | 'finishText' | 'lastFall' | 'totalTurns' | 'wonByCountout' | 'wonByDisqualification'
+> &
+  BoutRulesBout &
+  EffectsBout &
+  HoldLockBout &
+  PosingBout;
 
 /** Out of health is not a loss. He drops, and somebody still has to beat him. */
 export function knockDown(bout: FallsBout, target: CombatUnit): void {
@@ -56,7 +50,8 @@ export function getBackUp(bout: FallsBout, u: CombatUnit): void {
   standUp(bout, u);
 }
 
-export function recordFall(bout: FallsBout,
+export function recordFall(
+  bout: FallsBout,
   winner: Side,
   loser: CombatUnit,
   finishText: string,

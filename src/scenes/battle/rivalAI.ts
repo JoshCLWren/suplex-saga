@@ -31,17 +31,17 @@ import type { SubmissionsBout } from './submissions';
 import type { UnitRulesBout } from './unitRules';
 
 /** All this module may touch of the scene. */
-export type RivalAIBout = AreaMovesBout
-  & BasicTurnsBout
-  & BoutRulesBout
-  & CageBout
-  & CheatingBout
-  & CornerBout
-  & OverTheTopBout
-  & PinsBout
-  & RingsideBout
-  & SubmissionsBout
-  & UnitRulesBout;
+export type RivalAIBout = AreaMovesBout &
+  BasicTurnsBout &
+  BoutRulesBout &
+  CageBout &
+  CheatingBout &
+  CornerBout &
+  OverTheTopBout &
+  PinsBout &
+  RingsideBout &
+  SubmissionsBout &
+  UnitRulesBout;
 
 export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
   const foes = foesOf(bout, rival);
@@ -59,7 +59,14 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
     return limit === null || Math.random() < 0.3 ? goOutAfter(bout, rival) : rest(bout, rival);
   }
   if (out && limit !== null && bout.ringCount >= limit - 6) return getInTheRing(bout, rival);
-  if (!out && canGoOutside(bout) && bout.totalTurns >= 3 && rival.sta >= THROW_OUT_STAMINA && foes[0].hp < foes[0].maxHp * 0.7 && Math.random() < 0.12) {
+  if (
+    !out &&
+    canGoOutside(bout) &&
+    bout.totalTurns >= 3 &&
+    rival.sta >= THROW_OUT_STAMINA &&
+    foes[0].hp < foes[0].maxHp * 0.7 &&
+    Math.random() < 0.12
+  ) {
     return void throwOutside(bout, rival, foes[0]);
   }
   if (bout.match.areaMatchType === 'supermarket_brawl' && rival.sta >= FOOD_STAMINA && Math.random() < 0.25) {
@@ -79,15 +86,25 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
     if (!out || limit === null) return void executePin(bout, rival, beaten);
   }
   const weakest = [...foes].sort((a, b) => ratio(a) - ratio(b))[0];
-  const target = Math.random() < Math.min(0.75, 0.2 + wins * 0.05) ? weakest : foes[Math.floor(Math.random() * foes.length)];
+  const target =
+    Math.random() < Math.min(0.75, 0.2 + wins * 0.05) ? weakest : foes[Math.floor(Math.random() * foes.length)];
 
   if (rival.stance !== 'top') {
     const worn = ratio(target) <= 0.45;
-    if (!inGauntlet && !isBrawl(bout.match) && (!out || limit === null) && target.stance === 'down' && ratio(target) <= 0.4 && bout.totalTurns >= 2 && Math.random() < Math.min(0.6, 0.3 + wins * 0.03)) {
+    if (
+      !inGauntlet &&
+      !isBrawl(bout.match) &&
+      (!out || limit === null) &&
+      target.stance === 'down' &&
+      ratio(target) <= 0.4 &&
+      bout.totalTurns >= 2 &&
+      Math.random() < Math.min(0.6, 0.3 + wins * 0.03)
+    ) {
       return void executePin(bout, rival, target);
     }
     if (bout.totalTurns >= 5 && Math.random() < rivalCheatChance(bout.match, rival.styles)) {
-      if (!isBrawl(bout.match) && !out && target.stance === 'down' && worn) return void executePin(bout, rival, target, { feetOnRopes: true });
+      if (!isBrawl(bout.match) && !out && target.stance === 'down' && worn)
+        return void executePin(bout, rival, target, { feetOnRopes: true });
       if (!whyNotMove(bout, rival, target, getMove('Low Blow'))) return void lowBlow(bout, rival, target);
     }
     if (worn && inGauntlet && target.stance !== 'top' && rival.sta >= THROW_STAMINA && Math.random() < 0.18) {
@@ -99,7 +116,8 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
     if (rival.momentum < 40 && target.stance !== 'up' && Math.random() < 0.06) return taunt(bout, rival);
   }
   if (bout.knuckles.has('rival') && !whyNotKnux(bout, rival, target)) return void brassKnuckles(bout, rival, target);
-  if (bout.blind === 'rival' && !whyNotMove(bout, rival, target, getMove('Low Blow'))) return void lowBlow(bout, rival, target);
+  if (bout.blind === 'rival' && !whyNotMove(bout, rival, target, getMove('Low Blow')))
+    return void lowBlow(bout, rival, target);
   const move = pickRivalMove(bout, rival, target);
   if (move) return void bout.takeTurnWith(rival, target, move);
   rest(bout, rival);

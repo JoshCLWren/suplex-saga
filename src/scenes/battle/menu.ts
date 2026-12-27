@@ -8,25 +8,36 @@ import { WEAPON_CATALOG } from '../../data/roster';
 import { gameState } from '../../systems/gameState';
 import { FOOD_STAMINA } from '../../systems/food';
 import type { CombatUnit, MenuEntry } from './types';
-import { CLIMB_STAMINA, PIN_STAMINA, THROW_STAMINA, DOUBLE_TEAM_STAMINA, AREA_STAMINA, TEAM_MOMENTUM, CAGE, THROW_OUT_STAMINA, GET_IN_STAMINA } from './tuning';
-import { canGoOutside, getBestUnlockedTeamMoveForUnit, needs, partnersOf, restIsPointless, whyNotKnux, whyNotMove } from './boutRules';
+import {
+  CLIMB_STAMINA,
+  PIN_STAMINA,
+  THROW_STAMINA,
+  DOUBLE_TEAM_STAMINA,
+  AREA_STAMINA,
+  TEAM_MOMENTUM,
+  CAGE,
+  THROW_OUT_STAMINA,
+  GET_IN_STAMINA,
+} from './tuning';
+import {
+  canGoOutside,
+  getBestUnlockedTeamMoveForUnit,
+  needs,
+  partnersOf,
+  restIsPointless,
+  whyNotKnux,
+  whyNotMove,
+} from './boutRules';
 import { knownMoves } from './unitRules';
 import type { BoutRulesBout } from './boutRules';
 import type { BattleScene } from '../BattleScene';
 
 /** All this module may touch of the scene. */
 export type MenuBout = Pick<
-    BattleScene,
-    | 'activeUnitUid'
-    | 'blind'
-    | 'canFleeMatch'
-    | 'getUnit'
-    | 'hold'
-    | 'isWeaponLegalInMatch'
-    | 'knuckles'
-    | 'phase'
-  >
-  & BoutRulesBout;
+  BattleScene,
+  'activeUnitUid' | 'blind' | 'canFleeMatch' | 'getUnit' | 'hold' | 'isWeaponLegalInMatch' | 'knuckles' | 'phase'
+> &
+  BoutRulesBout;
 
 /** The man whose turn it is, the man he is aimed at, and the list being written. */
 interface Turn {
@@ -36,11 +47,14 @@ interface Turn {
   add: (key: string, label: string, sub: string, locked?: string | null, tone?: MenuEntry['tone']) => void;
 }
 
-const price = (stamina: number, momentum = 0) => (momentum > 0 ? `${stamina} stamina + ${momentum} momentum` : `${stamina} stamina`);
+const price = (stamina: number, momentum = 0) =>
+  momentum > 0 ? `${stamina} stamina + ${momentum} momentum` : `${stamina} stamina`;
 /** Why nothing aimed at the other man can be done from the turnbuckle. */
 const onTopReason = ({ u }: Turn) => (u.stance === 'top' ? 'Climb down first' : undefined);
-const upTopReason = (turn: Turn) => onTopReason(turn) ?? (turn.target.stance === 'top' ? 'He is on the top rope' : undefined);
-const mustBeDownReason = (turn: Turn) => onTopReason(turn) ?? (turn.target.stance === 'down' ? undefined : 'He must be down');
+const upTopReason = (turn: Turn) =>
+  onTopReason(turn) ?? (turn.target.stance === 'top' ? 'He is on the top rope' : undefined);
+const mustBeDownReason = (turn: Turn) =>
+  onTopReason(turn) ?? (turn.target.stance === 'down' ? undefined : 'He must be down');
 
 /** The man in the hold, and the man who has it on. Nothing else is on offer to either. */
 function addHoldChoices({ bout, u, add }: Turn, hold: NonNullable<MenuBout['hold']>): void {
@@ -53,14 +67,20 @@ function addHoldChoices({ bout, u, add }: Turn, hold: NonNullable<MenuBout['hold
   }
   add('wrench', `WRENCH THE ${hold.name.toUpperCase()}`, price(HOLD_COST.wrench), needs(u, HOLD_COST.wrench), 'hot');
   for (const m of knownMoves(u)) {
-    if (m.group === 'hold' && m.id !== hold.move.id) add(`switch:${m.id}`, `Switch to ${m.name}`, price(HOLD_COST.switch), needs(u, HOLD_COST.switch));
+    if (m.group === 'hold' && m.id !== hold.move.id)
+      add(`switch:${m.id}`, `Switch to ${m.name}`, price(HOLD_COST.switch), needs(u, HOLD_COST.switch));
   }
   add('letgo', 'Let go', 'Free');
 }
 
 function addBreathers({ u, add }: Turn): void {
   add('rest', 'Catch your breath', `+${REST_STAMINA} stamina, take half damage`, restIsPointless(u));
-  add('taunt', 'Play to the crowd', `+${TAUNT_MOMENTUM} momentum, next hit harder`, u.injury === 'bruised_ribs' ? 'You are hurt' : null);
+  add(
+    'taunt',
+    'Play to the crowd',
+    `+${TAUNT_MOMENTUM} momentum, next hit harder`,
+    u.injury === 'bruised_ribs' ? 'You are hurt' : null
+  );
 }
 
 /** One man in and one out: all either can do is close the gap, or wait. */
@@ -77,44 +97,96 @@ function addAttacks(turn: Turn): void {
   const onTheFloor = bout.outside.has(u.uid);
   const upTop = upTopReason(turn);
   const mustBeDown = mustBeDownReason(turn);
-  if (bout.match.isGauntlet) add('throw', 'THROW HIM OUT', price(THROW_STAMINA), upTop ?? needs(u, THROW_STAMINA), 'hot');
+  if (bout.match.isGauntlet)
+    add('throw', 'THROW HIM OUT', price(THROW_STAMINA), upTop ?? needs(u, THROW_STAMINA), 'hot');
   // where nobody counts them out, falls count anywhere
-  else if (!isBrawl(bout.match) && (!onTheFloor || countLimit(bout.match) === null)) add('pin', 'PIN HIM', price(PIN_STAMINA), mustBeDown ?? needs(u, PIN_STAMINA), 'hot');
+  else if (!isBrawl(bout.match) && (!onTheFloor || countLimit(bout.match) === null))
+    add('pin', 'PIN HIM', price(PIN_STAMINA), mustBeDown ?? needs(u, PIN_STAMINA), 'hot');
   if (onTheFloor) add('get_in', 'Get back in the ring', price(GET_IN_STAMINA), undefined, 'hot');
   else if (canGoOutside(bout)) {
-    add('out_throw', 'Throw him out of the ring', price(THROW_OUT_STAMINA), upTop ?? needs(u, THROW_OUT_STAMINA), 'hot');
+    add(
+      'out_throw',
+      'Throw him out of the ring',
+      price(THROW_OUT_STAMINA),
+      upTop ?? needs(u, THROW_OUT_STAMINA),
+      'hot'
+    );
   }
   for (const m of knownMoves(u)) {
-    add(`move:${m.id}`, m.name, price(m.rules.stamina, m.rules.momentum), whyNotMove(bout, u, target, m), m.rules.momentum >= 25 ? 'hot' : 'plain');
+    add(
+      `move:${m.id}`,
+      m.name,
+      price(m.rules.stamina, m.rules.momentum),
+      whyNotMove(bout, u, target, m),
+      m.rules.momentum >= 25 ? 'hot' : 'plain'
+    );
   }
   const team = getBestUnlockedTeamMoveForUnit(bout, u);
   if (team) {
-    add('team', team.move.name, `${price(team.move.staminaCost, TEAM_MOMENTUM)} with ${team.partnerName}`, upTop ?? needs(u, team.move.staminaCost, TEAM_MOMENTUM), 'team');
+    add(
+      'team',
+      team.move.name,
+      `${price(team.move.staminaCost, TEAM_MOMENTUM)} with ${team.partnerName}`,
+      upTop ?? needs(u, team.move.staminaCost, TEAM_MOMENTUM),
+      'team'
+    );
   }
   for (const p of partnersOf(bout, u)) {
-    add(`double:${p.uid}`, `Double team with ${p.name}`, price(DOUBLE_TEAM_STAMINA), upTop ?? needs(u, DOUBLE_TEAM_STAMINA), 'team');
+    add(
+      `double:${p.uid}`,
+      `Double team with ${p.name}`,
+      price(DOUBLE_TEAM_STAMINA),
+      upTop ?? needs(u, DOUBLE_TEAM_STAMINA),
+      'team'
+    );
   }
   if (bout.match.isSteelCage) {
     for (const kind of ['cage_slam', 'cage_dive'] as const) {
       const c = CAGE[kind];
-      const wrong = c.foe === 'down' ? mustBeDown : upTop ?? (target.stance === 'down' ? 'He must be standing' : undefined);
-      add(kind, c.name, `${price(c.stamina, c.momentum)}, hurts you too`, wrong ?? needs(u, c.stamina, c.momentum), 'hot');
+      const wrong =
+        c.foe === 'down' ? mustBeDown : (upTop ?? (target.stance === 'down' ? 'He must be standing' : undefined));
+      add(
+        kind,
+        c.name,
+        `${price(c.stamina, c.momentum)}, hurts you too`,
+        wrong ?? needs(u, c.stamina, c.momentum),
+        'hot'
+      );
     }
   }
   if (bout.match.areaMatchType === 'supermarket_brawl') {
     add('food', 'Throw food off the shelf', price(FOOD_STAMINA), upTop ?? needs(u, FOOD_STAMINA), 'hot');
   }
-  if (bout.match.areaMatchType && bout.match.areaMatchType !== 'supermarket_brawl') add('area', 'Use the surroundings', price(AREA_STAMINA), upTop ?? needs(u, AREA_STAMINA), 'hot');
+  if (bout.match.areaMatchType && bout.match.areaMatchType !== 'supermarket_brawl')
+    add('area', 'Use the surroundings', price(AREA_STAMINA), upTop ?? needs(u, AREA_STAMINA), 'hot');
   const legal = bout.isWeaponLegalInMatch();
   for (const w of gameState.data.weapons) {
     const def = WEAPON_CATALOG[w.weaponId];
     if (!def || w.durability <= 0) continue;
     const m = getMove(def.name);
-    add(`weapon:${w.uid}`, `Hit him: ${def.name}`, `${price(m.rules.stamina)}${legal ? '' : ', illegal'}`, whyNotMove(bout, u, target, m), legal ? 'plain' : 'dirty');
+    add(
+      `weapon:${w.uid}`,
+      `Hit him: ${def.name}`,
+      `${price(m.rules.stamina)}${legal ? '' : ', illegal'}`,
+      whyNotMove(bout, u, target, m),
+      legal ? 'plain' : 'dirty'
+    );
   }
-  add('cheat_strike', 'Low blow', legal ? 'No rules here' : 'Illegal: the ref may see', whyNotMove(bout, u, target, getMove('Low Blow')), 'dirty');
+  add(
+    'cheat_strike',
+    'Low blow',
+    legal ? 'No rules here' : 'Illegal: the ref may see',
+    whyNotMove(bout, u, target, getMove('Low Blow')),
+    'dirty'
+  );
   if (!bout.match.isGauntlet && !onTheFloor) {
-    add('cheat_pin', 'Pin with feet on the ropes', 'Illegal: the ref may see', bout.hasRopes() ? mustBeDown ?? needs(u, PIN_STAMINA) : 'No ropes here', 'dirty');
+    add(
+      'cheat_pin',
+      'Pin with feet on the ropes',
+      'Illegal: the ref may see',
+      bout.hasRopes() ? (mustBeDown ?? needs(u, PIN_STAMINA)) : 'No ropes here',
+      'dirty'
+    );
   }
 }
 
@@ -126,11 +198,22 @@ function addPositionChoices(turn: Turn): void {
     else {
       // No use climbing when nothing he does up there works on the man as he is now
       const canLand = knownMoves(u).some((m) => m.group === 'diving' && m.rules.foe.includes(target.stance));
-      add('post', 'Climb the turnbuckle', `${price(CLIMB_POST_STAMINA)}, then dive`, canLand ? needs(u, CLIMB_POST_STAMINA) : 'Knock him down first');
+      add(
+        'post',
+        'Climb the turnbuckle',
+        `${price(CLIMB_POST_STAMINA)}, then dive`,
+        canLand ? needs(u, CLIMB_POST_STAMINA) : 'Knock him down first'
+      );
     }
   }
   if (bout.match.isSteelCage) {
-    add('cage', u.climbing ? 'GO OVER THE TOP' : 'Climb the cage', price(CLIMB_STAMINA), onTopReason(turn) ?? needs(u, CLIMB_STAMINA), 'hot');
+    add(
+      'cage',
+      u.climbing ? 'GO OVER THE TOP' : 'Climb the cage',
+      price(CLIMB_STAMINA),
+      onTopReason(turn) ?? needs(u, CLIMB_STAMINA),
+      'hot'
+    );
   }
   addBreathers(turn);
 }
@@ -140,7 +223,8 @@ export function getMenu(bout: MenuBout, targetUid: string): MenuEntry[] {
   const target = bout.getUnit(targetUid);
   if (!u || !target || bout.phase !== 'player_menu') return [];
   const list: MenuEntry[] = [];
-  const add: Turn['add'] = (key, label, sub, locked, tone = 'plain') => list.push({ key, label, sub, locked: locked ?? undefined, tone });
+  const add: Turn['add'] = (key, label, sub, locked, tone = 'plain') =>
+    list.push({ key, label, sub, locked: locked ?? undefined, tone });
   const turn: Turn = { bout, u, target, add };
 
   const hold = bout.hold;
@@ -157,7 +241,17 @@ export function getMenu(bout: MenuBout, targetUid: string): MenuEntry[] {
   else addAttacks(turn);
   addPositionChoices(turn);
   if (bout.knuckles.has(u.team)) {
-    add('knux', 'Brass knuckles', bout.blind === u.team ? 'The ref is not looking!' : isNoDqMatch(bout.match) ? 'No rules here' : 'Illegal: the ref may see', whyNotKnux(bout, u, target), 'dirty');
+    add(
+      'knux',
+      'Brass knuckles',
+      bout.blind === u.team
+        ? 'The ref is not looking!'
+        : isNoDqMatch(bout.match)
+          ? 'No rules here'
+          : 'Illegal: the ref may see',
+      whyNotKnux(bout, u, target),
+      'dirty'
+    );
     list.unshift(list.pop()!); // just handed to him: it goes where he will see it
   }
   if (bout.canFleeMatch()) add('flee', 'Run away', 'Ends the fight');

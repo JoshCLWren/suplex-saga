@@ -95,7 +95,13 @@ export function grabNearbyWeapon(dojo: RoversDojo, r: RovingWrestlerEntity): voi
       r.heldWeaponId = nearGw.weaponId;
       gameState.setWrestlerEquippedWeapon(r.wrestlerId, nearGw.weaponId);
       const def = WEAPON_CATALOG[nearGw.weaponId];
-      showOverworldFloat(dojo, r.sprite.x, r.sprite.y - 98 * dojo.people, `GRABBED ${def?.name.toUpperCase() ?? 'WEAPON'}!`, '#ffd447');
+      showOverworldFloat(
+        dojo,
+        r.sprite.x,
+        r.sprite.y - 98 * dojo.people,
+        `GRABBED ${def?.name.toUpperCase() ?? 'WEAPON'}!`,
+        '#ffd447'
+      );
       nearGw.container.destroy();
       nearGw.label.destroy();
       dojo.groundWeapons = dojo.groundWeapons.filter((item) => item.id !== nearGw.id);
@@ -139,7 +145,7 @@ export function chooseHeading(dojo: RoversDojo, r: RovingWrestlerEntity, idx: nu
       foeEntity = attacker;
     } else {
       // Follow player in loose formation!
-      const angleOffset = (idx * 2.1) + 2.2;
+      const angleOffset = idx * 2.1 + 2.2;
       desiredX = Phaser.Math.Clamp(dojo.player.x + Math.cos(angleOffset) * 74 * dojo.fit, 64, WORLD_W - 64);
       desiredY = Phaser.Math.Clamp(dojo.player.y + Math.sin(angleOffset) * 44 * dojo.fit, 240, WORLD_H - 48);
       moveSpeed = 175;
@@ -171,7 +177,13 @@ export function tradeBlowsWithPlayer(dojo: RoversDojo, r: RovingWrestlerEntity):
     dojo.playerHp = Math.max(0, dojo.playerHp - dmg);
     sound.playSfx('sfx_hit');
     dojo.cameras.main.shake(100, 0.007);
-    showOverworldFloat(dojo, dojo.player.x, dojo.player.y - 95 * dojo.people, `-${dmg}${wpn ? ` ${wpn.name.toUpperCase()}!` : '!'}`, '#ff4757');
+    showOverworldFloat(
+      dojo,
+      dojo.player.x,
+      dojo.player.y - 95 * dojo.people,
+      `-${dmg}${wpn ? ` ${wpn.name.toUpperCase()}!` : '!'}`,
+      '#ff4757'
+    );
     dojo.game.events.emit('dojo-hud-refresh');
 
     // Allies jump in to protect the player!
@@ -221,7 +233,12 @@ export function tradeBlows(dojo: RoversDojo, r: RovingWrestlerEntity, foe: Rovin
   }
 }
 
-export function walkRover(dojo: RoversDojo, r: RovingWrestlerEntity, { desiredX, desiredY, moveSpeed }: Heading, dt: number): void {
+export function walkRover(
+  dojo: RoversDojo,
+  r: RovingWrestlerEntity,
+  { desiredX, desiredY, moveSpeed }: Heading,
+  dt: number
+): void {
   const dx = desiredX - r.sprite.x;
   const dy = desiredY - r.sprite.y;
   const dist = Math.hypot(dx, dy);

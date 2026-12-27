@@ -24,15 +24,16 @@ import type { TimingBout } from './timing';
 import type { BattleScene } from '../BattleScene';
 
 /** All this module may touch of the scene. */
-export type PinsBout = Pick<BattleScene, 'events' | 'nearFalls' | 'pinSavedIds'>
-  & CheatingBout
-  & EffectsBout
-  & FallsBout
-  & HoldLockBout
-  & PosingBout
-  & TimingBout;
+export type PinsBout = Pick<BattleScene, 'events' | 'nearFalls' | 'pinSavedIds'> &
+  CheatingBout &
+  EffectsBout &
+  FallsBout &
+  HoldLockBout &
+  PosingBout &
+  TimingBout;
 
-export async function executePin(bout: PinsBout,
+export async function executePin(
+  bout: PinsBout,
   attacker: CombatUnit,
   target: CombatUnit,
   how: { feetOnRopes?: boolean; rolledUp?: boolean } = {}
@@ -47,7 +48,9 @@ export async function executePin(bout: PinsBout,
   const everyoneTired = [...bout.players, ...bout.rivals]
     .filter((u) => !u.ko && u.activeSlot >= 0)
     .every((u) => u.sta / u.maxSta <= 0.35);
-  const caught = Boolean(how.feetOnRopes) && (mine ? refCatches(bout) : bout.blind !== 'rival' && Math.random() < RIVAL_CAUGHT_CHANCE);
+  const caught =
+    Boolean(how.feetOnRopes) &&
+    (mine ? refCatches(bout) : bout.blind !== 'rival' && Math.random() < RIVAL_CAUGHT_CHANCE);
   const cond = conditionOf(target);
   const saved = Math.random() < saveChance;
   const ropes = !saved && !how.feetOnRopes && Math.random() < ropeBreakChance(bout.match, cond);
@@ -60,16 +63,29 @@ export async function executePin(bout: PinsBout,
   const h = target.visibleHeight;
   const dir = mine ? 1 : -1;
   const at = restingSpot(bout, { ...target, stance: 'down' });
-  target.sprite?.setAngle(0).setFrame(target.lieFace === 'down' && !how.rolledUp ? POSE.FLAT + 1 : POSE.FLAT).setPosition(at.x, at.y).setDepth(1200);
+  target.sprite
+    ?.setAngle(0)
+    .setFrame(target.lieFace === 'down' && !how.rolledUp ? POSE.FLAT + 1 : POSE.FLAT)
+    .setPosition(at.x, at.y)
+    .setDepth(1200);
   target.lieX = at.x;
   bout.stage.focus({ x: at.x, y: at.y - h * 0.3, spread: h * 1.3 });
   const cover = attacker.sprite
-    ? tween(bout, { targets: attacker.sprite, x: at.x + dir * h * 0.02, y: at.y - h * 0.1, duration: 220, ease: 'Quad.easeOut' })
+    ? tween(bout, {
+        targets: attacker.sprite,
+        x: at.x + dir * h * 0.02,
+        y: at.y - h * 0.1,
+        duration: 220,
+        ease: 'Quad.easeOut',
+      })
     : wait(bout, 220);
   attacker.sprite?.setAngle(0).setDepth(1204).setFrame(POSE.COVER);
   target.sprite?.setFrame(POSE.FLAT);
   const refSide = at.x > (bout.ringBox.left + bout.ringBox.right) / 2 ? -1 : 1;
-  await Promise.all([cover, bout.stage.refereeTo(at.x + refSide * h * 1.2, at.y + h * 0.05, REF.HAND_UP, 380, refSide > 0)]);
+  await Promise.all([
+    cover,
+    bout.stage.refereeTo(at.x + refSide * h * 1.2, at.y + h * 0.05, REF.HAND_UP, 380, refSide > 0),
+  ]);
 
   // A fresh man gets out at one. Everybody else makes the crowd wait for it.
   let stopsAt = three ? 3 : cond.hpRatio > 0.7 && !saved ? 1 : 2;
@@ -97,7 +113,14 @@ export async function executePin(bout: PinsBout,
     gameState.recordCheatSuccess();
   }
   if (three) {
-    recordFall(bout, attacker.team, target, `${attacker.name} pinned ${target.name}${how.feetOnRopes ? ' with his feet on the ropes' : ''}`, 'pin', attacker);
+    recordFall(
+      bout,
+      attacker.team,
+      target,
+      `${attacker.name} pinned ${target.name}${how.feetOnRopes ? ' with his feet on the ropes' : ''}`,
+      'pin',
+      attacker
+    );
     bout.logText = `${attacker.name.toUpperCase()} PINS ${target.name.toUpperCase()}!!`;
     if (mine) addCrowdHype(bout, 25);
     bout.emitSnapshot();
@@ -113,7 +136,13 @@ export async function executePin(bout: PinsBout,
     if (!mine) bout.pinSavedIds.add(target.templateId);
     if (helper.sprite) {
       helper.sprite.setFrame(POSE.WALK_2).setDepth(1206);
-      await tween(bout, { targets: helper.sprite, x: at.x + dir * h * 0.4, y: at.y, duration: 220, ease: 'Quad.easeIn' });
+      await tween(bout, {
+        targets: helper.sprite,
+        x: at.x + dir * h * 0.4,
+        y: at.y,
+        duration: 220,
+        ease: 'Quad.easeIn',
+      });
     }
     sound.playSfx('sfx_hit');
     bout.cameras.main.shake(150, 0.01);

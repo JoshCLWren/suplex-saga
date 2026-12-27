@@ -1,17 +1,156 @@
-import type { AreaMatchType, InventoryState, ManagerDef, MatchDef, MatchFormat, OverworldRoomId, RevengePact, RivalStable, RovingAltercation, SaveData, TitleShotRoute, TitleTier, WrestlerAppearance, WrestlerPromise, WrestlerPromiseType, WrestlerState } from '../types';
-import { createDefaultSave, type RankingEntry, type MatchPopularitySummary, type DefeatStakesSummary } from './state/defaults';
+import type {
+  AreaMatchType,
+  InventoryState,
+  ManagerDef,
+  MatchDef,
+  MatchFormat,
+  OverworldRoomId,
+  RevengePact,
+  RivalStable,
+  RovingAltercation,
+  SaveData,
+  TitleShotRoute,
+  TitleTier,
+  WrestlerAppearance,
+  WrestlerPromise,
+  WrestlerPromiseType,
+  WrestlerState,
+} from '../types';
+import {
+  createDefaultSave,
+  type RankingEntry,
+  type MatchPopularitySummary,
+  type DefeatStakesSummary,
+} from './state/defaults';
 import { hydrate, startAutoSave, startDraftedGame, resetNewGame, saveNow } from './state/saves';
-import { getLeadWrestler, getWrestler, getActiveRoster, getAllRoster, isWrestlerJailed, getAverageLevel, healAllFull, canRecruit, recruitWrestler, recruitWrestlerWithCondition, dismissWrestler, swapRosterOrder, saveCustomAppearance, inStableGear, isWrestlerChampion, setCurrentRoom } from './state/roster';
-import { setSelectedSpotter, spotterCandidatesFor, getSpotterBonus, applyHeavyBagResult, applySquatRackResult, applyRingDrillsResult, clearNeckInjury } from './state/training';
-import { getActiveRevengePactBlockingTarget, getProtectTeammatePromisesForTarget, canTriggerPendingDoubleCross, buildRovingAltercation, refreshDojoScouts, resolveInfighting, addPromiseToWrestler, buildRoomEncounter, buildPromiseOffer } from './state/promises';
-import { buyItem, getEquippedWeapon, setWrestlerEquippedWeapon, buyWeapon, pickupGroundWeapon, equipWeapon, consumeWeaponUse, hireProtection, consumeProtectionCharge, getActiveManager, selectOrBuyTeamColor, selectOrBuyTeamOutfit, buyClosetUpgrade, hireOrActivateManager } from './state/shop';
-import { getRankings, getPlayerRank, getTitleHolder, simulateOverworldRivalClash, pushNews, bribePromoterForTitleShot, bookTitleShot, checkPopularityTitleShots } from './state/league';
-import { getAvailableMembersForStable, createRandomMatchForStable, createTitleMatch, createGauntlet, createRoyal, createDoubleCrossMatch, createSteelCageMatch, createHardcoreMatch, createEliminationMatch, createHandicapMatch, createJailbreakRiot, createAreaMatch, createMatchAgainstWrestler } from './state/booking';
-import { getMoralityInfo, adjustMorality, adjustIndividualMorality, ensureGoalOffer, chooseGoal, recordGoalProgress, getRuleBreakerPayoutMultiplier, recordCheatSuccess, recordCheatCaughtDQ } from './state/conduct';
-import { getFibonacciSentenceMinutes, getMoralitySentenceReductionPct, imprisonWrestlerById, releaseWrestlerById, imprisonPlayer, signForGuard, mouthOffToGuard, tickJailSentence, interactWithCellmate, bribeCopsForRelease, createCopWrestlerMatch, createPrisonHitMatch, attemptRobNpc, payOwnBail, bailOutStablemate, clearWantedWarrant, visitableInmateIds, payBailOnly, bailOutWrestler } from './state/jail';
-import { rollPostMatchMoment, applyMatchVictory, applyMatchDefeat, getNextObjectiveText, getScore } from './state/results';
+import {
+  getLeadWrestler,
+  getWrestler,
+  getActiveRoster,
+  getAllRoster,
+  isWrestlerJailed,
+  getAverageLevel,
+  healAllFull,
+  canRecruit,
+  recruitWrestler,
+  recruitWrestlerWithCondition,
+  dismissWrestler,
+  swapRosterOrder,
+  saveCustomAppearance,
+  inStableGear,
+  isWrestlerChampion,
+  setCurrentRoom,
+} from './state/roster';
+import {
+  setSelectedSpotter,
+  spotterCandidatesFor,
+  getSpotterBonus,
+  applyHeavyBagResult,
+  applySquatRackResult,
+  applyRingDrillsResult,
+  clearNeckInjury,
+} from './state/training';
+import {
+  getActiveRevengePactBlockingTarget,
+  getProtectTeammatePromisesForTarget,
+  canTriggerPendingDoubleCross,
+  buildRovingAltercation,
+  refreshDojoScouts,
+  resolveInfighting,
+  addPromiseToWrestler,
+  buildRoomEncounter,
+  buildPromiseOffer,
+} from './state/promises';
+import {
+  buyItem,
+  getEquippedWeapon,
+  setWrestlerEquippedWeapon,
+  buyWeapon,
+  pickupGroundWeapon,
+  equipWeapon,
+  consumeWeaponUse,
+  hireProtection,
+  consumeProtectionCharge,
+  getActiveManager,
+  selectOrBuyTeamColor,
+  selectOrBuyTeamOutfit,
+  buyClosetUpgrade,
+  hireOrActivateManager,
+} from './state/shop';
+import {
+  getRankings,
+  getPlayerRank,
+  getTitleHolder,
+  simulateOverworldRivalClash,
+  pushNews,
+  bribePromoterForTitleShot,
+  bookTitleShot,
+  checkPopularityTitleShots,
+} from './state/league';
+import {
+  getAvailableMembersForStable,
+  createRandomMatchForStable,
+  createTitleMatch,
+  createGauntlet,
+  createRoyal,
+  createDoubleCrossMatch,
+  createSteelCageMatch,
+  createHardcoreMatch,
+  createEliminationMatch,
+  createHandicapMatch,
+  createJailbreakRiot,
+  createAreaMatch,
+  createMatchAgainstWrestler,
+} from './state/booking';
+import {
+  getMoralityInfo,
+  adjustMorality,
+  adjustIndividualMorality,
+  ensureGoalOffer,
+  chooseGoal,
+  recordGoalProgress,
+  getRuleBreakerPayoutMultiplier,
+  recordCheatSuccess,
+  recordCheatCaughtDQ,
+} from './state/conduct';
+import {
+  getFibonacciSentenceMinutes,
+  getMoralitySentenceReductionPct,
+  imprisonWrestlerById,
+  releaseWrestlerById,
+  imprisonPlayer,
+  signForGuard,
+  mouthOffToGuard,
+  tickJailSentence,
+  interactWithCellmate,
+  bribeCopsForRelease,
+  createCopWrestlerMatch,
+  createPrisonHitMatch,
+  attemptRobNpc,
+  payOwnBail,
+  bailOutStablemate,
+  clearWantedWarrant,
+  visitableInmateIds,
+  payBailOnly,
+  bailOutWrestler,
+} from './state/jail';
+import {
+  rollPostMatchMoment,
+  applyMatchVictory,
+  applyMatchDefeat,
+  getNextObjectiveText,
+  getScore,
+} from './state/results';
 
-export { TITLE_BRIBE_COST, TITLE_POPULARITY_REQ, buildWrestlerState, pickDojoScouts, renameOldStables, createDefaultSave, xpForNextLevel } from './state/defaults';
+export {
+  TITLE_BRIBE_COST,
+  TITLE_POPULARITY_REQ,
+  buildWrestlerState,
+  pickDojoScouts,
+  renameOldStables,
+  createDefaultSave,
+  xpForNextLevel,
+} from './state/defaults';
 export type { RankingEntry, MatchPopularitySummary, DefeatStakesSummary } from './state/defaults';
 
 export class GameStateManager {
@@ -84,23 +223,19 @@ export class GameStateManager {
   }
 
   recruitWrestlerWithCondition(
-  id: string,
-  opts: {
-    costCash?: number;
-    consumeItem?: keyof InventoryState;
-    revengePact?: RevengePact | null;
-    promise?: WrestlerPromise | null;
-    initialLoyalty?: number;
-  } = {}
-): boolean {
+    id: string,
+    opts: {
+      costCash?: number;
+      consumeItem?: keyof InventoryState;
+      revengePact?: RevengePact | null;
+      promise?: WrestlerPromise | null;
+      initialLoyalty?: number;
+    } = {}
+  ): boolean {
     return recruitWrestlerWithCondition(this, id, opts);
   }
 
-  dismissWrestler(
-  id: string,
-  reason = 'Released from stable',
-  opts: { byPlayer?: boolean } = {}
-): boolean {
+  dismissWrestler(id: string, reason = 'Released from stable', opts: { byPlayer?: boolean } = {}): boolean {
     return dismissWrestler(this, id, reason, opts);
   }
 
@@ -136,38 +271,41 @@ export class GameStateManager {
     return spotterCandidatesFor(this, traineeId);
   }
 
-  getSpotterBonus(traineeId: string, station: 'heavy_bag' | 'squat_rack'): {
-  totalScore: number;
-  spotterId: string | null;
-  spotterName: string;
-  spotters: Array<{ name: string; score: number; bonusLabel: string }>;
-  extraTimeSec: number;
-  o2DrainMult: number;
-  rhythmWindowMult: number;
-  injuryRiskReductionPct: number;
-  statBonus: number;
-  expectedChemGain: number;
-  expectedAffinityGain: number;
-} {
+  getSpotterBonus(
+    traineeId: string,
+    station: 'heavy_bag' | 'squat_rack'
+  ): {
+    totalScore: number;
+    spotterId: string | null;
+    spotterName: string;
+    spotters: Array<{ name: string; score: number; bonusLabel: string }>;
+    extraTimeSec: number;
+    o2DrainMult: number;
+    rhythmWindowMult: number;
+    injuryRiskReductionPct: number;
+    statBonus: number;
+    expectedChemGain: number;
+    expectedAffinityGain: number;
+  } {
     return getSpotterBonus(this, traineeId, station);
   }
 
   applyHeavyBagResult(
-  id: string,
-  punches: number,
-  target: number,
-  gassedOut: boolean
-): { statText: string; cashEarned: number; passed: boolean; chemistryGain?: number } {
+    id: string,
+    punches: number,
+    target: number,
+    gassedOut: boolean
+  ): { statText: string; cashEarned: number; passed: boolean; chemistryGain?: number } {
     return applyHeavyBagResult(this, id, punches, target, gassedOut);
   }
 
   applySquatRackResult(
-  id: string,
-  hits: number,
-  totalNotes: number,
-  perfects: number,
-  droppedBar: boolean
-): { statText: string; cashEarned: number; neckInjured: boolean; chemistryGain?: number } {
+    id: string,
+    hits: number,
+    totalNotes: number,
+    perfects: number,
+    droppedBar: boolean
+  ): { statText: string; cashEarned: number; neckInjured: boolean; chemistryGain?: number } {
     return applySquatRackResult(this, id, hits, totalNotes, perfects, droppedBar);
   }
 
@@ -182,19 +320,19 @@ export class GameStateManager {
   // promises
 
   getActiveRevengePactBlockingTarget(targetId: string): {
-  requesterId: string;
-  requesterName: string;
-  targetName: string;
-  reason: string;
-} | null {
+    requesterId: string;
+    requesterName: string;
+    targetName: string;
+    reason: string;
+  } | null {
     return getActiveRevengePactBlockingTarget(this, targetId);
   }
 
   getProtectTeammatePromisesForTarget(targetId: string): Array<{
-  requesterId: string;
-  requesterName: string;
-  targetName: string;
-}> {
+    requesterId: string;
+    requesterName: string;
+    targetName: string;
+  }> {
     return getProtectTeammatePromisesForTarget(this, targetId);
   }
 
@@ -211,34 +349,34 @@ export class GameStateManager {
   }
 
   resolveInfighting(
-  fighterAId: string,
-  fighterBId: string,
-  choice: 'break_up' | 'reconcile' | 'side_a' | 'side_b' | 'let_fight' | 'expel_a' | 'expel_b'
-): string {
+    fighterAId: string,
+    fighterBId: string,
+    choice: 'break_up' | 'reconcile' | 'side_a' | 'side_b' | 'let_fight' | 'expel_a' | 'expel_b'
+  ): string {
     return resolveInfighting(this, fighterAId, fighterBId, choice);
   }
 
   addPromiseToWrestler(
-  wrestlerId: string,
-  promise: Omit<WrestlerPromise, 'id' | 'requesterId'>
-): WrestlerPromise | null {
+    wrestlerId: string,
+    promise: Omit<WrestlerPromise, 'id' | 'requesterId'>
+  ): WrestlerPromise | null {
     return addPromiseToWrestler(this, wrestlerId, promise);
   }
 
   buildRoomEncounter(
-  wrestlerId: string,
-  stableId: string | null,
-  roomId: OverworldRoomId,
-  opts: { isFan?: boolean; isJailed?: boolean } = {}
-): RovingAltercation {
+    wrestlerId: string,
+    stableId: string | null,
+    roomId: OverworldRoomId,
+    opts: { isFan?: boolean; isJailed?: boolean } = {}
+  ): RovingAltercation {
     return buildRoomEncounter(this, wrestlerId, stableId, roomId, opts);
   }
 
   buildPromiseOffer(
-  wrestlerId: string,
-  stableId: string | null,
-  preferredType?: WrestlerPromiseType
-): Omit<WrestlerPromise, 'id' | 'requesterId'> {
+    wrestlerId: string,
+    stableId: string | null,
+    preferredType?: WrestlerPromiseType
+  ): Omit<WrestlerPromise, 'id' | 'requesterId'> {
     return buildPromiseOffer(this, wrestlerId, stableId, preferredType);
   }
 
@@ -381,32 +519,32 @@ export class GameStateManager {
   }
 
   createAreaMatch(
-  areaMatchType: AreaMatchType,
-  opponentId: string,
-  opts: { isFanChallenge?: boolean; isJailBreak?: boolean; stableId?: string | null } = {}
-): MatchDef {
+    areaMatchType: AreaMatchType,
+    opponentId: string,
+    opts: { isFanChallenge?: boolean; isJailBreak?: boolean; stableId?: string | null } = {}
+  ): MatchDef {
     return createAreaMatch(this, areaMatchType, opponentId, opts);
   }
 
   createMatchAgainstWrestler(
-  wrestlerId: string,
-  stableId: string | null,
-  opts: { recruitOnWin?: boolean; forcedFormat?: MatchFormat } = {}
-): MatchDef | null {
+    wrestlerId: string,
+    stableId: string | null,
+    opts: { recruitOnWin?: boolean; forcedFormat?: MatchFormat } = {}
+  ): MatchDef | null {
     return createMatchAgainstWrestler(this, wrestlerId, stableId, opts);
   }
 
   // conduct
 
   getMoralityInfo(wrestlerId?: string): {
-  value: number;
-  face: number;
-  heel: number;
-  label: string;
-  color: string;
-  isHeel: boolean;
-  isFace: boolean;
-} {
+    value: number;
+    face: number;
+    heel: number;
+    label: string;
+    color: string;
+    isHeel: boolean;
+    isFace: boolean;
+  } {
     return getMoralityInfo(this, wrestlerId);
   }
 
@@ -484,10 +622,10 @@ export class GameStateManager {
   }
 
   interactWithCellmate(action: 'befriend' | 'antagonize'): {
-  affinity: number;
-  status: 'neutral' | 'friend' | 'enemy';
-  message: string;
-} {
+    affinity: number;
+    status: 'neutral' | 'friend' | 'enemy';
+    message: string;
+  } {
     return interactWithCellmate(this, action);
   }
 
@@ -504,14 +642,14 @@ export class GameStateManager {
   }
 
   attemptRobNpc(roomId: OverworldRoomId): {
-  success: boolean;
-  arrested: boolean;
-  cashStolen: number;
-  popLost: number;
-  newRuleBreakerLevel: number;
-  leveledUp: boolean;
-  sentence?: import('../types').JailSentenceState;
-} {
+    success: boolean;
+    arrested: boolean;
+    cashStolen: number;
+    popLost: number;
+    newRuleBreakerLevel: number;
+    leveledUp: boolean;
+    sentence?: import('../types').JailSentenceState;
+  } {
     return attemptRobNpc(this, roomId);
   }
 
@@ -543,41 +681,44 @@ export class GameStateManager {
   // results
 
   rollPostMatchMoment(): {
-  kind: 'celebration' | 'humiliation';
-  title: string;
-  description: string;
-  moralityDelta: number;
-  popDelta: number;
-} {
+    kind: 'celebration' | 'humiliation';
+    title: string;
+    description: string;
+    moralityDelta: number;
+    popDelta: number;
+  } {
     return rollPostMatchMoment(this);
   }
 
   applyMatchVictory(
-  match: MatchDef,
-  metrics: {
-    totalTurns: number;
-    totalMoves: number;
-    crowdHype: number;
-    remainingHpRatio: number;
-    eliminations?: number;
-    participatedIds?: string[];
-    koPlayerIds?: string[];
-    pinSavedIds?: string[];
-    cheatedInMatch?: boolean;
-    byDisqualification?: boolean;
-    byCountout?: boolean;
-    stars?: number;
-  }
-): {
-  levelUps: string[];
-  cashEarned: number;
-  xpEarned: number;
-  popSummary: MatchPopularitySummary;
-} {
+    match: MatchDef,
+    metrics: {
+      totalTurns: number;
+      totalMoves: number;
+      crowdHype: number;
+      remainingHpRatio: number;
+      eliminations?: number;
+      participatedIds?: string[];
+      koPlayerIds?: string[];
+      pinSavedIds?: string[];
+      cheatedInMatch?: boolean;
+      byDisqualification?: boolean;
+      byCountout?: boolean;
+      stars?: number;
+    }
+  ): {
+    levelUps: string[];
+    cashEarned: number;
+    xpEarned: number;
+    popSummary: MatchPopularitySummary;
+  } {
     return applyMatchVictory(this, match, metrics);
   }
 
-  applyMatchDefeat(match: MatchDef, opts: { byDisqualification?: boolean; byCountout?: boolean } = {}): DefeatStakesSummary {
+  applyMatchDefeat(
+    match: MatchDef,
+    opts: { byDisqualification?: boolean; byCountout?: boolean } = {}
+  ): DefeatStakesSummary {
     return applyMatchDefeat(this, match, opts);
   }
 

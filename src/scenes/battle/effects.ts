@@ -14,21 +14,18 @@ const PYRO_MS = 1400;
 
 /** All this module may touch of the scene. */
 export type EffectsBout = Pick<
-    BattleScene,
-    | 'add'
-    | 'balloon'
-    | 'cameras'
-    | 'lastTopHudSafeY'
-    | 'match'
-    | 'mistAt'
-    | 'players'
-    | 'rivals'
-    | 'stage'
-  >
-  & TimingBout;
+  BattleScene,
+  'add' | 'balloon' | 'cameras' | 'lastTopHudSafeY' | 'match' | 'mistAt' | 'players' | 'rivals' | 'stage'
+> &
+  TimingBout;
 
 /** A speech balloon over a man's head. Resolves when he has said it. */
-export async function say(bout: EffectsBout, u: { sprite?: Phaser.GameObjects.Sprite; visibleHeight: number }, words: string, ms = 1100): Promise<void> {
+export async function say(
+  bout: EffectsBout,
+  u: { sprite?: Phaser.GameObjects.Sprite; visibleHeight: number },
+  words: string,
+  ms = 1100
+): Promise<void> {
   if (!u.sprite?.active || !u.sprite.visible) return;
   bout.balloon?.destroy();
   const zoom = bout.stage.zoom;
@@ -38,7 +35,11 @@ export async function say(bout: EffectsBout, u: { sprite?: Phaser.GameObjects.Sp
   const headY = sy - u.visibleHeight * (lying ? 0.4 : 1.04);
   const made = makeBalloon(bout.phaserScene, words, zoom, (w, h) => {
     const half = w / 2 / zoom + 4;
-    const x = Phaser.Math.Clamp(sx, cam.worldView.left + half, Math.max(cam.worldView.left + half, cam.worldView.right - half));
+    const x = Phaser.Math.Clamp(
+      sx,
+      cam.worldView.left + half,
+      Math.max(cam.worldView.left + half, cam.worldView.right - half)
+    );
     const y = Math.max(headY - (h / 2 + 12) / zoom, cam.worldView.top + (bout.lastTopHudSafeY + h / 2) / zoom);
     return { x, y, tail: (sx - x) * zoom };
   }).setDepth(1700);
@@ -139,7 +140,15 @@ export function haunt(bout: EffectsBout, u: CombatUnit, x: number, y: number): v
     .setOrigin(0.5)
     .setDepth(950)
     .setAlpha(0.95);
-  bout.tweens.add({ targets: skull, y: y - u.visibleHeight * 0.6, alpha: 0, scale: 1.6, duration: 1100, ease: 'Quad.easeOut', onComplete: () => skull.destroy() });
+  bout.tweens.add({
+    targets: skull,
+    y: y - u.visibleHeight * 0.6,
+    alpha: 0,
+    scale: 1.6,
+    duration: 1100,
+    ease: 'Quad.easeOut',
+    onComplete: () => skull.destroy(),
+  });
   if (Math.random() < 0.35) void say(bout, u, banter('spooky'), 1300);
 }
 
@@ -157,8 +166,23 @@ export function mist(bout: EffectsBout, now: number): void {
     bout.mistAt.set(u.uid, { x: s.x, due: now + (moving ? 70 : 420) });
     const w = u.visibleHeight * (0.18 + Math.random() * 0.12);
     const puff = bout.add
-      .ellipse(s.x + (Math.random() - 0.5) * u.visibleHeight * 0.3, s.y - 2, w, w * 0.45, 0x8b5cf6, moving ? 0.32 : 0.18)
+      .ellipse(
+        s.x + (Math.random() - 0.5) * u.visibleHeight * 0.3,
+        s.y - 2,
+        w,
+        w * 0.45,
+        0x8b5cf6,
+        moving ? 0.32 : 0.18
+      )
       .setDepth(s.depth - 0.5);
-    bout.tweens.add({ targets: puff, y: puff.y - u.visibleHeight * 0.12, scaleX: 1.8, scaleY: 1.5, alpha: 0, duration: 900 + Math.random() * 500, onComplete: () => puff.destroy() });
+    bout.tweens.add({
+      targets: puff,
+      y: puff.y - u.visibleHeight * 0.12,
+      scaleX: 1.8,
+      scaleY: 1.5,
+      alpha: 0,
+      duration: 900 + Math.random() * 500,
+      onComplete: () => puff.destroy(),
+    });
   }
 }

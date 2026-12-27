@@ -7,8 +7,24 @@ export const DOUBLE_TEAM_STAMINA = 26;
 export const AREA_STAMINA = 22;
 export const TEAM_MOMENTUM = 25;
 export const CAGE = {
-  cage_slam: { move: 'Exploder Suplex', name: 'Steel Cage Slam', stamina: 24, momentum: 10, power: 1.7, recoil: 0.04, foe: 'up' },
-  cage_dive: { move: 'Top Rope Splash', name: 'Cage Top Dive', stamina: 34, momentum: 30, power: 2.2, recoil: 0.08, foe: 'down' },
+  cage_slam: {
+    move: 'Exploder Suplex',
+    name: 'Steel Cage Slam',
+    stamina: 24,
+    momentum: 10,
+    power: 1.7,
+    recoil: 0.04,
+    foe: 'up',
+  },
+  cage_dive: {
+    move: 'Top Rope Splash',
+    name: 'Cage Top Dive',
+    stamina: 34,
+    momentum: 30,
+    power: 2.2,
+    recoil: 0.08,
+    foe: 'down',
+  },
 } as const;
 export const APRON_DEPTH = 8;
 /** Above every man in the ring, below sparks, balloons and floating words. */

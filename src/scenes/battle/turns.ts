@@ -1,5 +1,13 @@
 // Whose turn it is: order, tags, second wind, and handing over to the next man.
-import { alternateTurns, DOWN_CHANCES, isBrawl, giveUpChance, manForTurn, type Side, TURNS_BEFORE_TAG } from '../../systems/matchRules';
+import {
+  alternateTurns,
+  DOWN_CHANCES,
+  isBrawl,
+  giveUpChance,
+  manForTurn,
+  type Side,
+  TURNS_BEFORE_TAG,
+} from '../../systems/matchRules';
 import { escapeFromTopChance, recoverChance, TURN_BREATHER } from '../../systems/moveRules';
 import { banter } from '../../data/banter';
 import { sound } from '../../systems/audio';
@@ -36,26 +44,26 @@ const STEP_IN_MS = 380;
 
 /** All this module may touch of the scene. */
 export type TurnsBout = Pick<
-    BattleScene,
-    | 'ambushTriggered'
-    | 'bankAlarmTriggered'
-    | 'brawledFor'
-    | 'getUnit'
-    | 'hpAtTurnStart'
-    | 'turnQueue'
-    | 'turnsThisExchange'
-  >
-  & BoutRulesBout
-  & CornerBout
-  & EffectsBout
-  & FallsBout
-  & OverTheTopBout
-  & PosingBout
-  & RingsideBout
-  & RivalAIBout
-  & RunInBout
-  & TimingBout
-  & UnitRulesBout;
+  BattleScene,
+  | 'ambushTriggered'
+  | 'bankAlarmTriggered'
+  | 'brawledFor'
+  | 'getUnit'
+  | 'hpAtTurnStart'
+  | 'turnQueue'
+  | 'turnsThisExchange'
+> &
+  BoutRulesBout &
+  CornerBout &
+  EffectsBout &
+  FallsBout &
+  OverTheTopBout &
+  PosingBout &
+  RingsideBout &
+  RivalAIBout &
+  RunInBout &
+  TimingBout &
+  UnitRulesBout;
 
 export function startTurns(bout: TurnsBout): void {
   if (bout.checkBattleEnd()) return;
@@ -172,7 +180,9 @@ export function advanceTurn(bout: TurnsBout): void {
 
   while (bout.turnQueue.length > 0) {
     const next = bout.turnQueue.shift()!;
-    const u = next.startsWith('side:') ? manUp(bout, next === 'side:player' ? bout.players : bout.rivals) : bout.getUnit(next);
+    const u = next.startsWith('side:')
+      ? manUp(bout, next === 'side:player' ? bout.players : bout.rivals)
+      : bout.getUnit(next);
     if (!u || u.ko || u.activeSlot < 0) continue;
 
     if (countThemOut(bout)) return;
@@ -222,7 +232,13 @@ export async function tagIn(bout: TurnsBout, fresh: CombatUnit): Promise<void> {
     fresh.sprite.setFrame(POSE.TAG);
     await wait(bout, 120);
     sound.playSfx('sfx_hit', { volume: 0.5 });
-    spawnImpactBurst(bout, (tired.sprite.x + fresh.sprite.x) / 2, fresh.sprite.y - fresh.visibleHeight * 0.6, 0xffd447, 6);
+    spawnImpactBurst(
+      bout,
+      (tired.sprite.x + fresh.sprite.x) / 2,
+      fresh.sprite.y - fresh.visibleHeight * 0.6,
+      0xffd447,
+      6
+    );
     showFloatingText(bout, x, fresh.sprite.y - fresh.visibleHeight * 1.05, 'TAG!', '#ffd447');
     await wait(bout, 320);
     tired.turnsIn = 0;
@@ -328,10 +344,22 @@ export function settleBrawl(bout: TurnsBout, attacker: CombatUnit): void {
     if (u.ko || u.activeSlot < 0) continue;
     const out = u.down;
     // only rivals give up on their own; the player decides for his man (Run away) (owner, December 26)
-    const quits = !out && u.team === 'rival' && u.team !== attacker.team && u.hp < (bout.hpAtTurnStart.get(u.uid) ?? u.hp) && Math.random() < giveUpChance(conditionOf(u));
+    const quits =
+      !out &&
+      u.team === 'rival' &&
+      u.team !== attacker.team &&
+      u.hp < (bout.hpAtTurnStart.get(u.uid) ?? u.hp) &&
+      Math.random() < giveUpChance(conditionOf(u));
     if (!out && !quits) continue;
     const other: Side = u.team === 'player' ? 'rival' : 'player';
-    recordFall(bout, other, u, out ? `${attacker.name} knocked out ${u.name}` : `${u.name} gave up to ${attacker.name}`, out ? 'ko' : 'quit', attacker);
+    recordFall(
+      bout,
+      other,
+      u,
+      out ? `${attacker.name} knocked out ${u.name}` : `${u.name} gave up to ${attacker.name}`,
+      out ? 'ko' : 'quit',
+      attacker
+    );
     // a man who quits says so himself (owner, December 26); the line only describes it
     bout.logText = out ? `${u.name.toUpperCase()} IS OUT COLD!!` : `${u.name} waves it off.`;
     u.sprite?.setAngle(0).setFrame(out ? POSE.FLAT : POSE.EXHAUSTED);

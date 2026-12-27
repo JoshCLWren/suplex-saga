@@ -3,12 +3,21 @@ import { WRESTLER_TEMPLATES } from '../../data/roster';
 import type { MatchDef, TitleTier, WrestlerState } from '../../types';
 import { awardChampionship, syncLegacyTitleFlags } from '../championships';
 import { recordOverworldAssist, recordSharedVictory } from '../relationships';
-import { applyDefeatLoyaltyLoss, evaluatePromisesAfterMatch, grantWrestlerXp, imprisonWrestler, releaseWrestlerFromJail, resolveBetrayalDefeat, resolveBetrayalVictory } from '../worldSimulation';
+import {
+  applyDefeatLoyaltyLoss,
+  evaluatePromisesAfterMatch,
+  grantWrestlerXp,
+  imprisonWrestler,
+  releaseWrestlerFromJail,
+  resolveBetrayalDefeat,
+  resolveBetrayalVictory,
+} from '../worldSimulation';
 import { pickDojoScouts, type MatchPopularitySummary, type DefeatStakesSummary } from './defaults';
 import type { GameStateManager } from '../gameState';
 
 /** All this module may touch of the game state. */
-export type ResultsState = Pick<GameStateManager,
+export type ResultsState = Pick<
+  GameStateManager,
   | 'adjustMorality'
   | 'bookTitleShot'
   | 'checkPopularityTitleShots'
@@ -128,8 +137,7 @@ export function applyMatchVictory(
 
   const bonusElimCash = match.isGauntlet ? (metrics.eliminations ?? 0) * 15 : 0;
   const beltsHeld = (['singles', 'tag', 'trios'] as TitleTier[]).filter((t) => gs.data.titles[t]).length;
-  const championBonusCash =
-    beltsHeld > 0 ? Math.round(match.rewardCash * (0.4 + (beltsHeld - 1) * 0.15)) : 0;
+  const championBonusCash = beltsHeld > 0 ? Math.round(match.rewardCash * (0.4 + (beltsHeld - 1) * 0.15)) : 0;
   let cashEarned = match.rewardCash + bonusElimCash + championBonusCash;
 
   cashEarned = Math.round(cashEarned * (gs.data.salaryMultiplier || 1.0));
@@ -194,18 +202,16 @@ export function applyMatchVictory(
   }
 
   const participatedList =
-    metrics.participatedIds && metrics.participatedIds.length > 0
-      ? metrics.participatedIds
-      : [gs.data.rosterIds[0]];
+    metrics.participatedIds && metrics.participatedIds.length > 0 ? metrics.participatedIds : [gs.data.rosterIds[0]];
 
   // A title cannot change hands on a disqualification or a count-out: the champion keeps it and the shot stays open
   if (match.titleTier && (metrics.byDisqualification || metrics.byCountout)) {
-    gs.pushNews(`${gs.data.stableName} won by ${metrics.byCountout ? 'count-out' : 'disqualification'}. The title does not change hands.`);
+    gs.pushNews(
+      `${gs.data.stableName} won by ${metrics.byCountout ? 'count-out' : 'disqualification'}. The title does not change hands.`
+    );
   } else if (match.titleTier) {
     const slotCount = match.titleTier === 'singles' ? 1 : match.titleTier === 'tag' ? 2 : 3;
-    const beltWinners = participatedList
-      .filter((id) => gs.data.rosterIds.includes(id))
-      .slice(0, slotCount);
+    const beltWinners = participatedList.filter((id) => gs.data.rosterIds.includes(id)).slice(0, slotCount);
     if (beltWinners.length === 0) beltWinners.push(gs.data.rosterIds[0]);
     awardChampionship(
       gs.data,
@@ -271,21 +277,18 @@ export function applyMatchVictory(
 
       if (
         gs.data.rosterIds.length < (gs.data.maxRosterSize || 4) &&
-        !gs.data.rosterIds.includes(targetId) && !revenge
+        !gs.data.rosterIds.includes(targetId) &&
+        !revenge
       ) {
         if (gs.recruitWrestlerWithCondition(targetId, { initialLoyalty: 85 })) {
           gs.pushNews(
             `JAILBREAK RIOT!! Busted ${tpl?.name ?? 'inmate'} out for $0 bail — joined your stable with 85 Loyalty! (+1 Wanted Heat)`
           );
         } else {
-          gs.pushNews(
-            `JAILBREAK RIOT!! Busted ${tpl?.name ?? 'inmate'} out of County Jail! (+1 Wanted Heat)`
-          );
+          gs.pushNews(`JAILBREAK RIOT!! Busted ${tpl?.name ?? 'inmate'} out of County Jail! (+1 Wanted Heat)`);
         }
       } else {
-        gs.pushNews(
-          `JAILBREAK RIOT!! Busted ${tpl?.name ?? 'inmate'} out of County Jail! (+1 Wanted Heat)`
-        );
+        gs.pushNews(`JAILBREAK RIOT!! Busted ${tpl?.name ?? 'inmate'} out of County Jail! (+1 Wanted Heat)`);
       }
     } else if (gs.data.jailedRosterIds.length > 0) {
       const freedId = gs.data.jailedRosterIds[0];
@@ -333,7 +336,11 @@ export function applyMatchVictory(
   const unlockedTitleShots = gs.checkPopularityTitleShots();
 
   const participated = new Set(participatedList);
-  const isMultiMan = match.format === 'tag' || match.format === 'trios' || match.format === 'survivor' || match.format === 'handicap_2v3';
+  const isMultiMan =
+    match.format === 'tag' ||
+    match.format === 'trios' ||
+    match.format === 'survivor' ||
+    match.format === 'handicap_2v3';
   const levelUps: string[] = [];
 
   // Pairwise Team Chemistry grows between all participating teammates!
@@ -369,7 +376,9 @@ export function applyMatchVictory(
     const recTpl = WRESTLER_TEMPLATES[match.recruitOnWinId];
     if (gs.recruitWrestlerWithCondition(match.recruitOnWinId, { initialLoyalty: 72 })) {
       levelUps.push(`IMPRESSED! ${recTpl?.name ?? 'Wrestler'} JOINED YOUR STABLE FOR FREE!`);
-      gs.pushNews(`NEW RECRUIT! ${recTpl?.name ?? 'Wrestler'} was impressed in the ring and joined ${gs.data.stableName}!`);
+      gs.pushNews(
+        `NEW RECRUIT! ${recTpl?.name ?? 'Wrestler'} was impressed in the ring and joined ${gs.data.stableName}!`
+      );
     }
   }
 
@@ -419,7 +428,11 @@ export function applyMatchVictory(
   };
 }
 
-export function applyMatchDefeat(gs: ResultsState, match: MatchDef, opts: { byDisqualification?: boolean; byCountout?: boolean } = {}): DefeatStakesSummary {
+export function applyMatchDefeat(
+  gs: ResultsState,
+  match: MatchDef,
+  opts: { byDisqualification?: boolean; byCountout?: boolean } = {}
+): DefeatStakesSummary {
   gs.data.losses += 1;
   gs.data.totalWorldMatches = (gs.data.totalWorldMatches ?? 0) + 1;
   gs.data.playerRankPoints = Math.max(700, gs.data.playerRankPoints - 45);
@@ -429,8 +442,7 @@ export function applyMatchDefeat(gs: ResultsState, match: MatchDef, opts: { byDi
     gs.pushNews(`HUMILIATION!! Lost a Street Fight to a fan (-12 Popularity)!`);
   }
 
-  const cashLost =
-    gs.data.cash > 0 ? Math.min(gs.data.cash, Math.max(25, Math.round(gs.data.cash * 0.25))) : 0;
+  const cashLost = gs.data.cash > 0 ? Math.min(gs.data.cash, Math.max(25, Math.round(gs.data.cash * 0.25))) : 0;
   gs.data.cash = Math.max(0, gs.data.cash - cashLost);
 
   if (match.isGauntlet && !match.isRoyal) {
@@ -449,7 +461,13 @@ export function applyMatchDefeat(gs: ResultsState, match: MatchDef, opts: { byDi
   }
 
   // If this was a Championship Defense and the player lost, transfer physical belt to winning rivals!
-  if (match.isChampionship && match.titleTier && gs.data.titles[match.titleTier] && !opts.byDisqualification && !opts.byCountout) {
+  if (
+    match.isChampionship &&
+    match.titleTier &&
+    gs.data.titles[match.titleTier] &&
+    !opts.byDisqualification &&
+    !opts.byCountout
+  ) {
     const newHolders = match.rivals.map((r) => r.id);
     awardChampionship(
       gs.data,
@@ -575,7 +593,7 @@ export function getNextObjectiveText(gs: ResultsState): string {
   }
   if (gs.data.jailedRosterIds.length > 0) {
     const locked = gs.data.jailedRosterIds;
-    const first = (WRESTLER_TEMPLATES[locked[0]]?.name ?? 'Stablemate');
+    const first = WRESTLER_TEMPLATES[locked[0]]?.name ?? 'Stablemate';
     return `Get ${locked.length > 1 ? `${locked.length} stablemates` : first} out of JAIL`;
   }
   // Highlight urgent Revenge Pacts first so the player never forgets!

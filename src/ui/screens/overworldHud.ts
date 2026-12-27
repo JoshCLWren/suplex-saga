@@ -38,11 +38,7 @@ export function renderOverworldHUD(ui: OverworldHudUI): void {
     { id: 'streets', label: 'STREETS' },
     {
       id: 'jail',
-      label: d.inJail
-        ? 'JAIL'
-        : d.jailedRosterIds.length > 0
-        ? `JAIL (${d.jailedRosterIds.length})`
-        : 'JAIL',
+      label: d.inJail ? 'JAIL' : d.jailedRosterIds.length > 0 ? `JAIL (${d.jailedRosterIds.length})` : 'JAIL',
     },
     { id: 'bank', label: 'BANK' },
     { id: 'grocery', label: 'GROCERY' },
@@ -67,8 +63,9 @@ export function renderOverworldHUD(ui: OverworldHudUI): void {
   const jailClock = js ? formatSentenceClock(js.remainingSeconds) : '';
 
   // Contextual Interact Banner ONLY shown when standing near a station
-  const interactHtml = ui.proximityTarget && !useTouchUI
-    ? `
+  const interactHtml =
+    ui.proximityTarget && !useTouchUI
+      ? `
       <div class="jrpg-box interact-bar">
         <div style="min-width:0">
           <div style="color:var(--gold);font-weight:700;font-size:16px">▸ ${ui.proximityTarget.label}</div>
@@ -77,7 +74,7 @@ export function renderOverworldHUD(ui: OverworldHudUI): void {
         <button id="btn-interact-now" class="btn-retro primary hud-btn-sm">OPEN [Z]</button>
       </div>
     `
-    : '';
+      : '';
 
   const wpnShortLabel = equippedWpn
     ? `${equippedWpn.def.name.toUpperCase()} (${equippedWpn.owned.durability})`
@@ -101,10 +98,10 @@ export function renderOverworldHUD(ui: OverworldHudUI): void {
               activeInfighting
                 ? `<button id="btn-ow-intervene" class="touch-act-btn act-primary span-2">⚠ INTERVENE</button>`
                 : ui.proximityTarget
-                ? `<button id="btn-touch-interact" class="touch-act-btn act-gold span-2">OPEN ${ui.proximityTarget.label}</button>`
-                : ui.talkTarget
-                ? `<button id="btn-ow-talk" class="touch-act-btn act-gold span-2">TALK: ${ui.talkTarget.name.toUpperCase()}</button>`
-                : ''
+                  ? `<button id="btn-touch-interact" class="touch-act-btn act-gold span-2">OPEN ${ui.proximityTarget.label}</button>`
+                  : ui.talkTarget
+                    ? `<button id="btn-ow-talk" class="touch-act-btn act-gold span-2">TALK: ${ui.talkTarget.name.toUpperCase()}</button>`
+                    : ''
             }
             ${
               canFight
@@ -162,8 +159,8 @@ export function renderOverworldHUD(ui: OverworldHudUI): void {
     d.inJail && js
       ? `⛓ LOCKED IN CELL #2 (${jailClock}) — Talk to Cellmate, Attempt Breakout, or Pay Bail.`
       : Date.now() < ui.newsShownUntil && latestNews
-      ? latestNews
-      : `NEXT: ${gameState.getNextObjectiveText()}`;
+        ? latestNews
+        : `NEXT: ${gameState.getNextObjectiveText()}`;
 
   const hudHtml = `
     <div class="ow-top-stack">
@@ -203,7 +200,6 @@ export function renderOverworldHUD(ui: OverworldHudUI): void {
   ui.root.innerHTML = hudHtml;
   const roomBar = ui.root.querySelector('.room-nav-bar');
   if (roomBar) roomBar.scrollLeft = roomScroll;
-
 
   document.getElementById('btn-ow-cellmate')?.addEventListener('click', () => {
     sound.unlock();
@@ -283,8 +279,5 @@ export function renderOverworldHUD(ui: OverworldHudUI): void {
 }
 
 export function isTouchOrNarrowViewport(): boolean {
-  return (
-    Boolean(window.matchMedia?.('(pointer: coarse)').matches) ||
-    window.innerWidth <= 860
-  );
+  return Boolean(window.matchMedia?.('(pointer: coarse)').matches) || window.innerWidth <= 860;
 }

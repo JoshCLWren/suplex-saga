@@ -15,8 +15,8 @@ export type ClockDojo = Pick<
   | 'playerAttackCooldown'
   | 'refreshRovingLabels'
   | 'releaseFromCell'
->
-  & EncountersDojo;
+> &
+  EncountersDojo;
 
 export function tickSentence(dojo: ClockDojo, dt: number): void {
   const released = gameState.tickJailSentence(dt);

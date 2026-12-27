@@ -1,5 +1,12 @@
 // Turns taken inside a locked hold: wrench it, tap, fight out, or break it up.
-import { breakFreeChance, escapeChoice, HOLD_COST, reverseChance, wrenchDamage, type Escape } from '../../systems/holds';
+import {
+  breakFreeChance,
+  escapeChoice,
+  HOLD_COST,
+  reverseChance,
+  wrenchDamage,
+  type Escape,
+} from '../../systems/holds';
 import { ropeBreakChance, tapOutChance } from '../../systems/matchRules';
 import type { MoveSpec } from '../../data/moves';
 import { sound } from '../../systems/audio';
@@ -14,10 +21,10 @@ import type { HoldLockBout } from './holdLock';
 import type { BattleScene } from '../BattleScene';
 
 /** All this module may touch of the scene. */
-export type SubmissionsBout = Pick<BattleScene, 'advanceTurn' | 'emitSnapshot' | 'finishTurn' | 'takeTurnWith'>
-  & EffectsBout
-  & FallsBout
-  & HoldLockBout;
+export type SubmissionsBout = Pick<BattleScene, 'advanceTurn' | 'emitSnapshot' | 'finishTurn' | 'takeTurnWith'> &
+  EffectsBout &
+  FallsBout &
+  HoldLockBout;
 
 /** He cannot take any more, or says so. */
 export function submit(bout: SubmissionsBout, how: 'taps out' | 'passes out'): void {
@@ -29,7 +36,14 @@ export function submit(bout: SubmissionsBout, how: 'taps out' | 'passes out'): v
   bout.emitSnapshot();
   bout.time.delayedCall(1300, () => {
     releaseHold(bout);
-    recordFall(bout, by.team, on, `${by.name} made ${on.name} ${how === 'taps out' ? 'tap out' : 'pass out'} to the ${name}`, 'tap', by);
+    recordFall(
+      bout,
+      by.team,
+      on,
+      `${by.name} made ${on.name} ${how === 'taps out' ? 'tap out' : 'pass out'} to the ${name}`,
+      'tap',
+      by
+    );
     bout.emitSnapshot();
     bout.time.delayedCall(500, () => bout.finishTurn(by));
   });
@@ -69,7 +83,10 @@ export function switchHold(bout: SubmissionsBout, move: MoveSpec): void {
 export function escape(bout: SubmissionsBout, how: Escape): void {
   const { by, on, name } = bout.hold!;
   if (how === 'tap') return submit(bout, 'taps out');
-  on.sta = Math.max(0, on.sta - (how === 'ropes' ? HOLD_COST.ropes : how === 'reverse' ? HOLD_COST.reverse : HOLD_COST.breakFree));
+  on.sta = Math.max(
+    0,
+    on.sta - (how === 'ropes' ? HOLD_COST.ropes : how === 'reverse' ? HOLD_COST.reverse : HOLD_COST.breakFree)
+  );
   bout.stage.strain();
   const strength = conditionOf(on);
   const odds =

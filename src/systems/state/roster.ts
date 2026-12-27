@@ -1,6 +1,13 @@
 // Who is in the stable and how he is: lookups, recruiting, order, looks and healing.
 import { TEAM_COLOR_SCHEMES, WRESTLER_TEMPLATES } from '../../data/roster';
-import type { InventoryState, OverworldRoomId, RevengePact, WrestlerAppearance, WrestlerPromise, WrestlerState } from '../../types';
+import type {
+  InventoryState,
+  OverworldRoomId,
+  RevengePact,
+  WrestlerAppearance,
+  WrestlerPromise,
+  WrestlerState,
+} from '../../types';
 import { isWrestlerBeltHolder, syncLegacyTitleFlags } from '../championships';
 import { recordConflict } from '../relationships';
 import { resolveProtectTeammatePromises } from '../worldSimulation';
@@ -8,7 +15,8 @@ import { buildWrestlerState } from './defaults';
 import type { GameStateManager } from '../gameState';
 
 /** All this module may touch of the game state. */
-export type RosterState = Pick<GameStateManager,
+export type RosterState = Pick<
+  GameStateManager,
   | 'canRecruit'
   | 'data'
   | 'getActiveRevengePactBlockingTarget'
@@ -125,10 +133,7 @@ export function recruitWrestlerWithCondition(
 
   if (costCash > 0) gs.data.cash -= costCash;
   if (opts.consumeItem) {
-    gs.data.inventory[opts.consumeItem] = Math.max(
-      0,
-      Math.floor(Number(gs.data.inventory[opts.consumeItem] ?? 0)) - 1
-    );
+    gs.data.inventory[opts.consumeItem] = Math.max(0, Math.floor(Number(gs.data.inventory[opts.consumeItem] ?? 0)) - 1);
   }
 
   // Remove from any rival stable (updating that wrestler's stableId rather than deleting them)
@@ -222,12 +227,7 @@ export function dismissWrestler(
   gs.pushNews(`${WRESTLER_TEMPLATES[id]?.name ?? 'Wrestler'} left ${gs.data.stableName} (${reason}).`);
 
   // Resolve any protect_teammate promises targeting this departed wrestler
-  const protectRes = resolveProtectTeammatePromises(
-    gs.data,
-    id,
-    byPlayer ? 'broken' : 'voided',
-    reason
-  );
+  const protectRes = resolveProtectTeammatePromises(gs.data, id, byPlayer ? 'broken' : 'voided', reason);
   if (protectRes.triggeredBetrayerId && !gs.data.pendingDoubleCrossId) {
     gs.data.pendingDoubleCrossId = protectRes.triggeredBetrayerId;
     gs.data.pendingBetrayalReason = protectRes.betrayalReason;
@@ -238,12 +238,7 @@ export function dismissWrestler(
 }
 
 export function swapRosterOrder(gs: RosterState, idxA: number, idxB: number): void {
-  if (
-    idxA < 0 ||
-    idxB < 0 ||
-    idxA >= gs.data.rosterIds.length ||
-    idxB >= gs.data.rosterIds.length
-  ) {
+  if (idxA < 0 || idxB < 0 || idxA >= gs.data.rosterIds.length || idxB >= gs.data.rosterIds.length) {
     return;
   }
   const tmp = gs.data.rosterIds[idxA];

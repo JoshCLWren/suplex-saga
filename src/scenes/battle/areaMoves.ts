@@ -21,12 +21,12 @@ import type { TimingBout } from './timing';
 import type { BattleScene } from '../BattleScene';
 
 /** All this module may touch of the scene. */
-export type AreaMovesBout = Pick<BattleScene, 'bankTurnsLeft'>
-  & CheatingBout
-  & EffectsBout
-  & FallsBout
-  & StrikesBout
-  & TimingBout;
+export type AreaMovesBout = Pick<BattleScene, 'bankTurnsLeft'> &
+  CheatingBout &
+  EffectsBout &
+  FallsBout &
+  StrikesBout &
+  TimingBout;
 
 export async function areaMove(bout: AreaMovesBout, attacker: CombatUnit, target: CombatUnit): Promise<void> {
   attacker.sta = Math.max(0, attacker.sta - AREA_STAMINA);
@@ -48,7 +48,13 @@ export async function areaMove(bout: AreaMovesBout, attacker: CombatUnit, target
     target.def = Math.max(4, target.def - 2);
   } else attacker.sta = Math.min(attacker.maxSta, attacker.sta + 10);
   if (weapon) await pickUp(bout, attacker, weapon, 'grabs');
-  await bout.performMove(attacker, target, getMove(weapon ?? 'Snap Suplex'), { name, power, free: true, special: true, weapon });
+  await bout.performMove(attacker, target, getMove(weapon ?? 'Snap Suplex'), {
+    name,
+    power,
+    free: true,
+    special: true,
+    weapon,
+  });
   attacker.holding = undefined;
   bout.finishTurn(attacker);
 }
@@ -104,7 +110,10 @@ export async function throwFood(bout: AreaMovesBout, attacker: CombatUnit, targe
       onComplete: () => done(),
     });
   });
-  item.setFrame(FOOD_SPLAT + cell).setAngle(0).setScale(item.scaleX * 1.5);
+  item
+    .setFrame(FOOD_SPLAT + cell)
+    .setAngle(0)
+    .setScale(item.scaleX * 1.5);
   sound.playSfx('sfx_hit', { volume: 0.8 });
 
   if (hit) {

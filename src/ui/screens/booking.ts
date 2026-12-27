@@ -10,7 +10,15 @@ const FIGHT_SIZES = [
   { format: 'tag', size: 2, label: 'TAG TEAM', short: 'TAG', sub: '2 v 2, partners on the apron' },
   { format: 'trios', size: 3, label: 'TRIOS', short: '3v3', sub: '3 v 3' },
 ] as const satisfies ReadonlyArray<{ format: MatchFormat; size: number; label: string; short: string; sub: string }>;
-const SPECIAL_FEES = { royal: 0, gauntlet: 0, elimination: 0, hardcore: 120, cage: 150, handicap_1v2: 125, handicap_2v3: 180 } as const;
+const SPECIAL_FEES = {
+  royal: 0,
+  gauntlet: 0,
+  elimination: 0,
+  hardcore: 120,
+  cage: 150,
+  handicap_1v2: 125,
+  handicap_2v3: 180,
+} as const;
 type SpecialMatch = keyof typeof SPECIAL_FEES;
 
 /** All this screen may touch of the UI manager. */
@@ -36,8 +44,8 @@ export function bookingHtml(ui: BookingUI): string {
       const eligibleDefenders = defenderStable
         ? gameState.getAvailableMembersForStable(defenderStable).length
         : d.rivalStables.some((s) => gameState.getAvailableMembersForStable(s).length >= minParty)
-        ? minParty
-        : 0;
+          ? minParty
+          : 0;
       const defendersReady = eligibleDefenders >= minParty;
 
       return `
@@ -53,8 +61,8 @@ export function bookingHtml(ui: BookingUI): string {
             held
               ? `<button class="btn-retro gold" data-title-match="${tier}" ${enoughParty && defendersReady ? '' : 'disabled'}>${!defendersReady ? 'NO ELIGIBLE CHALLENGERS' : 'DEFEND BELT'}</button>`
               : shot
-              ? `<button class="btn-retro primary" data-title-match="${tier}" ${enoughParty && defendersReady ? '' : 'disabled'}>${!enoughParty ? `NEED ${minParty} WRESTLERS` : !defendersReady ? `DEFENDERS JAILED (${eligibleDefenders}/${minParty})` : 'FIGHT FOR TITLE!'}</button>`
-              : `<button class="btn-retro" data-bribe-tier="${tier}" ${canBribe ? '' : 'disabled'}>${canBribe ? `BRIBE PROMOTER ($${bribeCost})` : `NOT ENOUGH CASH ($${bribeCost})`}</button>`
+                ? `<button class="btn-retro primary" data-title-match="${tier}" ${enoughParty && defendersReady ? '' : 'disabled'}>${!enoughParty ? `NEED ${minParty} WRESTLERS` : !defendersReady ? `DEFENDERS JAILED (${eligibleDefenders}/${minParty})` : 'FIGHT FOR TITLE!'}</button>`
+                : `<button class="btn-retro" data-bribe-tier="${tier}" ${canBribe ? '' : 'disabled'}>${canBribe ? `BRIBE PROMOTER ($${bribeCost})` : `NOT ENOUGH CASH ($${bribeCost})`}</button>`
           }
         </div>
       `;
@@ -67,7 +75,8 @@ export function bookingHtml(ui: BookingUI): string {
     return st ? gameState.getAvailableMembersForStable(st).length : 0;
   };
   const most = Math.max(0, ...d.rivalStables.map((r) => ready(r.id)));
-  const why = (size: number) => (crew < size ? `Needs ${size} of your men` : most < size ? 'No rival team is ready' : '');
+  const why = (size: number) =>
+    crew < size ? `Needs ${size} of your men` : most < size ? 'No rival team is ready' : '';
   const quick = FIGHT_SIZES.map(
     ({ format, size, label, sub }) => `
       <button class="fight-btn" data-quick-fight="${format}" ${why(size) ? 'disabled' : ''}>
@@ -76,15 +85,41 @@ export function bookingHtml(ui: BookingUI): string {
   ).join('');
 
   const specials: Array<{ id: SpecialMatch; name: string; what: string; purse: string; locked: string }> = [
-    { id: 'royal', name: 'BATTLE ROYAL', what: '10 men at once. Throw them over the top. Last man in wins.', purse: '$320', locked: '' },
+    {
+      id: 'royal',
+      name: 'BATTLE ROYAL',
+      what: '10 men at once. Throw them over the top. Last man in wins.',
+      purse: '$320',
+      locked: '',
+    },
     ...(d.battleRoyalAvailable
-      ? [{ id: 'gauntlet' as const, name: '20-MAN GAUNTLET', what: 'Special event. One at a time, over the top. Wins a title shot.', purse: '$450', locked: '' }]
+      ? [
+          {
+            id: 'gauntlet' as const,
+            name: '20-MAN GAUNTLET',
+            what: 'Special event. One at a time, over the top. Wins a title shot.',
+            purse: '$450',
+            locked: '',
+          },
+        ]
       : []),
-    { id: 'elimination', name: 'ELIMINATION', what: '2v2 or 3v3. Beat every man on their team.', purse: 'Free entry', locked: why(2) },
+    {
+      id: 'elimination',
+      name: 'ELIMINATION',
+      what: '2v2 or 3v3. Beat every man on their team.',
+      purse: 'Free entry',
+      locked: why(2),
+    },
     { id: 'hardcore', name: 'HARDCORE', what: 'Weapons are legal. No disqualification.', purse: '$265', locked: '' },
     { id: 'cage', name: 'STEEL CAGE', what: 'Pin him, make him tap, or climb out.', purse: '$280', locked: '' },
     { id: 'handicap_1v2', name: 'HANDICAP 1v2', what: 'You against two.', purse: '$250', locked: '' },
-    { id: 'handicap_2v3', name: 'HANDICAP 2v3', what: 'Two of you against three.', purse: '$360', locked: crew < 2 ? 'Needs 2 of your men' : '' },
+    {
+      id: 'handicap_2v3',
+      name: 'HANDICAP 2v3',
+      what: 'Two of you against three.',
+      purse: '$360',
+      locked: crew < 2 ? 'Needs 2 of your men' : '',
+    },
   ];
   const special = specials.map((m) => {
     const fee = SPECIAL_FEES[m.id];
@@ -124,7 +159,10 @@ export function bookingHtml(ui: BookingUI): string {
         </div>
         <div class="fight-now">${quick}</div>
         <h3 class="fight-head">SPECIAL MATCHES</h3>
-        ${special.filter((m) => !m.locked).map(specialRow).join('')}
+        ${special
+          .filter((m) => !m.locked)
+          .map(specialRow)
+          .join('')}
         ${locked.length ? `<details class="fight-more"><summary>${locked.length} more you can't enter yet</summary>${locked.map(specialRow).join('')}</details>` : ''}
         <h3 class="fight-head">PICK YOUR RIVAL</h3>
         ${rivalRows}

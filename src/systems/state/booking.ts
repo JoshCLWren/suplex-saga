@@ -1,11 +1,25 @@
 // Match builders. Each returns null, with a reason, when the booking is impossible.
-import { buildAreaMatch, buildGauntletMatch, buildRoyalMatch, buildDoubleCrossMatch, buildEliminationMatch, buildHandicapMatch, buildHardcoreMatch, buildJailbreakRiotMatch, buildMatchAgainstWrestler, buildMatchForStable, buildSteelCageMatch, WRESTLER_TEMPLATES } from '../../data/roster';
+import {
+  buildAreaMatch,
+  buildGauntletMatch,
+  buildRoyalMatch,
+  buildDoubleCrossMatch,
+  buildEliminationMatch,
+  buildHandicapMatch,
+  buildHardcoreMatch,
+  buildJailbreakRiotMatch,
+  buildMatchAgainstWrestler,
+  buildMatchForStable,
+  buildSteelCageMatch,
+  WRESTLER_TEMPLATES,
+} from '../../data/roster';
 import type { AreaMatchType, MatchDef, MatchFormat, RivalStable, RivalUnitDef, TitleTier } from '../../types';
 import { injuryStrength } from '../injuries';
 import type { GameStateManager } from '../gameState';
 
 /** All this module may touch of the game state. */
-export type BookingState = Pick<GameStateManager,
+export type BookingState = Pick<
+  GameStateManager,
   | 'data'
   | 'getActiveRoster'
   | 'getAvailableMembersForStable'
@@ -29,7 +43,12 @@ export function hydrateMatchWithPersistentRivals(gs: BookingState, match: MatchD
       continue;
     }
     // Strictly exclude jailed wrestlers from non-jail matches (never fall back to jailed lineup!)
-    if (w.criminalRecord?.inJail && !match.isJailBreak && !match.isJailbreakRiot && match.areaMatchType !== 'cellblock_brawl') {
+    if (
+      w.criminalRecord?.inJail &&
+      !match.isJailBreak &&
+      !match.isJailbreakRiot &&
+      match.areaMatchType !== 'cellblock_brawl'
+    ) {
       continue;
     }
     const injuryMult = injuryStrength(w);
@@ -55,7 +74,11 @@ export function getAvailableMembersForStable(gs: BookingState, stable: RivalStab
   );
 }
 
-export function createRandomMatchForStable(gs: BookingState, stableId: string, forcedFormat?: MatchFormat): MatchDef | null {
+export function createRandomMatchForStable(
+  gs: BookingState,
+  stableId: string,
+  forcedFormat?: MatchFormat
+): MatchDef | null {
   gs.lastBookingError = null;
   const stable =
     gs.data.rivalStables.find((s) => s.id === stableId) ??
@@ -71,12 +94,7 @@ export function createRandomMatchForStable(gs: BookingState, stableId: string, f
     return null;
   }
   const effectiveStable: RivalStable = { ...stable, memberIds: availableMembers };
-  const built = buildMatchForStable(
-    effectiveStable,
-    gs.getAverageLevel(),
-    gs.getActiveRoster().length,
-    forcedFormat
-  );
+  const built = buildMatchForStable(effectiveStable, gs.getAverageLevel(), gs.getActiveRoster().length, forcedFormat);
   if (!built) {
     gs.lastBookingError = `Booking declined: ${stable.name} only has ${availableMembers.length} distinct eligible wrestler(s) — insufficient for ${forcedFormat ?? 'this format'}!`;
     return null;
@@ -101,9 +119,7 @@ export function createTitleMatch(gs: BookingState, tier: TitleTier): MatchDef | 
       (s) => gs.getAvailableMembersForStable(s).length >= requiredCount
     );
     stable =
-      eligibleStables.length > 0
-        ? eligibleStables[Math.floor(Math.random() * eligibleStables.length)]
-        : undefined;
+      eligibleStables.length > 0 ? eligibleStables[Math.floor(Math.random() * eligibleStables.length)] : undefined;
   }
   if (!stable) {
     gs.lastBookingError = `Booking declined: no rival stable has ${requiredCount} distinct eligible wrestler(s) for ${tier.toUpperCase()} title bout!`;
@@ -127,13 +143,7 @@ export function createTitleMatch(gs: BookingState, tier: TitleTier): MatchDef | 
   }
 
   const effectiveStable: RivalStable = { ...stable, memberIds: orderedIds };
-  const built = buildMatchForStable(
-    effectiveStable,
-    gs.getAverageLevel(),
-    gs.getActiveRoster().length,
-    format,
-    tier
-  );
+  const built = buildMatchForStable(effectiveStable, gs.getAverageLevel(), gs.getActiveRoster().length, format, tier);
   if (!built) {
     gs.lastBookingError = `Booking declined: insufficient distinct eligible entrants for ${tier.toUpperCase()} title match!`;
     return null;
@@ -179,9 +189,7 @@ export function createDoubleCrossMatch(gs: BookingState, turncoatId: string): Ma
     gs.lastBookingError = 'Booking declined: your captain is currently in County Jail!';
     return null;
   }
-  const hydrated = hydrateMatchWithPersistentRivals(gs, 
-    buildDoubleCrossMatch(turncoatId, gs.getAverageLevel())
-  );
+  const hydrated = hydrateMatchWithPersistentRivals(gs, buildDoubleCrossMatch(turncoatId, gs.getAverageLevel()));
   if (hydrated.rivals.length === 0) {
     gs.lastBookingError = 'Booking declined: no eligible rival available for Double-Cross match!';
     return null;
@@ -191,9 +199,7 @@ export function createDoubleCrossMatch(gs: BookingState, turncoatId: string): Ma
 
 export function createSteelCageMatch(gs: BookingState): MatchDef | null {
   gs.lastBookingError = null;
-  const eligibleStables = gs.data.rivalStables.filter(
-    (s) => gs.getAvailableMembersForStable(s).length >= 1
-  );
+  const eligibleStables = gs.data.rivalStables.filter((s) => gs.getAvailableMembersForStable(s).length >= 1);
   if (eligibleStables.length === 0) {
     gs.lastBookingError = 'Booking declined: all rival wrestlers are currently jailed/unavailable!';
     return null;
@@ -211,9 +217,7 @@ export function createSteelCageMatch(gs: BookingState): MatchDef | null {
 
 export function createHardcoreMatch(gs: BookingState): MatchDef | null {
   gs.lastBookingError = null;
-  const eligibleStables = gs.data.rivalStables.filter(
-    (s) => gs.getAvailableMembersForStable(s).length >= 1
-  );
+  const eligibleStables = gs.data.rivalStables.filter((s) => gs.getAvailableMembersForStable(s).length >= 1);
   if (eligibleStables.length === 0) {
     gs.lastBookingError = 'Booking declined: all rival wrestlers are currently jailed/unavailable!';
     return null;
@@ -236,9 +240,7 @@ export function createEliminationMatch(gs: BookingState): MatchDef | null {
     gs.lastBookingError = 'Booking declined: an elimination match needs 2 of your wrestlers!';
     return null;
   }
-  const eligibleStables = gs.data.rivalStables.filter(
-    (s) => gs.getAvailableMembersForStable(s).length >= 2
-  );
+  const eligibleStables = gs.data.rivalStables.filter((s) => gs.getAvailableMembersForStable(s).length >= 2);
   if (eligibleStables.length === 0) {
     gs.lastBookingError = 'Booking declined: no rival stable has 2 available wrestlers for an elimination match!';
     return null;
@@ -257,9 +259,7 @@ export function createEliminationMatch(gs: BookingState): MatchDef | null {
 export function createHandicapMatch(gs: BookingState, mode: 'handicap_1v2' | 'handicap_2v3'): MatchDef | null {
   gs.lastBookingError = null;
   const needed = mode === 'handicap_2v3' ? 3 : 2;
-  const eligibleStables = gs.data.rivalStables.filter(
-    (s) => gs.getAvailableMembersForStable(s).length >= needed
-  );
+  const eligibleStables = gs.data.rivalStables.filter((s) => gs.getAvailableMembersForStable(s).length >= needed);
   if (eligibleStables.length === 0) {
     gs.lastBookingError = `Booking declined: no rival stable has ${needed} distinct available wrestlers for ${mode}!`;
     return null;
@@ -276,12 +276,10 @@ export function createHandicapMatch(gs: BookingState, mode: 'handicap_1v2' | 'ha
 }
 
 export function createJailbreakRiot(gs: BookingState, targetId?: string, isStablemate = false): MatchDef {
-  return buildJailbreakRiotMatch(
-    targetId,
-    gs.getAverageLevel(),
-    gs.getActiveRoster().length,
-    { isStablemate, wantedLevel: gs.data.wantedLevel }
-  );
+  return buildJailbreakRiotMatch(targetId, gs.getAverageLevel(), gs.getActiveRoster().length, {
+    isStablemate,
+    wantedLevel: gs.data.wantedLevel,
+  });
 }
 
 export function createAreaMatch(
@@ -290,9 +288,7 @@ export function createAreaMatch(
   opponentId: string,
   opts: { isFanChallenge?: boolean; isJailBreak?: boolean; stableId?: string | null } = {}
 ): MatchDef {
-  const stable = opts.stableId
-    ? gs.data.rivalStables.find((s) => s.id === opts.stableId) ?? null
-    : null;
+  const stable = opts.stableId ? (gs.data.rivalStables.find((s) => s.id === opts.stableId) ?? null) : null;
   return buildAreaMatch(areaMatchType, opponentId, gs.getAverageLevel(), {
     isFanChallenge: opts.isFanChallenge,
     isJailBreak: opts.isJailBreak,
@@ -313,7 +309,7 @@ export function createMatchAgainstWrestler(
     return null;
   }
 
-  const rawStable = stableId ? gs.data.rivalStables.find((s) => s.id === stableId) ?? null : null;
+  const rawStable = stableId ? (gs.data.rivalStables.find((s) => s.id === stableId) ?? null) : null;
   const effectiveStable: RivalStable | null = rawStable
     ? {
         ...rawStable,

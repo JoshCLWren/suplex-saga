@@ -27,7 +27,9 @@ export type RoomsDojo = Pick<
   | 'signs'
   | 'staff'
   | 'syncWeapons'
-> & EncountersDojo & MapWeaponsDojo;
+> &
+  EncountersDojo &
+  MapWeaponsDojo;
 
 export function clearRoomVisuals(dojo: RoomsDojo): void {
   dojo.balloon?.destroy();
@@ -63,7 +65,12 @@ export function clearRoomVisuals(dojo: RoomsDojo): void {
   dojo.hoveredWrestlerId = null;
 }
 
-export function buildRoom(dojo: RoomsDojo, room: OverworldRoomId, repositionPlayer: boolean, from?: OverworldRoomId): void {
+export function buildRoom(
+  dojo: RoomsDojo,
+  room: OverworldRoomId,
+  repositionPlayer: boolean,
+  from?: OverworldRoomId
+): void {
   clearRoomVisuals(dojo);
   dojo.encounterCooldown = 1.4;
 
@@ -88,7 +95,7 @@ export function buildRoom(dojo: RoomsDojo, room: OverworldRoomId, repositionPlay
     const trappedInCell = room === 'jail' && gameState.data.inJail;
     // Out on the street you stand in front of the building you just left
     const door = room === 'streets' ? dojo.interactables.find((i) => i.id === `door_${from}`) : undefined;
-    const px = trappedInCell ? 515 : door?.x ?? 480;
+    const px = trappedInCell ? 515 : (door?.x ?? 480);
     const py = trappedInCell ? CELL_STAND_Y : door ? door.y + DOORSTEP : room === 'jail' ? 460 : 520;
     dojo.player.setPosition(px, py).setDepth(py);
     dojo.playerShadow.setPosition(px, solesY(dojo.player, py)).setDepth(py - 1);
@@ -364,7 +371,13 @@ export function buildGroceryRoom(dojo: RoomsDojo): void {
   ];
 }
 
-export function addStationLabel(dojo: RoomsDojo, x: number, y: number, text: string, color: string): Phaser.GameObjects.Text {
+export function addStationLabel(
+  dojo: RoomsDojo,
+  x: number,
+  y: number,
+  text: string,
+  color: string
+): Phaser.GameObjects.Text {
   const t = dojo.add
     .text(x, y, text, {
       fontFamily: 'ChakraPetch, sans-serif',

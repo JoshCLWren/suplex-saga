@@ -9,9 +9,7 @@ import type { GameStateManager } from '../gameState';
 export type LeagueState = Pick<GameStateManager, 'bookTitleShot' | 'data' | 'getRankings' | 'pushNews' | 'saveNow'>;
 
 export function getRankings(gs: LeagueState): RankingEntry[] {
-  const playerTitles: TitleTier[] = (['singles', 'tag', 'trios'] as TitleTier[]).filter(
-    (t) => gs.data.titles[t]
-  );
+  const playerTitles: TitleTier[] = (['singles', 'tag', 'trios'] as TitleTier[]).filter((t) => gs.data.titles[t]);
   const list: RankingEntry[] = [
     {
       id: 'player',
@@ -52,7 +50,10 @@ export function getPlayerRank(gs: LeagueState): number {
   return gs.getRankings().find((e) => e.isPlayer)?.rank ?? 7;
 }
 
-export function getTitleHolder(gs: LeagueState, tier: TitleTier): { isPlayer: boolean; name: string; stable?: RivalStable; holderIds: string[] } {
+export function getTitleHolder(
+  gs: LeagueState,
+  tier: TitleTier
+): { isPlayer: boolean; name: string; stable?: RivalStable; holderIds: string[] } {
   return getBeltHolderStable(gs.data, tier);
 }
 
@@ -88,11 +89,7 @@ export function bookTitleShot(gs: LeagueState, tier: TitleTier, route: TitleShot
 export function checkPopularityTitleShots(gs: LeagueState): TitleTier[] {
   const unlocked: TitleTier[] = [];
   (['singles', 'tag', 'trios'] as TitleTier[]).forEach((tier) => {
-    if (
-      !gs.data.titles[tier] &&
-      !gs.data.titleShots[tier] &&
-      gs.data.popularity >= TITLE_POPULARITY_REQ[tier]
-    ) {
+    if (!gs.data.titles[tier] && !gs.data.titleShots[tier] && gs.data.popularity >= TITLE_POPULARITY_REQ[tier]) {
       gs.bookTitleShot(tier, 'popularity');
       unlocked.push(tier);
       gs.pushNews(`POPULARITY MILESTONE! Earned a FREE ${tier.toUpperCase()} Title Shot!`);

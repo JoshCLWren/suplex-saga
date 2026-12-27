@@ -10,7 +10,11 @@ function styleHint(attacker: { styles: CombatUnit['styles'] }, target: { styles:
   const { multiplier } = getStyleEffectiveness(attacker.styles, target.styles);
   if (multiplier === 1) return '';
   const strong = multiplier > 1;
-  const words = strong ? `Your style beats his: x${multiplier} damage` : multiplier === 0 ? 'Your style barely hurts him' : `Your style is weak on him: x${multiplier} damage`;
+  const words = strong
+    ? `Your style beats his: x${multiplier} damage`
+    : multiplier === 0
+      ? 'Your style barely hurts him'
+      : `Your style is weak on him: x${multiplier} damage`;
   return `<span class="style-hint" style="color:${strong ? '#5cf08b' : '#ffa07a'}">${words}</span>`;
 }
 
@@ -34,12 +38,31 @@ export function renderBattleUI(ui: BattleHudUI): void {
 
   const activePlayer = snap.players.find((u) => u.uid === snap.activeUnitUid);
   const aliveRivals = snap.rivals.filter((r) => !r.ko && r.activeSlot >= 0 && !r.onApron);
-  const target = aliveRivals.find((r) => r.uid === ui.battleTargetUid) ?? aliveRivals.find((r) => r.down) ?? aliveRivals[0];
+  const target =
+    aliveRivals.find((r) => r.uid === ui.battleTargetUid) ?? aliveRivals.find((r) => r.down) ?? aliveRivals[0];
   const targetUid = target?.uid;
   const renderFighter = (u: BattleUISnapshot['players'][number]) => {
     const hpPct = Math.round((u.hp / u.maxHp) * 100);
     const staPct = Math.round((u.sta / u.maxSta) * 100);
-    const state = u.ko ? 'OUT' : u.down ? 'BEATEN' : u.onApron ? 'APRON' : u.climbing ? 'CLIMBING' : u.held ? 'HELD' : u.stance === 'down' ? 'DOWN' : u.stance === 'back' ? 'TURNED' : u.stance === 'top' ? 'UP TOP' : u.injury || u.neckInjury ? 'HURT' : '';
+    const state = u.ko
+      ? 'OUT'
+      : u.down
+        ? 'BEATEN'
+        : u.onApron
+          ? 'APRON'
+          : u.climbing
+            ? 'CLIMBING'
+            : u.held
+              ? 'HELD'
+              : u.stance === 'down'
+                ? 'DOWN'
+                : u.stance === 'back'
+                  ? 'TURNED'
+                  : u.stance === 'top'
+                    ? 'UP TOP'
+                    : u.injury || u.neckInjury
+                      ? 'HURT'
+                      : '';
     if (slim(u)) {
       return `
       <div class="fighter waiting ${u.ko ? 'ko' : ''}">
@@ -62,11 +85,10 @@ export function renderBattleUI(ui: BattleHudUI): void {
   function slim(u: BattleUISnapshot['players'][number]): boolean {
     return teams && (u.onApron || u.ko);
   }
-  const ringFirst = (side: BattleUISnapshot['players']) => (teams ? [...side].sort((a, b) => Number(slim(a)) - Number(slim(b))) : side);
+  const ringFirst = (side: BattleUISnapshot['players']) =>
+    teams ? [...side].sort((a, b) => Number(slim(a)) - Number(slim(b))) : side;
   // Beaten wrestlers stay listed so the bars never change height during a match
-  const listedRivals = snap.match.isGauntlet
-    ? snap.rivals.filter((r) => r.activeSlot >= 0).slice(0, 3)
-    : snap.rivals;
+  const listedRivals = snap.match.isGauntlet ? snap.rivals.filter((r) => r.activeSlot >= 0).slice(0, 3) : snap.rivals;
 
   const topHtml = `
     <div class="battle-top">
@@ -127,7 +149,10 @@ export function renderBattleUI(ui: BattleHudUI): void {
       ${
         aliveRivals.length > 1
           ? `<div class="cmd-targets">${aliveRivals
-              .map((r) => `<button class="btn-retro ${r.uid === target.uid ? 'primary' : ''}" data-target="${r.uid}">${r.name}</button>`)
+              .map(
+                (r) =>
+                  `<button class="btn-retro ${r.uid === target.uid ? 'primary' : ''}" data-target="${r.uid}">${r.name}</button>`
+              )
               .join('')}</div>`
           : ''
       }

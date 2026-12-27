@@ -13,18 +13,13 @@ export function rankingsHtml(ui: RankingsUI): string {
   const rankings = gameState.getRankings();
   if (!ui.inspectedStableId || !rankings.some((r) => r.id === ui.inspectedStableId)) {
     const defaultEntry =
-      rankings.find((r) => r.isPlayer && r.managerId) ??
-      rankings.find((r) => Boolean(r.managerId)) ??
-      rankings[0];
+      rankings.find((r) => r.isPlayer && r.managerId) ?? rankings.find((r) => Boolean(r.managerId)) ?? rankings[0];
     ui.inspectedStableId = defaultEntry?.id ?? null;
   }
 
   const inspected = rankings.find((r) => r.id === ui.inspectedStableId) ?? rankings[0];
-  const inspectedMgr = inspected?.managerId
-    ? MANAGERS.find((m) => m.id === inspected.managerId) ?? null
-    : null;
-  const isPlayerUsingInspectedMgr =
-    Boolean(inspectedMgr) && gameState.data.activeManagerId === inspectedMgr?.id;
+  const inspectedMgr = inspected?.managerId ? (MANAGERS.find((m) => m.id === inspected.managerId) ?? null) : null;
+  const isPlayerUsingInspectedMgr = Boolean(inspectedMgr) && gameState.data.activeManagerId === inspectedMgr?.id;
 
   const inspectorPills = rankings
     .map((r) => {
@@ -54,8 +49,8 @@ export function rankingsHtml(ui: RankingsUI): string {
                 ? `<span class="badge-good">ACTIVE ON YOUR STABLE</span>`
                 : `<button id="btn-jump-managers-inline" class="btn-retro hud-btn-sm" style="border-color:#da77f2;color:#f3d9fa">HIRE IN LOUNGE ($${inspectedMgr.hireCost})</button>`
               : inspected.isPlayer
-              ? `<button id="btn-jump-managers-inline" class="btn-retro gold hud-btn-sm">HIRE A MANAGER</button>`
-              : ''
+                ? `<button id="btn-jump-managers-inline" class="btn-retro gold hud-btn-sm">HIRE A MANAGER</button>`
+                : ''
           }
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">${inspectorPills}</div>
@@ -131,7 +126,10 @@ export function rankingsHtml(ui: RankingsUI): string {
     .join('');
 
   const newsItems = gameState.data.recentNews
-    .map((n) => `<div style="font-size:15px;color:#d6e6ff;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.08)">• ${n}</div>`)
+    .map(
+      (n) =>
+        `<div style="font-size:15px;color:#d6e6ff;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.08)">• ${n}</div>`
+    )
     .join('');
 
   return `

@@ -1,12 +1,22 @@
 // Pacts, betrayals, and the men met on the map.
 import { ALL_WRESTLER_LIST, WRESTLER_TEMPLATES } from '../../data/roster';
-import type { AltercationKind, AreaMatchType, InventoryState, OverworldRoomId, RovingAltercation, TitleTier, WrestlerPromise, WrestlerPromiseType } from '../../types';
+import type {
+  AltercationKind,
+  AreaMatchType,
+  InventoryState,
+  OverworldRoomId,
+  RovingAltercation,
+  TitleTier,
+  WrestlerPromise,
+  WrestlerPromiseType,
+} from '../../types';
 import { getOrCreateRelationship, recordConflict } from '../relationships';
 import { pickDojoScouts } from './defaults';
 import type { GameStateManager } from '../gameState';
 
 /** All this module may touch of the game state. */
-export type PromisesState = Pick<GameStateManager,
+export type PromisesState = Pick<
+  GameStateManager,
   | 'adjustMorality'
   | 'buildPromiseOffer'
   | 'buildRovingAltercation'
@@ -19,7 +29,10 @@ export type PromisesState = Pick<GameStateManager,
   | 'saveNow'
 >;
 
-export function getActiveRevengePactBlockingTarget(gs: PromisesState, targetId: string): {
+export function getActiveRevengePactBlockingTarget(
+  gs: PromisesState,
+  targetId: string
+): {
   requesterId: string;
   requesterName: string;
   targetName: string;
@@ -46,7 +59,10 @@ export function getActiveRevengePactBlockingTarget(gs: PromisesState, targetId: 
   return null;
 }
 
-export function getProtectTeammatePromisesForTarget(gs: PromisesState, targetId: string): Array<{
+export function getProtectTeammatePromisesForTarget(
+  gs: PromisesState,
+  targetId: string
+): Array<{
   requesterId: string;
   requesterName: string;
   targetName: string;
@@ -83,7 +99,11 @@ export function canTriggerPendingDoubleCross(gs: PromisesState): boolean {
   return true;
 }
 
-export function buildRovingAltercation(gs: PromisesState, wrestlerId: string, stableId: string | null): RovingAltercation {
+export function buildRovingAltercation(
+  gs: PromisesState,
+  wrestlerId: string,
+  stableId: string | null
+): RovingAltercation {
   const tpl = WRESTLER_TEMPLATES[wrestlerId] ?? ALL_WRESTLER_LIST[1];
   const maxRoster = gs.data.maxRosterSize || 4;
   const hasRoom = gs.data.rosterIds.length < maxRoster && !gs.data.rosterIds.includes(wrestlerId);
@@ -102,7 +122,7 @@ export function buildRovingAltercation(gs: PromisesState, wrestlerId: string, st
       kind = 'offer_fight';
     } else if (roll < 0.68) {
       kind = 'offer_item';
-    } else if (roll < 0.80) {
+    } else if (roll < 0.8) {
       kind = 'offer_revenge';
     } else {
       kind = 'offer_promise';
@@ -119,12 +139,7 @@ export function buildRovingAltercation(gs: PromisesState, wrestlerId: string, st
   }
 
   if (kind === 'offer_item') {
-    const itemKeys: Array<keyof InventoryState> = [
-      'protein_shake',
-      'electrolyte',
-      'neck_brace',
-      'smelling_salts',
-    ];
+    const itemKeys: Array<keyof InventoryState> = ['protein_shake', 'electrolyte', 'neck_brace', 'smelling_salts'];
     // Prefer an item the player owns or a random dojo item
     const owned = itemKeys.filter((k) => gs.data.inventory[k] > 0);
     const pickPool = owned.length > 0 && Math.random() < 0.65 ? owned : itemKeys;
@@ -139,8 +154,7 @@ export function buildRovingAltercation(gs: PromisesState, wrestlerId: string, st
 
   if (kind === 'offer_revenge') {
     const candidates = gs.data.rivalStables.filter((s) => s.id !== stableId);
-    const targetStable =
-      candidates[Math.floor(Math.random() * candidates.length)] ?? gs.data.rivalStables[0];
+    const targetStable = candidates[Math.floor(Math.random() * candidates.length)] ?? gs.data.rivalStables[0];
     const targetWrestlerId =
       targetStable?.memberIds.find((id) => !gs.isWrestlerJailed(id)) ??
       targetStable?.memberIds[0] ??
@@ -195,9 +209,7 @@ export function resolveInfighting(
     const pairAB = getOrCreateRelationship(gs.data, fighterAId, fighterBId);
     pairAB.affinity = Math.min(100, pairAB.affinity + (isReconcile ? 18 : 10));
     pairAB.grudgeLevel = Math.max(0, pairAB.grudgeLevel - (isReconcile ? 20 : 12));
-    pairAB.lastNote = isReconcile
-      ? 'Reconciled after locker room dispute'
-      : 'Fight physically broken up by captain';
+    pairAB.lastNote = isReconcile ? 'Reconciled after locker room dispute' : 'Fight physically broken up by captain';
     if (leadId !== fighterAId) {
       const pLA = getOrCreateRelationship(gs.data, leadId, fighterAId);
       pLA.affinity = Math.min(100, pLA.affinity + 8);
@@ -318,7 +330,7 @@ export function buildRoomEncounter(
       areaMatchType: 'street_fight',
       canRob: true,
       robCash: 55,
-      arrestRisk: Math.max(0.12, 0.30 - gs.data.ruleBreakerLevel * 0.04),
+      arrestRisk: Math.max(0.12, 0.3 - gs.data.ruleBreakerLevel * 0.04),
     };
   }
 
@@ -335,7 +347,7 @@ export function buildRoomEncounter(
     grocery: 50,
   };
   const riskMap: Record<'streets' | 'jail' | 'bank' | 'grocery', number> = {
-    streets: 0.30,
+    streets: 0.3,
     jail: 0.55,
     bank: 0.48,
     grocery: 0.32,
@@ -359,16 +371,11 @@ export function buildPromiseOffer(
   stableId: string | null,
   preferredType?: WrestlerPromiseType
 ): Omit<WrestlerPromise, 'id' | 'requesterId'> {
-  const nonLeadTeammates = gs.data.rosterIds
-    .slice(1)
-    .filter((id) => id !== wrestlerId && !gs.isWrestlerJailed(id));
-  const jailedTargets = [
-    ...gs.data.jailedRosterIds,
-    ...gs.data.jailedWrestlerIds,
-  ].filter((id) => id !== wrestlerId && Boolean(WRESTLER_TEMPLATES[id]));
-  const unheldTiers = (['singles', 'tag', 'trios'] as TitleTier[]).filter(
-    (t) => !gs.data.titles[t]
+  const nonLeadTeammates = gs.data.rosterIds.slice(1).filter((id) => id !== wrestlerId && !gs.isWrestlerJailed(id));
+  const jailedTargets = [...gs.data.jailedRosterIds, ...gs.data.jailedWrestlerIds].filter(
+    (id) => id !== wrestlerId && Boolean(WRESTLER_TEMPLATES[id])
   );
+  const unheldTiers = (['singles', 'tag', 'trios'] as TitleTier[]).filter((t) => !gs.data.titles[t]);
 
   const candidateTypes: WrestlerPromiseType[] = [];
   if (jailedTargets.length > 0) candidateTypes.push('jail_escape');
@@ -421,8 +428,7 @@ export function buildPromiseOffer(
 
   if (chosenType === 'revenge') {
     const candidates = gs.data.rivalStables.filter((s) => s.id !== stableId);
-    const targetStable =
-      candidates[Math.floor(Math.random() * candidates.length)] ?? gs.data.rivalStables[0];
+    const targetStable = candidates[Math.floor(Math.random() * candidates.length)] ?? gs.data.rivalStables[0];
     const targetWrestlerId =
       targetStable?.memberIds.find((id) => !gs.isWrestlerJailed(id)) ??
       targetStable?.memberIds[0] ??

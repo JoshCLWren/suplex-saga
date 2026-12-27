@@ -16,7 +16,11 @@ import { placeTeam, type Floor, type PlacementBout } from './placement';
 import type { BattleScene } from '../BattleScene';
 
 /** Where each ring's side ropes run, as fractions of the painting, left side. */
-const ROPE_RUN: Record<string, readonly [number, number]> = { arena_indie: [0, 0.152], arena_warehouse: [0.135, 0.245], arena_stadium: [0.12, 0.258] };
+const ROPE_RUN: Record<string, readonly [number, number]> = {
+  arena_indie: [0, 0.152],
+  arena_warehouse: [0.135, 0.245],
+  arena_stadium: [0.12, 0.258],
+};
 const ROPE_SLATS = 48;
 /** How far down the screen the floor starts in a fight outside a ring. */
 const AREA_FLOOR_TOP = 0.62;
@@ -26,25 +30,25 @@ const RING_ART_TOP = 0.36;
 
 /** All this module may touch of the scene. */
 export type ArenaBout = Pick<
-    BattleScene,
-    | 'backArt'
-    | 'backRopes'
-    | 'bgImage'
-    | 'brawl'
-    | 'cageGraphics'
-    | 'frontRopes'
-    | 'nearPosts'
-    | 'phase'
-    | 'ringside'
-    | 'ropesImage'
-    | 'scale'
-    | 'time'
-    | 'totalTurns'
-    | 'watcher'
-  >
-  & BoutRulesBout
-  & PosingBout
-  & PlacementBout;
+  BattleScene,
+  | 'backArt'
+  | 'backRopes'
+  | 'bgImage'
+  | 'brawl'
+  | 'cageGraphics'
+  | 'frontRopes'
+  | 'nearPosts'
+  | 'phase'
+  | 'ringside'
+  | 'ropesImage'
+  | 'scale'
+  | 'time'
+  | 'totalTurns'
+  | 'watcher'
+> &
+  BoutRulesBout &
+  PosingBout &
+  PlacementBout;
 
 /** Brawls are fought in front of the painting of the place, its floor where the mat would start. */
 export function layoutBrawlArt(bout: ArenaBout, w: number, visibleH: number): void {
@@ -61,10 +65,13 @@ export function addWatcher(bout: ArenaBout): void {
   bout.watcher = undefined;
   const area = bout.match.areaMatchType;
   const inCharge =
-    area === 'cellblock_brawl' ? [STAFF.officer, STAFF.captain]
-    : area === 'vault_heist' ? [STAFF.banker]
-    : area === 'supermarket_brawl' ? [STAFF.grocer]
-    : [];
+    area === 'cellblock_brawl'
+      ? [STAFF.officer, STAFF.captain]
+      : area === 'vault_heist'
+        ? [STAFF.banker]
+        : area === 'supermarket_brawl'
+          ? [STAFF.grocer]
+          : [];
   const fighting = new Set(bout.match.rivals.map((r) => r.spriteKey));
   const man = inCharge.find((m) => !fighting.has(m.spriteKey));
   if (!man) return;
@@ -73,14 +80,17 @@ export function addWatcher(bout: ArenaBout): void {
 }
 
 /** How much of the screen the HTML panels leave for the ring, measured where they are mounted. */
-function measureHud(w: number, h: number): { isPortraitPhone: boolean; measuredBottomReserve: number; visibleH: number; topHudSafeY: number } {
+function measureHud(
+  w: number,
+  h: number
+): { isPortraitPhone: boolean; measuredBottomReserve: number; visibleH: number; topHudSafeY: number } {
   const isPortraitPhone = w <= 780 && h > w;
   const fallbackBottomReserve =
     h < 500
       ? Math.round(Math.max(168, h * 0.42))
       : isPortraitPhone
-      ? Math.round(Math.max(305, h * 0.48))
-      : Math.round(Math.max(246, h * 0.35));
+        ? Math.round(Math.max(305, h * 0.48))
+        : Math.round(Math.max(246, h * 0.35));
 
   // Measure the real mounted command/status panel height so feet & pinned bodies are never covered
   let measuredBottomReserve = 0;
@@ -121,7 +131,16 @@ function measureHud(w: number, h: number): { isPortraitPhone: boolean; measuredB
 /** Steel Cage surround when in a Steel Cage stipulation match (from clamped values). */
 function drawCage(
   bout: ArenaBout,
-  box: { w: number; visibleH: number; topHudSafeY: number; matLeftX: number; matRightX: number; matBottomY: number; topRopeScreenY: number; bgH: number }
+  box: {
+    w: number;
+    visibleH: number;
+    topHudSafeY: number;
+    matLeftX: number;
+    matRightX: number;
+    matBottomY: number;
+    topRopeScreenY: number;
+    bgH: number;
+  }
 ): void {
   const { w, visibleH, topHudSafeY, matLeftX, matRightX, matBottomY, topRopeScreenY, bgH } = box;
   if (bout.match.isSteelCage) {
@@ -185,7 +204,10 @@ export function layoutArena(bout: ArenaBout): void {
     // Whole ring in view: full width, or less when the ropes would slide up under the health bars.
     // Upright phones have height to spare, so the ring runs off the sides to make the men bigger.
     const fill = isPortraitPhone ? PORTRAIT_RING_ZOOM : 1;
-    const s = Math.min((w * fill) / bout.bgImage.width, (artBottom - topHudSafeY) / (bout.bgImage.height * (1 - RING_ART_TOP)));
+    const s = Math.min(
+      (w * fill) / bout.bgImage.width,
+      (artBottom - topHudSafeY) / (bout.bgImage.height * (1 - RING_ART_TOP))
+    );
     bgW = bout.bgImage.width * s;
     bgH = bout.bgImage.height * s;
     const centerY = artBottom - bgH / 2;
@@ -203,7 +225,10 @@ export function layoutArena(bout: ArenaBout): void {
   const matLeftX = Math.max(8, rawMatLeftX);
   const matRightX = Math.min(w - 8, rawMatRightX);
   const maxMatBottomY = visibleH - 10;
-  const matBottomY = Math.min(maxMatBottomY, bout.match.areaMatchType ? visibleH * 0.9 : bgTop + bgH * bounds.matBottom);
+  const matBottomY = Math.min(
+    maxMatBottomY,
+    bout.match.areaMatchType ? visibleH * 0.9 : bgTop + bgH * bounds.matBottom
+  );
   const rawMatTopY = bout.match.areaMatchType ? visibleH * AREA_FLOOR_TOP : bgTop + bgH * bounds.matTop;
   const matTopY = Math.min(matBottomY - 16, rawMatTopY);
   const topRopeScreenY = bout.match.areaMatchType ? visibleH * 0.42 : bgTop + bgH * bounds.topRopeY;
@@ -217,37 +242,56 @@ export function layoutArena(bout: ArenaBout): void {
     postRight: bgLeft + bgW * (1 - bounds.postX),
     postY: bgTop + bgH * bounds.postTopY,
     // where the painted left side rope is for a man standing at this height; the right side mirrors it
-    ropeAt: bout.match.areaMatchType || floorView
-      ? undefined
-      : (y: number) => {
-          const [backX, backY, frontX, frontY] = bounds.side;
-          const down = ((y - bgTop) / bgH - backY) / (frontY - backY);
-          return bgLeft + bgW * Math.max(0.04, backX + (frontX - backX) * down);
-        },
+    ropeAt:
+      bout.match.areaMatchType || floorView
+        ? undefined
+        : (y: number) => {
+            const [backX, backY, frontX, frontY] = bounds.side;
+            const down = ((y - bgTop) / bgH - backY) / (frontY - backY);
+            return bgLeft + bgW * Math.max(0.04, backX + (frontX - backX) * down);
+          },
   };
   bout.stage.view = { top: topHudSafeY, bottom: visibleH, width: w };
   bout.time.delayedCall(0, () => placeFloorProps(bout));
 
-  const floor: Floor = { w, h, visibleH, topHudSafeY, matLeftX, matRightX, matTopY, matBottomY, floorView, bounds, bgLeft, bgTop, bgW, bgH };
+  const floor: Floor = {
+    w,
+    h,
+    visibleH,
+    topHudSafeY,
+    matLeftX,
+    matRightX,
+    matTopY,
+    matBottomY,
+    floorView,
+    bounds,
+    bgLeft,
+    bgTop,
+    bgW,
+    bgH,
+  };
   placeTeam(bout, floor, bout.players, true);
   placeTeam(bout, floor, bout.rivals, false);
   const sizes = [...bout.players, ...bout.rivals].filter((u) => u.activeSlot >= 0 && !u.ko).map((u) => u.visibleHeight);
   if (sizes.length > 0) {
     const typical = sizes.reduce((a, b) => a + b, 0) / sizes.length;
     bout.stage.layoutReferee(typical);
-    bout.watcher
-      ?.setScale((typical / OPAQUE_WRESTLER_PX) * WRESTLER_SPRITE_UNIT)
-      .setPosition(
-        w * 0.9,
-        // the shop's shelves come further down its picture than the other rooms' walls
-        bout.ringBox.top + typical * (bout.match.areaMatchType === 'supermarket_brawl' ? 0.48 : 0.14)
-      );
+    bout.watcher?.setScale((typical / OPAQUE_WRESTLER_PX) * WRESTLER_SPRITE_UNIT).setPosition(
+      w * 0.9,
+      // the shop's shelves come further down its picture than the other rooms' walls
+      bout.ringBox.top + typical * (bout.match.areaMatchType === 'supermarket_brawl' ? 0.48 : 0.14)
+    );
     const [mx, my] = bounds.manager;
     const edge = typical * 0.24;
     // on the ringside painting the managers stand by the barricades
     const managerY = floorView ? matTopY : bgTop + bgH * my;
     bout.ringside.place('player', Math.max(edge, floorView ? matLeftX - edge : bgLeft + bgW * mx), managerY, typical);
-    bout.ringside.place('rival', Math.min(w - edge, floorView ? matRightX + edge : bgLeft + bgW * (1 - mx)), managerY, typical);
+    bout.ringside.place(
+      'rival',
+      Math.min(w - edge, floorView ? matRightX + edge : bgLeft + bgW * (1 - mx)),
+      managerY,
+      typical
+    );
   }
 }
 
@@ -257,12 +301,19 @@ export function layFloorProps(bout: ArenaBout): void {
   if (!area) return;
   const names =
     // a supermarket has food, not furniture (owner, December 26)
-    area === 'supermarket_brawl' ? []
-    : area === 'vault_heist' ? ['Sledgehammer']
-    : area === 'cellblock_brawl' ? ['Lead Pipe']
-    : ['Trash Can'];
+    area === 'supermarket_brawl'
+      ? []
+      : area === 'vault_heist'
+        ? ['Sledgehammer']
+        : area === 'cellblock_brawl'
+          ? ['Lead Pipe']
+          : ['Trash Can'];
   // against the back wall and out to the sides, clear of where either man starts (one stood on a trash can)
-  const spots = [[0.1, 0.22], [0.9, 0.3], [0.5, 0.12]] as const;
+  const spots = [
+    [0.1, 0.22],
+    [0.9, 0.3],
+    [0.5, 0.12],
+  ] as const;
   bout.floorProps = names.map((name, i) => ({
     name,
     rx: spots[i][0],
@@ -271,7 +322,12 @@ export function layFloorProps(bout: ArenaBout): void {
   }));
   if (area === 'supermarket_brawl') {
     // spilled off the shelves before anybody has thrown a thing
-    for (const [cell, rx, ry] of [[0, 0.1, 0.16], [3, 0.66, 0.06], [7, 0.93, 0.3], [5, 0.4, 0.12]]) {
+    for (const [cell, rx, ry] of [
+      [0, 0.1, 0.16],
+      [3, 0.66, 0.06],
+      [7, 0.93, 0.3],
+      [5, 0.4, 0.12],
+    ]) {
       bout.floorProps.push({ name: `food_${cell}`, rx, ry, sprite: bout.add.sprite(0, 0, 'food', cell).setDepth(6) });
     }
   }
@@ -284,7 +340,9 @@ export function placeFloorProps(bout: ArenaBout): void {
   const box = bout.ringBox;
   for (const p of bout.floorProps) {
     p.sprite
-      .setScale(p.name.startsWith('food_') ? (FOOD[Number(p.name.slice(5))].size * unit) / 180 : weaponScale(p.name, unit))
+      .setScale(
+        p.name.startsWith('food_') ? (FOOD[Number(p.name.slice(5))].size * unit) / 180 : weaponScale(p.name, unit)
+      )
       .setPosition(box.left + (box.right - box.left) * p.rx, box.top + (box.bottom - box.top) * p.ry);
   }
 }
@@ -300,12 +358,18 @@ export function giveRopes(bout: ArenaBout, x: number): void {
   const from = (left ? run[0] : 1 - run[1]) * width;
   const span = (run[1] - run[0]) * width;
   const copy = (cropX: number, cropW: number) =>
-    bout.add.image(ropes.x, ropes.y, ropes.texture.key).setScale(ropes.scaleX, ropes.scaleY).setDepth(ropes.depth).setCrop(cropX, 0, cropW, height);
+    bout.add
+      .image(ropes.x, ropes.y, ropes.texture.key)
+      .setScale(ropes.scaleX, ropes.scaleY)
+      .setDepth(ropes.depth)
+      .setCrop(cropX, 0, cropW, height);
   const still = [copy(0, from), copy(from + span, width - from - span)];
   const reach = (bout.stage.ring.right - bout.stage.ring.left) * 0.045 * (left ? -1 : 1);
   // each slat overlaps its neighbours by as far as they can part, or the rope breaks into dashes
   const lap = (Math.abs(reach / ropes.scaleX) * Math.PI) / ROPE_SLATS + 1;
-  const slats = Array.from({ length: ROPE_SLATS }, (_, i) => copy(from + (i * span) / ROPE_SLATS - lap, span / ROPE_SLATS + lap * 2));
+  const slats = Array.from({ length: ROPE_SLATS }, (_, i) =>
+    copy(from + (i * span) / ROPE_SLATS - lap, span / ROPE_SLATS + lap * 2)
+  );
   ropes.setVisible(false);
   sound.playSfx('sfx_hit');
   bout.tweens.addCounter({

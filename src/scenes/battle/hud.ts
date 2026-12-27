@@ -8,39 +8,35 @@ import type { BattleScene } from '../BattleScene';
 
 /** All this module may touch of the scene. */
 export type HudBout = Pick<
-    BattleScene,
-    | 'activeUnitUid'
-    | 'add'
-    | 'aimedAt'
-    | 'bankTurnsLeft'
-    | 'crowdHype'
-    | 'exchange'
-    | 'finishCall'
-    | 'game'
-    | 'getUnit'
-    | 'logText'
-    | 'phase'
-    | 'ringCount'
-    | 'targetArrow'
-    | 'time'
-    | 'turnArrow'
-  >
-  & BoutRulesBout;
+  BattleScene,
+  | 'activeUnitUid'
+  | 'add'
+  | 'aimedAt'
+  | 'bankTurnsLeft'
+  | 'crowdHype'
+  | 'exchange'
+  | 'finishCall'
+  | 'game'
+  | 'getUnit'
+  | 'logText'
+  | 'phase'
+  | 'ringCount'
+  | 'targetArrow'
+  | 'time'
+  | 'turnArrow'
+> &
+  BoutRulesBout;
 
 export function emitSnapshot(bout: HudBout, result?: BattleUISnapshot['result']): void {
   const activeUnit = bout.getUnit(bout.activeUnitUid);
-  const unlockedTeamMove =
-    activeUnit?.team === 'player' ? getBestUnlockedTeamMoveForUnit(bout, activeUnit) : null;
+  const unlockedTeamMove = activeUnit?.team === 'player' ? getBestUnlockedTeamMoveForUnit(bout, activeUnit) : null;
 
   let areaMechanicStatus: string | undefined;
   if (bout.outside.size > 0) {
     const limit = countLimit(bout.match);
     areaMechanicStatus = limit === null ? 'RINGSIDE' : `COUNT ${bout.ringCount}/${limit}`;
   } else if (bout.match.areaMatchType === 'vault_heist') {
-    areaMechanicStatus =
-      bout.bankTurnsLeft > 0
-        ? `LOCKDOWN IN ${bout.bankTurnsLeft}`
-        : 'LOCKDOWN!';
+    areaMechanicStatus = bout.bankTurnsLeft > 0 ? `LOCKDOWN IN ${bout.bankTurnsLeft}` : 'LOCKDOWN!';
   }
 
   const snap: BattleUISnapshot = {
@@ -72,18 +68,21 @@ export function trackTurnArrow(bout: HudBout): void {
     return;
   }
   if (!bout.turnArrow?.active) {
-    bout.turnArrow = bout.add
-      .triangle(0, 0, 0, 0, 20, 0, 10, 13, 0xffd447)
-      .setStrokeStyle(2, 0x0b1024)
-      .setDepth(1100);
+    bout.turnArrow = bout.add.triangle(0, 0, 0, 0, 20, 0, 10, 13, 0xffd447).setStrokeStyle(2, 0x0b1024).setDepth(1100);
   }
   const bob = Math.sin(bout.time.now / 170) * 3;
   const foe = bout.getUnit(bout.aimedAt);
   if (!bout.targetArrow?.active) {
-    bout.targetArrow = bout.add.triangle(0, 0, 0, 0, 20, 0, 10, 13, 0xff4757).setStrokeStyle(2, 0x0b1024).setDepth(1100);
+    bout.targetArrow = bout.add
+      .triangle(0, 0, 0, 0, 20, 0, 10, 13, 0xff4757)
+      .setStrokeStyle(2, 0x0b1024)
+      .setDepth(1100);
   }
   bout.targetArrow
     .setVisible(Boolean(foe?.sprite && !foe.ko))
-    .setPosition(foe ? bodyX(foe) : 0, foe?.sprite ? foe.sprite.y - foe.visibleHeight * (foe.stance === 'down' ? 0.45 : 1.05) - 8 : 0);
+    .setPosition(
+      foe ? bodyX(foe) : 0,
+      foe?.sprite ? foe.sprite.y - foe.visibleHeight * (foe.stance === 'down' ? 0.45 : 1.05) - 8 : 0
+    );
   bout.turnArrow.setVisible(true).setPosition(u.sprite.x, u.sprite.y - u.visibleHeight * 1.05 - 8 + bob);
 }

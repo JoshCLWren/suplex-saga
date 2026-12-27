@@ -10,12 +10,33 @@ import { MapWeapon } from './heldOnMap';
 import { gameState } from '../systems/gameState';
 import { POSE } from '../systems/paperDoll';
 import type { InfightingEvent, OverworldRoomId } from '../types';
-import { type DojoInteractable, type RovingWrestlerEntity, type GroundWeaponEntity, WORLD_W, WORLD_H } from './dojo/types';
+import {
+  type DojoInteractable,
+  type RovingWrestlerEntity,
+  type GroundWeaponEntity,
+  WORLD_W,
+  WORLD_H,
+} from './dojo/types';
 import { buildRoom, keepSignsInView } from './dojo/rooms';
 import { pickupGroundWeaponEntity, syncWeapons } from './dojo/mapWeapons';
 import { showOverworldFloat, performOverworldAttack } from './dojo/mapFight';
-import { rebuildDojoScouts, updateNameplateVisibility, pickRovingWaypoint, refreshRovingLabels, refreshNpcBadges } from './dojo/crowd';
-import { clearInfighting, findTalkTarget, setTalkTarget, talkToNearest, getNearestInteractable, triggerNearestInteract, triggerInteract, triggerWrestlerAltercation } from './dojo/encounters';
+import {
+  rebuildDojoScouts,
+  updateNameplateVisibility,
+  pickRovingWaypoint,
+  refreshRovingLabels,
+  refreshNpcBadges,
+} from './dojo/crowd';
+import {
+  clearInfighting,
+  findTalkTarget,
+  setTalkTarget,
+  talkToNearest,
+  getNearestInteractable,
+  triggerNearestInteract,
+  triggerInteract,
+  triggerWrestlerAltercation,
+} from './dojo/encounters';
 import { tickSentence, tickTimers, tickWorldEvents } from './dojo/clock';
 import { updateRover } from './dojo/rovers';
 import { readCombatKeys, pickUpWalkedToWeapon, movePlayer, findNearestStation, useStation } from './dojo/playerControl';
@@ -143,7 +164,9 @@ export class DojoScene extends Phaser.Scene {
     const locked = gameState.data.inJail;
     const startX = locked ? 515 : Phaser.Math.Clamp(gameState.data.playerPos.x, 70, WORLD_W - 70);
     const startY = locked ? CELL_STAND_Y : Phaser.Math.Clamp(gameState.data.playerPos.y, 355, WORLD_H - 55);
-    this.playerShadow = addShadow(this, startX, startY).setDisplaySize(60 * ROOM_PEOPLE, 18 * ROOM_PEOPLE).setDepth(startY - 1);
+    this.playerShadow = addShadow(this, startX, startY)
+      .setDisplaySize(60 * ROOM_PEOPLE, 18 * ROOM_PEOPLE)
+      .setDepth(startY - 1);
 
     const lead = gameState.getLeadWrestler();
     const leadTpl = WRESTLER_TEMPLATES[lead.id] ?? WRESTLER_TEMPLATES.rocco;
@@ -226,8 +249,7 @@ export class DojoScene extends Phaser.Scene {
           if (r.isAlly) {
             if (
               this.activeInfighting &&
-              (this.activeInfighting.fighterAId === r.wrestlerId ||
-                this.activeInfighting.fighterBId === r.wrestlerId)
+              (this.activeInfighting.fighterAId === r.wrestlerId || this.activeInfighting.fighterBId === r.wrestlerId)
             ) {
               this.game.events.emit('dojo-infighting', this.activeInfighting);
             }
@@ -313,7 +335,14 @@ export class DojoScene extends Phaser.Scene {
     const lead = gameState.getLeadWrestler();
     const tpl = WRESTLER_TEMPLATES[lead.id] ?? WRESTLER_TEMPLATES.rocco;
     const hasBelt = gameState.isWrestlerChampion(lead.id);
-    ensureWrestlerTexture(this, tpl.spriteKey, gameState.inStableGear(lead.id, tpl.appearance), undefined, true, hasBelt);
+    ensureWrestlerTexture(
+      this,
+      tpl.spriteKey,
+      gameState.inStableGear(lead.id, tpl.appearance),
+      undefined,
+      true,
+      hasBelt
+    );
     this.player.setTexture(tpl.spriteKey, 0);
     this.player.clearTint();
     this.playerBaseScale =

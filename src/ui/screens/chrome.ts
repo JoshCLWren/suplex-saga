@@ -14,13 +14,7 @@ export function bindChrome(ui: ChromeUI): void {
 
   document.querySelectorAll<HTMLButtonElement>('[data-hub-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const tab = btn.dataset.hubTab as
-        | 'roster'
-        | 'goals'
-        | 'rankings'
-        | 'managers'
-        | 'closet'
-        | 'styles';
+      const tab = btn.dataset.hubTab as 'roster' | 'goals' | 'rankings' | 'managers' | 'closet' | 'styles';
       if (!tab || tab === ui.activeModal) return;
       sound.playSfx('sfx_menu_move');
       if (tab === 'goals') gameState.ensureGoalOffer();
@@ -29,9 +23,7 @@ export function bindChrome(ui: ChromeUI): void {
   });
 }
 
-export function renderHubTabsHtml(
-  active: 'roster' | 'goals' | 'rankings' | 'managers' | 'closet' | 'styles'
-): string {
+export function renderHubTabsHtml(active: 'roster' | 'goals' | 'rankings' | 'managers' | 'closet' | 'styles'): string {
   const tabs: Array<{
     id: 'roster' | 'goals' | 'rankings' | 'managers' | 'closet' | 'styles';
     label: string;

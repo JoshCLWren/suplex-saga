@@ -21,7 +21,8 @@ export type CornerBout = Pick<BattleScene, 'knuckles' | 'knuxSpent' | 'ringside'
 /** His manager picks his moment: a word in his ear, the referee's back turned, or something slipped to him. */
 export async function managerTurn(bout: CornerBout, u: CombatUnit): Promise<void> {
   const corner = bout.ringside.at(u.team);
-  if (!corner || !u.sprite || u.stance !== 'up' || u.climbing || bout.match.areaMatchType || bout.outside.size > 0) return;
+  if (!corner || !u.sprite || u.stance !== 'up' || u.climbing || bout.match.areaMatchType || bout.outside.size > 0)
+    return;
   const play = managerPlay(
     corner.managerId,
     {
@@ -50,7 +51,13 @@ export async function managerTurn(bout: CornerBout, u: CombatUnit): Promise<void
     bout.ringside.act(u.team, 'argue', 900);
     bout.logText = `${boss} distracts the referee!`;
     bout.emitSnapshot();
-    await bout.stage.refereeTo(corner.sprite.x + corner.dir * tall * 0.9, corner.sprite.y, REF.POINT, 420, corner.dir > 0);
+    await bout.stage.refereeTo(
+      corner.sprite.x + corner.dir * tall * 0.9,
+      corner.sprite.y,
+      REF.POINT,
+      420,
+      corner.dir > 0
+    );
     bout.ringside.act(u.team, 'jab', 2600);
     await say(bout, corner, banter('distract'), 1000);
   } else {
@@ -68,9 +75,14 @@ export async function managerTurn(bout: CornerBout, u: CombatUnit): Promise<void
 export async function brassKnuckles(bout: CornerBout, attacker: CombatUnit, target: CombatUnit): Promise<void> {
   bout.knuckles.delete(attacker.team);
   const legal = isNoDqMatch(bout.match);
-  const caught = attacker.team === 'player' ? refCatches(bout) : bout.blind !== 'rival' && Math.random() < RIVAL_CAUGHT_CHANCE;
+  const caught =
+    attacker.team === 'player' ? refCatches(bout) : bout.blind !== 'rival' && Math.random() < RIVAL_CAUGHT_CHANCE;
   attacker.sta = Math.max(0, attacker.sta - MANAGER_PLAY.knuxStamina);
-  const landed = await bout.performMove(attacker, target, getMove('Haymaker'), { name: 'Brass Knuckles', power: MANAGER_PLAY.knuxPower, free: true });
+  const landed = await bout.performMove(attacker, target, getMove('Haymaker'), {
+    name: 'Brass Knuckles',
+    power: MANAGER_PLAY.knuxPower,
+    free: true,
+  });
   if (landed) target.sta = Math.max(0, target.sta - 24);
   if (caught) return disqualify(bout, attacker);
   if (attacker.team === 'player' && !legal) {

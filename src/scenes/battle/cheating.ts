@@ -21,18 +21,12 @@ import type { BattleScene } from '../BattleScene';
 
 /** All this module may touch of the scene. */
 export type CheatingBout = Pick<
-    BattleScene,
-    | 'blind'
-    | 'cheatedInMatch'
-    | 'emitSnapshot'
-    | 'finishTurn'
-    | 'isWeaponLegalInMatch'
-    | 'performMove'
-    | 'phase'
-  >
-  & EffectsBout
-  & FallsBout
-  & TimingBout;
+  BattleScene,
+  'blind' | 'cheatedInMatch' | 'emitSnapshot' | 'finishTurn' | 'isWeaponLegalInMatch' | 'performMove' | 'phase'
+> &
+  EffectsBout &
+  FallsBout &
+  TimingBout;
 
 export function refCatches(bout: CheatingBout): boolean {
   if (isNoDqMatch(bout.match) || bout.blind === 'player') return false;
@@ -41,7 +35,12 @@ export function refCatches(bout: CheatingBout): boolean {
   return Math.random() < refSeesChance(gameState.data.ruleBreakerLevel, bonus);
 }
 
-export async function swingWeapon(bout: CheatingBout, attacker: CombatUnit, target: CombatUnit, weaponUid: string): Promise<void> {
+export async function swingWeapon(
+  bout: CheatingBout,
+  attacker: CombatUnit,
+  target: CombatUnit,
+  weaponUid: string
+): Promise<void> {
   const owned = gameState.data.weapons.find((w) => w.uid === weaponUid);
   const def = owned && WEAPON_CATALOG[owned.weaponId];
   if (!def) return bout.finishTurn(attacker);
@@ -57,7 +56,13 @@ export async function swingWeapon(bout: CheatingBout, attacker: CombatUnit, targ
   const used = gameState.consumeWeaponUse(weaponUid);
   if (used.broken) {
     attacker.holding = undefined;
-    showFloatingText(bout, bodyX(attacker), attacker.homeY - attacker.visibleHeight, `${def.name.toUpperCase()} BROKE!`, '#ff8a47');
+    showFloatingText(
+      bout,
+      bodyX(attacker),
+      attacker.homeY - attacker.visibleHeight,
+      `${def.name.toUpperCase()} BROKE!`,
+      '#ff8a47'
+    );
   }
   gameState.adjustMorality(legal ? -3 : -8);
   if (caught) return disqualify(bout, attacker);
@@ -78,7 +83,9 @@ export async function pickUp(bout: CheatingBout, u: CombatUnit, weapon: string, 
   bout.logText = `${u.name} ${verb} a ${weapon}!`;
   bout.emitSnapshot();
   const prop = bout.floorProps.find((p) => p.name === weapon && p.sprite.visible);
-  const at = prop ? { x: prop.sprite.x, y: prop.sprite.y } : { x: u.sprite.x, y: Math.max(u.homeY, bout.ringBox.bottom - 2) };
+  const at = prop
+    ? { x: prop.sprite.x, y: prop.sprite.y }
+    : { x: u.sprite.x, y: Math.max(u.homeY, bout.ringBox.bottom - 2) };
   await walk(bout, u, at.x, at.y, 600);
   u.sprite.setFrame(POSE.EXHAUSTED);
   await wait(bout, 300);
@@ -93,8 +100,11 @@ export async function pickUp(bout: CheatingBout, u: CombatUnit, weapon: string, 
 
 export async function lowBlow(bout: CheatingBout, attacker: CombatUnit, target: CombatUnit): Promise<void> {
   const viper = gameState.data.activeManagerId === 'viper_vance';
-  const caught = attacker.team === 'player' ? refCatches(bout) : bout.blind !== 'rival' && Math.random() < RIVAL_CAUGHT_CHANCE;
-  const landed = await bout.performMove(attacker, target, getMove('Low Blow'), { power: attacker.team === 'player' && viper ? 2 : 1.5 });
+  const caught =
+    attacker.team === 'player' ? refCatches(bout) : bout.blind !== 'rival' && Math.random() < RIVAL_CAUGHT_CHANCE;
+  const landed = await bout.performMove(attacker, target, getMove('Low Blow'), {
+    power: attacker.team === 'player' && viper ? 2 : 1.5,
+  });
   if (landed) target.sta = Math.max(0, target.sta - 24);
   if (caught) return disqualify(bout, attacker);
   if (attacker.team === 'player') {
@@ -114,7 +124,13 @@ export async function disqualify(bout: CheatingBout, cheater: CombatUnit): Promi
   sound.playSfx('sfx_timing_miss');
   showFloatingText(bout, x, cheater.homeY - cheater.visibleHeight, 'DISQUALIFIED!', '#ff4757');
   bout.logText = `THE REF SAW IT! ${cheater.name.toUpperCase()} IS DISQUALIFIED!`;
-  recordFall(bout, cheater.team === 'player' ? 'rival' : 'player', cheater, `${cheater.name} was disqualified for cheating`, 'dq');
+  recordFall(
+    bout,
+    cheater.team === 'player' ? 'rival' : 'player',
+    cheater,
+    `${cheater.name} was disqualified for cheating`,
+    'dq'
+  );
   bout.emitSnapshot();
   await wait(bout, 900);
   bout.finishTurn(cheater);

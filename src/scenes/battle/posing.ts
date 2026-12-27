@@ -12,7 +12,10 @@ import type { BattleScene } from '../BattleScene';
 const CLIMB_HEIGHT = 0.45;
 
 /** All this module may touch of the scene. */
-export type PosingBout = Pick<BattleScene, 'add' | 'lastTopHudSafeY' | 'phaserScene' | 'players' | 'ringBox' | 'rivals' | 'stage' | 'tweens'>;
+export type PosingBout = Pick<
+  BattleScene,
+  'add' | 'lastTopHudSafeY' | 'phaserScene' | 'players' | 'ringBox' | 'rivals' | 'stage' | 'tweens'
+>;
 
 export function spawnAllUnitSprites(bout: PosingBout): void {
   const createFor = (u: CombatUnit) => {

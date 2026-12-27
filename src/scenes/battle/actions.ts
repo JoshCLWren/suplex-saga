@@ -32,20 +32,20 @@ import type { TeamMovesBout } from './teamMoves';
 import type { BattleScene } from '../BattleScene';
 
 /** All this module may touch of the scene. */
-export type ActionsBout = Pick<BattleScene, 'getMenu' | 'getUnit' | 'totalOffensiveMoves'>
-  & AreaMovesBout
-  & BasicTurnsBout
-  & BoutRulesBout
-  & CageBout
-  & CheatingBout
-  & CornerBout
-  & HoldLockBout
-  & OverTheTopBout
-  & PinsBout
-  & PosingBout
-  & RingsideBout
-  & SubmissionsBout
-  & TeamMovesBout;
+export type ActionsBout = Pick<BattleScene, 'getMenu' | 'getUnit' | 'totalOffensiveMoves'> &
+  AreaMovesBout &
+  BasicTurnsBout &
+  BoutRulesBout &
+  CageBout &
+  CheatingBout &
+  CornerBout &
+  HoldLockBout &
+  OverTheTopBout &
+  PinsBout &
+  PosingBout &
+  RingsideBout &
+  SubmissionsBout &
+  TeamMovesBout;
 
 /** What one menu choice does. `id` is whatever follows the colon in the key. */
 type Action = (bout: ActionsBout, u: CombatUnit, target: CombatUnit, id: string) => void;
@@ -118,7 +118,8 @@ export function doMenu(bout: ActionsBout, key: string, targetUid: string): void 
   }
   bout.phase = 'animating';
   // a partner stepping in on the man in his side's hold ends it
-  if (bout.hold && u !== bout.hold.by && u.team === bout.hold.by.team && !['rest', 'taunt', 'post'].includes(kind)) releaseHold(bout);
+  if (bout.hold && u !== bout.hold.by && u.team === bout.hold.by.team && !['rest', 'taunt', 'post'].includes(kind))
+    releaseHold(bout);
 
   const manoeuvre = MANOEUVRES[kind];
   if (manoeuvre) return manoeuvre(bout, u, target, id);
@@ -126,7 +127,13 @@ export function doMenu(bout: ActionsBout, key: string, targetUid: string): void 
   ATTACKS[kind]?.(bout, u, target, id);
 }
 
-export async function takeTurnWith(bout: ActionsBout, attacker: CombatUnit, target: CombatUnit, move: MoveSpec, opts: { free?: boolean } = {}): Promise<void> {
+export async function takeTurnWith(
+  bout: ActionsBout,
+  attacker: CombatUnit,
+  target: CombatUnit,
+  move: MoveSpec,
+  opts: { free?: boolean } = {}
+): Promise<void> {
   if (pullDownClimber(bout, attacker, target)) return;
   const landed = await bout.performMove(attacker, target, move, opts);
   // A roll-up is a pin: the count starts the moment he is folded over

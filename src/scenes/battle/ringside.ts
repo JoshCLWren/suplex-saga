@@ -19,12 +19,12 @@ import type { TimingBout } from './timing';
 import type { BattleScene } from '../BattleScene';
 
 /** All this module may touch of the scene. */
-export type RingsideBout = Pick<BattleScene, 'checkBattleEnd' | 'ringCount'>
-  & EffectsBout
-  & FallsBout
-  & OverTheTopBout
-  & PosingBout
-  & TimingBout;
+export type RingsideBout = Pick<BattleScene, 'checkBattleEnd' | 'ringCount'> &
+  EffectsBout &
+  FallsBout &
+  OverTheTopBout &
+  PosingBout &
+  TimingBout;
 
 /** Changes who is out on the floor. Anybody going through the ropes starts the count again. */
 export function putOutside(bout: RingsideBout, u: CombatUnit, out: boolean): void {
@@ -98,7 +98,13 @@ export function countThemOut(bout: RingsideBout): boolean {
   if (!out) return false;
   // both still out there is nobody's win, and a challenger who has not won has lost
   const gone = men.find((m) => m.team === 'player') ?? men[0];
-  recordFall(bout, gone.team === 'player' ? 'rival' : 'player', gone, men.length > 1 ? 'Both men were counted out' : `${gone.name} was counted out`, 'countout');
+  recordFall(
+    bout,
+    gone.team === 'player' ? 'rival' : 'player',
+    gone,
+    men.length > 1 ? 'Both men were counted out' : `${gone.name} was counted out`,
+    'countout'
+  );
   bout.logText = `${count}! ${gone.name.toUpperCase()} IS COUNTED OUT!`;
   return bout.checkBattleEnd();
 }

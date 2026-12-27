@@ -99,10 +99,7 @@ export function rebuildDojoScouts(dojo: CrowdDojo): void {
           fixedPos: { x: CELL_PEN.minX + 15, y: CELL_STAND_Y },
         });
       }
-      const otherOccupants = [
-        ...(gameState.data.jailedRosterIds ?? []),
-        ...gameState.data.jailedWrestlerIds,
-      ]
+      const otherOccupants = [...(gameState.data.jailedRosterIds ?? []), ...gameState.data.jailedWrestlerIds]
         .filter((id) => id !== cmId && !usedIds.has(id))
         .slice(0, 2);
       const sideCells = [cellXs[0], cellXs[2]];
@@ -118,10 +115,10 @@ export function rebuildDojoScouts(dojo: CrowdDojo): void {
         }
       });
     } else {
-      const cellOccupants = [
-        ...(gameState.data.jailedRosterIds ?? []),
-        ...gameState.data.jailedWrestlerIds,
-      ].slice(0, 3);
+      const cellOccupants = [...(gameState.data.jailedRosterIds ?? []), ...gameState.data.jailedWrestlerIds].slice(
+        0,
+        3
+      );
       cellOccupants.forEach((jid, idx) => {
         if (WRESTLER_TEMPLATES[jid]) {
           usedIds.add(jid);
@@ -182,7 +179,9 @@ export function rebuildDojoScouts(dojo: CrowdDojo): void {
     const baseScale =
       Phaser.Math.Clamp(0.82 * (tpl.heightScale ?? 1.0), 0.7, 1.02) * WRESTLER_SPRITE_UNIT * dojo.people;
 
-    const shadow = addShadow(dojo.phaserScene, pos.x, pos.y).setDisplaySize(56 * dojo.people, 17 * dojo.people).setDepth(pos.y - 1);
+    const shadow = addShadow(dojo.phaserScene, pos.x, pos.y)
+      .setDisplaySize(56 * dojo.people, 17 * dojo.people)
+      .setDepth(pos.y - 1);
     const sprite = dojo.add
       .sprite(pos.x, pos.y, spriteKey, 0)
       .setOrigin(0.5, 1)
@@ -203,10 +202,9 @@ export function rebuildDojoScouts(dojo: CrowdDojo): void {
       }
     });
 
-    const st = entry.stableId && !entry.isAlly
-      ? gameState.data.rivalStables.find((s) => s.id === entry.stableId)
-      : null;
-    const rank = st ? rankings.find((x) => x.id === st.id)?.rank ?? 1 : 0;
+    const st =
+      entry.stableId && !entry.isAlly ? gameState.data.rivalStables.find((s) => s.id === entry.stableId) : null;
+    const rank = st ? (rankings.find((x) => x.id === st.id)?.rank ?? 1) : 0;
 
     let labelText = `${tpl.name.toUpperCase()}\nFREE AGENT`;
     let bgCol = '#132a6be8';
@@ -247,8 +245,15 @@ export function rebuildDojoScouts(dojo: CrowdDojo): void {
       .setDepth(905)
       .setVisible(Boolean(entry.isJailed || entry.isAlly));
 
-    const hpBarBg = dojo.add.rectangle(pos.x, pos.y - 90 * dojo.people, 42, 7, 0x090b16, 0.85).setVisible(false).setDepth(904);
-    const hpBarFill = dojo.add.rectangle(pos.x - 20, pos.y - 90 * dojo.people, 40, 5, 0xffd447, 1).setOrigin(0, 0.5).setVisible(false).setDepth(905);
+    const hpBarBg = dojo.add
+      .rectangle(pos.x, pos.y - 90 * dojo.people, 42, 7, 0x090b16, 0.85)
+      .setVisible(false)
+      .setDepth(904);
+    const hpBarFill = dojo.add
+      .rectangle(pos.x - 20, pos.y - 90 * dojo.people, 40, 5, 0xffd447, 1)
+      .setOrigin(0, 0.5)
+      .setVisible(false)
+      .setDepth(905);
 
     const savedAlly = entry.isAlly ? gameState.getWrestler(entry.wrestlerId) : undefined;
     const maxHp = savedAlly ? savedAlly.maxHp : Math.round(tpl.baseStats.maxHp * 0.72);
@@ -298,9 +303,7 @@ export function updateNameplateVisibility(dojo: CrowdDojo): void {
   }
 
   for (const gw of dojo.groundWeapons) {
-    const dist = dojo.player
-      ? Phaser.Math.Distance.Between(dojo.player.x, dojo.player.y, gw.x, gw.y)
-      : 999;
+    const dist = dojo.player ? Phaser.Math.Distance.Between(dojo.player.x, dojo.player.y, gw.x, gw.y) : 999;
     gw.label.setVisible(dist < 110);
   }
 }

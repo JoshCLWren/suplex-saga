@@ -17,10 +17,10 @@ import type { TimingBout } from './timing';
 import type { BattleScene } from '../BattleScene';
 
 /** All this module may touch of the scene. */
-export type RunInBout = Pick<BattleScene, 'emitSnapshot' | 'phase' | 'scale' | 'startTurns'>
-  & EffectsBout
-  & FallsBout
-  & TimingBout;
+export type RunInBout = Pick<BattleScene, 'emitSnapshot' | 'phase' | 'scale' | 'startTurns'> &
+  EffectsBout &
+  FallsBout &
+  TimingBout;
 
 export function triggerCompetingStableAmbush(bout: RunInBout, candidate: AmbushCandidate): void {
   bout.phase = 'animating';
@@ -42,7 +42,12 @@ export function triggerCompetingStableAmbush(bout: RunInBout, candidate: AmbushC
 }
 
 /** Runs in, says who sent him and why, lays the man out, and leaves through the ropes. */
-export async function runIn(bout: RunInBout, candidate: AmbushCandidate, who: WrestlerTemplate, victim: CombatUnit): Promise<void> {
+export async function runIn(
+  bout: RunInBout,
+  candidate: AmbushCandidate,
+  who: WrestlerTemplate,
+  victim: CombatUnit
+): Promise<void> {
   ensureWrestlerTexture(bout.phaserScene, who.spriteKey, who.appearance);
   const h = victim.visibleHeight;
   const spr = bout.add
@@ -55,9 +60,10 @@ export async function runIn(bout: RunInBout, candidate: AmbushCandidate, who: Wr
   await walk(bout, body, victim.homeX + h * 1.15, victim.homeY, 900, true);
   spr.setFrame(POSE.IDLE);
   bout.stage.focus({ x: victim.homeX + h * 0.5, y: victim.homeY - h * 0.5, spread: h * 1.2 });
-  const why = bout.match.titleTier || gameState.data.champion
-    ? `That belt belongs to ${candidate.stableName}!`
-    : `${candidate.stableName} runs this town. Remember it!`;
+  const why =
+    bout.match.titleTier || gameState.data.champion
+      ? `That belt belongs to ${candidate.stableName}!`
+      : `${candidate.stableName} runs this town. Remember it!`;
   await say(bout, body, why, 1900);
 
   spr.setFrame(POSE.WIND_UP);

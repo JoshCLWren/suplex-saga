@@ -4,7 +4,10 @@ import { computeSpotterBreakdown, evaluateSpotterEligibility, getSpotterCandidat
 import type { GameStateManager } from '../gameState';
 
 /** All this module may touch of the game state. */
-export type TrainingState = Pick<GameStateManager, 'data' | 'getSpotterBonus' | 'isWrestlerJailed' | 'recordGoalProgress' | 'saveNow'>;
+export type TrainingState = Pick<
+  GameStateManager,
+  'data' | 'getSpotterBonus' | 'isWrestlerJailed' | 'recordGoalProgress' | 'saveNow'
+>;
 
 export function setSelectedSpotter(gs: TrainingState, spotterId: string | null): void {
   gs.data.selectedSpotterId = spotterId;
@@ -15,7 +18,11 @@ export function spotterCandidatesFor(gs: TrainingState, traineeId: string) {
   return getSpotterCandidates(gs.data, traineeId);
 }
 
-export function getSpotterBonus(gs: TrainingState, traineeId: string, station: 'heavy_bag' | 'squat_rack'): {
+export function getSpotterBonus(
+  gs: TrainingState,
+  traineeId: string,
+  station: 'heavy_bag' | 'squat_rack'
+): {
   totalScore: number;
   spotterId: string | null;
   spotterName: string;
@@ -75,7 +82,11 @@ export function applyHeavyBagResult(
   gs.data.trainingCount += 1;
 
   const mgrBonus = gs.data.activeManagerId === 'coach_kowal' ? 2 : 0;
-  let gain = passed ? 3 + spot.statBonus + mgrBonus : punches >= Math.floor(target * 0.5) ? 1 + (mgrBonus > 0 ? 1 : 0) : 0;
+  let gain = passed
+    ? 3 + spot.statBonus + mgrBonus
+    : punches >= Math.floor(target * 0.5)
+      ? 1 + (mgrBonus > 0 ? 1 : 0)
+      : 0;
   if (punches >= target + 6 && !gassedOut) gain += 1;
   let cashEarned = passed ? 28 : punches >= Math.floor(target * 0.5) ? 12 : 5;
   if (gs.data.activeManagerId === 'eddie_vane') {
@@ -124,8 +135,7 @@ export function applySquatRackResult(
 
   if (droppedBar) {
     // Eligible spotter can catch the bar based on injuryRiskReductionPct!
-    const savedBySpotter =
-      Boolean(spot.spotterId) && Math.random() * 100 < spot.injuryRiskReductionPct;
+    const savedBySpotter = Boolean(spot.spotterId) && Math.random() * 100 < spot.injuryRiskReductionPct;
     if (savedBySpotter && spot.spotterId) {
       recordPinSaveOrDefense(gs.data, spot.spotterId, id, 'Caught dropped squat barbell!');
       void gs.saveNow();
@@ -171,7 +181,10 @@ export function applySquatRackResult(
   };
 }
 
-export function applyRingDrillsResult(gs: TrainingState, id: string): { statText: string; cashEarned: number; chemistryGain?: number } {
+export function applyRingDrillsResult(
+  gs: TrainingState,
+  id: string
+): { statText: string; cashEarned: number; chemistryGain?: number } {
   const w = gs.data.wrestlers[id];
   if (!w || gs.isWrestlerJailed(id)) return { statText: 'UNAVAILABLE (IN JAIL)', cashEarned: 0 };
   const spot = gs.getSpotterBonus(id, 'heavy_bag');

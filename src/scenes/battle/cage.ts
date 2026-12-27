@@ -15,10 +15,10 @@ import type { PosingBout } from './posing';
 import type { BattleScene } from '../BattleScene';
 
 /** All this module may touch of the scene. */
-export type CageBout = Pick<BattleScene, 'advanceTurn' | 'emitSnapshot' | 'finishTurn' | 'performMove'>
-  & EffectsBout
-  & FallsBout
-  & PosingBout;
+export type CageBout = Pick<BattleScene, 'advanceTurn' | 'emitSnapshot' | 'finishTurn' | 'performMove'> &
+  EffectsBout &
+  FallsBout &
+  PosingBout;
 
 export function executeClimb(bout: CageBout, u: CombatUnit): void {
   const foes = (u.team === 'player' ? bout.rivals : bout.players).filter((f) => !f.ko && f.activeSlot >= 0);
@@ -109,7 +109,13 @@ export function pullDownClimber(bout: CageBout, attacker: CombatUnit, target: Co
       });
     };
     if (target.sprite) {
-      bout.tweens.add({ targets: target.sprite, y: target.homeY, duration: 170, ease: 'Cubic.easeIn', onComplete: land });
+      bout.tweens.add({
+        targets: target.sprite,
+        y: target.homeY,
+        duration: 170,
+        ease: 'Cubic.easeIn',
+        onComplete: land,
+      });
     } else {
       land();
     }
@@ -130,11 +136,21 @@ export function pullDownClimber(bout: CageBout, attacker: CombatUnit, target: Co
   return true;
 }
 
-export async function cageMove(bout: CageBout, attacker: CombatUnit, target: CombatUnit, kind: 'cage_slam' | 'cage_dive'): Promise<void> {
+export async function cageMove(
+  bout: CageBout,
+  attacker: CombatUnit,
+  target: CombatUnit,
+  kind: 'cage_slam' | 'cage_dive'
+): Promise<void> {
   const c = CAGE[kind];
   attacker.sta = Math.max(0, attacker.sta - c.stamina);
   attacker.momentum = Math.max(0, attacker.momentum - c.momentum);
-  const landed = await bout.performMove(attacker, target, getMove(c.move), { name: c.name, power: c.power, free: true, special: true });
+  const landed = await bout.performMove(attacker, target, getMove(c.move), {
+    name: c.name,
+    power: c.power,
+    free: true,
+    special: true,
+  });
   if (landed) {
     const recoil = Math.max(4, Math.round(attacker.maxHp * c.recoil));
     attacker.hp = Math.max(1, attacker.hp - recoil);

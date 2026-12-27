@@ -7,7 +7,14 @@ import type { BattleScene } from '../BattleScene';
 export type TimingBout = Pick<BattleScene, 'phaserScene' | 'time' | 'tweens'>;
 
 /** Resolves once he has walked there. */
-export function walk(bout: TimingBout, u: Parameters<typeof walkTo>[1], x: number, y: number, maxMs?: number, run = false): Promise<void> {
+export function walk(
+  bout: TimingBout,
+  u: Parameters<typeof walkTo>[1],
+  x: number,
+  y: number,
+  maxMs?: number,
+  run = false
+): Promise<void> {
   return new Promise((done) => {
     walkTo(bout.phaserScene, u, x, y, { maxMs, run, arrived: () => done() });
     if (!u.sprite) done();

@@ -12,7 +12,9 @@ import type { BoutRulesBout } from './boutRules';
 import type { BattleScene } from '../BattleScene';
 
 /** All this module may touch of the scene. */
-export type PlacementBout = Pick<BattleScene, 'brawl' | 'phase' | 'players' | 'ringBox' | 'totalTurns'> & BoutRulesBout & PosingBout;
+export type PlacementBout = Pick<BattleScene, 'brawl' | 'phase' | 'players' | 'ringBox' | 'totalTurns'> &
+  BoutRulesBout &
+  PosingBout;
 
 /** The floor as it has just been fitted to the screen. */
 export interface Floor {
@@ -34,14 +36,33 @@ export interface Floor {
 }
 
 export function placeTeam(bout: PlacementBout, floor: Floor, units: CombatUnit[], isPlayer: boolean): void {
-  const { w, h, visibleH, topHudSafeY, matLeftX, matRightX, matTopY, matBottomY, floorView, bounds, bgLeft, bgTop, bgW, bgH } = floor;
+  const {
+    w,
+    h,
+    visibleH,
+    topHudSafeY,
+    matLeftX,
+    matRightX,
+    matTopY,
+    matBottomY,
+    floorView,
+    bounds,
+    bgLeft,
+    bgTop,
+    bgW,
+    bgH,
+  } = floor;
   const matW = matRightX - matLeftX;
   const matH = matBottomY - matTopY;
   const matMidY = (matTopY + matBottomY) * 0.5;
   // A man already on the mat keeps his spot, so nobody slides when his partner steps in
   const activeUnits = units
     .filter((u) => u.activeSlot >= 0 && !u.ko)
-    .sort((a, b) => Number(a.onApron) - Number(b.onApron) || (usesApron(bout) ? Number(a.stance === 'up') - Number(b.stance === 'up') : 0));
+    .sort(
+      (a, b) =>
+        Number(a.onApron) - Number(b.onApron) ||
+        (usesApron(bout) ? Number(a.stance === 'up') - Number(b.stance === 'up') : 0)
+    );
   const benchUnits = units.filter((u) => u.activeSlot < 0 && !u.ko);
   const inRing = activeUnits.filter((u) => !u.onApron).length;
   const count = usesApron(bout) ? 1 : Math.max(1, activeUnits.length);
@@ -57,16 +78,12 @@ export function placeTeam(bout: PlacementBout, floor: Floor, units: CombatUnit[]
     const short = h < 500;
     if (count === 2) {
       const across = short ? 0.08 + slot * 0.12 : 0.16 + slot * 0.16;
-      xPos = isPlayer
-        ? matLeftX + matW * across
-        : matRightX - matW * across;
-      yPos = matTopY + matH * (0.20 + slot * 0.68);
+      xPos = isPlayer ? matLeftX + matW * across : matRightX - matW * across;
+      yPos = matTopY + matH * (0.2 + slot * 0.68);
     } else if (count >= 3) {
       const across = short ? 0.04 + slot * 0.08 : 0.12 + slot * 0.12;
-      xPos = isPlayer
-        ? matLeftX + matW * across
-        : matRightX - matW * across;
-      yPos = matTopY + matH * (0.12 + slot * 0.40);
+      xPos = isPlayer ? matLeftX + matW * across : matRightX - matW * across;
+      yPos = matTopY + matH * (0.12 + slot * 0.4);
     }
 
     if (!u.onApron && usesApron(bout) && slot > 0) {
@@ -113,7 +130,10 @@ export function placeTeam(bout: PlacementBout, floor: Floor, units: CombatUnit[]
 
     if (u.sprite && u.shadow) {
       applyUnitFacing(u);
-      u.sprite.setVisible(true).setAlpha(1).setScale(unitScale * WRESTLER_SPRITE_UNIT);
+      u.sprite
+        .setVisible(true)
+        .setAlpha(1)
+        .setScale(unitScale * WRESTLER_SPRITE_UNIT);
       // The painted apron spot is where a waiting man's soles go, not the empty foot of his picture
       if (u.onApron) u.homeY = yPos + (yPos - solesY(u.sprite, yPos));
       if (bout.phase !== 'animating') {
@@ -130,10 +150,11 @@ export function placeTeam(bout: PlacementBout, floor: Floor, units: CombatUnit[]
 
   // Gauntlet men wait backstage. In a battle royal they are all in here, fighting each other.
   if (bout.brawl && !isPlayer) placeBrawlers(bout, benchUnits);
-  else benchUnits.forEach((u) => {
-    u.sprite?.setVisible(false);
-    u.shadow?.setVisible(false);
-  });
+  else
+    benchUnits.forEach((u) => {
+      u.sprite?.setVisible(false);
+      u.shadow?.setVisible(false);
+    });
 
   units
     .filter((u) => u.ko)

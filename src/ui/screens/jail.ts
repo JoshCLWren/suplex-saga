@@ -9,19 +9,14 @@ import type { UIManager } from '../UIManager';
 /** All this screen may touch of the UI manager. */
 export type JailUI = Pick<
   UIManager,
-  | 'closeModal'
-  | 'getDojoScene'
-  | 'guardSays'
-  | 'openModal'
-  | 'renderOverworldHUD'
-  | 'startCustomMatch'
+  'closeModal' | 'getDojoScene' | 'guardSays' | 'openModal' | 'renderOverworldHUD' | 'startCustomMatch'
 >;
 
 export function arrestedHtml(ui: JailUI): string {
   const d = gameState.data;
   const js = d.jailSentence;
   const ownBail = 40 + d.wantedLevel * 15;
-  const cmName = js ? WRESTLER_TEMPLATES[js.cellmateId]?.name ?? 'Cellmate' : 'Cellmate';
+  const cmName = js ? (WRESTLER_TEMPLATES[js.cellmateId]?.name ?? 'Cellmate') : 'Cellmate';
   const clock = js ? formatSentenceClock(js.remainingSeconds) : '03:00';
   return `
     <div class="modal-backdrop">
@@ -51,7 +46,7 @@ export function arrestedHtml(ui: JailUI): string {
 
 export function cellmateHtml(ui: JailUI): string {
   const js = gameState.data.jailSentence;
-  const cmTpl = js ? WRESTLER_TEMPLATES[js.cellmateId] ?? ALL_WRESTLER_LIST[12] : ALL_WRESTLER_LIST[12];
+  const cmTpl = js ? (WRESTLER_TEMPLATES[js.cellmateId] ?? ALL_WRESTLER_LIST[12]) : ALL_WRESTLER_LIST[12];
   const status = js?.cellmateStatus ?? 'neutral';
   const feeling = status === 'friend' ? 'Your friend' : status === 'enemy' ? 'Hates you' : 'Not sure about you';
   return talkHtml({
@@ -76,7 +71,7 @@ export function copHtml(ui: JailUI): string {
   const ownBail = 40 + d.wantedLevel * 15;
   const bribeCost = 65 + d.wantedLevel * 20;
   const cmName = d.jailSentence
-    ? WRESTLER_TEMPLATES[d.jailSentence.cellmateId]?.name ?? 'your cellmate'
+    ? (WRESTLER_TEMPLATES[d.jailSentence.cellmateId]?.name ?? 'your cellmate')
     : 'an inmate';
   return talkHtml({
     who: STAFF.officer,
@@ -163,10 +158,15 @@ export function jailDeskHtml(ui: JailUI): string {
         </div>
         <button id="btn-talk-guard" class="btn-retro primary">TALK TO THE GUARD</button>
         ${lockedAlliesHtml}
-        ${gameState.visitableInmateIds().map((id) => `
+        ${gameState
+          .visitableInmateIds()
+          .map(
+            (id) => `
           <button class="btn-retro" data-visit-inmate="${id}">Visit ${WRESTLER_TEMPLATES[id].name}
             ${gameState.getActiveRevengePactBlockingTarget(id) ? '<small>Revenge target</small>' : ''}
-          </button>`).join('')}
+          </button>`
+          )
+          .join('')}
         ${
           d.inJail
             ? `<div class="jrpg-card active-card" style="text-align:left;border-color:var(--crimson)">
@@ -260,18 +260,31 @@ export function bindJail(ui: JailUI): void {
 
   guardAnswers('btn-guard-gossip', () => {
     const d = gameState.data;
-    const inside = [...d.jailedWrestlerIds, ...d.jailedRosterIds].map((id) => WRESTLER_TEMPLATES[id]?.name).filter((n): n is string => Boolean(n));
-    return guardGossip({ inside, champion: gameState.getTitleHolder('singles').name, latest: d.recentNews.find((n) => !n.includes('indie circuit')) }, Math.random());
+    const inside = [...d.jailedWrestlerIds, ...d.jailedRosterIds]
+      .map((id) => WRESTLER_TEMPLATES[id]?.name)
+      .filter((n): n is string => Boolean(n));
+    return guardGossip(
+      {
+        inside,
+        champion: gameState.getTitleHolder('singles').name,
+        latest: d.recentNews.find((n) => !n.includes('indie circuit')),
+      },
+      Math.random()
+    );
   });
 
   guardAnswers('btn-guard-sign', () => {
     gameState.signForGuard();
-    return gameState.data.inJail ? "For my kid. ...Alright, I'll lose some of your paperwork." : "For my kid. He'll flip!";
+    return gameState.data.inJail
+      ? "For my kid. ...Alright, I'll lose some of your paperwork."
+      : "For my kid. He'll flip!";
   });
 
   guardAnswers('btn-guard-insult', () => {
     gameState.mouthOffToGuard();
-    return gameState.data.inJail ? "Funny man. Funny men stay longer." : "Say that again from inside a cell, tough guy.";
+    return gameState.data.inJail
+      ? 'Funny man. Funny men stay longer.'
+      : 'Say that again from inside a cell, tough guy.';
   });
 
   document.getElementById('btn-cop-bribe')?.addEventListener('click', () => {
@@ -316,9 +329,7 @@ export function bindJail(ui: JailUI): void {
   document.getElementById('btn-jailbreak-brawl')?.addEventListener('click', () => {
     sound.playSfx('sfx_bell');
     const lockedAlly = gameState.data.jailedRosterIds[0];
-    ui.startCustomMatch(
-      gameState.createJailbreakRiot(lockedAlly, Boolean(lockedAlly))
-    );
+    ui.startCustomMatch(gameState.createJailbreakRiot(lockedAlly, Boolean(lockedAlly)));
   });
 
   document.getElementById('btn-cellblock-exhibition')?.addEventListener('click', () => {

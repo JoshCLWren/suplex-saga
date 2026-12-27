@@ -11,12 +11,7 @@ const POST_FIGHT_ARM_MS = 800;
 /** All this screen may touch of the UI manager. */
 export type PostFightUI = Pick<
   UIManager,
-  | 'activeModal'
-  | 'closeModal'
-  | 'getDojoScene'
-  | 'modalOpenedAt'
-  | 'modalPayload'
-  | 'openModal'
+  'activeModal' | 'closeModal' | 'getDojoScene' | 'modalOpenedAt' | 'modalPayload' | 'openModal'
 >;
 
 export function postFightHtml(ui: PostFightUI): string {
@@ -38,7 +33,9 @@ export function bindPostFight(ui: PostFightUI): void {
   // Post-Overworld-Fight Rob / Spare. It opens under the player's punch button mid-fight, so for a moment it
   // takes no clicks: a punch meant for the fight once robbed the man and landed the owner in jail.
   if (ui.activeModal === 'post_fight') {
-    const choices = ['btn-postfight-rob', 'btn-postfight-spare'].map((id) => document.getElementById(id) as HTMLButtonElement | null);
+    const choices = ['btn-postfight-rob', 'btn-postfight-spare'].map(
+      (id) => document.getElementById(id) as HTMLButtonElement | null
+    );
     const wait = POST_FIGHT_ARM_MS - (Date.now() - ui.modalOpenedAt);
     if (wait > 0) {
       for (const b of choices) if (b) b.disabled = true;

@@ -185,7 +185,10 @@ export function maybeTriggerTwoWayBrawl(dojo: EncountersDojo): void {
         isStableInfighting: true,
       };
       showOverworldFloat(dojo, a.sprite.x, a.sprite.y - 115, 'INFIGHTING!!', '#ff4757');
-      dojo.game.events.emit('dojo-news', `STABLE INFIGHTING! ${WRESTLER_TEMPLATES[a.wrestlerId]?.name} & ${WRESTLER_TEMPLATES[b.wrestlerId]?.name} are brawling! Intervene!`);
+      dojo.game.events.emit(
+        'dojo-news',
+        `STABLE INFIGHTING! ${WRESTLER_TEMPLATES[a.wrestlerId]?.name} & ${WRESTLER_TEMPLATES[b.wrestlerId]?.name} are brawling! Intervene!`
+      );
       dojo.game.events.emit('dojo-hud-refresh');
       return;
     }

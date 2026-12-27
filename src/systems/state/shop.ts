@@ -1,10 +1,21 @@
 // Cash spent: items, weapons, colours, outfits, the closet, managers and security.
-import { CLOSET_UPGRADES, GROUND_WEAPONS, ITEMS, MANAGERS, TEAM_COLOR_SCHEMES, TEAM_OUTFITS, WEAPON_CATALOG } from '../../data/roster';
+import {
+  CLOSET_UPGRADES,
+  GROUND_WEAPONS,
+  ITEMS,
+  MANAGERS,
+  TEAM_COLOR_SCHEMES,
+  TEAM_OUTFITS,
+  WEAPON_CATALOG,
+} from '../../data/roster';
 import type { InventoryState, ManagerDef } from '../../types';
 import type { GameStateManager } from '../gameState';
 
 /** All this module may touch of the game state. */
-export type ShopState = Pick<GameStateManager, 'checkPopularityTitleShots' | 'data' | 'pushNews' | 'recordGoalProgress' | 'saveNow'>;
+export type ShopState = Pick<
+  GameStateManager,
+  'checkPopularityTitleShots' | 'data' | 'pushNews' | 'recordGoalProgress' | 'saveNow'
+>;
 
 export function buyItem(gs: ShopState, itemId: keyof InventoryState): boolean {
   const item = ITEMS[itemId];
@@ -15,7 +26,9 @@ export function buyItem(gs: ShopState, itemId: keyof InventoryState): boolean {
   return true;
 }
 
-export function getEquippedWeapon(gs: ShopState): { owned: import('../../types').OwnedWeapon; def: import('../../types').WeaponDef } | null {
+export function getEquippedWeapon(
+  gs: ShopState
+): { owned: import('../../types').OwnedWeapon; def: import('../../types').WeaponDef } | null {
   if (!gs.data.equippedWeaponUid) return null;
   const owned = gs.data.weapons.find((w) => w.uid === gs.data.equippedWeaponUid && w.durability > 0);
   if (!owned) {
@@ -64,7 +77,10 @@ export function buyWeapon(gs: ShopState, weaponId: string): { ok: boolean; reaso
   return { ok: true };
 }
 
-export function pickupGroundWeapon(gs: ShopState, weaponId: string): { ok: boolean; uid?: string; def?: import('../../types').WeaponDef } {
+export function pickupGroundWeapon(
+  gs: ShopState,
+  weaponId: string
+): { ok: boolean; uid?: string; def?: import('../../types').WeaponDef } {
   const def = WEAPON_CATALOG[weaponId];
   if (!def) return { ok: false };
   // Replace the oldest ground pickup if the arsenal is full so picking up ground weapons always feels snappy
@@ -96,7 +112,10 @@ export function equipWeapon(gs: ShopState, uid: string | null): void {
   void gs.saveNow();
 }
 
-export function consumeWeaponUse(gs: ShopState, uid: string): { broken: boolean; remaining: number; def?: import('../../types').WeaponDef } {
+export function consumeWeaponUse(
+  gs: ShopState,
+  uid: string
+): { broken: boolean; remaining: number; def?: import('../../types').WeaponDef } {
   const idx = gs.data.weapons.findIndex((w) => w.uid === uid);
   if (idx < 0) return { broken: true, remaining: 0 };
   const owned = gs.data.weapons[idx];

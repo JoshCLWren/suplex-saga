@@ -35,7 +35,18 @@ export async function hydrate(gs: SavesState): Promise<boolean> {
       const base = buildWrestlerState(id, validRoster[0] === id);
       // Older saves kept these only for the player as a whole. Left missing, so that
       // ensureAll64WrestlersInitialized can carry the player's totals onto the captain.
-      const { wins, losses, popularity, faceMeter, heelMeter, ruleBreakerXp, ruleBreakerLevel, criminalRecord, currentLocation, ...stats } = base;
+      const {
+        wins,
+        losses,
+        popularity,
+        faceMeter,
+        heelMeter,
+        ruleBreakerXp,
+        ruleBreakerLevel,
+        criminalRecord,
+        currentLocation,
+        ...stats
+      } = base;
       wrestlers[id] = {
         ...stats,
         ...savedW,
@@ -70,10 +81,9 @@ export async function hydrate(gs: SavesState): Promise<boolean> {
       ? raw.dojoScoutIds.filter((id) => Boolean(WRESTLER_TEMPLATES[id]))
       : def.dojoScoutIds.filter((id) => !validRoster.includes(id));
 
-  const jailedWrestlerIds =
-    Array.isArray(raw.jailedWrestlerIds)
-      ? raw.jailedWrestlerIds.filter((id) => Boolean(WRESTLER_TEMPLATES[id]))
-      : def.jailedWrestlerIds.filter((id) => !validRoster.includes(id));
+  const jailedWrestlerIds = Array.isArray(raw.jailedWrestlerIds)
+    ? raw.jailedWrestlerIds.filter((id) => Boolean(WRESTLER_TEMPLATES[id]))
+    : def.jailedWrestlerIds.filter((id) => !validRoster.includes(id));
   const validRooms: OverworldRoomId[] = ['dojo', 'arena', 'streets', 'jail', 'bank', 'grocery'];
   const currentRoom: OverworldRoomId =
     raw.currentRoom && validRooms.includes(raw.currentRoom) ? raw.currentRoom : 'dojo';
@@ -149,11 +159,8 @@ export async function hydrate(gs: SavesState): Promise<boolean> {
           }
         : null,
     guard: { signed: Boolean(raw.guard?.signed), insulted: Boolean(raw.guard?.insulted) },
-    jailOffenses:
-      raw.jailOffenses && typeof raw.jailOffenses === 'object' ? { ...raw.jailOffenses } : {},
-    wantedLevel: Number.isFinite(raw.wantedLevel)
-      ? Math.max(0, Math.min(5, Math.round(raw.wantedLevel!)))
-      : 0,
+    jailOffenses: raw.jailOffenses && typeof raw.jailOffenses === 'object' ? { ...raw.jailOffenses } : {},
+    wantedLevel: Number.isFinite(raw.wantedLevel) ? Math.max(0, Math.min(5, Math.round(raw.wantedLevel!))) : 0,
     currentRoom,
     wrestlers,
     customAppearances,
@@ -167,20 +174,22 @@ export async function hydrate(gs: SavesState): Promise<boolean> {
       neck_brace: Number.isFinite(inv.neck_brace) ? Math.max(0, inv.neck_brace) : 1,
     },
     weapons: Array.isArray(raw.weapons)
-      ? raw.weapons.filter(
-          (w) =>
-            w &&
-            typeof w.uid === 'string' &&
-            typeof w.weaponId === 'string' &&
-            Boolean(WEAPON_CATALOG[w.weaponId]) &&
-            Number.isFinite(w.durability) &&
-            w.durability > 0
-        )
-        // ground pickups were one use before 0.71.0; bring saved ones up to the new count
-        .map((w) => (w.maxDurability === 1 ? { ...w, durability: GROUND_WEAPON_USES, maxDurability: GROUND_WEAPON_USES } : w))
+      ? raw.weapons
+          .filter(
+            (w) =>
+              w &&
+              typeof w.uid === 'string' &&
+              typeof w.weaponId === 'string' &&
+              Boolean(WEAPON_CATALOG[w.weaponId]) &&
+              Number.isFinite(w.durability) &&
+              w.durability > 0
+          )
+          // ground pickups were one use before 0.71.0; bring saved ones up to the new count
+          .map((w) =>
+            w.maxDurability === 1 ? { ...w, durability: GROUND_WEAPON_USES, maxDurability: GROUND_WEAPON_USES } : w
+          )
       : [],
-    equippedWeaponUid:
-      typeof raw.equippedWeaponUid === 'string' ? raw.equippedWeaponUid : null,
+    equippedWeaponUid: typeof raw.equippedWeaponUid === 'string' ? raw.equippedWeaponUid : null,
     playerPos: {
       x: Number.isFinite(pos.x) ? pos.x : def.playerPos.x,
       y: Number.isFinite(pos.y) ? pos.y : def.playerPos.y,
@@ -198,12 +207,10 @@ export async function hydrate(gs: SavesState): Promise<boolean> {
     ruleBreakerXp: Number.isFinite(raw.ruleBreakerXp) ? Math.max(0, raw.ruleBreakerXp!) : 0,
     ruleBreakerLevel: Number.isFinite(raw.ruleBreakerLevel) ? Math.max(0, raw.ruleBreakerLevel!) : 0,
     cheatCount: Number.isFinite(raw.cheatCount) ? Math.max(0, raw.cheatCount!) : 0,
-    relationships:
-      raw.relationships && typeof raw.relationships === 'object' ? { ...raw.relationships } : {},
+    relationships: raw.relationships && typeof raw.relationships === 'object' ? { ...raw.relationships } : {},
     championships,
     selectedSpotterId: typeof raw.selectedSpotterId === 'string' ? raw.selectedSpotterId : null,
-    disgruntledApproachId:
-      typeof raw.disgruntledApproachId === 'string' ? raw.disgruntledApproachId : null,
+    disgruntledApproachId: typeof raw.disgruntledApproachId === 'string' ? raw.disgruntledApproachId : null,
     totalWorldMatches: Number.isFinite(raw.totalWorldMatches) ? Math.max(0, raw.totalWorldMatches!) : 0,
   };
 

@@ -14,10 +14,10 @@ import type { PosingBout } from './posing';
 import type { BattleScene } from '../BattleScene';
 
 /** All this module may touch of the scene. */
-export type BasicTurnsBout = Pick<BattleScene, 'advanceTurn' | 'emitSnapshot' | 'returnToDojo'>
-  & EffectsBout
-  & FallsBout
-  & PosingBout;
+export type BasicTurnsBout = Pick<BattleScene, 'advanceTurn' | 'emitSnapshot' | 'returnToDojo'> &
+  EffectsBout &
+  FallsBout &
+  PosingBout;
 
 export function climbPost(bout: BasicTurnsBout, u: CombatUnit): void {
   u.sta = Math.max(0, u.sta - CLIMB_POST_STAMINA);
@@ -32,7 +32,14 @@ export function climbPost(bout: BasicTurnsBout, u: CombatUnit): void {
   };
   if (!u.sprite) return settle();
   u.sprite.setFrame(POSE.OVERHEAD);
-  bout.tweens.add({ targets: u.sprite, x: rest.x, y: rest.y, duration: 520, ease: 'Sine.easeInOut', onComplete: settle });
+  bout.tweens.add({
+    targets: u.sprite,
+    x: rest.x,
+    y: rest.y,
+    duration: 520,
+    ease: 'Sine.easeInOut',
+    onComplete: settle,
+  });
 }
 
 export function rest(bout: BasicTurnsBout, u: CombatUnit): void {

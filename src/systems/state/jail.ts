@@ -3,12 +3,19 @@ import { GUARD } from '../guard';
 import { ALL_WRESTLER_LIST, STAFF, WRESTLER_TEMPLATES } from '../../data/roster';
 import type { MatchDef, OverworldRoomId, WrestlerTemplate } from '../../types';
 import { getOrCreateRelationship, recordConflict, recordOverworldAssist } from '../relationships';
-import { getFaceSentenceReductionPct, getFibonacciMinutes, imprisonWrestler, releaseWrestlerFromJail, tickAllJailSentences } from '../worldSimulation';
+import {
+  getFaceSentenceReductionPct,
+  getFibonacciMinutes,
+  imprisonWrestler,
+  releaseWrestlerFromJail,
+  tickAllJailSentences,
+} from '../worldSimulation';
 import { pickDojoScouts } from './defaults';
 import type { GameStateManager } from '../gameState';
 
 /** All this module may touch of the game state. */
-export type JailState = Pick<GameStateManager,
+export type JailState = Pick<
+  GameStateManager,
   | 'adjustMorality'
   | 'buildRoomEncounter'
   | 'checkPopularityTitleShots'
@@ -33,10 +40,14 @@ export function getFibonacciSentenceMinutes(gs: JailState, offenseNumber: number
 export function getMoralitySentenceReductionPct(gs: JailState, wrestlerId?: string): number {
   const id = wrestlerId ?? gs.data.rosterIds[0];
   const w = gs.data.wrestlers[id];
-  return getFaceSentenceReductionPct(w ? w.faceMeter : gs.data.faceMeter ?? 0);
+  return getFaceSentenceReductionPct(w ? w.faceMeter : (gs.data.faceMeter ?? 0));
 }
 
-export function imprisonWrestlerById(gs: JailState, wrestlerId: string, reason: string): import('../../types').JailSentenceState | null {
+export function imprisonWrestlerById(
+  gs: JailState,
+  wrestlerId: string,
+  reason: string
+): import('../../types').JailSentenceState | null {
   const sentence = imprisonWrestler(gs.data, wrestlerId, reason);
   void gs.saveNow();
   return sentence;
@@ -96,10 +107,7 @@ export function tickJailSentence(gs: JailState, dtSeconds: number): boolean {
     gs.imprisonPlayer('County Jail Lockdown');
     return false;
   }
-  gs.data.jailSentence.remainingSeconds = Math.max(
-    0,
-    gs.data.jailSentence.remainingSeconds - dtSeconds
-  );
+  gs.data.jailSentence.remainingSeconds = Math.max(0, gs.data.jailSentence.remainingSeconds - dtSeconds);
   const leadW = gs.data.wrestlers[gs.data.rosterIds[0]];
   if (leadW?.criminalRecord?.sentence) {
     leadW.criminalRecord.sentence.remainingSeconds = gs.data.jailSentence.remainingSeconds;
@@ -113,7 +121,10 @@ export function tickJailSentence(gs: JailState, dtSeconds: number): boolean {
   return false;
 }
 
-export function interactWithCellmate(gs: JailState, action: 'befriend' | 'antagonize'): {
+export function interactWithCellmate(
+  gs: JailState,
+  action: 'befriend' | 'antagonize'
+): {
   affinity: number;
   status: 'neutral' | 'friend' | 'enemy';
   message: string;
@@ -150,8 +161,8 @@ export function interactWithCellmate(gs: JailState, action: 'befriend' | 'antago
         ? `${name} is now your PRISON FRIEND! They'll watch your back!`
         : `You shared stories & snacks with ${name} (+28 Affinity, +3 Face).`
       : s.cellmateStatus === 'enemy'
-      ? `${name} is now your CELLBLOCK ENEMY! Watch your back!`
-      : `You shoved ${name} off the bunk (-32 Affinity, +4 Heel).`;
+        ? `${name} is now your CELLBLOCK ENEMY! Watch your back!`
+        : `You shoved ${name} off the bunk (-32 Affinity, +4 Heel).`;
 
   gs.pushNews(`CELL #2: ${message}`);
   void gs.saveNow();
@@ -191,10 +202,7 @@ export function createCopWrestlerMatch(gs: JailState): MatchDef {
 
   const isTwoCops = avgLevel >= 2 || gs.data.rosterIds.length >= 2;
   const rivals = isTwoCops
-    ? [
-        buildCop(STAFF.officer, 'cop_officer'),
-        buildCop(STAFF.captain, 'cop_captain'),
-      ]
+    ? [buildCop(STAFF.officer, 'cop_officer'), buildCop(STAFF.captain, 'cop_captain')]
     : [buildCop(STAFF.officer, 'cop_officer')];
 
   return {
@@ -224,10 +232,7 @@ export function createCopWrestlerMatch(gs: JailState): MatchDef {
 
 export function createPrisonHitMatch(gs: JailState, targetWrestlerId?: string): MatchDef {
   const targetId =
-    targetWrestlerId ??
-    gs.data.jailSentence?.cellmateId ??
-    gs.data.jailedWrestlerIds[0] ??
-    ALL_WRESTLER_LIST[12].id;
+    targetWrestlerId ?? gs.data.jailSentence?.cellmateId ?? gs.data.jailedWrestlerIds[0] ?? ALL_WRESTLER_LIST[12].id;
   gs.adjustMorality(-12, 'Accepted Cop Wrestlers dirty prison hit stipulation!');
   const match = gs.createAreaMatch('cellblock_brawl', targetId);
   match.name = 'PRISON YARD HIT (COP STIPULATION)';
@@ -237,7 +242,10 @@ export function createPrisonHitMatch(gs: JailState, targetWrestlerId?: string): 
   return match;
 }
 
-export function attemptRobNpc(gs: JailState, roomId: OverworldRoomId): {
+export function attemptRobNpc(
+  gs: JailState,
+  roomId: OverworldRoomId
+): {
   success: boolean;
   arrested: boolean;
   cashStolen: number;
@@ -246,8 +254,7 @@ export function attemptRobNpc(gs: JailState, roomId: OverworldRoomId): {
   leveledUp: boolean;
   sentence?: import('../../types').JailSentenceState;
 } {
-  const baseRisk =
-    roomId === 'bank' ? 0.48 : roomId === 'grocery' ? 0.32 : roomId === 'streets' ? 0.30 : 0.34;
+  const baseRisk = roomId === 'bank' ? 0.48 : roomId === 'grocery' ? 0.32 : roomId === 'streets' ? 0.3 : 0.34;
   const effectiveRisk = Math.min(
     0.88,
     Math.max(0.14, baseRisk + gs.data.wantedLevel * 0.05 - gs.data.ruleBreakerLevel * 0.04)
@@ -398,11 +405,7 @@ export function bailOutWrestler(gs: JailState, wrestlerId: string, bailCost: num
 
   recordOverworldAssist(gs.data, gs.data.rosterIds[0], wrestlerId, 'Paid bail & recruited from County Jail');
   const tpl = WRESTLER_TEMPLATES[wrestlerId];
-  const taken = new Set<string>([
-    ...gs.data.rosterIds,
-    ...gs.data.dojoScoutIds,
-    ...gs.data.jailedWrestlerIds,
-  ]);
+  const taken = new Set<string>([...gs.data.rosterIds, ...gs.data.dojoScoutIds, ...gs.data.jailedWrestlerIds]);
   gs.data.rivalStables.forEach((s) => s.memberIds.forEach((id) => taken.add(id)));
   const nextInmate = pickDojoScouts(taken, 1)[0];
   if (nextInmate) {

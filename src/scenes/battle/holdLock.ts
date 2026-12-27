@@ -26,10 +26,11 @@ export function releaseHold(bout: HoldLockBout, say?: string): void {
   hold.by.stance = 'up';
   if (!hold.on.ko) leave(hold.on, hold.move);
   // the stage left both in the hold's last picture; nobody else puts them back (a man stayed arched after a break)
-  for (const u of [hold.by, hold.on]) if (!u.ko) {
-    setIdleExpression(u);
-    goHome(bout, u, 220);
-  }
+  for (const u of [hold.by, hold.on])
+    if (!u.ko) {
+      setIdleExpression(u);
+      goHome(bout, u, 220);
+    }
   if (say) bout.logText = say;
 }
 

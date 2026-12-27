@@ -10,11 +10,7 @@ import type { UIManager } from '../UIManager';
 /** All this screen may touch of the UI manager. */
 export type EncounterUI = Pick<
   UIManager,
-  | 'closeModal'
-  | 'getDojoScene'
-  | 'modalPayload'
-  | 'renderOverworldHUD'
-  | 'startCustomMatch'
+  'closeModal' | 'getDojoScene' | 'modalPayload' | 'renderOverworldHUD' | 'startCustomMatch'
 >;
 
 export function encounterHtml(ui: EncounterUI): string {
@@ -22,7 +18,7 @@ export function encounterHtml(ui: EncounterUI): string {
   const alt = ui.modalPayload.altercation;
   const tpl = WRESTLER_TEMPLATES[alt.wrestlerId] ?? ALL_WRESTLER_LIST[1];
   const st = alt.stableId ? gameState.data.rivalStables.find((s) => s.id === alt.stableId) : null;
-  const rank = st ? gameState.getRankings().find((r) => r.id === st.id)?.rank ?? 1 : 0;
+  const rank = st ? (gameState.getRankings().find((r) => r.id === st.id)?.rank ?? 1) : 0;
   const affil = st ? `#${rank} ${st.name}` : 'Free Agent';
   const hasSec = gameState.data.protectionMatches > 0;
   const maxRoster = gameState.data.maxRosterSize || 4;
@@ -46,10 +42,14 @@ export function encounterHtml(ui: EncounterUI): string {
     const bail = alt.bailCost ?? 75;
     const mine = alt.isLockedStablemate;
     const revenge = gameState.getActiveRevengePactBlockingTarget(alt.wrestlerId);
-    says = mine ? 'Boss, get me out of here!' : revenge
-      ? "You want a fight? Get me out of here and meet me in the arena."
-      : 'Pay my bail or fight the guards to get me out.';
-    note = revenge ? 'The promise clock keeps running. A riot costs a match.' : 'Lose a breakout and the cops want you even more.';
+    says = mine
+      ? 'Boss, get me out of here!'
+      : revenge
+        ? 'You want a fight? Get me out of here and meet me in the arena.'
+        : 'Pay my bail or fight the guards to get me out.';
+    note = revenge
+      ? 'The promise clock keeps running. A riot costs a match.'
+      : 'Lose a breakout and the cops want you even more.';
     buttons = `
       <button id="${mine ? 'btn-enc-bail-ally' : 'btn-enc-bail-only'}" class="btn-retro gold" ${cash >= bail ? '' : 'disabled'}>
         ${cash >= bail ? `Pay bail, $${bail}` : `Bail is $${bail}, you have $${cash}`}
@@ -130,9 +130,7 @@ export function bindEncounter(ui: EncounterUI): void {
     const alt = ui.modalPayload.altercation;
     if (alt) {
       sound.playSfx('sfx_bell');
-      ui.startCustomMatch(
-        gameState.createJailbreakRiot(alt.wrestlerId, Boolean(alt.isLockedStablemate))
-      );
+      ui.startCustomMatch(gameState.createJailbreakRiot(alt.wrestlerId, Boolean(alt.isLockedStablemate)));
     }
   });
 
@@ -173,9 +171,7 @@ export function bindEncounter(ui: EncounterUI): void {
     const alt = ui.modalPayload.altercation;
     if (alt) {
       sound.playSfx('sfx_bell');
-      ui.startCustomMatch(
-        gameState.createMatchAgainstWrestler(alt.wrestlerId, alt.stableId, { recruitOnWin: true })
-      );
+      ui.startCustomMatch(gameState.createMatchAgainstWrestler(alt.wrestlerId, alt.stableId, { recruitOnWin: true }));
     }
   });
 

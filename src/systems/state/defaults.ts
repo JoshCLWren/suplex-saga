@@ -1,5 +1,10 @@
 // Constants, result shapes and the pure factories for a new save.
-import { ALL_WRESTLER_LIST, createInitialRivalStables, generateRandomStableName, isOldStableName } from '../../data/roster';
+import {
+  ALL_WRESTLER_LIST,
+  createInitialRivalStables,
+  generateRandomStableName,
+  isOldStableName,
+} from '../../data/roster';
 import type { SaveData, TitleTier, WrestlerState } from '../../types';
 import { createInitialChampionships, syncLegacyTitleFlags } from '../championships';
 import { buildAuthoritativeWrestlerState, ensureAll64WrestlersInitialized } from '../worldSimulation';

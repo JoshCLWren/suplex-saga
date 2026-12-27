@@ -61,8 +61,8 @@ export function rosterHtml(ui: RosterUI): string {
               idx > 0 && !isLocked
                 ? `<button class="btn-retro hud-btn-sm" data-promote-idx="${idx}">MAKE CAPTAIN</button>`
                 : idx === 0
-                ? `<span style="font-size:14px;color:var(--gold);align-self:center">★ CAPTAIN</span>`
-                : ''
+                  ? `<span style="font-size:14px;color:var(--gold);align-self:center">★ CAPTAIN</span>`
+                  : ''
             }
           </div>
         </div>

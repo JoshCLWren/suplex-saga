@@ -30,15 +30,16 @@ import type { BattleScene } from '../BattleScene';
 const CLOSE_ENOUGH = 1.6;
 
 /** All this module may touch of the scene. */
-export type StrikesBout = Pick<BattleScene, 'emitSnapshot' | 'exchange' | 'finishTurn' | 'recentMoves' | 'usedMoves'>
-  & ArenaBout
-  & BoutRulesBout
-  & EffectsBout
-  & FallsBout
-  & HoldLockBout
-  & TimingBout;
+export type StrikesBout = Pick<BattleScene, 'emitSnapshot' | 'exchange' | 'finishTurn' | 'recentMoves' | 'usedMoves'> &
+  ArenaBout &
+  BoutRulesBout &
+  EffectsBout &
+  FallsBout &
+  HoldLockBout &
+  TimingBout;
 
-export function hitDamage(bout: StrikesBout,
+export function hitDamage(
+  bout: StrikesBout,
   attacker: CombatUnit,
   target: CombatUnit,
   move: MoveSpec,
@@ -64,7 +65,10 @@ export function hitDamage(bout: StrikesBout,
     mult = Math.min(mult, level <= 1 ? 1.45 : level === 2 ? 1.55 : 2);
   }
   if (mult === 0) return { dmg: 0, label: eff.label, color: eff.color };
-  let final = Math.max(4, softenHit(Math.round(dmg * mult * (0.94 + Math.random() * 0.12)), target.maxHp, hitCap(power)));
+  let final = Math.max(
+    4,
+    softenHit(Math.round(dmg * mult * (0.94 + Math.random() * 0.12)), target.maxHp, hitCap(power))
+  );
   if (attacker.team === 'rival' && (bout.totalTurns === 0 || (wins < 3 && bout.exchange === 1))) {
     final = Math.min(final, Math.max(12, Math.round(target.maxHp * 0.26)));
   }
@@ -86,7 +90,8 @@ export async function closeIn(bout: StrikesBout, attacker: CombatUnit, target: C
   attacker.homeY = target.homeY;
 }
 
-export async function performMove(bout: StrikesBout,
+export async function performMove(
+  bout: StrikesBout,
   attacker: CombatUnit,
   target: CombatUnit,
   move: MoveSpec,
@@ -98,7 +103,10 @@ export async function performMove(bout: StrikesBout,
   const repeats = recent.filter((id) => id === move.id).length;
   bout.recentMoves.set(attacker.uid, [...recent, move.id].slice(-3));
   // a supermarket floor covered in food takes a man's feet out from under him
-  const slips = bout.match.areaMatchType === 'supermarket_brawl' && attacker.stance === 'up' && Math.random() < slipChance(foodOnFloor(bout));
+  const slips =
+    bout.match.areaMatchType === 'supermarket_brawl' &&
+    attacker.stance === 'up' &&
+    Math.random() < slipChance(foodOnFloor(bout));
   const lands = !slips && Math.random() < landChance(move, attacker, victimOf(target), repeats);
   if (!opts.free) {
     attacker.sta = Math.max(0, attacker.sta - move.rules.stamina);
@@ -123,10 +131,17 @@ export async function performMove(bout: StrikesBout,
   const locks = holdsOn(bout, target, move);
   const beaten = move.group === 'hold' && !bout.match.isGauntlet && target.down;
   // anything that lands on either of them tears the old hold loose
-  if (bout.hold && (locks || [bout.hold.by, bout.hold.on].some((u) => u === target || u === attacker))) releaseHold(bout);
-  if (move.group === 'hold') void bout.stage.refereeTo(
-    target.homeX + (target.homeX > (bout.ringBox.left + bout.ringBox.right) / 2 ? -1 : 1) * target.visibleHeight * 1.15, target.homeY - target.visibleHeight * 0.12, REF.CROUCH, 320, target.homeX <= (bout.ringBox.left + bout.ringBox.right) / 2
-  );
+  if (bout.hold && (locks || [bout.hold.by, bout.hold.on].some((u) => u === target || u === attacker)))
+    releaseHold(bout);
+  if (move.group === 'hold')
+    void bout.stage.refereeTo(
+      target.homeX +
+        (target.homeX > (bout.ringBox.left + bout.ringBox.right) / 2 ? -1 : 1) * target.visibleHeight * 1.15,
+      target.homeY - target.visibleHeight * 0.12,
+      REF.CROUCH,
+      320,
+      target.homeX <= (bout.ringBox.left + bout.ringBox.right) / 2
+    );
   let paid = false;
   const pay = (x: number, y: number) => {
     if (paid) return;
@@ -136,7 +151,10 @@ export async function performMove(bout: StrikesBout,
     target.sta = Math.max(0, target.sta - Math.round(dmg * 0.18));
     showFloatingText(bout, x, y - 20, dmg === 0 ? 'NO EFFECT' : `-${dmg}`, dmg === 0 ? '#cbd5e8' : '#ff6b6b');
     if (label) showFloatingText(bout, x, y - 44, label, color);
-    bout.logText = dmg === 0 ? `${target.name} shrugs off the ${name}!` : `${attacker.name} hits the ${name.toUpperCase()}! ${dmg} DMG!`;
+    bout.logText =
+      dmg === 0
+        ? `${target.name} shrugs off the ${name}!`
+        : `${attacker.name} hits the ${name.toUpperCase()}! ${dmg} DMG!`;
     bout.emitSnapshot();
   };
   await bout.stage.play({
@@ -177,7 +195,14 @@ export async function performMove(bout: StrikesBout,
   const mouthy = beaten ? undefined : mouthOff(bout, attacker, big ? 'bighit' : 'hit', big ? 0.55 : 0.2);
   if (beaten) {
     // already out cold when it went on
-    recordFall(bout, attacker.team, target, `${attacker.name} made ${target.name} pass out to the ${name}`, 'tap', attacker);
+    recordFall(
+      bout,
+      attacker.team,
+      target,
+      `${attacker.name} made ${target.name} pass out to the ${name}`,
+      'tap',
+      attacker
+    );
     bout.logText = `${target.name.toUpperCase()} PASSES OUT TO THE ${name.toUpperCase()}!!`;
   } else if (locks) {
     bout.logText = `${name.toUpperCase()} IS LOCKED IN! ${target.name} has to do something!`;
@@ -188,7 +213,8 @@ export async function performMove(bout: StrikesBout,
 }
 
 /** Throws and holds get blocked; anything swung or jumped gets dodged, and a missed dive hurts. */
-export async function missMove(bout: StrikesBout,
+export async function missMove(
+  bout: StrikesBout,
   attacker: CombatUnit,
   target: CombatUnit,
   move: MoveSpec,
@@ -196,7 +222,8 @@ export async function missMove(bout: StrikesBout,
   predictable: boolean,
   weapon?: string
 ): Promise<void> {
-  const grabbing = move.group === 'grapple' || move.group === 'behind' || move.group === 'hold' || move.group === 'toprope';
+  const grabbing =
+    move.group === 'grapple' || move.group === 'behind' || move.group === 'hold' || move.group === 'toprope';
   const crash = move.group === 'running' || move.group === 'diving' ? CRASH_DAMAGE[move.group] : 0;
   await bout.stage.play({
     attacker,
@@ -207,12 +234,20 @@ export async function missMove(bout: StrikesBout,
     onImpact: () => undefined,
     onWhiff: () => {
       sound.playSfx(crash ? 'sfx_slam' : grabbing ? 'sfx_hit' : 'sfx_timing_miss');
-      showFloatingText(bout, bodyX(target), target.homeY - target.visibleHeight, grabbing ? 'REVERSED!' : 'MISSED!', '#38d9ff');
+      showFloatingText(
+        bout,
+        bodyX(target),
+        target.homeY - target.visibleHeight,
+        grabbing ? 'REVERSED!' : 'MISSED!',
+        '#38d9ff'
+      );
     },
   });
   attacker.stance = 'up';
   gainMomentum(target, 8);
-  const why = predictable ? `${target.name} knew it was coming!` : `${target.name} ${grabbing ? 'fights out' : 'gets out of the way'}!`;
+  const why = predictable
+    ? `${target.name} knew it was coming!`
+    : `${target.name} ${grabbing ? 'fights out' : 'gets out of the way'}!`;
   let dmg = 0;
   if (crash) {
     dmg = Math.round(attacker.maxHp * crash);
@@ -227,7 +262,8 @@ export async function missMove(bout: StrikesBout,
     attacker.stunned = 0;
   }
   attacker.hp = Math.max(0, attacker.hp - dmg);
-  if (dmg > 0) showFloatingText(bout, bodyX(attacker), attacker.homeY - attacker.visibleHeight * 0.6, `-${dmg}`, '#ff8a47');
+  if (dmg > 0)
+    showFloatingText(bout, bodyX(attacker), attacker.homeY - attacker.visibleHeight * 0.6, `-${dmg}`, '#ff8a47');
   bout.logText = `${why} The ${name} ${crash ? 'hits nothing but mat!' : 'fails!'}`;
   if (attacker.hp <= 0) knockDown(bout, attacker);
   bout.emitSnapshot();
@@ -235,7 +271,14 @@ export async function missMove(bout: StrikesBout,
 }
 
 /** Team moves and double teams: both men have already hit him, this settles it. */
-export function landTogether(bout: StrikesBout, attacker: CombatUnit, target: CombatUnit, _name: string, dmg: number, crowd: number): void {
+export function landTogether(
+  bout: StrikesBout,
+  attacker: CombatUnit,
+  target: CombatUnit,
+  _name: string,
+  dmg: number,
+  crowd: number
+): void {
   target.hp = Math.max(0, target.hp - dmg);
   target.sta = Math.max(0, target.sta - Math.round(dmg * 0.18));
   showFloatingText(bout, bodyX(target), target.homeY - target.visibleHeight * 0.7, `-${dmg}`, '#ff6b6b');

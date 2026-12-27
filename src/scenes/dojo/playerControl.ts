@@ -25,7 +25,9 @@ export type PlayerControlDojo = Pick<
   | 'virtualMoveY'
   | 'walkTimer'
   | 'wasd'
-> & EncountersDojo & MapWeaponsDojo;
+> &
+  EncountersDojo &
+  MapWeaponsDojo;
 
 export function readCombatKeys(dojo: PlayerControlDojo): void {
   // Direct Overworld Combat Hotkeys (J=Punch, K=Kick, L=Weapon)
@@ -148,7 +150,13 @@ export function findNearestStation(dojo: PlayerControlDojo): { best: DojoInterac
 }
 
 /** Doorways, the highlight under a station, and the action keys. */
-export function useStation(dojo: PlayerControlDojo, best: DojoInteractable | null, bestDist: number, vx: number, vy: number): void {
+export function useStation(
+  dojo: PlayerControlDojo,
+  best: DojoInteractable | null,
+  bestDist: number,
+  vx: number,
+  vy: number
+): void {
   // Walking into a doorway takes you through it
   if (best?.kind === 'door' && bestDist <= DOORWAY && (vx !== 0 || vy !== 0)) {
     triggerInteract(dojo, best);

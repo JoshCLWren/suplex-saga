@@ -8,11 +8,7 @@ import type { UIManager } from '../UIManager';
 /** All this screen may touch of the UI manager. */
 export type InfightingUI = Pick<
   UIManager,
-  | 'closeModal'
-  | 'getDojoScene'
-  | 'modalPayload'
-  | 'pendingExpelWarningId'
-  | 'renderOverworldHUD'
+  'closeModal' | 'getDojoScene' | 'modalPayload' | 'pendingExpelWarningId' | 'renderOverworldHUD'
 >;
 
 export function infightingHtml(ui: InfightingUI): string {
@@ -55,13 +51,7 @@ export function bindInfighting(ui: InfightingUI): void {
     btn.addEventListener('click', () => {
       const inf = ui.modalPayload.infighting;
       const choice = btn.dataset.resolveInfight as
-        | 'break_up'
-        | 'reconcile'
-        | 'side_a'
-        | 'side_b'
-        | 'let_fight'
-        | 'expel_a'
-        | 'expel_b';
+        'break_up' | 'reconcile' | 'side_a' | 'side_b' | 'let_fight' | 'expel_a' | 'expel_b';
       if (inf) {
         if (choice === 'expel_a' || choice === 'expel_b') {
           const targetId = choice === 'expel_a' ? inf.fighterAId : inf.fighterBId;

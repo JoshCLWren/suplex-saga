@@ -8,10 +8,6 @@ import { describe, expect, it } from 'vitest';
  */
 const LIMIT = 800;
 const SHRINK_ONLY: Record<string, number> = {
-  'src/scenes/BattleScene.ts': 3859,
-  'src/systems/gameState.ts': 3285,
-  'src/ui/UIManager.ts': 3080,
-  'src/scenes/DojoScene.ts': 2165,
   'src/data/roster.ts': 1733,
   'src/systems/worldSimulation.ts': 1194,
 };

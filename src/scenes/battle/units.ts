@@ -73,9 +73,7 @@ export function buildPlayerUnits(scene: Phaser.Scene, match: MatchDef): CombatUn
 export function buildRivalUnits(scene: Phaser.Scene, match: MatchDef): CombatUnit[] {
   const apron = usesApron({ match });
   const rivalMaxSlots = Math.max(1, match.rivalSlots ?? match.activeSlots);
-  const matchRivals = match.isGauntlet
-    ? match.rivals
-    : match.rivals.slice(0, rivalMaxSlots);
+  const matchRivals = match.isGauntlet ? match.rivals : match.rivals.slice(0, rivalMaxSlots);
   const edge = rivalEdge(gameState.data.wins);
   return matchRivals.map((r, idx): CombatUnit => {
     const tpl = WRESTLER_TEMPLATES[r.id];

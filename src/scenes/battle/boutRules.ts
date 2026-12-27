@@ -14,7 +14,10 @@ import type { BattleScene } from '../BattleScene';
 const REST_MIN_GAIN = 10;
 
 /** All this module may touch of the scene. */
-export type BoutRulesBout = Pick<BattleScene, 'floorProps' | 'hasRopes' | 'match' | 'outside' | 'players' | 'rivals' | 'splats'>;
+export type BoutRulesBout = Pick<
+  BattleScene,
+  'floorProps' | 'hasRopes' | 'match' | 'outside' | 'players' | 'rivals' | 'splats'
+>;
 
 /** Partners wait on the apron in ring matches. Cages, streets and the Gauntlet have everyone inside. */
 export function usesApron(bout: Pick<BoutRulesBout, 'match'>): boolean {
@@ -38,12 +41,7 @@ export function canGoOutside(bout: BoutRulesBout): boolean {
 }
 
 export function canFleeMatch(bout: BoutRulesBout): boolean {
-  if (
-    bout.match.isChampionship ||
-    bout.match.isDoubleCross ||
-    bout.match.isJailBreak ||
-    bout.match.isGauntlet
-  ) {
+  if (bout.match.isChampionship || bout.match.isDoubleCross || bout.match.isJailBreak || bout.match.isGauntlet) {
     return false;
   }
   return bout.match.id.startsWith('roving_') || Boolean(bout.match.areaMatchType);
@@ -78,7 +76,10 @@ export function restIsPointless(u: CombatUnit): string | null {
   return u.maxSta - u.sta < REST_MIN_GAIN ? 'You are not tired' : null;
 }
 
-export function getBestUnlockedTeamMoveForUnit(bout: BoutRulesBout, attacker: CombatUnit | null): BattleUISnapshot['unlockedTeamMove'] {
+export function getBestUnlockedTeamMoveForUnit(
+  bout: BoutRulesBout,
+  attacker: CombatUnit | null
+): BattleUISnapshot['unlockedTeamMove'] {
   if (!attacker || attacker.team !== 'player') return null;
   const alivePartners = bout.players.filter((p) => p.uid !== attacker.uid && !p.ko && !p.down && p.activeSlot >= 0);
   if (alivePartners.length === 0) return null;

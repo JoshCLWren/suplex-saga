@@ -26,22 +26,22 @@ const TAPS = 3;
 
 /** All this module may touch of the scene. */
 export type FinishBout = Pick<
-    BattleScene,
-    | 'cheatedInMatch'
-    | 'exchange'
-    | 'finishCall'
-    | 'nearFalls'
-    | 'pinSavedIds'
-    | 'totalOffensiveMoves'
-    | 'turnQueue'
-    | 'usedMoves'
-    | 'watching'
-  >
-  & BoutRulesBout
-  & EffectsBout
-  & FallsBout
-  & OverTheTopBout
-  & TimingBout;
+  BattleScene,
+  | 'cheatedInMatch'
+  | 'exchange'
+  | 'finishCall'
+  | 'nearFalls'
+  | 'pinSavedIds'
+  | 'totalOffensiveMoves'
+  | 'turnQueue'
+  | 'usedMoves'
+  | 'watching'
+> &
+  BoutRulesBout &
+  EffectsBout &
+  FallsBout &
+  OverTheTopBout &
+  TimingBout;
 
 export function checkBattleEnd(bout: FinishBout): boolean {
   if (bout.watching || bout.phase === 'victory' || bout.phase === 'defeat' || bout.phase === 'ending') return true;
@@ -107,14 +107,20 @@ export async function fightOnWithoutYou(bout: FinishBout): Promise<void> {
 export async function playFinish(bout: FinishBout, winner: Side): Promise<void> {
   const fall = bout.lastFall;
   const team = winner === 'player' ? bout.players : bout.rivals;
-  const hero = fall?.winner && fall.winner.team === winner && !fall.winner.ko ? fall.winner : team.find((u) => !u.ko && u.activeSlot >= 0);
+  const hero =
+    fall?.winner && fall.winner.team === winner && !fall.winner.ko
+      ? fall.winner
+      : team.find((u) => !u.ko && u.activeSlot >= 0);
   bout.emitSnapshot();
   if (fall?.kind === 'tap') {
     const x = bodyX(fall.loser);
     bout.stage.focus({ x, y: fall.loser.homeY - fall.loser.visibleHeight * 0.4, spread: fall.loser.visibleHeight });
     bout.stage.refereeShows(REF.WAVE);
     // the man on top has let go: he drops out of the hold, onto his face
-    fall.loser.sprite?.setAngle(0).setFrame(POSE.FLAT + 1).setPosition(x, fall.loser.homeY);
+    fall.loser.sprite
+      ?.setAngle(0)
+      .setFrame(POSE.FLAT + 1)
+      .setPosition(x, fall.loser.homeY);
     const tapper = fall.loser.sprite;
     for (let i = 0; i < TAPS; i++) {
       // hand up, on its way down, then flat on the mat: the noise comes with the slap
@@ -125,7 +131,13 @@ export async function playFinish(bout: FinishBout, winner: Side): Promise<void> 
       tapper?.setFrame(POSE.TAP + 2);
       sound.playSfx('sfx_hit', { volume: 0.9 });
       bout.cameras.main.shake(90, 0.006);
-      showFloatingText(bout, x + (i - 1) * fall.loser.visibleHeight * 0.3, fall.loser.homeY - fall.loser.visibleHeight * 0.45, 'TAP!', '#ffd447');
+      showFloatingText(
+        bout,
+        x + (i - 1) * fall.loser.visibleHeight * 0.3,
+        fall.loser.homeY - fall.loser.visibleHeight * 0.45,
+        'TAP!',
+        '#ffd447'
+      );
       if (tapper) spawnImpactBurst(bout, x + fall.loser.visibleHeight * 0.4, fall.loser.homeY - 6, 0xffffff, 6);
       await wait(bout, 130);
       tapper?.setFrame(POSE.TAP + 3);
@@ -174,7 +186,12 @@ export function stars(bout: FinishBout, winner: Side): number {
   const men = winner === 'player' ? bout.players : bout.rivals;
   return rateMatch({
     crowdHype: bout.crowdHype,
-    winnerHpRatio: men.reduce((n, m) => n + m.hp, 0) / Math.max(1, men.reduce((n, m) => n + m.maxHp, 0)),
+    winnerHpRatio:
+      men.reduce((n, m) => n + m.hp, 0) /
+      Math.max(
+        1,
+        men.reduce((n, m) => n + m.maxHp, 0)
+      ),
     exchanges: bout.exchange,
     differentMoves: bout.usedMoves.size,
     nearFalls: bout.nearFalls,
@@ -183,13 +200,20 @@ export function stars(bout: FinishBout, winner: Side): number {
 
 /** What the winner does to the man he beat, acted out before the results come up. */
 export async function playMoment(bout: FinishBout, kind: 'celebration' | 'humiliation'): Promise<void> {
-  const hero = bout.lastFall?.winner?.team === 'player' ? bout.lastFall.winner : bout.players.find((p) => !p.ko && !p.down);
+  const hero =
+    bout.lastFall?.winner?.team === 'player' ? bout.lastFall.winner : bout.players.find((p) => !p.ko && !p.down);
   const loser = bout.lastFall?.loser;
   if (!hero?.sprite) return;
   const h = hero.visibleHeight;
   if (kind === 'humiliation' && loser?.sprite && loser.team === 'rival') {
     const x = Phaser.Math.Clamp(bodyX(loser), bout.ringBox.left + h * 0.6, bout.ringBox.right - h * 0.6);
-    loser.sprite.setVisible(true).setAlpha(1).setAngle(0).setFrame(POSE.FLAT).setPosition(x, loser.homeY).setDepth(1200);
+    loser.sprite
+      .setVisible(true)
+      .setAlpha(1)
+      .setAngle(0)
+      .setFrame(POSE.FLAT)
+      .setPosition(x, loser.homeY)
+      .setDepth(1200);
     bout.stage.focus({ x, y: loser.homeY - h * 0.5, spread: h * 1.2 });
     hero.sprite.setDepth(1202);
     await walk(bout, hero, x - h * 0.3, loser.homeY + 2, 900);
@@ -218,7 +242,10 @@ export async function conclude(bout: FinishBout, winner: Side): Promise<void> {
     });
 
     const totalHpLeft = bout.players.reduce((s, p) => s + p.hp, 0);
-    const totalMaxHp = Math.max(1, bout.players.reduce((s, p) => s + p.maxHp, 0));
+    const totalMaxHp = Math.max(
+      1,
+      bout.players.reduce((s, p) => s + p.maxHp, 0)
+    );
     const participatedIds = bout.players
       .filter((p) => p.activeSlot >= 0 || p.hp < p.maxHp || p.sta < p.maxSta)
       .map((p) => p.templateId);
@@ -244,7 +271,14 @@ export async function conclude(bout: FinishBout, winner: Side): Promise<void> {
     if (bout.match.titleTier) {
       bout.players.forEach((p) => {
         const hasBelt = gameState.isWrestlerChampion(p.templateId);
-        ensureWrestlerTexture(bout.phaserScene, p.spriteKey, gameState.inStableGear(p.templateId, p.appearance), undefined, true, hasBelt);
+        ensureWrestlerTexture(
+          bout.phaserScene,
+          p.spriteKey,
+          gameState.inStableGear(p.templateId, p.appearance),
+          undefined,
+          true,
+          hasBelt
+        );
         p.sprite?.setTexture(p.spriteKey, p.stance === 'down' ? POSE.FLAT : POSE.TAUNT);
       });
     }
@@ -256,12 +290,12 @@ export async function conclude(bout: FinishBout, winner: Side): Promise<void> {
         ? 'BATTLE ROYAL WINNER!! LAST MAN STANDING!!'
         : `GAUNTLET WINNER!! ALL ${bout.rivals.length} RIVALS ELIMINATED!!`
       : byDisqualification
-      ? `YOU WIN BY DISQUALIFICATION!${bout.match.titleTier ? ' TITLES DO NOT CHANGE HANDS ON A DQ!' : ''}`
-      : byCountout && bout.match.titleTier
-      ? 'YOU WIN BY COUNT-OUT! THE CHAMPION KEEPS THE TITLE!'
-      : bout.match.titleTier
-      ? `NEW ${bout.match.titleTier.toUpperCase()} CHAMPIONS!! ${gameState.data.stableName} CLAIMS THE BELT!!`
-      : `VICTORY!! ${bout.match.name.toUpperCase()} WON!`;
+        ? `YOU WIN BY DISQUALIFICATION!${bout.match.titleTier ? ' TITLES DO NOT CHANGE HANDS ON A DQ!' : ''}`
+        : byCountout && bout.match.titleTier
+          ? 'YOU WIN BY COUNT-OUT! THE CHAMPION KEEPS THE TITLE!'
+          : bout.match.titleTier
+            ? `NEW ${bout.match.titleTier.toUpperCase()} CHAMPIONS!! ${gameState.data.stableName} CLAIMS THE BELT!!`
+            : `VICTORY!! ${bout.match.name.toUpperCase()} WON!`;
 
     bout.emitSnapshot({
       victory: true,
@@ -282,7 +316,10 @@ export async function conclude(bout: FinishBout, winner: Side): Promise<void> {
   {
     bout.phase = 'defeat';
     const caught = bout.wonByDisqualification;
-    const defeatStakes = gameState.applyMatchDefeat(bout.match, { byDisqualification: caught, byCountout: bout.wonByCountout });
+    const defeatStakes = gameState.applyMatchDefeat(bout.match, {
+      byDisqualification: caught,
+      byCountout: bout.wonByCountout,
+    });
     bout.logText = `DEFEATED! Lost $${defeatStakes.cashLost}${
       defeatStakes.departedWrestlerName ? ` & ${defeatStakes.departedWrestlerName} quit the stable!` : '!'
     }`;

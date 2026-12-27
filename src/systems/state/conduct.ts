@@ -3,9 +3,15 @@ import { adjustWrestlerMorality, getWrestlerMoralityProfile } from '../worldSimu
 import type { GameStateManager } from '../gameState';
 
 /** All this module may touch of the game state. */
-export type ConductState = Pick<GameStateManager, 'adjustMorality' | 'data' | 'ensureGoalOffer' | 'pushNews' | 'saveNow'>;
+export type ConductState = Pick<
+  GameStateManager,
+  'adjustMorality' | 'data' | 'ensureGoalOffer' | 'pushNews' | 'saveNow'
+>;
 
-export function getMoralityInfo(gs: ConductState, wrestlerId?: string): {
+export function getMoralityInfo(
+  gs: ConductState,
+  wrestlerId?: string
+): {
   value: number;
   face: number;
   heel: number;
@@ -16,12 +22,10 @@ export function getMoralityInfo(gs: ConductState, wrestlerId?: string): {
 } {
   const targetId = wrestlerId ?? gs.data.rosterIds[0];
   const w = gs.data.wrestlers[targetId];
-  const face = w ? w.faceMeter : gs.data.faceMeter ?? 0;
-  const heel = w ? w.heelMeter : gs.data.heelMeter ?? 0;
+  const face = w ? w.faceMeter : (gs.data.faceMeter ?? 0);
+  const heel = w ? w.heelMeter : (gs.data.heelMeter ?? 0);
   const net = face - heel;
-  const prof = w
-    ? getWrestlerMoralityProfile(w)
-    : { face, heel, label: 'NEUTRAL', color: '#cbd5e1' };
+  const prof = w ? getWrestlerMoralityProfile(w) : { face, heel, label: 'NEUTRAL', color: '#cbd5e1' };
 
   return {
     value: net,
@@ -55,7 +59,12 @@ export function adjustMorality(gs: ConductState, delta: number, reason?: string)
   return gs.data.morality;
 }
 
-export function adjustIndividualMorality(gs: ConductState, wrestlerId: string, faceDelta: number, heelDelta: number): void {
+export function adjustIndividualMorality(
+  gs: ConductState,
+  wrestlerId: string,
+  faceDelta: number,
+  heelDelta: number
+): void {
   adjustWrestlerMorality(gs.data, wrestlerId, faceDelta, heelDelta);
   void gs.saveNow();
 }
@@ -73,7 +82,9 @@ export function ensureGoalOffer(gs: ConductState, forceNew = false): import('../
   ];
   const pickReward = () => rewardPool[Math.floor(Math.random() * rewardPool.length)];
 
-  const goodPool: Array<Omit<import('../../types').DualGoalOption, 'id' | 'alignment' | 'progress' | 'rewardKind' | 'rewardLabel'>> = [
+  const goodPool: Array<
+    Omit<import('../../types').DualGoalOption, 'id' | 'alignment' | 'progress' | 'rewardKind' | 'rewardLabel'>
+  > = [
     {
       title: 'CLEAN VICTORY STREAK',
       description: 'Win 1 match cleanly without cheating.',
@@ -108,7 +119,9 @@ export function ensureGoalOffer(gs: ConductState, forceNew = false): import('../
     },
   ];
 
-  const badPool: Array<Omit<import('../../types').DualGoalOption, 'id' | 'alignment' | 'progress' | 'rewardKind' | 'rewardLabel'>> = [
+  const badPool: Array<
+    Omit<import('../../types').DualGoalOption, 'id' | 'alignment' | 'progress' | 'rewardKind' | 'rewardLabel'>
+  > = [
     {
       title: 'STREET SHAKEDOWN',
       description: 'KO someone in the overworld and ROB them afterward.',
@@ -181,7 +194,11 @@ export function chooseGoal(gs: ConductState, alignment: 'good' | 'bad'): void {
   void gs.saveNow();
 }
 
-export function recordGoalProgress(gs: ConductState, kind: import('../../types').DualGoalOption['kind'], amount = 1): string | null {
+export function recordGoalProgress(
+  gs: ConductState,
+  kind: import('../../types').DualGoalOption['kind'],
+  amount = 1
+): string | null {
   const offer = gs.data.activeGoalOffer;
   if (!offer || offer.completed) return null;
 

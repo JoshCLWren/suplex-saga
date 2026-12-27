@@ -14,7 +14,8 @@ import type { StrikesBout } from './strikes';
 /** All this module may touch of the scene. */
 export type TeamMovesBout = EffectsBout & StrikesBout;
 
-export function executeTandemAttack(bout: TeamMovesBout,
+export function executeTandemAttack(
+  bout: TeamMovesBout,
   attacker: CombatUnit,
   partner: CombatUnit,
   target: CombatUnit
@@ -26,10 +27,7 @@ export function executeTandemAttack(bout: TeamMovesBout,
   const dmg = softenHit(
     Math.max(
       20,
-      Math.round(
-        ((attacker.grapple + partner.strike * 0.72) * 1.38 - target.def * 0.35) *
-          (target.guarding ? 0.6 : 1)
-      )
+      Math.round(((attacker.grapple + partner.strike * 0.72) * 1.38 - target.def * 0.35) * (target.guarding ? 0.6 : 1))
     ),
     target.maxHp
   );
@@ -100,7 +98,8 @@ export function executeTandemAttack(bout: TeamMovesBout,
  * both the active attacker and the selected partner enter the attack, combine on the target,
  * and return cleanly to their home ring positions.
  */
-export function executeTeamMoveAnimation(bout: TeamMovesBout,
+export function executeTeamMoveAnimation(
+  bout: TeamMovesBout,
   attacker: CombatUnit,
   partner: CombatUnit,
   target: CombatUnit,
@@ -138,8 +137,7 @@ export function executeTeamMoveAnimation(bout: TeamMovesBout,
   const baseDepth = Math.max(atkSpr.depth, partSpr.depth, tgtSpr.depth) + 12;
   const partOrigX = partner.homeX;
   const partOrigY = partner.homeY;
-  const isAerialLaunch =
-    move.id.includes('launchpad') || move.id.includes('doomsday') || move.id.includes('spotlight');
+  const isAerialLaunch = move.id.includes('launchpad') || move.id.includes('doomsday') || move.id.includes('spotlight');
 
   atkSpr.setDepth(baseDepth + 4).setFrame(1);
   partSpr.setDepth(baseDepth + 2).setFrame(1);

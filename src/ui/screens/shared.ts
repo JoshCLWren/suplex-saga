@@ -1,6 +1,5 @@
 // Values more than one screen needs.
 
-
 export interface RhythmNote {
   id: number;
   lane: 0 | 1 | 2;

@@ -6,7 +6,15 @@ import { sound } from '../systems/audio';
 import { openCreateWrestler } from './createWrestler';
 import { gameState } from '../systems/gameState';
 import { HeavyBagGame } from './heavyBag';
-import type { InfightingEvent, MatchDef, OverworldPostFightData, RivalStable, RovingAltercation, WrestlerAppearance, WrestlerTemplate } from '../types';
+import type {
+  InfightingEvent,
+  MatchDef,
+  OverworldPostFightData,
+  RivalStable,
+  RovingAltercation,
+  WrestlerAppearance,
+  WrestlerTemplate,
+} from '../types';
 import { RhythmNote } from './screens/shared';
 import { renderOverworldHUD } from './screens/overworldHud';
 import { renderBattleUI } from './screens/battleHud';
@@ -230,9 +238,7 @@ export class UIManager {
       }
 
       if (this.battleSnap?.phase === 'player_menu') {
-        const btns = Array.from(
-          this.root.querySelectorAll<HTMLButtonElement>('.cmd-btn:not(:disabled)')
-        );
+        const btns = Array.from(this.root.querySelectorAll<HTMLButtonElement>('.cmd-btn:not(:disabled)'));
         if (btns.length === 0) return;
         let idx = btns.findIndex((b) => b.classList.contains('selected'));
         if (idx < 0) idx = 0;

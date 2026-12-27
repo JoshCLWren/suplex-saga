@@ -155,12 +155,20 @@ export function syncWeapons(dojo: MapWeaponsDojo): void {
   if (!dojo.player?.active) return;
   dojo.mapManager ??= new MapManager(dojo.phaserScene);
   // he does not follow a man into a cell
-  dojo.mapManager.update(dojo.player, gameState.data.inJail ? null : gameState.data.activeManagerId, dojo.game.loop.delta);
+  dojo.mapManager.update(
+    dojo.player,
+    gameState.data.inJail ? null : gameState.data.activeManagerId,
+    dojo.game.loop.delta
+  );
   if (dojo.playerAttackAnimTimer <= 0) dojo.playerSwing = null;
   else if (dojo.playerSwing) dojo.player.setFrame(swingFrame(dojo.playerAttackAnimTimer));
   dojo.playerWeapon ??= new MapWeapon(dojo.phaserScene);
   const lead = gameState.getLeadWrestler().id;
-  dojo.playerWeapon.update(dojo.player, buildOf(dojo, lead), dojo.playerSwing ?? gameState.getEquippedWeapon()?.def.name ?? null);
+  dojo.playerWeapon.update(
+    dojo.player,
+    buildOf(dojo, lead),
+    dojo.playerSwing ?? gameState.getEquippedWeapon()?.def.name ?? null
+  );
 
   for (const [r, held] of dojo.npcWeapons) {
     if (dojo.rovingWrestlers.includes(r)) continue;
