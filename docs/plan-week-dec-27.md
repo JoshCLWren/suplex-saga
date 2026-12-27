@@ -51,6 +51,10 @@ codex exec -m gpt-6.2-sol -c model_reasoning_effort=medium --sandbox workspace-w
 Grapples beyond the built three need Claude to say which family builder each belongs to (suplex, slam, or new:
 DDT/neckbreaker, powerbomb, spinebuster); that list is filed per family as the builders land.
 
+## Progress page
+
+When a move ships, add it to the owner's progress page (`tools/progress-page/README.md`).
+
 ## Guardrails for cheaper models
 
 - `tools/blender/check_move.sh` is the gate; a PR without `GATE PASS` in its body is not merged.
