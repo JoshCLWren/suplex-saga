@@ -6,12 +6,14 @@ by following the integrator steps below.
 
 ## Who does what (owner, December 27)
 
-| Who               | Does                                                                                                                                | Never                                      |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| **dot**           | builds: takes a lane issue, opens one pull request                                                                                  | reviews or merges                          |
-| **duet** (Sonnet) | reviews every pull request: reads the diff, runs the checks, comments `review: pass <sha>` and adds `reviewed`, or asks for changes | builds the pull request it reviews, merges |
-| **Codex / Astra** | move sheets, move reviews, paintings (`astra`, `lane:blender`)                                                                      | merges                                     |
-| **Claude Code**   | on demand: fixes what dot and duet get stuck on, takes `needs-claude`, then releases reviewed pull requests                         | is the only one that merges                |
+| Who                 | Does                                                                                                                               | Never                                |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| **dot** (Astra 6.2) | builds `lane:blender` and `astra` issues                                                                                           | reviews or merges                    |
+| **duet** (Sonnet)   | reviews every pull request it did not write; between reviews builds `lane:career`, `lane:quality`, `lane:match-craft`, `lane:city` | reviews its own pull request, merges |
+| **dot** reviewing   | reviews duet's pull requests (duet can't review its own)                                                                           | merges                               |
+| **Claude Code**     | on demand: fixes what dot and duet get stuck on, takes `needs-claude` and `needs-art`, then releases reviewed pull requests        | is the only one that merges          |
+
+Reviews come before building: duet checks `needs-review` first, every time it picks new work.
 
 ## Lanes
 
@@ -44,7 +46,12 @@ An agent takes only issues with its lane label, oldest first, and never one mark
 7. The pull request says what you checked, with the output of `pnpm check` (and `GATE PASS` for Blender moves). If a
    screen changed, attach pictures at 390x844 and 844x390, or write "not seen on screen".
 8. Men and women never fight; every wrestler is male.
-9. Out of issues in your lane: file `idea` issues and stop.
+9. **Small, separate files, so builders don't collide.** New behaviour goes in a new file with one job, called
+   from the big shared file in a line or two; never grow `gameState.ts`, `worldSimulation.ts`, `BattleScene.ts`,
+   `DojoScene.ts`, `UIManager.ts`, `MoveStage.ts` or `types.ts` with new logic. `pnpm check` fails on any source
+   file over 400 lines, and on any older big file (`scripts/file-size-baseline.json`) that grows. Splitting a big
+   file is its own pull request, never mixed with a feature, and only when no other open pull request touches it.
+10. Out of issues in your lane: file `idea` issues and stop.
 
 ## Review and merge (the integrator)
 

@@ -1,6 +1,6 @@
 {
   "name": "suplex-saga",
-  "version": "0.72.26",
+  "version": "0.72.27",
   "private": true,
   "license": "UNLICENSED",
   "description": "16-bit pro-wrestling JRPG built with Phaser",
@@ -18,7 +18,7 @@
     "editor:import": "node scripts/editor-import.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "pnpm run typecheck && pnpm run test"
+    "check": "pnpm run typecheck && node scripts/check-file-size.mjs && pnpm run test"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

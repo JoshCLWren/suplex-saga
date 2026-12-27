@@ -99,6 +99,8 @@ The page loads Phaser from a CDN, so running the game needs a network connection
 - Every merge to `main` bumps `version` in `package.json` and gets a matching tag: minor for anything a
   player would notice, patch for fixes and upkeep.
 - Every ask and loose end gets its own issue before you stop, not only chat or `HANDOFF.md`. Search first; #8 is the index.
+- Keep files small: new behaviour in a new file with one job. `pnpm check` fails on any `src/` file over 400 lines and on
+  older big files that grow (`scripts/file-size-baseline.json`).
 - The code uses semicolons, single quotes and 2-space indents. Do not reformat files you are not
   otherwise changing; it buries the real diff.
 
