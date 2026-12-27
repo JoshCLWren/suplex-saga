@@ -26,6 +26,7 @@ import { say, showFloatingText, spawnImpactBurst } from './effects';
 import { triggerCompetingStableAmbush } from './runIn';
 import { usesApron } from './boutRules';
 import { wait, walk } from './timing';
+import { AMBUSH_CHANCE, SECOND_WIND } from './tuning';
 import type { BoutRulesBout } from './boutRules';
 import type { CornerBout } from './corner';
 import type { EffectsBout } from './effects';
@@ -74,7 +75,7 @@ export function startTurns(bout: TurnsBout): void {
   }
 
   // Random competing stable ambush once both sides have had a go (much higher rate when Champion!)
-  const ambushChance = gameState.data.champion ? 0.62 : 0.28;
+  const ambushChance = gameState.data.champion ? AMBUSH_CHANCE.champion : AMBUSH_CHANCE.other;
   if (
     !bout.match.isGauntlet &&
     !bout.match.isDoubleCross &&
@@ -139,8 +140,8 @@ export function everyoneHasGone(bout: TurnsBout): void {
   // A spent man gets a second wind once everybody has had a go
   const secondWind: string[] = [];
   for (const u of [...bout.players, ...bout.rivals]) {
-    if (!u.ko && u.activeSlot >= 0 && u.sta <= 12) {
-      u.sta = Math.min(u.maxSta, u.sta + 26);
+    if (!u.ko && u.activeSlot >= 0 && u.sta <= SECOND_WIND.atOrUnder) {
+      u.sta = Math.min(u.maxSta, u.sta + SECOND_WIND.gain);
       setIdleExpression(u);
       secondWind.push(u.name);
     }

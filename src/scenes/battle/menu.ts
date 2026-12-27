@@ -18,6 +18,7 @@ import {
   CAGE,
   THROW_OUT_STAMINA,
   GET_IN_STAMINA,
+  HOT_MOVE_MOMENTUM,
 } from './tuning';
 import {
   canGoOutside,
@@ -118,7 +119,7 @@ function addAttacks(turn: Turn): void {
       m.name,
       price(m.rules.stamina, m.rules.momentum),
       whyNotMove(bout, u, target, m),
-      m.rules.momentum >= 25 ? 'hot' : 'plain'
+      m.rules.momentum >= HOT_MOVE_MOMENTUM ? 'hot' : 'plain'
     );
   }
   const team = getBestUnlockedTeamMoveForUnit(bout, u);

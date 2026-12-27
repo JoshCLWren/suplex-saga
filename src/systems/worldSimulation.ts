@@ -7,7 +7,6 @@ import {
 } from '../data/roster';
 import { getStyleEffectiveness } from '../data/styles';
 import type {
-  InjuryKind,
   JailSentenceState,
   MatchDef,
   OverworldRoomId,
@@ -18,6 +17,7 @@ import type {
   WrestlerState,
 } from '../types';
 import { awardChampionship, getWrestlerBelts, syncLegacyTitleFlags } from './championships';
+import { simulatedInjury } from './injuries';
 import {
   getOrCreateRelationship,
   getRelationshipReadonly,
@@ -31,7 +31,6 @@ import {
 
 const ROOMS: OverworldRoomId[] = ['dojo', 'arena', 'streets', 'grocery', 'bank', 'jail'];
 const STABLE_COLORS = ['#ff6b6b', '#ffa94d', '#69db7c', '#74c0fc', '#da77f2', '#ffd43b', '#38d9ff', '#ff8787'];
-const INJURIES: InjuryKind[] = ['sprained_wrist', 'tweaked_back', 'sore_shoulder', 'bruised_ribs'];
 
 export function xpForLevel(level: number): number {
   return 65 + (level - 1) * 55;
@@ -876,6 +875,7 @@ export function simulateRivalStableMatch(data: SaveData): {
     const w = data.wrestlers[wid];
     if (!w) continue;
     w.wins += 1;
+    w.injuries = [];
     w.popularity += 3;
     w.loyalty = Math.min(100, w.loyalty + 5);
     grantWrestlerXp(w, xpAward);
@@ -902,13 +902,7 @@ export function simulateRivalStableMatch(data: SaveData): {
     grantWrestlerXp(w, Math.round(xpAward * 0.45));
 
     // Real injury chance (higher in Hardcore matches)
-    if (Math.random() < (isHardcore ? 0.28 : 0.1)) {
-      const inj = INJURIES[Math.floor(Math.random() * INJURIES.length)];
-      if (!w.injuries.includes(inj)) {
-        w.injuries.push(inj);
-        injuredWrestlerId = lid;
-      }
-    }
+    if (simulatedInjury(w, isHardcore ? 0.28 : 0.1)) injuredWrestlerId = lid;
   }
 
   // Cross-team rivalry development

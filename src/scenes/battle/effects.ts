@@ -6,6 +6,7 @@ import { POSE } from '../../systems/paperDoll';
 import { gameState } from '../../systems/gameState';
 import type { CombatUnit } from './types';
 import { wait } from './timing';
+import { SPOOKY_TALK_CHANCE } from './tuning';
 import type { TimingBout } from './timing';
 import type { BattleScene } from '../BattleScene';
 
@@ -149,7 +150,7 @@ export function haunt(bout: EffectsBout, u: CombatUnit, x: number, y: number): v
     ease: 'Quad.easeOut',
     onComplete: () => skull.destroy(),
   });
-  if (Math.random() < 0.35) void say(bout, u, banter('spooky'), 1300);
+  if (Math.random() < SPOOKY_TALK_CHANCE) void say(bout, u, banter('spooky'), 1300);
 }
 
 export function mist(bout: EffectsBout, now: number): void {
