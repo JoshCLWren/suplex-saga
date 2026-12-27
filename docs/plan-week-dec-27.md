@@ -14,7 +14,7 @@ So most work moves to Codex; Claude does only what is hard. Decisions are in `do
 Start a Codex worker on one issue:
 
 ```sh
-codex exec -m gpt-6.2-sol -c model_reasoning_effort=medium --sandbox workspace-write -C <repo> \
+codex exec -m gpt-6.2-sol -c model_reasoning_effort=medium --sandbox workspace-write -C <worktree> --add-dir <repo>/.git \
   "Read AGENTS.md and docs/agents/build-a-move.md, then do issue #<n> (gh issue view <n>). Stop and comment on the issue if it needs shared code."
 ```
 
@@ -24,6 +24,9 @@ codex exec -m gpt-6.2-sol -c model_reasoning_effort=medium --sandbox workspace-w
 `image_generation`) repaints each key pose in the game's 2D style; the game plays the painted poses the way it plays
 `ddt_spike` (`src/data/moves/painted.ts`), with positions, timing and neck points taken from the 3D scene. Proof:
 one body-slam carry frame painted well on the first try. Nothing in the game turns 3D.
+
+Painting a key pose: `tools/agents/paint_pose.sh <pose3d.png> <out.png> [previous_painted.png]` (style reference
+`tools/agents/paint_style.png`).
 
 ## Order
 
