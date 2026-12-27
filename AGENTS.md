@@ -84,8 +84,8 @@ How the parts fit together and where new behaviour goes: `docs/ARCHITECTURE.md`.
   keep it as Pillowfort shipped it.
 - Keep imports as `phaser` and `@pillowfort/web-kit/*`; the build resolves those names.
 - The `phaser` version in `package.json` must match the CDN version in `index.html`.
-- Saves live under `suplex_saga_save_v2`. When `SaveData` changes, default the new field in
-  `gameState.hydrate()` so old saves still load.
+- Saves live under `suplex_saga_save_v2`. **Never write code to repair, migrate or keep old saves working** (owner,
+  December 27). A new `SaveData` field only needs a default for a new game.
 - Match builders return `null` when a booking is impossible, with the reason in
   `gameState.lastBookingError`. Handle `null`; never substitute a jailed or duplicate wrestler.
 - The battle command panel keeps one fixed height per screen size, because the ring art is fitted above

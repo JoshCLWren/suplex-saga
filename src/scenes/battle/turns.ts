@@ -8,6 +8,7 @@ import {
   type Side,
   TURNS_BEFORE_TAG,
 } from '../../systems/matchRules';
+import { fallCostsTurn } from '../../systems/knockOff';
 import { escapeFromTopChance, recoverChance, TURN_BREATHER } from '../../systems/moveRules';
 import { banter } from '../../data/banter';
 import { sound } from '../../systems/audio';
@@ -312,6 +313,7 @@ export function changeMen(bout: TurnsBout, entering?: CombatUnit): boolean {
 
 /** A man who is down or turned around may lose his turn. He never loses two in a row to the same fall. */
 export function pullsHimselfTogether(bout: TurnsBout, u: CombatUnit): boolean {
+  const fell = fallCostsTurn(u);
   if (u.down) {
     if (u.downChances < DOWN_CHANCES) {
       bout.logText = `${u.name} is still down!`;
@@ -325,9 +327,11 @@ export function pullsHimselfTogether(bout: TurnsBout, u: CombatUnit): boolean {
   if (u.stance !== 'down' && u.stance !== 'back') return true;
   // Somebody is up top over him: he sometimes moves in time, more often the fresher he is
   const beingAimedAt = u.stance === 'down' && foesOf(bout, u).some((f) => f.stance === 'top');
-  const stays = beingAimedAt
-    ? Math.random() >= escapeFromTopChance(conditionOf(u))
-    : u.stunned < 1 && Math.random() >= recoverChance(conditionOf(u));
+  const stays =
+    fell ||
+    (beingAimedAt
+      ? Math.random() >= escapeFromTopChance(conditionOf(u))
+      : u.stunned < 1 && Math.random() >= recoverChance(conditionOf(u)));
   if (stays) {
     u.stunned += 1;
     bout.logText = u.stance === 'down' ? `${u.name} can't get up yet!` : `${u.name} is dazed and facing the wrong way!`;

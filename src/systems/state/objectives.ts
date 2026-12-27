@@ -1,0 +1,48 @@
+// What to aim for next, and the score so far.
+import { WRESTLER_TEMPLATES } from '../../data/roster';
+import type { TitleTier } from '../../types';
+import type { ResultsState } from './results';
+
+export function getNextObjectiveText(gs: ResultsState): string {
+  if (gs.data.inJail) {
+    return 'Pay bail or start a riot to get out';
+  }
+  if (gs.data.jailedRosterIds.length > 0) {
+    const locked = gs.data.jailedRosterIds;
+    const first = WRESTLER_TEMPLATES[locked[0]]?.name ?? 'Stablemate';
+    return `Get ${locked.length > 1 ? `${locked.length} stablemates` : first} out of JAIL`;
+  }
+  // Highlight urgent Revenge Pacts first so the player never forgets!
+  for (let i = 1; i < gs.data.rosterIds.length; i++) {
+    const w = gs.data.wrestlers[gs.data.rosterIds[i]];
+    if (w?.revengePact) {
+      return `Beat ${w.revengePact.targetStableName} (${w.revengePact.matchesLeft} matches left)`;
+    }
+  }
+  if (gs.data.battleRoyalAvailable) {
+    return '20-Man Gauntlet is open at the ring!';
+  }
+  const heldCount = (['singles', 'tag', 'trios'] as TitleTier[]).filter((t) => gs.data.titles[t]).length;
+  if (heldCount === 3) {
+    return 'Defend your three belts';
+  }
+  const nextShot = (['singles', 'tag', 'trios'] as TitleTier[]).find((t) => gs.data.titleShots[t]);
+  if (nextShot) {
+    return `${nextShot.toUpperCase()} title shot ready: tap MATCHES`;
+  }
+  if (gs.data.rosterIds.length < 2) {
+    return 'Walk up to a wrestler, talk, recruit him';
+  }
+  return 'Win matches to earn a title shot';
+}
+
+export function getScore(gs: ResultsState): number {
+  const belts = (['singles', 'tag', 'trios'] as TitleTier[]).filter((t) => gs.data.titles[t]).length;
+  return (
+    gs.data.wins * 500 +
+    gs.data.trainingCount * 50 +
+    gs.data.popularity * 15 +
+    gs.data.rosterIds.length * 250 +
+    belts * 1500
+  );
+}
