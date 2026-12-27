@@ -18,8 +18,10 @@ vi.mock('../src/systems/hospital', () => ({ inHospital: () => false }));
 vi.mock('../src/systems/worldSimulation', () => ({
   pickCompetingAmbushCandidate: () => ({ stableId: 's', stableName: 'S', wrestlerId: 'w' }),
 }));
-const found = vi.hoisted(() => ({ list: [] as unknown[] }));
-vi.mock('../src/systems/friendlyRunIn', () => ({ friends: () => found.list }));
+const found = vi.hoisted(() => ({ list: [] as unknown[], opponents: undefined as unknown }));
+vi.mock('../src/systems/friendlyRunIn', () => ({
+  friends: (...args: unknown[]) => ((found.opponents = args[3]), found.list),
+}));
 
 import { runInNow } from '../src/scenes/battle/runInRoll';
 
@@ -60,5 +62,20 @@ describe('who runs in (#173)', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.99);
     expect(runInNow(fight() as never)).toBe(false);
     expect(calls).toEqual([]);
+  });
+
+  it('looks for bad blood only with men he can reach', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    const man = (templateId: string, over: object = {}) => ({
+      templateId,
+      ko: false,
+      down: false,
+      onApron: false,
+      activeSlot: 0,
+      ...over,
+    });
+    const rivals = [man('up'), man('down', { down: true }), man('apron', { onApron: true }), man('out', { ko: true })];
+    runInNow({ ...fight(), rivals } as never);
+    expect(found.opponents).toEqual(['up']);
   });
 });

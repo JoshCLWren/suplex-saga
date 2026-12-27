@@ -10,6 +10,7 @@ import { recordOverworldAssist } from '../../systems/relationships';
 import type { WrestlerTemplate } from '../../types';
 import type { CombatUnit } from './types';
 import { addCrowdHype } from './falls';
+import { canBeHit } from './standing';
 import { applyUnitFacing, setIdleExpression } from './posing';
 import { flashDamage, say, showFloatingText, spawnImpactBurst } from './effects';
 import { tween, wait, walk } from './timing';
@@ -58,10 +59,11 @@ export interface Told {
 /** A man on your side lays out one of theirs, and thinks better of you for it. False when there is nobody to hit. */
 export function triggerFriendlyRunIn(bout: RunInBout, friend: Friend): boolean {
   const tpl = WRESTLER_TEMPLATES[friend.wrestlerId];
-  const standing = bout.rivals.filter((r) => !r.ko && !r.down && r.activeSlot >= 0 && !r.onApron);
-  // the man he has it in for, if that man is on his feet
-  const victim =
-    standing.find((r) => r.templateId === friend.against) ?? standing[Math.floor(Math.random() * standing.length)];
+  const standing = bout.rivals.filter(canBeHit);
+  // a man with bad blood goes for that man or nobody; one courting you takes anyone
+  const victim = friend.against
+    ? standing.find((r) => r.templateId === friend.against)
+    : standing[Math.floor(Math.random() * standing.length)];
   if (!victim || !tpl) return false;
 
   bout.phase = 'animating';
@@ -72,11 +74,10 @@ export function triggerFriendlyRunIn(bout: RunInBout, friend: Friend): boolean {
   const captain = gameState.data.rosterIds[0];
   if (captain) recordOverworldAssist(gameState.data, friend.wrestlerId, captain, 'Ran in to help in a match');
   bout.emitSnapshot();
-  const against = friend.against === victim.templateId;
   void runIn(
     bout,
     {
-      words: against ? `${victim.name}! I owe you one!` : `${friend.stableName} could use a man like you!`,
+      words: friend.against ? `${victim.name}! I owe you one!` : `${friend.stableName} could use a man like you!`,
       log: `${tpl.name} blindsides ${victim.name}! ${friend.stableName} is on your side tonight.`,
     },
     tpl,

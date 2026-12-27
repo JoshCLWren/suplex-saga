@@ -5,6 +5,7 @@ import { gameState } from '../../systems/gameState';
 import { inHospital } from '../../systems/hospital';
 import { pickCompetingAmbushCandidate } from '../../systems/worldSimulation';
 import { addCrowdHype } from './falls';
+import { canBeHit } from './standing';
 import { triggerCompetingStableAmbush, triggerFriendlyRunIn, type RunInBout } from './runIn';
 import { AMBUSH_CHANCE, AMBUSH_FROM_EXCHANGE, FRIEND_CHANCE, HYPE } from './tuning';
 import type { BattleScene } from '../BattleScene';
@@ -29,7 +30,7 @@ export function runInNow(bout: RunInRollBout): boolean {
   if (Math.random() < ambushChance) return ambush(bout, inMatch, isAway);
 
   const { data } = gameState;
-  const standing = bout.rivals.filter((u) => !u.ko && u.activeSlot >= 0).map((u) => u.templateId);
+  const standing = bout.rivals.filter(canBeHit).map((u) => u.templateId);
   const found = friends(data, data.rivalStables, bout.match.rivalStableId, standing, inMatch, isAway);
   if (!found.length || Math.random() >= FRIEND_CHANCE) return false;
   if (!triggerFriendlyRunIn(bout, found[Math.floor(Math.random() * found.length)])) return false;
