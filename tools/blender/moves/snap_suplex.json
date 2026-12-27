@@ -1,5 +1,6 @@
 {
  "move": "snap_suplex",
+ "family": "suplex",
  "sheet": "docs/moves/snap_suplex.md",
  "rules": "moves/snap_suplex.rules.json",
  "actions": {

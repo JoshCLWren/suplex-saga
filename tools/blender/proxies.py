@@ -8,10 +8,15 @@ import numpy as np
 from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
-# proxy name -> (start bone head, end bone head or 'tail:<bone>', vertex groups that give its radius)
+# proxy name -> (start point, end point, vertex groups that give its radius). A point is a bone's head, 'tail:<bone>',
+# 'mix:<bone>:<bone>:<t>' (between two bones' heads), or 'side:<bone>:<l|r>:<t>' (level with the bone's head, `t` of
+# the way out towards that shoulder). The chest is wide but shallow, so the upper body is two
+# sideways tubes sized by its depth: torso_upper runs shoulder to shoulder (upper back, shoulder blades), chest runs
+# across the middle of the ribs. A round tube round the spine stuck out 8 cm past the skin front and back.
 PROXIES = {
-    'head': ('neck_01', 'tail:Head', ('Head',)),
-    'torso_upper': ('spine_03', 'neck_01', ('spine_03', 'spine_02', 'clavicle_l', 'clavicle_r')),
+    'head': ('Head', 'tail:Head', ('Head',)),  # the skull: tucking the chin lifts it off the mat
+    'torso_upper': ('upperarm_l', 'upperarm_r', ('spine_03', 'clavicle_l', 'clavicle_r')),
+    'chest': ('side:spine_02:l:0.6', 'side:spine_02:r:0.6', ('spine_02',)),
     'torso_lower': ('pelvis', 'spine_02', ('pelvis', 'spine_01')),
 }
 for s in ('l', 'r'):
@@ -29,6 +34,15 @@ ACTORS = {'A': ('Wrestler_A', 'Body_A'), 'B': ('Wrestler_B', 'Body_B')}
 def _point(arm, spec):
     if spec.startswith('tail:'):
         return arm.matrix_world @ arm.pose.bones[spec[5:]].tail
+    if spec.startswith('mix:'):
+        _, a, b, t = spec.split(':')
+        pa, pb = arm.pose.bones[a].head, arm.pose.bones[b].head
+        return arm.matrix_world @ pa.lerp(pb, float(t))
+    if spec.startswith('side:'):
+        _, c, side, t = spec.split(':')
+        pb = arm.pose.bones
+        mid = (pb['upperarm_l'].head + pb['upperarm_r'].head) / 2
+        return arm.matrix_world @ (pb[c].head + (pb['upperarm_' + side].head - mid) * float(t))
     return arm.matrix_world @ arm.pose.bones[spec].head
 
 

@@ -1,42 +1,38 @@
-"""Snap suplex, from Astra's move sheet (docs/moves/snap_suplex.md): master keyframe table + grip schedule.
+"""The suplex family: turns a suplex sheet (moves/<move>.sheet.json: Astra's keyframe table, grip schedule,
+timing and five phase moments) into a move spec of pose steps (moves/<move>.json).
 
-blender -b tools/blender/wrestlers.blend -P tools/blender/moves/snap_suplex.py   (saves the .blend)
+blender -b tools/blender/wrestlers.blend -P tools/blender/families/suplex.py -- moves/snap_suplex.sheet.json
 
-The sheet is at 60 fps; we key at 30, so sheet frame f lands on f // 2.
 Torso angle = pelvis-to-shoulder tilt from upright. A: + bends forward, - falls back. B: 0..270 turns over.
-B's head rides a contact point under A's left armpit until the grips let go, so both men turn
-around the moving contact near their shoulders, not around a fixed point.
+B's head rides a contact point under A's left armpit until the grips let go, so both men turn around the moving
+contact near their shoulders. Phases (sheet frames): b_air, B leaves the mat; a_falls, A starts falling back;
+release, the grips let go and B's head flies past A's to the landing; touchdown; impact. Everything else is timed
+from these (the selling after impact, the chin tuck before release).
 """
 
+import json
 import os
 import sys
 
 import bpy
 from mathutils import Vector
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, HERE)
 import posing  # noqa: E402
-from posing import (aim, axis, grip_point, plant, relax_arms, rest_on_mat, surface_target, bend, bone_world, clear_constraints, grip, key, new_action, place,  # noqa: E402
-                    place_by_bone, reset, wrestler)
+from posing import (aim, axis, bend, bone_world, clear_constraints, grip_point, key, new_action, place,  # noqa: E402
+                    place_by_bone, plant, relax_arms, reset, rest_on_mat, surface_target, wrestler)
 
-# sheet frame, A torso, B torso, A knees, B knees
-TABLE = [
-    (1, 10, 45, 15, 25), (8, 15, 65, 18, 25), (16, 20, 80, 20, 28), (22, 25, 85, 45, 32),
-    (26, 30, 90, 58, 35), (28, 30, 90, 62, 35), (31, 18, 95, 40, 30), (34, 5, 110, 15, 22),
-    (36, -8, 125, 8, 18), (39, -20, 145, 22, 15), (42, -34, 165, 32, 15), (44, -44, 180, 38, 15),
-    (46, -53, 198, 38, 18), (49, -66, 222, 34, 20), (52, -78, 246, 26, 22), (54, -85, 258, 18, 24),
-    (56, -89, 267, 10, 26), (59, -90, 270, 8, 30), (63, -86, 266, 14, 38), (68, -89, 269, 10, 30),
-    (76, -80, 262, 12, 34), (96, -60, 265, 18, 40),
-]
-# sheet frame -> (facelock, waist grip, draped arm) influence
-GRIPS = [(1, 1, 0, 1), (8, 1, 0, 1), (16, 1, 1, 1), (44, 1, 1, 1), (46, 1, 1, .8), (49, .7, .6, .5), (53, .3, .2, 0),
-         (56, 0, 0, 0), (96, 0, 0, 0)]
-SWEEP = {26: 25, 28: 28, 31: 10}  # A's rear (right) leg swings back before the launch
+SHEET = json.load(open(os.path.join(HERE, sys.argv[sys.argv.index('--') + 1])))
+TABLE = [tuple(r) for r in SHEET['table']]
+GRIPS = [tuple(g) for g in SHEET['grips']]
+TIME = [tuple(t) for t in SHEET['timing']]
+SWEEP = {int(k): v for k, v in SHEET.get('sweep', {}).items()}
+P = SHEET['phases']
+B_AIR, A_FALLS, RELEASE, TOUCH, IMPACT = P['b_air'], P['a_falls'], P['release'], P['touchdown'], P['impact']
 AX = 0.0
-RELEASE = 49  # B's head leaves the facelock anchor here and flies past A's head to the landing spot
-# Astra's V4 timing (1.5 s): sheet frame -> output frame at 30 fps
-TIME = [(1, 0), (16, 7.5), (28, 13.5), (36, 18), (44, 21), (54, 25.5), (56, 27), (63, 33), (96, 45)]
-REACT = [57, 58, 60, 61, 66, 70, 86]  # extra keys for the impact and selling
+FLIGHT_FOLD = SHEET.get('flight_fold', 15.0)  # least hip fold while B is in the air
+REACT = [IMPACT + d for d in (-2, -1, 1, 2, 7, 11, 27)]  # extra keys for the impact and selling
 
 
 def out_frame(f):
@@ -61,8 +57,8 @@ def lerp_table(rows, f):
 A, B = wrestler('A'), wrestler('B')
 for ob in (A, B):
     clear_constraints(ob)
-new_action(A, 'SnapSuplex_A')
-new_action(B, 'SnapSuplex_B')
+new_action(A, SHEET['actions']['A'])
+new_action(B, SHEET['actions']['B'])
 # Grip targets sit on the skin, measured in a neutral standing pose: under B's upper chest (his chest faces the
 # mat while he is folded, so "front" is his fwd), B's left hip, and A's upper back behind his right shoulder.
 for ob, x in ((A, -0.3), (B, 0.3)):
@@ -79,7 +75,7 @@ drape = grip_point(B, 'lowerarm_l', back, name='drape')
 def pose_A(f, torso, knees):
     reset(A)
     curl = 0.0
-    if f >= 59:  # landed: stay flat on the mat and sit up by bending at the waist, not by tilting
+    if f >= IMPACT:  # landed: stay flat on the mat and sit up by bending at the waist, not by tilting
         curl, torso = max(0.0, 90 + torso), -90.0
     fall = min(0.0, torso)
     lie = -fall / 90.0
@@ -101,7 +97,7 @@ def pose_A(f, torso, knees):
     if sweep:
         bend(A, 'thigh_r', sweep)
         bend(A, 'calf_r', sweep * 1.5)
-    kick = 32 * pulse(f, 58, 3)  # legs kick up from the landing
+    kick = 32 * pulse(f, IMPACT - 1, 3)  # legs kick up from the landing
     if kick:
         for s in ('l', 'r'):
             bend(A, 'thigh_' + s, -kick)
@@ -109,11 +105,11 @@ def pose_A(f, torso, knees):
         for bone, share in (('spine_01', .5), ('spine_02', .3), ('spine_03', .2)):
             bend(A, bone, curl * share)
         bend(A, 'neck_01', curl * 0.4)  # head lifts as he curls up
-    if f < 36:
+    if f < A_FALLS:
         plant(A, ('ball_l',) if sweep else ('ball_l', 'ball_r'))
-    elif f >= 56:
+    elif f >= TOUCH:
         rest_on_mat(A, 'Body_A')
-    elif f >= 46:
+    elif f >= RELEASE - 3:
         rest_on_mat(A, 'Body_A', only_if_below=True)
 
 
@@ -123,8 +119,8 @@ def anchor(f=0):
     From the vertical on, it slides up past A's head and back in depth, so B's shoulders clear A's
     face on the way down (Astra V4: "get Blue's shoulders completely past Red's head").
     """
-    past = min(1.0, max(0.0, (f - 40) / 9))
-    depth = min(1.0, max(0.0, (f - 36) / 13))
+    past = min(1.0, max(0.0, (f - (RELEASE - 9)) / 9))
+    depth = min(1.0, max(0.0, (f - B_AIR) / (RELEASE - B_AIR)))  # B moves out beside A's head as he goes up
     return (bone_world(A, 'spine_03') + axis(A, 'fwd') * 0.26 * (1 - past) + axis(A, 'left') * 0.16
             + axis(A, 'up') * (-0.06 + 0.55 * past) + Vector((0, 0.22 * depth, 0)))
 
@@ -132,28 +128,28 @@ def anchor(f=0):
 def pose_B(f, torso, knees, landing):
     reset(B)
     on_mat = torso <= 100
-    fold = torso if on_mat else max(15.0 if torso < 250 else 0.0, 90 - (torso - 100) * 1.1)
-    fold += 16 * pulse(f, 61, 5) + (14 if f >= 70 else 0)  # abdomen crunches after the bump
+    fold = torso if on_mat else max(FLIGHT_FOLD if torso < 250 else 0.0, 90 - (torso - 100) * 1.1)
+    fold += 16 * pulse(f, IMPACT + 2, 5) + (14 if f >= IMPACT + 11 else 0)  # abdomen crunches after the bump
     flip = 0.0 if on_mat else -(torso - fold)
     place(B, 0.0, 0.0, 0.0)
     relax_arms(B)
     for bone, share in (('spine_01', .55), ('spine_02', .25), ('spine_03', .2)):
         bend(B, bone, fold * share)
-    bend(B, 'neck_01', 12 + 30 * min(1.0, max(0.0, (f - 46) / 6)))  # chin tucks before the bump
-    flying = 36 <= f < 56
-    for s, extra, peak in (('l', 0, 59), ('r', 9, 60)):  # asymmetry so the legs have weight
+    bend(B, 'neck_01', 12 + 30 * min(1.0, max(0.0, (f - (RELEASE - 3)) / 6)))  # chin tucks before the bump
+    flying = B_AIR <= f < TOUCH
+    for s, extra, peak in (('l', 0, IMPACT), ('r', 9, IMPACT + 1)):  # asymmetry so the legs have weight
         trail = (10 + extra * 1.5) if flying else 0  # boots trail the hips through the turn
         kick = 38 * pulse(f, peak, 3)  # knees buckle up off the mat on impact
-        sell = 45 if (s == 'r' and f >= 76) else 0  # draws one knee toward his chest
+        sell = 45 if (s == 'r' and f >= IMPACT + 17) else 0  # draws one knee toward his chest
         bend(B, 'thigh_' + s, -(knees * 0.5 + extra) + trail - kick - sell)
         bend(B, 'calf_' + s, knees + extra + kick * 0.8 + sell)
-    if f >= 56:  # arms slap the mat, flung out past his head
-        out = min(1.0, (f - 55) / 2)
+    if f >= TOUCH:  # arms slap the mat, flung out past his head
+        out = min(1.0, (f - (TOUCH - 1)) / 2)
         for s, side in (('l', 1), ('r', -1)):
             aim(B, 'upperarm_' + s, fwd=0.1, up=0.5 * out - 1 * (1 - out), left=0.9 * side)
     head = anchor(f)
     if f >= RELEASE:
-        t = min(1.0, (f - RELEASE) / (56 - RELEASE))
+        t = min(1.0, (f - RELEASE) / (TOUCH - RELEASE))
         head = head.lerp(landing, t)
     if on_mat:
         posing.slide_bone_x_to(B, 'Head', head)
@@ -162,21 +158,21 @@ def pose_B(f, torso, knees, landing):
         for bone, share in (('spine_01', .55), ('spine_02', .25), ('spine_03', .2)):
             bend(B, bone, fold * share)
         posing.move_bone_to(B, 'Head', head)
-    if f >= 56:
-        rest_on_mat(B, 'Body_B', 0.05 * pulse(f, 59, 3) + 0.02 * pulse(f, 66, 3))
+    if f >= TOUCH:
+        rest_on_mat(B, 'Body_B', 0.05 * pulse(f, IMPACT, 3) + 0.02 * pulse(f, IMPACT + 7, 3))
     elif on_mat:
         plant(B)
 
 
 # Where B's head ends up: just past A's head, at the mat.
-pose_A(59, -90, 8)
+pose_A(IMPACT, -90, 8)
 landing = bone_world(A, 'Head') + Vector((-0.45, 0.22, 0))  # past his head, offset in depth
 landing.z = 0.24
 
 posing.measure_rest(A)
 frames = sorted({r[0] for r in TABLE} | {g[0] for g in GRIPS} | set(SWEEP) | set(REACT))
 done = set()
-recording = os.environ.get('SUPLEX_RECORD')
+recording = os.path.join(HERE, 'moves', SHEET['move'] + '.json')
 spec_keys = []
 for f in frames:
     if out_frame(f) in done:
@@ -200,14 +196,15 @@ for f in frames:
                           'A': [op for _, op in ops_a], 'B': [op for _, op in ops_b]})
 posing.RECORD = None
 
-print('MOVE SnapSuplex', len(done), 'keys over', out_frame(96), 'frames at 30fps')
+print('MOVE', SHEET['move'], len(done), 'keys over', out_frame(TABLE[-1][0]), 'frames at 30fps')
 if recording:
     import json
     spec = {
-        'move': 'snap_suplex',
-        'sheet': 'docs/moves/snap_suplex.md',
-        'rules': 'moves/snap_suplex.rules.json',
-        'actions': {'A': 'SnapSuplex_A', 'B': 'SnapSuplex_B'},
+        'move': SHEET['move'],
+        'family': 'suplex',
+        'sheet': SHEET['sheet'],
+        'rules': SHEET.get('rules'),
+        'actions': SHEET['actions'],
         'setup': {
             'stance': {'A': -0.3, 'B': 0.3},
             'targets': [
