@@ -1,0 +1,124 @@
+// What a bout is made of, shared by the scene, its modules and the overlay.
+import Phaser from 'phaser';
+import type { Stance } from '../../data/moves';
+import type { DefeatStakesSummary, MatchPopularitySummary } from '../../systems/gameState';
+import type { InjuryKind, MatchDef, MoveDef, TeamMoveDef, WrestlerAppearance, WrestlingStyle } from '../../types';
+
+/** One line of the match menu. Everything a man knows is listed; what he cannot do says why. */
+export interface MenuEntry {
+  key: string;
+  label: string;
+  sub: string;
+  /** Why it cannot be done now. */
+  locked?: string;
+  tone?: 'hot' | 'team' | 'dirty' | 'plain';
+}
+
+export interface CombatUnit {
+  uid: string;
+  team: 'player' | 'rival';
+  templateId: string;
+  name: string;
+  styles: WrestlingStyle[];
+  spriteKey: string;
+  nativeFacing: 'right' | 'left';
+  heightScale: number;
+  unitScale: number;
+  visibleHeight: number;
+  tint?: number;
+  appearance: WrestlerAppearance;
+  hp: number;
+  maxHp: number;
+  sta: number;
+  maxSta: number;
+  strike: number;
+  grapple: number;
+  def: number;
+  spd: number;
+  guarding: boolean;
+  tauntBuff: boolean;
+  ko: boolean; // out of the match: pinned, tapped out, thrown out or disqualified
+  down: boolean; // out of health and flat on the mat, but still in the match
+  downChances: number; // turns the other side has had to finish him while he is down
+  stance: Stance; // standing, turned around, down, or up on the top rope
+  stunned: number; // turns lost since he was put down or turned around
+  momentum: number; // 0..100, earned by landing moves and spent on the big ones
+  lieX: number;
+  lieFace: 'up' | 'down';
+  holding?: string; // weapon still in his hands
+  climbing: boolean; // halfway up the steel cage
+  held?: boolean; // caught in a locked submission
+  signatureIsHold?: boolean;
+  neckInjury: boolean;
+  loyalty: number;
+  injury: InjuryKind | null; // Random mid-match injury locking a move
+  activeSlot: number; // 0..activeSlots-1 if in-ring, -1 if KO'd or waiting Gauntlet entrant
+  turnsIn: number; // turns wrestled since he was tagged in
+  onApron: boolean; // waiting outside the ropes: he cannot be hit until he steps in
+  moves: MoveDef[];
+  signatureName?: string;
+  sprite?: Phaser.GameObjects.Sprite;
+  shadow?: Phaser.GameObjects.Image;
+  /** Mat line the wrestler is over while he is out of his own spot. */
+  groundY?: number;
+  homeX: number;
+  homeY: number;
+}
+
+export interface BattleUISnapshot {
+  match: MatchDef;
+  phase: 'intro' | 'player_menu' | 'animating' | 'ending' | 'victory' | 'defeat';
+  exchange: number;
+  activeUnitUid: string | null;
+  players: CombatUnit[];
+  rivals: CombatUnit[];
+  crowdHype: number;
+  logText: string;
+  gauntletEliminations: number;
+  gauntletTotal: number;
+  areaMechanicStatus?: string;
+  bankTurnsLeft?: number;
+  unlockedTeamMove?: {
+    partnerUid: string;
+    partnerName: string;
+    chemistry: number;
+    tier: number;
+    tierLabel: string;
+    move: TeamMoveDef;
+  } | null;
+  /** Up while a match with no referee is being called. */
+  finishCall?: { title: string; why: string };
+  result?: {
+    victory: boolean;
+    isDQ?: boolean;
+    finishText?: string;
+    cashEarned: number;
+    xpEarned: number;
+    levelUps: string[];
+    isChampionship: boolean;
+    isGauntlet: boolean;
+    eliminations?: number;
+    popSummary?: MatchPopularitySummary;
+    defeatStakes?: DefeatStakesSummary;
+    postMatchMoment?: {
+      kind: 'celebration' | 'humiliation';
+      title: string;
+      description: string;
+      moralityDelta: number;
+      popDelta: number;
+    };
+  };
+}
+
+export function getInjuryLabel(injury: InjuryKind): string {
+  switch (injury) {
+    case 'sprained_wrist':
+      return 'SPRAINED WRIST (No strikes)';
+    case 'tweaked_back':
+      return 'TWEAKED BACK (No throws)';
+    case 'sore_shoulder':
+      return 'SORE SHOULDER (No big moves)';
+    case 'bruised_ribs':
+      return 'BRUISED RIBS (No taunts)';
+  }
+}

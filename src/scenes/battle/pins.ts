@@ -1,0 +1,150 @@
+// The cover and the count.
+import { struggleChance, pinChance, RIVAL_CAUGHT_CHANCE, ropeBreakChance } from '../../systems/matchRules';
+import { banter } from '../../data/banter';
+import { sound } from '../../systems/audio';
+import { POSE } from '../../systems/paperDoll';
+import { gameState } from '../../systems/gameState';
+import { applyPinSave } from '../../systems/relationships';
+import { REF } from '../MoveStage';
+import type { CombatUnit } from './types';
+import { PIN_STAMINA } from './tuning';
+import { addCrowdHype, getBackUp, recordFall } from './falls';
+import { breakAtTheRopes } from './holdLock';
+import { conditionOf, gainMomentum } from './unitRules';
+import { disqualify, refCatches } from './cheating';
+import { mouthOff, say, showFloatingText } from './effects';
+import { restingSpot } from './posing';
+import { tween, wait } from './timing';
+import type { CheatingBout } from './cheating';
+import type { EffectsBout } from './effects';
+import type { FallsBout } from './falls';
+import type { HoldLockBout } from './holdLock';
+import type { PosingBout } from './posing';
+import type { TimingBout } from './timing';
+import type { BattleScene } from '../BattleScene';
+
+/** All this module may touch of the scene. */
+export type PinsBout = Pick<BattleScene, 'events' | 'nearFalls' | 'pinSavedIds'>
+  & CheatingBout
+  & EffectsBout
+  & FallsBout
+  & HoldLockBout
+  & PosingBout
+  & TimingBout;
+
+export async function executePin(bout: PinsBout,
+  attacker: CombatUnit,
+  target: CombatUnit,
+  how: { feetOnRopes?: boolean; rolledUp?: boolean } = {}
+): Promise<void> {
+  const mine = attacker.team === 'player';
+  attacker.sta = Math.max(0, attacker.sta - (how.rolledUp ? 0 : PIN_STAMINA));
+  const helpers = (mine ? bout.rivals : bout.players).filter(
+    (u) => !u.ko && u.stance === 'up' && !u.climbing && u.activeSlot >= 0 && u.uid !== target.uid
+  );
+  const fresh = helpers.length > 0 ? helpers.reduce((s, u) => s + u.sta / u.maxSta, 0) / helpers.length : 0;
+  const saveChance = mine ? (fresh > 0.45 ? fresh * 0.52 : 0) : fresh > 0.3 ? Math.min(0.85, 0.35 + fresh * 0.5) : 0;
+  const everyoneTired = [...bout.players, ...bout.rivals]
+    .filter((u) => !u.ko && u.activeSlot >= 0)
+    .every((u) => u.sta / u.maxSta <= 0.35);
+  const caught = Boolean(how.feetOnRopes) && (mine ? refCatches(bout) : bout.blind !== 'rival' && Math.random() < RIVAL_CAUGHT_CHANCE);
+  const cond = conditionOf(target);
+  const saved = Math.random() < saveChance;
+  const ropes = !saved && !how.feetOnRopes && Math.random() < ropeBreakChance(bout.match, cond);
+  let three = !saved && !ropes && Math.random() < pinChance(cond, { ...how, everyoneTired });
+  // Your man under the cover: any key or tap is him fighting to get a shoulder up
+  const struggle = mine ? undefined : listenForStruggle(bout);
+
+  bout.logText = `${attacker.name} covers ${target.name}${how.feetOnRopes ? ' with his FEET ON THE ROPES' : ''}!`;
+  bout.emitSnapshot();
+  const h = target.visibleHeight;
+  const dir = mine ? 1 : -1;
+  const at = restingSpot(bout, { ...target, stance: 'down' });
+  target.sprite?.setAngle(0).setFrame(target.lieFace === 'down' && !how.rolledUp ? POSE.FLAT + 1 : POSE.FLAT).setPosition(at.x, at.y).setDepth(1200);
+  target.lieX = at.x;
+  bout.stage.focus({ x: at.x, y: at.y - h * 0.3, spread: h * 1.3 });
+  const cover = attacker.sprite
+    ? tween(bout, { targets: attacker.sprite, x: at.x + dir * h * 0.02, y: at.y - h * 0.1, duration: 220, ease: 'Quad.easeOut' })
+    : wait(bout, 220);
+  attacker.sprite?.setAngle(0).setDepth(1204).setFrame(POSE.COVER);
+  target.sprite?.setFrame(POSE.FLAT);
+  const refSide = at.x > (bout.ringBox.left + bout.ringBox.right) / 2 ? -1 : 1;
+  await Promise.all([cover, bout.stage.refereeTo(at.x + refSide * h * 1.2, at.y + h * 0.05, REF.HAND_UP, 380, refSide > 0)]);
+
+  // A fresh man gets out at one. Everybody else makes the crowd wait for it.
+  let stopsAt = three ? 3 : cond.hpRatio > 0.7 && !saved ? 1 : 2;
+  if (struggle) showFloatingText(bout, at.x, at.y - h * 0.9, 'STRUGGLE! PRESS ANYTHING!', '#38d9ff');
+  for (let n = 1; n <= stopsAt; n++) {
+    if (n === 3 && struggle?.tried() && Math.random() < struggleChance(target.sta / target.maxSta)) {
+      three = false;
+      stopsAt = 2;
+      break;
+    }
+    bout.stage.refereeShows(REF.HAND_UP);
+    await wait(bout, n === 3 ? 520 : 330);
+    bout.stage.refereeShows(REF.SLAP);
+    sound.playSfx('sfx_hit', { volume: 0.7 });
+    showFloatingText(bout, at.x, at.y - h * 0.6, n === 3 ? '3!!' : `${n}!`, '#ffd447');
+    bout.logText = ['ONE!', 'ONE! TWO!', 'ONE! TWO! THREE!!'][n - 1];
+    bout.emitSnapshot();
+    await wait(bout, 230);
+  }
+  struggle?.stop();
+
+  if (caught) return disqualify(bout, attacker);
+  if (how.feetOnRopes && mine) {
+    bout.cheatedInMatch = true;
+    gameState.recordCheatSuccess();
+  }
+  if (three) {
+    recordFall(bout, attacker.team, target, `${attacker.name} pinned ${target.name}${how.feetOnRopes ? ' with his feet on the ropes' : ''}`, 'pin', attacker);
+    bout.logText = `${attacker.name.toUpperCase()} PINS ${target.name.toUpperCase()}!!`;
+    if (mine) addCrowdHype(bout, 25);
+    bout.emitSnapshot();
+    bout.finishTurn(attacker);
+    return;
+  }
+
+  attacker.sprite?.setFrame(POSE.WALK_1);
+  bout.stage.refereeShows(REF.STAND);
+  if (saved) {
+    const helper = helpers[0];
+    applyPinSave(gameState.data, helper, target);
+    if (!mine) bout.pinSavedIds.add(target.templateId);
+    if (helper.sprite) {
+      helper.sprite.setFrame(POSE.WALK_2).setDepth(1206);
+      await tween(bout, { targets: helper.sprite, x: at.x + dir * h * 0.4, y: at.y, duration: 220, ease: 'Quad.easeIn' });
+    }
+    sound.playSfx('sfx_hit');
+    bout.cameras.main.shake(150, 0.01);
+    showFloatingText(bout, at.x, at.y - h * 0.6, 'PIN SAVE!', mine ? '#ff4757' : '#2ed573');
+    bout.logText = `${helper.name} breaks up the pin on ${target.name}!`;
+  } else if (ropes) {
+    breakAtTheRopes(bout, target);
+  } else {
+    if (target.down) getBackUp(bout, target);
+    else target.stunned = 1; // the kickout wakes him: he will not miss his next turn
+    target.sta = Math.min(target.maxSta, target.sta + 8);
+    gainMomentum(target, 10);
+    sound.playSfx('sfx_crowd_pop', { volume: 0.65 });
+    if (mine) addCrowdHype(bout, 10);
+    showFloatingText(bout, at.x, at.y - h * 0.6, 'KICKOUT!', '#38d9ff');
+    bout.logText = `${target.name} KICKS OUT AT ${stopsAt}!`;
+  }
+  if (stopsAt === 2) bout.nearFalls += 1;
+  bout.emitSnapshot();
+  await wait(bout, 380);
+  if (saved) await say(bout, helpers[0], banter('save'), 800);
+  else if (!ropes) await mouthOff(bout, target, 'kickout', 0.6);
+  bout.finishTurn(attacker);
+}
+
+export function listenForStruggle(bout: PinsBout): { tried: () => boolean; stop: () => void } {
+  let tried = false;
+  const note = () => void (tried = true);
+  const events = ['keydown', 'pointerdown'] as const;
+  events.forEach((e) => window.addEventListener(e, note));
+  const stop = () => events.forEach((e) => window.removeEventListener(e, note));
+  bout.events.once('shutdown', stop);
+  return { tried: () => tried, stop };
+}

@@ -1,0 +1,50 @@
+// Questions about one man, answered from the unit alone.
+import Phaser from 'phaser';
+import type { Condition } from '../../systems/matchRules';
+import { MAX_MOMENTUM, type Mover, type Victim } from '../../systems/moveRules';
+import { COMMON_MOVES, getMove, type MoveSpec } from '../../data/moves';
+import { FREE_STRIKES, WRESTLER_TEMPLATES } from '../../data/roster';
+import type { CombatUnit } from './types';
+import type { BattleScene } from '../BattleScene';
+
+/** All this module may touch of the scene. */
+export type UnitRulesBout = Pick<BattleScene, 'players' | 'rivals'>;
+
+export function conditionOf(u: CombatUnit): Condition {
+  return { hpRatio: u.hp / u.maxHp, staRatio: u.sta / u.maxSta, down: u.down };
+}
+
+export function moverOf(u: CombatUnit): Mover {
+  return { sta: u.sta, maxSta: u.maxSta, momentum: u.momentum, injury: u.injury, onTop: u.stance === 'top' };
+}
+
+export function victimOf(u: CombatUnit): Victim {
+  return { stance: u.stance, hpRatio: u.hp / u.maxHp, staRatio: u.sta / u.maxSta };
+}
+
+/** His own moves first, then the strikes of his type, then what every wrestler knows. */
+export function knownMoves(u: CombatUnit): MoveSpec[] {
+  const names = [
+    ...u.moves.map((m) => m.name),
+    ...(u.signatureName ? [u.signatureName] : []),
+    ...FREE_STRIKES[WRESTLER_TEMPLATES[u.templateId]?.archetype ?? 'All-Rounder'],
+    ...COMMON_MOVES,
+  ];
+  return [...new Map(names.map((n) => getMove(n)).map((m) => [m.id, m])).values()];
+}
+
+export function bodyX(u: CombatUnit): number {
+  return u.sprite?.x ?? u.homeX;
+}
+
+export function foesOf(bout: UnitRulesBout, u: CombatUnit): CombatUnit[] {
+  return (u.team === 'player' ? bout.rivals : bout.players).filter((f) => !f.ko && f.activeSlot >= 0 && !f.onApron);
+}
+
+export function specialist(u: CombatUnit): boolean {
+  return u.styles.includes('Submission');
+}
+
+export function gainMomentum(u: CombatUnit, n: number): void {
+  u.momentum = Phaser.Math.Clamp(u.momentum + n, 0, MAX_MOMENTUM);
+}
