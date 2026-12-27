@@ -66,7 +66,7 @@ export const bookingApi = {
     this: GameStateManager,
     areaMatchType: AreaMatchType,
     opponentId: string,
-    opts: { isFanChallenge?: boolean; isJailBreak?: boolean; stableId?: string | null } = {}
+    opts: { isJailBreak?: boolean; stableId?: string | null } = {}
   ): MatchDef {
     return createAreaMatch(this, areaMatchType, opponentId, opts);
   },

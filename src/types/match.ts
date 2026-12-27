@@ -92,7 +92,6 @@ export interface MatchDef {
   isSteelCage?: boolean;
   isHardcore?: boolean;
   areaMatchType?: AreaMatchType;
-  isFanChallenge?: boolean;
   isJailBreak?: boolean;
   isJailbreakRiot?: boolean;
   jailbreakTargetId?: string;

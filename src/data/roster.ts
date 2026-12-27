@@ -1,4 +1,4 @@
-import { dressedAsBanker, dressedAsCop, dressedAsGrocer, dressedAsFan } from '../systems/paperDoll';
+import { dressedAsBanker, dressedAsCop, dressedAsGrocer } from '../systems/paperDoll';
 import { ROYAL } from '../systems/battleRoyal';
 import { makeRingNames, randomRingName } from './ringNames';
 import {
@@ -1563,7 +1563,7 @@ export function buildAreaMatch(
   areaMatchType: AreaMatchType,
   opponentId: string,
   playerAvgLevel: number,
-  opts: { isFanChallenge?: boolean; isJailBreak?: boolean; stable?: RivalStable | null } = {}
+  opts: { isJailBreak?: boolean; stable?: RivalStable | null } = {}
 ): MatchDef {
   const tpl = WRESTLER_TEMPLATES[opponentId] ?? ALL_WRESTLER_LIST[5];
   const level = Math.max(1, playerAvgLevel);
@@ -1589,9 +1589,7 @@ export function buildAreaMatch(
       rewardCash: 95,
       rewardXp: 75,
       bgKey: 'arena_street',
-      desc: opts.isFanChallenge
-        ? `A loudmouth fan says wrestling is fake! Defend pro-wrestling's honor in a quick Street Fight (+POP on win, humiliation on loss)!`
-        : `No-holds-barred Downtown Street Fight! Use the Trash Can Smash!`,
+      desc: `No-holds-barred Downtown Street Fight! Use the Trash Can Smash!`,
     },
     cellblock_brawl: {
       venueId: 'jail',
@@ -1631,16 +1629,8 @@ export function buildAreaMatch(
   const rival = templateToRivalUnit(
     tpl,
     level,
-    opts.isFanChallenge ? 'Cocky Street Fan' : opts.stable?.name ?? m.titlePrefix
+    opts.stable?.name ?? m.titlePrefix
   );
-  if (opts.isFanChallenge) {
-    rival.name = civilianName(tpl.id);
-    // Quick street fight against a loudmouth fan, in the clothes he was heckling in
-    rival.spriteKey = `${rival.spriteKey}_fan`;
-    rival.appearance = dressedAsFan(rival.appearance);
-    rival.maxHp = Math.max(70, Math.round(rival.maxHp * 0.72));
-  }
-
   return {
     id: `${areaMatchType}_${opponentId}_${Date.now()}`,
     venueId: m.venueId,
@@ -1658,7 +1648,6 @@ export function buildAreaMatch(
     rewardCash: m.rewardCash,
     rewardXp: m.rewardXp,
     areaMatchType,
-    isFanChallenge: opts.isFanChallenge,
     isJailBreak: opts.isJailBreak,
     rivalStableId: opts.stable?.id,
     rivalStableName: opts.stable?.name,
