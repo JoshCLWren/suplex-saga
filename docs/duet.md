@@ -1,5 +1,8 @@
 # Working with duet agents
 
+**Superseded December 27 by [docs/agents/job-board.md](agents/job-board.md)**, which covers every agent (dot, duet,
+Codex, Claude) and the newer lanes. Kept for history.
+
 Owner, December 26: "Don't limit yourself, be ambitious, think beyond the work you know about. The game isn't done."
 
 **Status (owner, December 26):** no permanent decision on this setup. Agent work is judged on its quality and on how
