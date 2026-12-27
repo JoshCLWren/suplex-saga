@@ -6,11 +6,24 @@ import { gameState } from '../../systems/gameState';
 import type { OverworldRoomId } from '../../types';
 import { bindCityItemButton, cityItemButtonHtml } from './cityItemButton';
 import { formatSentenceClock } from './jail';
-import { renderActiveModalHtml, bindModalEvents } from './modals';
+import { renderActiveModalHtml, bindModalEvents, type ModalsUI } from './modals';
 import type { UIManager } from '../UIManager';
 
-/** It draws whichever modal is open and wires it up, so it takes the whole manager. */
-export type OverworldHudUI = UIManager;
+/** The map screen's own needs, plus those of whichever modal it draws over the map. */
+export type OverworldHudUI = Pick<
+  UIManager,
+  | 'activeModal'
+  | 'getDojoScene'
+  | 'lastHudHtml'
+  | 'newsShownUntil'
+  | 'openModal'
+  | 'proximityTarget'
+  | 'renderOverworldHUD'
+  | 'root'
+  | 'talkTarget'
+  | 'tryOpenPendingDoubleCross'
+> &
+  ModalsUI;
 
 export function renderOverworldHUD(ui: OverworldHudUI): void {
   if (gameState.screen !== 'playing') return;

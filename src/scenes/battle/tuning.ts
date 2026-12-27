@@ -113,6 +113,8 @@ export const KICKOUT_STAMINA = 8;
 /** A heavy strike can spin a man round. */
 export const TURN_AROUND = { minPower: 1, chance: 0.4 } as const;
 export const AMBUSH_CHANCE = { champion: 0.62, other: 0.28 } as const;
+/** When nobody has ambushed you: how often a willing friend runs in on your side. */
+export const FRIEND_CHANCE = 0.2;
 /** A man this spent gets some stamina back once everybody has had a go. */
 export const SECOND_WIND = { atOrUnder: 12, gain: 26 } as const;
 /** The menu marks a move this costly in momentum as a hot one. */
