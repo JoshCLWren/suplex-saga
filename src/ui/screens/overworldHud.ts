@@ -4,6 +4,7 @@ import { sound } from '../../systems/audio';
 import { startTalking } from '../talk';
 import { gameState } from '../../systems/gameState';
 import type { OverworldRoomId } from '../../types';
+import { bindCityItemButton, cityItemButtonHtml } from './cityItemButton';
 import { formatSentenceClock } from './jail';
 import { renderActiveModalHtml, bindModalEvents } from './modals';
 import type { UIManager } from '../UIManager';
@@ -103,6 +104,7 @@ export function renderOverworldHUD(ui: OverworldHudUI): void {
                     ? `<button id="btn-ow-talk" class="touch-act-btn act-gold span-2">TALK: ${ui.talkTarget.name.toUpperCase()}</button>`
                     : ''
             }
+            ${cityItemButtonHtml(ui, 'touch-act-btn act-cyan span-2')}
             ${
               canFight
                 ? `<button id="btn-ow-punch" class="touch-act-btn">PUNCH</button>
@@ -133,6 +135,7 @@ export function renderOverworldHUD(ui: OverworldHudUI): void {
                   ? `<span class="jrpg-box" style="padding:8px 10px;font-size:15px;color:#ff8a93;font-weight:700">HP ${pHp.hp}/${pHp.maxHp}</span>`
                   : ''
               }
+              ${cityItemButtonHtml(ui, 'btn-retro gold hud-btn-sm')}
               ${
                 ui.talkTarget && !ui.proximityTarget
                   ? `<button id="btn-ow-talk" class="btn-retro gold hud-btn-sm">TALK TO ${ui.talkTarget.name.toUpperCase()} [Z]</button>`
@@ -211,6 +214,7 @@ export function renderOverworldHUD(ui: OverworldHudUI): void {
     sound.playSfx('sfx_menu_confirm');
     ui.openModal('jail_desk');
   });
+  bindCityItemButton(ui);
   // These act on touch-down: the HUD can redraw mid-tap, and a click would be lost with the old button
   document.getElementById('btn-ow-talk')?.addEventListener('pointerdown', () => {
     sound.unlock();

@@ -6,7 +6,7 @@ import { getMove, type MoveSpec } from '../../data/moves';
 import { gameState } from '../../systems/gameState';
 import { FOOD_STAMINA } from '../../systems/food';
 import type { CombatUnit } from './types';
-import { CLIMB_STAMINA, THROW_STAMINA, THROW_OUT_STAMINA } from './tuning';
+import { CLIMB_STAMINA, THROW_STAMINA, THROW_OUT_STAMINA, RIVAL } from './tuning';
 import { brassKnuckles } from './corner';
 import { canGoOutside, whyNotKnux, whyNotMove } from './boutRules';
 import { climbPost, rest, taunt } from './basicTurns';
@@ -56,20 +56,24 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
   if (out !== bout.outside.has(foes[0].uid)) {
     // outside, he hurries back; inside, he waits for the count, unless there is none
     if (out) return getInTheRing(bout, rival);
-    return limit === null || Math.random() < 0.3 ? goOutAfter(bout, rival) : rest(bout, rival);
+    return limit === null || Math.random() < RIVAL.followOutside ? goOutAfter(bout, rival) : rest(bout, rival);
   }
-  if (out && limit !== null && bout.ringCount >= limit - 6) return getInTheRing(bout, rival);
+  if (out && limit !== null && bout.ringCount >= limit - RIVAL.countMargin) return getInTheRing(bout, rival);
   if (
     !out &&
     canGoOutside(bout) &&
-    bout.totalTurns >= 3 &&
+    bout.totalTurns >= RIVAL.throwOutsideAfterTurns &&
     rival.sta >= THROW_OUT_STAMINA &&
-    foes[0].hp < foes[0].maxHp * 0.7 &&
-    Math.random() < 0.12
+    foes[0].hp < foes[0].maxHp * RIVAL.throwOutsideHpUnder &&
+    Math.random() < RIVAL.throwOutside
   ) {
     return void throwOutside(bout, rival, foes[0]);
   }
-  if (bout.match.areaMatchType === 'supermarket_brawl' && rival.sta >= FOOD_STAMINA && Math.random() < 0.25) {
+  if (
+    bout.match.areaMatchType === 'supermarket_brawl' &&
+    rival.sta >= FOOD_STAMINA &&
+    Math.random() < RIVAL.throwFood
+  ) {
     return void throwFood(bout, rival, foes[Math.floor(Math.random() * foes.length)]);
   }
   const climber = foes.find((p) => p.climbing);
@@ -80,40 +84,54 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
   const cage = Boolean(bout.match.isSteelCage);
   const ratio = (u: CombatUnit) => u.hp / u.maxHp;
   const beaten = foes.find((p) => p.down);
-  if (beaten && rival.stance !== 'top' && Math.random() < 0.9) {
+  if (beaten && rival.stance !== 'top' && Math.random() < RIVAL.finishDownedMan) {
     if (inGauntlet) return void executeThrowOut(bout, rival, beaten);
-    if (cage && Math.random() < 0.3) return executeClimb(bout, rival);
+    if (cage && Math.random() < RIVAL.climbPastDownedMan) return executeClimb(bout, rival);
     if (!out || limit === null) return void executePin(bout, rival, beaten);
   }
+  const { pickWeakest, pin } = RIVAL;
   const weakest = [...foes].sort((a, b) => ratio(a) - ratio(b))[0];
   const target =
-    Math.random() < Math.min(0.75, 0.2 + wins * 0.05) ? weakest : foes[Math.floor(Math.random() * foes.length)];
+    Math.random() < Math.min(pickWeakest.max, pickWeakest.base + wins * pickWeakest.perWin)
+      ? weakest
+      : foes[Math.floor(Math.random() * foes.length)];
 
   if (rival.stance !== 'top') {
-    const worn = ratio(target) <= 0.45;
+    const worn = ratio(target) <= RIVAL.wornHpUnder;
     if (
       !inGauntlet &&
       !isBrawl(bout.match) &&
       (!out || limit === null) &&
       target.stance === 'down' &&
-      ratio(target) <= 0.4 &&
-      bout.totalTurns >= 2 &&
-      Math.random() < Math.min(0.6, 0.3 + wins * 0.03)
+      ratio(target) <= pin.hpUnder &&
+      bout.totalTurns >= pin.afterTurns &&
+      Math.random() < Math.min(pin.max, pin.base + wins * pin.perWin)
     ) {
       return void executePin(bout, rival, target);
     }
-    if (bout.totalTurns >= 5 && Math.random() < rivalCheatChance(bout.match, rival.styles)) {
+    if (bout.totalTurns >= RIVAL.cheatAfterTurns && Math.random() < rivalCheatChance(bout.match, rival.styles)) {
       if (!isBrawl(bout.match) && !out && target.stance === 'down' && worn)
         return void executePin(bout, rival, target, { feetOnRopes: true });
       if (!whyNotMove(bout, rival, target, getMove('Low Blow'))) return void lowBlow(bout, rival, target);
     }
-    if (worn && inGauntlet && target.stance !== 'top' && rival.sta >= THROW_STAMINA && Math.random() < 0.18) {
+    if (
+      worn &&
+      inGauntlet &&
+      target.stance !== 'top' &&
+      rival.sta >= THROW_STAMINA &&
+      Math.random() < RIVAL.throwOverTheTop
+    ) {
       return void executeThrowOut(bout, rival, target);
     }
-    if (worn && cage && rival.sta >= CLIMB_STAMINA && Math.random() < 0.22) return executeClimb(bout, rival);
-    if (rival.sta < 14 || (rival.sta < rival.maxSta * 0.3 && Math.random() < 0.4)) return rest(bout, rival);
+    if (worn && cage && rival.sta >= CLIMB_STAMINA && Math.random() < RIVAL.climbCage) return executeClimb(bout, rival);
+    if (
+      rival.sta < RIVAL.restUnderStamina ||
+      (rival.sta < rival.maxSta * RIVAL.restUnderShare && Math.random() < RIVAL.restWhenTired)
+    )
+      return rest(bout, rival);
     if (wantsToFly(bout, rival, target)) return climbPost(bout, rival);
-    if (rival.momentum < 40 && target.stance !== 'up' && Math.random() < 0.06) return taunt(bout, rival);
+    if (rival.momentum < RIVAL.tauntUnderMomentum && target.stance !== 'up' && Math.random() < RIVAL.taunt)
+      return taunt(bout, rival);
   }
   if (bout.knuckles.has('rival') && !whyNotKnux(bout, rival, target)) return void brassKnuckles(bout, rival, target);
   if (bout.blind === 'rival' && !whyNotMove(bout, rival, target, getMove('Low Blow')))
@@ -128,22 +146,28 @@ export function wantsToFly(bout: RivalAIBout, rival: CombatUnit, target: CombatU
   if (!bout.hasRopes() || bout.totalTurns === 0 || target.stance !== 'down') return false;
   const up: Mover = { ...moverOf(rival), sta: rival.sta - CLIMB_POST_STAMINA, onTop: true };
   const canDive = knownMoves(rival).some((m) => m.group === 'diving' && !whyNot(m, up, victimOf(target)));
-  return canDive && Math.random() < (rival.styles.includes('High Flyer') ? 0.4 : 0.15);
+  return (
+    canDive && Math.random() < (rival.styles.includes('High Flyer') ? RIVAL.climbPost.highFlyer : RIVAL.climbPost.other)
+  );
 }
 
 export function pickRivalMove(bout: RivalAIBout, rival: CombatUnit, target: CombatUnit): MoveSpec | null {
   const recent = bout.recentMoves.get(rival.uid) ?? [];
-  const sharp = Math.min(1, 0.35 + gameState.data.wins * 0.05);
+  const sharp = Math.min(1, RIVAL.sharpness.base + gameState.data.wins * RIVAL.sharpness.perWin);
   const options = knownMoves(rival)
     .filter((m) => !whyNotMove(bout, rival, target, m))
     // Nothing heavy before the player has had a turn
     .filter((m) => bout.totalTurns > 0 || m.group === 'strike')
     .map((m) => {
       const odds = landChance(m, rival, victimOf(target), recent.filter((id) => id === m.id).length);
-      const own = rival.moves.some((x) => getMove(x.name).id === m.id) ? 1.5 : 1;
-      const hold = m.group === 'hold' && target.hp / target.maxHp < 0.4 ? 1.8 : 1;
+      const own = rival.moves.some((x) => getMove(x.name).id === m.id) ? RIVAL.ownMoveWeight : 1;
+      const hold = m.group === 'hold' && target.hp / target.maxHp < RIVAL.holdHpUnder ? RIVAL.holdWeight : 1;
       // Better opposition leans harder on what is likely to hurt
-      return { m, w: Math.pow(m.rules.power * odds * hold, 1 + sharp * 2) * own * (recent.includes(m.id) ? 0.3 : 1) };
+      return {
+        m,
+        w:
+          Math.pow(m.rules.power * odds * hold, 1 + sharp * 2) * own * (recent.includes(m.id) ? RIVAL.repeatWeight : 1),
+      };
     });
   let pick = Math.random() * options.reduce((s, o) => s + o.w, 0);
   for (const o of options) {

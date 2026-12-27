@@ -6,7 +6,7 @@ import { sound } from '../../systems/audio';
 import { POSE } from '../../systems/paperDoll';
 import { otherMenFight, ROYAL, whoJoinsIn } from '../../systems/battleRoyal';
 import type { CombatUnit } from './types';
-import { THROW_STAMINA, APRON_DEPTH } from './tuning';
+import { THROW_STAMINA, APRON_DEPTH, ENTRANT_REWARD } from './tuning';
 import { addCrowdHype, recordFall } from './falls';
 import { applyUnitFacing, goHome, setIdleExpression } from './posing';
 import { conditionOf } from './unitRules';
@@ -190,8 +190,8 @@ export function eliminated(bout: OverTheTopBout, attacker: CombatUnit, target: C
     bout.gauntletEliminations += 1;
     addCrowdHype(bout, 14);
     // Adrenaline for surviving another entrant
-    attacker.hp = Math.min(attacker.maxHp, attacker.hp + 18);
-    attacker.sta = Math.min(attacker.maxSta, attacker.sta + 22);
+    attacker.hp = Math.min(attacker.maxHp, attacker.hp + ENTRANT_REWARD.hp);
+    attacker.sta = Math.min(attacker.maxSta, attacker.sta + ENTRANT_REWARD.stamina);
     const next = bout.rivals.find((u) => !u.ko && u.activeSlot < 0);
     if (next && freedSlot >= 0) bringIn(bout, next, freedSlot);
     bout.logText = `ELIMINATED (${bout.rivals.filter((r) => r.ko).length}/${bout.rivals.length})! ${

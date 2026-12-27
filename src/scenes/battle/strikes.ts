@@ -9,7 +9,7 @@ import { slipChance } from '../../systems/food';
 import { REF } from '../MoveStage';
 import { impactOf } from '../../systems/impact';
 import type { CombatUnit } from './types';
-import { WALK_HOME_MS } from './tuning';
+import { WALK_HOME_MS, TURN_AROUND } from './tuning';
 import { addCrowdHype, knockDown, recordFall, rollInjury } from './falls';
 import { applyUnitFacing, leave, setIdleExpression } from './posing';
 import { bodyX, gainMomentum, victimOf } from './unitRules';
@@ -257,7 +257,11 @@ export async function missMove(
     attacker.lieFace = 'down';
   } else if (grabbing) {
     dmg = Math.max(4, Math.round(attacker.maxHp * 0.05));
-  } else if (move.group === 'strike' && move.rules.power >= 1 && Math.random() < 0.4) {
+  } else if (
+    move.group === 'strike' &&
+    move.rules.power >= TURN_AROUND.minPower &&
+    Math.random() < TURN_AROUND.chance
+  ) {
     attacker.stance = 'back';
     attacker.stunned = 0;
   }

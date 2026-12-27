@@ -9,6 +9,7 @@ import { REF } from '../MoveStage';
 import type { CombatUnit } from './types';
 import { disqualify, refCatches } from './cheating';
 import { say, showFloatingText } from './effects';
+import { KNUX_STAMINA_DAMAGE } from './tuning';
 import type { CheatingBout } from './cheating';
 import type { EffectsBout } from './effects';
 import type { BattleScene } from '../BattleScene';
@@ -83,7 +84,7 @@ export async function brassKnuckles(bout: CornerBout, attacker: CombatUnit, targ
     power: MANAGER_PLAY.knuxPower,
     free: true,
   });
-  if (landed) target.sta = Math.max(0, target.sta - 24);
+  if (landed) target.sta = Math.max(0, target.sta - KNUX_STAMINA_DAMAGE);
   if (caught) return disqualify(bout, attacker);
   if (attacker.team === 'player' && !legal) {
     bout.cheatedInMatch = true;

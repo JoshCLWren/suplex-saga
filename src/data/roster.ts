@@ -137,19 +137,19 @@ export const ITEMS: Record<ItemDef['id'], ItemDef> = {
     id: 'protein_shake',
     name: 'Protein Shake',
     cost: 35,
-    description: 'Something free agents ask for before they will join.',
+    description: 'Restores health on the map. Some free agents want one before they join.',
   },
   electrolyte: {
     id: 'electrolyte',
     name: 'Electro-Bolt',
     cost: 30,
-    description: 'An energy drink free agents ask for before they will join.',
+    description: 'An energy drink: restores health on the map. Some free agents want one too.',
   },
   smelling_salts: {
     id: 'smelling_salts',
     name: 'Smelling Salts',
     cost: 65,
-    description: 'Something free agents ask for before they will join.',
+    description: 'Restores a lot of health on the map. Some free agents want them too.',
   },
   neck_brace: {
     id: 'neck_brace',

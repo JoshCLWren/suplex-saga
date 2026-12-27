@@ -7,7 +7,7 @@ import { gameState } from '../../systems/gameState';
 import { applyPinSave } from '../../systems/relationships';
 import { REF } from '../MoveStage';
 import type { CombatUnit } from './types';
-import { PIN_STAMINA } from './tuning';
+import { PIN_STAMINA, KICKOUT_STAMINA } from './tuning';
 import { addCrowdHype, getBackUp, recordFall } from './falls';
 import { breakAtTheRopes } from './holdLock';
 import { conditionOf, gainMomentum } from './unitRules';
@@ -153,7 +153,7 @@ export async function executePin(
   } else {
     if (target.down) getBackUp(bout, target);
     else target.stunned = 1; // the kickout wakes him: he will not miss his next turn
-    target.sta = Math.min(target.maxSta, target.sta + 8);
+    target.sta = Math.min(target.maxSta, target.sta + KICKOUT_STAMINA);
     gainMomentum(target, 10);
     sound.playSfx('sfx_crowd_pop', { volume: 0.65 });
     if (mine) addCrowdHype(bout, 10);
