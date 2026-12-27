@@ -12,6 +12,7 @@ export type AltercationKind =
   | 'offer_revenge'
   | 'offer_promise'
   | 'fan_challenge'
+  | 'stable_pitch'
   | 'jail_inmate'
   | 'area_challenge';
 

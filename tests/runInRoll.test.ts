@@ -24,6 +24,7 @@ vi.mock('../src/systems/friendlyRunIn', () => ({
 }));
 
 import { runInNow } from '../src/scenes/battle/runInRoll';
+import { gameState } from '../src/systems/gameState';
 
 const fight = () => ({
   match: {},
@@ -51,10 +52,12 @@ describe('who runs in (#173)', () => {
 
   it('a friend, when no ambush comes and one is willing', () => {
     vi.spyOn(Math, 'random').mockReturnValueOnce(0.99).mockReturnValue(0);
-    found.list = [{ wrestlerId: 'w' }];
+    found.list = [{ stableId: 's', wrestlerId: 'w' }];
     const bout = fight();
     expect(runInNow(bout as never)).toBe(true);
     expect(calls).toEqual(['friend']);
+    // his stable comes to make its pitch later
+    expect((gameState.data as { pitch?: unknown }).pitch).toEqual({ stableId: 's', wrestlerId: 'w' });
     expect(runInNow(bout as never)).toBe(false);
   });
 
