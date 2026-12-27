@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": { "correctness": "error" },
+  "rules": {
+    "eslint/no-unused-vars": ["error", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_", "ignoreRestSiblings": true }],
+    "typescript/no-unsafe-declaration-merging": "off"
+  },
+  "overrides": [{ "files": ["tools/playtest/*.mjs"], "rules": { "eslint/no-unused-vars": "off" } }],
+  "ignorePatterns": ["dist/**", "vendor/**"]
+}

@@ -15,7 +15,7 @@ import type { UIManager } from '../UIManager';
 /** All this screen may touch of the UI manager. */
 export type RosterUI = Pick<UIManager, 'closeModal' | 'getDojoScene' | 'modalPayload' | 'renderOverworldHUD'>;
 
-export function rosterHtml(ui: RosterUI): string {
+export function rosterHtml(_ui: RosterUI): string {
   const d = gameState.data;
   const maxRoster = d.maxRosterSize || 4;
   const salaryPct = Math.round((d.salaryMultiplier || 1.0) * 100);
