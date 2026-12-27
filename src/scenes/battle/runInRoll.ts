@@ -3,6 +3,7 @@ import { sound } from '../../systems/audio';
 import { friends } from '../../systems/friendlyRunIn';
 import { gameState } from '../../systems/gameState';
 import { inHospital } from '../../systems/hospital';
+import { alliedWith, queuePitch } from '../../systems/stablePitch';
 import { pickCompetingAmbushCandidate } from '../../systems/worldSimulation';
 import { addCrowdHype } from './falls';
 import { canBeHit } from './standing';
@@ -33,7 +34,9 @@ export function runInNow(bout: RunInRollBout): boolean {
   const standing = bout.rivals.filter(canBeHit).map((u) => u.templateId);
   const found = friends(data, data.rivalStables, bout.match.rivalStableId, standing, inMatch, isAway);
   if (!found.length || Math.random() >= FRIEND_CHANCE) return false;
-  if (!triggerFriendlyRunIn(bout, found[Math.floor(Math.random() * found.length)])) return false;
+  const friend = found[Math.floor(Math.random() * found.length)];
+  if (!triggerFriendlyRunIn(bout, friend)) return false;
+  queuePitch(data, friend.stableId, friend.wrestlerId);
   // one run-in a match, whichever side it is for
   bout.ambushTriggered = true;
   return true;
@@ -41,7 +44,8 @@ export function runInNow(bout: RunInRollBout): boolean {
 
 function ambush(bout: RunInRollBout, inMatch: Set<string>, isAway: (id: string) => boolean): boolean {
   const candidate = pickCompetingAmbushCandidate(
-    gameState.data.rivalStables,
+    // a stable you shook hands with leaves your matches alone
+    gameState.data.rivalStables.filter((s) => !alliedWith(gameState.data, s.id)),
     bout.match.rivalStableId,
     inMatch,
     isAway

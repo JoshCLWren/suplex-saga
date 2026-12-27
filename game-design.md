@@ -64,6 +64,8 @@ promise or betrayal, the city, a booked match and the rankings.
   changes.
 - **Run-ins happen only with a reason** (ruling, December 25): a feud, a betrayal or a courtship, and a dialogue says
   why. A friendly run-in is followed by that stable's pitch; turning it down risks an enemy.
+  **Proposal (#173):** the pitch is an alliance. Shake and that stable does not ambush you for 3 matches, one alliance at
+  a time; say no and half the time the man who ran in holds a grudge.
 
 ## 4 • Training, gear and managers
 
