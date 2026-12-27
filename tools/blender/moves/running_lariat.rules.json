@@ -116,7 +116,8 @@
    "a": "A.upperarm_r",
    "b": "B.chest|B.torso_upper",
    "from_ms": 517,
-   "to_ms": 600
+   "to_ms": 600,
+   "max_depth": 0.04
   }
  ],
  "allowed_overlap": [
@@ -125,14 +126,14 @@
    "b": "B.chest|B.torso_upper",
    "from_ms": 517,
    "to_ms": 600,
-   "max_depth": 0.1
+   "max_depth": 0.04
   },
   {
    "a": "A.forearm_r",
    "b": "B.chest|B.torso_upper",
    "from_ms": 517,
    "to_ms": 600,
-   "max_depth": 0.1
+   "max_depth": 0.04
   }
  ],
  "first_impact": {

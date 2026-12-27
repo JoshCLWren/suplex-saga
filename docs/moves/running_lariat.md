@@ -6,7 +6,7 @@ B's shoulders snap backward, his feet kick up and he lands across his upper back
 
 ## 2. Master keyframe table
 
-Sheet frames at 60 fps. All angles in degrees. A runs screen-right, B faces screen-left. A passes on the far side of B, approximately 0.55 m between their running lines.
+Sheet frames at 60 fps. All angles in degrees. For the reviewed v2 preview, A runs screen-left, B faces screen-right, and A passes on the camera side of B. The whole stage is turned to a diagonal camera-side approach and recentered; the striking arm remains the right arm. The anatomy-relative angles below still describe the intent; the fitted impact directions in the numeric sheet keep the actual upper-arm mesh on the chest while the defender recoils. The non-striking elbow is bent rather than folded back through the upper arm.
 
 - **A torso** — Pelvis-to-shoulder tilt from upright, positive forward, negative backward.
 - **A twist** — Shoulder rotation relative to pelvis, positive when the right shoulder advances, negative when drawn back.
@@ -55,8 +55,8 @@ Sheet frames at 60 fps. All angles in degrees. A runs screen-right, B faces scre
 
 - **Frames 1–27.** No contact between wrestlers. A runs with alternating arm and leg drive. B stands with feet roughly shoulder-width apart.
 - **Frames 28–31.** A's left foot plants in his own lane. The right arm reaches across the gap between the men. Keep their heads, shoulders and hips clear of each other.
-- **Frames 32–34.** The inside of A's right upper arm, just above the elbow, meets B's upper pectorals below the collarbones. The forearm extends across the remainder of the chest, hand beyond B's far shoulder.
-- **Frames 34–37.** Maintain sliding arm-to-chest contact as A turns through and B reclines. Let the elbow yield slightly. A's left arm swings backward for balance.
+- **Frames 32–34.** The inside of A's right upper arm, just above the elbow, meets B's upper pectorals below the collarbones. The forearm yields away from B’s throat and chest, with the hand clear of the head.
+- **Frames 34–37.** Maintain sliding arm-to-chest contact as A turns through and B reclines. Let the elbow yield to preserve chest contact without the forearm sinking into B. A's left arm follows the running rhythm with a visibly bent elbow.
 - **Frame 38 onward.** Complete separation. A's arm clears above B's descending chest. Neither man catches or supports the other.
 - **Frames 1–35.** B has both feet grounded. Frames 36–37, weight rolls onto the heels. Frames 38–51, B is airborne.
 - **Frames 52–55.** B's upper back contacts the mat, followed by the backs of his upper arms and then his pelvis.

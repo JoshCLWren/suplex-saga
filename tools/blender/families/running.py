@@ -153,6 +153,15 @@ def pose_B(f, r):
             common.two_bone(B,'thigh_'+side,'calf_'+side,'foot_'+side,
                             anchor.lerp(free,weight),posing.axis(B,'fwd'))
             direction(B,'foot_'+side,Vector((-1,0,-.5)).lerp(posing.axis(B,'fwd'),weight))
+    # Throw open both arms after impact, then settle on the mat beside B.
+    slap=min(1.,max(0.,(f-52)/3))
+    if slap:
+        for side, sign in [('l',-1),('r',1)]:
+            for bone,vec in [('upperarm_'+side,Vector((.2,sign,.02))),
+                             ('lowerarm_'+side,Vector((.85,sign*.16,-.33)))]:
+                child='lowerarm_'+side if bone.startswith('upper') else 'hand_'+side
+                original=bone_world(B,child)-bone_world(B,bone)
+                direction(B,bone,original.normalized().lerp(vec.normalized(),slap))
     # At the end the free arm settles beside B and the other holds his chest.
     if f >= PHASE['settle']:
         w=min(1.,(f-PHASE['settle'])/(PHASE['end']-PHASE['settle']))
@@ -184,25 +193,47 @@ def pose_A(f,r):
     # silhouette. Its contact-target blend is limited to the contact window.
     elevation=math.radians(r['A arm'])
     sweep=math.radians(r['A sweep'])
-    aim(A,'upperarm_r',fwd=math.sin(elevation)*math.sin(sweep),up=-math.cos(elevation),
-        left=-math.sin(elevation)*math.cos(sweep))
+    left=(bone_world(A,'upperarm_l')-bone_world(A,'upperarm_r')).normalized()
+    up=(bone_world(A,'spine_03')-bone_world(A,'spine_01')).normalized()
+    forward=left.cross(up).normalized()
+    up=forward.cross(left).normalized()
+    direction(A,'upperarm_r',forward*math.sin(elevation)*math.sin(sweep)
+              -up*math.cos(elevation)-left*math.sin(elevation)*math.cos(sweep))
     weight=values('strike_fit',f)[0]
     if weight:
         shoulder=bone_world(A,'upperarm_r')
-        target=bone_world(B,'spine_03')+Vector(SHEET['target_offset'])+Vector(values('release_target_offset',f))
+        target=bone_world(B,'spine_02')+Vector(SHEET['target_offset'])+Vector(values('release_target_offset',f))
         v=bone_world(A,'lowerarm_r')-shoulder
-        direction(A,'upperarm_r',v.normalized().lerp((target-shoulder).normalized(),weight))
+        # Spherical interpolation avoids a near-zero blend when the arm
+        # changes from across the chest to the release sweep.
+        direction(A,'upperarm_r',v.normalized().slerp((target-shoulder).normalized(),weight))
     upper=(bone_world(A,'lowerarm_r')-bone_world(A,'upperarm_r')).normalized()
-    bend_dir=-heading*.65 + Vector((0,0,.75))
+    bend_dir=(-heading*.65 + Vector((0,0,.75))).lerp(Vector((-1,1,-.2)),weight)
     inward=bend_dir-upper*bend_dir.dot(upper)
-    angle=math.radians(r['A elbow'])
+    angle=math.radians(r['A elbow']*(1-weight)+90*weight)
     direction(A,'lowerarm_r',upper*math.cos(angle)+inward.normalized()*math.sin(angle))
     # Other arm follows the running rhythm, not the striking contact.
     aim(A,'upperarm_l',fwd=-.6*math.sin(sweep),up=-.8,left=.18)
-    aim(A,'lowerarm_l',fwd=.55,up=.8,left=-.16)
+    u=(bone_world(A,'lowerarm_l')-bone_world(A,'upperarm_l')).normalized()
+    toward=heading + Vector((0,0,.4))
+    pole=(toward-u*toward.dot(u)).normalized()
+    angle=math.radians(85)
+    direction(A,'lowerarm_l',u*math.cos(angle)+pole*math.sin(angle))
+    if 33 <= f <= 45:
+        # Reviewed impact key directions, fitted against the posed chest mesh.
+        v=Vector(values('impact_arm',f))
+        direction(A,'upperarm_r',v)
     fist(A,'l')
     rest_on_mat(A,'Body_A',lift,only_if_below=False)
 
+
+def camera_side(ob):
+    # Rotate the entire stage about the mat centre to show the striking arm.
+    pos=bone_world(ob,'pelvis')
+    angle=math.radians(SHEET['stage_angle'])
+    turn(ob,SHEET['stage_angle'])
+    put_pelvis(ob,Vector((pos.x*math.cos(angle)-pos.y*math.sin(angle)-1.75,
+                          pos.x*math.sin(angle)+pos.y*math.cos(angle)+.50,pos.z)))
 
 frames=[min(PHASE['end'],1+2*i) for i in range(common.out_frame(SHEET['timing'],PHASE['end'])+1)]
 keys=[]
@@ -214,8 +245,10 @@ for f in frames:
     done.add(out)
     r=row_at(f)
     ops_b=common.record(pose_B,f,r)
-    key(B,out)
     ops_a=common.record(pose_A,f,r)
+    ops_b+=common.record(camera_side,B)
+    ops_a+=common.record(camera_side,A)
+    key(B,out)
     key(A,out)
     keys.append({'sheet':f,'frame':out,'grips':{},'order':['B','A'],'B':ops_b,'A':ops_a})
 common.write_spec(HERE,SHEET,'running',canonical(SETUP),canonical(keys))
