@@ -7,6 +7,7 @@ import { sound } from '../../systems/audio';
 import { gameState } from '../../systems/gameState';
 import type { InventoryState } from '../../types';
 import { renderHubTabsHtml } from './chrome';
+import { promiseBadgesHtml } from './promiseBadges';
 import type { UIManager } from '../UIManager';
 
 /** All this screen may touch of the UI manager. */
@@ -42,11 +43,7 @@ export function rosterHtml(ui: RosterUI): string {
               ? `<div class="badge-danger" style="line-height:1.35">LOCKED IN COUNTY JAIL! Visit Jail to Pay Bail or trigger a JAILBREAK RIOT!</div>`
               : ''
           }
-          ${
-            w.promises && w.promises.length > 0
-              ? `<div class="badge-danger" style="line-height:1.35">${w.promises[0].type.toUpperCase()} PROMISE (${w.promises[0].matchesLeft} LEFT): ${w.promises[0].criteriaText}</div>`
-              : ''
-          }
+          ${promiseBadgesHtml(w.promises, (id) => gameState.isWrestlerJailed(id))}
           ${
             w.neckInjury || (w.injuries && w.injuries.length > 0)
               ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
