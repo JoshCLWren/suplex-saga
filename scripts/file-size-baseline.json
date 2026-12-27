@@ -5,7 +5,6 @@
   "src/scenes/MoveStage.ts": 694,
   "src/data/moves/library.ts": 690,
   "src/types.ts": 643,
-  "src/systems/state/results.ts": 633,
   "src/systems/paperDoll.ts": 553,
   "src/scenes/DojoScene.ts": 534,
   "src/systems/state/promises.ts": 475,
