@@ -50,7 +50,8 @@ locked, is decided in `scenes/battle/menu.ts`.
 
 `gameState` (`systems/gameState.ts`) is the one holder of the save (`gameState.data`, a `SaveData`). What it
 does is split by domain in `systems/state/`; each file there names the parts of `gameState` it may touch.
-`systems/worldSimulation.ts` runs the wrestlers and stables the player does not control.
+`systems/worldSimulation.ts` (the work is in `systems/world/`) runs the wrestlers and stables the player does not
+control.
 
 A new `SaveData` field gets a default in `createDefaultSave` (`systems/state/defaults.ts`) and in `hydrate`
 (`systems/state/saves.ts`), so old saves still load.
