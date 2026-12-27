@@ -98,11 +98,21 @@ def _px(scene, cam, co):
     return [round(v.x * r.resolution_x, 1), round((1 - v.y) * r.resolution_y, 1)]
 
 
-def sample(frames):
+def _sole_indices(body):
+    # The foot capsule extends below the toes. Check actual boot vertices on raised supports.
+    groups = [g.name for g in body.vertex_groups]
+    owner = np.array([groups[max(v.groups, key=lambda g: g.weight).group] if v.groups else ''
+                      for v in body.data.vertices])
+    return {name: np.flatnonzero(np.isin(owner, bones))
+            for name, (_, _, bones) in PROXIES.items() if name.startswith(('foot_', 'toes_'))}
+
+
+def sample(frames, soles=False):
     """Per frame and actor: each proxy's segment, radius and screen point; lowest mesh point."""
     sc = bpy.context.scene
     cam = sc.camera
     actors = {k: (bpy.data.objects[a], bpy.data.objects[b]) for k, (a, b) in ACTORS.items()}
+    boots = {k: _sole_indices(body) for k, (_, body) in actors.items()} if soles else {}
     radii = {k: measure_radii(arm, body) for k, (arm, body) in actors.items()}
     out = {'fps': sc.render.fps, 'res': [sc.render.resolution_x, sc.render.resolution_y], 'radii': radii,
            'frames': []}
@@ -117,6 +127,9 @@ def sample(frames):
                 pa, pb = _point(arm, a), _point(arm, b)
                 prox[name] = {'a': [round(x, 4) for x in pa], 'b': [round(x, 4) for x in pb],
                               'px': _px(sc, cam, (pa + pb) / 2)}
+            for name, indices in boots.get(k, {}).items():
+                points = co[indices]
+                prox[name]['sole'] = points[points[:, 2].argmin()].tolist()
             fr['actors'][k] = {'lowest': round(float(co[low, 2]), 4),
                                'lowest_px': _px(sc, cam, _vec(co[low])),
                                'proxies': prox}

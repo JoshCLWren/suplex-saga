@@ -91,6 +91,18 @@ def _proxy_low(frame: dict, radii: dict, actor: str, name: str) -> float:
     return min(p['a'][2], p['b'][2]) - radii[actor][name]
 
 
+def _pad_error(proxy: dict, radius: float, pad: dict, tol: dict) -> float:
+    """Positive beyond the footprint or outside the permitted vertical contact range."""
+    low, high = pad['min'], pad['max']
+    if 'sole' in proxy:
+        x, y, z = proxy['sole']
+    else:  # capsule-only samples
+        x, y, z = min((proxy['a'], proxy['b']), key=lambda p: p[2])
+        z -= radius
+    return max(low[0] - x, x - high[0], low[1] - y, y - high[1],
+               high[2] - z - tol['ground_penetration'], z - high[2] - min(tol['float'], tol['foot_contact']))
+
+
 def _parts(ref: str) -> list[tuple[str, str]]:
     """'A.forearm_l|A.hand_l' -> [('A', 'forearm_l'), ('A', 'hand_l')]."""
     return [tuple(x.split('.', 1)) for x in ref.split('|')]  # type: ignore[misc]
@@ -112,6 +124,36 @@ def evaluate(samples: dict, spec: dict) -> list[Result]:
         if hits:
             out.append(_result(rule, rid, severity, sorted(hits), detail, {str(f): [p] for f, p in hits.items()}))
 
+    surfaces = samples.get('surfaces', {})
+    raised = [w for key in ('support', 'planted') for w in spec.get(key, []) if 'surface' in w]
+
+    required = {(w['surface'], 'max') for w in raised}
+    for c in spec.get('contacts', []):
+        for actor, name in _parts(c['b']):
+            if actor == 'ring':
+                required.add((name, 'point'))
+    for name, field in sorted(required):
+        if field not in surfaces.get(name, {}):
+            out.append(_result('surface', name, 'error', [fr['f'] for fr in frames],
+                               f'Missing or incompatible ring surface {name}. Check setup.ring and rules.'))
+    if out:
+        return out
+
+    def support_error(fr, w, foot):
+        a = w['actor']
+        if 'surface' not in w:
+            return _proxy_low(fr, radii, a, foot) - (ground + tol['foot_contact'])
+        proxy = fr['actors'][a]['proxies'][foot]
+        return _pad_error(proxy, radii[a][foot], surfaces[w['surface']], tol)
+
+    def contact_gap(fr, sa, sp, da, dp):
+        if da != 'ring':
+            return capsule_gap(radii, sa, sp, da, dp, fr)
+        anchor = surfaces[dp]
+        p = fr['actors'][sa]['proxies'][sp]
+        d = seg_seg_dist(p['a'], p['b'], anchor['point'], anchor['point'])
+        return d - radii[sa][sp] - anchor['radius']
+
     # Mat: nothing sinks; nothing floats outside its declared airborne windows.
     for a in actors:
         sink, flt, deep, high = {}, {}, 0.0, 0.0
@@ -122,24 +164,27 @@ def evaluate(samples: dict, spec: dict) -> list[Result]:
                 sink[fr['f']] = act['lowest_px']
                 deep = max(deep, ground - act['lowest'])
             if act['lowest'] > ground + tol['float'] and not any(_in(w, _ms(fr, fps)) for w in air):
+                if any(w['actor'] == a and _in(w, _ms(fr, fps)) and support_error(fr, w, foot) <= 0
+                       for w in raised for foot in ([w['foot']] if 'foot' in w else ('foot_l', 'foot_r'))):
+                    continue
                 flt[fr['f']] = act['lowest_px']
                 high = max(high, act['lowest'] - ground)
         add('ground_penetration', a, 'error', sink, f'{a} sinks into the mat, worst {deep * 100:.1f} cm')
         add('floating', a, 'error', flt, f'{a} is off the mat outside an airborne phase, worst {high * 100:.1f} cm')
 
-    # Support: enough feet on the mat during declared windows.
+    # Support: enough feet on the requested surface during declared windows.
     for w in spec.get('support', []):
         a, hits = w['actor'], {}
         for fr in frames:
             if not _in(w, _ms(fr, fps)):
                 continue
-            down = [s for s in ('l', 'r') if _proxy_low(fr, radii, a, f'foot_{s}') <= ground + tol['foot_contact']]
+            down = [s for s in ('l', 'r') if support_error(fr, w, f'foot_{s}') <= 0]
             if len(down) < w.get('min_feet', 1):
                 hits[fr['f']] = fr['actors'][a]['proxies']['foot_l']['px']
         add('support', f"{a}:{w.get('from_ms', 0)}-{w.get('to_ms', 'end')}", 'error', hits,
-            f"{a} needs {w.get('min_feet', 1)} foot on the mat")
+            f"{a} needs {w.get('min_feet', 1)} foot on {w.get('surface', 'the mat')}")
 
-    # Planted feet stay put: no sliding, no lifting, and that foot itself stays on the mat.
+    # Planted feet stay put: no sliding, no lifting, and that foot itself stays supported.
     for w in spec.get('planted', []):
         a, foot, hits, start, worst = w['actor'], w['foot'], {}, None, 0.0
         for fr in frames:
@@ -148,7 +193,7 @@ def evaluate(samples: dict, spec: dict) -> list[Result]:
             p = fr['actors'][a]['proxies'][foot]['a']
             start = start or p
             moved = math.dist(p, start)
-            lifted = _proxy_low(fr, radii, a, foot) - (ground + tol['foot_contact'])
+            lifted = support_error(fr, w, foot)
             if moved > w.get('max_slide', tol['foot_slide']) or lifted > 0:
                 hits[fr['f']] = fr['actors'][a]['proxies'][foot]['px']
                 worst = max(worst, moved, lifted)
@@ -163,7 +208,7 @@ def evaluate(samples: dict, spec: dict) -> list[Result]:
         for fr in frames:
             if not _in(c, _ms(fr, fps)):
                 continue
-            gaps = [capsule_gap(radii, sa, sp, da, dp, fr) for sa, sp in src for da, dp in dst]
+            gaps = [contact_gap(fr, sa, sp, da, dp) for sa, sp in src for da, dp in dst]
             if min(gaps) > c.get('max_gap', tol['contact_gap']):
                 hits[fr['f']] = fr['actors'][src[0][0]]['proxies'][src[0][1]]['px']
                 worst = max(worst, min(gaps))

@@ -6,6 +6,7 @@ A spec is:
   move, sheet (the anatomy sheet it came from), rules (the validator file), actions {A, B}
   extends: another spec this one builds on; its setup and keys are inherited. A key here with the same
            sheet frame replaces the base key; drop_sheet_frames removes base keys.
+  setup.ring: 'corner' adds the turnbuckle, rope anchors and wide camera
   setup.stance: where each man stands while the grip targets are measured
   setup.targets: points on a man's skin: {id, on, bone, offset [fwd, up, left] in metres}
   setup.grips: IK grips: {id, actor, bone, target, chain, elbow [fwd, up, left] (optional)}
@@ -63,6 +64,8 @@ def load(path):
 def check(spec):
     """Problems a spec author can fix, before anything is built."""
     errs = []
+    if spec['setup'].get('ring') not in (None, 'corner'):
+        errs.append('setup.ring must be corner or null')
     grips = {g['id'] for g in spec['setup'].get('grips', [])}
     targets = {t['id'] for t in spec['setup'].get('targets', [])}
     for g in spec['setup'].get('grips', []):
@@ -103,6 +106,8 @@ def build(spec):
         posing.clear_constraints(ob)
         posing.new_action(ob, spec['actions'][n])
     setup = spec['setup']
+    import ring_corner
+    ring_corner.setup(setup.get('ring') == 'corner')
     for n, ob in men.items():
         posing.reset(ob)
         posing.place(ob, setup['stance'][n], 0, 0)

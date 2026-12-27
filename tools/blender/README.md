@@ -33,7 +33,7 @@ How a move is made:
 | `pose_dump.py`, `tests/equivalence.sh`                 | Every bone, every frame; each move must match its stored baseline in `tests/baselines/` within 0.1 mm          |
 | `cap_overlaps.py` | Caps grapple overlaps at the approved pose inside the rules' `lockup` window (#246); deeper, or outside it, still fails |
 | `tests/builder_replay.sh` | Each family builder is run again: the committed spec must be what it writes now, and the replay from JSON must pose every bone as the builder did |
-| `tests/run.sh`, `tests/test_rules.py`                  | Validator self-tests: Blender fixtures (9) and rules tests on synthetic moves (25, run in CI)                   |
+| `tests/run.sh`, `tests/test_rules.py`                  | Validator self-tests: Blender fixtures and rules tests on synthetic moves (run in CI)                   |
 
 ```sh
 blender -b -P tools/blender/build_scene.py                                         # rebuild the scene (35 s)
@@ -42,7 +42,7 @@ tools/blender/render.sh --out /tmp/suplex --move moves/snap_suplex.json         
 uv run tools/blender/frame_sheet.py /tmp/suplex /tmp/suplex/frames.png               # frames for a review
 tools/blender/tests/equivalence.sh                                                  # moves still build what they built
 tools/blender/tests/builder_replay.sh [move ...]                                    # spec is current; replay = build (slow)
-tools/blender/tests/run.sh                                                          # 9/9 fixtures must behave
+tools/blender/tests/run.sh                                                          # all fixtures must behave
 python3 -m unittest discover -s tools/blender/tests -p 'test_*.py'                  # rules tests (CI runs them)
 ```
 
@@ -52,6 +52,41 @@ anything else when Blender fails. When a move changes on purpose, refresh its ba
 `tests/equivalence.sh --update` and say so in the commit.
 
 Passing the validator means the move is physically consistent. It does not mean it looks right: always watch the GIF.
+
+## Corner setup and validation
+
+Set `"ring": "corner"` beside `stance` in the move spec's `setup`. Builders can call
+`ring_corner.setup(True)` before posing and pass the same ring field to `common.write_spec`.
+Replay creates the post, pad, two top ropes and hand targets and frames a flight from X=0 to X=3 m.
+The pad spans X ±0.28 m and Y ±0.30 m with its top at Z=1.35 m. The rope centres at the
+`SagaCorner.near` and `SagaCorner.far` empties are (0.30, −0.45, 1.325) and (0.30, 0.45, 1.325) m.
+Read their world positions with `ring_corner.sample()['near']['point']` or the corresponding far key.
+Omit `ring` for ordinary moves or set it to `null` to clear inherited setup.
+
+In the **rules file**, use `surface` on each elevated support or plant and a named anchor as contact
+endpoint `b`. This example covers the opening stance. Add inclusive `from_ms` and `to_ms` windows
+in output time for each requirement before extending it to a move.
+
+```json
+{
+  "support": [{ "actor": "A", "surface": "pad", "min_feet": 2 }],
+  "planted": [
+    { "actor": "A", "foot": "foot_l", "surface": "pad" },
+    { "actor": "A", "foot": "foot_r", "surface": "pad" }
+  ],
+  "contacts": [
+    { "id": "steady_right", "a": "A.hand_r", "b": "ring.near" },
+    { "id": "steady_left", "a": "A.hand_l", "b": "ring.far" }
+  ]
+}
+```
+
+A boot must have its lowest mesh point within the pad footprint and height tolerances. A plant
+also limits travel from its first frame. Use `toes_l` or `toes_r` for a separate heel-rise plant.
+Only actual support in the named window counts against floating. Unnamed windows still use the mat.
+Rope contacts measure the hand capsule against the 2.5 cm radius at the anchor with the usual
+`max_gap` and `max_depth`. Run `render.sh --out /tmp/corner --move tests/corner.json` for a standing
+fixture with both boots planted and hands free.
 
 ## Asking Astra
 
