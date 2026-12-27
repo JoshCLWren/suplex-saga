@@ -23,7 +23,7 @@ describe('bout numbers', () => {
       RIVAL.climbCage,
       RIVAL.restWhenTired,
       RIVAL.taunt,
-      ...Object.values(RIVAL.climbPost),
+      ...Object.values(RIVAL.climbPost).flatMap((byKind) => Object.values(byKind)),
       ...Object.values(INJURY.chance),
       INJURY.kowalExtra,
       ...Object.values(AMBUSH_CHANCE),
