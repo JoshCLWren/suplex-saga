@@ -47,6 +47,8 @@ export interface SaveData {
   jailOffenses: Record<string, number>; // per-wrestler offense count for Fibonacci scaling
   /** What you have already done to the guard, since the last arrest. */
   guard: { signed: boolean; insulted: boolean };
+  /** True while the cops are chasing you after a jailbreak (#148). */
+  manhunt?: boolean;
   wantedLevel: number; // 0..5 police heat / wanted stars from jailbreak riots and heists
   currentRoom: OverworldRoomId;
   wrestlers: Record<string, WrestlerState>;

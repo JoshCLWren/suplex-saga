@@ -1,5 +1,7 @@
 // The ring: title shots, quick fights, special matches and the rival stables.
+import { WRESTLER_TEMPLATES } from '../../data/roster';
 import { sound } from '../../systems/audio';
+import { quickFightTeams } from '../../systems/earlyBooking';
 import { titleShotLines } from '../../systems/titleShot';
 import { gameState, TITLE_BRIBE_COST } from '../../systems/gameState';
 import type { MatchDef, MatchFormat, TitleTier } from '../../types';
@@ -212,7 +214,11 @@ export function bindBooking(ui: BookingUI): void {
     btn.addEventListener('click', () => {
       const { format, size } = FIGHT_SIZES.find((f) => f.format === btn.dataset.quickFight)!;
       const able = gameState.data.rivalStables.filter((r) => gameState.getAvailableMembersForStable(r).length >= size);
-      const pick = able[Math.floor(Math.random() * able.length)];
+      const stylesOf = (id: string | undefined) => WRESTLER_TEMPLATES[id ?? '']?.styles ?? [];
+      const teams = quickFightTeams(able, gameState.data.wins, stylesOf(gameState.getActiveRoster()[0]?.id), (r) =>
+        stylesOf(gameState.getAvailableMembersForStable(r)[0])
+      );
+      const pick = teams[Math.floor(Math.random() * teams.length)];
       if (!pick) return;
       sound.playSfx('sfx_bell');
       ui.startCustomMatch(gameState.createRandomMatchForStable(pick.id, format));
