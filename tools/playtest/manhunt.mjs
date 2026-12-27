@@ -86,14 +86,31 @@ async function takeDoor(page, room) {
     const door = dojo.interactables.find((i) => i.kind === 'door' && i.targetRoom === to);
     dojo.moveTarget = { x: door.x, y: door.y };
   }, room);
-  await page.waitForFunction(
-    (to) => {
-      const dojo = window.__g.scene.getScene('DojoScene');
-      return window.__gs.data.inJail || dojo.nearestTarget?.targetRoom === to;
-    },
-    room,
-    { timeout: 30000 }
-  );
+  try {
+    await page.waitForFunction(
+      (to) => {
+        const dojo = window.__g.scene.getScene('DojoScene');
+        return window.__gs.data.inJail || dojo.nearestTarget?.targetRoom === to;
+      },
+      room,
+      { timeout: 30000 }
+    );
+  } catch (e) {
+    const where = await page.evaluate(() => {
+      const d = window.__g.scene.getScene('DojoScene');
+      return {
+        at: [Math.round(d.player.x), Math.round(d.player.y)],
+        to: d.moveTarget,
+        near: d.nearestTarget?.id ?? null,
+        modal: d.modalOpen,
+        screen: window.__gs.screen,
+        room: d.currentRoom,
+        hostile: d.rovingWrestlers.filter((r) => r.hostileTo).length,
+      };
+    });
+    console.log(`     stuck on the way to ${room}: ${JSON.stringify(where)}`);
+    throw e;
+  }
   await page.evaluate(() => {
     if (!window.__gs.data.inJail) window.__g.scene.getScene('DojoScene').triggerNearestInteract();
   });
