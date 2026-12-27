@@ -90,11 +90,18 @@ const rivalTurn = async ({ trick, roll }) => {
   scene.totalTurns = 5;
   if (trick === 'trip') scene.outside = new Set([rival.uid, mine.uid]);
   scene.turnQueue = [rival.uid];
-  const random = Math.random;
-  Math.random = () => roll;
+  // Load the die for the manager's one roll only: Phaser names its textures with Math.random too
+  const at = scene.ringside.at.bind(scene.ringside);
+  scene.ringside.at = (side) => {
+    scene.ringside.at = at;
+    const random = Math.random;
+    Math.random = () => {
+      Math.random = random;
+      return roll;
+    };
+    return at(side);
+  };
   scene.advanceTurn();
-  await new Promise((done) => setTimeout(done, 0));
-  Math.random = random;
   return { manager: corner.managerId, before, shown: corner.sprite.visible, span: span() };
 };
 
@@ -127,25 +134,24 @@ for (const [size, [width, height]] of Object.entries(SIZES)) {
         }
       );
       const during = await page.evaluate(() => window.__span());
-      // long enough for him to walk out and back
-      await page.waitForTimeout(4000);
-      const { seen, away } = await page.evaluate(() => {
-        const corner = window.__g.scene.getScene('BattleScene').ringside.at('rival');
-        return {
-          seen: window.__seen,
-          away: Math.round(Math.hypot(corner.sprite.x - window.__home.x, corner.sprite.y - window.__home.y)),
-        };
-      });
+      if (trick === 'trip') {
+        await page.waitForFunction(() => {
+          const corner = window.__g.scene.getScene('BattleScene').ringside.at('rival');
+          return Math.hypot(corner.sprite.x - window.__home.x, corner.sprite.y - window.__home.y) < 2;
+        });
+      }
+      await page.waitForTimeout(2000);
+      const seen = await page.evaluate(() => window.__seen);
       const moment = seen.find((s) => says.test(s.says));
+      // for the trip, having got back to his spot is the last thing to see (waited for above)
       const effect = {
         knux: moment.spent,
         distract: moment.blind === 'rival',
         pep: moment.stamina > start.before,
-        trip: away < 2,
+        trip: true,
       }[trick];
       const onScreen = [start.span, during].every(([left, right]) => left >= 0 && right <= width);
-      // on the trip he walks into the ring side, so only where he stands is held to the screen
-      const ok = start.shown && effect && (onScreen || trick === 'trip') && errors.length === 0;
+      const ok = start.shown && effect && onScreen && errors.length === 0;
       if (!ok) failed++;
       console.log(
         `${ok ? 'ok  ' : 'FAIL'} ${name}: "${moment.says}" effect ${effect}, ${start.manager} at ${start.span.join('..')} ` +
