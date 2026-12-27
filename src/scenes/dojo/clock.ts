@@ -1,5 +1,8 @@
 // What runs down or comes round as time passes on the map.
 import { gameState } from '../../systems/gameState';
+import { inHospital } from '../../systems/hospital';
+import { pitchToMake } from '../../systems/stablePitch';
+import type { RovingAltercation } from '../../types';
 import { maybeTriggerTwoWayBrawl, type EncountersDojo } from './encounters';
 import type { DojoScene } from '../DojoScene';
 
@@ -46,7 +49,18 @@ export function tickTimers(dojo: ClockDojo, dt: number): void {
   }
 }
 
+/** A stable whose man ran in for you comes to make its pitch. */
+function hearPitch(dojo: ClockDojo): void {
+  const isAway = (id: string) => gameState.isWrestlerJailed(id) || inHospital(gameState.data, id);
+  const pitch = pitchToMake(gameState.data, isAway);
+  if (!pitch) return;
+  const altercation: RovingAltercation = { ...pitch, kind: 'stable_pitch' };
+  dojo.game.events.emit('dojo-wrestler-altercation', altercation);
+}
+
 export function tickWorldEvents(dojo: ClockDojo, dt: number): void {
+  hearPitch(dojo);
+
   // Periodic overworld rival clashes & two-way brawls / infighting
   dojo.overworldFluxTimer += dt;
   if (dojo.overworldFluxTimer >= 14) {

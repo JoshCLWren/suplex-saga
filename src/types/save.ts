@@ -79,4 +79,8 @@ export interface SaveData {
   totalWorldMatches: number;
   /** The match count when a loud fan last got his contest. */
   fanContestAtMatch?: number;
+  /** A stable's pitch waiting to be heard, after its man ran in for you. */
+  pitch?: { stableId: string; wrestlerId: string };
+  /** The stable you shook hands with, good until your wins and losses reach `until`. */
+  alliance?: { stableId: string; until: number };
 }
