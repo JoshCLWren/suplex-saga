@@ -241,6 +241,12 @@ export function getMenu(bout: MenuBout, targetUid: string): MenuEntry[] {
   if (target.climbing) add('pull', 'DRAG HIM DOWN', 'Off the cage', onTopReason(turn), 'hot');
   else addAttacks(turn);
   addPositionChoices(turn);
+  // a man up top: the counter goes where he will see it
+  const counter = list.findIndex((e) => e.key === 'move:shove_him_off');
+  if (target.stance === 'top' && counter >= 0) {
+    list[counter] = { ...list[counter], sub: `${list[counter].sub}, he loses a turn`, tone: 'hot' };
+    list.unshift(...list.splice(counter, 1));
+  }
   if (bout.knuckles.has(u.team)) {
     add(
       'knux',

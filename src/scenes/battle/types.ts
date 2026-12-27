@@ -47,6 +47,7 @@ export interface CombatUnit {
   lieFace: 'up' | 'down';
   holding?: string; // weapon still in his hands
   climbing: boolean; // halfway up the steel cage
+  knockedOff?: boolean; // shoved off the turnbuckle: it costs him his next turn
   held?: boolean; // caught in a locked submission
   signatureIsHold?: boolean;
   neckInjury: boolean;

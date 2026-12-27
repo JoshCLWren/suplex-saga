@@ -1,5 +1,7 @@
 import type { InjuryKind } from '../types';
 import type { MoveGroup, MoveSpec, Stance } from '../data/moves';
+import { KNOCK_OFF } from '../scenes/battle/tuning';
+import { isKnockOff } from './knockOff';
 
 /**
  * What a move costs, when it is allowed and how likely it is to land. There is no timing game: picking the
@@ -78,6 +80,7 @@ export function landChance(move: MoveSpec, me: Pick<Mover, 'sta' | 'maxSta'>, fo
   const alert = foe.staRatio * 0.5 + foe.hpRatio * 0.5;
   const helpless = foe.hpRatio <= 0;
   if (helpless) return 0.98;
+  if (isKnockOff(move)) return KNOCK_OFF.chance;
   const seesIt = foe.stance === 'down' || foe.stance === 'back' ? 0.35 : 1;
   const ambition = 0.1 + Math.max(0, move.rules.power - 0.8) * 0.36;
   const tired = (1 - me.sta / me.maxSta) * 0.14;

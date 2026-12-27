@@ -1,6 +1,8 @@
 // Prices, timings and painting measurements used by more than one part of a bout.
 
 export const CLIMB_STAMINA = 14;
+/** Shoving a man off the turnbuckle. Its stamina price is with the other move prices, in data/moves/library.ts. */
+export const KNOCK_OFF = { chance: 0.75 } as const;
 export const PIN_STAMINA = 6;
 export const THROW_STAMINA = 12;
 export const DOUBLE_TEAM_STAMINA = 26;
