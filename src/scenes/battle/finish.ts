@@ -233,7 +233,7 @@ export async function conclude(bout: FinishBout, winner: Side): Promise<void> {
   const byDisqualification = bout.wonByDisqualification;
   const byCountout = bout.wonByCountout;
   const rating = stars(bout, winner);
-  recordMatchInjuries(gameState.data, bout.players);
+  recordMatchInjuries(gameState.data, bout.players, bout.rivals, bout.match.isRoyal);
   if (winner === 'player') {
     bout.phase = 'victory';
     sound.playSfx('sfx_victory');
