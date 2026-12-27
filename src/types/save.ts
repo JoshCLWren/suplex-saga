@@ -26,6 +26,7 @@ export interface SaveData {
   activeGoalOffer: DualGoalOffer | null;
   grudges: import('../systems/feud').Grudge[]; // booked after street scuffles
   savings?: number; // left with the bank teller, safe from muggings and bail
+  loan?: { owed: number; dueAt: number }; // owed to the loan shark, due once your wins and losses reach dueAt
   goalsCompleted: number;
   playerRankPoints: number;
   champion: boolean; // true if holding any championship
