@@ -70,7 +70,11 @@ export const RIVAL = {
   restWhenTired: 0.4,
   tauntUnderMomentum: 40,
   taunt: 0.06,
-  climbPost: { highFlyer: 0.4, other: 0.15 },
+  /** Going up top, by what kind of man he is, over a downed man or a standing one. */
+  climbPost: {
+    down: { flyer: 0.65, other: 0.35, heavy: 0.15 },
+    standing: { flyer: 0.3, other: 0.12, heavy: 0.04 },
+  },
   /** Move choice: how hard he leans on the best move, and what he favors or avoids. */
   sharpness: { base: 0.35, perWin: 0.05 },
   ownMoveWeight: 1.5,

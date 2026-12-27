@@ -5,6 +5,8 @@ import { CLIMB_POST_STAMINA, landChance, type Mover, whyNot } from '../../system
 import { getMove, type MoveSpec } from '../../data/moves';
 import { gameState } from '../../systems/gameState';
 import { FOOD_STAMINA } from '../../systems/food';
+import { climbChance, climbKind } from '../../systems/climbChance';
+import { WRESTLER_TEMPLATES } from '../../data/roster';
 import type { CombatUnit } from './types';
 import { CLIMB_STAMINA, THROW_STAMINA, THROW_OUT_STAMINA, RIVAL } from './tuning';
 import { brassKnuckles } from './corner';
@@ -141,14 +143,13 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
   rest(bout, rival);
 }
 
-/** Worth climbing only when he has a dive he can pay for and somebody lying there to land on. */
+/** Worth climbing only when he has a dive he can pay for that works on the man as he is now. */
 export function wantsToFly(bout: RivalAIBout, rival: CombatUnit, target: CombatUnit): boolean {
-  if (!bout.hasRopes() || bout.totalTurns === 0 || target.stance !== 'down') return false;
+  if (!bout.hasRopes() || bout.totalTurns === 0) return false;
   const up: Mover = { ...moverOf(rival), sta: rival.sta - CLIMB_POST_STAMINA, onTop: true };
   const canDive = knownMoves(rival).some((m) => m.group === 'diving' && !whyNot(m, up, victimOf(target)));
-  return (
-    canDive && Math.random() < (rival.styles.includes('High Flyer') ? RIVAL.climbPost.highFlyer : RIVAL.climbPost.other)
-  );
+  const kind = climbKind(WRESTLER_TEMPLATES[rival.templateId]?.archetype, rival.styles);
+  return canDive && Math.random() < climbChance(kind, target.stance);
 }
 
 export function pickRivalMove(bout: RivalAIBout, rival: CombatUnit, target: CombatUnit): MoveSpec | null {
