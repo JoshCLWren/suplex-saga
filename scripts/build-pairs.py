@@ -217,7 +217,7 @@ def settings(move: str) -> dict:
 def all_moves() -> list[str]:
     names = subprocess.check_output(['git', '-C', str(ROOT), 'ls-tree', '--name-only', ART, 'assets/sprites/parts/'], text=True)
     found = re.findall(r'/pair_(\w+)\.webp', names)
-    names = ['suplex', *sorted(n for n in found if not re.search(r'_v\d|_(a|b|heads|test|a_front)(_(lean|heavyweight|giant))?$', n))]
+    names = ['suplex', *sorted(n for n in found if not re.search(r'_legmap$|_v\d|_(a|b|heads|test|a_front)(_(lean|heavyweight|giant))?$', n))]
     return [n for n in names if n not in REPAINT]
 
 
