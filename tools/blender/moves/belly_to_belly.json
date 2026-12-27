@@ -1,0 +1,13536 @@
+{
+ "move": "belly_to_belly",
+ "family": "suplex",
+ "sheet": "docs/moves/belly_to_belly.md",
+ "rules": "moves/belly_to_belly.rules.json",
+ "actions": {
+  "A": "BellyToBelly_A",
+  "B": "BellyToBelly_B"
+ },
+ "setup": {
+  "stance": {
+   "A": -0.3,
+   "B": 0.3
+  },
+  "targets": [
+   {
+    "id": "B_chest_grip",
+    "on": "B",
+    "bone": "spine_03",
+    "offset": [
+     0.16,
+     0.05,
+     0.0
+    ]
+   },
+   {
+    "id": "B_waistband",
+    "on": "B",
+    "bone": "pelvis",
+    "offset": [
+     0.0,
+     0.05,
+     0.17
+    ]
+   },
+   {
+    "id": "A_upper_back",
+    "on": "A",
+    "bone": "spine_03",
+    "offset": [
+     -0.15,
+     0.08,
+     -0.12
+    ]
+   },
+   {
+    "id": "belt_l",
+    "on": "B",
+    "bone": "pelvis",
+    "offset": [
+     -0.27,
+     0.18,
+     0.14
+    ]
+   },
+   {
+    "id": "belt_r",
+    "on": "B",
+    "bone": "pelvis",
+    "offset": [
+     -0.27,
+     0.18,
+     -0.14
+    ]
+   },
+   {
+    "id": "a_back_l",
+    "on": "A",
+    "bone": "spine_03",
+    "offset": [
+     -0.15,
+     0.03,
+     0.18
+    ]
+   },
+   {
+    "id": "a_back_r",
+    "on": "A",
+    "bone": "spine_03",
+    "offset": [
+     -0.15,
+     0.03,
+     -0.18
+    ]
+   },
+   {
+    "id": "a_recover_l",
+    "on": "A",
+    "bone": "pelvis",
+    "offset": [
+     0.24,
+     -0.47,
+     0.24
+    ]
+   },
+   {
+    "id": "a_recover_r",
+    "on": "A",
+    "bone": "pelvis",
+    "offset": [
+     0.24,
+     -0.47,
+     -0.24
+    ]
+   },
+   {
+    "id": "A_guard_l",
+    "on": "A",
+    "bone": "spine_03",
+    "offset": [
+     0.18,
+     0.16,
+     0.18
+    ]
+   },
+   {
+    "id": "A_guard_r",
+    "on": "A",
+    "bone": "spine_03",
+    "offset": [
+     0.18,
+     0.16,
+     -0.18
+    ]
+   },
+   {
+    "id": "B_guard_l",
+    "on": "B",
+    "bone": "spine_03",
+    "offset": [
+     0.18,
+     0.16,
+     0.18
+    ]
+   },
+   {
+    "id": "B_guard_r",
+    "on": "B",
+    "bone": "spine_03",
+    "offset": [
+     0.18,
+     0.16,
+     -0.18
+    ]
+   }
+  ],
+  "grips": [
+   {
+    "id": "facelock",
+    "actor": "A",
+    "bone": "lowerarm_l",
+    "target": "B_chest_grip",
+    "chain": 2,
+    "elbow": [
+     0.3,
+     0.6,
+     0.5
+    ]
+   },
+   {
+    "id": "waist",
+    "actor": "A",
+    "bone": "lowerarm_r",
+    "target": "B_waistband",
+    "chain": 2,
+    "elbow": [
+     -0.2,
+     0.0,
+     -0.8
+    ]
+   },
+   {
+    "id": "drape",
+    "actor": "B",
+    "bone": "lowerarm_l",
+    "target": "A_upper_back",
+    "chain": 2
+   }
+  ]
+ },
+ "keys": [
+  {
+   "sheet": 1,
+   "frame": 0,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     -0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -16.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     30.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -10.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -16.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     30.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -10.0,
+     "left"
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.07,
+       0,
+       0.96
+      ],
+      "pitch": 8,
+      "yaw": 0,
+      "roll": 0
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        0.19,
+        0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      },
+      "r": {
+       "ankle": [
+        -0.010000000000000009,
+        -0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     12.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -9.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     18.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -18.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     27.0,
+     "left"
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.2599999,
+      -0.0599999,
+      0.16
+     ]
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       1.08,
+       0.16,
+       0.97
+      ],
+      "pitch": -6
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        0.96,
+        0.37,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot",
+       "height": 0.047
+      },
+      "r": {
+       "ankle": [
+        1.16,
+        -0.04999999999999999,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot",
+       "height": 0.047
+      }
+     }
+    ]
+   ],
+   "finish": [
+    [
+     "A",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "A_guard_l",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        0.18,
+        0.16,
+        0.18
+       ]
+      },
+      {
+       "target": "A_guard_l",
+       "pole": [
+        0.15,
+        -0.8,
+        0.3
+       ],
+       "influence": 1,
+       "open": 0
+      }
+     ]
+    ],
+    [
+     "A",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "A_guard_r",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        0.18,
+        0.16,
+        -0.18
+       ]
+      },
+      {
+       "target": "A_guard_r",
+       "pole": [
+        0.15,
+        -0.8,
+        -0.3
+       ],
+       "influence": 1,
+       "open": 0
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "B_guard_l",
+       "on": "B",
+       "bone": "spine_03",
+       "offset": [
+        0.18,
+        0.16,
+        0.18
+       ]
+      },
+      {
+       "target": "B_guard_l",
+       "pole": [
+        0.15,
+        -0.8,
+        0.3
+       ],
+       "influence": 1,
+       "open": 0
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "B_guard_r",
+       "on": "B",
+       "bone": "spine_03",
+       "offset": [
+        0.18,
+        0.16,
+        -0.18
+       ]
+      },
+      {
+       "target": "B_guard_r",
+       "pole": [
+        0.15,
+        -0.8,
+        -0.3
+       ],
+       "influence": 1,
+       "open": 0
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "sheet": 6,
+   "frame": 3,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     -0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -25.6,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     48.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -16.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -25.6,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     48.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -16.0,
+     "left"
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.20461538461538462,
+       0,
+       0.9
+      ],
+      "pitch": 14,
+      "yaw": 0,
+      "roll": 0
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        0.32461538461538464,
+        0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      },
+      "r": {
+       "ankle": [
+        0.12461538461538463,
+        -0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     12.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -11.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     22.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -20.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     31.0,
+     "left"
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.2599999,
+      -0.0599999,
+      0.16
+     ]
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       1.1400000000000001,
+       0.16,
+       0.96
+      ],
+      "pitch": -8
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        1.02,
+        0.37,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot",
+       "height": 0.047
+      },
+      "r": {
+       "ankle": [
+        1.2199999999999998,
+        -0.04999999999999999,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot",
+       "height": 0.047
+      }
+     }
+    ]
+   ],
+   "finish": [
+    [
+     "A",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "A_guard_l",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        0.18,
+        0.16,
+        0.18
+       ]
+      },
+      {
+       "target": "A_guard_l",
+       "pole": [
+        0.15,
+        -0.8,
+        0.3
+       ],
+       "influence": 0.375,
+       "open": 0
+      }
+     ]
+    ],
+    [
+     "A",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "A_guard_r",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        0.18,
+        0.16,
+        -0.18
+       ]
+      },
+      {
+       "target": "A_guard_r",
+       "pole": [
+        0.15,
+        -0.8,
+        -0.3
+       ],
+       "influence": 0.375,
+       "open": 0
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "B_guard_l",
+       "on": "B",
+       "bone": "spine_03",
+       "offset": [
+        0.18,
+        0.16,
+        0.18
+       ]
+      },
+      {
+       "target": "B_guard_l",
+       "pole": [
+        0.15,
+        -0.8,
+        0.3
+       ],
+       "influence": 0.5,
+       "open": 0
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "B_guard_r",
+       "on": "B",
+       "bone": "spine_03",
+       "offset": [
+        0.18,
+        0.16,
+        -0.18
+       ]
+      },
+      {
+       "target": "B_guard_r",
+       "pole": [
+        0.15,
+        -0.8,
+        -0.3
+       ],
+       "influence": 0.5,
+       "open": 0
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "sheet": 10,
+   "frame": 5,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     -0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -36.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     67.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -22.5,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -36.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     67.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -22.5,
+     "left"
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.3123076923076923,
+       0,
+       0.85
+      ],
+      "pitch": 12,
+      "yaw": 0,
+      "roll": 0
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        0.4323076923076923,
+        0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      },
+      "r": {
+       "ankle": [
+        0.23230769230769233,
+        -0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     12.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -13.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     26.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -22.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     35.0,
+     "left"
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.2599999,
+      -0.0599999,
+      0.16
+     ]
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       1.0899999999999999,
+       0.16,
+       0.94
+      ],
+      "pitch": -8
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        0.9700000000000001,
+        0.37,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot",
+       "height": 0.047
+      },
+      "r": {
+       "ankle": [
+        1.17,
+        -0.04999999999999999,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot",
+       "height": 0.047
+      }
+     }
+    ]
+   ],
+   "finish": [
+    [
+     "A",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "belt_r",
+       "on": "B",
+       "bone": "pelvis",
+       "offset": [
+        -0.27,
+        0.18,
+        -0.14
+       ]
+      },
+      {
+       "target": "belt_r",
+       "pole": [
+        0,
+        -0.15,
+        1.4
+       ],
+       "influence": 0.5,
+       "open": 0.65
+      }
+     ]
+    ],
+    [
+     "A",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "belt_l",
+       "on": "B",
+       "bone": "pelvis",
+       "offset": [
+        -0.27,
+        0.18,
+        0.14
+       ]
+      },
+      {
+       "target": "belt_l",
+       "pole": [
+        0,
+        -0.15,
+        -1.4
+       ],
+       "influence": 0.5,
+       "open": 0.65
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "B_guard_l",
+       "on": "B",
+       "bone": "spine_03",
+       "offset": [
+        0.18,
+        0.16,
+        0.18
+       ]
+      },
+      {
+       "target": "B_guard_l",
+       "pole": [
+        0.15,
+        -0.8,
+        0.3
+       ],
+       "influence": 0.09999999999999998,
+       "open": 0
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "B_guard_r",
+       "on": "B",
+       "bone": "spine_03",
+       "offset": [
+        0.18,
+        0.16,
+        -0.18
+       ]
+      },
+      {
+       "target": "B_guard_r",
+       "pole": [
+        0.15,
+        -0.8,
+        -0.3
+       ],
+       "influence": 0.09999999999999998,
+       "open": 0
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "sheet": 12,
+   "frame": 6,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     -0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -38.8,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     72.75,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -24.25,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -38.8,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     72.75,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -24.25,
+     "left"
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.3661538461538461,
+       0,
+       0.835
+      ],
+      "pitch": 10,
+      "yaw": 0,
+      "roll": 0
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        0.4861538461538461,
+        0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      },
+      "r": {
+       "ankle": [
+        0.2861538461538461,
+        -0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     12.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -13.5,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     27.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -22.5,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     36.0,
+     "left"
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.2599999,
+      -0.0599999,
+      0.16
+     ]
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       1.065,
+       0.16,
+       0.935
+      ],
+      "pitch": -7
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        0.945,
+        0.37,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot",
+       "height": 0.047
+      },
+      "r": {
+       "ankle": [
+        1.145,
+        -0.04999999999999999,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot",
+       "height": 0.047
+      }
+     }
+    ]
+   ],
+   "finish": [
+    [
+     "A",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "belt_r",
+       "on": "B",
+       "bone": "pelvis",
+       "offset": [
+        -0.27,
+        0.18,
+        -0.14
+       ]
+      },
+      {
+       "target": "belt_r",
+       "pole": [
+        0,
+        -0.15,
+        1.4
+       ],
+       "influence": 0.75,
+       "open": 0.65
+      }
+     ]
+    ],
+    [
+     "A",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "belt_l",
+       "on": "B",
+       "bone": "pelvis",
+       "offset": [
+        -0.27,
+        0.18,
+        0.14
+       ]
+      },
+      {
+       "target": "belt_l",
+       "pole": [
+        0,
+        -0.15,
+        -1.4
+       ],
+       "influence": 0.75,
+       "open": 0.65
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "a_back_r",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        -0.15,
+        0.03,
+        -0.18
+       ]
+      },
+      {
+       "target": "a_back_r",
+       "pole": [
+        0,
+        0.05,
+        1.2
+       ],
+       "influence": 0.75,
+       "open": 0.8
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "a_back_l",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        -0.15,
+        0.03,
+        0.18
+       ]
+      },
+      {
+       "target": "a_back_l",
+       "pole": [
+        0,
+        0.05,
+        -1.2
+       ],
+       "influence": 0.75,
+       "open": 0.8
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "sheet": 14,
+   "frame": 7,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     -0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -41.6,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     78.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -26.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -41.6,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     78.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -26.0,
+     "left"
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.44,
+       0,
+       0.82
+      ],
+      "pitch": 8,
+      "yaw": 0,
+      "roll": 0
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        0.54,
+        0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      },
+      "r": {
+       "ankle": [
+        0.33999999999999997,
+        -0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     12.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -14.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     28.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -23.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     37.0,
+     "left"
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.2599999,
+      -0.0599999,
+      0.16
+     ]
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       1.0599999999999998,
+       0.16,
+       0.93
+      ],
+      "pitch": -6
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        0.9400000000000001,
+        0.37,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot",
+       "height": 0.047
+      },
+      "r": {
+       "ankle": [
+        1.14,
+        -0.04999999999999999,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot",
+       "height": 0.047
+      }
+     }
+    ]
+   ],
+   "finish": [
+    [
+     "A",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "belt_r",
+       "on": "B",
+       "bone": "pelvis",
+       "offset": [
+        -0.27,
+        0.18,
+        -0.14
+       ]
+      },
+      {
+       "target": "belt_r",
+       "pole": [
+        0,
+        -0.15,
+        1.4
+       ],
+       "influence": 1,
+       "open": 0.65
+      }
+     ]
+    ],
+    [
+     "A",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "belt_l",
+       "on": "B",
+       "bone": "pelvis",
+       "offset": [
+        -0.27,
+        0.18,
+        0.14
+       ]
+      },
+      {
+       "target": "belt_l",
+       "pole": [
+        0,
+        -0.15,
+        -1.4
+       ],
+       "influence": 1,
+       "open": 0.65
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "a_back_r",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        -0.15,
+        0.03,
+        -0.18
+       ]
+      },
+      {
+       "target": "a_back_r",
+       "pole": [
+        0,
+        0.05,
+        1.2
+       ],
+       "influence": 0.75,
+       "open": 0.8
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "a_back_l",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        -0.15,
+        0.03,
+        0.18
+       ]
+      },
+      {
+       "target": "a_back_l",
+       "pole": [
+        0,
+        0.05,
+        -1.2
+       ],
+       "influence": 0.75,
+       "open": 0.8
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "sheet": 18,
+   "frame": 9,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     -0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -54.4,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     102.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -34.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -54.4,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     102.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -34.0,
+     "left"
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.44,
+       0,
+       0.75
+      ],
+      "pitch": 10,
+      "yaw": 0,
+      "roll": 0
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        0.54,
+        0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      },
+      "r": {
+       "ankle": [
+        0.33999999999999997,
+        -0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     12.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -19.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     38.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -28.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     47.0,
+     "left"
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.2599999,
+      -0.06,
+      0.16
+     ]
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       1.01,
+       0.16,
+       0.89
+      ],
+      "pitch": -8
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        0.89,
+        0.37,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot",
+       "height": 0.047
+      },
+      "r": {
+       "ankle": [
+        1.0899999999999999,
+        -0.04999999999999999,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot",
+       "height": 0.047
+      }
+     }
+    ]
+   ],
+   "finish": [
+    [
+     "A",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "belt_r",
+       "on": "B",
+       "bone": "pelvis",
+       "offset": [
+        -0.27,
+        0.18,
+        -0.14
+       ]
+      },
+      {
+       "target": "belt_r",
+       "pole": [
+        0,
+        -0.15,
+        1.4
+       ],
+       "influence": 1,
+       "open": 0.65
+      }
+     ]
+    ],
+    [
+     "A",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "belt_l",
+       "on": "B",
+       "bone": "pelvis",
+       "offset": [
+        -0.27,
+        0.18,
+        0.14
+       ]
+      },
+      {
+       "target": "belt_l",
+       "pole": [
+        0,
+        -0.15,
+        -1.4
+       ],
+       "influence": 1,
+       "open": 0.65
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "a_back_r",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        -0.15,
+        0.03,
+        -0.18
+       ]
+      },
+      {
+       "target": "a_back_r",
+       "pole": [
+        0,
+        0.05,
+        1.2
+       ],
+       "influence": 0.75,
+       "open": 0.8
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "a_back_l",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        -0.15,
+        0.03,
+        0.18
+       ]
+      },
+      {
+       "target": "a_back_l",
+       "pole": [
+        0,
+        0.05,
+        -1.2
+       ],
+       "influence": 0.75,
+       "open": 0.8
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "sheet": 22,
+   "frame": 11,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     -0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -68.8,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     129.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -43.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -68.8,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     129.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -43.0,
+     "left"
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.44,
+       0,
+       0.66
+      ],
+      "pitch": 14,
+      "yaw": 0,
+      "roll": 0
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        0.54,
+        0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      },
+      "r": {
+       "ankle": [
+        0.33999999999999997,
+        -0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     12.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -24.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     48.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -33.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     57.0,
+     "left"
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.2599999,
+      -0.06,
+      0.16
+     ]
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.9700000000000001,
+       0.16,
+       0.84
+      ],
+      "pitch": -12
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        0.85,
+        0.37,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot",
+       "height": 0.066
+      },
+      "r": {
+       "ankle": [
+        1.05,
+        -0.04999999999999999,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot",
+       "height": 0.066
+      }
+     }
+    ]
+   ],
+   "finish": [
+    [
+     "A",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "belt_r",
+       "on": "B",
+       "bone": "pelvis",
+       "offset": [
+        -0.27,
+        0.18,
+        -0.14
+       ]
+      },
+      {
+       "target": "belt_r",
+       "pole": [
+        0,
+        -0.15,
+        1.4
+       ],
+       "influence": 1,
+       "open": 0.65
+      }
+     ]
+    ],
+    [
+     "A",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "belt_l",
+       "on": "B",
+       "bone": "pelvis",
+       "offset": [
+        -0.27,
+        0.18,
+        0.14
+       ]
+      },
+      {
+       "target": "belt_l",
+       "pole": [
+        0,
+        -0.15,
+        -1.4
+       ],
+       "influence": 1,
+       "open": 0.65
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "a_back_r",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        -0.15,
+        0.03,
+        -0.18
+       ]
+      },
+      {
+       "target": "a_back_r",
+       "pole": [
+        0,
+        0.05,
+        1.2
+       ],
+       "influence": 0.75,
+       "open": 0.8
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "a_back_l",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        -0.15,
+        0.03,
+        0.18
+       ]
+      },
+      {
+       "target": "a_back_l",
+       "pole": [
+        0,
+        0.05,
+        -1.2
+       ],
+       "influence": 0.75,
+       "open": 0.8
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "sheet": 26,
+   "frame": 13,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     -0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -81.6,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     153.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -51.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -81.6,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     153.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -51.0,
+     "left"
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.44,
+       0,
+       0.59
+      ],
+      "pitch": 16,
+      "yaw": 0,
+      "roll": 0
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        0.54,
+        0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      },
+      "r": {
+       "ankle": [
+        0.33999999999999997,
+        -0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     12.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -28.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     56.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -37.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     65.0,
+     "left"
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.2599999,
+      -0.06,
+      0.16
+     ]
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.9400000000000001,
+       0.16,
+       0.8
+      ],
+      "pitch": -15
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        0.82,
+        0.37,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot",
+       "height": 0.066
+      },
+      "r": {
+       "ankle": [
+        1.02,
+        -0.04999999999999999,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot",
+       "height": 0.066
+      }
+     }
+    ]
+   ],
+   "finish": [
+    [
+     "A",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "belt_r",
+       "on": "B",
+       "bone": "pelvis",
+       "offset": [
+        -0.27,
+        0.18,
+        -0.14
+       ]
+      },
+      {
+       "target": "belt_r",
+       "pole": [
+        0,
+        -0.15,
+        1.4
+       ],
+       "influence": 1,
+       "open": 0.65
+      }
+     ]
+    ],
+    [
+     "A",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "belt_l",
+       "on": "B",
+       "bone": "pelvis",
+       "offset": [
+        -0.27,
+        0.18,
+        0.14
+       ]
+      },
+      {
+       "target": "belt_l",
+       "pole": [
+        0,
+        -0.15,
+        -1.4
+       ],
+       "influence": 1,
+       "open": 0.65
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "a_back_r",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        -0.15,
+        0.03,
+        -0.18
+       ]
+      },
+      {
+       "target": "a_back_r",
+       "pole": [
+        0,
+        0.05,
+        1.2
+       ],
+       "influence": 0.75,
+       "open": 0.8
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "a_back_l",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        -0.15,
+        0.03,
+        0.18
+       ]
+      },
+      {
+       "target": "a_back_l",
+       "pole": [
+        0,
+        0.05,
+        -1.2
+       ],
+       "influence": 0.75,
+       "open": 0.8
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "sheet": 28,
+   "frame": 14,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     -0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -80.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     150.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -50.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -80.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     150.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -50.0,
+     "left"
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.44,
+       0,
+       0.6
+      ],
+      "pitch": 14,
+      "yaw": 0,
+      "roll": 0
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        0.54,
+        0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      },
+      "r": {
+       "ankle": [
+        0.33999999999999997,
+        -0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     12.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -27.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     54.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -36.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     63.0,
+     "left"
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.2599999,
+      -0.06,
+      0.16
+     ]
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.93,
+       0.16,
+       0.81
+      ],
+      "pitch": -14
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        0.8099999999999999,
+        0.37,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot",
+       "height": 0.066
+      },
+      "r": {
+       "ankle": [
+        1.01,
+        -0.04999999999999999,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot",
+       "height": 0.066
+      }
+     }
+    ]
+   ],
+   "finish": [
+    [
+     "A",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "belt_r",
+       "on": "B",
+       "bone": "pelvis",
+       "offset": [
+        -0.27,
+        0.18,
+        -0.14
+       ]
+      },
+      {
+       "target": "belt_r",
+       "pole": [
+        0,
+        -0.15,
+        1.4
+       ],
+       "influence": 1,
+       "open": 0.65
+      }
+     ]
+    ],
+    [
+     "A",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "belt_l",
+       "on": "B",
+       "bone": "pelvis",
+       "offset": [
+        -0.27,
+        0.18,
+        0.14
+       ]
+      },
+      {
+       "target": "belt_l",
+       "pole": [
+        0,
+        -0.15,
+        -1.4
+       ],
+       "influence": 1,
+       "open": 0.65
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "a_back_r",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        -0.15,
+        0.03,
+        -0.18
+       ]
+      },
+      {
+       "target": "a_back_r",
+       "pole": [
+        0,
+        0.05,
+        1.2
+       ],
+       "influence": 0.75,
+       "open": 0.8
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "a_back_l",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        -0.15,
+        0.03,
+        0.18
+       ]
+      },
+      {
+       "target": "a_back_l",
+       "pole": [
+        0,
+        0.05,
+        -1.2
+       ],
+       "influence": 0.75,
+       "open": 0.8
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "sheet": 31,
+   "frame": 15,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     -0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -60.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     112.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -37.5,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -60.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     112.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -37.5,
+     "left"
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.44,
+       0,
+       0.72
+      ],
+      "pitch": 6,
+      "yaw": 0,
+      "roll": 0
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        0.54,
+        0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      },
+      "r": {
+       "ankle": [
+        0.33999999999999997,
+        -0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     12.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -19.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     38.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -28.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     47.0,
+     "left"
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.2599999,
+      -0.06,
+      0.16
+     ]
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.9,
+       0.16,
+       0.92
+      ],
+      "pitch": -12
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        0.78,
+        0.37,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot",
+       "height": 0.047
+      },
+      "r": {
+       "ankle": [
+        0.9800000000000001,
+        -0.04999999999999999,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot",
+       "height": 0.047
+      }
+     }
+    ]
+   ],
+   "finish": [
+    [
+     "A",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "belt_r",
+       "on": "B",
+       "bone": "pelvis",
+       "offset": [
+        -0.27,
+        0.18,
+        -0.14
+       ]
+      },
+      {
+       "target": "belt_r",
+       "pole": [
+        0,
+        -0.15,
+        1.4
+       ],
+       "influence": 1,
+       "open": 0.65
+      }
+     ]
+    ],
+    [
+     "A",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "belt_l",
+       "on": "B",
+       "bone": "pelvis",
+       "offset": [
+        -0.27,
+        0.18,
+        0.14
+       ]
+      },
+      {
+       "target": "belt_l",
+       "pole": [
+        0,
+        -0.15,
+        -1.4
+       ],
+       "influence": 1,
+       "open": 0.65
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "a_back_r",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        -0.15,
+        0.03,
+        -0.18
+       ]
+      },
+      {
+       "target": "a_back_r",
+       "pole": [
+        0,
+        0.05,
+        1.2
+       ],
+       "influence": 0.75,
+       "open": 0.8
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "a_back_l",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        -0.15,
+        0.03,
+        0.18
+       ]
+      },
+      {
+       "target": "a_back_l",
+       "pole": [
+        0,
+        0.05,
+        -1.2
+       ],
+       "influence": 0.75,
+       "open": 0.8
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "sheet": 33,
+   "frame": 16,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     -0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -40.8,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     76.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -25.5,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -40.8,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     76.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -25.5,
+     "left"
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.44,
+       0,
+       0.826667
+      ],
+      "pitch": -1.333333,
+      "yaw": 0,
+      "roll": 0
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        0.54,
+        0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      },
+      "r": {
+       "ankle": [
+        0.33999999999999997,
+        -0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     12.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -15.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     30.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -24.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     39.0,
+     "left"
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.2599999,
+      -0.0599999,
+      0.16
+     ]
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.866667,
+       0.16,
+       1
+      ],
+      "pitch": -14.666667
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        0.78,
+        0.37,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot",
+       "height": 0.047
+      },
+      "r": {
+       "ankle": [
+        0.9800000000000001,
+        -0.04999999999999999,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot",
+       "height": 0.047
+      }
+     }
+    ]
+   ],
+   "finish": [
+    [
+     "A",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "belt_r",
+       "on": "B",
+       "bone": "pelvis",
+       "offset": [
+        -0.27,
+        0.18,
+        -0.14
+       ]
+      },
+      {
+       "target": "belt_r",
+       "pole": [
+        0,
+        -0.15,
+        1.4
+       ],
+       "influence": 1,
+       "open": 0.65
+      }
+     ]
+    ],
+    [
+     "A",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "belt_l",
+       "on": "B",
+       "bone": "pelvis",
+       "offset": [
+        -0.27,
+        0.18,
+        0.14
+       ]
+      },
+      {
+       "target": "belt_l",
+       "pole": [
+        0,
+        -0.15,
+        -1.4
+       ],
+       "influence": 1,
+       "open": 0.65
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "a_back_r",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        -0.15,
+        0.03,
+        -0.18
+       ]
+      },
+      {
+       "target": "a_back_r",
+       "pole": [
+        0,
+        0.05,
+        1.2
+       ],
+       "influence": 0.75,
+       "open": 0.8
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "a_back_l",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        -0.15,
+        0.03,
+        0.18
+       ]
+      },
+      {
+       "target": "a_back_l",
+       "pole": [
+        0,
+        0.05,
+        -1.2
+       ],
+       "influence": 0.75,
+       "open": 0.8
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "sheet": 34,
+   "frame": 17,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     -0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -33.6,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     63.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -21.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -33.6,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     63.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -21.0,
+     "left"
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.44,
+       0,
+       0.88
+      ],
+      "pitch": -5,
+      "yaw": 0,
+      "roll": 0
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        0.54,
+        0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      },
+      "r": {
+       "ankle": [
+        0.33999999999999997,
+        -0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     12.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -2.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     24.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     2.5,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     33.0,
+     "left"
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.2599999,
+      -0.0599999,
+      0.16
+     ]
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.85,
+       0.16,
+       1.07
+      ],
+      "pitch": -16
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.13917,
+        -0.99027,
+        0.1
+       ],
+       "calf": [
+        -0.27564,
+        -0.96126,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.13917,
+        -0.99027,
+        -0.1
+       ],
+       "calf": [
+        -0.27564,
+        -0.96126,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ],
+   "finish": [
+    [
+     "A",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "belt_r",
+       "on": "B",
+       "bone": "pelvis",
+       "offset": [
+        -0.27,
+        0.18,
+        -0.14
+       ]
+      },
+      {
+       "target": "belt_r",
+       "pole": [
+        0,
+        -0.15,
+        1.4
+       ],
+       "influence": 1,
+       "open": 0.65
+      }
+     ]
+    ],
+    [
+     "A",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "belt_l",
+       "on": "B",
+       "bone": "pelvis",
+       "offset": [
+        -0.27,
+        0.18,
+        0.14
+       ]
+      },
+      {
+       "target": "belt_l",
+       "pole": [
+        0,
+        -0.15,
+        -1.4
+       ],
+       "influence": 1,
+       "open": 0.65
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "a_back_r",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        -0.15,
+        0.03,
+        -0.18
+       ]
+      },
+      {
+       "target": "a_back_r",
+       "pole": [
+        0,
+        0.05,
+        1.2
+       ],
+       "influence": 0.75,
+       "open": 0.8
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "a_back_l",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        -0.15,
+        0.03,
+        0.18
+       ]
+      },
+      {
+       "target": "a_back_l",
+       "pole": [
+        0,
+        0.05,
+        -1.2
+       ],
+       "influence": 0.75,
+       "open": 0.8
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "sheet": 36,
+   "frame": 18,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     -0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -16.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     30.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -10.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -16.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     30.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -10.0,
+     "left"
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.44,
+       0,
+       0.98
+      ],
+      "pitch": -16,
+      "yaw": 0,
+      "roll": 0
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        0.54,
+        0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      },
+      "r": {
+       "ankle": [
+        0.33999999999999997,
+        -0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     12.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -4.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     28.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     0.5,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     37.0,
+     "left"
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.2311111,
+      0.0011111,
+      0.204
+     ]
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.77,
+       0.16,
+       1.19
+      ],
+      "pitch": -25
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0,
+        -1,
+        0.1
+       ],
+       "calf": [
+        -0.46947,
+        -0.88295,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0,
+        -1,
+        -0.1
+       ],
+       "calf": [
+        -0.46947,
+        -0.88295,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ],
+   "finish": [
+    [
+     "A",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "belt_r",
+       "on": "B",
+       "bone": "pelvis",
+       "offset": [
+        -0.27,
+        0.18,
+        -0.14
+       ]
+      },
+      {
+       "target": "belt_r",
+       "pole": [
+        0,
+        -0.15,
+        1.4
+       ],
+       "influence": 1,
+       "open": 0.65
+      }
+     ]
+    ],
+    [
+     "A",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "belt_l",
+       "on": "B",
+       "bone": "pelvis",
+       "offset": [
+        -0.27,
+        0.18,
+        0.14
+       ]
+      },
+      {
+       "target": "belt_l",
+       "pole": [
+        0,
+        -0.15,
+        -1.4
+       ],
+       "influence": 1,
+       "open": 0.65
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "a_back_r",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        -0.15,
+        0.03,
+        -0.18
+       ]
+      },
+      {
+       "target": "a_back_r",
+       "pole": [
+        0,
+        0.05,
+        1.2
+       ],
+       "influence": 0.75,
+       "open": 0.8
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "a_back_l",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        -0.15,
+        0.03,
+        0.18
+       ]
+      },
+      {
+       "target": "a_back_l",
+       "pole": [
+        0,
+        0.05,
+        -1.2
+       ],
+       "influence": 0.75,
+       "open": 0.8
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "sheet": 39,
+   "frame": 19,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     -0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -8.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     15.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -5.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -8.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     15.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -5.0,
+     "left"
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.44,
+       0,
+       1.02
+      ],
+      "pitch": -32,
+      "yaw": 0,
+      "roll": 0
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        0.54,
+        0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      },
+      "r": {
+       "ankle": [
+        0.33999999999999997,
+        -0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     12.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -9.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     38.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -4.5,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     47.0,
+     "left"
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.1444444,
+      0.1844444,
+      0.27
+     ]
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.6,
+       0.16,
+       1.35
+      ],
+      "pitch": -42
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        -0.13917,
+        -0.99027,
+        0.1
+       ],
+       "calf": [
+        -0.71934,
+        -0.69466,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        -0.13917,
+        -0.99027,
+        -0.1
+       ],
+       "calf": [
+        -0.71934,
+        -0.69466,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ],
+   "finish": [
+    [
+     "A",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "belt_r",
+       "on": "B",
+       "bone": "pelvis",
+       "offset": [
+        -0.27,
+        0.18,
+        -0.14
+       ]
+      },
+      {
+       "target": "belt_r",
+       "pole": [
+        0,
+        -0.15,
+        1.4
+       ],
+       "influence": 1,
+       "open": 0.65
+      }
+     ]
+    ],
+    [
+     "A",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "belt_l",
+       "on": "B",
+       "bone": "pelvis",
+       "offset": [
+        -0.27,
+        0.18,
+        0.14
+       ]
+      },
+      {
+       "target": "belt_l",
+       "pole": [
+        0,
+        -0.15,
+        -1.4
+       ],
+       "influence": 1,
+       "open": 0.65
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "a_back_r",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        -0.15,
+        0.03,
+        -0.18
+       ]
+      },
+      {
+       "target": "a_back_r",
+       "pole": [
+        0,
+        0.05,
+        1.2
+       ],
+       "influence": 0.75,
+       "open": 0.8
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "a_back_l",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        -0.15,
+        0.03,
+        0.18
+       ]
+      },
+      {
+       "target": "a_back_l",
+       "pole": [
+        0,
+        0.05,
+        -1.2
+       ],
+       "influence": 0.75,
+       "open": 0.8
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "sheet": 40,
+   "frame": 20,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     -0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -9.6,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     18.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -6.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -9.6,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     18.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -6.0,
+     "left"
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.44,
+       0,
+       1
+      ],
+      "pitch": -37.666666666666664,
+      "yaw": 0,
+      "roll": 0
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        0.54,
+        0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      },
+      "r": {
+       "ankle": [
+        0.33999999999999997,
+        -0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     12.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -10.1666667,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     40.3333333,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -5.6666667,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     49.3333333,
+     "left"
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.1155555,
+      0.2455555,
+      0.292
+     ]
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.5266666666666666,
+       0.16,
+       1.3966666666666665
+      ],
+      "pitch": -49.333333333333336
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        -0.15069,
+        -0.98858,
+        0.1
+       ],
+       "calf": [
+        -0.75471,
+        -0.65606,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        -0.15069,
+        -0.98858,
+        -0.1
+       ],
+       "calf": [
+        -0.75471,
+        -0.65606,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ],
+   "finish": [
+    [
+     "A",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "belt_r",
+       "on": "B",
+       "bone": "pelvis",
+       "offset": [
+        -0.27,
+        0.18,
+        -0.14
+       ]
+      },
+      {
+       "target": "belt_r",
+       "pole": [
+        0,
+        -0.15,
+        1.4
+       ],
+       "influence": 0.8,
+       "open": 0.65
+      }
+     ]
+    ],
+    [
+     "A",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "belt_l",
+       "on": "B",
+       "bone": "pelvis",
+       "offset": [
+        -0.27,
+        0.18,
+        0.14
+       ]
+      },
+      {
+       "target": "belt_l",
+       "pole": [
+        0,
+        -0.15,
+        -1.4
+       ],
+       "influence": 0.8,
+       "open": 0.65
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "a_back_r",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        -0.15,
+        0.03,
+        -0.18
+       ]
+      },
+      {
+       "target": "a_back_r",
+       "pole": [
+        0,
+        0.05,
+        1.2
+       ],
+       "influence": 0.75,
+       "open": 0.8
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "a_back_l",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        -0.15,
+        0.03,
+        0.18
+       ]
+      },
+      {
+       "target": "a_back_l",
+       "pole": [
+        0,
+        0.05,
+        -1.2
+       ],
+       "influence": 0.75,
+       "open": 0.8
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "sheet": 42,
+   "frame": 21,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     -0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -12.8,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     24.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -8.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -12.8,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     24.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -8.0,
+     "left"
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.408,
+       0,
+       0.96
+      ],
+      "pitch": -49,
+      "yaw": 0,
+      "roll": 0
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        0.54,
+        0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      },
+      "r": {
+       "ankle": [
+        0.33999999999999997,
+        -0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     17.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -12.5,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     45.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -8.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     54.0,
+     "left"
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.0577778,
+      0.3677777,
+      0.3359999
+     ]
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.30499999999999994,
+       0.128,
+       1.49
+      ],
+      "pitch": -64
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        -0.17365,
+        -0.98481,
+        0.1
+       ],
+       "calf": [
+        -0.81915,
+        -0.57358,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        -0.17365,
+        -0.98481,
+        -0.1
+       ],
+       "calf": [
+        -0.81915,
+        -0.57358,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ],
+   "finish": [
+    [
+     "A",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "belt_r",
+       "on": "B",
+       "bone": "pelvis",
+       "offset": [
+        -0.27,
+        0.18,
+        -0.14
+       ]
+      },
+      {
+       "target": "belt_r",
+       "pole": [
+        0,
+        -0.15,
+        1.4
+       ],
+       "influence": 0.4,
+       "open": 0.65
+      }
+     ]
+    ],
+    [
+     "A",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "belt_l",
+       "on": "B",
+       "bone": "pelvis",
+       "offset": [
+        -0.27,
+        0.18,
+        0.14
+       ]
+      },
+      {
+       "target": "belt_l",
+       "pole": [
+        0,
+        -0.15,
+        -1.4
+       ],
+       "influence": 0.4,
+       "open": 0.65
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "a_back_r",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        -0.15,
+        0.03,
+        -0.18
+       ]
+      },
+      {
+       "target": "a_back_r",
+       "pole": [
+        0,
+        0.05,
+        1.2
+       ],
+       "influence": 0.375,
+       "open": 0.8
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "a_back_l",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        -0.15,
+        0.03,
+        0.18
+       ]
+      },
+      {
+       "target": "a_back_l",
+       "pole": [
+        0,
+        0.05,
+        -1.2
+       ],
+       "influence": 0.375,
+       "open": 0.8
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "sheet": 44,
+   "frame": 22,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     -0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -19.2,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     36.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -12.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -19.2,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     36.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -12.0,
+     "left"
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.376,
+       0,
+       0.86
+      ],
+      "pitch": -61,
+      "yaw": 0,
+      "roll": 0
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        0.54,
+        0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      },
+      "r": {
+       "ankle": [
+        0.33999999999999997,
+        -0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     27.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -14.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     48.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -9.5,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     57.0,
+     "left"
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.0,
+      0.49,
+      0.38
+     ]
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.04999999999999999,
+       0.096,
+       1.56
+      ],
+      "pitch": -82
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        -0.06976,
+        -0.99756,
+        0.1
+       ],
+       "calf": [
+        -0.78801,
+        -0.61566,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        -0.06976,
+        -0.99756,
+        -0.1
+       ],
+       "calf": [
+        -0.78801,
+        -0.61566,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "sheet": 46,
+   "frame": 23,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     -0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -28.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     52.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -17.5,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -28.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     52.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -17.5,
+     "left"
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.344,
+       0,
+       0.73
+      ],
+      "pitch": -72,
+      "yaw": 0,
+      "roll": 0
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        0.54,
+        0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      },
+      "r": {
+       "ankle": [
+        0.33999999999999997,
+        -0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     37.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -16.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     52.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -11.5,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     61.0,
+     "left"
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      -0.1565969,
+      0.3480999,
+      0.3654545
+     ]
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       -0.13999999999999996,
+       0.064,
+       1.62
+      ],
+      "pitch": -101
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.10453,
+        -0.99452,
+        0.1
+       ],
+       "calf": [
+        -0.71934,
+        -0.69466,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.10453,
+        -0.99452,
+        -0.1
+       ],
+       "calf": [
+        -0.71934,
+        -0.69466,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "sheet": 49,
+   "frame": 24,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     -0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -40.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     75.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -25.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -40.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     75.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -25.0,
+     "left"
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.296,
+       0,
+       0.53
+      ],
+      "pitch": -84,
+      "yaw": 0,
+      "roll": 0
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        0.54,
+        0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      },
+      "r": {
+       "ankle": [
+        0.33999999999999997,
+        -0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     42.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -20.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     60.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -15.5,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     69.0,
+     "left"
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      -0.3914923,
+      0.1352498,
+      0.3436363
+     ]
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       -0.42,
+       0.016,
+       1.69
+      ],
+      "pitch": -131
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.34202,
+        -0.93969,
+        0.1
+       ],
+       "calf": [
+        -0.64279,
+        -0.76604,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.34202,
+        -0.93969,
+        -0.1
+       ],
+       "calf": [
+        -0.64279,
+        -0.76604,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "sheet": 51,
+   "frame": 25,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     -0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -48.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     90.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -30.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -48.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     90.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -30.0,
+     "left"
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.264,
+       0,
+       0.41
+      ],
+      "pitch": -92,
+      "yaw": 0,
+      "roll": 0
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        0.54,
+        0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      },
+      "r": {
+       "ankle": [
+        0.33999999999999997,
+        -0.225,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot"
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     42.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -21.6666667,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     63.3333333,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -17.1666667,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     72.3333333,
+     "left"
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      -0.5480891,
+      -0.00665,
+      0.3290909
+     ]
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       -0.6066666666666665,
+       0,
+       1.7033333333333334
+      ],
+      "pitch": -152.33333333333334
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.46947,
+        -0.88295,
+        0.1
+       ],
+       "calf": [
+        -0.57833,
+        -0.8158,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.46947,
+        -0.88295,
+        -0.1
+       ],
+       "calf": [
+        -0.57833,
+        -0.8158,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "sheet": 52,
+   "frame": 26,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     -0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -52.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     97.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -32.5,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -52.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     97.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -32.5,
+     "left"
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.24799999999999997,
+       0,
+       0.209
+      ],
+      "pitch": -96,
+      "yaw": 0,
+      "roll": 0
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.62932,
+        -0.77715,
+        0.12
+       ],
+       "calf": [
+        -0.43837,
+        -0.89879,
+        0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.62932,
+        -0.77715,
+        -0.12
+       ],
+       "calf": [
+        -0.43837,
+        -0.89879,
+        -0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     42.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -22.5,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     65.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -18.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     74.0,
+     "left"
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      -0.6263877,
+      -0.0776,
+      0.3218181
+     ]
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       -0.7000000000000002,
+       0,
+       1.71
+      ],
+      "pitch": -163
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.52992,
+        -0.84805,
+        0.1
+       ],
+       "calf": [
+        -0.54464,
+        -0.83867,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.52992,
+        -0.84805,
+        -0.1
+       ],
+       "calf": [
+        -0.54464,
+        -0.83867,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "sheet": 54,
+   "frame": 27,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     -0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -60.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     112.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -37.5,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -60.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     112.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -37.5,
+     "left"
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.21599999999999994,
+       0,
+       0.24300000000000002
+      ],
+      "pitch": -100,
+      "yaw": 0,
+      "roll": 0
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.70711,
+        -0.70711,
+        0.12
+       ],
+       "calf": [
+        -0.5,
+        -0.86603,
+        0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.70711,
+        -0.70711,
+        -0.12
+       ],
+       "calf": [
+        -0.5,
+        -0.86603,
+        -0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     42.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -22.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     64.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -17.5,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     73.0,
+     "left"
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      -0.7829846,
+      -0.2195002,
+      0.3072727
+     ]
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       -0.8900000000000001,
+       0,
+       1.69
+      ],
+      "pitch": -184
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.61566,
+        -0.78801,
+        0.1
+       ],
+       "calf": [
+        -0.43837,
+        -0.89879,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.61566,
+        -0.78801,
+        -0.1
+       ],
+       "calf": [
+        -0.43837,
+        -0.89879,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "sheet": 57,
+   "frame": 28,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     -0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -68.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     127.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -42.5,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -68.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     127.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -42.5,
+     "left"
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.16799999999999998,
+       0,
+       0.19
+      ],
+      "pitch": -94,
+      "yaw": 0,
+      "roll": 0
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.77715,
+        -0.62932,
+        0.12
+       ],
+       "calf": [
+        -0.55919,
+        -0.82904,
+        0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.77715,
+        -0.62932,
+        -0.12
+       ],
+       "calf": [
+        -0.55919,
+        -0.82904,
+        -0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     42.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -19.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     58.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -14.5,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     67.0,
+     "left"
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      -1.0178797,
+      -0.43235,
+      0.2854545
+     ]
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       -1.17,
+       0,
+       1.51
+      ],
+      "pitch": -213
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.64279,
+        -0.76604,
+        0.1
+       ],
+       "calf": [
+        -0.30902,
+        -0.95106,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.64279,
+        -0.76604,
+        -0.1
+       ],
+       "calf": [
+        -0.30902,
+        -0.95106,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "sheet": 60,
+   "frame": 30,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     -0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -76.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     142.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -47.5,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -76.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     142.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -47.5,
+     "left"
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.12,
+       0,
+       0.15
+      ],
+      "pitch": -90,
+      "yaw": 0,
+      "roll": 0
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.83867,
+        -0.54464,
+        0.12
+       ],
+       "calf": [
+        -0.61566,
+        -0.78801,
+        0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.83867,
+        -0.54464,
+        -0.12
+       ],
+       "calf": [
+        -0.61566,
+        -0.78801,
+        -0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     42.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -14.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     48.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -9.5,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     57.0,
+     "left"
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      -1.2527752,
+      -0.6452001,
+      0.2636363
+     ]
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       -1.4500000000000002,
+       0,
+       1.18
+      ],
+      "pitch": -236
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.58779,
+        -0.80902,
+        0.1
+       ],
+       "calf": [
+        -0.20791,
+        -0.97815,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.58779,
+        -0.80902,
+        -0.1
+       ],
+       "calf": [
+        -0.20791,
+        -0.97815,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "sheet": 63,
+   "frame": 31,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     -0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -80.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     150.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -50.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -80.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     150.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -50.0,
+     "left"
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.12,
+       -0.03461538461538461,
+       0.127
+      ],
+      "pitch": -84,
+      "yaw": 0,
+      "roll": 11.666666666666666
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.86603,
+        -0.5,
+        0.12
+       ],
+       "calf": [
+        -0.64279,
+        -0.76604,
+        0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.86603,
+        -0.5,
+        -0.12
+       ],
+       "calf": [
+        -0.64279,
+        -0.76604,
+        -0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     42.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -9.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     38.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -4.5,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     47.0,
+     "left"
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      -1.4876705,
+      -0.85805,
+      0.2418181
+     ]
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       -1.73,
+       0,
+       0.72
+      ],
+      "pitch": -251
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.5,
+        -0.86603,
+        0.1
+       ],
+       "calf": [
+        -0.13917,
+        -0.99027,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.5,
+        -0.86603,
+        -0.1
+       ],
+       "calf": [
+        -0.13917,
+        -0.99027,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "sheet": 64,
+   "frame": 32,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     -0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -82.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     153.75,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -51.25,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -82.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     153.75,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -51.25,
+     "left"
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.12,
+       -0.04615384615384615,
+       0.125
+      ],
+      "pitch": -81,
+      "yaw": 0,
+      "roll": 15.555555555555555
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.87882,
+        -0.47716,
+        0.12
+       ],
+       "calf": [
+        -0.65606,
+        -0.75471,
+        0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.87882,
+        -0.47716,
+        -0.12
+       ],
+       "calf": [
+        -0.65606,
+        -0.75471,
+        -0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     42.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -7.5,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     35.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -3.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     44.0,
+     "left"
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      -1.565969,
+      -0.9290001,
+      0.2345454
+     ]
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       -1.8199999999999998,
+       0,
+       0.555
+      ],
+      "pitch": -254.5
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.46175,
+        -0.88701,
+        0.1
+       ],
+       "calf": [
+        -0.13053,
+        -0.99144,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.46175,
+        -0.88701,
+        -0.1
+       ],
+       "calf": [
+        -0.13053,
+        -0.99144,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "sheet": 65,
+   "frame": 33,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     -0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -84.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     157.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -52.5,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -84.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     157.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -52.5,
+     "left"
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.12,
+       -0.057692307692307696,
+       0.124
+      ],
+      "pitch": -78,
+      "yaw": 0,
+      "roll": 19.444444444444443
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.89101,
+        -0.45399,
+        0.12
+       ],
+       "calf": [
+        -0.66913,
+        -0.74314,
+        0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.89101,
+        -0.45399,
+        -0.12
+       ],
+       "calf": [
+        -0.66913,
+        -0.74314,
+        -0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     42.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -6.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     32.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -1.5,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     41.0,
+     "left"
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      -1.6442674,
+      -0.99995,
+      0.2272727
+     ]
+    ],
+    [
+     "plant",
+     [
+      "ball_l",
+      "ball_r"
+     ],
+     0.0151997
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     true
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       -1.9100000000000001,
+       0,
+       0.39
+      ],
+      "pitch": -258
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.42262,
+        -0.90631,
+        0.1
+       ],
+       "calf": [
+        -0.12187,
+        -0.99255,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.42262,
+        -0.90631,
+        -0.1
+       ],
+       "calf": [
+        -0.12187,
+        -0.99255,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "sheet": 66,
+   "frame": 34,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.32,
+     0.11,
+     -90.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     -8.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     18.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -84.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     157.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -52.5,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -84.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     157.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -52.5,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -10.6666667,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -10.6666667,
+     "left"
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.12,
+       -0.06923076923076922,
+       0.15300000000000002
+      ],
+      "pitch": -74,
+      "yaw": 0,
+      "roll": 23.333333333333332
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.89101,
+        -0.45399,
+        0.12
+       ],
+       "calf": [
+        -0.66913,
+        -0.74314,
+        0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.89101,
+        -0.45399,
+        -0.12
+       ],
+       "calf": [
+        -0.66913,
+        -0.74314,
+        -0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     42.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -15.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     30.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -24.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     39.0,
+     "left"
+    ],
+    [
+     "aim",
+     "upperarm_l",
+     0.1,
+     -0.25,
+     0.9
+    ],
+    [
+     "aim",
+     "upperarm_r",
+     0.1,
+     -0.25,
+     -0.9
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.0146582,
+      0.724766,
+      0.2199999
+     ]
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       -1.9899999999999998,
+       0,
+       0.24
+      ],
+      "pitch": -261
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.40674,
+        -0.91355,
+        0.1
+       ],
+       "calf": [
+        -0.10453,
+        -0.99452,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.40674,
+        -0.91355,
+        -0.1
+       ],
+       "calf": [
+        -0.10453,
+        -0.99452,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "sheet": 67,
+   "frame": 35,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.32,
+     0.11,
+     -90.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     -8.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     18.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -85.3333333,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     160.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -53.3333333,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -85.3333333,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     160.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -53.3333333,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -21.3333333,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -21.3333333,
+     "left"
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.12,
+       -0.08076923076923077,
+       0.18
+      ],
+      "pitch": -71,
+      "yaw": 0,
+      "roll": 27.22222222222222
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.89879,
+        -0.43837,
+        0.12
+       ],
+       "calf": [
+        -0.67773,
+        -0.73531,
+        0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.89879,
+        -0.43837,
+        -0.12
+       ],
+       "calf": [
+        -0.67773,
+        -0.73531,
+        -0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     1.76,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.8,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.64,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     42.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -28.5,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     41.8,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -24.8333333,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     40.6666667,
+     "left"
+    ],
+    [
+     "aim",
+     "upperarm_l",
+     0.1,
+     0.5,
+     0.9
+    ],
+    [
+     "aim",
+     "upperarm_r",
+     0.1,
+     0.5,
+     -0.9
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.0146582,
+      0.724766,
+      0.2199999
+     ]
+    ],
+    [
+     "rest_on_mat",
+     0.0166667,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       -2.02,
+       0,
+       0.2033333333333333
+      ],
+      "pitch": -264
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.42788,
+        -0.90383,
+        0.1
+       ],
+       "calf": [
+        -0.11031,
+        -0.9939,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.42788,
+        -0.90383,
+        -0.1
+       ],
+       "calf": [
+        -0.11031,
+        -0.9939,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "sheet": 68,
+   "frame": 36,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.32,
+     0.11,
+     -90.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     -8.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     18.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -86.6666667,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     162.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -54.1666667,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -86.6666667,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     162.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -54.1666667,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -32.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -32.0,
+     "left"
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.12,
+       -0.0923076923076923,
+       0.22
+      ],
+      "pitch": -68,
+      "yaw": 0,
+      "roll": 31.11111111111111
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.90631,
+        -0.42262,
+        0.12
+       ],
+       "calf": [
+        -0.68624,
+        -0.72737,
+        0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.90631,
+        -0.42262,
+        -0.12
+       ],
+       "calf": [
+        -0.68624,
+        -0.72737,
+        -0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     3.52,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     1.6,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     1.28,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     42.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -42.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     53.6,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -38.3333333,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     52.4666667,
+     "left"
+    ],
+    [
+     "aim",
+     "upperarm_l",
+     0.1,
+     0.5,
+     0.9
+    ],
+    [
+     "aim",
+     "upperarm_r",
+     0.1,
+     0.5,
+     -0.9
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.0146582,
+      0.724766,
+      0.2199999
+     ]
+    ],
+    [
+     "rest_on_mat",
+     0.0333333,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       -2.05,
+       0,
+       0.16666666666666669
+      ],
+      "pitch": -267
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.4488,
+        -0.89363,
+        0.1
+       ],
+       "calf": [
+        -0.11609,
+        -0.99324,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.4488,
+        -0.89363,
+        -0.1
+       ],
+       "calf": [
+        -0.11609,
+        -0.99324,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "sheet": 69,
+   "frame": 37,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.32,
+     0.11,
+     -90.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     -8.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     18.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -88.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     165.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -55.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -88.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     165.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -55.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -21.3333333,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -21.3333333,
+     "left"
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.12,
+       -0.10384615384615384,
+       0.23
+      ],
+      "pitch": -65,
+      "yaw": 0,
+      "roll": 35
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.91355,
+        -0.40674,
+        0.12
+       ],
+       "calf": [
+        -0.69466,
+        -0.71934,
+        0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.91355,
+        -0.40674,
+        -0.12
+       ],
+       "calf": [
+        -0.69466,
+        -0.71934,
+        -0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     5.28,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     2.4,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     1.92,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     42.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -55.5,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     65.4,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -51.8333333,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     64.2666667,
+     "left"
+    ],
+    [
+     "aim",
+     "upperarm_l",
+     0.1,
+     0.5,
+     0.9
+    ],
+    [
+     "aim",
+     "upperarm_r",
+     0.1,
+     0.5,
+     -0.9
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.0146582,
+      0.724766,
+      0.2199999
+     ]
+    ],
+    [
+     "rest_on_mat",
+     0.05,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       -2.08,
+       0,
+       0.13
+      ],
+      "pitch": -270
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.46947,
+        -0.88295,
+        0.1
+       ],
+       "calf": [
+        -0.12187,
+        -0.99255,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.46947,
+        -0.88295,
+        -0.1
+       ],
+       "calf": [
+        -0.12187,
+        -0.99255,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "sheet": 70,
+   "frame": 38,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.32,
+     0.11,
+     -90.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     -8.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     18.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -89.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     166.875,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -55.625,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -89.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     166.875,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -55.625,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -10.6666667,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -10.6666667,
+     "left"
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.12,
+       -0.115385,
+       0.245
+      ],
+      "pitch": -61.75,
+      "yaw": 0,
+      "roll": 38.888889
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.918557,
+        -0.394647,
+        0.12
+       ],
+       "calf": [
+        -0.70083,
+        -0.71317,
+        0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.918557,
+        -0.394647,
+        -0.12
+       ],
+       "calf": [
+        -0.70083,
+        -0.71317,
+        -0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     7.04,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     3.2,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     2.56,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     42.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -44.4583333,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     58.5166667,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -66.125,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     77.65,
+     "left"
+    ],
+    [
+     "aim",
+     "upperarm_l",
+     0.1,
+     0.5,
+     0.9
+    ],
+    [
+     "aim",
+     "upperarm_r",
+     0.1,
+     0.5,
+     -0.9
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.0146582,
+      0.724766,
+      0.2199999
+     ]
+    ],
+    [
+     "rest_on_mat",
+     0.0333333,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       -2.09,
+       0,
+       0.14
+      ],
+      "pitch": -268.75
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.506018,
+        -0.859215,
+        0.1
+       ],
+       "calf": [
+        -0.134815,
+        -0.990615,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.506018,
+        -0.859215,
+        -0.1
+       ],
+       "calf": [
+        -0.134815,
+        -0.990615,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "sheet": 71,
+   "frame": 39,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.32,
+     0.11,
+     -90.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     -8.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     18.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -90.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     168.75,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -56.25,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -90.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     168.75,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -56.25,
+     "left"
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.12,
+       -0.126923,
+       0.26
+      ],
+      "pitch": -58.5,
+      "yaw": 0,
+      "roll": 42.777778
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.923565,
+        -0.382555,
+        0.12
+       ],
+       "calf": [
+        -0.707,
+        -0.707,
+        0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.923565,
+        -0.382555,
+        -0.12
+       ],
+       "calf": [
+        -0.707,
+        -0.707,
+        -0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     8.8,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     4.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     3.2,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     42.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -33.4166667,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     51.6333333,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -55.0833333,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     70.7666667,
+     "left"
+    ],
+    [
+     "aim",
+     "upperarm_l",
+     0.1,
+     0.5,
+     0.9
+    ],
+    [
+     "aim",
+     "upperarm_r",
+     0.1,
+     0.5,
+     -0.9
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.0146582,
+      0.724766,
+      0.2199999
+     ]
+    ],
+    [
+     "rest_on_mat",
+     0.0166667,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       -2.1,
+       0,
+       0.15
+      ],
+      "pitch": -267.5
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.542565,
+        -0.83548,
+        0.1
+       ],
+       "calf": [
+        -0.14776,
+        -0.98868,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.542565,
+        -0.83548,
+        -0.1
+       ],
+       "calf": [
+        -0.14776,
+        -0.98868,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "sheet": 73,
+   "frame": 40,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.32,
+     0.11,
+     -90.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     -8.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     18.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -92.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     172.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -57.5,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -92.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     172.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -57.5,
+     "left"
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.12,
+       -0.15,
+       0.29
+      ],
+      "pitch": -52,
+      "yaw": 0,
+      "roll": 50.55555555555556
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.93358,
+        -0.35837,
+        0.12
+       ],
+       "calf": [
+        -0.71934,
+        -0.69466,
+        0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.93358,
+        -0.35837,
+        -0.12
+       ],
+       "calf": [
+        -0.71934,
+        -0.69466,
+        -0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     5.28,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     2.4,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     1.92,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     42.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -24.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     48.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -33.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     57.0,
+     "left"
+    ],
+    [
+     "aim",
+     "upperarm_l",
+     0.1,
+     0.5,
+     0.9
+    ],
+    [
+     "aim",
+     "upperarm_r",
+     0.1,
+     0.5,
+     -0.9
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.0146582,
+      0.724766,
+      0.2199999
+     ]
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       -2.12,
+       0,
+       0.17
+      ],
+      "pitch": -265
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.61566,
+        -0.78801,
+        0.1
+       ],
+       "calf": [
+        -0.17365,
+        -0.98481,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.61566,
+        -0.78801,
+        -0.1
+       ],
+       "calf": [
+        -0.17365,
+        -0.98481,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "sheet": 76,
+   "frame": 41,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.32,
+     0.11,
+     -90.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     -8.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     18.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -94.4,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     177.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -59.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -94.4,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     177.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -59.0,
+     "left"
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.12,
+       -0.184615,
+       0.315
+      ],
+      "pitch": -41.8,
+      "yaw": 0,
+      "roll": 62.222222
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.944222,
+        -0.328813,
+        0.12
+       ],
+       "calf": [
+        -0.73368,
+        -0.67939,
+        0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.944222,
+        -0.328813,
+        -0.12
+       ],
+       "calf": [
+        -0.73368,
+        -0.67939,
+        -0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     42.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -17.4,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     34.8,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -26.4,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     43.8,
+     "left"
+    ],
+    [
+     "aim",
+     "upperarm_l",
+     0.1,
+     0.5,
+     0.9
+    ],
+    [
+     "aim",
+     "upperarm_r",
+     0.1,
+     0.5,
+     -0.9
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.0146582,
+      0.724766,
+      0.2199999
+     ]
+    ],
+    [
+     "rest_on_mat",
+     0.02,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       -2.132,
+       0,
+       0.181
+      ],
+      "pitch": -268
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.415343,
+        -0.899962,
+        0.1
+       ],
+       "calf": [
+        -0.17365,
+        -0.98481,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.415343,
+        -0.899962,
+        -0.1
+       ],
+       "calf": [
+        -0.17365,
+        -0.98481,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "sheet": 77,
+   "frame": 42,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.32,
+     0.11,
+     -90.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     -8.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     18.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -95.2,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     178.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -59.5,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -95.2,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     178.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -59.5,
+     "left"
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.12,
+       -0.19615384615384615,
+       0.313
+      ],
+      "pitch": -38.4,
+      "yaw": 0,
+      "roll": 66.11111111111111
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.94777,
+        -0.31896,
+        0.12
+       ],
+       "calf": [
+        -0.73846,
+        -0.6743,
+        0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.94777,
+        -0.31896,
+        -0.12
+       ],
+       "calf": [
+        -0.73846,
+        -0.6743,
+        -0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     42.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -15.2,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     30.4,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -24.2,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     39.4,
+     "left"
+    ],
+    [
+     "aim",
+     "upperarm_l",
+     0.1,
+     0.5,
+     0.9
+    ],
+    [
+     "aim",
+     "upperarm_r",
+     0.1,
+     0.5,
+     -0.9
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.0146582,
+      0.724766,
+      0.2199999
+     ]
+    ],
+    [
+     "rest_on_mat",
+     0.0133333,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       -2.136,
+       0,
+       0.17300000000000001
+      ],
+      "pitch": -269
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.34857,
+        -0.93728,
+        0.1
+       ],
+       "calf": [
+        -0.17365,
+        -0.98481,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.34857,
+        -0.93728,
+        -0.1
+       ],
+       "calf": [
+        -0.17365,
+        -0.98481,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "sheet": 78,
+   "frame": 43,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.32,
+     0.11,
+     -90.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     -8.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     18.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -96.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     180.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -60.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -96.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     180.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -60.0,
+     "left"
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.12,
+       -0.20769230769230768,
+       0.306
+      ],
+      "pitch": -35,
+      "yaw": 0,
+      "roll": 70
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.95106,
+        -0.30902,
+        0.12
+       ],
+       "calf": [
+        -0.74314,
+        -0.66913,
+        0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.95106,
+        -0.30902,
+        -0.12
+       ],
+       "calf": [
+        -0.74314,
+        -0.66913,
+        -0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     0.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     42.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -13.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     26.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -22.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     35.0,
+     "left"
+    ],
+    [
+     "aim",
+     "upperarm_l",
+     0.1,
+     0.5,
+     0.9
+    ],
+    [
+     "aim",
+     "upperarm_r",
+     0.1,
+     0.5,
+     -0.9
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.0146582,
+      0.724766,
+      0.2199999
+     ]
+    ],
+    [
+     "rest_on_mat",
+     0.0066667,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       -2.14,
+       0,
+       0.165
+      ],
+      "pitch": -270
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.27564,
+        -0.96126,
+        0.1
+       ],
+       "calf": [
+        -0.17365,
+        -0.98481,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.27564,
+        -0.96126,
+        -0.1
+       ],
+       "calf": [
+        -0.17365,
+        -0.98481,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ],
+   "finish": [
+    [
+     "A",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "a_recover_l",
+       "on": "A",
+       "bone": "pelvis",
+       "offset": [
+        0.24,
+        -0.47,
+        0.24
+       ]
+      },
+      {
+       "target": "a_recover_l",
+       "pole": [
+        -0.5,
+        0.1,
+        1
+       ],
+       "influence": 1,
+       "open": 1
+      }
+     ]
+    ],
+    [
+     "A",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "a_recover_r",
+       "on": "A",
+       "bone": "pelvis",
+       "offset": [
+        0.24,
+        -0.47,
+        -0.24
+       ]
+      },
+      {
+       "target": "a_recover_r",
+       "pole": [
+        -0.5,
+        0.1,
+        -1
+       ],
+       "influence": 1,
+       "open": 1
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "sheet": 80,
+   "frame": 44,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.32,
+     0.11,
+     -90.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     -8.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     18.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -95.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     178.125,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -59.375,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -95.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     178.125,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -59.375,
+     "left"
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.12,
+       -0.230769,
+       0.40650000000000003
+      ],
+      "pitch": -20,
+      "yaw": -12,
+      "roll": 62.222222
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.95106,
+        -0.30902,
+        0.12
+       ],
+       "calf": [
+        -0.74314,
+        -0.66913,
+        0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.95106,
+        -0.30902,
+        -0.12
+       ],
+       "calf": [
+        -0.74314,
+        -0.66913,
+        -0.06
+       ],
+       "foot": [
+        1,
+        0,
+        0
+       ]
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     7.7,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     3.5,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     2.8,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     42.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -11.25,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     22.5,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -20.25,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     31.5,
+     "left"
+    ],
+    [
+     "aim",
+     "upperarm_l",
+     0.1,
+     0.5,
+     0.9
+    ],
+    [
+     "aim",
+     "upperarm_r",
+     0.1,
+     0.5,
+     -0.9
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.0146582,
+      0.724766,
+      0.2199999
+     ]
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       -2.14,
+       0,
+       0.13
+      ],
+      "pitch": -270
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.22852,
+        -0.969993,
+        0.1
+       ],
+       "calf": [
+        -0.160705,
+        -0.986745,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.22852,
+        -0.969993,
+        -0.1
+       ],
+       "calf": [
+        -0.160705,
+        -0.986745,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ],
+   "finish": [
+    [
+     "A",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "a_recover_l",
+       "on": "A",
+       "bone": "pelvis",
+       "offset": [
+        0.24,
+        -0.47,
+        0.24
+       ]
+      },
+      {
+       "target": "a_recover_l",
+       "pole": [
+        -0.5,
+        0.1,
+        1
+       ],
+       "influence": 1,
+       "open": 1
+      }
+     ]
+    ],
+    [
+     "A",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "a_recover_r",
+       "on": "A",
+       "bone": "pelvis",
+       "offset": [
+        0.24,
+        -0.47,
+        -0.24
+       ]
+      },
+      {
+       "target": "a_recover_r",
+       "pole": [
+        -0.5,
+        0.1,
+        -1
+       ],
+       "influence": 1,
+       "open": 1
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "sheet": 86,
+   "frame": 45,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.32,
+     0.11,
+     -90.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     -8.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     18.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -92.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     172.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -57.5,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -92.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     172.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -57.5,
+     "left"
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.12,
+       -0.3,
+       0.48
+      ],
+      "pitch": 25,
+      "yaw": -48,
+      "roll": 38.888888888888886
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        -0.020000000000000018,
+        -0.09,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot",
+       "height": 0.065
+      },
+      "r": {
+       "ankle": [
+        0.22,
+        -0.51,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "knee",
+       "height": 0.085
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     7.7,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     3.5,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     2.8,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     42.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -6.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     12.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -60.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     66.0,
+     "left"
+    ],
+    [
+     "aim",
+     "upperarm_l",
+     0.1,
+     0.5,
+     0.9
+    ],
+    [
+     "aim",
+     "upperarm_r",
+     0.1,
+     0.5,
+     -0.9
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.0146582,
+      0.724766,
+      0.2199999
+     ]
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       -2.14,
+       0,
+       0.13
+      ],
+      "pitch": -270
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.08716,
+        -0.99619,
+        0.1
+       ],
+       "calf": [
+        -0.12187,
+        -0.99255,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.08716,
+        -0.99619,
+        -0.1
+       ],
+       "calf": [
+        -0.12187,
+        -0.99255,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ],
+   "finish": [
+    [
+     "A",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "a_recover_l",
+       "on": "A",
+       "bone": "pelvis",
+       "offset": [
+        0.24,
+        -0.47,
+        0.24
+       ]
+      },
+      {
+       "target": "a_recover_l",
+       "pole": [
+        -0.5,
+        0.1,
+        1
+       ],
+       "influence": 1,
+       "open": 1
+      }
+     ]
+    ],
+    [
+     "A",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "a_recover_r",
+       "on": "A",
+       "bone": "pelvis",
+       "offset": [
+        0.24,
+        -0.47,
+        -0.24
+       ]
+      },
+      {
+       "target": "a_recover_r",
+       "pole": [
+        -0.5,
+        0.1,
+        -1
+       ],
+       "influence": 1,
+       "open": 1
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "sheet": 93,
+   "frame": 46,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.32,
+     0.11,
+     -90.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     -8.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     18.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -69.6,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     130.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -43.5,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -69.6,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     130.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -43.5,
+     "left"
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.12,
+       -0.3,
+       0.648
+      ],
+      "pitch": 21.5,
+      "yaw": -90,
+      "roll": 11.666666666666666
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        -0.020000000000000018,
+        -0.09,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot",
+       "height": 0.065
+      },
+      "r": {
+       "ankle": [
+        0.22,
+        -0.51,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "knee",
+       "height": 0.085
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     7.7,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     3.5,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     2.8,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     42.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -8.8,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     17.6,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -62.8,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     71.6,
+     "left"
+    ],
+    [
+     "aim",
+     "upperarm_l",
+     0.1,
+     0.5,
+     0.9
+    ],
+    [
+     "aim",
+     "upperarm_r",
+     0.1,
+     0.5,
+     -0.9
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.0146582,
+      0.724766,
+      0.2199999
+     ]
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       -2.14,
+       0,
+       0.13
+      ],
+      "pitch": -268.6
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.14781,
+        -0.98902,
+        0.1
+       ],
+       "calf": [
+        -0.15816,
+        -0.98741,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.14781,
+        -0.98902,
+        -0.1
+       ],
+       "calf": [
+        -0.15816,
+        -0.98741,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ],
+   "finish": [
+    [
+     "A",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "a_recover_l",
+       "on": "A",
+       "bone": "pelvis",
+       "offset": [
+        0.24,
+        -0.47,
+        0.24
+       ]
+      },
+      {
+       "target": "a_recover_l",
+       "pole": [
+        -0.5,
+        0.1,
+        1
+       ],
+       "influence": 0.3,
+       "open": 1
+      }
+     ]
+    ],
+    [
+     "A",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "a_recover_r",
+       "on": "A",
+       "bone": "pelvis",
+       "offset": [
+        0.24,
+        -0.47,
+        -0.24
+       ]
+      },
+      {
+       "target": "a_recover_r",
+       "pole": [
+        -0.5,
+        0.1,
+        -1
+       ],
+       "influence": 0.3,
+       "open": 1
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "sheet": 96,
+   "frame": 48,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.32,
+     0.11,
+     -90.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     -8.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     18.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -60.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     112.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -37.5,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -60.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     112.5,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -37.5,
+     "left"
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.12,
+       -0.3,
+       0.72
+      ],
+      "pitch": 20,
+      "yaw": -108,
+      "roll": 0
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        -0.020000000000000018,
+        -0.09,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot",
+       "height": 0.065
+      },
+      "r": {
+       "ankle": [
+        0.22,
+        -0.51,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot",
+       "height": 0.065
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     7.7,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     3.5,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     2.8,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     42.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -10.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     20.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -64.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     74.0,
+     "left"
+    ],
+    [
+     "aim",
+     "upperarm_l",
+     0.1,
+     0.5,
+     0.9
+    ],
+    [
+     "aim",
+     "upperarm_r",
+     0.1,
+     0.5,
+     -0.9
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.0146582,
+      0.724766,
+      0.2199999
+     ]
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       -2.14,
+       0,
+       0.13
+      ],
+      "pitch": -268
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.17365,
+        -0.98481,
+        0.1
+       ],
+       "calf": [
+        -0.17365,
+        -0.98481,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.17365,
+        -0.98481,
+        -0.1
+       ],
+       "calf": [
+        -0.17365,
+        -0.98481,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ],
+   "finish": [
+    [
+     "A",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "A_guard_l",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        0.18,
+        0.16,
+        0.18
+       ]
+      },
+      {
+       "target": "A_guard_l",
+       "pole": [
+        0.15,
+        -0.8,
+        0.3
+       ],
+       "influence": 0.3333333333333333,
+       "open": 0
+      }
+     ]
+    ],
+    [
+     "A",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "A_guard_r",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        0.18,
+        0.16,
+        -0.18
+       ]
+      },
+      {
+       "target": "A_guard_r",
+       "pole": [
+        0.15,
+        -0.8,
+        -0.3
+       ],
+       "influence": 0.3333333333333333,
+       "open": 0
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "sheet": 108,
+   "frame": 54,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.32,
+     0.11,
+     -90.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     -8.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     18.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -24.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     45.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -15.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -24.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     45.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -15.0,
+     "left"
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.12,
+       -0.3,
+       0.92
+      ],
+      "pitch": 10,
+      "yaw": -180,
+      "roll": 0
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        -0.020000000000000018,
+        -0.09,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot",
+       "height": 0.065
+      },
+      "r": {
+       "ankle": [
+        0.22,
+        -0.51,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot",
+       "height": 0.065
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     7.7,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     3.5,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     2.8,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     42.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -7.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     14.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -61.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     68.0,
+     "left"
+    ],
+    [
+     "aim",
+     "upperarm_l",
+     0.1,
+     0.5,
+     0.9
+    ],
+    [
+     "aim",
+     "upperarm_r",
+     0.1,
+     0.5,
+     -0.9
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.0146582,
+      0.724766,
+      0.2199999
+     ]
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       -2.14,
+       0,
+       0.13
+      ],
+      "pitch": -270
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.10453,
+        -0.99452,
+        0.1
+       ],
+       "calf": [
+        -0.13917,
+        -0.99027,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.10453,
+        -0.99452,
+        -0.1
+       ],
+       "calf": [
+        -0.13917,
+        -0.99027,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ],
+   "finish": [
+    [
+     "A",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "A_guard_l",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        0.18,
+        0.16,
+        0.18
+       ]
+      },
+      {
+       "target": "A_guard_l",
+       "pole": [
+        0.15,
+        -0.8,
+        0.3
+       ],
+       "influence": 1,
+       "open": 0
+      }
+     ]
+    ],
+    [
+     "A",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "A_guard_r",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        0.18,
+        0.16,
+        -0.18
+       ]
+      },
+      {
+       "target": "A_guard_r",
+       "pole": [
+        0.15,
+        -0.8,
+        -0.3
+       ],
+       "influence": 1,
+       "open": 0
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "sheet": 120,
+   "frame": 60,
+   "grips": {
+    "facelock": 0.0,
+    "waist": 0.0,
+    "drape": 0.0
+   },
+   "A": [
+    [
+     "place",
+     0.32,
+     0.11,
+     -90.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_03",
+     -8.0,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     18.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -16.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     30.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_l",
+     -10.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -16.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     30.0,
+     "left"
+    ],
+    [
+     "bend",
+     "foot_r",
+     -10.0,
+     "left"
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       0.12,
+       -0.3,
+       0.96
+      ],
+      "pitch": 6,
+      "yaw": -180,
+      "roll": 0
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "ankle": [
+        -0.020000000000000018,
+        -0.09,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot",
+       "height": 0.065
+      },
+      "r": {
+       "ankle": [
+        0.22,
+        -0.51,
+        0.12
+       ],
+       "pole": [
+        1,
+        0,
+        0.08
+       ],
+       "support": "foot",
+       "height": 0.065
+      }
+     }
+    ]
+   ],
+   "B": [
+    [
+     "place",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "relax_arms"
+    ],
+    [
+     "bend",
+     "spine_01",
+     7.7,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_02",
+     3.5,
+     "left"
+    ],
+    [
+     "bend",
+     "spine_03",
+     2.8,
+     "left"
+    ],
+    [
+     "bend",
+     "neck_01",
+     42.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_l",
+     -5.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_l",
+     10.0,
+     "left"
+    ],
+    [
+     "bend",
+     "thigh_r",
+     -59.0,
+     "left"
+    ],
+    [
+     "bend",
+     "calf_r",
+     64.0,
+     "left"
+    ],
+    [
+     "aim",
+     "upperarm_l",
+     0.1,
+     0.5,
+     0.9
+    ],
+    [
+     "aim",
+     "upperarm_r",
+     0.1,
+     0.5,
+     -0.9
+    ],
+    [
+     "slide_bone_x_to",
+     "Head",
+     [
+      0.0146582,
+      0.724766,
+      0.2199999
+     ]
+    ],
+    [
+     "rest_on_mat",
+     0.0,
+     false
+    ],
+    [
+     "root_pose",
+     {
+      "absolute": true,
+      "world": [
+       -2.14,
+       0,
+       0.13
+      ],
+      "pitch": -270
+     }
+    ],
+    [
+     "leg_support",
+     {
+      "l": {
+       "support": "free",
+       "thigh": [
+        0.06976,
+        -0.99756,
+        0.1
+       ],
+       "calf": [
+        -0.10453,
+        -0.99452,
+        0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      },
+      "r": {
+       "support": "free",
+       "thigh": [
+        0.06976,
+        -0.99756,
+        -0.1
+       ],
+       "calf": [
+        -0.10453,
+        -0.99452,
+        -0.03
+       ],
+       "foot": [
+        1,
+        -0.2,
+        0
+       ]
+      }
+     }
+    ]
+   ],
+   "finish": [
+    [
+     "A",
+     [
+      "hand_pose",
+      "l",
+      {
+       "id": "A_guard_l",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        0.18,
+        0.16,
+        0.18
+       ]
+      },
+      {
+       "target": "A_guard_l",
+       "pole": [
+        0.15,
+        -0.8,
+        0.3
+       ],
+       "influence": 1,
+       "open": 0
+      }
+     ]
+    ],
+    [
+     "A",
+     [
+      "hand_pose",
+      "r",
+      {
+       "id": "A_guard_r",
+       "on": "A",
+       "bone": "spine_03",
+       "offset": [
+        0.18,
+        0.16,
+        -0.18
+       ]
+      },
+      {
+       "target": "A_guard_r",
+       "pole": [
+        0.15,
+        -0.8,
+        -0.3
+       ],
+       "influence": 1,
+       "open": 0
+      }
+     ]
+    ]
+   ]
+  }
+ ]
+}
