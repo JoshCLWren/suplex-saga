@@ -634,15 +634,6 @@ const ARCHETYPES: Archetype[] = [
   'Giant',
 ];
 
-const SPRITE_POOL: Array<{ key: string; facing: 'right' | 'left' }> = [
-  { key: 'rocco', facing: 'right' },
-  { key: 'kaito', facing: 'right' },
-  { key: 'bruno', facing: 'right' },
-  { key: 'rival_indie', facing: 'left' },
-  { key: 'rival_warehouse', facing: 'left' },
-  { key: 'rival_champion', facing: 'left' },
-];
-
 function computeWrestlerHeight(archetype: Archetype, variance01: number): {
   heightScale: number;
   heightLabel: string;
@@ -684,19 +675,6 @@ function computeWrestlerHeight(archetype: Archetype, variance01: number): {
   const inches = totalInches % 12;
   return { heightScale, heightLabel: `${feet}'${inches}"` };
 }
-
-const PALETTE_TINTS: Array<{ tint: number; accent: string }> = [
-  { tint: 0xffd2a6, accent: '#ffb36b' },
-  { tint: 0xa6e1ff, accent: '#4dc3ff' },
-  { tint: 0xd4b8ff, accent: '#b388ff' },
-  { tint: 0xb8ffca, accent: '#4ef28a' },
-  { tint: 0xffb3c6, accent: '#ff6b93' },
-  { tint: 0xfff0a6, accent: '#ffd447' },
-  { tint: 0xc2d6ff, accent: '#75a3ff' },
-  { tint: 0xffc499, accent: '#ff8a47' },
-  { tint: 0x99ffe6, accent: '#38f2c7' },
-  { tint: 0xf2c6ff, accent: '#df78ff' },
-];
 
 const STRIKE_NAMES = [
   'Knife-Edge Chop', 'Spinning Backfist', 'Running Lariat', 'Enzuigiri Kick', 'Heavy Forearm',
@@ -837,8 +815,6 @@ function buildAll64Wrestlers(): Record<string, WrestlerTemplate> {
     const nickname = NICKNAMES[(i * 7 + 3) % NICKNAMES.length];
     const archetype = ARCHETYPES[i % ARCHETYPES.length];
     const prof = archetypeProfile(archetype);
-    const spr = SPRITE_POOL[(i + 1) % SPRITE_POOL.length];
-    const pal = PALETTE_TINTS[i % PALETTE_TINTS.length];
     const heightInfo = computeWrestlerHeight(archetype, ((i * 11 + 5) % 17) / 16);
 
     // Deterministic subtle stat variance per wrestler

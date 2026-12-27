@@ -1,4 +1,4 @@
-import { customizeWrestlerPart, randomizeWrestlerLook } from '../data/roster';
+import { customizeWrestlerPart } from '../data/roster';
 import { sound } from '../systems/audio';
 import type { AppearancePart, WrestlerTemplate } from '../types';
 
