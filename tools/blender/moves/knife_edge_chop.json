@@ -21,6 +21,10 @@
    "sheet": 1,
    "frame": 0,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -336,6 +340,10 @@
    "sheet": 3,
    "frame": 1,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -651,6 +659,10 @@
    "sheet": 5,
    "frame": 2,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -966,6 +978,10 @@
    "sheet": 7,
    "frame": 3,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -1281,6 +1297,10 @@
    "sheet": 9,
    "frame": 4,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -1596,6 +1616,10 @@
    "sheet": 11,
    "frame": 5,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -1917,6 +1941,10 @@
    "sheet": 12,
    "frame": 6,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -2238,6 +2266,10 @@
    "sheet": 15,
    "frame": 7,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -2559,6 +2591,10 @@
    "sheet": 17,
    "frame": 8,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -2868,6 +2904,10 @@
    "sheet": 19,
    "frame": 9,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -3159,6 +3199,10 @@
    "sheet": 21,
    "frame": 10,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -3432,6 +3476,10 @@
    "sheet": 23,
    "frame": 11,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -3741,6 +3789,10 @@
    "sheet": 24,
    "frame": 12,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -4062,6 +4114,10 @@
    "sheet": 27,
    "frame": 13,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -4377,6 +4433,10 @@
    "sheet": 28,
    "frame": 14,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -4692,6 +4752,10 @@
    "sheet": 31,
    "frame": 15,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -5007,6 +5071,10 @@
    "sheet": 32,
    "frame": 16,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -5322,6 +5390,10 @@
    "sheet": 35,
    "frame": 17,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -5637,6 +5709,10 @@
    "sheet": 37,
    "frame": 18,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -5952,6 +6028,10 @@
    "sheet": 39,
    "frame": 19,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -6267,6 +6347,10 @@
    "sheet": 40,
    "frame": 20,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -6582,6 +6666,10 @@
    "sheet": 43,
    "frame": 21,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -6897,6 +6985,10 @@
    "sheet": 44,
    "frame": 22,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -7211,6 +7303,10 @@
    "sheet": 47,
    "frame": 23,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -7525,6 +7621,10 @@
    "sheet": 48,
    "frame": 24,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -7839,6 +7939,10 @@
    "sheet": 51,
    "frame": 25,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -8153,6 +8257,10 @@
    "sheet": 52,
    "frame": 26,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -8467,6 +8575,10 @@
    "sheet": 55,
    "frame": 27,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -8782,6 +8894,10 @@
    "sheet": 56,
    "frame": 28,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -9097,6 +9213,10 @@
    "sheet": 59,
    "frame": 29,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -9412,6 +9532,10 @@
    "sheet": 61,
    "frame": 30,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -9727,6 +9851,10 @@
    "sheet": 63,
    "frame": 31,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -10042,6 +10170,10 @@
    "sheet": 65,
    "frame": 32,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -10357,6 +10489,10 @@
    "sheet": 67,
    "frame": 33,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -10672,6 +10808,10 @@
    "sheet": 68,
    "frame": 34,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -10987,6 +11127,10 @@
    "sheet": 71,
    "frame": 35,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -11302,6 +11446,10 @@
    "sheet": 73,
    "frame": 36,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -11617,6 +11765,10 @@
    "sheet": 75,
    "frame": 37,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",
@@ -11932,6 +12084,10 @@
    "sheet": 76,
    "frame": 38,
    "grips": {},
+   "order": [
+    "B",
+    "A"
+   ],
    "A": [
     [
      "place",

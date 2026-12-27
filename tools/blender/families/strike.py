@@ -26,6 +26,7 @@ HERE = os.path.dirname(FAMILIES)
 sys.path.insert(0, HERE)
 sys.path.insert(0, FAMILIES)
 import common  # noqa: E402
+from common import frame_vec, two_bone  # noqa: E402
 import posing  # noqa: E402
 from posing import (aim, bend, bone_world, clear_constraints, fist, key, new_action, place, plant,  # noqa: E402
                     relax_arms, reset, rest_on_mat, wrestler)
@@ -104,29 +105,6 @@ def settle_rear(ob, side):
 def sternum(ob):
     """The top of the breastbone."""
     return bone_world(ob, 'neck_01') + posing.axis(ob, 'fwd') * 0.07 - Vector((0, 0, 0.03))
-
-
-def frame_vec(ob, v):
-    """A world direction as (fwd, up, left) in the man's own frame."""
-    return {k: v.dot(posing.axis(ob, k)) for k in ('fwd', 'up', 'left')}
-
-
-def two_bone(ob, upper, lower, end, target, pole):
-    """Point bones `upper` and `lower` so the head of `end` lands on world point `target`, bending towards world
-    direction `pole` (an elbow or a knee)."""
-    s0 = bone_world(ob, upper)
-    a = (bone_world(ob, lower) - s0).length
-    b = (bone_world(ob, end) - bone_world(ob, lower)).length
-    to = target - s0
-    d = max(0.05, min(to.length, (a + b) * 0.999))
-    dn = to.normalized()
-    alpha = math.acos(max(-1.0, min(1.0, (a * a + d * d - b * b) / (2 * a * d))))
-    p = pole - dn * pole.dot(dn)
-    p = p.normalized() if p.length > 1e-6 else posing.axis(ob, 'up') * -1
-    first = dn * math.cos(alpha) + p * math.sin(alpha)
-    aim(ob, upper, **frame_vec(ob, first))
-    joint = s0 + first * a
-    aim(ob, lower, **frame_vec(ob, (s0 + dn * d - joint).normalized()))
 
 
 def reach(ob, side, target, pole):
@@ -331,7 +309,7 @@ for f in frames:
     max_x = wrist_at_impact + target_point(B).x - target_at_impact if PATH and f > IMPACT else None
     ops_a = common.record(pose_A, row, lift, max_x)
     key(A, out, ())
-    keys.append({'sheet': f, 'frame': out, 'grips': {}, 'A': ops_a, 'B': ops_b})
+    keys.append({'sheet': f, 'frame': out, 'grips': {}, 'order': ['B', 'A'], 'A': ops_a, 'B': ops_b})
 
 print('MOVE', SHEET['move'], len(done), 'keys over', common.out_frame(TIME, TABLE[-1][0]), 'frames at 30fps')
 common.write_spec(HERE, SHEET, 'strike', SETUP, keys)

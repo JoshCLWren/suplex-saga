@@ -28,6 +28,7 @@ line was released on its own, with CI green and `main` matching the tested commi
 | 0.72.15 | Strike family and the quick jab (closed fists, B recoils head first, heel rises on the rear foot) |
 | 0.72.16 | The knife-edge chop: strikes can follow a hand path from Astra, placed by an arm solver |
 | 0.72.17 | Strikers can walk in (feet placed from the sheet). The heavy forearm built this way is not ready: at the range it needs, the bodies overlap (#258) |
+| 0.72.18 | Fixed: a move could replay differently from how it was built (who is posed first now travels with the move); a check that every move's replay matches its build. Elbow drop started, not ready (#261) |
 
 Small changes to the snap suplex you approved, both physics corrections: feet no longer sink up to 3 cm in the
 clinch (one arm moves 5 cm for one frame), and red follows his own body down in the fall (a few cm lower). It plays
@@ -47,5 +48,6 @@ close to a shove. Turning the camera a little towards the front would show them,
 ## Not done yet
 
 - Moves where the attacker runs or walks in first (forearm, lariat, big boot, spear): #258.
+- The elbow drop lands with A's trunk flat, so his elbow can't come down onto B: #261.
 - Builders for the other families (#250); Astra's sheets for their base moves are ready in `docs/moves/`.
 - Nothing is in the game yet.

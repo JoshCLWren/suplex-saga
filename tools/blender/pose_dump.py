@@ -39,16 +39,22 @@ def compare(base, other, tol=1e-4):
     if set(x) != set(y):
         print('FRAMES DIFFER', sorted(set(x) ^ set(y), key=int)[:10])
         return False
-    worst, where = 0.0, None
+    worst, where, bad = 0.0, None, {}
     for f in x:
         for n in x[f]:
             for bone, p in x[f][n].items():
                 d = max(abs(u - v) for u, v in zip(p, y[f][n][bone]))
                 if d > worst:
                     worst, where = d, (f, n, bone)
+                if d > tol:
+                    bad[(int(f), n)] = max(bad.get((int(f), n), 0.0), d)
     ok = worst <= tol
     print(f"{'EQUIVALENT' if ok else 'DIFFERENT'}: worst {worst * 1000:.4f} mm at frame/actor/bone {where}, "
           f'{len(x)} frames')
+    if bad:
+        print('  differs at (frame, actor, worst mm):',
+              ', '.join(f'{f}{n} {d * 1000:.0f}' for (f, n), d in sorted(bad.items())[:20]),
+              '...' if len(bad) > 20 else '')
     return ok
 
 
