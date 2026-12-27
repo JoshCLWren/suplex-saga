@@ -4,6 +4,7 @@ import { impactOf } from '../../systems/impact';
 import { walkFrame } from '../../systems/paperDoll';
 import type { CombatUnit } from '../BattleScene';
 import type { StageCamera } from './camera';
+import { floorUnder } from './fall';
 import type { BodyLayers } from './layers';
 import type { PairPictures } from './pairPictures';
 import { FRAME_OF, pose, put } from './place';
@@ -88,7 +89,8 @@ export function stepMove(m: Playing, dtMs: number, parts: Parts): { held: Held |
     post: m.ring.post + slid,
   };
   const f = sampleMove(m.move.keys, m.outcome === 'block' ? Math.min(m.ms, m.contact - 1) : m.ms, ring);
-  const floor = m.floorTo;
+  // only a move off the top has two floors, and a blocked one never leaves the corner
+  const floor = m.outcome === 'land' ? floorUnder(m.move.keys, m.ms, m.floorTo, m.floorFrom) : m.floorTo;
   let a = f.a;
   let d = f.d;
   let dFloor = floor;
