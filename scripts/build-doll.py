@@ -149,7 +149,7 @@ def body_regions(c: np.ndarray, solid: np.ndarray, i: int, build: str) -> tuple[
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(5) as pool:
-        jobs = [pool.submit(f) for f in (heads, back_heads, referee, weapons, managers, items, food)]
+        jobs = [pool.submit(f) for f in (heads, back_heads, referee, clerk, weapons, managers, items, food)]
         jobs += [pool.submit(body, b) for b in ('lean', 'average', 'heavyweight', 'giant')]
         jobs += [pool.submit(outfit, name) for name in ('fan', 'cop', 'banker', 'grocer')]
         jobs.append(pool.submit(cap))
@@ -455,6 +455,16 @@ def referee() -> None:
         c = cell(sheet, i)
         strip.paste(shrink(c, nd.binary_opening(~is_bg(c))), (i * H, 0))
     strip.save(OUT / 'referee.webp', quality=92, method=6)
+
+
+def clerk() -> None:
+    """The supermarket clerk and his mop: eight cells, four across."""
+    sheet = load('clerk_mop')
+    strip = Image.new('RGBA', (4 * H, 2 * H))
+    for i in range(8):
+        c = cell(sheet, i)
+        strip.paste(shrink(c, nd.binary_opening(~is_bg(c))), (i % 4 * H, i // 4 * H))
+    strip.save(OUT / 'clerk_mop.webp', quality=92, method=6)
 
 
 def weapons() -> None:
