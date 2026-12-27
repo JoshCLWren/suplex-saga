@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Ask Astra (gpt-6.3-astra through the Codex CLI, low effort, read-only) for a move sheet or a review.
 #   tools/agents/astra.sh sheet  <move> "<family>"            -> docs/moves/<move>.md
-#   tools/agents/astra.sh review <move> <frames.png> <vN>      -> docs/moves/reviews/<move>_<vN>.md
+#   tools/agents/astra.sh review <move> <frames.png> <vN> ["owner note"] -> docs/moves/reviews/<move>_<vN>.md
 # Astra never edits files; this script writes its answer. Logs go to /tmp/astra-<move>.log.
 set -uo pipefail
 repo="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -33,10 +33,11 @@ Output only Markdown, with exactly these sections, in the same units as those sh
 5. The failures that would make it look wrong (most important first, at most 8)
 Keep it under 110 lines. Do not edit any files." ;;
 review)
-  img="${3:?frames.png}"; v="${4:?version label, e.g. v1}"
+  img="${3:?frames.png}"; v="${4:?version label, e.g. v1}"; note="${5:-}"
   run "$repo/docs/moves/reviews/${move}_$v.md" "You are the anatomy and motion consultant for Suplex Saga. The attached image is frames of '$move' as built
 from your sheet (docs/moves/$move.md; the numbers we used are in tools/blender/moves/$move.sheet.json). Red = A
 (attacker), blue = B. Each frame is labelled with its 30 fps frame and the 60 fps sheet frame. Compare with your sheet.
+${note:+The owner says: \"$note\". Address that first.}
 
 Reply in Markdown:
 1. Score out of 10 and one line on whether it reads as this move.
