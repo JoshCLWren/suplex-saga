@@ -72,6 +72,14 @@ if __name__ == '__main__':
     p.add_argument('--start', type=int)
     p.add_argument('--end', type=int)
     p.add_argument('--rules', help='validate the rendered frames against this rules file')
+    p.add_argument('--move', help='build this move spec (moves/X.json) first, in this session')
     o = p.parse_args(argv)
+    if o.move:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import movespec
+        spec = movespec.load(o.move)
+        movespec.build(spec)
+        o.a, o.b = o.a or spec['actions']['A'], o.b or spec['actions']['B']
+        o.rules = o.rules or spec.get('rules')
     rep = render(o.out, o.a, o.b, o.step, o.start, o.end, o.rules)
     sys.exit(0 if rep is None or rep['summary']['pass'] else 3)

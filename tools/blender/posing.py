@@ -11,6 +11,71 @@ from mathutils import Matrix, Quaternion, Vector
 
 WORLD_Y = Vector((0, 1, 0))
 
+# Recording: when RECORD is a list, every top-level posing step is appended to it as
+# (actor, [op, args...]) so a move script can be written out as a move spec (movespec.py).
+# World points are stored relative to the other man's upper spine, in his frame (fwd, up, left).
+RECORD = None
+_depth = [0]
+OPS_RAW = {}
+
+
+def _actor(ob):
+    return ob.name.rsplit('_', 1)[-1]
+
+
+def _other(ob):
+    return bpy.data.objects['Wrestler_' + ('B' if _actor(ob) == 'A' else 'A')]
+
+
+def to_ref(ob, point, ref_bone='spine_03'):
+    """World point -> [fwd, up, left] from the other man's `ref_bone`, in his frame."""
+    ref = _other(ob)
+    d = Vector(point) - bone_world(ref, ref_bone)
+    return [round(d.dot(axis(ref, n)), 7) for n in ('fwd', 'up', 'left')]
+
+
+def from_ref(ob, offset, ref_bone='spine_03'):
+    ref = _other(ob)
+    return bone_world(ref, ref_bone) + sum((axis(ref, n) * v for n, v in zip(('fwd', 'up', 'left'), offset)), Vector())
+
+
+def recorded(fn):
+    OPS_RAW[fn.__name__] = fn
+
+    def wrap(ob, *args, **kw):
+        top = _depth[0] == 0
+        if top and RECORD is not None:
+            RECORD.append((_actor(ob), _op(fn.__name__, ob, args, kw)))
+        _depth[0] += 1
+        try:
+            return fn(ob, *args, **kw)
+        finally:
+            _depth[0] -= 1
+    wrap.__name__, wrap.__doc__ = fn.__name__, fn.__doc__
+    return wrap
+
+
+def _num(v):
+    return round(float(v), 7)
+
+
+def _op(name, ob, args, kw):
+    import inspect
+    sig = inspect.signature(OPS_RAW[name])
+    b = sig.bind(ob, *args, **kw)
+    b.apply_defaults()
+    a = dict(list(b.arguments.items())[1:])
+    if name in ('place_by_bone', 'move_bone_to', 'slide_bone_x_to'):
+        a['target'] = to_ref(ob, a['target'])
+    if name == 'plant' and a['ground'] is None:
+        a['ground'] = REST_BALL_Z
+    if name == 'plant':
+        a['bones'] = list(a['bones'])
+    if name == 'rest_on_mat':
+        a.pop('body_name')
+    return [name] + [_num(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else v for v in a.values()]
+
+
 
 def wrestler(name):
     ob = bpy.data.objects['Wrestler_' + name]
@@ -38,6 +103,7 @@ def reset(ob):
     bpy.context.view_layer.update()
 
 
+@recorded
 def relax_arms(ob):
     """Arms down by the sides with soft elbows, instead of the model's T-pose."""
     for s, out in (('l', 1), ('r', -1)):
@@ -50,6 +116,7 @@ def base_yaw(ob):
     return math.radians(90) if ob.name.endswith('_A') else math.radians(-90)
 
 
+@recorded
 def place(ob, x, z=0.0, flip=0.0):
     """Stand the wrestler with his feet at (x, 0, z), rotated `flip` degrees about the ring's depth axis.
 
@@ -61,6 +128,23 @@ def place(ob, x, z=0.0, flip=0.0):
     bpy.context.view_layer.update()
 
 
+@recorded
+def move_bone_to(ob, bone, target):
+    """Move the whole man, keeping his pose, so `bone`'s head sits on world point `target`."""
+    here = bone_world(ob, bone)
+    ob.location = Vector(ob.location) + (Vector(target) - here)
+    bpy.context.view_layer.update()
+
+
+@recorded
+def slide_bone_x_to(ob, bone, target):
+    """Slide the man along the ring (x only) so `bone`'s head is level with `target`."""
+    here = bone_world(ob, bone)
+    ob.location = Vector(ob.location) + Vector((target[0] - here.x, 0, 0))
+    bpy.context.view_layer.update()
+
+
+@recorded
 def place_by_bone(ob, bone, target, flip):
     """Rotate by `flip`, then move the whole man so `bone`'s head sits on world point `target`."""
     place(ob, 0.0, 0.0, flip)
@@ -75,6 +159,7 @@ def axis(ob, name):
     return rot @ local
 
 
+@recorded
 def bend(ob, bone, deg, about='left'):
     """Turn a bone (and everything below it) by `deg` about one of the wrestler's axes.
 
@@ -90,6 +175,7 @@ def bend(ob, bone, deg, about='left'):
     bpy.context.view_layer.update()
 
 
+@recorded
 def aim(ob, bone, fwd=0.0, up=0.0, left=0.0):
     """Point a bone (head to tail) along a direction given in the wrestler's own frame."""
     pb = ob.pose.bones[bone]
@@ -131,6 +217,7 @@ def bone_world(ob, bone):
     return ob.matrix_world @ ob.pose.bones[bone].head
 
 
+@recorded
 def plant(ob, bones=('ball_l', 'ball_r'), ground=None):
     """Move the whole man up or down so the lowest of `bones` sits on the mat (stops floating feet)."""
     if ground is None:
@@ -181,6 +268,7 @@ def grip_point(ob, bone, empty, chain=2, name=None, elbow=None):
     return c
 
 
+@recorded
 def rest_on_mat(ob, body_name, lift=0.0, only_if_below=False):
     """Shift the man so his lowest mesh point sits on the mat (plus `lift`); with only_if_below, just lift him out."""
     import proxies
@@ -189,3 +277,4 @@ def rest_on_mat(ob, body_name, lift=0.0, only_if_below=False):
         return
     ob.location = Vector(ob.location) + Vector((0, 0, lift - low))
     bpy.context.view_layer.update()
+

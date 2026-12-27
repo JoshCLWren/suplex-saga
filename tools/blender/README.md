@@ -17,7 +17,8 @@ pipeline (December 26-27, 2026; issue #244). Blender 5.3 is at `blender` on the 
 ```sh
 blender -b -P tools/blender/build_scene.py                                   # rebuild the scene (35 s)
 blender -b tools/blender/wrestlers.blend -P tools/blender/moves/snap_suplex.py   # write the move into it
-tools/blender/render.sh --out /tmp/suplex --rules moves/snap_suplex.rules.json
+tools/blender/render.sh --out /tmp/suplex --move moves/snap_suplex.json         # build, render, validate
+tools/blender/tests/equivalence.sh                                            # specs still build what they built
 tools/blender/tests/run.sh                                                    # 9/9 fixtures must behave
 python3 -m unittest discover -s tools/blender/tests -p 'test_*.py'            # rules engine, no Blender (CI runs it)
 ```
