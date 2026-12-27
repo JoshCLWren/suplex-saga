@@ -37,7 +37,8 @@ export function isWeaponLegalInMatch(bout: BoutRulesBout): boolean {
 }
 
 export function canGoOutside(bout: BoutRulesBout): boolean {
-  return canLeaveTheRing(bout.match, bout.players.length, bout.rivals.length);
+  const legal = (team: CombatUnit[]) => team.filter((u) => !u.ko && u.activeSlot >= 0 && !u.onApron).length;
+  return canLeaveTheRing(bout.match, legal(bout.players), legal(bout.rivals));
 }
 
 export function canFleeMatch(bout: BoutRulesBout): boolean {
@@ -80,7 +81,8 @@ export function getBestUnlockedTeamMoveForUnit(
   bout: BoutRulesBout,
   attacker: CombatUnit | null
 ): BattleUISnapshot['unlockedTeamMove'] {
-  if (!attacker || attacker.team !== 'player') return null;
+  // nobody can be doubled up on while the fight is out on the floor
+  if (!attacker || attacker.team !== 'player' || bout.outside.size > 0) return null;
   const alivePartners = bout.players.filter((p) => p.uid !== attacker.uid && !p.ko && !p.down && p.activeSlot >= 0);
   if (alivePartners.length === 0) return null;
 
