@@ -178,6 +178,27 @@ class Overlaps(unittest.TestCase):
         self.assertTrue(errors(samples(3, lambda f: {'A': man(-0.05), 'B': man(0.0)}), spec, 'body_penetration'))
 
 
+class CappedOverlaps(unittest.TestCase):
+    """cap_overlaps.py (#246): the approved clinch passes; pressing deeper, or outside lock-up, still fails."""
+
+    def capped(self) -> dict:
+        import cap_overlaps
+        spec = {'lockup': {'from_ms': 0, 'to_ms': 2000}}
+        return cap_overlaps.cap(samples(10, clinch), spec, 0.02)
+
+    def test_approved_clinch_passes(self):
+        self.assertFalse(errors(samples(10, clinch), self.capped(), 'body_penetration'))
+
+    def test_deeper_than_approved_fails(self):
+        deeper = samples(10, lambda f: {'A': man(-0.18), 'B': man(0.0)})
+        self.assertTrue(errors(deeper, self.capped(), 'body_penetration'))
+
+    def test_outside_lockup_fails(self):
+        spec = self.capped()
+        spec['allowed_overlap'] = [{**o, 'to_ms': 100} for o in spec['allowed_overlap']]
+        self.assertTrue(errors(samples(10, clinch), spec, 'body_penetration'))
+
+
 def landing(first: str | None):
     """B falls from 1 m to lying flat by frame 10; `first` (if any) dips 0.15 m lower so it touches first."""
     def build(f):

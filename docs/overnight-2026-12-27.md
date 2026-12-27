@@ -34,17 +34,16 @@ Small changes to the snap suplex you approved, both physics corrections: feet no
 clinch (one arm moves 5 cm for one frame), and red follows his own body down in the fall (a few cm lower). It plays
 the same.
 
-## Decision waiting for you
+## Decided this morning (#246, #264)
 
-The jab and chop pass the validator. The three grappling moves (both suplexes, the body slam) fail it only where the
-men grapple: arms and shoulders sink 15-25 cm into each other in
-the clinch. Moving the grip points does not fix it (a search proved that). Choose one (#246):
-
-1. Stand the men a little further apart in the clinch. Cleaner, slightly changes the look you approved.
-2. Let tangled arms overlap up to a set depth while grappling (Astra's own suggestion). Keeps the look.
-
-Second question, no rush: from our side-on camera, sideways blows (the chop) travel mostly towards you, so they read
-close to a shove. Turning the camera a little towards the front would show them, but it changes how every move looks.
+- Grappling: tangled arms may overlap while the men are locked up, capped at today's approved depth
+  (`tools/blender/cap_overlaps.py`). All five built moves now pass the validator (0.72.20). The overlaps are
+  real (15-30 cm on the capsules); the camera turn below will show whether any of them is visible, and those get
+  re-posed.
+- Camera: turned about 15 degrees towards the front; every move is re-rendered.
+- Heads: painted heads sit on the Blender bodies.
+- The game goes 3D with only the built moves, adding moves as they are made. First target: one real match with the
+  jab, the body slam and stand/walk/hit/fall/get-up (#264).
 
 ## Not done yet
 
