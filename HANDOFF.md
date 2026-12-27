@@ -35,6 +35,20 @@ Never played through yet: tag matches, the jail and guard desk, training, slippi
 and stamina, menus, choices, commentary, errors). The owner plays and reports; Claude reads the log, fixes between
 matches, and tells the owner to reload. Stop the server when done. The owner's screenshots land in `~/Pictures`.
 
+## December 26, late: refactor, engineering, bones spike
+
+- **0.72.3, god files split (#238):** `BattleScene` 3859 to 379 lines, `UIManager` 3080 to 434, `gameState` 3285 to 734,
+  `DojoScene` 2165 to 533. New modules in `src/scenes/battle/`, `src/ui/screens/`, `src/systems/state/`,
+  `src/scenes/dojo/`. Behaviour unchanged (20,000 random menu states and 86 UI views compared with the old code; watched
+  at three sizes). Follow-ups: #239 (narrow interfaces), #240 (playtest scripts), #241 (squat spotter line), #242.
+- **Guardrails (#235):** project `.prettierrc.json`; no source file over 800 lines (`tests/fileSize.test.ts`); CI plays a
+  phone career. Next: ESLint, then `docs/ARCHITECTURE.md`. Owner: "Make this a real project as you go."
+- **Bones spike (#234):** bone math in `src/systems/bones.ts`. Bending a painting: rejected (stretches the chest or tears
+  the shoulder). Posing the December 24 parts by script: front view promising, side view bad; owner: "I don't think you
+  have the art you need and I don't think you're posing them well." A new parts sheet was ordered in Pillowfort
+  (`docs/guides/bones_parts_order.txt`, `rig_average.png`); collect it, check proportions against `body_average.png`,
+  then pose by dragging limbs in the move editor, never by typed numbers. Stills in `docs/evidence/bones-234/`.
+
 ## 0.71.0: from the owner's play session (December 26)
 
 The owner played a new game on `tools/playtest/session.mjs` while Claude read the log. Fixed in 0.71.0:
