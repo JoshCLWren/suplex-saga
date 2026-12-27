@@ -8,12 +8,12 @@ A slows into a planted, squared stance while B remains down.
 
 60 fps sheet frames, angles in degrees. Red A and blue B are 1.85 m models; side camera 15° toward front. All distances in metres. These are animated performance poses, not physical instructions.
 
-- **A x, B x** — stage pelvis horizontal positions; A initially faces +X, B −X. B stays on depth y=0. A runs along the camera-side lane y=−0.62 m (negative toward camera) throughout, including recovery. Keep A hip/feet in that lane; arm reaches across the gap in silhouette.
+- **A x, B x** — stage pelvis horizontal positions; A initially faces +X, B −X. B stays on depth y=0. A runs along the camera-side lane y=−0.62 m (negative toward camera) throughout, including recovery. Keep A hip/feet in that lane; the left, B-side/far arm reaches across the gap in silhouette; the camera-side right arm stays in guard.
 - **A/B torso** — tilt from upright, positive forward; B −90 is supine.
-- **A twist** — shoulder rotation relative to pelvis, positive near shoulder advances.
-- **A arm** — near upper-arm elevation, 0 hanging, 90 horizontal.
-- **A sweep** — near arm direction relative to chest: 0 sideways, positive forward.
-- **A elbow** — flexion, 0 straight; other arm stays bent in guard.
+- **A twist** — shoulder rotation relative to pelvis, positive left (B-side) shoulder advances.
+- **A arm** — left (B-side) upper-arm elevation, 0 hanging, 90 horizontal.
+- **A sweep** — left (B-side) arm direction relative to chest: 0 sideways, positive forward.
+- **A elbow** — left elbow flexion, 0 straight; right arm remains bent in guard.
 - **A support** — L/R/B both feet/— airborne/K knee support.
 - **B pelvis Y** — height above mat; **B knees** — mean flexion, 0 straight.
 
@@ -35,7 +35,7 @@ A slows into a planted, squared stance while B remains down.
 ## 3. Contacts
 
 - A foot soles meet mat through running contacts; alternate support between rows.
-- 26–30: rendered arm-to-chest contact, without body interpenetration; release by 31.
+- 26–30: rendered left arm-to-chest contact, without body interpenetration; release by 31.
 - B feet grounded through 28, then free until upper-back landing.
 
 ## 4. Impact

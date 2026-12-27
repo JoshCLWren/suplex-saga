@@ -18,6 +18,7 @@ run at most three at once. `<size>` is `port` (390x844), `land` (844x390) or `de
 | `squat.mjs <size> x`, `bag.mjs <size> spot\|solo` | Training |
 | `promises.mjs` | The stable card with two promises and the jail notes, at three sizes: every red note shows whole, not covered |
 | `mapitem.mjs` | Hurts the captain and checks the map's drink or salts button at three sizes: shows whole, not covered, heals |
+| `clipping.mjs` | Title, every room and a match on two upright phones: fails if any text is cut off or past a screen edge |
 | `edges.mjs` | Tag, trios and elimination matches at phone sizes: fails if any man, apron partners included, is past a screen edge |
 | `corners.mjs` | A rival manager's four tricks in a match, upright and sideways, then both managers at a cage match: each trick happens and no pose goes off screen |
 | `jumps.mjs` | A battle royal watched frame by frame, upright and sideways: nobody is moved in one go |

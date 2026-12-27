@@ -23,7 +23,7 @@ Red opens the staged hold and steps clear; blue regains his feet unsteadily, fac
 | 10 | -.41 | .90 | 12 | 30/35 | 78/45 | 75/85 | 10 | 0 | .94 | 10 | 22/24 | 35/30 | 90/95 | .2 | Near arm rises to shoulder line |
 | 20 | -.33 | .81 | 10 | 55/60 | 92/82 | 100/95 | 12 | .02 | .87 | 8 | 40/45 | 65/55 | 100/110 | .85 | Pair close, blue touches red forearm |
 | 30 | -.38 | .58 | -8 | 85/95 | 88/92 | 110/105 | 25 | .04 | .61 | -12 | 80/85 | 75/70 | 115/120 | 1 | Both descend, B feet slide forward |
-| 40 | -.40 | .23 | -15 | 100/105 | 90/92 | 110/105 | 35 | .04 | .23 | 4 | 65/60 | 75/70 | 120/125 | 1 | Seats settle, A wraps legs around B's waist silhouette |
+| 40 | -.40 | .23 | -15 | 100/105 | 90/92 | 110/105 | 35 | .04 | .23 | 4 | 65/60 | 75/70 | 120/125 | 1 | Seats settle, A feet still on mat |
 | 49 | -.55 | .21 | -45 | 90/98 | 88/95 | 108/112 | 20 | -.16 | .30 | -32 | 70/65 | 70/65 | 120/125 | 1 | Paired backward rocking begins |
 | 57 | -.63 | .17 | -78 | 85/95 | 88/92 | 105/110 | 14 | -.34 | .42 | -70 | 70/75 | 75/75 | 105/115 | 1 | Red upper back supported, blue reclines above |
 | 65 | -.55 | .20 | -50 | 90/100 | 90/92 | 108/110 | 16 | -.19 | .31 | -40 | 60/65 | 65/65 | 100/115 | 1 | Rock back toward seated support |
@@ -39,7 +39,7 @@ Red opens the staged hold and steps clear; blue regains his feet unsteadily, fac
 ## 3. Contacts
 
 - 10–40: near A arm silhouette crosses the front of B's upper shoulder line, near wrist meeting A's opposite upper arm; far palm visibly supports back of B's head. Keep head and throat clearance throughout. A chest follows B's upper back.
-- 40–115: A's near/far thighs frame B's waist; calves converge across the front of the waist, with the two boots visible and separated in depth. Contact is a staged leg-wrap silhouette rather than actual compression. Both feet release outward by 125.
+- 41–115: A's near/far thighs frame B's waist; calves converge across the front of the waist, with the two boots visible and separated in depth. Contact is a staged leg-wrap silhouette rather than actual compression. Both A feet retain floor support until seated at 40; the leg-wrap blend rises from 0 at 40 to 1 at 46. Both feet release outward by 125.
 - During rocking 49–65, red's shoulders and upper back meet the mat; neither head bears weight. Blue remains supported in front of red. Maintain the visual shoulder, upper-arm and waist contacts without mesh penetration.
 - B's near/far hands rest on A's forearm during entry, then near hand reaches on the second beat; the hands release before the actors separate.
 - 115–125: remove all grip and thigh contact progressively, then transition independently into planted half kneel and upright recovery. End with blue facing away (+X).
@@ -51,8 +51,9 @@ Grip blend targets, 0–1, interpolate between rows. Wrist and palm targets desc
 | 1 | 0 | 0 | 0 | 0 | 0/0 |
 | 10 | .2 | 0 | 0 | 0 | 0/0 |
 | 20 | .85 | .6 | .7 | 0 | .7/.5 |
-| 30 | 1 | 1 | 1 | .4 | 1/1 |
-| 40 | 1 | 1 | 1 | 1 | 1/1 |
+| 30 | 1 | 1 | 1 | 0 | 1/1 |
+| 40 | 1 | 1 | 1 | 0 | 1/1 |
+| 46 | 1 | 1 | 1 | 1 | 1/1 |
 | 57 | 1 | 1 | 1 | 1 | .8/1 |
 | 76 | 1 | 1 | 1 | 1 | 0/.8 |
 | 90 | 1 | 1 | 1 | 1 | .4/.6 |
