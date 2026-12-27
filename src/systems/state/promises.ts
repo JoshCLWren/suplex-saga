@@ -291,16 +291,9 @@ export function buildRoomEncounter(
   roomId: OverworldRoomId,
   opts: { isFan?: boolean; isJailed?: boolean } = {}
 ): RovingAltercation {
-  const wantedRiskBonus = gs.data.wantedLevel * 0.05;
   if (roomId === 'dojo' || roomId === 'arena') {
     const base = gs.buildRovingAltercation(wrestlerId, stableId);
-    return {
-      ...base,
-      roomId,
-      canRob: true,
-      robCash: roomId === 'arena' ? 65 : 45,
-      arrestRisk: Math.min(0.85, Math.max(0.12, 0.32 + wantedRiskBonus - gs.data.ruleBreakerLevel * 0.04)),
-    };
+    return { ...base, roomId };
   }
 
   const tpl = WRESTLER_TEMPLATES[wrestlerId] ?? ALL_WRESTLER_LIST[5];
@@ -317,7 +310,6 @@ export function buildRoomEncounter(
       areaMatchType: 'cellblock_brawl',
       bailCost,
       isLockedStablemate,
-      canRob: false,
     };
   }
 
@@ -328,9 +320,6 @@ export function buildRoomEncounter(
       kind: 'fan_challenge',
       roomId: 'streets',
       areaMatchType: 'street_fight',
-      canRob: true,
-      robCash: 55,
-      arrestRisk: Math.max(0.12, 0.3 - gs.data.ruleBreakerLevel * 0.04),
     };
   }
 
@@ -340,28 +329,12 @@ export function buildRoomEncounter(
     bank: 'vault_heist',
     grocery: 'supermarket_brawl',
   };
-  const robCashMap: Record<'streets' | 'jail' | 'bank' | 'grocery', number> = {
-    streets: 60,
-    jail: 40,
-    bank: 130,
-    grocery: 50,
-  };
-  const riskMap: Record<'streets' | 'jail' | 'bank' | 'grocery', number> = {
-    streets: 0.3,
-    jail: 0.55,
-    bank: 0.48,
-    grocery: 0.32,
-  };
-
   return {
     wrestlerId,
     stableId,
     kind: 'area_challenge',
     roomId,
     areaMatchType: areaMap[roomId],
-    canRob: roomId !== 'jail',
-    robCash: robCashMap[roomId],
-    arrestRisk: Math.max(0.14, riskMap[roomId] - gs.data.ruleBreakerLevel * 0.04),
   };
 }
 

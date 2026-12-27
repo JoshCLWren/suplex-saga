@@ -20,7 +20,7 @@ const LINES: Record<BanterEvent, readonly string[]> = {
   fightback: ['You want some?!', 'Big mistake!', 'Come here!', 'My turn!'],
   stablemate: ['Hey! I am on your side!', 'What was that for?!', 'Watch it, partner!'],
   even: ['Now we are even.', 'Do not do that again.'],
-  standover: ['Stay down!', 'Thanks for the cash!', 'Pick on somebody your own size!'],
+  standover: ['Stay down!', 'That all you got?', 'Pick on somebody your own size!'],
   distract: ['Ref! Ref! Look at this!', 'He pulled my jacket!', 'Are you blind?!', 'I want to file a complaint!'],
   knux: ['Take these. Hurry!', 'You did not get these from me.', 'Make it count!'],
   hangon: ['No! No! No!', 'Not today!', 'Let go of me!'],

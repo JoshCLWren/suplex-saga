@@ -70,9 +70,9 @@ export function adjustIndividualMorality(
 }
 
 export function ensureGoalOffer(gs: ConductState, forceNew = false): import('../../types').DualGoalOffer {
-  if (!forceNew && gs.data.activeGoalOffer && !gs.data.activeGoalOffer.completed) {
-    return gs.data.activeGoalOffer;
-  }
+  // An old save can hold the street robbery goal, which nothing can finish now, so it gets a fresh pair
+  const open = gs.data.activeGoalOffer;
+  if (!forceNew && open && !open.completed && (open.bad.kind as string) !== 'rob_rival') return open;
 
   const canUpgradeSize = (gs.data.maxRosterSize || 4) < 6;
   const rewardPool: Array<{ kind: import('../../types').GoalRewardKind; label: string }> = [
@@ -122,14 +122,6 @@ export function ensureGoalOffer(gs: ConductState, forceNew = false): import('../
   const badPool: Array<
     Omit<import('../../types').DualGoalOption, 'id' | 'alignment' | 'progress' | 'rewardKind' | 'rewardLabel'>
   > = [
-    {
-      title: 'STREET SHAKEDOWN',
-      description: 'KO someone in the overworld and ROB them afterward.',
-      kind: 'rob_rival',
-      target: 1,
-      faceDelta: 0,
-      heelDelta: 16,
-    },
     {
       title: 'HARDCORE MENACE',
       description: 'Swing a weapon (ground pickup or shop weapon) in combat 2 times.',
