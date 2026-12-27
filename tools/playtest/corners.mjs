@@ -42,8 +42,10 @@ const rivalTurn = async ({ trick, roll }) => {
   const mine = scene.players.find((u) => u.activeSlot >= 0);
   const home = { x: corner.sprite.x, y: corner.sprite.y };
 
+  const width = () => window.__g.scale.width;
   /** His painted outline (not the empty frame around him) in screen pixels. */
-  const span = () => {
+  const span = (step) => {
+    if (step !== undefined) corner.sprite.setFrame(step);
     const { frame, flipX } = corner.sprite;
     const canvas = document.createElement('canvas');
     const w = (canvas.width = frame.cutWidth);
@@ -68,6 +70,16 @@ const rivalTurn = async ({ trick, roll }) => {
     const toScreen = (x) => Math.round((x - cam.worldView.x) * cam.zoom + cam.x);
     return [toScreen(box.x + from * box.width), toScreen(box.x + to * box.width)];
   };
+
+  // every pose on his part of the sheet (Eddie's is the first twelve), not only the ones tonight's dice show
+  const standing = corner.sprite.frame.name;
+  const widest = [width(), 0];
+  for (let step = 0; step < 12; step++) {
+    const [left, right] = span(step);
+    widest[0] = Math.min(widest[0], left);
+    widest[1] = Math.max(widest[1], right);
+  }
+  corner.sprite.setFrame(standing);
 
   window.__seen = [];
   window.__home = home;
@@ -102,7 +114,7 @@ const rivalTurn = async ({ trick, roll }) => {
     return at(side);
   };
   scene.advanceTurn();
-  return { manager: corner.managerId, before, shown: corner.sprite.visible, span: span() };
+  return { manager: corner.managerId, before, shown: corner.sprite.visible, span: span(), widest };
 };
 
 let failed = 0;
@@ -150,12 +162,12 @@ for (const [size, [width, height]] of Object.entries(SIZES)) {
         pep: moment.stamina > start.before,
         trip: true,
       }[trick];
-      const onScreen = [start.span, during].every(([left, right]) => left >= 0 && right <= width);
+      const onScreen = [start.span, during, start.widest].every(([left, right]) => left >= 0 && right <= width);
       const ok = start.shown && effect && onScreen && errors.length === 0;
       if (!ok) failed++;
       console.log(
         `${ok ? 'ok  ' : 'FAIL'} ${name}: "${moment.says}" effect ${effect}, ${start.manager} at ${start.span.join('..')} ` +
-          `then ${during.join('..')} of 0..${width}${errors.length ? ` errors ${errors.join(' | ')}` : ''}`
+          `then ${during.join('..')}, widest pose ${start.widest.join('..')} of 0..${width}${errors.length ? ` errors ${errors.join(' | ')}` : ''}`
       );
     } catch (e) {
       failed++;
