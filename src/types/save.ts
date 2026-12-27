@@ -25,6 +25,7 @@ export interface SaveData {
   salaryMultiplier: number; // starts at 1.0, upgradeable via Goals
   activeGoalOffer: DualGoalOffer | null;
   grudges: import('../systems/feud').Grudge[]; // booked after street scuffles
+  savings?: number; // left with the bank teller, safe from muggings and bail
   goalsCompleted: number;
   playerRankPoints: number;
   champion: boolean; // true if holding any championship

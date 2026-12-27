@@ -12,6 +12,7 @@ import { infightingHtml, bindInfighting, type InfightingUI } from './infighting'
 import { goalsHtml, bindGoals, type GoalsUI } from './goals';
 import { encounterHtml, bindEncounter, type EncounterUI } from './encounter';
 import { doubleCrossHtml, bindDoubleCross, type DoubleCrossUI } from './doubleCross';
+import { savingsHtml, bindSavings, type SavingsUI } from './savings';
 
 /** What the open screens need between them: the sum of what each one declares, and nothing more. */
 export type ModalsUI = ChromeUI &
@@ -25,7 +26,8 @@ export type ModalsUI = ChromeUI &
   InfightingUI &
   GoalsUI &
   EncounterUI &
-  DoubleCrossUI;
+  DoubleCrossUI &
+  SavingsUI;
 
 /** One entry per modal: a new screen is a new file and a line here. */
 const SCREENS: Partial<Record<ModalsUI['activeModal'], (ui: ModalsUI) => string>> = {
@@ -46,6 +48,7 @@ const SCREENS: Partial<Record<ModalsUI['activeModal'], (ui: ModalsUI) => string>
   goals: goalsHtml,
   encounter: encounterHtml,
   double_cross: doubleCrossHtml,
+  teller: savingsHtml,
 };
 
 /** The HTML for whichever modal is open; nothing when none is. */
@@ -66,4 +69,5 @@ export function bindModalEvents(ui: ModalsUI): void {
   bindGoals(ui);
   bindEncounter(ui);
   bindDoubleCross(ui);
+  bindSavings(ui);
 }

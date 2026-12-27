@@ -2,6 +2,7 @@
 import { solesY } from '../shadow';
 import { addRoomStaff } from '../roomStaff';
 import { addRing } from './ringRopes';
+import { TELLER } from './teller';
 import Phaser from 'phaser';
 import { CELL_STAND_Y, JAIL_CELLS } from '../../data/rooms';
 import { gameState } from '../../systems/gameState';
@@ -315,8 +316,8 @@ export function buildJailRoom(dojo: RoomsDojo): void {
 export function buildBankRoom(dojo: RoomsDojo): void {
   addStationLabel(dojo, 480, 40, 'METRO BANK VAULT (VAULT HEIST BRAWL)', '#ffd447');
   addStationLabel(dojo, 480, WORLD_H - 27, '▼ EXIT TO STREETS ▼', '#38d9ff');
-
   dojo.interactables = [
+    TELLER,
     {
       id: 'bank_vault',
       kind: 'bank_vault',
