@@ -162,7 +162,7 @@ export class BattleScene extends Phaser.Scene {
       if (!this.textures.exists(key))
         this.load.spritesheet(key, `assets/sprites/doll/${key}.webp`, { frameWidth: size, frameHeight: size });
     };
-    sheet('referee', 384);
+    ['referee', 'clerk_mop'].forEach((key) => sheet(key, 384));
     sheet('food', 192);
     const brawl = this.match.areaMatchType ? BRAWL_ART[this.match.areaMatchType].key : undefined;
     if (brawl?.startsWith('room_')) image(brawl, brawl);
