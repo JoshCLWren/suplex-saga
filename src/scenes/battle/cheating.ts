@@ -14,7 +14,13 @@ import { bodyX } from './unitRules';
 import { recordFall } from './falls';
 import { say, showFloatingText } from './effects';
 import { wait, walk } from './timing';
-import { WEAPON_STAMINA_DAMAGE, LOW_BLOW_STAMINA_DAMAGE } from './tuning';
+import {
+  WEAPON_STAMINA_DAMAGE,
+  LOW_BLOW_STAMINA_DAMAGE,
+  WEAPON_POWER,
+  LOW_BLOW_POWER,
+  REF_DISTRACTION,
+} from './tuning';
 import type { EffectsBout } from './effects';
 import type { FallsBout } from './falls';
 import type { TimingBout } from './timing';
@@ -32,7 +38,8 @@ export type CheatingBout = Pick<
 export function refCatches(bout: CheatingBout): boolean {
   if (isNoDqMatch(bout.match) || bout.blind === 'player') return false;
   const mgr = gameState.data.activeManagerId;
-  const bonus = mgr === 'viper_vance' ? 0.06 : mgr === 'eddie_vane' ? 0.03 : 0;
+  const bonus =
+    mgr === 'viper_vance' ? REF_DISTRACTION.viper_vance : mgr === 'eddie_vane' ? REF_DISTRACTION.eddie_vane : 0;
   return Math.random() < refSeesChance(gameState.data.ruleBreakerLevel, bonus);
 }
 
@@ -50,7 +57,7 @@ export async function swingWeapon(
   await pickUp(bout, attacker, def.name, legal ? 'grabs' : 'pulls out');
   const landed = await bout.performMove(attacker, target, getMove(def.name), {
     name: def.name,
-    power: 1.45 + def.brutality * 0.16,
+    power: WEAPON_POWER.base + def.brutality * WEAPON_POWER.perBrutality,
     weapon: def.name,
   });
   if (landed) target.sta = Math.max(0, target.sta - WEAPON_STAMINA_DAMAGE);
@@ -104,7 +111,7 @@ export async function lowBlow(bout: CheatingBout, attacker: CombatUnit, target: 
   const caught =
     attacker.team === 'player' ? refCatches(bout) : bout.blind !== 'rival' && Math.random() < RIVAL_CAUGHT_CHANCE;
   const landed = await bout.performMove(attacker, target, getMove('Low Blow'), {
-    power: attacker.team === 'player' && viper ? 2 : 1.5,
+    power: attacker.team === 'player' && viper ? LOW_BLOW_POWER.viper : LOW_BLOW_POWER.plain,
   });
   if (landed) target.sta = Math.max(0, target.sta - LOW_BLOW_STAMINA_DAMAGE);
   if (caught) return disqualify(bout, attacker);

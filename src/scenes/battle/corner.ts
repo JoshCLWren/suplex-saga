@@ -13,6 +13,7 @@ import { KNUX_STAMINA_DAMAGE } from './tuning';
 import type { CheatingBout } from './cheating';
 import type { EffectsBout } from './effects';
 import type { BattleScene } from '../BattleScene';
+import { MAX_MOMENTUM } from '../../systems/moveRules';
 
 const STAFF_NAMES: Record<string, string> = Object.fromEntries(MANAGERS.map((m) => [m.id, m.name]));
 
@@ -42,7 +43,7 @@ export async function managerTurn(bout: CornerBout, u: CombatUnit): Promise<void
   if (play === 'pep') {
     bout.ringside.act(u.team, 'clap', 1500);
     u.sta = Math.min(u.maxSta, u.sta + MANAGER_PLAY.pepStamina);
-    u.momentum = Math.min(100, u.momentum + MANAGER_PLAY.pepMomentum);
+    u.momentum = Math.min(MAX_MOMENTUM, u.momentum + MANAGER_PLAY.pepMomentum);
     bout.logText = `${boss} fires ${u.name} up!`;
     showFloatingText(bout, u.sprite.x, u.sprite.y - tall * 1.05, 'FIRED UP!', '#2ed573');
     bout.emitSnapshot();

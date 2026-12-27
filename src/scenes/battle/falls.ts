@@ -10,7 +10,7 @@ import { finishRule } from './boutRules';
 import { releaseHold } from './holdLock';
 import { setIdleExpression, standUp } from './posing';
 import { showFloatingText } from './effects';
-import { GET_UP_STAMINA, INJURY } from './tuning';
+import { GET_UP_STAMINA, INJURY, MAX_HYPE } from './tuning';
 import type { BoutRulesBout } from './boutRules';
 import type { EffectsBout } from './effects';
 import type { HoldLockBout } from './holdLock';
@@ -95,5 +95,5 @@ export function injure(bout: FallsBout, u: CombatUnit): void {
 export function addCrowdHype(bout: FallsBout, delta: number): void {
   // no crowd at a brawl: nobody to cheer, no hype bonus
   if (isBrawl(bout.match)) return;
-  bout.crowdHype = Phaser.Math.Clamp(bout.crowdHype + delta, 0, 100);
+  bout.crowdHype = Phaser.Math.Clamp(bout.crowdHype + delta, 0, MAX_HYPE);
 }

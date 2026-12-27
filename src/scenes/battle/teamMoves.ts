@@ -10,6 +10,7 @@ import { flashDamage, showFloatingText, spawnImpactBurst, spawnShockwave } from 
 import { landTogether } from './strikes';
 import type { EffectsBout } from './effects';
 import type { StrikesBout } from './strikes';
+import { DOUBLE_TEAM_HIT, TEAM_MOVE_HIT, TAUNT_DAMAGE, HOT_CROWD_DAMAGE, GUARD_DAMAGE, HYPE, MAX_HYPE } from './tuning';
 
 /** All this module may touch of the scene. */
 export type TeamMovesBout = EffectsBout & StrikesBout;
@@ -26,8 +27,12 @@ export function executeTandemAttack(
   bout.stage.focus({ x: target.homeX, y: target.homeY - target.visibleHeight / 2, spread: target.visibleHeight * 1.2 });
   const dmg = softenHit(
     Math.max(
-      20,
-      Math.round(((attacker.grapple + partner.strike * 0.72) * 1.38 - target.def * 0.35) * (target.guarding ? 0.6 : 1))
+      DOUBLE_TEAM_HIT.floor,
+      Math.round(
+        ((attacker.grapple + partner.strike * DOUBLE_TEAM_HIT.partnerStrikeShare) * DOUBLE_TEAM_HIT.mult -
+          target.def * DOUBLE_TEAM_HIT.defShare) *
+          (target.guarding ? DOUBLE_TEAM_HIT.guard : 1)
+      )
     ),
     target.maxHp
   );
@@ -83,13 +88,13 @@ export function executeTandemAttack(
                 setIdleExpression(partner);
               },
             });
-            landTogether(bout, attacker, target, 'double team', dmg, 26);
+            landTogether(bout, attacker, target, 'double team', dmg, HYPE.doubleTeam);
           },
         });
       },
     });
   } else {
-    landTogether(bout, attacker, target, 'double team', dmg, 26);
+    landTogether(bout, attacker, target, 'double team', dmg, HYPE.doubleTeam);
   }
 }
 
@@ -105,20 +110,28 @@ export function executeTeamMoveAnimation(
   target: CombatUnit,
   move: TeamMoveDef
 ): void {
-  const combinedBase = attacker.grapple * 0.72 + Math.max(partner.strike, partner.grapple) * 0.42;
-  let dmg = Math.max(12, combinedBase * move.power - target.def * 0.42);
-  dmg *= 1.2;
+  const combinedBase =
+    attacker.grapple * TEAM_MOVE_HIT.grappleShare +
+    Math.max(partner.strike, partner.grapple) * TEAM_MOVE_HIT.partnerShare;
+  let dmg = Math.max(TEAM_MOVE_HIT.floor, combinedBase * move.power - target.def * TEAM_MOVE_HIT.defShare);
+  dmg *= TEAM_MOVE_HIT.bonus;
 
   if (attacker.tauntBuff) {
-    dmg *= 1.25;
+    dmg *= TAUNT_DAMAGE;
     attacker.tauntBuff = false;
   }
-  if (bout.crowdHype >= 100) dmg *= 1.2;
-  if (target.guarding) dmg *= 0.5;
+  if (bout.crowdHype >= MAX_HYPE) dmg *= HOT_CROWD_DAMAGE;
+  if (target.guarding) dmg *= GUARD_DAMAGE;
 
   const eff = getStyleEffectiveness([...attacker.styles, ...partner.styles], target.styles);
-  const effectiveMult = eff.multiplier === 0 ? 0.35 : eff.multiplier;
-  const finalDmg = softenHit(Math.max(8, Math.round(dmg * effectiveMult * (0.95 + Math.random() * 0.1))), target.maxHp);
+  const effectiveMult = eff.multiplier === 0 ? TEAM_MOVE_HIT.resistedMult : eff.multiplier;
+  const finalDmg = softenHit(
+    Math.max(
+      TEAM_MOVE_HIT.finalFloor,
+      Math.round(dmg * effectiveMult * (TEAM_MOVE_HIT.variance.low + Math.random() * TEAM_MOVE_HIT.variance.spread))
+    ),
+    target.maxHp
+  );
 
   bout.logText = `${attacker.name} & ${partner.name} hit ${move.name.toUpperCase()}!! ${finalDmg} DMG!`;
   bout.emitSnapshot();

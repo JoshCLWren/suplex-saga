@@ -4,7 +4,7 @@ import { throwOutChance } from '../../systems/matchRules';
 import { countLimit, nextCount } from '../../systems/ringside';
 import { sound } from '../../systems/audio';
 import type { CombatUnit } from './types';
-import { THROW_OUT_STAMINA, GET_IN_STAMINA } from './tuning';
+import { THROW_OUT_STAMINA, GET_IN_STAMINA, THROWN_OUT_HP_SHARE } from './tuning';
 import { applyUnitFacing, restingSpot, setIdleExpression } from './posing';
 import { conditionOf } from './unitRules';
 import { heaveOver, stayPut } from './overTheTop';
@@ -63,7 +63,7 @@ export async function throwOutside(bout: RingsideBout, attacker: CombatUnit, tar
   target.lieX = target.sprite?.x ?? 0;
   attacker.homeX = attacker.sprite?.x ?? attacker.homeX;
   target.lieFace = 'up';
-  target.hp = Math.max(1, target.hp - Math.round(target.maxHp * 0.06));
+  target.hp = Math.max(1, target.hp - Math.round(target.maxHp * THROWN_OUT_HP_SHARE));
   await wait(bout, 500);
   putOutside(bout, target, true);
   bout.emitSnapshot();
