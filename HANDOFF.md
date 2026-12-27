@@ -1,9 +1,12 @@
 # Handoff
 
-#285 (Dec 27) — Body slam v4 on `codex/shared-285` adds replayable carry yaw and roll. Review
-`docs/evidence/blender/body_slam_v4.gif` for shoulder placement before approving a baseline change.
-The builder and replay agree within 0.0011 mm. The frozen v3 baseline differs by up to 539.9594 mm
-(B root, frame 28). Keep the baseline untouched pending owner approval.
+#285 (Dec 27) — Body slam v5 on `codex/shared-285` awaits owner review of
+[the GIF](docs/evidence/blender/body_slam_v5.gif) and [frames](docs/evidence/blender/body_slam_v5_frames.png).
+V4 turned through the drop. V5 holds B face up at chest height on GIF frames 29–31 and fixes
+his horizontal position through the flat landing at 37. The scoop now uses A’s right arm and
+the back grip his left. The two contact checks follow those arms with the same limits.
+Check the limb pops and slight overlap warnings during review. Keep the frozen baseline
+until the owner approves the GIF, then refresh only body_slam and rerun the gate.
 
 December 27, 2026, about 12:05 pm Central. The owner is traveling and asked for a **fresh Opus session** (token
 review: rereading a long session was three-quarters of Opus cost). `AGENTS.md` has the commands, layout and rules.

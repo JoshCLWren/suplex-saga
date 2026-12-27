@@ -32,7 +32,7 @@
   "contacts": [
     {
       "id": "upper_back",
-      "a": "A.hand_r|A.forearm_r",
+      "a": "A.hand_l|A.forearm_l",
       "b": "B.torso_upper|B.chest",
       "from_ms": 350,
       "to_ms": 983,
@@ -40,7 +40,7 @@
     },
     {
       "id": "scoop",
-      "a": "A.forearm_l|A.hand_l",
+      "a": "A.forearm_r|A.hand_r",
       "b": "B.thigh_r|B.thigh_l|B.torso_lower",
       "from_ms": 350,
       "to_ms": 933,

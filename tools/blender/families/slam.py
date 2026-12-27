@@ -10,6 +10,8 @@ B knees. B's hips ride in front of A's along A's facing, `carry` metres (a table
 towards the camera B comes down across the foreground. Phases: b_air (B's feet leave the mat), release, impact.
 
 Optional (a sheet without them builds exactly as before, #285):
+- `step_in`: [sheet frame, A world X offset in cm, right thigh stride in degrees]. Counter-rotate the foot.
+- `free_arm_l` and `free_arm_r`: [sheet frame, forward, up, left] aim B's upper arms from the first row until impact.
 - `carry_orientation`: [[sheet frame, yaw, roll], ...] degrees about world Z then X, pivoting at B's pelvis.
 - `carry_side`: [[sheet frame, cm], ...] B's hips beside A's, along A's left (+) or right (-), so B rides on a shoulder.
 - `chest_release_cm`: from b_air on, B's hips move this far further out as the grip column "B against A's chest" goes
@@ -92,7 +94,9 @@ GRIP = {g['id']: (g['actor'], grip_point(MEN[g['actor']], g['bone'], TARGETS[g['
 
 def pose_A(f, torso, a_turn, knees, elbows=None):
     reset(A)
-    place(A, AX, 0, 0)
+    step = SHEET.get('step_in')
+    dx, stride = common.lerp_table(step, f) if step else (0, 0)
+    place(A, AX + dx / 100, 0, 0)
     turn(A, -a_turn)
     relax_arms(A)
     if USE_ELBOWS and elbows is not None:  # the forearms fold up; the grips pull them where they hold
@@ -109,6 +113,9 @@ def pose_A(f, torso, a_turn, knees, elbows=None):
         bend(A, 'thigh_' + s, -knees * 0.8)
         bend(A, 'calf_' + s, knees * 1.5)
         bend(A, 'foot_' + s, -knees * FOOT_FOLLOW)
+    if stride:
+        bend(A, 'thigh_r', -stride)
+        bend(A, 'foot_r', stride)
     plant(A, ('ball_l', 'ball_r'))
     rest_on_mat(A, 'Body_A', only_if_below=True)
 
@@ -145,6 +152,10 @@ def pose_B(f, torso, hips, fold, knees, chest=1.0):
         bend(B, 'thigh_' + s, -(fold + extra))
         bend(B, 'calf_' + s, knees + extra)
     bend(B, 'neck_01', 10 + 30 * min(1.0, max(0.0, (f - RELEASE) / 4)))  # chin tucks before the bump
+    for side in ('l', 'r'):
+        reach = SHEET.get('free_arm_' + side)
+        if reach and reach[0][0] <= f < IMPACT:
+            aim(B, 'upperarm_' + side, *common.lerp_table(reach, f))
     if f >= IMPACT:  # arms slap the mat, flung out
         out = min(1.0, (f - IMPACT + 1) / 2)
         for s, side in (('l', 1), ('r', -1)):
