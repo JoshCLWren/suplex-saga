@@ -11,7 +11,7 @@ by following the integrator steps below.
 | **dot** (Astra 6.2) | builds `lane:blender` and `astra` issues                                                                                           | reviews or merges                    |
 | **duet** (Sonnet)   | reviews every pull request it did not write; between reviews builds `lane:career`, `lane:quality`, `lane:match-craft`, `lane:city` | reviews its own pull request, merges |
 | **dot** reviewing   | reviews duet's pull requests (duet can't review its own)                                                                           | merges                               |
-| **Claude Code**     | on demand: fixes what dot and duet get stuck on, takes `needs-claude` and `needs-art`, then releases reviewed pull requests        | is the only one that merges          |
+| **Claude Code**     | on demand: releases reviewed pull requests and fixes only what every agent has tried and failed at; writes no code by default (owner, Dec 27)        | is the only one that merges          |
 
 Reviews come before building: duet checks `needs-review` first, every time it picks new work.
 
@@ -28,7 +28,7 @@ An agent takes only issues with its lane label, oldest first, and never one mark
 | `lane:city`        | the map, shops, jail, bank, hospital                        | `src/scenes/dojo/`, `src/ui/screens/`                 | pictures at 390x844 and 844x390                                                         |
 | `lane:blender`     | one Blender move per issue                                  | `tools/blender/moves/`, `docs/moves/`                 | `tools/blender/check_move.sh <move> vN` prints `GATE PASS` ([runbook](build-a-move.md)) |
 | `astra`            | move sheets and reviews                                     | `docs/moves/`                                         | Dot (Astra 6.2) in its tab; `tools/agents/astra.sh` for very hard 3D problems            |
-| `needs-claude`     | shared Blender code, new move families, paint-over pipeline | anything                                              | Claude (Opus) only                                                                      |
+| `lane:shared`      | shared Blender code, new move families, validator, paint-over pipeline | anything                                   | local Codex CLI (`gpt-6.3-astra`, low), started by main with a brief; main pushes and opens the PR |
 
 ## Rules for every agent
 
