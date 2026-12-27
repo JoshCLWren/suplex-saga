@@ -162,7 +162,7 @@ def main():
         print(f"FIXTURE {'ok  ' if good else 'FAIL'} {fx.__name__:18} broken -> {rule}/{severity}: "
               f"{'caught' if hit else 'MISSED'}; legit -> {'clean' if not miss else 'FALSE ALARM ' + str(miss[0]['frames'])}")
         if not good and miss:
-            print('    legit report:', [(r['rule'], r['severity'], r['frames'][:4]) for r in rep_ok['results']])
+            print('    legit report:', [(r['rule'], r['severity'], r['frames'][:4], r['detail']) for r in rep_ok['results']])
     print(f'FIXTURES {len(FIXTURES) - failures}/{len(FIXTURES)} behave')
     sys.exit(1 if failures else 0)
 

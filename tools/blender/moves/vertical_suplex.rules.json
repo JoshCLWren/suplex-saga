@@ -1,0 +1,134 @@
+{
+  "move": "vertical_suplex",
+  "comment": "Windows in ms (sheet frame f plays at (f-1)/2 frames, 30 fps), from Astra's sheet (docs/moves/vertical_suplex.md). B leaves the mat at sheet 48, is held upside down 80-200 (the point of the move, so no hang warning there), A falls from 204, grips let go by 228-234, B's upper back lands at 234.",
+  "airborne": [
+    {
+      "actor": "A",
+      "from_ms": 3383,
+      "to_ms": 3933
+    },
+    {
+      "actor": "B",
+      "from_ms": 717,
+      "to_ms": 3933
+    },
+    {
+      "actor": "B",
+      "from_ms": 3933,
+      "to_ms": 4083,
+      "why": "rebound: shoulders and legs bounce (Astra)"
+    }
+  ],
+  "support": [
+    {
+      "actor": "A",
+      "from_ms": 0,
+      "to_ms": 3383,
+      "min_feet": 1
+    },
+    {
+      "actor": "B",
+      "from_ms": 0,
+      "to_ms": 717,
+      "min_feet": 1
+    }
+  ],
+  "planted": [
+    {
+      "actor": "A",
+      "foot": "foot_l",
+      "from_ms": 0,
+      "to_ms": 3317
+    }
+  ],
+  "contacts": [
+    {
+      "id": "facelock",
+      "a": "A.forearm_l|A.upperarm_l|A.hand_l",
+      "b": "B.head|B.torso_upper",
+      "from_ms": 117,
+      "to_ms": 3717
+    },
+    {
+      "id": "waist_grip",
+      "a": "A.hand_r|A.forearm_r",
+      "b": "B.torso_lower",
+      "from_ms": 250,
+      "to_ms": 3717
+    },
+    {
+      "id": "draped_arm",
+      "a": "B.forearm_l|B.upperarm_l|B.hand_l",
+      "b": "A.torso_upper|A.upperarm_r",
+      "from_ms": 250,
+      "to_ms": 3583
+    }
+  ],
+  "allowed_overlap": [
+    {
+      "a": "A.upperarm_l",
+      "b": "B.head",
+      "from_ms": 0,
+      "to_ms": 3833,
+      "max_depth": 0.12
+    },
+    {
+      "a": "A.torso_upper",
+      "b": "B.head",
+      "from_ms": 0,
+      "to_ms": 3833,
+      "max_depth": 0.15
+    },
+    {
+      "a": "A.torso_upper",
+      "b": "B.torso_upper",
+      "from_ms": 0,
+      "to_ms": 3833,
+      "max_depth": 0.15
+    },
+    {
+      "a": "A.forearm_r",
+      "b": "B.upperarm_l",
+      "from_ms": 0,
+      "to_ms": 3833,
+      "max_depth": 0.1
+    },
+    {
+      "a": "A.hand_r",
+      "b": "B.upperarm_l",
+      "from_ms": 0,
+      "to_ms": 3833,
+      "max_depth": 0.1
+    },
+    {
+      "a": "A.upperarm_r",
+      "b": "B.upperarm_l",
+      "from_ms": 0,
+      "to_ms": 3833,
+      "max_depth": 0.1
+    }
+  ],
+  "first_impact": {
+    "actor": "B",
+    "after_ms": 3717,
+    "expected": [
+      "torso_upper"
+    ],
+    "forbidden": [
+      "head"
+    ],
+    "required": true
+  },
+  "continuous_inversion": {
+    "actor": "B",
+    "from_ms": 3383,
+    "to_ms": 3883,
+    "max_hold_frames": 2
+  },
+  "allow_pops": [
+    {
+      "from_ms": 3833,
+      "to_ms": 4783
+    }
+  ]
+}

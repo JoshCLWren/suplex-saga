@@ -11,7 +11,7 @@ pipeline (December 26-27, 2026; issue #244). Blender 5.3 is at `blender` on the 
 | `moves/snap_suplex.py`                                 | The snap suplex, driven by Astra's keyframe table (`docs/moves/snap_suplex.md`)                                                                                     |
 | `moves/snap_suplex.rules.json`                         | What the validator checks for that move: airborne phases, feet on the mat, grips, allowed overlaps, first impact                                                    |
 | `render.sh`                                            | Renders a move to sprites, `move.gif` and `strip.png`; with `--rules`, validates and marks failing frames                                                           |
-| `proxies.py`, `rules.py`, `validate.py`, `annotate.py` | The validator: capsule proxies per body part, phase-aware rules (errors vs warnings), `validation.json`, annotated frames                                           |
+| `proxies.py`, `rules.py`, `validate.py`, `annotate.py` | The validator. Body shapes are tubes per part; the upper back and the chest run shoulder to shoulder (a chest is wide but shallow), the head starts at the skull |
 | `tests/run.sh`                                         | Validator self-test: each rule must catch a deliberately broken fixture and pass a legitimate one                                                                   |
 
 ```sh
@@ -36,3 +36,13 @@ the GIF too.
    (sections 10, 11 and 14 of its format). Save it in `docs/moves/`.
 2. Copy `moves/snap_suplex.py` and change the table. Grip the skin with `surface_target`, never a bone's middle.
 3. Write `moves/<move>.rules.json`, render with `--rules`, fix every error, review the GIF.
+
+## Moves so far
+
+| Move | Family | State |
+|---|---|---|
+| Snap suplex | suplex | Owner approved the look (v5). Validator: 3 errors in the clinch, grips need tuning (#246) |
+| Vertical suplex | suplex | Built from Astra's sheet by the family builder. Validator: 8 errors (feet in the lift, grips, the clinch); not reviewed yet |
+
+Astra's sheets for one base move per family are in `docs/moves/` (written December 27 through the Codex CLI). Only
+the suplex family has a builder so far.

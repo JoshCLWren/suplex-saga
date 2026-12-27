@@ -88,6 +88,8 @@ def new_action(ob, name):
     old = bpy.data.actions.get(name)
     if old:
         bpy.data.actions.remove(old)
+    for k in [k for k in _LAST_Q if k[0] == ob.name]:
+        del _LAST_Q[k]
     act = bpy.data.actions.new(name)
     act.use_fake_user = True
     ob.animation_data.action = act
@@ -197,7 +199,25 @@ def grip(ob, bone, target_ob, target_bone, chain=2, name=None):
     return c
 
 
+_LAST_Q = {}
+
+
+def _continuous(owner, slot):
+    """Keep a quaternion in the same hemisphere as the last one keyed for this slot.
+
+    q and -q are the same rotation, but keys that flip sign interpolate the long way round: a man turning past
+    180 degrees would spin through a wrong pose (or off the screen) between two keys."""
+    q = owner.rotation_quaternion
+    last = _LAST_Q.get(slot)
+    if last is not None and last.dot(q) < 0:
+        owner.rotation_quaternion = -q
+    _LAST_Q[slot] = owner.rotation_quaternion.copy()
+
+
 def key(ob, frame, constraints=()):
+    _continuous(ob, (ob.name, None))
+    for pb in ob.pose.bones:
+        _continuous(pb, (ob.name, pb.name))
     ob.keyframe_insert('location', frame=frame)
     ob.keyframe_insert('rotation_quaternion', frame=frame)
     for pb in ob.pose.bones:
