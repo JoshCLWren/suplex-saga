@@ -1,0 +1,65 @@
+{
+  "move": "haymaker",
+  "comment": "Windows in ms (sheet frame f plays at (f-1)/2, 30 fps), from Astra's sheet (docs/moves/haymaker.md), mirrored: A's lead (left) foot stays flat; his rear (right) foot pivots on its ball 24-61; the right knuckles meet B's camera-side jaw 38-40; B's rear foot is in the air 48-57.",
+  "airborne": [],
+  "support": [
+    {
+      "actor": "A",
+      "from_ms": 0,
+      "to_ms": 1450,
+      "min_feet": 1
+    },
+    {
+      "actor": "B",
+      "from_ms": 0,
+      "to_ms": 1450,
+      "min_feet": 1
+    }
+  ],
+  "planted": [
+    {
+      "actor": "A",
+      "foot": "foot_l",
+      "from_ms": 0,
+      "to_ms": 1450
+    },
+    {
+      "actor": "A",
+      "foot": "foot_r",
+      "from_ms": 0,
+      "to_ms": 367
+    },
+    {
+      "actor": "A",
+      "foot": "toes_r",
+      "from_ms": 383,
+      "to_ms": 1000,
+      "why": "rear heel rises and turns out on the ball (Astra)"
+    },
+    {
+      "actor": "A",
+      "foot": "foot_r",
+      "from_ms": 1050,
+      "to_ms": 1450
+    }
+  ],
+  "contacts": [
+    {
+      "id": "haymaker",
+      "a": "A.hand_r",
+      "b": "B.head",
+      "from_ms": 617,
+      "to_ms": 650
+    }
+  ],
+  "allowed_overlap": [
+    {
+      "a": "A.hand_r",
+      "b": "B.head",
+      "from_ms": 617,
+      "to_ms": 650,
+      "max_depth": 0.03
+    }
+  ],
+  "allow_pops": []
+}
