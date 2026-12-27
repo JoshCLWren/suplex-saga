@@ -24,6 +24,7 @@ read its live version first.
 | Game | `4e84d488-1d1b-445f-9c16-43d39164eae4` | `index.html`, `dist/bundle.js`, `assets/` except `assets/sprites/parts/` |
 | Move tree | `470093f8-1f01-43da-ad97-051865d06a30` | a picture page built from `docs/move-tree.md`; rebuild when families change |
 | Move editor | `bf815d94-708d-47f9-8931-fe2ffcbbfb44` | everything `node scripts/build-editor.mjs` puts in `tools/move-editor/dist/` |
+| Progress page | `41453f63-4498-4e1d-814e-6adbca83510c` | `tools/progress-page/` (see its README); update when a 3D move ships |
 
 - Game: publish a copy of the bundle without its last `//# sourceMappingURL=` line. Keep the page's
   `<meta name="claude:search" ...>` line in the head of `index.html`; the repo's copy does not have it.
