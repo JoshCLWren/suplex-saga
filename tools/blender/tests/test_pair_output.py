@@ -113,5 +113,15 @@ class Registry(unittest.TestCase):
             self.run_builder('["a", "a"]', ['body_slam'])
 
 
+class MoveList(unittest.TestCase):
+    def test_leg_map_sheets_are_not_moves(self):
+        builder = load_builder()
+        sheets = ['suplex_a', 'anchor_armbar', 'anchor_armbar_a', 'anchor_armbar_a_lean', 'anchor_armbar_legmap',
+                  'anchor_armbar_a_giant_legmap', 'anchor_armbar_a_front_legmap']
+        listing = ''.join(f'assets/sprites/parts/pair_{name}.webp\n' for name in sheets)
+        with mock.patch.object(builder.subprocess, 'check_output', return_value=listing):
+            self.assertEqual(builder.all_moves(), ['suplex', 'anchor_armbar'])
+
+
 if __name__ == '__main__':
     unittest.main()
