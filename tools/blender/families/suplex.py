@@ -49,6 +49,8 @@ DEFAULT_SETUP = {
     ],
 }
 FLIGHT_FOLD = SHEET.get('flight_fold', 15.0)  # least hip fold while B is in the air
+SELL_CRUNCH = SHEET.get('sell_crunch', 14)  # B curls his stomach after the bump (degrees)
+SELL_KNEE = SHEET.get('sell_knee', 45)  # and draws his right knee up
 FOOT_FOLLOW = SHEET.get('foot_follow', 0.5)  # A's foot bends back this share of the knee bend; 0.7 keeps it flat
 REACT = [IMPACT + d for d in (-2, -1, 1, 2, 7, 11, 27)]  # extra keys for the impact and selling
 
@@ -148,7 +150,7 @@ def pose_B(f, torso, knees, landing):
     reset(B)
     on_mat = torso <= 100
     fold = torso if on_mat else max(FLIGHT_FOLD if torso < 250 else 0.0, 90 - (torso - 100) * 1.1)
-    fold += 16 * pulse(f, IMPACT + 2, 5) + (14 if f >= IMPACT + 11 else 0)  # abdomen crunches after the bump
+    fold += 16 * pulse(f, IMPACT + 2, 5) + (SELL_CRUNCH if f >= IMPACT + 11 else 0)  # abdomen crunches after the bump
     flip = 0.0 if on_mat else -(torso - fold)
     place(B, 0.0, 0.0, 0.0)
     relax_arms(B)
@@ -159,7 +161,7 @@ def pose_B(f, torso, knees, landing):
     for s, extra, peak in (('l', 0, IMPACT), ('r', 9, IMPACT + 1)):  # asymmetry so the legs have weight
         trail = (10 + extra * 1.5) if flying else 0  # boots trail the hips through the turn
         kick = 38 * pulse(f, peak, 3)  # knees buckle up off the mat on impact
-        sell = 45 if (s == 'r' and f >= IMPACT + 17) else 0  # draws one knee toward his chest
+        sell = SELL_KNEE if (s == 'r' and f >= IMPACT + 17) else 0  # draws one knee toward his chest
         bend(B, 'thigh_' + s, -(knees * 0.5 + extra) + trail - kick - sell)
         bend(B, 'calf_' + s, knees + extra + kick * 0.8 + sell)
     if f >= TOUCH:  # arms slap the mat, flung out past his head
