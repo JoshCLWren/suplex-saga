@@ -3,6 +3,22 @@
 December 26, 2026, late evening Central. Claude Code has the project; the owner ended the session after a long play
 session and will start a fresh one for the next round. `AGENTS.md` has the commands, layout and rules.
 
+## December 26-27, late night: Blender move pipeline (#244, #246)
+
+The art question was answered with 3D: Quaternius's free (CC0) body and animations, rendered in our 16-bit palette.
+Moves are key poses in Blender 5.3 (installed at `blender`), authored by script; the owner judges GIFs and does not
+need to learn Blender. Astra (the owner's anatomy assistant) writes the move sheets and reviews renders.
+
+- `tools/blender/README.md` has the commands. The snap suplex (`moves/snap_suplex.py`) follows Astra's table and its
+  V4 review; the owner approved v5 ("looks great").
+- A validator checks every move for floating, sinking, feet on the mat, grips, bodies passing through each other,
+  head-first landings, hangs and pops. Its self-test (`tools/blender/tests/run.sh`) passes 9/9 fixtures. The snap
+  suplex still fails 1 error (heads knock in the clinch; arms cross bodies at the release) and has pop warnings.
+- Next, in Astra's order: clear that error (the upper-torso capsule is too fat), then move the suplex into Astra's
+  JSON format and prove the JSON version gives the same joints, then shared pieces when a second move needs them.
+- Not in the game yet. Character art orders stay on hold until the 3D look is settled.
+- With the owner at the computer, ask before clicking or typing in their Firefox (memory).
+
 ## Start here: next round
 
 The owner's own words on where the game stands: "the game is fun just randomly doing GTA-like stuff but there's no

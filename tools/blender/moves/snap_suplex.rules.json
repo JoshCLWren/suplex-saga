@@ -1,0 +1,115 @@
+{
+  "move": "snap_suplex",
+  "comment": "Phase windows in ms at the 1.5 s timing. From Astra's sheet (docs/moves/snap_suplex.md). The move opens in the clinch, so the facelock and draped arm hold from frame 0; the waist grip is set by sheet frame 16. allowed_overlap lists the other tangled-arm regions of a front facelock.",
+  "airborne": [
+    {
+      "actor": "A",
+      "from_ms": 550,
+      "to_ms": 950
+    },
+    {
+      "actor": "B",
+      "from_ms": 480,
+      "to_ms": 950
+    },
+    {
+      "actor": "B",
+      "from_ms": 950,
+      "to_ms": 1080,
+      "why": "rebound: shoulders bounce 2-5 cm (Astra)"
+    }
+  ],
+  "support": [
+    {
+      "actor": "A",
+      "from_ms": 0,
+      "to_ms": 550,
+      "min_feet": 1
+    },
+    {
+      "actor": "B",
+      "from_ms": 0,
+      "to_ms": 480,
+      "min_feet": 1
+    }
+  ],
+  "planted": [
+    {
+      "actor": "A",
+      "foot": "foot_l",
+      "from_ms": 0,
+      "to_ms": 550
+    }
+  ],
+  "contacts": [
+    {
+      "id": "facelock",
+      "a": "A.forearm_l|A.upperarm_l|A.hand_l",
+      "b": "B.head|B.torso_upper",
+      "from_ms": 0,
+      "to_ms": 720
+    },
+    {
+      "id": "waist_grip",
+      "a": "A.hand_r|A.forearm_r",
+      "b": "B.torso_lower",
+      "from_ms": 250,
+      "to_ms": 720
+    },
+    {
+      "id": "draped_arm",
+      "a": "B.forearm_l|B.upperarm_l|B.hand_l",
+      "b": "A.torso_upper|A.upperarm_r",
+      "from_ms": 0,
+      "to_ms": 700
+    }
+  ],
+  "allowed_overlap": [
+    [
+      "A.upperarm_l",
+      "B.head"
+    ],
+    [
+      "A.torso_upper",
+      "B.head"
+    ],
+    [
+      "A.torso_upper",
+      "B.torso_upper"
+    ],
+    [
+      "A.forearm_r",
+      "B.upperarm_l"
+    ],
+    [
+      "A.hand_r",
+      "B.upperarm_l"
+    ],
+    [
+      "A.upperarm_r",
+      "B.upperarm_l"
+    ]
+  ],
+  "first_impact": {
+    "actor": "B",
+    "after_ms": 750,
+    "expected": [
+      "torso_upper"
+    ],
+    "forbidden": [
+      "head"
+    ]
+  },
+  "continuous_inversion": {
+    "actor": "B",
+    "from_ms": 550,
+    "to_ms": 850,
+    "max_hold_frames": 2
+  },
+  "allow_pops": [
+    {
+      "from_ms": 850,
+      "to_ms": 1100
+    }
+  ]
+}
