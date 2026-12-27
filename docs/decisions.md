@@ -5,14 +5,16 @@ a numbered list of 2-4 options if your tool has none), then record the answer he
 
 ## Waiting
 
-| Asked  | Question                                                                 | Options                        |
-| ------ | ------------------------------------------------------------------------ | ------------------------------ |
-| Dec 27 | Should the overworld men (walking around, street fights) also become 3D? | yes, with matches / later / no |
+| Asked  | Question | Options |
+| ------ | -------- | ------- |
+| (none) |          |         |
 
 ## Decided
 
 | Date   | Decision                                                                                                                      | Issue     |
 | ------ | ----------------------------------------------------------------------------------------------------------------------------- | --------- |
+| Dec 27 | Overworld men go 3D together with matches                                                                                     | #283      |
+| Dec 27 | Claude launches the Codex workers; gpt-6.2-sol builds moves, Astra writes sheets and reviews                                  | plan      |
 | Dec 27 | Grapple overlaps allowed while locked up, capped at the approved depth                                                        | #246      |
 | Dec 27 | Camera turned about 15 degrees towards the front for all Blender renders                                                      | #264      |
 | Dec 27 | Painted heads on the Blender bodies                                                                                           | #264      |

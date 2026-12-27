@@ -8,7 +8,7 @@ So most work moves to Codex; Claude does only what is hard. Decisions are in `do
 | Who          | Model                                                     | Does                                                                                             | Issues               |
 | ------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | -------------------- |
 | Astra        | `gpt-6.3-astra`, low effort, read-only                    | move sheets and reviews of frame sheets (`tools/agents/astra.sh`)                                | label `astra`        |
-| Implementers | cheaper Codex models (`gpt-6.2-sol`, `gpt-6.1-terra` ...) | one move per issue in an existing family, basics, sheets into numbers; must pass `check_move.sh` | label `blender-move` |
+| Implementers | `gpt-6.2-sol` (owner pick; switch if it cannot pass the gate) | one move per issue in an existing family, basics, sheets into numbers; must pass `check_move.sh` | label `blender-move` |
 | Claude       | Opus                                                      | shared code, new family builders, validator, game integration, reviewing risky PRs               | label `needs-claude` |
 
 Start a Codex worker on one issue:
