@@ -13,6 +13,7 @@ A spec is:
 
 Each key resets both men and runs their steps in order. Steps (degrees, metres, the man's own frame):
   [place, x, z, tilt]                  stand at (x, z), tipped `tilt` about the ring's depth axis
+  [turn, degrees]                      turn on the spot about the vertical, + to his left
   [relax_arms]                         arms down by the sides
   [bend, bone, degrees, about]         turn a bone; about=left, + bends forward
   [aim, bone, fwd, up, left]           point a bone along a direction
@@ -34,7 +35,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import posing  # noqa: E402
 
-STEPS = {'place', 'relax_arms', 'bend', 'aim', 'plant', 'rest_on_mat', 'place_by_bone', 'move_bone_to',
+STEPS = {'place', 'turn', 'relax_arms', 'bend', 'aim', 'plant', 'rest_on_mat', 'place_by_bone', 'move_bone_to',
          'slide_bone_x_to'}
 POINT_STEPS = {'place_by_bone': 2, 'move_bone_to': 2, 'slide_bone_x_to': 2}
 

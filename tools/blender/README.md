@@ -18,6 +18,7 @@ How a move is made:
 | `build_scene.py`                                       | Builds `wrestlers.blend`: two Quaternius wrestlers (CC0, `assets/3d/quaternius/`) in our palette, the camera   |
 | `style.json`                                           | Palette ramps (A red gear, B blue gear and darker skin), bulk, camera, render size                             |
 | `posing.py`                                            | Posing steps (`place`, `bend`, `aim`, `plant`, `rest_on_mat`, bone-to-point), grips, keys; records steps       |
+| `families/common.py`, `families/slam.py`               | Shared timing and recording; the slam family (A stays standing, turns B over in front of him) |
 | `families/suplex.py`                                   | The suplex family: a sheet (Astra's table, grips, timing, five phase moments) -> its move spec                 |
 | `moves/<move>.sheet.json`                              | Astra's numbers for a move, plus family settings (`flight_fold`, `foot_follow`, grip `setup`)                  |
 | `moves/<move>.json`                                    | The move spec (generated). Format in `movespec.py`; `extends` lets a move build on another                     |
@@ -62,6 +63,6 @@ Point it at its earlier sheets in `docs/moves/` for the format. Reviews go in `d
 | --------------- | ------ | ------------------------------------------------------------------------------------------------------- |
 | Snap suplex     | suplex | Owner approved the look (v5). Validator: 3 errors, the clinch overlaps (#246)                           |
 | Vertical suplex | suplex | Astra's reviews: 7.5 then 8.5/10, both applied. Validator: only the clinch overlaps (#246). `docs/evidence/blender/` |
+| Body slam | slam | Astra's review v1 (7.5/10) applied. Validator: grips sink into the bodies (the same call as #246). `docs/evidence/blender/` |
 
-Astra's sheets for one base move per other family are in `docs/moves/`. Only the suplex family has a builder so far
-(#250).
+Astra's sheets for one base move per other family are in `docs/moves/`. The suplex and slam families have builders (#250).
