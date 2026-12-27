@@ -9,11 +9,14 @@ A spec is:
   setup.stance: where each man stands while the grip targets are measured
   setup.targets: points on a man's skin: {id, on, bone, offset [fwd, up, left] in metres}
   setup.grips: IK grips: {id, actor, bone, target, chain, elbow [fwd, up, left] (optional)}
-  keys: [{sheet, frame, grips {id: influence 0..1}, A: [steps], B: [steps]}]
+  keys: [{sheet, frame, grips {id: influence 0..1}, A: [steps], B: [steps], order (optional, default [A, B]): who
+        is posed first, since a point step is measured from the other man as he stands at that moment}]
 
 Each key resets both men and runs their steps in order. Steps (degrees, metres, the man's own frame):
   [place, x, z, tilt]                  stand at (x, z), tipped `tilt` about the ring's depth axis
   [turn, degrees]                      turn on the spot about the vertical, + to his left
+  [roll, degrees]                      tip the whole man about the ring's length, + towards the camera
+  [shift, dx, dy, dz]                  move the whole man by a fixed amount (metres), not measured from the other
   [relax_arms]                         arms down by the sides
   [fist, side, amount]                 close a hand ('l' or 'r') into a fist, amount 0..1
   [bend, bone, degrees, about]         turn a bone; about=left, + bends forward
@@ -36,7 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import posing  # noqa: E402
 
-STEPS = {'place', 'turn', 'fist', 'relax_arms', 'bend', 'aim', 'plant', 'rest_on_mat', 'place_by_bone', 'move_bone_to',
+STEPS = {'place', 'turn', 'roll', 'shift', 'fist', 'relax_arms', 'bend', 'aim', 'plant', 'rest_on_mat', 'place_by_bone', 'move_bone_to',
          'slide_bone_x_to'}
 POINT_STEPS = {'place_by_bone': 2, 'move_bone_to': 2, 'slide_bone_x_to': 2}
 
@@ -113,7 +116,8 @@ def build(spec):
     for k in spec['keys']:
         for gid, (_actor, c) in grips.items():  # grips first: placing a man on the mat measures these arms
             c.influence = k.get('grips', {}).get(gid, 0.0)
-        for n, ob in men.items():
+        for n in k.get('order', ['A', 'B']):  # the order the builder posed them: a point step measures the other man
+            ob = men[n]
             posing.reset(ob)
             for step in k.get(n, []):
                 run_step(ob, step)

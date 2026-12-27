@@ -1,0 +1,98 @@
+{
+  "move": "elbow_drop",
+  "comment": "Windows in ms (sheet frame f plays at (f-1)/2, 30 fps), from Astra's sheet (docs/moves/elbow_drop.md): A's boots planted 1-30, airborne 33-63, his right elbow on B's chest 64-66 with his right hip on the mat; he is down until he stands again at 129.",
+  "airborne": [
+    {
+      "actor": "A",
+      "from_ms": 550,
+      "to_ms": 1017
+    }
+  ],
+  "support": [
+    {
+      "actor": "A",
+      "from_ms": 0,
+      "to_ms": 483,
+      "min_feet": 2
+    },
+    {
+      "actor": "A",
+      "from_ms": 2150,
+      "to_ms": 2283,
+      "min_feet": 2
+    }
+  ],
+  "planted": [
+    {
+      "actor": "A",
+      "foot": "foot_l",
+      "from_ms": 0,
+      "to_ms": 467
+    },
+    {
+      "actor": "A",
+      "foot": "foot_r",
+      "from_ms": 0,
+      "to_ms": 467
+    }
+  ],
+  "contacts": [
+    {
+      "id": "elbow",
+      "a": "A.upperarm_r|A.forearm_r",
+      "b": "B.chest|B.torso_upper",
+      "from_ms": 1050,
+      "to_ms": 1083
+    }
+  ],
+  "allowed_overlap": [
+    {
+      "a": "A.upperarm_r",
+      "b": "B.chest",
+      "from_ms": 1050,
+      "to_ms": 1117,
+      "max_depth": 0.04
+    },
+    {
+      "a": "A.forearm_r",
+      "b": "B.chest",
+      "from_ms": 1050,
+      "to_ms": 1117,
+      "max_depth": 0.04
+    },
+    {
+      "a": "A.upperarm_r",
+      "b": "B.torso_upper",
+      "from_ms": 1050,
+      "to_ms": 1117,
+      "max_depth": 0.04
+    },
+    {
+      "a": "A.forearm_r",
+      "b": "B.torso_upper",
+      "from_ms": 1050,
+      "to_ms": 1117,
+      "max_depth": 0.04
+    }
+  ],
+  "first_impact": {
+    "actor": "A",
+    "after_ms": 917,
+    "expected": [
+      "upperarm_r",
+      "forearm_r",
+      "torso_lower",
+      "thigh_r"
+    ],
+    "forbidden": [
+      "head"
+    ],
+    "required": true
+  },
+  "allow_pops": [
+    {
+      "from_ms": 1017,
+      "to_ms": 1150
+    }
+  ]
+}

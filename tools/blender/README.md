@@ -20,6 +20,7 @@ How a move is made:
 | `posing.py`                                            | Posing steps (`place`, `bend`, `aim`, `plant`, `rest_on_mat`, bone-to-point), grips, keys; records steps       |
 | `families/common.py`, `families/slam.py`               | Shared timing and recording; the slam family (A stays standing, turns B over in front of him) |
 | `families/strike.py` | The strike family: staggered stances; the striking arm as angles (jab) or as a hand path placed by a two-bone arm solver (chop); optionally A's feet and pelvis from the sheet, so he can walk in (#258); B stands where the blow lands and recoils |
+| `families/drop.py` | The drop family: B lies face up, A jumps from B's far side and lands on him (elbow drop, not ready: #261) |
 | `families/suplex.py`                                   | The suplex family: a sheet (Astra's table, grips, timing, five phase moments) -> its move spec                 |
 | `moves/<move>.sheet.json`                              | Astra's numbers for a move, plus family settings (`flight_fold`, `foot_follow`, grip `setup`)                  |
 | `moves/<move>.json`                                    | The move spec (generated). Format in `movespec.py`; `extends` lets a move build on another                     |
@@ -30,6 +31,7 @@ How a move is made:
 | `tune_grip.py`                                         | Searches where a grip should hold so the arm touches without sinking; suggests a sheet offset                  |
 | `frame_sheet.py`                                       | A labelled sheet of chosen frames, cropped to the wrestlers, for reviews                                       |
 | `pose_dump.py`, `tests/equivalence.sh`                 | Every bone, every frame; each move must match its stored baseline in `tests/baselines/` within 0.1 mm          |
+| `tests/builder_replay.sh` | Each family builder is run again: the committed spec must be what it writes now, and the replay from JSON must pose every bone as the builder did |
 | `tests/run.sh`, `tests/test_rules.py`                  | Validator self-tests: Blender fixtures (9) and rules tests on synthetic moves (25, run in CI)                   |
 
 ```sh
@@ -38,6 +40,7 @@ blender -b tools/blender/wrestlers.blend -P tools/blender/families/suplex.py -- 
 tools/blender/render.sh --out /tmp/suplex --move moves/snap_suplex.json              # build, render, validate
 uv run tools/blender/frame_sheet.py /tmp/suplex /tmp/suplex/frames.png               # frames for a review
 tools/blender/tests/equivalence.sh                                                  # moves still build what they built
+tools/blender/tests/builder_replay.sh [move ...]                                    # spec is current; replay = build (slow)
 tools/blender/tests/run.sh                                                          # 9/9 fixtures must behave
 python3 -m unittest discover -s tools/blender/tests -p 'test_*.py'                  # rules tests (CI runs them)
 ```

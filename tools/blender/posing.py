@@ -139,6 +139,21 @@ def turn(ob, deg):
     bpy.context.view_layer.update()
 
 
+@recorded
+def shift(ob, dx, dy, dz):
+    """Move the whole man by a fixed amount in the ring (metres): an absolute placement, not measured from the
+    other man."""
+    ob.location = Vector(ob.location) + Vector((dx, dy, dz))
+    bpy.context.view_layer.update()
+
+
+@recorded
+def roll(ob, deg):
+    """Tip the whole man about the ring's length (x) axis; + tips him towards the camera."""
+    ob.rotation_quaternion = Quaternion((1, 0, 0), math.radians(deg)) @ ob.rotation_quaternion
+    bpy.context.view_layer.update()
+
+
 FIST = {'01': 75, '02': 95, '03': 65}  # finger joint curl, degrees
 THUMB = {'01': 20, '02': 35, '03': 40}
 
