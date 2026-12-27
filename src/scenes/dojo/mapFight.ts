@@ -12,48 +12,35 @@ import { POSE } from '../../systems/paperDoll';
 import { recordOverworldAssist } from '../../systems/relationships';
 import { evaluateNpcDecision } from '../../systems/worldSimulation';
 import { type RovingWrestlerEntity, WORLD_W } from './types';
-import { pickupGroundWeaponEntity } from './mapWeapons';
+import { pickupGroundWeaponEntity, type PickupDojo } from './mapWeapons';
 import { countScuffleBlow } from './scuffle';
-import { showOverworldFloat } from './floatText';
-import { updateEntityHpBar } from './hpBar';
-import { say } from './encounters';
+import { showOverworldFloat, type FloatTextDojo } from './floatText';
+import { updateEntityHpBar, type HpBarDojo } from './hpBar';
+import { say, type SayDojo } from './encounters';
 import type { DojoScene } from '../DojoScene';
 
 /** All this module may touch of the scene. */
 export type MapFightDojo = Pick<
   DojoScene,
-  | 'activeInfighting'
-  | 'add'
-  | 'balloon'
   | 'cameras'
   | 'celebrateEffect'
   | 'currentRoom'
-  | 'encounterCooldown'
   | 'fit'
   | 'game'
   | 'groundWeapons'
-  | 'infightingTimer'
-  | 'mapManager'
   | 'modalOpen'
-  | 'moveTarget'
-  | 'nearestTarget'
-  | 'npcWeapons'
   | 'people'
-  | 'phaserScene'
   | 'player'
   | 'playerAttackAnimTimer'
   | 'playerAttackCooldown'
-  | 'playerHp'
-  | 'playerMaxHp'
   | 'playerSwing'
-  | 'playerWeapon'
   | 'rovingWrestlers'
-  | 'switchRoom'
-  | 'talkTargetId'
-  | 'targetWrestlerId'
   | 'time'
-  | 'tweens'
->;
+> &
+  PickupDojo &
+  SayDojo &
+  HpBarDojo &
+  FloatTextDojo;
 
 /**
  * Direct Overworld Combat: Punch (J), Kick (K), or Wield/Swing Weapon (L)!

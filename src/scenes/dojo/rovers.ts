@@ -24,7 +24,7 @@ import type { MapFightDojo } from './mapFight';
 import type { MapWeaponsDojo } from './mapWeapons';
 
 /** All this module may touch of the scene. */
-export type RoversDojo = Pick<DojoScene, 'pace'> & CrowdDojo & EncountersDojo & MapFightDojo & MapWeaponsDojo;
+export type RoversDojo = Pick<DojoScene, 'pace' | 'playerHp' | 'playerMaxHp'> & CrowdDojo & EncountersDojo & MapFightDojo & MapWeaponsDojo;
 
 /** One man's frame. True when it opened something that ends the frame for everybody. */
 export function updateRover(dojo: RoversDojo, r: RovingWrestlerEntity, idx: number, dt: number): boolean {
