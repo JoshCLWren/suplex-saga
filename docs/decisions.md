@@ -1,0 +1,23 @@
+# Owner decisions
+
+Every question put to the owner, newest first. Agents: ask with a multiple-choice questionnaire (the question tool, or
+a numbered list of 2-4 options if your tool has none), then record the answer here in the same change.
+
+## Waiting
+
+| Asked  | Question                                                                 | Options                        |
+| ------ | ------------------------------------------------------------------------ | ------------------------------ |
+| Dec 27 | Should the overworld men (walking around, street fights) also become 3D? | yes, with matches / later / no |
+
+## Decided
+
+| Date   | Decision                                                                                                                      | Issue     |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------- | --------- |
+| Dec 27 | Grapple overlaps allowed while locked up, capped at the approved depth                                                        | #246      |
+| Dec 27 | Camera turned about 15 degrees towards the front for all Blender renders                                                      | #264      |
+| Dec 27 | Painted heads on the Blender bodies                                                                                           | #264      |
+| Dec 27 | Matches go 3D with only the built moves; add moves as they are made                                                           | #264      |
+| Dec 27 | First target: one match with jab, body slam and the basic movements                                                           | #264      |
+| Dec 27 | Offload this week to Codex: Astra 6.3 low for move sheets and reviews, cheaper models for building; Claude for the hard parts | this plan |
+| Dec 26 | Blender, key poses written by script; Astra writes the anatomy                                                                | #244      |
+| Dec 26 | Quaternius body and animations, our palette                                                                                   | #244      |

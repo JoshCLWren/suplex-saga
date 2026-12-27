@@ -1,6 +1,7 @@
 # Now
 
-December 27, overnight: Claude Code is building wrestling moves in Blender (Quaternius CC0 bodies in our palette)
-from sheets Astra writes through the Codex CLI; the owner judges GIFs. The morning summary is
-`docs/overnight-2026-12-27.md`. Game priorities unchanged: balance (#226, the player is out-damaged), then a
-manager-led story told in chapters (#223; ask the owner its open questions first). Read `HANDOFF.md`.
+December 27: the game is going 3D in matches (Blender, Quaternius bodies, painted heads), with only the moves built so
+far, adding more as they are made. Work is split by `docs/plan-week-dec-27.md`: Astra (Codex) writes move sheets and
+reviews, cheaper Codex models build moves through `docs/agents/build-a-move.md`, Claude does the `needs-claude` issues.
+Owner decisions live in `docs/decisions.md`. Game priorities after the 3D match: balance (#226), then the manager
+story (#223). Read `HANDOFF.md`.
