@@ -16,11 +16,11 @@
     "run_4": { "action": "Sprint_Loop", "startFrame": 15, "endFrame": 15 },
     "hurt": { "action": "Hit_Head", "startFrame": 0, "endFrame": 13 },
     "hit_body": { "action": "Hit_Chest", "startFrame": 0, "endFrame": 10 },
-    "fall_backward": { "action": "Death01", "startFrame": 0, "endFrame": 54 },
-    "onback": { "action": "Death01", "startFrame": 54, "endFrame": 54 },
+    "fall_backward": {"action": "Death01", "startFrame": 0, "endFrame": 54, "offsetZByFrame": [0.013091, 0.010991, 0.00681, 0.003316, 0.001169, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.000125, 0.003139, 0.006538, 0.010255, 0.017465, 0.028182, 0.044604, 0.05207, 0.049905, 0.042883, 0.042592, 0.041826, 0.080088, 0.103303, 0.109769, 0.114756, 0.11532, 0.11454, 0.107481, 0.103288, 0.099955, 0.097112, 0.094075, 0.091098, 0.089808, 0.090011, 0.090325, 0.090705, 0.091118, 0.091543, 0.091875, 0.092132, 0.092341, 0.092512, 0.09265]},
+    "onback": {"action": "Death01", "startFrame": 54, "endFrame": 54, "offsetZ": 0.09265},
     "onbelly": { "action": "Swim_Fwd_Loop", "startFrame": 16, "endFrame": 16, "offsetZ": -0.846416 },
-    "get_up": { "action": "Roll", "startFrame": 20, "endFrame": 44 },
-    "kneel": { "action": "Fixing_Kneeling", "startFrame": 0, "endFrame": 28 },
+    "get_up": {"action": "Roll", "startFrame": 20, "endFrame": 44, "offsetZByFrame": [0.085792, 0.062564, 0.01037, 0, 0.007111, 0, 0, 0, 0, 0, 0, 0, 0, 0.002698, 0.005433, 0.007901, 0.01088, 0.013785, 0.015678, 0.016843, 0.017788, 0.01851, 0.018986, 0.019271, 0.01935]},
+    "kneel": {"action": "Fixing_Kneeling", "startFrame": 0, "endFrame": 28, "offsetZByFrame": [0.012841, 0.012243, 0.010719, 0.008637, 0.006127, 0.003366, 0.000402, 0, 0.006223, 0.012553, 0.010017, 0.004528, 0.000725, 0, 0, 0, 0, 0.002508, 0.020028, 0.037117, 0.046749, 0.049468, 0.048488, 0.045595, 0.042053, 0.038983, 0.037632, 0.037627, 0.03761]},
     "flex": { "action": "Dance_Loop", "startFrame": 0, "endFrame": 29, "loop": true }
   }
 }
