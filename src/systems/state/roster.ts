@@ -13,6 +13,7 @@ import { recordConflict } from '../relationships';
 import { resolveProtectTeammatePromises } from '../worldSimulation';
 import { buildWrestlerState } from './defaults';
 import type { GameStateManager } from '../gameState';
+import { inHospital } from '../hospital';
 
 /** All this module may touch of the game state. */
 export type RosterState = Pick<
@@ -40,7 +41,7 @@ export function getWrestler(gs: RosterState, id: string): WrestlerState | undefi
 export function getActiveRoster(gs: RosterState): WrestlerState[] {
   const locked = new Set(gs.data.jailedRosterIds ?? []);
   return gs.data.rosterIds
-    .filter((id, idx) => idx === 0 || !locked.has(id))
+    .filter((id, idx) => idx === 0 || (!locked.has(id) && !inHospital(gs.data, id)))
     .map((id) => gs.data.wrestlers[id])
     .filter(Boolean);
 }

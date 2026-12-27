@@ -38,6 +38,7 @@ export interface CombatUnit {
   guarding: boolean;
   tauntBuff: boolean;
   ko: boolean; // out of the match: pinned, tapped out, thrown out or disqualified
+  outCold?: boolean; // knocked senseless: he goes to the hospital
   down: boolean; // out of health and flat on the mat, but still in the match
   downChances: number; // turns the other side has had to finish him while he is down
   stance: Stance; // standing, turned around, down, or up on the top rope
