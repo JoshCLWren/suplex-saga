@@ -7,7 +7,16 @@ import { gameState } from '../../systems/gameState';
 import { applyPinSave } from '../../systems/relationships';
 import { REF } from '../MoveStage';
 import type { CombatUnit } from './types';
-import { PIN_STAMINA, KICKOUT_STAMINA } from './tuning';
+import {
+  PIN_STAMINA,
+  KICKOUT_STAMINA,
+  PIN_SAVE,
+  TIRED_SHARE,
+  FRESH_HP_SHARE,
+  MOMENTUM_GAIN,
+  HYPE,
+  TALK_CHANCE,
+} from './tuning';
 import { addCrowdHype, getBackUp, recordFall } from './falls';
 import { breakAtTheRopes } from './holdLock';
 import { conditionOf, gainMomentum } from './unitRules';
@@ -44,10 +53,16 @@ export async function executePin(
     (u) => !u.ko && u.stance === 'up' && !u.climbing && u.activeSlot >= 0 && u.uid !== target.uid
   );
   const fresh = helpers.length > 0 ? helpers.reduce((s, u) => s + u.sta / u.maxSta, 0) / helpers.length : 0;
-  const saveChance = mine ? (fresh > 0.45 ? fresh * 0.52 : 0) : fresh > 0.3 ? Math.min(0.85, 0.35 + fresh * 0.5) : 0;
+  const saveChance = mine
+    ? fresh > PIN_SAVE.mine.over
+      ? fresh * PIN_SAVE.mine.perShare
+      : 0
+    : fresh > PIN_SAVE.theirs.over
+      ? Math.min(PIN_SAVE.theirs.max, PIN_SAVE.theirs.base + fresh * PIN_SAVE.theirs.perShare)
+      : 0;
   const everyoneTired = [...bout.players, ...bout.rivals]
     .filter((u) => !u.ko && u.activeSlot >= 0)
-    .every((u) => u.sta / u.maxSta <= 0.35);
+    .every((u) => u.sta / u.maxSta <= TIRED_SHARE);
   const caught =
     Boolean(how.feetOnRopes) &&
     (mine ? refCatches(bout) : bout.blind !== 'rival' && Math.random() < RIVAL_CAUGHT_CHANCE);
@@ -88,7 +103,7 @@ export async function executePin(
   ]);
 
   // A fresh man gets out at one. Everybody else makes the crowd wait for it.
-  let stopsAt = three ? 3 : cond.hpRatio > 0.7 && !saved ? 1 : 2;
+  let stopsAt = three ? 3 : cond.hpRatio > FRESH_HP_SHARE && !saved ? 1 : 2;
   if (struggle) showFloatingText(bout, at.x, at.y - h * 0.9, 'STRUGGLE! PRESS ANYTHING!', '#38d9ff');
   for (let n = 1; n <= stopsAt; n++) {
     if (n === 3 && struggle?.tried() && Math.random() < struggleChance(target.sta / target.maxSta)) {
@@ -122,7 +137,7 @@ export async function executePin(
       attacker
     );
     bout.logText = `${attacker.name.toUpperCase()} PINS ${target.name.toUpperCase()}!!`;
-    if (mine) addCrowdHype(bout, 25);
+    if (mine) addCrowdHype(bout, HYPE.pinSave);
     bout.emitSnapshot();
     bout.finishTurn(attacker);
     return;
@@ -154,9 +169,9 @@ export async function executePin(
     if (target.down) getBackUp(bout, target);
     else target.stunned = 1; // the kickout wakes him: he will not miss his next turn
     target.sta = Math.min(target.maxSta, target.sta + KICKOUT_STAMINA);
-    gainMomentum(target, 10);
+    gainMomentum(target, MOMENTUM_GAIN.kickout);
     sound.playSfx('sfx_crowd_pop', { volume: 0.65 });
-    if (mine) addCrowdHype(bout, 10);
+    if (mine) addCrowdHype(bout, HYPE.nearFall);
     showFloatingText(bout, at.x, at.y - h * 0.6, 'KICKOUT!', '#38d9ff');
     bout.logText = `${target.name} KICKS OUT AT ${stopsAt}!`;
   }
@@ -164,7 +179,7 @@ export async function executePin(
   bout.emitSnapshot();
   await wait(bout, 380);
   if (saved) await say(bout, helpers[0], banter('save'), 800);
-  else if (!ropes) await mouthOff(bout, target, 'kickout', 0.6);
+  else if (!ropes) await mouthOff(bout, target, 'kickout', TALK_CHANCE.kickout);
   bout.finishTurn(attacker);
 }
 

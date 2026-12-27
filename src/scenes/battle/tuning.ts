@@ -108,3 +108,112 @@ export const AMBUSH_CHANCE = { champion: 0.62, other: 0.28 } as const;
 export const SECOND_WIND = { atOrUnder: 12, gain: 26 } as const;
 /** The menu marks a move this costly in momentum as a hot one. */
 export const HOT_MOVE_MOMENTUM = 25;
+
+// --- Damage, momentum and crowd figures ---
+
+/** One man's move. Shares are of the number named: the target's defense, his health, the damage done. */
+export const HIT = {
+  floor: 8,
+  defShare: 0.45,
+  variance: { low: 0.94, spread: 0.12 },
+  /** No hit that connects takes less than this. */
+  finalFloor: 4,
+  /** Styles that would shrug a move off still take this much of anything but a plain strike. */
+  resistedMult: 0.25,
+  /** The most a rival's style edge can multiply, by the player's average level: 1 or under, 2, higher. */
+  rivalEdgeCap: { rookie: 1.45, second: 1.55, other: 2 },
+  /** Rivals go easy on the first turn, and on the first exchange of a new career. */
+  easyStart: { winsUnder: 3, floor: 12, hpShare: 0.26 },
+} as const;
+export const TAUNT_DAMAGE = 1.25;
+export const HOT_CROWD_DAMAGE = 1.2;
+export const GUARD_DAMAGE = 0.5;
+/** Stamina a hit takes, as a share of its damage. */
+export const HIT_STAMINA_SHARE = 0.18;
+/** The same for a wrench on a locked hold. */
+export const WRENCH_STAMINA_SHARE = 0.25;
+/** A reversed grab hurts the man who tried it. */
+export const REVERSAL = { floor: 4, hpShare: 0.05 } as const;
+/** Moves this strong or stronger draw a shout from the ringside. */
+export const BIG_HIT_POWER = 1.5;
+/** How many of his last moves a man's opponent remembers. */
+export const REMEMBERED_MOVES = 3;
+/** Chances, from 0 to 1, that a man says something. */
+export const TALK_CHANCE = { bighit: 0.55, hit: 0.2, dodge: 0.4, kickout: 0.6, hangon: 0.6 } as const;
+
+export const DOUBLE_TEAM_HIT = {
+  floor: 20,
+  partnerStrikeShare: 0.72,
+  mult: 1.38,
+  defShare: 0.35,
+  guard: 0.6,
+} as const;
+export const TEAM_MOVE_HIT = {
+  floor: 12,
+  grappleShare: 0.72,
+  partnerShare: 0.42,
+  defShare: 0.42,
+  bonus: 1.2,
+  resistedMult: 0.35,
+  finalFloor: 8,
+  variance: { low: 0.95, spread: 0.1 },
+} as const;
+
+/** Momentum gained outside a move's own figure. */
+export const MOMENTUM_GAIN = { dodge: 8, kickout: 10, food: 10 } as const;
+/** What the crowd's excitement gains. A move adds `move.base` plus `move.perPower` for each point of power. */
+export const HYPE = {
+  move: { base: 4, perPower: 7 },
+  taunt: 18,
+  food: 8,
+  doubleTeam: 26,
+  nearFall: 10,
+  pinSave: 25,
+  elimination: 14,
+  runIn: 16,
+  ambush: 10,
+} as const;
+
+export const AREA_POWER = { plain: 1.6, vaultOpen: 1.8 } as const;
+export const VAULT_LOOT_CASH = 25;
+export const LEAD_PIPE_DEF = { loss: 2, floor: 4 } as const;
+export const WEAPON_POWER = { base: 1.45, perBrutality: 0.16 } as const;
+export const LOW_BLOW_POWER = { plain: 1.5, viper: 2 } as const;
+
+/** A man pulled off the cage, and a man jumped by a run-in. */
+export const PULL_DOWN_DAMAGE = { floor: 8, hpShare: 0.1 } as const;
+export const RUN_IN_DAMAGE = { floor: 10, hpShare: 0.12 } as const;
+export const CAGE_RECOIL_FLOOR = 4;
+/** Share of his health a man loses going over the top to the floor and staying in. */
+export const THROWN_OUT_HP_SHARE = 0.06;
+
+/**
+ * Partners breaking up a pin, by the share of stamina they have left.
+ * Yours save over `mine.over`; theirs over `theirs.over`, never more than `theirs.max` of the time.
+ */
+export const PIN_SAVE = {
+  mine: { over: 0.45, perShare: 0.52 },
+  theirs: { over: 0.3, base: 0.35, perShare: 0.5, max: 0.85 },
+} as const;
+/** Everybody this spent makes a pin more likely to hold. */
+export const TIRED_SHARE = 0.35;
+/** A man covered with more health than this is up at one. */
+export const FRESH_HP_SHARE = 0.7;
+/** At or under this share of stamina a man is drawn blown. */
+export const BLOWN_LOOK_SHARE = 0.28;
+
+export const NECK_INJURY = { attack: 0.75, stamina: 0.85 } as const;
+export const KOWAL_STAMINA = 0.8;
+export const MIN_MAX_STAMINA = 30;
+/** How much chance shuffles the order of turns around speed. */
+export const SPEED_JITTER = 3;
+/** A crowd this hot lifts your hits. It is also as hot as a crowd gets. */
+export const MAX_HYPE = 100;
+/** No run-in before both sides have had a go. */
+export const AMBUSH_FROM_EXCHANGE = 2;
+/** What the bank alarm does: rivals hit harder, and the law wants you more, up to a limit. */
+export const LOCKDOWN = { rivalAttack: 1.2, maxWanted: 5 } as const;
+/** A man at the ropes breaks a hold at least this often. */
+export const ROPE_HOLD_BREAK_FLOOR = 0.3;
+/** How much harder a dirty manager makes it for the referee to see. */
+export const REF_DISTRACTION = { viper_vance: 0.06, eddie_vane: 0.03 } as const;

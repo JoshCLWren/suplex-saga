@@ -1,13 +1,18 @@
 // The overlay during a match: health bars, the command menu, the bell card and the result.
 import { describeWinCondition, getFinishRuleLabel, isBrawl } from '../../systems/matchRules';
 import { getStyleEffectiveness } from '../../data/styles';
+import { styleMultiplier } from '../../systems/damage';
+import { gameState } from '../../systems/gameState';
 import { getInjuryLabel, type BattleUISnapshot, CombatUnit } from '../../scenes/BattleScene';
 import { sound } from '../../systems/audio';
 import type { UIManager } from '../UIManager';
 
 /** What the two styles do to your damage. The styles themselves are named under each man's health. */
 function styleHint(attacker: { styles: CombatUnit['styles'] }, target: { styles: CombatUnit['styles'] }): string {
-  const { multiplier } = getStyleEffectiveness(attacker.styles, target.styles);
+  const chart = getStyleEffectiveness(attacker.styles, target.styles).multiplier;
+  // the menu is yours, and your resisted blows are raised for a rookie
+  const level = gameState.getAverageLevel();
+  const multiplier = chart > 0 ? Number(styleMultiplier(chart, { rival: false, plainStrike: false, level }).toFixed(2)) : 0;
   if (multiplier === 1) return '';
   const strong = multiplier > 1;
   const words = strong
