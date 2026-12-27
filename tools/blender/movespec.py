@@ -6,6 +6,7 @@ A spec is:
   move, sheet (the anatomy sheet it came from), rules (the validator file), actions {A, B}
   extends: another spec this one builds on; its setup and keys are inherited. A key here with the same
            sheet frame replaces the base key; drop_sheet_frames removes base keys.
+  setup.ring: 'corner' adds the turnbuckle, rope anchors and wide camera
   setup.stance: where each man stands while the grip targets are measured
   setup.targets: points on a man's skin: {id, on, bone, offset [fwd, up, left] in metres}
   setup.grips: IK grips: {id, actor, bone, target, chain, elbow [fwd, up, left] (optional)}
@@ -17,6 +18,9 @@ Each key resets both men and runs their steps in order. Steps (degrees, metres, 
   [turn, degrees]                      turn on the spot about the vertical, + to his left
   [roll, degrees]                      tip the whole man about the ring's length, + towards the camera
   [shift, dx, dy, dz]                  move the whole man by a fixed amount (metres), not measured from the other
+  [root_pose, options]                 orient about a pivot, optionally pin it to a world point
+  [leg_support, legs]                  pose legs independently and settle designated contacts
+  [hand_pose, side, target, options]   reach a named bone after both actors have been posed (key.finish)
   [relax_arms]                         arms down by the sides
   [fist, side, amount]                 close a hand ('l' or 'r') into a fist, amount 0..1
   [bend, bone, degrees, about]         turn a bone; about=left, + bends forward
@@ -40,7 +44,7 @@ sys.path.insert(0, HERE)
 import posing  # noqa: E402
 
 STEPS = {'place', 'turn', 'roll', 'shift', 'fist', 'relax_arms', 'bend', 'aim', 'plant', 'rest_on_mat', 'place_by_bone', 'move_bone_to',
-         'slide_bone_x_to'}
+         'slide_bone_x_to', 'root_pose', 'leg_support', 'hand_pose'}
 POINT_STEPS = {'place_by_bone': 2, 'move_bone_to': 2, 'slide_bone_x_to': 2}
 
 
@@ -63,6 +67,8 @@ def load(path):
 def check(spec):
     """Problems a spec author can fix, before anything is built."""
     errs = []
+    if spec['setup'].get('ring') not in (None, 'corner'):
+        errs.append('setup.ring must be corner or null')
     grips = {g['id'] for g in spec['setup'].get('grips', [])}
     targets = {t['id'] for t in spec['setup'].get('targets', [])}
     for g in spec['setup'].get('grips', []):
@@ -75,6 +81,9 @@ def check(spec):
         for gid in k.get('grips', {}):
             if gid not in grips:
                 errs.append(f"sheet {k['sheet']}: unknown grip {gid}")
+        for actor, step in k.get('finish', []):
+            if actor not in ('A', 'B') or step[0] != 'hand_pose':
+                errs.append(f"sheet {k['sheet']}: invalid finishing step for {actor}")
         for actor in 'AB':
             for step in k.get(actor, []):
                 if step[0] not in STEPS:
@@ -84,6 +93,8 @@ def check(spec):
 
 def run_step(ob, step):
     name, args = step[0], list(step[1:])
+    if name not in STEPS:
+        raise ValueError(f'unknown pose step {name}')
     if name in POINT_STEPS:
         i = POINT_STEPS[name] - 1
         args[i] = posing.from_ref(ob, args[i])
@@ -103,6 +114,8 @@ def build(spec):
         posing.clear_constraints(ob)
         posing.new_action(ob, spec['actions'][n])
     setup = spec['setup']
+    import ring_corner
+    ring_corner.setup(setup.get('ring') == 'corner')
     for n, ob in men.items():
         posing.reset(ob)
         posing.place(ob, setup['stance'][n], 0, 0)
@@ -121,6 +134,9 @@ def build(spec):
             posing.reset(ob)
             for step in k.get(n, []):
                 run_step(ob, step)
+        for n, step in k.get('finish', []):  # both target poses are now current
+            run_step(men[n], step)
+        for n, ob in men.items():
             posing.key(ob, k['frame'], [c for actor, c in grips.values() if actor == n])
     print('MOVESPEC', spec['move'], len(spec['keys']), 'keys over', spec['keys'][-1]['frame'], 'frames')
 

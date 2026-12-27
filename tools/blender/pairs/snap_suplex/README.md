@@ -22,3 +22,18 @@ Use a fresh output directory. The [body-only preview](preview/preview.png) is a 
 3. Do not register this incomplete average-only pack or change the production winners set or move offer. Owner match visual acceptance precedes any activation.
 
 No game source, shared Blender solver, dist, version, registry, production assets or availability was changed in this compiler/evidence stage.
+
+## Development-only in-match demo command (not run in Dot cloud)
+
+From an authenticated local checkout of this branch, use Node and the repository's pinned pnpm dependencies and Google Chrome:
+
+```sh
+pnpm install --frozen-lockfile
+node tools/playtest/snap-pair-demo.mjs port all
+node tools/playtest/snap-pair-demo.mjs land all
+node tools/playtest/snap-pair-demo.mjs desk all
+```
+
+The harness builds an isolated bundle in memory, serves the exact staged average pack via the ordinary game asset URL on localhost, and sets the preview winner in this ephemeral demo instance only. It starts a new disposable Playwright context and actual BattleScene singles match; both combatants are average and unclothed (wrestling gear), with the actual snap_suplex MoveSpec scripted through the real MoveStage / PairPictures renderer. It exercises player direction, rival direction, and block. It asserts the real pack HTTP response and visible `pair_move` texture, observes clinch, inversion, impact, settle and blocked grab-only pictures, and checks mirroring. Screenshots land in the existing gitignored `tools/playtest/shots/` folder. A legacy fallback is a failure, not evidence.
+
+This demo deliberately scripts the match-rendering outcome; it does not test combat balance or alter what moves the game offers. Production `winners.ts`, pair registry, index, renderer, game source and availability remain untouched. No deployment. The harness's JavaScript syntax was checked with `node --check`; the cloud checkout has no esbuild/Playwright dependencies and insufficient disk for a full game checkout, so a real match result and head-layer acceptance are still outstanding. Do not mistake the offline preview for the actual in-match demo. If the local demo fails, correct and re-run it before owner acceptance.

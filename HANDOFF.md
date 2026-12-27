@@ -40,6 +40,14 @@ the only merger**: batch ready PRs on a `release/` branch, `pnpm check` + build 
   compiler's geometry (calibration, cell placement, head entries; plan sections 4-5), then snap_suplex
   average/average end to end, shown to the owner in a match before it goes in `PAINTED_WINS`.
 
+## December 27, shared Blender channels (#250)
+
+On `codex/shared-gaps`, all six families accept optional `channels.keys` for root pivots, leg support,
+grip changes and wrist targets. See `tools/blender/README.md` and the `iron_forearm` proof (#429).
+Its v1 GIF and frame sheet are in `docs/evidence/blender/`. Review A's fast approach and hand withdrawal
+(pop warning at output frames 1, 4, 22 and 23). Independent visual review is pending. Slam carry code
+remains with #285. The new channels leave the default family fits in place, including the drop elbow fit.
+
 ## December 27, overnight: Blender moves (#244, #246, #250)
 
 The owner went to sleep around 1 am asking for no surprises. Read `docs/overnight-2026-12-27.md` first: what was done
@@ -198,3 +206,9 @@ family is first in line for the move tree (#210). The move tree page replaces th
   (superseded), `archive/*`. The 3D trial is closed: tag `archive/trial-3d` only (owner, December 26: "a failure").
 - **Art orders:** Pillowfort project "Suplex Saga", from the owner's Firefox (share it with `~/.local/bin/ff-tab`).
   Orders are in `docs/guides/*_order.txt`. **Never press Publish, Update or Unpublish** there.
+
+## #280 shared Blender prerequisite (December 27)
+
+On `codex/shared-280`, set `setup.ring` to `corner` and use the pad and rope rules in
+`tools/blender/README.md`. The standing fixture renders and survives save/reopen. All 12 existing
+moves matched both replay and pose baselines. The diving family and splash remain open under #280.

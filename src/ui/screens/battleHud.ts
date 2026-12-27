@@ -3,6 +3,7 @@ import { describeWinCondition, getFinishRuleLabel, isBrawl } from '../../systems
 import { getStyleEffectiveness } from '../../data/styles';
 import { styleMultiplier } from '../../systems/damage';
 import { gameState } from '../../systems/gameState';
+import { fitText } from '../fitText';
 import { getInjuryLabel, type BattleUISnapshot, CombatUnit } from '../../scenes/BattleScene';
 import { sound } from '../../systems/audio';
 import type { UIManager } from '../UIManager';
@@ -261,6 +262,8 @@ export function renderBattleUI(ui: BattleHudUI): void {
       return;
     }
   }
+  // after the rows are counted, so a smaller label never changes how many moves a page holds
+  fitText(ui.root, '.cmd-btn > span, .fighter-name span');
   ui.root.querySelector('[data-more]')?.addEventListener('click', () => {
     sound.playSfx('sfx_menu_move');
     ui.menuPage += 1;

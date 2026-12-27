@@ -85,7 +85,7 @@ function addBreathers({ u, add }: Turn): void {
   add(
     'taunt',
     'Play to the crowd',
-    `+${TAUNT_MOMENTUM} momentum, next hit harder`,
+    `+${TAUNT_MOMENTUM} momentum, harder hit`,
     u.injury === 'bruised_ribs' ? 'You are hurt' : null
   );
 }

@@ -1304,12 +1304,13 @@
       }
       /* One row: cash and rank, then the three buttons */
       .hud-top-bar { flex-wrap: nowrap; }
-      .hud-pill { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; overflow: hidden; justify-content: space-around; gap: 6px; padding: 5px 8px; }
+      .hud-pill { flex: 1 1 0; min-width: 0; flex-wrap: wrap; overflow: hidden; justify-content: space-around; gap: 6px; padding: 5px 8px; }
       .hud-pill .hud-name, .hud-pill .hud-stat-label:not(.pop-label) { display: none; }
       .hud-actions { flex-wrap: nowrap; gap: 4px; }
       .hud-actions > .btn-retro { padding: 6px 8px; font-size: 14px; }
       .room-nav-bar { gap: 4px; }
       .room-pill { padding: 6px 3px; flex: 1 1 auto; font-size: 13px; letter-spacing: 0; }
+      .news-ticker { white-space: normal; }
     }
 
     @media (max-height: 460px) {
