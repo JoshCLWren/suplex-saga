@@ -7,6 +7,8 @@ interface Talk {
   name?: string;
   /** A second man in the picture, facing the first. */
   and?: WrestlerTemplate;
+  /** A painted picture to show in place of the faces. */
+  stage?: string;
   about: string;
   says: string;
   /** What the game needs you to know that he wouldn't say out loud. */
@@ -29,7 +31,7 @@ export function talkHtml(t: Talk): string {
   return `
     <div class="modal-backdrop talk-backdrop">
       <div class="talk" role="dialog" aria-label="${t.name ?? t.who.name} is talking to you">
-        <div class="talk-stage ${t.and ? 'two' : ''}">${face(0, 'speaker')}${t.and ? face(1, 'other') : ''}</div>
+        <div class="talk-stage ${t.and ? 'two' : ''}">${t.stage ?? `${face(0, 'speaker')}${t.and ? face(1, 'other') : ''}`}</div>
         <div class="talk-words">
           <div class="talk-name">${t.name ?? t.who.name}<span>${t.about}</span></div>
           <div class="talk-bubble" aria-label="${t.says.replace(/"/g, '&quot;')}"><p>${t.says}</p></div>
