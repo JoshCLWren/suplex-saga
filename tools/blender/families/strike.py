@@ -3,11 +3,14 @@ Turns a strike sheet (moves/<move>.sheet.json) into a move spec (moves/<move>.js
 
 blender -b <copy of wrestlers.blend> -P tools/blender/families/strike.py -- moves/quick_jabs.sheet.json
 
-Sheet table columns: sheet frame, A torso (+ toward B), A hips and A chest (turn, + brings the lead side
-forward), A knees lead/rear, A shoulder (lead upper arm, 0 hanging, 90 straight ahead), A elbow (flexion),
-A reach (cm, a check only), B torso (+ toward A), B head (+ chin up), B knees lead/rear, B step (rear foot back, cm).
-`lead` names each man's lead side; the camera sees A's right and B's left. B stands where A's knuckles meet his chin
-at the impact frame.
+The sheet's `columns` name the table's columns. Every strike has: sheet frame, A torso (+ toward B), A hips and
+A chest (turns about the vertical, + brings A's right side forward), A knee lead, A knee rear, B torso (+ toward A),
+B head (+ chin up), B knee lead, B knee rear, B step (B's rear foot back, cm). The striking arm comes either as
+angles (A shoulder: 0 hanging, 90 ahead; A elbow: flexion), the jab, or as a hand path (hand fwd, hand up, hand near:
+cm from A's sternum in his own frame, near = towards the camera), placed by a two-bone arm solver with the elbow
+pointing along `elbow_pole`. `lead` names each man's forward foot, `strike_arm` A's striking arm, `hand_shape` fist or
+open. The camera sees A's right and B's left. B stands where A's hand meets his `target` (or chin) at the impact
+frame.
 """
 
 import json
@@ -32,6 +35,13 @@ TABLE = [tuple(r) for r in SHEET['table']]
 TIME = [tuple(t) for t in SHEET['timing']]
 IMPACT = SHEET['phases']['impact']
 LEAD = SHEET['lead']
+COLS = SHEET['columns'][1:]
+STRIKE = SHEET.get('strike_arm', LEAD['A'])
+PATH = 'hand fwd' in COLS
+SHAPE = SHEET.get('hand_shape', 'fist')
+B_HANDS = SHEET.get('b_hands', 'guard')  # guard: fists at the chest; low: open hands at the lower chest
+B_FLING = [tuple(r) for r in SHEET.get('b_fling', [[0, 0], [1, 0]])]  # 0..1 by sheet frame: B's arms flung open
+B_REAR_AIR = SHEET.get('b_rear_air')  # sheet frames when B's rear foot is off the mat
 SPLIT = SHEET.get('stance_split_cm', 45) / 100
 DRAW_BACK = [tuple(r) for r in SHEET.get('lead_draw_back', [[0, 0], [1, 0]])]
 LEG = 0.9  # hip to floor, metres: turns foot travel into a thigh angle
@@ -90,32 +100,79 @@ def settle_rear(ob, side):
             bend(ob, 'thigh_' + side, math.degrees(ahead / LEG))
 
 
-def pose_A(row, lift):
-    _f, torso, hips, chest, k_lead, k_rear, shoulder, elbow, _reach = row[:9]
+def sternum(ob):
+    """The top of the breastbone."""
+    return bone_world(ob, 'neck_01') + posing.axis(ob, 'fwd') * 0.07 - Vector((0, 0, 0.03))
+
+
+def frame_vec(ob, v):
+    """A world direction as (fwd, up, left) in the man's own frame."""
+    return {k: v.dot(posing.axis(ob, k)) for k in ('fwd', 'up', 'left')}
+
+
+def reach(ob, side, target, pole):
+    """Two-bone arm: put the wrist on world point `target`, the elbow bending towards world direction `pole`."""
+    s0 = bone_world(ob, 'upperarm_' + side)
+    a = (bone_world(ob, 'lowerarm_' + side) - s0).length
+    b = (bone_world(ob, 'hand_' + side) - bone_world(ob, 'lowerarm_' + side)).length
+    to = target - s0
+    d = max(0.05, min(to.length, (a + b) * 0.999))
+    dn = to.normalized()
+    alpha = math.acos(max(-1.0, min(1.0, (a * a + d * d - b * b) / (2 * a * d))))
+    p = pole - dn * pole.dot(dn)
+    p = p.normalized() if p.length > 1e-6 else posing.axis(ob, 'up') * -1
+    upper = dn * math.cos(alpha) + p * math.sin(alpha)
+    aim(ob, 'upperarm_' + side, **frame_vec(ob, upper))
+    elbow = s0 + upper * a
+    aim(ob, 'lowerarm_' + side, **frame_vec(ob, (s0 + dn * d - elbow).normalized()))
+
+
+def hand_target(ob, r):
+    near = -posing.axis(ob, 'left')  # A faces +X: his right side, towards the camera
+    return (sternum(ob) + posing.axis(ob, 'fwd') * r['hand fwd'] / 100 + posing.axis(ob, 'up') * r['hand up'] / 100
+            + near * r['hand near'] / 100)
+
+
+def pose_A(row, lift, max_x=None):
+    r = dict(zip(COLS, row[1:]))
+    torso, hips, chest = r['A torso'], r['A hips'], r['A chest']
     lead = LEAD['A']
     reset(A)
     place(A, AX, 0, 0)
     relax_arms(A)
-    legs(A, lead, k_lead, k_rear, SPLIT / 2, SPLIT / 2)
-    turn = 1 if lead == 'r' else -1  # + about 'up' brings the right side forward
-    bend(A, 'spine_01', hips * turn, about='up')
-    bend(A, 'spine_03', (chest - hips) * turn, about='up')
+    legs(A, lead, r['A knee lead'], r['A knee rear'], SPLIT / 2, SPLIT / 2)
+    bend(A, 'spine_01', hips, about='up')  # + about 'up' brings A's right side forward
+    bend(A, 'spine_03', chest - hips, about='up')
     bend(A, 'spine_01', torso * 0.5)
     bend(A, 'spine_02', torso * 0.5)
-    bend(A, 'neck_01', -chest * turn * 0.8, about='up')  # eyes stay on B
+    bend(A, 'neck_01', -chest * 0.8, about='up')  # eyes stay on B
     bend(A, 'neck_01', -torso * 0.4)
-    extend = max(0.0, (shoulder - 22) / (84 - 22))
-    arm(A, lead, shoulder + lift * extend, elbow)
-    guard(A, other(lead))
-    fist(A, 'l')
-    fist(A, 'r')
+    if PATH:
+        pole = Vector(SHEET.get('elbow_pole', [0, -1, 0]))
+        near = -posing.axis(A, 'left')
+        target = hand_target(A, r)
+        if max_x is not None and target.x > max_x:  # slide across B's chest, never into it
+            target.x = max_x
+        reach(A, STRIKE, target, (posing.axis(A, 'fwd') * pole[0] + posing.axis(A, 'up') * pole[1]
+                                  + near * pole[2]).normalized())
+    else:
+        shoulder, elbow = r['A shoulder'], r['A elbow']
+        extend = max(0.0, (shoulder - 22) / (84 - 22))
+        arm(A, STRIKE, shoulder + lift * extend, elbow)
+    guard(A, other(STRIKE))
+    if SHAPE == 'open':
+        fist(A, other(STRIKE))
+    else:
+        fist(A, 'l')
+        fist(A, 'r')
     plant(A, ('ball_' + lead,))
     settle_rear(A, other(lead))
     rest_on_mat(A, 'Body_A', only_if_below=True)
 
 
 def pose_B(f, row, bx):
-    torso, head, k_lead, k_rear, step = row[9:14]
+    r = dict(zip(COLS, row[1:]))
+    torso, head, k_lead, k_rear, step = r['B torso'], r['B head'], r['B knee lead'], r['B knee rear'], r['B step']
     lead = LEAD['B']
     reset(B)
     back = step / 100
@@ -126,13 +183,20 @@ def pose_B(f, row, bx):
     bend(B, 'spine_01', torso * 0.5)
     bend(B, 'spine_02', torso * 0.5)
     bend(B, 'neck_01', -head)
-    # hands at upper-chest height, lagging as he recoils
-    for side in ('l', 'r'):
-        aim(B, 'upperarm_' + side, fwd=0.12, up=-0.95, left=-0.2 * inward(side))
-        aim(B, 'lowerarm_' + side, fwd=0.45, up=0.75 - 0.03 * max(0.0, -torso), left=0.45 * inward(side))
+    if B_HANDS == 'low':  # hands at the lower chest, flung open by the blow, then back
+        fling = common.lerp_table(B_FLING, f)[0]
+        for side in ('l', 'r'):
+            aim(B, 'upperarm_' + side, fwd=0.15 - 0.3 * fling, up=-0.95 + 0.6 * fling,
+                left=-(0.15 + 0.8 * fling) * inward(side))
+            aim(B, 'lowerarm_' + side, fwd=0.7 - 0.4 * fling, up=0.05 + 0.3 * fling,
+                left=(0.4 - 0.9 * fling) * inward(side))
+    else:  # hands at upper-chest height, lagging as he recoils
+        for side in ('l', 'r'):
+            aim(B, 'upperarm_' + side, fwd=0.12, up=-0.95, left=-0.2 * inward(side))
+            aim(B, 'lowerarm_' + side, fwd=0.45, up=0.75 - 0.03 * max(0.0, -torso), left=0.45 * inward(side))
     fist(B, 'l', 0.6)
     fist(B, 'r', 0.6)
-    airborne_rear = 23 <= f <= 31
+    airborne_rear = B_REAR_AIR is not None and B_REAR_AIR[0] <= f <= B_REAR_AIR[1]
     plant(B, ('ball_' + lead,) if airborne_rear else ('ball_l', 'ball_r'))
     rest_on_mat(B, 'Body_B', only_if_below=True)
 
@@ -159,18 +223,41 @@ new_action(A, SHEET['actions']['A'])
 new_action(B, SHEET['actions']['B'])
 posing.measure_rest(A)
 
-# Fit the punch: lift the lead arm so the knuckles reach chin height, then stand B where they meet his chin.
+def hand_point(ob, side):
+    """The striking surface: knuckles for a fist, the edge of the fingers for an open hand (a chop)."""
+    if SHAPE == 'open':
+        return bone_world(ob, 'middle_02_' + side)
+    return knuckles(ob, side)
+
+
+def target_point(ob):
+    t = SHEET['target']
+    off = t['offset']
+    return (bone_world(ob, t['bone']) + posing.axis(ob, 'fwd') * off[0] / 100 + posing.axis(ob, 'up') * off[1] / 100
+            + posing.axis(ob, 'left') * off[2] / 100)  # B faces -X: his left is towards the camera
+
+
 impact = row_at(IMPACT)
 pose_B(IMPACT, impact, 0.0)
-c0 = chin(B)
 lift = 0.0
-for _ in range(4):
+if PATH:  # the hand path is Astra's; B stands where the hand meets his target
+    c0 = target_point(B)
     pose_A(impact, lift)
-    k = knuckles(A, LEAD['A'])
-    reach = (k - bone_world(A, 'upperarm_' + LEAD['A'])).length
-    lift += math.degrees(math.asin(max(-0.5, min(0.5, (c0.z - k.z) / max(reach, 0.3)))))
-pose_A(impact, lift)
-bx = knuckles(A, LEAD['A']).x - c0.x + 0.01  # the face yields 1 cm under the fist
+    h = hand_point(A, STRIKE)
+    print(f'FIT hand misses the target by {(h.z - c0.z) * 100:.1f} cm up, {(h.y - c0.y) * 100:.1f} cm deep')
+    bx = h.x - c0.x + 0.01
+    wrist_at_impact = hand_target(A, dict(zip(COLS, impact[1:]))).x
+    pose_B(IMPACT, impact, bx)
+    target_at_impact = target_point(B).x
+else:  # the jab: lift the arm so the knuckles reach chin height, then stand B where they meet his chin
+    c0 = chin(B)
+    for _ in range(4):
+        pose_A(impact, lift)
+        k = knuckles(A, STRIKE)
+        arm_len = (k - bone_world(A, 'upperarm_' + STRIKE)).length
+        lift += math.degrees(math.asin(max(-0.5, min(0.5, (c0.z - k.z) / max(arm_len, 0.3)))))
+    pose_A(impact, lift)
+    bx = knuckles(A, STRIKE).x - c0.x + 0.01  # the face yields 1 cm under the fist
 print(f'FIT lift {lift:.1f} deg, B stands at {bx:.3f} m')
 SETUP = {'stance': {'A': AX, 'B': bx}, 'targets': [], 'grips': [], 'lift_deg': round(lift, 3)}
 
@@ -183,10 +270,11 @@ for f in frames:
         continue
     done.add(out)
     row = row_at(f)
-    ops_a = common.record(pose_A, row, lift)
-    key(A, out, ())
     ops_b = common.record(pose_B, f, row, bx)
     key(B, out, ())
+    max_x = wrist_at_impact + target_point(B).x - target_at_impact if PATH and f > IMPACT else None
+    ops_a = common.record(pose_A, row, lift, max_x)
+    key(A, out, ())
     keys.append({'sheet': f, 'frame': out, 'grips': {}, 'A': ops_a, 'B': ops_b})
 
 print('MOVE', SHEET['move'], len(done), 'keys over', common.out_frame(TIME, TABLE[-1][0]), 'frames at 30fps')

@@ -1,0 +1,60 @@
+{
+  "move": "knife_edge_chop",
+  "comment": "Windows in ms (sheet frame f plays at (f-1)/2, 30 fps), from Astra's sheet (docs/moves/knife_edge_chop.md): the hand's edge across B's chest 30-32, no other contact; A's lead foot never moves and his rear heel rises; B's rear foot is off the mat 44-52.",
+  "airborne": [],
+  "support": [
+    {
+      "actor": "A",
+      "from_ms": 0,
+      "to_ms": 1250,
+      "min_feet": 2
+    },
+    {
+      "actor": "B",
+      "from_ms": 0,
+      "to_ms": 1250,
+      "min_feet": 1
+    }
+  ],
+  "planted": [
+    {
+      "actor": "A",
+      "foot": "foot_l",
+      "from_ms": 0,
+      "to_ms": 1250
+    },
+    {
+      "actor": "A",
+      "foot": "toes_r",
+      "from_ms": 0,
+      "to_ms": 1250,
+      "why": "rear heel rises (Astra)"
+    }
+  ],
+  "contacts": [
+    {
+      "id": "chop",
+      "a": "A.hand_r",
+      "b": "B.chest|B.torso_upper",
+      "from_ms": 483,
+      "to_ms": 517
+    }
+  ],
+  "allowed_overlap": [
+    {
+      "a": "A.hand_r",
+      "b": "B.chest",
+      "from_ms": 483,
+      "to_ms": 517,
+      "max_depth": 0.03
+    },
+    {
+      "a": "A.hand_r",
+      "b": "B.torso_upper",
+      "from_ms": 483,
+      "to_ms": 517,
+      "max_depth": 0.03
+    }
+  ],
+  "allow_pops": []
+}

@@ -301,5 +301,27 @@
    48,
    15
   ]
+ ],
+ "columns": [
+  "sheet frame",
+  "A torso",
+  "A hips",
+  "A chest",
+  "A knee lead",
+  "A knee rear",
+  "A shoulder",
+  "A elbow",
+  "A reach",
+  "B torso",
+  "B head",
+  "B knee lead",
+  "B knee rear",
+  "B step"
+ ],
+ "strike_arm": "r",
+ "hand_shape": "fist",
+ "b_rear_air": [
+  23,
+  31
  ]
 }
