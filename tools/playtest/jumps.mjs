@@ -47,9 +47,21 @@ const watch = () => {
       const half = u.visibleHeight / 2;
       const [x, y] = [s.x + Math.sin(s.rotation) * half, s.y - Math.cos(s.rotation) * half];
       const was = last.get(u.uid);
-      const trail = [...(was?.trail ?? []).slice(-4),
-        [Math.round(x), Math.round(y), Math.round(delta), Math.round(s.x), Math.round(u.homeX), u.stance,
-          scene.tweens.isTweening(s) ? 'tw' : '-', inMove ? 'mv' : '-', scene.totalTurns, scene.phase[0]]];
+      const trail = [
+        ...(was?.trail ?? []).slice(-4),
+        [
+          Math.round(x),
+          Math.round(y),
+          Math.round(delta),
+          Math.round(s.x),
+          Math.round(u.homeX),
+          u.stance,
+          scene.tweens.isTweening(s) ? 'tw' : '-',
+          inMove ? 'mv' : '-',
+          scene.totalTurns,
+          scene.phase[0],
+        ],
+      ];
       const step = was ? Math.hypot(x - was.x, y - was.y) : 0;
       // the two men in a move are thrown about by it, and on a slow machine in very few frames
       const inMove = Boolean(scene.stage.now && [scene.stage.now.attacker, scene.stage.now.target].includes(u));
