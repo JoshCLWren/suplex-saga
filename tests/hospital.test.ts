@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CHECK_OUT_PER_MATCH, checkOut, inHospital, recordHospitalStays, stayLength } from '../src/systems/hospital';
+import { createMatchAgainstWrestler, notFreeToEnter, type BookingState } from '../src/systems/state/booking';
+import { ALL_WRESTLER_LIST } from '../src/data/roster';
 import type { SaveData } from '../src/types';
 
 const man = (id: string) => ({ id, injuries: [], neckInjury: false }) as unknown as SaveData['wrestlers'][string];
@@ -50,5 +52,28 @@ describe('the hospital', () => {
     expect(checkOut(data, 'partner')).toBe(true);
     expect(data.cash).toBe(200 - CHECK_OUT_PER_MATCH);
     expect(inHospital(data, 'partner')).toBe(false);
+  });
+
+  it('keeps a hospitalised man out of the Battle Royal and the Gauntlet', () => {
+    const data = save();
+    recordHospitalStays(data, [outCold('rival')]);
+    expect(notFreeToEnter({ data } as BookingState).has('rival')).toBe(true);
+  });
+
+  it('does not pick a hospitalised man as the tag partner', () => {
+    const [target, hurt, fit] = ALL_WRESTLER_LIST.map((w) => w.id);
+    const data = {
+      ...save(),
+      rivalStables: [{ id: 'crew', name: 'Crew', memberIds: [target, hurt, fit] }],
+      wrestlers: { [hurt]: { ...man(hurt), hospitalMatches: 1 } },
+    } as unknown as SaveData;
+    const gs = {
+      data,
+      isWrestlerJailed: () => false,
+      getAverageLevel: () => 1,
+      getActiveRoster: () => [{}, {}],
+    } as unknown as BookingState;
+    const match = createMatchAgainstWrestler(gs, target, 'crew', { forcedFormat: 'tag' });
+    expect(match?.rivals.map((r) => r.id)).toEqual([target, fit]);
   });
 });

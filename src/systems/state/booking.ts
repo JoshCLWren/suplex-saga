@@ -168,12 +168,12 @@ export function createRoyal(gs: BookingState): MatchDef {
   return buildRoyalMatch(gs.getAverageLevel(), notFreeToEnter(gs));
 }
 
-/** Your own men, and anybody in jail. */
+/** Your own men, and anybody in jail or in the hospital. */
 export function notFreeToEnter(gs: BookingState): Set<string> {
   return new Set<string>([
     ...gs.data.rosterIds,
     ...Object.values(gs.data.wrestlers)
-      .filter((w) => w.criminalRecord?.inJail)
+      .filter((w) => w.criminalRecord?.inJail || inHospital(gs.data, w.id))
       .map((w) => w.id),
   ]);
 }
@@ -323,7 +323,7 @@ export function createMatchAgainstWrestler(
   const effectiveStable: RivalStable | null = rawStable
     ? {
         ...rawStable,
-        memberIds: Array.from(new Set(rawStable.memberIds)).filter((id) => !gs.isWrestlerJailed(id)),
+        memberIds: getAvailableMembersForStable(gs, rawStable),
       }
     : null;
 
