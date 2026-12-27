@@ -35,7 +35,6 @@ export type MapWeaponsDojo = Pick<
   | 'player'
   | 'playerAttackAnimTimer'
   | 'playerAttackCooldown'
-  | 'playerDownFor'
   | 'playerHp'
   | 'playerMaxHp'
   | 'playerSwing'

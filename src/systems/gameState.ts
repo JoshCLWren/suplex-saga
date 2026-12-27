@@ -16,6 +16,7 @@ import type {
   WrestlerPromiseType,
   WrestlerState,
 } from '../types';
+import { settleGrudges } from './feud';
 import {
   createDefaultSave,
   type RankingEntry,
@@ -699,6 +700,7 @@ export class GameStateManager {
     xpEarned: number;
     popSummary: MatchPopularitySummary;
   } {
+    settleGrudges(this.data, match.rivals);
     return applyMatchVictory(this, match, metrics);
   }
 
@@ -706,6 +708,7 @@ export class GameStateManager {
     match: MatchDef,
     opts: { byDisqualification?: boolean; byCountout?: boolean } = {}
   ): DefeatStakesSummary {
+    settleGrudges(this.data, match.rivals);
     return applyMatchDefeat(this, match, opts);
   }
 

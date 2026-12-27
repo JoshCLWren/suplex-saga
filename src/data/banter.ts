@@ -1,7 +1,7 @@
 /** Short things wrestlers shout in the ring. Shown in speech balloons between moves. */
 export type BanterEvent =
   | 'bighit' | 'hit' | 'dodge' | 'reversal' | 'kickout' | 'tag' | 'taunt' | 'weapon' | 'down' | 'save' | 'humiliate' | 'celebrate' | 'drink' | 'low'
-  | 'fightback' | 'stablemate' | 'even' | 'standover' | 'distract' | 'knux' | 'corner' | 'hangon' | 'assist' | 'breakup' | 'quit' | 'spooky';
+  | 'fightback' | 'stablemate' | 'even' | 'distract' | 'knux' | 'corner' | 'hangon' | 'assist' | 'breakup' | 'quit' | 'spooky';
 
 const LINES: Record<BanterEvent, readonly string[]> = {
   bighit: ['Stay down!', 'Feel that?!', 'Goodnight!', 'That one had your name on it!', 'Who wants some more?'],
@@ -20,7 +20,6 @@ const LINES: Record<BanterEvent, readonly string[]> = {
   fightback: ['You want some?!', 'Big mistake!', 'Come here!', 'My turn!'],
   stablemate: ['Hey! I am on your side!', 'What was that for?!', 'Watch it, partner!'],
   even: ['Now we are even.', 'Do not do that again.'],
-  standover: ['Stay down!', 'That all you got?', 'Pick on somebody your own size!'],
   distract: ['Ref! Ref! Look at this!', 'He pulled my jacket!', 'Are you blind?!', 'I want to file a complaint!'],
   knux: ['Take these. Hurry!', 'You did not get these from me.', 'Make it count!'],
   hangon: ['No! No! No!', 'Not today!', 'Let go of me!'],

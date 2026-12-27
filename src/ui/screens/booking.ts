@@ -5,6 +5,7 @@ import { gameState, TITLE_BRIBE_COST } from '../../systems/gameState';
 import type { MatchDef, MatchFormat, TitleTier } from '../../types';
 import type { UIManager } from '../UIManager';
 import { shortBy } from './shortBy';
+import { bindGrudges, grudgeRowsHtml } from './grudges';
 
 const FIGHT_SIZES = [
   { format: '1v1', size: 1, label: '1 v 1', short: '1v1', sub: 'Singles' },
@@ -158,6 +159,7 @@ export function bookingHtml(ui: BookingUI): string {
             <button id="btn-close-modal" class="btn-retro hud-btn-sm">CLOSE</button>
           </div>
         </div>
+        ${grudgeRowsHtml()}
         <div class="fight-now">${quick}</div>
         <h3 class="fight-head">SPECIAL MATCHES</h3>
         ${special
@@ -175,6 +177,7 @@ export function bookingHtml(ui: BookingUI): string {
 }
 
 export function bindBooking(ui: BookingUI): void {
+  bindGrudges(ui);
   document.getElementById('btn-ring-drills')?.addEventListener('click', () => {
     sound.playSfx('sfx_menu_confirm');
     ui.openModal('train', { station: 'ring_drills' });
