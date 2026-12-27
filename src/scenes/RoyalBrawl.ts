@@ -12,7 +12,12 @@ export interface Brawler {
 }
 
 /** Where pairs fight, as shares of the mat: left to right, then back to front. The middle is yours. */
-const PAIR_SPOTS = [[0.26, 0], [0.74, 0], [0.1, 0.9], [0.9, 0.9]] as const;
+const PAIR_SPOTS = [
+  [0.26, 0],
+  [0.74, 0],
+  [0.1, 0.9],
+  [0.9, 0.9],
+] as const;
 const LONER_SPOT = [0.5, 0] as const;
 const APART = 0.2;
 const BEAT_MS = 520;
@@ -99,6 +104,8 @@ export class RoyalBrawl {
    */
   arrange(men: Brawler[], box: { left: number; right: number; top: number; bottom: number }): void {
     this.men = men;
+    // the same ring as last time, so a man who is off his spot has to walk to it
+    const same = (['left', 'right', 'top', 'bottom'] as const).every((side) => box[side] === this.box[side]);
     this.box = box;
     const [wide, deep] = [box.right - box.left, box.bottom - box.top || 1];
     // The screen is still settling at the bell, so nobody should be seen walking to his place
@@ -124,8 +131,14 @@ export class RoyalBrawl {
       m.homeX = box.left + wide * Phaser.Math.Clamp(spot.u, 0.04, 0.96);
       m.homeY = box.top + deep * Phaser.Math.Clamp(spot.v, 0, 1);
       if (!s || this.busy.has(m.uid) || this.walks.has(m.uid)) return;
-      s.setVisible(true).setAlpha(1).setAngle(0).setPosition(m.homeX, m.homeY).setDepth(25 + Math.round(m.homeY));
+      const onFoot = !settling && same && s.visible;
+      s.setVisible(true)
+        .setAlpha(1)
+        .setAngle(0)
+        .setDepth(25 + Math.round(m.homeY));
       m.shadow?.setVisible(true).setDepth(20 + Math.round(m.homeY));
+      if (onFoot) this.send(m, m.homeX, m.homeY);
+      else s.setPosition(m.homeX, m.homeY);
     });
     if (!settling) this.seekTargets();
   }
@@ -133,7 +146,10 @@ export class RoyalBrawl {
   /** A man with nobody left to fight walks up to another one like him. */
   private seekTargets(): void {
     const standing = this.men.filter((m) => m.sprite && !this.busy.has(m.uid));
-    const moves = newTargets(this.partners, standing.map((m) => ({ uid: m.uid, x: m.sprite!.x, y: m.sprite!.y })));
+    const moves = newTargets(
+      this.partners,
+      standing.map((m) => ({ uid: m.uid, x: m.sprite!.x, y: m.sprite!.y }))
+    );
     for (const { walker, target } of moves) {
       const [w, t] = [walker, target].map((uid) => standing.find((m) => m.uid === uid)!);
       this.partners.set(walker, target);
@@ -190,7 +206,8 @@ export class RoyalBrawl {
     this.beat += 1;
     const byUid = new Map(this.men.map((m) => [m.uid, m]));
     // a man on his way somewhere is left to walk
-    const free = (m?: Brawler) => (m?.sprite?.active && !this.busy.has(m.uid) && !this.walks.has(m.uid) ? m : undefined);
+    const free = (m?: Brawler) =>
+      m?.sprite?.active && !this.busy.has(m.uid) && !this.walks.has(m.uid) ? m : undefined;
     const seen = new Set<string>();
     this.men.forEach((man, i) => {
       if (seen.has(man.uid) || !free(man)) return;
