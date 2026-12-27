@@ -19,7 +19,7 @@ import { executeThrowOut } from './overTheTop';
 import { foesOf, knownMoves, moverOf, victimOf } from './unitRules';
 import { getInTheRing, goOutAfter, throwOutside } from './ringside';
 import { lowBlow } from './cheating';
-import { canGrabChair, RIVAL_CHAIR_CHANCE, swingChair } from './ringsideChair';
+import { rivalGrabsChair, swingChair } from './ringsideChair';
 import { rivalHoldTurn } from './submissions';
 import { throwFood } from './areaMoves';
 import type { AreaMovesBout } from './areaMoves';
@@ -85,7 +85,7 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
   }
   const climber = foes.find((p) => p.climbing);
   if (climber && pullDownClimber(bout, rival, climber)) return;
-  if (canGrabChair(bout, rival) && Math.random() < RIVAL_CHAIR_CHANCE) {
+  if (rivalGrabsChair(bout, rival)) {
     const swing = getMove('Folding Chair');
     const mark = foes.find((p) => bout.outside.has(p.uid) && !whyNotMove(bout, rival, p, swing));
     if (mark) return void swingChair(bout, rival, mark);

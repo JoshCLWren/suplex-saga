@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('phaser', () => ({ default: {} }));
 
-import { canGrabChair, chairCaught } from '../src/scenes/battle/ringsideChair';
+import { canGrabChair, chairCaught, rivalGrabsChair } from '../src/scenes/battle/ringsideChair';
 import type { CheatingBout } from '../src/scenes/battle/cheating';
 import type { CombatUnit } from '../src/scenes/battle/types';
 import { gameState } from '../src/systems/gameState';
@@ -25,6 +25,16 @@ describe('the chair by the ring', () => {
   it('is not there in a brawl on the map or a battle royal', () => {
     expect(canGrabChair(bout({ areaMatchType: 'street_fight' }), man('player'))).toBe(false);
     expect(canGrabChair(bout({ isGauntlet: true }), man('player'))).toBe(false);
+  });
+
+  it('tempts only a Dirty Heel where a chair breaks the rules, and any rival where there are none', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const clean = { ...man('rival'), styles: ['Technician'] } as CombatUnit;
+    const heel = { ...man('rival'), styles: ['Dirty Heel'] } as CombatUnit;
+    expect(rivalGrabsChair(bout(), clean)).toBe(false);
+    expect(rivalGrabsChair(bout(), heel)).toBe(true);
+    expect(rivalGrabsChair(bout({ isHardcore: true }), clean)).toBe(true);
+    expect(rivalGrabsChair(bout({ isSteelCage: true }), clean)).toBe(true);
   });
 
   it('can get your man disqualified, less often with a manager working the referee', () => {

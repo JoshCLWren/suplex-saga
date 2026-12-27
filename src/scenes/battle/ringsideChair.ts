@@ -2,7 +2,7 @@
 import { getMove } from '../../data/moves';
 import { WEAPON_CATALOG } from '../../data/roster';
 import { gameState } from '../../systems/gameState';
-import { isNoDqMatch, RIVAL_CAUGHT_CHANCE } from '../../systems/matchRules';
+import { isNoDqMatch, RIVAL_CAUGHT_CHANCE, rivalCheatChance } from '../../systems/matchRules';
 import { disqualify, pickUp, refCatches, type CheatingBout } from './cheating';
 import { WEAPON_POWER, WEAPON_STAMINA_DAMAGE } from './tuning';
 import type { CombatUnit } from './types';
@@ -16,6 +16,12 @@ const swung = new WeakSet<CombatUnit>();
 /** Only in an ordinary match or a hardcore one, and only from out on the floor. */
 export function canGrabChair(bout: Pick<BattleScene, 'match' | 'outside'>, u: CombatUnit): boolean {
   return bout.outside.has(u.uid) && !swung.has(u) && !bout.match.areaMatchType && !bout.match.isGauntlet;
+}
+
+/** Whether a rival goes for it this turn. A clean one never does where it breaks the rules. */
+export function rivalGrabsChair(bout: Pick<BattleScene, 'match' | 'outside'>, u: CombatUnit): boolean {
+  const willing = isNoDqMatch(bout.match) || rivalCheatChance(bout.match, u.styles) > 0;
+  return canGrabChair(bout, u) && willing && Math.random() < RIVAL_CHAIR_CHANCE;
 }
 
 /** Your manager keeping the referee busy makes this less likely for your man. */
