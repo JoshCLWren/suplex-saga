@@ -58,6 +58,7 @@ The page loads Phaser from a CDN, so running the game needs a network connection
 | `scripts/build-ropes.py` | Splits the painted ropes (`parts/ropes_*`) into the layers drawn over `ring_*_bare` |
 | `scripts/build-doll.py` | Cuts `assets/sprites/parts/` into the layers in `assets/sprites/doll/` |
 | `src/scenes/` | Phaser scenes: `BootScene`, `DojoScene` (whole overworld), `BattleScene` |
+| `src/scenes/dojo/` | The overworld by job: rooms, crowd, what each man does in a frame, map fights, weapons, talking and player control |
 | `src/ui/thumbstick.ts` | Touch movement stick. It sits outside `#ui-root` so HUD redraws cannot interrupt it |
 | `src/ui/UIManager.ts` | All menus, HUD and gym minigames, as HTML over the canvas |
 | `vendor/web-kit/` | Pillowfort's save and audio helpers |
