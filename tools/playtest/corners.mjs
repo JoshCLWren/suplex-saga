@@ -28,11 +28,10 @@ const TRICKS = {
   pep: { roll: 0.2, says: /fires .* up/ },
   trip: { roll: 0.01, says: /while the referee cannot see/ },
 };
-/** In a cage nothing is illegal, so the die that would turn the referee's back gets a pep talk instead. */
+/** Nothing is illegal in a cage, so the die that turns the referee's back elsewhere is a pep talk here. */
 const CAGE_TRICKS = {
   knux: TRICKS.knux,
-  pep: TRICKS.pep,
-  'no distraction': { roll: TRICKS.distract.roll, says: TRICKS.pep.says },
+  pep: { roll: TRICKS.distract.roll, says: TRICKS.pep.says },
 };
 const CASES = [
   ...Object.entries(TRICKS).map(([trick, die]) => ({ trick, ...die, cage: false })),
@@ -230,9 +229,8 @@ for (const [size, [width, height]] of Object.entries(SIZES)) {
       const effect = {
         knux: moment.spent,
         distract: moment.blind === 'rival',
-        pep: moment.stamina > start.before,
+        pep: moment.stamina > start.before && (!cage || moment.blind === null),
         trip: true,
-        'no distraction': moment.blind === null && !seen.some((s) => TRICKS.distract.says.test(s.says)),
       }[trick];
       const onScreen = [start.span, during, start.widest].every(([left, right]) => left >= 0 && right <= width);
       const caged = !both || both.poses.every((m) => m && m.reach[0] >= 0 && m.reach[1] <= width);
