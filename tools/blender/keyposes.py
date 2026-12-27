@@ -14,7 +14,8 @@ Head bone, as proxies.py takes it), `top` (the bone's tail), `tilt` in degrees a
 points screen-left once the head is turned upright; the game mirrors the head then), and `toward` (-1..1: how
 far the face turns to the camera; under about -0.5 the back of his head is what shows). `mat` is the point on
 the mat (z = 0) under his pelvis. Per key, `mat0` is the ring's centre on the mat and `targets` the screen
-points of the move's grip targets (setup.targets).
+points of the move's grip targets (setup.targets). DIR/AB_kNNN_ids.png shows both men together in flat colour
+(A pure red, B pure blue), so where the two solo pictures overlap it says whose body is in front.
 """
 
 import math
@@ -41,6 +42,31 @@ def screen(sc, cam, co):
     r = sc.render
     w, h = r.resolution_x * r.resolution_percentage / 100, r.resolution_y * r.resolution_percentage / 100
     return [round(v.x * w, 1), round((1 - v.y) * h, 1)]
+
+
+ID_COLOURS = {'A': (1.0, 0.0, 0.0, 1.0), 'B': (0.0, 0.0, 1.0, 1.0)}
+
+
+def flat(name, rgba):
+    m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    em, out = nt.nodes.new('ShaderNodeEmission'), nt.nodes.new('ShaderNodeOutputMaterial')
+    em.inputs['Color'].default_value = rgba
+    nt.links.new(em.outputs[0], out.inputs['Surface'])
+    return m
+
+
+def render_ids(sc, body, path):
+    """Both men together in flat colours (A red, B blue): who is in front wherever they overlap (#273)."""
+    old = {w: body[w].material_slots[0].material for w in body}
+    for w in body:
+        body[w].material_slots[0].material = flat(f'KeyposeID_{w}', ID_COLOURS[w])
+    sc.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+    for w in body:
+        body[w].material_slots[0].material = old[w]
 
 
 FWD_OBJ = Vector((0, -1, 0))  # a wrestler faces -Y in his own (object) frame; see posing.axis
@@ -108,6 +134,7 @@ def main():
             sc.render.filepath = os.path.join(o.out, f'{who}_k{k:03d}.png')
             bpy.ops.render.render(write_still=True)
             body[other].hide_render = False
+        render_ids(sc, body, os.path.join(o.out, f'AB_k{k:03d}_ids.png'))
         out['keys'].append(key)
     with open(os.path.join(o.out, 'keys.json'), 'w') as fh:
         json.dump(out, fh, indent=1)
