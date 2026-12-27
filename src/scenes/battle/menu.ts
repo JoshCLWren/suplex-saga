@@ -1,5 +1,6 @@
 // Everything a man can do this turn, and why he cannot do the rest.
 import { canDiveOffApron } from './apronDive';
+import { canShoulderIn } from './apronShoulder';
 import { HOLD_COST } from '../../systems/holds';
 import { isNoDqMatch, isBrawl } from '../../systems/matchRules';
 import { countLimit } from '../../systems/ringside';
@@ -21,6 +22,7 @@ import {
   GET_IN_STAMINA,
   HOT_MOVE_MOMENTUM,
   APRON_DIVE,
+  APRON_SHOULDER,
 } from './tuning';
 import {
   canGoOutside,
@@ -93,6 +95,14 @@ function addApartChoices(turn: Turn): void {
   const { bout, u, add } = turn;
   if (bout.outside.has(u.uid)) {
     add('get_in', 'GET BACK IN THE RING', price(GET_IN_STAMINA), needs(u, 0), 'hot');
+    if (canShoulderIn(bout, u, turn.target))
+      add(
+        'apron_shoulder',
+        'SHOULDER HIM FROM THE APRON',
+        price(APRON_SHOULDER.stamina),
+        needs(u, APRON_SHOULDER.stamina),
+        'hot'
+      );
     add('wait_for_him', 'Wait for him out here', 'He will likely follow, take half damage', null, 'hot');
   } else {
     add('go_out', 'Go out after him', price(GET_IN_STAMINA), onTopReason(turn), 'hot');
