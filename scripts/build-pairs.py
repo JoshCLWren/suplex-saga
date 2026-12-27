@@ -6,6 +6,7 @@
 Sheets not in assets/sprites/parts/ are read from the art branch. Writes
 assets/sprites/pairs/<move>_{a,b,front}_{build}.webp with a region mask each, and
 src/data/moves/pairs/<id>.json (plus index.ts): where every layer and head goes, for all sixteen pairings.
+Moves listed in scripts/blender-pairs.json are made from Blender and are not built here.
 Positions are in "cell" pixels of the painted sheets (768x1024 a cell, eight cells).
 """
 import io
@@ -13,20 +14,16 @@ import json
 import re
 import subprocess
 from concurrent.futures import ProcessPoolExecutor
-from pathlib import Path
 
 import cv2
 import numpy as np
 from PIL import Image, ImageChops, ImageFilter
 from scipy import ndimage as nd
 
-ROOT = Path(__file__).resolve().parent.parent
+from pair_output import BUILDS, DATA, OUT, ROOT, pack, regions, registered, write_index
+
 PARTS = ROOT / 'assets/sprites/parts'
-OUT = ROOT / 'assets/sprites/pairs'
-BUILDS = ['lean', 'average', 'heavyweight', 'giant']
 ART = 'art/two-man-suplex-test'
-DATA = ROOT / 'src/data/moves/pairs'
-SKIN, TRUNKS, BOOTS, TAPE, PAINTED = 40, 120, 160, 200, 240
 # the giant being thrown was painted elsewhere in his cells: his necks and position, read by eye (half size)
 NB = [(220, 238), (598, 248), (925, 186), (1258, 198), (230, 776), (590, 784), (1060, 931), (1375, 971)]
 NG = [(190, 195), (538, 212), (895, 172), (1240, 155), (230, 835), (655, 800), (1040, 955), (1325, 965)]
@@ -188,38 +185,6 @@ def find(src: np.ndarray, dst: np.ndarray, at: np.ndarray, scales: tuple[float, 
     return best[1]
 
 
-def regions(c: np.ndarray, role: str) -> np.ndarray:
-    """What gets which of the wrestler's colours."""
-    solid = c[..., 3] > 0
-    r, g, b = (c[..., i].astype(int) for i in range(3))
-    out = np.where(solid, SKIN, 0)
-    if role == 'b':
-        trunks = solid & (b > r * 1.15) & (b > 60)
-        boots = solid & (np.maximum(np.maximum(r, g), b) < 95) & (abs(r - g) < 28)
-    else:
-        trunks = solid & (r > 70) & (g < r * 0.36) & (b < r * 0.45)
-        boots = solid & (np.minimum(np.minimum(r, g), b) > 105) & (abs(r - b) < 40)
-    boots = nd.binary_opening(boots)
-    lab, n = nd.label(boots)
-    size = nd.sum(boots, lab, range(1, n + 1)) if n else []
-    for i, s in enumerate(size, 1):
-        if s > 700:
-            out[lab == i] = BOOTS
-    near_boots = nd.binary_dilation(out == BOOTS, iterations=22)
-    for i, s in enumerate(size, 1):  # a small white patch away from the boots is wrist tape; a fleck on a boot is boot
-        if s <= 700:
-            patch = lab == i
-            out[patch] = BOOTS if (patch & near_boots).any() else TAPE if s > 150 else SKIN
-    if role == 'b':  # white wrist tape
-        out[solid & (np.minimum(np.minimum(r, g), b) > 150) & (abs(r - b) < 40)] = TAPE
-    # thin red or blue lines are the drawing's outline, not cloth; small gaps inside the cloth are
-    cloth = nd.binary_opening(trunks, iterations=3)
-    cloth = nd.binary_closing(cloth, iterations=4) & solid & (np.maximum(np.maximum(r, g), b) >= 45)
-    out[cloth & ~np.isin(out, (BOOTS, TAPE))] = TRUNKS
-    out[solid & (np.maximum(np.maximum(r, g), b) < 45) & (out == SKIN)] = PAINTED
-    return out.astype(np.uint8)
-
-
 def sound(move: str, k: int, a: np.ndarray, b: np.ndarray, front: np.ndarray, heads_: tuple) -> bool:
     """Whether both men's heads sit on their bodies and the bodies follow the finished painting."""
     try:
@@ -376,31 +341,19 @@ def build(move: str) -> str:
     (DATA / f"{cfg['id']}.json").write_text(json.dumps(data, separators=(',', ':')) + '\n')
     return f"{cfg['id']} held {[k + 1 for k in held]}"
 
-def pack(art: str, b: str) -> None:
-    """One file per move and build: 4 bytes of header length, a JSON list of [name, size], then the pictures."""
-    names = [f'{art}_{role}_{b}{end}' for role in ('a', 'b', 'front') for end in ('.webp', '_mask.png')]
-    blobs = [(OUT / n).read_bytes() for n in names]
-    head = json.dumps([[n, len(x)] for n, x in zip(names, blobs)]).encode()
-    (OUT / f'{art}_{b}.bin').write_bytes(len(head).to_bytes(4, 'little') + head + b''.join(blobs))
-    for n in names:
-        (OUT / n).unlink()
-
 
 def main() -> None:
     OUT.mkdir(exist_ok=True)
     DATA.mkdir(exist_ok=True)
-    moves = all_moves()
+    made = registered()
+    moves = [m for m in all_moves() if settings(m)['id'] not in made]
     with ProcessPoolExecutor(10) as pool:
         for line in pool.map(build, moves):
             print(line, flush=True)
     for m in moves:
         for b in BUILDS:
             pack(m, b)
-    ids = [settings(m)['id'] for m in moves]
-    art = {settings(m)['id']: m for m in moves}
-    lines = ['// written by scripts/build-pairs.py', *[f"import {i} from './{i}.json';" for i in ids], '',
-             'export const PAIR_DATA = {', *[f"  {i}: {{ art: '{art[i]}', data: {i} }}," for i in ids], '};', '']
-    (DATA / 'index.ts').write_text('\n'.join(lines))
+    write_index([(settings(m)['id'], m) for m in moves], made, DATA, OUT)
 
 
 if __name__ == '__main__':
