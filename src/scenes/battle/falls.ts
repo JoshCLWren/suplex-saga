@@ -64,6 +64,7 @@ export function recordFall(
   loser.down = false;
   loser.climbing = false;
   loser.ko = true;
+  if (kind === 'ko') loser.outCold = true;
   loser.activeSlot = -1;
   bout.finishText = finishText;
   bout.lastFall = { winner: by, loser, kind };

@@ -5,6 +5,8 @@ import { getInjuryLabel } from '../../scenes/BattleScene';
 import { boutInjury } from '../../systems/injuries';
 import { sound } from '../../systems/audio';
 import { gameState } from '../../systems/gameState';
+import { inHospital } from '../../systems/hospital';
+import { bindHospital, hospitalRowHtml } from './hospital';
 import type { InventoryState } from '../../types';
 import { renderHubTabsHtml } from './chrome';
 import { promiseBadgesHtml } from './promiseBadges';
@@ -22,13 +24,14 @@ export function rosterHtml(ui: RosterUI): string {
     .map((w, idx) => {
       const tpl = WRESTLER_TEMPLATES[w.id] ?? ALL_WRESTLER_LIST[0];
       const isLocked = gameState.isWrestlerJailed(w.id);
+      const laidUp = inHospital(d, w.id);
       const hasBelt = gameState.isWrestlerChampion(w.id);
       const loyaltyColor = w.loyalty >= 75 ? 'var(--emerald)' : w.loyalty < 45 ? 'var(--crimson)' : 'var(--gold)';
       return `
         <div class="jrpg-card ${idx === 0 ? 'active-card' : ''}" style="${isLocked ? 'border-color:var(--crimson)' : ''}">
           <div style="display:flex;justify-content:space-between;align-items:center">
             <span class="card-title">${idx + 1}. ${tpl.name} (${tpl.heightLabel})${hasBelt ? ' ★BELT' : ''}</span>
-            <span style="color:var(--cyan);font-size:16px">${isLocked ? '<span class="badge-danger">IN JAIL</span>' : `LV ${w.level}`}</span>
+            <span style="color:var(--cyan);font-size:16px">${isLocked ? '<span class="badge-danger">IN JAIL</span>' : laidUp ? '<span class="badge-danger">IN HOSPITAL</span>' : `LV ${w.level}`}</span>
           </div>
           <div style="margin:2px 0">${renderStyleBadgesHtml(tpl.styles)}</div>
           <div class="stat-row"><span>HP / STA</span><span>${w.maxHp} / ${w.maxSta}</span></div>
@@ -43,6 +46,7 @@ export function rosterHtml(ui: RosterUI): string {
               ? `<div class="badge-danger" style="line-height:1.35">LOCKED IN COUNTY JAIL! Visit Jail to Pay Bail or trigger a JAILBREAK RIOT!</div>`
               : ''
           }
+          ${laidUp ? hospitalRowHtml(d, w.id) : ''}
           ${promiseBadgesHtml(w.promises, (id) => gameState.isWrestlerJailed(id))}
           ${
             w.neckInjury || (w.injuries && w.injuries.length > 0)
@@ -55,7 +59,7 @@ export function rosterHtml(ui: RosterUI): string {
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
             <button class="btn-retro gold hud-btn-sm" data-inspect-wrestler="${w.id}">INSPECT / CHEMISTRY</button>
             ${
-              idx > 0 && !isLocked
+              idx > 0 && !isLocked && !laidUp
                 ? `<button class="btn-retro hud-btn-sm" data-promote-idx="${idx}">MAKE CAPTAIN</button>`
                 : idx === 0
                   ? `<span style="font-size:14px;color:var(--gold);align-self:center">★ CAPTAIN</span>`
@@ -192,6 +196,8 @@ export function bindRoster(ui: RosterUI): void {
       ui.renderOverworldHUD();
     });
   });
+
+  bindHospital(ui);
 
   document.querySelectorAll<HTMLButtonElement>('[data-cure-neck]').forEach((btn) => {
     btn.addEventListener('click', () => {

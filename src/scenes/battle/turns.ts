@@ -14,6 +14,7 @@ import { banter } from '../../data/banter';
 import { sound } from '../../systems/audio';
 import { POSE } from '../../systems/paperDoll';
 import { gameState } from '../../systems/gameState';
+import { inHospital } from '../../systems/hospital';
 import { pickCompetingAmbushCandidate } from '../../systems/worldSimulation';
 import type { CombatUnit } from './types';
 import { addCrowdHype, getBackUp, recordFall } from './falls';
@@ -93,7 +94,7 @@ export function startTurns(bout: TurnsBout): void {
       gameState.data.rivalStables,
       bout.match.rivalStableId,
       inMatchIds,
-      (id) => gameState.isWrestlerJailed(id)
+      (id) => gameState.isWrestlerJailed(id) || inHospital(gameState.data, id)
     );
     bout.ambushTriggered = true;
     // Only spend a protection charge or run the ambush if an eligible ambusher actually exists!

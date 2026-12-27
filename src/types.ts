@@ -311,6 +311,7 @@ export interface WrestlerState {
   ruleBreakerXp: number;
   ruleBreakerLevel: number;
   injuries: InjuryKind[];
+  hospitalMatches?: number; // matches he still has to miss
   neckInjury: boolean; // From dropping squat bar; carries into matches until cleared
   loyalty: number; // 0..100 stable loyalty (distinct from pairwise chemistry!)
   equippedWeaponId: string | null;
