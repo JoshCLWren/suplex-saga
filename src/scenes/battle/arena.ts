@@ -11,6 +11,7 @@ import { ROPE_GIVE_MS } from '../MoveStage';
 import { BRAWL_ART } from './tuning';
 import type { BoutRulesBout } from './boutRules';
 import type { PosingBout } from './posing';
+import { makePropsTappable, type PropTapBout } from './propTap';
 import { ARENA_RING_BOUNDS, OPAQUE_WRESTLER_PX, RINGSIDE_BOUNDS } from './ringGeometry';
 import { placeTeam, type Floor, type PlacementBout } from './placement';
 import type { BattleScene } from '../BattleScene';
@@ -29,23 +30,24 @@ const PORTRAIT_RING_ZOOM = 1.45;
 const RING_ART_TOP = 0.36;
 
 /** All this module may touch of the scene. */
-export type ArenaBout = Pick<
-  BattleScene,
-  | 'backArt'
-  | 'backRopes'
-  | 'bgImage'
-  | 'brawl'
-  | 'cageGraphics'
-  | 'frontRopes'
-  | 'nearPosts'
-  | 'phase'
-  | 'ringside'
-  | 'ropesImage'
-  | 'scale'
-  | 'time'
-  | 'totalTurns'
-  | 'watcher'
-> &
+export type ArenaBout = PropTapBout &
+  Pick<
+    BattleScene,
+    | 'backArt'
+    | 'backRopes'
+    | 'bgImage'
+    | 'brawl'
+    | 'cageGraphics'
+    | 'frontRopes'
+    | 'nearPosts'
+    | 'phase'
+    | 'ringside'
+    | 'ropesImage'
+    | 'scale'
+    | 'time'
+    | 'totalTurns'
+    | 'watcher'
+  > &
   BoutRulesBout &
   PosingBout &
   PlacementBout;
@@ -332,6 +334,7 @@ export function layFloorProps(bout: ArenaBout): void {
     }
   }
   placeFloorProps(bout);
+  makePropsTappable(bout);
 }
 
 export function placeFloorProps(bout: ArenaBout): void {
