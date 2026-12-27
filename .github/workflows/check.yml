@@ -59,4 +59,3 @@ jobs:
           name: phone-pictures
           path: tools/playtest/shots/career_*.png
           retention-days: 7
-      - run: node tools/playtest/promises.mjs # TEMPORARY probe
