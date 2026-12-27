@@ -1,21 +1,21 @@
 # Handoff
 
-December 26, 2026, late evening Central. Claude Code has the project; the owner ended the session after a long play
-session and will start a fresh one for the next round. `AGENTS.md` has the commands, layout and rules.
+December 27, 2026, overnight Central. Claude Code has the project. `AGENTS.md` has the commands, layout and rules.
 
-## December 26-27, late night: Blender move pipeline (#244, #246)
+## December 27, overnight: Blender moves (#244, #246, #250)
 
-The art question was answered with 3D: Quaternius's free (CC0) body and animations, rendered in our 16-bit palette.
-Moves are key poses in Blender 5.3 (installed at `blender`), authored by script; the owner judges GIFs and does not
-need to learn Blender. Astra (the owner's anatomy assistant) writes the move sheets and reviews renders.
+The owner went to sleep around 1 am asking for no surprises. Read `docs/overnight-2026-12-27.md` first: what was done
+overnight, in one page. Standing setup:
 
-- `tools/blender/README.md` has the commands. The snap suplex (`moves/snap_suplex.py`) follows Astra's table and its
-  V4 review; the owner approved v5 ("looks great").
-- A validator checks every move for floating, sinking, feet on the mat, grips, bodies passing through each other,
-  head-first landings, hangs and pops. Its self-test (`tools/blender/tests/run.sh`) passes 9/9 fixtures. The snap
-  suplex still fails 1 error (heads knock in the clinch; arms cross bodies at the release) and has pop warnings.
-- Next, in Astra's order: clear that error (the upper-torso capsule is too fat), then move the suplex into Astra's
-  JSON format and prove the JSON version gives the same joints, then shared pieces when a second move needs them.
+- Moves are made in Blender 5.3 (`blender`) on Quaternius CC0 bodies in our palette, written by script; the owner only
+  judges GIFs. `tools/blender/README.md` has the commands and a table of moves and their state.
+- Astra (the owner's anatomy assistant) writes each move's sheet through the Codex CLI at low effort, read-only
+  (`codex exec -c model_reasoning_effort=low --sandbox read-only`). Its sheets are in `docs/moves/`: the suplexes plus
+  the base move of every other family. The owner's plan: Astra defines the moves, Claude builds them.
+- Pipeline: sheet (Astra's numbers, `moves/<move>.sheet.json`) -> family builder (`families/suplex.py`, only family
+  so far) -> move spec (`moves/<move>.json`) -> `render.sh --move` builds, renders and validates in one Blender run.
+- Validator: errors are physical, warnings artistic; every rule has a broken and a legitimate fixture
+  (`tests/run.sh`, 9/9) and rules tests run in CI (25). `tests/equivalence.sh` holds each move to its stored pose.
 - Not in the game yet. Character art orders stay on hold until the 3D look is settled.
 - With the owner at the computer, ask before clicking or typing in their Firefox (memory).
 
