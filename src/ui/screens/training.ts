@@ -62,12 +62,6 @@ export function trainingHtml(ui: TrainingUI): string {
   }
 
   if (station === 'squat_rack') {
-    const spot = gameState.getSpotterBonus(w.id, 'squat_rack');
-    const spotterLine =
-      spot.spotters.length > 0
-        ? spot.spotters.map((s) => `${s.name} (+${s.score})`).join(', ')
-        : 'None yet — recruit stablemates to spot you!';
-
     return `
       <div class="modal-backdrop">
         <div class="jrpg-box modal-panel">
