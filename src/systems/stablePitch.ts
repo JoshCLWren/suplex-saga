@@ -9,8 +9,10 @@ export const PITCH = { matches: 3, grudgeChance: 0.5, grudge: 25 } as const;
 const bouts = (data: SaveData): number => data.wins + data.losses;
 
 /** True while you have shaken hands with this stable and your matches with them are not used up. */
-export const alliedWith = (data: SaveData, stableId: string): boolean =>
-  data.alliance?.stableId === stableId && bouts(data) < data.alliance.until;
+export const alliedWith = (data: SaveData, stableId: string): boolean => {
+  const { alliance } = data;
+  return !!alliance && alliance.stableId === stableId && bouts(data) < alliance.until;
+};
 
 /** Kept until his man finds you on the map. A stable you already shook with has nothing new to say. */
 export function queuePitch(data: SaveData, stableId: string, wrestlerId: string): void {
