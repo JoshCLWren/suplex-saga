@@ -43,20 +43,23 @@ const watch = () => {
         last.delete(u.uid);
         continue;
       }
+      // his middle, so that a man toppling over about his feet is not taken for one who moved
+      const half = u.visibleHeight / 2;
+      const [x, y] = [s.x + Math.sin(s.rotation) * half, s.y - Math.cos(s.rotation) * half];
       const was = last.get(u.uid);
-      const step = was ? Math.hypot(s.x - was.x, s.y - was.y) : 0;
+      const step = was ? Math.hypot(x - was.x, y - was.y) : 0;
       if (was?.held && step < was.held.far / 3) window.__jumps.push(was.held.note);
       let held = null;
-      const seen = was && (onScreen(was.x) || onScreen(s.x));
+      const seen = was && (onScreen(was.x) || onScreen(x));
       if (seen && step >= u.visibleHeight * 0.45 && was.step < step / 3 && !scene.tweens.isTweening(s)) {
         const note =
           `turn ${window.__turns} ${u.name} (${u.team}${u.activeSlot < 0 ? ', spare' : ''}) ` +
-          `${Math.round(was.x)},${Math.round(was.y)} to ${Math.round(s.x)},${Math.round(s.y)} ` +
+          `${Math.round(was.x)},${Math.round(was.y)} to ${Math.round(x)},${Math.round(y)} ` +
           `in ${Math.round(delta)}ms, height ${Math.round(u.visibleHeight)}, ${scene.phase}, ` +
           `playing ${Boolean(scene.stage.playing)}, "${scene.logText}"`;
         held = { far: step, note };
       }
-      last.set(u.uid, { x: s.x, y: s.y, step, held });
+      last.set(u.uid, { x, y, step, held });
     }
   });
   let heard = '';
