@@ -1,0 +1,157 @@
+{
+ "move": "running_lariat",
+ "comment": "Source sheet running support and airborne windows; no grapples/caps. Upper-arm to chest only and B upper-back first mat impact.",
+ "airborne": [
+  {
+   "actor": "A",
+   "from_ms": 117,
+   "to_ms": 200
+  },
+  {
+   "actor": "A",
+   "from_ms": 383,
+   "to_ms": 433
+  },
+  {
+   "actor": "A",
+   "from_ms": 633,
+   "to_ms": 683
+  },
+  {
+   "actor": "A",
+   "from_ms": 850,
+   "to_ms": 883
+  },
+  {
+   "actor": "B",
+   "from_ms": 617,
+   "to_ms": 833
+  }
+ ],
+ "support": [
+  {
+   "actor": "A",
+   "from_ms": 0,
+   "to_ms": 100,
+   "min_feet": 1
+  },
+  {
+   "actor": "A",
+   "from_ms": 217,
+   "to_ms": 367,
+   "min_feet": 1
+  },
+  {
+   "actor": "A",
+   "from_ms": 450,
+   "to_ms": 617,
+   "min_feet": 1
+  },
+  {
+   "actor": "A",
+   "from_ms": 700,
+   "to_ms": 833,
+   "min_feet": 1
+  },
+  {
+   "actor": "A",
+   "from_ms": 900,
+   "to_ms": 1583,
+   "min_feet": 1
+  },
+  {
+   "actor": "B",
+   "from_ms": 0,
+   "to_ms": 600,
+   "min_feet": 1
+  }
+ ],
+ "planted": [
+  {
+   "actor": "A",
+   "from_ms": 0,
+   "to_ms": 83,
+   "foot": "foot_r"
+  },
+  {
+   "actor": "A",
+   "from_ms": 217,
+   "to_ms": 350,
+   "foot": "foot_l"
+  },
+  {
+   "actor": "A",
+   "from_ms": 450,
+   "to_ms": 617,
+   "foot": "foot_r"
+  },
+  {
+   "actor": "A",
+   "from_ms": 700,
+   "to_ms": 833,
+   "foot": "foot_l"
+  },
+  {
+   "actor": "A",
+   "from_ms": 900,
+   "to_ms": 1067,
+   "foot": "foot_r"
+  },
+  {
+   "actor": "A",
+   "from_ms": 1083,
+   "to_ms": 1583,
+   "foot": "foot_l"
+  },
+  {
+   "actor": "A",
+   "from_ms": 1317,
+   "to_ms": 1583,
+   "foot": "foot_r"
+  }
+ ],
+ "contacts": [
+  {
+   "id": "lariat_chest",
+   "a": "A.upperarm_l",
+   "b": "B.chest|B.torso_upper",
+   "from_ms": 517,
+   "to_ms": 600,
+   "max_depth": 0.04
+  }
+ ],
+ "allowed_overlap": [
+  {
+   "a": "A.upperarm_l",
+   "b": "B.chest|B.torso_upper",
+   "from_ms": 517,
+   "to_ms": 600,
+   "max_depth": 0.04
+  },
+  {
+   "a": "A.forearm_l",
+   "b": "B.chest|B.torso_upper",
+   "from_ms": 517,
+   "to_ms": 600,
+   "max_depth": 0.04
+  }
+ ],
+ "first_impact": {
+  "actor": "B",
+  "after_ms": 617,
+  "expected": [
+   "torso_upper",
+   "chest"
+  ],
+  "forbidden": [
+   "head",
+   "torso_lower",
+   "forearm_l",
+   "forearm_r",
+   "hand_l",
+   "hand_r",
+   "thigh_l",
+   "thigh_r"
+  ]
+ }
+}
