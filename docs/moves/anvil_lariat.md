@@ -8,7 +8,7 @@ A slows into a planted, squared stance while B remains down.
 
 60 fps sheet frames, angles in degrees. Red A and blue B are 1.85 m models; side camera 15° toward front. All distances in metres. These are animated performance poses, not physical instructions.
 
-- **A x, B x** — stage pelvis horizontal positions; A initially faces +X, B −X.
+- **A x, B x** — stage pelvis horizontal positions; A initially faces +X, B −X. B stays on depth y=0. A runs along the camera-side lane y=−0.62 m (negative toward camera) throughout, including recovery. Keep A hip/feet in that lane; arm reaches across the gap in silhouette.
 - **A/B torso** — tilt from upright, positive forward; B −90 is supine.
 - **A twist** — shoulder rotation relative to pelvis, positive near shoulder advances.
 - **A arm** — near upper-arm elevation, 0 hanging, 90 horizontal.
@@ -47,4 +47,4 @@ A slows into a planted, squared stance while B remains down.
 
 1. No high windup or flip (reserved for Thunder).
 2. Level, nearly straight arm; avoid shoulder occlusion.
-3. A decelerates after contact rather than freezing; yaw slowly from +X at 49 to facing B (−X) at 60, as the staged turn places A just beyond B.
+3. A decelerates after contact rather than freezing; yaw from +X at 49 toward B diagonally (approximately +120° from +X, after the contact) by 60. A remains y=−0.62 m while B lies at y=0, preserving clear space between their bodies.

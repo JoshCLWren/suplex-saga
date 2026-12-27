@@ -9,7 +9,7 @@ A drops to one knee, recovers, and blue ends flat.
 60 fps sheet frames, angles in degrees. Red A and blue B are 1.85 m models; side camera 15° toward front. All distances in metres. These are animated performance poses, not physical instructions.
 
 - **A x, B x** — stage pelvis horizontal positions; A initially faces +X, B −X.
-- **A/B torso** — tilt from upright, positive forward; B tilt is unwrapped: −90 supine, −270 prone, −450 supine again.
+- **A/B torso** — tilt from upright, positive forward; B tilt is unwrapped: −90 supine, −270 prone, −450 supine again. This stylized turn follows the real strike override’s on-back airborne sprite rotation 0→110→230→305→360°; not a second landing.
 - **A twist** — shoulder rotation relative to pelvis, positive near shoulder advances.
 - **A arm** — near upper-arm elevation, 0 hanging, 90 horizontal.
 - **A sweep** — near arm direction relative to chest: 0 sideways, positive forward.
