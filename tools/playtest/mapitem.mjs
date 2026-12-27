@@ -56,24 +56,27 @@ for (const [size, [width, height]] of Object.entries(SIZES)) {
   await page.click('#btn-start-new');
   await page.click('[data-c=start]');
   await page.waitForFunction(() => window.__g.scene.getScene('DojoScene')?.player);
-  await page.evaluate(() => {
-    const dojo = window.__g.scene.getScene('DojoScene');
-    window.__gs.data.inventory.smelling_salts = 2;
-    dojo.playerHp = Math.round(dojo.playerMaxHp * 0.3);
-    window.__ui.renderOverworldHUD();
-  });
-  await page.waitForTimeout(800);
-  const before = await page.evaluate(look);
-  await page.screenshot({ path: `${shots}/mapitem_${size}.png` });
-  if (before.label) await page.dispatchEvent('#btn-ow-item', 'pointerdown');
-  await page.waitForTimeout(400);
-  const after = await page.evaluate(look);
-  const healed = after.hp > before.hp;
-  const problems = [...before.problems, ...(healed ? [] : ['did not heal'])];
-  bad += problems.length;
-  console.log(
-    `${size}: ${problems.join(', ') || 'ok'} | "${before.label}" at ${before.at} | health ${before.hp} -> ${after.hp} of ${after.max}`
-  );
+  // one item at a time, so each name gets measured (the longest is the likeliest to be cut off)
+  for (const item of ['electrolyte', 'protein_shake', 'smelling_salts']) {
+    await page.evaluate((only) => {
+      const dojo = window.__g.scene.getScene('DojoScene');
+      const stock = window.__gs.data.inventory;
+      for (const id of ['electrolyte', 'protein_shake', 'smelling_salts']) stock[id] = id === only ? 2 : 0;
+      dojo.playerHp = Math.round(dojo.playerMaxHp * 0.3);
+      window.__ui.renderOverworldHUD();
+    }, item);
+    await page.waitForTimeout(800);
+    const before = await page.evaluate(look);
+    await page.screenshot({ path: `${shots}/mapitem_${size}_${item}.png` });
+    if (before.label) await page.dispatchEvent('#btn-ow-item', 'pointerdown');
+    await page.waitForTimeout(400);
+    const after = await page.evaluate(look);
+    const problems = [...before.problems, ...(after.hp > before.hp ? [] : ['did not heal'])];
+    bad += problems.length;
+    console.log(
+      `${size} ${item}: ${problems.join(', ') || 'ok'} | "${before.label}" at ${before.at} | health ${before.hp} -> ${after.hp} of ${after.max}`
+    );
+  }
   await context.close();
 }
 await browser.close();

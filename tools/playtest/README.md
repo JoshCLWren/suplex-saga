@@ -16,7 +16,7 @@ run at most three at once. `<size>` is `port` (390x844), `land` (844x390) or `de
 | `map.mjs <size> x` | City map; reports room buttons that are cut off |
 | `rooms.mjs <size> x` | Every map room |
 | `squat.mjs <size> x`, `bag.mjs <size> spot\|solo` | Training |
-| `mapitem.mjs` | Hurts the captain and checks the map's salts button at three sizes: shows whole, not covered, heals |
+| `mapitem.mjs` | Hurts the captain and checks the map's drink or salts button at three sizes: shows whole, not covered, heals |
 | `career.mjs` | At 390x844: new game, new wrestler, one match, back to the map. Fails on a page error or an off-screen button. CI runs it on every pull request |
 | `book.mjs <size> crew\|solo`, `create.mjs <size>` | Booking and new-game screens |
 | `sheet.py <out.png> <width> <columns> <shot names>` | Joins pictures into one (needs Pillow) |
