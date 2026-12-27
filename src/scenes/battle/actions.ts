@@ -47,6 +47,62 @@ export type ActionsBout = Pick<BattleScene, 'getMenu' | 'getUnit' | 'totalOffens
   & SubmissionsBout
   & TeamMovesBout;
 
+/** What one menu choice does. `id` is whatever follows the colon in the key. */
+type Action = (bout: ActionsBout, u: CombatUnit, target: CombatUnit, id: string) => void;
+
+/** Holding on, covering up and getting about. */
+const MANOEUVRES: Record<string, Action> = {
+  escape: (bout, _u, _target, id) => escape(bout, id as Escape),
+  wrench: (bout) => wrench(bout),
+  letgo: (bout) => letGo(bout),
+  switch: (bout, _u, _target, id) => switchHold(bout, getMove(id)),
+  breakup: (bout, u) => {
+    releaseHold(bout, `${u.name} BREAKS UP the hold!`);
+    bout.emitSnapshot();
+    bout.time.delayedCall(800, () => bout.advanceTurn());
+  },
+  flee: (bout, u) => flee(bout, u),
+  rest: (bout, u) => rest(bout, u),
+  taunt: (bout, u) => taunt(bout, u),
+  post: (bout, u) => climbPost(bout, u),
+  get_in: (bout, u) => getInTheRing(bout, u),
+  go_out: (bout, u) => goOutAfter(bout, u),
+  out_throw: (bout, u, target) => void throwOutside(bout, u, target),
+};
+
+/** Going at the other man. Each one counts as an offensive move. */
+const ATTACKS: Record<string, Action> = {
+  cage: (bout, u) => executeClimb(bout, u),
+  pull: (bout, u, target) => void pullDownClimber(bout, u, target),
+  throw: (bout, u, target) => void executeThrowOut(bout, u, target),
+  pin: (bout, u, target) => void executePin(bout, u, target),
+  cheat_pin: (bout, u, target) => void executePin(bout, u, target, { feetOnRopes: true }),
+  move: (bout, u, target, id) => void bout.takeTurnWith(u, target, getMove(id)),
+  weapon: (bout, u, target, id) => void swingWeapon(bout, u, target, id),
+  cheat_strike: (bout, u, target) => void lowBlow(bout, u, target),
+  knux: (bout, u, target) => void brassKnuckles(bout, u, target),
+  cage_slam: (bout, u, target) => void cageMove(bout, u, target, 'cage_slam'),
+  cage_dive: (bout, u, target) => void cageMove(bout, u, target, 'cage_dive'),
+  area: (bout, u, target) => void areaMove(bout, u, target),
+  food: (bout, u, target) => void throwFood(bout, u, target),
+  double: (bout, u, target, id) => {
+    const partner = bout.getUnit(id);
+    if (!partner) return bout.finishTurn(u);
+    u.sta -= DOUBLE_TEAM_STAMINA;
+    partner.sta = Math.max(0, partner.sta - 10);
+    executeTandemAttack(bout, u, partner, target);
+  },
+  team: (bout, u, target) => {
+    const best = getBestUnlockedTeamMoveForUnit(bout, u);
+    const partner = bout.getUnit(best?.partnerUid ?? null);
+    if (!best || !partner) return bout.finishTurn(u);
+    u.sta -= best.move.staminaCost;
+    u.momentum -= TEAM_MOMENTUM;
+    if (best.move.kind === 'assist') u.guarding = partner.guarding = true;
+    executeTeamMoveAnimation(bout, u, partner, target, best.move);
+  },
+};
+
 /** The one way the player acts. Anything the menu shows as locked is refused here too. */
 export function doMenu(bout: ActionsBout, key: string, targetUid: string): void {
   const entry = bout.getMenu(targetUid).find((e) => e.key === key);
@@ -63,56 +119,11 @@ export function doMenu(bout: ActionsBout, key: string, targetUid: string): void 
   bout.phase = 'animating';
   // a partner stepping in on the man in his side's hold ends it
   if (bout.hold && u !== bout.hold.by && u.team === bout.hold.by.team && !['rest', 'taunt', 'post'].includes(kind)) releaseHold(bout);
-  if (kind === 'escape') return escape(bout, id as Escape);
-  if (kind === 'wrench') return wrench(bout);
-  if (kind === 'letgo') return letGo(bout);
-  if (kind === 'switch') return switchHold(bout, getMove(id));
-  if (kind === 'breakup') {
-    releaseHold(bout, `${u.name} BREAKS UP the hold!`);
-    bout.emitSnapshot();
-    bout.time.delayedCall(800, () => bout.advanceTurn());
-    return;
-  }
-  if (kind === 'flee') return flee(bout, u);
-  if (kind === 'rest') return rest(bout, u);
-  if (kind === 'taunt') return taunt(bout, u);
-  if (kind === 'post') return climbPost(bout, u);
-  if (kind === 'get_in') return getInTheRing(bout, u);
-  if (kind === 'go_out') return goOutAfter(bout, u);
-  if (kind === 'out_throw') return void throwOutside(bout, u, target);
 
+  const manoeuvre = MANOEUVRES[kind];
+  if (manoeuvre) return manoeuvre(bout, u, target, id);
   bout.totalOffensiveMoves += 1;
-  if (kind === 'cage') return executeClimb(bout, u);
-  if (kind === 'pull') {
-    pullDownClimber(bout, u, target);
-    return;
-  }
-  if (kind === 'throw') return void executeThrowOut(bout, u, target);
-  if (kind === 'pin') return void executePin(bout, u, target);
-  if (kind === 'cheat_pin') return void executePin(bout, u, target, { feetOnRopes: true });
-  if (kind === 'move') return void bout.takeTurnWith(u, target, getMove(id));
-  if (kind === 'weapon') return void swingWeapon(bout, u, target, id);
-  if (kind === 'cheat_strike') return void lowBlow(bout, u, target);
-  if (kind === 'knux') return void brassKnuckles(bout, u, target);
-  if (kind === 'cage_slam' || kind === 'cage_dive') return void cageMove(bout, u, target, kind);
-  if (kind === 'area') return void areaMove(bout, u, target);
-  if (kind === 'food') return void throwFood(bout, u, target);
-  if (kind === 'double') {
-    const partner = bout.getUnit(id);
-    if (!partner) return bout.finishTurn(u);
-    u.sta -= DOUBLE_TEAM_STAMINA;
-    partner.sta = Math.max(0, partner.sta - 10);
-    return executeTandemAttack(bout, u, partner, target);
-  }
-  if (kind === 'team') {
-    const best = getBestUnlockedTeamMoveForUnit(bout, u);
-    const partner = bout.getUnit(best?.partnerUid ?? null);
-    if (!best || !partner) return bout.finishTurn(u);
-    u.sta -= best.move.staminaCost;
-    u.momentum -= TEAM_MOMENTUM;
-    if (best.move.kind === 'assist') u.guarding = partner.guarding = true;
-    executeTeamMoveAnimation(bout, u, partner, target, best.move);
-  }
+  ATTACKS[kind]?.(bout, u, target, id);
 }
 
 export async function takeTurnWith(bout: ActionsBout, attacker: CombatUnit, target: CombatUnit, move: MoveSpec, opts: { free?: boolean } = {}): Promise<void> {

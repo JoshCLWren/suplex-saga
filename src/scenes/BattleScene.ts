@@ -1,13 +1,10 @@
 import { breathe, condition } from '../systems/breathing';
 import Phaser from 'phaser';
-import { isBrawl, rivalEdge, type Side } from '../systems/matchRules';
-import { START_MOMENTUM } from '../systems/moveRules';
+import { isBrawl, type Side } from '../systems/matchRules';
 import type { MoveSpec } from '../data/moves';
-import { WRESTLER_TEMPLATES } from '../data/roster';
 import { sound } from '../systems/audio';
-import { ensureWrestlerTexture } from '../systems/characterRenderer';
 import { gameState } from '../systems/gameState';
-import { boutInjury } from '../systems/injuries';
+import { buildPlayerUnits, buildRivalUnits } from './battle/units';
 import { MoveStage } from './MoveStage';
 import { Ringside } from './Ringside';
 import { RoyalBrawl } from './RoyalBrawl';
@@ -19,7 +16,7 @@ import { spawnAllUnitSprites, trackShadows } from './battle/posing';
 import { addWatcher, layoutArena, layFloorProps, clearTheRopes } from './battle/arena';
 import { emitSnapshot, trackTurnArrow } from './battle/hud';
 import { knownMoves } from './battle/unitRules';
-import { usesApron, hasRopes, isWeaponLegalInMatch, canFleeMatch } from './battle/boutRules';
+import { hasRopes, isWeaponLegalInMatch, canFleeMatch } from './battle/boutRules';
 import { getMenu } from './battle/menu';
 import { doMenu, takeTurnWith } from './battle/actions';
 import { startTurns, advanceTurn, finishTurn } from './battle/turns';
@@ -217,121 +214,8 @@ export class BattleScene extends Phaser.Scene {
       this.ringside.add('rival', theirs, MANAGER_DEPTH);
     }
 
-    // Build Player Stable units strictly matching the booked match format (no apron/tag bench)
-    const roster = gameState.getActiveRoster();
-    const playerMaxSlots = Math.max(1, this.match.playerSlots ?? this.match.activeSlots);
-    const rivalMaxSlots = Math.max(1, this.match.rivalSlots ?? this.match.activeSlots);
-    const matchPlayers = roster.slice(0, playerMaxSlots);
-    const coachKowalPenalty = gameState.data.activeManagerId === 'coach_kowal' ? 0.8 : 1.0;
-
-    matchPlayers.forEach((w, idx) => {
-      const tpl = WRESTLER_TEMPLATES[w.id] ?? WRESTLER_TEMPLATES.rocco;
-      const hasBelt = gameState.isWrestlerChampion(w.id);
-      ensureWrestlerTexture(this, tpl.spriteKey, gameState.inStableGear(w.id, tpl.appearance), undefined, true, hasBelt);
-      const neckPenaltyAtk = w.neckInjury ? 0.75 : 1.0;
-      const neckPenaltySta = w.neckInjury ? 0.85 : 1.0;
-      const maxSta = Math.max(30, Math.round(w.maxSta * neckPenaltySta * coachKowalPenalty));
-      this.players.push({
-        uid: `p_${w.id}`,
-        team: 'player',
-        templateId: w.id,
-        name: tpl.name,
-        styles: tpl.styles ?? ['Strong Style'],
-        spriteKey: tpl.spriteKey,
-        nativeFacing: 'right',
-        heightScale: tpl.heightScale ?? 1.0,
-        unitScale: 1.5,
-        visibleHeight: 170,
-        appearance: tpl.appearance,
-        hp: w.maxHp,
-        maxHp: w.maxHp,
-        sta: maxSta,
-        maxSta,
-        strike: Math.round(w.strike * neckPenaltyAtk),
-        grapple: Math.round(w.grapple * neckPenaltyAtk),
-        def: w.def,
-        spd: w.spd,
-        guarding: false,
-        tauntBuff: false,
-        ko: false,
-        down: false,
-        downChances: 0,
-        stance: 'up',
-        stunned: 0,
-        momentum: START_MOMENTUM,
-        lieX: 0,
-        lieFace: 'up',
-        climbing: false,
-        neckInjury: w.neckInjury,
-        loyalty: w.loyalty,
-        injury: boutInjury(w.injuries),
-        activeSlot: idx,
-        turnsIn: 0,
-        onApron: usesApron(this) && idx > 0,
-        moves: tpl.moves,
-        homeX: 0,
-        homeY: 0,
-      });
-    });
-
-    // Build Rival units (Gauntlet keeps all 20 entrants queued; all other formats spawn exact rivalMaxSlots)
-    const matchRivals = this.match.isGauntlet
-      ? this.match.rivals
-      : this.match.rivals.slice(0, rivalMaxSlots);
-    const edge = rivalEdge(gameState.data.wins);
-    matchRivals.forEach((r, idx) => {
-      const tpl = WRESTLER_TEMPLATES[r.id];
-      const own = r.appearance ?? tpl?.appearance ?? WRESTLER_TEMPLATES.rocco.appearance;
-      // Men in street clothes or uniform wear those, whatever their stable
-      const app = own.outfit ? own : gameState.inStableGear(r.id, own);
-      const maxHp = this.match.isGauntlet ? r.maxHp : Math.round(r.maxHp * edge.hp);
-      const texKey = r.spriteKey || `wrestler_tex_${r.id}`;
-      const hasBelt = gameState.isWrestlerChampion(r.id);
-      ensureWrestlerTexture(this, texKey, app, undefined, true, hasBelt);
-      this.rivals.push({
-        uid: `r_${r.id}_${idx}`,
-        team: 'rival',
-        templateId: r.id,
-        name: r.name,
-        styles: r.styles ?? tpl?.styles ?? ['Strong Style'],
-        spriteKey: texKey,
-        nativeFacing: 'right',
-        heightScale: r.heightScale ?? 1.0,
-        unitScale: 1.5,
-        visibleHeight: 170,
-        appearance: app,
-        hp: maxHp,
-        maxHp,
-        sta: r.maxSta,
-        maxSta: r.maxSta,
-        strike: r.strike,
-        grapple: r.grapple,
-        def: r.def,
-        spd: r.spd,
-        guarding: false,
-        tauntBuff: false,
-        ko: false,
-        down: false,
-        downChances: 0,
-        stance: 'up',
-        stunned: 0,
-        momentum: START_MOMENTUM,
-        lieX: 0,
-        lieFace: 'up',
-        climbing: false,
-        neckInjury: false,
-        loyalty: 100,
-        injury: null,
-        activeSlot: idx < rivalMaxSlots ? idx : -1,
-        turnsIn: 0,
-        onApron: usesApron(this) && idx > 0,
-        moves: tpl?.moves ?? [],
-        signatureName: r.signatureName,
-        signatureIsHold: r.signatureIsHold,
-        homeX: 0,
-        homeY: 0,
-      });
-    });
+    this.players = buildPlayerUnits(this, this.match);
+    this.rivals = buildRivalUnits(this, this.match);
 
     spawnAllUnitSprites(this);
     addWatcher(this);

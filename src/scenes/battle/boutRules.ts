@@ -17,7 +17,7 @@ const REST_MIN_GAIN = 10;
 export type BoutRulesBout = Pick<BattleScene, 'floorProps' | 'hasRopes' | 'match' | 'outside' | 'players' | 'rivals' | 'splats'>;
 
 /** Partners wait on the apron in ring matches. Cages, streets and the Gauntlet have everyone inside. */
-export function usesApron(bout: BoutRulesBout): boolean {
+export function usesApron(bout: Pick<BoutRulesBout, 'match'>): boolean {
   return !bout.match.areaMatchType && !bout.match.isGauntlet && !bout.match.isSteelCage;
 }
 

@@ -1,6 +1,5 @@
 // Prices, timings and painting measurements used by more than one part of a bout.
 
-
 export const CLIMB_STAMINA = 14;
 export const PIN_STAMINA = 6;
 export const THROW_STAMINA = 12;
@@ -11,7 +10,6 @@ export const CAGE = {
   cage_slam: { move: 'Exploder Suplex', name: 'Steel Cage Slam', stamina: 24, momentum: 10, power: 1.7, recoil: 0.04, foe: 'up' },
   cage_dive: { move: 'Top Rope Splash', name: 'Cage Top Dive', stamina: 34, momentum: 30, power: 2.2, recoil: 0.08, foe: 'down' },
 } as const;
-// Where feet may stand on the painted canvas, and the back top rope, for each arena background PNG (2048x1024)
 export const APRON_DEPTH = 8;
 /** Above every man in the ring, below sparks, balloons and floating words. */
 export const FRONT_ROPES_DEPTH = 1400;

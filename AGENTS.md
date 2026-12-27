@@ -44,6 +44,7 @@ The page loads Phaser from a CDN, so running the game needs a network connection
 | `src/data/ringNames.ts` | Generated ring names (Faker). Never hard-code a wrestler's name |
 | `src/data/banter.ts`, `src/ui/balloon.ts` | Speech balloons |
 | `tools/playtest/` | Scripts that play the game in Chrome and take pictures |
+| `src/scenes/battle/` | The rules and staging of a bout, one concern per file; each names the `BattleScene` members it may touch. A new menu choice goes in `menu.ts` and the table in `actions.ts` |
 | `src/scenes/MoveStage.ts` | Plays a move: both men, held weapons, referee and camera |
 | `src/systems/relationships.ts` | Pair chemistry and team moves |
 | `src/systems/championships.ts` | Belt ownership and history |

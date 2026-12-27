@@ -1,5 +1,4 @@
 // The place the bout is fought in: its paintings, ropes, cage, props, and fitting it all to the screen.
-import { solesY } from '../shadow';
 import { weaponLook, weaponScale } from '../../systems/weaponArt';
 import Phaser from 'phaser';
 import { isBrawl } from '../../systems/matchRules';
@@ -9,33 +8,18 @@ import { ensureWrestlerTexture, WRESTLER_SPRITE_UNIT } from '../../systems/chara
 import { POSE } from '../../systems/paperDoll';
 import { FOOD } from '../../systems/food';
 import { ROPE_GIVE_MS } from '../MoveStage';
-import type { CombatUnit } from './types';
-import { APRON_DEPTH, BRAWL_ART } from './tuning';
-import { applyUnitFacing, restingSpot, setIdleExpression } from './posing';
-import { usesApron } from './boutRules';
+import { BRAWL_ART } from './tuning';
 import type { BoutRulesBout } from './boutRules';
 import type { PosingBout } from './posing';
+import { ARENA_RING_BOUNDS, OPAQUE_WRESTLER_PX, RINGSIDE_BOUNDS } from './ringGeometry';
+import { placeTeam, type Floor, type PlacementBout } from './placement';
 import type { BattleScene } from '../BattleScene';
 
 /** Where each ring's side ropes run, as fractions of the painting, left side. */
 const ROPE_RUN: Record<string, readonly [number, number]> = { arena_indie: [0, 0.152], arena_warehouse: [0.135, 0.245], arena_stadium: [0.12, 0.258] };
 const ROPE_SLATS = 48;
-// 'apron' is where partners wait on the left side, front man first. The manager stands at the near end.
-// 'man' is how tall a wrestler stands in each painting, so the top rope comes up to his chest
 /** How far down the screen the floor starts in a fight outside a ring. */
 const AREA_FLOOR_TOP = 0.62;
-const ARENA_RING_BOUNDS: Record<
-  string,
-  { matLeft: number; matRight: number; matTop: number; matBottom: number; topRopeY: number; postX: number; postTopY: number; man: number; apron: [number, number][]; manager: [number, number]; side: readonly [backX: number, backY: number, frontX: number, frontY: number] }
-> = {
-  arena_indie: { matLeft: 0.19, matRight: 0.81, matTop: 0.76, matBottom: 0.93, topRopeY: 0.478, postX: 0.145, postTopY: 0.45, man: 0.41, apron: [[0.055, 0.73], [0.112, 0.69]], manager: [0.05, 0.735], side: [0.15, 0.67, 0, 0.807] },
-  arena_warehouse: { matLeft: 0.19, matRight: 0.81, matTop: 0.75, matBottom: 0.85, topRopeY: 0.57, postX: 0.237, postTopY: 0.555, man: 0.36, apron: [[0.155, 0.765], [0.207, 0.722]], manager: [0.103, 0.812], side: [0.237, 0.716, 0.08, 0.86] },
-  arena_stadium: { matLeft: 0.19, matRight: 0.81, matTop: 0.73, matBottom: 0.86, topRopeY: 0.575, postX: 0.27, postTopY: 0.52, man: 0.35, apron: [[0.178, 0.745], [0.214, 0.718]], manager: [0.137, 0.785], side: [0.176, 0.69, 0.055, 0.88] },
-};
-// Layout works in the original 118px-tall wrestler; WRESTLER_SPRITE_UNIT converts to painted frames
-const OPAQUE_WRESTLER_PX = 118;
-/** On the ringside paintings: where the floor is, and where a man still in the ring stands behind the ropes. */
-const RINGSIDE_BOUNDS = { matLeft: 0.17, matRight: 0.83, matTop: 0.77, matBottom: 0.92, mat: 0.478 } as const;
 const PORTRAIT_RING_ZOOM = 1.45;
 // The painted rings start this far down their pictures; everything above is rafters and lights
 const RING_ART_TOP = 0.36;
@@ -59,7 +43,8 @@ export type ArenaBout = Pick<
     | 'watcher'
   >
   & BoutRulesBout
-  & PosingBout;
+  & PosingBout
+  & PlacementBout;
 
 /** Brawls are fought in front of the painting of the place, its floor where the mat would start. */
 export function layoutBrawlArt(bout: ArenaBout, w: number, visibleH: number): void {
@@ -87,10 +72,8 @@ export function addWatcher(bout: ArenaBout): void {
   bout.watcher = bout.add.sprite(0, 0, man.spriteKey, POSE.STAND).setOrigin(0.5, 1).setFlipX(true).setDepth(1);
 }
 
-export function layoutArena(bout: ArenaBout): void {
-  const w = bout.scale.width;
-  const h = bout.scale.height;
-
+/** How much of the screen the HTML panels leave for the ring, measured where they are mounted. */
+function measureHud(w: number, h: number): { isPortraitPhone: boolean; measuredBottomReserve: number; visibleH: number; topHudSafeY: number } {
   const isPortraitPhone = w <= 780 && h > w;
   const fallbackBottomReserve =
     h < 500
@@ -132,6 +115,48 @@ export function layoutArena(bout: ArenaBout): void {
     visibleH - 96,
     measuredTopHudBottom > 0 ? measuredTopHudBottom + 6 : fallbackTopHudSafeY
   );
+  return { isPortraitPhone, measuredBottomReserve, visibleH, topHudSafeY };
+}
+
+/** Steel Cage surround when in a Steel Cage stipulation match (from clamped values). */
+function drawCage(
+  bout: ArenaBout,
+  box: { w: number; visibleH: number; topHudSafeY: number; matLeftX: number; matRightX: number; matBottomY: number; topRopeScreenY: number; bgH: number }
+): void {
+  const { w, visibleH, topHudSafeY, matLeftX, matRightX, matBottomY, topRopeScreenY, bgH } = box;
+  if (bout.match.isSteelCage) {
+    if (!bout.cageGraphics) {
+      bout.cageGraphics = bout.add.graphics().setDepth(19);
+    }
+    const cg = bout.cageGraphics;
+    cg.clear();
+    const cageTop = Math.max(topHudSafeY, topRopeScreenY - bgH * 0.2);
+    const cageLeft = Math.max(4, matLeftX - 18);
+    const cageRight = Math.min(w - 4, matRightX + 18);
+    const cageBottom = Math.min(visibleH - 4, matBottomY + 6);
+    const cageW = Math.max(40, cageRight - cageLeft);
+    const cageH = Math.max(40, cageBottom - cageTop);
+
+    cg.fillStyle(0x1d2536, 0.22);
+    cg.fillRect(cageLeft, cageTop, cageW, cageH);
+    cg.lineStyle(1, 0x9fb0cc, 0.42);
+    const step = 18;
+    for (let x = cageLeft; x <= cageRight; x += step) cg.lineBetween(x, cageTop, x, cageBottom);
+    for (let y = cageTop; y <= cageBottom; y += step) cg.lineBetween(cageLeft, y, cageRight, y);
+    cg.lineStyle(5, 0xcbd5e8, 0.92);
+    cg.strokeRect(cageLeft, cageTop, cageW, cageH);
+    cg.lineStyle(4, 0x7c8ca8, 0.9);
+    cg.lineBetween(cageLeft + cageW * 0.5, cageTop, cageLeft + cageW * 0.5, cageBottom);
+  } else if (bout.cageGraphics) {
+    bout.cageGraphics.clear();
+  }
+}
+
+export function layoutArena(bout: ArenaBout): void {
+  const w = bout.scale.width;
+  const h = bout.scale.height;
+
+  const { isPortraitPhone, measuredBottomReserve, visibleH, topHudSafeY } = measureHud(w, h);
   bout.lastTopHudSafeY = topHudSafeY;
 
   layoutBrawlArt(bout, w, visibleH);
@@ -177,42 +202,13 @@ export function layoutArena(bout: ArenaBout): void {
   const rawMatRightX = bout.match.areaMatchType ? w * 0.86 : bgLeft + bgW * bounds.matRight;
   const matLeftX = Math.max(8, rawMatLeftX);
   const matRightX = Math.min(w - 8, rawMatRightX);
-  const matW = matRightX - matLeftX;
   const maxMatBottomY = visibleH - 10;
   const matBottomY = Math.min(maxMatBottomY, bout.match.areaMatchType ? visibleH * 0.9 : bgTop + bgH * bounds.matBottom);
   const rawMatTopY = bout.match.areaMatchType ? visibleH * AREA_FLOOR_TOP : bgTop + bgH * bounds.matTop;
   const matTopY = Math.min(matBottomY - 16, rawMatTopY);
   const topRopeScreenY = bout.match.areaMatchType ? visibleH * 0.42 : bgTop + bgH * bounds.topRopeY;
-  const matH = matBottomY - matTopY;
-  const matMidY = (matTopY + matBottomY) * 0.5;
 
-  // Steel Cage surround when in a Steel Cage stipulation match (from clamped values)
-  if (bout.match.isSteelCage) {
-    if (!bout.cageGraphics) {
-      bout.cageGraphics = bout.add.graphics().setDepth(19);
-    }
-    const cg = bout.cageGraphics;
-    cg.clear();
-    const cageTop = Math.max(topHudSafeY, topRopeScreenY - bgH * 0.2);
-    const cageLeft = Math.max(4, matLeftX - 18);
-    const cageRight = Math.min(w - 4, matRightX + 18);
-    const cageBottom = Math.min(visibleH - 4, matBottomY + 6);
-    const cageW = Math.max(40, cageRight - cageLeft);
-    const cageH = Math.max(40, cageBottom - cageTop);
-
-    cg.fillStyle(0x1d2536, 0.22);
-    cg.fillRect(cageLeft, cageTop, cageW, cageH);
-    cg.lineStyle(1, 0x9fb0cc, 0.42);
-    const step = 18;
-    for (let x = cageLeft; x <= cageRight; x += step) cg.lineBetween(x, cageTop, x, cageBottom);
-    for (let y = cageTop; y <= cageBottom; y += step) cg.lineBetween(cageLeft, y, cageRight, y);
-    cg.lineStyle(5, 0xcbd5e8, 0.92);
-    cg.strokeRect(cageLeft, cageTop, cageW, cageH);
-    cg.lineStyle(4, 0x7c8ca8, 0.9);
-    cg.lineBetween(cageLeft + cageW * 0.5, cageTop, cageLeft + cageW * 0.5, cageBottom);
-  } else if (bout.cageGraphics) {
-    bout.cageGraphics.clear();
-  }
+  drawCage(bout, { w, visibleH, topHudSafeY, matLeftX, matRightX, matBottomY, topRopeScreenY, bgH });
 
   bout.ringBox = { left: matLeftX, right: matRightX, top: matTopY, bottom: matBottomY };
   bout.stage.ring = {
@@ -232,114 +228,9 @@ export function layoutArena(bout: ArenaBout): void {
   bout.stage.view = { top: topHudSafeY, bottom: visibleH, width: w };
   bout.time.delayedCall(0, () => placeFloorProps(bout));
 
-  const placeTeam = (units: CombatUnit[], isPlayer: boolean) => {
-    // A man already on the mat keeps his spot, so nobody slides when his partner steps in
-    const activeUnits = units
-      .filter((u) => u.activeSlot >= 0 && !u.ko)
-      .sort((a, b) => Number(a.onApron) - Number(b.onApron) || (usesApron(bout) ? Number(a.stance === 'up') - Number(b.stance === 'up') : 0));
-    const benchUnits = units.filter((u) => u.activeSlot < 0 && !u.ko);
-    const inRing = activeUnits.filter((u) => !u.onApron).length;
-    const count = usesApron(bout) ? 1 : Math.max(1, activeUnits.length);
-
-    activeUnits.forEach((u, activeIdx) => {
-      const slot = activeIdx;
-      // Short landscape phones: stand wider apart so the turn banner fits between the heads
-      const inset = matW * (h < 500 ? 0.24 : 0.31);
-      let xPos = isPlayer ? matLeftX + inset : matRightX - inset;
-      let yPos = matMidY + matH * 0.14;
-
-      // On short landscape phones the front men stay clear of the message box in the middle
-      const short = h < 500;
-      if (count === 2) {
-        const across = short ? 0.08 + slot * 0.12 : 0.16 + slot * 0.16;
-        xPos = isPlayer
-          ? matLeftX + matW * across
-          : matRightX - matW * across;
-        yPos = matTopY + matH * (0.20 + slot * 0.68);
-      } else if (count >= 3) {
-        const across = short ? 0.04 + slot * 0.08 : 0.12 + slot * 0.12;
-        xPos = isPlayer
-          ? matLeftX + matW * across
-          : matRightX - matW * across;
-        yPos = matTopY + matH * (0.12 + slot * 0.40);
-      }
-
-      if (!u.onApron && usesApron(bout) && slot > 0) {
-        // In front of his fallen partner, or behind him when there is a third man
-        xPos += (isPlayer ? 1 : -1) * matW * (slot === 1 ? 0.05 : -0.1);
-        yPos = slot === 1 ? matBottomY : matTopY;
-      }
-
-      // Clamp vertical feet inside [matTopY, matBottomY]
-      yPos = Phaser.Math.Clamp(yPos, matTopY, matBottomY);
-      // seen from the floor, the man who stayed in the ring stands up on the mat behind
-      const upInTheRing = floorView && !bout.outside.has(u.uid);
-      if (upInTheRing) yPos = bgTop + bgH * RINGSIDE_BOUNDS.mat;
-      // In a battle royal nobody has a corner to go back to: he stays where the last exchange left him
-      if (bout.brawl && bout.totalTurns > 0 && u.sprite?.visible) {
-        xPos = Phaser.Math.Clamp(u.sprite.x, matLeftX, matRightX);
-        yPos = Phaser.Math.Clamp(u.sprite.y, matTopY, matBottomY);
-      }
-      if (u.onApron) {
-        const [ax, ay] = bounds.apron[Math.min(slot - inRing, bounds.apron.length - 1)] ?? bounds.apron[0];
-        xPos = bgLeft + bgW * (isPlayer ? ax : 1 - ax);
-        yPos = bgTop + bgH * ay;
-      }
-
-      const maxHeadroom = Math.max(60, yPos - topHudSafeY);
-      const widthBudget = (matW / (count >= 3 ? 380 : count === 2 ? 330 : 290)) * OPAQUE_WRESTLER_PX;
-      const paintedMan = bout.match.areaMatchType ? visibleH * 0.62 : bgH * bounds.man;
-      const desiredVisibleH = Math.min(maxHeadroom, Math.min(paintedMan, widthBudget) * (u.heightScale ?? 1.0));
-      const unitScale = Phaser.Math.Clamp(desiredVisibleH / OPAQUE_WRESTLER_PX, 0.4, 2.8);
-
-      // Keep full sprite width strictly on-screen (opaque torso/arms span ~72px * scale)
-      const halfSpriteW = Math.ceil(36 * unitScale) + 4;
-      xPos = Phaser.Math.Clamp(xPos, halfSpriteW, Math.max(halfSpriteW, w - halfSpriteW));
-
-      // Mid-move the ring may still be re-fitted (rotating the phone). Carry everyone along with it.
-      if (bout.phase === 'animating' && u.sprite && u.homeY > 0) {
-        u.sprite.x += xPos - u.homeX;
-        u.sprite.y += yPos - u.homeY;
-      }
-      u.homeX = xPos;
-      u.homeY = yPos;
-      u.unitScale = unitScale;
-      u.visibleHeight = unitScale * OPAQUE_WRESTLER_PX;
-
-      if (u.sprite && u.shadow) {
-        applyUnitFacing(u);
-        u.sprite.setVisible(true).setAlpha(1).setScale(unitScale * WRESTLER_SPRITE_UNIT);
-        // The painted apron spot is where a waiting man's soles go, not the empty foot of his picture
-        if (u.onApron) u.homeY = yPos + (yPos - solesY(u.sprite, yPos));
-        if (bout.phase !== 'animating') {
-          setIdleExpression(u);
-          const rest = restingSpot(bout, u);
-          u.sprite.setPosition(rest.x, rest.y).setAngle(0);
-          u.shadow.setPosition(u.homeX, solesY(u.sprite, u.homeY));
-        }
-        u.shadow.setVisible(!upInTheRing).setScale(unitScale * 0.55);
-        u.sprite.setDepth(u.onApron ? APRON_DEPTH + activeUnits.length - slot : 25 + Math.round(u.homeY));
-        u.shadow.setDepth(20 + Math.round(u.homeY));
-      }
-    });
-
-    // Gauntlet men wait backstage. In a battle royal they are all in here, fighting each other.
-    if (bout.brawl && !isPlayer) placeBrawlers(bout, benchUnits);
-    else benchUnits.forEach((u) => {
-      u.sprite?.setVisible(false);
-      u.shadow?.setVisible(false);
-    });
-
-    units
-      .filter((u) => u.ko)
-      .forEach((u) => {
-        u.sprite?.setVisible(false);
-        u.shadow?.setVisible(false);
-      });
-  };
-
-  placeTeam(bout.players, true);
-  placeTeam(bout.rivals, false);
+  const floor: Floor = { w, h, visibleH, topHudSafeY, matLeftX, matRightX, matTopY, matBottomY, floorView, bounds, bgLeft, bgTop, bgW, bgH };
+  placeTeam(bout, floor, bout.players, true);
+  placeTeam(bout, floor, bout.rivals, false);
   const sizes = [...bout.players, ...bout.rivals].filter((u) => u.activeSlot >= 0 && !u.ko).map((u) => u.visibleHeight);
   if (sizes.length > 0) {
     const typical = sizes.reduce((a, b) => a + b, 0) / sizes.length;
@@ -358,17 +249,6 @@ export function layoutArena(bout: ArenaBout): void {
     bout.ringside.place('player', Math.max(edge, floorView ? matLeftX - edge : bgLeft + bgW * mx), managerY, typical);
     bout.ringside.place('rival', Math.min(w - edge, floorView ? matRightX + edge : bgLeft + bgW * (1 - mx)), managerY, typical);
   }
-}
-
-export function placeBrawlers(bout: ArenaBout, men: CombatUnit[]): void {
-  const typical = bout.players[0]?.unitScale ?? 1;
-  for (const m of men) {
-    m.unitScale = typical * (m.heightScale / (bout.players[0]?.heightScale || 1));
-    m.visibleHeight = m.unitScale * OPAQUE_WRESTLER_PX;
-    m.sprite?.setScale(m.unitScale * WRESTLER_SPRITE_UNIT);
-    m.shadow?.setScale(m.unitScale * 0.55);
-  }
-  bout.brawl?.arrange(men, bout.ringBox);
 }
 
 export function layFloorProps(bout: ArenaBout): void {
