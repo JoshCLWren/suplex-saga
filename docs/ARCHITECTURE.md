@@ -49,12 +49,13 @@ locked, is decided in `scenes/battle/menu.ts`.
 ## State and saves
 
 `gameState` (`systems/gameState.ts`) is the one holder of the save (`gameState.data`, a `SaveData`). What it
-does is split by domain in `systems/state/`; each file there names the parts of `gameState` it may touch.
+does is split by domain in `systems/state/`; each file there names the parts of `gameState` it may touch. The
+methods you call on `gameState` are listed by the same domains in `systems/state/api/`.
 `systems/worldSimulation.ts` (the work is in `systems/world/`) runs the wrestlers and stables the player does not
 control.
 
-A new `SaveData` field gets a default in `createDefaultSave` (`systems/state/defaults.ts`) and in `hydrate`
-(`systems/state/saves.ts`), so old saves still load.
+A new `SaveData` field gets a default for a new game in `createDefaultSave` (`systems/state/defaults.ts`). Never
+write code to repair, migrate or keep old saves working.
 
 ## Moves
 
@@ -70,7 +71,7 @@ on an older big file that grows (`scripts/file-size-baseline.json`).
 | You are adding                                    | Put it in                                                                           |
 | ------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | A rule with no drawing in it                      | `systems/`, with a test in `tests/`                                                 |
-| Something that reads or changes the save          | `systems/state/`, a function given the state it needs (`gameState.ts` may not grow) |
+| Something that reads or changes the save          | `systems/state/`, a function given the state it needs, and a method in `state/api/` |
 | Something a wrestler can do in a match            | a module in `scenes/battle/`, an entry in `menu.ts` and one in `actions.ts`         |
 | A match figure: a price, damage, chance or timing | `scenes/battle/tuning.ts`                                                           |
 | Something on the map                              | a module in `scenes/dojo/`                                                          |

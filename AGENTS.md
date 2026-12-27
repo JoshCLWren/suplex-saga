@@ -40,7 +40,7 @@ How the parts fit together and where new behaviour goes: `docs/ARCHITECTURE.md`.
 | `src/types.ts` | Shared types, including `SaveData` |
 | `src/data/` | Roster, match builders, items, managers, style chart |
 | `src/systems/gameState.ts` | `gameState` singleton: save data, booking, rewards, jail, promises |
-| `src/systems/state/` | What `gameState` does, by domain (saves, roster, booking, jail, results and so on). `gameState.ts` keeps the data and delegates |
+| `src/systems/state/` | What `gameState` does, by domain (saves, roster, booking, jail, results and so on). `gameState.ts` keeps the data; `state/api/` holds the methods, which delegate |
 | `src/systems/worldSimulation.ts` | NPCs, rival stables, betrayals, promise evaluation |
 | `src/systems/matchRules.ts` | How matches are won: falls, tap-outs, throw-outs, escapes, rope breaks, disqualification, difficulty |
 | `src/systems/moveRules.ts` | What a move costs, when it is allowed, how likely it is to land |
