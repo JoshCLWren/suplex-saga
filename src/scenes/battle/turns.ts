@@ -21,6 +21,7 @@ import { conditionOf, foesOf } from './unitRules';
 import { countThemOut } from './ringside';
 import { executeRivalTurn } from './rivalAI';
 import { managerTurn } from './corner';
+import { mopUp } from './clerk';
 import { othersFight } from './overTheTop';
 import { say, showFloatingText, spawnImpactBurst } from './effects';
 import { runInNow } from './runInRoll';
@@ -100,6 +101,7 @@ export function everyoneHasGone(bout: TurnsBout): void {
 
   bout.exchange += 1;
   bout.turnsThisExchange = 0;
+  void mopUp(bout);
 
   // A spent man gets a second wind once everybody has had a go
   const secondWind: string[] = [];

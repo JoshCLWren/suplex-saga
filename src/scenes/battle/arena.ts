@@ -9,6 +9,7 @@ import { POSE } from '../../systems/paperDoll';
 import { FOOD } from '../../systems/food';
 import { ROPE_GIVE_MS } from '../MoveStage';
 import { BRAWL_ART } from './tuning';
+import { openAisle, placeClerk, type ClerkBout } from './clerk';
 import type { BoutRulesBout } from './boutRules';
 import type { PosingBout } from './posing';
 import { makePropsTappable, type PropTapBout } from './propTap';
@@ -50,7 +51,8 @@ export type ArenaBout = PropTapBout &
   > &
   BoutRulesBout &
   PosingBout &
-  PlacementBout;
+  PlacementBout &
+  ClerkBout;
 
 /** Brawls are fought in front of the painting of the place, its floor where the mat would start. */
 export function layoutBrawlArt(bout: ArenaBout, w: number, visibleH: number): void {
@@ -322,17 +324,7 @@ export function layFloorProps(bout: ArenaBout): void {
     ry: spots[i][1],
     sprite: bout.add.sprite(0, 0, 'weapons', weaponLook(name).cell).setDepth(6),
   }));
-  if (area === 'supermarket_brawl') {
-    // spilled off the shelves before anybody has thrown a thing
-    for (const [cell, rx, ry] of [
-      [0, 0.1, 0.16],
-      [3, 0.66, 0.06],
-      [7, 0.93, 0.3],
-      [5, 0.4, 0.12],
-    ]) {
-      bout.floorProps.push({ name: `food_${cell}`, rx, ry, sprite: bout.add.sprite(0, 0, 'food', cell).setDepth(6) });
-    }
-  }
+  if (area === 'supermarket_brawl') openAisle(bout);
   placeFloorProps(bout);
   makePropsTappable(bout);
 }
@@ -340,6 +332,7 @@ export function layFloorProps(bout: ArenaBout): void {
 export function placeFloorProps(bout: ArenaBout): void {
   const unit = (bout.players[0] ?? bout.rivals[0])?.visibleHeight;
   if (!unit) return;
+  placeClerk(bout, unit);
   const box = bout.ringBox;
   for (const p of bout.floorProps) {
     p.sprite

@@ -1,6 +1,6 @@
 // The map button that drinks a shake or sniffs the salts when the captain is hurt.
 import { ITEMS } from '../../data/roster';
-import { showOverworldFloat } from '../../scenes/dojo/mapFight';
+import { showOverworldFloat } from '../../scenes/dojo/floatText';
 import { sound } from '../../systems/audio';
 import { nextCityItem, useCityItem } from '../../systems/cityItems';
 import { gameState } from '../../systems/gameState';
