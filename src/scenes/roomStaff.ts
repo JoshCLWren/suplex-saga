@@ -4,6 +4,9 @@ import type { OverworldRoomId, WrestlerTemplate } from '../types';
 import { ensureWrestlerTexture, ROOM_PEOPLE, ROOM_SPRITE_UNIT } from '../systems/characterRenderer';
 import { addShadow, solesY } from './shadow';
 import { POSE } from '../systems/paperDoll';
+import { gameState } from '../systems/gameState';
+import { staffLine } from '../systems/townTalk';
+import { tapToTalk } from './dojo/tapToTalk';
 
 /** Who is on duty where, in map units, and which part of the painting stands in front of him. */
 interface Post {
@@ -128,6 +131,7 @@ export function addRoomStaff(
       .setScale(scale)
       .setFlipX(Boolean(post.faceLeft))
       .setDepth(post.y);
+    tapToTalk(scene, sprite, () => staffLine(gameState.data, man.id));
     const name = scene.add
       .text(post.x + (post.faceLeft ? 0 : 30), post.y - 138 * ROOM_PEOPLE, man.name.toUpperCase(), {
         fontFamily: 'ChakraPetch, sans-serif',

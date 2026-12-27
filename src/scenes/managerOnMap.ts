@@ -1,5 +1,8 @@
 import Phaser from 'phaser';
 import { FEET_Y, managerFrame, ACT, HEIGHT_AGAINST_WRESTLER, MANAGER_CELL, PAINTED_HEIGHT } from './Ringside';
+import { gameState } from '../systems/gameState';
+import { managerLine } from '../systems/townTalk';
+import { tapToTalk } from './dojo/tapToTalk';
 
 /** In a map sprite's cell: where his soles are, and how much of its height a standing man fills. */
 const SOLES = 720 / 768;
@@ -14,6 +17,7 @@ export class MapManager {
   private sprite: Phaser.GameObjects.Sprite | null = null;
   private walked = 0;
   private side = -1;
+  private id = '';
   private lastX = 0;
 
   constructor(private scene: Phaser.Scene) {}
@@ -24,6 +28,7 @@ export class MapManager {
       this.sprite = null;
       return;
     }
+    this.id = managerId;
     const tall = man.displayHeight * MAN_IN_CELL;
     const feet = man.y + (SOLES - man.originY) * man.displayHeight;
     // behind him is the side he is walking away from
@@ -33,6 +38,7 @@ export class MapManager {
     const wantY = feet - tall * 0.04;
     if (!this.sprite?.active) {
       this.sprite = this.scene.add.sprite(wantX, wantY, 'manager_moves').setOrigin(0.5, FEET_Y / MANAGER_CELL);
+      tapToTalk(this.scene, this.sprite, () => managerLine(gameState.data, this.id));
     }
     const s = this.sprite;
     s.setScale((tall * HEIGHT_AGAINST_WRESTLER) / PAINTED_HEIGHT);
