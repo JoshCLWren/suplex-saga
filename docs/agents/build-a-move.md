@@ -15,7 +15,7 @@ For Codex, Claude or any other agent picking up a `blender-move` issue. Read `AG
 | Look                                      | owner       | GIF in the pull request; the owner judges by eye                                       |
 
 A move in an existing family is implementer work. A move that needs something its family builder cannot do (a new
-step type, a new validator rule, a prop, a new family) is `needs-claude`: stop, comment on the issue what is
+step type, a new validator rule, a prop, a new family) is `lane:shared`: stop, comment on the issue what is
 missing, and take another issue.
 
 ## Steps
@@ -46,8 +46,8 @@ tools/blender/check_move.sh <move> v1
 - Never loosen a rule to make a move pass. Grapple overlaps are capped only with `cap_overlaps.py` inside a
   `lockup` window, after the GIF looks right (#246).
 - Never change another move's spec, sheet, rules or baseline. If `equivalence.sh` fails for a move you did not
-  touch, you changed shared code: undo it or make it a `needs-claude` issue.
-- Shared code (`posing.py`, `movespec.py`, `rules.py`, `proxies.py`, `families/common.py`) is `needs-claude`.
+  touch, you changed shared code: undo it or make it a `lane:shared` issue.
+- Shared code (`posing.py`, `movespec.py`, `rules.py`, `proxies.py`, `families/common.py`) is `lane:shared` (Dot, with Astra 6.3 for hard 3D).
 - Commit the sheet, sheet.json, rules, spec, baseline, Astra's review and the GIF and frame sheet from the gate.
 - Release per `.claude/skills/ship-release/SKILL.md`: patch version bump, PR with `Refs #<issue>`, merge with
   `--match-head-commit`, tag.
