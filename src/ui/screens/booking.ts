@@ -4,6 +4,7 @@ import { titleShotLines } from '../../systems/titleShot';
 import { gameState, TITLE_BRIBE_COST } from '../../systems/gameState';
 import type { MatchDef, MatchFormat, TitleTier } from '../../types';
 import type { UIManager } from '../UIManager';
+import { shortBy } from './shortBy';
 
 const FIGHT_SIZES = [
   { format: '1v1', size: 1, label: '1 v 1', short: '1v1', sub: 'Singles' },
@@ -62,7 +63,7 @@ export function bookingHtml(ui: BookingUI): string {
               ? `<button class="btn-retro gold" data-title-match="${tier}" ${enoughParty && defendersReady ? '' : 'disabled'}>${!defendersReady ? 'NO ELIGIBLE CHALLENGERS' : 'DEFEND BELT'}</button>`
               : shot
                 ? `<button class="btn-retro primary" data-title-match="${tier}" ${enoughParty && defendersReady ? '' : 'disabled'}>${!enoughParty ? `NEED ${minParty} WRESTLERS` : !defendersReady ? `DEFENDERS JAILED (${eligibleDefenders}/${minParty})` : 'FIGHT FOR TITLE!'}</button>`
-                : `<button class="btn-retro" data-bribe-tier="${tier}" ${canBribe ? '' : 'disabled'}>${canBribe ? `BRIBE PROMOTER ($${bribeCost})` : `NOT ENOUGH CASH ($${bribeCost})`}</button>`
+                : `<button class="btn-retro" data-bribe-tier="${tier}" ${canBribe ? '' : 'disabled'}>${canBribe ? `BRIBE PROMOTER ($${bribeCost})` : `BRIBE IS ${shortBy(bribeCost, d.cash)}`}</button>`
           }
         </div>
       `;
@@ -123,7 +124,7 @@ export function bookingHtml(ui: BookingUI): string {
   ];
   const special = specials.map((m) => {
     const fee = SPECIAL_FEES[m.id];
-    return { ...m, fee, locked: m.locked || (d.cash < fee ? `Costs $${fee}` : '') };
+    return { ...m, fee, locked: m.locked || (d.cash < fee ? `Costs ${shortBy(fee, d.cash)}` : '') };
   });
   const specialRow = (m: (typeof special)[number]) => `
     <button class="fight-row" data-special="${m.id}" ${m.locked ? 'disabled' : ''}>
