@@ -26,7 +26,7 @@ type SpecialMatch = keyof typeof SPECIAL_FEES;
 /** All this screen may touch of the UI manager. */
 export type BookingUI = Pick<UIManager, 'openModal' | 'renderOverworldHUD' | 'startCustomMatch'>;
 
-export function bookingHtml(ui: BookingUI): string {
+export function bookingHtml(_ui: BookingUI): string {
   const d = gameState.data;
   const tiers: Array<{ tier: TitleTier; label: string; minParty: number }> = [
     { tier: 'singles', label: 'SINGLES BELT (1v1)', minParty: 1 },

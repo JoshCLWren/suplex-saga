@@ -8,7 +8,6 @@ import { sound } from '../systems/audio';
 import { ensureWrestlerTexture, ROOM_PEOPLE, roomPeople, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
 import { MapWeapon } from './heldOnMap';
 import { gameState } from '../systems/gameState';
-import { POSE } from '../systems/paperDoll';
 import type { InfightingEvent, OverworldRoomId } from '../types';
 import {
   type DojoInteractable,

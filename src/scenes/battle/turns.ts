@@ -15,7 +15,7 @@ import { sound } from '../../systems/audio';
 import { POSE } from '../../systems/paperDoll';
 import { gameState } from '../../systems/gameState';
 import type { CombatUnit } from './types';
-import { addCrowdHype, getBackUp, recordFall } from './falls';
+import { getBackUp, recordFall } from './falls';
 import { applyUnitFacing, goHome, restingSpot, setIdleExpression, standUp } from './posing';
 import { conditionOf, foesOf } from './unitRules';
 import { countThemOut } from './ringside';

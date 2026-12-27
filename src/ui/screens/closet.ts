@@ -8,7 +8,7 @@ import type { UIManager } from '../UIManager';
 /** All this screen may touch of the UI manager. */
 export type ClosetUI = Pick<UIManager, 'getDojoScene' | 'renderOverworldHUD'>;
 
-export function closetHtml(ui: ClosetUI): string {
+export function closetHtml(_ui: ClosetUI): string {
   const d = gameState.data;
   const colorCards = TEAM_COLOR_SCHEMES.map((c) => {
     const owned = d.unlockedColors.includes(c.id);
