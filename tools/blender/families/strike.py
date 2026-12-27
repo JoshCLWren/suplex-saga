@@ -19,6 +19,7 @@ Optional channels (a sheet without them builds exactly as before):
   leg limits the heel: the build prints `HEEL SHORT` when it cannot reach (drop the pelvis).
 - `pole fwd`, `pole up`, `pole near`: the elbow pole per row (hand path), replacing the sheet's fixed `elbow_pole`.
 - `B chest` (deg, + turns B's chest away from the camera, towards his right): turns before the head, which follows it.
+- `B chin hand` (0..1): B's camera-side palm comes up to cup his own chin (a blend from where his arm hangs).
 - `hand_shape: elbow`: the striking surface is the point of the elbow (an elbow smash).
 """
 
@@ -50,7 +51,8 @@ STRIKE = SHEET.get('strike_arm', LEAD['A'])
 PATH = 'hand fwd' in COLS
 FEET = 'A lead foot fwd' in COLS  # A's feet and pelvis placed from the sheet: he can walk
 SHAPE = SHEET.get('hand_shape', 'fist')
-B_HANDS = SHEET.get('b_hands', 'guard')  # guard: fists at the chest; low: open hands at the lower chest
+B_HANDS = SHEET.get('b_hands', 'guard')  # guard: fists at the chest; low: open hands at the lower chest; tight: fists
+# against his own upper chest, for blows thrown from close range
 B_FLING = [tuple(r) for r in SHEET.get('b_fling', [[0, 0], [1, 0]])]  # 0..1 by sheet frame: B's arms flung open
 B_REAR_AIR = SHEET.get('b_rear_air')  # sheet frames when B's rear foot is off the mat
 SPLIT = SHEET.get('stance_split_cm', 45) / 100
@@ -145,7 +147,7 @@ def step_foot(ob, side, fwd_cm, up_cm, heel_cm=0.0, heel_out=0.0):
         outward = 1 if (LANE[side] - LANE[other(side)]) > 0 else -1  # +y or -y: away from the other foot
         out = math.radians(heel_out) * -outward * (1 if posing.axis(ob, 'fwd').x > 0 else -1)
         rel = (ankle - ball)
-        rel = Quaternion(posing.axis(ob, 'left'), -pitch) @ rel  # the heel comes up, the ankle with it
+        rel = Quaternion(posing.axis(ob, 'left'), pitch) @ rel  # the heel comes up, the ankle with it
         rel = Quaternion(Vector((0, 0, 1)), out) @ rel
         ankle = ball + rel
         knee = Quaternion(Vector((0, 0, 1)), out) @ fwd
@@ -246,12 +248,25 @@ def pose_B(f, row, bx):
                 left=-(0.15 + 0.8 * fling) * inward(side))
             aim(B, 'lowerarm_' + side, fwd=0.7 - 0.4 * fling, up=0.05 + 0.3 * fling,
                 left=(0.4 - 0.9 * fling) * inward(side))
+    elif B_HANDS == 'tight':  # fists against his own upper chest (close range), flung open by the blow
+        fling = common.lerp_table(B_FLING, f)[0]
+        for side in ('l', 'r'):
+            aim(B, 'upperarm_' + side, fwd=0.02 - 0.2 * fling, up=-1.0 + 0.5 * fling,
+                left=-(0.12 + 0.8 * fling) * inward(side))
+            aim(B, 'lowerarm_' + side, fwd=0.3 + 0.2 * fling, up=0.95 - 0.8 * fling,
+                left=(0.4 - 0.9 * fling) * inward(side))
     else:  # hands at upper-chest height, lagging as he recoils
         for side in ('l', 'r'):
             aim(B, 'upperarm_' + side, fwd=0.12, up=-0.95, left=-0.2 * inward(side))
             aim(B, 'lowerarm_' + side, fwd=0.45, up=0.75 - 0.03 * max(0.0, -torso), left=0.45 * inward(side))
     fist(B, 'l', 0.6)
     fist(B, 'r', 0.6)
+    if r.get('B chin hand', 0) > 0:  # his camera-side (left) palm comes up to cup his own chin
+        side = 'l'
+        here = bone_world(B, 'hand_' + side)
+        cup = chin(B) - posing.axis(B, 'fwd') * 0.03 - Vector((0, 0, 0.06))
+        reach(B, side, here.lerp(cup, min(1.0, r['B chin hand'])),
+              (posing.axis(B, 'left') * 0.6 - posing.axis(B, 'up')).normalized())
     airborne_rear = B_REAR_AIR is not None and B_REAR_AIR[0] <= f <= B_REAR_AIR[1]
     plant(B, ('ball_' + lead,) if airborne_rear else ('ball_l', 'ball_r'))
     rest_on_mat(B, 'Body_B', only_if_below=True)
