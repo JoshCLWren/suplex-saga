@@ -55,6 +55,7 @@ jobs:
         run: |
           echo "== acts desk rest"; GPU= N=4 node tools/playtest/acts.mjs desk singles rest || echo "exit $?"
           echo "== bout fast port"; node tools/playtest/bout.mjs fast port singles,trios,singles || echo "exit $?"
+          echo "== royal port"; node tools/playtest/royal.mjs port royal 3 || echo "exit $?"
 
       - if: always()
         uses: actions/upload-artifact@v6
