@@ -1,7 +1,7 @@
 # AGENTS.md
 
-Suplex Saga is a 16-bit pro-wrestling JRPG: TypeScript, Phaser 4, and an HTML overlay UI. It is
-designed in Pillowfort, where Gemini writes the code, and imported here.
+Suplex Saga is a 16-bit pro-wrestling JRPG: TypeScript, Phaser 4, and an HTML overlay UI. Claude Code writes the
+code here. Pillowfort (Gemini) only paints the art (owner, December 26).
 
 **Start with `HANDOFF.md`:** what is in progress, what is unproven, and what comes next. Update it before you stop.
 
@@ -10,7 +10,8 @@ Skills in `.claude/skills/`: `order-art` (Gemini paints it), `watch-the-game` (s
 
 `game-design.md` is the source of truth for intended behavior. Read the relevant section before
 changing gameplay. It separates explicit rulings from proposals and open questions. Do not settle
-an open question silently; ask.
+an open question silently; ask. When a ruling changes, rewrite the text it replaces; never append a
+new section that contradicts an old one.
 
 ## Commands
 
@@ -68,8 +69,8 @@ The page loads Phaser from a CDN, so running the game needs a network connection
 - `dist/bundle.js` is committed because `index.html` loads it. Never edit it by hand. When `src/`
   changes, run `pnpm build` and commit the result with the source.
 - `vendor/web-kit/` is not on npm. It was recovered from the bundle's source map. Do not edit it:
-  Pillowfort builds with its own copy, so changes here would not reach the published game.
-- Keep imports as `phaser` and `@pillowfort/web-kit/*`. Pillowfort needs those exact names.
+  keep it as Pillowfort shipped it.
+- Keep imports as `phaser` and `@pillowfort/web-kit/*`; the build resolves those names.
 - The `phaser` version in `package.json` must match the CDN version in `index.html`.
 - Saves live under `suplex_saga_save_v2`. When `SaveData` changes, default the new field in
   `gameState.hydrate()` so old saves still load.
@@ -89,7 +90,7 @@ The page loads Phaser from a CDN, so running the game needs a network connection
   player would notice, patch for fixes and upkeep.
 - Every ask and loose end gets its own issue before you stop, not only chat or `HANDOFF.md`. Search first; #8 is the index.
 - The code uses semicolons, single quotes and 2-space indents. Do not reformat files you are not
-  otherwise changing; it buries the real diff in the next Pillowfort import.
+  otherwise changing; it buries the real diff.
 
 ## Verifying changes
 
@@ -101,9 +102,3 @@ passing tests say nothing about whether a match looks right.
   on-screen and that every modal has a working exit.
 - From the console, `window.game.startMatch('steel_cage')`, `window.game.goToRoom('jail')` and
   `window.game.state` skip the walking. See `src/main.ts` for the other options.
-
-## Pillowfort imports
-
-Each version arrives on its own branch and PR. An export can overwrite fixes made here, so diff it
-against `main` before merging and look for reverted work. Treat Gemini's completion messages as
-claims: check each one in the code or the running game.
