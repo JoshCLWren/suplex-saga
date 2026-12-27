@@ -1,0 +1,20 @@
+{
+  "move": "corner_fixture",
+  "rules": "tests/corner.rules.json",
+  "actions": { "A": "CornerFixtureA", "B": "CornerFixtureB" },
+  "setup": { "stance": { "A": 0, "B": 3 }, "ring": "corner" },
+  "keys": [
+    {
+      "sheet": 1,
+      "frame": 1,
+      "A": [["place", 0, 1.35, 0], ["relax_arms"]],
+      "B": [["place", 3, 0, 0], ["relax_arms"]]
+    },
+    {
+      "sheet": 2,
+      "frame": 2,
+      "A": [["place", 0, 1.35, 0], ["relax_arms"]],
+      "B": [["place", 3, 0, 0], ["relax_arms"]]
+    }
+  ]
+}
