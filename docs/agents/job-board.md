@@ -27,7 +27,7 @@ An agent takes only issues with its lane label, oldest first, and never one mark
 | `lane:match-craft` | ringside, throw-outs, weapons, rivals using the ropes       | `src/scenes/battle/`, `MoveStage.ts`, `matchRules.ts` | rule tests + pictures                                                                   |
 | `lane:city`        | the map, shops, jail, bank, hospital                        | `src/scenes/dojo/`, `src/ui/screens/`                 | pictures at 390x844 and 844x390                                                         |
 | `lane:blender`     | one Blender move per issue                                  | `tools/blender/moves/`, `docs/moves/`                 | `tools/blender/check_move.sh <move> vN` prints `GATE PASS` ([runbook](build-a-move.md)) |
-| `astra`            | move sheets and reviews                                     | `docs/moves/`                                         | Dot (Astra 6.2), asked in its Firefox tab                                               |
+| `astra`            | move sheets and reviews                                     | `docs/moves/`                                         | Dot (Astra 6.2) in its tab; `tools/agents/astra.sh` for very hard 3D problems            |
 | `needs-claude`     | shared Blender code, new move families, paint-over pipeline | anything                                              | Claude (Opus) only                                                                      |
 
 ## Rules for every agent

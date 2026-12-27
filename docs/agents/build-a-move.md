@@ -20,8 +20,9 @@ missing, and take another issue.
 
 ## Steps
 
-Astra is Dot (owner, Dec 27): sheets and reviews go to Dot in its Firefox tab (`~/.local/bin/ff-tab ^Dot`), with
-the frame sheet pushed so Dot can open it. `tools/agents/astra.sh` (Codex CLI) only when Dot is down; its quota runs out.
+Astra runs in Dot (owner, Dec 27): routine sheets and reviews go to Dot in its Firefox tab (`~/.local/bin/ff-tab ^Dot`),
+with the frame sheet pushed so Dot can open it. `tools/agents/astra.sh` (Codex CLI, gpt-6.3-astra, low effort) is for
+very hard 3D problems only.
 
 ```sh
 # 1. Sheet (skip if docs/moves/<move>.md exists)
