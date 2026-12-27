@@ -17,16 +17,16 @@ the only merger**: batch ready PRs on a `release/` branch, `pnpm check` + build 
    `BROKEN`. Review checklist it enforces: tests for rule changes; no dist or version; files under 400 lines; no code
    that repairs or migrates old saves; tests must not depend on the random new game.
 2. Re-create the hourly backstop cron (release anything ready the watcher missed; relaunch it if dead).
-3. **Game page**: slug `4e84d488-1d1b-445f-9c16-43d39164eae4`, live version `1798394597-9594` (0.87.0). After each
+3. **Game page**: slug `4e84d488-1d1b-445f-9c16-43d39164eae4`, at 0.88.0 (read its live version with `get_artifact`). After each
    release: `sed '/^\/\/# sourceMappingURL=/d' dist/bundle.js > dist/page-bundle.js`, `publish_files` it as
    `dist/bundle.js` (the path must be inside the repo), label = version, then delete the temp file.
 
-## State at handoff (v0.87.0)
+## State at handoff (v0.88.0)
 
 - Today: 0.72.24 to 0.87.0, about 45 PRs from Dot and duet. Decisions are in `docs/decisions.md`.
 - Waiting on Opus (needs-claude): strike-family gaps #267, #268, #269 and the body slam #285 (bodies pass 24 to 31 cm
   into each other; the family can't express it). Dot has #277, #279, #280 (new move families) and #271 follow-ups.
-- Open PRs: #354 ringside chair (changes requested: clean rivals must never take a chair).
+- Open PRs: none ready at handoff.
 - Owner rules added today: never write code to fix or migrate old saves; the CI format check (#351) is approved.
 - Paint-over (#273): the snap suplex painted from 3D is approved for the game; `tools/blender/keyposes.py` renders the
   key poses for the painter. Integration not started.
