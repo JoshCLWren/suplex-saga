@@ -117,7 +117,7 @@ export function buildRivalUnits(scene: Phaser.Scene, match: MatchDef): CombatUni
       climbing: false,
       neckInjury: false,
       loyalty: 100,
-      injury: null,
+      injury: boutInjury(gameState.data.wrestlers[r.id]?.injuries ?? []),
       activeSlot: idx < rivalMaxSlots ? idx : -1,
       turnsIn: 0,
       onApron: apron && idx > 0,
