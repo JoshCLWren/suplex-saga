@@ -314,7 +314,7 @@ export function buildJailRoom(dojo: RoomsDojo): void {
 }
 
 export function buildBankRoom(dojo: RoomsDojo): void {
-  addStationLabel(dojo, 480, 40, 'METRO BANK VAULT (VAULT HEIST BRAWL)', '#ffd447');
+  addStationLabel(dojo, 480, 40, 'METRO BANK VAULT', '#ffd447');
   addStationLabel(dojo, 480, WORLD_H - 27, '▼ EXIT TO STREETS ▼', '#38d9ff');
   dojo.interactables = [
     ...bankCounters(dojo, addStationLabel),
@@ -322,7 +322,7 @@ export function buildBankRoom(dojo: RoomsDojo): void {
       id: 'bank_vault',
       kind: 'bank_vault',
       label: 'METRO BANK VAULT',
-      sublabel: 'Trigger a high-stakes Vault Heist Brawl ($260+ Cash!)',
+      sublabel: 'Plan the job with your stable ($260+ Cash!)',
       x: 480,
       y: 265,
       radius: 85,

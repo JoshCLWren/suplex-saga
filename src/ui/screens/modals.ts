@@ -14,6 +14,7 @@ import { encounterHtml, bindEncounter, type EncounterUI } from './encounter';
 import { doubleCrossHtml, bindDoubleCross, type DoubleCrossUI } from './doubleCross';
 import { savingsHtml, bindSavings, type SavingsUI } from './savings';
 import { loanSharkHtml, bindLoanShark, type LoanSharkUI } from './loanShark';
+import { heistHtml, bindHeist, type HeistUI } from './heist';
 
 /** What the open screens need between them: the sum of what each one declares, and nothing more. */
 export type ModalsUI = ChromeUI &
@@ -29,7 +30,8 @@ export type ModalsUI = ChromeUI &
   EncounterUI &
   DoubleCrossUI &
   SavingsUI &
-  LoanSharkUI;
+  LoanSharkUI &
+  HeistUI;
 
 /** One entry per modal: a new screen is a new file and a line here. */
 const SCREENS: Partial<Record<ModalsUI['activeModal'], (ui: ModalsUI) => string>> = {
@@ -52,6 +54,7 @@ const SCREENS: Partial<Record<ModalsUI['activeModal'], (ui: ModalsUI) => string>
   double_cross: doubleCrossHtml,
   teller: savingsHtml,
   loan_shark: loanSharkHtml,
+  bank_vault: heistHtml,
 };
 
 /** The HTML for whichever modal is open; nothing when none is. */
@@ -74,4 +77,5 @@ export function bindModalEvents(ui: ModalsUI): void {
   bindDoubleCross(ui);
   bindSavings(ui);
   bindLoanShark(ui);
+  bindHeist(ui);
 }

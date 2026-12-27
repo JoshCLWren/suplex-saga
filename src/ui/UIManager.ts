@@ -52,6 +52,7 @@ export class UIManager {
     | 'jail_desk'
     | 'teller'
     | 'loan_shark'
+    | 'bank_vault'
     | 'guard_talk'
     | 'encounter'
     | 'infighting'
@@ -136,8 +137,7 @@ export class UIManager {
       } else if (item.kind === 'teller' || item.kind === 'loan_shark') {
         this.openModal(item.kind);
       } else if (item.kind === 'bank_vault') {
-        const opp = ALL_WRESTLER_LIST[24]?.id ?? 'w_25';
-        this.startCustomMatch(gameState.createAreaMatch('vault_heist', opp));
+        this.openModal('bank_vault');
       } else if (item.kind === 'grocery_checkout') {
         this.openModal('roster');
       }
@@ -336,6 +336,7 @@ export class UIManager {
       | 'jail_desk'
       | 'teller'
       | 'loan_shark'
+      | 'bank_vault'
       | 'guard_talk'
       | 'encounter'
       | 'infighting'
