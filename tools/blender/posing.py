@@ -131,6 +131,15 @@ def place(ob, x, z=0.0, flip=0.0):
 
 
 @recorded
+def turn(ob, deg):
+    """Turn the man on the spot about the vertical, `deg` degrees towards his left (negative: towards his right).
+
+    A faces +X, so -90 turns him to face the camera."""
+    ob.rotation_quaternion = Quaternion((0, 0, 1), math.radians(deg)) @ ob.rotation_quaternion
+    bpy.context.view_layer.update()
+
+
+@recorded
 def move_bone_to(ob, bone, target):
     """Move the whole man, keeping his pose, so `bone`'s head sits on world point `target`."""
     here = bone_world(ob, bone)

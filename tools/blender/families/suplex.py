@@ -17,8 +17,11 @@ import sys
 import bpy
 from mathutils import Vector
 
-HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FAMILIES = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(FAMILIES)
 sys.path.insert(0, HERE)
+sys.path.insert(0, FAMILIES)
+import common  # noqa: E402
 import posing  # noqa: E402
 from posing import (aim, axis, bend, bone_world, clear_constraints, grip_point, key, new_action, place,  # noqa: E402
                     place_by_bone, plant, relax_arms, reset, rest_on_mat, surface_target, wrestler)  # noqa: F401
@@ -56,22 +59,11 @@ REACT = [IMPACT + d for d in (-2, -1, 1, 2, 7, 11, 27)]  # extra keys for the im
 
 
 def out_frame(f):
-    for (a, x), (b, y) in zip(TIME, TIME[1:]):
-        if a <= f <= b:
-            return round(x + (y - x) * (f - a) / (b - a))
-    return round(TIME[-1][1])
+    return common.out_frame(TIME, f)
 
 
-def pulse(f, peak, width):
-    return max(0.0, 1 - abs(f - peak) / width)
-
-
-def lerp_table(rows, f):
-    for a, b in zip(rows, rows[1:]):
-        if a[0] <= f <= b[0]:
-            t = (f - a[0]) / (b[0] - a[0])
-            return [x + (y - x) * t for x, y in zip(a[1:], b[1:])]
-    return list(rows[-1][1:]) if f > rows[-1][0] else list(rows[0][1:])
+pulse = common.pulse
+lerp_table = common.lerp_table
 
 
 A, B = wrestler('A'), wrestler('B')
@@ -193,9 +185,7 @@ landing.z = 0.24
 
 posing.measure_rest(A)
 frames = sorted({r[0] for r in TABLE} | {g[0] for g in GRIPS} | set(SWEEP) | set(REACT))
-done = set()
-recording = os.path.join(HERE, 'moves', SHEET['move'] + '.json')
-spec_keys = []
+done, spec_keys = set(), []
 for f in frames:
     if out_frame(f) in done:
         continue
@@ -204,33 +194,14 @@ for f in frames:
     fl, wa, dr = lerp_table(GRIPS, f)
     # grips first: placing a man on the mat measures his body with this key's arms, not the last key's
     facelock.influence, waist.influence, drape.influence = fl, wa, dr
-    posing.RECORD = [] if recording else None
-    pose_A(f, a_torso, a_knees)
-    ops_a = posing.RECORD
+    ops_a = common.record(pose_A, f, a_torso, a_knees)
     key(A, out_frame(f), (facelock, waist))
-    posing.RECORD = [] if recording else None
-    pose_B(f, b_torso, b_knees, landing)
-    ops_b = posing.RECORD
+    ops_b = common.record(pose_B, f, b_torso, b_knees, landing)
     key(B, out_frame(f), (drape,))
-    if recording:
-        spec_keys.append({'sheet': f, 'frame': out_frame(f),
-                          'grips': {'facelock': round(fl, 7), 'waist': round(wa, 7), 'drape': round(dr, 7)},
-                          'A': [op for _, op in ops_a], 'B': [op for _, op in ops_b]})
-posing.RECORD = None
+    spec_keys.append({'sheet': f, 'frame': out_frame(f),
+                      'grips': {'facelock': round(fl, 7), 'waist': round(wa, 7), 'drape': round(dr, 7)},
+                      'A': ops_a, 'B': ops_b})
 
 print('MOVE', SHEET['move'], len(done), 'keys over', out_frame(TABLE[-1][0]), 'frames at 30fps')
-if recording:
-    import json
-    spec = {
-        'move': SHEET['move'],
-        'family': 'suplex',
-        'sheet': SHEET['sheet'],
-        'rules': SHEET.get('rules'),
-        'actions': SHEET['actions'],
-        'setup': SETUP,
-        'keys': spec_keys,
-    }
-    with open(recording, 'w') as fh:
-        json.dump(spec, fh, indent=1)
-    print('RECORDED', len(spec_keys), 'keys to', recording)
+common.write_spec(HERE, SHEET, 'suplex', SETUP, spec_keys)
 bpy.ops.wm.save_mainfile()
