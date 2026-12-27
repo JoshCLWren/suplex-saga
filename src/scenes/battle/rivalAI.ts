@@ -20,6 +20,7 @@ import { foesOf, knownMoves, moverOf, victimOf } from './unitRules';
 import { getInTheRing, goOutAfter, throwOutside } from './ringside';
 import { lowBlow } from './cheating';
 import { rivalGrabsChair, swingChair } from './ringsideChair';
+import { dearestUnder, reachUnder, rivalReachesUnder } from './underTheRing';
 import { rivalHoldTurn } from './submissions';
 import { throwFood } from './areaMoves';
 import type { AreaMovesBout } from './areaMoves';
@@ -89,6 +90,10 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
     const swing = getMove('Folding Chair');
     const mark = foes.find((p) => bout.outside.has(p.uid) && !whyNotMove(bout, rival, p, swing));
     if (mark) return void swingChair(bout, rival, mark);
+  }
+  if (rivalReachesUnder(bout, rival)) {
+    const mark = foes.find((p) => bout.outside.has(p.uid) && !whyNotMove(bout, rival, p, dearestUnder()));
+    if (mark) return void reachUnder(bout, rival, mark);
   }
 
   const wins = gameState.data.wins;

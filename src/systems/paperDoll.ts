@@ -211,9 +211,9 @@ const OUTFIT_WALK_NECKS: Record<Outfit, readonly Neck[]> = {
   banker: [[377, 233, 0], [377, 205, 0], [377, 232, 0], [377, 230, 0], [377, 226, 0], [377, 221, 0], [377, 229, 0], [377, 223, 0]],
   grocer: [[378, 225, 0], [378, 197, 0], [378, 225, 0], [378, 216, 0], [378, 236, 0], [378, 209, 0], [378, 242, 0], [378, 234, 0]],
 };
-const FLOOR_Y: Record<Build, number> = { lean: 720, average: 720, heavyweight: 720, giant: 738 };
+export const FLOOR_Y: Record<Build, number> = { lean: 720, average: 720, heavyweight: 720, giant: 738 };
 /** Giants are painted taller; frames are normalised and the scenes apply each wrestler's height. */
-const BUILD_SCALE: Record<Build, number> = { lean: 1, average: 1, heavyweight: 1, giant: 0.88 };
+export const BUILD_SCALE: Record<Build, number> = { lean: 1, average: 1, heavyweight: 1, giant: 0.88 };
 /** Poses with an arm held in front of the face: the body goes over the head. Everywhere else the head is on top. */
 const ARM_OVER_HEAD = new Set([27, 51]);
 /** Poses painted from behind: we see the back of the head, with the hair falling over the back. */
@@ -235,7 +235,7 @@ export const DOLL_FRAME_COUNT = 85;
 /** Feet to crown of a standing wrestler inside a frame. */
 export const DOLL_STANDING_PX = 184;
 const FRAME_FEET_Y = 220;
-const FRAME_SCALE = 0.3;
+export const FRAME_SCALE = 0.3;
 
 const HAIR_CELL: Partial<Record<HairStyle, number>> = {
   mohawk: 0, mullet: 1, afro: 2, spiky: 3, slickback: 4, long: 5, buzz: 6, pompadour: 7,
