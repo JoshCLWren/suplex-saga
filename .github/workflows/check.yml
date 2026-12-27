@@ -49,11 +49,6 @@ jobs:
       # a new game, a match and back to the map at 390x844, in the runner's own Chrome
       - run: pnpm build
 
-      # PROBE, removed before review
-      - name: probe
-        timeout-minutes: 8
-        run: node tools/playtest/edges.mjs
-
       - run: node tools/playtest/career.mjs
         timeout-minutes: 10
 
