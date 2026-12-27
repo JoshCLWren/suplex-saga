@@ -19,7 +19,7 @@ How a move is made:
 | `style.json`                                           | Palette ramps (A red gear, B blue gear and darker skin), bulk, camera, render size                             |
 | `posing.py`                                            | Posing steps (`place`, `bend`, `aim`, `plant`, `rest_on_mat`, bone-to-point), grips, keys; records steps       |
 | `families/common.py`, `families/slam.py`               | Shared timing and recording; the slam family (A stays standing, turns B over in front of him) |
-| `families/strike.py` | The strike family: staggered stances, A's strike fitted to B's chin, B recoils head first |
+| `families/strike.py` | The strike family: staggered stances; the striking arm as angles (jab) or as a hand path placed by a two-bone arm solver (chop); B stands where the blow lands and recoils head or chest first |
 | `families/suplex.py`                                   | The suplex family: a sheet (Astra's table, grips, timing, five phase moments) -> its move spec                 |
 | `moves/<move>.sheet.json`                              | Astra's numbers for a move, plus family settings (`flight_fold`, `foot_follow`, grip `setup`)                  |
 | `moves/<move>.json`                                    | The move spec (generated). Format in `movespec.py`; `extends` lets a move build on another                     |
@@ -66,5 +66,6 @@ Point it at its earlier sheets in `docs/moves/` for the format. Reviews go in `d
 | Vertical suplex | suplex | Astra's reviews: 7.5 then 8.5/10, both applied. Validator: only the clinch overlaps (#246). `docs/evidence/blender/` |
 | Body slam | slam | Astra's reviews: 7.5, then 8.5 after its fixes; second round applied (v3). Validator: grips sink into the bodies (the same call as #246). `docs/evidence/blender/` |
 | Quick jab | strike | Astra's review: 8/10; its fixes applied (v2). Passes the validator with no errors. `docs/evidence/blender/` |
+| Knife-edge chop | strike | Astra's review: 6.5/10, its fixes applied (v2). Passes the validator. Side-on, the sweep reads mostly as depth. |
 
 Astra's sheets for one base move per other family are in `docs/moves/`. The suplex, slam and strike families have builders (#250).
