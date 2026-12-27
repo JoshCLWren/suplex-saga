@@ -78,7 +78,6 @@ export function resolveBetrayalDefeat(
   newStableId: string;
 } {
   const leadId = data.rosterIds[0];
-  const turncoat = data.wrestlers[turncoatId];
   const turncoatTpl = WRESTLER_TEMPLATES[turncoatId];
   const turncoatName = turncoatTpl?.name ?? 'Turncoat';
 

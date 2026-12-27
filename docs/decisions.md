@@ -14,6 +14,9 @@ a numbered list of 2-4 options if your tool has none), then record the answer he
 
 | Date   | Decision                                                                                                                                                                      | Issue        |
 | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| Dec 27 | oxlint runs in pnpm check and CI as a gate                                                                                                                                    | #385         |
+| Dec 27 | Routine Astra sheets and reviews go to Dot; tools/agents/astra.sh (6.3 low, limited usage) only for very hard 3D                                                              | build-a-move |
+| Dec 27 | Opus main manages releases and solves what the agents can't; Dot and duet build and review                                                                                    | job-board.md |
 | Dec 27 | Never write code to fix or migrate old saves                                                                                                                                  | AGENTS.md    |
 | Dec 27 | Knock-off counter: 75% to land, 8 stamina, the shoved man loses his turn (builder's numbers, tunable)                                                                         | #319, #323   |
 | Dec 27 | Rivals climb and dive more (#317 chances), and you get a move to knock a climber off                                                                                          | #224, #319   |

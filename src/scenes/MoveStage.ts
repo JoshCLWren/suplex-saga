@@ -37,7 +37,7 @@ export class MoveStage {
   /** A hold that is still on: the two stay tangled, between turns, until it is let go. */
   private held: Held | null = null;
 
-  constructor(private scene: Phaser.Scene) {
+  constructor(scene: Phaser.Scene) {
     this.referee = new Referee(scene);
     this.camera = new StageCamera(scene, () => this.referee.unit);
     this.weapons = new HeldWeapons(scene);

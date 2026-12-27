@@ -39,7 +39,7 @@ export class HeavyBagGame {
 
   constructor(
     level: number,
-    private spot: BagSpot,
+    spot: BagSpot,
     private man: WrestlerAppearance,
     private spotter: WrestlerAppearance | null,
     private onEnd: (r: BagResult) => void

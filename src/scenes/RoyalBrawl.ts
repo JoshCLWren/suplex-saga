@@ -105,7 +105,7 @@ export class RoyalBrawl {
     const settling = this.scene.time.now - this.opened < SETTLE_MS;
     // a man who went into your fight is somewhere else by the time he comes back
     const here = new Set(men.map((m) => m.uid));
-    for (const uid of [...this.spots.keys()]) if (!here.has(uid)) this.spots.delete(uid);
+    for (const uid of this.spots.keys()) if (!here.has(uid)) this.spots.delete(uid);
     men.forEach((m, i) => {
       const s = m.sprite;
       if (settling) {

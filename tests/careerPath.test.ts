@@ -99,7 +99,7 @@ describe('career path: recruit on a revenge promise, break it, be betrayed, meet
 
   it.each(['bail', 'riot'])('keeps the clock running and leaves a jailed rival bookable after %s', (route) => {
     // Do not let a random off-screen booking arrest him again before we get to the arena.
-    using simulation = vi.spyOn(gameState, 'simulateOverworldRivalClash').mockReturnValue('');
+    using _simulation = vi.spyOn(gameState, 'simulateOverworldRivalClash').mockReturnValue('');
     const { targetId } = recruitOnRevenge();
     const d = gameState.data;
     const team = stableOf(targetId);

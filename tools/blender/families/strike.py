@@ -11,6 +11,16 @@ cm from A's sternum in his own frame, near = towards the camera), placed by a tw
 pointing along `elbow_pole`. `lead` names each man's forward foot, `strike_arm` A's striking arm, `hand_shape` fist or
 open. The camera sees A's right and B's left. B stands where A's hand meets his `target` (or chin) at the impact
 frame.
+
+Optional channels (a sheet without them builds exactly as before):
+- `A lean`: lateral spine bend, + lowers A's striking-side shoulder.
+- `A rear heel up` (cm) and `A rear heel out` (deg, + swings the heel outward so the toes turn in towards B): with
+  feet placed from the sheet, the rear foot pivots on its planted ball instead of keeping a level sole. A straight
+  leg limits the heel: the build prints `HEEL SHORT` when it cannot reach (drop the pelvis).
+- `pole fwd`, `pole up`, `pole near`: the elbow pole per row (hand path), replacing the sheet's fixed `elbow_pole`.
+- `B chest` (deg, + turns B's chest away from the camera, towards his right): turns before the head, which follows it.
+- `B chin hand` (0..1): B's camera-side palm comes up to cup his own chin (a blend from where his arm hangs).
+- `hand_shape: elbow`: the striking surface is the point of the elbow (an elbow smash).
 """
 
 import json
@@ -19,7 +29,7 @@ import os
 import sys
 
 import bpy
-from mathutils import Vector
+from mathutils import Quaternion, Vector
 
 FAMILIES = os.path.dirname(os.path.abspath(__file__))
 HERE = os.path.dirname(FAMILIES)
@@ -41,11 +51,14 @@ STRIKE = SHEET.get('strike_arm', LEAD['A'])
 PATH = 'hand fwd' in COLS
 FEET = 'A lead foot fwd' in COLS  # A's feet and pelvis placed from the sheet: he can walk
 SHAPE = SHEET.get('hand_shape', 'fist')
-B_HANDS = SHEET.get('b_hands', 'guard')  # guard: fists at the chest; low: open hands at the lower chest
+B_HANDS = SHEET.get('b_hands', 'guard')  # guard: fists at the chest; low: open hands at the lower chest; tight: fists
+# against his own upper chest, for blows thrown from close range
 B_FLING = [tuple(r) for r in SHEET.get('b_fling', [[0, 0], [1, 0]])]  # 0..1 by sheet frame: B's arms flung open
 B_REAR_AIR = SHEET.get('b_rear_air')  # sheet frames when B's rear foot is off the mat
 SPLIT = SHEET.get('stance_split_cm', 45) / 100
 DRAW_BACK = [tuple(r) for r in SHEET.get('lead_draw_back', [[0, 0], [1, 0]])]
+LEAN_SIGN = {'r': 1, 'l': -1}  # checked in Blender: + bend about fwd lowers that shoulder
+ELBOW_POINT = 0.04  # metres past the elbow joint to the bony point that lands an elbow smash
 LEG = 0.9  # hip to floor, metres: turns foot travel into a thigh angle
 AX = -0.3
 
@@ -113,17 +126,40 @@ def reach(ob, side, target, pole):
 
 
 BALL_FROM_ANKLE = {}  # rest offset, per side: (ahead, up) metres from the ankle to the ball of the foot
+TOE_DIR = {}  # each toe bone's direction at rest, world
 LANE = {}  # each foot's distance across the ring from the man's centre line, at rest
 
 
-def step_foot(ob, side, fwd_cm, up_cm):
+HEEL_BEHIND_ANKLE = 0.06  # metres from the ankle back to the heel: with the ball, the lever the heel rises on
+
+
+def step_foot(ob, side, fwd_cm, up_cm, heel_cm=0.0, heel_out=0.0):
     """Put the ball of the foot at `fwd_cm` along the ring from A's starting pelvis point and `up_cm` above the mat,
-    in its own lane, sole level: the leg is solved with the knee pointing forward."""
+    in its own lane: the leg is solved with the knee pointing along the foot. The sole is level unless the heel rises
+    `heel_cm` off the mat or swings `heel_out` degrees outward about its planted ball."""
     ahead, rise = BALL_FROM_ANKLE[side]
     fwd = posing.axis(ob, 'fwd')
     ball = Vector((AX + fwd_cm / 100, LANE[side], posing.REST_BALL_Z + up_cm / 100))
     ankle = ball - fwd * ahead + Vector((0, 0, rise))
-    two_bone(ob, 'thigh_' + side, 'calf_' + side, 'foot_' + side, ankle, fwd)
+    knee = fwd
+    if heel_cm or heel_out:
+        lever = ahead + HEEL_BEHIND_ANKLE
+        pitch = math.asin(max(-0.95, min(0.95, heel_cm / 100 / lever)))
+        outward = 1 if (LANE[side] - LANE[other(side)]) > 0 else -1  # +y or -y: away from the other foot
+        out = math.radians(heel_out) * -outward * (1 if posing.axis(ob, 'fwd').x > 0 else -1)
+        rel = (ankle - ball)
+        rel = Quaternion(posing.axis(ob, 'left'), pitch) @ rel  # the heel comes up, the ankle with it
+        rel = Quaternion(Vector((0, 0, 1)), out) @ rel
+        ankle = ball + rel
+        knee = Quaternion(Vector((0, 0, 1)), out) @ fwd
+    two_bone(ob, 'thigh_' + side, 'calf_' + side, 'foot_' + side, ankle, knee)
+    if heel_cm or heel_out:  # the toes stay flat on the mat, turned with the foot
+        aim(ob, 'foot_' + side, **frame_vec(ob, (ball - bone_world(ob, 'foot_' + side)).normalized()))
+        aim(ob, 'ball_' + side, **frame_vec(ob, Quaternion(Vector((0, 0, 1)), out) @ TOE_DIR[side]))
+        short = (bone_world(ob, 'foot_' + side) - ankle).length
+        if heel_cm and short > 0.01:
+            print(f'HEEL SHORT {ob.name} {side}: the ankle is {short * 100:.1f} cm from its spot (the leg is straight)')
+        return
     aim(ob, 'foot_' + side, **frame_vec(ob, (ball - bone_world(ob, 'foot_' + side)).normalized()))
 
 
@@ -135,6 +171,7 @@ def measure_feet(ob):
         ankle, ball = bone_world(ob, 'foot_' + side), bone_world(ob, 'ball_' + side)
         BALL_FROM_ANKLE[side] = ((ball - ankle).dot(fwd), ankle.z - ball.z)
         LANE[side] = ball.y
+        TOE_DIR[side] = (ob.matrix_world @ ob.pose.bones['ball_' + side].tail - ball).normalized()
 
 
 def hand_target(ob, r):
@@ -152,7 +189,8 @@ def pose_A(row, lift, max_x=None):
         place(A, AX + r['A pelvis fwd'] / 100, -r['A pelvis drop'] / 100, 0)
         relax_arms(A)
         step_foot(A, lead, r['A lead foot fwd'], r['A lead foot up'])
-        step_foot(A, other(lead), r['A rear foot fwd'], r['A rear foot up'])
+        step_foot(A, other(lead), r['A rear foot fwd'], r['A rear foot up'], r.get('A rear heel up', 0.0),
+                  r.get('A rear heel out', 0.0))
     else:
         place(A, AX, 0, 0)
         relax_arms(A)
@@ -161,10 +199,15 @@ def pose_A(row, lift, max_x=None):
     bend(A, 'spine_03', chest - hips, about='up')
     bend(A, 'spine_01', torso * 0.5)
     bend(A, 'spine_02', torso * 0.5)
+    if 'A lean' in r:  # + lowers the striking-side shoulder
+        side_sign = LEAN_SIGN[STRIKE]
+        bend(A, 'spine_02', side_sign * r['A lean'] * 0.5, about='fwd')
+        bend(A, 'spine_03', side_sign * r['A lean'] * 0.5, about='fwd')
     bend(A, 'neck_01', -chest * 0.8, about='up')  # eyes stay on B
     bend(A, 'neck_01', -torso * 0.4)
     if PATH:
-        pole = Vector(SHEET.get('elbow_pole', [0, -1, 0]))
+        pole = Vector((r['pole fwd'], r['pole up'], r['pole near']) if 'pole fwd' in r
+                      else SHEET.get('elbow_pole', [0, -1, 0]))
         near = -posing.axis(A, 'left')
         target = hand_target(A, r)
         if max_x is not None and target.x > max_x:  # slide across B's chest, never into it
@@ -199,6 +242,8 @@ def pose_B(f, row, bx):
     legs(B, lead, k_lead, k_rear, SPLIT / 2 - back / 2 - draw, SPLIT / 2 + back / 2)
     bend(B, 'spine_01', torso * 0.5)
     bend(B, 'spine_02', torso * 0.5)
+    if 'B chest' in r:  # away from the camera: towards B's right; the head turns on top of it
+        bend(B, 'spine_03', -r['B chest'], about='up')
     bend(B, 'neck_01', -head)
     if 'B head turn' in r:  # away from the camera: towards B's right
         bend(B, 'neck_01', -r['B head turn'], about='up')
@@ -209,12 +254,25 @@ def pose_B(f, row, bx):
                 left=-(0.15 + 0.8 * fling) * inward(side))
             aim(B, 'lowerarm_' + side, fwd=0.7 - 0.4 * fling, up=0.05 + 0.3 * fling,
                 left=(0.4 - 0.9 * fling) * inward(side))
+    elif B_HANDS == 'tight':  # fists against his own upper chest (close range), flung open by the blow
+        fling = common.lerp_table(B_FLING, f)[0]
+        for side in ('l', 'r'):
+            aim(B, 'upperarm_' + side, fwd=0.02 - 0.2 * fling, up=-1.0 + 0.5 * fling,
+                left=-(0.12 + 0.8 * fling) * inward(side))
+            aim(B, 'lowerarm_' + side, fwd=0.3 + 0.2 * fling, up=0.95 - 0.8 * fling,
+                left=(0.4 - 0.9 * fling) * inward(side))
     else:  # hands at upper-chest height, lagging as he recoils
         for side in ('l', 'r'):
             aim(B, 'upperarm_' + side, fwd=0.12, up=-0.95, left=-0.2 * inward(side))
             aim(B, 'lowerarm_' + side, fwd=0.45, up=0.75 - 0.03 * max(0.0, -torso), left=0.45 * inward(side))
     fist(B, 'l', 0.6)
     fist(B, 'r', 0.6)
+    if r.get('B chin hand', 0) > 0:  # his camera-side (left) palm comes up to cup his own chin
+        side = 'l'
+        here = bone_world(B, 'hand_' + side)
+        cup = chin(B) - posing.axis(B, 'fwd') * 0.03 - Vector((0, 0, 0.06))
+        reach(B, side, here.lerp(cup, min(1.0, r['B chin hand'])),
+              (posing.axis(B, 'left') * 0.6 - posing.axis(B, 'up')).normalized())
     airborne_rear = B_REAR_AIR is not None and B_REAR_AIR[0] <= f <= B_REAR_AIR[1]
     plant(B, ('ball_' + lead,) if airborne_rear else ('ball_l', 'ball_r'))
     rest_on_mat(B, 'Body_B', only_if_below=True)
@@ -249,6 +307,9 @@ def hand_point(ob, side):
         return bone_world(ob, 'middle_02_' + side)
     if SHAPE == 'forearm':  # the middle of the forearm
         return (bone_world(ob, 'lowerarm_' + side) + bone_world(ob, 'hand_' + side)) / 2
+    if SHAPE == 'elbow':  # the point of the elbow: just past the joint, along the upper arm
+        joint = bone_world(ob, 'lowerarm_' + side)
+        return joint + (joint - bone_world(ob, 'upperarm_' + side)).normalized() * ELBOW_POINT
     return knuckles(ob, side)
 
 

@@ -7,7 +7,7 @@ import type { UIManager } from '../UIManager';
 /** All this screen may touch of the UI manager. */
 export type GoalsUI = Pick<UIManager, 'renderOverworldHUD'>;
 
-export function goalsHtml(ui: GoalsUI): string {
+export function goalsHtml(_ui: GoalsUI): string {
   const offer = gameState.ensureGoalOffer();
   const d = gameState.data;
   const moral = gameState.getMoralityInfo();

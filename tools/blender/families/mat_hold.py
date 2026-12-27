@@ -90,7 +90,9 @@ def pose_b(f, r, grip):
     bend(B,'spine_01',-extension*.62)
     bend(B,'spine_02',-extension*.55)
     bend(B,'spine_03',-extension*.25)
-    bend(B,'neck_01',-r['B neck'])
+    split=FIT['chin_neck_split']*value('grips',f)[2]
+    bend(B,'neck_01',-r['B neck']*(1-split))
+    bend(B,'Head',-r['B neck']*split)
     if f < FIT['prone_cheek_until'] or f >= FIT['prone_cheek_after']:
         bend(B,'neck_01',35,about='up')
     pelvis(B,(0,0,.19))
@@ -114,10 +116,12 @@ def pose_a(f,r):
     bend(A,'spine_01',lean*.35)
     bend(A,'spine_02',lean*.35)
     bend(A,'spine_03',lean*.3)
+    chin=value('grips',f)[2]
+    bend(A,'spine_03',value('chin_yaw_track',f)[0],about='up')
     x,z=value('seat',f)
     arch_shift=.13*max(0,(90-r['B torso'])/40)
     x-=arch_shift
-    y=FIT['clear_y']*min(1,max(0,(f-FIT['clear_start'])/FIT['clear_duration']))
+    y=value('clear_y_track',f)[0]
     pelvis(A,(x,y,z))
     for side in 'lr':
         target=Vector(value_track(side,f))+Vector((FIT['stage_x'],0,0))
@@ -141,7 +145,18 @@ def arm_b(f,r,w):
             hook_direction=(old-shoulder).normalized().lerp((target-shoulder).normalized(),w)
             release=common.pulse(f,*FIT['hook_release_pulse'])
             direction(B,'upperarm_'+side,hook_direction+Vector((.30*release,.15*sign*release,0)))
-            direction(B,'lowerarm_'+side,Vector((-.10,.95*sign,-.15)))
+            # The forearm hangs down from the hooked upper arm: use the sheet's
+            # actual elbow flexion, not a fixed nearly-horizontal direction.
+            upper=(bone_world(B,'lowerarm_'+side)-bone_world(B,'upperarm_'+side)).normalized()
+            down=Vector((0,.10*sign,-1))
+            down=(down-upper*down.dot(upper)).normalized()
+            angle=math.radians(r['B elbows'])
+            hang=upper*math.cos(angle)+down*math.sin(angle)
+            # As the thighs release, unfold the forearms toward the mat
+            # rather than forcing B's pelvis up to clear a low wrist.
+            free=Vector((.95,.25*sign,.02)).normalized()
+            blend=min(1,w*2) if f>=FIT['hook_release_pulse'][0]-2 else 1
+            direction(B,'lowerarm_'+side,free.lerp(hang,blend))
         else:
             # Keep the prone forearms on the mat, not beneath the chest.
             direction(B,'lowerarm_'+side,Vector((.95,.25*sign,.02)))
@@ -154,7 +169,9 @@ def arm_a(f, r, grip, chin):
             target=bone_world(B,'upperarm_'+side).lerp(bone_world(B,'lowerarm_'+side),.75)
             target+=Vector((0,.128*sign,.175))
         elif chin:
-            target=bone_world(B,'Head')+Vector((.145,.23*sign,.035))
+            release=common.pulse(f,199,4)
+            offset=FIT['chin_near_offset'] if side=='r' else FIT['chin_offset']
+            target=bone_world(B,'Head')+Vector((offset[0]+.05*release,(offset[1]+.07*release)*sign,offset[2]+.10*release+.055*common.pulse(f,57,3)))
         else:
             aim(A,'upperarm_'+side,fwd=.35,up=-1,left=.22*sign)
             aim(A,'lowerarm_'+side,fwd=.75,up=-.65,left=.2*sign)
@@ -164,9 +181,11 @@ def arm_a(f, r, grip, chin):
         if chin:
             reach=common.pulse(f,*FIT['hand_approach_pulse'])+common.pulse(f,*FIT['hand_release_pulse'])
             reach_origin+=Vector((.30,.12*sign,.19))*reach
+            reach_origin+=Vector((.14,.04*sign,.22))*common.pulse(f,57,5)
+            reach_origin+=Vector((.04,.13*sign,.13))*common.pulse(f,199,4)
         target=reach_origin.lerp(target,blend)
-        common.two_bone(A,'upperarm_'+side,'lowerarm_'+side,'hand_'+side,target,Vector((-.35,1.4*sign,.6 if grip else .7)))
-        direction(A,'hand_'+side,Vector((.3,-.85*sign,-.22)) if chin else Vector((.35,-.15*sign,.08)))
+        common.two_bone(A,'upperarm_'+side,'lowerarm_'+side,'hand_'+side,target,Vector((-.35,1.4*sign,.6)) if grip else Vector((FIT['chin_pole'][0],FIT['chin_pole'][1]*sign,FIT['chin_pole'][2])))
+        direction(A,'hand_'+side,Vector((-.3,-.9*sign,.34)) if chin else Vector((.35,-.15*sign,.08)))
         fist(A,side,.3*blend)
 
 
