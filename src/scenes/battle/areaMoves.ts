@@ -5,7 +5,7 @@ import { POSE } from '../../systems/paperDoll';
 import { gameState } from '../../systems/gameState';
 import { FOOD, FOOD_HIT_CHANCE, FOOD_SPLAT, FOOD_STAMINA, pickFood } from '../../systems/food';
 import type { CombatUnit } from './types';
-import { AREA_STAMINA } from './tuning';
+import { AREA_STAMINA, AREA_SECOND_WIND } from './tuning';
 import { addCrowdHype, knockDown } from './falls';
 import { applyUnitFacing } from './posing';
 import { bodyX, gainMomentum } from './unitRules';
@@ -46,7 +46,7 @@ export async function areaMove(bout: AreaMovesBout, attacker: CombatUnit, target
     name = 'Lead Pipe Shot';
     weapon = 'Lead Pipe';
     target.def = Math.max(4, target.def - 2);
-  } else attacker.sta = Math.min(attacker.maxSta, attacker.sta + 10);
+  } else attacker.sta = Math.min(attacker.maxSta, attacker.sta + AREA_SECOND_WIND);
   if (weapon) await pickUp(bout, attacker, weapon, 'grabs');
   await bout.performMove(attacker, target, getMove(weapon ?? 'Snap Suplex'), {
     name,

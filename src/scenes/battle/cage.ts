@@ -4,7 +4,7 @@ import { getMove } from '../../data/moves';
 import { sound } from '../../systems/audio';
 import { POSE } from '../../systems/paperDoll';
 import type { CombatUnit } from './types';
-import { CLIMB_STAMINA, CAGE } from './tuning';
+import { CLIMB_STAMINA, CAGE, CAGE_INJURY_CHANCE } from './tuning';
 import { bodyX, conditionOf } from './unitRules';
 import { climbRise, setIdleExpression } from './posing';
 import { injure, knockDown } from './falls';
@@ -156,7 +156,7 @@ export async function cageMove(
     attacker.hp = Math.max(1, attacker.hp - recoil);
     spawnImpactBurst(bout, bodyX(target), target.homeY - 30, 0xcbd5e8, 14);
     showFloatingText(bout, bodyX(attacker), attacker.homeY - attacker.visibleHeight * 0.6, `-${recoil}`, '#ffa94d');
-    if (!attacker.injury && Math.random() < (kind === 'cage_dive' ? 0.2 : 0.1)) injure(bout, attacker);
+    if (!attacker.injury && Math.random() < CAGE_INJURY_CHANCE[kind]) injure(bout, attacker);
     bout.emitSnapshot();
   }
   bout.finishTurn(attacker);

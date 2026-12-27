@@ -2,7 +2,7 @@
 import type { Escape } from '../../systems/holds';
 import { getMove, type MoveSpec } from '../../data/moves';
 import type { CombatUnit } from './types';
-import { DOUBLE_TEAM_STAMINA, TEAM_MOMENTUM } from './tuning';
+import { DOUBLE_TEAM_STAMINA, DOUBLE_TEAM_PARTNER_STAMINA, TEAM_MOMENTUM } from './tuning';
 import { areaMove, throwFood } from './areaMoves';
 import { brassKnuckles } from './corner';
 import { cageMove, executeClimb, pullDownClimber } from './cage';
@@ -89,7 +89,7 @@ const ATTACKS: Record<string, Action> = {
     const partner = bout.getUnit(id);
     if (!partner) return bout.finishTurn(u);
     u.sta -= DOUBLE_TEAM_STAMINA;
-    partner.sta = Math.max(0, partner.sta - 10);
+    partner.sta = Math.max(0, partner.sta - DOUBLE_TEAM_PARTNER_STAMINA);
     executeTandemAttack(bout, u, partner, target);
   },
   team: (bout, u, target) => {
