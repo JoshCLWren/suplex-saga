@@ -3,6 +3,7 @@ import { CRASH_DAMAGE, hitCap, rivalEdge, softenHit } from '../../systems/matchR
 import { landChance, momentumGain } from '../../systems/moveRules';
 import type { MoveSpec } from '../../data/moves';
 import { getStyleEffectiveness } from '../../data/styles';
+import { feltLabel, rawDamage, styleMultiplier } from '../../systems/damage';
 import { sound } from '../../systems/audio';
 import { gameState } from '../../systems/gameState';
 import { slipChance } from '../../systems/food';
@@ -62,7 +63,7 @@ export function hitDamage(
   extra: boolean
 ): { dmg: number; label?: string; color: string } {
   const striking = move.group === 'strike' || move.group === 'ground' || move.group === 'weapon';
-  let dmg = Math.max(HIT.floor, (striking ? attacker.strike : attacker.grapple) * power - target.def * HIT.defShare);
+  let dmg = rawDamage(striking ? attacker.strike : attacker.grapple, power, target.def);
   if (attacker.tauntBuff) {
     dmg *= TAUNT_DAMAGE;
     attacker.tauntBuff = false;
@@ -71,18 +72,13 @@ export function hitDamage(
   if (target.guarding) dmg *= GUARD_DAMAGE;
 
   const eff = getStyleEffectiveness(attacker.styles, target.styles);
-  // Only plain strikes can be shrugged off completely, so no match can get stuck
-  let mult = eff.multiplier === 0 && (extra || !striking) ? HIT.resistedMult : eff.multiplier;
+  const rival = attacker.team === 'rival';
+  const level = gameState.getAverageLevel();
+  const mult = styleMultiplier(eff.multiplier, { rival, plainStrike: striking && !extra, level });
+  const label = feltLabel(eff.label, eff.multiplier, mult);
   const wins = gameState.data.wins;
-  if (attacker.team === 'rival') {
-    dmg *= rivalEdge(wins).damage;
-    const level = gameState.getAverageLevel();
-    mult = Math.min(
-      mult,
-      level <= 1 ? HIT.rivalEdgeCap.rookie : level === 2 ? HIT.rivalEdgeCap.second : HIT.rivalEdgeCap.other
-    );
-  }
-  if (mult === 0) return { dmg: 0, label: eff.label, color: eff.color };
+  if (rival) dmg *= rivalEdge(wins).damage;
+  if (mult === 0) return { dmg: 0, label, color: eff.color };
   let final = Math.max(
     HIT.finalFloor,
     softenHit(
@@ -94,7 +90,7 @@ export function hitDamage(
   if (attacker.team === 'rival' && (bout.totalTurns === 0 || (wins < HIT.easyStart.winsUnder && bout.exchange === 1))) {
     final = Math.min(final, Math.max(HIT.easyStart.floor, Math.round(target.maxHp * HIT.easyStart.hpShare)));
   }
-  return { dmg: final, label: eff.label, color: eff.color };
+  return { dmg: final, label, color: eff.color };
 }
 
 /** Pays for a move, plays it, and leaves both men where it leaves them. True when it landed. */

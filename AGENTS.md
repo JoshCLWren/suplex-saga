@@ -32,6 +32,8 @@ The page loads Phaser from a CDN, so running the game needs a network connection
 
 ## Layout
 
+How the parts fit together and where new behaviour goes: `docs/ARCHITECTURE.md`.
+
 | Path | Contents |
 |---|---|
 | `src/main.ts` | Boot, title screen, `window.game` debug handle |

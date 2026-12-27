@@ -147,7 +147,8 @@ man put down or turned around may lose one turn, never two in a row. Repeating a
 land. One hit takes at most 38% health. Holds can't make a man tap above 42% health unless he is beaten. Rope breaks
 save pins and holds more often with stamina left; none in hardcore, cage or area matches. Rivals start about even
 and get tougher with each of your wins, up to a limit. **Open (#226):** the player is out-damaged in most matches;
-rival bonuses and the style chart cap need balancing, along with early bookings against a hard counter (#219).
+rival bonuses and the style chart cap need balancing, along with early bookings against a hard counter (#219). Your resisted
+blows are now raised to mirror the cap on a rival's bonus.
 
 ## 6 • Moves and animation
 
