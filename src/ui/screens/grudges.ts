@@ -2,6 +2,7 @@
 import { WRESTLER_TEMPLATES } from '../../data/roster';
 import { sound } from '../../systems/audio';
 import { gameState } from '../../systems/gameState';
+import { inHospital } from '../../systems/hospital';
 import type { UIManager } from '../UIManager';
 
 export type GrudgeUI = Pick<UIManager, 'renderOverworldHUD' | 'startCustomMatch'>;
@@ -13,9 +14,10 @@ export function grudgeRowsHtml(): string {
     .map((g) => {
       const name = WRESTLER_TEMPLATES[g.wrestlerId]?.name ?? g.wrestlerId;
       const jailed = gameState.isWrestlerJailed(g.wrestlerId);
+      const laidUp = inHospital(gameState.data, g.wrestlerId);
       return `
-        <button class="fight-row" data-grudge="${g.wrestlerId}" ${jailed ? 'disabled' : ''}>
-          <span><b>${name}</b><small>${jailed ? 'In County Jail. Settle it when he is out' : 'You scuffled on the street'}</small></span>
+        <button class="fight-row" data-grudge="${g.wrestlerId}" ${jailed || laidUp ? 'disabled' : ''}>
+          <span><b>${name}</b><small>${jailed ? 'In County Jail. Settle it when he is out' : laidUp ? 'In the hospital. Settle it when he is out' : 'You scuffled on the street'}</small></span>
           <em>Free</em>
         </button>`;
     })

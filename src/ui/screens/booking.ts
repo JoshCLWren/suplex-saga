@@ -63,7 +63,7 @@ export function bookingHtml(ui: BookingUI): string {
             held
               ? `<button class="btn-retro gold" data-title-match="${tier}" ${enoughParty && defendersReady ? '' : 'disabled'}>${!defendersReady ? 'NO ELIGIBLE CHALLENGERS' : 'DEFEND BELT'}</button>`
               : shot
-                ? `<button class="btn-retro primary" data-title-match="${tier}" ${enoughParty && defendersReady ? '' : 'disabled'}>${!enoughParty ? `NEED ${minParty} WRESTLERS` : !defendersReady ? `DEFENDERS JAILED (${eligibleDefenders}/${minParty})` : 'FIGHT FOR TITLE!'}</button>`
+                ? `<button class="btn-retro primary" data-title-match="${tier}" ${enoughParty && defendersReady ? '' : 'disabled'}>${!enoughParty ? `NEED ${minParty} WRESTLERS` : !defendersReady ? `DEFENDERS OUT (${eligibleDefenders}/${minParty})` : 'FIGHT FOR TITLE!'}</button>`
                 : `<button class="btn-retro" data-bribe-tier="${tier}" ${canBribe ? '' : 'disabled'}>${canBribe ? `BRIBE PROMOTER ($${bribeCost})` : `BRIBE IS ${shortBy(bribeCost, d.cash)}`}</button>`
           }
         </div>

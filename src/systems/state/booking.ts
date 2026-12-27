@@ -14,6 +14,7 @@ import {
   WRESTLER_TEMPLATES,
 } from '../../data/roster';
 import type { AreaMatchType, MatchDef, MatchFormat, RivalStable, RivalUnitDef, TitleTier } from '../../types';
+import { inHospital } from '../hospital';
 import { injuryStrength } from '../injuries';
 import type { GameStateManager } from '../gameState';
 
@@ -42,6 +43,7 @@ export function hydrateMatchWithPersistentRivals(gs: BookingState, match: MatchD
       hydrated.push(r);
       continue;
     }
+    if (inHospital(gs.data, r.id)) continue;
     // Strictly exclude jailed wrestlers from non-jail matches (never fall back to jailed lineup!)
     if (
       w.criminalRecord?.inJail &&
@@ -70,7 +72,7 @@ export function hydrateMatchWithPersistentRivals(gs: BookingState, match: MatchD
 
 export function getAvailableMembersForStable(gs: BookingState, stable: RivalStable): string[] {
   return Array.from(new Set(stable.memberIds)).filter(
-    (id) => Boolean(WRESTLER_TEMPLATES[id]) && !gs.isWrestlerJailed(id)
+    (id) => Boolean(WRESTLER_TEMPLATES[id]) && !gs.isWrestlerJailed(id) && !inHospital(gs.data, id)
   );
 }
 
@@ -90,7 +92,7 @@ export function createRandomMatchForStable(
   }
   const availableMembers = gs.getAvailableMembersForStable(stable);
   if (availableMembers.length === 0) {
-    gs.lastBookingError = `Booking declined: ${stable.name} has no eligible wrestlers available (all jailed/unavailable)!`;
+    gs.lastBookingError = `Booking declined: ${stable.name} has no eligible wrestlers available (all jailed or in hospital)!`;
     return null;
   }
   const effectiveStable: RivalStable = { ...stable, memberIds: availableMembers };
@@ -135,10 +137,12 @@ export function createTitleMatch(gs: BookingState, tier: TitleTier): MatchDef | 
           ...stable.memberIds.filter((id) => !holder.holderIds.includes(id) && !gs.isWrestlerJailed(id)),
         ]
       : stable.memberIds.filter((id) => !gs.isWrestlerJailed(id));
-  const orderedIds = Array.from(new Set(rawOrdered)).filter((id) => Boolean(WRESTLER_TEMPLATES[id]));
+  const orderedIds = Array.from(new Set(rawOrdered)).filter(
+    (id) => Boolean(WRESTLER_TEMPLATES[id]) && !inHospital(gs.data, id)
+  );
 
   if (orderedIds.length < requiredCount) {
-    gs.lastBookingError = `Booking declined: ${stable.name} has only ${orderedIds.length}/${requiredCount} eligible ${tier.toUpperCase()} title competitors (others jailed/unavailable)!`;
+    gs.lastBookingError = `Booking declined: ${stable.name} has only ${orderedIds.length}/${requiredCount} eligible ${tier.toUpperCase()} title competitors (others jailed or in hospital)!`;
     return null;
   }
 
@@ -164,12 +168,12 @@ export function createRoyal(gs: BookingState): MatchDef {
   return buildRoyalMatch(gs.getAverageLevel(), notFreeToEnter(gs));
 }
 
-/** Your own men, and anybody in jail. */
+/** Your own men, and anybody in jail or in the hospital. */
 export function notFreeToEnter(gs: BookingState): Set<string> {
   return new Set<string>([
     ...gs.data.rosterIds,
     ...Object.values(gs.data.wrestlers)
-      .filter((w) => w.criminalRecord?.inJail)
+      .filter((w) => w.criminalRecord?.inJail || inHospital(gs.data, w.id))
       .map((w) => w.id),
   ]);
 }
@@ -309,11 +313,17 @@ export function createMatchAgainstWrestler(
     return null;
   }
 
+  if (inHospital(gs.data, wrestlerId)) {
+    const name = WRESTLER_TEMPLATES[wrestlerId]?.name ?? wrestlerId;
+    gs.lastBookingError = `Booking declined: ${name} is in the hospital and cannot compete!`;
+    return null;
+  }
+
   const rawStable = stableId ? (gs.data.rivalStables.find((s) => s.id === stableId) ?? null) : null;
   const effectiveStable: RivalStable | null = rawStable
     ? {
         ...rawStable,
-        memberIds: Array.from(new Set(rawStable.memberIds)).filter((id) => !gs.isWrestlerJailed(id)),
+        memberIds: getAvailableMembersForStable(gs, rawStable),
       }
     : null;
 
