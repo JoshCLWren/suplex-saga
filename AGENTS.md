@@ -54,7 +54,7 @@ How the parts fit together and where new behaviour goes: `docs/ARCHITECTURE.md`.
 | `src/data/banter.ts`, `src/ui/balloon.ts` | Speech balloons |
 | `tools/playtest/` | Scripts that play the game in Chrome and take pictures |
 | `src/scenes/battle/` | The rules and staging of a bout, one concern per file; each names the `BattleScene` members it may touch. A new menu choice goes in `menu.ts` and the table in `actions.ts` |
-| `src/scenes/MoveStage.ts` | Plays a move: both men, held weapons, referee and camera |
+| `src/scenes/MoveStage.ts`, `src/scenes/stage/` | Plays a move: both men, held weapons, referee and camera |
 | `src/systems/relationships.ts` | Pair chemistry and team moves |
 | `src/systems/championships.ts` | Belt ownership and history |
 | `src/systems/paperDoll.ts` | Assembles each wrestler from painted layers; pose numbers and neck anchors; fan and cop outfits |
