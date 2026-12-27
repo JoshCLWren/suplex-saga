@@ -1,6 +1,7 @@
-import { POSE_NAMES, type BodyPose } from '../data/moves/format';
+import type { BodyPose } from '../data/moves/format';
 import type { BodyBuild } from '../types';
 import { dollImage, POSE, runFrame, walkFrame, isStanding } from './paperDoll';
+import { BATTLE_HANDS, handSpot } from './weaponHands';
 
 /** Painted weapons, one 384px cell each, lying flat with the grip at the left end. */
 export const WEAPON_ART = ['doll_weapons', 'assets/sprites/doll/weapons.webp'] as const;
@@ -27,17 +28,6 @@ export function weaponLook(name: string): { cell: number; length: number } {
   return { cell, length };
 }
 
-/** Hands in each pose, in painted pixels (768 per cell, feet at 720). */
-const HANDS: Partial<Record<(typeof POSE_NAMES)[number], readonly [number, number]>> = {
-  stand: [580, 345],
-  step1: [545, 440],
-  step2: [608, 315],
-  armsup: [330, 90],
-  windup: [230, 265],
-  swing: [520, 312],
-  grip: [500, 400],
-  reach: [560, 400],
-};
 const DOWN_HAND = [500, 420] as const;
 
 /**
@@ -79,11 +69,16 @@ export function mapHand(build: BodyBuild, frame: number): readonly [number, numb
 }
 
 /** Where a held weapon goes, in body heights from the opponent's spot, with its angle on screen. */
-export function heldWeapon(b: BodyPose, w: number, side: 1 | -1): { x: number; y: number; angle: number; flip: boolean } {
-  const [hx, hy] = HANDS[b.p] ?? DOWN_HAND;
+export function heldWeapon(
+  b: BodyPose,
+  w: number,
+  side: 1 | -1,
+  build: BodyBuild = 'average'
+): { x: number; y: number; angle: number; flip: boolean } {
+  const { across, up } = handSpot(build, BATTLE_HANDS[build][b.p] ?? DOWN_HAND);
   const s = b.f * side;
-  const vx = (((hx - 384) * 0.3) / 184) * s;
-  const vy = ((720 - hy) * 0.3) / 184 - 0.5;
+  const vx = across * s;
+  const vy = up - 0.5;
   const rad = (b.r * Math.PI) / 180;
   return {
     x: b.x + vx * Math.cos(rad) + vy * Math.sin(rad),
@@ -109,11 +104,12 @@ export function drawHeldWeapon(
   b: BodyPose,
   w: number,
   side: 1 | -1,
-  stage: { x: number; y: number; unit: number }
+  stage: { x: number; y: number; unit: number },
+  build?: BodyBuild
 ): void {
   const art = dollImage(WEAPON_ART[0]);
   if (!art) return;
-  const at = heldWeapon(b, w, side);
+  const at = heldWeapon(b, w, side, build);
   const s = weaponScale(name, stage.unit);
   ctx.save();
   ctx.translate(stage.x + at.x * stage.unit, stage.y - at.y * stage.unit);

@@ -566,6 +566,13 @@
       -webkit-overflow-scrolling: touch;
     }
 
+    /* A phone on its side: give the menu the height, and keep every tab on screen */
+    @media (max-height: 460px) and (orientation: landscape) {
+      .modal-panel { max-height: 96dvh; padding: 8px 12px; gap: 6px; }
+      .modal-header { padding-bottom: 4px; }
+      .hub-tab { padding: 6px 8px; font-size: 14px; }
+    }
+
     .card-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
