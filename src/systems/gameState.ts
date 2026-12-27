@@ -58,6 +58,7 @@ import {
   isWrestlerBeltHolder,
   syncLegacyTitleFlags,
 } from './championships';
+import { injuryStrength } from './injuries';
 import {
   getOrCreateRelationship,
   getRelationshipReadonly,
@@ -1360,7 +1361,7 @@ class GameStateManager {
       if (w.criminalRecord?.inJail && !match.isJailBreak && !match.isJailbreakRiot && match.areaMatchType !== 'cellblock_brawl') {
         continue;
       }
-      const injuryMult = w.neckInjury ? 0.78 : w.injuries.length > 0 ? 0.9 : 1;
+      const injuryMult = injuryStrength(w);
       hydrated.push({
         ...r,
         styles: tpl.styles,

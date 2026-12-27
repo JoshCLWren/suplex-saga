@@ -12,6 +12,7 @@ import { BRAWL, fightsAllowed, npcBlowDamage, recordBlow } from '../systems/braw
 import { ensureWrestlerTexture, ROOM_PEOPLE, roomPeople, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
 import { MapWeapon, SWING_SECONDS, swingFrame } from './heldOnMap';
 import { gameState } from '../systems/gameState';
+import { injuryStrength } from '../systems/injuries';
 import { arenaLineup } from '../systems/storyRivals';
 import { weaponLook, weaponScale } from '../systems/weaponArt';
 import { dressedAsFan, POSE, walkFrame } from '../systems/paperDoll';
@@ -930,6 +931,7 @@ export class DojoScene extends Phaser.Scene {
     const dir = this.player.flipX ? -1 : 1;
     const reach = (mode === 'weapon' ? 105 : mode === 'kick' ? 92 : 78) * this.fit;
     const lead = gameState.getLeadWrestler();
+    const strength = lead.strike * injuryStrength(lead);
 
     // Find closest non-jailed, non-KO'd target in range (preferring enemies over allies, but two-way street!)
     let bestTarget: RovingWrestlerEntity | null = null;
@@ -957,15 +959,15 @@ export class DojoScene extends Phaser.Scene {
       return;
     }
 
-    let dmg = 18 + Math.round(lead.strike * 0.42);
+    let dmg = 18 + Math.round(strength * 0.42);
     let label = 'PUNCH!';
     let color = '#ffd447';
     if (mode === 'kick') {
-      dmg = 24 + Math.round(lead.strike * 0.56);
+      dmg = 24 + Math.round(strength * 0.56);
       label = 'KICK!';
       color = '#38d9ff';
     } else if (mode === 'weapon' && equipped) {
-      dmg = 28 + equipped.def.brutality * 5 + Math.round(lead.strike * 0.35);
+      dmg = 28 + equipped.def.brutality * 5 + Math.round(strength * 0.35);
       label = `${equipped.def.name.toUpperCase()}!`;
       color = '#ff4757';
       const used = gameState.consumeWeaponUse(equipped.owned.uid);
@@ -1908,7 +1910,8 @@ export class DojoScene extends Phaser.Scene {
           r.swingFor = wpn ? SWING_SECONDS : BRAWL.swingSeconds;
           this.startNpcSwing(r, wpn?.name ?? null);
           r.sprite.setFrame(wpn ? POSE.WIND_UP : POSE.STRIKE).setFlipX(this.player.x < r.sprite.x);
-          const dmg = npcBlowDamage(gameState.getWrestler(r.wrestlerId)?.strike ?? 20, wpn?.brutality);
+          const hitter = gameState.getWrestler(r.wrestlerId);
+          const dmg = npcBlowDamage(hitter ? hitter.strike * injuryStrength(hitter) : 20, wpn?.brutality);
           if (this.playerAttackAnimTimer <= 0) {
             this.playerAttackAnimTimer = BRAWL.swingSeconds;
             this.playerSwing = null;
