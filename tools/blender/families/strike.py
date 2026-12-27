@@ -38,6 +38,7 @@ LEAD = SHEET['lead']
 COLS = SHEET['columns'][1:]
 STRIKE = SHEET.get('strike_arm', LEAD['A'])
 PATH = 'hand fwd' in COLS
+FEET = 'A lead foot fwd' in COLS  # A's feet and pelvis placed from the sheet: he can walk
 SHAPE = SHEET.get('hand_shape', 'fist')
 B_HANDS = SHEET.get('b_hands', 'guard')  # guard: fists at the chest; low: open hands at the lower chest
 B_FLING = [tuple(r) for r in SHEET.get('b_fling', [[0, 0], [1, 0]])]  # 0..1 by sheet frame: B's arms flung open
@@ -110,21 +111,52 @@ def frame_vec(ob, v):
     return {k: v.dot(posing.axis(ob, k)) for k in ('fwd', 'up', 'left')}
 
 
-def reach(ob, side, target, pole):
-    """Two-bone arm: put the wrist on world point `target`, the elbow bending towards world direction `pole`."""
-    s0 = bone_world(ob, 'upperarm_' + side)
-    a = (bone_world(ob, 'lowerarm_' + side) - s0).length
-    b = (bone_world(ob, 'hand_' + side) - bone_world(ob, 'lowerarm_' + side)).length
+def two_bone(ob, upper, lower, end, target, pole):
+    """Point bones `upper` and `lower` so the head of `end` lands on world point `target`, bending towards world
+    direction `pole` (an elbow or a knee)."""
+    s0 = bone_world(ob, upper)
+    a = (bone_world(ob, lower) - s0).length
+    b = (bone_world(ob, end) - bone_world(ob, lower)).length
     to = target - s0
     d = max(0.05, min(to.length, (a + b) * 0.999))
     dn = to.normalized()
     alpha = math.acos(max(-1.0, min(1.0, (a * a + d * d - b * b) / (2 * a * d))))
     p = pole - dn * pole.dot(dn)
     p = p.normalized() if p.length > 1e-6 else posing.axis(ob, 'up') * -1
-    upper = dn * math.cos(alpha) + p * math.sin(alpha)
-    aim(ob, 'upperarm_' + side, **frame_vec(ob, upper))
-    elbow = s0 + upper * a
-    aim(ob, 'lowerarm_' + side, **frame_vec(ob, (s0 + dn * d - elbow).normalized()))
+    first = dn * math.cos(alpha) + p * math.sin(alpha)
+    aim(ob, upper, **frame_vec(ob, first))
+    joint = s0 + first * a
+    aim(ob, lower, **frame_vec(ob, (s0 + dn * d - joint).normalized()))
+
+
+def reach(ob, side, target, pole):
+    """Two-bone arm: put the wrist on world point `target`, the elbow bending towards world direction `pole`."""
+    two_bone(ob, 'upperarm_' + side, 'lowerarm_' + side, 'hand_' + side, target, pole)
+
+
+BALL_FROM_ANKLE = {}  # rest offset, per side: (ahead, up) metres from the ankle to the ball of the foot
+LANE = {}  # each foot's distance across the ring from the man's centre line, at rest
+
+
+def step_foot(ob, side, fwd_cm, up_cm):
+    """Put the ball of the foot at `fwd_cm` along the ring from A's starting pelvis point and `up_cm` above the mat,
+    in its own lane, sole level: the leg is solved with the knee pointing forward."""
+    ahead, rise = BALL_FROM_ANKLE[side]
+    fwd = posing.axis(ob, 'fwd')
+    ball = Vector((AX + fwd_cm / 100, LANE[side], posing.REST_BALL_Z + up_cm / 100))
+    ankle = ball - fwd * ahead + Vector((0, 0, rise))
+    two_bone(ob, 'thigh_' + side, 'calf_' + side, 'foot_' + side, ankle, fwd)
+    aim(ob, 'foot_' + side, **frame_vec(ob, (ball - bone_world(ob, 'foot_' + side)).normalized()))
+
+
+def measure_feet(ob):
+    reset(ob)
+    place(ob, AX, 0, 0)
+    fwd = posing.axis(ob, 'fwd')
+    for side in ('l', 'r'):
+        ankle, ball = bone_world(ob, 'foot_' + side), bone_world(ob, 'ball_' + side)
+        BALL_FROM_ANKLE[side] = ((ball - ankle).dot(fwd), ankle.z - ball.z)
+        LANE[side] = ball.y
 
 
 def hand_target(ob, r):
@@ -138,9 +170,15 @@ def pose_A(row, lift, max_x=None):
     torso, hips, chest = r['A torso'], r['A hips'], r['A chest']
     lead = LEAD['A']
     reset(A)
-    place(A, AX, 0, 0)
-    relax_arms(A)
-    legs(A, lead, r['A knee lead'], r['A knee rear'], SPLIT / 2, SPLIT / 2)
+    if FEET:
+        place(A, AX + r['A pelvis fwd'] / 100, -r['A pelvis drop'] / 100, 0)
+        relax_arms(A)
+        step_foot(A, lead, r['A lead foot fwd'], r['A lead foot up'])
+        step_foot(A, other(lead), r['A rear foot fwd'], r['A rear foot up'])
+    else:
+        place(A, AX, 0, 0)
+        relax_arms(A)
+        legs(A, lead, r['A knee lead'], r['A knee rear'], SPLIT / 2, SPLIT / 2)
     bend(A, 'spine_01', hips, about='up')  # + about 'up' brings A's right side forward
     bend(A, 'spine_03', chest - hips, about='up')
     bend(A, 'spine_01', torso * 0.5)
@@ -165,9 +203,10 @@ def pose_A(row, lift, max_x=None):
     else:
         fist(A, 'l')
         fist(A, 'r')
-    plant(A, ('ball_' + lead,))
-    settle_rear(A, other(lead))
-    rest_on_mat(A, 'Body_A', only_if_below=True)
+    if not FEET:  # with the feet placed from the sheet, the sheet is the floor
+        plant(A, ('ball_' + lead,))
+        settle_rear(A, other(lead))
+        rest_on_mat(A, 'Body_A', only_if_below=True)
 
 
 def pose_B(f, row, bx):
@@ -183,6 +222,8 @@ def pose_B(f, row, bx):
     bend(B, 'spine_01', torso * 0.5)
     bend(B, 'spine_02', torso * 0.5)
     bend(B, 'neck_01', -head)
+    if 'B head turn' in r:  # away from the camera: towards B's right
+        bend(B, 'neck_01', -r['B head turn'], about='up')
     if B_HANDS == 'low':  # hands at the lower chest, flung open by the blow, then back
         fling = common.lerp_table(B_FLING, f)[0]
         for side in ('l', 'r'):
@@ -222,11 +263,14 @@ for ob in (A, B):
 new_action(A, SHEET['actions']['A'])
 new_action(B, SHEET['actions']['B'])
 posing.measure_rest(A)
+measure_feet(A)
 
 def hand_point(ob, side):
     """The striking surface: knuckles for a fist, the edge of the fingers for an open hand (a chop)."""
     if SHAPE == 'open':
         return bone_world(ob, 'middle_02_' + side)
+    if SHAPE == 'forearm':  # the middle of the forearm
+        return (bone_world(ob, 'lowerarm_' + side) + bone_world(ob, 'hand_' + side)) / 2
     return knuckles(ob, side)
 
 
@@ -259,6 +303,18 @@ else:  # the jab: lift the arm so the knuckles reach chin height, then stand B w
     pose_A(impact, lift)
     bx = knuckles(A, STRIKE).x - c0.x + 0.01  # the face yields 1 cm under the fist
 print(f'FIT lift {lift:.1f} deg, B stands at {bx:.3f} m')
+if FEET and 'b_pelvis_cm' in SHEET:  # the sheet places B itself; the fit only reports how far off the blow is
+    fit = bx
+    bx = AX + SHEET['b_pelvis_cm'] / 100
+    pose_B(IMPACT, impact, bx)
+    pose_A(impact, lift)
+    t = target_point(B) - sternum(A)
+    print(f"SHEET SPACING B stands at {bx:.3f} m ({(bx - fit) * 100:+.1f} cm from the fit); the target is fwd "
+          f"{t.dot(posing.axis(A, 'fwd')) * 100:.1f} up {t.z * 100:.1f} near {-t.dot(posing.axis(A, 'left')) * 100:.1f} "
+          f"cm from A's sternum at the impact frame")
+    if PATH:
+        wrist_at_impact = hand_target(A, dict(zip(COLS, impact[1:]))).x
+        target_at_impact = target_point(B).x
 SETUP = {'stance': {'A': AX, 'B': bx}, 'targets': [], 'grips': [], 'lift_deg': round(lift, 3)}
 
 EVERY = [1 + 2 * k for k in range(int(common.out_frame(TIME, TABLE[-1][0])) + 1)]
