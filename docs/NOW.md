@@ -4,4 +4,4 @@ December 27: the game is going 3D in matches (Blender, Quaternius bodies, painte
 far, adding more as they are made. Work is split by `docs/plan-week-dec-27.md`: Astra (Codex) writes move sheets and
 reviews, cheaper Codex models build moves through `docs/agents/build-a-move.md`, Claude does the `needs-claude` issues.
 Owner decisions live in `docs/decisions.md`. Game priorities after the 3D match: balance (#226), then the manager
-story (#223). Read `HANDOFF.md`.
+story (#223). Dot builds, duet reviews and builds `sonnet` issues, Opus releases (`docs/agents/job-board.md`). Read `HANDOFF.md`.
