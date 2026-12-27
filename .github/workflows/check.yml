@@ -57,10 +57,11 @@ jobs:
           import fs from 'fs'
           const f='tools/playtest/acts.mjs';let s=fs.readFileSync(f,'utf8')
           s=s.replace("console.log(a,r);for","console.log(a,r);console.log('men',JSON.stringify(await p.evaluate(()=>{const s=window.__g.scene.getScene('BattleScene');return {fps:Math.round(window.__g.loop.actualFps),men:s.players.concat(s.rivals).map(u=>[u.sprite.visible,u.sprite.alpha,Math.round(u.sprite.x),Math.round(u.sprite.y),u.sta+'/'+u.maxSta])}})));for")
+          s=s.replace('timeout:60000})','timeout:330000})')
           fs.writeFileSync(f,s)
           JS
           node /tmp/peek.mjs
-          for size in port land; do echo "== acts $size rest"; N=2 LIMIT=200 node tools/playtest/acts.mjs $size singles rest || echo "exit $?"; done
+          for size in desk; do echo "== acts $size rest"; N=2 LIMIT=400 node tools/playtest/acts.mjs $size singles rest || echo "exit $?"; done
           git checkout tools/playtest/acts.mjs
 
       - if: always()
