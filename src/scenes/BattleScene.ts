@@ -62,6 +62,7 @@ import {
   type DefeatStakesSummary,
   type MatchPopularitySummary,
 } from '../systems/gameState';
+import { boutInjury, recordMatchInjuries } from '../systems/injuries';
 import { otherMenFight, ropesTry, ROYAL, whoJoinsIn } from '../systems/battleRoyal';
 import { MANAGER_PLAY, managerPlay } from '../systems/managerPlay';
 import { FOOD, FOOD_HIT_CHANCE, FOOD_SPLAT, FOOD_STAMINA, pickFood, slipChance } from '../systems/food';
@@ -493,7 +494,7 @@ export class BattleScene extends Phaser.Scene {
         climbing: false,
         neckInjury: w.neckInjury,
         loyalty: w.loyalty,
-        injury: null,
+        injury: boutInjury(w.injuries),
         activeSlot: idx,
         turnsIn: 0,
         onApron: this.usesApron() && idx > 0,
@@ -590,6 +591,9 @@ export class BattleScene extends Phaser.Scene {
       : this.match.isJailbreakRiot
       ? `SIRENS BLARING!! JAILBREAK RIOT! SMASH THE GUARDS TO BUST THE CELL OPEN!`
       : `DING! DING! ${this.match.name.toUpperCase()}!`;
+    for (const p of this.players) {
+      if (p.injury) this.logText += ` ${p.name} is still hurt: ${getInjuryLabel(p.injury)}. A Physio Kit heals it.`;
+    }
     this.emitSnapshot();
 
     // Long enough to read how the match is won; tapping the card starts it sooner
@@ -3554,6 +3558,7 @@ export class BattleScene extends Phaser.Scene {
     const byDisqualification = this.wonByDisqualification;
     const byCountout = this.wonByCountout;
     const stars = this.stars(winner);
+    recordMatchInjuries(gameState.data, this.players);
     if (winner === 'player') {
       this.phase = 'victory';
       sound.playSfx('sfx_victory');

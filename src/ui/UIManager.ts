@@ -23,16 +23,17 @@ import {
   STYLE_COLORS,
 } from '../data/styles';
 import { getInjuryLabel, type BattleScene, type BattleUISnapshot, CombatUnit } from '../scenes/BattleScene';
+import { boutInjury } from '../systems/injuries';
 import type { DojoInteractable, DojoScene } from '../scenes/DojoScene';
 import { sound } from '../systems/audio';
 import { openCreateWrestler } from './createWrestler';
+import { titleShotLines } from '../systems/titleShot';
 import { betrayalNotes } from '../systems/betrayalStakes';
 import { startTalking, talkHtml } from './talk';
 import { guardGossip } from '../systems/guard';
 import {
   gameState,
   TITLE_BRIBE_COST,
-  TITLE_POPULARITY_REQ,
   xpForNextLevel,
 } from '../systems/gameState';
 import {
@@ -824,7 +825,6 @@ export class UIManager {
           const shot = d.titleShots[tier];
           const holder = gameState.getTitleHolder(tier);
           const bribeCost = TITLE_BRIBE_COST[tier];
-          const popReq = TITLE_POPULARITY_REQ[tier];
           const enoughParty = gameState.getActiveRoster().length >= minParty;
           const canBribe = d.cash >= bribeCost;
           const defenderStable = holder.stable;
@@ -841,7 +841,9 @@ export class UIManager {
                 <span class="card-title">${label}</span>
                 <span style="font-size:15px;color:${held ? 'var(--emerald)' : 'var(--gold)'}">${held ? 'CHAMPION!' : `HOLDER: ${holder.name}`}</span>
               </div>
-              <div class="card-meta">Earn shot at <strong>${popReq} Popularity</strong> (You: ${d.popularity}) OR bribe promoter.</div>
+              <div class="card-meta">${titleShotLines(d, tier)
+                .map((line) => `<div>${line}</div>`)
+                .join('')}</div>
               ${
                 held
                   ? `<button class="btn-retro gold" data-title-match="${tier}" ${enoughParty && defendersReady ? '' : 'disabled'}>${!defendersReady ? 'NO ELIGIBLE CHALLENGERS' : 'DEFEND BELT'}</button>`
@@ -1479,7 +1481,7 @@ export class UIManager {
               ${
                 w.neckInjury || (w.injuries && w.injuries.length > 0)
                   ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-                      <span class="badge-danger">${w.neckInjury ? 'NECK INJURY' : w.injuries[0].toUpperCase()}</span>
+                      <span class="badge-danger">${w.neckInjury ? 'NECK INJURY' : getInjuryLabel(boutInjury(w.injuries)!)}</span>
                       <button class="btn-retro gold hud-btn-sm" data-cure-neck="${w.id}" ${d.inventory.neck_brace > 0 ? '' : 'disabled'}>CURE (KIT x${d.inventory.neck_brace})</button>
                     </div>`
                   : ''
