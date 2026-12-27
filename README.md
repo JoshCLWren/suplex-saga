@@ -1,13 +1,13 @@
 # Suplex Saga
 
-A single-player, 16-bit pro-wrestling JRPG for the browser. Create a wrestler, build a stable, and try to hold it together long enough to win a championship.
+A single-player, 16-bit pro-wrestling JRPG for the browser. Create a wrestler, pick a manager and follow his story, and hold a stable together while you chase the belts.
 
 ## Features
 
 - **Stable building:** recruit with cash, items, a good fight or a promise. Break a promise and that wrestler can turn on you.
 - **Turn-based matches:** singles, tag, trios, handicap, steel cage, hardcore, a 10-man Battle Royal and a 20-man Gauntlet, with holds, dives, weapons, pin saves and team moves.
 - **Twelve wrestling styles** with strengths, weaknesses and immunities.
-- **A living city:** a dojo, arena, streets, jail, bank and grocery store, where rival stables roam and fight each other.
+- **A living city:** a dojo, arena, streets, jail, bank and supermarket, where rival stables roam and feuds start.
 - **Training:** heavy bag, squat rack and ring drills, with stablemates as spotters.
 - **Match ratings:** every match gets one to five stars for being close, varied and loud.
 - **Reputation and belts:** separate Face and Heel meters, managers, title shots and defenses.

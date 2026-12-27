@@ -2,6 +2,9 @@
 
 Owner, December 26: "Don't limit yourself, be ambitious, think beyond the work you know about. The game isn't done."
 
+**Status (owner, December 26):** no permanent decision on this setup. Agent work is judged on its quality and on how
+well it fits the owner's vision in `game-design.md`, not on who wrote it.
+
 Duet runs Sonnet agents, one lane each. Claude Code on the owner's computer is the integrator. The owner carries
 messages between the two.
 
