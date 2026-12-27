@@ -180,7 +180,7 @@ export function renderSpotterSelectorHtml(
     ...candidates.map((c) => {
       const selected = currentId === c.id;
       const label = c.eligible
-        ? `${c.name} `
+        ? `${c.name} +${computeSpotterBreakdown(d, traineeId, station, c.id).effectiveScore}`
         : `${c.name} (${c.ineligibleReason})`;
       return `<button class="btn-retro ${selected ? 'gold' : ''}" data-select-spotter="${c.id}" ${
         c.eligible ? '' : 'disabled'
