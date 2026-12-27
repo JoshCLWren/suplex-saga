@@ -79,41 +79,28 @@ async function breakOut() {
   return page;
 }
 
-/** Walks to a door the way a tap does, then uses it. */
+/** Walks to a door the way taps do: below it first, so no other doorway is in the way, then up into it. */
 async function takeDoor(page, room) {
-  await page.evaluate((to) => {
+  const door = await page.evaluate((to) => {
     const dojo = window.__g.scene.getScene('DojoScene');
-    const door = dojo.interactables.find((i) => i.kind === 'door' && i.targetRoom === to);
-    dojo.moveTarget = { x: door.x, y: door.y };
+    const d = dojo.interactables.find((i) => i.kind === 'door' && i.targetRoom === to);
+    return { x: d.x, y: d.y };
   }, room);
-  try {
+  // Doors along the top of the street are walked into from below; the way out of a room is at its foot
+  const before = { x: door.x, y: door.y < 320 ? door.y + 90 : door.y - 90 };
+  for (const stop of [before, door]) {
+    await page.evaluate((to) => (window.__g.scene.getScene('DojoScene').moveTarget = to), stop);
     await page.waitForFunction(
-      (to) => {
+      ([to, at]) => {
         const dojo = window.__g.scene.getScene('DojoScene');
-        return window.__gs.data.inJail || dojo.nearestTarget?.targetRoom === to;
+        if (window.__gs.data.inJail || dojo.currentRoom === to) return true;
+        return Math.hypot(dojo.player.x - at.x, dojo.player.y - at.y) < 14;
       },
-      room,
+      [room, stop],
       { timeout: 30000 }
     );
-  } catch (e) {
-    const where = await page.evaluate(() => {
-      const d = window.__g.scene.getScene('DojoScene');
-      return {
-        at: [Math.round(d.player.x), Math.round(d.player.y)],
-        to: d.moveTarget,
-        near: d.nearestTarget?.id ?? null,
-        modal: d.modalOpen,
-        screen: window.__gs.screen,
-        room: d.currentRoom,
-        hostile: d.rovingWrestlers.filter((r) => r.hostileTo).length,
-      };
-    });
-    console.log(`     stuck on the way to ${room}: ${JSON.stringify(where)}`);
-    throw e;
+    if ((await page.evaluate(state)).room === room) break;
   }
-  await page.evaluate(() => {
-    if (!window.__gs.data.inJail) window.__g.scene.getScene('DojoScene').triggerNearestInteract();
-  });
   await page.waitForTimeout(100);
 }
 
