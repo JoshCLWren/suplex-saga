@@ -1,3 +1,4 @@
+| CI checks formatting of new and already-tidy files (owner approved Dec 27) | #351 |
 # Owner decisions
 
 Every question put to the owner, newest first. Agents: ask with a multiple-choice questionnaire (the question tool, or
