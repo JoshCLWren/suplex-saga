@@ -3,7 +3,7 @@ import type Phaser from 'phaser';
 import type { BodyPose } from '../../data/moves';
 import { carryAngle, heldWeapon, WEAPON_CELL, WEAPON_GRIP, weaponLook, weaponScale } from '../../systems/weaponArt';
 import type { CombatUnit } from '../BattleScene';
-import { NAME_OF } from './place';
+import { FEET_ORIGIN, NAME_OF } from './place';
 import type { Playing } from './types';
 
 export class HeldWeapons {
@@ -31,7 +31,7 @@ export class HeldWeapons {
     unit: number,
     depth: number
   ): void {
-    const at = heldWeapon(b, w, 1);
+    const at = heldWeapon(b, w, 1, u.appearance.build);
     const s = weaponScale(name, unit);
     this.weaponSprite(u)
       .setVisible(true)
@@ -64,7 +64,8 @@ export class HeldWeapons {
         { p, x: 0, y: 0, r: 0, f: 1 },
         carryAngle(u.holding),
         s.x,
-        s.y,
+        // between moves the sprite hangs from the foot of its frame, a little below his feet
+        s.y - (s.originY - FEET_ORIGIN) * s.displayHeight,
         dir,
         u.visibleHeight,
         s.depth - 0.5

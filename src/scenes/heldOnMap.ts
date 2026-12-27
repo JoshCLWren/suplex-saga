@@ -3,6 +3,7 @@ import { SHEET_SCALE } from '../systems/characterRenderer';
 import { DOLL_STANDING_PX, POSE } from '../systems/paperDoll';
 import type { BodyBuild } from '../types';
 import { carryAngle, mapHand, WEAPON_CELL, WEAPON_GRIP, weaponLook, weaponScale } from '../systems/weaponArt';
+import { handSpot } from '../systems/weaponHands';
 import { solesY } from './shadow';
 
 /** How long a weapon swing takes on the map; the first part of it is the wind-up. */
@@ -37,11 +38,11 @@ export class MapWeapon {
     const angle = frame === POSE.WIND_UP ? -125 : frame === POSE.SWING ? 5 : carryAngle(name);
     const unit = man.scaleY * DOLL_STANDING_PX * SHEET_SCALE;
     const scale = weaponScale(name, unit);
-    const k = 0.3 / 184;
+    const at = handSpot(build, hand);
     this.image
       .setVisible(true)
       .setFrame(weaponLook(name).cell)
-      .setPosition(man.x + facing * (hand[0] - 384) * k * unit, solesY(man, man.y) - (720 - hand[1]) * k * unit)
+      .setPosition(man.x + facing * at.across * unit, solesY(man, man.y) - at.up * unit)
       .setScale(facing * scale, scale)
       .setAngle(facing * angle)
       .setDepth(man.depth + 0.5);

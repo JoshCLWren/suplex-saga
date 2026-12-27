@@ -687,6 +687,9 @@ function drawGrid(s: Stage): void {
 
 let last = 0;
 let flash = 0;
+/** The fist a weapon sits in is measured on his build. */
+let attackerBuild = WRESTLER_TEMPLATES[0].appearance.build;
+
 function tick(now: number): void {
   const dt = Math.min(60, now - last);
   last = now;
@@ -723,7 +726,7 @@ function tick(now: number): void {
     ctx.globalAlpha = 1;
   }
   drawFrame(ctx, puppets.a, puppets.d, f, s, () => {
-    if (move.group === 'weapon') drawHeldWeapon(ctx, move.name, f.a, f.w, 1, s);
+    if (move.group === 'weapon') drawHeldWeapon(ctx, move.name, f.a, f.w, 1, s, attackerBuild);
   });
   if (ghostNext && !playing && step < draft.keys.length - 1) drawNext(s);
   if (showPaths) drawPaths(s);
@@ -922,7 +925,9 @@ function wire(): void {
     WRESTLER_TEMPLATES.slice(0, 24).forEach((w, i) => select.append(new Option(`${w.name} (${w.appearance.build})`, String(i))));
     select.value = side === 'a' ? '0' : '1';
     select.onchange = () => {
-      puppets[side] = makePuppet(WRESTLER_TEMPLATES[Number(select.value)].appearance);
+      const look = WRESTLER_TEMPLATES[Number(select.value)].appearance;
+      if (side === 'a') attackerBuild = look.build;
+      puppets[side] = makePuppet(look);
       refresh();
     };
   }
