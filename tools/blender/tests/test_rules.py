@@ -248,5 +248,48 @@ class Artistic(unittest.TestCase):
         self.assertFalse(rules.summary(rules.evaluate(samples(3, lambda f: {'A': man(-1, z=-0.2), 'B': man(1)}), {}))['pass'])
 
 
+class Corner(unittest.TestCase):
+    def setUp(self):
+        self.data = samples(2, lambda f: {'A': man(0, 1.35), 'B': man(3)})
+        self.data['surfaces'] = {'pad': {'min': [-.28, -.3, 1.15], 'max': [.28, .3, 1.35]},
+                                 'near': {'point': [.3, -.45, 1.325], 'radius': .025}}
+        self.spec = {'support': [{'actor': 'A', 'surface': 'pad', 'min_feet': 2}],
+                     'planted': [{'actor': 'A', 'surface': 'pad', 'foot': 'foot_l'}]}
+
+    def errors(self):
+        return {r['rule'] for r in rules.evaluate(self.data, self.spec) if r['severity'] == 'error'}
+
+    def test_stance_and_slide(self):
+        self.assertFalse(self.errors())
+        move(self.data['frames'][1], 'A', 'foot_l', dx=.08)
+        self.assertEqual(self.errors(), {'planted_foot'})
+
+    def test_unsupported_from_start(self):
+        for delta in [dict(dy=-.5), dict(dz=.1), dict(dz=-.1)]:
+            for fr in self.data['frames']:
+                move(fr, 'A', 'foot_l', **delta)
+            self.assertTrue({'support', 'planted_foot'} <= self.errors())
+            for fr in self.data['frames']:
+                move(fr, 'A', 'foot_l', **{k: -v for k, v in delta.items()})
+
+    def test_scope(self):
+        for windows in self.spec.values():
+            windows[0]['to_ms'] = 0
+        result = rules.evaluate(self.data, self.spec)
+        self.assertEqual([(r['rule'], r['frames']) for r in result], [('floating', [1])])
+        self.assertEqual(rules.evaluate(self.data, {})[0]['frames'], [0, 1])
+
+    def test_anchor(self):
+        self.spec['contacts'] = [{'id': 'steady', 'a': 'A.hand_r', 'b': 'ring.near'}]
+        self.assertEqual(self.errors(), {'contact'})
+        for fr in self.data['frames']:
+            move(fr, 'A', 'hand_r', dy=-.45, dz=-.95)
+        self.assertFalse(self.errors())
+
+    def test_missing_geometry(self):
+        del self.data['surfaces']
+        self.assertEqual(self.errors(), {'surface'})
+
+
 if __name__ == '__main__':
     unittest.main()

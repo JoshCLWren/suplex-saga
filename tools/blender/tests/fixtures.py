@@ -4,6 +4,7 @@ that must pass it.
 tools/blender/tests/run.sh   (exit code 0 only if every fixture behaves)
 """
 
+import json
 import os
 import sys
 
@@ -151,6 +152,48 @@ def check(spec, build, rule, severity):
     return [r for r in rep['results'] if r['rule'] == rule and r['severity'] == severity], rep
 
 
+def corner_replay():
+    import movespec
+    import ring_corner
+    from bpy_extras.object_utils import world_to_camera_view
+    from mathutils import Vector
+
+    scene = bpy.context.scene
+    cam = scene.camera
+
+    def snapshot():
+        return (tuple(cam.location), cam.data.ortho_scale,
+                {o.name: tuple(map(tuple, o.matrix_world)) for o in scene.objects if o.get('saga_corner')})
+
+    original = snapshot()
+    spec = movespec.load('tests/corner.json')
+    rules = json.load(open(os.path.join(HERE, 'corner.rules.json')))
+    movespec.build(spec)
+    built = snapshot()
+    assert len(built[2]) == 6
+    surfaces = ring_corner.sample()
+    assert abs(surfaces['pad']['max'][2] - 1.35) < 1e-5
+    for name, y in [('near', -.45), ('far', .45)]:
+        assert (Vector(surfaces[name]['point']) - Vector((.3, y, 1.325))).length < 1e-5
+    for point in [(-.4, 0, 3.3), (1.1, 0, 3.3), (4.2, 0, 0), (0, 0, 0)]:
+        view = world_to_camera_view(scene, cam, Vector(point))
+        assert 0 < view.x < 1 and 0 < view.y < 1, view
+    del spec['setup']['ring']
+    movespec.build(spec)
+    assert snapshot() == original
+    movespec.build(movespec.load('tests/corner.json'))
+    assert snapshot() == built
+    rep = validate.run(rules, None)
+    assert rep['summary']['pass'], rep
+    for x, expected in [(.08, 'planted_foot'), (.7, 'support')]:
+        spec = movespec.load('tests/corner.json')
+        spec['keys'][1]['A'][0][1] = x
+        movespec.build(spec)
+        rep = validate.run(rules, None)
+        assert any(r['rule'] == expected and r['frames'] == [2] for r in rep['results']), rep
+    print('FIXTURE ok   corner replay, framing, elevated stance, sliding and unsupported boots')
+
+
 def main():
     failures = 0
     for fx in FIXTURES:
@@ -163,7 +206,8 @@ def main():
               f"{'caught' if hit else 'MISSED'}; legit -> {'clean' if not miss else 'FALSE ALARM ' + str(miss[0]['frames'])}")
         if not good and miss:
             print('    legit report:', [(r['rule'], r['severity'], r['frames'][:4], r['detail']) for r in rep_ok['results']])
-    print(f'FIXTURES {len(FIXTURES) - failures}/{len(FIXTURES)} behave')
+    corner_replay()
+    print(f'FIXTURES {len(FIXTURES) + 1 - failures}/{len(FIXTURES) + 1} behave')
     sys.exit(1 if failures else 0)
 
 

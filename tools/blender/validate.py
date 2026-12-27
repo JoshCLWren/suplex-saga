@@ -31,7 +31,12 @@ def report_lines(rep):
 
 
 def run(spec, out_dir, frames=None):
-    samples = proxies.sample(frames or frame_span())
+    raised = any('surface' in w for key in ('support', 'planted') for w in spec.get(key, []))
+    anchors = any(ref.startswith('ring.') for c in spec.get('contacts', []) for ref in c['b'].split('|'))
+    samples = proxies.sample(frames or frame_span(), soles=raised)
+    if raised or anchors:
+        import ring_corner
+        samples['surfaces'] = ring_corner.sample()
     results = rules.evaluate(samples, spec)
     report = {'move': spec.get('move'), 'summary': rules.summary(results), 'results': results,
               'note': 'Passing checks physical consistency only; the move still needs visual review.'}
