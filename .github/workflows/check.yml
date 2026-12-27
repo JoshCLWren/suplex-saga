@@ -49,6 +49,27 @@ jobs:
       # a new game, a match and back to the map at 390x844, in the runner's own Chrome
       - run: pnpm build
 
+      # PROBE, removed before review: where do the dojo signs sit against the top bar?
+      - name: probe
+        timeout-minutes: 8
+        run: |
+          head -5 tools/playtest/map.mjs > tools/playtest/peek_tmp.mjs
+          cat >> tools/playtest/peek_tmp.mjs <<'JS'
+          const S={port:[390,844],land:[844,390],desk:[1280,800]}
+          for(const [size,[w,h]] of Object.entries(S)){
+            const c=await b.newContext({viewport:{width:w,height:h},isMobile:size!=='desk',hasTouch:size!=='desk'});const p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message))
+            await p.goto(`http://127.0.0.1:${srv.address().port}/index.html`);await p.waitForFunction("!document.getElementById('btn-start-new').disabled",null,{timeout:60000});await p.click('#btn-start-new');await p.click('[data-c=start]');await p.waitForTimeout(1000)
+            for(const [x,y] of [[480,520],[480,400],[480,330],[480,200],[180,160]]){
+              await p.evaluate(([x,y])=>{window.game.goToRoom('dojo');const d=window.__g.scene.getScene('DojoScene');d.player.setPosition(x,y);d.setVirtualMove(.01,0)},[x,y]);await p.waitForTimeout(4000)
+              console.log(size,y,x,await p.evaluate(()=>{const d=window.__g.scene.getScene('DojoScene');const cam=d.cameras.main;const hud=Math.round(document.querySelector('.ow-top-stack')?.getBoundingClientRect().bottom??-1);return 'hud '+hud+' | '+d.signs.map(s=>{const t=s.text;const px=v=>Math.round((v-cam.worldView.top)*cam.zoom);return s.words.slice(0,12)+': home '+px(s.y-t.height/2)+' now '+(t.visible?px(t.y-t.height/2):'away')}).join('; ')}))
+            }
+            await c.close()
+          }
+          await b.close();srv.close()
+          JS
+          node tools/playtest/peek_tmp.mjs
+          rm tools/playtest/peek_tmp.mjs
+
       - run: node tools/playtest/career.mjs
         timeout-minutes: 10
 
