@@ -25,6 +25,7 @@ new section that contradicts an old one.
 pnpm install
 pnpm dev        # http://127.0.0.1:8000, rebuilds on page load (PORT overrides)
 pnpm check      # typecheck + tests; run before every commit
+pnpm format:check   # Prettier on the files you changed (CI runs it on every pull request)
 pnpm build      # writes dist/bundle.js
 ```
 
