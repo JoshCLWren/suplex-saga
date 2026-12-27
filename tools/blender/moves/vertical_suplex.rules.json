@@ -9,7 +9,7 @@
     },
     {
       "actor": "B",
-      "from_ms": 717,
+      "from_ms": 650,
       "to_ms": 3933
     },
     {
@@ -29,7 +29,7 @@
     {
       "actor": "B",
       "from_ms": 0,
-      "to_ms": 717,
+      "to_ms": 650,
       "min_feet": 1
     }
   ],
