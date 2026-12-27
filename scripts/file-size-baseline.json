@@ -1,0 +1,20 @@
+{
+  "src/data/roster.ts": 1734,
+  "src/systems/worldSimulation.ts": 1195,
+  "src/systems/gameState.ts": 735,
+  "src/scenes/MoveStage.ts": 694,
+  "src/data/moves/library.ts": 690,
+  "src/types.ts": 643,
+  "src/systems/state/results.ts": 633,
+  "src/systems/paperDoll.ts": 553,
+  "src/scenes/DojoScene.ts": 534,
+  "src/systems/state/promises.ts": 475,
+  "src/data/moves/real/strikes.ts": 471,
+  "src/systems/characterRenderer.ts": 468,
+  "src/systems/relationships.ts": 465,
+  "src/ui/UIManager.ts": 435,
+  "src/data/moves/real/mat.ts": 424,
+  "src/systems/state/jail.ts": 419,
+  "src/data/moves/real/slams.ts": 417,
+  "src/scenes/dojo/rooms.ts": 408
+}

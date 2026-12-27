@@ -46,7 +46,12 @@ An agent takes only issues with its lane label, oldest first, and never one mark
 7. The pull request says what you checked, with the output of `pnpm check` (and `GATE PASS` for Blender moves). If a
    screen changed, attach pictures at 390x844 and 844x390, or write "not seen on screen".
 8. Men and women never fight; every wrestler is male.
-9. Out of issues in your lane: file `idea` issues and stop.
+9. **Small, separate files, so builders don't collide.** New behaviour goes in a new file with one job, called
+   from the big shared file in a line or two; never grow `gameState.ts`, `worldSimulation.ts`, `BattleScene.ts`,
+   `DojoScene.ts`, `UIManager.ts`, `MoveStage.ts` or `types.ts` with new logic. `pnpm check` fails on any source
+   file over 400 lines, and on any older big file (`scripts/file-size-baseline.json`) that grows. Splitting a big
+   file is its own pull request, never mixed with a feature, and only when no other open pull request touches it.
+10. Out of issues in your lane: file `idea` issues and stop.
 
 ## Review and merge (the integrator)
 
