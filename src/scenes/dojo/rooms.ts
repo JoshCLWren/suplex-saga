@@ -2,12 +2,12 @@
 import { solesY } from '../shadow';
 import { addRoomStaff } from '../roomStaff';
 import { addRing } from './ringRopes';
-import { TELLER } from './teller';
+import { bankCounters } from './teller';
 import Phaser from 'phaser';
 import { CELL_STAND_Y, JAIL_CELLS } from '../../data/rooms';
 import { gameState } from '../../systems/gameState';
 import type { OverworldRoomId } from '../../types';
-import { WORLD_W, WORLD_H, SIGN_MARGIN, DOORSTEP } from './types';
+import { WORLD_W, WORLD_H, DOORSTEP } from './types';
 import { spawnGroundWeapons } from './mapWeapons';
 import { setTalkTarget } from './encounters';
 import type { DojoScene } from '../DojoScene';
@@ -317,7 +317,7 @@ export function buildBankRoom(dojo: RoomsDojo): void {
   addStationLabel(dojo, 480, 40, 'METRO BANK VAULT (VAULT HEIST BRAWL)', '#ffd447');
   addStationLabel(dojo, 480, WORLD_H - 27, '▼ EXIT TO STREETS ▼', '#38d9ff');
   dojo.interactables = [
-    TELLER,
+    ...bankCounters(dojo, addStationLabel),
     {
       id: 'bank_vault',
       kind: 'bank_vault',
@@ -390,18 +390,6 @@ export function addStationLabel(
     .setOrigin(0.5)
     .setDepth(900);
   dojo.roomLayer.add(t);
-  dojo.signs.push({ text: t, words: text, x });
+  dojo.signs.push({ text: t, words: text, x, y });
   return t;
-}
-
-/** A sign whose place is off the side of the screen waits at that edge with an arrow. */
-export function keepSignsInView(dojo: RoomsDojo): void {
-  const { left, right } = dojo.cameras.main.worldView;
-  for (const { text, words, x } of dojo.signs) {
-    if (!text.active) continue;
-    const side = x < left ? -1 : x > right ? 1 : 0;
-    text.setText(side < 0 ? `◀ ${words}` : side > 0 ? `${words} ▶` : words);
-    const half = text.width / 2 + SIGN_MARGIN;
-    text.setX(Phaser.Math.Clamp(x, Math.min(left + half, right - half), Math.max(left + half, right - half)));
-  }
 }
