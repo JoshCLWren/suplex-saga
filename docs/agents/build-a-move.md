@@ -47,7 +47,7 @@ tools/blender/check_move.sh <move> v1
   `lockup` window, after the GIF looks right (#246).
 - Never change another move's spec, sheet, rules or baseline. If `equivalence.sh` fails for a move you did not
   touch, you changed shared code: undo it or make it a `lane:shared` issue.
-- Shared code (`posing.py`, `movespec.py`, `rules.py`, `proxies.py`, `families/common.py`) is `lane:shared` (Dot, with Astra 6.3 for hard 3D).
+- Shared code (`posing.py`, `movespec.py`, `rules.py`, `proxies.py`, `families/common.py`) is `lane:shared` (the local Codex CLI on Astra 6.3, started by main).
 - Commit the sheet, sheet.json, rules, spec, baseline, Astra's review and the GIF and frame sheet from the gate.
 - Release per `.claude/skills/ship-release/SKILL.md`: patch version bump, PR with `Refs #<issue>`, merge with
   `--match-head-commit`, tag.
