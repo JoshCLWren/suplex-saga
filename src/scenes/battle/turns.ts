@@ -181,7 +181,9 @@ export function manUp(bout: TurnsBout, team: CombatUnit[]): CombatUnit | undefin
   const men = team.filter((m) => !m.ko && m.activeSlot >= 0);
   const tied = men.find((m) => m === bout.hold?.on || m === bout.hold?.by);
   if (tied) return tied;
-  return bout.getUnit(manForTurn(men.map((m) => ({ ...m, canLeave: m.stance === 'up' && !m.down && !m.climbing }))));
+  // and a man out on the floor has nobody's hand to slap
+  const free = (m: CombatUnit) => m.stance === 'up' && !m.down && !m.climbing && !bout.outside.has(m.uid);
+  return bout.getUnit(manForTurn(men.map((m) => ({ ...m, canLeave: free(m) }))));
 }
 
 /** The tired man walks to his corner and slaps his partner's hand before they change places. */

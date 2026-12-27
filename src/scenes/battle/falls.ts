@@ -20,7 +20,14 @@ import type { BattleScene } from '../BattleScene';
 /** All this module may touch of the scene. */
 export type FallsBout = Pick<
   BattleScene,
-  'crowdHype' | 'fallWonBy' | 'finishText' | 'lastFall' | 'totalTurns' | 'wonByCountout' | 'wonByDisqualification'
+  | 'crowdHype'
+  | 'fallWonBy'
+  | 'finishText'
+  | 'lastFall'
+  | 'ringCount'
+  | 'totalTurns'
+  | 'wonByCountout'
+  | 'wonByDisqualification'
 > &
   BoutRulesBout &
   EffectsBout &
@@ -73,6 +80,9 @@ export function recordFall(
   if (finishRule(bout) === 'one_fall' || lastOfHisSide) {
     bout.wonByDisqualification = kind === 'dq';
     bout.wonByCountout = kind === 'countout';
+  } else if (bout.outside.delete(loser.uid) && bout.outside.size === 0) {
+    // the match goes on without him: he is not out there for his partner to be counted against
+    bout.ringCount = 0;
   }
 }
 
