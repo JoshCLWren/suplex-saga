@@ -73,7 +73,9 @@ promise or betrayal, the city, a booked match and the rankings.
 | Squat rack | Time the descent, bottom and drive of each rep. | Strength. A dropped bar risks a neck injury carried into matches. |
 
 Training drills may be timing games; matches may not (see 5). Every stablemate shows a helping score per drill.
-Spend earnings in the Closet on gear, colors, outfits and themes.
+Spend earnings in the Closet on gear, colors, outfits and themes. Protein shakes, Electro-Bolt and salts are
+recruiting gifts and can also be used between matches for a bit of stamina or health, never in the ring (ruling,
+December 27, #182).
 
 **Managers (ruling, December 25).** They act like wrestling managers: distract the referee (picking their own
 moment, more often if shady), cheat for their man or let him cheat, pep talks, slipping him a foreign object such as
@@ -203,7 +205,8 @@ and Brawler. Multiply both defensive modifiers; immunity wins.
 - Title shots come from popularity or a promoter bribe; show which route unlocked it (#99).
 - Champions wear the belt, defend it across venues, earn more and attract more attacks.
 - Injuries carry into the next match and the city until healed (#147). A man knocked out goes to the hospital
-  (#222, open questions).
+  and misses 1-3 matches by how bad it was; you can pay to check your own man out early; this adds to the injury
+  rules (ruling, December 27, #222). A rival's match injury heals after his next match (ruling, December 27, #194).
 
 ## 9 • The city
 
@@ -212,8 +215,7 @@ wear (December 26). Everyone, not only fighters, has non-combat actions: shop wo
 your manager (December 25).
 
 **Street fights with wrestlers start a feud (ruling, December 26).** Squaring up with a wrestler on the map is a short
-scuffle that gets broken up, then books a grudge match. No knockouts and no robbing wrestlers (#172). **Open:**
-whether anyone else can be robbed.
+scuffle that gets broken up, then books a grudge match. No knockouts and no robbing: nobody on the map can be robbed (ruling, December 27, #172).
 
 | Place | How it plays |
 |---|---|
@@ -223,7 +225,7 @@ whether anyone else can be robbed.
 | Jail | No random fights. Talk to guards (gossip), bribe, sign an autograph or mouth off. Bail is always available. A riot or breakout is a planned event you can start, with a real fight and consequences (#231); cops chase after a breakout (#148). No chair at the guard desk. |
 | Bank | No fights and no floor weapons. Bystanders and wrestlers wait in line. Savings at the teller, a loan shark in the corner, a heist only as a job planned with your stable. A booked match there is still possible (#220). |
 | Supermarket | A food fight: food only, men slip more the more food is on the floor. A clerk with a mop cleans up and grumbles ("It's a living") (#221). |
-| Hospital | Where knocked-out men go (#222, open). |
+| Hospital | Where knocked-out men go, for 1-3 matches (#222). |
 
 **Arrest.** A popup explains the arrest, sentence and bail. The cellmate can become a friend or enemy and remembers
 you. Proposal: sentences grow in Fibonacci minutes (3, 5, 8, 13, 21); Face buffs shorten them. Free stablemates can
@@ -248,6 +250,4 @@ You leave a place through its door and come out in front of the building. Men ar
 |---|---|
 | Each manager's story, changing managers, what stays open during a chapter | #223 |
 | Balance: the player is out-damaged; early bookings against a hard counter | #226, #219 |
-| Hospital: stay length, checking out early, link to injuries | #222 |
-| Whether anyone besides wrestlers can be robbed | #172 |
 | How a jail riot starts and what follows | #231 |
