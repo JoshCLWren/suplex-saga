@@ -1,5 +1,6 @@
 // What runs down or comes round as time passes on the map.
 import { gameState } from '../../systems/gameState';
+import { tickCopChase, type CopChaseDojo } from './copChase';
 import { maybeTriggerTwoWayBrawl, type EncountersDojo } from './encounters';
 import type { DojoScene } from '../DojoScene';
 
@@ -16,7 +17,8 @@ export type ClockDojo = Pick<
   | 'refreshRovingLabels'
   | 'releaseFromCell'
 > &
-  EncountersDojo;
+  EncountersDojo &
+  CopChaseDojo;
 
 export function tickSentence(dojo: ClockDojo, dt: number): void {
   const released = gameState.tickJailSentence(dt);
@@ -47,6 +49,8 @@ export function tickTimers(dojo: ClockDojo, dt: number): void {
 }
 
 export function tickWorldEvents(dojo: ClockDojo, dt: number): void {
+  tickCopChase(dojo, dt);
+
   // Periodic overworld rival clashes & two-way brawls / infighting
   dojo.overworldFluxTimer += dt;
   if (dojo.overworldFluxTimer >= 14) {
