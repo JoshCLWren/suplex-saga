@@ -1,4 +1,4 @@
-# Camel clutch / mat hold family: candidate validation
+# Camel clutch / mat hold family: completed gate validation
 
 Refs #279. The base move follows `docs/moves/camel_clutch.md`: 264-frame anatomy sheet at 60 fps,
 compiled to 133 rendered poses at 30 fps. Other mat holds need their own sheets and contact paths;
@@ -39,8 +39,26 @@ Blender-only verified snapshot).
 `tools/blender/check_move.sh camel_clutch v1` was run unmodified on the final pose, one-thread
 software renderer with writable workspace TMPDIR. Blender was killed (exit 137) partway through
 rendering; outer gate exit 1, **GATE FAIL (camel_clutch): render/validate exit 137**. This was not a
-validator failure. No literal full-gate PASS exists. The diagnostic GIF and strip are five actual sampled renders (frames 0, 33, 66, 99, 132), not the complete animation or an 18-frame sheet. Exact final generated JSON is byte-identical to the validated diagnostic candidate. Source and actual measurements are preserved
-for a sufficiently provisioned renderer; a ready PR requires an actual complete gate and independent
-visual review. Do not merge this candidate as though a full gate had passed.
+validator failure. That first attempt did not pass. After the other worker finished all Blender probes and renders,
+we obtained an exclusive renderer window and retried the same unmodified gate. No source, rule,
+resolution or frame-rate change was needed. The actual full run completed with exit 0:
+
+```
+RENDERED 133 frames
+VALIDATION PASS: 0 errors, 3 warnings
+camel_clutch builder vs replay: EQUIVALENT: worst 0.0000 mm at frame/actor/bone None, 133 frames
+[all 8 pose baselines EQUIVALENT, worst 0.0000 mm]
+Ran 28 tests in 0.076s
+OK
+GATE PASS (camel_clutch): evidence in docs/evidence/blender/camel_clutch_v1.gif
+```
+
+Full GIF has 133 real frames; the 18-frame sheet was inspected. All raw alpha bounding boxes
+were inside the canvas (zero edge clipping). The sequence reads a prone B, step astride, arm catch,
+seated hold with broad high chest arch and irregular leg struggle, chin/arm release and dismount.
+Side projection partly hides the far arm; the three warnings remain visible and independent
+artistic approval is needed. The earlier five-frame diagnostic evidence remains separate and
+is not the full animation. No shared source change or rule relaxation. Ready for independent review;
+not merged by Dot.
 
 Model: gpt-6.2-astra

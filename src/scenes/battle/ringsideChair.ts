@@ -7,15 +7,20 @@ import { disqualify, pickUp, refCatches, type CheatingBout } from './cheating';
 import { WEAPON_POWER, WEAPON_STAMINA_DAMAGE } from './tuning';
 import type { CombatUnit } from './types';
 import type { BattleScene } from '../BattleScene';
+import type { WeaponDef } from '../../types';
 
 export const RIVAL_CHAIR_CHANCE = 0.25;
 
 /** One swing a man: it buckles. Units are made new for every bout. */
 const swung = new WeakSet<CombatUnit>();
 
-/** Only in an ordinary match or a hardcore one, and only from out on the floor. */
+/** Out on the floor beside a real ring: an ordinary match or a hardcore one. */
+export function atRingside(bout: Pick<BattleScene, 'match' | 'outside'>, u: CombatUnit): boolean {
+  return bout.outside.has(u.uid) && !bout.match.areaMatchType && !bout.match.isGauntlet;
+}
+
 export function canGrabChair(bout: Pick<BattleScene, 'match' | 'outside'>, u: CombatUnit): boolean {
-  return bout.outside.has(u.uid) && !swung.has(u) && !bout.match.areaMatchType && !bout.match.isGauntlet;
+  return atRingside(bout, u) && !swung.has(u);
 }
 
 /** Whether a rival goes for it this turn. A clean one never does where it breaks the rules. */
@@ -32,14 +37,23 @@ export function chairCaught(bout: CheatingBout, u: CombatUnit): boolean {
 
 export async function swingChair(bout: CheatingBout, attacker: CombatUnit, target: CombatUnit): Promise<void> {
   swung.add(attacker);
-  const chair = WEAPON_CATALOG.folding_chair;
+  await swingRingside(bout, attacker, target, WEAPON_CATALOG.folding_chair);
+}
+
+/** One swing of something found at ringside, and whatever the referee makes of it. */
+export async function swingRingside(
+  bout: CheatingBout,
+  attacker: CombatUnit,
+  target: CombatUnit,
+  found: WeaponDef
+): Promise<void> {
   const legal = isNoDqMatch(bout.match);
   const caught = chairCaught(bout, attacker);
-  await pickUp(bout, attacker, chair.name, legal ? 'grabs' : 'pulls out');
-  const landed = await bout.performMove(attacker, target, getMove(chair.name), {
-    name: chair.name,
-    power: WEAPON_POWER.base + chair.brutality * WEAPON_POWER.perBrutality,
-    weapon: chair.name,
+  await pickUp(bout, attacker, found.name, legal ? 'grabs' : 'pulls out');
+  const landed = await bout.performMove(attacker, target, getMove(found.name), {
+    name: found.name,
+    power: WEAPON_POWER.base + found.brutality * WEAPON_POWER.perBrutality,
+    weapon: found.name,
   });
   if (landed) target.sta = Math.max(0, target.sta - WEAPON_STAMINA_DAMAGE);
   attacker.holding = undefined;
