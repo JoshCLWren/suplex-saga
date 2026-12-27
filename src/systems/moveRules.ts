@@ -72,6 +72,9 @@ const BASE_ODDS: Record<MoveGroup, number> = {
   weapon: 0.93,
 };
 
+/** What an empty tank takes off the chance to land; part empty takes part of it. */
+export const TIRED_COST = 0.3;
+
 /**
  * Chance the move lands. A fresh man fights off big moves, a worn-down one cannot. Being tired yourself
  * hurts, and so does doing the same thing again and again.
@@ -83,7 +86,7 @@ export function landChance(move: MoveSpec, me: Pick<Mover, 'sta' | 'maxSta'>, fo
   if (isKnockOff(move)) return KNOCK_OFF.chance;
   const seesIt = foe.stance === 'down' || foe.stance === 'back' ? 0.35 : 1;
   const ambition = 0.1 + Math.max(0, move.rules.power - 0.8) * 0.36;
-  const tired = (1 - me.sta / me.maxSta) * 0.14;
+  const tired = (1 - me.sta / me.maxSta) * TIRED_COST;
   const learned = Math.min(3, Math.max(0, move.group === 'strike' ? repeats - 1 : repeats)) * 0.17;
   return clamp(BASE_ODDS[move.group] - alert * ambition * seesIt - tired - learned, 0.1, 0.98);
 }

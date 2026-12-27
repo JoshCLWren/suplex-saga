@@ -144,7 +144,7 @@ comparable weight, shown before hiring and in the rankings. A manager is also th
 Preview opponents, sides, fees, stipulation, weapon legality and win condition. Show any cash shortfall.
 
 **Proposals (tunable).** Hits, takedowns and playing to the crowd earn momentum; everyone regains some stamina each
-turn. Resting is offered only when it gives back at least 10 stamina (#229). Diving takes two turns (climb, jump). A
+turn. **Ruling (December 27, #229):** an empty tank takes 30 points off your chance to land, and a rival's. Resting is offered only when it gives back at least 10 stamina. Diving takes two turns (climb, jump). A
 man put down or turned around may lose one turn, never two in a row. Repeating a recent move makes it less likely to
 land. One hit takes at most 38% health. Holds can't make a man tap above 42% health unless he is beaten. Rope breaks
 save pins and holds more often with stamina left; none in hardcore, cage or area matches. Rivals start about even
