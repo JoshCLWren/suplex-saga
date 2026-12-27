@@ -1,0 +1,90 @@
+{
+  "move": "european_uppercut",
+  "comment": "Windows in ms (sheet frame f plays at (f-1)/2, 30 fps), from Astra's sheet (docs/moves/european_uppercut.md): A walks in as in heavy_forearm (rear foot 2-8, lead foot 9-16), then both balls stay put while the rear heel rises 36-60; the inner forearm meets the underside of B's jaw 44-46; B's rear foot is in the air 54-61.",
+  "airborne": [],
+  "support": [
+    {
+      "actor": "A",
+      "from_ms": 0,
+      "to_ms": 1483,
+      "min_feet": 1
+    },
+    {
+      "actor": "B",
+      "from_ms": 0,
+      "to_ms": 1483,
+      "min_feet": 1
+    }
+  ],
+  "planted": [
+    {
+      "actor": "A",
+      "foot": "foot_l",
+      "from_ms": 0,
+      "to_ms": 133
+    },
+    {
+      "actor": "A",
+      "foot": "foot_l",
+      "from_ms": 250,
+      "to_ms": 1483
+    },
+    {
+      "actor": "A",
+      "foot": "toes_r",
+      "from_ms": 0,
+      "to_ms": 17
+    },
+    {
+      "actor": "A",
+      "foot": "toes_r",
+      "from_ms": 117,
+      "to_ms": 1483,
+      "why": "rear heel free to rise and pivot (Astra)"
+    },
+    {
+      "actor": "B",
+      "foot": "foot_l",
+      "from_ms": 0,
+      "to_ms": 1000
+    },
+    {
+      "actor": "B",
+      "foot": "foot_r",
+      "from_ms": 0,
+      "to_ms": 867
+    },
+    {
+      "actor": "B",
+      "foot": "foot_l",
+      "from_ms": 1183,
+      "to_ms": 1483
+    },
+    {
+      "actor": "B",
+      "foot": "foot_r",
+      "from_ms": 1183,
+      "to_ms": 1483
+    }
+  ],
+  "contacts": [
+    {
+      "id": "uppercut",
+      "a": "A.forearm_r",
+      "b": "B.head",
+      "from_ms": 700,
+      "to_ms": 734,
+      "max_depth": 0.03
+    }
+  ],
+  "allowed_overlap": [
+    {
+      "a": "A.forearm_r",
+      "b": "B.head",
+      "from_ms": 700,
+      "to_ms": 734,
+      "max_depth": 0.03
+    }
+  ],
+  "allow_pops": []
+}
