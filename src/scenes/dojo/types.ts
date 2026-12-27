@@ -13,6 +13,7 @@ export interface DojoInteractable {
     | 'door'
     | 'jail_desk'
     | 'bank_vault'
+    | 'teller'
     | 'grocery_checkout';
   label: string;
   sublabel: string;
