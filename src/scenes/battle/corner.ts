@@ -8,6 +8,8 @@ import { MANAGER_PLAY, managerPlay } from '../../systems/managerPlay';
 import { REF } from '../MoveStage';
 import type { CombatUnit } from './types';
 import { disqualify, refCatches } from './cheating';
+import { cheapShot } from './floorCheapShot';
+import { foesOf } from './unitRules';
 import { say, showFloatingText } from './effects';
 import { KNUX_STAMINA_DAMAGE } from './tuning';
 import type { CheatingBout } from './cheating';
@@ -18,13 +20,17 @@ import { MAX_MOMENTUM } from '../../systems/moveRules';
 const STAFF_NAMES: Record<string, string> = Object.fromEntries(MANAGERS.map((m) => [m.id, m.name]));
 
 /** All this module may touch of the scene. */
-export type CornerBout = Pick<BattleScene, 'knuckles' | 'knuxSpent' | 'ringside'> & CheatingBout & EffectsBout;
+export type CornerBout = Pick<BattleScene, 'knuckles' | 'knuxSpent' | 'ringside' | 'outside' | 'players' | 'rivals'> &
+  CheatingBout &
+  EffectsBout;
 
 /** His manager picks his moment: a word in his ear, the referee's back turned, or something slipped to him. */
 export async function managerTurn(bout: CornerBout, u: CombatUnit): Promise<void> {
   const corner = bout.ringside.at(u.team);
-  if (!corner || !u.sprite || u.stance !== 'up' || u.climbing || bout.match.areaMatchType || bout.outside.size > 0)
-    return;
+  if (!corner || !u.sprite || u.stance !== 'up' || u.climbing || bout.match.areaMatchType) return;
+  // on the floor the only thing he does is hit the other man, and only when both are out there
+  const target = bout.outside.has(u.uid) ? foesOf(bout, u).find((f) => bout.outside.has(f.uid)) : undefined;
+  if (bout.outside.size > 0 && !target) return;
   const play = managerPlay(
     corner.managerId,
     {
@@ -32,6 +38,7 @@ export async function managerTurn(bout: CornerBout, u: CombatUnit): Promise<void
       staminaRatio: u.sta / Math.max(1, u.maxSta),
       knuxSpent: bout.knuxSpent.has(u.team),
       refereed: !isNoDqMatch(bout.match),
+      floored: !!target,
     },
     Math.random()
   );
@@ -40,7 +47,9 @@ export async function managerTurn(bout: CornerBout, u: CombatUnit): Promise<void
   bout.phase = 'animating';
   const tall = u.visibleHeight;
   const boss = STAFF_NAMES[corner.managerId] ?? 'His manager';
-  if (play === 'pep') {
+  if (play === 'trip') {
+    if (target) await cheapShot(bout, corner, target, boss);
+  } else if (play === 'pep') {
     bout.ringside.act(u.team, 'clap', 1500);
     u.sta = Math.min(u.maxSta, u.sta + MANAGER_PLAY.pepStamina);
     u.momentum = Math.min(MAX_MOMENTUM, u.momentum + MANAGER_PLAY.pepMomentum);
