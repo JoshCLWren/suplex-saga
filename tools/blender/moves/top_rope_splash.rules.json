@@ -1,6 +1,6 @@
 {
   "move": "top_rope_splash",
-  "comment": "30 fps output. Sheet 1–47 both boots fixed to corner, 48–52 toe-driven launch, flight 53–103, body contact 104, arms receive mat after landing, recovery to standing.",
+  "comment": "30 fps output. Sheet 1\u201347 both boots fixed to corner, 48\u201352 toe-driven launch, flight 53\u2013103, body contact 104, arms receive mat after landing, recovery to standing.",
   "support": [
     {
       "actor": "A",
@@ -13,6 +13,18 @@
       "actor": "A",
       "min_feet": 2,
       "from_ms": 3166,
+      "to_ms": 3267
+    },
+    {
+      "actor": "A",
+      "min_feet": 1,
+      "from_ms": 2766.6,
+      "to_ms": 2999.9
+    },
+    {
+      "actor": "A",
+      "min_feet": 2,
+      "from_ms": 3000,
       "to_ms": 3267
     }
   ],
@@ -44,6 +56,20 @@
       "foot": "toes_r",
       "from_ms": 800,
       "to_ms": 866.7
+    },
+    {
+      "actor": "A",
+      "foot": "foot_r",
+      "from_ms": 2766.6,
+      "to_ms": 3267,
+      "max_slide": 0.025
+    },
+    {
+      "actor": "A",
+      "foot": "foot_l",
+      "from_ms": 3000,
+      "to_ms": 3267,
+      "max_slide": 0.025
     }
   ],
   "airborne": [
