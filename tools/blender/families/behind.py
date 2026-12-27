@@ -12,10 +12,53 @@ HERE = os.path.dirname(FAMILIES)
 sys.path[:0] = [HERE, FAMILIES]
 import common
 import posing
+import movespec
 from posing import (
     aim, axis, bend, bone_world, clear_constraints, grip_point, key, new_action,
     place, move_bone_to, relax_arms, reset, rest_on_mat, roll, surface_target, turn, wrestler,
 )
+
+def canonical(value):
+    # Blender's final floating digits vary across versions and platforms. 4 places
+    # preserve sub-millimetre data while avoiding false exact-JSON replay failures.
+    if isinstance(value, float):
+        return round(value, 4) or 0.0
+    if isinstance(value, list):
+        return [canonical(v) for v in value]
+    if isinstance(value, dict):
+        return {k: canonical(v) for k, v in value.items()}
+    return value
+
+
+def canonical_step(fn):
+    # Keep the independently built pose at exactly the precision we serialize,
+    # one operation at a time (rather than replaying the entire completed spec).
+    def apply(ob,*args,**kw):
+        recording = posing.RECORD
+        if recording is None:
+            return fn(ob,*args,**kw)
+        step = canonical(posing._op(fn.__name__,ob,args,kw))
+        recording.append((posing._actor(ob),step))
+        posing.RECORD = None
+        try:
+            return movespec.run_step(ob,step)
+        finally:
+            posing.RECORD = recording
+    return apply
+
+
+# Only this standalone family's recording/solving uses canonical operations;
+# the shared modules and the other families' serialization remain untouched.
+aim = canonical_step(aim)
+bend = canonical_step(bend)
+place = canonical_step(place)
+move_bone_to = canonical_step(move_bone_to)
+relax_arms = canonical_step(relax_arms)
+rest_on_mat = canonical_step(rest_on_mat)
+roll = canonical_step(roll)
+turn = canonical_step(turn)
+common.aim = aim
+
 
 SHEET = json.load(open(os.path.join(HERE, sys.argv[sys.argv.index('--') + 1])))
 P = SHEET['phases']
@@ -69,6 +112,17 @@ def anchor_legs(ob, feet, heading, pole=None):
         aim(ob, 'foot_' + s, **local_dir(ob, (heading.x, heading.y, -.5)))
 
 
+def recovery_foot(side, f, fallback):
+    step = SHEET.get('recovery_steps', {}).get(side)
+    if step is None or f < P['heels_down']:
+        return Vector(fallback)
+    u = min(1., max(0., (f - step['from']) / (step['to'] - step['from'])))
+    t = u*u*(3-2*u)
+    foot = Vector(step['start']).lerp(Vector(step['end']), t)
+    foot.z += step['lift'] * math.sin(math.pi*u)**2
+    return foot
+
+
 def pose_a(f, torso, knees, hips, elbows):
     reset(A)
     # Smooth the initial leg drive and arch instead of jumping between standing and lying solves.
@@ -95,7 +149,7 @@ def pose_a(f, torso, knees, hips, elbows):
         heading = Vector((math.cos(math.radians(yaw)), math.sin(math.radians(yaw)), 0))
         roll_weight = progress(f,'bridge_last','released') * (1-progress(f,'heels_down','kneel'))
         pole = heading.lerp(Vector((0,0,1)),roll_weight)
-        anchor_legs(A, {'l':Vector((lx,ly,lz)), 'r':Vector((rx,ry,rz))}, heading,pole)
+        anchor_legs(A, {'l':recovery_foot('l',f,(lx,ly,lz)), 'r':recovery_foot('r',f,(rx,ry,rz))}, heading,pole)
         # Follow the sheet's explicit wrist path during release and recovery. The near forearm/palm
         # supports the roll, then the wrist lifts away as the knee and foot take the body.
         weight = 1 - progress(f,'rise','recovered')
@@ -216,5 +270,6 @@ for f in frames:
     key(A,out)
     key(B,out)
     keys.append({'sheet':f,'frame':out,'grips':{},'A':ops_a,'B':ops_b})
-common.write_spec(HERE,SHEET,'behind',SETUP,keys)
+rounded_keys = canonical(keys)
+common.write_spec(HERE,SHEET,'behind',canonical(SETUP),rounded_keys)
 bpy.ops.wm.save_mainfile()
