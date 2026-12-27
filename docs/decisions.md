@@ -14,6 +14,7 @@ a numbered list of 2-4 options if your tool has none), then record the answer he
 
 | Date   | Decision                                                                                                                                                                      | Issue        |
 | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| Dec 27 | Until your third win, quick fights hold back teams that counter you                                                                                                             | #219         |
 | Dec 27 | oxlint runs in pnpm check and CI as a gate                                                                                                                                    | #385         |
 | Dec 27 | Routine Astra sheets and reviews go to Dot; tools/agents/astra.sh (6.3 low, limited usage) only for very hard 3D                                                              | build-a-move |
 | Dec 27 | Opus main manages releases and solves what the agents can't; Dot and duet build and review                                                                                    | job-board.md |
