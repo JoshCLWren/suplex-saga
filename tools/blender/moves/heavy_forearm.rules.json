@@ -1,0 +1,72 @@
+{
+  "move": "heavy_forearm",
+  "comment": "Windows in ms (sheet frame f plays at (f-1)/2, 30 fps), from Astra's sheet (docs/moves/heavy_forearm.md): A walks in (rear foot steps 2-8, lead foot 9-16), then both balls stay put; the forearm crosses B's jaw 44-46.",
+  "airborne": [],
+  "support": [
+    {
+      "actor": "A",
+      "from_ms": 0,
+      "to_ms": 1483,
+      "min_feet": 1
+    },
+    {
+      "actor": "B",
+      "from_ms": 0,
+      "to_ms": 1483,
+      "min_feet": 1
+    }
+  ],
+  "planted": [
+    {
+      "actor": "A",
+      "foot": "foot_l",
+      "from_ms": 0,
+      "to_ms": 133
+    },
+    {
+      "actor": "A",
+      "foot": "foot_l",
+      "from_ms": 250,
+      "to_ms": 1483
+    },
+    {
+      "actor": "A",
+      "foot": "toes_r",
+      "from_ms": 0,
+      "to_ms": 17
+    },
+    {
+      "actor": "A",
+      "foot": "toes_r",
+      "from_ms": 117,
+      "to_ms": 1483,
+      "why": "rear heel free to rise and pivot (Astra)"
+    }
+  ],
+  "contacts": [
+    {
+      "id": "forearm",
+      "a": "A.forearm_r|A.hand_r",
+      "b": "B.head",
+      "from_ms": 717,
+      "to_ms": 750
+    }
+  ],
+  "allowed_overlap": [
+    {
+      "a": "A.forearm_r",
+      "b": "B.head",
+      "from_ms": 717,
+      "to_ms": 750,
+      "max_depth": 0.03
+    },
+    {
+      "a": "A.hand_r",
+      "b": "B.head",
+      "from_ms": 717,
+      "to_ms": 750,
+      "max_depth": 0.03
+    }
+  ],
+  "allow_pops": []
+}
