@@ -68,6 +68,17 @@ export const ARENA_RING_BOUNDS: Record<string, RingBounds> = {
   },
 };
 export /** On the ringside paintings: where the floor is, and where a man still in the ring stands behind the ropes. */
-const RINGSIDE_BOUNDS = { matLeft: 0.17, matRight: 0.83, matTop: 0.77, matBottom: 0.92, mat: 0.478 } as const;
+const RINGSIDE_BOUNDS = {
+  matLeft: 0.17,
+  matRight: 0.83,
+  matTop: 0.77,
+  matBottom: 0.92,
+  mat: 0.478,
+  // a tag partner waits in his corner of the ring, which is further off in these paintings
+  apron: [
+    [0.185, 0.5],
+    [0.235, 0.485],
+  ] as [number, number][],
+};
 // Layout works in the original 118px-tall wrestler; WRESTLER_SPRITE_UNIT converts to painted frames
 export const OPAQUE_WRESTLER_PX = 118;

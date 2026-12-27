@@ -11,10 +11,11 @@ describe('outside the ring', () => {
     expect(countLimit({ bgKey: 'arena_stadium', isHardcore: true })).toBeNull();
   });
 
-  it('is only for a singles match with ropes to go through', () => {
+  it('is for one legal man a side, with ropes to go through', () => {
     expect(canLeaveTheRing(match, 1, 1)).toBe(true);
     expect(canLeaveTheRing(match, 2, 2)).toBe(false);
     expect(canLeaveTheRing({ ...match, isSteelCage: true }, 1, 1)).toBe(false);
+    expect(canLeaveTheRing({ ...match, isRoyal: true }, 1, 1)).toBe(false);
   });
 
   it('gives a man several turns to get back before the last number', () => {
