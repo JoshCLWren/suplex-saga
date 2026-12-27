@@ -12,9 +12,7 @@ import type { BoutRulesBout } from './boutRules';
 import type { BattleScene } from '../BattleScene';
 
 /** All this module may touch of the scene. */
-export type PlacementBout = Pick<BattleScene, 'brawl' | 'phase' | 'players' | 'ringBox' | 'totalTurns'> &
-  BoutRulesBout &
-  PosingBout;
+export type PlacementBout = Pick<BattleScene, 'brawl' | 'phase' | 'players' | 'ringBox'> & BoutRulesBout & PosingBout;
 
 /** The floor as it has just been fitted to the screen. */
 export interface Floor {
@@ -98,7 +96,8 @@ export function placeTeam(bout: PlacementBout, floor: Floor, units: CombatUnit[]
     const upInTheRing = floorView && !bout.outside.has(u.uid);
     if (upInTheRing) yPos = bgTop + bgH * RINGSIDE_BOUNDS.mat;
     // In a battle royal nobody has a corner to go back to: he stays where the last exchange left him
-    if (bout.brawl && bout.totalTurns > 0 && u.sprite?.visible) {
+    const stays = Boolean(bout.brawl && bout.phase !== 'intro' && u.sprite?.visible);
+    if (stays && u.sprite) {
       xPos = Phaser.Math.Clamp(u.sprite.x, matLeftX, matRightX);
       yPos = Phaser.Math.Clamp(u.sprite.y, matTopY, matBottomY);
     }
@@ -119,7 +118,8 @@ export function placeTeam(bout: PlacementBout, floor: Floor, units: CombatUnit[]
     xPos = Phaser.Math.Clamp(xPos, halfSpriteW, Math.max(halfSpriteW, w - halfSpriteW));
 
     // Mid-move the ring may still be re-fitted (rotating the phone). Carry everyone along with it.
-    if (bout.phase === 'animating' && u.sprite && u.homeY > 0) {
+    // A man who stays is already where he is: carrying him too would move him on by as far as he has gone.
+    if (bout.phase === 'animating' && !stays && u.sprite && u.homeY > 0) {
       u.sprite.x += xPos - u.homeX;
       u.sprite.y += yPos - u.homeY;
     }
