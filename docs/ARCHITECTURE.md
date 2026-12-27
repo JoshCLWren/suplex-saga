@@ -12,7 +12,7 @@ table is in `AGENTS.md`; the intended game is in `game-design.md`.
 | `src/systems/` | Rules, saved state, and the helpers that build pictures and sound |
 | `src/data/`    | The roster, moves, rooms, styles, names and talk                  |
 
-Shared types are in `src/types.ts`; what a bout is made of is in `src/scenes/battle/types.ts`. `src/main.ts`
+Shared types are in `src/types/`, one file to a subject, and imported from `src/types.ts`; what a bout is made of is in `src/scenes/battle/types.ts`. `src/main.ts`
 loads the save, starts Phaser, builds the `UIManager` and runs the title screen.
 
 `systems/` does not import from `scenes/` or `ui/`. Keep it so: it is what lets the tests run rules without a
