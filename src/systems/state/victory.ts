@@ -221,10 +221,6 @@ export function applyMatchVictory(
   // Popularity comes from how good the match was, not from how easily you won it
   const stars = Math.max(1, Math.min(5, metrics.stars ?? 3));
   let popularityGain = 3 + stars * 6;
-  if (match.isFanChallenge) {
-    popularityGain += 10;
-    gs.pushNews(`DEFENDED WRESTLING! Crushed the loudmouth street fan (+10 Bonus Popularity)!`);
-  }
   if (!metrics.cheatedInMatch && gs.data.ruleBreakerLevel === 0) {
     popularityGain += 3;
   }

@@ -20,11 +20,7 @@ export function applyMatchDefeat(
   gs.data.losses += 1;
   gs.data.totalWorldMatches = (gs.data.totalWorldMatches ?? 0) + 1;
   gs.data.playerRankPoints = Math.max(700, gs.data.playerRankPoints - 45);
-  const popPenalty = match.isFanChallenge ? 12 : 5;
-  gs.data.popularity = Math.max(0, gs.data.popularity - popPenalty);
-  if (match.isFanChallenge) {
-    gs.pushNews(`HUMILIATION!! Lost a Street Fight to a fan (-12 Popularity)!`);
-  }
+  gs.data.popularity = Math.max(0, gs.data.popularity - 5);
 
   const cashLost = gs.data.cash > 0 ? Math.min(gs.data.cash, Math.max(25, Math.round(gs.data.cash * 0.25))) : 0;
   gs.data.cash = Math.max(0, gs.data.cash - cashLost);

@@ -75,4 +75,6 @@ export interface SaveData {
   selectedSpotterId: string | null;
   disgruntledApproachId: string | null;
   totalWorldMatches: number;
+  /** The match count when a loud fan last got his contest. */
+  fanContestAtMatch?: number;
 }
