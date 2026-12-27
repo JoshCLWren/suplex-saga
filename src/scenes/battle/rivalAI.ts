@@ -1,4 +1,5 @@
 // How the other side chooses its turn. It pays the same prices as the player.
+import { apronDive, rivalDives } from './apronDive';
 import { isBrawl, rivalCheatChance } from '../../systems/matchRules';
 import { countLimit } from '../../systems/ringside';
 import { CLIMB_POST_STAMINA, landChance, type Mover, whyNot } from '../../systems/moveRules';
@@ -63,6 +64,7 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
     if (out) return getInTheRing(bout, rival);
     const calledOut = foes.some((p) => p.waitingOutside);
     for (const p of foes) p.waitingOutside = false;
+    if (rivalDives(bout, rival, foes[0])) return void apronDive(bout, rival, foes[0]);
     const follows = limit === null || Math.random() < followChance(rival.styles, calledOut);
     return follows ? goOutAfter(bout, rival) : rest(bout, rival);
   }
