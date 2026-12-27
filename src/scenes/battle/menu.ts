@@ -31,6 +31,7 @@ import {
 } from './boutRules';
 import { knownMoves } from './unitRules';
 import { canGrabChair } from './ringsideChair';
+import { canReachUnder, dearestUnder } from './underTheRing';
 import type { BoutRulesBout } from './boutRules';
 import type { BattleScene } from '../BattleScene';
 
@@ -171,6 +172,16 @@ function addAttacks(turn: Turn): void {
       'Grab a ringside chair',
       `${price(swing.rules.stamina)}${legal ? '' : ', the ref may see'}`,
       whyNotMove(bout, u, target, swing),
+      legal ? 'plain' : 'dirty'
+    );
+  }
+  if (canReachUnder(bout, u)) {
+    const dearest = dearestUnder();
+    add(
+      'under_ring',
+      'Reach under the ring',
+      `Up to ${price(dearest.rules.stamina)}${legal ? '' : ', the ref may see'}`,
+      whyNotMove(bout, u, target, dearest),
       legal ? 'plain' : 'dirty'
     );
   }
