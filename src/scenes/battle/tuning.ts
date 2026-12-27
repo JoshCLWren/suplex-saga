@@ -29,6 +29,8 @@ export const CAGE = {
   },
 } as const;
 export const APRON_DEPTH = 8;
+/** A dive off the apron onto a man on the floor: its price, its weight, and how keen each kind of rival is. */
+export const APRON_DIVE = { stamina: 16, power: 1.2, rival: { flyer: 0.45, other: 0.2, heavy: 0.05 } } as const;
 /** Above every man in the ring, below sparks, balloons and floating words. */
 export const FRONT_ROPES_DEPTH = 1400;
 /** In front of the waiting partners, behind the side ropes. */
