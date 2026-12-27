@@ -5,7 +5,7 @@ import { WRESTLER_SPRITE_UNIT } from '../../systems/characterRenderer';
 import type { CombatUnit } from '../BattleScene';
 import type { Playing } from './types';
 
-const FEET_ORIGIN = 220 / 224;
+export const FEET_ORIGIN = 220 / 224;
 
 /** Named poses are the sheet's first frames, in order; painted ones come after the unnamed rest. */
 export const FRAME_OF = Object.fromEntries(POSE_NAMES.map((p) => [p, frameOfPose(p)])) as Record<BodyPose['p'], number>;
