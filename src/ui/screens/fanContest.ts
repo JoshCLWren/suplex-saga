@@ -1,5 +1,5 @@
 // The loud fan on the street: pick the contest, see who won, pick how to take it.
-import { civilianName } from '../../data/roster';
+import { civilianName, WRESTLER_TEMPLATES } from '../../data/roster';
 import {
   CONTESTS,
   LOSS_POPULARITY,
@@ -13,6 +13,7 @@ import { sound } from '../../systems/audio';
 import { gameState } from '../../systems/gameState';
 import { dressedAsFan } from '../../systems/paperDoll';
 import type { RovingAltercation, WrestlerTemplate } from '../../types';
+import { contestShot, drawContest } from '../contestPicture';
 import { talkHtml } from '../talk';
 import type { EncounterUI } from './encounter';
 
@@ -46,8 +47,23 @@ export function fanContestHtml(alt: RovingAltercation, tpl: WrestlerTemplate): s
     says,
     note,
     mood: result?.won && result.id !== 'talk' ? 'hurt' : undefined,
+    stage:
+      result && contestShot(result.id, result.won)
+        ? `<canvas class="talk-picture" width="720" height="555" role="img" aria-label="${contest?.label}: ${result.won ? 'you win' : 'he wins'}"></canvas>`
+        : undefined,
     buttons: result ? buttons : `${buttons}<button id="btn-enc-walk" class="btn-retro">Walk away</button>`,
   });
+}
+
+/** Your man in the gear he wears, the fan in his street clothes. */
+function paintPicture(alt: RovingAltercation, result: ContestResult): void {
+  const canvas = document.querySelector<HTMLCanvasElement>('canvas.talk-picture');
+  const shot = contestShot(result.id, result.won);
+  const id = gameState.data.rosterIds[0];
+  const man = WRESTLER_TEMPLATES[id];
+  const fan = WRESTLER_TEMPLATES[alt.wrestlerId];
+  if (!canvas || !shot || !man || !fan) return;
+  drawContest(canvas, gameState.inStableGear(id, man.appearance), dressedAsFan(fan.appearance), shot);
 }
 
 export function bindFanContest(ui: EncounterUI): void {
@@ -66,6 +82,7 @@ export function bindFanContest(ui: EncounterUI): void {
   }
   const result = results.get(alt);
   if (!result) return;
+  paintPicture(alt, result);
   for (const m of manners(result.won, civilianName(alt.wrestlerId))) {
     document.getElementById(`btn-fan-${m.nice ? 'nice' : 'mean'}`)?.addEventListener('click', () => {
       results.delete(alt);
