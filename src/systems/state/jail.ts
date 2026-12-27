@@ -1,4 +1,4 @@
-// Crime and its price: sentences, the cell, bail, warrants and robbery.
+// Crime and its price: sentences, the cell, bail and warrants.
 import { GUARD } from '../guard';
 import { ALL_WRESTLER_LIST, STAFF, WRESTLER_TEMPLATES } from '../../data/roster';
 import type { MatchDef, OverworldRoomId, WrestlerTemplate } from '../../types';
@@ -27,7 +27,6 @@ export type JailState = Pick<
   | 'isWrestlerJailed'
   | 'lastBookingError'
   | 'pushNews'
-  | 'recordGoalProgress'
   | 'recruitWrestlerWithCondition'
   | 'saveNow'
   | 'visitableInmateIds'
@@ -240,89 +239,6 @@ export function createPrisonHitMatch(gs: JailState, targetWrestlerId?: string): 
   match.isJailBreak = true;
   match.isHardcore = true;
   return match;
-}
-
-export function attemptRobNpc(
-  gs: JailState,
-  roomId: OverworldRoomId
-): {
-  success: boolean;
-  arrested: boolean;
-  cashStolen: number;
-  popLost: number;
-  newRuleBreakerLevel: number;
-  leveledUp: boolean;
-  sentence?: import('../../types').JailSentenceState;
-} {
-  const baseRisk = roomId === 'bank' ? 0.48 : roomId === 'grocery' ? 0.32 : roomId === 'streets' ? 0.3 : 0.34;
-  const effectiveRisk = Math.min(
-    0.88,
-    Math.max(0.14, baseRisk + gs.data.wantedLevel * 0.05 - gs.data.ruleBreakerLevel * 0.04)
-  );
-
-  const popLost = 8;
-  gs.data.popularity = Math.max(0, gs.data.popularity - popLost);
-  gs.adjustMorality(-15);
-  gs.data.cheatCount += 1;
-  gs.data.ruleBreakerXp += 2;
-  const prevLv = gs.data.ruleBreakerLevel;
-  const nextLv = Math.min(5, Math.floor(gs.data.ruleBreakerXp / 2));
-  gs.data.ruleBreakerLevel = nextLv;
-  const leadW = gs.data.wrestlers[gs.data.rosterIds[0]];
-  if (leadW) {
-    leadW.ruleBreakerXp = gs.data.ruleBreakerXp;
-    leadW.ruleBreakerLevel = nextLv;
-  }
-  const leveledUp = nextLv > prevLv;
-
-  const arrested = Math.random() < effectiveRisk;
-  if (arrested) {
-    const fine = Math.min(gs.data.cash, 20 + gs.data.wantedLevel * 10);
-    gs.data.cash = Math.max(0, gs.data.cash - fine);
-    gs.data.wantedLevel = Math.min(5, gs.data.wantedLevel + 1);
-    const sentence = gs.imprisonPlayer(`Caught robbing in ${roomId.toUpperCase()}`);
-    const freeAllies = gs.data.rosterIds
-      .slice(1)
-      .filter((id) => !gs.isWrestlerJailed(id) && id !== gs.data.pendingDoubleCrossId);
-    let pinchedName = '';
-    if (freeAllies.length > 0 && Math.random() < 0.55) {
-      const pinchedId = freeAllies[Math.floor(Math.random() * freeAllies.length)];
-      imprisonWrestler(gs.data, pinchedId, `Accomplice in ${roomId.toUpperCase()} robbery`);
-      pinchedName = ` ${WRESTLER_TEMPLATES[pinchedId]?.name ?? 'A stablemate'} was locked in a cell too!`;
-    }
-    gs.pushNews(
-      `ARRESTED! Put in County Jail (Offense #${sentence.offenseNumber}: ${sentence.baseMinutes}m${
-        sentence.reductionPct > 0 ? ` -${sentence.reductionPct}% Face Buff` : ''
-      })!${pinchedName}`
-    );
-    void gs.saveNow();
-    return {
-      success: false,
-      arrested: true,
-      cashStolen: 0,
-      popLost,
-      newRuleBreakerLevel: nextLv,
-      leveledUp,
-      sentence,
-    };
-  }
-
-  const baseCash = roomId === 'bank' ? 115 : roomId === 'streets' ? 58 : roomId === 'grocery' ? 48 : 45;
-  const cashStolen = baseCash + Math.floor(Math.random() * 28);
-  gs.data.cash += cashStolen;
-  gs.recordGoalProgress('rob_rival', 1);
-  gs.pushNews(
-    `HEIST! Robbed $${cashStolen} in ${roomId.toUpperCase()}! (-${popLost} POP, +15 Heel, Rule Breaker LV ${nextLv})`
-  );
-  void gs.saveNow();
-  return {
-    success: true,
-    arrested: false,
-    cashStolen,
-    popLost,
-    newRuleBreakerLevel: nextLv,
-    leveledUp,
-  };
 }
 
 export function payOwnBail(gs: JailState): { ok: boolean; paid: number; reason?: string } {

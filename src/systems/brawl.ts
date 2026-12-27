@@ -18,7 +18,6 @@ export const BRAWL = {
   stablemateGetsBack: 2,
   /** You are flat on your back this long after losing a brawl. */
   floorSeconds: 3.2,
-  robbed: 25,
   /** You get up with this share of your health. */
   wakeHealth: 0.5,
 } as const;

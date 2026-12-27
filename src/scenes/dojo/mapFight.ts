@@ -11,7 +11,7 @@ import { injuryStrength } from '../../systems/injuries';
 import { POSE } from '../../systems/paperDoll';
 import { recordOverworldAssist } from '../../systems/relationships';
 import { evaluateNpcDecision } from '../../systems/worldSimulation';
-import type { OverworldPostFightData, OverworldRoomId } from '../../types';
+import type { OverworldPostFightData } from '../../types';
 import { type RovingWrestlerEntity, WORLD_W } from './types';
 import { pickupGroundWeaponEntity } from './mapWeapons';
 import { say } from './encounters';
@@ -76,10 +76,8 @@ export function showOverworldFloat(dojo: MapFightDojo, x: number, y: number, tex
   });
 }
 
-/** You lost the brawl: you go down where you stood, he robs you and says so, and then you get up. */
+/** You lost the brawl: you go down where you stood, he says his piece, and then you get up. */
 export function knockOutPlayer(dojo: MapFightDojo, by: RovingWrestlerEntity): void {
-  const lost = Math.min(gameState.data.cash, BRAWL.robbed);
-  gameState.data.cash -= lost;
   dojo.playerHp = Math.round(dojo.playerMaxHp * BRAWL.wakeHealth);
   dojo.playerDownFor = BRAWL.floorSeconds;
   dojo.moveTarget = null;
@@ -94,8 +92,7 @@ export function knockOutPlayer(dojo: MapFightDojo, by: RovingWrestlerEntity): vo
   }
   const name = WRESTLER_TEMPLATES[by.wrestlerId]?.name ?? 'He';
   say(dojo, by.sprite, banter('standover'), BRAWL.floorSeconds * 1000);
-  if (lost > 0) showOverworldFloat(dojo, dojo.player.x, dojo.player.y - 40 * dojo.people, `-$${lost}`, '#ff4757');
-  dojo.game.events.emit('dojo-news', `${name} knocked you out${lost > 0 ? ` and took $${lost}` : ''}!`);
+  dojo.game.events.emit('dojo-news', `${name} knocked you out!`);
   dojo.game.events.emit('dojo-hud-refresh');
 }
 
@@ -329,38 +326,12 @@ export function applyOverworldDamageToEntity(
     }
 
     if (attackerId === 'player' && !target.isAlly) {
-      // Player KO'd an NPC in the overworld -> trigger Post-Win Rob/Spare Choice!
+      // Player KO'd an NPC in the overworld -> the man on the floor has his say
       gameState.recordGoalProgress('overworld_ko', 1);
-      const robCashMap: Record<OverworldRoomId, number> = {
-        dojo: 45,
-        arena: 70,
-        streets: 60,
-        jail: 40,
-        bank: 135,
-        grocery: 55,
-      };
-      const riskMap: Record<OverworldRoomId, number> = {
-        dojo: 0.28,
-        arena: 0.34,
-        streets: 0.3,
-        jail: 0.5,
-        bank: 0.48,
-        grocery: 0.32,
-      };
       const postData: OverworldPostFightData = {
         wrestlerId: target.wrestlerId,
         stableId: target.stableId,
         roomId: dojo.currentRoom,
-        robCash: robCashMap[dojo.currentRoom] ?? 55,
-        arrestRisk: Math.min(
-          0.85,
-          Math.max(
-            0.12,
-            (riskMap[dojo.currentRoom] ?? 0.3) +
-              gameState.data.wantedLevel * 0.05 -
-              gameState.data.ruleBreakerLevel * 0.04
-          )
-        ),
       };
       target.recoverIn = 8;
       dojo.game.events.emit('dojo-post-fight', postData);

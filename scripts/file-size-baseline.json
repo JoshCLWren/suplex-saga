@@ -14,7 +14,6 @@
   "src/systems/relationships.ts": 465,
   "src/ui/UIManager.ts": 435,
   "src/data/moves/real/mat.ts": 424,
-  "src/systems/state/jail.ts": 419,
   "src/data/moves/real/slams.ts": 417,
   "src/scenes/dojo/rooms.ts": 408
 }
