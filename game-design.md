@@ -149,8 +149,11 @@ man put down or turned around may lose one turn, never two in a row. Repeating a
 land. One hit takes at most 38% health. Holds can't make a man tap above 42% health unless he is beaten. Rope breaks
 save pins and holds more often with stamina left; none in hardcore, cage or area matches. Rivals start about even
 and get tougher with each of your wins, up to a limit. **Open (#226):** the player is out-damaged in most matches;
-rival bonuses and the style chart cap need balancing, along with early bookings against a hard counter (#219). Your resisted
+rival bonuses and the style chart cap need balancing. Your resisted
 blows are now raised to mirror the cap on a rival's bonus.
+
+**Ruling (December 27, #219).** Until your third win, a quick fight passes over teams whose lead counters yours: he
+resists everything you have, or hits you for double. Picking a rival yourself is still your choice.
 
 ## 6 • Moves and animation
 
@@ -252,5 +255,5 @@ You leave a place through its door and come out in front of the building. Men ar
 | Question | Issue |
 |---|---|
 | Each manager's story, changing managers, what stays open during a chapter | #223 |
-| Balance: the player is out-damaged; early bookings against a hard counter | #226, #219 |
+| Balance: the player is out-damaged | #226 |
 | How a jail riot starts and what follows | #231 |
