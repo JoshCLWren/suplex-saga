@@ -6,6 +6,7 @@ import { sound } from '../../systems/audio';
 import { ensureWrestlerTexture } from '../../systems/characterRenderer';
 import { POSE } from '../../systems/paperDoll';
 import { gameState } from '../../systems/gameState';
+import { recordHospitalStays } from '../../systems/hospital';
 import { recordMatchInjuries } from '../../systems/injuries';
 import { ropesTry, ROYAL } from '../../systems/battleRoyal';
 import { REF } from '../MoveStage';
@@ -233,6 +234,7 @@ export async function conclude(bout: FinishBout, winner: Side): Promise<void> {
   const byDisqualification = bout.wonByDisqualification;
   const byCountout = bout.wonByCountout;
   const rating = stars(bout, winner);
+  recordHospitalStays(gameState.data, [...bout.players, ...bout.rivals]).forEach((line) => gameState.pushNews(line));
   recordMatchInjuries(gameState.data, bout.players, bout.rivals, bout.match.isRoyal);
   if (winner === 'player') {
     bout.phase = 'victory';

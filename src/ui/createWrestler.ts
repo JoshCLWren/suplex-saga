@@ -39,7 +39,7 @@ export function openCreateWrestler(root: HTMLElement, onStart: (hero: WrestlerTe
   root.innerHTML = `
     <div class="create" role="dialog" aria-label="Create your wrestler">
       <div class="create-stage">
-        <canvas width="640" height="940" title="Tap to change one part"></canvas>
+        <canvas width="680" height="940" title="Tap to change one part"></canvas>
         <div class="create-stage-btns">
           <button class="btn-retro hud-btn-sm primary" data-c="look">RANDOM LOOK</button>
           <button class="btn-retro hud-btn-sm" data-c="edit">CHANGE PARTS</button>

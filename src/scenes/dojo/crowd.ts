@@ -5,6 +5,7 @@ import { CELL_PEN, CELL_STAND_Y, JAIL_CELLS, ROOM_FLOORS } from '../../data/room
 import { ALL_WRESTLER_LIST, civilianName, WRESTLER_TEMPLATES } from '../../data/roster';
 import { ensureWrestlerTexture, WRESTLER_SPRITE_UNIT } from '../../systems/characterRenderer';
 import { gameState } from '../../systems/gameState';
+import { inHospital } from '../../systems/hospital';
 import { arenaLineup } from '../../systems/storyRivals';
 import { dressedAsFan } from '../../systems/paperDoll';
 import { type RovingWrestlerEntity, WORLD_W, WORLD_H, NAME_TAG_RANGE } from './types';
@@ -158,7 +159,9 @@ export function rebuildDojoScouts(dojo: CrowdDojo): void {
     { x: 755, y: 530 },
     { x: 350, y: 545 },
   ];
-  entries.forEach((entry, idx) => {
+  // A man in the hospital is not out on the town
+  const about = entries.filter((e) => !inHospital(gameState.data, e.wrestlerId));
+  about.forEach((entry, idx) => {
     const tpl = WRESTLER_TEMPLATES[entry.wrestlerId];
     if (!tpl) return;
     const hasBelt = gameState.isWrestlerChampion(entry.wrestlerId);
