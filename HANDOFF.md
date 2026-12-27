@@ -1,13 +1,5 @@
 # Handoff
 
-#285 (Dec 27) — Body slam v5 on `codex/shared-285` awaits owner review of
-[the GIF](docs/evidence/blender/body_slam_v5.gif) and [frames](docs/evidence/blender/body_slam_v5_frames.png).
-V4 turned through the drop. V5 holds B face up at chest height on GIF frames 29–31 and fixes
-his horizontal position through the flat landing at 37. The scoop now uses A’s right arm and
-the back grip his left. The two contact checks follow those arms with the same limits.
-Check the limb pops and slight overlap warnings during review. Keep the frozen baseline
-until the owner approves the GIF, then refresh only body_slam and rerun the gate.
-
 December 27, 2026, about 12:05 pm Central. The owner is traveling and asked for a **fresh Opus session** (token
 review: rereading a long session was three-quarters of Opus cost). `AGENTS.md` has the commands, layout and rules.
 
@@ -47,6 +39,14 @@ the only merger**: batch ready PRs on a `release/` branch, `pnpm check` + build 
   (shared pair writer + registry of 3D-made moves), #415 (solo headless painting mode). **Next (Claude):** the
   compiler's geometry (calibration, cell placement, head entries; plan sections 4-5), then snap_suplex
   average/average end to end, shown to the owner in a match before it goes in `PAINTED_WINS`.
+
+## December 27, shared Blender channels (#250)
+
+On `codex/shared-gaps`, all six families accept optional `channels.keys` for root pivots, leg support,
+grip changes and wrist targets. See `tools/blender/README.md` and the `iron_forearm` proof (#429).
+Its v1 GIF and frame sheet are in `docs/evidence/blender/`. Review A's fast approach and hand withdrawal
+(pop warning at output frames 1, 4, 22 and 23). Independent visual review is pending. Slam carry code
+remains with #285. The new channels leave the default family fits in place, including the drop elbow fit.
 
 ## December 27, overnight: Blender moves (#244, #246, #250)
 
@@ -206,3 +206,9 @@ family is first in line for the move tree (#210). The move tree page replaces th
   (superseded), `archive/*`. The 3D trial is closed: tag `archive/trial-3d` only (owner, December 26: "a failure").
 - **Art orders:** Pillowfort project "Suplex Saga", from the owner's Firefox (share it with `~/.local/bin/ff-tab`).
   Orders are in `docs/guides/*_order.txt`. **Never press Publish, Update or Unpublish** there.
+
+## #280 shared Blender prerequisite (December 27)
+
+On `codex/shared-280`, set `setup.ring` to `corner` and use the pad and rope rules in
+`tools/blender/README.md`. The standing fixture renders and survives save/reopen. All 12 existing
+moves matched both replay and pose baselines. The diving family and splash remain open under #280.

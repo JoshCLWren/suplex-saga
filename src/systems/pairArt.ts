@@ -14,7 +14,9 @@ const PAD = 192;
 const FRAMES = 8;
 interface PairData {
   standing: number;
-  small: number;
+  /** How much smaller each picture was drawn than the first (the game scales it back up). A painted pair gives
+   * one number for its last picture; a 3D-made move gives one per picture (tools/blender/pair_geometry.py). */
+  small: number | number[];
   at: number[];
   headsA: number[][];
   headsB: number[][];
@@ -221,4 +223,8 @@ export function composePair(move: string, a: WrestlerAppearance, b: WrestlerAppe
 export const PAIR_FRAMES = FRAMES;
 /** The last pictures were painted facing the other way round, and the very last one smaller. */
 export const pairMirrored = (move: string, k: number): boolean => PAIR_MOVES[move].data.mirrored.includes(k);
-export const pairScale = (move: string, k: number): number => (k === 7 ? PAIR_MOVES[move].data.small : 1);
+export const pairScale = (move: string, k: number): number => {
+  const { small } = PAIR_MOVES[move].data;
+  if (Array.isArray(small)) return small[k] ?? 1;
+  return k === 7 ? small : 1;
+};

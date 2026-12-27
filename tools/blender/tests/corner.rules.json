@@ -1,0 +1,8 @@
+{
+  "move": "corner_fixture",
+  "support": [{ "actor": "A", "surface": "pad", "min_feet": 2 }],
+  "planted": [
+    { "actor": "A", "surface": "pad", "foot": "foot_l" },
+    { "actor": "A", "surface": "pad", "foot": "foot_r" }
+  ]
+}

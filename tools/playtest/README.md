@@ -18,8 +18,11 @@ run at most three at once. `<size>` is `port` (390x844), `land` (844x390) or `de
 | `squat.mjs <size> x`, `bag.mjs <size> spot\|solo` | Training |
 | `promises.mjs` | The stable card with two promises and the jail notes, at three sizes: every red note shows whole, not covered |
 | `mapitem.mjs` | Hurts the captain and checks the map's drink or salts button at three sizes: shows whole, not covered, heals |
+| `clipping.mjs` | Title, every room and a match on two upright phones: fails if any text is cut off or past a screen edge |
 | `edges.mjs` | Tag, trios and elimination matches at phone sizes: fails if any man, apron partners included, is past a screen edge |
 | `corners.mjs` | A rival manager's four tricks in a match, upright and sideways, then both managers at a cage match: each trick happens and no pose goes off screen |
+| `jumps.mjs` | A battle royal watched frame by frame, upright and sideways: nobody is moved in one go |
+| `pyro.mjs` | Turnbuckle pyro at the start and end of a match won by a pin and by a tap: fails if a fountain does not fire or none of its sparks is on screen (port and land) |
 | `retests.mjs` | Old fix checks on an upright phone: street exit with a man coming, a made wrestler after reload, dojo and bout health, a card he cannot pay for, walking away, a pin |
 | `manhunt.mjs` | The cops after a jailbreak: fails if they do not appear, a run to the gym does not shake them, or standing still does not get you arrested |
 | `career.mjs` | At 390x844: new game, new wrestler, one match, back to the map. Fails on a page error or an off-screen button. CI runs it on every pull request |

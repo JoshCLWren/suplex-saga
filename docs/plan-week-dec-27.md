@@ -9,7 +9,7 @@ So most work moves to Codex; Claude does only what is hard. Decisions are in `do
 | ------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | -------------------- |
 | Astra        | `gpt-6.3-astra`, low effort, read-only                    | move sheets and reviews of frame sheets, asked in Dot; `tools/agents/astra.sh` for very hard 3D problems                                | label `astra`        |
 | Implementers | `gpt-6.2-sol` (owner pick; switch if it cannot pass the gate) | one move per issue in an existing family, basics, sheets into numbers; must pass `check_move.sh` | label `blender-move` |
-| Claude       | Opus                                                      | shared code, new family builders, validator, game integration, reviewing risky PRs               | label `needs-claude` |
+| Local Codex  | `gpt-6.3-astra`, low, `codex exec` started by main          | shared code, new family builders, validator, hard 3D (owner, Dec 27: not Claude, not Dot) | label `lane:shared`  |
 
 Start a Codex worker on one issue:
 
