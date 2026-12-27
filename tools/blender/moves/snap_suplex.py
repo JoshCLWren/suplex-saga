@@ -156,24 +156,16 @@ def pose_B(f, torso, knees, landing):
         t = min(1.0, (f - RELEASE) / (56 - RELEASE))
         head = head.lerp(landing, t)
     if on_mat:
-        here = bone_world(B, 'Head')
-        B.location = Vector(B.location) + Vector((head.x - here.x, 0, 0))
-        bpy.context.view_layer.update()
+        posing.slide_bone_x_to(B, 'Head', head)
     else:
         place_by_bone(B, 'Head', head, flip)
         for bone, share in (('spine_01', .55), ('spine_02', .25), ('spine_03', .2)):
             bend(B, bone, fold * share)
-        place_by_bone_keep(head)
+        posing.move_bone_to(B, 'Head', head)
     if f >= 56:
         rest_on_mat(B, 'Body_B', 0.05 * pulse(f, 59, 3) + 0.02 * pulse(f, 66, 3))
     elif on_mat:
         plant(B)
-
-
-def place_by_bone_keep(target):
-    here = bone_world(B, 'Head')
-    B.location = Vector(B.location) + (Vector(target) - here)
-    bpy.context.view_layer.update()
 
 
 # Where B's head ends up: just past A's head, at the mat.
@@ -184,18 +176,56 @@ landing.z = 0.24
 posing.measure_rest(A)
 frames = sorted({r[0] for r in TABLE} | {g[0] for g in GRIPS} | set(SWEEP) | set(REACT))
 done = set()
+recording = os.environ.get('SUPLEX_RECORD')
+spec_keys = []
 for f in frames:
     if out_frame(f) in done:
         continue
     done.add(out_frame(f))
     a_torso, b_torso, a_knees, b_knees = lerp_table(TABLE, f)
     fl, wa, dr = lerp_table(GRIPS, f)
+    posing.RECORD = [] if recording else None
     pose_A(f, a_torso, a_knees)
+    ops_a = posing.RECORD
     facelock.influence, waist.influence = fl, wa
     key(A, out_frame(f), (facelock, waist))
+    posing.RECORD = [] if recording else None
     pose_B(f, b_torso, b_knees, landing)
+    ops_b = posing.RECORD
     drape.influence = dr
     key(B, out_frame(f), (drape,))
+    if recording:
+        spec_keys.append({'sheet': f, 'frame': out_frame(f),
+                          'grips': {'facelock': round(fl, 7), 'waist': round(wa, 7), 'drape': round(dr, 7)},
+                          'A': [op for _, op in ops_a], 'B': [op for _, op in ops_b]})
+posing.RECORD = None
 
 print('MOVE SnapSuplex', len(done), 'keys over', out_frame(96), 'frames at 30fps')
+if recording:
+    import json
+    spec = {
+        'move': 'snap_suplex',
+        'sheet': 'docs/moves/snap_suplex.md',
+        'rules': 'moves/snap_suplex.rules.json',
+        'actions': {'A': 'SnapSuplex_A', 'B': 'SnapSuplex_B'},
+        'setup': {
+            'stance': {'A': -0.3, 'B': 0.3},
+            'targets': [
+                {'id': 'B_chest_grip', 'on': 'B', 'bone': 'spine_03', 'offset': [0.16, 0.05, 0.0]},
+                {'id': 'B_waistband', 'on': 'B', 'bone': 'pelvis', 'offset': [0.0, 0.05, 0.17]},
+                {'id': 'A_upper_back', 'on': 'A', 'bone': 'spine_03', 'offset': [-0.15, 0.08, -0.12]},
+            ],
+            'grips': [
+                {'id': 'facelock', 'actor': 'A', 'bone': 'lowerarm_l', 'target': 'B_chest_grip', 'chain': 2,
+                 'elbow': [0.3, 0.6, 0.5]},
+                {'id': 'waist', 'actor': 'A', 'bone': 'lowerarm_r', 'target': 'B_waistband', 'chain': 2,
+                 'elbow': [-0.2, 0.0, -0.8]},
+                {'id': 'drape', 'actor': 'B', 'bone': 'lowerarm_l', 'target': 'A_upper_back', 'chain': 2},
+            ],
+        },
+        'keys': spec_keys,
+    }
+    with open(recording, 'w') as fh:
+        json.dump(spec, fh, indent=1)
+    print('RECORDED', len(spec_keys), 'keys to', recording)
 bpy.ops.wm.save_mainfile()
