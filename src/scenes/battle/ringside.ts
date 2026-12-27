@@ -8,18 +8,21 @@ import { THROW_OUT_STAMINA, GET_IN_STAMINA, THROWN_OUT_HP_SHARE } from './tuning
 import { applyUnitFacing, restingSpot, setIdleExpression } from './posing';
 import { conditionOf } from './unitRules';
 import { heaveOver, stayPut } from './overTheTop';
+import { climbIn } from './climbIn';
 import { recordFall } from './falls';
 import { showFloatingText } from './effects';
 import { wait } from './timing';
 import type { EffectsBout } from './effects';
 import type { FallsBout } from './falls';
 import type { OverTheTopBout } from './overTheTop';
+import type { ClimbInBout } from './climbIn';
 import type { PosingBout } from './posing';
 import type { TimingBout } from './timing';
 import type { BattleScene } from '../BattleScene';
 
 /** All this module may touch of the scene. */
 export type RingsideBout = Pick<BattleScene, 'advanceTurn' | 'checkBattleEnd' | 'ringCount'> &
+  ClimbInBout &
   EffectsBout &
   FallsBout &
   OverTheTopBout &
@@ -82,10 +85,11 @@ export function goOutAfter(bout: RingsideBout, u: CombatUnit): void {
 
 export function getInTheRing(bout: RingsideBout, u: CombatUnit): void {
   u.sta = Math.max(0, u.sta - GET_IN_STAMINA);
-  bout.logText = `${u.name} slides back into the ring!`;
+  bout.logText = `${u.name} climbs back into the ring!`;
+  bout.phase = 'animating';
   putOutside(bout, u, false);
   bout.emitSnapshot();
-  bout.time.delayedCall(700, () => bout.finishTurn(u));
+  void climbIn(bout, u).then(() => bout.time.delayedCall(400, () => bout.finishTurn(u)));
 }
 
 /** Alone on the floor: he braces and dares the other man to come out. */
