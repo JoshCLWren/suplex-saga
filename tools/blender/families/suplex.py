@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 import posing  # noqa: E402
 from posing import (aim, axis, bend, bone_world, clear_constraints, grip_point, key, new_action, place,  # noqa: E402
-                    place_by_bone, plant, relax_arms, reset, rest_on_mat, surface_target, wrestler)
+                    place_by_bone, plant, relax_arms, reset, rest_on_mat, surface_target, wrestler)  # noqa: F401
 
 SHEET = json.load(open(os.path.join(HERE, sys.argv[sys.argv.index('--') + 1])))
 TABLE = [tuple(r) for r in SHEET['table']]
@@ -31,6 +31,23 @@ SWEEP = {int(k): v for k, v in SHEET.get('sweep', {}).items()}
 P = SHEET['phases']
 B_AIR, A_FALLS, RELEASE, TOUCH, IMPACT = P['b_air'], P['a_falls'], P['release'], P['touchdown'], P['impact']
 AX = 0.0
+# Where the grips hold, measured in a neutral standing pose: offsets are (fwd, up, left) metres from a bone of the man
+# being held, in his frame. A move's sheet may override any of this under "setup".
+DEFAULT_SETUP = {
+    'stance': {'A': -0.3, 'B': 0.3},
+    'targets': [
+        {'id': 'B_chest_grip', 'on': 'B', 'bone': 'spine_03', 'offset': [0.16, 0.05, 0.0]},
+        {'id': 'B_waistband', 'on': 'B', 'bone': 'pelvis', 'offset': [0.0, 0.05, 0.17]},
+        {'id': 'A_upper_back', 'on': 'A', 'bone': 'spine_03', 'offset': [-0.15, 0.08, -0.12]},
+    ],
+    'grips': [
+        {'id': 'facelock', 'actor': 'A', 'bone': 'lowerarm_l', 'target': 'B_chest_grip', 'chain': 2,
+         'elbow': [0.3, 0.6, 0.5]},
+        {'id': 'waist', 'actor': 'A', 'bone': 'lowerarm_r', 'target': 'B_waistband', 'chain': 2,
+         'elbow': [-0.2, 0.0, -0.8]},
+        {'id': 'drape', 'actor': 'B', 'bone': 'lowerarm_l', 'target': 'A_upper_back', 'chain': 2},
+    ],
+}
 FLIGHT_FOLD = SHEET.get('flight_fold', 15.0)  # least hip fold while B is in the air
 REACT = [IMPACT + d for d in (-2, -1, 1, 2, 7, 11, 27)]  # extra keys for the impact and selling
 
@@ -61,15 +78,15 @@ new_action(A, SHEET['actions']['A'])
 new_action(B, SHEET['actions']['B'])
 # Grip targets sit on the skin, measured in a neutral standing pose: under B's upper chest (his chest faces the
 # mat while he is folded, so "front" is his fwd), B's left hip, and A's upper back behind his right shoulder.
-for ob, x in ((A, -0.3), (B, 0.3)):
+SETUP = {**DEFAULT_SETUP, **SHEET.get('setup', {})}
+for ob in (A, B):
     reset(ob)
-    place(ob, x, 0, 0)
-chest = surface_target('B_chest_grip', B, 'spine_03', (0.16, 0.05, 0.0))
-hip = surface_target('B_waistband', B, 'pelvis', (0.0, 0.05, 0.17))
-back = surface_target('A_upper_back', A, 'spine_03', (-0.15, 0.08, -0.12))
-facelock = grip_point(A, 'lowerarm_l', chest, name='facelock', elbow=(0.3, 0.6, 0.5))
-waist = grip_point(A, 'lowerarm_r', hip, chain=2, name='waist', elbow=(-0.2, 0.0, -0.8))
-drape = grip_point(B, 'lowerarm_l', back, name='drape')
+    place(ob, SETUP['stance'][ob.name[-1]], 0, 0)
+_men = {'A': A, 'B': B}
+_targets = {t['id']: surface_target(t['id'], _men[t['on']], t['bone'], tuple(t['offset'])) for t in SETUP['targets']}
+_grips = {g['id']: grip_point(_men[g['actor']], g['bone'], _targets[g['target']], chain=g.get('chain', 2), name=g['id'],
+                              elbow=tuple(g['elbow']) if g.get('elbow') else None) for g in SETUP['grips']}
+facelock, waist, drape = _grips['facelock'], _grips['waist'], _grips['drape']
 
 
 def pose_A(f, torso, knees):
@@ -107,6 +124,7 @@ def pose_A(f, torso, knees):
         bend(A, 'neck_01', curl * 0.4)  # head lifts as he curls up
     if f < A_FALLS:
         plant(A, ('ball_l',) if sweep else ('ball_l', 'ball_r'))
+        rest_on_mat(A, 'Body_A', only_if_below=True)  # deep knee bends put the heels under the balls of the feet
     elif f >= TOUCH:
         rest_on_mat(A, 'Body_A')
     elif f >= RELEASE - 3:
@@ -162,6 +180,7 @@ def pose_B(f, torso, knees, landing):
         rest_on_mat(B, 'Body_B', 0.05 * pulse(f, IMPACT, 3) + 0.02 * pulse(f, IMPACT + 7, 3))
     elif on_mat:
         plant(B)
+        rest_on_mat(B, 'Body_B', only_if_below=True)
 
 
 # Where B's head ends up: just past A's head, at the mat.
@@ -205,21 +224,7 @@ if recording:
         'sheet': SHEET['sheet'],
         'rules': SHEET.get('rules'),
         'actions': SHEET['actions'],
-        'setup': {
-            'stance': {'A': -0.3, 'B': 0.3},
-            'targets': [
-                {'id': 'B_chest_grip', 'on': 'B', 'bone': 'spine_03', 'offset': [0.16, 0.05, 0.0]},
-                {'id': 'B_waistband', 'on': 'B', 'bone': 'pelvis', 'offset': [0.0, 0.05, 0.17]},
-                {'id': 'A_upper_back', 'on': 'A', 'bone': 'spine_03', 'offset': [-0.15, 0.08, -0.12]},
-            ],
-            'grips': [
-                {'id': 'facelock', 'actor': 'A', 'bone': 'lowerarm_l', 'target': 'B_chest_grip', 'chain': 2,
-                 'elbow': [0.3, 0.6, 0.5]},
-                {'id': 'waist', 'actor': 'A', 'bone': 'lowerarm_r', 'target': 'B_waistband', 'chain': 2,
-                 'elbow': [-0.2, 0.0, -0.8]},
-                {'id': 'drape', 'actor': 'B', 'bone': 'lowerarm_l', 'target': 'A_upper_back', 'chain': 2},
-            ],
-        },
+        'setup': SETUP,
         'keys': spec_keys,
     }
     with open(recording, 'w') as fh:

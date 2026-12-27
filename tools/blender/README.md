@@ -42,7 +42,7 @@ the GIF too.
 | Move | Family | State |
 |---|---|---|
 | Snap suplex | suplex | Owner approved the look (v5). Validator: 3 errors in the clinch, grips need tuning (#246) |
-| Vertical suplex | suplex | Built from Astra's sheet by the family builder. Validator: 8 errors (feet in the lift, grips, the clinch); not reviewed yet |
+| Vertical suplex | suplex | Built from Astra's sheet. Validator: the clinch overlaps (as the snap suplex) and a 4 cm foot lift in the deepest squat. Evidence: `docs/evidence/blender/vertical_suplex_v1*` |
 
 Astra's sheets for one base move per family are in `docs/moves/` (written December 27 through the Codex CLI). Only
 the suplex family has a builder so far.
