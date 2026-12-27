@@ -1,0 +1,60 @@
+{
+  "move": "blaze_chop",
+  "comment": "Sheet frames 22\u201324 right hand sweeps upper chest; planted A lead and rear ball, B supports with at least one foot throughout.",
+  "airborne": [],
+  "support": [
+    {
+      "actor": "A",
+      "from_ms": 0,
+      "to_ms": 1000,
+      "min_feet": 2
+    },
+    {
+      "actor": "B",
+      "from_ms": 0,
+      "to_ms": 1000,
+      "min_feet": 1
+    }
+  ],
+  "planted": [
+    {
+      "actor": "A",
+      "foot": "foot_l",
+      "from_ms": 0,
+      "to_ms": 1000
+    },
+    {
+      "actor": "A",
+      "foot": "toes_r",
+      "from_ms": 0,
+      "to_ms": 1000,
+      "why": "rear heel rises (Astra)"
+    }
+  ],
+  "contacts": [
+    {
+      "id": "chop",
+      "a": "A.hand_r",
+      "b": "B.chest|B.torso_upper",
+      "from_ms": 350,
+      "to_ms": 384
+    }
+  ],
+  "allowed_overlap": [
+    {
+      "a": "A.hand_r",
+      "b": "B.chest",
+      "from_ms": 350,
+      "to_ms": 384,
+      "max_depth": 0.03
+    },
+    {
+      "a": "A.hand_r",
+      "b": "B.torso_upper",
+      "from_ms": 350,
+      "to_ms": 384,
+      "max_depth": 0.03
+    }
+  ],
+  "allow_pops": []
+}
