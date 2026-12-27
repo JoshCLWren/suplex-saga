@@ -145,7 +145,7 @@ export async function throwFood(bout: AreaMovesBout, attacker: CombatUnit, targe
   bout.emitSnapshot();
   await wait(bout, 650);
 
-  // the mess stays on the floor for the rest of the fight
+  // the mess stays on the floor until the clerk gets to it
   item.setPosition(item.x, target.homeY - (food.size * tall) / 3).setDepth(6);
   bout.splats.push(item);
   if (hit && !down && target.hp > 0) t.setFrame(POSE.IDLE);
