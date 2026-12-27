@@ -19,7 +19,8 @@ import {
 } from './dojo/types';
 import { buildRoom, keepSignsInView } from './dojo/rooms';
 import { pickupGroundWeaponEntity, syncWeapons } from './dojo/mapWeapons';
-import { showOverworldFloat, performOverworldAttack } from './dojo/mapFight';
+import { performOverworldAttack } from './dojo/mapFight';
+import { showOverworldFloat } from './dojo/floatText';
 import {
   rebuildDojoScouts,
   updateNameplateVisibility,

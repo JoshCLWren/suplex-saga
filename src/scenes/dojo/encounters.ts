@@ -7,7 +7,7 @@ import { gameState } from '../../systems/gameState';
 import { getRelationshipReadonly } from '../../systems/relationships';
 import { makeBalloon } from '../../ui/balloon';
 import type { DojoInteractable, RovingWrestlerEntity } from './types';
-import { showOverworldFloat } from './mapFight';
+import { showOverworldFloat } from './floatText';
 import type { DojoScene } from '../DojoScene';
 
 /** All this module may touch of the scene. */

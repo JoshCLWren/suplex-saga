@@ -8,7 +8,7 @@ import { MapWeapon, swingFrame } from '../heldOnMap';
 import { gameState } from '../../systems/gameState';
 import { weaponLook, weaponScale } from '../../systems/weaponArt';
 import type { RovingWrestlerEntity, GroundWeaponEntity } from './types';
-import { showOverworldFloat } from './mapFight';
+import { showOverworldFloat } from './floatText';
 import type { DojoScene } from '../DojoScene';
 
 /** All this module may touch of the scene. */

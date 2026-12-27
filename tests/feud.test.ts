@@ -7,7 +7,8 @@ import { gameState } from '../src/systems/gameState';
 import { grudgeRowsHtml } from '../src/ui/screens/grudges';
 
 // The map's drawing helpers need a browser, and these tests are about what the scuffle decides
-vi.mock('../src/scenes/dojo/mapFight', () => ({ showOverworldFloat: () => {}, updateEntityHpBar: () => {} }));
+vi.mock('../src/scenes/dojo/mapFight', () => ({ updateEntityHpBar: () => {} }));
+vi.mock('../src/scenes/dojo/floatText', () => ({ showOverworldFloat: () => {} }));
 
 function man(wrestlerId: string, extra: Partial<RovingWrestlerEntity> = {}): RovingWrestlerEntity {
   const look = { sprite: { setFrame: () => {}, x: 0, y: 0 }, stableId: null, hp: 100, maxHp: 100 };

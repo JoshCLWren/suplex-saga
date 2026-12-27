@@ -4,7 +4,8 @@ import { sound } from '../../systems/audio';
 import { bookGrudge, SCUFFLE_BLOWS } from '../../systems/feud';
 import { gameState } from '../../systems/gameState';
 import { POSE } from '../../systems/paperDoll';
-import { showOverworldFloat, updateEntityHpBar, type MapFightDojo } from './mapFight';
+import { updateEntityHpBar, type MapFightDojo } from './mapFight';
+import { showOverworldFloat } from './floatText';
 import type { RovingWrestlerEntity } from './types';
 
 /** One blow between you (or your men) and him. True when it broke the scuffle up. */
