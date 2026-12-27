@@ -1,0 +1,134 @@
+{
+ "move": "camel_clutch",
+ "comment": "Source sheet grounded hips throughout, straddle stance, upper-arm grips, supported arms, seat and chin clasp. No airborne window. Approach: the near (right) foot lifts first, then the far foot; dismount mirrors to near side with two lifted steps. Additional planted windows check the supporting foot.",
+ "support": [
+  {
+   "actor": "A",
+   "from_ms": 0,
+   "to_ms": 4400,
+   "min_feet": 1
+  },
+  {
+   "actor": "A",
+   "from_ms": 283,
+   "to_ms": 3750,
+   "min_feet": 2
+  }
+ ],
+ "planted": [
+  {
+   "actor": "A",
+   "foot": "foot_l",
+   "from_ms": 283,
+   "to_ms": 3750
+  },
+  {
+   "actor": "A",
+   "foot": "foot_r",
+   "from_ms": 283,
+   "to_ms": 3750
+  },
+  {
+   "actor": "A",
+   "foot": "foot_l",
+   "from_ms": 0,
+   "to_ms": 150
+  },
+  {
+   "actor": "A",
+   "foot": "foot_l",
+   "from_ms": 3750,
+   "to_ms": 3917
+  },
+  {
+   "actor": "A",
+   "foot": "foot_l",
+   "from_ms": 4150,
+   "to_ms": 4400
+  },
+  {
+   "actor": "A",
+   "foot": "foot_r",
+   "from_ms": 0,
+   "to_ms": 33
+  },
+  {
+   "actor": "A",
+   "foot": "foot_r",
+   "from_ms": 150,
+   "to_ms": 283
+  },
+  {
+   "actor": "A",
+   "foot": "foot_r",
+   "from_ms": 3750,
+   "to_ms": 3783
+  },
+  {
+   "actor": "A",
+   "foot": "foot_r",
+   "from_ms": 3917,
+   "to_ms": 4400
+  }
+ ],
+ "contacts": [
+  {
+   "id": "arm_grip_l",
+   "a": "A.hand_l",
+   "b": "B.upperarm_l",
+   "from_ms": 417,
+   "to_ms": 683
+  },
+  {
+   "id": "arm_over_thigh_l",
+   "a": "B.upperarm_l",
+   "b": "A.thigh_l",
+   "from_ms": 683,
+   "to_ms": 3350
+  },
+  {
+   "id": "chin_clasp_l",
+   "a": "A.hand_l",
+   "b": "B.head",
+   "from_ms": 983,
+   "to_ms": 3250
+  },
+  {
+   "id": "arm_grip_r",
+   "a": "A.hand_r",
+   "b": "B.upperarm_r",
+   "from_ms": 417,
+   "to_ms": 683
+  },
+  {
+   "id": "arm_over_thigh_r",
+   "a": "B.upperarm_r",
+   "b": "A.thigh_r",
+   "from_ms": 683,
+   "to_ms": 3350
+  },
+  {
+   "id": "chin_clasp_r",
+   "a": "A.hand_r",
+   "b": "B.head",
+   "from_ms": 983,
+   "to_ms": 3250
+  },
+  {
+   "id": "seat",
+   "a": "A.torso_lower",
+   "b": "B.torso_lower",
+   "from_ms": 783,
+   "to_ms": 3350
+  }
+ ],
+ "first_impact": {
+  "actor": "B",
+  "after_ms": 3600,
+  "expected": [
+   "chest",
+   "torso_upper"
+  ],
+  "forbidden": []
+ }
+}
