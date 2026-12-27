@@ -4,7 +4,8 @@ import { sound } from '../../systems/audio';
 import { bookGrudge, SCUFFLE_BLOWS } from '../../systems/feud';
 import { gameState } from '../../systems/gameState';
 import { POSE } from '../../systems/paperDoll';
-import { updateEntityHpBar, type MapFightDojo } from './mapFight';
+import type { MapFightDojo } from './mapFight';
+import { updateEntityHpBar } from './hpBar';
 import { showOverworldFloat } from './floatText';
 import type { RovingWrestlerEntity } from './types';
 
