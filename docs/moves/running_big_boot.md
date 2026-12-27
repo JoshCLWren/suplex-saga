@@ -32,7 +32,7 @@ A lowers the raised leg into a forward step, then returns to guard.
 
 ## 3. Contacts
 
-- Alternate running support through 16; supporting left sole grounded 16–45.
+- Alternate running support through 22; move left-foot anchor forward with the stride between 16 and 24, then hold it fixed through 35. From 35–45 release the heel and step forward before right sole lands. During 24–35 use a planted anchor approximately x=−0.75, within reach of the pelvis; solve support with contact priority.
 - 31–33 sole-to-blue upper-body silhouette contact, no penetration.
 - Near boot grounded 47; B airborne 38–46.
 

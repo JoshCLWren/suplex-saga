@@ -2,7 +2,7 @@
 
 Like the registered mat sleeper variant, A starts close behind B.  
 Both descend into a seated paired hold with distinct silhouettes, three pulses and visible release.  
-Blue remains slumped on the mat while A opens the arms and returns to kneeling guard.
+Blue finishes in a seated-to-slumped pose while A opens the arms and returns to kneeling guard.
 
 ## 2. Master keyframe table
 
@@ -29,18 +29,18 @@ Blue remains slumped on the mat while A opens the arms and returns to kneeling g
 | 115 | -0.35 | 0.23 | -10 | 100 | 95 | 0.04 | 0.23 | 15 | 55 | 0.65 | Open hold |
 | 125 | -0.38 | 0.24 | 15 | 105 | 75 | 0.08 | 0.22 | 35 | 45 | 0 | Red opens arms |
 | 134 | -0.45 | 0.4 | 30 | 110 | 55 | 0.15 | 0.19 | 65 | 28 | 0 | B slumps, red posts |
-| 142 | -0.55 | 0.57 | 8 | 100 | 80 | 0.2 | 0.18 | 90 | 12 | 0 | Recovered kneel, blue down |
+| 142 | -0.55 | 0.57 | 8 | 100 | 80 | 0.2 | 0.18 | 68 | 40 | 0 | Recovered kneel, blue chest slumped over seated hips |
 
 ## 3. Contacts
 
-- Paired overlap only during 10–115; hold blend as table. Maintain clear facial silhouettes, no constriction or anatomy distortion.
-- Both seats meet mat 40 and stay supported through 115.
+- Paired overlap only during 10–125; hold blend follows table including release from 115 to 125. Maintain clear facial silhouettes, no constriction or anatomy distortion.
+- Both seats meet mat 40 and stay supported through 125; then red rises into kneel while blue slumps independently.
 - B arms move independently in staged resistance; release before slump.
 
 ## 4. Impact
 
 - No strike; seated settling at 40, three stylized pose pulses 52/76/102.
-- Blue hands and chest settle separately 134–142.
+- Blue hands brace on mat at 134; torso sinks into seated slump by 142.
 
 ## 5. The failures that would make it look wrong
 

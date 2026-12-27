@@ -27,10 +27,10 @@ A slows into a planted, squared stance while B remains down.
 | 30 | -0.19 | 14 | 22 | 90 | 48 | 12 | L | 0.23 | -32 | 0.94 | 30 | B recoils |
 | 35 | 0.2 | 18 | 24 | 77 | 55 | 28 | R | 0.53 | -58 | 0.87 | 46 | B airborne |
 | 41 | 0.56 | 10 | 14 | 55 | 30 | 60 | L | 0.78 | -85 | 0.34 | 52 | Shoulders approach mat |
-| 44 | 0.7 | 5 | 0 | 35 | 0 | 90 | B | 0.82 | -95 | 0.18 | 55 | B back bump |
-| 49 | 0.78 | 8 | 0 | 25 | 0 | 95 | B | 0.84 | -87 | 0.17 | 68 | Leg recoil |
-| 60 | 0.78 | 5 | 0 | 25 | 0 | 90 | B | 0.84 | -90 | 0.16 | 18 | A turns back, B settles |
-| 72 | 0.78 | 5 | 0 | 30 | 0 | 90 | B | 0.84 | -90 | 0.16 | 8 | Guard facing B |
+| 44 | 0.7 | 5 | 0 | 35 | 0 | 90 | R | 0.82 | -95 | 0.18 | 55 | B back bump |
+| 49 | 1.04 | 8 | 0 | 25 | 0 | 95 | L | 0.84 | -87 | 0.17 | 68 | Leg recoil |
+| 60 | 1.2 | 5 | 0 | 25 | 0 | 90 | B | 0.84 | -90 | 0.16 | 18 | A turns back, B settles |
+| 72 | 1.2 | 5 | 0 | 30 | 0 | 90 | B | 0.84 | -90 | 0.16 | 8 | Guard facing B |
 
 ## 3. Contacts
 
@@ -47,4 +47,4 @@ A slows into a planted, squared stance while B remains down.
 
 1. No high windup or flip (reserved for Thunder).
 2. Level, nearly straight arm; avoid shoulder occlusion.
-3. A decelerates after contact rather than freezing.
+3. A decelerates after contact rather than freezing; yaw slowly from +X at 49 to facing B (−X) at 60, as the staged turn places A just beyond B.

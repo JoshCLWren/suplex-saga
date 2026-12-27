@@ -34,7 +34,7 @@ Red briefly lies across blue, then props up into a recovered kneeling pose.
 
 ## 3. Contacts
 
-- A arms spread laterally during 32–52; add a yaw track from +X to camera-facing so the torso crosses B rather than pointing along him.
+- A arms spread laterally during 32–52; A yaw (degrees from +X toward camera): frame 27=0, 32=45, 37=80, 42=90, 52=90, 58=90, 67=55, 78=0. The torso crosses B rather than pointing along him.
 - A/B chest silhouette contact from 37 through 58; model contact has priority over nominal pelvis heights.
 - B upper back grounded from 52; A props up and clears B by 78.
 
