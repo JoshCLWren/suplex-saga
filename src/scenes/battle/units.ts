@@ -9,6 +9,7 @@ import { boutInjury } from '../../systems/injuries';
 import type { MatchDef } from '../../types';
 import type { CombatUnit } from './types';
 import { usesApron } from './boutRules';
+import { NECK_INJURY, KOWAL_STAMINA, MIN_MAX_STAMINA } from './tuning';
 
 /** The player's stable, strictly as many as the match was booked for (no apron or tag bench beyond it). */
 export function buildPlayerUnits(scene: Phaser.Scene, match: MatchDef): CombatUnit[] {
@@ -16,15 +17,15 @@ export function buildPlayerUnits(scene: Phaser.Scene, match: MatchDef): CombatUn
   const roster = gameState.getActiveRoster();
   const playerMaxSlots = Math.max(1, match.playerSlots ?? match.activeSlots);
   const matchPlayers = roster.slice(0, playerMaxSlots);
-  const coachKowalPenalty = gameState.data.activeManagerId === 'coach_kowal' ? 0.8 : 1.0;
+  const coachKowalPenalty = gameState.data.activeManagerId === 'coach_kowal' ? KOWAL_STAMINA : 1.0;
 
   return matchPlayers.map((w, idx): CombatUnit => {
     const tpl = WRESTLER_TEMPLATES[w.id] ?? WRESTLER_TEMPLATES.rocco;
     const hasBelt = gameState.isWrestlerChampion(w.id);
     ensureWrestlerTexture(scene, tpl.spriteKey, gameState.inStableGear(w.id, tpl.appearance), undefined, true, hasBelt);
-    const neckPenaltyAtk = w.neckInjury ? 0.75 : 1.0;
-    const neckPenaltySta = w.neckInjury ? 0.85 : 1.0;
-    const maxSta = Math.max(30, Math.round(w.maxSta * neckPenaltySta * coachKowalPenalty));
+    const neckPenaltyAtk = w.neckInjury ? NECK_INJURY.attack : 1.0;
+    const neckPenaltySta = w.neckInjury ? NECK_INJURY.stamina : 1.0;
+    const maxSta = Math.max(MIN_MAX_STAMINA, Math.round(w.maxSta * neckPenaltySta * coachKowalPenalty));
     return {
       uid: `p_${w.id}`,
       team: 'player',

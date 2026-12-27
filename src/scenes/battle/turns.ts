@@ -26,7 +26,7 @@ import { say, showFloatingText, spawnImpactBurst } from './effects';
 import { triggerCompetingStableAmbush } from './runIn';
 import { usesApron } from './boutRules';
 import { wait, walk } from './timing';
-import { AMBUSH_CHANCE, SECOND_WIND } from './tuning';
+import { AMBUSH_CHANCE, SECOND_WIND, HYPE, SPEED_JITTER, AMBUSH_FROM_EXCHANGE, LOCKDOWN } from './tuning';
 import type { BoutRulesBout } from './boutRules';
 import type { CornerBout } from './corner';
 import type { EffectsBout } from './effects';
@@ -81,7 +81,7 @@ export function startTurns(bout: TurnsBout): void {
     !bout.match.isDoubleCross &&
     !bout.ambushTriggered &&
     bout.outside.size === 0 &&
-    bout.exchange >= 2 &&
+    bout.exchange >= AMBUSH_FROM_EXCHANGE &&
     Math.random() < ambushChance
   ) {
     const inMatchIds = new Set<string>([
@@ -101,7 +101,7 @@ export function startTurns(bout: TurnsBout): void {
         // Hired Security/Bodyguards intercept and block the ambush!
         bout.phase = 'animating';
         sound.playSfx('sfx_crowd_pop', { volume: 0.7 });
-        addCrowdHype(bout, 10);
+        addCrowdHype(bout, HYPE.ambush);
         bout.logText = `SECURITY BLOCKED AMBUSH! Your hired bodyguards tossed ${candidate.stableName} out of the arena! (${gameState.data.protectionMatches} left)`;
         bout.emitSnapshot();
         bout.time.delayedCall(1100, () => bout.startTurns());
@@ -116,7 +116,7 @@ export function startTurns(bout: TurnsBout): void {
     ...bout.players.filter((u) => !u.ko && u.activeSlot >= 0),
     ...bout.rivals.filter((u) => !u.ko && u.activeSlot >= 0),
   ];
-  active.sort((a, b) => b.spd - a.spd + (Math.random() - 0.5) * 3);
+  active.sort((a, b) => b.spd - a.spd + (Math.random() - 0.5) * SPEED_JITTER);
   const mine = active.filter((u) => u.team === 'player').map((u) => u.uid);
   const theirs = active.filter((u) => u.team === 'rival').map((u) => u.uid);
   const first = active[0]?.team ?? 'player';
@@ -151,14 +151,14 @@ export function everyoneHasGone(bout: TurnsBout): void {
     bout.bankTurnsLeft = Math.max(0, bout.bankTurnsLeft - 1);
     if (bout.bankTurnsLeft === 0 && !bout.bankAlarmTriggered) {
       bout.bankAlarmTriggered = true;
-      gameState.data.wantedLevel = Math.min(5, gameState.data.wantedLevel + 1);
+      gameState.data.wantedLevel = Math.min(LOCKDOWN.maxWanted, gameState.data.wantedLevel + 1);
       for (const r of bout.rivals) {
         if (!r.ko) {
-          r.strike = Math.round(r.strike * 1.2);
-          r.grapple = Math.round(r.grapple * 1.2);
+          r.strike = Math.round(r.strike * LOCKDOWN.rivalAttack);
+          r.grapple = Math.round(r.grapple * LOCKDOWN.rivalAttack);
         }
       }
-      bout.logText = `SECURITY LOCKDOWN!! Bank alarm triggered — Rivals reinforced (+20% ATK) & +1 Wanted Heat!`;
+      bout.logText = `SECURITY LOCKDOWN!! Bank alarm triggered — Rivals reinforced (+${Math.round((LOCKDOWN.rivalAttack - 1) * 100)}% ATK) & +1 Wanted Heat!`;
     } else {
       bout.logText = `VAULT ALARM IN ${bout.bankTurnsLeft}! Finish fast for the speed bonus!`;
     }
