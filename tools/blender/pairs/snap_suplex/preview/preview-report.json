@@ -1,0 +1,97 @@
+{
+  "status": "average-only preview; not ready for runtime",
+  "build": "average",
+  "move": "snap_suplex",
+  "frames": [
+    0,
+    11,
+    16,
+    19,
+    21,
+    24,
+    27,
+    35
+  ],
+  "registrations": {
+    "A_k000.png": {
+      "residual_px": 0.0,
+      "area_ratio": 0.833,
+      "spill": 0.022
+    },
+    "B_k000.png": {
+      "residual_px": 0.0,
+      "area_ratio": 0.913,
+      "spill": 0.0
+    },
+    "A_k011.png": {
+      "residual_px": 0.0,
+      "area_ratio": 0.896,
+      "spill": 0.0
+    },
+    "B_k011.png": {
+      "residual_px": 0.0,
+      "area_ratio": 0.952,
+      "spill": 0.0
+    },
+    "A_k016.png": {
+      "residual_px": 0.0,
+      "area_ratio": 0.825,
+      "spill": 0.001
+    },
+    "B_k016.png": {
+      "residual_px": 0.0,
+      "area_ratio": 0.773,
+      "spill": 0.004
+    },
+    "A_k019.png": {
+      "residual_px": 0.0,
+      "area_ratio": 0.868,
+      "spill": 0.015
+    },
+    "B_k019.png": {
+      "residual_px": 0.0,
+      "area_ratio": 0.738,
+      "spill": 0.0
+    },
+    "A_k021.png": {
+      "residual_px": 0.0,
+      "area_ratio": 0.911,
+      "spill": 0.0
+    },
+    "B_k021.png": {
+      "residual_px": 0.0,
+      "area_ratio": 0.689,
+      "spill": 0.0
+    },
+    "A_k024.png": {
+      "residual_px": 0.0,
+      "area_ratio": 0.862,
+      "spill": 0.0
+    },
+    "B_k024.png": {
+      "residual_px": 0.0,
+      "area_ratio": 0.904,
+      "spill": 0.041
+    },
+    "A_k027.png": {
+      "residual_px": 0.0,
+      "area_ratio": 0.819,
+      "spill": 0.002
+    },
+    "B_k027.png": {
+      "residual_px": 0.0,
+      "area_ratio": 0.772,
+      "spill": 0.0
+    },
+    "A_k035.png": {
+      "residual_px": 0.0,
+      "area_ratio": 0.726,
+      "spill": 0.0
+    },
+    "B_k035.png": {
+      "residual_px": 0.0,
+      "area_ratio": 0.866,
+      "spill": 0.0
+    }
+  }
+}
