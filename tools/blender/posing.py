@@ -139,6 +139,23 @@ def turn(ob, deg):
     bpy.context.view_layer.update()
 
 
+FIST = {'01': 75, '02': 95, '03': 65}  # finger joint curl, degrees
+THUMB = {'01': 20, '02': 35, '03': 40}
+
+
+@recorded
+def fist(ob, side, amount=1.0):
+    """Close a hand into a fist (side 'l' or 'r'); amount 0..1. Fingers curl about their own x axis."""
+    for finger in ('index', 'middle', 'ring', 'pinky'):
+        for joint, deg in FIST.items():
+            pb = ob.pose.bones[f'{finger}_{joint}_{side}']
+            pb.rotation_quaternion = Quaternion((1, 0, 0), math.radians(deg * amount)) @ pb.rotation_quaternion
+    for joint, deg in THUMB.items():
+        pb = ob.pose.bones[f'thumb_{joint}_{side}']
+        pb.rotation_quaternion = Quaternion((1, 0, 0), math.radians(deg * amount)) @ pb.rotation_quaternion
+    bpy.context.view_layer.update()
+
+
 @recorded
 def move_bone_to(ob, bone, target):
     """Move the whole man, keeping his pose, so `bone`'s head sits on world point `target`."""
