@@ -26,7 +26,7 @@ preserving the builder/replay comparison (not replaying the generated spec to fa
 No Codex invocation and no fabricated numerical review score. No dist, package version, save handling,
 or game-source changes.
 
-## Candidate status — NOT a GATE PASS or ready PR
+## Initial candidate and full-gate recovery
 
 The unchanged complete `check_move.sh running_lariat v1` failed three times on the preceding
 physically green candidate at render exit 137 (including after the other renderer stopped and
@@ -50,8 +50,28 @@ Final standalone checks on the exact final files:
 - Existing original rig blob b9ac659aafadc23865671b3bf63f1f6bbd434af4, Blender 5.3.0.
 - pnpm check not run, no TS/game code changed.
 
-The full unchanged single-session gate still has **no success receipt**. This is a durable candidate
-branch with actual evidence for the integrator to run the original gate and review; do not treat
-it as a ready PR or merge it. No source or asset in another move was changed.
+## Final unchanged single-session gate: PASS
+
+After the owner authorized removing exactly 27 byte-identical original-rig backup files, 196 MiB
+was reclaimed (66 to 262 MiB available). No rig/source/evidence/log/cache or unique backup was
+removed. Retrying the unchanged gate with a workspace TMPDIR and one-thread software renderer
+succeeded, exit 0:
+
+```
+RENDERED 49 frames
+VALIDATION PASS: 0 errors, 3 warnings
+running_lariat builder vs replay: EQUIVALENT: worst 0.0000 mm at frame/actor/bone None, 49 frames
+[all eight baseline comparisons EQUIVALENT: 0.0000 mm]
+Ran 28 tests in 0.248s
+OK
+GATE PASS (running_lariat): evidence in docs/evidence/blender/running_lariat_retry-v1.gif
+```
+
+The complete single-session GIF and 18-frame sheet are byte-identical to the committed v1 evidence:
+GIF SHA256 e88b59ecffdb6e3109968e19966b793d10ae93b582abc3b956b1bd9adb606276;
+sheet SHA256 788b8852f9dba84aa78eb29a7143fef1dbc389b8ddd678cff6be74a632a378e0.
+No duplicate evidence assets need be committed. Independent artistic review is still required
+because the camera partly hides the contact and the projection overlaps near recovery. The three
+warnings remain visible; no rule was relaxed. No source or asset in another move was changed.
 
 Model: gpt-6.2-astra
