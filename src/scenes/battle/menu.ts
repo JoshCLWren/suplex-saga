@@ -30,6 +30,7 @@ import {
   whyNotMove,
 } from './boutRules';
 import { knownMoves } from './unitRules';
+import { canGrabChair } from './ringsideChair';
 import type { BoutRulesBout } from './boutRules';
 import type { BattleScene } from '../BattleScene';
 
@@ -163,6 +164,16 @@ function addAttacks(turn: Turn): void {
   if (bout.match.areaMatchType && bout.match.areaMatchType !== 'supermarket_brawl')
     add('area', 'Use the surroundings', price(AREA_STAMINA), upTop ?? needs(u, AREA_STAMINA), 'hot');
   const legal = bout.isWeaponLegalInMatch();
+  if (canGrabChair(bout, u)) {
+    const swing = getMove('Folding Chair');
+    add(
+      'chair',
+      'Grab a ringside chair',
+      `${price(swing.rules.stamina)}${legal ? '' : ', the ref may see'}`,
+      whyNotMove(bout, u, target, swing),
+      legal ? 'plain' : 'dirty'
+    );
+  }
   for (const w of gameState.data.weapons) {
     const def = WEAPON_CATALOG[w.weaponId];
     if (!def || w.durability <= 0) continue;

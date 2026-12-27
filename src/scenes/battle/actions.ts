@@ -14,6 +14,7 @@ import { executeThrowOut } from './overTheTop';
 import { getBestUnlockedTeamMoveForUnit } from './boutRules';
 import { getInTheRing, goOutAfter, throwOutside, waitForHim } from './ringside';
 import { lowBlow, swingWeapon } from './cheating';
+import { swingChair } from './ringsideChair';
 import { releaseHold } from './holdLock';
 import { standUp } from './posing';
 import type { AreaMovesBout } from './areaMoves';
@@ -81,6 +82,7 @@ const ATTACKS: Record<string, Action> = {
   move: (bout, u, target, id) => void bout.takeTurnWith(u, target, getMove(id)),
   weapon: (bout, u, target, id) => void swingWeapon(bout, u, target, id),
   cheat_strike: (bout, u, target) => void lowBlow(bout, u, target),
+  chair: (bout, u, target) => void swingChair(bout, u, target),
   knux: (bout, u, target) => void brassKnuckles(bout, u, target),
   cage_slam: (bout, u, target) => void cageMove(bout, u, target, 'cage_slam'),
   cage_dive: (bout, u, target) => void cageMove(bout, u, target, 'cage_dive'),
