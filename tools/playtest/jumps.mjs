@@ -32,7 +32,10 @@ const watch = () => {
   window.__turns = 0;
   window.__crossbodies = 0;
   const all = () => [...scene.players, ...scene.rivals];
+  const onScreen = (x) => x > 0 && x < scene.scale.width;
   for (const u of all()) u.moves.push({ name: 'Flying Crossbody' });
+  // A run or a fall is many steps of much the same length. A man moved in one go is one long step
+  // with next to nothing either side of it, so a long step is held until the frame after it.
   scene.events.on('postupdate', (_, delta) => {
     for (const u of all()) {
       const s = u.sprite;
@@ -41,16 +44,19 @@ const watch = () => {
         continue;
       }
       const was = last.get(u.uid);
-      last.set(u.uid, { x: s.x, y: s.y });
-      if (!was) continue;
-      const far = Math.hypot(s.x - was.x, s.y - was.y);
-      if (far < u.visibleHeight * 0.45 || scene.tweens.isTweening(s)) continue;
-      window.__jumps.push(
-        `turn ${window.__turns} ${u.name} (${u.team}${u.activeSlot < 0 ? ', spare' : ''}) ` +
+      const step = was ? Math.hypot(s.x - was.x, s.y - was.y) : 0;
+      if (was?.held && step < was.held.far / 3) window.__jumps.push(was.held.note);
+      let held = null;
+      const seen = was && (onScreen(was.x) || onScreen(s.x));
+      if (seen && step >= u.visibleHeight * 0.45 && was.step < step / 3 && !scene.tweens.isTweening(s)) {
+        const note =
+          `turn ${window.__turns} ${u.name} (${u.team}${u.activeSlot < 0 ? ', spare' : ''}) ` +
           `${Math.round(was.x)},${Math.round(was.y)} to ${Math.round(s.x)},${Math.round(s.y)} ` +
           `in ${Math.round(delta)}ms, height ${Math.round(u.visibleHeight)}, ${scene.phase}, ` +
-          `playing ${Boolean(scene.stage.playing)}, "${scene.logText}"`
-      );
+          `playing ${Boolean(scene.stage.playing)}, "${scene.logText}"`;
+        held = { far: step, note };
+      }
+      last.set(u.uid, { x: s.x, y: s.y, step, held });
     }
   });
   let heard = '';
@@ -61,16 +67,21 @@ const watch = () => {
     const me = scene.getUnit(scene.activeUnitUid);
     me.hp = me.maxHp;
     me.sta = me.maxSta;
-    const foe = scene.rivals.find((r) => !r.ko && r.activeSlot >= 0);
-    if (!foe) return;
-    const menu = scene.getMenu(foe.uid).filter((e) => !e.locked);
+    me.momentum = 100;
+    me.injury = null;
+    const foes = scene.rivals.filter((r) => !r.ko && r.activeSlot >= 0);
+    if (!foes.length) return;
+    // the crossbody is only offered once a man has been worn down a little
+    for (const r of foes) r.hp = r.maxHp * 0.6;
+    const open = (r) => scene.getMenu(r.uid).filter((e) => !e.locked);
+    const crossbody = (e) => /flying crossbody/i.test(e.label);
+    const foe = foes.find((r) => open(r).some(crossbody)) ?? foes[0];
+    const menu = open(foe);
     window.__turns++;
     // every sixth turn somebody new comes out of the crowd, after a man has gone over the top
     const out = window.__turns % 6 === 0 && menu.find((e) => e.key === 'throw');
     if (out) foe.hp = 1;
-    else foe.hp = foe.maxHp;
-    const pick =
-      out || menu.find((e) => /flying crossbody/i.test(e.label)) || menu.find((e) => e.key.startsWith('move:'));
+    const pick = out || menu.find(crossbody) || menu.find((e) => e.key.startsWith('move:'));
     if (pick) scene.doMenu(pick.key, foe.uid);
     else scene.doMenu(menu[0].key, foe.uid);
   }, 100);
