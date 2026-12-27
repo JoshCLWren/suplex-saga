@@ -3,6 +3,7 @@ import { gameState } from '../../systems/gameState';
 import { inHospital } from '../../systems/hospital';
 import { pitchToMake } from '../../systems/stablePitch';
 import type { RovingAltercation } from '../../types';
+import { tickCopChase, type CopChaseDojo } from './copChase';
 import { maybeTriggerTwoWayBrawl, type EncountersDojo } from './encounters';
 import type { DojoScene } from '../DojoScene';
 
@@ -19,7 +20,8 @@ export type ClockDojo = Pick<
   | 'refreshRovingLabels'
   | 'releaseFromCell'
 > &
-  EncountersDojo;
+  EncountersDojo &
+  CopChaseDojo;
 
 export function tickSentence(dojo: ClockDojo, dt: number): void {
   const released = gameState.tickJailSentence(dt);
@@ -59,6 +61,7 @@ function hearPitch(dojo: ClockDojo): void {
 }
 
 export function tickWorldEvents(dojo: ClockDojo, dt: number): void {
+  tickCopChase(dojo, dt);
   hearPitch(dojo);
 
   // Periodic overworld rival clashes & two-way brawls / infighting

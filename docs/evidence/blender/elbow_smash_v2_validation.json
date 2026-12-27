@@ -1,0 +1,10 @@
+{
+ "move": "elbow_smash",
+ "summary": {
+  "pass": true,
+  "errors": 0,
+  "warnings": 0
+ },
+ "results": [],
+ "note": "Passing checks physical consistency only; the move still needs visual review."
+}
