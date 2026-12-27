@@ -3,6 +3,8 @@
 Suplex Saga is a 16-bit pro-wrestling JRPG: TypeScript, Phaser 4, and an HTML overlay UI. Claude Code writes the
 code here. Pillowfort (Gemini) only paints the art (owner, December 26).
 
+**Agents taking work (dot, duet, Codex, any Claude):** `docs/agents/job-board.md` (lanes, claims, review, merge).
+
 **This week (Dec 27):** Codex does most work, Claude the hard parts: `docs/plan-week-dec-27.md`. Building a
 Blender move: `docs/agents/build-a-move.md`. Owner decisions: `docs/decisions.md` (ask with multiple choice, record
 the answer there).

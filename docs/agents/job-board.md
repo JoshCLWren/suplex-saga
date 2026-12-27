@@ -1,0 +1,63 @@
+# Job board
+
+How any agent works on Suplex Saga: cloud agents (dot, duet), Codex (Astra, Sol) or any Claude model. The board is
+GitHub issues. Owner, December 27: agents do the work; Claude reviews and merges, and any Claude model can do that
+by following the integrator steps below.
+
+## Lanes
+
+An agent takes only issues with its lane label, oldest first, and never one marked `needs-owner`, `needs-art` or
+`idea`.
+
+| Label              | Lane                                                        | Mainly touches                                        | How to check                                                                            |
+| ------------------ | ----------------------------------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `lane:quality`     | checks, tests, playtest scripts, speed                      | `.github/`, `tests/`, `tools/playtest/`               | `pnpm check`                                                                            |
+| `lane:career`      | balance, promises, rivalries, titles, the manager's story   | `src/systems/`, `src/data/`                           | a rule test that fails first                                                            |
+| `lane:match-craft` | ringside, throw-outs, weapons, rivals using the ropes       | `src/scenes/battle/`, `MoveStage.ts`, `matchRules.ts` | rule tests + pictures                                                                   |
+| `lane:city`        | the map, shops, jail, bank, hospital                        | `src/scenes/dojo/`, `src/ui/screens/`                 | pictures at 390x844 and 844x390                                                         |
+| `lane:blender`     | one Blender move per issue                                  | `tools/blender/moves/`, `docs/moves/`                 | `tools/blender/check_move.sh <move> vN` prints `GATE PASS` ([runbook](build-a-move.md)) |
+| `astra`            | move sheets and reviews                                     | `docs/moves/`                                         | `tools/agents/astra.sh`                                                                 |
+| `needs-claude`     | shared Blender code, new move families, paint-over pipeline | anything                                              | Claude (Opus) only                                                                      |
+
+## Rules for every agent
+
+1. Read `AGENTS.md`, `HANDOFF.md` and the part of `game-design.md` your issue touches.
+2. Claim before starting: comment `claimed: <agent name>` on the issue. Someone else's claim younger than 24 hours
+   means leave it alone.
+3. One issue, one branch (`<agent>/<lane>-<issue>`), one small pull request with `Refs #<issue>` and the label
+   `needs-review`. At most two open pull requests per agent; update them from `main` before starting anything new.
+4. **Never commit `dist/`, never change `version` in `package.json`, never merge, never edit
+   `src/data/moves/edits.json` wholesale, never touch `vendor/web-kit/`.**
+5. Never draw characters or scenery in code. Need art: comment the file name, size and what is in each picture, add
+   `needs-art`, move on.
+6. Never settle an open design question (`game-design.md` marks them **Open**). Comment two to four choices with your
+   recommendation, add `needs-owner`, move on.
+7. The pull request says what you checked, with the output of `pnpm check` (and `GATE PASS` for Blender moves). If a
+   screen changed, attach pictures at 390x844 and 844x390, or write "not seen on screen".
+8. Men and women never fight; every wrestler is male.
+9. Out of issues in your lane: file `idea` issues and stop.
+
+## Review and merge (the integrator)
+
+A different agent or Claude reviews; never the author. A pass is the comment `review: pass <head sha>` and the label
+`reviewed`; any new push removes it. Pull requests touching shared Blender code, `MoveStage.ts`, `pairArt.ts`,
+`gameState.ts` or saves get a Claude (Opus or Sonnet) review.
+
+The integrator (Claude Code, any model), whenever the owner says work is waiting:
+
+```sh
+gh pr list --label reviewed                        # candidates
+gh pr checks <n>                                   # green on the head commit?
+```
+
+For each reviewed, green pull request: check out its branch, run `pnpm check` and `pnpm build`, bump `version`
+(patch for fixes and tooling, minor for anything a player would notice), commit `dist/` and the version, push, then
+`gh pr merge <n> --merge --match-head-commit <sha>`, pull `main`, confirm it matches, `gh release create vX.Y.Z`.
+Three or more waiting: combine them on one `release/` branch from `main` and test once. Full steps:
+`.claude/skills/ship-release/SKILL.md`. Then answer `needs-owner` issues as one multiple-choice batch to the owner,
+and record answers in `docs/decisions.md`.
+
+## Stopping
+
+An agent parks after three merged pull requests, or when told to: it finishes the pull request it is on and takes
+nothing new.

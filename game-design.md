@@ -149,10 +149,15 @@ rival bonuses and the style chart cap need balancing, along with early bookings 
 
 ## 6 • Moves and animation
 
-- **Where moves stand (owner pick, December 26).** Moves play the keyframe animations restored from v0.57.0, edited in
-  `src/data/moves/edits.json`. Painted two-man moves are parked (#206). Work goes into **impact** (pause, shake and
-  sparks that scale with the move) and the **move tree** (#210): one base move per family that the rest inherit, judged
-  by the owner on all four builds.
+- **How moves are made (rulings, December 27).** Each move is posed in 3D (Blender, by script, from Astra's anatomy
+  sheet) and checked automatically: no floating, no sliding feet, no bodies passing through each other beyond the
+  capped overlap of a lock-up. Its key poses are then **painted over** in the game's 2D style, and the game plays
+  them through the two-man painted moves (#273, #275), with positions, timing and heads taken from the 3D. Nothing in
+  the game is shown in 3D, and the camera stays at today's angle. Moves not yet made this way play the keyframe
+  animations restored from v0.57.0 (`src/data/moves/edits.json`). The snap suplex is first (owner pick, December 27).
+- **Impact.** A pause, a shake and sparks that scale with the move.
+- **Move tree (#210, #250).** One base move per family that the rest follow, judged by the owner on all four builds
+  (#288).
 - **Best wins, not newest (ruling, December 26).** A new painting or animation replaces an old one only when the owner
   has seen both in the game and it looks better.
 - Moves are data: animation, price and conditions can be edited in the move editor.
