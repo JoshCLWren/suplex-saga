@@ -1,0 +1,102 @@
+{
+  "move": "top_rope_splash",
+  "comment": "30 fps output. Sheet 1–47 both boots fixed to corner, 48–52 toe-driven launch, flight 53–103, body contact 104, arms receive mat after landing, recovery to standing.",
+  "support": [
+    {
+      "actor": "A",
+      "surface": "pad",
+      "min_feet": 2,
+      "from_ms": 0,
+      "to_ms": 867
+    },
+    {
+      "actor": "A",
+      "min_feet": 2,
+      "from_ms": 3166,
+      "to_ms": 3267
+    }
+  ],
+  "planted": [
+    {
+      "actor": "A",
+      "surface": "pad",
+      "foot": "foot_l",
+      "from_ms": 0,
+      "to_ms": 766.7
+    },
+    {
+      "actor": "A",
+      "surface": "pad",
+      "foot": "foot_r",
+      "from_ms": 0,
+      "to_ms": 766.7
+    },
+    {
+      "actor": "A",
+      "surface": "pad",
+      "foot": "toes_l",
+      "from_ms": 800,
+      "to_ms": 866.7
+    },
+    {
+      "actor": "A",
+      "surface": "pad",
+      "foot": "toes_r",
+      "from_ms": 800,
+      "to_ms": 866.7
+    }
+  ],
+  "airborne": [
+    {
+      "actor": "A",
+      "from_ms": 900,
+      "to_ms": 1700
+    }
+  ],
+  "contacts": [
+    {
+      "id": "steady_right",
+      "a": "A.hand_r",
+      "b": "ring.near",
+      "from_ms": 0,
+      "to_ms": 100,
+      "max_gap": 0.035,
+      "max_depth": 0.04
+    },
+    {
+      "id": "steady_left",
+      "a": "A.hand_l",
+      "b": "ring.far",
+      "from_ms": 0,
+      "to_ms": 100,
+      "max_gap": 0.035,
+      "max_depth": 0.04
+    },
+    {
+      "id": "splash",
+      "a": "A.chest|A.torso_upper",
+      "b": "B.chest|B.torso_lower",
+      "from_ms": 1733.3,
+      "to_ms": 2133.4,
+      "max_gap": 0.035,
+      "max_depth": 0.04
+    }
+  ],
+  "first_impact": {
+    "actor": "A",
+    "after_ms": 1733,
+    "expected": [
+      "hand_l",
+      "hand_r",
+      "forearm_l",
+      "forearm_r",
+      "torso_lower",
+      "thigh_l",
+      "thigh_r"
+    ],
+    "forbidden": [
+      "head"
+    ],
+    "required": true
+  }
+}
