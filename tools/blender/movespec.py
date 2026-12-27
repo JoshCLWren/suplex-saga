@@ -109,15 +109,13 @@ def build(spec):
                                                         chain=g.get('chain', 2), name=g['id'],
                                                         elbow=tuple(g['elbow']) if g.get('elbow') else None))
     for k in spec['keys']:
+        for gid, (_actor, c) in grips.items():  # grips first: placing a man on the mat measures these arms
+            c.influence = k.get('grips', {}).get(gid, 0.0)
         for n, ob in men.items():
             posing.reset(ob)
             for step in k.get(n, []):
                 run_step(ob, step)
-            mine = [c for gid, (actor, c) in grips.items() if actor == n]
-            for gid, (actor, c) in grips.items():
-                if actor == n:
-                    c.influence = k.get('grips', {}).get(gid, 0.0)
-            posing.key(ob, k['frame'], mine)
+            posing.key(ob, k['frame'], [c for actor, c in grips.values() if actor == n])
     print('MOVESPEC', spec['move'], len(spec['keys']), 'keys over', spec['keys'][-1]['frame'], 'frames')
 
 

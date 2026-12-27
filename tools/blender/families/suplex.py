@@ -49,6 +49,7 @@ DEFAULT_SETUP = {
     ],
 }
 FLIGHT_FOLD = SHEET.get('flight_fold', 15.0)  # least hip fold while B is in the air
+FOOT_FOLLOW = SHEET.get('foot_follow', 0.5)  # A's foot bends back this share of the knee bend; 0.7 keeps it flat
 REACT = [IMPACT + d for d in (-2, -1, 1, 2, 7, 11, 27)]  # extra keys for the impact and selling
 
 
@@ -109,7 +110,7 @@ def pose_A(f, torso, knees):
     for s in ('l', 'r'):
         bend(A, 'thigh_' + s, -knees * 0.8)
         bend(A, 'calf_' + s, knees * 1.5)
-        bend(A, 'foot_' + s, -knees * 0.5)
+        bend(A, 'foot_' + s, -knees * FOOT_FOLLOW)
     sweep = SWEEP.get(f, 0)
     if sweep:
         bend(A, 'thigh_r', sweep)
@@ -199,15 +200,15 @@ for f in frames:
     done.add(out_frame(f))
     a_torso, b_torso, a_knees, b_knees = lerp_table(TABLE, f)
     fl, wa, dr = lerp_table(GRIPS, f)
+    # grips first: placing a man on the mat measures his body with this key's arms, not the last key's
+    facelock.influence, waist.influence, drape.influence = fl, wa, dr
     posing.RECORD = [] if recording else None
     pose_A(f, a_torso, a_knees)
     ops_a = posing.RECORD
-    facelock.influence, waist.influence = fl, wa
     key(A, out_frame(f), (facelock, waist))
     posing.RECORD = [] if recording else None
     pose_B(f, b_torso, b_knees, landing)
     ops_b = posing.RECORD
-    drape.influence = dr
     key(B, out_frame(f), (drape,))
     if recording:
         spec_keys.append({'sheet': f, 'frame': out_frame(f),
