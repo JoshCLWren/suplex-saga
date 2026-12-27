@@ -15,6 +15,8 @@ const FIDGETS: readonly Act[] = ['rest', 'rest', 'rest', 'clap', 'point', 'shout
 export const FEET_Y = 361;
 export const PAINTED_HEIGHT = 302;
 export const HEIGHT_AGAINST_WRESTLER = 0.96;
+/** Half the widest pose on the sheet (a man arguing, 130 painted pixels), as a share of a wrestler's height. */
+export const CORNER_ROOM = (130 / PAINTED_HEIGHT) * HEIGHT_AGAINST_WRESTLER;
 
 export const managerFrame = (managerId: string, step: number): number => (COLUMNS[managerId] ?? 0) * PER_MAN + step;
 

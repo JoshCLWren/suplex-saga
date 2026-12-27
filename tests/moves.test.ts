@@ -4,7 +4,7 @@ import { DOLL_FRAME_COUNT, frameOfPose, POSE, runFrame, walkFrame } from '../src
 import { floorHeight } from '../tools/move-editor/snap';
 import { ALL_WRESTLER_LIST, FREE_STRIKES, WEAPON_CATALOG } from '../src/data/roster';
 import { hitCap } from '../src/systems/matchRules';
-import { landChance, momentumGain, type Mover, recoverChance, refSeesChance, type Victim, whyNot } from '../src/systems/moveRules';
+import { TIRED_COST, landChance, momentumGain, type Mover, recoverChance, refSeesChance, type Victim, whyNot } from '../src/systems/moveRules';
 
 const me: Mover = { sta: 100, maxSta: 100, momentum: 100, injury: null, onTop: false };
 const up: Victim = { stance: 'up', hpRatio: 1, staRatio: 1 };
@@ -66,6 +66,14 @@ describe('does it land', () => {
     expect(landChance(m, me, worn)).toBeGreaterThan(landChance(m, me, up));
     expect(landChance(m, me, up, 2)).toBeLessThan(landChance(m, me, up));
     expect(landChance(m, { sta: 5, maxSta: 100 }, up)).toBeLessThan(landChance(m, me, up));
+  });
+
+  it('takes 30 points off for an empty tank, and half that for half a tank', () => {
+    const m = getMove('Body Slam');
+    const at = (sta: number) => landChance(m, { sta, maxSta: 100 }, up);
+    expect(at(100) - at(0)).toBeCloseTo(TIRED_COST);
+    expect(at(100) - at(50)).toBeCloseTo(TIRED_COST / 2);
+    expect(TIRED_COST).toBe(0.3);
   });
 
   it('keeps every other chance inside sensible limits', () => {

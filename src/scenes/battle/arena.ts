@@ -15,6 +15,7 @@ import type { PosingBout } from './posing';
 import { makePropsTappable, type PropTapBout } from './propTap';
 import { ARENA_RING_BOUNDS, OPAQUE_WRESTLER_PX, RINGSIDE_BOUNDS } from './ringGeometry';
 import { placeTeam, type Floor, type PlacementBout } from './placement';
+import { CORNER_ROOM } from '../Ringside';
 import type { BattleScene } from '../BattleScene';
 
 /** Where each ring's side ropes run, as fractions of the painting, left side. */
@@ -287,12 +288,14 @@ export function layoutArena(bout: ArenaBout): void {
     );
     const [mx, my] = bounds.manager;
     const edge = typical * 0.24;
+    // and no nearer a screen edge than his widest pose needs
+    const room = typical * CORNER_ROOM;
     // on the ringside painting the managers stand by the barricades
     const managerY = floorView ? matTopY : bgTop + bgH * my;
-    bout.ringside.place('player', Math.max(edge, floorView ? matLeftX - edge : bgLeft + bgW * mx), managerY, typical);
+    bout.ringside.place('player', Math.max(room, floorView ? matLeftX - edge : bgLeft + bgW * mx), managerY, typical);
     bout.ringside.place(
       'rival',
-      Math.min(w - edge, floorView ? matRightX + edge : bgLeft + bgW * (1 - mx)),
+      Math.min(w - room, floorView ? matRightX + edge : bgLeft + bgW * (1 - mx)),
       managerY,
       typical
     );
