@@ -24,7 +24,7 @@ game on screen. `data/roster.ts` does import from `systems/`, to dress the wrest
 - `DojoScene` is the whole overworld, every room of it. Its jobs are split into `scenes/dojo/`.
 - `BattleScene` is one bout. It keeps the bout's state; `scenes/battle/` holds the rules and staging, one
   concern per file. Each module declares, as a type, the members of the scene it may touch.
-- `MoveStage` plays a single move's keyframes. `Ringside` and `RoyalBrawl` draw what goes on around it.
+- `MoveStage` plays a single move's keyframes, with its parts in `src/scenes/stage/`. `Ringside` and `RoyalBrawl` draw what goes on around it.
 
 A bout starts when `UIManager.startCustomMatch` starts `BattleScene` with a `MatchDef`, and ends when
 `BattleScene` starts `DojoScene` again.
@@ -50,7 +50,8 @@ locked, is decided in `scenes/battle/menu.ts`.
 
 `gameState` (`systems/gameState.ts`) is the one holder of the save (`gameState.data`, a `SaveData`). What it
 does is split by domain in `systems/state/`; each file there names the parts of `gameState` it may touch.
-`systems/worldSimulation.ts` runs the wrestlers and stables the player does not control.
+`systems/worldSimulation.ts` (the work is in `systems/world/`) runs the wrestlers and stables the player does not
+control.
 
 A new `SaveData` field gets a default in `createDefaultSave` (`systems/state/defaults.ts`) and in `hydrate`
 (`systems/state/saves.ts`), so old saves still load.
