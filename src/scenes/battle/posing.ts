@@ -1,0 +1,121 @@
+// Where a man stands and which picture of him is up between actions.
+import { addShadow, solesY } from '../shadow';
+import Phaser from 'phaser';
+import type { MoveSpec } from '../../data/moves';
+import { POSE } from '../../systems/paperDoll';
+import { walkTo } from '../RoyalBrawl';
+import type { CombatUnit } from './types';
+import { WALK_HOME_MS } from './tuning';
+import type { BattleScene } from '../BattleScene';
+
+// How far up the cage a climber hangs, as a share of his own height
+const CLIMB_HEIGHT = 0.45;
+
+/** All this module may touch of the scene. */
+export type PosingBout = Pick<
+  BattleScene,
+  'add' | 'lastTopHudSafeY' | 'phaserScene' | 'players' | 'ringBox' | 'rivals' | 'stage' | 'tweens'
+>;
+
+export function spawnAllUnitSprites(bout: PosingBout): void {
+  const createFor = (u: CombatUnit) => {
+    u.shadow = addShadow(bout.phaserScene).setDepth(5);
+    u.sprite = bout.add.sprite(0, 0, u.spriteKey, 0).setOrigin(0.5, 1).setDepth(25);
+    applyUnitFacing(u);
+  };
+  bout.players.forEach(createFor);
+  bout.rivals.forEach(createFor);
+}
+
+export function applyUnitFacing(u: CombatUnit): void {
+  if (!u.sprite) return;
+  // All modular wrestler sprites natively face RIGHT; rivals flipX to face LEFT!
+  const turned = u.stance === 'back' && !u.down;
+  u.sprite.setFlipX((u.team === 'rival') !== turned);
+}
+
+/** How high a climber hangs. Short screens have less room before his head leaves the top. */
+export function climbRise(bout: PosingBout, u: CombatUnit): number {
+  const room = u.homeY - u.visibleHeight * 1.12 - bout.lastTopHudSafeY;
+  return Phaser.Math.Clamp(room, u.visibleHeight * 0.16, u.visibleHeight * CLIMB_HEIGHT);
+}
+
+/** Where he waits between turns: his own spot, flat inside the screen edges, or up the cage. */
+export function restingSpot(bout: PosingBout, u: CombatUnit): { x: number; y: number } {
+  if (u.climbing) return { x: u.homeX, y: u.homeY - climbRise(bout, u) };
+  if (u.stance === 'top') {
+    return { x: u.team === 'player' ? bout.stage.ring.postLeft : bout.stage.ring.postRight, y: bout.stage.ring.postY };
+  }
+  if (u.stance !== 'down') return { x: u.homeX, y: u.homeY };
+  const reach = u.visibleHeight * 0.55;
+  const { left, right } = bout.ringBox;
+  return { x: Phaser.Math.Clamp(u.lieX || u.homeX, left + reach, Math.max(left + reach, right - reach)), y: u.homeY };
+}
+
+export function setIdleExpression(u: CombatUnit): void {
+  if (!u.sprite || u.ko) return;
+  if (u.stance === 'down') {
+    u.sprite.setAngle(0).setFrame(u.lieFace === 'down' ? POSE.FLAT + 1 : POSE.FLAT);
+    return;
+  }
+  if (u.stance === 'top') {
+    u.sprite.setAngle(0).setFrame(POSE.OVERHEAD);
+    return;
+  }
+  if (u.climbing) {
+    u.sprite.setAngle(0).setFrame(POSE.OVERHEAD);
+    return;
+  }
+  // Frame 6 = exhausted (panting/sweating) when low stamina; Frame 0 = normal determined idle
+  u.sprite.setAngle(0).setFrame(u.onApron ? POSE.STAND : u.sta / Math.max(1, u.maxSta) <= 0.28 ? 6 : 0);
+}
+
+export function standUp(bout: PosingBout, u: CombatUnit): void {
+  u.stance = 'up';
+  u.stunned = 0;
+  applyUnitFacing(u);
+  setIdleExpression(u);
+  goHome(bout, u, 200);
+}
+
+/** Returns how long he will take to get there. */
+export function goHome(bout: PosingBout, u: CombatUnit, ms: number): number {
+  if (!u.sprite) return 0;
+  const rest = restingSpot(bout, u);
+  // on his feet he walks back; lying or climbing he is only nudged into place
+  if (u.stance === 'up' && !u.climbing) {
+    const far = Math.hypot(rest.x - u.sprite.x, rest.y - u.sprite.y);
+    if (far > u.visibleHeight * 0.25) {
+      const arrived = () => {
+        applyUnitFacing(u);
+        setIdleExpression(u);
+      };
+      return walkTo(bout.phaserScene, u, rest.x, rest.y, { maxMs: WALK_HOME_MS, arrived })?.duration ?? 0;
+    }
+  }
+  bout.tweens.add({ targets: u.sprite, x: rest.x, y: rest.y, duration: ms, ease: 'Quad.easeOut' });
+  return ms;
+}
+
+/** Keeps each shadow on the mat under the middle of the body, however far it is lifted or turned. */
+export function trackShadows(bout: PosingBout): void {
+  for (const u of [...bout.players, ...bout.rivals]) {
+    if (!u.sprite?.visible || !u.shadow) continue;
+    if (!bout.stage.playing) u.groundY = undefined;
+    const lean = Math.sin(u.sprite.rotation) * u.visibleHeight * 0.5;
+    u.shadow.setPosition(u.sprite.x + lean, solesY(u.sprite, u.groundY ?? u.homeY));
+  }
+}
+
+/** Puts a man in the state a move leaves him in: up, turned around or flat on the mat. */
+export function leave(target: CombatUnit, move: MoveSpec): void {
+  const next = move.rules.leaves;
+  if (next !== target.stance) target.stunned = 0;
+  target.stance = next;
+  target.climbing = false;
+  if (next !== 'down') return;
+  const end = move.keys[move.keys.length - 1].d;
+  const s = target.sprite;
+  target.lieX = s ? s.x + Math.sin(s.rotation) * target.visibleHeight * 0.5 : target.homeX;
+  target.lieFace = end.p === 'onbelly' || end.p === 'bellypulled' ? 'down' : 'up';
+}

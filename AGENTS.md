@@ -32,6 +32,7 @@ The page loads Phaser from a CDN, so running the game needs a network connection
 | `src/types.ts` | Shared types, including `SaveData` |
 | `src/data/` | Roster, match builders, items, managers, style chart |
 | `src/systems/gameState.ts` | `gameState` singleton: save data, booking, rewards, jail, promises |
+| `src/systems/state/` | What `gameState` does, by domain (saves, roster, booking, jail, results and so on). `gameState.ts` keeps the data and delegates |
 | `src/systems/worldSimulation.ts` | NPCs, rival stables, betrayals, promise evaluation |
 | `src/systems/matchRules.ts` | How matches are won: falls, tap-outs, throw-outs, escapes, rope breaks, disqualification, difficulty |
 | `src/systems/moveRules.ts` | What a move costs, when it is allowed, how likely it is to land |
@@ -44,17 +45,20 @@ The page loads Phaser from a CDN, so running the game needs a network connection
 | `src/data/ringNames.ts` | Generated ring names (Faker). Never hard-code a wrestler's name |
 | `src/data/banter.ts`, `src/ui/balloon.ts` | Speech balloons |
 | `tools/playtest/` | Scripts that play the game in Chrome and take pictures |
+| `src/scenes/battle/` | The rules and staging of a bout, one concern per file; each names the `BattleScene` members it may touch. A new menu choice goes in `menu.ts` and the table in `actions.ts` |
 | `src/scenes/MoveStage.ts` | Plays a move: both men, held weapons, referee and camera |
 | `src/systems/relationships.ts` | Pair chemistry and team moves |
 | `src/systems/championships.ts` | Belt ownership and history |
 | `src/systems/paperDoll.ts` | Assembles each wrestler from painted layers; pose numbers and neck anchors; fan and cop outfits |
 | `src/systems/characterRenderer.ts` | Looks, palettes, randomizing, and the sprite textures built from them |
+| `src/ui/screens/` | One file per screen or modal: its HTML and its listeners. A new modal is a new file and a line in `modals.ts` |
 | `src/ui/createWrestler.ts` | New-game screen: look, name, stable and type |
 | `src/ui/talk.ts` | Conversations: a large talking face, a short line, answer buttons |
 | `src/ui/lookEditor.ts` | Part buttons in the new-game side panel; tapping the wrestler changes that part |
 | `scripts/build-ropes.py` | Splits the painted ropes (`parts/ropes_*`) into the layers drawn over `ring_*_bare` |
 | `scripts/build-doll.py` | Cuts `assets/sprites/parts/` into the layers in `assets/sprites/doll/` |
 | `src/scenes/` | Phaser scenes: `BootScene`, `DojoScene` (whole overworld), `BattleScene` |
+| `src/scenes/dojo/` | The overworld by job: rooms, crowd, what each man does in a frame, map fights, weapons, talking and player control |
 | `src/ui/thumbstick.ts` | Touch movement stick. It sits outside `#ui-root` so HUD redraws cannot interrupt it |
 | `src/ui/UIManager.ts` | All menus, HUD and gym minigames, as HTML over the canvas |
 | `vendor/web-kit/` | Pillowfort's save and audio helpers |
