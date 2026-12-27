@@ -5,3 +5,5 @@ node_modules/
 tools/move-editor/dist/
 tools/playtest/shots/
 __pycache__/
+*.blend1
+tools/blender/out/
