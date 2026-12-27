@@ -126,6 +126,7 @@ def reach(ob, side, target, pole):
 
 
 BALL_FROM_ANKLE = {}  # rest offset, per side: (ahead, up) metres from the ankle to the ball of the foot
+TOE_DIR = {}  # each toe bone's direction at rest, world
 LANE = {}  # each foot's distance across the ring from the man's centre line, at rest
 
 
@@ -152,9 +153,13 @@ def step_foot(ob, side, fwd_cm, up_cm, heel_cm=0.0, heel_out=0.0):
         ankle = ball + rel
         knee = Quaternion(Vector((0, 0, 1)), out) @ fwd
     two_bone(ob, 'thigh_' + side, 'calf_' + side, 'foot_' + side, ankle, knee)
-    short = (bone_world(ob, 'foot_' + side) - ankle).length
-    if heel_cm and short > 0.01:
-        print(f'HEEL SHORT {ob.name} {side}: the ankle is {short * 100:.1f} cm from its spot (the leg is straight)')
+    if heel_cm or heel_out:  # the toes stay flat on the mat, turned with the foot
+        aim(ob, 'foot_' + side, **frame_vec(ob, (ball - bone_world(ob, 'foot_' + side)).normalized()))
+        aim(ob, 'ball_' + side, **frame_vec(ob, Quaternion(Vector((0, 0, 1)), out) @ TOE_DIR[side]))
+        short = (bone_world(ob, 'foot_' + side) - ankle).length
+        if heel_cm and short > 0.01:
+            print(f'HEEL SHORT {ob.name} {side}: the ankle is {short * 100:.1f} cm from its spot (the leg is straight)')
+        return
     aim(ob, 'foot_' + side, **frame_vec(ob, (ball - bone_world(ob, 'foot_' + side)).normalized()))
 
 
@@ -166,6 +171,7 @@ def measure_feet(ob):
         ankle, ball = bone_world(ob, 'foot_' + side), bone_world(ob, 'ball_' + side)
         BALL_FROM_ANKLE[side] = ((ball - ankle).dot(fwd), ankle.z - ball.z)
         LANE[side] = ball.y
+        TOE_DIR[side] = (ob.matrix_world @ ob.pose.bones['ball_' + side].tail - ball).normalized()
 
 
 def hand_target(ob, r):

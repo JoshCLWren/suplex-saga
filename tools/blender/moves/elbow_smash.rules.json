@@ -1,0 +1,24 @@
+{
+  "move": "elbow_smash",
+  "comment": "Windows in ms (sheet frame f plays at (f-1)/2, 30 fps), from Astra's sheet (docs/moves/elbow_smash.md): A's rear foot shuffles up 2-6 (to close the gap), his lead foot steps 7-13, his rear heel pivots on its ball 15-30, the rear foot steps up 31-38; the point of the elbow crosses B's jaw 22-24; B's rear foot is in the air 31-39.",
+  "airborne": [],
+  "support": [
+    {"actor": "A", "from_ms": 0, "to_ms": 983, "min_feet": 1},
+    {"actor": "B", "from_ms": 0, "to_ms": 983, "min_feet": 1}
+  ],
+  "planted": [
+    {"actor": "A", "foot": "foot_l", "from_ms": 0, "to_ms": 83},
+    {"actor": "A", "foot": "foot_l", "from_ms": 217, "to_ms": 983},
+    {"actor": "A", "foot": "toes_r", "from_ms": 0, "to_ms": 17},
+    {"actor": "A", "foot": "toes_r", "from_ms": 83, "to_ms": 483, "why": "rear heel rises and pivots on the ball 15-30 (Astra)"},
+    {"actor": "A", "foot": "toes_r", "from_ms": 633, "to_ms": 983}
+  ],
+  "contacts": [
+    {"id": "elbow", "a": "A.upperarm_r|A.forearm_r", "b": "B.head", "from_ms": 350, "to_ms": 383}
+  ],
+  "allowed_overlap": [
+    {"a": "A.upperarm_r", "b": "B.head", "from_ms": 350, "to_ms": 383, "max_depth": 0.03},
+    {"a": "A.forearm_r", "b": "B.head", "from_ms": 350, "to_ms": 383, "max_depth": 0.03}
+  ],
+  "allow_pops": []
+}
