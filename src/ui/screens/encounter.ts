@@ -3,6 +3,7 @@ import { ALL_WRESTLER_LIST, ITEMS, WRESTLER_TEMPLATES } from '../../data/roster'
 import { sound } from '../../systems/audio';
 import { talkHtml } from '../talk';
 import { bindFanContest, fanContestHtml } from './fanContest';
+import { bindStablePitch, stablePitchHtml } from './stablePitch';
 import { gameState } from '../../systems/gameState';
 import type { RovingAltercation } from '../../types';
 import type { UIManager } from '../UIManager';
@@ -18,6 +19,7 @@ export function encounterHtml(ui: EncounterUI): string {
   const alt = ui.modalPayload.altercation;
   const tpl = WRESTLER_TEMPLATES[alt.wrestlerId] ?? ALL_WRESTLER_LIST[1];
   if (alt.kind === 'fan_challenge') return fanContestHtml(alt, tpl);
+  if (alt.kind === 'stable_pitch') return stablePitchHtml(alt, tpl);
   const st = alt.stableId ? gameState.data.rivalStables.find((s) => s.id === alt.stableId) : null;
   const rank = st ? (gameState.getRankings().find((r) => r.id === st.id)?.rank ?? 1) : 0;
   const affil = st ? `#${rank} ${st.name}` : 'Free Agent';
@@ -97,6 +99,7 @@ export function encounterHtml(ui: EncounterUI): string {
 
 export function bindEncounter(ui: EncounterUI): void {
   bindFanContest(ui);
+  bindStablePitch(ui);
   // Roving Wrestler Altercations (Fight, Area Matches, Jail Bail-Out, or Offer to Join)
   document.getElementById('btn-enc-area-fight')?.addEventListener('click', () => {
     const alt = ui.modalPayload.altercation;
