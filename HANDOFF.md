@@ -1,5 +1,10 @@
 # Handoff
 
+#285 (Dec 27) — Body slam v4 on `codex/shared-285` adds replayable carry yaw and roll. Review
+`docs/evidence/blender/body_slam_v4.gif` for shoulder placement before approving a baseline change.
+The builder and replay agree within 0.0011 mm. The frozen v3 baseline differs by up to 539.9594 mm
+(B root, frame 28). Keep the baseline untouched pending owner approval.
+
 December 27, 2026, about 12:05 pm Central. The owner is traveling and asked for a **fresh Opus session** (token
 review: rereading a long session was three-quarters of Opus cost). `AGENTS.md` has the commands, layout and rules.
 

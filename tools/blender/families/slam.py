@@ -10,6 +10,7 @@ B knees. B's hips ride in front of A's along A's facing, `carry` metres (a table
 towards the camera B comes down across the foreground. Phases: b_air (B's feet leave the mat), release, impact.
 
 Optional (a sheet without them builds exactly as before, #285):
+- `carry_orientation`: [[sheet frame, yaw, roll], ...] degrees about world Z then X, pivoting at B's pelvis.
 - `carry_side`: [[sheet frame, cm], ...] B's hips beside A's, along A's left (+) or right (-), so B rides on a shoulder.
 - `chest_release_cm`: from b_air on, B's hips move this far further out as the grip column "B against A's chest" goes
   from 1 to 0: held tight, then thrown off the chest.
@@ -38,6 +39,7 @@ GRIPS = [tuple(g) for g in SHEET['grips']]
 TIME = [tuple(t) for t in SHEET['timing']]
 CARRY = [tuple(c) for c in SHEET['carry']]
 CARRY_ADJUST = [tuple(c) for c in SHEET.get('carry_adjust', [[0, 0], [1, 0]])]  # cm by sheet frame
+CARRY_ORIENTATION = SHEET.get('carry_orientation')
 CARRY_SIDE = [tuple(c) for c in SHEET['carry_side']] if 'carry_side' in SHEET else None
 CHEST_RELEASE = SHEET.get('chest_release_cm')
 USE_ELBOWS = SHEET.get('use_elbows', False)
@@ -131,6 +133,14 @@ def pose_B(f, torso, hips, fold, knees, chest=1.0):
             _settled['xy'] = ground.copy()
     target = ground + Vector((0, 0, hips / 100))
     place_by_bone(B, 'pelvis', target, -torso)
+    if CARRY_ORIENTATION:
+        yaw, roll = common.lerp_table(CARRY_ORIENTATION, f)
+        if yaw:
+            turn(B, yaw)
+        if roll:
+            posing.roll(B, roll)
+        if yaw or roll:
+            posing.move_bone_to(B, 'pelvis', target)
     for s, extra in (('l', 0), ('r', 6)):  # a little asymmetry so the legs have weight
         bend(B, 'thigh_' + s, -(fold + extra))
         bend(B, 'calf_' + s, knees + extra)
