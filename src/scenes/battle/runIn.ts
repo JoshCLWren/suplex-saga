@@ -15,6 +15,7 @@ import type { EffectsBout } from './effects';
 import type { FallsBout } from './falls';
 import type { TimingBout } from './timing';
 import type { BattleScene } from '../BattleScene';
+import { RUN_IN_DAMAGE, HYPE } from './tuning';
 
 /** All this module may touch of the scene. */
 export type RunInBout = Pick<BattleScene, 'emitSnapshot' | 'phase' | 'scale' | 'startTurns'> &
@@ -36,7 +37,7 @@ export function triggerCompetingStableAmbush(bout: RunInBout, candidate: AmbushC
   sound.playSfx('sfx_bell');
   sound.playSfx('sfx_crowd_pop', { volume: 0.8 });
   bout.logText = `RUN-IN! ${ambusherTpl.name} of ${candidate.stableName} is coming for ${victim.name}!`;
-  addCrowdHype(bout, 16);
+  addCrowdHype(bout, HYPE.runIn);
   bout.emitSnapshot();
   void runIn(bout, candidate, ambusherTpl, victim);
 }
@@ -70,7 +71,7 @@ export async function runIn(
   await wait(bout, 180);
   await tween(bout, { targets: spr, x: victim.homeX + h * 0.5, duration: 130 });
   spr.setFrame(POSE.CLOTHESLINE);
-  const dmg = Math.max(10, Math.round(victim.maxHp * 0.12));
+  const dmg = Math.max(RUN_IN_DAMAGE.floor, Math.round(victim.maxHp * RUN_IN_DAMAGE.hpShare));
   victim.hp = Math.max(1, victim.hp - dmg);
   victim.climbing = false; // a hit from behind knocks him off the cage
   victim.stance = 'up';

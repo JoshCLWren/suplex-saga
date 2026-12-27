@@ -6,7 +6,7 @@ import { sound } from '../../systems/audio';
 import { POSE } from '../../systems/paperDoll';
 import { otherMenFight, ROYAL, whoJoinsIn } from '../../systems/battleRoyal';
 import type { CombatUnit } from './types';
-import { THROW_STAMINA, APRON_DEPTH, ENTRANT_REWARD } from './tuning';
+import { THROW_STAMINA, APRON_DEPTH, ENTRANT_REWARD, TALK_CHANCE, HYPE } from './tuning';
 import { addCrowdHype, recordFall } from './falls';
 import { applyUnitFacing, goHome, setIdleExpression } from './posing';
 import { conditionOf } from './unitRules';
@@ -130,7 +130,7 @@ export async function heaveOver(
       duration: 170,
       yoyo: true,
     });
-    if (i === 0) void mouthOff(bout, target, 'hangon', 0.6);
+    if (i === 0) void mouthOff(bout, target, 'hangon', TALK_CHANCE.hangon);
   }
 
   if (joiner) await joinIn(bout, joiner.man, joiner.assists, attacker, target, dir);
@@ -188,7 +188,7 @@ export function eliminated(bout: OverTheTopBout, attacker: CombatUnit, target: C
   recordFall(bout, attacker.team, target, `${attacker.name} threw ${target.name} over the top rope`, 'throw', attacker);
   if (target.team === 'rival') {
     bout.gauntletEliminations += 1;
-    addCrowdHype(bout, 14);
+    addCrowdHype(bout, HYPE.elimination);
     // Adrenaline for surviving another entrant
     attacker.hp = Math.min(attacker.maxHp, attacker.hp + ENTRANT_REWARD.hp);
     attacker.sta = Math.min(attacker.maxSta, attacker.sta + ENTRANT_REWARD.stamina);

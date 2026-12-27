@@ -5,7 +5,7 @@ import type { MoveSpec } from '../../data/moves';
 import { POSE } from '../../systems/paperDoll';
 import { walkTo } from '../RoyalBrawl';
 import type { CombatUnit } from './types';
-import { WALK_HOME_MS } from './tuning';
+import { WALK_HOME_MS, BLOWN_LOOK_SHARE } from './tuning';
 import type { BattleScene } from '../BattleScene';
 
 // How far up the cage a climber hangs, as a share of his own height
@@ -67,7 +67,7 @@ export function setIdleExpression(u: CombatUnit): void {
     return;
   }
   // Frame 6 = exhausted (panting/sweating) when low stamina; Frame 0 = normal determined idle
-  u.sprite.setAngle(0).setFrame(u.onApron ? POSE.STAND : u.sta / Math.max(1, u.maxSta) <= 0.28 ? 6 : 0);
+  u.sprite.setAngle(0).setFrame(u.onApron ? POSE.STAND : u.sta / Math.max(1, u.maxSta) <= BLOWN_LOOK_SHARE ? 6 : 0);
 }
 
 export function standUp(bout: PosingBout, u: CombatUnit): void {

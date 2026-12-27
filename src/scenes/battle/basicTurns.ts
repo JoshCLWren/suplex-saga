@@ -12,6 +12,7 @@ import type { EffectsBout } from './effects';
 import type { FallsBout } from './falls';
 import type { PosingBout } from './posing';
 import type { BattleScene } from '../BattleScene';
+import { HYPE } from './tuning';
 
 /** All this module may touch of the scene. */
 export type BasicTurnsBout = Pick<BattleScene, 'advanceTurn' | 'emitSnapshot' | 'returnToDojo'> &
@@ -58,7 +59,7 @@ export function rest(bout: BasicTurnsBout, u: CombatUnit): void {
 export function taunt(bout: BasicTurnsBout, u: CombatUnit): void {
   u.tauntBuff = true;
   gainMomentum(u, TAUNT_MOMENTUM);
-  if (u.team === 'player') addCrowdHype(bout, 18);
+  if (u.team === 'player') addCrowdHype(bout, HYPE.taunt);
   u.sprite?.setFrame(POSE.TAUNT);
   sound.playSfx('sfx_crowd_pop');
   bout.logText = `${u.name} plays to the crowd! +${TAUNT_MOMENTUM} momentum`;
