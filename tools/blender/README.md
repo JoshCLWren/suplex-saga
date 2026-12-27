@@ -63,6 +63,6 @@ Point it at its earlier sheets in `docs/moves/` for the format. Reviews go in `d
 | --------------- | ------ | ------------------------------------------------------------------------------------------------------- |
 | Snap suplex     | suplex | Owner approved the look (v5). Validator: 3 errors, the clinch overlaps (#246)                           |
 | Vertical suplex | suplex | Astra's reviews: 7.5 then 8.5/10, both applied. Validator: only the clinch overlaps (#246). `docs/evidence/blender/` |
-| Body slam | slam | Astra's review v1 (7.5/10) applied. Validator: grips sink into the bodies (the same call as #246). `docs/evidence/blender/` |
+| Body slam | slam | Astra's reviews: 7.5, then 8.5 after its fixes; second round applied (v3). Validator: grips sink into the bodies (the same call as #246). `docs/evidence/blender/` |
 
 Astra's sheets for one base move per other family are in `docs/moves/`. The suplex and slam families have builders (#250).

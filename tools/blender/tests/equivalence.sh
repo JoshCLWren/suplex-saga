@@ -25,7 +25,7 @@ movespec.build(spec)
 pose_dump.dump('$tmp/$move.json')
 " > "$tmp/$move.log" 2>&1 || { echo "FAIL $move: Blender error (see below)"; tail -20 "$tmp/$move.log"; status=1; continue; }
   if [[ "${1:-}" == --update ]]; then
-    gzip -9 -c "$tmp/$move.json" > "$base"; echo "UPDATED $move baseline"
+    gzip -9 -n -c "$tmp/$move.json" > "$base"; echo "UPDATED $move baseline"
   else
     printf '%s: ' "$move"; python3 "$bl/pose_dump.py" --compare "$base" "$tmp/$move.json" || status=1
   fi

@@ -15,6 +15,7 @@ Each key resets both men and runs their steps in order. Steps (degrees, metres, 
   [place, x, z, tilt]                  stand at (x, z), tipped `tilt` about the ring's depth axis
   [turn, degrees]                      turn on the spot about the vertical, + to his left
   [relax_arms]                         arms down by the sides
+  [fist, side, amount]                 close a hand ('l' or 'r') into a fist, amount 0..1
   [bend, bone, degrees, about]         turn a bone; about=left, + bends forward
   [aim, bone, fwd, up, left]           point a bone along a direction
   [plant, [bones], ground]             lift or lower him so the lowest of `bones` is at `ground`
@@ -35,7 +36,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import posing  # noqa: E402
 
-STEPS = {'place', 'turn', 'relax_arms', 'bend', 'aim', 'plant', 'rest_on_mat', 'place_by_bone', 'move_bone_to',
+STEPS = {'place', 'turn', 'fist', 'relax_arms', 'bend', 'aim', 'plant', 'rest_on_mat', 'place_by_bone', 'move_bone_to',
          'slide_bone_x_to'}
 POINT_STEPS = {'place_by_bone': 2, 'move_bone_to': 2, 'slide_bone_x_to': 2}
 
