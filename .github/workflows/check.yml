@@ -51,6 +51,8 @@ jobs:
 
       - run: node tools/playtest/career.mjs
         timeout-minutes: 10
+      - run: node tools/playtest/clipping.mjs # TEMPORARY probe
+        timeout-minutes: 12
 
       # pictures of each screen, kept only when a step fails
       - if: failure()
