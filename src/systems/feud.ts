@@ -25,10 +25,3 @@ export function bookGrudge(data: SaveData, wrestlerId: string, stableId: string 
 export function settleGrudges(data: SaveData, rivals: ReadonlyArray<{ id: string }>): void {
   data.grudges = data.grudges.filter((g) => !rivals.some((r) => r.id === g.wrestlerId));
 }
-
-export function cleanGrudges(raw: unknown): Grudge[] {
-  if (!Array.isArray(raw)) return [];
-  return raw
-    .filter((g) => typeof g?.wrestlerId === 'string')
-    .map((g) => ({ wrestlerId: g.wrestlerId, stableId: typeof g.stableId === 'string' ? g.stableId : null }));
-}

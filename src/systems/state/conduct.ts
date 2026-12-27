@@ -70,10 +70,8 @@ export function adjustIndividualMorality(
 }
 
 export function ensureGoalOffer(gs: ConductState, forceNew = false): import('../../types').DualGoalOffer {
-  // An old save can hold a robbery or knockout goal, which nothing can finish now, so it gets a fresh pair
   const open = gs.data.activeGoalOffer;
-  const dead = ['rob_rival', 'spare_rival', 'overworld_ko'];
-  if (!forceNew && open && !open.completed && ![open.good, open.bad].some((o) => dead.includes(o.kind))) return open;
+  if (!forceNew && open && !open.completed) return open;
 
   const canUpgradeSize = (gs.data.maxRosterSize || 4) < 6;
   const rewardPool: Array<{ kind: import('../../types').GoalRewardKind; label: string }> = [
