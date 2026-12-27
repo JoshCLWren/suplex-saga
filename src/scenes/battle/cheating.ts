@@ -14,6 +14,7 @@ import { bodyX } from './unitRules';
 import { recordFall } from './falls';
 import { say, showFloatingText } from './effects';
 import { wait, walk } from './timing';
+import { WEAPON_STAMINA_DAMAGE, LOW_BLOW_STAMINA_DAMAGE } from './tuning';
 import type { EffectsBout } from './effects';
 import type { FallsBout } from './falls';
 import type { TimingBout } from './timing';
@@ -52,7 +53,7 @@ export async function swingWeapon(
     power: 1.45 + def.brutality * 0.16,
     weapon: def.name,
   });
-  if (landed) target.sta = Math.max(0, target.sta - 20);
+  if (landed) target.sta = Math.max(0, target.sta - WEAPON_STAMINA_DAMAGE);
   const used = gameState.consumeWeaponUse(weaponUid);
   if (used.broken) {
     attacker.holding = undefined;
@@ -105,7 +106,7 @@ export async function lowBlow(bout: CheatingBout, attacker: CombatUnit, target: 
   const landed = await bout.performMove(attacker, target, getMove('Low Blow'), {
     power: attacker.team === 'player' && viper ? 2 : 1.5,
   });
-  if (landed) target.sta = Math.max(0, target.sta - 24);
+  if (landed) target.sta = Math.max(0, target.sta - LOW_BLOW_STAMINA_DAMAGE);
   if (caught) return disqualify(bout, attacker);
   if (attacker.team === 'player') {
     bout.cheatedInMatch = true;

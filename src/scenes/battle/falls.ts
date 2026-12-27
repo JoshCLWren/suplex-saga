@@ -10,6 +10,7 @@ import { finishRule } from './boutRules';
 import { releaseHold } from './holdLock';
 import { setIdleExpression, standUp } from './posing';
 import { showFloatingText } from './effects';
+import { GET_UP_STAMINA, INJURY } from './tuning';
 import type { BoutRulesBout } from './boutRules';
 import type { EffectsBout } from './effects';
 import type { HoldLockBout } from './holdLock';
@@ -46,7 +47,7 @@ export function getBackUp(bout: FallsBout, u: CombatUnit): void {
   u.down = false;
   u.downChances = 0;
   u.hp = Math.max(1, Math.round(u.maxHp * GET_UP_HP_RATIO));
-  u.sta = Math.min(u.maxSta, u.sta + 15);
+  u.sta = Math.min(u.maxSta, u.sta + GET_UP_STAMINA);
   standUp(bout, u);
 }
 
@@ -76,10 +77,11 @@ export function recordFall(
 
 export function rollInjury(bout: FallsBout, target: CombatUnit, dmg: number): void {
   const mine = target.team === 'player';
-  if (target.hp <= 0 || target.injury || (mine && bout.totalTurns < 2)) return;
-  if (dmg < target.maxHp * (mine ? 0.3 : 0.22)) return;
-  const base = mine && gameState.getAverageLevel() <= 2 ? 0.08 : 0.16;
-  if (Math.random() >= base + (mine && gameState.data.activeManagerId === 'coach_kowal' ? 0.2 : 0)) return;
+  if (target.hp <= 0 || target.injury || (mine && bout.totalTurns < INJURY.safeTurns)) return;
+  if (dmg < target.maxHp * (mine ? INJURY.hitShare.mine : INJURY.hitShare.theirs)) return;
+  const base = mine && gameState.getAverageLevel() <= INJURY.rookieLevel ? INJURY.chance.rookie : INJURY.chance.other;
+  if (Math.random() >= base + (mine && gameState.data.activeManagerId === 'coach_kowal' ? INJURY.kowalExtra : 0))
+    return;
   injure(bout, target);
 }
 
