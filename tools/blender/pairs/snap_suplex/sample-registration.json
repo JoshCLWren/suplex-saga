@@ -1,0 +1,117 @@
+{
+  "status": "first sample only; not ready for runtime",
+  "move": "snap_suplex",
+  "sourceExport": "8e97ba7ccdb46c1cc07a912dd75c37549ae4941e",
+  "frame": 0,
+  "role": "A",
+  "original": {
+    "path": "originals/A_k000.png",
+    "sha": "d85ca70c51b8fef91634257dbf3c1d510d09d08f",
+    "size": [
+      874,
+      1800
+    ]
+  },
+  "registered": {
+    "path": "paintings/A_k000.png",
+    "sha": "5f0060237598d7aa2165c1fbb0433208e002411a",
+    "size": [
+      380,
+      260
+    ]
+  },
+  "method": "Reviewed axis-aligned affine scale and translation; deterministic nearest-pixel sample and magenta chroma key; original retained. No shear, no redraw.",
+  "landmarks": [
+    [
+      [
+        380,
+        320
+      ],
+      [
+        261.5,
+        126.5
+      ]
+    ],
+    [
+      [
+        625,
+        670
+      ],
+      [
+        286,
+        152.5
+      ]
+    ],
+    [
+      [
+        300,
+        815
+      ],
+      [
+        256.5,
+        173.7
+      ]
+    ],
+    [
+      [
+        310,
+        1210
+      ],
+      [
+        260.8,
+        207.2
+      ]
+    ],
+    [
+      [
+        235,
+        1600
+      ],
+      [
+        250.4,
+        243.2
+      ]
+    ],
+    [
+      [
+        360,
+        1600
+      ],
+      [
+        256.8,
+        241.9
+      ]
+    ]
+  ],
+  "matrix": [
+    [
+      0.08908629441624415,
+      0,
+      229.18654822335014
+    ],
+    [
+      0,
+      0.09182863663759219,
+      95.71417054956069
+    ],
+    [
+      0,
+      0,
+      1
+    ]
+  ],
+  "maxLandmarkResidualPx": 4.873257252904712,
+  "localPythonRegistration": {
+    "area_ratio": 0.833,
+    "spill": 0.022,
+    "bounds": [
+      240,
+      119,
+      294,
+      252
+    ],
+    "residual_px": 0
+  },
+  "tool": "native OpenAI image generation",
+  "guide": "Actual A_k000.png exported by keyposes.py at scale 1; cropped with 12px margin then resized x3 nearest for ImageGen; paint_style.png from repo."
+}

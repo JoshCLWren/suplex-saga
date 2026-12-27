@@ -1,0 +1,11 @@
+{
+  "paintings": {
+    "A_k000.png": {
+      "landmarks": [],
+      "reviewed": true,
+      "headless": true
+    }
+  },
+  "headOver": [],
+  "headOverReviewed": false
+}
