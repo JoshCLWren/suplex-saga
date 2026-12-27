@@ -1,21 +1,34 @@
 // Which screen draws the open modal, and wiring up whatever it drew.
-import { bindChrome } from './chrome';
-import { bookingHtml, bindBooking } from './booking';
-import { managersHtml, bindManagers } from './managers';
-import { arrestedHtml, cellmateHtml, copHtml, guardTalkHtml, jailDeskHtml, bindJail } from './jail';
-import { closetHtml, bindCloset } from './closet';
+import { bindChrome, type ChromeUI } from './chrome';
+import { bookingHtml, bindBooking, type BookingUI } from './booking';
+import { managersHtml, bindManagers, type ManagersUI } from './managers';
+import { arrestedHtml, cellmateHtml, copHtml, guardTalkHtml, jailDeskHtml, bindJail, type JailUI } from './jail';
+import { closetHtml, bindCloset, type ClosetUI } from './closet';
 import { stylesHtml } from './styles';
-import { rankingsHtml, inspectorHtml, bindRankings } from './rankings';
-import { trainingHtml, bindTraining } from './training';
-import { rosterHtml, bindRoster } from './roster';
-import { infightingHtml, bindInfighting } from './infighting';
-import { goalsHtml, bindGoals } from './goals';
-import { encounterHtml, bindEncounter } from './encounter';
-import { doubleCrossHtml, bindDoubleCross } from './doubleCross';
-import type { UIManager } from '../UIManager';
+import { rankingsHtml, inspectorHtml, bindRankings, type RankingsUI } from './rankings';
+import { trainingHtml, bindTraining, type TrainingUI } from './training';
+import { rosterHtml, bindRoster, type RosterUI } from './roster';
+import { infightingHtml, bindInfighting, type InfightingUI } from './infighting';
+import { goalsHtml, bindGoals, type GoalsUI } from './goals';
+import { encounterHtml, bindEncounter, type EncounterUI } from './encounter';
+import { doubleCrossHtml, bindDoubleCross, type DoubleCrossUI } from './doubleCross';
+
+/** What the open screens need between them: the sum of what each one declares, and nothing more. */
+export type ModalsUI = ChromeUI &
+  BookingUI &
+  ManagersUI &
+  JailUI &
+  ClosetUI &
+  RankingsUI &
+  TrainingUI &
+  RosterUI &
+  InfightingUI &
+  GoalsUI &
+  EncounterUI &
+  DoubleCrossUI;
 
 /** One entry per modal: a new screen is a new file and a line here. */
-const SCREENS: Partial<Record<UIManager['activeModal'], (ui: UIManager) => string>> = {
+const SCREENS: Partial<Record<ModalsUI['activeModal'], (ui: ModalsUI) => string>> = {
   matches: bookingHtml,
   managers: managersHtml,
   arrested: arrestedHtml,
@@ -36,11 +49,11 @@ const SCREENS: Partial<Record<UIManager['activeModal'], (ui: UIManager) => strin
 };
 
 /** The HTML for whichever modal is open; nothing when none is. */
-export function renderActiveModalHtml(ui: UIManager): string {
+export function renderActiveModalHtml(ui: ModalsUI): string {
   return SCREENS[ui.activeModal]?.(ui) ?? '';
 }
 
-export function bindModalEvents(ui: UIManager): void {
+export function bindModalEvents(ui: ModalsUI): void {
   bindChrome(ui);
   bindBooking(ui);
   bindManagers(ui);
