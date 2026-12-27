@@ -8,7 +8,6 @@ import { stylesHtml } from './styles';
 import { rankingsHtml, inspectorHtml, bindRankings } from './rankings';
 import { trainingHtml, bindTraining } from './training';
 import { rosterHtml, bindRoster } from './roster';
-import { postFightHtml, bindPostFight } from './postFight';
 import { infightingHtml, bindInfighting } from './infighting';
 import { goalsHtml, bindGoals } from './goals';
 import { encounterHtml, bindEncounter } from './encounter';
@@ -30,7 +29,6 @@ const SCREENS: Partial<Record<UIManager['activeModal'], (ui: UIManager) => strin
   inspector: inspectorHtml,
   train: trainingHtml,
   roster: rosterHtml,
-  post_fight: postFightHtml,
   infighting: infightingHtml,
   goals: goalsHtml,
   encounter: encounterHtml,
@@ -51,7 +49,6 @@ export function bindModalEvents(ui: UIManager): void {
   bindRankings(ui);
   bindTraining(ui);
   bindRoster(ui);
-  bindPostFight(ui);
   bindInfighting(ui);
   bindGoals(ui);
   bindEncounter(ui);

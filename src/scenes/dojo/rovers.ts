@@ -11,7 +11,8 @@ import { injuryStrength } from '../../systems/injuries';
 import { POSE, walkFrame } from '../../systems/paperDoll';
 import { type RovingWrestlerEntity, WORLD_W, WORLD_H, type Heading } from './types';
 import { startNpcSwing } from './mapWeapons';
-import { showOverworldFloat, knockOutPlayer, applyOverworldDamageToEntity, updateEntityHpBar } from './mapFight';
+import { showOverworldFloat, applyOverworldDamageToEntity, updateEntityHpBar } from './mapFight';
+import { countScuffleBlow } from './scuffle';
 import { pickRovingWaypoint } from './crowd';
 import { say, talkTo, triggerWrestlerAltercation } from './encounters';
 import type { DojoScene } from '../DojoScene';
@@ -154,7 +155,7 @@ export function chooseHeading(dojo: RoversDojo, r: RovingWrestlerEntity, idx: nu
   return { desiredX, desiredY, moveSpeed, foeEntity, playerIsFoe };
 }
 
-/** A man after the player takes his swing. True when it put the player down. */
+/** A man after the player takes his swing. True when it broke the scuffle up. */
 export function tradeBlowsWithPlayer(dojo: RoversDojo, r: RovingWrestlerEntity): boolean {
   const dPlayer = Phaser.Math.Distance.Between(r.sprite.x, r.sprite.y, dojo.player.x, dojo.player.y);
   if (dPlayer <= 66 * dojo.fit && r.attackCooldown <= 0) {
@@ -174,7 +175,7 @@ export function tradeBlowsWithPlayer(dojo: RoversDojo, r: RovingWrestlerEntity):
       r.heldWeaponId = null;
       gameState.setWrestlerEquippedWeapon(r.wrestlerId, null);
     }
-    dojo.playerHp = Math.max(0, dojo.playerHp - dmg);
+    dojo.playerHp = Math.max(1, dojo.playerHp - dmg);
     sound.playSfx('sfx_hit');
     dojo.cameras.main.shake(100, 0.007);
     showOverworldFloat(
@@ -193,10 +194,7 @@ export function tradeBlowsWithPlayer(dojo: RoversDojo, r: RovingWrestlerEntity):
       }
     }
 
-    if (dojo.playerHp <= 0) {
-      knockOutPlayer(dojo, r);
-      return true;
-    }
+    if (!r.isAlly) return countScuffleBlow(dojo, r);
     if (r.isAlly && --r.owes <= 0) {
       r.owes = 0;
       r.hostileTo = null;
@@ -230,6 +228,7 @@ export function tradeBlows(dojo: RoversDojo, r: RovingWrestlerEntity, foe: Rovin
       r.sprite.x,
       r.wrestlerId
     );
+    if (r.isAlly && !foe.isAlly) countScuffleBlow(dojo, foe);
   }
 }
 

@@ -19,7 +19,7 @@ import type { TimingBout } from './timing';
 import type { BattleScene } from '../BattleScene';
 
 /** All this module may touch of the scene. */
-export type RingsideBout = Pick<BattleScene, 'checkBattleEnd' | 'ringCount'> &
+export type RingsideBout = Pick<BattleScene, 'advanceTurn' | 'checkBattleEnd' | 'ringCount'> &
   EffectsBout &
   FallsBout &
   OverTheTopBout &
@@ -30,6 +30,7 @@ export type RingsideBout = Pick<BattleScene, 'checkBattleEnd' | 'ringCount'> &
 export function putOutside(bout: RingsideBout, u: CombatUnit, out: boolean): void {
   if (out) bout.outside.add(u.uid);
   else bout.outside.delete(u.uid);
+  u.waitingOutside = false;
   bout.ringCount = 0;
   bout.cameras.main.flash(220, 9, 11, 22);
   bout.layoutArena();
@@ -85,6 +86,15 @@ export function getInTheRing(bout: RingsideBout, u: CombatUnit): void {
   putOutside(bout, u, false);
   bout.emitSnapshot();
   bout.time.delayedCall(700, () => bout.finishTurn(u));
+}
+
+/** Alone on the floor: he braces and dares the other man to come out. */
+export function waitForHim(bout: RingsideBout, u: CombatUnit): void {
+  u.waitingOutside = true;
+  u.guarding = true;
+  bout.logText = `${u.name} waits on the floor and dares him to come out!`;
+  bout.emitSnapshot();
+  bout.time.delayedCall(700, () => bout.advanceTurn());
 }
 
 /** The referee counts whoever is outside, once a turn. True if that settled the match. */

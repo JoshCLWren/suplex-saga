@@ -402,11 +402,6 @@ export interface OwnedWeapon {
   maxDurability: number;
 }
 
-export interface OverworldPostFightData {
-  wrestlerId: string;
-  stableId: string | null;
-  roomId: OverworldRoomId;
-}
 
 export interface InfightingEvent {
   fighterAId: string;
@@ -511,7 +506,7 @@ export interface DualGoalOption {
   alignment: 'good' | 'bad';
   title: string;
   description: string;
-  kind: 'win_clean' | 'train_sets' | 'break_up_fight' | 'spare_rival' | 'use_weapon' | 'win_hardcore' | 'overworld_ko';
+  kind: 'win_clean' | 'train_sets' | 'break_up_fight' | 'use_weapon' | 'win_hardcore';
   target: number;
   progress: number;
   faceDelta: number;
@@ -557,6 +552,7 @@ export interface SaveData {
   maxRosterSize: number; // starts at 4, upgradeable via Goals up to 6
   salaryMultiplier: number; // starts at 1.0, upgradeable via Goals
   activeGoalOffer: DualGoalOffer | null;
+  grudges: import('./systems/feud').Grudge[]; // booked after street scuffles
   goalsCompleted: number;
   playerRankPoints: number;
   champion: boolean; // true if holding any championship

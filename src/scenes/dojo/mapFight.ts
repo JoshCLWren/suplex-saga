@@ -11,9 +11,9 @@ import { injuryStrength } from '../../systems/injuries';
 import { POSE } from '../../systems/paperDoll';
 import { recordOverworldAssist } from '../../systems/relationships';
 import { evaluateNpcDecision } from '../../systems/worldSimulation';
-import type { OverworldPostFightData } from '../../types';
 import { type RovingWrestlerEntity, WORLD_W } from './types';
 import { pickupGroundWeaponEntity } from './mapWeapons';
+import { countScuffleBlow } from './scuffle';
 import { say } from './encounters';
 import type { DojoScene } from '../DojoScene';
 
@@ -41,7 +41,6 @@ export type MapFightDojo = Pick<
   | 'player'
   | 'playerAttackAnimTimer'
   | 'playerAttackCooldown'
-  | 'playerDownFor'
   | 'playerHp'
   | 'playerMaxHp'
   | 'playerSwing'
@@ -76,32 +75,12 @@ export function showOverworldFloat(dojo: MapFightDojo, x: number, y: number, tex
   });
 }
 
-/** You lost the brawl: you go down where you stood, he says his piece, and then you get up. */
-export function knockOutPlayer(dojo: MapFightDojo, by: RovingWrestlerEntity): void {
-  dojo.playerHp = Math.round(dojo.playerMaxHp * BRAWL.wakeHealth);
-  dojo.playerDownFor = BRAWL.floorSeconds;
-  dojo.moveTarget = null;
-  dojo.targetWrestlerId = null;
-  dojo.player.setFrame(POSE.FLAT);
-  by.sprite.setFrame(POSE.TAUNT);
-  sound.playSfx('sfx_slam');
-  // The fight is over for everybody
-  for (const r of dojo.rovingWrestlers) {
-    r.hostileTo = null;
-    r.owes = 0;
-  }
-  const name = WRESTLER_TEMPLATES[by.wrestlerId]?.name ?? 'He';
-  say(dojo, by.sprite, banter('standover'), BRAWL.floorSeconds * 1000);
-  dojo.game.events.emit('dojo-news', `${name} knocked you out!`);
-  dojo.game.events.emit('dojo-hud-refresh');
-}
-
 /**
  * Direct Overworld Combat: Punch (J), Kick (K), or Wield/Swing Weapon (L)!
  */
 export function performOverworldAttack(dojo: MapFightDojo, mode: 'punch' | 'kick' | 'weapon'): void {
   if (!fightsAllowed(dojo.currentRoom)) return;
-  if (dojo.modalOpen || gameState.screen !== 'playing' || !dojo.player || dojo.playerDownFor > 0) return;
+  if (dojo.modalOpen || gameState.screen !== 'playing' || !dojo.player) return;
   if (dojo.playerAttackCooldown > 0) return;
 
   // If pressing Weapon (L) near a ground weapon while unarmed, pick it up!
@@ -205,9 +184,10 @@ export function performOverworldAttack(dojo: MapFightDojo, mode: 'punch' | 'kick
   }
 
   applyOverworldDamageToEntity(dojo, bestTarget, dmg, label, color, dojo.player.x, 'player');
+  if (!bestTarget.isAlly && countScuffleBlow(dojo, bestTarget)) return;
 
   // Roaming stablemates evaluate their morality before joining an unprovoked attack!
-  if (!bestTarget.isAlly && !bestTarget.knockedOut) {
+  if (!bestTarget.isAlly) {
     const leadId = gameState.data.rosterIds[0];
     for (const ally of dojo.rovingWrestlers) {
       if (ally.isAlly && !ally.knockedOut && !ally.hostileTo) {
@@ -252,7 +232,9 @@ export function applyOverworldDamageToEntity(
   attackerX: number,
   attackerId: string
 ): void {
-  target.hp = Math.max(0, target.hp - dmg);
+  // Nobody is knocked out in a fight you or your men are part of: it gets broken up first
+  const yours = attackerId === 'player' || dojo.rovingWrestlers.some((r) => r.isAlly && r.wrestlerId === attackerId);
+  target.hp = Math.max(yours ? 1 : 0, target.hp - dmg);
   const braced = target.bracedFor > 0;
   if (braced) target.attackCooldown = Math.min(target.attackCooldown, BRAWL.counterSeconds);
   else {
@@ -325,19 +307,7 @@ export function applyOverworldDamageToEntity(
       if (other.hostileTo === target.wrestlerId) other.hostileTo = null;
     }
 
-    if (attackerId === 'player' && !target.isAlly) {
-      // Player KO'd an NPC in the overworld -> the man on the floor has his say
-      gameState.recordGoalProgress('overworld_ko', 1);
-      const postData: OverworldPostFightData = {
-        wrestlerId: target.wrestlerId,
-        stableId: target.stableId,
-        roomId: dojo.currentRoom,
-      };
-      target.recoverIn = 8;
-      dojo.game.events.emit('dojo-post-fight', postData);
-    } else {
-      target.recoverIn = 6;
-    }
+    target.recoverIn = 6;
   }
 }
 

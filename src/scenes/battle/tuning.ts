@@ -50,7 +50,10 @@ export const GET_IN_STAMINA = 8;
 /** How the other side picks its turn. Chances are from 0 to 1. */
 export const RIVAL = {
   /** He follows a man outside instead of waiting for the count. */
-  followOutside: 0.3,
+  followOutside: 0.6,
+  followAggressive: 0.8,
+  /** The man outside is standing there waiting for him. */
+  followCalledOut: 0.95,
   /** Turns of the count he keeps in hand when he heads back in. */
   countMargin: 6,
   throwOutsideAfterTurns: 3,

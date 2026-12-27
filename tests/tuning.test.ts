@@ -11,6 +11,8 @@ describe('bout numbers', () => {
     const { RIVAL, INJURY, AMBUSH_CHANCE, CAGE_INJURY_CHANCE, TURN_AROUND, SPOOKY_TALK_CHANCE } = tuning;
     const chances = [
       RIVAL.followOutside,
+      RIVAL.followAggressive,
+      RIVAL.followCalledOut,
       RIVAL.throwOutside,
       RIVAL.throwFood,
       RIVAL.finishDownedMan,

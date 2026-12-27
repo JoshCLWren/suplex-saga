@@ -12,7 +12,7 @@ import { executePin } from './pins';
 import { executeTandemAttack, executeTeamMoveAnimation } from './teamMoves';
 import { executeThrowOut } from './overTheTop';
 import { getBestUnlockedTeamMoveForUnit } from './boutRules';
-import { getInTheRing, goOutAfter, throwOutside } from './ringside';
+import { getInTheRing, goOutAfter, throwOutside, waitForHim } from './ringside';
 import { lowBlow, swingWeapon } from './cheating';
 import { releaseHold } from './holdLock';
 import { standUp } from './posing';
@@ -67,6 +67,7 @@ const MANOEUVRES: Record<string, Action> = {
   post: (bout, u) => climbPost(bout, u),
   get_in: (bout, u) => getInTheRing(bout, u),
   go_out: (bout, u) => goOutAfter(bout, u),
+  wait_for_him: (bout, u) => waitForHim(bout, u),
   out_throw: (bout, u, target) => void throwOutside(bout, u, target),
 };
 

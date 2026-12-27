@@ -87,8 +87,10 @@ function addBreathers({ u, add }: Turn): void {
 /** One man in and one out: all either can do is close the gap, or wait. */
 function addApartChoices(turn: Turn): void {
   const { bout, u, add } = turn;
-  if (bout.outside.has(u.uid)) add('get_in', 'GET BACK IN THE RING', price(GET_IN_STAMINA), needs(u, 0), 'hot');
-  else add('go_out', 'Go out after him', price(GET_IN_STAMINA), onTopReason(turn), 'hot');
+  if (bout.outside.has(u.uid)) {
+    add('get_in', 'GET BACK IN THE RING', price(GET_IN_STAMINA), needs(u, 0), 'hot');
+    add('wait_for_him', 'Wait for him out here', 'He will likely follow, take half damage', null, 'hot');
+  } else add('go_out', 'Go out after him', price(GET_IN_STAMINA), onTopReason(turn), 'hot');
   addBreathers(turn);
 }
 
