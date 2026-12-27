@@ -14,6 +14,7 @@ export interface DojoInteractable {
     | 'jail_desk'
     | 'bank_vault'
     | 'teller'
+    | 'loan_shark'
     | 'grocery_checkout';
   label: string;
   sublabel: string;

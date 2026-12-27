@@ -4,6 +4,7 @@ import type { BattleScene, BattleUISnapshot } from '../scenes/BattleScene';
 import type { DojoInteractable, DojoScene } from '../scenes/DojoScene';
 import { sound } from '../systems/audio';
 import { openCreateWrestler } from './createWrestler';
+import { loanOverdue } from '../systems/loanShark';
 import { gameState } from '../systems/gameState';
 import { HeavyBagGame } from './heavyBag';
 import type {
@@ -50,6 +51,7 @@ export class UIManager {
     | 'styles'
     | 'jail_desk'
     | 'teller'
+    | 'loan_shark'
     | 'guard_talk'
     | 'encounter'
     | 'infighting'
@@ -111,9 +113,10 @@ export class UIManager {
       }
     });
 
-    this.game.events.on('room-changed', () => {
+    this.game.events.on('room-changed', (room: string) => {
       if (gameState.screen === 'playing' && this.activeModal === 'none') {
         this.renderOverworldHUD();
+        if (room === 'streets' && loanOverdue(gameState.data)) this.openModal('loan_shark');
       }
     });
 
@@ -130,8 +133,8 @@ export class UIManager {
         this.openModal('managers');
       } else if (item.kind === 'jail_desk') {
         this.openModal('jail_desk');
-      } else if (item.kind === 'teller') {
-        this.openModal('teller');
+      } else if (item.kind === 'teller' || item.kind === 'loan_shark') {
+        this.openModal(item.kind);
       } else if (item.kind === 'bank_vault') {
         const opp = ALL_WRESTLER_LIST[24]?.id ?? 'w_25';
         this.startCustomMatch(gameState.createAreaMatch('vault_heist', opp));
@@ -332,6 +335,7 @@ export class UIManager {
       | 'styles'
       | 'jail_desk'
       | 'teller'
+      | 'loan_shark'
       | 'guard_talk'
       | 'encounter'
       | 'infighting'

@@ -17,7 +17,8 @@ import {
   WORLD_W,
   WORLD_H,
 } from './dojo/types';
-import { buildRoom, keepSignsInView } from './dojo/rooms';
+import { buildRoom } from './dojo/rooms';
+import { keepSignsInView } from './dojo/signs';
 import { pickupGroundWeaponEntity, syncWeapons } from './dojo/mapWeapons';
 import { performOverworldAttack } from './dojo/mapFight';
 import { showOverworldFloat } from './dojo/floatText';
@@ -47,7 +48,7 @@ export type { DojoInteractable } from './dojo/types';
 
 export class DojoScene extends Phaser.Scene {
   roomLayer!: Phaser.GameObjects.Container;
-  signs: Array<{ text: Phaser.GameObjects.Text; words: string; x: number }> = [];
+  signs: Array<{ text: Phaser.GameObjects.Text; words: string; x: number; y: number }> = [];
   player!: Phaser.GameObjects.Sprite;
   playerShadow!: Phaser.GameObjects.Image;
   mapManager?: MapManager;
