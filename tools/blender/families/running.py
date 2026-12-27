@@ -128,19 +128,19 @@ def pose_B(f, r):
         bend(B, 'spine_02', r['B torso']*.5)
     recoil = min(1.,max(0.,(f-PHASE['impact'])/(PHASE['land']-PHASE['impact'])))
     bend(B,'neck_01', 38*recoil)
-    for side,i in (('r',1),('l',-1)):
+    for side,i in (('l',1),('r',-1)):
         bend(B, 'thigh_'+side, -r['B hips'])
         bend(B, 'calf_'+side, r['B knees'] + 3*i)
         bend(B, 'foot_'+side, -r['B knees']*.36)
         # Smoothly unfold the near guard after the strike passes. The blend
         # avoids a one-frame switch between the guarded and recoiling arm.
-        open_weight = min(1.,max(0.,(f-PHASE['release'])/6)) if side == 'r' else 1.
+        open_weight = min(1.,max(0.,(f-PHASE['release'])/6)) if side == 'l' else 1.
         u = Vector((-.12,-.95,.38)).lerp(
             Vector((.12,-1+.55*recoil,-i*(.18+.65*recoil))),open_weight)
         l = Vector((-.1,-.7,.32)).lerp(
             Vector((.4,.75-.55*recoil,i*.18)),open_weight)
-        aim(B,'upperarm_'+side,fwd=u.x,up=u.y,left=u.z)
-        aim(B,'lowerarm_'+side,fwd=l.x,up=l.y,left=l.z)
+        aim(B,'upperarm_'+side,fwd=u.x,up=u.y,left=-u.z)
+        aim(B,'lowerarm_'+side,fwd=l.x,up=l.y,left=-l.z)
     put_pelvis(B,Vector((x,y,z)))
     if f < PHASE['release']:
         feet(B,f,SHEET['b_feet'],Vector((-1,0,0)))
@@ -156,7 +156,7 @@ def pose_B(f, r):
     # Throw open both arms after impact, then settle on the mat beside B.
     slap=min(1.,max(0.,(f-52)/3))
     if slap:
-        for side, sign in [('l',-1),('r',1)]:
+        for side, sign in [('r',1),('l',-1)]:
             for bone,vec in [('upperarm_'+side,Vector((.2,sign,.02))),
                              ('lowerarm_'+side,Vector((.85,sign*.16,-.33)))]:
                 child='lowerarm_'+side if bone.startswith('upper') else 'hand_'+side
@@ -165,13 +165,13 @@ def pose_B(f, r):
     # At the end the free arm settles beside B and the other holds his chest.
     if f >= PHASE['settle']:
         w=min(1.,(f-PHASE['settle'])/(PHASE['end']-PHASE['settle']))
-        for bone,vec in [('upperarm_l',Vector((-.4,-.8,.02))),
-                         ('lowerarm_l',Vector((-.7,-.3,.02)))]:
-            original=bone_world(B, 'lowerarm_l' if bone=='upperarm_l' else 'hand_l')-bone_world(B,bone)
+        for bone,vec in [('upperarm_r',Vector((-.4,.8,.02))),
+                         ('lowerarm_r',Vector((-.7,.3,.02)))]:
+            original=bone_world(B, 'lowerarm_r' if bone=='upperarm_r' else 'hand_r')-bone_world(B,bone)
             direction(B,bone,original.normalized().lerp(vec.normalized(),w))
         target=bone_world(B,'spine_03')+posing.axis(B,'fwd')*.17
-        common.two_bone(B,'upperarm_r','lowerarm_r','hand_r',
-                        bone_world(B,'hand_r').lerp(target,w),Vector((0,.8,.2)))
+        common.two_bone(B,'upperarm_l','lowerarm_l','hand_l',
+                        bone_world(B,'hand_l').lerp(target,w),Vector((0,-.8,.2)))
     rest_on_mat(B,'Body_B',lift,only_if_below=False)
 
 
@@ -183,47 +183,39 @@ def pose_A(f,r):
     relax_arms(A)
     bend(A,'spine_01',r['A torso']*.55)
     bend(A,'spine_02',r['A torso']*.45)
-    bend(A,'spine_03',r['A twist'],about='up')
-    bend(A,'neck_01',-r['A twist']*.75,about='up')
+    bend(A,'spine_03',-r['A twist'],about='up')
+    bend(A,'neck_01',r['A twist']*.75,about='up')
     bend(A,'neck_01',-r['A torso']*.35)
     put_pelvis(A,Vector((x,y,z)))
     heading=Vector((math.cos(math.radians(yaw)),math.sin(math.radians(yaw)),0))
     feet(A,f,SHEET['a_feet'],heading)
-    # The art sheet supplies a running arm sweep rather than a static extended
-    # silhouette. Its contact-target blend is limited to the contact window.
+    # Left arm strikes from the camera-side lane; elevation and sweep are
+    # measured from the actual posed chest, not the root/hips.
     elevation=math.radians(r['A arm'])
     sweep=math.radians(r['A sweep'])
     left=(bone_world(A,'upperarm_l')-bone_world(A,'upperarm_r')).normalized()
     up=(bone_world(A,'spine_03')-bone_world(A,'spine_01')).normalized()
     forward=left.cross(up).normalized()
     up=forward.cross(left).normalized()
-    direction(A,'upperarm_r',forward*math.sin(elevation)*math.sin(sweep)
-              -up*math.cos(elevation)-left*math.sin(elevation)*math.cos(sweep))
+    direction(A,'upperarm_l',forward*math.sin(elevation)*math.sin(sweep)
+              -up*math.cos(elevation)+left*math.sin(elevation)*math.cos(sweep))
+    upper=(bone_world(A,'lowerarm_l')-bone_world(A,'upperarm_l')).normalized()
     weight=values('strike_fit',f)[0]
-    if weight:
-        shoulder=bone_world(A,'upperarm_r')
-        target=bone_world(B,'spine_02')+Vector(SHEET['target_offset'])+Vector(values('release_target_offset',f))
-        v=bone_world(A,'lowerarm_r')-shoulder
-        # Spherical interpolation avoids a near-zero blend when the arm
-        # changes from across the chest to the release sweep.
-        direction(A,'upperarm_r',v.normalized().slerp((target-shoulder).normalized(),weight))
-    upper=(bone_world(A,'lowerarm_r')-bone_world(A,'upperarm_r')).normalized()
-    bend_dir=(-heading*.65 + Vector((0,0,.75))).lerp(Vector((-1,1,-.2)),weight)
+    bend_dir=(-heading*.65 + Vector((0,0,.75))).lerp(-forward+Vector((0,0,-.25)),weight)
+    # On release curl the forearm forward and away from the falling torso.
+    release=min(1.,max(0.,(f-37)/2))
+    bend_dir=bend_dir.lerp(-forward,release)
     inward=bend_dir-upper*bend_dir.dot(upper)
-    angle=math.radians(r['A elbow']*(1-weight)+90*weight)
-    direction(A,'lowerarm_r',upper*math.cos(angle)+inward.normalized()*math.sin(angle))
-    # Other arm follows the running rhythm, not the striking contact.
-    aim(A,'upperarm_l',fwd=-.6*math.sin(sweep),up=-.8,left=.18)
-    u=(bone_world(A,'lowerarm_l')-bone_world(A,'upperarm_l')).normalized()
+    angle=math.radians(r['A elbow'])
+    direction(A,'lowerarm_l',upper*math.cos(angle)+inward.normalized()*math.sin(angle))
+    # Free right arm bends at a genuine anatomical elbow, ending in the guard.
+    aim(A,'upperarm_r',fwd=-.6*math.sin(sweep),up=-.8,left=-.18)
+    u=(bone_world(A,'lowerarm_r')-bone_world(A,'upperarm_r')).normalized()
     toward=heading + Vector((0,0,.4))
     pole=(toward-u*toward.dot(u)).normalized()
     angle=math.radians(85)
-    direction(A,'lowerarm_l',u*math.cos(angle)+pole*math.sin(angle))
-    if 33 <= f <= 45:
-        # Reviewed impact key directions, fitted against the posed chest mesh.
-        v=Vector(values('impact_arm',f))
-        direction(A,'upperarm_r',v)
-    fist(A,'l')
+    direction(A,'lowerarm_r',u*math.cos(angle)+pole*math.sin(angle))
+    fist(A,'r')
     rest_on_mat(A,'Body_A',lift,only_if_below=False)
 
 
@@ -232,8 +224,8 @@ def camera_side(ob):
     pos=bone_world(ob,'pelvis')
     angle=math.radians(SHEET['stage_angle'])
     turn(ob,SHEET['stage_angle'])
-    put_pelvis(ob,Vector((pos.x*math.cos(angle)-pos.y*math.sin(angle)-1.75,
-                          pos.x*math.sin(angle)+pos.y*math.cos(angle)+.50,pos.z)))
+    put_pelvis(ob,Vector((pos.x*math.cos(angle)-pos.y*math.sin(angle)+SHEET['stage_center'][0],
+                          pos.x*math.sin(angle)+pos.y*math.cos(angle)+SHEET['stage_center'][1],pos.z)))
 
 frames=[min(PHASE['end'],1+2*i) for i in range(common.out_frame(SHEET['timing'],PHASE['end'])+1)]
 keys=[]
