@@ -286,12 +286,12 @@
     <script>
       {
         const families = [
-          ['Strikes', 2, 17],
+          ['Strikes', 6, 17],
           ['Grapples', 3, 25],
-          ['From behind', 0, 6],
+          ['From behind', 1, 6],
           ['On the ground', 0, 4],
-          ['Holds', 0, 10],
-          ['Running', 0, 9],
+          ['Holds', 1, 10],
+          ['Running', 1, 9],
           ['Top rope', 0, 9],
           ['Weapons', 0, 10],
         ]
@@ -306,6 +306,13 @@
           ],
           ['Quick jab', 'quick_jabs', 'A short punch to the chin from the lead hand.'],
           ['Knife-edge chop', 'knife_edge_chop', 'An open-hand chop across the chest.'],
+          ['Blaze chop', 'blaze_chop', 'A big wound-up chop that rocks him back.'],
+          ['Elbow smash', 'elbow_smash', 'A short elbow from close range; his head and chest snap round.'],
+          ['European uppercut', 'european_uppercut', 'A dip and a forearm driven up under the chin.'],
+          ['Haymaker', 'haymaker', 'A wide wind-up and a swinging right that sends him stumbling.'],
+          ['German suplex', 'german_suplex', 'From behind, a bridge that drops him on his shoulders.'],
+          ['Running lariat', 'running_lariat', 'A run at him and an arm across the chest that flattens him.'],
+          ['Camel clutch', 'camel_clutch', 'Sitting on his back and pulling him into an arch.'],
         ]
         const built = families.reduce((s, f) => s + f[1], 0),
           all = families.reduce((s, f) => s + f[2], 0)
