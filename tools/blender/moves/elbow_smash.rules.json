@@ -1,0 +1,72 @@
+{
+  "move": "elbow_smash",
+  "comment": "A's rear forefoot stays anchored through f30; lead advances 24 cm f7\u201313, rear advances 18 cm f31\u201338. f22 and f24 are explicit rendered contact keys; opponent rear step starts f31.",
+  "airborne": [],
+  "support": [
+    {
+      "actor": "A",
+      "from_ms": 0,
+      "to_ms": 1000,
+      "min_feet": 1
+    },
+    {
+      "actor": "B",
+      "from_ms": 0,
+      "to_ms": 1000,
+      "min_feet": 1
+    }
+  ],
+  "planted": [
+    {
+      "actor": "A",
+      "foot": "foot_l",
+      "from_ms": 0,
+      "to_ms": 100
+    },
+    {
+      "actor": "A",
+      "foot": "foot_l",
+      "from_ms": 233,
+      "to_ms": 1000
+    },
+    {
+      "actor": "A",
+      "foot": "toes_r",
+      "from_ms": 0,
+      "to_ms": 500
+    },
+    {
+      "actor": "A",
+      "foot": "toes_r",
+      "from_ms": 633,
+      "to_ms": 1000
+    }
+  ],
+  "contacts": [
+    {
+      "id": "elbow",
+      "a": "A.upperarm_r|A.forearm_r",
+      "b": "B.head",
+      "from_ms": 366,
+      "to_ms": 400,
+      "max_depth": 0.03
+    }
+  ],
+  "allowed_overlap": [
+    {
+      "a": "A.upperarm_r",
+      "b": "B.head",
+      "from_ms": 366,
+      "to_ms": 400,
+      "max_depth": 0.03
+    },
+    {
+      "a": "A.forearm_r",
+      "b": "B.head",
+      "from_ms": 366,
+      "to_ms": 400,
+      "max_depth": 0.03
+    }
+  ],
+  "allow_pops": []
+}
