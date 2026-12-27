@@ -1,8 +1,8 @@
 // Running into a wrestler on the map: fight, bail out, take an offer or walk on.
-import { civilianName, ALL_WRESTLER_LIST, ITEMS, WRESTLER_TEMPLATES } from '../../data/roster';
-import { dressedAsFan } from '../../systems/paperDoll';
+import { ALL_WRESTLER_LIST, ITEMS, WRESTLER_TEMPLATES } from '../../data/roster';
 import { sound } from '../../systems/audio';
 import { talkHtml } from '../talk';
+import { bindFanContest, fanContestHtml } from './fanContest';
 import { gameState } from '../../systems/gameState';
 import type { RovingAltercation } from '../../types';
 import type { UIManager } from '../UIManager';
@@ -17,6 +17,7 @@ export function encounterHtml(ui: EncounterUI): string {
   if (!ui.modalPayload.altercation) return '';
   const alt = ui.modalPayload.altercation;
   const tpl = WRESTLER_TEMPLATES[alt.wrestlerId] ?? ALL_WRESTLER_LIST[1];
+  if (alt.kind === 'fan_challenge') return fanContestHtml(alt, tpl);
   const st = alt.stableId ? gameState.data.rivalStables.find((s) => s.id === alt.stableId) : null;
   const rank = st ? (gameState.getRankings().find((r) => r.id === st.id)?.rank ?? 1) : 0;
   const affil = st ? `#${rank} ${st.name}` : 'Free Agent';
@@ -34,11 +35,7 @@ export function encounterHtml(ui: EncounterUI): string {
     <button id="btn-enc-fight" class="btn-retro primary">Fight ${first} in the ring</button>
     ${bye(hasSec ? 'Have security walk me out' : 'Walk away')}`;
 
-  if (alt.kind === 'fan_challenge') {
-    says = "Pro wrestling is FAKE! Prove you're tough, right here, right now!";
-    note = 'Win: +10 popularity and cash. Lose: -12 popularity.';
-    buttons = `<button id="btn-enc-area-fight" class="btn-retro primary">Show him how fake it is</button>${bye('Walk away')}`;
-  } else if (alt.kind === 'jail_inmate') {
+  if (alt.kind === 'jail_inmate') {
     const bail = alt.bailCost ?? 75;
     const mine = alt.isLockedStablemate;
     const revenge = gameState.getActiveRevengePactBlockingTarget(alt.wrestlerId);
@@ -89,12 +86,9 @@ export function encounterHtml(ui: EncounterUI): string {
     note = `${po.criteriaText} You have ${po.matchesLeft} matches. ${po.failureConsequence}`;
     buttons = `<button id="btn-enc-accept-promise" class="btn-retro gold">You have my word<small>He joins your stable</small></button>${fightInstead}${bye('No thanks')}`;
   }
-  // A heckler is a man off the street, not the wrestler whose face he borrows: his own name and clothes
-  const fan = alt.kind === 'fan_challenge';
   return talkHtml({
-    who: fan ? { ...tpl, appearance: dressedAsFan(tpl.appearance) } : tpl,
-    name: fan ? civilianName(tpl.id) : undefined,
-    about: alt.kind === 'jail_inmate' ? 'Inmate' : fan ? 'Loudmouth fan' : `${tpl.archetype} • ${affil}`,
+    who: tpl,
+    about: alt.kind === 'jail_inmate' ? 'Inmate' : `${tpl.archetype} • ${affil}`,
     says,
     note,
     buttons,
@@ -102,6 +96,7 @@ export function encounterHtml(ui: EncounterUI): string {
 }
 
 export function bindEncounter(ui: EncounterUI): void {
+  bindFanContest(ui);
   // Roving Wrestler Altercations (Fight, Area Matches, Jail Bail-Out, or Offer to Join)
   document.getElementById('btn-enc-area-fight')?.addEventListener('click', () => {
     const alt = ui.modalPayload.altercation;
@@ -109,7 +104,6 @@ export function bindEncounter(ui: EncounterUI): void {
       sound.playSfx('sfx_bell');
       ui.startCustomMatch(
         gameState.createAreaMatch(alt.areaMatchType, alt.wrestlerId, {
-          isFanChallenge: alt.kind === 'fan_challenge',
           stableId: alt.stableId,
         })
       );

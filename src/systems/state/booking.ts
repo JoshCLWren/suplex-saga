@@ -290,11 +290,10 @@ export function createAreaMatch(
   gs: BookingState,
   areaMatchType: AreaMatchType,
   opponentId: string,
-  opts: { isFanChallenge?: boolean; isJailBreak?: boolean; stableId?: string | null } = {}
+  opts: { isJailBreak?: boolean; stableId?: string | null } = {}
 ): MatchDef {
   const stable = opts.stableId ? (gs.data.rivalStables.find((s) => s.id === opts.stableId) ?? null) : null;
   return buildAreaMatch(areaMatchType, opponentId, gs.getAverageLevel(), {
-    isFanChallenge: opts.isFanChallenge,
     isJailBreak: opts.isJailBreak,
     stable,
   });
