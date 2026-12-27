@@ -9,7 +9,7 @@ import type { UIManager } from '../UIManager';
 /** All this screen may touch of the UI manager. */
 export type DoubleCrossUI = Pick<UIManager, 'closeModal' | 'startCustomMatch'>;
 
-export function doubleCrossHtml(ui: DoubleCrossUI): string {
+export function doubleCrossHtml(_ui: DoubleCrossUI): string {
   if (!gameState.data.pendingDoubleCrossId) return '';
   const tpl = WRESTLER_TEMPLATES[gameState.data.pendingDoubleCrossId] ?? ALL_WRESTLER_LIST[1];
   return talkHtml({

@@ -9,7 +9,7 @@ import type { UIManager } from '../UIManager';
 /** All this screen may touch of the UI manager. */
 export type ManagersUI = Pick<UIManager, 'openModal' | 'renderOverworldHUD'>;
 
-export function managersHtml(ui: ManagersUI): string {
+export function managersHtml(_ui: ManagersUI): string {
   const d = gameState.data;
   const managerCards = MANAGERS.map((m) => {
     const hired = d.hiredManagerIds.includes(m.id);

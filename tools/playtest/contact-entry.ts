@@ -3,7 +3,7 @@ import { MOVES, moveLength, sampleMove, type BodyPose, type RingAnchors } from '
 import { WRESTLER_TEMPLATES } from '../../src/data/roster';
 import { DOLL_ASSETS, registerDollImage } from '../../src/systems/paperDoll';
 import { drawHeldWeapon } from '../../src/systems/weaponArt';
-import { drawBody, makePuppet, type Puppet, type Stage } from '../move-editor/puppets';
+import { drawBody, makePuppet, type Stage } from '../move-editor/puppets';
 
 const RING: RingAnchors = { nearRope: -2.3, farRope: 1.5, post: -2.45, postY: 0.62 };
 const UNIT = 100, W = 900, H = 560, FLOOR = 440, CELL = 3, STEP = 30;

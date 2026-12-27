@@ -12,7 +12,7 @@ export type JailUI = Pick<
   'closeModal' | 'getDojoScene' | 'guardSays' | 'openModal' | 'renderOverworldHUD' | 'startCustomMatch'
 >;
 
-export function arrestedHtml(ui: JailUI): string {
+export function arrestedHtml(_ui: JailUI): string {
   const d = gameState.data;
   const js = d.jailSentence;
   const ownBail = 40 + d.wantedLevel * 15;
@@ -44,7 +44,7 @@ export function arrestedHtml(ui: JailUI): string {
   `;
 }
 
-export function cellmateHtml(ui: JailUI): string {
+export function cellmateHtml(_ui: JailUI): string {
   const js = gameState.data.jailSentence;
   const cmTpl = js ? (WRESTLER_TEMPLATES[js.cellmateId] ?? ALL_WRESTLER_LIST[12]) : ALL_WRESTLER_LIST[12];
   const status = js?.cellmateStatus ?? 'neutral';
@@ -66,7 +66,7 @@ export function cellmateHtml(ui: JailUI): string {
   });
 }
 
-export function copHtml(ui: JailUI): string {
+export function copHtml(_ui: JailUI): string {
   const d = gameState.data;
   const ownBail = 40 + d.wantedLevel * 15;
   const bribeCost = 65 + d.wantedLevel * 20;
@@ -104,7 +104,7 @@ export function guardTalkHtml(ui: JailUI): string {
   });
 }
 
-export function jailDeskHtml(ui: JailUI): string {
+export function jailDeskHtml(_ui: JailUI): string {
   const d = gameState.data;
   const js = d.jailSentence;
   const ownBail = 40 + d.wantedLevel * 15;
