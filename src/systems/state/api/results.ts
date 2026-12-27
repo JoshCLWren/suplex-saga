@@ -1,6 +1,7 @@
 // The results methods of `gameState`. Each hands over to `state/results.ts`.
 import type { MatchDef } from '../../../types';
 import { settleGrudges } from '../../feud';
+import { settleShark } from '../../loanShark';
 import type { MatchPopularitySummary, DefeatStakesSummary } from '../defaults';
 import { rollPostMatchMoment, applyMatchVictory, applyMatchDefeat, getNextObjectiveText, getScore } from '../results';
 import type { GameStateManager } from '../../gameState';
@@ -40,7 +41,9 @@ export const resultsApi = {
     popSummary: MatchPopularitySummary;
   } {
     settleGrudges(this.data, match.rivals);
-    return applyMatchVictory(this, match, metrics);
+    const summary = applyMatchVictory(this, match, metrics);
+    settleShark(this, match, true);
+    return summary;
   },
 
   applyMatchDefeat(
@@ -49,7 +52,9 @@ export const resultsApi = {
     opts: { byDisqualification?: boolean; byCountout?: boolean } = {}
   ): DefeatStakesSummary {
     settleGrudges(this.data, match.rivals);
-    return applyMatchDefeat(this, match, opts);
+    const stakes = applyMatchDefeat(this, match, opts);
+    settleShark(this, match, false);
+    return stakes;
   },
 
   getNextObjectiveText(this: GameStateManager): string {
