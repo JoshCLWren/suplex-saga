@@ -1,5 +1,6 @@
 // Turns the menu choice into the thing that happens.
 import { apronDive } from './apronDive';
+import { apronShoulder } from './apronShoulder';
 import type { Escape } from '../../systems/holds';
 import { getMove, type MoveSpec } from '../../data/moves';
 import type { CombatUnit } from './types';
@@ -86,6 +87,7 @@ const ATTACKS: Record<string, Action> = {
   cheat_strike: (bout, u, target) => void lowBlow(bout, u, target),
   chair: (bout, u, target) => void swingChair(bout, u, target),
   apron_dive: (bout, u, target) => void apronDive(bout, u, target),
+  apron_shoulder: (bout, u, target) => void apronShoulder(bout, u, target),
   under_ring: (bout, u, target) => void reachUnder(bout, u, target),
   knux: (bout, u, target) => void brassKnuckles(bout, u, target),
   cage_slam: (bout, u, target) => void cageMove(bout, u, target, 'cage_slam'),

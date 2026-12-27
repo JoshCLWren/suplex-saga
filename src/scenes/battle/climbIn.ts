@@ -16,15 +16,21 @@ export type ClimbInBout = Pick<BattleScene, 'outside' | 'ringBox' | 'stage'> & P
  * Call once the view is back on the ring and he is standing at his spot: he starts again outside the
  * nearer side rope. While somebody else is still on the floor there are no ropes in view to climb.
  */
-export async function climbIn(bout: ClimbInBout, u: CombatUnit): Promise<void> {
+export async function climbIn(
+  bout: ClimbInBout,
+  u: CombatUnit,
+  onTheWay?: { at: { x: number; y: number }; strike: (dir: 1 | -1) => Promise<void> }
+): Promise<void> {
   const s = u.sprite;
   if (!s || bout.outside.size > 0) return;
   const rest = { x: s.x, y: s.y };
   const depth = s.depth;
   const tall = u.visibleHeight;
   const { left, right, top, bottom } = bout.ringBox;
-  const dir = rest.x < (left + right) / 2 ? -1 : 1;
-  const floor = Phaser.Math.Clamp(rest.y, top, bottom);
+  // with something to do from the apron he comes up on the side nearer to it
+  const near = onTheWay?.at ?? rest;
+  const dir = near.x < (left + right) / 2 ? -1 : 1;
+  const floor = Phaser.Math.Clamp(near.y, top, bottom);
   const leftRope = bout.stage.ring.ropeAt?.(floor) ?? left;
   const ropeX = dir > 0 ? left + right - leftRope : leftRope;
 
@@ -37,6 +43,7 @@ export async function climbIn(bout: ClimbInBout, u: CombatUnit): Promise<void> {
   await tween(bout, { targets: s, x: ropeX + dir * tall * 0.16, y: floor, duration: 380, ease: 'Sine.easeOut' });
   s.setFrame(POSE.CLING);
   await tween(bout, { targets: s, angle: -dir * 14, duration: 220, yoyo: true });
+  await onTheWay?.strike(dir);
   // and steps through them
   s.setFrame(POSE.AIRBORNE);
   await tween(bout, { targets: s, x: ropeX - dir * tall * 0.25, angle: -dir * 24, duration: 280 });
