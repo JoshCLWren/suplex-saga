@@ -5,12 +5,12 @@ table is in `AGENTS.md`; the intended game is in `game-design.md`.
 
 ## The four parts
 
-| Folder | Holds |
-|---|---|
-| `src/scenes/` | What Phaser draws and animates: the map and the bout |
-| `src/ui/` | Menus and the HUD, as HTML over the canvas |
+| Folder         | Holds                                                             |
+| -------------- | ----------------------------------------------------------------- |
+| `src/scenes/`  | What Phaser draws and animates: the map and the bout              |
+| `src/ui/`      | Menus and the HUD, as HTML over the canvas                        |
 | `src/systems/` | Rules, saved state, and the helpers that build pictures and sound |
-| `src/data/` | The roster, moves, rooms, styles, names and talk |
+| `src/data/`    | The roster, moves, rooms, styles, names and talk                  |
 
 Shared types are in `src/types.ts`; what a bout is made of is in `src/scenes/battle/types.ts`. `src/main.ts`
 loads the save, starts Phaser, builds the `UIManager` and runs the title screen.
@@ -34,13 +34,13 @@ A bout starts when `UIManager.startCustomMatch` starts `BattleScene` with a `Mat
 The scenes tell the UI what happened with events on `game.events`. The UI answers by calling methods on the
 scene.
 
-| Direction | How |
-|---|---|
-| Map to UI | `dojo-*` and `room-changed` events, heard in `ui/UIManager.ts` |
-| UI to map | `UIManager.getDojoScene()`, then a method |
-| Bout to UI | `battle-ui-update` with a `BattleUISnapshot` (built in `scenes/battle/hud.ts`), then `battle-ended` |
-| UI to bout | `UIManager.getBattleScene()`, then `ringBell`, `doMenu` or `returnToDojo` |
-| UI to bout, layout | `battle-ui-layout`, so the ring is fitted above the command panel |
+| Direction          | How                                                                                                 |
+| ------------------ | --------------------------------------------------------------------------------------------------- |
+| Map to UI          | `dojo-*` and `room-changed` events, heard in `ui/UIManager.ts`                                      |
+| UI to map          | `UIManager.getDojoScene()`, then a method                                                           |
+| Bout to UI         | `battle-ui-update` with a `BattleUISnapshot` (built in `scenes/battle/hud.ts`), then `battle-ended` |
+| UI to bout         | `UIManager.getBattleScene()`, then `ringBell`, `doMenu` or `returnToDojo`                           |
+| UI to bout, layout | `battle-ui-layout`, so the ring is fitted above the command panel                                   |
 
 A choice in a match goes: button in `ui/screens/battleHud.ts`, `doMenu` in `scenes/battle/actions.ts`, the
 module that carries it out, then a new snapshot that redraws the HUD. What is on the menu, and why a choice is
@@ -66,14 +66,14 @@ editor (`edits.json`) laid on top. The price and odds of landing a move are in `
 A new file with one job, wired in with a line or two. `pnpm check` fails on a `src/` file over 400 lines, and
 on an older big file that grows (`scripts/file-size-baseline.json`).
 
-| You are adding | Put it in |
-|---|---|
-| A rule with no drawing in it | `systems/`, with a test in `tests/` |
-| Something that reads or changes the save | `systems/state/`, a function given the state it needs (`gameState.ts` may not grow) |
-| Something a wrestler can do in a match | a module in `scenes/battle/`, an entry in `menu.ts` and one in `actions.ts` |
-| A match figure: a price, damage, chance or timing | `scenes/battle/tuning.ts` |
-| Something on the map | a module in `scenes/dojo/` |
-| A modal | a file in `ui/screens/` and a line in `ui/screens/modals.ts` |
+| You are adding                                    | Put it in                                                                           |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| A rule with no drawing in it                      | `systems/`, with a test in `tests/`                                                 |
+| Something that reads or changes the save          | `systems/state/`, a function given the state it needs (`gameState.ts` may not grow) |
+| Something a wrestler can do in a match            | a module in `scenes/battle/`, an entry in `menu.ts` and one in `actions.ts`         |
+| A match figure: a price, damage, chance or timing | `scenes/battle/tuning.ts`                                                           |
+| Something on the map                              | a module in `scenes/dojo/`                                                          |
+| A modal                                           | a file in `ui/screens/` and a line in `ui/screens/modals.ts`                        |
 
 `vendor/web-kit/` is not edited. Characters are painted art, never drawn in code.
 
