@@ -153,6 +153,7 @@ def main() -> None:
         jobs += [pool.submit(body, b) for b in ('lean', 'average', 'heavyweight', 'giant')]
         jobs += [pool.submit(outfit, name) for name in ('fan', 'cop', 'banker', 'grocer')]
         jobs.append(pool.submit(cap))
+        jobs.append(pool.submit(reaper))
         for job in jobs:
             job.result()
 
@@ -465,12 +466,28 @@ def referee() -> None:
 
 def clerk() -> None:
     """The supermarket clerk and his mop: eight cells, four across."""
-    sheet = load('clerk_mop')
+    eight_cells('clerk_mop', 'clerk_mop')
+
+
+def reaper() -> None:
+    """The grim reaper behind a Supernatural man: rising, swinging, laughing and fading."""
+    eight_cells('reaper_fx', 'reaper', pure_bg)
+
+
+def pure_bg(c: np.ndarray) -> np.ndarray:
+    """His eyes and smoke are purple, close to the backdrop, so key only the backdrop itself and its fringe."""
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    flat = (r > 225) & (b > 225) & (g < 45)
+    return flat | (nd.binary_dilation(flat, iterations=2) & (np.minimum(r, b) - g > 120))
+
+
+def eight_cells(name: str, out: str, backdrop=is_bg) -> None:
+    sheet = load(name)
     strip = Image.new('RGBA', (4 * H, 2 * H))
     for i in range(8):
         c = cell(sheet, i)
-        strip.paste(shrink(c, nd.binary_opening(~is_bg(c))), (i % 4 * H, i // 4 * H))
-    strip.save(OUT / 'clerk_mop.webp', quality=92, method=6)
+        strip.paste(shrink(c, nd.binary_opening(~backdrop(c))), (i % 4 * H, i // 4 * H))
+    strip.save(OUT / f'{out}.webp', quality=92, method=6)
 
 
 def contest() -> None:
