@@ -40,6 +40,7 @@ import {
 import { tickSentence, tickTimers, tickWorldEvents } from './dojo/clock';
 import { updateRover } from './dojo/rovers';
 import { readCombatKeys, pickUpWalkedToWeapon, movePlayer, findNearestStation, useStation } from './dojo/playerControl';
+import { tapAlly } from './dojo/stablemateTap';
 
 export type { DojoInteractable } from './dojo/types';
 
@@ -243,14 +244,8 @@ export class DojoScene extends Phaser.Scene {
         if (r.knockedOut) continue;
         const dist = Phaser.Math.Distance.Between(worldPt.x, worldPt.y, r.sprite.x, r.sprite.y - 44 * this.people);
         if (dist <= 48) {
-          // Clicking an ally involved in infighting opens mediation!
           if (r.isAlly) {
-            if (
-              this.activeInfighting &&
-              (this.activeInfighting.fighterAId === r.wrestlerId || this.activeInfighting.fighterBId === r.wrestlerId)
-            ) {
-              this.game.events.emit('dojo-infighting', this.activeInfighting);
-            }
+            tapAlly(this, r);
             return;
           }
           const pDist = Phaser.Math.Distance.Between(this.player.x, this.player.y, r.sprite.x, r.sprite.y);
