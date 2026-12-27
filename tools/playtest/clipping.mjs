@@ -95,7 +95,7 @@ for (const [size, [width, height]] of Object.entries(SIZES)) {
   await page.evaluate(() => {
     window.__gs.data.recentNews.unshift(`NEXT: ${window.__gs.getNextObjectiveText()}`);
     window.__gs.data.wantedLevel = 3;
-    window.__gs.data.cash = 999999;
+    window.__gs.data.cash = 99999;
     window.__ui.newsShownUntil = Date.now() + 60000;
     window.__g.scene.getScene('DojoScene').switchRoom('dojo');
   });
@@ -110,15 +110,9 @@ for (const [size, [width, height]] of Object.entries(SIZES)) {
   await page.evaluate(() => window.__g.scene.getScene('BattleScene').ringBell());
   await page.waitForFunction(() => window.__g.scene.getScene('BattleScene').phase === 'player_menu');
   await look('match menu');
-  const pages = await page.locator('.cmd-grid button').count();
-  for (let i = 0; i < pages; i++) {
-    const button = page.locator('.cmd-grid button').nth(i);
-    const label = (await button.innerText()).split('\n')[0];
-    if (!/strike|grapple|move|team|more|ring|weapon/i.test(label)) continue;
-    await button.click();
-    await look(`match menu: ${label}`);
-    if (await page.locator('.cmd-back').count()) await page.locator('.cmd-back').click();
-    await page.waitForTimeout(400);
+  for (let turn = 2; turn <= 4 && (await page.locator('[data-more]').count()); turn++) {
+    await page.click('[data-more]');
+    await look(`match menu, page ${turn}`);
   }
   await context.close();
 }
