@@ -1,0 +1,59 @@
+{
+ "move": "european_uppercut",
+ "summary": {
+  "pass": true,
+  "errors": 0,
+  "warnings": 2
+ },
+ "results": [
+  {
+   "rule": "pop",
+   "id": "A",
+   "severity": "warning",
+   "frames": [
+    18,
+    20,
+    21
+   ],
+   "detail": "A jumps suddenly, worst 27 cm/frame2",
+   "points": {
+    "18": [
+     [
+      306.6,
+      178.7
+     ]
+    ],
+    "20": [
+     [
+      300.1,
+      151.1
+     ]
+    ],
+    "21": [
+     [
+      312.7,
+      128.1
+     ]
+    ]
+   }
+  },
+  {
+   "rule": "pop",
+   "id": "B",
+   "severity": "warning",
+   "frames": [
+    22
+   ],
+   "detail": "B jumps suddenly, worst 24 cm/frame2",
+   "points": {
+    "22": [
+     [
+      330.0,
+      131.7
+     ]
+    ]
+   }
+  }
+ ],
+ "note": "Passing checks physical consistency only; the move still needs visual review."
+}
