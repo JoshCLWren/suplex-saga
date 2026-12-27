@@ -373,9 +373,6 @@ export interface RovingAltercation {
   areaMatchType?: AreaMatchType;
   bailCost?: number;
   isLockedStablemate?: boolean;
-  canRob?: boolean;
-  robCash?: number;
-  arrestRisk?: number; // 0..1
   cashDemand?: number;
   itemDemand?: keyof InventoryState;
   revengeTargetStableId?: string;
@@ -409,8 +406,6 @@ export interface OverworldPostFightData {
   wrestlerId: string;
   stableId: string | null;
   roomId: OverworldRoomId;
-  robCash: number;
-  arrestRisk: number;
 }
 
 export interface InfightingEvent {
@@ -516,7 +511,7 @@ export interface DualGoalOption {
   alignment: 'good' | 'bad';
   title: string;
   description: string;
-  kind: 'win_clean' | 'train_sets' | 'break_up_fight' | 'spare_rival' | 'rob_rival' | 'use_weapon' | 'win_hardcore' | 'overworld_ko';
+  kind: 'win_clean' | 'train_sets' | 'break_up_fight' | 'spare_rival' | 'use_weapon' | 'win_hardcore' | 'overworld_ko';
   target: number;
   progress: number;
   faceDelta: number;
@@ -577,12 +572,12 @@ export interface SaveData {
   dojoScoutIds: string[]; // 3 current free agents roving in the dojo
   jailedWrestlerIds: string[]; // 3-4 wrestlers locked in County Jail awaiting bail
   jailedRosterIds: string[]; // your own stablemates currently locked in County Jail
-  inJail: boolean; // true when player was arrested while robbing or after a failed riot
+  inJail: boolean; // true when player was arrested or after a failed riot
   jailSentence: JailSentenceState | null; // active Fibonacci sentence & cellmate state
   jailOffenses: Record<string, number>; // per-wrestler offense count for Fibonacci scaling
   /** What you have already done to the guard, since the last arrest. */
   guard: { signed: boolean; insulted: boolean };
-  wantedLevel: number; // 0..5 police heat / wanted stars from jailbreak riots & robbing
+  wantedLevel: number; // 0..5 police heat / wanted stars from jailbreak riots and heists
   currentRoom: OverworldRoomId;
   wrestlers: Record<string, WrestlerState>;
   customAppearances: Record<string, WrestlerAppearance>;

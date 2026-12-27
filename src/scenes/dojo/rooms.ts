@@ -254,7 +254,7 @@ export function buildStreetsRoom(dojo: RoomsDojo): void {
       radius: 62,
     });
   }
-  addStationLabel(dojo, 480, 608, 'DOWNTOWN STREETS — STREET FIGHTS & ROBBING', '#38d9ff');
+  addStationLabel(dojo, 480, 608, 'DOWNTOWN STREETS — STREET FIGHTS', '#38d9ff');
 }
 
 export function buildJailRoom(dojo: RoomsDojo): void {

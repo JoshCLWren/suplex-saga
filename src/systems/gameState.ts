@@ -126,7 +126,6 @@ import {
   bribeCopsForRelease,
   createCopWrestlerMatch,
   createPrisonHitMatch,
-  attemptRobNpc,
   payOwnBail,
   bailOutStablemate,
   clearWantedWarrant,
@@ -639,18 +638,6 @@ export class GameStateManager {
 
   createPrisonHitMatch(targetWrestlerId?: string): MatchDef {
     return createPrisonHitMatch(this, targetWrestlerId);
-  }
-
-  attemptRobNpc(roomId: OverworldRoomId): {
-    success: boolean;
-    arrested: boolean;
-    cashStolen: number;
-    popLost: number;
-    newRuleBreakerLevel: number;
-    leveledUp: boolean;
-    sentence?: import('../types').JailSentenceState;
-  } {
-    return attemptRobNpc(this, roomId);
   }
 
   payOwnBail(): { ok: boolean; paid: number; reason?: string } {
