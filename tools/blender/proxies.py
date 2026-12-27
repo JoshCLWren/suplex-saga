@@ -27,6 +27,7 @@ for s in ('l', 'r'):
         f'thigh_{s}': (f'thigh_{s}', f'calf_{s}', (f'thigh_{s}',)),
         f'calf_{s}': (f'calf_{s}', f'foot_{s}', (f'calf_{s}',)),
         f'foot_{s}': (f'foot_{s}', f'tail:ball_{s}', (f'foot_{s}', f'ball_{s}')),
+        f'toes_{s}': (f'ball_{s}', f'tail:ball_{s}', (f'ball_{s}',)),  # pin this to let the heel rise
     })
 ACTORS = {'A': ('Wrestler_A', 'Body_A'), 'B': ('Wrestler_B', 'Body_B')}
 

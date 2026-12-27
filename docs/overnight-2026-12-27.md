@@ -9,6 +9,7 @@ line was released on its own, with CI green and `main` matching the tested commi
 | --------------- | ----------------------------- | ----------------------------------------------- |
 | Vertical suplex | 7.5, then 8.5 after its fixes | `docs/evidence/blender/vertical_suplex_v3.gif`  |
 | Body slam       | 7.5, then 8.5; second fixes in | `docs/evidence/blender/body_slam_v3.gif`        |
+| Quick jab | 8, its fixes are in; first move with no validator errors | `docs/evidence/blender/quick_jabs_v2.gif` |
 | Snap suplex     | (you approved v5)             | unchanged except two small physics fixes, below |
 
 ## Done
@@ -23,6 +24,7 @@ line was released on its own, with CI green and `main` matching the tested commi
 | 0.72.11, 0.72.12 | Vertical suplex after Astra's two reviews; grips switched on before posing; README rewritten                                    |
 | 0.72.13          | Slam family and the body slam; every move locked to a stored pose baseline                                                      |
 | 0.72.14          | Body slam after Astra's second review; a fist step for punches                                                                  |
+| 0.72.15 | Strike family and the quick jab (closed fists, B recoils head first, heel rises on the rear foot) |
 
 Small changes to the snap suplex you approved, both physics corrections: feet no longer sink up to 3 cm in the
 clinch (one arm moves 5 cm for one frame), and red follows his own body down in the fall (a few cm lower). It plays

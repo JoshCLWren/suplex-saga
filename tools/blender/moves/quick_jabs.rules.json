@@ -1,0 +1,53 @@
+{
+  "move": "quick_jabs",
+  "comment": "Windows in ms (sheet frame f plays at (f-1)/2, 30 fps), from Astra's sheet (docs/moves/quick_jabs.md): knuckles on B's chin 12-14, no other contact; A's feet never move; B's rear foot is in the air 23-31.",
+  "airborne": [],
+  "support": [
+    {
+      "actor": "A",
+      "from_ms": 0,
+      "to_ms": 783,
+      "min_feet": 2
+    },
+    {
+      "actor": "B",
+      "from_ms": 0,
+      "to_ms": 783,
+      "min_feet": 1
+    }
+  ],
+  "planted": [
+    {
+      "actor": "A",
+      "foot": "foot_r",
+      "from_ms": 0,
+      "to_ms": 783
+    },
+    {
+      "actor": "A",
+      "foot": "toes_l",
+      "from_ms": 0,
+      "to_ms": 783,
+      "why": "rear heel rises 2-3 cm, ball stays (Astra)"
+    }
+  ],
+  "contacts": [
+    {
+      "id": "jab",
+      "a": "A.hand_r",
+      "b": "B.head",
+      "from_ms": 183,
+      "to_ms": 217
+    }
+  ],
+  "allowed_overlap": [
+    {
+      "a": "A.hand_r",
+      "b": "B.head",
+      "from_ms": 183,
+      "to_ms": 217,
+      "max_depth": 0.03
+    }
+  ],
+  "allow_pops": []
+}
