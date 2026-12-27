@@ -1,0 +1,271 @@
+// The overlay during a match: health bars, the command menu, the bell card and the result.
+import { describeWinCondition, getFinishRuleLabel, isBrawl } from '../../systems/matchRules';
+import { getStyleEffectiveness } from '../../data/styles';
+import { getInjuryLabel, type BattleUISnapshot, CombatUnit } from '../../scenes/BattleScene';
+import { sound } from '../../systems/audio';
+import type { UIManager } from '../UIManager';
+
+/** What the two styles do to your damage. The styles themselves are named under each man's health. */
+function styleHint(attacker: { styles: CombatUnit['styles'] }, target: { styles: CombatUnit['styles'] }): string {
+  const { multiplier } = getStyleEffectiveness(attacker.styles, target.styles);
+  if (multiplier === 1) return '';
+  const strong = multiplier > 1;
+  const words = strong ? `Your style beats his: x${multiplier} damage` : multiplier === 0 ? 'Your style barely hurts him' : `Your style is weak on him: x${multiplier} damage`;
+  return `<span class="style-hint" style="color:${strong ? '#5cf08b' : '#ffa07a'}">${words}</span>`;
+}
+
+/** All this screen may touch of the UI manager. */
+export type BattleHudUI = Pick<
+  UIManager,
+  | 'battleSnap'
+  | 'battleTargetUid'
+  | 'game'
+  | 'getBattleScene'
+  | 'lastBattleLayoutKey'
+  | 'menuFits'
+  | 'menuPage'
+  | 'menuTurnKey'
+  | 'root'
+>;
+
+export function renderBattleUI(ui: BattleHudUI): void {
+  const snap = ui.battleSnap;
+  if (!snap) return;
+
+  const activePlayer = snap.players.find((u) => u.uid === snap.activeUnitUid);
+  const aliveRivals = snap.rivals.filter((r) => !r.ko && r.activeSlot >= 0 && !r.onApron);
+  const target = aliveRivals.find((r) => r.uid === ui.battleTargetUid) ?? aliveRivals.find((r) => r.down) ?? aliveRivals[0];
+  const targetUid = target?.uid;
+  const renderFighter = (u: BattleUISnapshot['players'][number]) => {
+    const hpPct = Math.round((u.hp / u.maxHp) * 100);
+    const staPct = Math.round((u.sta / u.maxSta) * 100);
+    const state = u.ko ? 'OUT' : u.down ? 'BEATEN' : u.onApron ? 'APRON' : u.climbing ? 'CLIMBING' : u.held ? 'HELD' : u.stance === 'down' ? 'DOWN' : u.stance === 'back' ? 'TURNED' : u.stance === 'top' ? 'UP TOP' : u.injury || u.neckInjury ? 'HURT' : '';
+    if (slim(u)) {
+      return `
+      <div class="fighter waiting ${u.ko ? 'ko' : ''}">
+        <div class="fighter-name"><span>${u.name}</span></div>
+        <div class="bar-track fighter-hp" role="img" aria-label="Health ${u.hp} of ${u.maxHp}"><div class="bar-fill bar-hp ${hpPct < 30 ? 'low' : ''}" style="width:${hpPct}%"></div></div>
+      </div>
+    `;
+    }
+    return `
+      <div class="fighter ${u.uid === snap.activeUnitUid ? 'active-turn' : ''} ${snap.phase === 'player_menu' && u.uid === targetUid ? 'aimed-at' : ''} ${u.ko ? 'ko' : ''}">
+        <div class="fighter-name"><span>${u.name}</span>${state ? `<b>${state}</b>` : ''}</div>
+        <div class="bar-track fighter-hp" role="img" aria-label="Health ${u.hp} of ${u.maxHp}"><div class="bar-fill bar-hp ${hpPct < 30 ? 'low' : ''}" style="width:${hpPct}%"></div></div>
+        <div class="bar-track fighter-sta" role="img" aria-label="Stamina ${u.sta} of ${u.maxSta}"><div class="bar-fill bar-sta" style="width:${staPct}%"></div></div>
+        <div class="fighter-style">${u.styles[0]}</div>
+      </div>
+    `;
+  };
+  // With partners on the apron, only the men in the ring get full bars, listed first so nothing jumps about
+  const teams = [...snap.players, ...snap.rivals].some((u) => u.onApron);
+  function slim(u: BattleUISnapshot['players'][number]): boolean {
+    return teams && (u.onApron || u.ko);
+  }
+  const ringFirst = (side: BattleUISnapshot['players']) => (teams ? [...side].sort((a, b) => Number(slim(a)) - Number(slim(b))) : side);
+  // Beaten wrestlers stay listed so the bars never change height during a match
+  const listedRivals = snap.match.isGauntlet
+    ? snap.rivals.filter((r) => r.activeSlot >= 0).slice(0, 3)
+    : snap.rivals;
+
+  const topHtml = `
+    <div class="battle-top">
+      <div class="fighter-side">${ringFirst(snap.players).map(renderFighter).join('')}</div>
+      <div class="battle-info">
+        ${snap.match.isGauntlet ? `<span>OUT ${snap.gauntletEliminations}/${snap.gauntletTotal}</span>` : ''}
+        ${isBrawl(snap.match) ? '' : `<div class="bar-track" role="img" aria-label="Crowd hype ${snap.crowdHype}%"><div class="bar-fill bar-hype" style="width:${snap.crowdHype}%"></div></div>`}
+        <small>${snap.areaMechanicStatus ?? (isBrawl(snap.match) ? '' : 'CROWD')}</small>
+        <button id="btn-battle-mute" class="btn-retro" aria-label="${sound.isMuted() ? 'Turn sound on' : 'Turn sound off'}">${sound.isMuted() ? '🔇' : '🔊'}</button>
+      </div>
+      <div class="fighter-side rivals">${ringFirst(listedRivals).map(renderFighter).join('')}</div>
+    </div>
+  `;
+
+  // Before the bell: say how this match is won
+  const introHtml =
+    snap.phase === 'intro'
+      ? `
+      <div id="battle-win-card" class="jrpg-box win-card" style="cursor:pointer">
+        <div class="win-card-title">${snap.match.name.toUpperCase()}</div>
+        <div style="color:var(--cyan);font-weight:700">${snap.match.formatLabel} • ${getFinishRuleLabel(snap.match)}</div>
+        <div style="font-size:16px;color:#fff;line-height:1.35">${describeWinCondition(snap.match)}</div>
+        <button id="btn-ring-bell" class="btn-retro primary">RING THE BELL</button>
+      </div>
+    `
+      : '';
+
+  // One menu: everything he can do right now, then everything he cannot do yet and why
+  const acting = [...snap.players, ...snap.rivals].find((u) => u.uid === snap.activeUnitUid);
+  const theirs = acting !== undefined && !activePlayer;
+  let cmdHtml = `
+    <div class="battle-log" aria-live="polite">
+      ${acting && snap.phase !== 'intro' ? `<div class="turn-tag ${theirs ? 'theirs' : ''}">${theirs ? 'THEIR TURN' : 'YOUR TURN'}: ${acting.name}</div>` : ''}
+      <div>${snap.logText}</div>
+    </div>`;
+  if (snap.phase === 'player_menu' && activePlayer && target) {
+    ui.battleTargetUid = target.uid;
+    const battle = ui.getBattleScene();
+    if (battle) battle.aimedAt = target.uid;
+    // What he can do comes first; what he cannot do yet fills the later pages
+    const all = battle?.getMenu(target.uid) ?? [];
+    const turnKey = `${snap.exchange}:${activePlayer.uid}:${target.uid}:${target.stance}`;
+    if (turnKey !== ui.menuTurnKey) {
+      ui.menuTurnKey = turnKey;
+      ui.menuPage = 0;
+    }
+    // only what he can do right now (owner, December 26: greyed-out moves were clutter)
+    const sorted = all.filter((m) => !m.locked);
+    const fits = sorted.length <= ui.menuFits;
+    const per = fits ? sorted.length : Math.max(1, ui.menuFits - 1);
+    const pages = Math.max(1, Math.ceil(sorted.length / Math.max(1, per)));
+    ui.menuPage %= pages;
+    const menu = sorted.slice(ui.menuPage * per, (ui.menuPage + 1) * per);
+    cmdHtml = `
+      <div class="cmd-head">
+        <span>YOUR TURN: ${activePlayer.name} <em>on ${target.name}</em></span>
+        <span class="cmd-purse">Stamina ${Math.round(activePlayer.sta)} <b>Momentum ${Math.round(activePlayer.momentum)}</b></span>
+      ${
+        aliveRivals.length > 1
+          ? `<div class="cmd-targets">${aliveRivals
+              .map((r) => `<button class="btn-retro ${r.uid === target.uid ? 'primary' : ''}" data-target="${r.uid}">${r.name}</button>`)
+              .join('')}</div>`
+          : ''
+      }
+        ${activePlayer.injury ? `<span class="badge-danger">${getInjuryLabel(activePlayer.injury)}</span>` : styleHint(activePlayer, target)}
+      </div>
+      <div class="cmd-grid cmd-scroll">
+        ${menu
+          .map(
+            (m) => `<button class="cmd-btn ${m.tone ?? ''}" data-menu="${m.key}" ${m.locked ? 'disabled' : ''}>
+              <span>${m.label}</span><span class="cmd-sub">${m.locked ?? m.sub}</span>
+            </button>`
+          )
+          .join('')}
+        ${pages > 1 ? `<button class="cmd-btn more" data-more><span>More moves</span><span class="cmd-sub">Page ${ui.menuPage + 1} of ${pages}</span></button>` : ''}
+      </div>
+    `;
+  }
+
+  // Victory / Defeat modal
+  let resultModal = '';
+  if ((snap.phase === 'victory' || snap.phase === 'defeat') && snap.result) {
+    const r = snap.result;
+    const pop = r.popSummary;
+    const stakes = r.defeatStakes;
+    const moment = r.postMatchMoment;
+    resultModal = `
+      <div class="modal-backdrop">
+        <div class="jrpg-box modal-panel" style="max-width:560px;text-align:center;align-items:center">
+          ${r.victory && r.isChampionship ? `<img src="assets/sprites/prop_belt.png" class="title-belt" alt="Championship Belt" />` : ''}
+          <h2 class="modal-title" style="color:${r.victory ? 'var(--gold)' : 'var(--crimson)'}">
+            ${r.victory ? (r.isDQ ? 'WIN BY DISQUALIFICATION!' : r.isGauntlet ? `${snap.match.isRoyal ? 'BATTLE ROYAL' : 'GAUNTLET'} WINNER!!` : r.isChampionship ? 'NEW CHAMPION!!' : 'MATCH VICTORY!') : r.isDQ ? 'DISQUALIFIED!! (CAUGHT CHEATING)' : 'DEFEATED...'}
+          </h2>
+          ${r.finishText ? `<div style="font-size:16px;color:var(--cyan);font-weight:700">${r.finishText}</div>` : ''}
+          ${r.victory && r.isDQ && snap.match.titleTier ? `<div style="font-size:16px;color:var(--gold)">Titles do not change hands on a disqualification.</div>` : ''}
+          <div class="card-meta" style="font-size:16px;color:var(--text)">
+            ${
+              r.victory
+                ? `Earned <strong style="color:var(--gold)">$${r.cashEarned}</strong>${pop?.championBonusCash ? ` (incl. +$${pop.championBonusCash} Champ Bonus)` : ''} & <strong style="color:var(--cyan)">+${r.xpEarned} XP</strong>!`
+                : `${r.isDQ ? '<strong style="color:var(--crimson)">The referee caught you cheating and called for the bell! (-8 POP)</strong><br/>' : ''}Lost <strong style="color:var(--crimson)">$${stakes?.cashLost ?? 0}</strong>!${
+                    stakes?.departedWrestlerName
+                      ? `<br/><strong style="color:var(--crimson)">${stakes.departedWrestlerName}</strong> left your stable!`
+                      : ''
+                  }${
+                    stakes?.poachedNames && stakes.poachedNames.length > 0
+                      ? `<br/><strong style="color:var(--crimson)">POACHED: ${stakes.poachedNames.join(' & ')}!</strong>`
+                      : ''
+                  }`
+            }
+          </div>
+          ${
+            pop
+              ? `<div class="result-stars" aria-label="${pop.stars} out of 5 stars">${'★'.repeat(pop.stars)}<i>${'★'.repeat(5 - pop.stars)}</i></div>
+                 <div class="result-line"><b>${pop.ratingLabel}</b> +${pop.popularityGain} popularity</div>
+                 <div class="result-note">Close, varied, noisy matches rate higher. Popularity gets you title shots.</div>
+                 ${pop.managerNote ? `<div class="result-line">${pop.managerNote}</div>` : ''}
+                 ${pop.ruleBreakerPenaltyPct ? `<div class="result-line bad">Known cheat: ${pop.ruleBreakerPenaltyPct}% less pay</div>` : ''}
+                 ${pop.unlockedTitleShots.length > 0 ? `<div class="result-line good">You earned a title shot: ${pop.unlockedTitleShots.join(', ')}!</div>` : ''}`
+              : ''
+          }
+          ${moment ? `<div class="result-line">${moment.kind === 'celebration' ? 'You showed respect' : 'You rubbed it in'}: ${moment.moralityDelta >= 0 ? `+${moment.moralityDelta} good guy` : `+${Math.abs(moment.moralityDelta)} bad guy`}, ${moment.popDelta >= 0 ? '+' : ''}${moment.popDelta} popularity</div>` : ''}
+          ${r.levelUps.map((l) => `<div class="result-line ${/BROKEN|furious/i.test(l) ? 'bad' : 'good'}">${l}</div>`).join('')}
+          <button id="btn-return-dojo" class="btn-retro primary">LEAVE THE RING</button>
+        </div>
+      </div>
+    `;
+  }
+
+  ui.root.innerHTML = `
+    ${topHtml}
+    ${introHtml}
+    ${
+      snap.phase === 'ending' && snap.finishCall
+        ? `<div class="jrpg-box win-card finish-call" role="status"><div class="finish-title">${snap.finishCall.title}</div><div style="font-size:18px;color:#fff;line-height:1.35">${snap.finishCall.why}</div></div>`
+        : ''
+    }
+    <div class="battle-bottom">
+      <div class="jrpg-box cmd-panel">${cmdHtml}</div>
+    </div>
+    ${resultModal}
+  `;
+
+  // Notify BattleScene if the mounted battle HUD/panel bounds changed so arena layout reserves real height
+  const bottomEl = ui.root.querySelector<HTMLElement>('.battle-bottom');
+  const topEl = ui.root.querySelector<HTMLElement>('.battle-top');
+  const layoutKey = `${Math.round(bottomEl?.getBoundingClientRect().top ?? 0)}:${Math.round(
+    topEl?.getBoundingClientRect().bottom ?? 0
+  )}`;
+  if (layoutKey !== ui.lastBattleLayoutKey) {
+    ui.lastBattleLayoutKey = layoutKey;
+    ui.game.events.emit('battle-ui-layout');
+  }
+
+  const grid = ui.root.querySelector<HTMLElement>('.cmd-scroll');
+  const cell = grid?.querySelector<HTMLElement>('.cmd-btn');
+  if (grid && cell) {
+    const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+    const rows = Math.max(1, Math.floor((grid.clientHeight + 5) / (cell.offsetHeight + 5)));
+    if (columns * rows !== ui.menuFits) {
+      ui.menuFits = columns * rows;
+      renderBattleUI(ui);
+      return;
+    }
+  }
+  ui.root.querySelector('[data-more]')?.addEventListener('click', () => {
+    sound.playSfx('sfx_menu_move');
+    ui.menuPage += 1;
+    renderBattleUI(ui);
+  });
+
+  // no button starts highlighted: a yellow first button read as a hint (owner, December 26); arrow keys add the cursor
+
+  document.getElementById('btn-battle-mute')?.addEventListener('click', () => {
+    sound.toggleMute();
+    renderBattleUI(ui);
+  });
+
+  document.getElementById('battle-win-card')?.addEventListener('click', () => {
+    ui.getBattleScene()?.ringBell();
+  });
+
+  document.getElementById('btn-return-dojo')?.addEventListener('click', () => {
+    sound.playSfx('sfx_menu_confirm');
+    ui.getBattleScene()?.returnToDojo();
+  });
+
+  ui.root.querySelectorAll<HTMLButtonElement>('[data-target]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      sound.playSfx('sfx_menu_move');
+      ui.battleTargetUid = btn.dataset.target!;
+      renderBattleUI(ui);
+    });
+  });
+
+  ui.root.querySelectorAll<HTMLButtonElement>('[data-menu]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!ui.battleTargetUid) return;
+      sound.playSfx('sfx_menu_confirm');
+      ui.getBattleScene()?.doMenu(btn.dataset.menu!, ui.battleTargetUid);
+    });
+  });
+}

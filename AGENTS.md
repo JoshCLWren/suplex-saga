@@ -50,6 +50,7 @@ The page loads Phaser from a CDN, so running the game needs a network connection
 | `src/systems/championships.ts` | Belt ownership and history |
 | `src/systems/paperDoll.ts` | Assembles each wrestler from painted layers; pose numbers and neck anchors; fan and cop outfits |
 | `src/systems/characterRenderer.ts` | Looks, palettes, randomizing, and the sprite textures built from them |
+| `src/ui/screens/` | One file per screen or modal: its HTML and its listeners. A new modal is a new file and a line in `modals.ts` |
 | `src/ui/createWrestler.ts` | New-game screen: look, name, stable and type |
 | `src/ui/talk.ts` | Conversations: a large talking face, a short line, answer buttons |
 | `src/ui/lookEditor.ts` | Part buttons in the new-game side panel; tapping the wrestler changes that part |
