@@ -31,6 +31,7 @@ How a move is made:
 | `tune_grip.py`                                         | Searches where a grip should hold so the arm touches without sinking; suggests a sheet offset                  |
 | `frame_sheet.py`                                       | A labelled sheet of chosen frames, cropped to the wrestlers, for reviews                                       |
 | `pose_dump.py`, `tests/equivalence.sh`                 | Every bone, every frame; each move must match its stored baseline in `tests/baselines/` within 0.1 mm          |
+| `cap_overlaps.py` | Caps grapple overlaps at the approved pose inside the rules' `lockup` window (#246); deeper, or outside it, still fails |
 | `tests/builder_replay.sh` | Each family builder is run again: the committed spec must be what it writes now, and the replay from JSON must pose every bone as the builder did |
 | `tests/run.sh`, `tests/test_rules.py`                  | Validator self-tests: Blender fixtures (9) and rules tests on synthetic moves (25, run in CI)                   |
 

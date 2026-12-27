@@ -16,7 +16,9 @@ overnight, in one page. Standing setup:
   so far) -> move spec (`moves/<move>.json`) -> `render.sh --move` builds, renders and validates in one Blender run.
 - Validator: errors are physical, warnings artistic; every rule has a broken and a legitimate fixture
   (`tests/run.sh`, 9/9) and rules tests run in CI (25). `tests/equivalence.sh` holds each move to its stored pose.
-- Not in the game yet. Character art orders stay on hold until the 3D look is settled.
+- Not in the game yet. Owner decisions (Dec 27 morning, #264): 3D men in matches with only the built moves, painted
+  heads on top, camera turned ~15 degrees; grapple overlaps capped at the approved depth (#246, `cap_overlaps.py`).
+  Character art orders stay on hold.
 - With the owner at the computer, ask before clicking or typing in their Firefox (memory).
 
 ## Start here: next round
