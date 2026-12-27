@@ -13,6 +13,8 @@ a numbered list of 2-4 options if your tool has none), then record the answer he
 
 | Date   | Decision                                                                                                                                                                      | Issue        |
 | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| Dec 27 | Never write code to fix or migrate old saves                                                                                                                                  | AGENTS.md    |
+| Dec 27 | Knock-off counter: 75% to land, 8 stamina, the shoved man loses his turn (builder's numbers, tunable)                                                                         | #319, #323   |
 | Dec 27 | Rivals climb and dive more (#317 chances), and you get a move to knock a climber off                                                                                          | #224, #319   |
 | Dec 27 | Balance: your resisted blows never drop below the mirror of the rival style cap (0.69 / 0.65 / 0.5 by level)                                                                  | #226, #310   |
 | Dec 27 | A rival's match injury heals after his next match                                                                                                                             | #194         |

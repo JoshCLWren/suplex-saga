@@ -7,6 +7,7 @@ import { feltLabel, rawDamage, styleMultiplier } from '../../systems/damage';
 import { sound } from '../../systems/audio';
 import { gameState } from '../../systems/gameState';
 import { slipChance } from '../../systems/food';
+import { knockOff } from '../../systems/knockOff';
 import { REF } from '../MoveStage';
 import { impactOf } from '../../systems/impact';
 import type { CombatUnit } from './types';
@@ -131,6 +132,7 @@ export async function performMove(
     attacker.momentum = Math.max(0, attacker.momentum - move.rules.momentum);
   }
   const wasTop = attacker.stance === 'top';
+  const foeWasTop = target.stance === 'top';
   bout.logText = `${attacker.name}: ${name.toUpperCase()}!`;
   bout.emitSnapshot();
   await closeIn(bout, attacker, target);
@@ -206,6 +208,7 @@ export async function performMove(
     bout.hold = { by: attacker, on: target, move, name };
     target.held = true;
   } else leave(target, move);
+  const shovedOff = knockOff(move, target, foeWasTop);
   rollInjury(bout, target, dmg);
   bout.usedMoves.add(name);
   const big = power >= BIG_HIT_POWER;
@@ -227,6 +230,7 @@ export async function performMove(
   } else if (locks) {
     bout.logText = `${name.toUpperCase()} IS LOCKED IN! ${target.name} has to do something!`;
   } else if (target.hp <= 0) knockDown(bout, target);
+  else if (shovedOff) bout.logText = `${target.name} is knocked off the top! ${dmg} DMG, and a turn lost.`;
   bout.emitSnapshot();
   await mouthy;
   return true;

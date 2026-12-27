@@ -45,7 +45,8 @@ An agent takes only issues with its lane label, oldest first, and never one mark
    recommendation, add `needs-owner`, move on.
 7. The pull request says what you checked, with the output of `pnpm check` (and `GATE PASS` for Blender moves). If a
    screen changed, attach pictures at 390x844 and 844x390, or write "not seen on screen".
-8. Men and women never fight; every wrestler is male.
+8. Never write code to repair, migrate or keep old saves working (owner, Dec 27).
+   Men and women never fight; every wrestler is male.
 9. **Small, separate files, so builders don't collide.** New behaviour goes in a new file with one job, called
    from the big shared file in a line or two; never grow `gameState.ts`, `worldSimulation.ts`, `BattleScene.ts`,
    `DojoScene.ts`, `UIManager.ts`, `MoveStage.ts` or `types.ts` with new logic. `pnpm check` fails on any source
