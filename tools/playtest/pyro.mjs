@@ -70,9 +70,17 @@ const summary = () => {
 };
 
 /** Picks from the player's own menu until the match is over: pin a downed man, otherwise the first move. */
-const play = () => {
+const play = (finish) => {
   const scene = window.__g.scene.getScene('BattleScene');
   for (const rival of scene.rivals) rival.hp = 1;
+  if (finish === 'tap') {
+    // a tap out closes in on the beaten man at once: call the same fall a tap, just before the ending reads it
+    const check = scene.checkBattleEnd.bind(scene);
+    scene.checkBattleEnd = () => {
+      if (scene.lastFall) scene.lastFall.kind = 'tap';
+      return check();
+    };
+  }
   window.__bot = setInterval(() => {
     if (scene.phase !== 'player_menu') return;
     const target = scene.rivals.find((r) => !r.ko && r.activeSlot >= 0);
@@ -88,7 +96,9 @@ const play = () => {
 };
 
 let failed = 0;
-for (const [size, [width, height]] of Object.entries(SIZES)) {
+for (const [size, [width, height], finish] of Object.entries(SIZES).flatMap(([size, at]) =>
+  ['pin', 'tap'].map((finish) => [size, at, finish])
+)) {
   const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true });
   const errors = [];
   try {
@@ -110,7 +120,7 @@ for (const [size, [width, height]] of Object.entries(SIZES)) {
     await page.evaluate(() => window.game.startMatch('singles'));
     await page.waitForFunction(introUp);
     await page.waitForTimeout(3000);
-    await page.evaluate(play);
+    await page.evaluate(play, finish);
     await page.waitForFunction(
       () => ['victory', 'defeat'].includes(window.__g.scene.getScene('BattleScene').phase),
       null,
@@ -130,10 +140,12 @@ for (const [size, [width, height]] of Object.entries(SIZES)) {
     const seen = (list) => list.length === 2 && list.every((f) => f.onScreen > 0);
     const ok = seen(sparks.start) && seen(sparks.finish) && errors.length === 0;
     if (!ok) failed++;
-    console.log(`${ok ? 'ok  ' : 'FAIL'} ${size}: ${JSON.stringify(sparks)} ${errors.join(' | ')}`);
+    console.log(`${ok ? 'ok  ' : 'FAIL'} ${size} ${finish}: ${JSON.stringify(sparks)} ${errors.join(' | ')}`);
   } catch (e) {
     failed++;
-    console.log(`FAIL ${size}: could not run: ${String(e.message ?? e).split('\n')[0]} ${errors.join(' | ')}`);
+    console.log(
+      `FAIL ${size} ${finish}: could not run: ${String(e.message ?? e).split('\n')[0]} ${errors.join(' | ')}`
+    );
   }
   await context.close();
 }
