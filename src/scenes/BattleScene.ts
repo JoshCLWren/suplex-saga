@@ -162,7 +162,7 @@ export class BattleScene extends Phaser.Scene {
       if (!this.textures.exists(key))
         this.load.spritesheet(key, `assets/sprites/doll/${key}.webp`, { frameWidth: size, frameHeight: size });
     };
-    ['referee', 'clerk_mop'].forEach((key) => sheet(key, 384));
+    ['referee', 'clerk_mop', 'reaper'].forEach((key) => sheet(key, 384));
     sheet('manager_moves_alt', MANAGER_CELL); // only a ring needs the second manager colours
     sheet('food', 192);
     const brawl = this.match.areaMatchType ? BRAWL_ART[this.match.areaMatchType].key : undefined;

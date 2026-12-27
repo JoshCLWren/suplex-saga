@@ -32,6 +32,7 @@ import { applyUnitFacing, leave, setIdleExpression } from './posing';
 import { bodyX, gainMomentum, victimOf } from './unitRules';
 import { flashDamage, haunt, mouthOff, showFloatingText, spawnImpactBurst } from './effects';
 import { foodOnFloor } from './boutRules';
+import { raiseReaper, summonsReaper } from './reaper';
 import { giveRopes } from './arena';
 import { holdsOn, releaseHold } from './holdLock';
 import { walk } from './timing';
@@ -40,6 +41,7 @@ import type { BoutRulesBout } from './boutRules';
 import type { EffectsBout } from './effects';
 import type { FallsBout } from './falls';
 import type { HoldLockBout } from './holdLock';
+import type { ReaperBout } from './reaper';
 import type { TimingBout } from './timing';
 import type { BattleScene } from '../BattleScene';
 
@@ -53,6 +55,7 @@ export type StrikesBout = Pick<BattleScene, 'emitSnapshot' | 'exchange' | 'finis
   EffectsBout &
   FallsBout &
   HoldLockBout &
+  ReaperBout &
   TimingBout;
 
 export function hitDamage(
@@ -177,6 +180,7 @@ export async function performMove(
         : `${attacker.name} hits the ${name.toUpperCase()}! ${dmg} DMG!`;
     bout.emitSnapshot();
   };
+  const reap = summonsReaper(attacker, name, power) ? raiseReaper(bout, attacker, target) : undefined;
   await bout.stage.play({
     attacker,
     target,
@@ -192,11 +196,13 @@ export async function performMove(
       const spooky = attacker.styles.includes('Supernatural');
       spawnImpactBurst(bout, x, y, spooky ? 0xa78bfa : 0xffd447, hit.sparks);
       if (spooky) haunt(bout, attacker, x, y);
+      reap?.();
       if (target.sprite) flashDamage(bout, target.sprite);
       pay(x, y);
     },
     onRope: (x) => giveRopes(bout, x),
   });
+  reap?.();
   pay(bodyX(target), target.homeY - target.visibleHeight / 2);
 
   attacker.stance = 'up';

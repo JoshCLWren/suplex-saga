@@ -175,8 +175,8 @@ resists everything you have, or hits you for double. Picking a rival yourself is
 - **Standing by (ruling, December 26).** Every character breathes and shifts while standing, from painted frames.
   Fresh men shift their weight now and then, tiring men breathe every few seconds, spent men heave. Never dead still,
   never heaving while fresh.
-- Supernatural men get a visible cue: a skull off their hits, mist at their feet, a grim line now and then; later a
-  painted reaper (#227).
+- Supernatural men get a visible cue: a skull off their hits, mist at their feet, a grim line now and then, and a
+  painted reaper behind them on their signature and other big moves.
 
 ## 7 • Twelve wrestling styles
 
