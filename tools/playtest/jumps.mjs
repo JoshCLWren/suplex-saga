@@ -47,6 +47,9 @@ const watch = () => {
       const half = u.visibleHeight / 2;
       const [x, y] = [s.x + Math.sin(s.rotation) * half, s.y - Math.cos(s.rotation) * half];
       const was = last.get(u.uid);
+      const step = was ? Math.hypot(x - was.x, y - was.y) : 0;
+      // the two men in a move are thrown about by it, and on a slow machine in very few frames
+      const inMove = Boolean(scene.stage.now && [scene.stage.now.attacker, scene.stage.now.target].includes(u));
       const trail = [
         ...(was?.trail ?? []).slice(-4),
         [
@@ -62,9 +65,6 @@ const watch = () => {
           scene.phase[0],
         ],
       ];
-      const step = was ? Math.hypot(x - was.x, y - was.y) : 0;
-      // the two men in a move are thrown about by it, and on a slow machine in very few frames
-      const inMove = Boolean(scene.stage.now && [scene.stage.now.attacker, scene.stage.now.target].includes(u));
       if (was?.held && step < was.held.far / 3) window.__jumps.push(was.held.note);
       let held = null;
       const seen = was && !was.inMove && !inMove && (onScreen(was.x) || onScreen(x));
