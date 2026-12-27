@@ -38,6 +38,11 @@ jobs:
 
       - run: pnpm check
 
+      # files this pull request adds, or that matched Prettier before it, must match (release branches only merge them)
+      - name: format of the changed files
+        if: ${{ !startsWith(github.head_ref, 'batch/') && !startsWith(github.head_ref, 'release/') }}
+        run: node scripts/check-format.mjs HEAD^1
+
       # the Blender move validator's rules engine on synthetic moves (no Blender on the runner)
       - run: python3 -m unittest discover -s tools/blender/tests -p 'test_*.py'
 
