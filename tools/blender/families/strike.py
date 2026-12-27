@@ -60,7 +60,7 @@ DRAW_BACK = [tuple(r) for r in SHEET.get('lead_draw_back', [[0, 0], [1, 0]])]
 LEAN_SIGN = {'r': 1, 'l': -1}  # checked in Blender: + bend about fwd lowers that shoulder
 ELBOW_POINT = 0.04  # metres past the elbow joint to the bony point that lands an elbow smash
 LEG = 0.9  # hip to floor, metres: turns foot travel into a thigh angle
-AX = -0.3
+AX = SHEET.get('start_x', -0.3)
 
 
 def other(side):
