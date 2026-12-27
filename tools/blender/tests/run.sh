@@ -4,4 +4,4 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 tmp="$(mktemp -d)"; cp "$here/../wrestlers.blend" "$tmp/fixtures.blend"
 trap 'rm -rf "$tmp"' EXIT
-blender -b "$tmp/fixtures.blend" -P "$here/fixtures.py" 2>&1 | grep -E "^(FIXTURE|    legit)|Error|Traceback|line [0-9]+" ; exit "${PIPESTATUS[0]}"
+blender -b "$tmp/fixtures.blend" --python-exit-code 1 -P "$here/fixtures.py" 2>&1 | grep -E "^(FIXTURE|    legit)|Error|Traceback|line [0-9]+" ; exit "${PIPESTATUS[0]}"

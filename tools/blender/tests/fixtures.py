@@ -75,7 +75,7 @@ def fx_foot_slide():
     def sliding(f):
         stand(A, -0.6 + 0.04 * f)
         stand(B, FAR)
-    return spec, sliding, standing_pair(), ('foot_slide', 'error')
+    return spec, sliding, standing_pair(), ('planted_foot', 'error')
 
 
 def fx_contact():

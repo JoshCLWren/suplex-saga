@@ -21,6 +21,8 @@ DEFAULT_TOLERANCES = {
     'body_error': 0.06,  # capsules overlapping this deep: bodies pass through each other
     'body_warning': 0.03,
     'foot_slide': 0.04,
+    'contact_depth': 0.10,  # a contact may press in this far (a hand on a chest), not disappear inside it
+    'overlap_depth': 0.10,  # default limit for a declared allowed_overlap
     'hold_degrees': 4.0,  # torso turning less than this per frame counts as hanging
     'pop': 0.18,  # metres per frame squared on any proxy end
 }
@@ -137,47 +139,58 @@ def evaluate(samples: dict, spec: dict) -> list[Result]:
         add('support', f"{a}:{w.get('from_ms', 0)}-{w.get('to_ms', 'end')}", 'error', hits,
             f"{a} needs {w.get('min_feet', 1)} foot on the mat")
 
-    # Planted feet do not slide.
+    # Planted feet stay put: no sliding, no lifting, and that foot itself stays on the mat.
     for w in spec.get('planted', []):
-        a, foot, hits, start = w['actor'], w['foot'], {}, None
+        a, foot, hits, start, worst = w['actor'], w['foot'], {}, None, 0.0
         for fr in frames:
             if not _in(w, _ms(fr, fps)):
                 continue
             p = fr['actors'][a]['proxies'][foot]['a']
             start = start or p
-            if math.dist(p[:2], start[:2]) > w.get('max_slide', tol['foot_slide']):
+            moved = math.dist(p, start)
+            lifted = _proxy_low(fr, radii, a, foot) - (ground + tol['foot_contact'])
+            if moved > w.get('max_slide', tol['foot_slide']) or lifted > 0:
                 hits[fr['f']] = fr['actors'][a]['proxies'][foot]['px']
-        add('foot_slide', f'{a}.{foot}', 'error', hits, f'{a} {foot} slides while planted')
+                worst = max(worst, moved, lifted)
+        add('planted_foot', f'{a}.{foot}', 'error', hits, f'{a} {foot} moves or lifts while planted, worst {worst * 100:.1f} cm')
 
     # Declared contacts stay closed.
     active: list[tuple[set[tuple[str, str]], set[tuple[str, str]], dict]] = []
     for c in spec.get('contacts', []):
         src, dst, hits, worst = _parts(c['a']), _parts(c['b']), {}, 0.0
+        deep_hits, deepest = {}, 0.0
         active.append((set(src), set(dst), c))
         for fr in frames:
             if not _in(c, _ms(fr, fps)):
                 continue
-            gap = min(capsule_gap(radii, sa, sp, da, dp, fr) for sa, sp in src for da, dp in dst)
-            if gap > c.get('max_gap', tol['contact_gap']):
+            gaps = [capsule_gap(radii, sa, sp, da, dp, fr) for sa, sp in src for da, dp in dst]
+            if min(gaps) > c.get('max_gap', tol['contact_gap']):
                 hits[fr['f']] = fr['actors'][src[0][0]]['proxies'][src[0][1]]['px']
-                worst = max(worst, gap)
+                worst = max(worst, min(gaps))
+            if -min(gaps) > c.get('max_depth', tol['contact_depth']):
+                deep_hits[fr['f']] = fr['actors'][src[0][0]]['proxies'][src[0][1]]['px']
+                deepest = max(deepest, -min(gaps))
         add('contact', c['id'], 'error', hits, f"{c['a']} loses contact with {c['b']}, worst gap {worst * 100:.1f} cm")
+        add('contact_depth', c['id'], 'error', deep_hits,
+            f"{c['a']} sinks into {c['b']}, worst {deepest * 100:.1f} cm")
 
     # Bodies do not pass through each other (declared contact regions excepted while active).
     if len(actors) == 2:
         x, y = actors
-        allowed = {tuple(sorted(p)) for p in (tuple(q) for q in spec.get('allowed_overlap', []))}
+        allowed = [(tuple(sorted((o['a'], o['b']))), o) for o in spec.get('allowed_overlap', [])]
         err, warn, pairs = {}, {}, {}
         for fr in frames:
             ms = _ms(fr, fps)
             for pa in fr['actors'][x]['proxies']:
                 for pb in fr['actors'][y]['proxies']:
                     ka, kb = (x, pa), (y, pb)
-                    if tuple(sorted((f'{x}.{pa}', f'{y}.{pb}'))) in allowed:
+                    gap = capsule_gap(radii, x, pa, y, pb, fr)
+                    name = tuple(sorted((f'{x}.{pa}', f'{y}.{pb}')))
+                    if any(n == name and _in(o, ms) and -gap <= o.get('max_depth', tol['overlap_depth'])
+                           for n, o in allowed):
                         continue
                     if any(_in(c, ms) and ((ka in s and kb in d) or (kb in s and ka in d)) for s, d, c in active):
-                        continue
-                    gap = capsule_gap(radii, x, pa, y, pb, fr)
+                        continue  # judged by contact_depth instead
                     px = fr['actors'][x]['proxies'][pa]['px']
                     if gap < -tol['body_error']:
                         err.setdefault(fr['f'], px)
@@ -193,22 +206,27 @@ def evaluate(samples: dict, spec: dict) -> list[Result]:
     # First impact: the right part lands first.
     fi = spec.get('first_impact')
     if fi:
-        a = fi['actor']
+        a, landed = fi['actor'], False
+        level = 'error' if fi.get('required', True) else 'warning'
         for fr in frames:
             if _ms(fr, fps) < fi.get('after_ms', 0):
                 continue
             touching = [n for n in fr['actors'][a]['proxies'] if not n.startswith(('foot', 'calf'))
                         and _proxy_low(fr, radii, a, n) <= ground + tol['foot_contact']]
             if touching:
+                landed = True
                 bad = [n for n in touching if n in fi.get('forbidden', [])]
                 good = [n for n in touching if n in fi.get('expected', [])]
                 where = {fr['f']: fr['actors'][a]['proxies'][(bad or touching)[0]]['px']}
                 if bad:
                     add('first_impact', a, 'error', where, f'{a} lands on {", ".join(bad)} first')
                 elif not good:
-                    add('first_impact', a, 'warning', where,
+                    add('first_impact', a, level, where,
                         f'{a} lands on {", ".join(touching)} first, expected {", ".join(fi["expected"])}')
                 break
+        if not landed:
+            last = frames[-1]
+            add('first_impact', a, level, {last['f']: [0.0, 0.0]}, f'{a} never lands after {fi.get("after_ms", 0)} ms')
 
     # No hang at the top: the torso keeps turning while inverted.
     ci = spec.get('continuous_inversion')

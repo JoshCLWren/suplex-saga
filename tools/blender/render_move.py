@@ -26,7 +26,10 @@ def frame_span(objs):
     return (int(min(e[0] for e in ends)), int(max(e[1] for e in ends))) if ends else (0, 0)
 
 
-def render(out_dir, a=None, b=None, step=1, start=None, end=None):
+def render(out_dir, a=None, b=None, step=1, start=None, end=None, rules=None):
+    """Render frames; with `rules`, validate the very same scene and frames in this session.
+
+    Returns the validation report (or None)."""
     sc = bpy.context.scene
     A, B = bpy.data.objects['Wrestler_A'], bpy.data.objects['Wrestler_B']
     if a:
@@ -47,7 +50,16 @@ def render(out_dir, a=None, b=None, step=1, start=None, end=None):
         bpy.ops.render.render(write_still=True)
         n += 1
     print('RENDERED', n, 'frames to', raw)
-    return raw
+    if not rules:
+        return None
+    import json
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import validate
+    here = os.path.dirname(os.path.abspath(__file__))
+    path = rules if os.path.isabs(rules) else os.path.join(here, rules)
+    rep = validate.run(json.load(open(path)), out_dir, range(f0, f1 + 1, step))
+    print('\n'.join(validate.report_lines(rep)))
+    return rep
 
 
 if __name__ == '__main__':
@@ -59,5 +71,7 @@ if __name__ == '__main__':
     p.add_argument('--step', type=int, default=1)
     p.add_argument('--start', type=int)
     p.add_argument('--end', type=int)
+    p.add_argument('--rules', help='validate the rendered frames against this rules file')
     o = p.parse_args(argv)
-    render(o.out, o.a, o.b, o.step, o.start, o.end)
+    rep = render(o.out, o.a, o.b, o.step, o.start, o.end, o.rules)
+    sys.exit(0 if rep is None or rep['summary']['pass'] else 3)

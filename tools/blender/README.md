@@ -19,7 +19,12 @@ blender -b -P tools/blender/build_scene.py                                   # r
 blender -b tools/blender/wrestlers.blend -P tools/blender/moves/snap_suplex.py   # write the move into it
 tools/blender/render.sh --out /tmp/suplex --rules moves/snap_suplex.rules.json
 tools/blender/tests/run.sh                                                    # 9/9 fixtures must behave
+python3 -m unittest discover -s tools/blender/tests -p 'test_*.py'            # rules engine, no Blender (CI runs it)
 ```
+
+`render.sh` exits 0 when the move renders (and validates), 3 when validation fails (the GIF, `validation.json` and
+the marked frames are still written), and anything else when Blender fails. Render and validation run in one Blender
+session on the same scene and frames.
 
 Passing the validator means the move is physically consistent. It does not mean it looks right: always watch
 the GIF too.

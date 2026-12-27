@@ -23,6 +23,13 @@ def frame_span():
     return range(int(f0), int(f1) + 1)
 
 
+def report_lines(rep):
+    s = rep['summary']
+    yield f"VALIDATION {'PASS' if s['pass'] else 'FAIL'}: {s['errors']} errors, {s['warnings']} warnings"
+    for r in rep['results']:
+        yield f"  {r['severity'].upper():7} {r['rule']} [{r['id']}] {len(r['frames'])} frames {r['frames']}: {r['detail']}"
+
+
 def run(spec, out_dir, frames=None):
     samples = proxies.sample(frames or frame_span())
     results = rules.evaluate(samples, spec)
@@ -45,7 +52,5 @@ if __name__ == '__main__':
     o = p.parse_args(argv)
     path = o.rules if os.path.isabs(o.rules) else os.path.join(HERE, o.rules)
     rep = run(json.load(open(path)), o.out)
-    s = rep['summary']
-    print(f"VALIDATION {'PASS' if s['pass'] else 'FAIL'}: {s['errors']} errors, {s['warnings']} warnings")
-    for r in rep['results']:
-        print(f"  {r['severity'].upper():7} {r['rule']} [{r['id']}] frames {r['frames']}: {r['detail']}")
+    print('\n'.join(report_lines(rep)))
+    sys.exit(0 if rep['summary']['pass'] else 1)

@@ -1,6 +1,6 @@
 {
   "move": "snap_suplex",
-  "comment": "Phase windows in ms at the 1.5 s timing. From Astra's sheet (docs/moves/snap_suplex.md). The move opens in the clinch, so the facelock and draped arm hold from frame 0; the waist grip is set by sheet frame 16. allowed_overlap lists the other tangled-arm regions of a front facelock.",
+  "comment": "Phase windows in ms at the 1.5 s timing, from Astra's sheet (docs/moves/snap_suplex.md). The move opens in the clinch, so the facelock and draped arm hold from frame 0; the waist grip is set by sheet frame 16. allowed_overlap: the tangled arms and chests of a front facelock, only until the release (780 ms) and only so deep.",
   "airborne": [
     {
       "actor": "A",
@@ -65,30 +65,48 @@
     }
   ],
   "allowed_overlap": [
-    [
-      "A.upperarm_l",
-      "B.head"
-    ],
-    [
-      "A.torso_upper",
-      "B.head"
-    ],
-    [
-      "A.torso_upper",
-      "B.torso_upper"
-    ],
-    [
-      "A.forearm_r",
-      "B.upperarm_l"
-    ],
-    [
-      "A.hand_r",
-      "B.upperarm_l"
-    ],
-    [
-      "A.upperarm_r",
-      "B.upperarm_l"
-    ]
+    {
+      "a": "A.upperarm_l",
+      "b": "B.head",
+      "from_ms": 0,
+      "to_ms": 780,
+      "max_depth": 0.12
+    },
+    {
+      "a": "A.torso_upper",
+      "b": "B.head",
+      "from_ms": 0,
+      "to_ms": 780,
+      "max_depth": 0.15
+    },
+    {
+      "a": "A.torso_upper",
+      "b": "B.torso_upper",
+      "from_ms": 0,
+      "to_ms": 780,
+      "max_depth": 0.15
+    },
+    {
+      "a": "A.forearm_r",
+      "b": "B.upperarm_l",
+      "from_ms": 0,
+      "to_ms": 780,
+      "max_depth": 0.1
+    },
+    {
+      "a": "A.hand_r",
+      "b": "B.upperarm_l",
+      "from_ms": 0,
+      "to_ms": 780,
+      "max_depth": 0.1
+    },
+    {
+      "a": "A.upperarm_r",
+      "b": "B.upperarm_l",
+      "from_ms": 0,
+      "to_ms": 780,
+      "max_depth": 0.1
+    }
   ],
   "first_impact": {
     "actor": "B",
@@ -98,7 +116,8 @@
     ],
     "forbidden": [
       "head"
-    ]
+    ],
+    "required": true
   },
   "continuous_inversion": {
     "actor": "B",
