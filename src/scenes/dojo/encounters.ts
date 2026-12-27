@@ -7,47 +7,34 @@ import { gameState } from '../../systems/gameState';
 import { getRelationshipReadonly } from '../../systems/relationships';
 import { makeBalloon } from '../../ui/balloon';
 import type { DojoInteractable, RovingWrestlerEntity } from './types';
-import { showOverworldFloat } from './floatText';
+import { showOverworldFloat, type FloatTextDojo } from './floatText';
 import type { DojoScene } from '../DojoScene';
+
+/** What a speech balloon touches. */
+export type SayDojo = Pick<DojoScene, 'balloon' | 'cameras' | 'phaserScene' | 'time'>;
 
 /** All this module may touch of the scene. */
 export type EncountersDojo = Pick<
   DojoScene,
   | 'activeInfighting'
-  | 'add'
-  | 'balloon'
-  | 'cameras'
-  | 'celebrateEffect'
   | 'currentRoom'
   | 'encounterCooldown'
-  | 'fit'
   | 'game'
-  | 'groundWeapons'
   | 'infightingTimer'
-  | 'mapManager'
   | 'modalOpen'
   | 'moveTarget'
   | 'nearestTarget'
-  | 'npcWeapons'
-  | 'people'
-  | 'phaserScene'
   | 'player'
-  | 'playerAttackAnimTimer'
-  | 'playerAttackCooldown'
-  | 'playerHp'
-  | 'playerMaxHp'
-  | 'playerSwing'
-  | 'playerWeapon'
   | 'rovingWrestlers'
   | 'switchRoom'
   | 'talkTargetId'
   | 'targetWrestlerId'
-  | 'time'
-  | 'tweens'
->;
+> &
+  SayDojo &
+  FloatTextDojo;
 
 /** A speech balloon over somebody on the map. */
-export function say(dojo: EncountersDojo, who: Phaser.GameObjects.Sprite, words: string, ms = 1300): void {
+export function say(dojo: SayDojo, who: Phaser.GameObjects.Sprite, words: string, ms = 1300): void {
   dojo.balloon?.destroy();
   const cam = dojo.cameras.main;
   const made = makeBalloon(dojo.phaserScene, words, cam.zoom, (w, h) => {

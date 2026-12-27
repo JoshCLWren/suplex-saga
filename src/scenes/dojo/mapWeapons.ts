@@ -8,44 +8,30 @@ import { MapWeapon, swingFrame } from '../heldOnMap';
 import { gameState } from '../../systems/gameState';
 import { weaponLook, weaponScale } from '../../systems/weaponArt';
 import type { RovingWrestlerEntity, GroundWeaponEntity } from './types';
-import { showOverworldFloat } from './floatText';
+import { showOverworldFloat, type FloatTextDojo } from './floatText';
 import type { DojoScene } from '../DojoScene';
+
+/** What picking a weapon up off the floor touches. */
+export type PickupDojo = Pick<DojoScene, 'game' | 'groundWeapons'> & FloatTextDojo;
 
 /** All this module may touch of the scene. */
 export type MapWeaponsDojo = Pick<
   DojoScene,
-  | 'activeInfighting'
   | 'add'
-  | 'balloon'
-  | 'cameras'
-  | 'celebrateEffect'
   | 'currentRoom'
-  | 'encounterCooldown'
-  | 'fit'
   | 'game'
   | 'groundWeapons'
-  | 'infightingTimer'
   | 'mapManager'
-  | 'modalOpen'
-  | 'moveTarget'
-  | 'nearestTarget'
   | 'npcWeapons'
   | 'people'
   | 'phaserScene'
   | 'player'
   | 'playerAttackAnimTimer'
-  | 'playerAttackCooldown'
-  | 'playerHp'
-  | 'playerMaxHp'
   | 'playerSwing'
   | 'playerWeapon'
   | 'rovingWrestlers'
-  | 'switchRoom'
-  | 'talkTargetId'
-  | 'targetWrestlerId'
-  | 'time'
-  | 'tweens'
->;
+> &
+  PickupDojo;
 
 export function spawnGroundWeapons(dojo: MapWeaponsDojo): void {
   dojo.groundWeapons.forEach((gw) => {
@@ -121,7 +107,7 @@ export function spawnGroundWeapons(dojo: MapWeaponsDojo): void {
   });
 }
 
-export function pickupGroundWeaponEntity(dojo: MapWeaponsDojo, gw: GroundWeaponEntity): void {
+export function pickupGroundWeaponEntity(dojo: PickupDojo, gw: GroundWeaponEntity): void {
   const res = gameState.pickupGroundWeapon(gw.weaponId);
   if (!res.ok || !res.def) return;
   sound.playSfx('sfx_menu_confirm');
