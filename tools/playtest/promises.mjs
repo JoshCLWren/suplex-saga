@@ -1,4 +1,4 @@
-// The stable card with two promises, one against a jailed man: both notes show whole and nothing covers them.
+// The stable card of a jailed man with two promises, one against another jailed man: the red notes show whole.
 // Run `pnpm build` first: node tools/playtest/promises.mjs. Needs Google Chrome. Exits 1 on a problem.
 import fs from 'fs';
 import http from 'http';
@@ -23,9 +23,11 @@ const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsa
 
 const SIZES = { port: [390, 844], land: [844, 390], desk: [1280, 800] };
 
-/** What is wrong with each promise note on the captain's card, after scrolling it into view. */
+/** What is wrong with each red note on the captain's card, after scrolling it into view. */
 const look = () => {
-  const notes = [...document.querySelectorAll('.modal-panel .badge-danger')].filter((n) => /PROMISE/.test(n.innerText));
+  const notes = [...document.querySelectorAll('.modal-panel .badge-danger')].filter((n) =>
+    /PROMISE|LOCKED IN/.test(n.innerText)
+  );
   const list = document.querySelector('.hub-body');
   const sideways = list && list.scrollWidth > list.clientWidth + 1;
   return notes.map((note) => {
@@ -90,15 +92,16 @@ for (const [size, [width, height]] of Object.entries(SIZES)) {
       ),
     ];
     data.jailedWrestlerIds = [target];
+    data.jailedRosterIds = [data.rosterIds[0]]; // and the card's own lock note
     window.__ui.openModal('roster');
   });
   await page.waitForSelector('.modal-panel');
   await page.waitForTimeout(800);
   const notes = await page.evaluate(look);
   await page.screenshot({ path: `${shots}/promises_${size}.png` });
-  if (notes.length !== 2) {
+  if (notes.length !== 3) {
     bad += 1;
-    console.log(`${size}: expected 2 promise notes, found ${notes.length}`);
+    console.log(`${size}: expected 3 red notes, found ${notes.length}`);
   }
   if (!notes.some((n) => n.jailNote)) {
     bad += 1;
