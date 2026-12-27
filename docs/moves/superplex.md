@@ -37,8 +37,9 @@ Reuse snap_suplex/vertical suplex lift with elevated support. X=0 at turnbuckle,
 | 92 | 1.02/1.96 | -55 | 30,40/45 | 100/125,85/80 | 1.54/2.42 | 230 | 22,35/40 | 80/80 | Both airborne, release begins |
 | 100 | 1.44/1.54 | -75 | 28,38/42 | 90/100,65/65 | 2.13/1.81 | 249 | 25,42/48 | 90/90 | Accelerating fall |
 | 108 | 1.80/0.92 | -87 | 22,35/40 | 80/85,50/50 | 2.67/1.00 | 260 | 15,35/40 | 100/100 | Grip opens, shoulders lead |
-| 114 | 2.05/0.35 | -90 | 18,28/32 | 75/75,55/55 | 2.98/0.39 | 267 | 15,30/35 | 90/90 | Close to mat |
-| 116 | 2.10/0.20 | -92 | 18,30/35 | 75/75,70/70 | 3.04/0.20 | 266 | 18,34/40 | 90/95 | B upper back then A upper back |
+| 114 | 2.05/0.40 | -90 | 18,28/32 | 75/75,55/55 | 2.98/0.39 | 267 | 15,30/35 | 90/90 | Close to mat |
+| 116 | 2.10/0.29 | -88 | 18,30/35 | 75/75,70/70 | 3.04/0.20 | 266 | 18,34/40 | 90/95 | B upper back lands; A above mat |
+| 118 | 2.12/0.20 | -92 | 22,38/45 | 75/75,75/75 | 3.06/0.19 | 269 | 25,45/55 | 90/90 | A upper back lands, B pelvis settling |
 | 120 | 2.13/0.19 | -90 | 30,45/55 | 70/70,75/75 | 3.08/0.18 | 270 | 35,55/65 | 85/85 | Compression |
 | 126 | 2.13/0.23 | -78 | 42,60/65 | 65/65,65/65 | 3.09/0.20 | 252 | 50,65/75 | 75/80 | Separate rebound |
 | 140 | 2.10/0.18 | -90 | 12,20/25 | 45/45,55/55 | 3.10/0.18 | 270 | 12,15/20 | 35/40 | Both down |
@@ -50,11 +51,11 @@ Reuse snap_suplex/vertical suplex lift with elevated support. X=0 at turnbuckle,
 - 1–24 A's feet on mat then middle rope; hands brace ropes, B seat/feet supported by corner.
 - 34 headlock 0.7, scoop 0; 43 headlock 1 scoop 0.8; 50–86 both 1. B feet leave 58, A both boots on corner through 82, final toe release 86.
 - 87–92 both airborne, facelock/waist grip remains. 92–108 fade both from 1 to 0; B chest/head clear A.
-- 116–140 both upper backs grounded then hips/heels. Keep head off first-contact surface; A rolls onto side, palms and knee 145–160, rises by 180.
+- 116 B's upper back grounds, 118 A's upper back lands separately; both hips/heels settle through 140. Keep head off first-contact surface; A rolls onto side, palms and knee 145–160, rises by 180.
 
 ## 4. Impact
 
-- 116 B shoulder blades contact first, A's own upper back comes down a beat later. B's pelvis arrives 118–120.
+- 116 B shoulder blades contact first while A is fractionally above mat; at 118 A's own upper back comes down. B's pelvis arrives 118–120.
 - 126 separate recoil, B knees kick; both settle 140.
 - A recovers after the landing, not during it.
 

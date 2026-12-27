@@ -7,7 +7,7 @@ He crashes chest-first over B with stronger compression, then rises deliberately
 ## 2. Master keyframe table
 
 60 fps sheet frames; angles in degrees, distances in metres; A (red) and B (blue) on identical 1.85 m rigs. Camera side-on, 15° towards front.
-Reuse top_rope_splash's 1.35 m pad, two-foot push and B's delayed recoil. B lies head toward the far side of A's flight path, pelvis at X=2.9, with his body angled 30° from the flight plane; adjust relative depth to keep faces apart. Same frog motion family as frog_splash; the game uses higher flight (1.5 vs 1.3 normalized). Increase apex and airtime rather than adding a flip.
+Reuse top_rope_splash's 1.35 m pad, two-foot push and B's delayed recoil. B lies head toward the far side of A's flight path, pelvis at X=2.9, with his body angled 30° from the flight plane; adjust relative depth to keep faces apart. Same frog motion family as frog_splash. The authored visual distinction is greater apex and airtime, with no extra flip; this is a sheet target rather than a change to the current game registry.
 
 - **Frame** — Elapsed sheet frame.
 - **A X/Z** — Pelvis distance toward ring interior from corner and height above mat, respectively.
