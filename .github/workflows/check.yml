@@ -49,28 +49,6 @@ jobs:
       # a new game, a match and back to the map at 390x844, in the runner's own Chrome
       - run: pnpm build
 
-      # PROBE, removed before review: run the two broken playtest scripts and keep what they print and draw
-      - name: probe
-        timeout-minutes: 8
-        run: |
-          cat > /tmp/peek.mjs <<'JS'
-          import fs from 'fs'
-          const f='tools/playtest/acts.mjs';let s=fs.readFileSync(f,'utf8')
-          s=s.replace("console.log(a,r);for","console.log(a,r);console.log('men',JSON.stringify(await p.evaluate(()=>{const s=window.__g.scene.getScene('BattleScene');return {fps:Math.round(window.__g.loop.actualFps),men:s.players.concat(s.rivals).map(u=>[u.sprite.visible,u.sprite.alpha,Math.round(u.sprite.x),Math.round(u.sprite.y),u.sta+'/'+u.maxSta])}})));for")
-          s=s.replace('timeout:60000})','timeout:330000})')
-          fs.writeFileSync(f,s)
-          JS
-          node /tmp/peek.mjs
-          for size in desk; do echo "== acts $size rest"; N=2 LIMIT=400 node tools/playtest/acts.mjs $size singles rest || echo "exit $?"; done
-          git checkout tools/playtest/acts.mjs
-
-      - if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: probe-pictures
-          path: tools/playtest/shots/*.png
-          retention-days: 1
-
       - run: node tools/playtest/career.mjs
         timeout-minutes: 10
 
