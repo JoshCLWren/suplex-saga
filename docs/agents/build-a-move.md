@@ -7,10 +7,10 @@ For Codex, Claude or any other agent picking up a `blender-move` issue. Read `AG
 
 | Step                                      | Who         | How                                                                                    |
 | ----------------------------------------- | ----------- | -------------------------------------------------------------------------------------- |
-| Sheet (the move's anatomy and timing)     | Astra       | `tools/agents/astra.sh sheet <move> "<family>"`                                        |
+| Sheet (the move's anatomy and timing)     | Astra       | ask Dot (Astra 6.2) in its Firefox tab: `ff-tab ^Dot paste ...`                        |
 | Sheet numbers (`moves/<move>.sheet.json`) | implementer | translate Astra's table into the family's sheet format; copy a sibling move's sheet    |
 | Build                                     | implementer | run the family builder, then `render.sh` (below)                                       |
-| Review                                    | Astra       | `tools/agents/astra.sh review <move> <frames.png> v1`; apply fixes; repeat until 7+/10 |
+| Review                                    | Astra       | push the frame sheet, ask Dot for the review; apply fixes; repeat until 7+/10          |
 | Gate                                      | implementer | `tools/blender/check_move.sh <move> vN` must print `GATE PASS`                         |
 | Look                                      | owner       | GIF in the pull request; the owner judges by eye                                       |
 
@@ -19,6 +19,9 @@ step type, a new validator rule, a prop, a new family) is `needs-claude`: stop, 
 missing, and take another issue.
 
 ## Steps
+
+Astra is Dot (owner, Dec 27): sheets and reviews go to Dot in its Firefox tab (`~/.local/bin/ff-tab ^Dot`), with
+the frame sheet pushed so Dot can open it. `tools/agents/astra.sh` (Codex CLI) only when Dot is down; its quota runs out.
 
 ```sh
 # 1. Sheet (skip if docs/moves/<move>.md exists)

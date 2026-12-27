@@ -8,6 +8,12 @@ only: his feet stay planted), A knees, A elbows right, left (used when the arm h
 forward turn: 0 upright, 90 face down, 180 inverted, 270 face up), B hips (cm above the mat), B fold (hip flexion),
 B knees. B's hips ride in front of A's along A's facing, `carry` metres (a table by B's torso angle), so as A turns
 towards the camera B comes down across the foreground. Phases: b_air (B's feet leave the mat), release, impact.
+
+Optional (a sheet without them builds exactly as before, #285):
+- `carry_side`: [[sheet frame, cm], ...] B's hips beside A's, along A's left (+) or right (-), so B rides on a shoulder.
+- `chest_release_cm`: from b_air on, B's hips move this far further out as the grip column "B against A's chest" goes
+  from 1 to 0: held tight, then thrown off the chest.
+- `use_elbows`: true bends A's elbows by the table's elbow columns, which show wherever his grips are not at full.
 """
 
 import json
@@ -32,6 +38,9 @@ GRIPS = [tuple(g) for g in SHEET['grips']]
 TIME = [tuple(t) for t in SHEET['timing']]
 CARRY = [tuple(c) for c in SHEET['carry']]
 CARRY_ADJUST = [tuple(c) for c in SHEET.get('carry_adjust', [[0, 0], [1, 0]])]  # cm by sheet frame
+CARRY_SIDE = [tuple(c) for c in SHEET['carry_side']] if 'carry_side' in SHEET else None
+CHEST_RELEASE = SHEET.get('chest_release_cm')
+USE_ELBOWS = SHEET.get('use_elbows', False)
 SETTLE = SHEET.get('settle')  # from this sheet frame B's hips stay put while A recovers
 _settled = {}
 P = SHEET['phases']
@@ -79,11 +88,14 @@ GRIP = {g['id']: (g['actor'], grip_point(MEN[g['actor']], g['bone'], TARGETS[g['
         for g in SETUP['grips']}
 
 
-def pose_A(f, torso, a_turn, knees):
+def pose_A(f, torso, a_turn, knees, elbows=None):
     reset(A)
     place(A, AX, 0, 0)
     turn(A, -a_turn)
     relax_arms(A)
+    if USE_ELBOWS and elbows is not None:  # the forearms fold up; the grips pull them where they hold
+        for s, deg in zip(('r', 'l'), elbows):
+            bend(A, 'lowerarm_' + s, -deg)
     if torso >= 0:
         bend(A, 'spine_01', torso * 0.6)
         bend(A, 'spine_03', torso * 0.4)
@@ -99,17 +111,22 @@ def pose_A(f, torso, a_turn, knees):
     rest_on_mat(A, 'Body_A', only_if_below=True)
 
 
-def pose_B(f, torso, hips, fold, knees):
+def pose_B(f, torso, hips, fold, knees, chest=1.0):
     reset(B)
     relax_arms(B)
     if SETTLE is not None and f >= SETTLE and 'xy' in _settled:
         ground = _settled['xy']
     else:
         ahead = lerp1(CARRY, torso) + lerp1(CARRY_ADJUST, f) / 100
+        if CHEST_RELEASE is not None and f >= B_AIR:
+            ahead += (1 - chest) * CHEST_RELEASE / 100
         fwd = posing.axis(A, 'fwd')
         fwd = Vector((fwd.x, fwd.y, 0)).normalized()
         pelvis_a = bone_world(A, 'pelvis')
         ground = Vector((pelvis_a.x, pelvis_a.y, 0)) + fwd * ahead
+        if CARRY_SIDE is not None:
+            left = posing.axis(A, 'left')
+            ground += Vector((left.x, left.y, 0)).normalized() * lerp1(CARRY_SIDE, f) / 100
         if SETTLE is not None and f >= SETTLE:
             _settled['xy'] = ground.copy()
     target = ground + Vector((0, 0, hips / 100))
@@ -141,14 +158,14 @@ for f in frames:
     if out in done:
         continue
     done.add(out)
-    a_torso, a_turn, _a_hips, a_knees, _er, _el, b_torso, b_hips, b_fold, b_knees = common.lerp_table(TABLE, f)
-    back, scoop, drape, _chest = common.lerp_table(GRIPS, f)
+    a_torso, a_turn, _a_hips, a_knees, er, el, b_torso, b_hips, b_fold, b_knees = common.lerp_table(TABLE, f)
+    back, scoop, drape, chest = common.lerp_table(GRIPS, f)
     influence = {'back': back, 'scoop': scoop, 'drape': drape}
     for gid, (_actor, c) in GRIP.items():  # grips first: placing a man on the mat measures these arms
         c.influence = influence[gid]
-    ops_a = common.record(pose_A, f, a_torso, a_turn, a_knees)
+    ops_a = common.record(pose_A, f, a_torso, a_turn, a_knees, (er, el))
     key(A, out, [c for actor, c in GRIP.values() if actor == 'A'])
-    ops_b = common.record(pose_B, f, b_torso, b_hips, b_fold, b_knees)
+    ops_b = common.record(pose_B, f, b_torso, b_hips, b_fold, b_knees, chest)
     key(B, out, [c for actor, c in GRIP.values() if actor == 'B'])
     keys.append({'sheet': f, 'frame': out, 'grips': {k: round(v, 7) for k, v in influence.items()},
                  'A': ops_a, 'B': ops_b})
