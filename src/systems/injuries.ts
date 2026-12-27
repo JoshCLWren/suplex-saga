@@ -19,15 +19,22 @@ type RivalFighter = Fighter & { ko: boolean; activeSlot: number; hp: number; max
  * At the final bell your own men keep what they picked up, until a Physio Kit heals it. A rival's injury
  * heals after his next match (owner, December 27, #194), so he keeps only one picked up in this one.
  */
-export function recordMatchInjuries(data: SaveData, units: Fighter[], rivals: RivalFighter[] = []): void {
+export function recordMatchInjuries(
+  data: SaveData,
+  units: Fighter[],
+  rivals: RivalFighter[] = [],
+  everyoneInRing = false
+): void {
   for (const unit of units) {
     const w = data.rosterIds.includes(unit.templateId) ? data.wrestlers[unit.templateId] : undefined;
     if (w && unit.injury && !w.injuries.includes(unit.injury)) w.injuries.push(unit.injury);
   }
   for (const unit of rivals) {
     const w = data.rosterIds.includes(unit.templateId) ? undefined : data.wrestlers[unit.templateId];
-    // A gauntlet man still waiting his turn has not had his match
-    if (!w || (!unit.ko && unit.activeSlot < 0 && unit.hp >= unit.maxHp)) continue;
+    // A gauntlet man still waiting his turn has not had his match. In a royal nobody waits outside:
+    // the men with no slot are brawling in the ring
+    const waiting = !everyoneInRing && !unit.ko && unit.activeSlot < 0 && unit.hp >= unit.maxHp;
+    if (!w || waiting) continue;
     const carried = boutInjury(w.injuries);
     w.injuries = unit.injury && unit.injury !== carried ? [unit.injury] : [];
   }

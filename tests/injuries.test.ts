@@ -44,6 +44,13 @@ describe('an injury from a match', () => {
     expect(data.wrestlers.theirs.injuries).toEqual(['sore_shoulder']);
   });
 
+  it('heals for the man who wins a royal after you are thrown out, when nobody holds a slot', () => {
+    const data = save();
+    data.wrestlers.theirs.injuries = ['sore_shoulder'];
+    recordMatchInjuries(data, [], [rival('sore_shoulder', { activeSlot: -1, hp: 100 })], true);
+    expect(data.wrestlers.theirs.injuries).toEqual([]);
+  });
+
   it('heals after a match elsewhere in the world, which can also hurt him again', () => {
     const data = save();
     const man = data.wrestlers.theirs;
