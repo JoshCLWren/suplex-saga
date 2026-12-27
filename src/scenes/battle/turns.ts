@@ -14,8 +14,6 @@ import { banter } from '../../data/banter';
 import { sound } from '../../systems/audio';
 import { POSE } from '../../systems/paperDoll';
 import { gameState } from '../../systems/gameState';
-import { inHospital } from '../../systems/hospital';
-import { pickCompetingAmbushCandidate } from '../../systems/worldSimulation';
 import type { CombatUnit } from './types';
 import { addCrowdHype, getBackUp, recordFall } from './falls';
 import { applyUnitFacing, goHome, restingSpot, setIdleExpression, standUp } from './posing';
@@ -25,10 +23,10 @@ import { executeRivalTurn } from './rivalAI';
 import { managerTurn } from './corner';
 import { othersFight } from './overTheTop';
 import { say, showFloatingText, spawnImpactBurst } from './effects';
-import { triggerCompetingStableAmbush } from './runIn';
+import { runInNow } from './runInRoll';
 import { usesApron } from './boutRules';
 import { wait, walk } from './timing';
-import { AMBUSH_CHANCE, SECOND_WIND, HYPE, SPEED_JITTER, AMBUSH_FROM_EXCHANGE, LOCKDOWN } from './tuning';
+import { SECOND_WIND, SPEED_JITTER, LOCKDOWN } from './tuning';
 import type { BoutRulesBout } from './boutRules';
 import type { CornerBout } from './corner';
 import type { EffectsBout } from './effects';
@@ -37,7 +35,7 @@ import type { OverTheTopBout } from './overTheTop';
 import type { PosingBout } from './posing';
 import type { RingsideBout } from './ringside';
 import type { RivalAIBout } from './rivalAI';
-import type { RunInBout } from './runIn';
+import type { RunInRollBout } from './runInRoll';
 import type { TimingBout } from './timing';
 import type { UnitRulesBout } from './unitRules';
 import type { BattleScene } from '../BattleScene';
@@ -64,7 +62,7 @@ export type TurnsBout = Pick<
   PosingBout &
   RingsideBout &
   RivalAIBout &
-  RunInBout &
+  RunInRollBout &
   TimingBout &
   UnitRulesBout;
 
@@ -76,43 +74,7 @@ export function startTurns(bout: TurnsBout): void {
     return;
   }
 
-  // Random competing stable ambush once both sides have had a go (much higher rate when Champion!)
-  const ambushChance = gameState.data.champion ? AMBUSH_CHANCE.champion : AMBUSH_CHANCE.other;
-  if (
-    !bout.match.isGauntlet &&
-    !bout.match.isDoubleCross &&
-    !bout.ambushTriggered &&
-    bout.outside.size === 0 &&
-    bout.exchange >= AMBUSH_FROM_EXCHANGE &&
-    Math.random() < ambushChance
-  ) {
-    const inMatchIds = new Set<string>([
-      ...bout.players.map((p) => p.templateId),
-      ...bout.rivals.map((r) => r.templateId),
-    ]);
-    const candidate = pickCompetingAmbushCandidate(
-      gameState.data.rivalStables,
-      bout.match.rivalStableId,
-      inMatchIds,
-      (id) => gameState.isWrestlerJailed(id) || inHospital(gameState.data, id)
-    );
-    bout.ambushTriggered = true;
-    // Only spend a protection charge or run the ambush if an eligible ambusher actually exists!
-    if (candidate) {
-      if (gameState.consumeProtectionCharge()) {
-        // Hired Security/Bodyguards intercept and block the ambush!
-        bout.phase = 'animating';
-        sound.playSfx('sfx_crowd_pop', { volume: 0.7 });
-        addCrowdHype(bout, HYPE.ambush);
-        bout.logText = `SECURITY BLOCKED AMBUSH! Your hired bodyguards tossed ${candidate.stableName} out of the arena! (${gameState.data.protectionMatches} left)`;
-        bout.emitSnapshot();
-        bout.time.delayedCall(1100, () => bout.startTurns());
-        return;
-      }
-      triggerCompetingStableAmbush(bout, candidate);
-      return;
-    }
-  }
+  if (runInNow(bout)) return;
 
   const active = [
     ...bout.players.filter((u) => !u.ko && u.activeSlot >= 0),

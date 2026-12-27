@@ -1,0 +1,64 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+const calls: string[] = [];
+vi.mock('../src/scenes/battle/runIn', () => ({
+  triggerCompetingStableAmbush: () => calls.push('ambush'),
+  triggerFriendlyRunIn: () => (calls.push('friend'), true),
+}));
+vi.mock('../src/scenes/battle/falls', () => ({ addCrowdHype: () => {} }));
+vi.mock('../src/systems/audio', () => ({ sound: { playSfx: () => {} } }));
+vi.mock('../src/systems/gameState', () => ({
+  gameState: {
+    data: { champion: false, rivalStables: [], relationships: {}, rosterIds: [], wrestlers: {} },
+    isWrestlerJailed: () => false,
+    consumeProtectionCharge: () => false,
+  },
+}));
+vi.mock('../src/systems/hospital', () => ({ inHospital: () => false }));
+vi.mock('../src/systems/worldSimulation', () => ({
+  pickCompetingAmbushCandidate: () => ({ stableId: 's', stableName: 'S', wrestlerId: 'w' }),
+}));
+const found = vi.hoisted(() => ({ list: [] as unknown[] }));
+vi.mock('../src/systems/friendlyRunIn', () => ({ friends: () => found.list }));
+
+import { runInNow } from '../src/scenes/battle/runInRoll';
+
+const fight = () => ({
+  match: {},
+  ambushTriggered: false,
+  outside: new Set(),
+  exchange: 5,
+  players: [],
+  rivals: [],
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  calls.length = 0;
+  found.list = [];
+});
+
+describe('who runs in (#173)', () => {
+  it('an ambush, when its roll comes up', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const bout = fight();
+    expect(runInNow(bout as never)).toBe(true);
+    expect(calls).toEqual(['ambush']);
+    expect(bout.ambushTriggered).toBe(true);
+  });
+
+  it('a friend, when no ambush comes and one is willing', () => {
+    vi.spyOn(Math, 'random').mockReturnValueOnce(0.99).mockReturnValue(0);
+    found.list = [{ wrestlerId: 'w' }];
+    const bout = fight();
+    expect(runInNow(bout as never)).toBe(true);
+    expect(calls).toEqual(['friend']);
+    expect(runInNow(bout as never)).toBe(false);
+  });
+
+  it('nobody, with no willing friend', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    expect(runInNow(fight() as never)).toBe(false);
+    expect(calls).toEqual([]);
+  });
+});

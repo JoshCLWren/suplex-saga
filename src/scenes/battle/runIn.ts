@@ -1,10 +1,12 @@
-// A rival stable running in from the back.
+// Somebody running in from the back: a rival stable's ambush, or a friend on your side.
 import { WRESTLER_TEMPLATES } from '../../data/roster';
 import { sound } from '../../systems/audio';
 import { ensureWrestlerTexture } from '../../systems/characterRenderer';
 import { POSE } from '../../systems/paperDoll';
 import { gameState } from '../../systems/gameState';
 import type { AmbushCandidate } from '../../systems/worldSimulation';
+import type { Friend } from '../../systems/friendlyRunIn';
+import { recordOverworldAssist } from '../../systems/relationships';
 import type { WrestlerTemplate } from '../../types';
 import type { CombatUnit } from './types';
 import { addCrowdHype } from './falls';
@@ -39,16 +41,52 @@ export function triggerCompetingStableAmbush(bout: RunInBout, candidate: AmbushC
   bout.logText = `RUN-IN! ${ambusherTpl.name} of ${candidate.stableName} is coming for ${victim.name}!`;
   addCrowdHype(bout, HYPE.runIn);
   bout.emitSnapshot();
-  void runIn(bout, candidate, ambusherTpl, victim);
+  const why =
+    bout.match.titleTier || gameState.data.champion
+      ? `That belt belongs to ${candidate.stableName}!`
+      : `${candidate.stableName} runs this town. Remember it!`;
+  const log = `${ambusherTpl.name} blindsides ${victim.name}! That's ${candidate.stableName}'s doing!`;
+  void runIn(bout, { words: why, log }, ambusherTpl, victim);
 }
 
-/** Runs in, says who sent him and why, lays the man out, and leaves through the ropes. */
-export async function runIn(
-  bout: RunInBout,
-  candidate: AmbushCandidate,
-  who: WrestlerTemplate,
-  victim: CombatUnit
-): Promise<void> {
+/** What he says when he gets there, and what the board says once he has hit. */
+export interface Told {
+  words: string;
+  log: string;
+}
+
+/** A man on your side lays out one of theirs, and thinks better of you for it. False when there is nobody to hit. */
+export function triggerFriendlyRunIn(bout: RunInBout, friend: Friend): boolean {
+  const tpl = WRESTLER_TEMPLATES[friend.wrestlerId];
+  const standing = bout.rivals.filter((r) => !r.ko && !r.down && r.activeSlot >= 0 && !r.onApron);
+  // the man he has it in for, if that man is on his feet
+  const victim =
+    standing.find((r) => r.templateId === friend.against) ?? standing[Math.floor(Math.random() * standing.length)];
+  if (!victim || !tpl) return false;
+
+  bout.phase = 'animating';
+  sound.playSfx('sfx_bell');
+  sound.playSfx('sfx_crowd_pop', { volume: 0.8 });
+  bout.logText = `RUN-IN! ${tpl.name} of ${friend.stableName} is coming for ${victim.name}!`;
+  addCrowdHype(bout, HYPE.runIn);
+  const captain = gameState.data.rosterIds[0];
+  if (captain) recordOverworldAssist(gameState.data, friend.wrestlerId, captain, 'Ran in to help in a match');
+  bout.emitSnapshot();
+  const against = friend.against === victim.templateId;
+  void runIn(
+    bout,
+    {
+      words: against ? `${victim.name}! I owe you one!` : `${friend.stableName} could use a man like you!`,
+      log: `${tpl.name} blindsides ${victim.name}! ${friend.stableName} is on your side tonight.`,
+    },
+    tpl,
+    victim
+  );
+  return true;
+}
+
+/** Runs in, says why, lays the man out, and leaves through the ropes. */
+export async function runIn(bout: RunInBout, told: Told, who: WrestlerTemplate, victim: CombatUnit): Promise<void> {
   ensureWrestlerTexture(bout.phaserScene, who.spriteKey, who.appearance);
   const h = victim.visibleHeight;
   const spr = bout.add
@@ -61,11 +99,7 @@ export async function runIn(
   await walk(bout, body, victim.homeX + h * 1.15, victim.homeY, 900, true);
   spr.setFrame(POSE.IDLE);
   bout.stage.focus({ x: victim.homeX + h * 0.5, y: victim.homeY - h * 0.5, spread: h * 1.2 });
-  const why =
-    bout.match.titleTier || gameState.data.champion
-      ? `That belt belongs to ${candidate.stableName}!`
-      : `${candidate.stableName} runs this town. Remember it!`;
-  await say(bout, body, why, 1900);
+  await say(bout, body, told.words, 1900);
 
   spr.setFrame(POSE.WIND_UP);
   await wait(bout, 180);
@@ -82,7 +116,7 @@ export async function runIn(
   spawnImpactBurst(bout, victim.homeX, victim.homeY - h * 0.6, 0xff4757, 18);
   if (victim.sprite) flashDamage(bout, victim.sprite);
   showFloatingText(bout, victim.homeX, victim.homeY - h * 1.05, `-${dmg}`, '#ff4757');
-  bout.logText = `${who.name} blindsides ${victim.name}! That's ${candidate.stableName}'s doing!`;
+  bout.logText = told.log;
   bout.emitSnapshot();
   await wait(bout, 900);
   bout.stage.focus(null);
