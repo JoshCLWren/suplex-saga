@@ -1,0 +1,50 @@
+# Build a Blender move (runbook for any agent)
+
+For Codex, Claude or any other agent picking up a `blender-move` issue. Read `AGENTS.md` first, then
+`tools/blender/README.md` (commands, families, spec format). Do one move per issue and one pull request per move.
+
+## Who does what
+
+| Step                                      | Who         | How                                                                                    |
+| ----------------------------------------- | ----------- | -------------------------------------------------------------------------------------- |
+| Sheet (the move's anatomy and timing)     | Astra       | `tools/agents/astra.sh sheet <move> "<family>"`                                        |
+| Sheet numbers (`moves/<move>.sheet.json`) | implementer | translate Astra's table into the family's sheet format; copy a sibling move's sheet    |
+| Build                                     | implementer | run the family builder, then `render.sh` (below)                                       |
+| Review                                    | Astra       | `tools/agents/astra.sh review <move> <frames.png> v1`; apply fixes; repeat until 7+/10 |
+| Gate                                      | implementer | `tools/blender/check_move.sh <move> vN` must print `GATE PASS`                         |
+| Look                                      | owner       | GIF in the pull request; the owner judges by eye                                       |
+
+A move in an existing family is implementer work. A move that needs something its family builder cannot do (a new
+step type, a new validator rule, a prop, a new family) is `needs-claude`: stop, comment on the issue what is
+missing, and take another issue.
+
+## Steps
+
+```sh
+# 1. Sheet (skip if docs/moves/<move>.md exists)
+tools/agents/astra.sh sheet german_suplex "suplexes from behind"
+# 2. Numbers: write tools/blender/moves/<move>.sheet.json from the sheet (copy a sibling's layout) and
+#    tools/blender/moves/<move>.rules.json (copy a sibling's; set windows from the sheet's contacts and impact).
+# 3. Build into a COPY of the scene, never wrestlers.blend itself:
+cp tools/blender/wrestlers.blend /tmp/m.blend
+blender -b /tmp/m.blend --python-exit-code 1 -P tools/blender/families/<family>.py -- moves/<move>.sheet.json
+# 4. Render, validate, frame sheet:
+tools/blender/render.sh --out /tmp/<move> --move moves/<move>.json
+uv run --quiet tools/blender/frame_sheet.py /tmp/<move> /tmp/<move>/frames.png --count 18
+# 5. Review with Astra, apply its fixes to the sheet.json, rebuild (3-5) until it scores 7+ and validates.
+# 6. Baseline, then the gate:
+tools/blender/tests/equivalence.sh --update     # only creates/refreshes baselines; commit only yours
+tools/blender/check_move.sh <move> v1
+```
+
+## Rules
+
+- Never loosen a rule to make a move pass. Grapple overlaps are capped only with `cap_overlaps.py` inside a
+  `lockup` window, after the GIF looks right (#246).
+- Never change another move's spec, sheet, rules or baseline. If `equivalence.sh` fails for a move you did not
+  touch, you changed shared code: undo it or make it a `needs-claude` issue.
+- Shared code (`posing.py`, `movespec.py`, `rules.py`, `proxies.py`, `families/common.py`) is `needs-claude`.
+- Commit the sheet, sheet.json, rules, spec, baseline, Astra's review and the GIF and frame sheet from the gate.
+- Release per `.claude/skills/ship-release/SKILL.md`: patch version bump, PR with `Refs #<issue>`, merge with
+  `--match-head-commit`, tag.
+- Men and women never fight; every wrestler is male.
