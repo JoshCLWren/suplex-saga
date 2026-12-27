@@ -18,12 +18,19 @@ codex exec -m gpt-6.2-sol -c model_reasoning_effort=medium --sandbox workspace-w
   "Read AGENTS.md and docs/agents/build-a-move.md, then do issue #<n> (gh issue view <n>). Stop and comment on the issue if it needs shared code."
 ```
 
+## The look: paint over 3D (owner, Dec 27)
+
+3D Blender poses each move and the validator proves it physically right; OpenAI image generation (Codex,
+`image_generation`) repaints each key pose in the game's 2D style; the game plays the painted poses the way it plays
+`ddt_spike` (`src/data/moves/painted.ts`), with positions, timing and neck points taken from the 3D scene. Proof:
+one body-slam carry frame painted well on the first try. Nothing in the game turns 3D.
+
 ## Order
 
-1. **Now, Claude:** camera turn (#272), then the integration chain (#273 sprites, #274 heads, #275 match playback),
-   which gets one 3D match playable (#264).
-2. **In parallel, Codex:** Astra writes every missing sheet (#270). Implementers build the basics (#271) and the four
-   arm strikes (#266-#269).
+1. **Now, Claude:** the paint-over pipeline (#273), neck and hand points from the bones (#274), playing the moves in
+   matches (#275). First move: the body slam, once its tilt-a-whirl look is fixed (#285).
+2. **In parallel, Codex:** Astra writes every missing sheet (#270). Implementers fix the slam (#285) and build the
+   four arm strikes (#266-#269). The basics (#271) are only needed as poses to paint, if at all.
 3. **As Claude finishes each family builder** (#276 kicks, #277 running, #278 from behind, #279 holds, #280 top rope,
    #281 weapons; #258 forearm, #261 elbow drop), file one `blender-move` issue per member of that family for Codex.
 
