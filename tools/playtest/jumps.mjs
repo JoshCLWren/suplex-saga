@@ -50,21 +50,6 @@ const watch = () => {
       const step = was ? Math.hypot(x - was.x, y - was.y) : 0;
       // the two men in a move are thrown about by it, and on a slow machine in very few frames
       const inMove = Boolean(scene.stage.now && [scene.stage.now.attacker, scene.stage.now.target].includes(u));
-      const trail = [
-        ...(was?.trail ?? []).slice(-4),
-        [
-          Math.round(x),
-          Math.round(y),
-          Math.round(delta),
-          Math.round(s.x),
-          Math.round(u.homeX),
-          u.stance,
-          scene.tweens.isTweening(s) ? 'tw' : '-',
-          inMove ? 'mv' : '-',
-          scene.totalTurns,
-          scene.phase[0],
-        ],
-      ];
       if (was?.held && step < was.held.far / 3) window.__jumps.push(was.held.note);
       let held = null;
       const seen = was && !was.inMove && !inMove && (onScreen(was.x) || onScreen(x));
@@ -72,11 +57,10 @@ const watch = () => {
         const note =
           `turn ${window.__turns} ${u.name} (${u.team}${u.activeSlot < 0 ? ', spare' : ''}) ` +
           `${Math.round(was.x)},${Math.round(was.y)} to ${Math.round(x)},${Math.round(y)} ` +
-          `in ${Math.round(delta)}ms, height ${Math.round(u.visibleHeight)}, ${scene.phase}, "${scene.logText}" ` +
-          `uid ${u.uid} slot ${u.activeSlot} n${all().filter((o) => o.uid === u.uid).length} ${JSON.stringify(trail)}`;
+          `in ${Math.round(delta)}ms, height ${Math.round(u.visibleHeight)}, ${scene.phase}, "${scene.logText}"`;
         held = { far: step, note };
       }
-      last.set(u.uid, { x, y, step, held, inMove, trail });
+      last.set(u.uid, { x, y, step, held, inMove });
     }
   });
   let heard = '';
