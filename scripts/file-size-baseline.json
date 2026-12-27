@@ -2,7 +2,6 @@
   "src/data/roster.ts": 1734,
   "src/systems/worldSimulation.ts": 1195,
   "src/systems/gameState.ts": 735,
-  "src/scenes/MoveStage.ts": 694,
   "src/data/moves/library.ts": 690,
   "src/types.ts": 643,
   "src/systems/paperDoll.ts": 553,
