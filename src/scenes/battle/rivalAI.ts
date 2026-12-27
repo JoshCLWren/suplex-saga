@@ -4,6 +4,7 @@ import { countLimit } from '../../systems/ringside';
 import { CLIMB_POST_STAMINA, landChance, type Mover, whyNot } from '../../systems/moveRules';
 import { getMove, type MoveSpec } from '../../data/moves';
 import { gameState } from '../../systems/gameState';
+import { followChance } from '../../systems/floorFight';
 import { FOOD_STAMINA } from '../../systems/food';
 import { climbChance, climbKind } from '../../systems/climbChance';
 import { WRESTLER_TEMPLATES } from '../../data/roster';
@@ -56,9 +57,12 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
   const out = bout.outside.has(rival.uid);
   const limit = countLimit(bout.match);
   if (out !== bout.outside.has(foes[0].uid)) {
-    // outside, he hurries back; inside, he waits for the count, unless there is none
+    // outside, he hurries back; inside, he goes after him or waits for the count, unless there is none
     if (out) return getInTheRing(bout, rival);
-    return limit === null || Math.random() < RIVAL.followOutside ? goOutAfter(bout, rival) : rest(bout, rival);
+    const calledOut = foes.some((p) => p.waitingOutside);
+    for (const p of foes) p.waitingOutside = false;
+    const follows = limit === null || Math.random() < followChance(rival.styles, calledOut);
+    return follows ? goOutAfter(bout, rival) : rest(bout, rival);
   }
   if (out && limit !== null && bout.ringCount >= limit - RIVAL.countMargin) return getInTheRing(bout, rival);
   if (
