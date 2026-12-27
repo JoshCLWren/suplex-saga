@@ -1,6 +1,7 @@
 // Building each room: floor, furniture, stations, doors and signs.
 import { solesY } from '../shadow';
 import { addRoomStaff } from '../roomStaff';
+import { addRing } from './ringRopes';
 import Phaser from 'phaser';
 import { CELL_STAND_Y, JAIL_CELLS } from '../../data/rooms';
 import { gameState } from '../../systems/gameState';
@@ -115,8 +116,7 @@ export function buildDojoRoom(dojo: RoomsDojo): void {
   addStationLabel(dojo, 180, 130, 'MANAGERS LOUNGE', '#da77f2');
   addStationLabel(dojo, 795, 88, 'TEAM CLOSET', '#ffd447');
 
-  const ring = dojo.add.image(480, 270, 'prop_ring').setScale(0.66);
-  dojo.roomLayer.add(ring);
+  addRing(dojo, 480, 270, 0.66);
   addStationLabel(dojo, 480, 162, 'WRESTLING RING & PROMOTER', '#ffd447');
 
   const heavyBag = dojo.add.image(145, 390, 'prop_heavy_bag').setScale(0.54);
@@ -193,8 +193,7 @@ export function buildDojoRoom(dojo: RoomsDojo): void {
 }
 
 export function buildArenaRoom(dojo: RoomsDojo): void {
-  const ring = dojo.add.image(480, 250, 'prop_ring').setScale(0.74);
-  dojo.roomLayer.add(ring);
+  addRing(dojo, 480, 250, 0.74);
 
   addStationLabel(dojo, 480, 142, 'MAIN EVENT CHAMPIONSHIP RING', '#ffd447');
   addStationLabel(dojo, 878, 180, 'VIP MANAGERS DESK', '#da77f2');

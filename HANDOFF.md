@@ -1,6 +1,35 @@
 # Handoff
 
-December 27, 2026, overnight Central. Claude Code has the project. `AGENTS.md` has the commands, layout and rules.
+December 27, 2026, about 12:05 pm Central. The owner is traveling and asked for a **fresh Opus session** (token
+review: rereading a long session was three-quarters of Opus cost). `AGENTS.md` has the commands, layout and rules.
+
+## Start here (new Opus session)
+
+How work flows now (`docs/agents/job-board.md`): **Dot** (ChatGPT, Astra 6.2, cloud) builds Blender moves on `dot/*`;
+**duet** (Claude Sonnet, cloud) reviews Dot's PRs and builds `sonnet` issues on `sonnet-a/*`, `sonnet-b/*`; **Opus is
+the only merger**: batch ready PRs on a `release/` branch, `pnpm check` + build + `career.mjs`, bump version, merge
+`--match-head-commit`, `gh release create`, then update the game page (below).
+
+1. **Relaunch the Sonnet watcher** (it was a subagent of the old session and died with it): Agent, model sonnet,
+   background; every 5 minutes it reviews duet's PRs, nudges Dot and duet through Firefox (`~/.local/bin/ff-tab`, tabs
+   `^Dot` and `Duet`), logs to the scratchpad `watcher.log`, and sends main `READY: #n sha` (batched: 2+ ready, or the
+   oldest waited 20 minutes), `DECIDE` (balance, Open questions in game-design.md, any new CI job or gate) and
+   `BROKEN`. Review checklist it enforces: tests for rule changes; no dist or version; files under 400 lines; no code
+   that repairs or migrates old saves; tests must not depend on the random new game.
+2. Re-create the hourly backstop cron (release anything ready the watcher missed; relaunch it if dead).
+3. **Game page**: slug `4e84d488-1d1b-445f-9c16-43d39164eae4`, at 0.88.0 (read its live version with `get_artifact`). After each
+   release: `sed '/^\/\/# sourceMappingURL=/d' dist/bundle.js > dist/page-bundle.js`, `publish_files` it as
+   `dist/bundle.js` (the path must be inside the repo), label = version, then delete the temp file.
+
+## State at handoff (v0.88.0)
+
+- Today: 0.72.24 to 0.87.0, about 45 PRs from Dot and duet. Decisions are in `docs/decisions.md`.
+- Waiting on Opus (needs-claude): strike-family gaps #267, #268, #269 and the body slam #285 (bodies pass 24 to 31 cm
+  into each other; the family can't express it). Dot has #277, #279, #280 (new move families) and #271 follow-ups.
+- Open PRs: none ready at handoff.
+- Owner rules added today: never write code to fix or migrate old saves; the CI format check (#351) is approved.
+- Paint-over (#273): the snap suplex painted from 3D is approved for the game; `tools/blender/keyposes.py` renders the
+  key poses for the painter. Integration not started.
 
 ## December 27, overnight: Blender moves (#244, #246, #250)
 
