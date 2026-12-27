@@ -109,9 +109,8 @@ await check('4 a made wrestler survives a reload', async () => {
   await page.click('[data-c=start]');
   await page.waitForFunction(inWorld);
   const read = () => {
-    const d = window.__gs.data;
-    const w = window.__gs.getLeadWrestler();
-    return JSON.stringify([w.name, w.archetype, d.stableName, w.appearance]);
+    const { hero, stableName } = window.__gs.data;
+    return JSON.stringify([hero.name, hero.archetype, stableName, hero.appearance]);
   };
   const before = await page.evaluate(read);
   await page.waitForTimeout(1500);
@@ -278,7 +277,7 @@ await check('2 pin the largest man, upright', async () => {
     s.doMenu('pin', foe.uid);
     return [me.uid, foe.uid];
   });
-  await page.waitForFunction(() => /^ONE!/.test(window.__g.scene.getScene('BattleScene').logText));
+  await page.waitForFunction(() => window.__g.scene.getScene('BattleScene').logText.startsWith('ONE!'));
   const men = await page.evaluate(bodies, uids);
   const count = await page.evaluate(() => {
     const s = window.__g.scene.getScene('BattleScene');
