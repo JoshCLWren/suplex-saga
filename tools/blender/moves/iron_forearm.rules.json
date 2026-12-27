@@ -1,0 +1,90 @@
+{
+ "move": "iron_forearm",
+ "comment": "Forearm to jaw f48 and f50. Rear heel can rise from f42. Both men supported through f96.",
+ "airborne": [],
+ "support": [
+  {
+   "actor": "A",
+   "from_ms": 0,
+   "to_ms": 1600,
+   "min_feet": 1
+  },
+  {
+   "actor": "B",
+   "from_ms": 0,
+   "to_ms": 1600,
+   "min_feet": 1
+  }
+ ],
+ "planted": [
+  {
+   "actor": "A",
+   "foot": "foot_l",
+   "from_ms": 0,
+   "to_ms": 133
+  },
+  {
+   "actor": "A",
+   "foot": "foot_l",
+   "from_ms": 266,
+   "to_ms": 1600
+  },
+  {
+   "actor": "A",
+   "foot": "toes_r",
+   "from_ms": 0,
+   "to_ms": 17
+  },
+  {
+   "actor": "A",
+   "foot": "toes_r",
+   "from_ms": 133,
+   "to_ms": 1600,
+   "why": "rear heel free to rise and pivot (Astra)"
+  },
+  {
+   "actor": "B",
+   "foot": "foot_l",
+   "from_ms": 0,
+   "to_ms": 1100
+  },
+  {
+   "actor": "B",
+   "foot": "foot_r",
+   "from_ms": 0,
+   "to_ms": 900
+  },
+  {
+   "actor": "B",
+   "foot": "foot_r",
+   "from_ms": 1033,
+   "to_ms": 1600
+  },
+  {
+   "actor": "B",
+   "foot": "foot_l",
+   "from_ms": 1200,
+   "to_ms": 1600
+  }
+ ],
+ "contacts": [
+  {
+   "id": "forearm",
+   "a": "A.forearm_r",
+   "b": "B.head",
+   "from_ms": 800,
+   "to_ms": 834,
+   "max_depth": 0.03
+  }
+ ],
+ "allowed_overlap": [
+  {
+   "a": "A.forearm_r",
+   "b": "B.head",
+   "from_ms": 800,
+   "to_ms": 834,
+   "max_depth": 0.03
+  }
+ ],
+ "allow_pops": []
+}

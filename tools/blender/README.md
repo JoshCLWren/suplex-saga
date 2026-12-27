@@ -62,6 +62,61 @@ codex exec --skip-git-repo-check -c model_reasoning_effort=low --sandbox read-on
 
 Point it at its earlier sheets in `docs/moves/` for the format. Reviews go in `docs/moves/reviews/`.
 
+## Per-key pose channels
+
+Suplex, slam, behind, drop, mat_hold and strike all accept the same optional `channels` object. See
+`moves/iron_forearm.sheet.json` for a shoulder hover, withdrawal and two-step stagger. Strike also accepts
+`start_x` (metres, default −0.3) to frame the approach. Move world-space ankle and root points with it.
+
+```json
+{
+  "channels": {
+    "targets": [
+      {"id": "shoulder", "on": "B", "bone": "upperarm_r", "offset": [0.18, 0, 0]},
+      {"id": "belt", "on": "B", "bone": "pelvis", "offset": [0.15, 0.02, 0]}
+    ],
+    "grips": [
+      {"id": "clasp", "actor": "A", "bone": "lowerarm_r", "target": "belt", "chain": 2}
+    ],
+    "keys": {
+      "26": {
+        "A": {
+          "root": {"anchor": "ball_l", "yaw": 25, "pitch": 0, "roll": 0},
+          "legs": {
+            "l": {"support": "foot", "height": 0.036},
+            "r": {"support": "free", "thigh": [1, -1, 0], "calf": [-1, -1, 0]}
+          },
+          "hands": {"l": {"target": "shoulder", "open": 1, "pole": [0, -1, 0.5], "influence": 0.8}}
+        },
+        "B": {"root": {"absolute": true, "world": [0.4, 0, 1.35], "roll": 15}},
+        "grips": {"clasp": {"target": "shoulder", "offset": [0.1, 0, 0], "influence": 0.6}}
+      }
+    }
+  }
+}
+```
+
+Use the emitted spec's **sheet** frame numbers. The builder rejects skipped or merged keys. Overrides apply
+only to the named key, so repeat them across a hold. Blender interpolates between output keys. The family
+still builds its normal pose and timing first. For example, a drop's elbow fit still runs before overrides.
+
+- `root` applies roll about X, pitch about Y, then yaw about Z in ring space, in degrees. The starting
+  orientation is the family pose, or the bell stance with `absolute: true`. The anchor (default `pelvis`)
+  stays at its current point or moves to `world` [x, y, z] in metres. For a full spin use successive keys
+  less than 180 degrees apart. A world pelvis point with both legs free overrides a family's grounded lift.
+- `legs.l` and `legs.r` optionally solve to a world `ankle` with knee `pole`, then apply any `thigh`,
+  `calf` and `foot` aim directions. `support` selects `free` (default), `foot` (ball) or `knee` (calf head).
+  The final vertical shift puts the lowest selected contact at its `height` (default 0.03 m foot, 0.07 m
+  knee). Pose the free leg explicitly for clearance. For multiple contacts author compatible limb positions.
+- `targets` and `grips` extend the family's setup by unique ID. Each key's `grips` can override any grip
+  ID's `influence` (0–1, default family weight or zero), named `target` and replacement `offset` in metres.
+  IK offsets are measured at setup and ride the bone. Each distinct binding gets its own keyed IK constraint.
+- `hands.l` and `hands.r` place a wrist after both actors are posed. Use a named `target` on either actor,
+  optional replacement `offset`, elbow `pole`, wrist `aim`, `open` (0 fist to 1 open) and reach `influence`
+  (0 family pose to 1 full reach). Release any IK on that arm first. Offsets here use the target actor's
+  current axes. Directions and offsets use [forward, up, left] in the relevant actor's frame. Two-bone
+  solves clamp to reach.
+
 ## Moves so far
 
 | Move            | Family | State                                                                                                   |

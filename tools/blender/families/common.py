@@ -42,6 +42,11 @@ def write_spec(here, sheet, family, setup, keys):
     path = os.path.join(os.environ.get('MOVESPEC_OUT') or os.path.join(here, 'moves'), sheet['move'] + '.json')
     spec = {'move': sheet['move'], 'family': family, 'sheet': sheet['sheet'], 'rules': sheet.get('rules'),
             'actions': sheet['actions'], 'setup': setup, 'keys': keys}
+    if sheet.get('channels'):
+        from families.channels import compile_channels
+        import movespec
+        compile_channels(spec, sheet['channels'])
+        movespec.build(spec)
     with open(path, 'w') as fh:
         json.dump(spec, fh, indent=1)
     print('RECORDED', len(keys), 'keys to', path)

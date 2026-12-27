@@ -339,3 +339,66 @@ def rest_on_mat(ob, body_name, lift=0.0, only_if_below=False):
     ob.location = Vector(ob.location) + Vector((0, 0, lift - low))
     bpy.context.view_layer.update()
 
+
+
+@recorded
+def root_pose(ob, options):
+    """Rotate around a bone, preserving its world point unless the sheet supplies one."""
+    bone = options.get('anchor', 'pelvis')
+    point = options.get('world', bone_world(ob, bone))
+    base = ob.rotation_quaternion.copy()
+    if options.get('absolute'):
+        base = Quaternion((0, 0, 1), base_yaw(ob))
+    yaw = Quaternion((0, 0, 1), math.radians(options.get('yaw', 0)))
+    pitch = Quaternion(WORLD_Y, math.radians(options.get('pitch', 0)))
+    bank = Quaternion((1, 0, 0), math.radians(options.get('roll', 0)))
+    ob.rotation_quaternion = yaw @ pitch @ bank @ base
+    bpy.context.view_layer.update()
+    move_bone_to(ob, bone, point)
+
+
+def direction(ob, components):
+    forward, up, left = components
+    return axis(ob, 'fwd') * forward + axis(ob, 'up') * up + axis(ob, 'left') * left
+
+
+@recorded
+def leg_support(ob, legs):
+    """Set each leg independently, then align the selected support with the mat."""
+    from families.common import two_bone
+    contacts = []
+    for side, leg in legs.items():
+        thigh, calf, foot = (name + '_' + side for name in ('thigh', 'calf', 'foot'))
+        if 'ankle' in leg:
+            two_bone(ob, thigh, calf, foot, Vector(leg['ankle']), direction(ob, leg.get('pole', [1, 0, 0])))
+        for name, bone in [('thigh', thigh), ('calf', calf), ('foot', foot)]:
+            if name in leg:
+                aim(ob, bone, *leg[name])
+        mode = leg.get('support', 'free')
+        if mode != 'free':
+            contact = {'foot': 'ball_' + side, 'knee': calf}[mode]
+            contacts.append((contact, leg.get('height', 0.03 if mode == 'foot' else 0.07)))
+    if contacts:
+        dz = max(height - bone_world(ob, bone).z for bone, height in contacts)
+        shift(ob, 0, 0, dz)
+
+
+@recorded
+def hand_pose(ob, side, target, hand):
+    """Reach a posed bone on either man, with an optional partial reach and finger reset."""
+    from families.common import two_bone
+    owner = wrestler(target['on'])
+    point = bone_world(owner, target['bone']) + direction(owner, hand.get('offset', target['offset']))
+    wrist = 'hand_' + side
+    amount = hand.get('influence', 1)
+    if amount:
+        pole = direction(ob, hand.get('pole', [0, -1, 0]))
+        point = bone_world(ob, wrist).lerp(point, amount)
+        two_bone(ob, 'upperarm_' + side, 'lowerarm_' + side, wrist, point, pole)
+    if 'aim' in hand:
+        aim(ob, wrist, *hand['aim'])
+    if 'open' in hand:
+        for finger in ('index', 'middle', 'ring', 'pinky', 'thumb'):
+            for joint in FIST:
+                ob.pose.bones[f'{finger}_{joint}_{side}'].rotation_quaternion = Quaternion()
+        fist(ob, side, 1 - hand['open'])
