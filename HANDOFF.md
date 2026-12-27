@@ -21,6 +21,17 @@ overnight, in one page. Standing setup:
   Character art orders stay on hold.
 - With the owner at the computer, ask before clicking or typing in their Firefox (memory).
 
+## Basic Blender movements (#271, refs #264)
+
+- Owner previews are in [docs/evidence/blender/basics](docs/evidence/blender/basics/).
+  [tools/blender/basics.json](tools/blender/basics.json) maps the basic game poses and transitions to
+  inclusive Blender frame ranges at 30 fps. The walk and sprint steps sample quarter points of their loops.
+- The previews use the saved library actions on a temporary solo copy with Wrestler A reset to his upright
+  stage transform. The face-up pose holds the fall's endpoint. The face-down pose uses one `Swim_Fwd_Loop`
+  frame with the listed vertical offset in Blender units to put the mesh on the mat. The get-up starts tucked
+  on the back and uses the recovery at the end of `Roll`. `Dance_Loop` supplies the taunt for `flex`.
+- Owner review is pending on #271. Sprite integration is tracked in #273.
+
 ## Start here: next round
 
 The owner's own words on where the game stands: "the game is fun just randomly doing GTA-like stuff but there's no

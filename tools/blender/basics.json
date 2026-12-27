@@ -1,0 +1,26 @@
+{
+  "fps": 30,
+  "poses": {
+    "stand": { "action": "Idle_Loop", "startFrame": 0, "endFrame": 74, "loop": true },
+    "walk": { "action": "Walk_Loop", "startFrame": 0, "endFrame": 39, "loop": true },
+    "run": { "action": "Sprint_Loop", "startFrame": 0, "endFrame": 19, "loop": true },
+    "step1": { "action": "Walk_Loop", "startFrame": 0, "endFrame": 0 },
+    "step2": { "action": "Walk_Loop", "startFrame": 20, "endFrame": 20 },
+    "walk_1": { "action": "Walk_Loop", "startFrame": 0, "endFrame": 0 },
+    "walk_2": { "action": "Walk_Loop", "startFrame": 10, "endFrame": 10 },
+    "walk_3": { "action": "Walk_Loop", "startFrame": 20, "endFrame": 20 },
+    "walk_4": { "action": "Walk_Loop", "startFrame": 30, "endFrame": 30 },
+    "run_1": { "action": "Sprint_Loop", "startFrame": 0, "endFrame": 0 },
+    "run_2": { "action": "Sprint_Loop", "startFrame": 5, "endFrame": 5 },
+    "run_3": { "action": "Sprint_Loop", "startFrame": 10, "endFrame": 10 },
+    "run_4": { "action": "Sprint_Loop", "startFrame": 15, "endFrame": 15 },
+    "hurt": { "action": "Hit_Head", "startFrame": 0, "endFrame": 13 },
+    "hit_body": { "action": "Hit_Chest", "startFrame": 0, "endFrame": 10 },
+    "fall_backward": { "action": "Death01", "startFrame": 0, "endFrame": 54 },
+    "onback": { "action": "Death01", "startFrame": 54, "endFrame": 54 },
+    "onbelly": { "action": "Swim_Fwd_Loop", "startFrame": 16, "endFrame": 16, "offsetZ": -0.846416 },
+    "get_up": { "action": "Roll", "startFrame": 20, "endFrame": 44 },
+    "kneel": { "action": "Fixing_Kneeling", "startFrame": 0, "endFrame": 28 },
+    "flex": { "action": "Dance_Loop", "startFrame": 0, "endFrame": 29, "loop": true }
+  }
+}
