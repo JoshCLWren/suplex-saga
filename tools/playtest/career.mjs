@@ -1,0 +1,182 @@
+// The career path on a phone: new game, new wrestler, book a match, finish it, back to the map.
+// Exits 1 on a page error, a button off the screen, or a step that never comes.
+// Run `pnpm build` first. Needs Google Chrome. Phaser comes from node_modules, not the network.
+import { chromium } from 'playwright-core';
+import http from 'http';
+import fs from 'fs';
+import path from 'path';
+
+const root = path.resolve(import.meta.dirname, '../..');
+const shots = path.join(import.meta.dirname, 'shots');
+fs.mkdirSync(shots, { recursive: true });
+
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webp': 'image/webp', '.ttf': 'font/ttf', '.wav': 'audio/wav', '.mp3': 'audio/mpeg' };
+const server = http.createServer((req, res) => {
+  const file = path.join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  fs.readFile(file, (err, body) => {
+    if (err) {
+      res.writeHead(404);
+      res.end();
+      return;
+    }
+    // the test needs the game object, to read the match and to play it faster
+    if (file.endsWith('bundle.js')) body = Buffer.from(body.toString().replace('window.game = {', 'window.__g=game;window.game = {'));
+    res.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream' });
+    res.end(body);
+  });
+});
+await new Promise((done) => server.listen(0, '127.0.0.1', done));
+
+const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-unsafe-swiftshader'] });
+const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+const page = await context.newPage();
+page.setDefaultTimeout(40000);
+
+const errors = [];
+page.on('pageerror', (e) => errors.push(String(e.stack ?? e).slice(0, 800)));
+
+const phaser = path.join(root, 'node_modules/phaser');
+const { version } = JSON.parse(fs.readFileSync(path.join(phaser, 'package.json'), 'utf8'));
+await page.route(`https://cdn.jsdelivr.net/npm/phaser@${version}/dist/phaser.min.js`, (route) =>
+  route.fulfill({ path: path.join(phaser, 'dist/phaser.min.js'), contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } })
+);
+
+/** Buttons the player cannot get to. Inside a box that scrolls, the box has to be on screen instead. */
+const offScreen = () =>
+  page.evaluate(() => {
+    const bad = [];
+    for (const button of document.querySelectorAll('button')) {
+      if (!button.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
+      let { left, right, top, bottom, width, height } = button.getBoundingClientRect();
+      if (!width || !height) continue;
+      for (let el = button.parentElement; el && el !== document.body; el = el.parentElement) {
+        const style = getComputedStyle(el);
+        const tall = el.scrollHeight > el.clientHeight + 1;
+        const wide = el.scrollWidth > el.clientWidth + 1;
+        const box = el.getBoundingClientRect();
+        if (tall && /auto|scroll/.test(style.overflowY)) [top, bottom] = [box.top, box.bottom];
+        // only a strip meant to go sideways counts: a tall panel that is also too wide is a fault
+        if (wide && !tall && /auto|scroll/.test(style.overflowX)) [left, right] = [box.left, box.right];
+      }
+      if (left < -1 || top < -1 || right > innerWidth + 1 || bottom > innerHeight + 1) {
+        const name = button.id || button.textContent.trim().replace(/\s+/g, ' ').slice(0, 40);
+        bad.push(`${name} (${Math.round(left)},${Math.round(top)} to ${Math.round(right)},${Math.round(bottom)})`);
+      }
+    }
+    return bad;
+  });
+
+let step = 'loading';
+let shot = 0;
+const picture = (name) => page.screenshot({ path: path.join(shots, `career_${String(shot++).padStart(2, '0')}_${name}.png`) });
+
+async function check(name, keep = true) {
+  step = name;
+  await page.waitForTimeout(500);
+  let bad = await offScreen();
+  if (bad.length) {
+    await page.waitForTimeout(800); // a panel may still be sliding in
+    bad = await offScreen();
+  }
+  if (keep) await picture(name);
+  if (errors.length) throw new Error('page error');
+  if (bad.length) throw new Error(`buttons off screen: ${bad.join('; ')}`);
+  if (keep) console.log('ok', name);
+}
+
+const scene = (key) => page.evaluate((k) => window.__g.scene.isActive(k), key);
+
+/** What a plain player would press next. Never gives up, runs or cheats. */
+const choose = () =>
+  page.evaluate(() => {
+    const battle = window.__g.scene.getScene('BattleScene');
+    if (battle.phase !== 'player_menu') return null;
+    const open = battle.getMenu(battle.aimedAt).filter((e) => !e.locked && e.key !== 'flee' && e.key !== 'escape:tap' && e.tone !== 'dirty');
+    const moves = open.filter((e) => e.key.startsWith('move:'));
+    const first = (key) => open.find((e) => e.key === key);
+    const pick =
+      first('pin') ?? first('escape:break') ?? first('cage') ?? first('get_in') ??
+      moves[Math.floor(Math.random() * moves.length)] ?? first('rest') ?? open[0];
+    return pick?.key ?? null;
+  });
+
+async function playMatch() {
+  step = 'match';
+  await page.evaluate((speed) => {
+    const battle = window.__g.scene.getScene('BattleScene');
+    battle.time.timeScale = speed;
+    battle.tweens.timeScale = speed;
+    const update = battle.stage.update.bind(battle.stage);
+    battle.stage.update = (delta) => {
+      for (let i = 0; i < speed; i++) update(delta);
+    };
+  }, 4);
+  const until = Date.now() + 8 * 60 * 1000;
+  let turns = 0;
+  while (!(await page.isVisible('#btn-return-dojo'))) {
+    if (errors.length) throw new Error('page error');
+    if (Date.now() > until) throw new Error(`the match did not end after ${turns} turns`);
+    const key = await choose();
+    if (!key) {
+      await page.waitForTimeout(200);
+      continue;
+    }
+    await check('match', turns === 0);
+    step = `match, turn ${turns + 1}`;
+    const button = page.locator(`[data-menu="${key}"]`);
+    // the choice may be on a later page of the menu
+    for (let pages = 0; pages < 5 && !(await button.isVisible()) && (await page.isVisible('[data-more]')); pages++) {
+      await page.click('[data-more]');
+      await check('match menu, next page', false);
+    }
+    await button.click({ timeout: 5000 });
+    turns++;
+  }
+  console.log('ok match played,', turns, 'turns');
+}
+
+let failed = false;
+try {
+  await page.goto(`http://127.0.0.1:${server.address().port}/index.html`);
+  await page.waitForFunction("!document.getElementById('btn-start-new').disabled");
+  await check('title');
+  await page.click('#btn-start-new');
+
+  await page.waitForSelector('[data-c=start]');
+  await page.fill('[data-c=name]', 'Phone Tester');
+  await page.fill('[data-c=stable]', 'Small Screens');
+  await page.click('[data-type=Giant]');
+  await check('new-wrestler');
+  await page.click('[data-c=start]');
+
+  await page.waitForSelector('#btn-open-matches');
+  await check('map');
+  await page.click('#btn-open-matches');
+
+  await page.waitForSelector('[data-quick-fight="1v1"]');
+  await check('booking');
+  await page.click('[data-quick-fight="1v1"]');
+
+  await page.waitForSelector('#btn-ring-bell');
+  await check('match-card');
+  // the bell rings on its own after a few seconds
+  await page.click('#btn-ring-bell', { timeout: 2000 }).catch(() => {});
+
+  await playMatch();
+  await check('result');
+  await page.click('#btn-return-dojo');
+
+  step = 'back to the map';
+  await page.waitForSelector('#btn-open-matches');
+  await page.waitForTimeout(1000);
+  if (!(await scene('DojoScene')) || (await scene('BattleScene'))) throw new Error('the map did not come back');
+  await check('map-again');
+} catch (e) {
+  failed = true;
+  console.log('FAIL at', step, '-', String(e.message ?? e).slice(0, 1500));
+  await picture('failed').catch(() => {});
+}
+for (const e of errors) console.log('PAGE ERROR', e);
+await browser.close();
+server.close();
+process.exit(failed || errors.length ? 1 : 0);
