@@ -5,7 +5,15 @@ import { POSE } from '../../systems/paperDoll';
 import { gameState } from '../../systems/gameState';
 import { FOOD, FOOD_HIT_CHANCE, FOOD_SPLAT, FOOD_STAMINA, pickFood } from '../../systems/food';
 import type { CombatUnit } from './types';
-import { AREA_STAMINA, AREA_SECOND_WIND } from './tuning';
+import {
+  AREA_STAMINA,
+  AREA_SECOND_WIND,
+  AREA_POWER,
+  VAULT_LOOT_CASH,
+  LEAD_PIPE_DEF,
+  MOMENTUM_GAIN,
+  HYPE,
+} from './tuning';
 import { addCrowdHype, knockDown } from './falls';
 import { applyUnitFacing } from './posing';
 import { bodyX, gainMomentum } from './unitRules';
@@ -32,20 +40,26 @@ export async function areaMove(bout: AreaMovesBout, attacker: CombatUnit, target
   attacker.sta = Math.max(0, attacker.sta - AREA_STAMINA);
   let name = 'Trash Can Smash';
   let weapon: string | undefined = 'Trash Can';
-  let power = 1.6;
+  let power: number = AREA_POWER.plain;
   const area = bout.match.areaMatchType;
   if (area === 'vault_heist') {
     name = 'Vault Hammer Smash';
     weapon = 'Sledgehammer';
-    power = bout.bankTurnsLeft > 0 ? 1.8 : 1.6;
+    power = bout.bankTurnsLeft > 0 ? AREA_POWER.vaultOpen : AREA_POWER.plain;
     if (bout.bankTurnsLeft > 0) {
-      gameState.data.cash += 25;
-      showFloatingText(bout, attacker.homeX, attacker.homeY - attacker.visibleHeight, '+$25 LOOT!', '#ffd447');
+      gameState.data.cash += VAULT_LOOT_CASH;
+      showFloatingText(
+        bout,
+        attacker.homeX,
+        attacker.homeY - attacker.visibleHeight,
+        `+$${VAULT_LOOT_CASH} LOOT!`,
+        '#ffd447'
+      );
     }
   } else if (area === 'cellblock_brawl') {
     name = 'Lead Pipe Shot';
     weapon = 'Lead Pipe';
-    target.def = Math.max(4, target.def - 2);
+    target.def = Math.max(LEAD_PIPE_DEF.floor, target.def - LEAD_PIPE_DEF.loss);
   } else attacker.sta = Math.min(attacker.maxSta, attacker.sta + AREA_SECOND_WIND);
   if (weapon) await pickUp(bout, attacker, weapon, 'grabs');
   await bout.performMove(attacker, target, getMove(weapon ?? 'Snap Suplex'), {
@@ -121,8 +135,8 @@ export async function throwFood(bout: AreaMovesBout, attacker: CombatUnit, targe
     target.hp = Math.max(0, target.hp - dmg);
     if (!down) t.setFrame(POSE.HURT);
     showFloatingText(bout, bodyX(target), target.homeY - target.visibleHeight * 0.9, `-${dmg}`, '#ff6b6b');
-    gainMomentum(attacker, 10);
-    addCrowdHype(bout, 8);
+    gainMomentum(attacker, MOMENTUM_GAIN.food);
+    addCrowdHype(bout, HYPE.food);
     bout.logText = `SPLAT! ${attacker.name} nails ${target.name} with the ${food.name}! ${dmg} DMG`;
     if (target.hp <= 0) knockDown(bout, target);
   } else {

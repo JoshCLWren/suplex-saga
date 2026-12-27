@@ -19,6 +19,7 @@ import type { EffectsBout } from './effects';
 import type { FallsBout } from './falls';
 import type { HoldLockBout } from './holdLock';
 import type { BattleScene } from '../BattleScene';
+import { WRENCH_STAMINA_SHARE, ROPE_HOLD_BREAK_FLOOR } from './tuning';
 
 /** All this module may touch of the scene. */
 export type SubmissionsBout = Pick<BattleScene, 'advanceTurn' | 'emitSnapshot' | 'finishTurn' | 'takeTurnWith'> &
@@ -55,7 +56,7 @@ export function wrench(bout: SubmissionsBout): void {
   by.sta = Math.max(0, by.sta - HOLD_COST.wrench);
   const dmg = wrenchDamage(move.rules.power, on.maxHp, specialist(by));
   on.hp = Math.max(0, on.hp - dmg);
-  on.sta = Math.max(0, on.sta - Math.round(dmg * 0.25));
+  on.sta = Math.max(0, on.sta - Math.round(dmg * WRENCH_STAMINA_SHARE));
   bout.stage.strain();
   sound.playSfx('sfx_hit');
   bout.cameras.main.shake(120, 0.006);
@@ -91,7 +92,7 @@ export function escape(bout: SubmissionsBout, how: Escape): void {
   const strength = conditionOf(on);
   const odds =
     how === 'ropes'
-      ? Math.max(0.3, ropeBreakChance(bout.match, strength))
+      ? Math.max(ROPE_HOLD_BREAK_FLOOR, ropeBreakChance(bout.match, strength))
       : how === 'reverse'
         ? reverseChance(strength, on.sta + HOLD_COST.reverse, specialist(by))
         : breakFreeChance(strength, specialist(by));

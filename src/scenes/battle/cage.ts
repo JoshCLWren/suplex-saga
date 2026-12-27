@@ -4,7 +4,7 @@ import { getMove } from '../../data/moves';
 import { sound } from '../../systems/audio';
 import { POSE } from '../../systems/paperDoll';
 import type { CombatUnit } from './types';
-import { CLIMB_STAMINA, CAGE, CAGE_INJURY_CHANCE } from './tuning';
+import { CLIMB_STAMINA, CAGE, CAGE_INJURY_CHANCE, PULL_DOWN_DAMAGE, CAGE_RECOIL_FLOOR } from './tuning';
 import { bodyX, conditionOf } from './unitRules';
 import { climbRise, setIdleExpression } from './posing';
 import { injure, knockDown } from './falls';
@@ -91,7 +91,7 @@ export function pullDownClimber(bout: CageBout, attacker: CombatUnit, target: Co
     }
     target.climbing = false;
     const land = () => {
-      const dmg = Math.max(8, Math.round(target.maxHp * 0.1));
+      const dmg = Math.max(PULL_DOWN_DAMAGE.floor, Math.round(target.maxHp * PULL_DOWN_DAMAGE.hpShare));
       target.hp = Math.max(0, target.hp - dmg);
       sound.playSfx('sfx_slam');
       bout.cameras.main.shake(200, 0.014);
@@ -152,7 +152,7 @@ export async function cageMove(
     special: true,
   });
   if (landed) {
-    const recoil = Math.max(4, Math.round(attacker.maxHp * c.recoil));
+    const recoil = Math.max(CAGE_RECOIL_FLOOR, Math.round(attacker.maxHp * c.recoil));
     attacker.hp = Math.max(1, attacker.hp - recoil);
     spawnImpactBurst(bout, bodyX(target), target.homeY - 30, 0xcbd5e8, 14);
     showFloatingText(bout, bodyX(attacker), attacker.homeY - attacker.visibleHeight * 0.6, `-${recoil}`, '#ffa94d');

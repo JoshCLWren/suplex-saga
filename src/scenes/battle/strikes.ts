@@ -3,14 +3,29 @@ import { CRASH_DAMAGE, hitCap, rivalEdge, softenHit } from '../../systems/matchR
 import { landChance, momentumGain } from '../../systems/moveRules';
 import type { MoveSpec } from '../../data/moves';
 import { getStyleEffectiveness } from '../../data/styles';
-import { rawDamage, styleMultiplier } from '../../systems/damage';
+import { feltLabel, rawDamage, styleMultiplier } from '../../systems/damage';
 import { sound } from '../../systems/audio';
 import { gameState } from '../../systems/gameState';
 import { slipChance } from '../../systems/food';
 import { REF } from '../MoveStage';
 import { impactOf } from '../../systems/impact';
 import type { CombatUnit } from './types';
-import { WALK_HOME_MS, TURN_AROUND } from './tuning';
+import {
+  WALK_HOME_MS,
+  TURN_AROUND,
+  HIT,
+  TAUNT_DAMAGE,
+  HOT_CROWD_DAMAGE,
+  GUARD_DAMAGE,
+  HIT_STAMINA_SHARE,
+  REVERSAL,
+  BIG_HIT_POWER,
+  REMEMBERED_MOVES,
+  TALK_CHANCE,
+  MOMENTUM_GAIN,
+  HYPE,
+  MAX_HYPE,
+} from './tuning';
 import { addCrowdHype, knockDown, recordFall, rollInjury } from './falls';
 import { applyUnitFacing, leave, setIdleExpression } from './posing';
 import { bodyX, gainMomentum, victimOf } from './unitRules';
@@ -50,28 +65,30 @@ export function hitDamage(
   const striking = move.group === 'strike' || move.group === 'ground' || move.group === 'weapon';
   let dmg = rawDamage(striking ? attacker.strike : attacker.grapple, power, target.def);
   if (attacker.tauntBuff) {
-    dmg *= 1.25;
+    dmg *= TAUNT_DAMAGE;
     attacker.tauntBuff = false;
   }
-  if (attacker.team === 'player' && bout.crowdHype >= 100) dmg *= 1.2;
-  if (target.guarding) dmg *= 0.5;
+  if (attacker.team === 'player' && bout.crowdHype >= MAX_HYPE) dmg *= HOT_CROWD_DAMAGE;
+  if (target.guarding) dmg *= GUARD_DAMAGE;
 
   const eff = getStyleEffectiveness(attacker.styles, target.styles);
   const rival = attacker.team === 'rival';
   const level = gameState.getAverageLevel();
   const mult = styleMultiplier(eff.multiplier, { rival, plainStrike: striking && !extra, level });
-  // what the chart calls barely felt is not, once it is raised for you
-  const raised = eff.multiplier > 0 && eff.multiplier <= 0.25 && mult > 0.25;
-  const label = raised ? 'HE TOOK IT WELL' : eff.label;
+  const label = feltLabel(eff.label, eff.multiplier, mult);
   const wins = gameState.data.wins;
   if (rival) dmg *= rivalEdge(wins).damage;
   if (mult === 0) return { dmg: 0, label, color: eff.color };
   let final = Math.max(
-    4,
-    softenHit(Math.round(dmg * mult * (0.94 + Math.random() * 0.12)), target.maxHp, hitCap(power))
+    HIT.finalFloor,
+    softenHit(
+      Math.round(dmg * mult * (HIT.variance.low + Math.random() * HIT.variance.spread)),
+      target.maxHp,
+      hitCap(power)
+    )
   );
-  if (attacker.team === 'rival' && (bout.totalTurns === 0 || (wins < 3 && bout.exchange === 1))) {
-    final = Math.min(final, Math.max(12, Math.round(target.maxHp * 0.26)));
+  if (attacker.team === 'rival' && (bout.totalTurns === 0 || (wins < HIT.easyStart.winsUnder && bout.exchange === 1))) {
+    final = Math.min(final, Math.max(HIT.easyStart.floor, Math.round(target.maxHp * HIT.easyStart.hpShare)));
   }
   return { dmg: final, label, color: eff.color };
 }
@@ -102,7 +119,7 @@ export async function performMove(
   const power = opts.power ?? move.rules.power;
   const recent = bout.recentMoves.get(attacker.uid) ?? [];
   const repeats = recent.filter((id) => id === move.id).length;
-  bout.recentMoves.set(attacker.uid, [...recent, move.id].slice(-3));
+  bout.recentMoves.set(attacker.uid, [...recent, move.id].slice(-REMEMBERED_MOVES));
   // a supermarket floor covered in food takes a man's feet out from under him
   const slips =
     bout.match.areaMatchType === 'supermarket_brawl' &&
@@ -149,7 +166,7 @@ export async function performMove(
     paid = true;
     // a hold never finishes him on the way in: he gets his turn to do something about it
     target.hp = Math.max(locks ? 1 : 0, target.hp - dmg);
-    target.sta = Math.max(0, target.sta - Math.round(dmg * 0.18));
+    target.sta = Math.max(0, target.sta - Math.round(dmg * HIT_STAMINA_SHARE));
     showFloatingText(bout, x, y - 20, dmg === 0 ? 'NO EFFECT' : `-${dmg}`, dmg === 0 ? '#cbd5e8' : '#ff6b6b');
     if (label) showFloatingText(bout, x, y - 44, label, color);
     bout.logText =
@@ -182,7 +199,7 @@ export async function performMove(
 
   attacker.stance = 'up';
   gainMomentum(attacker, momentumGain(move));
-  if (attacker.team === 'player') addCrowdHype(bout, Math.round(4 + power * 7));
+  if (attacker.team === 'player') addCrowdHype(bout, Math.round(HYPE.move.base + power * HYPE.move.perPower));
   if (locks) {
     target.stance = 'down';
     target.lieX = target.sprite?.x ?? target.homeX;
@@ -191,9 +208,11 @@ export async function performMove(
   } else leave(target, move);
   rollInjury(bout, target, dmg);
   bout.usedMoves.add(name);
-  const big = power >= 1.5;
+  const big = power >= BIG_HIT_POWER;
   if (big) bout.ringside.shout(attacker.team);
-  const mouthy = beaten ? undefined : mouthOff(bout, attacker, big ? 'bighit' : 'hit', big ? 0.55 : 0.2);
+  const mouthy = beaten
+    ? undefined
+    : mouthOff(bout, attacker, big ? 'bighit' : 'hit', big ? TALK_CHANCE.bighit : TALK_CHANCE.hit);
   if (beaten) {
     // already out cold when it went on
     recordFall(
@@ -245,7 +264,7 @@ export async function missMove(
     },
   });
   attacker.stance = 'up';
-  gainMomentum(target, 8);
+  gainMomentum(target, MOMENTUM_GAIN.dodge);
   const why = predictable
     ? `${target.name} knew it was coming!`
     : `${target.name} ${grabbing ? 'fights out' : 'gets out of the way'}!`;
@@ -257,7 +276,7 @@ export async function missMove(
     attacker.lieX = bodyX(attacker);
     attacker.lieFace = 'down';
   } else if (grabbing) {
-    dmg = Math.max(4, Math.round(attacker.maxHp * 0.05));
+    dmg = Math.max(REVERSAL.floor, Math.round(attacker.maxHp * REVERSAL.hpShare));
   } else if (
     move.group === 'strike' &&
     move.rules.power >= TURN_AROUND.minPower &&
@@ -272,7 +291,7 @@ export async function missMove(
   bout.logText = `${why} The ${name} ${crash ? 'hits nothing but mat!' : 'fails!'}`;
   if (attacker.hp <= 0) knockDown(bout, attacker);
   bout.emitSnapshot();
-  await mouthOff(bout, target, grabbing ? 'reversal' : 'dodge', 0.4);
+  await mouthOff(bout, target, grabbing ? 'reversal' : 'dodge', TALK_CHANCE.dodge);
 }
 
 /** Team moves and double teams: both men have already hit him, this settles it. */
@@ -285,7 +304,7 @@ export function landTogether(
   crowd: number
 ): void {
   target.hp = Math.max(0, target.hp - dmg);
-  target.sta = Math.max(0, target.sta - Math.round(dmg * 0.18));
+  target.sta = Math.max(0, target.sta - Math.round(dmg * HIT_STAMINA_SHARE));
   showFloatingText(bout, bodyX(target), target.homeY - target.visibleHeight * 0.7, `-${dmg}`, '#ff6b6b');
   addCrowdHype(bout, crowd);
   target.stance = 'down';
