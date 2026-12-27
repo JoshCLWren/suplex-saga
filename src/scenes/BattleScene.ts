@@ -6,7 +6,7 @@ import { sound } from '../systems/audio';
 import { gameState } from '../systems/gameState';
 import { buildPlayerUnits, buildRivalUnits } from './battle/units';
 import { MoveStage } from './MoveStage';
-import { Ringside } from './Ringside';
+import { MANAGER_CELL, Ringside } from './Ringside';
 import { RoyalBrawl } from './RoyalBrawl';
 import type { MatchDef } from '../types';
 import { type MenuEntry, type CombatUnit, type BattleUISnapshot, getInjuryLabel } from './battle/types';
@@ -163,6 +163,7 @@ export class BattleScene extends Phaser.Scene {
         this.load.spritesheet(key, `assets/sprites/doll/${key}.webp`, { frameWidth: size, frameHeight: size });
     };
     ['referee', 'clerk_mop'].forEach((key) => sheet(key, 384));
+    sheet('manager_moves_alt', MANAGER_CELL); // only a ring needs the second manager colours
     sheet('food', 192);
     const brawl = this.match.areaMatchType ? BRAWL_ART[this.match.areaMatchType].key : undefined;
     if (brawl?.startsWith('room_')) image(brawl, brawl);
