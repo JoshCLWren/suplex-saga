@@ -37,7 +37,7 @@ How the parts fit together and where new behaviour goes: `docs/ARCHITECTURE.md`.
 | Path | Contents |
 |---|---|
 | `src/main.ts` | Boot, title screen, `window.game` debug handle |
-| `src/types.ts` | Shared types, including `SaveData` |
+| `src/types.ts` | Shared types, including `SaveData`. It re-exports `src/types/`, one file to a subject |
 | `src/data/` | Roster, match builders, items, managers, style chart |
 | `src/systems/gameState.ts` | `gameState` singleton: save data, booking, rewards, jail, promises |
 | `src/systems/state/` | What `gameState` does, by domain (saves, roster, booking, jail, results and so on). `gameState.ts` keeps the data; `state/api/` holds the methods, which delegate |

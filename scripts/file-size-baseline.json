@@ -1,7 +1,6 @@
 {
   "src/data/roster.ts": 1734,
   "src/data/moves/library.ts": 690,
-  "src/types.ts": 643,
   "src/systems/paperDoll.ts": 553,
   "src/scenes/DojoScene.ts": 534,
   "src/systems/state/promises.ts": 475,
