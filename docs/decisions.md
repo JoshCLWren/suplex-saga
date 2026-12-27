@@ -17,7 +17,7 @@ a numbered list of 2-4 options if your tool has none), then record the answer he
 | Dec 27 | Knocked-out men miss 1-3 matches in hospital; pay to check your own man out early; adds to injuries                                                                           | #222         |
 | Dec 27 | Shake, Electro-Bolt and salts usable between matches (stamina or health), never in the ring                                                                                   | #182         |
 | Dec 27 | Nobody on the map can be robbed                                                                                                                                               | #172         |
-| Dec 27 | Agents (dot, duet, Codex) work from the job board; a reviewer merges; Claude for PR approval                                                                                  | job-board.md |
+| Dec 27 | dot builds, duet (Sonnet) reviews, Claude fixes on demand and releases                                                                                                        | job-board.md |
 | Dec 27 | Paint over the 3D poses: 3D for accuracy, OpenAI image generation paints key poses in the 2D style; the game plays them like ddt_spike (overworld stays painted, #283 closed) | #273         |
 | Dec 27 | Overworld men go 3D together with matches (superseded the same day by paint-over)                                                                                             | #283         |
 | Dec 27 | Claude launches the Codex workers; gpt-6.2-sol builds moves, Astra writes sheets and reviews                                                                                  | plan         |

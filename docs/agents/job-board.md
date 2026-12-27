@@ -4,6 +4,15 @@ How any agent works on Suplex Saga: cloud agents (dot, duet), Codex (Astra, Sol)
 GitHub issues. Owner, December 27: agents do the work; Claude reviews and merges, and any Claude model can do that
 by following the integrator steps below.
 
+## Who does what (owner, December 27)
+
+| Who               | Does                                                                                                                                | Never                                      |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| **dot**           | builds: takes a lane issue, opens one pull request                                                                                  | reviews or merges                          |
+| **duet** (Sonnet) | reviews every pull request: reads the diff, runs the checks, comments `review: pass <sha>` and adds `reviewed`, or asks for changes | builds the pull request it reviews, merges |
+| **Codex / Astra** | move sheets, move reviews, paintings (`astra`, `lane:blender`)                                                                      | merges                                     |
+| **Claude Code**   | on demand: fixes what dot and duet get stuck on, takes `needs-claude`, then releases reviewed pull requests                         | is the only one that merges                |
+
 ## Lanes
 
 An agent takes only issues with its lane label, oldest first, and never one marked `needs-owner`, `needs-art` or
