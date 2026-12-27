@@ -70,9 +70,10 @@ export function adjustIndividualMorality(
 }
 
 export function ensureGoalOffer(gs: ConductState, forceNew = false): import('../../types').DualGoalOffer {
-  // An old save can hold the street robbery goal, which nothing can finish now, so it gets a fresh pair
+  // An old save can hold a robbery or knockout goal, which nothing can finish now, so it gets a fresh pair
   const open = gs.data.activeGoalOffer;
-  if (!forceNew && open && !open.completed && (open.bad.kind as string) !== 'rob_rival') return open;
+  const dead = ['rob_rival', 'spare_rival', 'overworld_ko'];
+  if (!forceNew && open && !open.completed && ![open.good, open.bad].some((o) => dead.includes(o.kind))) return open;
 
   const canUpgradeSize = (gs.data.maxRosterSize || 4) < 6;
   const rewardPool: Array<{ kind: import('../../types').GoalRewardKind; label: string }> = [
@@ -102,14 +103,6 @@ export function ensureGoalOffer(gs: ConductState, forceNew = false): import('../
       heelDelta: 0,
     },
     {
-      title: 'MERCIFUL CHAMPION',
-      description: 'Win an overworld brawl and SPARE the defeated wrestler.',
-      kind: 'spare_rival',
-      target: 1,
-      faceDelta: 15,
-      heelDelta: 0,
-    },
-    {
       title: 'LOCKER ROOM PEACEMAKER',
       description: 'Break up a fight & smooth things over between brawling wrestlers.',
       kind: 'break_up_fight',
@@ -129,14 +122,6 @@ export function ensureGoalOffer(gs: ConductState, forceNew = false): import('../
       target: 2,
       faceDelta: 0,
       heelDelta: 14,
-    },
-    {
-      title: 'BACKSTAGE ENFORCER',
-      description: 'Knock out 1 rival directly in the overworld with Punch/Kick/Weapon.',
-      kind: 'overworld_ko',
-      target: 1,
-      faceDelta: 0,
-      heelDelta: 15,
     },
     {
       title: 'NO-DQ DOMINANCE',

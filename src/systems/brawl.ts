@@ -16,10 +16,6 @@ export const BRAWL = {
   weaponBrutalityDamage: 3,
   /** A stablemate you hit gives you this many back, then calls it even. */
   stablemateGetsBack: 2,
-  /** You are flat on your back this long after losing a brawl. */
-  floorSeconds: 3.2,
-  /** You get up with this share of your health. */
-  wakeHealth: 0.5,
 } as const;
 
 const BLOW = {

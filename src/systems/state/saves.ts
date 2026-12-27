@@ -1,4 +1,5 @@
 // Loading, repairing and writing the save.
+import { cleanGrudges } from '../feud';
 import { isBannedName, randomRingName } from '../../data/ringNames';
 import { deleteState, loadState, registerAutoSave, saveState } from '@pillowfort/web-kit/platform';
 import { GROUND_WEAPON_USES, WEAPON_CATALOG, restoreWrestlerTemplate, WRESTLER_TEMPLATES } from '../../data/roster';
@@ -128,6 +129,7 @@ export async function hydrate(gs: SavesState): Promise<boolean> {
     maxRosterSize: Number.isFinite(raw.maxRosterSize) ? Math.max(4, Math.min(6, Math.round(raw.maxRosterSize!))) : 4,
     salaryMultiplier: Number.isFinite(raw.salaryMultiplier) ? Math.max(1, Math.min(2.5, raw.salaryMultiplier!)) : 1.0,
     activeGoalOffer: raw.activeGoalOffer ?? null,
+    grudges: cleanGrudges(raw.grudges),
     goalsCompleted: Number.isFinite(raw.goalsCompleted) ? Math.max(0, Math.round(raw.goalsCompleted!)) : 0,
     playerRankPoints: Number.isFinite(raw.playerRankPoints) ? raw.playerRankPoints! : def.playerRankPoints,
     champion: Boolean(raw.champion),

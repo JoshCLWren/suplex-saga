@@ -56,7 +56,6 @@ export class DojoScene extends Phaser.Scene {
   npcWeapons = new Map<RovingWrestlerEntity, { art: MapWeapon; swinging: string | null }>();
   playerHp = 135;
   playerMaxHp = 135;
-  playerDownFor = 0;
   balloon?: Phaser.GameObjects.Container;
   playerAttackCooldown = 0;
   playerAttackAnimTimer = 0;
@@ -137,7 +136,6 @@ export class DojoScene extends Phaser.Scene {
     this.overworldFluxTimer = 0;
     this.playerAttackCooldown = 0;
     this.playerAttackAnimTimer = 0;
-    this.playerDownFor = 0;
     this.balloon = undefined;
     const lead = gameState.getLeadWrestler();
     this.playerMaxHp = lead.maxHp;
@@ -496,13 +494,6 @@ export class DojoScene extends Phaser.Scene {
     const dt = Math.min(delta, 50) / 1000;
     tickSentence(this, dt);
     tickTimers(this, dt);
-
-    if (this.playerDownFor > 0) {
-      this.playerDownFor -= dt;
-      this.player.setFrame(POSE.FLAT);
-      if (this.playerDownFor <= 0) this.player.setFrame(POSE.IDLE);
-      return;
-    }
 
     // Slow out-of-combat player HP regen
     const anyHostileToPlayer = this.rovingWrestlers.some((r) => !r.knockedOut && r.hostileTo === 'player');

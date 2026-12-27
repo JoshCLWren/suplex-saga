@@ -34,7 +34,6 @@ export type EncountersDojo = Pick<
   | 'player'
   | 'playerAttackAnimTimer'
   | 'playerAttackCooldown'
-  | 'playerDownFor'
   | 'playerHp'
   | 'playerMaxHp'
   | 'playerSwing'

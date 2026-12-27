@@ -44,6 +44,7 @@ export interface RovingWrestlerEntity {
   bracedFor: number; // seconds left in which a hit cannot stagger him again
   swingFor: number; // seconds his punch stays on screen
   owes: number; // blows a stablemate still means to give back to you
+  blows?: number; // blows traded with you or your men since the last break-up
   knockedOut: boolean;
   targetX: number;
   targetY: number;

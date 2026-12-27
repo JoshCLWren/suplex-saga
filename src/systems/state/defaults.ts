@@ -74,6 +74,7 @@ export function createDefaultSave(starterId = 'rocco', customStableName?: string
     maxRosterSize: 4,
     salaryMultiplier: 1.0,
     activeGoalOffer: null,
+    grudges: [],
     goalsCompleted: 0,
     playerRankPoints: 950,
     champion: false,

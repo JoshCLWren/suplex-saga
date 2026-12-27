@@ -9,7 +9,6 @@ import { HeavyBagGame } from './heavyBag';
 import type {
   InfightingEvent,
   MatchDef,
-  OverworldPostFightData,
   RivalStable,
   RovingAltercation,
   WrestlerAppearance,
@@ -52,7 +51,6 @@ export class UIManager {
     | 'jail_desk'
     | 'guard_talk'
     | 'encounter'
-    | 'post_fight'
     | 'infighting'
     | 'goals'
     | 'arrested'
@@ -66,7 +64,6 @@ export class UIManager {
     inspectWrestlerId?: string;
     rivalStable?: RivalStable;
     altercation?: RovingAltercation;
-    postFight?: OverworldPostFightData;
     infighting?: InfightingEvent;
   } = {};
 
@@ -142,10 +139,6 @@ export class UIManager {
 
     this.game.events.on('dojo-wrestler-altercation', (altercation: RovingAltercation) => {
       if (this.activeModal === 'none') this.openModal('encounter', { altercation });
-    });
-
-    this.game.events.on('dojo-post-fight', (postFight: OverworldPostFightData) => {
-      this.openModal('post_fight', { postFight });
     });
 
     this.game.events.on('dojo-infighting', (infighting: InfightingEvent) => {
@@ -337,7 +330,6 @@ export class UIManager {
       | 'jail_desk'
       | 'guard_talk'
       | 'encounter'
-      | 'post_fight'
       | 'infighting'
       | 'goals'
       | 'arrested'
@@ -350,7 +342,6 @@ export class UIManager {
       inspectWrestlerId?: string;
       rivalStable?: RivalStable;
       altercation?: RovingAltercation;
-      postFight?: OverworldPostFightData;
       infighting?: InfightingEvent;
     } = {}
   ): void {
