@@ -2,6 +2,7 @@
 import { WRESTLER_TEMPLATES } from '../../data/roster';
 import type { MatchDef, TitleTier } from '../../types';
 import { awardChampionship, syncLegacyTitleFlags } from '../championships';
+import { startManhunt } from '../manhunt';
 import { recordOverworldAssist, recordSharedVictory } from '../relationships';
 import {
   evaluatePromisesAfterMatch,
@@ -151,6 +152,8 @@ export function applyMatchVictory(
     releaseWrestlerFromJail(gs.data, gs.data.rosterIds[0], 'dojo', 'riot');
     riotFreedIds.push(gs.data.rosterIds[0]);
     gs.data.wantedLevel = Math.min(5, gs.data.wantedLevel + 1);
+    startManhunt(gs.data);
+    gs.pushNews('THE COPS ARE AFTER YOU! Get back to your gym.');
     gs.data.ruleBreakerXp += 1;
     gs.data.ruleBreakerLevel = Math.min(5, Math.floor(gs.data.ruleBreakerXp / 2));
     const targetId = match.jailbreakTargetId;

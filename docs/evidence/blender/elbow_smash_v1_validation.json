@@ -1,0 +1,49 @@
+{
+ "move": "elbow_smash",
+ "summary": {
+  "pass": true,
+  "errors": 0,
+  "warnings": 1
+ },
+ "results": [
+  {
+   "rule": "body_penetration",
+   "id": "AxB",
+   "severity": "warning",
+   "frames": [
+    13,
+    14,
+    15,
+    16
+   ],
+   "detail": "bodies overlap slightly",
+   "points": {
+    "13": [
+     [
+      273.7,
+      136.2
+     ]
+    ],
+    "14": [
+     [
+      274.2,
+      138.3
+     ]
+    ],
+    "15": [
+     [
+      271.6,
+      135.8
+     ]
+    ],
+    "16": [
+     [
+      269.7,
+      135.2
+     ]
+    ]
+   }
+  }
+ ],
+ "note": "Passing checks physical consistency only; the move still needs visual review."
+}

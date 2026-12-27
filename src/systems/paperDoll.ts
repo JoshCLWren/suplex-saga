@@ -24,7 +24,7 @@ export const DOLL_ASSETS: ReadonlyArray<readonly [key: string, url: string]> = [
   ['doll_beards', 'assets/sprites/doll/beards.webp'],
   ['doll_gear', 'assets/sprites/doll/gear.webp'],
   ['doll_backs', 'assets/sprites/doll/backs.webp'],
-  ['doll_cap', 'assets/sprites/doll/cap_cop.webp'],
+  ['doll_cap', 'assets/sprites/doll/cap_cop.webp'], ['doll_contest', 'assets/sprites/doll/contest.webp'], ['doll_mask_contest', 'assets/sprites/doll/contest_mask.png'],
 ];
 
 /** A man off the street: T-shirt and jeans, the shirt in his own colour. */
@@ -223,8 +223,8 @@ const GIANT_AS_AVERAGE_FROM = 24;
 /** Nudges (painted px) that keep long or inverted poses inside their frame. */
 const CELL_SHIFT: Partial<Record<number, readonly [number, number]>> = { 6: [64, 0], 10: [0, -84], 39: [0, -140], 50: [0, -31], 51: [0, -14], 52: [0, -11], 53: [0, -43], 55: [0, -24], 58: [0, -40] };
 export const HEAD_SCALE = 0.31;
-const HEAD_NECK_X = 420;
-const HEAD_NECK_Y = 525;
+export const HEAD_NECK_X = 420;
+export const HEAD_NECK_Y = 525;
 const BACK_NECK_X = 374;
 const BACK_NECK_Y = 590;
 const HEAD_PX = 192;
@@ -264,9 +264,9 @@ export function faceIndex(a: WrestlerAppearance): number {
 type Rgb = readonly [number, number, number];
 // The painted skin differs from picture to picture. Each is measured (median of its skin pixels) and
 // divided out, so a face and the body under it come to the same tone.
-const BODY_SKIN_REF: Rgb = [238, 163, 115];
+export const BODY_SKIN_REF: Rgb = [238, 163, 115];
 const BACK_SKIN_REF: Rgb = [249, 176, 120];
-const OUTFIT_SKIN_REF: Record<Outfit, Rgb> = {
+export const OUTFIT_SKIN_REF: Record<Outfit, Rgb> = {
   fan: [235, 157, 111],
   cop: [229, 150, 104],
   banker: [214, 130, 96],
@@ -308,7 +308,7 @@ function makeCanvas(size: number): [HTMLCanvasElement, CanvasRenderingContext2D]
 }
 
 /** One source cell resampled to `size` and cached, so each wrestler only pays for tinting. */
-function readCell(key: string, index: number, columns: number, size: number): ImageData {
+export function readCell(key: string, index: number, columns: number, size: number): ImageData {
   const id = `${key}:${index}:${size}`;
   let data = cells.get(id);
   if (!data) {

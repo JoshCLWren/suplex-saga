@@ -11,7 +11,7 @@ def curve(pts, f):
 T = [(1,6,-15,-20,0,4,-5,12,12),(8,8,-8,-12,0,4,-5,12,12),(15,6,-15,-20,0,5,-5,15,12),(20,5,-20,-25,3,5,-5,15,12),
  (24,9,-23,-30,7,5,-5,15,12),(28,15,-26,-36,12,5,-5,15,12),(32,20,-28,-40,16,5,-5,15,12),(34,22,-30,-42,18,5,-5,15,12),
  (36,21,-23,-40,17,5,-5,15,12),(38,17,-12,-32,13,5,-5,15,12),(40,12,0,-15,7,5,-5,15,12),(42,7,12,5,0,5,-5,15,12),
- (43,5,18,15,-4,5,-5,15,12),(44,2,23,25,-8,5,-5,15,12),(46,-3,27,36,-12,1,16,12,12),(48,-6,29,43,-14,-7,30,8,15),
+ (43,5,18,22,-1,5,-5,15,12),(44,2,23,36,-3,5,-5,15,12),(46,-3,27,42,-6,1,16,12,12),(48,-6,29,43,-14,-7,30,8,15),
  (50,-8,30,48,-15,-15,35,7,20),(54,-5,26,42,-11,-25,27,8,28),(58,0,18,30,-6,-29,15,12,25),(62,4,7,14,-2,-22,5,18,40),
  (66,6,-5,0,0,-10,-5,26,38),(72,6,-15,-18,0,4,-12,32,32),(80,6,-15,-20,0,15,-15,35,28),(90,6,-15,-20,0,10,-8,26,22)]
 # wrist, cm from A's sternum in his own frame (fwd, up, near): Astra's "A hand" column made into numbers
@@ -29,7 +29,7 @@ cols = ['sheet frame', 'A torso', 'A hips', 'A chest', 'A lean', 'A pelvis fwd',
 rows = []
 # One walk-in row per displayed frame. Adjacent 60-fps keys otherwise collide
 # under the shared builder's 30-fps mapping and make the two steps stutter.
-for f in [*range(1, 18, 2), *range(18, 91)]:
+for f in [*range(1, 42, 2), 44, *range(46, 91, 2)]:
     a = curve(T, f); w = curve(HAND, f)
     # The two eight-frame walk-in beats share the same grounded arrivals as
     # heavy_forearm. Ease on the 30-fps timeline to avoid alternating long
@@ -40,17 +40,46 @@ for f in [*range(1, 18, 2), *range(18, 91)]:
     rear = -10 + 57 * ease(u)
     lead = 34 + 57 * ease(v)
     heel = curve(HEEL, f)
-    rows.append([f] + [round(v, 2) for v in (a[0], a[1], a[2], a[3], (12 + 57 * ease(min(1, (f - 1) / 16)) if f < 17 else 69) + curve(PELVIS, f)[0], curve(DROP, f)[0], lead,
-                 4 * math.sin(math.pi * v), rear, 4 * math.sin(math.pi * u), heel[0], heel[1],
+    rows.append([f] + [round(v, 2) for v in (a[0], a[1], a[2], a[3], (12 + 57 * ease(min(1, (f - 1) / 16)) if f < 17 else 69) + curve(PELVIS, f)[0] - 60, curve(DROP, f)[0], lead - 60,
+                 4 * math.sin(math.pi * v), rear - 60, 4 * math.sin(math.pi * u), heel[0], heel[1],
                  w[0], w[1], w[2], a[4], a[5], 0, a[6], a[7], curve(BSTEP, f)[0], curve(CHIN, f)[0])])
 sheet = {'move': 'european_uppercut', 'family': 'strike', 'sheet': 'docs/moves/european_uppercut.md',
  'rules': 'moves/european_uppercut.rules.json', 'actions': {'A': 'EuropeanUppercut_A', 'B': 'EuropeanUppercut_B'},
  'comment': "Astra's table from docs/moves/european_uppercut.md: A walks in on heavy_forearm's frames 1-15, dips with a "
             "lateral lean, and drives the inner forearm up under B's jaw; hand path from Astra's 'A hand' column; B's palm cups his chin at the end.",
- 'columns': cols, 'table': rows, 'timing': [[1, 0], [90, 44.5]], 'phases': {'impact': 44},
+ 'columns': cols, 'table': rows, 'timing': [[1, 0], [41, 20], [44, 21], [46, 22], [90, 44]], 'phases': {'impact': 44},
  'lead': {'A': 'l', 'B': 'l'}, 'strike_arm': 'r', 'hand_shape': 'forearm', 'elbow_pole': P.get('pole', [0.3, -1, 0.5]),
  'target': {'bone': 'Head', 'offset': P.get('target', [7, -8, 2])}, 'stance_split_cm': 45,
- 'b_hands': 'tight', 'b_fling': [[1, 0], [45, 0], [48, 0.8], [54, 1], [66, 0.5], [90, 0.3]], 'b_rear_air': [54, 61],
+ 'b_hands': 'tight', 'b_fling': [[1, 0], [45, 0], [48, 0.2], [54, 0.25], [66, 0.15], [90, 0.03]], 'b_rear_air': [54, 61],
  'lead_draw_back': [[1, 0], [65, 0], [71, 25], [90, 25]],
  **({'b_pelvis_cm': P['b_pelvis_cm']} if 'b_pelvis_cm' in P else {})}
+# Calibrated per-frame foot targets, obtained with the same shared builder.
+if 'defender' in P:
+    table = {int(f): vals for f, *vals in P['defender']}
+    for row in rows:
+        f = row[0]
+        if f in table:
+            for name, value in zip(('B knee lead', 'B knee rear', 'B step'), table[f]):
+                row[cols.index(name)] = value
+    sheet['lead_draw_back'] = P['draw']
+if 'strike_path' in P:
+    table = {int(f): vals for f, *vals in P['strike_path']}
+    cols.extend(['pole fwd', 'pole up', 'pole near'])
+    for row in rows:
+        f = row[0]
+        values = table.get(f)
+        if values:
+            for name, value in zip(('hand fwd', 'hand up', 'hand near'), values[:3]):
+                row[cols.index(name)] = value
+            row.extend(values[3:])
+        else:
+            row.extend(sheet['elbow_pole'])
+# The shared 30 fps builder also generates odd sheet frames. Use a single
+# explicit displayed sample for each key, including the two contact beats:
+# sheet 44 and 46 map to displayed 43 and 45 (GIF frames 21 and 22).
+for row in rows:
+    if row[0] in (44, 46):
+        row[0] -= 1
+sheet['timing'] = [[1, 0], [89, 44], [90, 44]]
+sheet['phases']['impact'] = 43
 json.dump(sheet, open(sys.argv[2], 'w'), indent=1)

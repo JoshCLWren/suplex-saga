@@ -41,6 +41,30 @@
       "from_ms": 117,
       "to_ms": 1483,
       "why": "rear heel free to rise and pivot (Astra)"
+    },
+    {
+      "actor": "B",
+      "foot": "foot_l",
+      "from_ms": 0,
+      "to_ms": 1000
+    },
+    {
+      "actor": "B",
+      "foot": "foot_r",
+      "from_ms": 0,
+      "to_ms": 867
+    },
+    {
+      "actor": "B",
+      "foot": "foot_l",
+      "from_ms": 1183,
+      "to_ms": 1483
+    },
+    {
+      "actor": "B",
+      "foot": "foot_r",
+      "from_ms": 1183,
+      "to_ms": 1483
     }
   ],
   "contacts": [
@@ -48,8 +72,8 @@
       "id": "uppercut",
       "a": "A.forearm_r",
       "b": "B.head",
-      "from_ms": 717,
-      "to_ms": 750,
+      "from_ms": 700,
+      "to_ms": 734,
       "max_depth": 0.03
     }
   ],
@@ -57,8 +81,8 @@
     {
       "a": "A.forearm_r",
       "b": "B.head",
-      "from_ms": 717,
-      "to_ms": 750,
+      "from_ms": 700,
+      "to_ms": 734,
       "max_depth": 0.03
     }
   ],
