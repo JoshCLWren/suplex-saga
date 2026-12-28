@@ -43,7 +43,11 @@ export function exportChain(name, catalog, chain) {
     const move = catalog.moves[piece.move];
     return { piece: id, move: piece.move, version: move.version, frames: [...piece.frames] };
   });
-  return { name: trimmed, pieces, positions: [byId.get(chain[0]).from, ...pieces.map((_, i) => byId.get(chain[i]).to)] };
+  return {
+    name: trimmed,
+    pieces,
+    positions: [byId.get(chain[0]).from, ...pieces.map((_, i) => byId.get(chain[i]).to)],
+  };
 }
 
 // Validate the deliberately small JSON Schema subset used by chain-schema.json.

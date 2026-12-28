@@ -55,7 +55,10 @@ describe('move pieces', () => {
     }
     expect(new Set(catalog.pieces.map((piece) => piece.id)).size).toBe(catalog.pieces.length);
     expect(Object.keys(catalog.moves).sort()).toEqual(
-      catalog.pieces.map((piece) => piece.move).filter((id, i, all) => all.indexOf(id) === i).sort()
+      catalog.pieces
+        .map((piece) => piece.move)
+        .filter((id, i, all) => all.indexOf(id) === i)
+        .sort()
     );
   });
 

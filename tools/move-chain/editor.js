@@ -3,6 +3,7 @@ import { playPieces } from './playback.js';
 
 const byId = (id) => document.getElementById(id);
 const pretty = (id) => id.replaceAll('_', ' ');
+const part = (piece) => piece.id.split('_').at(-1);
 const labelOf = (id) => catalog.positions[id].label;
 const noteOf = (id) => catalog.positions[id].note;
 
@@ -27,7 +28,7 @@ function stop() {
 function pieceButton(piece, onClick) {
   const button = document.createElement('button');
   button.className = 'piece';
-  button.textContent = pretty(piece.move) + ' · ' + piece.id.slice(piece.move.length + 1) + ' · ' + piece.frames.join('–');
+  button.textContent = pretty(piece.move) + ' · ' + part(piece) + ' · ' + piece.frames.join('–');
   button.title = labelOf(piece.from) + ' → ' + labelOf(piece.to);
   button.disabled = Boolean(controller);
   button.addEventListener('click', onClick);
@@ -100,7 +101,7 @@ function render() {
     const piece = catalog.pieces.find((one) => one.id === id);
     const row = document.createElement('li');
     const text = document.createElement('span');
-    text.textContent = i + 1 + '. ' + pretty(piece.move) + ' · ' + piece.id.slice(piece.move.length + 1);
+    text.textContent = i + 1 + '. ' + pretty(piece.move) + ' · ' + part(piece);
     text.title = piece.frames.join('–');
     row.append(text);
     return row;
@@ -173,7 +174,11 @@ async function init() {
       const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2) + '\n'], { type: 'application/json' }));
       const anchor = document.createElement('a');
       anchor.href = url;
-      anchor.download = value.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.json';
+      anchor.download =
+        value.name
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '') + '.json';
       anchor.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       status('Chain exported.');
