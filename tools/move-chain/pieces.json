@@ -4,9 +4,17 @@
       "version": 3,
       "clip": "docs/evidence/blender/belly_to_belly_v3.gif"
     },
+    "big_boot": {
+      "version": 1,
+      "clip": "docs/evidence/blender/big_boot_v1.gif"
+    },
     "body_slam": {
       "version": 3,
       "clip": "docs/evidence/blender/body_slam_v3.gif"
+    },
+    "camel_clutch": {
+      "version": 2,
+      "clip": "docs/evidence/blender/camel_clutch_v2.gif"
     },
     "exploder_suplex": {
       "version": 1,
@@ -16,9 +24,21 @@
       "version": 3,
       "clip": "docs/evidence/blender/german_suplex_v3.gif"
     },
+    "kneeling_side_slam": {
+      "version": 1,
+      "clip": "docs/evidence/blender/kneeling_side_slam_v1.gif"
+    },
+    "running_lariat": {
+      "version": 3,
+      "clip": "docs/evidence/blender/running_lariat_v3.gif"
+    },
     "snap_suplex": {
       "version": 6,
       "clip": "docs/evidence/blender/snap_suplex_v6.gif"
+    },
+    "top_rope_splash": {
+      "version": 3,
+      "clip": "docs/evidence/blender/top_rope_splash_v3.gif"
     },
     "vertical_suplex": {
       "version": 3,
@@ -123,6 +143,36 @@
       ]
     },
     {
+      "id": "big_boot_kick",
+      "move": "big_boot",
+      "from": "standing_facing",
+      "to": "standing_facing",
+      "frames": [
+        0,
+        15
+      ]
+    },
+    {
+      "id": "big_boot_knockdown",
+      "move": "big_boot",
+      "from": "standing_facing",
+      "to": "face_up_flat",
+      "frames": [
+        15,
+        30
+      ]
+    },
+    {
+      "id": "big_boot_recover",
+      "move": "big_boot",
+      "from": "face_up_flat",
+      "to": "face_up_flat",
+      "frames": [
+        30,
+        44
+      ]
+    },
+    {
       "id": "body_slam_lift",
       "move": "body_slam",
       "from": "standing_facing",
@@ -160,6 +210,36 @@
       "frames": [
         38,
         60
+      ]
+    },
+    {
+      "id": "camel_seat",
+      "move": "camel_clutch",
+      "from": "face_down_flat",
+      "to": "face_down_flat",
+      "frames": [
+        0,
+        24
+      ]
+    },
+    {
+      "id": "camel_hold",
+      "move": "camel_clutch",
+      "from": "face_down_flat",
+      "to": "face_down_flat",
+      "frames": [
+        24,
+        98
+      ]
+    },
+    {
+      "id": "camel_release",
+      "move": "camel_clutch",
+      "from": "face_down_flat",
+      "to": "face_down_flat",
+      "frames": [
+        98,
+        131
       ]
     },
     {
@@ -263,6 +343,86 @@
       ]
     },
     {
+      "id": "kneeling_lock",
+      "move": "kneeling_side_slam",
+      "from": "standing_facing",
+      "to": "clinch",
+      "frames": [
+        0,
+        9
+      ]
+    },
+    {
+      "id": "kneeling_lift",
+      "move": "kneeling_side_slam",
+      "from": "clinch",
+      "to": "across_chest",
+      "frames": [
+        9,
+        20
+      ]
+    },
+    {
+      "id": "kneeling_turn",
+      "move": "kneeling_side_slam",
+      "from": "across_chest",
+      "to": "inverted",
+      "frames": [
+        20,
+        25
+      ]
+    },
+    {
+      "id": "kneeling_slam",
+      "move": "kneeling_side_slam",
+      "from": "inverted",
+      "to": "face_up_flat",
+      "frames": [
+        25,
+        34
+      ]
+    },
+    {
+      "id": "kneeling_recover",
+      "move": "kneeling_side_slam",
+      "from": "face_up_flat",
+      "to": "face_up_flat",
+      "frames": [
+        34,
+        60
+      ]
+    },
+    {
+      "id": "lariat_run",
+      "move": "running_lariat",
+      "from": "standing_facing",
+      "to": "standing_facing",
+      "frames": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": "lariat_knockdown",
+      "move": "running_lariat",
+      "from": "standing_facing",
+      "to": "face_up_flat",
+      "frames": [
+        16,
+        28
+      ]
+    },
+    {
+      "id": "lariat_recover",
+      "move": "running_lariat",
+      "from": "face_up_flat",
+      "to": "face_up_flat",
+      "frames": [
+        28,
+        48
+      ]
+    },
+    {
       "id": "snap_lock",
       "move": "snap_suplex",
       "from": "standing_facing",
@@ -300,6 +460,36 @@
       "frames": [
         28,
         45
+      ]
+    },
+    {
+      "id": "splash_leap",
+      "move": "top_rope_splash",
+      "from": "top_rope",
+      "to": "grounded",
+      "frames": [
+        0,
+        51
+      ]
+    },
+    {
+      "id": "splash_settle",
+      "move": "top_rope_splash",
+      "from": "grounded",
+      "to": "grounded",
+      "frames": [
+        51,
+        70
+      ]
+    },
+    {
+      "id": "splash_rise",
+      "move": "top_rope_splash",
+      "from": "grounded",
+      "to": "face_up_flat",
+      "frames": [
+        70,
+        97
       ]
     },
     {
