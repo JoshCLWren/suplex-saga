@@ -1,5 +1,9 @@
 {
   "moves": {
+    "anvil_press_slam": {
+      "version": 4,
+      "clip": "docs/evidence/blender/anvil_press_slam_v4.gif"
+    },
     "belly_to_belly": {
       "version": 3,
       "clip": "docs/evidence/blender/belly_to_belly_v3.gif"
@@ -64,6 +68,14 @@
       "version": 6,
       "clip": "docs/evidence/blender/snap_suplex_v6.gif"
     },
+    "stomp": {
+      "version": 1,
+      "clip": "docs/evidence/blender/stomp_v1.gif"
+    },
+    "titan_pile_slam": {
+      "version": 4,
+      "clip": "docs/evidence/blender/titan_pile_slam_v4.gif"
+    },
     "top_rope_splash": {
       "version": 3,
       "clip": "docs/evidence/blender/top_rope_splash_v3.gif"
@@ -71,14 +83,6 @@
     "vertical_suplex": {
       "version": 3,
       "clip": "docs/evidence/blender/vertical_suplex_v3.gif"
-    },
-    "titan_pile_slam": {
-      "version": 4,
-      "clip": "docs/evidence/blender/titan_pile_slam_v4.gif"
-    },
-    "anvil_press_slam": {
-      "version": 4,
-      "clip": "docs/evidence/blender/anvil_press_slam_v4.gif"
     }
   },
   "positions": {
@@ -145,427 +149,620 @@
       "move": "belly_to_belly",
       "from": "standing_facing",
       "to": "clinch",
-      "frames": [0, 8]
+      "frames": [
+        0,
+        8
+      ]
     },
     {
       "id": "belly_lift",
       "move": "belly_to_belly",
       "from": "clinch",
       "to": "across_chest",
-      "frames": [8, 21]
+      "frames": [
+        8,
+        21
+      ]
     },
     {
       "id": "belly_over",
       "move": "belly_to_belly",
       "from": "across_chest",
       "to": "inverted_released",
-      "frames": [21, 27]
+      "frames": [
+        21,
+        27
+      ]
     },
     {
       "id": "belly_slam",
       "move": "belly_to_belly",
       "from": "inverted_released",
       "to": "grounded",
-      "frames": [27, 35]
+      "frames": [
+        27,
+        35
+      ]
     },
     {
       "id": "belly_rise",
       "move": "belly_to_belly",
       "from": "grounded",
       "to": "face_up_flat",
-      "frames": [35, 64]
+      "frames": [
+        35,
+        64
+      ]
     },
     {
       "id": "big_boot_hit",
       "move": "big_boot",
       "from": "standing_facing",
       "to": "face_up_flat",
-      "frames": [0, 30]
+      "frames": [
+        0,
+        30
+      ]
     },
     {
       "id": "big_boot_recover",
       "move": "big_boot",
       "from": "face_up_flat",
       "to": "face_up_flat",
-      "frames": [30, 44]
+      "frames": [
+        30,
+        44
+      ]
     },
     {
       "id": "blaze_chop_hit",
       "move": "blaze_chop",
       "from": "standing_facing",
       "to": "standing_facing",
-      "frames": [0, 30]
+      "frames": [
+        0,
+        30
+      ]
     },
     {
       "id": "body_slam_lift",
       "move": "body_slam",
       "from": "standing_facing",
       "to": "across_chest",
-      "frames": [0, 18]
+      "frames": [
+        0,
+        18
+      ]
     },
     {
       "id": "body_slam_turn",
       "move": "body_slam",
       "from": "across_chest",
       "to": "inverted",
-      "frames": [18, 28]
+      "frames": [
+        18,
+        28
+      ]
     },
     {
       "id": "body_slam_slam",
       "move": "body_slam",
       "from": "inverted",
       "to": "face_up_flat",
-      "frames": [28, 38]
+      "frames": [
+        28,
+        38
+      ]
     },
     {
       "id": "body_slam_recover",
       "move": "body_slam",
       "from": "face_up_flat",
       "to": "face_up_flat",
-      "frames": [38, 60]
+      "frames": [
+        38,
+        60
+      ]
     },
     {
       "id": "camel_seat",
       "move": "camel_clutch",
       "from": "face_down_flat",
       "to": "seated_chin",
-      "frames": [0, 40]
+      "frames": [
+        0,
+        40
+      ]
     },
     {
       "id": "camel_hold",
       "move": "camel_clutch",
       "from": "seated_chin",
       "to": "seated_chin",
-      "frames": [40, 98]
+      "frames": [
+        40,
+        98
+      ]
     },
     {
       "id": "camel_release",
       "move": "camel_clutch",
       "from": "seated_chin",
       "to": "face_down_flat",
-      "frames": [98, 131]
+      "frames": [
+        98,
+        131
+      ]
     },
     {
       "id": "elbow_smash_hit",
       "move": "elbow_smash",
       "from": "standing_facing",
       "to": "standing_facing",
-      "frames": [0, 30]
+      "frames": [
+        0,
+        30
+      ]
     },
     {
       "id": "european_uppercut_hit",
       "move": "european_uppercut",
       "from": "standing_facing",
       "to": "standing_facing",
-      "frames": [0, 44]
+      "frames": [
+        0,
+        44
+      ]
     },
     {
       "id": "exploder_lock",
       "move": "exploder_suplex",
       "from": "standing_facing",
       "to": "clinch",
-      "frames": [0, 8]
+      "frames": [
+        0,
+        8
+      ]
     },
     {
       "id": "exploder_lift",
       "move": "exploder_suplex",
       "from": "clinch",
       "to": "across_chest",
-      "frames": [8, 19]
+      "frames": [
+        8,
+        19
+      ]
     },
     {
       "id": "exploder_over",
       "move": "exploder_suplex",
       "from": "across_chest",
       "to": "inverted_released",
-      "frames": [19, 25]
+      "frames": [
+        19,
+        25
+      ]
     },
     {
       "id": "exploder_slam",
       "move": "exploder_suplex",
       "from": "inverted_released",
       "to": "grounded",
-      "frames": [25, 28]
+      "frames": [
+        25,
+        28
+      ]
     },
     {
       "id": "exploder_rise",
       "move": "exploder_suplex",
       "from": "grounded",
       "to": "face_up_flat",
-      "frames": [28, 58]
+      "frames": [
+        28,
+        58
+      ]
     },
     {
       "id": "german_reach",
       "move": "german_suplex",
       "from": "standing_behind",
       "to": "waist_lock",
-      "frames": [0, 6]
+      "frames": [
+        0,
+        6
+      ]
     },
     {
       "id": "german_lift",
       "move": "german_suplex",
       "from": "waist_lock",
       "to": "over_shoulder",
-      "frames": [6, 27]
+      "frames": [
+        6,
+        27
+      ]
     },
     {
       "id": "german_slam",
       "move": "german_suplex",
       "from": "over_shoulder",
       "to": "bridge",
-      "frames": [27, 33]
+      "frames": [
+        27,
+        33
+      ]
     },
     {
       "id": "german_bridge",
       "move": "german_suplex",
       "from": "bridge",
       "to": "bridge",
-      "frames": [33, 45]
+      "frames": [
+        33,
+        45
+      ]
     },
     {
       "id": "german_rise",
       "move": "german_suplex",
       "from": "bridge",
       "to": "face_up_flat",
-      "frames": [45, 78]
+      "frames": [
+        45,
+        78
+      ]
     },
     {
       "id": "haymaker_hit",
       "move": "haymaker",
       "from": "standing_facing",
       "to": "standing_facing",
-      "frames": [0, 44]
+      "frames": [
+        0,
+        44
+      ]
     },
     {
       "id": "iron_forearm_hit",
       "move": "iron_forearm",
       "from": "standing_facing",
       "to": "standing_facing",
-      "frames": [0, 47]
+      "frames": [
+        0,
+        47
+      ]
     },
     {
       "id": "kneeling_lock",
       "move": "kneeling_side_slam",
       "from": "standing_facing",
       "to": "clinch",
-      "frames": [0, 9]
+      "frames": [
+        0,
+        9
+      ]
     },
     {
       "id": "kneeling_lift",
       "move": "kneeling_side_slam",
       "from": "clinch",
       "to": "across_chest",
-      "frames": [9, 14]
+      "frames": [
+        9,
+        14
+      ]
     },
     {
       "id": "kneeling_turn",
       "move": "kneeling_side_slam",
       "from": "across_chest",
       "to": "inverted",
-      "frames": [14, 25]
+      "frames": [
+        14,
+        25
+      ]
     },
     {
       "id": "kneeling_slam",
       "move": "kneeling_side_slam",
       "from": "inverted",
       "to": "face_up_flat",
-      "frames": [25, 38]
+      "frames": [
+        25,
+        38
+      ]
     },
     {
       "id": "kneeling_recover",
       "move": "kneeling_side_slam",
       "from": "face_up_flat",
       "to": "face_up_flat",
-      "frames": [38, 60]
+      "frames": [
+        38,
+        60
+      ]
     },
     {
       "id": "knife_edge_chop_hit",
       "move": "knife_edge_chop",
       "from": "standing_facing",
       "to": "standing_facing",
-      "frames": [0, 38]
+      "frames": [
+        0,
+        38
+      ]
     },
     {
       "id": "quick_jabs_hit",
       "move": "quick_jabs",
       "from": "standing_facing",
       "to": "standing_facing",
-      "frames": [0, 24]
+      "frames": [
+        0,
+        24
+      ]
     },
     {
       "id": "lariat_hit",
       "move": "running_lariat",
       "from": "standing_facing",
       "to": "face_down_flat",
-      "frames": [0, 28]
+      "frames": [
+        0,
+        28
+      ]
     },
     {
       "id": "lariat_recover",
       "move": "running_lariat",
       "from": "face_down_flat",
       "to": "face_down_flat",
-      "frames": [28, 48]
+      "frames": [
+        28,
+        48
+      ]
     },
     {
       "id": "snap_lock",
       "move": "snap_suplex",
       "from": "clinch",
       "to": "clinch",
-      "frames": [0, 4]
+      "frames": [
+        0,
+        4
+      ]
     },
     {
       "id": "snap_lift",
       "move": "snap_suplex",
       "from": "clinch",
       "to": "inverted",
-      "frames": [4, 21]
+      "frames": [
+        4,
+        21
+      ]
     },
     {
       "id": "snap_slam",
       "move": "snap_suplex",
       "from": "inverted",
       "to": "grounded",
-      "frames": [21, 28]
+      "frames": [
+        21,
+        28
+      ]
     },
     {
       "id": "snap_rise",
       "move": "snap_suplex",
       "from": "grounded",
       "to": "grounded",
-      "frames": [28, 45]
+      "frames": [
+        28,
+        45
+      ]
     },
     {
       "id": "splash_leap",
       "move": "top_rope_splash",
       "from": "top_rope",
       "to": "grounded",
-      "frames": [0, 51]
+      "frames": [
+        0,
+        51
+      ]
     },
     {
       "id": "splash_settle",
       "move": "top_rope_splash",
       "from": "grounded",
       "to": "grounded",
-      "frames": [51, 70]
+      "frames": [
+        51,
+        70
+      ]
     },
     {
       "id": "splash_rise",
       "move": "top_rope_splash",
       "from": "grounded",
       "to": "face_up_flat",
-      "frames": [70, 97]
+      "frames": [
+        70,
+        97
+      ]
     },
     {
       "id": "vertical_lock",
       "move": "vertical_suplex",
       "from": "clinch",
       "to": "clinch",
-      "frames": [0, 7]
+      "frames": [
+        0,
+        7
+      ]
     },
     {
       "id": "vertical_lift",
       "move": "vertical_suplex",
       "from": "clinch",
       "to": "inverted",
-      "frames": [7, 35]
+      "frames": [
+        7,
+        35
+      ]
     },
     {
       "id": "vertical_over",
       "move": "vertical_suplex",
       "from": "inverted",
       "to": "inverted",
-      "frames": [35, 39]
+      "frames": [
+        35,
+        39
+      ]
     },
     {
       "id": "vertical_hold",
       "move": "vertical_suplex",
       "from": "inverted",
       "to": "inverted",
-      "frames": [39, 101]
+      "frames": [
+        39,
+        101
+      ]
     },
     {
       "id": "vertical_throw",
       "move": "vertical_suplex",
       "from": "inverted",
       "to": "grounded",
-      "frames": [101, 117]
+      "frames": [
+        101,
+        117
+      ]
     },
     {
       "id": "vertical_settle",
       "move": "vertical_suplex",
       "from": "grounded",
       "to": "grounded",
-      "frames": [117, 144]
+      "frames": [
+        117,
+        144
+      ]
     },
     {
       "id": "tombstone_reach",
       "move": "titan_pile_slam",
       "from": "standing_facing",
       "to": "clinch",
-      "frames": [0, 4]
+      "frames": [
+        0,
+        4
+      ]
     },
     {
       "id": "tombstone_lift",
       "move": "titan_pile_slam",
       "from": "clinch",
       "to": "inverted",
-      "frames": [4, 23]
+      "frames": [
+        4,
+        23
+      ]
     },
     {
       "id": "tombstone_hold",
       "move": "titan_pile_slam",
       "from": "inverted",
       "to": "inverted",
-      "frames": [23, 37]
+      "frames": [
+        23,
+        37
+      ]
     },
     {
       "id": "tombstone_drop",
       "move": "titan_pile_slam",
       "from": "inverted",
       "to": "grounded",
-      "frames": [37, 43]
+      "frames": [
+        37,
+        43
+      ]
     },
     {
       "id": "tombstone_recover",
       "move": "titan_pile_slam",
       "from": "grounded",
       "to": "face_up_flat",
-      "frames": [43, 63]
+      "frames": [
+        43,
+        63
+      ]
     },
     {
       "id": "tombstone_settle",
       "move": "titan_pile_slam",
       "from": "face_up_flat",
       "to": "face_up_flat",
-      "frames": [63, 75]
+      "frames": [
+        63,
+        75
+      ]
     },
     {
       "id": "gorilla_press_lift",
       "move": "anvil_press_slam",
       "from": "standing_facing",
       "to": "across_chest",
-      "frames": [0, 20]
+      "frames": [
+        0,
+        20
+      ]
     },
     {
       "id": "gorilla_press_hold",
       "move": "anvil_press_slam",
       "from": "across_chest",
       "to": "over_shoulder",
-      "frames": [20, 35]
+      "frames": [
+        20,
+        35
+      ]
     },
     {
       "id": "gorilla_press_drop",
       "move": "anvil_press_slam",
       "from": "over_shoulder",
       "to": "face_up_flat",
-      "frames": [35, 54]
+      "frames": [
+        35,
+        54
+      ]
     },
     {
       "id": "gorilla_press_recover",
       "move": "anvil_press_slam",
       "from": "face_up_flat",
       "to": "face_up_flat",
-      "frames": [54, 70]
+      "frames": [
+        54,
+        70
+      ]
+    },
+    {
+      "id": "stomp_double",
+      "move": "stomp",
+      "from": "face_up_flat",
+      "to": "face_up_flat",
+      "frames": [
+        0,
+        40
+      ]
     }
   ]
 }

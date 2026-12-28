@@ -263,6 +263,20 @@
     },
     "version": 6
   },
+  "stomp": {
+    "clip": "docs/evidence/blender/stomp_v1.gif",
+    "end": {
+      "A": "standing",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "start": {
+      "A": "standing",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "version": 1
+  },
   "titan_pile_slam": {
     "clip": "docs/evidence/blender/titan_pile_slam_v4.gif",
     "end": {
