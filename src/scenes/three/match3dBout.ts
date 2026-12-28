@@ -27,6 +27,23 @@ export function startMatch3D(bout: BattleScene): void {
           }, 0);
         });
       };
+      // a man who was down gets to his feet at the start of a turn; keep the 3D ring in step
+      const syncTurn = () => {
+        window.setTimeout(() => {
+          if (!bout.sys.isActive() || !bout.match3d) return;
+          stage.setDown([bout.players[0].stance === 'down', bout.rivals[0].stance === 'down']);
+        }, 0);
+      };
+      const advance = bout.advanceTurn.bind(bout);
+      bout.advanceTurn = () => {
+        advance();
+        syncTurn();
+      };
+      const start = bout.startTurns.bind(bout);
+      bout.startTurns = () => {
+        start();
+        syncTurn();
+      };
     })
     .catch((error) => console.error('3D match unavailable:', error));
 }

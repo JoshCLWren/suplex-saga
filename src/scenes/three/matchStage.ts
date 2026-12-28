@@ -20,6 +20,8 @@ interface Fighter {
   mixer: any;
   idle: any;
   down: boolean;
+  wasDown: boolean;
+  riseUntil: number;
   headArt: HeadArt | null;
 }
 
@@ -90,7 +92,7 @@ export class MatchStage {
       const idle = idleClip ? mixer.clipAction(idleClip) : null;
       idle?.play();
       const headArt = addHeadArt(THREE, root, looks[i], art, this.scene);
-      this.men.push({ root: wrapper, mixer, idle, down: false, headArt });
+      this.men.push({ root: wrapper, mixer, idle, down: false, wasDown: false, riseUntil: 0, headArt });
     }
     this.idleAll();
     this.last = performance.now();
@@ -177,24 +179,33 @@ export class MatchStage {
   private idleAll(): void {
     this.mode = 'idle';
     const THREE = this.THREE;
+    const fall = this.clips['Death01'];
     for (let i = 0; i < this.men.length; i++) {
       const man = this.men[i];
       man.root.position.set(i === 0 ? -HOME_X : HOME_X, 0, 0);
       man.root.rotation.set(0, i === 0 ? 0 : Math.PI, 0);
-      if (man.down) {
-        const fall = this.clips['Death01'];
-        man.mixer.stopAllAction();
-        if (fall) {
-          const act = man.mixer.clipAction(fall);
-          act.reset();
-          act.setLoop(THREE.LoopOnce, 1);
-          act.clampWhenFinished = true;
-          act.play();
-          act.time = Math.max(0, act.getClip().duration - 0.01);
-        }
+      man.mixer.stopAllAction();
+      if (man.down && fall) {
+        const act = man.mixer.clipAction(fall);
+        act.reset();
+        act.setLoop(THREE.LoopOnce, 1);
+        act.clampWhenFinished = true;
+        act.play();
+        act.time = Math.max(0, act.getClip().duration - 0.01);
+      } else if (man.wasDown && !man.down && fall) {
+        // he just got back to his feet: run the fall clip backwards as a short get-up
+        const act = man.mixer.clipAction(fall);
+        act.reset();
+        act.setLoop(THREE.LoopOnce, 1);
+        act.clampWhenFinished = true;
+        act.timeScale = -4;
+        act.play();
+        act.time = act.getClip().duration;
+        man.riseUntil = performance.now() + 620;
       } else {
         man.idle?.reset().play();
       }
+      man.wasDown = man.down;
     }
   }
 
@@ -221,6 +232,7 @@ export class MatchStage {
       man.root.position.set(0, 0, 0);
       man.root.rotation.set(0, 0, 0);
       man.mixer.stopAllAction();
+      man.riseUntil = 0;
       const action = man.mixer.clipAction(clip);
       action.reset();
       action.setLoop(THREE.LoopOnce, 1);
@@ -270,6 +282,11 @@ export class MatchStage {
     const headPos = new this.THREE.Vector3();
     const headQuat = new this.THREE.Quaternion();
     for (const man of this.men) {
+      if (man.riseUntil && now >= man.riseUntil) {
+        man.riseUntil = 0;
+        man.mixer.stopAllAction();
+        man.idle?.reset().play();
+      }
       man.mixer.update(dt);
       if (man.headArt) {
         man.headArt.head.getWorldPosition(headPos);
