@@ -8,6 +8,10 @@
       "version": 1,
       "clip": "docs/evidence/blender/big_boot_v1.gif"
     },
+    "blaze_chop": {
+      "version": 2,
+      "clip": "docs/evidence/blender/blaze_chop_v2.gif"
+    },
     "body_slam": {
       "version": 3,
       "clip": "docs/evidence/blender/body_slam_v3.gif"
@@ -15,6 +19,14 @@
     "camel_clutch": {
       "version": 2,
       "clip": "docs/evidence/blender/camel_clutch_v2.gif"
+    },
+    "elbow_smash": {
+      "version": 2,
+      "clip": "docs/evidence/blender/elbow_smash_v2.gif"
+    },
+    "european_uppercut": {
+      "version": 2,
+      "clip": "docs/evidence/blender/european_uppercut_v2.gif"
     },
     "exploder_suplex": {
       "version": 1,
@@ -24,9 +36,25 @@
       "version": 3,
       "clip": "docs/evidence/blender/german_suplex_v3.gif"
     },
+    "haymaker": {
+      "version": 1,
+      "clip": "docs/evidence/blender/haymaker_v1.gif"
+    },
+    "iron_forearm": {
+      "version": 1,
+      "clip": "docs/evidence/blender/iron_forearm_v1.gif"
+    },
     "kneeling_side_slam": {
       "version": 1,
       "clip": "docs/evidence/blender/kneeling_side_slam_v1.gif"
+    },
+    "knife_edge_chop": {
+      "version": 2,
+      "clip": "docs/evidence/blender/knife_edge_chop_v2.gif"
+    },
+    "quick_jabs": {
+      "version": 2,
+      "clip": "docs/evidence/blender/quick_jabs_v2.gif"
     },
     "running_lariat": {
       "version": 3,
@@ -173,6 +201,16 @@
       ]
     },
     {
+      "id": "blaze_chop_hit",
+      "move": "blaze_chop",
+      "from": "standing_facing",
+      "to": "standing_facing",
+      "frames": [
+        0,
+        30
+      ]
+    },
+    {
       "id": "body_slam_lift",
       "move": "body_slam",
       "from": "standing_facing",
@@ -240,6 +278,26 @@
       "frames": [
         98,
         131
+      ]
+    },
+    {
+      "id": "elbow_smash_hit",
+      "move": "elbow_smash",
+      "from": "standing_facing",
+      "to": "standing_facing",
+      "frames": [
+        0,
+        30
+      ]
+    },
+    {
+      "id": "european_uppercut_hit",
+      "move": "european_uppercut",
+      "from": "standing_facing",
+      "to": "standing_facing",
+      "frames": [
+        0,
+        44
       ]
     },
     {
@@ -343,6 +401,26 @@
       ]
     },
     {
+      "id": "haymaker_hit",
+      "move": "haymaker",
+      "from": "standing_facing",
+      "to": "standing_facing",
+      "frames": [
+        0,
+        44
+      ]
+    },
+    {
+      "id": "iron_forearm_hit",
+      "move": "iron_forearm",
+      "from": "standing_facing",
+      "to": "standing_facing",
+      "frames": [
+        0,
+        47
+      ]
+    },
+    {
       "id": "kneeling_lock",
       "move": "kneeling_side_slam",
       "from": "standing_facing",
@@ -390,6 +468,26 @@
       "frames": [
         34,
         60
+      ]
+    },
+    {
+      "id": "knife_edge_chop_hit",
+      "move": "knife_edge_chop",
+      "from": "standing_facing",
+      "to": "standing_facing",
+      "frames": [
+        0,
+        38
+      ]
+    },
+    {
+      "id": "quick_jabs_hit",
+      "move": "quick_jabs",
+      "from": "standing_facing",
+      "to": "standing_facing",
+      "frames": [
+        0,
+        24
       ]
     },
     {
