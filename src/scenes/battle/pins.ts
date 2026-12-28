@@ -31,9 +31,10 @@ import type { HoldLockBout } from './holdLock';
 import type { PosingBout } from './posing';
 import type { TimingBout } from './timing';
 import type { BattleScene } from '../BattleScene';
+import { matchActors } from '../three/matchActors';
 
 /** All this module may touch of the scene. */
-export type PinsBout = Pick<BattleScene, 'events' | 'nearFalls' | 'pinSavedIds'> &
+export type PinsBout = Pick<BattleScene, 'events' | 'nearFalls' | 'pinSavedIds' | 'match3d'> &
   CheatingBout &
   EffectsBout &
   FallsBout &
@@ -48,6 +49,7 @@ export async function executePin(
   how: { feetOnRopes?: boolean; rolledUp?: boolean } = {}
 ): Promise<void> {
   const mine = attacker.team === 'player';
+  const actors = matchActors(bout.match3d);
   attacker.sta = Math.max(0, attacker.sta - (how.rolledUp ? 0 : PIN_STAMINA));
   const helpers = (mine ? bout.rivals : bout.players).filter(
     (u) => !u.ko && u.stance === 'up' && !u.climbing && u.activeSlot >= 0 && u.uid !== target.uid
@@ -75,6 +77,7 @@ export async function executePin(
 
   bout.logText = `${attacker.name} covers ${target.name}${how.feetOnRopes ? ' with his FEET ON THE ROPES' : ''}!`;
   bout.emitSnapshot();
+  actors?.beginPin(mine);
   const h = target.visibleHeight;
   const dir = mine ? 1 : -1;
   const at = restingSpot(bout, { ...target, stance: 'down' });
@@ -112,8 +115,10 @@ export async function executePin(
       break;
     }
     bout.stage.refereeShows(REF.HAND_UP);
+    actors?.prepareCount(n);
     await wait(bout, n === 3 ? 520 : 330);
     bout.stage.refereeShows(REF.SLAP);
+    actors?.countPin(n);
     sound.playSfx('sfx_hit', { volume: 0.7 });
     showFloatingText(bout, at.x, at.y - h * 0.6, n === 3 ? '3!!' : `${n}!`, '#ffd447');
     bout.logText = ['ONE!', 'ONE! TWO!', 'ONE! TWO! THREE!!'][n - 1];
@@ -122,12 +127,16 @@ export async function executePin(
   }
   struggle?.stop();
 
-  if (caught) return disqualify(bout, attacker);
+  if (caught) {
+    actors?.endPin();
+    return disqualify(bout, attacker);
+  }
   if (how.feetOnRopes && mine) {
     bout.cheatedInMatch = true;
     gameState.recordCheatSuccess();
   }
   if (three) {
+    actors?.endPin(true);
     recordFall(
       bout,
       attacker.team,
@@ -143,6 +152,7 @@ export async function executePin(
     return;
   }
 
+  actors?.endPin();
   attacker.sprite?.setFrame(POSE.WALK_1);
   bout.stage.refereeShows(REF.STAND);
   if (saved) {

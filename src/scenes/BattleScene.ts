@@ -85,6 +85,8 @@ export class BattleScene extends Phaser.Scene {
   recentMoves = new Map<string, string[]>();
   stage!: MoveStage;
   match3d?: MatchStage;
+  match3dLoading = false;
+  match3dBellRequested = false;
   ringBox = { left: 0, right: 0, top: 0, bottom: 0 };
   /** What a brawl has lying about: where each lies, as a share of the floor. */
   floorProps: { name: string; sprite: Phaser.GameObjects.Sprite; rx: number; ry: number }[] = [];
@@ -106,6 +108,8 @@ export class BattleScene extends Phaser.Scene {
 
   init(data: { match?: MatchDef }): void {
     this.hasValidMatch = false;
+    this.match3dLoading = false;
+    this.match3dBellRequested = false;
     const resolved =
       data?.match ??
       gameState.pendingMatch ??
@@ -278,6 +282,10 @@ export class BattleScene extends Phaser.Scene {
 
   ringBell(): void {
     if (this.phase !== 'intro') return;
+    if (this.match3dLoading) {
+      this.match3dBellRequested = true;
+      return;
+    }
     this.phase = 'animating';
     sound.playSfx('sfx_bell');
     this.emitSnapshot();

@@ -18,10 +18,11 @@ import type { EffectsBout } from './effects';
 import type { FallsBout } from './falls';
 import type { TimingBout } from './timing';
 import type { BattleScene } from '../BattleScene';
+import { matchActors } from '../three/matchActors';
 import { RUN_IN_DAMAGE, HYPE } from './tuning';
 
 /** All this module may touch of the scene. */
-export type RunInBout = Pick<BattleScene, 'emitSnapshot' | 'phase' | 'scale' | 'startTurns'> &
+export type RunInBout = Pick<BattleScene, 'emitSnapshot' | 'phase' | 'scale' | 'startTurns' | 'match3d'> &
   EffectsBout &
   FallsBout &
   TimingBout;
@@ -86,6 +87,8 @@ export function triggerFriendlyRunIn(bout: RunInBout, friend: Friend): boolean {
 
 /** Runs in, says why, lays the man out, and leaves through the ropes. */
 export async function runIn(bout: RunInBout, told: Told, who: WrestlerTemplate, victim: CombatUnit): Promise<void> {
+  const actors = matchActors(bout.match3d);
+  actors?.enterRunIn(victim.team === 'player', who.appearance);
   ensureWrestlerTexture(bout.phaserScene, who.spriteKey, who.appearance);
   const h = victim.visibleHeight;
   const spr = bout.add
@@ -104,6 +107,7 @@ export async function runIn(bout: RunInBout, told: Told, who: WrestlerTemplate, 
   await wait(bout, 180);
   await tween(bout, { targets: spr, x: victim.homeX + h * 0.5, duration: 130 });
   spr.setFrame(POSE.CLOTHESLINE);
+  actors?.hitRunIn();
   const dmg = Math.max(RUN_IN_DAMAGE.floor, Math.round(victim.maxHp * RUN_IN_DAMAGE.hpShare));
   victim.hp = Math.max(1, victim.hp - dmg);
   victim.climbing = false; // a hit from behind knocks him off the cage
@@ -119,6 +123,7 @@ export async function runIn(bout: RunInBout, told: Told, who: WrestlerTemplate, 
   bout.emitSnapshot();
   await wait(bout, 900);
   bout.stage.focus(null);
+  actors?.exitRunIn();
   await walk(bout, body, bout.scale.width + h, victim.homeY, 800, true);
   spr.destroy();
   setIdleExpression(victim);

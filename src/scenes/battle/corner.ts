@@ -15,12 +15,16 @@ import { KNUX_STAMINA_DAMAGE } from './tuning';
 import type { CheatingBout } from './cheating';
 import type { EffectsBout } from './effects';
 import type { BattleScene } from '../BattleScene';
+import { matchActors } from '../three/matchActors';
 import { MAX_MOMENTUM } from '../../systems/moveRules';
 
 const STAFF_NAMES: Record<string, string> = Object.fromEntries(MANAGERS.map((m) => [m.id, m.name]));
 
 /** All this module may touch of the scene. */
-export type CornerBout = Pick<BattleScene, 'knuckles' | 'knuxSpent' | 'ringside' | 'outside' | 'players' | 'rivals'> &
+export type CornerBout = Pick<
+  BattleScene,
+  'knuckles' | 'knuxSpent' | 'ringside' | 'outside' | 'players' | 'rivals' | 'match3d'
+> &
   CheatingBout &
   EffectsBout;
 
@@ -43,6 +47,11 @@ export async function managerTurn(bout: CornerBout, u: CombatUnit): Promise<void
     Math.random()
   );
   if (!play) return;
+  const actors = matchActors(bout.match3d);
+  actors?.managerAct(
+    u.team === 'player',
+    play === 'trip' ? 'jab' : play === 'pep' ? 'clap' : play === 'distract' ? 'argue' : 'knux'
+  );
   const back = bout.phase;
   bout.phase = 'animating';
   const tall = u.visibleHeight;

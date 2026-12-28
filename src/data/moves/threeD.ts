@@ -21,10 +21,13 @@ export const THREE_D_MOVE_IDS = [
   'anvil_press_slam',
   'titan_pile_slam',
   'camel_clutch',
+  'top_rope_splash',
+  'sidewalk_slam',
+  'stomp',
+  'leg_drop',
 ] as const;
 
-// Built but not offered until fixed: the splash lands the attacker off screen.
-export const HELD_BACK_MOVE_IDS: readonly string[] = ['top_rope_splash'];
+export const HELD_BACK_MOVE_IDS: readonly string[] = [];
 
 export const THREE_D_MOVES: ReadonlySet<string> = new Set(THREE_D_MOVE_IDS);
 

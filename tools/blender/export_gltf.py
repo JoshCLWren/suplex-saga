@@ -20,6 +20,7 @@ OUT = os.path.join(ROOT, 'assets', '3d', 'match', 'wrestler.glb')
 
 sys.path.insert(0, HERE)
 import movespec  # noqa: E402
+import proportions  # noqa: E402
 
 KEEP = {
     'Idle_Loop', 'Punch_Jab', 'Hit_Head', 'Hit_Chest', 'Death01', 'Jump_Land', 'Jump_Start',
@@ -218,8 +219,14 @@ def paint_regions():
     print('REGIONS', counts)
 
 
+def shape_export_bodies():
+    for side in 'AB':
+        proportions.shape_match_body(bpy.data.objects['Wrestler_' + side], bpy.data.objects['Body_' + side])
+
+
 def main():
     ids = built_moves()
+    shape_export_bodies()
     clips = build_clips(ids)
     kept = prune_actions(clips)
     print('CLIPS', len(kept), ', '.join(kept))

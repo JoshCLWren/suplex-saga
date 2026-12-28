@@ -1308,6 +1308,8 @@
 
     @media (max-width: 600px) and (orientation: portrait) {
       .cmd-panel { height: clamp(214px, 38dvh, 340px); }
+      /* The live 3D ring gets more of the phone; the fixed command panel still paginates. */
+      body:has(canvas.match-3d) .cmd-panel { height: clamp(190px, 28dvh, 260px); }
       .cmd-panel:has(> .battle-log) { background: none; border-color: transparent; box-shadow: none; }
       .battle-log { width: 100%; margin: 0 auto auto; padding: 12px; border: 2px solid #9db4eb; border-radius: 8px; background: rgba(12, 20, 56, 0.92); }
       .cmd-head { flex-wrap: wrap; }

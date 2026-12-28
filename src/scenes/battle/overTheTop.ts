@@ -17,13 +17,22 @@ import type { FallsBout } from './falls';
 import type { PosingBout } from './posing';
 import type { TimingBout } from './timing';
 import type { BattleScene } from '../BattleScene';
+import { matchActors } from '../three/matchActors';
 
 const THROW_HEAVES = 3;
 
 /** All this module may touch of the scene. */
 export type OverTheTopBout = Pick<
   BattleScene,
-  'activeUnitUid' | 'brawl' | 'emitSnapshot' | 'finishTurn' | 'gauntletEliminations' | 'layoutArena' | 'phase' | 'scale'
+  | 'activeUnitUid'
+  | 'brawl'
+  | 'emitSnapshot'
+  | 'finishTurn'
+  | 'gauntletEliminations'
+  | 'layoutArena'
+  | 'match3d'
+  | 'phase'
+  | 'scale'
 > &
   EffectsBout &
   FallsBout &
@@ -136,6 +145,7 @@ export async function heaveOver(
   if (joiner) await joinIn(bout, joiner.man, joiner.assists, attacker, target, dir);
 
   a.setFrame(POSE.OVERHEAD);
+  matchActors(bout.match3d)?.launchThrow(attacker.team === 'player', thrown);
   if (!thrown) {
     // Over he goes, but his hands never leave the rope
     t.setDepth(APRON_DEPTH + 3).setFrame(POSE.HANG);
