@@ -5,7 +5,12 @@ import { clamp, type Playing } from './types';
 
 export class StageCamera {
   /** The part of the screen between the health bars and the menu. */
-  view = { top: 0, bottom: 1, width: 1 };
+  view: {
+    top: number;
+    bottom: number;
+    width: number;
+    backdrop?: { src: string; left: number; top: number; width: number; height: number };
+  } = { top: 0, bottom: 1, width: 1 };
   private cam = { z: 1, x: 0, y: 0 };
   private camGoal: { x: number; y: number; z: number } | null = null;
 

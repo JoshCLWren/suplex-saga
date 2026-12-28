@@ -7,11 +7,14 @@ export interface StageView {
   top: number;
   bottom: number;
   width: number;
+  backdrop?: { src: string; left: number; top: number; width: number; height: number };
 }
 
 const FOV = 32;
 const MAT = STYLE.ringRadius * 2;
 const HOME_X = STYLE.rosterGap;
+const VERTICAL_SPAN = 2.5;
+const HORIZONTAL_SPAN = 2.85;
 
 interface Fighter {
   root: any;
@@ -58,7 +61,7 @@ export class MatchStage {
     const THREE = api.THREE;
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, alpha: true, antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    this.renderer.setClearColor(STYLE.background, 1);
+    this.renderer.setClearColor(0x000000, 0);
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
 
@@ -265,10 +268,20 @@ export class MatchStage {
     this.renderer.setScissorTest(true);
     this.renderer.setViewport(0, h - view.bottom, w, vh);
     this.renderer.setScissor(0, h - view.bottom, w, vh);
+    // The arena painting sits behind the transparent canvas, aligned with the 2D match's backdrop.
+    const bg = view.backdrop;
+    if (bg) {
+      this.canvas.style.backgroundImage = `url("${bg.src}")`;
+      this.canvas.style.backgroundRepeat = 'no-repeat';
+      this.canvas.style.backgroundSize = `${bg.width}px ${bg.height}px`;
+      this.canvas.style.backgroundPosition = `${bg.left}px ${bg.top}px`;
+    } else {
+      this.canvas.style.backgroundImage = 'none';
+    }
     this.camera.aspect = w / vh;
     this.camera.updateProjectionMatrix();
     const half = Math.tan((FOV * Math.PI) / 360);
-    const dist = Math.max(2.9 / (2 * half), 4.2 / (2 * half * this.camera.aspect)) + 0.5;
+    const dist = Math.max(VERTICAL_SPAN / (2 * half), HORIZONTAL_SPAN / (2 * half * this.camera.aspect));
     this.camera.position.set(0, 1.65, dist);
     this.camera.lookAt(STYLE.lookAt[0], STYLE.lookAt[1], STYLE.lookAt[2]);
   }
