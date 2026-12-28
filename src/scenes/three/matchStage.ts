@@ -1,6 +1,7 @@
 // The live 3D match: a fixed side camera over a small ring, two painted wrestlers and their clips.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { loadThree, type ThreeApi } from './threeLoader';
+import { WrestlerMotion, placePair } from './matchMotion';
 import { STYLE, decalMaterial, ringMaterial } from './style';
 
 export interface StageView {
@@ -15,30 +16,16 @@ const MAT = STYLE.ringRadius * 2;
 const HOME_X = STYLE.rosterGap;
 const VERTICAL_SPAN = 2.5;
 const HORIZONTAL_SPAN = 2.85;
-// Clips built from the corner pose in sheet space (origin at the turnbuckle) need shifting to centre stage.
-const MOVE_SHIFT_X: Record<string, number> = { top_rope_splash: -2.6 };
-
-interface Fighter {
-  root: any;
-  mixer: any;
-  idle: any;
-  down: boolean;
-  wasDown: boolean;
-  riseUntil: number;
-}
-
 export class MatchStage {
   private renderer: any;
   private scene: any;
   private camera: any;
-  private men: Fighter[] = [];
+  private men: WrestlerMotion[] = [];
+  private shadows: any[] = [];
   private clips: any = {};
-  private THREE: any;
   private running = true;
-  private last = 0;
-  private mode: 'idle' | 'move' = 'idle';
+  private playing = false;
   private moveEndsAt = 0;
-  private afterMoveDown: [boolean, boolean] = [false, false];
   private raf = 0;
   private backdrop: HTMLDivElement;
   private backArt: HTMLDivElement;
@@ -48,7 +35,6 @@ export class MatchStage {
     api: ThreeApi,
     private canvas: HTMLCanvasElement
   ) {
-    this.THREE = api.THREE;
     // One fixed backdrop above the 2D scene: the 2D camera shake cannot move part of the arena picture.
     this.backdrop = document.createElement('div');
     this.backdrop.className = 'match-3d-backdrop';
@@ -108,13 +94,11 @@ export class MatchStage {
       wrapper.add(root);
       this.scene.add(wrapper);
       const mixer = new THREE.AnimationMixer(root);
-      const idleClip = this.clips['Idle_Loop'];
-      const idle = idleClip ? mixer.clipAction(idleClip) : null;
-      idle?.play();
-      this.men.push({ root: wrapper, mixer, idle, down: false, wasDown: false, riseUntil: 0 });
+      wrapper.position.x = i === 0 ? -HOME_X : HOME_X;
+      const man = new WrestlerMotion(wrapper, mixer, this.clips, THREE, this.shadows[i]);
+      man.settle(false, i === 0 ? 1 : -1, performance.now(), true);
+      this.men.push(man);
     }
-    this.idleAll();
-    this.last = performance.now();
     this.tick();
   }
 
@@ -192,93 +176,52 @@ export class MatchStage {
       shadow.position.set(i * HOME_X, 0.02, 0);
       shadow.renderOrder = 1;
       this.scene.add(shadow);
+      this.shadows.push(shadow);
     }
   }
 
-  private idleAll(): void {
-    this.mode = 'idle';
-    const THREE = this.THREE;
-    const fall = this.clips['Death01'];
-    for (let i = 0; i < this.men.length; i++) {
-      const man = this.men[i];
-      man.root.position.set(i === 0 ? -HOME_X : HOME_X, 0, 0);
-      man.root.rotation.set(0, i === 0 ? 0 : Math.PI, 0);
-      man.mixer.stopAllAction();
-      if (man.down && fall) {
-        const act = man.mixer.clipAction(fall);
-        act.reset();
-        act.setLoop(THREE.LoopOnce, 1);
-        act.clampWhenFinished = true;
-        act.play();
-        act.time = Math.max(0, act.getClip().duration - 0.01);
-      } else if (man.wasDown && !man.down && fall) {
-        // he just got back to his feet: run the fall clip backwards as a short get-up
-        const act = man.mixer.clipAction(fall);
-        act.reset();
-        act.setLoop(THREE.LoopOnce, 1);
-        act.clampWhenFinished = true;
-        act.timeScale = -4;
-        act.play();
-        act.time = act.getClip().duration;
-        man.riseUntil = performance.now() + 620;
-      } else {
-        man.idle?.reset().play();
-      }
-      man.wasDown = man.down;
-    }
-  }
-
-  /** Puts both men back on their feet, facing off. */
   setDown(down: [boolean, boolean]): void {
-    this.men[0].down = down[0];
-    this.men[1].down = down[1];
-    if (this.mode === 'idle') this.idleAll();
+    if (this.playing) return;
+    const now = performance.now();
+    const side = this.men[0].position().x <= this.men[1].position().x ? 1 : -1;
+    this.men.forEach((man, i) => man.settle(down[i], i === 0 ? side : -side, now));
   }
 
-  /** Plays the built move clips: A for the attacker and B for the man taking it. Returns the clip length in ms. */
-  playMove(attackerIsPlayer: boolean, moveId: string, lands: boolean, down: [boolean, boolean]): number {
-    const THREE = this.THREE;
-    const a = this.clips[`${moveId}_A`];
-    const b = this.clips[`${moveId}_B`];
+  playMove(attackerIsPlayer: boolean, moveId: string, lands: boolean): number {
+    const a = this.clips[moveId + '_A'];
+    const b = this.clips[moveId + '_B'];
     if (!a || !b) return 0;
-    this.mode = 'move';
-    this.afterMoveDown = down;
-    let longest = 0;
-    for (let i = 0; i < 2; i++) {
-      const man = this.men[i];
-      const isAttacker = (i === 0) === attackerIsPlayer;
-      const clip = isAttacker ? a : b;
-      man.mixer.stopAllAction();
-      man.riseUntil = 0;
-      longest = Math.max(longest, clip.duration);
-      if (!isAttacker && !lands) {
-        // a missed blow: the target stays home facing the attacker while the attacker swings air
-        man.root.position.set(i === 0 ? -HOME_X : HOME_X, 0, 0);
-        man.root.rotation.set(0, i === 0 ? 0 : Math.PI, 0);
-        man.idle?.reset().play();
-        continue;
-      }
-      const shift = lands ? (MOVE_SHIFT_X[moveId] ?? 0) * (attackerIsPlayer ? 1 : -1) : 0;
-      man.root.position.set(shift, 0, 0);
-      // the built A clip faces the centre from the left; mirror the pair when the rival attacks
-      // (on a miss the target already stayed at home facing him, so only the swinging man turns)
-      man.root.rotation.set(0, !attackerIsPlayer && (lands || isAttacker) ? Math.PI : 0, 0);
-      const action = man.mixer.clipAction(clip);
-      action.reset();
-      action.setLoop(THREE.LoopOnce, 1);
-      action.clampWhenFinished = true;
-      action.play();
-    }
-    this.moveEndsAt = performance.now() + longest * 1000;
-    return longest * 1000;
+    const attacker = this.men[attackerIsPlayer ? 0 : 1];
+    const target = this.men[attackerIsPlayer ? 1 : 0];
+    const from = [attacker.position(), target.position()];
+    const first = attacker.prepare(a);
+    const second = lands ? target.prepare(b) : undefined;
+    const direction = from[0].x <= from[1].x ? 1 : -1;
+    const placement = second
+      ? placePair(from, [first.first, second.first, first.last, second.last], second.first.y < 0.48)
+      : {
+          direction,
+          x: from[1].x - direction * 1.45 - direction * first.first.x,
+          z: from[1].z - direction * first.first.z,
+        };
+    const now = performance.now();
+    const distance = (p: (typeof from)[number], i: number) =>
+      Math.hypot(placement.x + direction * p.x - from[i].x, placement.z + direction * p.z - from[i].z);
+    const lead = Math.min(600, 160 + 220 * Math.max(distance(first.first, 0), second ? distance(second.first, 1) : 0));
+    first.start(placement, now, lead);
+    second?.start(placement, now, lead);
+    this.playing = true;
+    const duration = lead + Math.max(a.duration, lands ? b.duration : 0) * 1000;
+    this.moveEndsAt = now + duration;
+    return duration;
   }
 
-  /** Called when the bout's own turn has finished, so the 3D man matches the match state. */
   finishMove(down: [boolean, boolean]): void {
-    this.men[0].down = down[0];
-    this.men[1].down = down[1];
-    this.mode = 'idle';
-    this.idleAll();
+    if (!this.playing) return;
+    // A slow frame must still reach the authored endpoint before recovery starts.
+    this.men.forEach((man) => man.tick(Math.max(performance.now(), this.moveEndsAt)));
+    this.playing = false;
+    this.setDown(down);
   }
 
   layout(view: StageView): void {
@@ -316,17 +259,7 @@ export class MatchStage {
     if (!this.running) return;
     this.raf = requestAnimationFrame(this.tick);
     const now = performance.now();
-    const dt = Math.min(0.05, (now - this.last) / 1000);
-    this.last = now;
-    for (const man of this.men) {
-      if (man.riseUntil && now >= man.riseUntil) {
-        man.riseUntil = 0;
-        man.mixer.stopAllAction();
-        man.idle?.reset().play();
-      }
-      man.mixer.update(dt);
-    }
-    if (this.mode === 'move' && now >= this.moveEndsAt) this.finishMove(this.afterMoveDown);
+    for (const man of this.men) man.tick(now);
     this.renderer.render(this.scene, this.camera);
   };
 

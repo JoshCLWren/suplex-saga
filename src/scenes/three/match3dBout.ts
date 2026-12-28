@@ -19,14 +19,13 @@ export function startMatch3D(bout: BattleScene): void {
       }
       bout.match3d = stage;
       stage.layout(bout.stage.view);
+      let sequence = 0;
       const play = bout.stage.play.bind(bout.stage);
       bout.stage.play = (options, retried) => {
+        const turn = ++sequence;
         const started = performance.now();
         const promise = play(options, retried);
-        const clipMs = stage.playMove(options.attacker.team === 'player', options.move.id, options.outcome === 'land', [
-          false,
-          false,
-        ]);
+        const clipMs = stage.playMove(options.attacker.team === 'player', options.move.id, options.outcome === 'land');
         // let the 3D clip finish even when the 2D move keys are shorter
         const clipDone = promise.then(
           () =>
@@ -39,7 +38,7 @@ export function startMatch3D(bout: BattleScene): void {
         return clipDone.then(() => {
           // the match sets who is down just after the move resolves, so read it on the next tick
           window.setTimeout(() => {
-            if (!bout.sys.isActive() || !bout.match3d) return;
+            if (!bout.sys.isActive() || bout.match3d !== stage || turn !== sequence) return;
             stage.finishMove([bout.players[0].stance === 'down', bout.rivals[0].stance === 'down']);
           }, 0);
         });

@@ -37,3 +37,14 @@ idleAll then rewinds both mixers to fixed homes even for repeated sync. Three 0.
 pelvis world x shows snap suplex A/B swap order from -0.04/+0.66 to -0.63/-2.33. Idle adds -0.08 to wrapper x.
 Next use one timebase, blend from displayed skeleton into frame zero, keep paired transforms rigid through
 contact and anchor recovery at actual endpoints. No visual checks yet. No changes to actor or camera ownership.
+
+## Playback WIP
+
+Changed src/scenes/three/matchMotion.ts, src/scenes/three/matchStage.ts, src/scenes/three/match3dBout.ts and this file.
+Blend the last rendered bones to the incoming frame zero in the new wrapper, correcting pelvis arc.
+Use elapsed clip time, clamp the final frame and wait for the battle outcome. Anchor idle or Roll at the
+endpoint, preserve low landings, track shadows. Sequence guard ignores stale move completions.
+pnpm check passed 485/485 after fixing a Point type error and lint. No camera changes.
+Browser verification pending. Next check missed grapples, recovery interruptions, looping idle and spacing,
+add regression tests and record all three views. Run `node scripts/build.mjs --serve` for in-memory bundling,
+start new game, then `window.game.startMatch('singles')`, tap Ring the Bell and choose moves through the finish.
