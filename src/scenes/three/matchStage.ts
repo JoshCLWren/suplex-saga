@@ -229,21 +229,24 @@ export class MatchStage {
       const man = this.men[i];
       const isAttacker = (i === 0) === attackerIsPlayer;
       const clip = isAttacker ? a : b;
-      man.root.position.set(0, 0, 0);
-      man.root.rotation.set(0, 0, 0);
       man.mixer.stopAllAction();
       man.riseUntil = 0;
+      longest = Math.max(longest, clip.duration);
+      if (!isAttacker && !lands) {
+        // a missed blow: the target stays home facing the attacker while the attacker swings air
+        man.root.position.set(i === 0 ? -HOME_X : HOME_X, 0, 0);
+        man.root.rotation.set(0, i === 0 ? 0 : Math.PI, 0);
+        man.idle?.reset().play();
+        continue;
+      }
+      man.root.position.set(0, 0, 0);
+      // the built A clip faces the centre from the left; mirror a rival attacker's wrapper for a miss
+      man.root.rotation.set(0, isAttacker && !lands && !attackerIsPlayer ? Math.PI : 0, 0);
       const action = man.mixer.clipAction(clip);
       action.reset();
       action.setLoop(THREE.LoopOnce, 1);
       action.clampWhenFinished = true;
-      if (!isAttacker && !lands) {
-        // a missed blow: the target stays put and the attacker swings air
-        action.enabled = false;
-      } else {
-        action.play();
-      }
-      longest = Math.max(longest, clip.duration);
+      action.play();
     }
     this.moveEndsAt = performance.now() + longest * 1000;
   }

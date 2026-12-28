@@ -157,12 +157,14 @@ resists everything you have, or hits you for double. Picking a rival yourself is
 
 ## 6 • Moves and animation
 
-- **How moves are made (rulings, December 27).** Each move is posed in 3D (Blender, by script, from Astra's anatomy
+- **How moves are made (rulings, December 27–28).** Each move is posed in 3D (Blender, by script, from Astra's anatomy
   sheet) and checked automatically: no floating, no sliding feet, no bodies passing through each other beyond the
-  capped overlap of a lock-up. Its key poses are then **painted over** in the game's 2D style, and the game plays
-  them through the two-man painted moves (#273, #275), with positions, timing and heads taken from the 3D. Nothing in
-  the game is shown in 3D, and the camera stays at today's angle. Moves not yet made this way play the keyframe
-  animations restored from v0.57.0 (`src/data/moves/edits.json`). The snap suplex is first (owner pick, December 27).
+  capped overlap of a lock-up. Its key poses are also **painted over** in the game's 2D style, and the 2D matches play
+  them through the two-man painted moves (#273, #275), with positions, timing and heads taken from the 3D. **The game is
+  3D only (owner, December 28, `docs/NOW.md`):** singles ring matches render the two painted 3D wrestlers live in the
+  ring with the built 3D move clips; steel cage, tag and area matches keep the 2D painted art. Wrestlers get only moves
+  that exist in 3D, in every match (owner, December 28, #527); moves not built in 3D are not offered. The playable 3D
+  match is first (#264), and more moves are added as they are built.
 - **Impact.** A pause, a shake and sparks that scale with the move.
 - **Move tree (#210, #250).** One base move per family that the rest follow, judged by the owner on all four builds
   (#288).
