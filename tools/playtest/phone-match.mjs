@@ -219,8 +219,13 @@ try {
       continue;
     }
     const sel = '[data-menu="' + key + '"]';
-    for (let i = 0; i < 5 && !(await page.locator(sel).isVisible()) && (await page.isVisible('[data-more]')); i++)
+    const visited = new Set();
+    while (!(await page.locator(sel).isVisible()) && (await page.isVisible('[data-more]'))) {
+      const current = await page.textContent('[data-more]');
+      if (visited.has(current)) break;
+      visited.add(current);
       await tap('[data-more]');
+    }
     await tap(sel, { timeout: 5000 });
     turns++;
     log('tap ' + turns + ': ' + key);

@@ -145,3 +145,15 @@ after one move, 165 and 138 frames respectively, no camera leak, crop, request o
 Not device hardware testing or all move combinations. No dedicated visible apron shoulder impact during
 the special return, reported to Dot on #596 (ringside event ownership). Next independent review and Dot
 integration only. No merge or release by Astra.
+
+## PR #604 browser gate
+
+Initial GitHub run 52396729498 timed out waiting for Sidewalk Slam. Failure artifact career_06_failed.png
+shows page 6 of 8. Both harnesses allowed only five Next clicks. Updated tools/playtest/career.mjs
+and tools/playtest/phone-match.mjs to visit through a full cycle and stop on a repeated page.
+Only these two test files and this note changed since 80a319a. The recorded game code is unchanged.
+pnpm check passed 491/491 and format passed eight files. Both loops tested in Chromium on an eight-page
+fixture, finding Sidewalk Slam after seven taps and stopping after eight for an absent key.
+Reproduce from the disposable built checkout with `node tools/playtest/career.mjs` in Chrome. For a
+deterministic UI check, choose Sidewalk Slam when offered on a late page and verify the last page is reachable.
+Next follow the latest PR checks and request independent review at the new SHA. Dot alone integrates.

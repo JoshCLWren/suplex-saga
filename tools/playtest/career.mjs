@@ -124,8 +124,12 @@ async function playMatch() {
     await check('match', turns === 0);
     step = `match, turn ${turns + 1}`;
     const button = page.locator(`[data-menu="${key}"]`);
-    // the choice may be on a later page of the menu
-    for (let pages = 0; pages < 5 && !(await button.isVisible()) && (await page.isVisible('[data-more]')); pages++) {
+    // Compact screens can have eight or more pages. Stop if the menu wraps.
+    const visited = new Set();
+    while (!(await button.isVisible()) && (await page.isVisible('[data-more]'))) {
+      const current = await page.textContent('[data-more]');
+      if (visited.has(current)) break;
+      visited.add(current);
       await page.click('[data-more]');
       await check('match menu, next page', false);
     }
