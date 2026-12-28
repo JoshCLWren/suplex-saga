@@ -5,6 +5,7 @@ import { WRESTLER_SPRITE_UNIT } from '../../systems/characterRenderer';
 import type { CombatUnit } from './types';
 import { APRON_DEPTH } from './tuning';
 import { OPAQUE_WRESTLER_PX, RINGSIDE_BOUNDS, type RingBounds } from './ringGeometry';
+import { ringDepthScale } from './wrestlerScale';
 import { applyUnitFacing, restingSpot, setIdleExpression } from './posing';
 import type { PosingBout } from './posing';
 import { usesApron } from './boutRules';
@@ -107,10 +108,16 @@ export function placeTeam(bout: PlacementBout, floor: Floor, units: CombatUnit[]
       yPos = bgTop + bgH * ay;
     }
 
-    const maxHeadroom = Math.max(60, yPos - topHudSafeY);
     const widthBudget = (matW / (count >= 3 ? 380 : count === 2 ? 330 : 290)) * OPAQUE_WRESTLER_PX;
     const paintedMan = bout.match.areaMatchType ? visibleH * 0.62 : bgH * bounds.man;
-    const desiredVisibleH = Math.min(maxHeadroom, Math.min(paintedMan, widthBudget) * (u.heightScale ?? 1.0));
+    const baseHeight = Math.min(paintedMan, widthBudget) * (u.heightScale ?? 1.0);
+
+    // Apply depth-based scaling: wrestlers higher on screen are slightly smaller.
+    // This implements the owner's rule "the closer to the top of the screen you are the smaller the wrestler is".
+    const depthScale = ringDepthScale(yPos, topHudSafeY, visibleH);
+    const desiredVisibleH = baseHeight * depthScale;
+
+    // Clamp to a reasonable range: never crush a wrestler, but also never let him overflow the screen
     const unitScale = Phaser.Math.Clamp(desiredVisibleH / OPAQUE_WRESTLER_PX, 0.4, 2.8);
 
     // Keep full sprite width strictly on-screen (opaque torso/arms span ~72px * scale)
