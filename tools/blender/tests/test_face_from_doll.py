@@ -18,7 +18,7 @@ class FaceFromDollTest(unittest.TestCase):
         pixels = np.asarray(Image.open(ROOT / 'assets/sprites/doll/faces.webp').convert('RGBA'),
                             dtype=np.float32) / 255
         cls.sheet = pixels
-        cls.faces = [fd.prepare(cell) for cell in fd.cells(pixels)]
+        cls.faces = [fd.prepare(cell, identity=i) for i,cell in enumerate(fd.cells(pixels))]
 
     def test_all_existing_identities_have_source_landmarks(self):
         self.assertEqual(len(self.faces), 24)
@@ -49,6 +49,29 @@ class FaceFromDollTest(unittest.TestCase):
         normal = np.array([1, 0, 1, 1])
         weights = fd.feature_weight(x, y, front, normal)
         np.testing.assert_allclose(weights, [0, 0, 0, 1])
+
+    def test_scar_stays_exact_on_observed_side_only(self):
+        for identity, path in fd.SCAR_LANDMARKS.items():
+            face = self.faces[identity]
+            yy, xx, _ = np.asarray(path).T
+            yy, xx = yy[1:-1], xx[1:-1]
+            original = fd.bilinear(face.rgba,xx,yy)
+            near,_ = fd.source_samples(face,np.full(len(xx),-.4),xx,yy)
+            far,_ = fd.source_samples(face,np.full(len(xx),.4),xx,yy)
+            np.testing.assert_array_equal(near,original)
+            self.assertGreater(np.max(np.abs(far-original)),.08)
+            for x in (-.4,.4):
+                clean_x = xx + .12
+                actual,_ = fd.source_samples(face,np.full(len(xx),x),clean_x,yy)
+                np.testing.assert_array_equal(actual,fd.bilinear(face.rgba,clean_x,yy))
+
+    def test_unmarked_identities_still_sample_source_exactly(self):
+        sx, sy = np.array([.5,.6]),np.array([.4,.6])
+        for face in self.faces:
+            if face.identity in fd.SCAR_LANDMARKS:
+                continue
+            observed,_ = fd.source_samples(face,np.array([-.4,.4]),sx,sy)
+            np.testing.assert_array_equal(observed,fd.bilinear(face.rgba,sx,sy))
 
     def test_neutral_rear_not_duplicated_eye(self):
         face = self.faces[0]

@@ -145,7 +145,7 @@ def main():
     if args.face_size <= 0 or args.eyes_size <= 0:
         raise ValueError('texture sizes must be positive')
     source = np.load(args.pixels, allow_pickle=False)
-    faces = [fd.prepare(tile) for tile in fd.cells(source)]
+    faces = [fd.prepare(tile, identity=i) for i,tile in enumerate(fd.cells(source))]
     _, meshes = wp.import_model(args.model)
     meshes = wp.remove_eyebrows(meshes)
     body = max(meshes, key=lambda o: len(o.data.vertices))

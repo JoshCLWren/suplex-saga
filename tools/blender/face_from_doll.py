@@ -19,6 +19,25 @@ import numpy as np
 CELL = 384
 COLS = 8
 
+# The actual registered atlas has one scar on the camera-near hemisphere in
+# cells 06 and 21 (source face looks right). Local crop-normalized centerline
+# landmarks are intentionally per identity; no invented scar on the far side.
+# y, x, half-width. Preserve the observed side exactly, and resample only the
+# narrow marked stripe from surrounding pixels of that same source cell when
+# synthesizing the occluded side. Other expressions remain unchanged.
+SCAR_LANDMARKS = {
+    6: ((.20, .61, .018), (.30, .58, .030), (.39, .53, .037),
+        (.48, .51, .037), (.56, .49, .032), (.64, .45, .033),
+        (.72, .40, .028), (.82, .38, .020)),
+    21: ((.23, .53, .012), (.32, .51, .022), (.40, .49, .024),
+         (.48, .49, .024), (.56, .46, .020), (.64, .41, .019),
+         (.70, .38, .012)),
+}
+
+# The proof camera's three-quarter view is -35 degrees from canonical front;
+# its visible (source-near) hemisphere is negative canonical x.
+SOURCE_NEAR_SIGN = -1
+
 
 def smoothstep(lo: float, hi: float, x: np.ndarray) -> np.ndarray:
     t = np.clip((x - lo) / (hi - lo), 0, 1)
@@ -55,9 +74,10 @@ class Face:
     near_eye: tuple[float, float]
     skin: np.ndarray
     shade: np.ndarray
+    identity: int | None = None
 
 
-def prepare(tile: np.ndarray) -> Face:
+def prepare(tile: np.ndarray, *, identity: int | None = None) -> Face:
     """Crop opaque content, locate the broad near eye, and sample the source palette."""
     ys, xs = np.nonzero(tile[..., 3] > 0.85)
     if not len(xs):
@@ -93,7 +113,7 @@ def prepare(tile: np.ndarray) -> Face:
     light = samples[samples.mean(1) >= np.median(samples.mean(1))]
     dark = samples[samples.mean(1) <= np.quantile(samples.mean(1), 0.30)]
     return Face(rgba, warm.astype(np.float32), near_eye,
-                np.median(light, axis=0), np.median(dark, axis=0))
+                np.median(light, axis=0), np.median(dark, axis=0), identity)
 
 
 def bilinear(image: np.ndarray, x: np.ndarray, y: np.ndarray) -> np.ndarray:
@@ -149,6 +169,35 @@ def feature_weight(x: np.ndarray, y: np.ndarray, front: np.ndarray,
             * (1 - smoothstep(0.86, 1.02, y)))
 
 
+def source_samples(face: Face, x: np.ndarray, sx: np.ndarray,
+                   sy: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Original near-side ink, local same-cell resampling only on the hidden side.
+
+    This is a narrowly documented reconstruction of an occluded region, not
+    an exact observation of the hidden cheek. Never change source-near pixels.
+    """
+    art = bilinear(face.rgba, sx, sy)
+    skin = bilinear(face.skin_mask, sx, sy)
+    path = SCAR_LANDMARKS.get(face.identity)
+    if path is None:
+        return art, skin
+    yy, xx, widths = np.asarray(path).T
+    center = np.interp(sy, yy, xx)
+    half = np.interp(sy, yy, widths)
+    extent = (smoothstep(yy[0]-.016, yy[0]+.016, sy)
+              * (1-smoothstep(yy[-1]-.016, yy[-1]+.016, sy)))
+    hidden = x * SOURCE_NEAR_SIGN < 0
+    weight = hidden * extent * (1-smoothstep(half,half+.018,np.abs(sx-center)))
+    # Read clean neighboring source pixels on either edge of the scar at the
+    # same row. Preserve surrounding brows/creases through local interpolation.
+    radius = half + .035
+    left, right = center-radius, center+radius
+    f = np.clip((sx-left)/(2*radius),0,1)
+    fill = bilinear(face.rgba,left,sy)*(1-f[:,None])+bilinear(face.rgba,right,sy)*f[:,None]
+    fill_skin = bilinear(face.skin_mask,left,sy)*(1-f)+bilinear(face.skin_mask,right,sy)*f
+    return art*(1-weight[:,None])+fill*weight[:,None], skin*(1-weight)+fill_skin*weight
+
+
 def sample(face: Face, x: np.ndarray, y: np.ndarray, front: np.ndarray,
            normals: np.ndarray, target_eye: tuple[float, float]) -> tuple[np.ndarray, np.ndarray]:
     """Return sRGB source-color samples and skin-only mask for modular recoloring.
@@ -163,10 +212,10 @@ def sample(face: Face, x: np.ndarray, y: np.ndarray, front: np.ndarray,
                      + 0.20 * np.maximum(0, normals[:, 2]), 0, 1)
     base = face.shade[None, :] * (1 - bright[:, None]) + face.skin[None, :] * bright[:, None]
     sx, sy = frontal_coordinates(face, x, y, target_eye)
-    art = bilinear(face.rgba, sx, sy)
+    art, source_skin = source_samples(face, x, sx, sy)
     weight = feature_weight(x, y, front, forward) * smoothstep(0.75, 0.95, art[:, 3])
     rgb = base * (1 - weight[:, None]) + art[:, :3] * weight[:, None]
-    skin = (1 - weight) + weight * bilinear(face.skin_mask, sx, sy)
+    skin = (1 - weight) + weight * source_skin
     # The one visible source ear is sampled separately onto both side patches.
     # Neither ear receives eye, mouth, brow or other frontal ink.
     ex = 0.06 + 0.13 * np.clip(front, 0, 1)
