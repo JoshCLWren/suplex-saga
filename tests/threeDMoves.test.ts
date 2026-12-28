@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { MOVES } from '../src/data/moves';
-import { THREE_D_MOVE_IDS, is3DMove } from '../src/data/moves/threeD';
+import { HELD_BACK_MOVE_IDS, THREE_D_MOVE_IDS, is3DMove } from '../src/data/moves/threeD';
 import { show3DMatch } from '../src/scenes/three/match3dBout';
 
 describe('3D match moves', () => {
@@ -19,7 +19,7 @@ describe('3D match moves', () => {
       .filter((f) => f.endsWith('.json') && !f.endsWith('.sheet.json') && !f.endsWith('.rules.json'))
       .map((f) => f.slice(0, -5))
       .sort();
-    expect([...THREE_D_MOVE_IDS].sort()).toEqual(built);
+    expect([...THREE_D_MOVE_IDS, ...HELD_BACK_MOVE_IDS].sort()).toEqual(built);
   });
 
   it('exports both clips for every built 3D move', () => {
