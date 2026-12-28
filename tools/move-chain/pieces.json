@@ -1,5 +1,9 @@
 {
   "moves": {
+    "forearm_to_the_back": {
+      "version": 1,
+      "clip": "docs/evidence/blender/forearm_to_the_back_v1.gif"
+    },
     "belly_to_belly": {
       "version": 3,
       "clip": "docs/evidence/blender/belly_to_belly_v3.gif"
@@ -140,6 +144,13 @@
     }
   },
   "pieces": [
+    {
+      "id": "rear_forearm_strike",
+      "move": "forearm_to_the_back",
+      "from": "standing_behind",
+      "to": "standing_behind",
+      "frames": [0, 38]
+    },
     {
       "id": "belly_lock",
       "move": "belly_to_belly",

@@ -1,0 +1,83 @@
+{
+ "move": "forearm_to_the_back",
+ "comment": "Short theatrical rear forearm gesture; both characters remain supported, brief contact only, no grips or broad overlap exemptions.",
+ "airborne": [],
+ "support": [
+  {
+   "actor": "A",
+   "from_ms": 0,
+   "to_ms": 1267,
+   "min_feet": 1
+  },
+  {
+   "actor": "B",
+   "from_ms": 0,
+   "to_ms": 1267,
+   "min_feet": 1
+  }
+ ],
+ "planted": [
+  {
+   "actor": "A",
+   "foot": "foot_l",
+   "from_ms": 0,
+   "to_ms": 117
+  },
+  {
+   "actor": "A",
+   "foot": "foot_l",
+   "from_ms": 317,
+   "to_ms": 1267
+  },
+  {
+   "actor": "A",
+   "foot": "foot_r",
+   "from_ms": 117,
+   "to_ms": 1267
+  },
+  {
+   "actor": "B",
+   "foot": "foot_l",
+   "from_ms": 0,
+   "to_ms": 900
+  },
+  {
+   "actor": "B",
+   "foot": "foot_r",
+   "from_ms": 0,
+   "to_ms": 650
+  },
+  {
+   "actor": "B",
+   "foot": "foot_r",
+   "from_ms": 867,
+   "to_ms": 1267
+  },
+  {
+   "actor": "B",
+   "foot": "foot_l",
+   "from_ms": 1100,
+   "to_ms": 1267
+  }
+ ],
+ "contacts": [
+  {
+   "id": "forearm_at_contact",
+   "a": "A.forearm_r",
+   "b": "B.torso_upper",
+   "from_ms": 600,
+   "to_ms": 634,
+   "max_depth": 0.04
+  }
+ ],
+ "allowed_overlap": [
+  {
+   "a": "A.forearm_r",
+   "b": "B.torso_upper",
+   "from_ms": 600,
+   "to_ms": 634,
+   "max_depth": 0.04
+  }
+ ],
+ "allow_pops": []
+}
