@@ -76,7 +76,29 @@ for (const [size, [width, height]] of Object.entries(SIZES)) {
       'You broke your promise to Krypton Rhinoceros. You swore: Defeat Krypton Rhinoceros directly in a match (target must participate!). You ran out of matches.';
     data.pendingDoubleCrossId = partners[0];
   });
-  await page.waitForSelector('#btn-accept-double-cross');
+  const opened = () =>
+    page.waitForSelector('#btn-accept-double-cross', { timeout: 30000 }).then(
+      () => true,
+      () => false
+    );
+  if (!(await opened())) {
+    // say what stood in the way, then clear it so the screen can still be pictured
+    console.log(
+      `${size}: the talk screen did not open by itself:`,
+      await page.evaluate(() => ({
+        screen: window.__gs.screen,
+        modal: window.__ui.activeModal,
+        inBattle: !!window.__ui.battleSnap,
+        pending: window.__gs.data.pendingDoubleCrossId,
+        inJail: window.__gs.data.inJail,
+      }))
+    );
+    await page.evaluate(() => {
+      window.__ui.closeModal();
+      window.__ui.tryOpenPendingDoubleCross();
+    });
+    await page.waitForSelector('#btn-accept-double-cross');
+  }
   await page.waitForTimeout(6000); // his line types itself out
   const seen = await page.evaluate(look);
   await page.screenshot({ path: path.join(shots, `betrayal_${size}.png`) });
