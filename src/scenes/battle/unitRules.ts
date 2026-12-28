@@ -3,6 +3,7 @@ import Phaser from 'phaser';
 import type { Condition } from '../../systems/matchRules';
 import { MAX_MOMENTUM, type Mover, type Victim } from '../../systems/moveRules';
 import { COMMON_MOVES, getMove, type MoveSpec } from '../../data/moves';
+import { is3DMove } from '../../data/moves/threeD';
 import { FREE_STRIKES, WRESTLER_TEMPLATES } from '../../data/roster';
 import type { CombatUnit } from './types';
 import type { BattleScene } from '../BattleScene';
@@ -30,7 +31,9 @@ export function knownMoves(u: CombatUnit): MoveSpec[] {
     ...FREE_STRIKES[WRESTLER_TEMPLATES[u.templateId]?.archetype ?? 'All-Rounder'],
     ...COMMON_MOVES,
   ];
-  return [...new Map(names.map((n) => getMove(n)).map((m) => [m.id, m])).values()];
+  return [...new Map(names.map((n) => getMove(n)).map((m) => [m.id, m])).values()]
+    .filter((m) => is3DMove(m.id))
+    .sort((a, b) => Number(b.id === 'quick_jabs') - Number(a.id === 'quick_jabs'));
 }
 
 export function bodyX(u: CombatUnit): number {

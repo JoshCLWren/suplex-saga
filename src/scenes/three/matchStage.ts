@@ -1,0 +1,302 @@
+// The live 3D match: a fixed side camera over a small ring, two painted wrestlers and their clips.
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { WrestlerAppearance } from '../../types';
+import { loadThree, type ThreeApi } from './threeLoader';
+import { STYLE, decalMaterial, ringMaterial } from './style';
+import { addHeadArt, loadLookArt, paintBody, placeHeadArt, type HeadArt } from './wrestlerLook';
+
+export interface StageView {
+  top: number;
+  bottom: number;
+  width: number;
+}
+
+const FOV = 32;
+const MAT = STYLE.ringRadius * 2;
+const HOME_X = STYLE.rosterGap;
+
+interface Fighter {
+  root: any;
+  mixer: any;
+  idle: any;
+  down: boolean;
+  headArt: HeadArt | null;
+}
+
+export class MatchStage {
+  private renderer: any;
+  private scene: any;
+  private camera: any;
+  private men: Fighter[] = [];
+  private clips: any = {};
+  private THREE: any;
+  private running = true;
+  private last = 0;
+  private mode: 'idle' | 'move' = 'idle';
+  private moveEndsAt = 0;
+  private afterMoveDown: [boolean, boolean] = [false, false];
+  private raf = 0;
+
+  private constructor(
+    api: ThreeApi,
+    private canvas: HTMLCanvasElement
+  ) {
+    this.THREE = api.THREE;
+  }
+
+  static async start(host: HTMLElement, looks: WrestlerAppearance[]): Promise<MatchStage> {
+    const api = await loadThree();
+    const canvas = document.createElement('canvas');
+    canvas.className = 'match-3d';
+    canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;';
+    host.appendChild(canvas);
+    const stage = new MatchStage(api, canvas);
+    await stage.build(api, looks);
+    return stage;
+  }
+
+  private async build(api: ThreeApi, looks: WrestlerAppearance[]): Promise<void> {
+    const THREE = api.THREE;
+    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, alpha: true, antialias: true });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setClearColor(STYLE.background, 1);
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
+
+    this.scene.add(new THREE.HemisphereLight(STYLE.ambient, STYLE.background, STYLE.ambientIntensity));
+    const key = new THREE.DirectionalLight(STYLE.keyLight, STYLE.keyIntensity);
+    key.position.set(-3, 6, 5);
+    this.scene.add(key);
+    const rim = new THREE.DirectionalLight(STYLE.rimLight, STYLE.rimIntensity);
+    rim.position.set(4, 3, -5);
+    this.scene.add(rim);
+    this.buildRing(THREE);
+
+    const loader = new api.GLTFLoader();
+    const gltf = await loader.loadAsync('assets/3d/match/wrestler.glb');
+    for (const clip of gltf.animations) this.clips[clip.name] = clip;
+    const art = await loadLookArt();
+
+    for (let i = 0; i < 2; i++) {
+      const root = api.clone(gltf.scene);
+      root.traverse((obj: any) => {
+        if (obj.isMesh) paintBody(THREE, obj, looks[i]);
+      });
+      const wrapper = new THREE.Group();
+      wrapper.add(root);
+      this.scene.add(wrapper);
+      const mixer = new THREE.AnimationMixer(root);
+      const idleClip = this.clips['Idle_Loop'];
+      const idle = idleClip ? mixer.clipAction(idleClip) : null;
+      idle?.play();
+      const headArt = addHeadArt(THREE, root, looks[i], art, this.scene);
+      this.men.push({ root: wrapper, mixer, idle, down: false, headArt });
+    }
+    this.idleAll();
+    this.last = performance.now();
+    this.tick();
+  }
+
+  private buildRing(THREE: any): void {
+    const matCanvas = document.createElement('canvas');
+    matCanvas.width = 512;
+    matCanvas.height = 512;
+    const ctx = matCanvas.getContext('2d')!;
+    ctx.fillStyle = '#27407a';
+    ctx.fillRect(0, 0, 512, 512);
+    ctx.strokeStyle = '#dce6ff';
+    ctx.lineWidth = 10;
+    ctx.strokeRect(24, 24, 464, 464);
+    ctx.strokeStyle = '#8aa4e8';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(256, 256, 84, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(24, 256);
+    ctx.lineTo(488, 256);
+    ctx.stroke();
+    const matTexture = new THREE.CanvasTexture(matCanvas);
+    matTexture.colorSpace = THREE.SRGBColorSpace;
+    const matTop = new THREE.Mesh(
+      new THREE.PlaneGeometry(MAT, MAT),
+      new THREE.MeshStandardMaterial({ map: matTexture, roughness: 0.9 })
+    );
+    matTop.rotation.x = -Math.PI / 2;
+    matTop.position.y = 0.01;
+    this.scene.add(matTop);
+    const apron = new THREE.Mesh(new THREE.BoxGeometry(MAT, 0.5, MAT), ringMaterial(THREE, STYLE.apron));
+    apron.position.y = -0.26;
+    this.scene.add(apron);
+
+    const postR = 0.055;
+    const corner = MAT / 2;
+    for (const [x, z] of [
+      [-corner, -corner],
+      [corner, -corner],
+      [-corner, corner],
+      [corner, corner],
+    ]) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(postR, postR, 1.35, 12), ringMaterial(THREE, STYLE.post));
+      post.position.set(x, 0.675, z);
+      this.scene.add(post);
+      const pad = new THREE.Mesh(
+        new THREE.CylinderGeometry(postR * 2.1, postR * 2.1, 0.34, 12),
+        ringMaterial(THREE, STYLE.pads)
+      );
+      pad.position.set(x, 0.95, z);
+      this.scene.add(pad);
+    }
+    const ropeGeo = new THREE.CylinderGeometry(0.022, 0.022, MAT, 8);
+    const ropeMat = ringMaterial(THREE, STYLE.rope);
+    for (const h of [0.46, 0.76, 1.06]) {
+      for (const z of [-corner, corner]) {
+        const rope = new THREE.Mesh(ropeGeo, ropeMat);
+        rope.rotation.z = Math.PI / 2;
+        rope.position.set(0, h, z);
+        this.scene.add(rope);
+      }
+      for (const x of [-corner, corner]) {
+        const rope = new THREE.Mesh(ropeGeo, ropeMat);
+        rope.rotation.x = Math.PI / 2;
+        rope.position.set(x, h, 0);
+        this.scene.add(rope);
+      }
+    }
+    // A soft contact patch under each man keeps him on the mat rather than floating over it.
+    for (const i of [-1, 1]) {
+      const shadowTex = new THREE.CanvasTexture(shadowCanvas());
+      const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), decalMaterial(THREE, shadowTex));
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.position.set(i * HOME_X, 0.02, 0);
+      shadow.renderOrder = 1;
+      this.scene.add(shadow);
+    }
+  }
+
+  private idleAll(): void {
+    this.mode = 'idle';
+    const THREE = this.THREE;
+    for (let i = 0; i < this.men.length; i++) {
+      const man = this.men[i];
+      man.root.position.set(i === 0 ? -HOME_X : HOME_X, 0, 0);
+      man.root.rotation.set(0, i === 0 ? 0 : Math.PI, 0);
+      if (man.down) {
+        const fall = this.clips['Death01'];
+        man.mixer.stopAllAction();
+        if (fall) {
+          const act = man.mixer.clipAction(fall);
+          act.reset();
+          act.setLoop(THREE.LoopOnce, 1);
+          act.clampWhenFinished = true;
+          act.play();
+          act.time = Math.max(0, act.getClip().duration - 0.01);
+        }
+      } else {
+        man.idle?.reset().play();
+      }
+    }
+  }
+
+  /** Puts both men back on their feet, facing off. */
+  setDown(down: [boolean, boolean]): void {
+    this.men[0].down = down[0];
+    this.men[1].down = down[1];
+    if (this.mode === 'idle') this.idleAll();
+  }
+
+  /** Plays the built move clips: A for the attacker and B for the man taking it. */
+  playMove(attackerIsPlayer: boolean, moveId: string, lands: boolean, down: [boolean, boolean]): void {
+    const THREE = this.THREE;
+    const a = this.clips[`${moveId}_A`];
+    const b = this.clips[`${moveId}_B`];
+    if (!a || !b) return;
+    this.mode = 'move';
+    this.afterMoveDown = down;
+    let longest = 0;
+    for (let i = 0; i < 2; i++) {
+      const man = this.men[i];
+      const isAttacker = (i === 0) === attackerIsPlayer;
+      const clip = isAttacker ? a : b;
+      man.root.position.set(0, 0, 0);
+      man.root.rotation.set(0, 0, 0);
+      man.mixer.stopAllAction();
+      const action = man.mixer.clipAction(clip);
+      action.reset();
+      action.setLoop(THREE.LoopOnce, 1);
+      action.clampWhenFinished = true;
+      if (!isAttacker && !lands) {
+        // a missed blow: the target stays put and the attacker swings air
+        action.enabled = false;
+      } else {
+        action.play();
+      }
+      longest = Math.max(longest, clip.duration);
+    }
+    this.moveEndsAt = performance.now() + longest * 1000;
+  }
+
+  /** Called when the bout's own turn has finished, so the 3D man matches the match state. */
+  finishMove(down: [boolean, boolean]): void {
+    this.men[0].down = down[0];
+    this.men[1].down = down[1];
+    this.mode = 'idle';
+    this.idleAll();
+  }
+
+  layout(view: StageView): void {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    this.renderer.setSize(w, h, false);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const vh = Math.max(80, view.bottom - view.top);
+    this.renderer.setScissorTest(true);
+    this.renderer.setViewport(0, h - view.bottom, w, vh);
+    this.renderer.setScissor(0, h - view.bottom, w, vh);
+    this.camera.aspect = w / vh;
+    this.camera.updateProjectionMatrix();
+    const half = Math.tan((FOV * Math.PI) / 360);
+    const dist = Math.max(2.9 / (2 * half), 4.2 / (2 * half * this.camera.aspect)) + 0.5;
+    this.camera.position.set(0, 1.65, dist);
+    this.camera.lookAt(STYLE.lookAt[0], STYLE.lookAt[1], STYLE.lookAt[2]);
+  }
+
+  private tick = (): void => {
+    if (!this.running) return;
+    this.raf = requestAnimationFrame(this.tick);
+    const now = performance.now();
+    const dt = Math.min(0.05, (now - this.last) / 1000);
+    this.last = now;
+    const headPos = new this.THREE.Vector3();
+    const headQuat = new this.THREE.Quaternion();
+    for (const man of this.men) {
+      man.mixer.update(dt);
+      if (man.headArt) {
+        man.headArt.head.getWorldPosition(headPos);
+        man.headArt.head.getWorldQuaternion(headQuat);
+        placeHeadArt(man.headArt, this.THREE, headPos, headQuat);
+      }
+    }
+    if (this.mode === 'move' && now >= this.moveEndsAt) this.finishMove(this.afterMoveDown);
+    this.renderer.render(this.scene, this.camera);
+  };
+
+  dispose(): void {
+    this.running = false;
+    cancelAnimationFrame(this.raf);
+    this.canvas.remove();
+    this.renderer?.dispose();
+  }
+}
+
+function shadowCanvas(): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const ctx = canvas.getContext('2d')!;
+  const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+  g.addColorStop(0, 'rgba(0,0,0,0.55)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  return canvas;
+}
