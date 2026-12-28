@@ -83,6 +83,10 @@
     "anvil_press_slam": {
       "version": 4,
       "clip": "docs/evidence/blender/anvil_press_slam_v4.gif"
+    },
+    "stomp": {
+      "version": 1,
+      "clip": "docs/evidence/blender/stomp_v1.gif"
     }
   },
   "positions": {
@@ -584,6 +588,13 @@
       "from": "grounded",
       "to": "face_up_flat",
       "frames": [39, 65]
+    },
+    {
+      "id": "stomp_double",
+      "move": "stomp",
+      "from": "face_up_flat",
+      "to": "face_up_flat",
+      "frames": [0, 40]
     }
   ]
 }
