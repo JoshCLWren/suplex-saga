@@ -1,58 +1,130 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import {
   candidates,
   compatible,
+  departureCounts,
+  endPosition,
   exportChain,
+  leaving,
+  startPositions,
   validExport,
   validates,
-  type Catalog,
 } from '../tools/move-chain/chain.js';
 import { gifDuration } from '../tools/move-chain/playback.js';
+import { gifFrameCount } from '../tools/move-chain/gif.js';
+
+type Piece = {
+  id: string;
+  move: string;
+  from: string;
+  to: string;
+  frames: [number, number];
+};
+type Catalog = {
+  moves: Record<string, { version: number; clip: string }>;
+  positions: Record<string, { label: string; note: string }>;
+  pieces: Piece[];
+};
 
 const load = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
-const catalog: Catalog = load('../tools/blender/positions.json');
+const catalog: Catalog = load('../tools/move-chain/pieces.json');
 const schema = load('../tools/move-chain/chain-schema.json');
-const position = schema.properties.positions.items;
-describe('move chains', () => {
-  test('every rendered spec and authored draft has positions; each rendered clip is pinned', () => {
-    const dir = new URL('../tools/blender/moves/', import.meta.url);
-    const ids = new Set(
-      readdirSync(dir)
-        .filter((name) => name.endsWith('.json'))
-        .map((name) => name.replace(/(?:\.sheet|\.rules)?\.json$/, ''))
+const built: Record<string, { version: number; clip: string }> = load('../tools/blender/positions.json');
+const frameCounts = new Map<string, number>();
+
+function clipFrames(clip: string) {
+  if (!frameCounts.has(clip)) {
+    const bytes = readFileSync(new URL('../' + clip, import.meta.url));
+    expect(gifDuration(bytes)).toBeGreaterThan(0);
+    frameCounts.set(clip, gifFrameCount(bytes));
+  }
+  return frameCounts.get(clip)!;
+}
+
+describe('move pieces', () => {
+  test('every piece names known positions and its built clip', () => {
+    const names = Object.keys(catalog.positions);
+    for (const piece of catalog.pieces) {
+      expect(names, piece.id).toContain(piece.from);
+      expect(names, piece.id).toContain(piece.to);
+      const move = catalog.moves[piece.move];
+      expect(move, piece.id).toBeTruthy();
+      expect(move.version, piece.id).toBe(built[piece.move].version);
+      expect(move.clip, piece.id).toBe(built[piece.move].clip);
+    }
+    expect(new Set(catalog.pieces.map((piece) => piece.id)).size).toBe(catalog.pieces.length);
+    expect(Object.keys(catalog.moves).sort()).toEqual(
+      catalog.pieces.map((piece) => piece.move).filter((id, i, all) => all.indexOf(id) === i).sort()
     );
-    expect(Object.keys(catalog).sort()).toEqual([...ids].sort());
-    for (const [id, move] of Object.entries(catalog)) {
-      expect(validates(position, move.start)).toBe(true);
-      expect(validates(position, move.end)).toBe(true);
-      if (existsSync(new URL(id + '.json', dir))) {
-        expect(move.version).toBeGreaterThan(0);
-        expect(move.clip).toBe('docs/evidence/blender/' + id + '_v' + move.version + '.gif');
-        const bytes = readFileSync(new URL('../' + move.clip, import.meta.url));
-        expect(gifDuration(bytes)).toBeGreaterThan(0);
-      } else {
-        expect(move.version).toBeNull();
-        expect(move.clip).toBeUndefined();
-      }
+  });
+
+  test('every piece range is inside its clip', () => {
+    for (const piece of catalog.pieces) {
+      const [from, to] = piece.frames;
+      expect(from, piece.id).toBeGreaterThanOrEqual(0);
+      expect(to, piece.id).toBeGreaterThan(from);
+      expect(to, piece.id).toBeLessThan(clipFrames(catalog.moves[piece.move].clip));
     }
   });
-  test('only matching end/start wrestler poses and relationship are eligible', () => {
-    expect(candidates(catalog, ['quick_jabs'])).toContain('blaze_chop');
-    expect(candidates(catalog, ['quick_jabs'])).not.toContain('german_suplex');
-    expect(candidates(catalog, ['body_slam'])).not.toContain('quick_jabs');
-    expect(candidates(catalog, ['body_slam'])).not.toContain('elbow_drop'); // draft
-    expect(compatible(catalog, ['body_slam', 'quick_jabs'])).toBe(false);
-    expect(compatible(catalog, ['blaze_chop', 'quick_jabs', 'haymaker'])).toBe(true);
+
+  test('every join is position-compatible and every other pair is not', () => {
+    let joins = 0;
+    for (const a of catalog.pieces) {
+      for (const b of catalog.pieces) {
+        const expected = a.to === b.from;
+        expect(compatible(catalog, [a.id, b.id]), a.id + ' -> ' + b.id).toBe(expected);
+        if (expected) joins++;
+      }
+    }
+    expect(joins).toBeGreaterThan(catalog.pieces.length);
+    for (const position of Object.keys(catalog.positions)) {
+      const next = leaving(catalog, position);
+      for (const piece of next) expect(compatible(catalog, [piece.id]), piece.id).toBe(true);
+    }
   });
-  test('exports one initial boundary and one boundary per clip, validated against schema and catalog', () => {
-    const chain = exportChain('Three strikes', catalog, ['quick_jabs', 'blaze_chop', 'haymaker']);
-    expect(chain.positions).toHaveLength(4);
-    expect(validExport(schema, catalog, chain)).toBe(true);
-    expect(validExport(schema, catalog, { ...chain, name: '' })).toBe(false);
-    expect(validExport(schema, catalog, { ...chain, positions: chain.positions.slice(1) })).toBe(false);
-    expect(validExport(schema, catalog, { ...chain, moves: [{ id: 'quick_jabs', version: 99 }] })).toBe(false);
-    expect(validExport(schema, catalog, { ...chain, extra: true })).toBe(false);
-    expect(() => exportChain('Bad', catalog, ['body_slam', 'camel_clutch'])).toThrow();
+
+  test('every piece is reachable from a start position', () => {
+    const seen = new Set<string>();
+    const queue = startPositions(catalog);
+    for (let i = 0; i < queue.length; i++) {
+      for (const piece of leaving(catalog, queue[i])) {
+        if (seen.has(piece.id)) continue;
+        seen.add(piece.id);
+        queue.push(piece.to);
+      }
+    }
+    expect(seen.size).toBe(catalog.pieces.length);
+  });
+
+  test('a chain made from two moves exports, validates and reports its route', () => {
+    const chain = ['body_slam_lift', 'exploder_over', 'exploder_slam'];
+    expect(compatible(catalog, chain)).toBe(true);
+    expect(candidates(catalog, ['body_slam_lift'])).toContain('exploder_over');
+    expect(candidates(catalog, ['body_slam_lift'])).not.toContain('exploder_slam');
+    expect(endPosition(catalog, chain)).toBe('grounded');
+    expect(leaveCount('standing_facing')).toBeGreaterThan(5);
+    const value = exportChain('Body slam into exploder', catalog, chain);
+    expect(value.pieces.map((piece) => piece.move)).toEqual(['body_slam', 'exploder_suplex', 'exploder_suplex']);
+    expect(value.positions).toEqual(['standing_facing', 'across_chest', 'inverted', 'grounded']);
+    expect(validExport(schema, catalog, value)).toBe(true);
+    expect(validates(schema, value)).toBe(true);
+    expect(validExport(schema, catalog, { ...value, name: '' })).toBe(false);
+    expect(validExport(schema, catalog, { ...value, positions: value.positions.slice(1) })).toBe(false);
+    expect(validExport(schema, catalog, { ...value, pieces: [{ ...value.pieces[0], version: 99 }] })).toBe(false);
+    expect(validExport(schema, catalog, { ...value, extra: true })).toBe(false);
+    expect(() => exportChain('Bad', catalog, ['body_slam_lift', 'exploder_slam'])).toThrow();
+  });
+
+  test('positions leaving counts add up to the piece total', () => {
+    const counts = departureCounts(catalog);
+    expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(catalog.pieces.length);
+    for (const position of Object.keys(catalog.positions)) {
+      expect(counts[position], position).toBe(leaving(catalog, position).length);
+    }
   });
 });
+
+function leaveCount(position: string) {
+  return departureCounts(catalog)[position];
+}

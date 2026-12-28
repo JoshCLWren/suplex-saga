@@ -1,3 +1,5 @@
+import { decodeGif } from './gif.js';
+
 // GIF delays are centiseconds in the Graphic Control Extension. Walk actual GIF
 // blocks, not byte-pattern searches (compressed pixels may contain any byte).
 export function gifDuration(bytes) {
@@ -43,7 +45,20 @@ export function gifDuration(bytes) {
   throw new Error('GIF has no complete frames.');
 }
 
-const BLEND = 120;
+const STAGE_WIDTH = 640;
+const cache = new Map();
+
+async function loadRange(clip, from, to, signal) {
+  const key = clip + ':' + from + ':' + to;
+  if (cache.has(key)) return cache.get(key);
+  const response = await fetch(new URL('../../' + clip, import.meta.url), { signal });
+  if (!response.ok) throw new Error('Missing clip: ' + clip);
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  const gif = decodeGif(bytes, { from, to, maxWidth: STAGE_WIDTH });
+  cache.set(key, gif);
+  return gif;
+}
+
 function wait(ms, signal) {
   return new Promise((resolve, reject) => {
     signal.throwIfAborted();
@@ -59,49 +74,21 @@ function wait(ms, signal) {
   });
 }
 
-export async function playClips(stage, clips, signal, onMove) {
-  const prepared = await Promise.all(
-    clips.map(async ({ id, clip }) => {
-      const response = await fetch(new URL('../../' + clip, import.meta.url), { signal });
-      if (!response.ok) throw new Error('Missing clip: ' + id);
-      const bytes = new Uint8Array(await response.arrayBuffer());
-      return { id, bytes, duration: gifDuration(bytes) };
-    })
-  );
-  const urls = [];
-  const images = [];
-  let previous;
-  try {
-    for (let i = 0; i < prepared.length; i++) {
-      signal.throwIfAborted();
-      const item = prepared[i];
-      const url = URL.createObjectURL(new Blob([item.bytes], { type: 'image/gif' }));
-      urls.push(url);
-      const image = new Image();
-      image.alt = item.id.replaceAll('_', ' ');
-      image.style.opacity = previous ? '0' : '1';
-      image.src = url;
-      images.push(image);
-      stage.append(image);
-      await image.decode();
-      signal.throwIfAborted();
-      onMove(i);
-      if (previous) {
-        // Start both opacity changes in the same paint.
-        await new Promise(requestAnimationFrame);
-        image.style.opacity = '1';
-        previous.style.opacity = '0';
-        await wait(BLEND, signal);
-        previous.remove();
-      }
-      previous = image;
-      // Start the next clip's crossfade in the final 120 ms of this one.
-      const fadeIn = i ? BLEND : 0;
-      const fadeOut = i < prepared.length - 1 ? BLEND : 0;
-      await wait(Math.max(0, item.duration - fadeIn - fadeOut), signal);
+export async function playPieces(canvas, pieces, signal, onPiece) {
+  const context = canvas.getContext('2d');
+  for (let i = 0; i < pieces.length; i++) {
+    signal.throwIfAborted();
+    const piece = pieces[i];
+    onPiece(i);
+    const gif = await loadRange(piece.clip, piece.frames[0], piece.frames[1], signal);
+    if (canvas.width !== gif.width || canvas.height !== gif.height) {
+      canvas.width = gif.width;
+      canvas.height = gif.height;
     }
-  } finally {
-    images.forEach((image) => image.remove());
-    urls.forEach((url) => URL.revokeObjectURL(url));
+    for (const frame of gif.frames) {
+      signal.throwIfAborted();
+      context.putImageData(new ImageData(frame.data, frame.width, frame.height), 0, 0);
+      await wait(frame.delay, signal);
+    }
   }
 }
