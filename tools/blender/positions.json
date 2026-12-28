@@ -221,6 +221,20 @@
     },
     "version": 2
   },
+  "leg_drop": {
+    "clip": "docs/evidence/blender/leg_drop_v1.gif",
+    "end": {
+      "A": "standing",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "start": {
+      "A": "standing",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "version": 1
+  },
   "quick_jabs": {
     "clip": "docs/evidence/blender/quick_jabs_v2.gif",
     "end": {
