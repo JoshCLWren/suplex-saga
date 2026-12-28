@@ -1,7 +1,10 @@
 import type Phaser from 'phaser';
 
-/** Painted sheets nobody is showing that are kept anyway, so walking back into a room does not repaint them. */
-export const SPARE_SHEETS = 8;
+/**
+ * Painted sheets nobody is showing that are kept anyway. Repainting a room takes about half a second, so this
+ * covers a new career's whole map (38 sheets, about 30 off screen at once); only faces beyond that are freed.
+ */
+export const SPARE_SHEETS = 32;
 
 const sheets = new Set<string>(); // least recently asked for first
 
