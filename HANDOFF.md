@@ -23,6 +23,12 @@ the only merger**: batch ready PRs on a `release/` branch, `pnpm check` + build 
 
 ## State (v0.103.0, December 27, about 7:30 pm Central)
 
+- **Open-issue sweep (Dec 27, evening):** closed 32 issues that were already merged into `main` (the agents' pull
+  requests said `Refs`, so the issues stayed open): #176, #179, #180, #181, #182, #194, #204, #213–#216, #220–#222,
+  #224–#226, #229, #236, #240–#242, #294–#298, #305, #312, #414, #415, #498. Also closed #144 as superseded by the
+  #182 ruling. Two data-only PRs are open for review: #505 (Irish whip grab — the two heads no longer overlap) and
+  #506 (superplex — both men land centred in the ring). What is left in the open list is mostly `needs-art`,
+  `needs-owner`, ideas, the Blender move queue, and #199 / #214 / #239.
 - Released through **v0.103.0** (move chain editor #494). Game page at 0.101.10 (bundle unchanged since); progress page
   at 18 moves (slug `41453f63-4498-4e1d-814e-6adbca83510c`; update it whenever a 3D move ships).
 - **Roles (owner, Dec 27):** Opus main only releases and solves what the agents can't; it writes no code. Dot (Astra 6.2,
