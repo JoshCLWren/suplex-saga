@@ -1,0 +1,1540 @@
+{
+  "move": "headbutt",
+  "family": "strike",
+  "sheet": "docs/moves/headbutt.md",
+  "rules": "moves/headbutt.rules.json",
+  "actions": {
+    "A": "Headbutt_A",
+    "B": "Headbutt_B"
+  },
+  "lead": {
+    "A": "l",
+    "B": "l"
+  },
+  "strike_part": "head",
+  "start_x": -0.55,
+  "b_pelvis_cm": 85,
+  "stance_split_cm": 36,
+  "b_hands": "low",
+  "b_fling": [
+    [
+      1,
+      0
+    ],
+    [
+      32,
+      0
+    ],
+    [
+      42,
+      1
+    ],
+    [
+      68,
+      0.25
+    ]
+  ],
+  "b_rear_air": [
+    43,
+    51
+  ],
+  "lead_draw_back": [
+    [
+      1,
+      0
+    ],
+    [
+      57,
+      0
+    ],
+    [
+      64,
+      20
+    ],
+    [
+      68,
+      20
+    ]
+  ],
+  "timing": [
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      0.51
+    ],
+    [
+      68,
+      33.51
+    ]
+  ],
+  "phases": {
+    "impact": 34
+  },
+  "columns": [
+    "sheet frame",
+    "A torso",
+    "A hips",
+    "A chest",
+    "A knee lead",
+    "A knee rear",
+    "A head",
+    "A shoulder l",
+    "A elbow l",
+    "A shoulder r",
+    "A elbow r",
+    "B torso",
+    "B head",
+    "B knee lead",
+    "B knee rear",
+    "B step",
+    "A pelvis fwd",
+    "A pelvis drop",
+    "A lead foot fwd",
+    "A lead foot up",
+    "A rear foot fwd",
+    "A rear foot up",
+    "A rear heel up"
+  ],
+  "table": [
+    [
+      1,
+      6,
+      0,
+      0,
+      18,
+      22,
+      -6,
+      22,
+      115,
+      22,
+      115,
+      6,
+      -6,
+      18,
+      22,
+      0,
+      0,
+      0.6,
+      18,
+      0,
+      -18,
+      0,
+      0
+    ],
+    [
+      6,
+      8,
+      0,
+      0,
+      22,
+      18,
+      -6,
+      42,
+      95,
+      42,
+      95,
+      6,
+      -6,
+      18,
+      22,
+      0,
+      8,
+      0.6,
+      36,
+      4,
+      -18,
+      0,
+      0
+    ],
+    [
+      10,
+      10,
+      0,
+      0,
+      26,
+      16,
+      -6,
+      62,
+      75,
+      62,
+      75,
+      6,
+      -6,
+      18,
+      22,
+      0,
+      16,
+      0.8999999999999999,
+      36,
+      0,
+      -18,
+      0,
+      0
+    ],
+    [
+      14,
+      10,
+      0,
+      0,
+      28,
+      22,
+      -8,
+      58,
+      90,
+      58,
+      90,
+      7,
+      -6,
+      20,
+      22,
+      0,
+      20,
+      2.1,
+      36,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      18,
+      4,
+      0,
+      0,
+      24,
+      26,
+      -4,
+      66,
+      76,
+      66,
+      76,
+      8,
+      -5,
+      21,
+      23,
+      0,
+      19,
+      2.1,
+      36,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      22,
+      -6,
+      0,
+      0,
+      20,
+      30,
+      2,
+      78,
+      56,
+      78,
+      56,
+      9,
+      -4,
+      22,
+      24,
+      0,
+      17,
+      2.1,
+      36,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      26,
+      -13,
+      0,
+      0,
+      18,
+      34,
+      5,
+      88,
+      38,
+      88,
+      38,
+      10,
+      -4,
+      24,
+      24,
+      0,
+      16,
+      2.4,
+      36,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      28,
+      -13,
+      0,
+      0,
+      18,
+      34,
+      3,
+      88,
+      38,
+      88,
+      38,
+      10,
+      -4,
+      24,
+      24,
+      0,
+      16,
+      2.4,
+      36,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      30,
+      -6,
+      0,
+      0,
+      22,
+      29,
+      -5,
+      80,
+      52,
+      80,
+      52,
+      11,
+      -4,
+      25,
+      23,
+      0,
+      19,
+      2.25,
+      36,
+      0,
+      0,
+      0,
+      3
+    ],
+    [
+      32,
+      7,
+      0,
+      0,
+      28,
+      21,
+      -13,
+      64,
+      76,
+      64,
+      76,
+      12,
+      -4,
+      26,
+      22,
+      0,
+      23,
+      1.95,
+      36,
+      0,
+      0,
+      0,
+      3
+    ],
+    [
+      34,
+      18,
+      0,
+      0,
+      32,
+      15,
+      -18,
+      48,
+      100,
+      48,
+      100,
+      13,
+      -4,
+      27,
+      21,
+      0,
+      26,
+      1.65,
+      36,
+      0,
+      0,
+      0,
+      3
+    ],
+    [
+      36,
+      21,
+      0,
+      0,
+      34,
+      14,
+      -18,
+      44,
+      106,
+      44,
+      106,
+      9,
+      8,
+      24,
+      24,
+      0,
+      27,
+      1.7999999999999998,
+      36,
+      0,
+      0,
+      0,
+      3
+    ],
+    [
+      38,
+      17,
+      0,
+      0,
+      32,
+      17,
+      -14,
+      48,
+      96,
+      48,
+      96,
+      2,
+      19,
+      18,
+      30,
+      0,
+      26,
+      1.95,
+      36,
+      0,
+      0,
+      0,
+      3
+    ],
+    [
+      40,
+      11,
+      0,
+      0,
+      28,
+      21,
+      -8,
+      42,
+      94,
+      42,
+      94,
+      -6,
+      24,
+      13,
+      35,
+      0,
+      24,
+      1.95,
+      36,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      44,
+      1,
+      0,
+      0,
+      23,
+      26,
+      2,
+      32,
+      100,
+      32,
+      100,
+      -15,
+      17,
+      10,
+      37,
+      5,
+      21,
+      1.95,
+      36,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      48,
+      -3,
+      0,
+      0,
+      20,
+      28,
+      4,
+      26,
+      108,
+      26,
+      108,
+      -21,
+      9,
+      14,
+      29,
+      20,
+      18,
+      1.7999999999999998,
+      36,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      52,
+      1,
+      0,
+      0,
+      21,
+      25,
+      -2,
+      24,
+      112,
+      24,
+      112,
+      -17,
+      1,
+      20,
+      34,
+      36,
+      16,
+      1.5,
+      36,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      56,
+      5,
+      0,
+      0,
+      20,
+      23,
+      -6,
+      22,
+      115,
+      22,
+      115,
+      -8,
+      -8,
+      24,
+      42,
+      36,
+      14,
+      1.05,
+      36,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      62,
+      6,
+      0,
+      0,
+      18,
+      22,
+      -6,
+      22,
+      115,
+      22,
+      115,
+      4,
+      -15,
+      26,
+      34,
+      36,
+      12,
+      0.6,
+      36,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      68,
+      6,
+      0,
+      0,
+      18,
+      22,
+      -6,
+      22,
+      115,
+      22,
+      115,
+      12,
+      -12,
+      30,
+      28,
+      36,
+      12,
+      0.6,
+      36,
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "channels": {
+    "targets": [
+      {
+        "id": "b_shoulder_r",
+        "on": "B",
+        "bone": "upperarm_r",
+        "offset": [
+          0.05,
+          0.035,
+          0
+        ]
+      },
+      {
+        "id": "b_shoulder_l",
+        "on": "B",
+        "bone": "upperarm_l",
+        "offset": [
+          0.05,
+          0.035,
+          0
+        ]
+      }
+    ],
+    "keys": {
+      "1": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            }
+          }
+        }
+      },
+      "3": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            }
+          }
+        }
+      },
+      "5": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            }
+          }
+        }
+      },
+      "6": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            }
+          }
+        }
+      },
+      "9": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            }
+          }
+        }
+      },
+      "10": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0.0
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0.0
+            }
+          }
+        }
+      },
+      "13": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.41250000000000003,
+              "influence": 0.75
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.41250000000000003,
+              "influence": 0.75
+            }
+          }
+        }
+      },
+      "14": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.55,
+              "influence": 1
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.55,
+              "influence": 1
+            }
+          }
+        }
+      },
+      "17": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.55,
+              "influence": 1
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.55,
+              "influence": 1
+            }
+          }
+        }
+      },
+      "18": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.55,
+              "influence": 1
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.55,
+              "influence": 1
+            }
+          }
+        }
+      },
+      "21": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.55,
+              "influence": 1
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.55,
+              "influence": 1
+            }
+          }
+        }
+      },
+      "22": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.55,
+              "influence": 1
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.55,
+              "influence": 1
+            }
+          }
+        }
+      },
+      "25": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.55,
+              "influence": 1
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.55,
+              "influence": 1
+            }
+          }
+        }
+      },
+      "26": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.55,
+              "influence": 1
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.55,
+              "influence": 1
+            }
+          }
+        }
+      },
+      "28": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.55,
+              "influence": 1
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.55,
+              "influence": 1
+            }
+          }
+        }
+      },
+      "30": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.55,
+              "influence": 1
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.55,
+              "influence": 1
+            }
+          }
+        }
+      },
+      "32": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.55,
+              "influence": 1
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.55,
+              "influence": 1
+            }
+          }
+        }
+      },
+      "34": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.55,
+              "influence": 1
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.55,
+              "influence": 1
+            }
+          }
+        }
+      },
+      "36": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.275,
+              "influence": 0.5
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.275,
+              "influence": 0.5
+            }
+          }
+        }
+      },
+      "38": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            }
+          }
+        }
+      },
+      "40": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            }
+          }
+        }
+      },
+      "43": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            }
+          }
+        }
+      },
+      "44": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            }
+          }
+        }
+      },
+      "47": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            }
+          }
+        }
+      },
+      "48": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            }
+          }
+        }
+      },
+      "51": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            }
+          }
+        }
+      },
+      "52": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            }
+          }
+        }
+      },
+      "55": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            }
+          }
+        }
+      },
+      "56": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            }
+          }
+        }
+      },
+      "59": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            }
+          }
+        }
+      },
+      "61": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            }
+          }
+        }
+      },
+      "62": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            }
+          }
+        }
+      },
+      "65": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            }
+          }
+        }
+      },
+      "67": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            }
+          }
+        }
+      },
+      "68": {
+        "A": {
+          "hands": {
+            "l": {
+              "target": "b_shoulder_r",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            },
+            "r": {
+              "target": "b_shoulder_l",
+              "pole": [
+                0,
+                -1,
+                0
+              ],
+              "open": 0.0,
+              "influence": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "comment": "Fictional digital wrestling animation, staged noncontact head silhouettes and shoulder-hand performance poses. Reference still inspected: https://thewest.com.au/sport/wrestling/wwe-path-to-perth-drew-mcintyre-talks-elimination-chamber-cm-punk-and-his-wrestlemania-crowd-dreams-c-13604098 (Drew McIntyre and opponent in a staged ring segment; strong contrasting body diagonals and compact arms). No real-world contact mechanics or timing inferred from the still. Strict proxy rule requires shallow visible clearance with max_depth 0, and shoulder grips must not penetrate. Blender, whole-body visual and signed mesh checks remain pending."
+}

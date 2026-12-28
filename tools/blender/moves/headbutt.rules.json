@@ -1,0 +1,63 @@
+{
+  "move": "headbutt",
+  "support": [
+    {
+      "actor": "A",
+      "min_feet": 1
+    },
+    {
+      "actor": "B",
+      "min_feet": 1
+    }
+  ],
+  "planted": [
+    {
+      "actor": "A",
+      "foot": "foot_l",
+      "from_ms": 150,
+      "to_ms": 1117
+    },
+    {
+      "actor": "A",
+      "foot": "toes_r",
+      "from_ms": 217,
+      "to_ms": 617
+    },
+    {
+      "actor": "B",
+      "foot": "foot_l",
+      "from_ms": 0,
+      "to_ms": 850
+    }
+  ],
+  "contacts": [
+    {
+      "id": "left_shoulder",
+      "a": "A.hand_l",
+      "b": "B.upperarm_r",
+      "from_ms": 216,
+      "to_ms": 550,
+      "max_depth": 0.025,
+      "max_gap": 0.03
+    },
+    {
+      "id": "right_shoulder",
+      "a": "A.hand_r",
+      "b": "B.upperarm_l",
+      "from_ms": 216,
+      "to_ms": 550,
+      "max_depth": 0.025,
+      "max_gap": 0.03
+    },
+    {
+      "id": "simulated_head_contact",
+      "a": "A.head",
+      "b": "B.head",
+      "from_ms": 549,
+      "to_ms": 610,
+      "max_depth": 0,
+      "max_gap": 0.025
+    }
+  ],
+  "allowed_overlap": []
+}
