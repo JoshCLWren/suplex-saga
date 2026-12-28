@@ -202,6 +202,7 @@ export function layoutArena(bout: ArenaBout): void {
   let bgTop = 0;
   let bgW = w;
   let bgH = h;
+  let backdrop: { src: string; left: number; top: number; width: number; height: number } | undefined;
 
   if (bout.bgImage && !bout.match.areaMatchType) {
     // Fill only the space above the command panel, so the painted mat is never hidden behind it
@@ -223,6 +224,9 @@ export function layoutArena(bout: ArenaBout): void {
     bout.nearPosts?.setScale(s).setPosition(w / 2, centerY);
     bgLeft = w / 2 - bgW / 2;
     bgTop = centerY - bgH / 2;
+    const venue = bout.match.bgKey.replace('arena_', '');
+    const src = floorView ? `ringside_${venue}` : `ring_${venue}_bare`;
+    backdrop = { src: `assets/backgrounds/${src}.webp`, left: bgLeft, top: bgTop, width: bgW, height: bgH };
   }
 
   const rawMatLeftX = bout.match.areaMatchType ? w * 0.14 : bgLeft + bgW * bounds.matLeft;
@@ -256,7 +260,7 @@ export function layoutArena(bout: ArenaBout): void {
             return bgLeft + bgW * Math.max(0.04, backX + (frontX - backX) * down);
           },
   };
-  bout.stage.view = { top: topHudSafeY, bottom: visibleH, width: w };
+  bout.stage.view = { top: topHudSafeY, bottom: visibleH, width: w, backdrop };
   bout.time.delayedCall(0, () => placeFloorProps(bout));
 
   const floor: Floor = {
