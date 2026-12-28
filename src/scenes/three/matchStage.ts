@@ -2,6 +2,17 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { loadThree, type ThreeApi } from './threeLoader';
 import { STYLE, decalMaterial, ringMaterial } from './style';
+import {
+  CAMERA_FOV,
+  HOME_X,
+  IDLE_BOUNDS,
+  MOVE_MISS_SHIFT_X,
+  MOVE_SHIFT_X,
+  frameCamera,
+  moveFrameBox,
+  placeCamera,
+  type Bounds,
+} from './moveFrames';
 
 export interface StageView {
   top: number;
@@ -10,21 +21,7 @@ export interface StageView {
   backdrop?: { src: string; left: number; top: number; width: number; height: number };
 }
 
-const FOV = 32;
 const MAT = STYLE.ringRadius * 2;
-const HOME_X = STYLE.rosterGap;
-const VERTICAL_SPAN = 2.5;
-const HORIZONTAL_SPAN = 2.85;
-// Top Rope Splash spans the turnbuckle, the dive and the lying target, so it gets a wider view and a centred shift.
-const TOP_ROPE_HORIZONTAL_SPAN = 5.3;
-const TOP_ROPE_VERTICAL_SPAN = 5.1;
-const MOVE_FRAME: Record<string, { horizontal: number; vertical: number }> = {
-  top_rope_splash: { horizontal: TOP_ROPE_HORIZONTAL_SPAN, vertical: TOP_ROPE_VERTICAL_SPAN },
-};
-// Clips built from the corner pose in sheet space (origin at the turnbuckle) need shifting to centre stage.
-const MOVE_SHIFT_X: Record<string, number> = { top_rope_splash: -2.05 };
-// A missed splash leaves the target standing at home, so the diving man is centred on the ring instead.
-const MOVE_MISS_SHIFT_X: Record<string, number> = { top_rope_splash: -1.6 };
 
 interface Fighter {
   root: any;
@@ -47,7 +44,7 @@ export class MatchStage {
   private mode: 'idle' | 'move' = 'idle';
   private moveEndsAt = 0;
   private afterMoveDown: [boolean, boolean] = [false, false];
-  private frameMove: string | null = null;
+  private frameBox: Bounds | null = null;
   private view?: StageView;
   private raf = 0;
   private backdrop: HTMLDivElement;
@@ -89,7 +86,7 @@ export class MatchStage {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.setClearColor(0x000000, 0);
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
+    this.camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.1, 100);
 
     this.scene.add(new THREE.HemisphereLight(STYLE.ambient, STYLE.background, STYLE.ambientIntensity));
     const key = new THREE.DirectionalLight(STYLE.keyLight, STYLE.keyIntensity);
@@ -162,11 +159,10 @@ export class MatchStage {
 
     const postR = 0.055;
     const corner = MAT / 2;
+    // Only the far posts stay: a near post or rope would cross in front of the men on the phone.
     for (const [x, z] of [
       [-corner, -corner],
       [corner, -corner],
-      [-corner, corner],
-      [corner, corner],
     ]) {
       const post = new THREE.Mesh(new THREE.CylinderGeometry(postR, postR, 1.35, 12), ringMaterial(THREE, STYLE.post));
       post.position.set(x, 0.675, z);
@@ -180,19 +176,12 @@ export class MatchStage {
     }
     const ropeGeo = new THREE.CylinderGeometry(0.022, 0.022, MAT, 8);
     const ropeMat = ringMaterial(THREE, STYLE.rope);
+    // Far-side ropes only; the near and side ropes would cut across the men in a tight phone view.
     for (const h of [0.46, 0.76, 1.06]) {
-      for (const z of [-corner, corner]) {
-        const rope = new THREE.Mesh(ropeGeo, ropeMat);
-        rope.rotation.z = Math.PI / 2;
-        rope.position.set(0, h, z);
-        this.scene.add(rope);
-      }
-      for (const x of [-corner, corner]) {
-        const rope = new THREE.Mesh(ropeGeo, ropeMat);
-        rope.rotation.x = Math.PI / 2;
-        rope.position.set(x, h, 0);
-        this.scene.add(rope);
-      }
+      const rope = new THREE.Mesh(ropeGeo, ropeMat);
+      rope.rotation.z = Math.PI / 2;
+      rope.position.set(0, h, -corner);
+      this.scene.add(rope);
     }
     // A soft contact patch under each man keeps him on the mat rather than floating over it.
     for (const i of [-1, 1]) {
@@ -207,8 +196,8 @@ export class MatchStage {
 
   private idleAll(): void {
     this.mode = 'idle';
-    if (this.frameMove) {
-      this.frameMove = null;
+    if (this.frameBox) {
+      this.frameBox = null;
       this.fitCamera();
     }
     const THREE = this.THREE;
@@ -256,7 +245,7 @@ export class MatchStage {
     const b = this.clips[`${moveId}_B`];
     if (!a || !b) return 0;
     this.mode = 'move';
-    this.frameMove = MOVE_FRAME[moveId] ? moveId : null;
+    this.frameBox = moveFrameBox(moveId, attackerIsPlayer, lands);
     this.fitCamera();
     this.afterMoveDown = down;
     let longest = 0;
@@ -331,13 +320,7 @@ export class MatchStage {
     const vh = Math.max(80, view.bottom - view.top);
     this.camera.aspect = w / vh;
     this.camera.updateProjectionMatrix();
-    const frame = this.frameMove ? MOVE_FRAME[this.frameMove] : undefined;
-    const vertical = frame?.vertical ?? VERTICAL_SPAN;
-    const horizontal = frame?.horizontal ?? HORIZONTAL_SPAN;
-    const half = Math.tan((FOV * Math.PI) / 360);
-    const dist = Math.max(vertical / (2 * half), horizontal / (2 * half * this.camera.aspect));
-    this.camera.position.set(0, 1.65, dist);
-    this.camera.lookAt(STYLE.lookAt[0], STYLE.lookAt[1], STYLE.lookAt[2]);
+    placeCamera(this.camera, frameCamera(this.frameBox ?? IDLE_BOUNDS, this.camera.aspect));
   }
 
   private tick = (): void => {
