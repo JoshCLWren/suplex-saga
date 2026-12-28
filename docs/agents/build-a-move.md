@@ -39,7 +39,19 @@ uv run --quiet tools/blender/frame_sheet.py /tmp/<move> /tmp/<move>/frames.png -
 # 6. Baseline, then the gate:
 tools/blender/tests/equivalence.sh --update     # only creates/refreshes baselines; commit only yours
 tools/blender/check_move.sh <move> v1
+# 7. Add or refresh <move>'s entry in tools/blender/positions.json (see below).
+pnpm check
 ```
+
+## Move chain catalog
+
+Each move PR also updates `tools/blender/positions.json` for `tools/move-chain/` (#490). Add the move ID, its
+`start` and `end` states (A and B body poses plus their relative relationship), the approved clip's integer
+`version`, and `clip` (`docs/evidence/blender/<move>_vN.gif`). Read the first and final compiled keys and watch
+the corresponding first and final frames rather than guessing. If the move is an unrendered draft with only
+sheet/rules files, use `version: null` and omit `clip`. On a revision, update the existing entry to the new approved
+GIF and verify its actual endpoints. Preserve all other moves' rows when syncing from main. The
+`tests/move-chain.test.ts` test checks catalog coverage and clip validity; `pnpm check` must pass.
 
 ## Rules
 
