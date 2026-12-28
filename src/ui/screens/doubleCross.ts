@@ -7,7 +7,7 @@ import { gameState } from '../../systems/gameState';
 import type { UIManager } from '../UIManager';
 
 /** All this screen may touch of the UI manager. */
-export type DoubleCrossUI = Pick<UIManager, 'closeModal' | 'startCustomMatch'>;
+export type DoubleCrossUI = Pick<UIManager, 'closeModal' | 'getDojoScene' | 'startCustomMatch'>;
 
 export function doubleCrossHtml(_ui: DoubleCrossUI): string {
   if (!gameState.data.pendingDoubleCrossId) return '';
@@ -19,7 +19,8 @@ export function doubleCrossHtml(_ui: DoubleCrossUI): string {
     note: betrayalNotes(gameState.data, gameState.data.pendingDoubleCrossId)
       .map((n) => `<div><strong>${n.label}:</strong> ${n.text}</div>`)
       .join(''),
-    buttons: `<button id="btn-accept-double-cross" class="btn-retro primary">Grudge match. Let's go</button>`,
+    buttons: `<button id="btn-accept-double-cross" class="btn-retro primary">Grudge match. Let's go</button>
+      <button id="btn-decline-double-cross" class="btn-retro">Walk away<small>He leaves and takes anyone who follows</small></button>`,
   });
 }
 
@@ -39,5 +40,12 @@ export function bindDoubleCross(ui: DoubleCrossUI): void {
     } else {
       ui.closeModal();
     }
+  });
+
+  document.getElementById('btn-decline-double-cross')?.addEventListener('click', () => {
+    sound.playSfx('sfx_menu_move');
+    const msg = gameState.declineDoubleCross();
+    if (msg) ui.getDojoScene()?.game.events.emit('dojo-news', msg);
+    ui.closeModal();
   });
 }
