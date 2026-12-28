@@ -51,9 +51,6 @@ jobs:
 
       - run: node tools/playtest/career.mjs
         timeout-minutes: 10
-      # temporary: run the two changed scripts once, taken out before review
-      - run: node tools/playtest/betrayal.mjs && node tools/playtest/bagsave.mjs
-        timeout-minutes: 8
 
       # pictures of each screen, kept only when a step fails
       - if: failure()
