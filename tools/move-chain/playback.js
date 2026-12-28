@@ -81,10 +81,11 @@ export async function playPieces(canvas, pieces, signal, onPiece) {
     const piece = pieces[i];
     onPiece(i);
     const gif = await loadRange(piece.clip, piece.frames[0], piece.frames[1], signal);
-    if (canvas.width !== gif.width || canvas.height !== gif.height) {
-      canvas.width = gif.width;
-      canvas.height = gif.height;
+    if (canvas.width !== gif.frames[0].width || canvas.height !== gif.frames[0].height) {
+      canvas.width = gif.frames[0].width;
+      canvas.height = gif.frames[0].height;
     }
+    context.imageSmoothingEnabled = false;
     for (const frame of gif.frames) {
       signal.throwIfAborted();
       context.putImageData(new ImageData(frame.data, frame.width, frame.height), 0, 0);
