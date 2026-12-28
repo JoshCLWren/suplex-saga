@@ -2,11 +2,7 @@ import { WEAPON_CATALOG, WRESTLER_TEMPLATES } from '../data/roster';
 import { renderStyleBadgesHtml } from '../data/styles';
 import { getWrestlerBelts } from '../systems/championships';
 import { gameState } from '../systems/gameState';
-import {
-  getRelationshipsForWrestler,
-  getTeamChemistryTier,
-  getUnlockedTeamMoves,
-} from '../systems/relationships';
+import { getRelationshipsForWrestler, getTeamChemistryTier, getUnlockedTeamMoves } from '../systems/relationships';
 import { computeSpotterBreakdown, getSpotterCandidates } from '../systems/trainingSystem';
 import { getWrestlerMoralityProfile } from '../systems/worldSimulation';
 import type { TitleTier } from '../types';
@@ -24,16 +20,14 @@ export function renderWrestlerInspectorHtml(wrestlerId: string): string {
     w.stableId === 'player'
       ? `${d.stableName} (YOUR STABLE)`
       : w.stableId
-      ? d.rivalStables.find((s) => s.id === w.stableId)?.name ?? 'Rival Stable'
-      : 'Free Agent';
+        ? (d.rivalStables.find((s) => s.id === w.stableId)?.name ?? 'Rival Stable')
+        : 'Free Agent';
   const heldBelts = getWrestlerBelts(d, wrestlerId);
   const rels = getRelationshipsForWrestler(d, wrestlerId);
   const wpnDef = w.equippedWeaponId ? WEAPON_CATALOG[w.equippedWeaponId] : null;
   const conditionParts: string[] = [];
   if (w.criminalRecord?.inJail) {
-    const mins = w.criminalRecord.sentence
-      ? Math.ceil(w.criminalRecord.sentence.remainingSeconds / 60)
-      : 3;
+    const mins = w.criminalRecord.sentence ? Math.ceil(w.criminalRecord.sentence.remainingSeconds / 60) : 3;
     conditionParts.push(`IN COUNTY JAIL (${mins}m left, Offense #${w.criminalRecord.offenses})`);
   }
   if (w.neckInjury) conditionParts.push('NECK INJURY');
@@ -42,10 +36,7 @@ export function renderWrestlerInspectorHtml(wrestlerId: string): string {
 
   // Pairwise chemistry & team move unlock inspection against player stablemates & top relations
   const partnerIds = Array.from(
-    new Set([
-      ...d.rosterIds.filter((id) => id !== wrestlerId),
-      ...rels.slice(0, 6).map((r) => r.partnerId),
-    ])
+    new Set([...d.rosterIds.filter((id) => id !== wrestlerId), ...rels.slice(0, 6).map((r) => r.partnerId)])
   );
 
   const relRowsHtml =
@@ -116,7 +107,7 @@ export function renderWrestlerInspectorHtml(wrestlerId: string): string {
       : `<div style="font-size:12px;color:#94a3b8">No championship reigns yet.</div>`;
 
   return `
-    <div style="display:flex;flex-direction:column;gap:10px;text-align:left;max-height:66vh;overflow-y:auto;padding-right:4px">
+    <div class="inspector-body">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;padding:10px;border-radius:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(255,212,71,0.35)">
         <div>
           <div style="font-size:15px;font-weight:800;color:#ffd447">${tpl.name} <span style="font-size:11px;color:#94a3b8">(${tpl.nickname})</span></div>
@@ -160,10 +151,7 @@ export function renderWrestlerInspectorHtml(wrestlerId: string): string {
   `;
 }
 
-export function renderSpotterSelectorHtml(
-  traineeId: string,
-  station: 'heavy_bag' | 'squat_rack'
-): string {
+export function renderSpotterSelectorHtml(traineeId: string, station: 'heavy_bag' | 'squat_rack'): string {
   const d = gameState.data;
   const candidates = getSpotterCandidates(d, traineeId);
   const currentId = d.selectedSpotterId;
@@ -204,9 +192,7 @@ export function renderChampionshipsBoardHtml(): string {
     .map((tier) => {
       const belt = d.championships[tier];
       if (!belt) return '';
-      const holders = belt.holderIds
-        .map((id) => WRESTLER_TEMPLATES[id]?.name ?? id)
-        .join(' & ');
+      const holders = belt.holderIds.map((id) => WRESTLER_TEMPLATES[id]?.name ?? id).join(' & ');
       const lastReign = belt.history[belt.history.length - 1];
       return `
         <div style="padding:6px 8px;border-radius:6px;background:rgba(15,23,42,0.75);border:1px solid rgba(255,212,71,0.3);margin-bottom:5px;font-size:11px">
