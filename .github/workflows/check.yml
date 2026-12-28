@@ -51,8 +51,6 @@ jobs:
 
       - run: node tools/playtest/career.mjs
         timeout-minutes: 10
-      - run: node tools/playtest/tmp-audio.mjs # TEMPORARY probe
-        timeout-minutes: 8
 
       # pictures of each screen, kept only when a step fails
       - if: failure()
