@@ -139,7 +139,7 @@
     "version": 1
   },
   "frog_splash": {
-    "clip": "docs/evidence/blender/frog_splash_v1.gif",
+    "clip": "docs/evidence/blender/frog_splash_v2.gif",
     "end": {
       "A": "standing",
       "B": "face-up",
@@ -150,7 +150,7 @@
       "B": "face-up",
       "relation": "near"
     },
-    "version": 1
+    "version": 2
   },
   "german_suplex": {
     "clip": "docs/evidence/blender/german_suplex_v3.gif",
