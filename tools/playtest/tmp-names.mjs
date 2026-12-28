@@ -19,13 +19,39 @@ await new Promise((done) => server.listen(0, '127.0.0.1', done));
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] });
 
 const NAMES = [
-  'Forearm Smash', 'Snap Chop', 'Snap Dropkick', 'Spinning Vertical Suplex', 'Gorilla Press Slam',
-  'Sit-Out Tombstone Slam', 'Military Press Slam', 'Spinebuster', 'Spinning Spinebuster', 'Spike DDT',
-  'Swinging Neckbreaker', 'Running Cutter', 'Sit-Out Jawbreaker', 'Hurricanrana', 'Powerbomb',
-  'Sit-Out Powerbomb', 'Release Powerbomb', 'Michinoku Driver', 'Tombstone Piledriver', 'Dragon Suplex',
-  'High-Angle Dragon Suplex', 'Boston Crab', 'High-Angle Boston Crab', 'Cross Armbar', 'Ankle Lock',
-  'Figure-Four Leglock', 'Crossface', 'Rolling Crossface', 'Sleeper Hold', 'Body Scissors Sleeper',
-  'Running Clothesline', 'Wind-Up Lariat', 'High Frog Splash',
+  'Forearm Smash',
+  'Snap Chop',
+  'Snap Dropkick',
+  'Spinning Vertical Suplex',
+  'Gorilla Press Slam',
+  'Sit-Out Tombstone Slam',
+  'Military Press Slam',
+  'Spinebuster',
+  'Spinning Spinebuster',
+  'Spike DDT',
+  'Swinging Neckbreaker',
+  'Running Cutter',
+  'Sit-Out Jawbreaker',
+  'Hurricanrana',
+  'Powerbomb',
+  'Sit-Out Powerbomb',
+  'Release Powerbomb',
+  'Michinoku Driver',
+  'Tombstone Piledriver',
+  'Dragon Suplex',
+  'High-Angle Dragon Suplex',
+  'Boston Crab',
+  'High-Angle Boston Crab',
+  'Cross Armbar',
+  'Ankle Lock',
+  'Figure-Four Leglock',
+  'Crossface',
+  'Rolling Crossface',
+  'Sleeper Hold',
+  'Body Scissors Sleeper',
+  'Running Clothesline',
+  'Wind-Up Lariat',
+  'High Frog Splash',
 ];
 const seen = new Set();
 let bad = 0;
@@ -61,7 +87,11 @@ for (const [size, [width, height]] of Object.entries({ port: [390, 844], narrow:
       const rows = await page.evaluate((names) => {
         const out = [];
         for (const el of document.querySelectorAll('button *, button')) {
-          const words = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+          const words = [...el.childNodes]
+            .filter((n) => n.nodeType === 3)
+            .map((n) => n.textContent)
+            .join('')
+            .trim();
           const hit = names.find((n) => n.toUpperCase() === words.toUpperCase());
           if (!hit || !el.checkVisibility()) continue;
           const b = el.getBoundingClientRect();
