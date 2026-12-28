@@ -79,6 +79,9 @@ for (const [size, [width, height]] of Object.entries({ port: [390, 844], narrow:
         u.moves = names.map((name) => ({ name }));
         u.signatureName = undefined;
       }
+      // the menu only shows what he can do now; unlock every button so each name gets measured
+      const real = s.getMenu.bind(s);
+      s.getMenu = (id) => real(id).map((m) => ({ ...m, locked: undefined }));
       s.ringBell();
     }, batch);
     await page.waitForFunction(() => window.__g.scene.getScene('BattleScene').phase === 'player_menu');
