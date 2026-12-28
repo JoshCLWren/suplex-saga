@@ -40,12 +40,26 @@ export class MatchStage {
   private moveEndsAt = 0;
   private afterMoveDown: [boolean, boolean] = [false, false];
   private raf = 0;
+  private backdrop: HTMLDivElement;
+  private backArt: HTMLDivElement;
+  private ringArt: HTMLDivElement;
 
   private constructor(
     api: ThreeApi,
     private canvas: HTMLCanvasElement
   ) {
     this.THREE = api.THREE;
+    // One fixed backdrop above the 2D scene: the 2D camera shake cannot move part of the arena picture.
+    this.backdrop = document.createElement('div');
+    this.backdrop.className = 'match-3d-backdrop';
+    this.backdrop.style.cssText =
+      'position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;background:#090b16;';
+    this.backArt = document.createElement('div');
+    this.backArt.style.cssText =
+      'position:absolute;inset:0;background-position:center;background-repeat:no-repeat;background-size:cover;opacity:0.55;';
+    this.ringArt = document.createElement('div');
+    this.ringArt.style.cssText = 'position:absolute;background-repeat:no-repeat;background-size:100% 100%;';
+    this.backdrop.append(this.backArt, this.ringArt);
   }
 
   static async start(host: HTMLElement): Promise<MatchStage> {
@@ -53,8 +67,8 @@ export class MatchStage {
     const canvas = document.createElement('canvas');
     canvas.className = 'match-3d';
     canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;';
-    host.appendChild(canvas);
     const stage = new MatchStage(api, canvas);
+    host.append(stage.backdrop, canvas);
     await stage.build(api);
     return stage;
   }
@@ -276,15 +290,19 @@ export class MatchStage {
     this.renderer.setScissorTest(true);
     this.renderer.setViewport(0, h - view.bottom, w, vh);
     this.renderer.setScissor(0, h - view.bottom, w, vh);
-    // The arena painting sits behind the transparent canvas, aligned with the 2D match's backdrop.
+    // The arena painting is one fixed layer behind the 3D canvas, aligned with the 2D match's backdrop.
     const bg = view.backdrop;
     if (bg) {
-      this.canvas.style.backgroundImage = `url("${bg.src}")`;
-      this.canvas.style.backgroundRepeat = 'no-repeat';
-      this.canvas.style.backgroundSize = `${bg.width}px ${bg.height}px`;
-      this.canvas.style.backgroundPosition = `${bg.left}px ${bg.top}px`;
+      const src = `url("${bg.src}")`;
+      this.backdrop.style.display = 'block';
+      this.backArt.style.backgroundImage = src;
+      this.ringArt.style.backgroundImage = src;
+      this.ringArt.style.left = `${bg.left}px`;
+      this.ringArt.style.top = `${bg.top}px`;
+      this.ringArt.style.width = `${bg.width}px`;
+      this.ringArt.style.height = `${bg.height}px`;
     } else {
-      this.canvas.style.backgroundImage = 'none';
+      this.backdrop.style.display = 'none';
     }
     this.camera.aspect = w / vh;
     this.camera.updateProjectionMatrix();
@@ -315,6 +333,7 @@ export class MatchStage {
   dispose(): void {
     this.running = false;
     cancelAnimationFrame(this.raf);
+    this.backdrop.remove();
     this.canvas.remove();
     this.renderer?.dispose();
   }
