@@ -1,7 +1,7 @@
 // The live 3D match: a fixed side camera over a small ring, two painted wrestlers and their clips.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { loadThree, type ThreeApi } from './threeLoader';
-import { WrestlerMotion, placePair } from './matchMotion';
+import { WrestlerMotion, placePair, type RingPose } from './matchMotion';
 import { STYLE, decalMaterial, ringMaterial } from './style';
 
 export interface StageView {
@@ -24,6 +24,13 @@ export class MatchStage {
   private shadows: any[] = [];
   private clips: any = {};
   private running = true;
+  readPoses?: () => [RingPose, RingPose] | null;
+  private holding = false;
+  private releaseUntil = 0;
+  private clock = 0;
+  private last = performance.now();
+  private moveDone = Promise.resolve();
+  private complete?: () => void;
   private playing = false;
   private moveEndsAt = 0;
   private raf = 0;
@@ -96,7 +103,7 @@ export class MatchStage {
       const mixer = new THREE.AnimationMixer(root);
       wrapper.position.x = i === 0 ? -HOME_X : HOME_X;
       const man = new WrestlerMotion(wrapper, mixer, this.clips, THREE, this.shadows[i]);
-      man.settle(false, i === 0 ? 1 : -1, performance.now(), true);
+      man.settle('up', i === 0 ? 1 : -1, this.clock, true);
       this.men.push(man);
     }
     this.tick();
@@ -180,22 +187,37 @@ export class MatchStage {
     }
   }
 
-  setDown(down: [boolean, boolean]): void {
-    if (this.playing) return;
-    const now = performance.now();
+  private syncPoses(): void {
+    if (this.playing || !this.readPoses) return;
+    const states = this.readPoses();
+    if (!states) return;
+    if (this.holding) {
+      this.holding = false;
+      this.releaseUntil = this.clock + Math.max(...this.men.map((man) => man.release(this.clock)));
+    }
+    if (this.clock < this.releaseUntil) return;
     const side = this.men[0].position().x <= this.men[1].position().x ? 1 : -1;
-    this.men.forEach((man, i) => man.settle(down[i], i === 0 ? side : -side, now));
+    this.men.forEach((man, i) => man.settle(states[i], i === 0 ? side : -side, this.clock));
   }
 
-  playMove(attackerIsPlayer: boolean, moveId: string, lands: boolean): number {
+  playMove(attackerIsPlayer: boolean, moveId: string, lands: boolean, strike = true, keep = false): void {
     const a = this.clips[moveId + '_A'];
     const b = this.clips[moveId + '_B'];
-    if (!a || !b) return 0;
+    if (!a || !b) return;
     const attacker = this.men[attackerIsPlayer ? 0 : 1];
     const target = this.men[attackerIsPlayer ? 1 : 0];
     const from = [attacker.position(), target.position()];
-    const first = attacker.prepare(a);
-    const second = lands ? target.prepare(b) : undefined;
+    // A failed hold ends at the reach. Never lift or throw an absent opponent.
+    // docs/moves/camel_clutch.md, frame 186 at 60 fps, just before the release.
+    this.holding = lands && keep && moveId === 'camel_clutch';
+    this.releaseUntil = 0;
+    const end = this.holding
+      ? 186 / 60
+      : lands || (strike && moveId !== 'running_lariat')
+        ? a.duration
+        : Math.min(a.duration, 0.32);
+    const first = attacker.prepare(a, 0, end);
+    const second = lands ? target.prepare(b, 0, this.holding ? end : b.duration) : undefined;
     const direction = from[0].x <= from[1].x ? 1 : -1;
     const placement = second
       ? placePair(from, [first.first, second.first, first.last, second.last], second.first.y < 0.48)
@@ -204,24 +226,27 @@ export class MatchStage {
           x: from[1].x - direction * 1.45 - direction * first.first.x,
           z: from[1].z - direction * first.first.z,
         };
-    const now = performance.now();
+    const now = this.clock;
     const distance = (p: (typeof from)[number], i: number) =>
       Math.hypot(placement.x + direction * p.x - from[i].x, placement.z + direction * p.z - from[i].z);
     const lead = Math.min(600, 160 + 220 * Math.max(distance(first.first, 0), second ? distance(second.first, 1) : 0));
     first.start(placement, now, lead);
     second?.start(placement, now, lead);
     this.playing = true;
-    const duration = lead + Math.max(a.duration, lands ? b.duration : 0) * 1000;
+    const duration = lead + Math.max(end, lands && !this.holding ? b.duration : 0) * 1000;
     this.moveEndsAt = now + duration;
-    return duration;
+    this.moveDone = new Promise<void>((resolve) => {
+      this.complete = resolve;
+    });
   }
 
-  finishMove(down: [boolean, boolean]): void {
-    if (!this.playing) return;
-    // A slow frame must still reach the authored endpoint before recovery starts.
-    this.men.forEach((man) => man.tick(Math.max(performance.now(), this.moveEndsAt)));
+  whenMoveDone(): Promise<void> {
+    return this.moveDone;
+  }
+
+  finishMove(): void {
+    // Hold the endpoint until the underlying turn resolves. Read the outcome on the next rendered frame.
     this.playing = false;
-    this.setDown(down);
   }
 
   layout(view: StageView): void {
@@ -259,12 +284,21 @@ export class MatchStage {
     if (!this.running) return;
     this.raf = requestAnimationFrame(this.tick);
     const now = performance.now();
-    for (const man of this.men) man.tick(now);
+    // The same clock drives both clips and completion. Slow devices still show intermediate poses.
+    this.clock += Math.min(100, now - this.last);
+    this.last = now;
+    this.syncPoses();
+    for (const man of this.men) man.tick(this.clock);
     this.renderer.render(this.scene, this.camera);
+    if (this.complete && this.clock >= this.moveEndsAt) {
+      this.complete();
+      this.complete = undefined;
+    }
   };
 
   dispose(): void {
     this.running = false;
+    this.complete?.();
     cancelAnimationFrame(this.raf);
     this.backdrop.remove();
     this.canvas.remove();

@@ -48,3 +48,14 @@ pnpm check passed 485/485 after fixing a Point type error and lint. No camera ch
 Browser verification pending. Next check missed grapples, recovery interruptions, looping idle and spacing,
 add regression tests and record all three views. Run `node scripts/build.mjs --serve` for in-memory bundling,
 start new game, then `window.game.startMatch('singles')`, tap Ring the Bell and choose moves through the finish.
+
+## Main-based checkpoint
+
+Same three source files plus tests/match-motion.test.ts and this note. pnpm check passed 488/488.
+Added per-frame stance/down/KO sync for changes outside the ordinary move callback, preserved back facing,
+actual-time completion via whenMoveDone(), retry guard, hold/release segment and failed grab cutoff.
+Earlier fdfd073 phone match tapped to defeat by pin (169 samples), landscape to defeat (153 samples).
+Reproduced outside upright and Camel Clutch releasing during hold there. New fixes need integrated replay.
+Main still lacks the camera and actor work, so suplex landings cropped. No release or self-review.
+Dot supplied integration base ed775da75d8477687cfd0df3f24515497a50556b on #596. Continue on
+codex/match-transitions-596-integrated with the same handoff file. Do not merge both implementations.

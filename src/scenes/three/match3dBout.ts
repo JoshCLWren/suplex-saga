@@ -1,5 +1,6 @@
 // Connects a BattleScene's singles ring match to the live 3D stage.
 import type { BattleScene } from '../BattleScene';
+import { ringPose } from './matchMotion';
 import { MatchStage } from './matchStage';
 
 /** Only a one-on-one ring match gets the 3D stage; brawls, cage matches and tag teams keep 2D. */
@@ -19,46 +20,24 @@ export function startMatch3D(bout: BattleScene): void {
       }
       bout.match3d = stage;
       stage.layout(bout.stage.view);
-      let sequence = 0;
+      // Throws, counters, pin escapes and run-ins can all change stance outside stage.play.
+      stage.readPoses = () => (bout.hold ? null : [ringPose(bout.players[0]), ringPose(bout.rivals[0])]);
       const play = bout.stage.play.bind(bout.stage);
-      bout.stage.play = (options, retried) => {
-        const turn = ++sequence;
-        const started = performance.now();
-        const promise = play(options, retried);
-        const clipMs = stage.playMove(options.attacker.team === 'player', options.move.id, options.outcome === 'land');
-        // let the 3D clip finish even when the 2D move keys are shorter
-        const clipDone = promise.then(
-          () =>
-            new Promise<void>((resolve) => {
-              const left = clipMs - (performance.now() - started);
-              if (left > 0) window.setTimeout(resolve, left);
-              else resolve();
-            })
+      bout.stage.play = async (options, retried) => {
+        // Pair loading can re-enter play. The first invocation owns the live clip.
+        if (retried) return play(options, true);
+        stage.playMove(
+          options.attacker.team === 'player',
+          options.move.id,
+          options.outcome === 'land',
+          options.move.group === 'strike',
+          options.keep
         );
-        return clipDone.then(() => {
-          // the match sets who is down just after the move resolves, so read it on the next tick
-          window.setTimeout(() => {
-            if (!bout.sys.isActive() || bout.match3d !== stage || turn !== sequence) return;
-            stage.finishMove([bout.players[0].stance === 'down', bout.rivals[0].stance === 'down']);
-          }, 0);
-        });
-      };
-      // a man who was down gets to his feet at the start of a turn; keep the 3D ring in step
-      const syncTurn = () => {
-        window.setTimeout(() => {
-          if (!bout.sys.isActive() || !bout.match3d) return;
-          stage.setDown([bout.players[0].stance === 'down', bout.rivals[0].stance === 'down']);
-        }, 0);
-      };
-      const advance = bout.advanceTurn.bind(bout);
-      bout.advanceTurn = () => {
-        advance();
-        syncTurn();
-      };
-      const start = bout.startTurns.bind(bout);
-      bout.startTurns = () => {
-        start();
-        syncTurn();
+        try {
+          await Promise.all([play(options, retried), stage.whenMoveDone()]);
+        } finally {
+          stage.finishMove();
+        }
       };
     })
     .catch((error) => console.error('3D match unavailable:', error));

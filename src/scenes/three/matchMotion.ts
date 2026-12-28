@@ -1,5 +1,13 @@
 // Three is loaded at runtime. Keep the exported skeleton and mixer, including authored pair spacing.
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import type { CombatUnit } from '../battle/types';
+
+export function ringPose(unit: Pick<CombatUnit, 'down' | 'stance' | 'ko'>) {
+  if (unit.down || unit.ko || unit.stance === 'down') return 'down';
+  return unit.stance === 'back' ? 'back' : 'up';
+}
+export type RingPose = ReturnType<typeof ringPose>;
+
 type Point = { x: number; y: number; z: number };
 
 export interface Placement {
@@ -36,7 +44,8 @@ export class WrestlerMotion {
   private offset = 0;
   private speed = 1;
   private end = 0;
-  private resting: 'up' | 'down' | 'move' = 'move';
+  private resting: RingPose | 'move' = 'move';
+  private facing = 0;
 
   constructor(
     private root: any,
@@ -67,11 +76,11 @@ export class WrestlerMotion {
   }
 
   private sample(time: number) {
-    this.action.time = time;
+    this.action.time = this.end === Infinity ? time % this.action.getClip().duration : time;
     this.mixer.update(0);
   }
 
-  prepare(clip: any, offset = 0) {
+  prepare(clip: any, offset = 0, end = clip.duration) {
     this.onComplete = undefined;
     this.resting = 'move';
     const previous = this.pose();
@@ -86,7 +95,7 @@ export class WrestlerMotion {
     this.action.play();
     this.offset = offset;
     this.speed = 1;
-    this.end = clip.duration;
+    this.end = end;
     this.root.position.set(0, 0, 0);
     this.root.rotation.set(0, 0, 0);
     this.sample(this.end);
@@ -126,8 +135,11 @@ export class WrestlerMotion {
     };
   }
 
-  settle(down: boolean, direction: number, now: number, initial = false) {
-    if (this.resting === (down ? 'down' : 'up')) return;
+  settle(state: RingPose, side: number, now: number, initial = false) {
+    const down = state === 'down';
+    const direction = state === 'back' ? -side : side;
+    if (this.resting === state && (down || this.facing === direction)) return;
+    this.facing = direction;
     const at = this.position();
     const low = at.y < 0.48;
     if (down && low) {
@@ -145,18 +157,26 @@ export class WrestlerMotion {
       now,
       initial ? 0 : 180
     );
-    this.resting = down ? 'down' : 'up';
+    this.resting = state;
     if (rise) {
       this.onComplete = (time) => {
         this.resting = 'move';
-        this.settle(false, direction, time);
+        this.settle(state, side, time);
       };
     } else if (down) {
-      this.speed = 2.5;
+      this.speed = 3.5;
     } else {
       this.action.setLoop(this.three.LoopRepeat, Infinity);
       this.end = Infinity;
     }
+  }
+
+  release(now: number): number {
+    this.offset = this.end;
+    this.start = now;
+    this.lead = 0;
+    this.end = this.action.getClip().duration;
+    return (this.end - this.offset) * 1000;
   }
 
   tick(now: number) {
