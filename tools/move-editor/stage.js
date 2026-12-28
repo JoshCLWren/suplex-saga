@@ -114,14 +114,30 @@ export class Stage {
       });
     }
     this.scene.updateMatrixWorld(true);
-    this.restWorld = this.men.map((man) =>
-      man.bones.map((b) => ({
-        pos: b.getWorldPosition(new THREE.Vector3()).clone(),
-        quat: b.getWorldQuaternion(new THREE.Quaternion()).clone(),
-      }))
-    );
+    this.rootNodes = this.men.map((man) => {
+      const root = man.armature.getObjectByName('root');
+      return root && root !== man.armature ? root : man.armature;
+    });
+    this.restArm = this.men.map((man, m) => this.armatureSpace(man, this.rootNodes[m]));
     this.man = (who) => this.men.find((m) => m.who === who);
     return [...this.clips.keys()];
+  }
+
+  /** Every bone's position and rotation in the armature's own space (the skeleton root's frame). */
+  armatureSpace(man, root) {
+    const frameQuat = root.getWorldQuaternion(new THREE.Quaternion());
+    const inv = frameQuat.clone().invert();
+    const framePos = root.getWorldPosition(new THREE.Vector3());
+    const pos = new THREE.Vector3();
+    const quat = new THREE.Quaternion();
+    return man.bones.map((b) => {
+      b.getWorldPosition(pos);
+      b.getWorldQuaternion(quat);
+      return {
+        pos: pos.clone().sub(framePos).applyQuaternion(inv),
+        quat: quat.clone().premultiply(inv),
+      };
+    });
   }
 
   moveIds() {
@@ -202,29 +218,28 @@ export class Stage {
     this.scene.updateMatrixWorld(true);
   }
 
-  /** Applies a pair and reports both men's world transforms in the Blender sheet's Z-up coordinates. */
+  /** Applies a pair and reports both men's world placement and each bone's armature-space transform. */
   worldPair(pair) {
     this.applyPair(pair);
     this.scene.updateMatrixWorld(true);
     const out = {};
     this.men.forEach((man, m) => {
-      const pos = new THREE.Vector3();
-      const quat = new THREE.Quaternion();
-      man.armature.getWorldPosition(pos);
-      man.armature.getWorldQuaternion(quat);
+      const frame = this.armatureSpace(man, this.rootNodes[m]);
       const bones = {};
       for (let i = 0; i < man.bones.length; i++) {
         const b = man.bones[i];
-        const rest = this.restWorld[m][i];
-        b.getWorldQuaternion(quat);
-        const shifted = Boolean(pair[man.who].shifts?.[b.name]);
-        const sameQuat = Math.abs(quat.dot(rest.quat)) > 0.999999;
-        if (sameQuat && !shifted) continue;
-        b.getWorldPosition(pos);
-        bones[b.name] = shifted
-          ? [...toBlenderPos(pos.toArray()), ...toBlenderQuat(quat.toArray())]
-          : toBlenderQuat(quat.toArray());
+        const cur = frame[i];
+        const rest = this.restArm[m][i];
+        const spin = Math.abs(cur.quat.dot(rest.quat)) > 0.999999;
+        const same = spin && cur.pos.distanceToSquared(rest.pos) < 1e-8;
+        if (same) continue;
+        bones[b.name] = [
+          ...[cur.pos.x, cur.pos.y, cur.pos.z].map((v) => Number(v.toFixed(4))),
+          ...[cur.quat.x, cur.quat.y, cur.quat.z, cur.quat.w].map((v) => Number(v.toFixed(5))),
+        ];
       }
+      const pos = new THREE.Vector3();
+      const quat = new THREE.Quaternion();
       man.armature.getWorldPosition(pos);
       man.armature.getWorldQuaternion(quat);
       out[man.who] = {

@@ -406,27 +406,22 @@ def hand_pose(ob, side, target, hand):
 
 @recorded
 def pose(ob, root, rot, bones):
-    """Set the man's ring placement and every bone that moved, from world transforms.
+    """Set the man's ring placement and every bone that moved, from the Move editor's pose.
 
-    `root` is his world position and `rot` his world quaternion ([x, y, z, w]); `bones` maps a bone name to its
-    world quaternion, or to [pos x, y, z, quat x, y, z, w] when the bone also moves off its rest spot.
+    `root` is his world position and `rot` his world quaternion ([x, y, z, w]). `bones` maps a bone name to its
+    armature-space [x, y, z, qx, qy, qz, qw] transform.
     """
+    def quat(v):
+        return Quaternion((v[3], v[0], v[1], v[2]))
+
     ob.location = Vector(root)
-    ob.rotation_quaternion = Quaternion(rot)
+    ob.rotation_quaternion = quat(rot)
     bpy.context.view_layer.update()
-    inv = ob.matrix_world.to_quaternion().inverted()
-    origin = Vector(ob.location)
     for pb in ob.pose.bones:
         v = bones.get(pb.name)
         if not v:
             continue
-        if len(v) > 4:
-            arm_pos = inv @ (Vector(v[:3]) - origin)
-            arm_rot = inv @ Quaternion(v[3:7])
-        else:
-            arm_pos = pb.matrix.translation.copy()
-            arm_rot = inv @ Quaternion(v)
-        m = arm_rot.to_matrix().to_4x4()
-        m.translation = arm_pos
+        m = quat(v[3:7]).to_matrix().to_4x4()
+        m.translation = Vector(v[:3])
         pb.matrix = m
         bpy.context.view_layer.update()
