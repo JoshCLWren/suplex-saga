@@ -16,6 +16,7 @@ How a move is made:
 | File                                                   | What it does                                                                                                   |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
 | `build_scene.py`                                       | Builds `wrestlers.blend`: two Quaternius wrestlers (CC0, `assets/3d/quaternius/`) in our palette, the camera   |
+| `builds.py`                                            | Builds the four body shapes (lean, average, heavyweight, giant) on one skeleton and renders `docs/evidence/builds/` |
 | `style.json`                                           | Palette ramps (A red gear, B blue gear and darker skin), bulk, camera, render size                             |
 | `posing.py`                                            | Posing steps (`place`, `bend`, `aim`, `plant`, `rest_on_mat`, bone-to-point), grips, keys; records steps       |
 | `families/common.py`, `families/slam.py`               | Shared timing and recording; the slam family (A stays standing, turns B over in front of him) |
@@ -40,6 +41,7 @@ How a move is made:
 
 ```sh
 blender -b -P tools/blender/build_scene.py                                         # rebuild the scene (35 s)
+blender -b -P tools/blender/builds.py                                              # four body shapes and evidence renders
 blender -b tools/blender/wrestlers.blend -P tools/blender/families/suplex.py -- moves/snap_suplex.sheet.json
 tools/blender/render.sh --out /tmp/suplex --move moves/snap_suplex.json              # build, render, validate
 uv run tools/blender/frame_sheet.py /tmp/suplex /tmp/suplex/frames.png               # frames for a review

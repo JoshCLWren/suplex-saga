@@ -1,0 +1,130 @@
+{
+ "move": "titan_pile_slam",
+ "comment": "Strict windows from Astra's authored sheet; knee landing f85 precedes B back f86; no deliberate head contact, no overlap caps until visually approved. Support through takeoff and standing recovery.",
+ "airborne": [
+  {
+   "actor": "A",
+   "from_ms": 1133,
+   "to_ms": 1367
+  },
+  {
+   "actor": "B",
+   "from_ms": 566,
+   "to_ms": 1400
+  }
+ ],
+ "support": [
+  {
+   "actor": "A",
+   "from_ms": 0,
+   "to_ms": 1100,
+   "min_feet": 2
+  },
+  {
+   "actor": "A",
+   "from_ms": 1800,
+   "to_ms": 2067,
+   "min_feet": 1
+  },
+  {
+   "actor": "B",
+   "from_ms": 0,
+   "to_ms": 534,
+   "min_feet": 1
+  },
+  {
+   "actor": "A",
+   "from_ms": 2100,
+   "to_ms": 2500,
+   "min_feet": 2
+  }
+ ],
+ "planted": [
+  {
+   "actor": "A",
+   "foot": "foot_l",
+   "from_ms": 0,
+   "to_ms": 1034
+  },
+  {
+   "actor": "A",
+   "foot": "foot_r",
+   "from_ms": 0,
+   "to_ms": 1034
+  },
+  {
+   "actor": "A",
+   "foot": "foot_l",
+   "from_ms": 1800,
+   "to_ms": 2500
+  },
+  {
+   "actor": "A",
+   "foot": "foot_r",
+   "from_ms": 2100,
+   "to_ms": 2500
+  }
+ ],
+ "contacts": [
+  {
+   "id": "shoulder_l",
+   "a": "A.hand_l",
+   "b": "B.upperarm_r|B.torso_upper",
+   "from_ms": 100,
+   "to_ms": 233
+  },
+  {
+   "id": "shoulder_r",
+   "a": "A.hand_r",
+   "b": "B.upperarm_l|B.torso_upper",
+   "from_ms": 100,
+   "to_ms": 233
+  },
+  {
+   "id": "waist_l",
+   "a": "A.hand_l|A.forearm_l",
+   "b": "B.torso_lower",
+   "from_ms": 366,
+   "to_ms": 1400
+  },
+  {
+   "id": "waist_r",
+   "a": "A.hand_r|A.forearm_r",
+   "b": "B.torso_lower",
+   "from_ms": 366,
+   "to_ms": 1400
+  },
+  {
+   "id": "thigh_l",
+   "a": "B.hand_l|B.forearm_l",
+   "b": "A.thigh_r",
+   "from_ms": 366,
+   "to_ms": 1234
+  },
+  {
+   "id": "thigh_r",
+   "a": "B.hand_r|B.forearm_r",
+   "b": "A.thigh_l",
+   "from_ms": 366,
+   "to_ms": 1234
+  }
+ ],
+ "allowed_overlap": [],
+ "lockup": {
+  "from_ms": 0,
+  "to_ms": 1467,
+  "why": "Only cap approved visible grapple pose inside entry/waist hold and release window."
+ },
+ "first_impact": {
+  "actor": "B",
+  "after_ms": 1300,
+  "expected": [
+   "torso_upper"
+  ],
+  "forbidden": [
+   "head"
+  ],
+  "required": true
+ },
+ "allow_pops": []
+}
