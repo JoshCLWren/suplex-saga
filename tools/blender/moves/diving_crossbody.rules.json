@@ -1,0 +1,92 @@
+{
+ "move": "diving_crossbody",
+ "support": [
+  {
+   "actor": "A",
+   "surface": "pad",
+   "min_feet": 2,
+   "from_ms": -0.01,
+   "to_ms": 600.01
+  },
+  {
+   "actor": "B",
+   "min_feet": 2,
+   "from_ms": -0.01,
+   "to_ms": 1066.677
+  },
+  {
+   "actor": "A",
+   "min_feet": 2,
+   "from_ms": 2433.323,
+   "to_ms": 3266.677
+  }
+ ],
+ "planted": [
+  {
+   "actor": "A",
+   "foot": "foot_l",
+   "surface": "pad",
+   "max_slide": 0.025,
+   "from_ms": -0.01,
+   "to_ms": 533.343
+  },
+  {
+   "actor": "A",
+   "foot": "foot_r",
+   "surface": "pad",
+   "max_slide": 0.025,
+   "from_ms": -0.01,
+   "to_ms": 533.343
+  },
+  {
+   "actor": "B",
+   "foot": "foot_l",
+   "max_slide": 0.025,
+   "from_ms": -0.01,
+   "to_ms": 1066.677
+  },
+  {
+   "actor": "B",
+   "foot": "foot_r",
+   "max_slide": 0.025,
+   "from_ms": -0.01,
+   "to_ms": 1066.677
+  }
+ ],
+ "airborne": [
+  {
+   "actor": "A",
+   "from_ms": 633.323,
+   "to_ms": 1066.677
+  },
+  {
+   "actor": "B",
+   "from_ms": 1266.657,
+   "to_ms": 1333.343
+  }
+ ],
+ "contacts": [
+  {
+   "id": "broad_chest",
+   "a": "A.chest|A.torso_upper",
+   "b": "B.chest|B.torso_upper",
+   "max_depth": 0.04,
+   "max_gap": 0.035,
+   "from_ms": 1099.99,
+   "to_ms": 1733.343
+  }
+ ],
+ "first_impact": {
+  "actor": "B",
+  "after_ms": 1233,
+  "expected": [
+   "torso_upper",
+   "chest"
+  ],
+  "forbidden": [
+   "head",
+   "torso_lower"
+  ],
+  "required": true
+ }
+}
