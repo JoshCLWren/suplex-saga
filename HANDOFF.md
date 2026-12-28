@@ -1,8 +1,8 @@
 # Handoff
 
-## Stopped by the owner, December 28, about 3:35 pm Central (read this first)
+## Coordinator stopped by the owner, December 28, about 3:35 pm Central (read this first)
 
-Released: v0.107.3 (this note; game code as in 0.107.2). No agent should be running; nothing is scheduled.
+Released: v0.107.3 (this note; game code as in 0.107.2). Only the coordinating Claude session stopped; Dot, duet and the other agents were told to carry on. No pulse is scheduled.
 
 **The game cannot be played properly.** 3D singles matches, on by default since 0.107.0, are broken on a phone: men
 at the screen edges striking air, ropes across them, and pins, referee, managers, run-ins and throws outside hidden
