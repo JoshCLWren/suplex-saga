@@ -212,3 +212,10 @@ family is first in line for the move tree (#210). The move tree page replaces th
 On `codex/shared-280`, set `setup.ring` to `corner` and use the pad and rope rules in
 `tools/blender/README.md`. The standing fixture renders and survives save/reopen. All 12 existing
 moves matched both replay and pose baselines. The diving family and splash remain open under #280.
+
+## Elbow drop v1 (#261)
+
+On `codex/shared-261`, see `docs/evidence/blender/elbow_drop_v1.gif` and the frame sheet.
+At output frame 32 A sits beside B with his shoulder 14 cm above the striking elbow and his wrist
+20 cm above it. This is the first elbow-drop pose baseline. Validation reports slight overlap
+and sudden motion warnings. Astra and owner visual review are pending.

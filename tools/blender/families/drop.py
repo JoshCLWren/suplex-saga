@@ -64,6 +64,10 @@ def pose_B(r):
         bend(B, 'calf_' + s, r['B knee ' + s])
     up = min(1.0, curl / 20)  # forearms come up off the mat as he curls
     for s, side in (('l', 1), ('r', -1)):
+        if s == 'l':  # keep the far arm tucked across his waist, clear of the landing hip
+            aim(B, 'upperarm_l', fwd=0.25, up=-1, left=-0.08)
+            aim(B, 'lowerarm_l', fwd=0.8, up=-0.55, left=-0.85)
+            continue
         aim(B, 'upperarm_' + s, fwd=0.05 + 0.3 * up, up=-1, left=0.12 * side)
         aim(B, 'lowerarm_' + s, fwd=0.2 + 0.8 * up, up=-1 + 0.9 * up, left=0.1 * side - 0.3 * up * side)
     here = bone_world(B, 'pelvis')
@@ -150,7 +154,7 @@ def elbow_point(ob):
 
 
 def breastbone(ob):
-    return bone_world(ob, 'spine_03') + posing.axis(ob, 'fwd') * 0.12
+    return bone_world(ob, 'spine_03') + posing.axis(ob, 'fwd') * 0.18  # include elbow clearance above the sternum
 
 
 A, B = wrestler('A'), wrestler('B')

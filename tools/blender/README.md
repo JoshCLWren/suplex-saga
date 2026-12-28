@@ -20,7 +20,7 @@ How a move is made:
 | `posing.py`                                            | Posing steps (`place`, `bend`, `aim`, `plant`, `rest_on_mat`, bone-to-point), grips, keys; records steps       |
 | `families/common.py`, `families/slam.py`               | Shared timing and recording; the slam family (A stays standing, turns B over in front of him) |
 | `families/strike.py` | The strike family: staggered stances; the striking arm as angles (jab) or as a hand path placed by a two-bone arm solver (chop); optionally A's feet and pelvis from the sheet, so he can walk in (#258); B stands where the blow lands and recoils. Optional channels (#267, #268, #269): `A lean`, `A rear heel up`/`A rear heel out` (rear foot pivots on its ball), per-row elbow `pole fwd/up/near`, `B chest`, and `hand_shape: elbow`; the header of `strike.py` defines them |
-| `families/drop.py` | The drop family: B lies face up, A jumps from B's far side and lands on him (elbow drop, not ready: #261) |
+| `families/drop.py` | The drop family: B lies face up, A jumps from B's far side and lands on him (elbow drop v1, #261) |
 | `families/suplex.py`                                   | The suplex family: a sheet (Astra's table, grips, timing, five phase moments) -> its move spec                 |
 | `moves/<move>.sheet.json`                              | Astra's numbers for a move, plus family settings (`flight_fold`, `foot_follow`, grip `setup`)                  |
 | `moves/<move>.json`                                    | The move spec (generated). Format in `movespec.py`; `extends` lets a move build on another                     |

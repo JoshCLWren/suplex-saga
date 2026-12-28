@@ -6,6 +6,11 @@ A's hip lands beside B as B jackknifes briefly, kicks his legs up and collapses 
 
 ## 2. Master keyframe table
 
+The table below is Astra's original motion plan. For v1 (#261), use the revised keys in
+`tools/blender/moves/elbow_drop.sheet.json`. At sheet frame 64, A rolls 18° and folds his elbow
+145°. The flight fit adds 20° to the −14° lean, bringing him upright over his seated hip.
+B tucks his far forearm across his waist so A can lift the elbow clear during recoil.
+
 Sheet frames at 60 fps. All angles in degrees. Both men approximately 1.85 m tall. Heights in centimetres.
 
 B lies face up, head screen left, feet screen right. A stands on B's far side facing screen right, right arm nearest the camera. A's feet start level with B's lower ribs.
