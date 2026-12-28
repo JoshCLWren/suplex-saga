@@ -58,7 +58,7 @@ export class MatchStage {
     this.backArt.style.cssText =
       'position:absolute;inset:0;background-position:center;background-repeat:no-repeat;background-size:cover;opacity:0.55;';
     this.ringArt = document.createElement('div');
-    this.ringArt.style.cssText = 'position:absolute;background-repeat:no-repeat;';
+    this.ringArt.style.cssText = 'position:absolute;background-repeat:no-repeat;background-size:100% 100%;';
     this.backdrop.append(this.backArt, this.ringArt);
   }
 
