@@ -138,6 +138,20 @@
     },
     "version": 1
   },
+  "frog_splash": {
+    "clip": "docs/evidence/blender/frog_splash_v1.gif",
+    "end": {
+      "A": "standing",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "start": {
+      "A": "top-rope",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "version": 1
+  },
   "german_suplex": {
     "clip": "docs/evidence/blender/german_suplex_v3.gif",
     "end": {

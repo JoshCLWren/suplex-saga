@@ -64,6 +64,10 @@
       "version": 6,
       "clip": "docs/evidence/blender/snap_suplex_v6.gif"
     },
+    "frog_splash": {
+      "version": 1,
+      "clip": "docs/evidence/blender/frog_splash_v1.gif"
+    },
     "top_rope_splash": {
       "version": 3,
       "clip": "docs/evidence/blender/top_rope_splash_v3.gif"
@@ -566,6 +570,27 @@
       "from": "face_up_flat",
       "to": "face_up_flat",
       "frames": [54, 70]
+    },
+    {
+      "id": "frog_splash_leap",
+      "move": "frog_splash",
+      "from": "top_rope",
+      "to": "grounded",
+      "frames": [0, 52]
+    },
+    {
+      "id": "frog_splash_settle",
+      "move": "frog_splash",
+      "from": "grounded",
+      "to": "grounded",
+      "frames": [52, 70]
+    },
+    {
+      "id": "frog_splash_rise",
+      "move": "frog_splash",
+      "from": "grounded",
+      "to": "face_up_flat",
+      "frames": [70, 98]
     }
   ]
 }

@@ -24,7 +24,8 @@ export const THREE_D_MOVE_IDS = [
 ] as const;
 
 // Built but not offered until fixed: the splash lands the attacker off screen.
-export const HELD_BACK_MOVE_IDS: readonly string[] = ['top_rope_splash'];
+// Frog splash is an editor-ready v1, not yet exported to the runtime GLB.
+export const HELD_BACK_MOVE_IDS: readonly string[] = ['top_rope_splash', 'frog_splash'];
 
 export const THREE_D_MOVES: ReadonlySet<string> = new Set(THREE_D_MOVE_IDS);
 
