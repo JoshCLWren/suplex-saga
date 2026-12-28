@@ -1,0 +1,12 @@
+# Top-rope splash v3 (#280 / PR #472)
+
+Responds to [duet's two remaining findings](https://github.com/JoshCLWren/suplex-saga/pull/472#issuecomment-8133127911). Actual strict gate on main cd3c14e6 passed. No rules or shared code were changed. Independent Astra review of all 99 actual GIF frames, including enlarged opening f0–7 and recovery f85–94, scored **8/10**: smooth crouch/rope release, clear airborne forward dive and chest splash, continuous far boot recovery. Minor compact arm silhouette and quick B settle only; no visual blocker.
+
+1. Opening: the authored higher pelvis (1.88–1.97m) combined with near-authored torso could not physically reach the fixed low rope (1.325m). Actual strict diagnostic measured missed contacts up to 51.6cm; even ideal straight shoulder-to-fingertip alignment cannot close this gap with the unchanged rig. Instead use a deep supported crouch with 1.65m pelvis, actual pelvis-to-upper-spine angle 67.9° during the four contact frames, and smooth rise until the original authored table is rejoined. Both actual pad boot supports and exact rope-contact windows pass the original rules; measured capsule-to-rope gaps f0–3 are approximately −0.75cm left, −0.68cm right, inside the unchanged depth limit of 4cm. Head travel f1–6 is 0.7, 0.7, 0.7, 3.4, 10.2, 16.2cm, with peak 21.2cm at f7 during the intended rise, instead of the former ~49cm leaps. Lower pelvis is a deliberate fit to real contact geometry rather than a changed rule.
+2. Far boot: cache the actual ankle and direction at f83, lift and rotate through a continuous swing away from B, then settle onto the existing final anchor. Actual ball travel f84–90 is 3.8, 10.1, 13.5, 13.4, 10.9, 7.0, 2.5cm (formerly 33.6cm on f84 alone); zero displacement f90–91. The previous planted-support windows remain exactly unchanged.
+
+Previous torso-first landing, knee-first recovery, and fixed-boot support are retained. Optional wrist snaps at f52 and f82 remain, not misrepresented as fixed; they were explicitly non-blocking in duet's review.
+
+Verification: `tools/blender/check_move.sh top_rope_splash v3`: actual 99-frame GIF and 18-frame sheet; 0 validation errors, 2 warnings (existing slight capsule overlap during drape and pose-pop warnings, maximum 62cm/frame²); builder/replay exact 0.0000mm over 99 frames; all 15 pose baselines equivalent, 33 rule unit tests passed. **GATE PASS (top_rope_splash)**. Original rig unmodified. Hosted pnpm check is the game CI gate.
+
+Model: gpt-6.2-astra

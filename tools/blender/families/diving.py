@@ -147,10 +147,11 @@ def arms(f, r):
             w = 1 - ease((f - 8) / 4)
             target = Vector(SURFACES['near' if s == 'r' else 'far']['point'])
             # The hand capsule extends beyond the wrist; leave room to grasp rope.
-            target += Vector((-.03, -.015 * sign, .105))
+            reach = (target - bone_world(A, 'upperarm_' + s)).normalized()
+            target -= reach * .19
             target = bone_world(A, 'hand_' + s).lerp(target, w)
             common.two_bone(A, 'upperarm_' + s, 'lowerarm_' + s, 'hand_' + s, target, Vector((-.45, sign, .25)))
-            direction(A, 'hand_' + s, Vector((1,.10*sign,0)))
+            direction(A, 'hand_' + s, Vector((1,.10*sign,0)).lerp(reach,w).normalized())
         fist(A, s, .15 if f < 104 else 0)
 
 
@@ -423,9 +424,22 @@ def pose_recovery(f,r):
     elif f <= 166:
         pass
     elif f < 180:
+        # The last supported knee pose supplies the true previous ankle,
+        # not the reset rig's default ankle. Swing and rotate the boot in a
+        # continuous lifted arc away from B before planting it.
         w=ease((f-166)/14)
-        knee_pose('l',far_knee,1-w)
-        fixed_boot('l',far_ball,w)
+        start=ANCHORS['left_step_ankle']
+        start_dir=ANCHORS['left_step_direction']
+        target=start.lerp(far_ball+REST['l'],w)
+        target.z+=.07*math.sin(math.pi*w)
+        common.two_bone(A,'thigh_l','calf_l','foot_l',target,Vector((1,.12,0)))
+        yaw=math.atan2(start_dir.y,start_dir.x)
+        if yaw>0:
+            yaw-=math.tau
+        pitch=math.atan2(start_dir.z,math.hypot(start_dir.x,start_dir.y))
+        yaw*=1-w
+        pitch*=1-w
+        direction(A,'foot_l',Vector((math.cos(yaw)*math.cos(pitch),math.sin(yaw)*math.cos(pitch),math.sin(pitch))))
     else:
         fixed_boot('l',far_ball,1)
     if f <= 142:
@@ -443,20 +457,24 @@ def pose_recovery(f,r):
         rest_on_mat(A,'Body_A')
     elif f < 166:
         rest_on_mat(A,'Body_A',only_if_below=True)
+    if f == 166:
+        ANCHORS['left_step_ankle']=bone_world(A,'foot_l')
+        ANCHORS['left_step_direction']=(bone_world(A,'ball_l')-ANCHORS['left_step_ankle']).normalized()
 
 
 def pose_a(f,r):
     reset(A)
     if f<=52:
-        # The authored opening pelvis is restored. Lean the upper body
-        # farther only while hands steadying on the low rope need reach.
-        rope = 1-ease((f-8)/6)
-        root_tilt=r['A torso']*ease((f-42)/10)+(101+12*ease((f-1)/7))*rope
+        # Keep the authored torso trajectory rather than folding the entire
+        # trunk toward the low rope. Reach through the shoulder/elbow solver.
+        # Transition smoothly into the original pad-load stance.
+        steady=1-ease((f-7)/14)
+        torso=r['A torso']*(1-steady)+60*steady
+        root_tilt=torso*max(1-ease((f-12)/10),ease((f-42)/10))
         place(A,0,0,root_tilt)
-        torso=r['A torso']*(1-rope)+(101+12*ease((f-1)/7))*rope
         for bone,scale in [('spine_01',.4),('spine_02',.35),('spine_03',.25)]:
             bend(A,bone,(torso-root_tilt)*scale)
-        pelvis(A,(r['A x'],0,r['A z']))
+        pelvis(A,(r['A x'],0,r['A z']*(1-steady)+1.65*steady))
         feet(1.35,f,30*ease((f-47)/5))
         arms(f,r)
         return
