@@ -566,11 +566,14 @@
       -webkit-overflow-scrolling: touch;
     }
 
+    .inspector-body { display: flex; flex-direction: column; gap: 10px; text-align: left; max-height: 66vh; overflow-y: auto; padding-right: 4px; }
+
     /* A phone on its side: give the menu the height, and keep every tab on screen */
     @media (max-height: 460px) and (orientation: landscape) {
       .modal-panel { max-height: 96dvh; padding: 8px 12px; gap: 6px; }
       .modal-header { padding-bottom: 4px; }
       .hub-tab { padding: 6px 8px; font-size: 14px; }
+      .inspector-body { flex: 1 1 auto; min-height: 0; max-height: none; }
     }
 
     .card-grid {
