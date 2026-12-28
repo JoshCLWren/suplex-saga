@@ -1,131 +1,37 @@
-"""Body proportions for the four Suplex Saga builds, taken from the painted 2D wrestlers.
+"""Small, smooth changes to the original 3D wrestler body.
 
-The 2D standing body cells in `assets/sprites/parts/stand.png` (top row) and the standing cells
-(32) of `assets/sprites/doll/body_*.webp` agree: lean 522/524 px, average 530/532 px,
-heavyweight 530/532 px, giant 591/592 px from neck to feet. The face cell 0 in
-`assets/sprites/parts/faces.png` is 351x453 px and the doll face cell is 352x454 px; the game
-draws it at HEAD_SCALE 0.31 (x0.88 for giant). The neck anchor widths in the standing cells are
-lean 71, average 83, heavyweight 93, giant 75 px. The outer shoulder width at the shoulder line
-is 206 px for the average, and the arm centres at chest height are 122.5 px (left) and 96 px
-(right) from the torso centre.
+The original Quaternius body is the base. Only three things change:
 
-Those ratios (against the headless body height) are:
-  build        head W   head H   neck   outer shoulders   arm centre
-  lean         0.208    0.269    0.136  ~0.389            ~0.206
-  average      0.205    0.265    0.157  ~0.389            ~0.206
-  heavyweight  0.205    0.265    0.175  ~0.389            ~0.206
-  giant        0.162    0.209    0.127  ~0.389            ~0.206
+1. The neck is widened smoothly from the jaw to the trapezius so it carries the face.
+2. The head is scaled up slightly so it is in proportion to the body.
+3. The shoulders and upper arms move slightly further out so the biceps clear the pectorals
+   in the idle, jab and body-slam poses, and the mesh bulge behind the upper arms is smoothed.
 
-The 3D body's headless height is 1.60 m (the Head bone). The shoulder girdle is widened with a
-smooth horizontal scale field around the shoulder joints, and the arm-chain rest bones are moved
-to match; this keeps the round deltoid and the sloped trapezius instead of stretching the
-shoulder into a flat wing. The head, neck, torso, arms, legs, hands and feet are then scaled with
-pose-mode bone scales applied through the armature modifier and the existing skin weights, so
-the mesh stays smooth and the legs stay straight. The armature is shared by all four builds.
+Legs, knees, hands, forearms and waist are not reshaped. The four builds keep the existing
+mild `shape_body` variations (bulk, belly, shoulder, height) around that changed base.
 """
-
-import math
 
 import bpy
 from mathutils import Vector
 
-SHOULDER_SCALE = 0.20
-SHOULDER_RADIUS = 0.24
+NECK_WIDTH = 0.25
+NECK_DEPTH = 0.12
+NECK_AXIS_Y = 0.02
+SHOULDER_OUT = 0.025
+SHOULDER_RADIUS = 0.20
 
-# name, parameters. `scale` is the uniform armature scale (giant is taller).
+# name, head scale, bulk (fraction of body height), belly, shoulder, uniform height scale
 BUILDS = [
-    (
-        'lean',
-        dict(
-            head_scale=1.84,
-            neck_scale=1.27,
-            arm_scale=1.22,
-            forearm_scale=1.15,
-            leg_scale=1.42,
-            hand_width=1.05,
-            hand_length=1.20,
-            foot_scale=1.20,
-            belly=0.0,
-            scales={
-                'pelvis': 1.05,
-                'spine_01': 1.25,
-                'spine_02': 1.00,
-                'spine_03': 0.96,
-            },
-            scale=1.0,
-        ),
-    ),
-    (
-        'average',
-        dict(
-            head_scale=1.81,
-            neck_scale=1.60,
-            arm_scale=1.25,
-            forearm_scale=1.15,
-            leg_scale=1.55,
-            hand_width=1.08,
-            hand_length=1.22,
-            foot_scale=1.25,
-            belly=0.0,
-            scales={
-                'pelvis': 1.15,
-                'spine_01': 1.40,
-                'spine_02': 1.05,
-                'spine_03': 1.00,
-            },
-            scale=1.0,
-        ),
-    ),
-    (
-        'heavyweight',
-        dict(
-            head_scale=1.81,
-            neck_scale=1.84,
-            arm_scale=1.35,
-            forearm_scale=1.15,
-            leg_scale=1.65,
-            hand_width=1.08,
-            hand_length=1.22,
-            foot_scale=1.30,
-            belly=0.04,
-            scales={
-                'pelvis': 1.35,
-                'spine_01': 1.60,
-                'spine_02': 1.25,
-                'spine_03': 1.05,
-            },
-            scale=1.0,
-        ),
-    ),
-    (
-        'giant',
-        dict(
-            head_scale=1.43,
-            neck_scale=1.20,
-            arm_scale=1.30,
-            forearm_scale=1.15,
-            leg_scale=1.55,
-            hand_width=1.08,
-            hand_length=1.22,
-            foot_scale=1.25,
-            belly=0.03,
-            scales={
-                'pelvis': 1.25,
-                'spine_01': 1.50,
-                'spine_02': 1.15,
-                'spine_03': 1.02,
-            },
-            scale=1.08,
-        ),
-    ),
+    ('lean', dict(head_scale=1.16, bulk=-0.005, belly=0.0, shoulder=0.0, scale=1.0)),
+    ('average', dict(head_scale=1.18, bulk=0.022, belly=0.0, shoulder=0.0, scale=1.0)),
+    ('heavyweight', dict(head_scale=1.20, bulk=0.045, belly=0.02, shoulder=0.0, scale=1.0)),
+    ('giant', dict(head_scale=1.20, bulk=0.055, belly=0.025, shoulder=0.02, scale=1.08)),
 ]
 
 AVERAGE = dict(BUILDS[1][1])
 
 ARM_PREFIXES = ('upperarm_', 'lowerarm_', 'hand_', 'index_', 'middle_', 'pinky_', 'ring_', 'thumb_')
-HAND_PREFIXES = ('hand_', 'index_', 'middle_', 'pinky_', 'ring_', 'thumb_')
 FINGER_PREFIXES = ('index_', 'middle_', 'pinky_', 'ring_', 'thumb_')
-FOOT_BONES = ('foot_', 'ball_', 'ball_leaf_')
 
 
 def smoothstep(t):
@@ -140,35 +46,6 @@ def arm_bone_names():
             for seg in ('01', '02', '03', '04_leaf'):
                 names.add(pre + seg + '_' + side)
     return names
-
-
-def scale_shoulders(arm, body, k=SHOULDER_SCALE, radius=SHOULDER_RADIUS):
-    """Widen the shoulder girdle smoothly and move the arm-chain rest bones to match."""
-    orig = {s: arm.data.bones['upperarm_' + s].head_local.copy() for s in ('l', 'r')}
-    bpy.context.view_layer.objects.active = arm
-    bpy.ops.object.mode_set(mode='EDIT')
-    eb = arm.data.edit_bones
-    for side in ('l', 'r'):
-        eb['clavicle_' + side].tail.x *= 1 + k
-        for bone in eb:
-            if bone.name.endswith('_' + side) and bone.name.startswith(ARM_PREFIXES):
-                bone.head.x *= 1 + k
-                bone.tail.x *= 1 + k
-    bpy.ops.object.mode_set(mode='OBJECT')
-
-    me = body.data
-    gname = {g.index: g.name for g in body.vertex_groups}
-    arm_names = arm_bone_names()
-    for v in me.vertices:
-        p = v.co.copy()
-        w_arm = sum(g.weight for g in v.groups if gname.get(g.group) in arm_names)
-        side = 'l' if p.x >= 0 else 'r'
-        d = (p - orig[side]).length
-        w_shoulder = smoothstep((radius - d) / radius)
-        w = max(w_arm, w_shoulder)
-        p.x *= 1 + k * w
-        v.co = p
-    me.update()
 
 
 def clear_pose(arm):
@@ -191,71 +68,152 @@ def apply_armature(obj, arm):
     new.object = arm
 
 
-def widen_upper_neck(body, k=0.20):
-    """Widen the neck under the jaw without touching the chin or the head."""
+def widen_neck(body, k=NECK_WIDTH, ky=NECK_DEPTH):
+    """Widen the neck smoothly from the jaw to the trapezius, leaving the face and chest alone."""
     me = body.data
-    axis_y = 0.02
     for v in me.vertices:
         p = v.co.copy()
-        wz = smoothstep((p.z - 1.58) / 0.03) * smoothstep((1.67 - p.z) / 0.03)
-        wy = smoothstep((p.y + 0.10) / 0.04)
-        wx = smoothstep((0.15 - abs(p.x)) / 0.04)
-        w = wz * wy * wx
+        wz = smoothstep((p.z - 1.50) / 0.06) * smoothstep((1.63 - p.z) / 0.015)
+        wx = smoothstep((0.14 - abs(p.x)) / 0.05)
+        wy = smoothstep((0.15 - abs(p.y - NECK_AXIS_Y)) / 0.05)
+        w = wz * wx * wy
         if w > 0:
             p.x *= 1 + k * w
-            p.y = axis_y + (p.y - axis_y) * (1 + k * w)
+            p.y = NECK_AXIS_Y + (p.y - NECK_AXIS_Y) * (1 + ky * w)
             v.co = p
     me.update()
 
 
-def apply_proportions(arm, body, extras, params):
-    """Scale the build with pose-mode bone scales, baked through the armature modifier."""
+def smooth_back_bulge(body, amount=0.025):
+    """Smooth the mesh bulge behind each upper arm (the outer back/lat edge)."""
+    me = body.data
+    for v in me.vertices:
+        p = v.co.copy()
+        ax = abs(p.x)
+        wx = smoothstep((ax - 0.10) / 0.06) * smoothstep((0.24 - ax) / 0.06)
+        wz = smoothstep((p.z - 1.24) / 0.06) * smoothstep((1.50 - p.z) / 0.06)
+        wy = smoothstep((p.y - 0.06) / 0.06)
+        w = wx * wz * wy
+        if w > 0:
+            p.y -= amount * w
+            v.co = p
+    me.update()
+
+
+def move_shoulders(arm, body, delta=SHOULDER_OUT, radius=SHOULDER_RADIUS):
+    """Move the shoulder joints and upper arms outward without reshaping the arm."""
+    orig = {s: arm.data.bones['upperarm_' + s].head_local.copy() for s in ('l', 'r')}
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode='EDIT')
+    eb = arm.data.edit_bones
+    for side, sign in (('l', 1), ('r', -1)):
+        eb['clavicle_' + side].tail.x += sign * delta
+        for bone in eb:
+            if bone.name.endswith('_' + side) and bone.name.startswith(ARM_PREFIXES):
+                bone.head.x += sign * delta
+                bone.tail.x += sign * delta
+    bpy.ops.object.mode_set(mode='OBJECT')
+
+    me = body.data
+    gname = {g.index: g.name for g in body.vertex_groups}
+    arm_names = arm_bone_names()
+    for v in me.vertices:
+        p = v.co.copy()
+        w_arm = sum(g.weight for g in v.groups if gname.get(g.group) in arm_names)
+        side = 'l' if p.x >= 0 else 'r'
+        d = (p - orig[side]).length
+        w_shoulder = smoothstep((radius - d) / radius)
+        w = max(w_arm, w_shoulder)
+        p.x += (1 if side == 'l' else -1) * delta * w
+        v.co = p
+    me.update()
+
+
+def apply_head_scale(arm, body, extras, scale):
+    """Scale the head (and eyes/brows) around the head-neck joint."""
+    if abs(scale - 1.0) < 1e-6:
+        return
     clear_pose(arm)
-    for bone in arm.data.bones:
-        bone.inherit_scale = 'NONE'
-    head_scale = params['head_scale']
-    neck_scale = params['neck_scale']
-    arm_scale = params['arm_scale']
-    forearm_scale = params.get('forearm_scale', 1.0)
-    leg_scale = params['leg_scale']
-    hand_width = params.get('hand_width', 1.0)
-    hand_length = params.get('hand_length', 1.0)
-    foot_scale = params.get('foot_scale', 1.0)
-    belly = params.get('belly', 0.0)
-    scales = params.get('scales', {})
-
-    def set_scale(name, sx, sy, sz):
-        pb = arm.pose.bones.get(name)
-        if pb:
-            pb.scale = (sx, sy, sz)
-
-    set_scale('Head', head_scale, head_scale, head_scale)
-    set_scale('neck_01', neck_scale, 1.0, neck_scale)
-    for name in ('pelvis', 'spine_01', 'spine_02', 'spine_03'):
-        s = scales.get(name, 1.0)
-        depth = s * (1 + belly) if name in ('pelvis', 'spine_01') else s
-        set_scale(name, s, 1.0, depth)
-    for side in ('l', 'r'):
-        set_scale('upperarm_' + side, arm_scale, 1.0, arm_scale)
-        set_scale('lowerarm_' + side, arm_scale * forearm_scale, 1.0, arm_scale * forearm_scale)
-        set_scale('hand_' + side, arm_scale * hand_width, hand_length, arm_scale * hand_width)
-        for pre in FINGER_PREFIXES:
-            for seg in ('01', '02', '03', '04_leaf'):
-                set_scale(pre + seg + '_' + side, arm_scale * hand_width, hand_length, arm_scale * hand_width)
-        for name in ('thigh_', 'calf_'):
-            set_scale(name + side, leg_scale, 1.0, leg_scale)
-        for name in FOOT_BONES:
-            set_scale(name + side, leg_scale * foot_scale, foot_scale, leg_scale * foot_scale)
+    pb = arm.pose.bones.get('Head')
+    if pb:
+        pb.scale = (scale, scale, scale)
     bpy.context.view_layer.update()
     for obj in [body] + extras:
         if obj:
             apply_armature(obj, arm)
     clear_pose(arm)
-    widen_upper_neck(body)
 
 
-def copy_wrestler(arm, body, eyes, brows, name, params, shoulder_scale=SHOULDER_SCALE):
-    """Copy the shoulder-widened rig and body, then apply one build's proportions."""
+def shape_body(arm, body, bulk, belly=0.0, shoulder=0.0):
+    """The original mild build variation: inflate the body smoothly along its normals."""
+    bone = lambda n: arm.matrix_world @ arm.data.bones[n].head_local
+    pv = bone('pelvis')
+    me = body.data
+    n = len(me.vertices)
+    co = [0.0] * (n * 3)
+    no = [0.0] * (n * 3)
+    me.vertices.foreach_get('co', co)
+    me.vertices.foreach_get('normal', no)
+    zs = [co[i * 3 + 2] for i in range(n)]
+    zmin, H = min(zs), max(zs) - min(zs)
+
+    def seg(p, a, b):
+        ab = b - a
+        t = max(0.0, min(1.0, (p - a).dot(ab) / ab.length_squared))
+        return (p - (a + ab * t)).length
+
+    wrists = []
+    for s in ('l', 'r'):
+        fa, h = bone('lowerarm_' + s), bone('hand_' + s)
+        wrists.append((fa.lerp(h, 0.72), h))
+    knees = {s: bone('calf_' + s) for s in ('l', 'r')}
+
+    gidx = {g.name: g.index for g in body.vertex_groups}
+    head_g = {gidx.get('Head'), gidx.get('neck_01')}
+    hand_g = {gidx.get(n) for n in gidx if n.startswith(('hand_', 'index_', 'middle_', 'pinky_', 'ring_', 'thumb_'))}
+    foot_g = {gidx.get(n) for n in gidx if n.startswith(('foot_', 'ball_'))}
+    factors = [1.0] * n
+    for v in me.vertices:
+        if sum(g.weight for g in v.groups if g.group in head_g) > 0.5:
+            factors[v.index] = 0.0
+        elif sum(g.weight for g in v.groups if g.group in foot_g) > 0.5:
+            factors[v.index] = 0.5
+        elif sum(g.weight for g in v.groups if g.group in hand_g) > 0.5:
+            factors[v.index] = 0.5
+
+    for i in range(n):
+        x, y, z = co[i * 3], co[i * 3 + 1], co[i * 3 + 2]
+        p = Vector((x, y, z))
+        knee = knees['l'] if (x > pv.x) == (knees['l'].x > pv.x) else knees['r']
+        r = 0
+        if z < knee.z - 0.05 * H or abs(z - knee.z) < 0.035 * H:
+            r = 3
+        elif pv.z - 0.045 * H < z < pv.z + 0.05 * H:
+            r = 2
+        elif z < pv.z:
+            r = 1
+        if z > pv.z and min(seg(p, a, b) for a, b in wrists) < 0.045 * H:
+            r = 3
+        if z < zmin + 0.022 * H:
+            r = 4
+        k = bulk * H * (1.0 if z > pv.z + 0.05 * H else 0.65) * (0.7 if r == 3 else 1.0) * factors[i]
+        if z < zmin + 0.05 * H and no[i * 3 + 2] < -0.3:
+            k = 0.0
+        if belly and pv.z + 0.02 * H < z < pv.z + 0.22 * H and y < 0.0:
+            t = max(0.0, 1.0 - abs(z - (pv.z + 0.10 * H)) / (0.10 * H))
+            k += belly * H * t * max(0.0, min(1.0, (-y) / 0.12)) * factors[i]
+        if shoulder and z > pv.z + 0.25 * H:
+            t = max(0.0, min(1.0, (z - (pv.z + 0.25 * H)) / (0.20 * H)))
+            co[i * 3] += (1 if x >= 0 else -1) * shoulder * H * t * 0.5 * factors[i]
+        co[i * 3] += no[i * 3] * k
+        co[i * 3 + 1] += no[i * 3 + 1] * k
+        co[i * 3 + 2] += no[i * 3 + 2] * k
+    me.vertices.foreach_set('co', co)
+    me.update()
+
+
+def copy_wrestler(arm, body, eyes, brows, name, params):
+    """Copy the changed base rig and body, then apply one build's mild variation and head scale."""
     arm2 = arm.copy()
     arm2.data = arm.data
     arm2.name = 'Wrestler_' + name
@@ -291,5 +249,6 @@ def copy_wrestler(arm, body, eyes, brows, name, params, shoulder_scale=SHOULDER_
         bpy.context.scene.collection.objects.link(o)
         extras.append(o)
 
-    apply_proportions(arm2, body2, extras, params)
+    shape_body(arm2, body2, params['bulk'], params['belly'], params['shoulder'])
+    apply_head_scale(arm2, body2, extras, params['head_scale'])
     return arm2, body2, extras

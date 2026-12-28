@@ -7,19 +7,15 @@
 Run from the repo root: uv run scripts/proportions-sheet.py docs/evidence/builds/raw docs/evidence/builds /mnt/extra/josh/code/suplex-saga-art
 
 The raw renders come from tools/blender/builds.py. This script lays out the per-build check
-sheets, the body-slam sheet, and the painted 3D-vs-2D comparison sheet. The 2D wrestler is
-assembled with the same anchors and HEAD_SCALE as src/systems/paperDoll.ts.
+sheets, the body-slam sheet, and the original-vs-changed painted comparison sheet.
 """
 
-import json
 import shutil
 import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = Path(__file__).resolve().parent.parent
-DOLL = ROOT / 'assets' / 'sprites' / 'doll'
 BUILDS = ('lean', 'average', 'heavyweight', 'giant')
 VIEWS = (('front', 'Front'), ('side', 'Side'), ('threeq', 'Three-quarter'))
 BG = (11, 11, 16, 255)
@@ -27,13 +23,6 @@ GOLD = (240, 208, 96, 255)
 WHITE = (245, 245, 245, 255)
 GREY = (190, 190, 200, 255)
 BORDER = (52, 52, 64, 255)
-
-# src/systems/paperDoll.ts: standing cell 32, average neck anchor, head scale and head anchor.
-STAND_CELL = 32
-NECK_AVERAGE = (405, 214)
-HEAD_SCALE = 0.31
-HEAD_NECK = (420, 525)
-FLOOR_Y = 720
 
 
 def font(size, bold=False):
@@ -54,99 +43,6 @@ def crop_alpha(img):
 def fit_height(img, height):
     width = max(1, round(img.width * height / img.height))
     return img.resize((width, height), Image.Resampling.LANCZOS)
-
-
-def cell(img, columns, index, size=384):
-    col, row = index % columns, index // columns
-    return img.crop((col * size, row * size, (col + 1) * size, (row + 1) * size))
-
-
-def body_cell(build):
-    sheet = Image.open(DOLL / f'body_{build}.webp').convert('RGBA')
-    return cell(sheet, 8, STAND_CELL).resize((768, 768), Image.Resampling.LANCZOS)
-
-
-def face_cell():
-    sheet = Image.open(DOLL / 'faces.webp').convert('RGBA')
-    return cell(sheet, 8, 0).resize((768, 768), Image.Resampling.LANCZOS)
-
-
-def neck_width(body, anchor):
-    row = body.crop((0, anchor[1], body.width, anchor[1] + 1))
-    alpha = row.getchannel('A')
-    x = anchor[0]
-    if alpha.getpixel((x, 0)) <= 128:
-        return 0
-    left = x
-    while left > 0 and alpha.getpixel((left - 1, 0)) > 128:
-        left -= 1
-    right = x
-    while right < alpha.width - 1 and alpha.getpixel((right + 1, 0)) > 128:
-        right += 1
-    return right - left + 1
-
-
-def compose_2d_average():
-    body = body_cell('average')
-    face = face_cell()
-    canvas = Image.new('RGBA', (768, 768), (0, 0, 0, 0))
-    canvas.alpha_composite(body)
-    h = HEAD_SCALE
-    head = face.resize((round(768 * h), round(768 * h)), Image.Resampling.LANCZOS)
-    left = round(NECK_AVERAGE[0] - HEAD_NECK[0] * h)
-    top = round(NECK_AVERAGE[1] - HEAD_NECK[1] * h)
-    canvas.alpha_composite(head, (left, top))
-    return crop_alpha(canvas)
-
-
-def alpha_mask(img):
-    return img.getchannel('A').point(lambda v: 255 if v > 128 else 0)
-
-
-def row_runs(mask, y, min_len=6):
-    row = mask.crop((0, y, mask.width, y + 1))
-    runs = []
-    start = None
-    for x in range(mask.width):
-        on = row.getpixel((x, 0)) > 0
-        if on and start is None:
-            start = x
-        if not on and start is not None:
-            if x - start >= min_len:
-                runs.append((start, x - 1))
-            start = None
-    if start is not None and mask.width - start >= min_len:
-        runs.append((start, mask.width - 1))
-    return runs
-
-
-def two_d_ratios():
-    body = body_cell('average')
-    face = face_cell()
-    mask = alpha_mask(body)
-    bbox = mask.getbbox()
-    top, body_h = bbox[1], bbox[3] - bbox[1]
-    face_box = crop_alpha(face)
-    head_w = face_box.width * HEAD_SCALE
-    head_h = face_box.height * HEAD_SCALE
-    neck = neck_width(body, NECK_AVERAGE)
-    shoulder_runs = row_runs(mask, round(top + 0.12 * body_h))
-    outer_shoulder = (shoulder_runs[-1][1] - shoulder_runs[0][0] + 1) if shoulder_runs else 0
-    arm_runs = row_runs(mask, round(top + 0.35 * body_h))
-    if len(arm_runs) >= 3:
-        torso = (arm_runs[1][0] + arm_runs[1][1]) / 2
-        left = (arm_runs[0][0] + arm_runs[0][1]) / 2
-        right = (arm_runs[-1][0] + arm_runs[-1][1]) / 2
-        arm_centre = (abs(left - torso) + abs(right - torso)) / 2
-    else:
-        arm_centre = 0.206 * body_h
-    return {
-        'head_w': head_w / body_h,
-        'head_h': head_h / body_h,
-        'neck': neck / body_h,
-        'outer_shoulder': outer_shoulder / body_h,
-        'arm_centre': arm_centre / body_h,
-    }
 
 
 def contact_sheet(raw, out, prefix, title):
@@ -199,43 +95,39 @@ def body_slam_sheet(raw, out):
     print('WROTE', out)
 
 
-def proportions_sheet(raw, out, art):
-    painted = crop_alpha(Image.open(raw / 'painted_wrestler.png').convert('RGBA'))
-    flat = compose_2d_average()
-    figure_h = 700
-    painted = fit_height(painted, figure_h)
-    flat = fit_height(flat, figure_h)
-    width, height = 1600, 1000
+def original_changed_sheet(raw, out, art):
+    figure_h = 500
+    width, height = 1600, 1250
     sheet = Image.new('RGBA', (width, height), BG)
     draw = ImageDraw.Draw(sheet)
-    draw.text((width // 2, 34), 'Suplex Saga — painted wrestler proportions', font=font(36, True), fill=GOLD, anchor='ma')
-    draw.text((width // 2, 82), 'Three-quarter comparison: 3D painted wrestler shaped with the same proportions as the 2D painted wrestler', font=font(20), fill=GREY, anchor='ma')
-    floor_y = 860
-    top_y = floor_y - figure_h
-    for x, img, title, sub in (
-        (450, painted, '3D painted wrestler', 'three-quarter view matching the 2D sprite'),
-        (1150, flat, '2D painted wrestler', 'standing cell, average build'),
-    ):
-        sheet.alpha_composite(img, (x - img.width // 2, top_y))
-        draw.text((x, 112), title, font=font(24, True), fill=WHITE, anchor='ma')
-        draw.text((x, 144), sub, font=font(18), fill=GREY, anchor='ma')
-    draw.line((100, floor_y, width - 100, floor_y), fill=BORDER, width=1)
-    draw.line((100, top_y, width - 100, top_y), fill=BORDER, width=1)
-    draw.line((800, 180, 800, floor_y), fill=BORDER, width=1)
-
-    measurements = json.loads((raw / 'measurements.json').read_text())
-    m = measurements.get('painted', measurements['average'])
-    r = two_d_ratios()
-    line1 = (
-        f"2D painted average: head {r['head_w']:.3f} W × {r['head_h']:.3f} H of body · "
-        f"neck {r['neck']:.3f} · outer shoulders {r['outer_shoulder']:.3f} · arm centres {r['arm_centre']:.3f}"
+    draw.text((width // 2, 30), 'Suplex Saga — original vs changed painted wrestler', font=font(36, True), fill=GOLD, anchor='ma')
+    draw.text(
+        (width // 2, 78),
+        'Only the neck, head and shoulders/upper arms change; legs, knees, hands, forearms and waist are untouched',
+        font=font(20),
+        fill=GREY,
+        anchor='ma',
     )
-    line2 = (
-        f"3D painted average: head {m['head_w_ratio']:.3f} W × {m['head_h_ratio']:.3f} H of body · "
-        f"neck {m['neck_ratio']:.3f} · outer shoulders {m['outer_shoulder_ratio']:.3f} · arm centres {m['arm_centre_ratio']:.3f}"
+    columns = (
+        ('orig', 'Original', 450),
+        ('changed', 'Changed', 1150),
     )
-    draw.text((width // 2, 900), line1, font=font(18), fill=GREY, anchor='ma')
-    draw.text((width // 2, 930), line2, font=font(18), fill=GREY, anchor='ma')
+    rows = (
+        ('front', 'Front', 150),
+        ('threeq', 'Three-quarter', 700),
+    )
+    for key, label, x in columns:
+        draw.text((x, 112), label, font=font(26, True), fill=WHITE, anchor='ma')
+    for view, label, y in rows:
+        draw.text((20, y + figure_h // 2), label, font=font(22, True), fill=GOLD, anchor='lm')
+        for key, _label, x in columns:
+            path = raw / f'{key}_{view}.png'
+            if not path.exists():
+                raise SystemExit(f'missing render: {path}')
+            img = fit_height(crop_alpha(Image.open(path).convert('RGBA')), figure_h)
+            sheet.alpha_composite(img, (x - img.width // 2, y))
+            draw.rectangle((x - 330, y, x + 330, y + figure_h), outline=BORDER)
+    draw.line((100, 150 + figure_h + 25, width - 100, 150 + figure_h + 25), fill=BORDER, width=1)
     sheet.convert('RGB').save(out)
     print('WROTE', out)
     if art:
@@ -255,7 +147,7 @@ def main():
     contact_sheet(raw, out / 'check_jab.png', 'jab', 'Jab — every build, front / side / three-quarter')
     contact_sheet(raw, out / 'check_slam.png', 'slam', 'Body slam — every build, front / side / three-quarter')
     body_slam_sheet(raw, out / 'body_slam.png')
-    proportions_sheet(raw, out / 'proportions.png', art)
+    original_changed_sheet(raw, out / 'proportions.png', art)
 
 
 if __name__ == '__main__':

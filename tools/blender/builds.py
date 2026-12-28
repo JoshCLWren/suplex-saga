@@ -2,12 +2,12 @@
 
 Run: blender -b -P tools/blender/builds.py
 
-The four wrestlers (lean, average, heavyweight, giant) share the same armature data and the same
-baked actions. The shoulder girdle is widened with a smooth horizontal scale field around the
-shoulder joints (and the arm-chain rest bones are moved to match), then the head, neck, torso,
-arms, legs, hands and feet are scaled with pose-mode bone scales applied through the armature
-modifier and the existing skin weights. The proportions come from the painted 2D wrestlers; see
-tools/blender/proportions.py for the measurements.
+The original Quaternius body is the base. Only the neck, head and shoulders/upper arms change:
+the neck is widened smoothly from the jaw to the trapezius, the head is scaled slightly so it is
+in proportion to the body, the shoulder joints and upper arms move slightly further out so the
+biceps clear the pectorals, and the mesh bulge behind the upper arms is smoothed. Legs, knees,
+hands, forearms and waist are not reshaped. The four builds keep the existing mild `shape_body`
+variations around that changed base. See tools/blender/proportions.py.
 
 The script renders:
   docs/evidence/builds/standing.png   the four builds in the idle stance
@@ -16,7 +16,7 @@ The script renders:
   docs/evidence/builds/check_jab.png  every build, jab, front/side/three-quarter
   docs/evidence/builds/check_slam.png every build, body slam, front/side/three-quarter
   docs/evidence/builds/body_slam.png  every build in the body slam carry pose
-  docs/evidence/builds/proportions.png the painted 3D wrestler next to the painted 2D wrestler
+  docs/evidence/builds/proportions.png original vs changed painted wrestler, front and three-quarter
   /mnt/extra/josh/code/suplex-saga-art/proportions.png  the same comparison sheet
 
 The contact sheets and the comparison sheet are composed by scripts/proportions-sheet.py.
@@ -36,7 +36,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import movespec  # noqa: E402
-import posing  # noqa: E402
 import proportions  # noqa: E402
 
 SRC = os.path.join(ROOT, 'assets', '3d', 'quaternius')
@@ -308,7 +307,11 @@ def measure_build(arm, body, params):
     headless_local = float(arm.data.bones['Head'].head_local.z)
     headless_h = headless_local * scale
     neck_local = float(arm.data.bones['neck_01'].head_local.z) + 0.06
-    sl = np.abs(rest_co[:, 2] - neck_local) < 0.012
+    sl = (
+        (np.abs(rest_co[:, 2] - neck_local) < 0.012)
+        & (np.abs(rest_co[:, 0]) < 0.13)
+        & (np.abs(rest_co[:, 1] - 0.02) < 0.13)
+    )
     neck_w = float(rest_co[sl, 0].max() - rest_co[sl, 0].min()) * scale if sl.any() else 0.0
 
     body_w = []
@@ -374,58 +377,6 @@ def measure_build(arm, body, params):
     }
 
 
-def measure_painted(arm, body):
-    """Measure the painted wrestler in its standing pose, in world metres."""
-    import numpy as np
-
-    bpy.context.view_layer.update()
-    dg = bpy.context.evaluated_depsgraph_get()
-    ev = body.evaluated_get(dg)
-    pme = ev.to_mesh()
-    pts = np.array([(ev.matrix_world @ v.co)[:] for v in pme.vertices])
-    me = body.data
-    gname = {g.index: g.name for g in body.vertex_groups}
-
-    def group_ids(names, thresh=0.5):
-        out = []
-        for v in me.vertices:
-            w = sum(g.weight for g in v.groups if gname.get(g.group) in names)
-            if w > thresh:
-                out.append(v.index)
-        return out
-
-    head_ids = group_ids({'Head'})
-    arm_names = {'upperarm_l', 'lowerarm_l', 'hand_l', 'upperarm_r', 'lowerarm_r', 'hand_r'}
-    for pre in ('index_', 'middle_', 'pinky_', 'ring_', 'thumb_'):
-        for side in ('l', 'r'):
-            for seg in ('01', '02', '03', '04_leaf'):
-                arm_names.add(pre + seg + '_' + side)
-    arm_ids = set(group_ids(arm_names))
-    all_idx = np.arange(len(pts))
-    arm_mask = np.isin(all_idx, list(arm_ids))
-    rest_co = np.array([v.co[:] for v in me.vertices])
-    scale = arm.matrix_world.to_scale().z
-    head_w = float(rest_co[head_ids, 0].max() - rest_co[head_ids, 0].min()) * scale
-    head_h = float(rest_co[head_ids, 2].max() - rest_co[head_ids, 2].min()) * scale
-    headless_h = float(arm.data.bones['Head'].head_local.z) * scale
-    neck_local = float(arm.data.bones['neck_01'].head_local.z) + 0.06
-    sl = np.abs(rest_co[:, 2] - neck_local) < 0.012
-    neck_w = float(rest_co[sl, 0].max() - rest_co[sl, 0].min()) * scale if sl.any() else 0.0
-    slz = np.abs(pts[:, 2] - 1.42 * scale) < 0.02 * scale
-    outer_w = float(pts[slz, 0].max() - pts[slz, 0].min()) if slz.any() else 0.0
-    slz = np.abs(pts[:, 2] - 1.05 * scale) < 0.02 * scale
-    a = pts[slz & arm_mask, 0]
-    arm_center = float((a[a > 0].min() + a[a > 0].max()) / 2) if (a > 0).any() else 0.0
-    ev.to_mesh_clear()
-    return {
-        'head_w_ratio': round(head_w / headless_h, 3),
-        'head_h_ratio': round(head_h / headless_h, 3),
-        'neck_ratio': round(neck_w / headless_h, 3),
-        'outer_shoulder_ratio': round(outer_w / headless_h, 3),
-        'arm_centre_ratio': round(arm_center / headless_h, 3),
-    }
-
-
 def render_checks(cam, arms, bodies, extras):
     for i, (name, _params) in enumerate(proportions.BUILDS):
         arm = arms[i]
@@ -485,42 +436,59 @@ def render_body_slam(cam, source_arm, source_body, source_eyes, source_brows):
                 bpy.data.actions.remove(act)
 
 
-def render_painted(cam):
-    for o in bpy.data.objects:
-        if o.type in ('ARMATURE', 'MESH'):
-            o.hide_render = True
+def import_painted():
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=PAINTED)
     new = [o for o in bpy.data.objects if o not in before]
-    arm = next(o for o in new if o.type == 'ARMATURE')
-    body = max((o for o in new if o.type == 'MESH' and o.name != 'Eyes'), key=lambda o: len(o.data.vertices))
-    eyes = next((o for o in new if o.type == 'MESH' and o.name.startswith('Eyes')), None)
+    names = [o.name for o in new]
     for o in list(new):
         if o.name.startswith('Icosphere'):
             bpy.data.objects.remove(o, do_unlink=True)
-    proportions.scale_shoulders(arm, body)
-    proportions.apply_proportions(arm, body, [eyes] if eyes else [], proportions.AVERAGE)
-    arm.animation_data_clear()
-    proportions.clear_pose(arm)
-    posing.relax_arms(arm)
-    painted_measure = measure_painted(arm, body)
-    print('PAINTED', json.dumps(painted_measure), flush=True)
+    new = [bpy.data.objects[n] for n in names if n in bpy.data.objects]
+    arm = next(o for o in new if o.type == 'ARMATURE')
+    body = max((o for o in new if o.type == 'MESH' and o.name != 'Eyes'), key=lambda o: len(o.data.vertices))
+    eyes = next((o for o in new if o.type == 'MESH' and o.name.startswith('Eyes')), None)
+    return arm, body, eyes, new
+
+
+def render_painted_views(cam, arm, body, eyes, painted_objects, prefix):
+    for o in bpy.data.objects:
+        if o.type in ('ARMATURE', 'MESH'):
+            o.hide_render = o not in painted_objects
+    set_action(arm, 'Idle_Loop')
+    bpy.context.scene.frame_set(STANDING_FRAME)
     bpy.context.scene.render.film_transparent = True
-    set_camera(cam, (-2.6, -5.4, 1.15), (0, 0, 1.05), 2.6, (800, 900))
-    render_to(os.path.join(RAW, 'painted_wrestler.png'))
     set_camera(cam, (0, -6, 1.05), (0, 0, 1.05), 2.6, (800, 900))
-    render_to(os.path.join(RAW, 'painted_front.png'))
+    render_to(os.path.join(RAW, f'{prefix}_front.png'))
+    set_camera(cam, (-2.6, -5.4, 1.15), (0, 0, 1.05), 2.6, (800, 900))
+    render_to(os.path.join(RAW, f'{prefix}_threeq.png'))
     bpy.context.scene.render.film_transparent = False
-    return [arm, body] + ([eyes] if eyes else []), painted_measure
+    print('PAINTED', prefix, flush=True)
 
 
 def main():
     os.makedirs(RAW, exist_ok=True)
     clear()
     arm, body, eyes, brows = import_body()
-    proportions.scale_shoulders(arm, body)
     names = bake_actions(arm, ANIMS[0], set(CLIPS))
-    print('ACTIONS', names, 'SHOULDER_SCALE', proportions.SHOULDER_SCALE, flush=True)
+    print('ACTIONS original', names, flush=True)
+
+    cam = setup_scene()
+    parm, pbody, peyes, painted_objects = import_painted()
+    render_painted_views(cam, parm, pbody, peyes, painted_objects, 'orig')
+    parm.animation_data_clear()
+    for o in painted_objects:
+        o.hide_render = True
+    for name in CLIPS:
+        act = bpy.data.actions.get(name)
+        if act:
+            bpy.data.actions.remove(act)
+
+    proportions.widen_neck(body)
+    proportions.smooth_back_bulge(body)
+    proportions.move_shoulders(arm, body)
+    names = bake_actions(arm, ANIMS[0], set(CLIPS))
+    print('ACTIONS changed', names, 'SHOULDER_OUT', proportions.SHOULDER_OUT, flush=True)
 
     arms, bodies, extras = [], [], []
     measurements = {}
@@ -538,16 +506,17 @@ def main():
         if o:
             o.hide_render = True
     for o in bpy.data.objects:
-        if o.type == 'MESH' and o not in bodies and o not in extras:
+        if o.type == 'MESH' and o not in bodies and o not in extras and o not in painted_objects:
             o.hide_render = True
 
-    cam = setup_scene()
     render_checks(cam, arms, bodies, extras)
     render_body_slam(cam, arm, body, eyes, brows)
-    painted_objects, painted_measure = render_painted(cam)
-    measurements['painted'] = painted_measure
-    with open(os.path.join(RAW, 'measurements.json'), 'w') as f:
-        json.dump(measurements, f, indent=2)
+
+    proportions.widen_neck(pbody)
+    proportions.smooth_back_bulge(pbody)
+    proportions.move_shoulders(parm, pbody)
+    proportions.apply_head_scale(parm, pbody, [peyes] if peyes else [], proportions.AVERAGE['head_scale'])
+    render_painted_views(cam, parm, pbody, peyes, painted_objects, 'changed')
 
     for o in bpy.data.objects:
         if o.type in ('ARMATURE', 'MESH') and o.name.startswith(('Wrestler_', 'Body_', 'Eyes_', 'Eyebrows_')):
