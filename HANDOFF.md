@@ -12,6 +12,8 @@
 - `tools/blender/check_clipping.py` reports arm/chest clipping in `Idle_Loop` and `quick_jabs_A/_B` on the current
   body. Reshaped bodies are being fixed in `tools/blender/builds.py` (`capy/proportions`); rebuild with `--model` or
   replace the two GLBs to drop them in, then rerun the check.
+- The 3D stage draws the venue's painted arena and crowd backdrop (`ring_<venue>_bare.webp`) behind its transparent
+  canvas and uses a closer fixed camera so both men are larger at 390x844, 844x390 and 1280x800 (`freebuff/match-arena`).
 - Unproven: the owner's real browser (headless Chrome with SwiftShader cannot screenshot two WebGL canvases together, so
   the check copied the 3D canvas to 2D). A proper get-up transition and syncing a downed man to his ring position
   between turns are not built yet.
