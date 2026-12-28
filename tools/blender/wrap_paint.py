@@ -460,20 +460,20 @@ def export_glb(arm, meshes, out_path, paints, frames):
     print('WROTE', out_path, os.path.getsize(out_path))
 
 
-def render_check(glb_path, out_path):
+CHECK_VIEWS = {'front': 0, 'side': 90, 'back': 180, 'right': 270, 'three-quarter': 35}
+CHECK_BG = np.array([0.93, 0.93, 0.93], dtype=np.float32)
+
+
+def check_scene(glb_path):
     reset()
     bpy.ops.import_scene.gltf(filepath=glb_path)
     for o in list(bpy.context.scene.objects):
         if o.name.startswith('Icosphere'):
             bpy.data.objects.remove(o, do_unlink=True)
     meshes = [o for o in bpy.context.scene.objects if o.type == 'MESH']
-    lo, hi = bounds(meshes)
-    ctr, size = (lo + hi) / 2, max(hi - lo)
-    ortho, dist, res = size * 1.2, 10, 768
     sc = bpy.context.scene
     cam = bpy.data.cameras.new('CheckCam')
     cam.type = 'ORTHO'
-    cam.ortho_scale = ortho
     co = bpy.data.objects.new('CheckCam', cam)
     sc.collection.objects.link(co)
     sc.camera = co
@@ -482,32 +482,69 @@ def render_check(glb_path, out_path):
     sc.display.shading.color_type = 'TEXTURE'
     sc.render.film_transparent = True
     sc.view_settings.view_transform = 'Standard'
+    return sc, co, meshes
+
+
+def render_angle(sc, co, ctr, ortho, angle, res, tmp, name):
+    sc.camera.data.ortho_scale = ortho
+    r = math.radians(angle)
+    d = Vector((math.sin(r), -math.cos(r), 0))
+    co.location = ctr + d * 10
+    co.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
     sc.render.resolution_x = sc.render.resolution_y = res
+    path = os.path.join(tmp, name + '.png')
+    sc.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+    return read_png(path)
+
+
+def render_check(glb_path, out_path):
+    sc, co, meshes = check_scene(glb_path)
+    lo, hi = bounds(meshes)
+    ctr, size = (lo + hi) / 2, max(hi - lo)
+    ortho, res = size * 1.2, 768
     tmp = tempfile.mkdtemp(prefix='wrap_check_')
     views = []
     try:
         for i, angle in enumerate(ANGLES):
-            r = math.radians(angle)
-            d = Vector((math.sin(r), -math.cos(r), 0))
-            co.location = ctr + d * dist
-            co.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
-            path = os.path.join(tmp, f'c{i}.png')
-            sc.render.filepath = path
-            bpy.ops.render.render(write_still=True)
-            views.append(read_png(path))
+            views.append(render_angle(sc, co, ctr, ortho, angle, res, tmp, f'c{i}'))
     finally:
         for f in os.listdir(tmp):
             os.remove(os.path.join(tmp, f))
         os.rmdir(tmp)
-    bg = np.array([0.93, 0.93, 0.93], dtype=np.float32)
     out = np.zeros((2 * res, 2 * res, 3), dtype=np.float32)
     for i, rgba in enumerate(views):
         col, row_from_top = i % 2, i // 2
         row0 = (1 - row_from_top) * res
         a = rgba[..., 3:4]
-        out[row0:row0 + res, col * res:(col + 1) * res] = rgba[..., :3] * a + bg * (1 - a)
+        out[row0:row0 + res, col * res:(col + 1) * res] = rgba[..., :3] * a + CHECK_BG * (1 - a)
     write_png(out_path, out, 'check')
     print('CHECK', out_path)
+
+
+def render_check_views(glb_path, out_dir, names, frames, frame_kind):
+    sc, co, meshes = check_scene(glb_path)
+    if frame_kind == 'head':
+        ctr, ortho = frames['head']
+    else:
+        lo, hi = bounds(meshes)
+        ctr, size = (lo + hi) / 2, max(hi - lo)
+        ortho = size * 1.2
+    res = 1024
+    os.makedirs(out_dir, exist_ok=True)
+    tmp = tempfile.mkdtemp(prefix='wrap_views_')
+    try:
+        for name in names:
+            rgba = render_angle(sc, co, ctr, ortho, CHECK_VIEWS[name], res, tmp, name)
+            a = rgba[..., 3:4]
+            rgb = rgba[..., :3] * a + CHECK_BG * (1 - a)
+            path = os.path.join(out_dir, 'check_' + name.replace('-', '_') + '.png')
+            write_png(path, rgb, 'check_' + name)
+            print('RENDER', path)
+    finally:
+        for f in os.listdir(tmp):
+            os.remove(os.path.join(tmp, f))
+        os.rmdir(tmp)
 
 
 def main():
@@ -520,6 +557,9 @@ def main():
     ap.add_argument('--body')
     ap.add_argument('--out', required=True)
     ap.add_argument('--check')
+    ap.add_argument('--check-dir')
+    ap.add_argument('--check-views', default='front,side,three-quarter')
+    ap.add_argument('--check-frame', choices=['head', 'body'])
     args = ap.parse_args(argv)
 
     if args.pattern:
@@ -544,8 +584,16 @@ def main():
     os.makedirs(os.path.dirname(out) or '.', exist_ok=True)
     arm = next(o for o in bpy.context.scene.objects if o.type == 'ARMATURE')
     export_glb(arm, meshes, out, paints, frames)
-    check = os.path.abspath(args.check) if args.check else os.path.splitext(out)[0] + '_check.png'
-    render_check(out, check)
+    if args.check or not args.check_dir:
+        check = os.path.abspath(args.check) if args.check else os.path.splitext(out)[0] + '_check.png'
+        render_check(out, check)
+    if args.check_dir:
+        names = [n.strip() for n in args.check_views.split(',') if n.strip()]
+        bad = [n for n in names if n not in CHECK_VIEWS]
+        if bad:
+            ap.error('unknown check view: ' + ', '.join(bad))
+        frame_kind = args.check_frame or ('body' if args.body else 'head')
+        render_check_views(out, os.path.abspath(args.check_dir), names, frames, frame_kind)
 
 
 if __name__ == '__main__':

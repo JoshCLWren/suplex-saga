@@ -71,6 +71,9 @@ blender -b -P tools/blender/wrap_paint.py -- --head head.png --hair hair.png --b
 Head and hair paintings follow the head pattern (3072x768, four 768 cells in a row); body paintings follow the
 body pattern (3072x3072, four 1536 cells in a 2x2 grid). Hair painting uses `#00FF00` where there is no hair.
 Head and body meet at the neck; hair is overlaid on the head wherever the hair painting is not green.
+Add `--check-dir DIR` with `--check-views front,side,three-quarter` (the default list) to save separate
+check renders named `check_front.png`, `check_side.png` and `check_three_quarter.png`. With only a head
+painting the views frame the head; with a body painting they frame the whole body (`--check-frame` overrides).
 
 ## Kicks and headbutts
 
