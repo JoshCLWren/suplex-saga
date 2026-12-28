@@ -41,3 +41,6 @@ a numbered list of 2-4 options if your tool has none), then record the answer he
 | Dec 26 | Quaternius body and animations, our palette                                                                                                                                   | #244         |
 | Dec 28 | **The game is 3D only from here on.** Full stop on all non-3D changes. Wrestlers only get moves that exist in 3D; more are added as they are built. 2D issues are closed; other non-3D work is labelled `on-hold` | #264 |
 | Dec 28 | No model reviews code its own model wrote. Main coordinates and releases; it does not review | |
+| Dec 28 | **Matches are real 3D, fully painted**, with the wrestlers' own faces, hair and gear; replaces the Dec 27 paint-over. Art style open (samples). Fixed side camera, moves picked from a menu, city map unchanged | #264 |
+| Dec 28 | Switch to 3D as soon as any match works, even only punches; first priority | #264 |
+| Dec 28 | The move editor chains position pieces and tweaks poses into one move and exports a file in the game's format; saving into the game comes later | #510 |
