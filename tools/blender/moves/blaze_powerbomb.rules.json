@@ -1,0 +1,166 @@
+{
+  "move": "blaze_powerbomb",
+  "airborne": [
+    {
+      "actor": "B",
+      "from_ms": 766,
+      "to_ms": 1800
+    }
+  ],
+  "support": [
+    {
+      "actor": "A",
+      "min_feet": 2,
+      "from_ms": 0,
+      "to_ms": 2034
+    },
+    {
+      "actor": "A",
+      "min_feet": 1,
+      "from_ms": 2033,
+      "to_ms": 2300
+    },
+    {
+      "actor": "A",
+      "min_feet": 2,
+      "from_ms": 2300,
+      "to_ms": 2634
+    },
+    {
+      "actor": "B",
+      "min_feet": 1,
+      "from_ms": 0,
+      "to_ms": 734
+    }
+  ],
+  "planted": [
+    {
+      "actor": "A",
+      "foot": "foot_l",
+      "from_ms": 400,
+      "to_ms": 2034
+    },
+    {
+      "actor": "A",
+      "foot": "foot_l",
+      "from_ms": 2300,
+      "to_ms": 2634
+    },
+    {
+      "actor": "A",
+      "foot": "foot_r",
+      "from_ms": 400,
+      "to_ms": 2034
+    },
+    {
+      "actor": "A",
+      "foot": "foot_r",
+      "from_ms": 2300,
+      "to_ms": 2634
+    }
+  ],
+  "contacts": [
+    {
+      "id": "waist_l",
+      "a": "A.hand_l",
+      "b": "B.torso_lower",
+      "from_ms": 533,
+      "to_ms": 934
+    },
+    {
+      "id": "receiver_brace_l",
+      "a": "B.hand_l",
+      "b": "A.thigh_l",
+      "from_ms": 533,
+      "to_ms": 867
+    },
+    {
+      "id": "transfer_l",
+      "a": "A.hand_l",
+      "b": "B.torso_lower|B.thigh_l",
+      "from_ms": 933,
+      "to_ms": 1067
+    },
+    {
+      "id": "seat_grip_l",
+      "a": "A.hand_l",
+      "b": "B.thigh_l",
+      "from_ms": 1066,
+      "to_ms": 1734
+    },
+    {
+      "id": "shoulder_brace_l",
+      "a": "B.hand_l",
+      "b": "A.torso_upper",
+      "from_ms": 1133,
+      "to_ms": 1400
+    },
+    {
+      "id": "seat_support_l",
+      "a": "B.thigh_l",
+      "b": "A.torso_upper",
+      "from_ms": 1133,
+      "to_ms": 1400
+    },
+    {
+      "id": "waist_r",
+      "a": "A.hand_r",
+      "b": "B.torso_lower",
+      "from_ms": 533,
+      "to_ms": 934
+    },
+    {
+      "id": "receiver_brace_r",
+      "a": "B.hand_r",
+      "b": "A.thigh_r",
+      "from_ms": 533,
+      "to_ms": 867
+    },
+    {
+      "id": "transfer_r",
+      "a": "A.hand_r",
+      "b": "B.torso_lower|B.thigh_r",
+      "from_ms": 933,
+      "to_ms": 1067
+    },
+    {
+      "id": "seat_grip_r",
+      "a": "A.hand_r",
+      "b": "B.thigh_r",
+      "from_ms": 1066,
+      "to_ms": 1734
+    },
+    {
+      "id": "shoulder_brace_r",
+      "a": "B.hand_r",
+      "b": "A.torso_upper",
+      "from_ms": 1133,
+      "to_ms": 1400
+    },
+    {
+      "id": "seat_support_r",
+      "a": "B.thigh_r",
+      "b": "A.torso_upper",
+      "from_ms": 1133,
+      "to_ms": 1400
+    }
+  ],
+  "allowed_overlap": [],
+  "first_impact": {
+    "actor": "B",
+    "after_ms": 800,
+    "expected": [
+      "torso_upper"
+    ],
+    "forbidden": [
+      "head",
+      "torso_lower",
+      "hand_l",
+      "hand_r",
+      "forearm_l",
+      "forearm_r"
+    ],
+    "required": true
+  },
+  "allow_pops": []
+}
