@@ -1,7 +1,12 @@
+export interface PlaybackPiece {
+  clip: string;
+  frames: [number, number];
+}
+
 export function gifDuration(bytes: Uint8Array): number;
-export function playClips(
-  stage: HTMLElement,
-  clips: { id: string; clip: string }[],
+export function playPieces(
+  canvas: HTMLCanvasElement,
+  pieces: PlaybackPiece[],
   signal: AbortSignal,
-  onMove: (index: number) => void
+  onPiece: (index: number) => void
 ): Promise<void>;

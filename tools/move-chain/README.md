@@ -1,26 +1,24 @@
-# Move chain editor
+# Move builder
 
 From the repository root, run `python3 -m http.server 8000` and visit
 `http://localhost:8000/tools/move-chain/`. No build step or dependency install.
-The catalog is `tools/blender/positions.json`: A and B body poses plus their relative
-relationship. The editor only offers rendered clips with an exactly matching
-start position. Removing or moving clips is allowed only if the remaining chain
-is connected. Draft sheets without a committed spec/GIF remain cataloged but
-cannot be previewed or exported.
 
-Choose a first move and then add compatible moves. For a three-move example,
-choose Blaze Chop, Elbow Smash, and Haymaker. Play reads the existing GIFs at
-their encoded delay, with a 120 ms crossfade at joins; it does not pretend to
-interpolate bones or resolve new positions. Export writes the name, pinned
-move IDs and versions, and the N+1 position boundaries in order.
-`chain-schema.json` records the structural contract; the editor also validates
-actual catalog versions and continuity before downloading.
+`pieces.json` cuts every built 3D move into **pieces**: a frame range of one clip that goes from
+one position to another. Positions are named body states read from the built frames and sheets:
+`standing_facing`, `standing_behind`, `clinch`, `waist_lock`, `across_chest`, `inverted`,
+`inverted_released`, `over_shoulder`, `bridge`, `grounded`, `face_up_flat`, `face_down_flat`,
+`seated_chin`, `top_rope`.
 
-Positions are deliberately coarse semantic state, read from first and final
-compiled pose steps, their authored sheets and recovery descriptions. In
-particular, the snap and vertical suplexes end during A's recovery, the German
-suplex starts behind B, the top-rope splash starts elevated, and the camel
-clutch starts with B prone and A astride him. No implicit flip/get-up transition
-is added. When adding a move or replacing its reviewed clip, update the
-catalog's positions and version. The Vitest coverage checks every move file
-and each pinned GIF; see `tests/move-chain.test.ts`.
+Pick a start position, then a piece that leaves it. The editor shows every position reachable from
+where the chain ends and which move each piece is cut from, and keeps going until you stop. Play
+loads and decodes every piece before playing the first, then plays only each piece's frame range at
+the GIF's own delay.
+Export writes each piece's move id, version and frame range plus the positions in order.
+
+Joins are position-compatible, but two pieces that share a position do not have identical poses,
+so the animation jumps at a join. This is a preview, not a rendered move.
+
+`tool/move-chain/chain-schema.json` records the export contract. `tests/move-chain.test.ts` checks
+that every piece range is inside its clip, that the clip is the built version, and that every join
+is position-compatible. Adding a move: add its version and clip under `moves` and its frame-range
+pieces under `pieces` in `pieces.json`, and update `tools/blender/positions.json` as before.
