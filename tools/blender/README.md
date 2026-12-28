@@ -33,6 +33,7 @@ How a move is made:
 | `frame_sheet.py`                                       | A labelled sheet of chosen frames, cropped to the wrestlers, for reviews                                       |
 | `pose_dump.py`, `tests/equivalence.sh`                 | Every bone, every frame; each move must match its stored baseline in `tests/baselines/` within 0.1 mm          |
 | `cap_overlaps.py` | Caps grapple overlaps at the approved pose inside the rules' `lockup` window (#246); deeper, or outside it, still fails |
+| `wrap_paint.py` | Renders the four-view grey head/body patterns and wraps flat four-view paintings (head, hair, body) onto the body as a textured GLB with a check render |
 | `tests/builder_replay.sh` | Each family builder is run again: the committed spec must be what it writes now, and the replay from JSON must pose every bone as the builder did |
 | `tests/run.sh`, `tests/test_rules.py`                  | Validator self-tests: Blender fixtures and rules tests on synthetic moves (run in CI)                   |
 
@@ -54,6 +55,30 @@ anything else when Blender fails. When a move changes on purpose, refresh its ba
 `tests/equivalence.sh --update` and say so in the commit.
 
 Passing the validator means the move is physically consistent. It does not mean it looks right: always watch the GIF.
+
+## Painted four-view wrap (`wrap_paint.py`)
+
+The image painter paints flat four-view pictures on the grey patterns (front, left, back, right, magenta behind).
+`wrap_paint.py` renders those patterns with the same cameras as `head.py` and `body.py` (copies are in `tools/blender/`), projects the paint
+back onto the mesh by surface direction with soft blending between views, and writes a textured GLB plus a check
+render of the re-imported GLB.
+
+```sh
+blender -b -P tools/blender/wrap_paint.py -- --pattern head --out /tmp/head_pattern.png
+blender -b -P tools/blender/wrap_paint.py -- --pattern body --out /tmp/body_pattern.png
+blender -b -P tools/blender/wrap_paint.py -- --head head.png --hair hair.png --body body.png \
+    --out /tmp/wrestler.glb --check /tmp/wrestler_check.png
+```
+
+Head and hair paintings follow the head pattern (3072x768, four 768 cells in a row); body paintings follow the
+body pattern (3072x3072, four 1536 cells in a 2x2 grid). Hair painting uses `#00FF00` where there is no hair.
+Head and body meet at the neck; hair is overlaid on the head wherever the hair painting is not green.
+The exported material is unlit (`KHR_materials_unlit`) so colours match the painting, and the model's
+separate eyebrow mesh is dropped because the head painting already carries the brows.
+Add `--check-dir DIR` with `--check-views front,side,three-quarter` (the default list) to save separate
+check renders named `check_front.png`, `check_side.png` and `check_three_quarter.png` (use `--check-prefix`
+to change the start of the name). With only a head painting the views frame the head; with a body painting
+they frame the whole body (`--check-frame` overrides).
 
 ## Kicks and headbutts
 
