@@ -1,5 +1,8 @@
 # Handoff
 
+#276 (local branch `codex/shared-276`) adds leg and head strikes. See `tools/blender/README.md` for sheet
+controls and `docs/evidence/blender/big_boot_v1.gif` for the first kick. Visual review is pending.
+
 December 27, 2026, about 12:05 pm Central. The owner is traveling and asked for a **fresh Opus session** (token
 review: rereading a long session was three-quarters of Opus cost). `AGENTS.md` has the commands, layout and rules.
 

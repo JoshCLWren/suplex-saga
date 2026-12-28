@@ -19,7 +19,7 @@ How a move is made:
 | `style.json`                                           | Palette ramps (A red gear, B blue gear and darker skin), bulk, camera, render size                             |
 | `posing.py`                                            | Posing steps (`place`, `bend`, `aim`, `plant`, `rest_on_mat`, bone-to-point), grips, keys; records steps       |
 | `families/common.py`, `families/slam.py`               | Shared timing and recording; the slam family (A stays standing, turns B over in front of him) |
-| `families/strike.py` | The strike family: staggered stances; the striking arm as angles (jab) or as a hand path placed by a two-bone arm solver (chop); optionally A's feet and pelvis from the sheet, so he can walk in (#258); B stands where the blow lands and recoils. Optional channels (#267, #268, #269): `A lean`, `A rear heel up`/`A rear heel out` (rear foot pivots on its ball), per-row elbow `pole fwd/up/near`, `B chest`, and `hand_shape: elbow`; the header of `strike.py` defines them |
+| `families/strike.py` | The strike family: staggered stances; the striking arm as angles (jab) or as a hand path placed by a two-bone arm solver (chop); optionally A's feet and pelvis from the sheet, so he can walk in (#258); B stands where the blow lands and recoils. Optional channels (#267, #268, #269): `A lean`, `A rear heel up`/`A rear heel out` (rear foot pivots on its ball), per-row elbow `pole fwd/up/near`, `B chest`, and `hand_shape: elbow`; the header of `strike.py` defines them. For kicks and headbutts see below. |
 | `families/drop.py` | The drop family: B lies face up, A jumps from B's far side and lands on him (elbow drop, not ready: #261) |
 | `families/suplex.py`                                   | The suplex family: a sheet (Astra's table, grips, timing, five phase moments) -> its move spec                 |
 | `moves/<move>.sheet.json`                              | Astra's numbers for a move, plus family settings (`flight_fold`, `foot_follow`, grip `setup`)                  |
@@ -52,6 +52,21 @@ anything else when Blender fails. When a move changes on purpose, refresh its ba
 `tests/equivalence.sh --update` and say so in the commit.
 
 Passing the validator means the move is physically consistent. It does not mean it looks right: always watch the GIF.
+
+## Kicks and headbutts
+
+Set `strike_part` to `leg` or `head` and set `b_pelvis_cm` from A's starting X. These strikes skip the
+hand fit. Use contact rules to check the final spacing after any per-key overrides.
+
+- For a kick, set `strike_leg` to `r` or `l`. See `moves/big_boot.sheet.json` for the thigh, knee and boot
+  angles. Change `A sweep` across keys for a roundhouse, with positive degrees towards A's left. Pivot
+  with a root yaw anchored at the supporting ball. Per-key leg directions can replace the angle columns.
+- For a headbutt, wind back and snap forward with `A torso` and `A head` (positive chin up). Use the
+  grip channels for a shoulder hold and release. Both arms default to guard.
+- For a knockdown, `B pitch` rotates the whole body backwards. `B torso` is the total forward tilt.
+  `B thigh l/r` add forward flexion to the staggered stance. `B lift` raises the lowest mesh point in cm.
+
+Run `python3 tools/blender/tests/strike_parts.py` to build short headbutt and roundhouse fixtures.
 
 ## Corner setup and validation
 
