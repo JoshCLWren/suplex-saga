@@ -34,6 +34,7 @@ How a move is made:
 | `pose_dump.py`, `tests/equivalence.sh`                 | Every bone, every frame; each move must match its stored baseline in `tests/baselines/` within 0.1 mm          |
 | `cap_overlaps.py` | Caps grapple overlaps at the approved pose inside the rules' `lockup` window (#246); deeper, or outside it, still fails |
 | `wrap_paint.py` | Renders the four-view grey head/body patterns and wraps flat four-view paintings (head, hair, body) onto the body as a textured GLB with a check render |
+| `bake_faces.py`, `bake_faces.sh` | Bakes each 2D face cell of `assets/sprites/doll/faces.webp` onto the 3D head by three-quarter projection, mirroring the hidden side and filling with sampled skin (#593) |
 | `build_match_wrestlers.py` | Builds the two painted match wrestlers (`assets/3d/match/painted_a.glb` with mohawk hair, `painted_b.glb` bald) from the approved paintings |
 | `check_clipping.py` | Measures arm/chest mesh clipping in the painted match wrestler across `Idle_Loop`, `quick_jabs_A` and `quick_jabs_B` |
 | `tests/builder_replay.sh` | Each family builder is run again: the committed spec must be what it writes now, and the replay from JSON must pose every bone as the builder did |
@@ -82,6 +83,28 @@ Add `--check-dir DIR` with `--check-views front,side,three-quarter` (the default
 check renders named `check_front.png`, `check_side.png` and `check_three_quarter.png` (use `--check-prefix`
 to change the start of the name). With only a head painting the views frame the head; with a body painting
 they frame the whole body (`--check-frame` overrides).
+
+## Baking faces from the 2D sheet (`bake_faces.py`)
+
+`bake_faces.py` turns the 24 face cells of `assets/sprites/doll/faces.webp` into textured 3D heads
+without a painter. Each cell is a three-quarter view turned to the right, so the script matches the
+camera to that angle (`--yaw`, default -35 degrees), projects the cell onto the head's UVs, mirrors
+the visible side across the sagittal plane for the hidden side (blended over the horizon so there is
+no hard seam), and fills the rest (back, scalp, neck) with skin sampled from the cell. The drawn
+outline is trimmed and the transparent margin is dilated so the edges do not bleed.
+
+```sh
+tools/blender/bake_faces.sh --faces 0,1,2,3 --out /tmp/bake_faces \
+    --compare /path/to/suplex-saga-art/bake_compare.png --art /path/to/suplex-saga-art
+tools/blender/bake_faces.sh --faces all --out /tmp/bake_faces --sheet /path/to/bake_all.png
+```
+
+Each face writes `face_XX.glb` (head + neck + eyes, unlit baked texture, same rig as the body).
+`--compare` renders front, three-quarter and side next to the 2D cell and, for the same face, next
+to a `wrap_paint.py` wrap of `head_face_XX.png` from `--art`. `--sheet` renders a contact sheet of
+all selected faces. The wrapper runs Blender under `timeout 600`. Front and side views are warped
+from a three-quarter source (the far eye is only a sliver in the 2D art); the matched three-quarter
+view is the faithful one.
 
 ## Painted match wrestlers
 

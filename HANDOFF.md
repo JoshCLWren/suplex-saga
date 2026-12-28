@@ -17,6 +17,10 @@
   replace the two GLBs to drop them in, then rerun the check.
 - The 3D stage draws the venue's painted arena and crowd backdrop (`ring_<venue>_bare.webp`) behind its transparent
   canvas and uses a closer fixed camera so both men are larger at 390x844, 844x390 and 1280x800 (`freebuff/match-arena`).
+- Face baking from the 2D sheet (#593): `tools/blender/bake_faces.py` (run through `bake_faces.sh`) projects each
+  cell of `assets/sprites/doll/faces.webp` onto the 3D head at the matching three-quarter angle, mirrors the hidden
+  side and fills the rest with sampled skin. Proof sheets: `/mnt/extra/josh/code/suplex-saga-art/bake_compare.png`
+  and `bake_all.png`. Not wired into the match yet; the matched 3/4 view is recognisable, front/side are warped.
 - Unproven: the owner's real browser (headless Chrome with SwiftShader cannot screenshot two WebGL canvases together, so
   the check copied the 3D canvas to 2D). A proper get-up transition and syncing a downed man to his ring position
   between turns are not built yet.
