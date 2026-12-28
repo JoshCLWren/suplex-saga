@@ -1,7 +1,8 @@
 # Now
 
-December 27: the game is going 3D in matches (Blender, Quaternius bodies, painted heads), with only the moves built so
-far, adding more as they are made. Work is split by `docs/plan-week-dec-27.md`: Astra (Codex) writes move sheets and
-reviews, cheaper Codex models build moves through `docs/agents/build-a-move.md`, `lane:shared` (shared code, families, hard 3D) goes to the local Codex CLI on Astra 6.3, started by main; Claude only releases.
-Owner decisions live in `docs/decisions.md`. Game priorities after the 3D match: balance (#226), then the manager
-story (#223). Dot builds, duet reviews and builds `sonnet` issues, Opus releases (`docs/agents/job-board.md`). Read `HANDOFF.md`.
+December 28: **the game is 3D only** (owner). Take only 3D work and 3D tools. Do not take anything labelled
+`on-hold`, and do not fix or polish 2D moves, 2D art or 2D screens. Wrestlers only get moves that exist in 3D.
+The goal is one full match in 3D with the built moves (#264), then more moves as we go (#210, `docs/move-tree.md`).
+
+No model reviews code its own model wrote. Main coordinates and releases (`docs/agents/job-board.md`).
+Owner decisions live in `docs/decisions.md`. Read `HANDOFF.md`.
