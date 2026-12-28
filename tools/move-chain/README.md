@@ -23,4 +23,4 @@ suplex starts behind B, the top-rope splash starts elevated, and the camel
 clutch starts with B prone and A astride him. No implicit flip/get-up transition
 is added. When adding a move or replacing its reviewed clip, update the
 catalog's positions and version. The Vitest coverage checks every move file
-and each pinned GIF; see `tests/move-chain.test.js`.
+and each pinned GIF; see `tests/move-chain.test.ts`.
