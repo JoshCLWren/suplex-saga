@@ -1,85 +1,133 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { depthBasedScale, ringDepthScale } from '../src/scenes/battle/wrestlerScale';
+vi.mock('phaser', () => ({
+  default: { Math: { Clamp: (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v)) } },
+}));
+vi.mock('../src/systems/audio', () => ({ sound: { playSfx: () => {} } }));
 
-describe('depthBasedScale', () => {
-  const screenTop = 40;
-  const screenBottom = 800;
-  const screenHeight = screenBottom - screenTop;
+import { layoutArena } from '../src/scenes/battle/arena';
+import { ARENA_RING_BOUNDS } from '../src/scenes/battle/ringGeometry';
+import type { CombatUnit } from '../src/scenes/battle/types';
 
-  it('returns 1.0 when wrestler is at or below screen bottom', () => {
-    expect(depthBasedScale(screenBottom, screenTop, screenBottom)).toBe(1.0);
-    expect(depthBasedScale(screenBottom + 100, screenTop, screenBottom)).toBe(1.0);
-  });
+function man(uid: string, more: object = {}) {
+  return {
+    uid,
+    activeSlot: 0,
+    ko: false,
+    onApron: false,
+    stance: 'up',
+    heightScale: 1,
+    homeX: 0,
+    homeY: 0,
+    ...more,
+  } as unknown as CombatUnit;
+}
 
-  it('returns minScale when wrestler is at or above screen top', () => {
-    expect(depthBasedScale(screenTop, screenTop, screenBottom)).toBe(0.75);
-    expect(depthBasedScale(screenTop - 100, screenTop, screenBottom)).toBe(0.75);
-  });
+type ArenaBout = Parameters<typeof layoutArena>[0];
 
-  it('scales linearly between top and bottom', () => {
-    // At halfway point, should be halfway between 1.0 and 0.75
-    const halfWay = screenTop + screenHeight / 2;
-    expect(depthBasedScale(halfWay, screenTop, screenBottom)).toBeCloseTo(0.875);
-  });
-
-  it('respects custom minScale', () => {
-    expect(depthBasedScale(screenTop, screenTop, screenBottom, 0.5)).toBe(0.5);
-    expect(depthBasedScale(screenTop + screenHeight / 2, screenTop, screenBottom, 0.5)).toBeCloseTo(0.75);
-  });
-
-  it('clamps to valid range', () => {
-    expect(depthBasedScale(10000, screenTop, screenBottom)).toBe(1.0);
-    expect(depthBasedScale(-10000, screenTop, screenBottom)).toBe(0.75);
-  });
-});
-
-describe('ringDepthScale', () => {
-  const screenTop = 40;
-  const screenBottom = 800;
-
-  it('uses 0.75 as minimum scale for ring depth', () => {
-    expect(ringDepthScale(screenTop, screenTop, screenBottom)).toBe(0.75);
-  });
-
-  it('gives full scale at bottom', () => {
-    expect(ringDepthScale(screenBottom, screenTop, screenBottom)).toBe(1.0);
-  });
-});
+/** A singles bout on the given screen, with the given men out on the floor. */
+function makeBout(w: number, h: number, outside: string[], bgKey = 'arena_stadium') {
+  const players = [man('p0')];
+  const rivals = [man('r0')];
+  const bout = {
+    scale: { width: w, height: h },
+    match: { bgKey },
+    outside: new Set(outside),
+    players,
+    rivals,
+    phase: 'idle',
+    brawl: undefined,
+    bgImage: {
+      width: 2048,
+      height: 1024,
+      texture: { key: bgKey },
+      setTexture(k: string) {
+        this.texture.key = k;
+        return this;
+      },
+      setScale() {
+        return this;
+      },
+      setPosition() {
+        return this;
+      },
+    },
+    stage: { showReferee() {}, layoutReferee() {}, ring: {}, view: {} },
+    time: { delayedCall() {} },
+    ringside: { place() {} },
+  } as unknown as ArenaBout;
+  return { bout, players, rivals };
+}
 
 describe('wrestler size when one man leaves the ring (#508)', () => {
-  // Simulating the 844x390 landscape screen where the bug occurs
-  const _SCREEN_W = 844;
-  const SCREEN_H = 390;
-  const TOP_HUD_SAFE_Y = 40;
-  // const MAT_BOTTOM = 300; // Approximate from ring geometry
+  it.each(Object.keys(ARENA_RING_BOUNDS))(
+    'at 844x390 on %s the man left in the ring keeps his in-ring height and his head clears the health bars',
+    (bgKey) => {
+      // both in: his in-ring height
+      const bothIn = makeBout(844, 390, [], bgKey);
+      layoutArena(bothIn.bout);
+      const inRingHeight = bothIn.players[0].visibleHeight;
 
-  it('man left in ring should be at least ~75% of normal height', () => {
-    // In the bug, when a man is left in the ring, his yPos is set to near the top
-    // With RINGSIDE_BOUNDS.mat = 0.478, and bgTop + bgH * 0.478
-    // Let's assume bgTop is around 0 and bgH is around 350 for landscape
-    // So yPos ≈ 0 + 350 * 0.478 ≈ 167
-    const yPosInRing = 167;
+      // one out: the rival is thrown out, the player is left standing in the ring
+      const oneOut = makeBout(844, 390, ['r0'], bgKey);
+      layoutArena(oneOut.bout);
+      const ringMan = oneOut.players[0];
+      const topHudSafeY = oneOut.bout.lastTopHudSafeY;
+      const head = ringMan.homeY - ringMan.visibleHeight;
 
-    const scale = depthBasedScale(yPosInRing, TOP_HUD_SAFE_Y, SCREEN_H);
+      expect(ringMan.visibleHeight).toBeGreaterThanOrEqual(0.75 * inRingHeight);
+      expect(head).toBeGreaterThanOrEqual(topHudSafeY);
+    }
+  );
 
-    // Scale should be at least 0.75
-    expect(scale).toBeGreaterThanOrEqual(0.75);
+  it('a tall man left in the ring still clears the health bars at 844x390', () => {
+    const bothIn = makeBout(844, 390, []);
+    bothIn.players[0].heightScale = 1.14;
+    layoutArena(bothIn.bout);
+    const inRingHeight = bothIn.players[0].visibleHeight;
 
-    // And the visible height would be: baseHeight * scale
-    // If base is 121px, then 121 * scale >= 121 * 0.75 = 90.75
-    // This is much better than the bug's 60px
-    const baseHeight = 121;
-    const visibleHeight = baseHeight * scale;
-    expect(visibleHeight).toBeGreaterThanOrEqual(90.75);
+    const oneOut = makeBout(844, 390, ['r0']);
+    oneOut.players[0].heightScale = 1.14;
+    layoutArena(oneOut.bout);
+    const ringMan = oneOut.players[0];
+
+    expect(ringMan.visibleHeight).toBeGreaterThanOrEqual(0.75 * inRingHeight);
+    expect(ringMan.homeY - ringMan.visibleHeight).toBeGreaterThanOrEqual(oneOut.bout.lastTopHudSafeY);
   });
 
-  it('man on apron (lower on screen) should be closer to full size', () => {
-    // A man on the apron would be lower on screen, say yPos = 250
-    const yPosOnApron = 250;
-    const scale = depthBasedScale(yPosOnApron, TOP_HUD_SAFE_Y, SCREEN_H);
+  it('does not change the size on a screen that was already right (390x844)', () => {
+    const bothIn = makeBout(390, 844, []);
+    layoutArena(bothIn.bout);
+    const inRingHeight = bothIn.players[0].visibleHeight;
 
-    // Should be closer to 1.0
-    expect(scale).toBeGreaterThanOrEqual(0.9);
+    const oneOut = makeBout(390, 844, ['r0']);
+    layoutArena(oneOut.bout);
+    const ringMan = oneOut.players[0];
+
+    expect(ringMan.visibleHeight).toBeCloseTo(inRingHeight, 5);
+    expect(ringMan.homeY - ringMan.visibleHeight).toBeGreaterThanOrEqual(oneOut.bout.lastTopHudSafeY);
+  });
+
+  it('keeps the man on the floor and the managers on screen above the command panel', () => {
+    const { bout, rivals } = makeBout(844, 390, ['r0']);
+    const managerYs: number[] = [];
+    (bout.ringside as unknown as { place: (side: string, x: number, y: number, h: number) => void }).place = (
+      _side,
+      _x,
+      y
+    ) => {
+      managerYs.push(y);
+    };
+    layoutArena(bout);
+    const bottom = bout.stage.view.bottom;
+
+    const floorMan = rivals[0];
+    expect(floorMan.homeY).toBeGreaterThanOrEqual(0);
+    expect(floorMan.homeY).toBeLessThanOrEqual(bottom);
+    expect(managerYs.length).toBe(2);
+    for (const y of managerYs) {
+      expect(y).toBeGreaterThanOrEqual(0);
+      expect(y).toBeLessThanOrEqual(bottom);
+    }
   });
 });

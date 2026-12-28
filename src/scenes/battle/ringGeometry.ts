@@ -1,4 +1,7 @@
 // Where things are in each ring painting, as fractions of the picture.
+import { DOLL_FRAME_H, DOLL_STANDING_PX } from '../../systems/paperDoll';
+import { FOOT_GAP } from '../shadow';
+import type { CombatUnit } from './types';
 
 export interface RingBounds {
   matLeft: number;
@@ -82,3 +85,31 @@ const RINGSIDE_BOUNDS = {
 };
 // Layout works in the original 118px-tall wrestler; WRESTLER_SPRITE_UNIT converts to painted frames
 export const OPAQUE_WRESTLER_PX = 118;
+
+// A standing man's head is his visible height plus the painted gap under his soles above the
+// point his sprite hangs from: the frame is DOLL_FRAME_H tall, the standing man DOLL_STANDING_PX
+// of it, and solesY leaves FOOT_GAP of the frame below his soles.
+export const STANDING_HEAD_FACTOR = 1 + (DOLL_FRAME_H / DOLL_STANDING_PX) * FOOT_GAP;
+
+/**
+ * In floor view the ringside picture sits lower than the usual fit: the man left in the ring
+ * stands at RINGSIDE_BOUNDS.mat of it, about bgH*manFraction tall, and the top of his head must
+ * clear the health bars. With nobody left in the ring the picture stays where the fit put it.
+ * Returns the picture's center y.
+ */
+export function ringsideCenterY(
+  centerY: number,
+  bgH: number,
+  manFraction: number,
+  topHudSafeY: number,
+  men: readonly CombatUnit[],
+  outside: ReadonlySet<string>
+): number {
+  const ringMen = men.filter((u) => u.activeSlot >= 0 && !u.ko && !outside.has(u.uid));
+  if (ringMen.length === 0) return centerY;
+  const tallest = ringMen.reduce((m, u) => Math.max(m, u.heightScale ?? 1), 1);
+  const headRise = bgH * manFraction * tallest * STANDING_HEAD_FACTOR;
+  const minBgTop = topHudSafeY + headRise - bgH * RINGSIDE_BOUNDS.mat;
+  const bgTop = centerY - bgH / 2;
+  return bgTop < minBgTop ? centerY + (minBgTop - bgTop) : centerY;
+}

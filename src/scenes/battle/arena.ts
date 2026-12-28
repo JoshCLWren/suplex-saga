@@ -13,7 +13,7 @@ import { openAisle, placeClerk, type ClerkBout } from './clerk';
 import type { BoutRulesBout } from './boutRules';
 import type { PosingBout } from './posing';
 import { makePropsTappable, type PropTapBout } from './propTap';
-import { ARENA_RING_BOUNDS, OPAQUE_WRESTLER_PX, RINGSIDE_BOUNDS } from './ringGeometry';
+import { ARENA_RING_BOUNDS, OPAQUE_WRESTLER_PX, RINGSIDE_BOUNDS, ringsideCenterY } from './ringGeometry';
 import { placeTeam, type Floor, type PlacementBout } from './placement';
 import { CORNER_ROOM } from '../Ringside';
 import type { BattleScene } from '../BattleScene';
@@ -215,7 +215,11 @@ export function layoutArena(bout: ArenaBout): void {
     );
     bgW = bout.bgImage.width * s;
     bgH = bout.bgImage.height * s;
-    const centerY = artBottom - bgH / 2;
+    let centerY = artBottom - bgH / 2;
+    if (floorView) {
+      const men = [...bout.players, ...bout.rivals];
+      centerY = ringsideCenterY(centerY, bgH, bounds.man, topHudSafeY, men, bout.outside);
+    }
     bout.bgImage.setScale(s).setPosition(w / 2, centerY);
     bout.ropesImage?.setScale(s).setPosition(w / 2, centerY);
     bout.frontRopes?.setScale(s).setPosition(w / 2, centerY);

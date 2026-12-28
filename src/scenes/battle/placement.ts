@@ -4,8 +4,8 @@ import { solesY } from '../shadow';
 import { WRESTLER_SPRITE_UNIT } from '../../systems/characterRenderer';
 import type { CombatUnit } from './types';
 import { APRON_DEPTH } from './tuning';
-import { OPAQUE_WRESTLER_PX, RINGSIDE_BOUNDS, type RingBounds } from './ringGeometry';
-import { ringDepthScale } from './wrestlerScale';
+import { OPAQUE_WRESTLER_PX, RINGSIDE_BOUNDS, STANDING_HEAD_FACTOR, type RingBounds } from './ringGeometry';
+import { depthScale, MIN_DEPTH_SCALE } from './wrestlerScale';
 import { applyUnitFacing, restingSpot, setIdleExpression } from './posing';
 import type { PosingBout } from './posing';
 import { usesApron } from './boutRules';
@@ -112,12 +112,14 @@ export function placeTeam(bout: PlacementBout, floor: Floor, units: CombatUnit[]
     const paintedMan = bout.match.areaMatchType ? visibleH * 0.62 : bgH * bounds.man;
     const baseHeight = Math.min(paintedMan, widthBudget) * (u.heightScale ?? 1.0);
 
-    // Apply depth-based scaling: wrestlers higher on screen are slightly smaller.
-    // This implements the owner's rule "the closer to the top of the screen you are the smaller the wrestler is".
-    const depthScale = ringDepthScale(yPos, topHudSafeY, visibleH);
-    const desiredVisibleH = baseHeight * depthScale;
+    // Depth is measured from the normal standing line: a man standing on it keeps his full size,
+    // and a man further back (higher on the screen) is a bit smaller, never below three quarters
+    // of his in-ring height. The headroom term keeps even him clear of the health bars.
+    const standingLine = floorView ? bgTop + bgH * RINGSIDE_BOUNDS.mat : matMidY + matH * 0.14;
+    const depth = depthScale(yPos, standingLine, topHudSafeY);
+    const headroom = (yPos - topHudSafeY) / (baseHeight * STANDING_HEAD_FACTOR);
+    const desiredVisibleH = baseHeight * Math.max(MIN_DEPTH_SCALE, Math.min(depth, headroom));
 
-    // Clamp to a reasonable range: never crush a wrestler, but also never let him overflow the screen
     const unitScale = Phaser.Math.Clamp(desiredVisibleH / OPAQUE_WRESTLER_PX, 0.4, 2.8);
 
     // Keep full sprite width strictly on-screen (opaque torso/arms span ~72px * scale)
