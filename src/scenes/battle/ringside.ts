@@ -19,9 +19,10 @@ import type { ClimbInBout } from './climbIn';
 import type { PosingBout } from './posing';
 import type { TimingBout } from './timing';
 import type { BattleScene } from '../BattleScene';
+import { matchActors } from '../three/matchActors';
 
 /** All this module may touch of the scene. */
-export type RingsideBout = Pick<BattleScene, 'advanceTurn' | 'checkBattleEnd' | 'ringCount'> &
+export type RingsideBout = Pick<BattleScene, 'advanceTurn' | 'checkBattleEnd' | 'ringCount' | 'match3d'> &
   ClimbInBout &
   EffectsBout &
   FallsBout &
@@ -33,6 +34,7 @@ export type RingsideBout = Pick<BattleScene, 'advanceTurn' | 'checkBattleEnd' | 
 export function putOutside(bout: RingsideBout, u: CombatUnit, out: boolean): void {
   if (out) bout.outside.add(u.uid);
   else bout.outside.delete(u.uid);
+  matchActors(bout.match3d)?.setOutside(u.team === 'player', out);
   u.waitingOutside = false;
   bout.ringCount = 0;
   bout.cameras.main.flash(220, 9, 11, 22);
@@ -53,7 +55,10 @@ export async function throwOutside(bout: RingsideBout, attacker: CombatUnit, tar
   bout.phase = 'animating';
   const thrown = Math.random() < throwOutChance(conditionOf(target));
   // drag him to the ropes and heave: over he goes, or he hangs on and climbs back
+  const actors = matchActors(bout.match3d);
+  actors?.beginThrow(attacker.team === 'player');
   await heaveOver(bout, attacker, target, thrown);
+  actors?.completeThrow(attacker.team === 'player', thrown);
   bout.stage.focus(null);
   if (!thrown) {
     // they stay by the ropes where they fought, not back across the ring
@@ -107,6 +112,7 @@ export function countThemOut(bout: RingsideBout): boolean {
   if (bout.outside.size === 0 || limit === null) return false;
   const { count, out } = nextCount(bout.ringCount, limit);
   bout.ringCount = count;
+  matchActors(bout.match3d)?.countOut(count);
   const men = [...bout.players, ...bout.rivals].filter((m) => bout.outside.has(m.uid));
   showFloatingText(bout, bout.scale.width / 2, bout.lastTopHudSafeY + 60, `${count}!`, out ? '#ff6b6b' : '#ffd447');
   if (!out) return false;
