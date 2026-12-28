@@ -39,3 +39,5 @@ a numbered list of 2-4 options if your tool has none), then record the answer he
 | Dec 27 | Offload this week to Codex: Astra 6.3 low for move sheets and reviews, cheaper models for building; Claude for the hard parts                                                 | this plan    |
 | Dec 26 | Blender, key poses written by script; Astra writes the anatomy                                                                                                                | #244         |
 | Dec 26 | Quaternius body and animations, our palette                                                                                                                                   | #244         |
+| Dec 28 | **The game is 3D only from here on.** Full stop on all non-3D changes. Wrestlers only get moves that exist in 3D; more are added as they are built. 2D issues are closed; other non-3D work is labelled `on-hold` | #264 |
+| Dec 28 | No model reviews code its own model wrote. Main coordinates and releases; it does not review | |
