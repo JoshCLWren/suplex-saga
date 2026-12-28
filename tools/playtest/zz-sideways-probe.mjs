@@ -105,6 +105,7 @@ for (const [w, h] of [
   [844, 390],
   [667, 375],
   [932, 430],
+  [390, 844],
 ]) {
   const context = await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true });
   const page = await context.newPage();
@@ -166,6 +167,33 @@ for (const [w, h] of [
         if (!(await page.isVisible('.modal-panel'))) console.log(`${w}x${h} ${menu} no .modal-panel`);
         await say(menu);
       }
+      console.log(
+        `${w}x${h} EXTRA ${menu} ` +
+          JSON.stringify(
+            await page.evaluate(() => {
+              const out = {};
+              const t = document.querySelector('.table-scroll');
+              if (t) {
+                out.table = `${t.clientHeight}of${t.scrollHeight}`;
+                t.style.flexShrink = '1';
+                out.tableBefore = `${t.clientHeight}of${t.scrollHeight}`;
+                t.style.flexShrink = '';
+              }
+              const i = document.querySelector('.inspector-body');
+              if (i) {
+                out.inspector = `${i.clientHeight}of${i.scrollHeight}`;
+                const c = document.getElementById('btn-close-modal').getBoundingClientRect();
+                out.close = `${Math.round(c.top)}..${Math.round(c.bottom)}`;
+              }
+              const k = document.querySelector('.talk');
+              if (k) {
+                const words = k.querySelector('.talk-words');
+                out.talk = `answers ${k.querySelectorAll('.talk-answers button').length} words ${words.clientHeight}of${words.scrollHeight}`;
+              }
+              return out;
+            })
+          )
+      );
       await page.evaluate(() => window.__ui.closeModal());
     }
   } catch (e) {
