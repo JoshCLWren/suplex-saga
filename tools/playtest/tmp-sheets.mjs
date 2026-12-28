@@ -86,7 +86,9 @@ for (const [name, width, height] of [
   };
   await walk(1);
   for (let match = 1; match <= 5; match++) {
-    await page.evaluate(() => window.game.startMatch('random'));
+    await page.evaluate(() => {
+      window.game.startMatch('random');
+    });
     await page.waitForFunction(
       () => window.__g.scene.getScene('BattleScene')?.sys.isActive() && window.__g.scene.getScene('BattleScene').stage,
       null,
@@ -94,7 +96,9 @@ for (const [name, width, height] of [
     );
     await page.waitForTimeout(600);
     await report(`match ${match} in the ring`);
-    await page.evaluate(() => window.__g.scene.getScene('BattleScene').scene.start('DojoScene'));
+    await page.evaluate(() => {
+      window.__g.scene.getScene('BattleScene').scene.start('DojoScene');
+    });
     await page.waitForFunction(
       () =>
         window.__g.scene.getScene('DojoScene').sys.isActive() &&
