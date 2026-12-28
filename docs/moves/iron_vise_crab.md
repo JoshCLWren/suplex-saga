@@ -2,7 +2,7 @@
 
 A takes both ankles of the supine B, steps over him and turns him face-down into a double-leg Boston crab.  
 Unlike the camel clutch, A faces B's feet, traps one shin under each arm and lifts B's hips while his chest stays down.  
-The Iron Vise variation closes in two stages: a deep seated pull, then a tighter backward lean that B cannot shake loose.
+The high-angle variation closes in two stages: a deep seated pull, then a tighter backward lean that B cannot shake loose.
 
 ## 2. Master keyframe table
 

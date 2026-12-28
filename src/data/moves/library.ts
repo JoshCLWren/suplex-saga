@@ -594,15 +594,15 @@ const rules = (
 
 const list: MoveSpec[] = [];
 const add = (group: MoveGroup, r: MoveRules, names: string, make: () => MoveKey[]) => {
-  for (const name of names.split('|')) {
-    list.push({ id: moveId(name), name, group, rules: { ...r, foe: [...r.foe] }, keys: make() });
+  for (const [name = '', id = moveId(name)] of names.split('|').map((n) => n.split('@'))) { // "Name@old_id"
+    list.push({ id, name, group, rules: { ...r, foe: [...r.foe] }, keys: make() });
   }
 };
 
 // Light shots cost a little wind and earn momentum. Heavy ones cost more and can floor him.
 add('strike', rules(4, 0, 0.85, 'up'), 'Quick Jabs', jabs);
-add('strike', rules(5, 0, 0.95, 'up'), 'Knife-Edge Chop|Blaze Chop', chop);
-add('strike', rules(6, 0, 1, 'back'), 'Heavy Forearm|Iron Forearm', () => forearm(10));
+add('strike', rules(5, 0, 0.95, 'up'), 'Knife-Edge Chop|Snap Chop@blaze_chop', chop);
+add('strike', rules(6, 0, 1, 'back'), 'Heavy Forearm|Forearm Smash@iron_forearm', () => forearm(10));
 add('strike', rules(6, 0, 1, 'up'), 'Elbow Smash', () => forearm(18));
 add('strike', rules(6, 0, 1, 'up'), 'Headbutt', headbutt);
 add('strike', rules(7, 0, 1.05, 'back'), 'European Uppercut', uppercut);
@@ -611,34 +611,34 @@ add('strike', rules(7, 0, 1, 'up'), 'Body Kick', () => kick(0, false));
 add('strike', rules(12, 10, 1.25, 'down', UP, 85), 'Haymaker', haymaker);
 add('strike', rules(12, 10, 1.25, 'down', UP, 85), 'Big Boot', () => kick(8, true));
 add('strike', rules(14, 15, 1.35, 'down', UP, 75), 'Superkick', () => kick(16, true));
-add('strike', rules(12, 10, 1.2, 'down', UP, 90), 'Dropkick|Volt Dropkick', dropkick);
+add('strike', rules(12, 10, 1.2, 'down', UP, 90), 'Dropkick|Snap Dropkick@volt_dropkick', dropkick);
 add('strike', rules(13, 10, 1.25, 'down', UP, 85), 'Enzuigiri Kick', enzuigiri);
 add('strike', rules(4, 0, 1.1, 'down'), 'Low Blow', lowBlow);
 
 add('grapple', rules(18, 0, 1.15, 'down'), 'Snap Suplex', () => suplex(60, false));
 add('grapple', rules(22, 10, 1.3, 'down', UP, 85), 'Northern Lights', () => suplex(90, true));
-add('grapple', rules(24, 15, 1.35, 'down', UP, 80), 'Fisherman Buster|Cyclone Suplex', () => suplex(300, false));
+add('grapple', rules(24, 15, 1.35, 'down', UP, 80), 'Fisherman Buster|Spinning Vertical Suplex@cyclone_suplex', () => suplex(300, false));
 add('grapple', rules(20, 5, 1.2, 'down', UP, 90), 'Belly-to-Belly', () => throwBack(1.2, 0.8));
 add('grapple', rules(22, 10, 1.3, 'down', UP, 80), 'Exploder Suplex', () => throwBack(1.45, 0.95));
 add('grapple', rules(22, 10, 1.3, 'down', UP, 80), 'Gutwrench Throw', () => throwBack(1.3, 0.9));
 add('grapple', rules(20, 5, 1.2, 'down', UP, 90), 'Sidewalk Slam|Body Slam', () => slam(0.6, 60, 'reach'));
-add('grapple', rules(28, 25, 1.5, 'down', UP, 65, 35), 'Anvil Press Slam|Titan Pile-Slam|Solar Flare Slam', () => slam(1.02, 420, 'reach'));
+add('grapple', rules(28, 25, 1.5, 'down', UP, 65, 35), 'Gorilla Press Slam@anvil_press_slam|Sit-Out Tombstone Slam@titan_pile_slam|Military Press Slam@solar_flare_slam', () => slam(1.02, 420, 'reach'));
 add('grapple', rules(22, 10, 1.3, 'down', UP, 80), 'Tilt-a-Whirl Slam', whirl);
-add('grapple', rules(22, 10, 1.3, 'down', UP, 80), 'Iron Spinebuster|Foundry Buster', spinebuster);
-add('grapple', rules(20, 10, 1.3, 'down', UP, 80), 'DDT Spike', () => ddt(false));
-add('grapple', rules(22, 15, 1.35, 'down', UP, 75), 'Tornado Neckbreaker', () => ddt(true));
-add('grapple', rules(26, 40, 1.7, 'down', UP, 50, 30), 'Apex Cutter|Crown Breaker', cutter);
-add('grapple', rules(20, 15, 1.3, 'down', UP, 80), 'Volt Hurricanrana', rana);
-add('grapple', rules(28, 30, 1.55, 'down', UP, 60, 35), 'Blaze Powerbomb', () => powerbomb(180));
-add('grapple', rules(34, 50, 1.9, 'down', UP, 40, 40), 'Meteor Powerbomb|Gravity Bomb', () => powerbomb(420));
-add('grapple', rules(34, 50, 1.9, 'down', UP, 40, 40), 'Avalanche Driver|Iron Coffin', () => piledriver(420));
+add('grapple', rules(22, 10, 1.3, 'down', UP, 80), 'Spinebuster@iron_spinebuster|Spinning Spinebuster@foundry_buster', spinebuster);
+add('grapple', rules(20, 10, 1.3, 'down', UP, 80), 'Spike DDT@ddt_spike', () => ddt(false));
+add('grapple', rules(22, 15, 1.35, 'down', UP, 75), 'Swinging Neckbreaker@tornado_neckbreaker', () => ddt(true));
+add('grapple', rules(26, 40, 1.7, 'down', UP, 50, 30), 'Running Cutter@apex_cutter|Sit-Out Jawbreaker@crown_breaker', cutter);
+add('grapple', rules(20, 15, 1.3, 'down', UP, 80), 'Hurricanrana@volt_hurricanrana', rana);
+add('grapple', rules(28, 30, 1.55, 'down', UP, 60, 35), 'Powerbomb@blaze_powerbomb', () => powerbomb(180));
+add('grapple', rules(34, 50, 1.9, 'down', UP, 40, 40), 'Sit-Out Powerbomb@meteor_powerbomb|Release Powerbomb@gravity_bomb', () => powerbomb(420));
+add('grapple', rules(34, 50, 1.9, 'down', UP, 40, 40), 'Michinoku Driver@avalanche_driver|Tombstone Piledriver@iron_coffin', () => piledriver(420));
 
 const behind: Stance[] = ['back'];
 add('behind', rules(5, 0, 1.1, 'up', behind), 'Forearm to the Back', backAttack);
 add('behind', rules(22, 10, 1.35, 'down', behind, 90), 'German Suplex', () => german(120, true));
-add('behind', rules(26, 20, 1.5, 'down', behind, 75), 'Storm Dragon Suplex', () => german(260, true));
+add('behind', rules(26, 20, 1.5, 'down', behind, 75), 'Dragon Suplex@storm_dragon_suplex', () => german(260, true));
 add('behind', rules(26, 20, 1.5, 'down', behind, 75), 'Backdrop Driver', () => german(200, false));
-add('behind', rules(34, 50, 1.9, 'down', behind, 45, 40), 'Hyper Dragon', () => german(420, true));
+add('behind', rules(34, 50, 1.9, 'down', behind, 45, 40), 'High-Angle Dragon Suplex@hyper_dragon', () => german(420, true));
 add('behind', rules(10, 0, 0.3, 'down', behind), 'Roll-Up', rollUp);
 
 const floor: Stance[] = ['down'];
@@ -648,17 +648,17 @@ add('ground', rules(10, 5, 1.1, 'down', floor), 'Leg Drop', legDrop);
 add('ground', rules(6, 0, 0.9, 'down', floor), 'Fist Drop', fistDrop);
 
 add('hold', rules(16, 0, 0.8, 'down', floor), 'Camel Clutch', camelClutch);
-add('hold', rules(18, 10, 0.95, 'down', floor, 80), 'Ironjaw Boston Crab', crab);
-add('hold', rules(22, 30, 1.2, 'down', floor, 55), 'Iron Vise Crab', crab);
-add('hold', rules(22, 30, 1.2, 'down', floor, 55), 'Anchor Armbar', armbar);
-add('hold', rules(22, 30, 1.2, 'down', floor, 55), 'Keystone Ankle Lock', () => legLock('grip'));
-add('hold', rules(22, 30, 1.2, 'down', floor, 55), 'Grindstone Leglock', () => legLock('headlock'));
-add('hold', rules(22, 30, 1.2, 'down', floor, 55), 'Undertow Crossface|Vortex Clutch', crossface);
-add('hold', rules(22, 30, 1.2, 'back', behind, 55), 'Midnight Sleeper|Eclipse Lock', sleeper);
+add('hold', rules(18, 10, 0.95, 'down', floor, 80), 'Boston Crab@ironjaw_boston_crab', crab);
+add('hold', rules(22, 30, 1.2, 'down', floor, 55), 'High-Angle Boston Crab@iron_vise_crab', crab);
+add('hold', rules(22, 30, 1.2, 'down', floor, 55), 'Cross Armbar@anchor_armbar', armbar);
+add('hold', rules(22, 30, 1.2, 'down', floor, 55), 'Ankle Lock@keystone_ankle_lock', () => legLock('grip'));
+add('hold', rules(22, 30, 1.2, 'down', floor, 55), 'Figure-Four Leglock@grindstone_leglock', () => legLock('headlock'));
+add('hold', rules(22, 30, 1.2, 'down', floor, 55), 'Crossface@undertow_crossface|Rolling Crossface@vortex_clutch', crossface);
+add('hold', rules(22, 30, 1.2, 'back', behind, 55), 'Sleeper Hold@midnight_sleeper|Body Scissors Sleeper@eclipse_lock', sleeper);
 
 add('running', rules(14, 0, 1.2, 'down'), 'Irish Whip Clothesline', whip);
-add('running', rules(15, 5, 1.25, 'down', UP, 95), 'Running Lariat|Anvil Lariat', lariat);
-add('running', rules(24, 40, 1.7, 'down', UP, 50, 30), 'Thunder Lariat', lariat);
+add('running', rules(15, 5, 1.25, 'down', UP, 95), 'Running Lariat|Running Clothesline@anvil_lariat', lariat);
+add('running', rules(24, 40, 1.7, 'down', UP, 50, 30), 'Wind-Up Lariat@thunder_lariat', lariat);
 add('running', rules(16, 5, 1.25, 'down', UP, 90), 'Running Dropkick', runningDropkick);
 add('running', rules(14, 0, 1.2, 'down'), 'Flying Shoulder Block', shoulderBlock);
 add('running', rules(20, 20, 1.45, 'down', UP, 70), 'Spear', spear);
@@ -669,7 +669,7 @@ add('diving', rules(18, 10, 1.45, 'down', floor), 'Diving Elbow Drop', divingElb
 add('diving', rules(18, 10, 1.45, 'down', floor), 'Top Rope Splash', splash);
 add('diving', rules(24, 25, 1.7, 'down', floor, 75), 'Moonsault', moonsault);
 add('diving', rules(22, 20, 1.6, 'down', floor, 80), 'Frog Splash', frogSplash);
-add('diving', rules(30, 50, 2, 'down', floor, 45), 'Starfall Splash', frogSplash);
+add('diving', rules(30, 50, 2, 'down', floor, 45), 'High Frog Splash@starfall_splash', frogSplash);
 add('diving', rules(18, 10, 1.4, 'down'), 'Missile Dropkick', missileDropkick);
 add('diving', rules(18, 10, 1.4, 'down'), 'Diving Crossbody', divingCrossbody);
 

@@ -1,6 +1,6 @@
 ## 1. Summary
 
-Volt Dropkick is a faster, sharper version of the base dropkick, with a short running approach and an explosive two-foot takeoff.  
+Snap Dropkick is a faster, sharper version of the base dropkick, with a short running approach and an explosive two-foot takeoff.  
 A folds tightly in the air, then fires both boots into B's upper chest almost simultaneously with reaching the apex.  
 B flies backward while A twists through the recoil, lands face down and springs back to his feet.
 

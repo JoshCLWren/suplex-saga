@@ -1,6 +1,6 @@
 ## 1. Summary
 
-Anvil is the heavier low-windup cousin of running_lariat.  
+Running Clothesline is the heavier low-windup cousin of running_lariat.  
 A crosses the screen with a broad level arm silhouette; B sells a heavy back bump.  
 A slows into a planted, squared stance while B remains down.
 

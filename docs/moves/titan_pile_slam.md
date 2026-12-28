@@ -1,6 +1,6 @@
 ## 1. Summary
 
-Titan Pile Slam uses the [Blaze Powerbomb](blaze_powerbomb.md) waist-lock entry, but A stops B upside down against his chest before B can roll onto his shoulders.  
+Sit-Out Tombstone Slam uses the [Powerbomb](blaze_powerbomb.md) waist-lock entry, but A stops B upside down against his chest before B can roll onto his shoulders.  
 A holds the inverted heavyweight visibly aloft, makes a short two-footed hop and drops onto both knees, tipping B's hips forward as he descends.  
 B's upper back strikes first, his legs fold over him and he spills onto his back while A rises. Follow the [dedicated move brief](../guides/moves/titan_pile_slam.txt) over the older overhead-press template.
 

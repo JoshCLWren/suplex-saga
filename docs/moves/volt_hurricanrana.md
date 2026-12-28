@@ -1,6 +1,6 @@
 ## 1. Summary
 
-Volt Hurricanrana is a lightning-fast [jumping headscissors takedown](https://en.wikipedia.org/wiki/Professional_wrestling_throws). Reverse the shoulder seat from Blaze Powerbomb so A jumps astride B's shoulders.  
+Hurricanrana is a lightning-fast [jumping headscissors takedown](https://en.wikipedia.org/wiki/Professional_wrestling_throws). Reverse the shoulder seat from Powerbomb so A jumps astride B's shoulders.  
 A clamps his thighs around B's neck and throws his shoulders backward and down, pulling B into a forward somersault.  
 A releases his legs, catches himself on his hands and comes through onto his knees as B crashes onto his upper back beyond him.
 
@@ -51,7 +51,7 @@ Sheet frames at 60 fps. All angles in degrees. A starts facing screen right, B f
 | 116 | −350 | 15 | 8 | 22 | 96 | Guard | 270 | 8 | 15 | 11 | A upright, turns toward fallen B |
 | 124 | −354 | 10 | 8 | 18 | 98 | Guard | 270 | 5 | 10 | 11 | A recovered, B down |
 
-Use Blaze Powerbomb's frames 68–84 as the shoulder-seat reference with the men exchanged. Compress the seated beat to four frames before A tips backward.
+Use Powerbomb's frames 68–84 as the shoulder-seat reference with the men exchanged. Compress the seated beat to four frames before A tips backward.
 
 A's shoulders travel screen left and downward. B travels farther screen left, passing beyond A before landing. Give A approximately 25 cm of lateral offset toward the camera during the release so their silhouettes separate. Turn A 180° around the vertical axis during frames 96–124 to face B.
 
@@ -103,4 +103,4 @@ Grip values run from 0 to 1. Interpolate between listed frames. The shoulder sea
 5. **A holds on through B's landing.** Open the scissors at inversion and clear B's head completely by frame 68.
 6. **Both men rotate around a shared stationary centre.** A's hands establish a new support point while B's hips travel beyond him.
 7. **A's head strikes the mat or his arms stretch.** Place the palms before the crown reaches the floor, preserve bone lengths and absorb through the elbows.
-8. **The Volt loses its speed.** Keep the shoulder seat brief, accelerate through inversion without a pause and let A recover while B is still selling the landing.
+8. **The move loses its speed.** Keep the shoulder seat brief, accelerate through inversion without a pause and let A recover while B is still selling the landing.
