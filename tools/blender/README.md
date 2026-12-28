@@ -57,7 +57,7 @@ Passing the validator means the move is physically consistent. It does not mean 
 ## Painted four-view wrap (`wrap_paint.py`)
 
 The image painter paints flat four-view pictures on the grey patterns (front, left, back, right, magenta behind).
-`wrap_paint.py` renders those patterns with the same cameras as `head.py` and `body.py`, projects the paint
+`wrap_paint.py` renders those patterns with the same cameras as `head.py` and `body.py` (copies are in `tools/blender/`), projects the paint
 back onto the mesh by surface direction with soft blending between views, and writes a textured GLB plus a check
 render of the re-imported GLB.
 
