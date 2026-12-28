@@ -1,17 +1,27 @@
 # Move editor
 
-One page, three places to run it. Save goes wherever that copy can keep things.
+A live 3D pose and timing editor for the built moves. Run it on this machine:
 
-| Where | How | Save writes to |
-|---|---|---|
-| This machine | `pnpm editor`, then http://127.0.0.1:8001 | `src/data/moves/` (commit the change) |
-| Any static host | `pnpm editor:build`, serve `tools/move-editor/dist/` | the browser; **Notes → Download all my changes**, then `pnpm editor:import <file>` |
-| claude.ai | https://claude.ai/artifact/QeaX7EkQyTyLxfu9RzYUA7 | that page's `moves` collection |
+```sh
+pnpm editor            # http://127.0.0.1:8001
+```
 
-`HOST=0.0.0.0 pnpm editor` lets other devices reach it. Anyone who can reach it can change the game's moves, so only
-do that on a network you trust.
+Open any built move, scrub or play it, drag joints or move and turn a man, add and retime keys, borrow a
+range from another move, then **Save**. On this machine Save writes `tools/blender/moves/<move>.sheet.json`;
+a hosted copy downloads the same file instead.
 
-The copies do not sync with each other. Each starts from the moves in the game when it was built, and whichever save
-is later wins. After `git pull`, restart `pnpm editor` and reload.
+Build the sheet into a move spec and gate it (Blender runs here):
 
-Scripts and agents can make the same edits as the buttons with the functions in `edit.ts`.
+```sh
+node tools/move-editor/apply.mjs tools/blender/moves/<move>.sheet.json
+node tools/move-editor/apply.mjs tools/blender/moves/<move>.sheet.json --gate
+```
+
+`assets/3d/match/wrestler.glb` is the rig and the built move clips the page plays. After a new move is built,
+re-export it with:
+
+```sh
+blender -b tools/blender/wrestlers.blend -P tools/blender/export_gltf.py
+```
+
+`node tools/move-editor/_export.mjs <move>` writes that move's sheet to `/tmp` for a quick round-trip check.
