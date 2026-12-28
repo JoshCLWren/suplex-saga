@@ -42,12 +42,107 @@ def built_moves():
     return out
 
 
+def _action_fcurves(action):
+    """Every fcurve in an action, whether legacy or layered (Blender 4.4+ slots)."""
+    bags = []
+    for layer in getattr(action, 'layers', []):
+        for strip in layer.strips:
+            for bag in getattr(strip, 'channelbags', []):
+                bags.append(bag)
+    if not bags and hasattr(action, 'fcurves'):
+        bags.append(action)
+    return [fc for bag in bags for fc in bag.fcurves], bags
+
+
+def _set_action(ob, act):
+    ob.animation_data_create()
+    ob.animation_data.action = act
+    if act.slots:
+        ob.animation_data.action_slot = act.slots[0]
+
+
+def _clear_pose_fcurves(action):
+    fcurves, bags = _action_fcurves(action)
+    for fc in fcurves:
+        if fc.data_path.startswith('pose.bones['):
+            for bag in bags:
+                try:
+                    bag.fcurves.remove(fc)
+                except (RuntimeError, ReferenceError):
+                    pass
+
+
+def _pose_basis(bone, matrix, parent_matrix):
+    if bone.parent:
+        return bone.convert_local_to_pose(
+            matrix, bone.matrix_local,
+            parent_matrix=parent_matrix, parent_matrix_local=bone.parent.matrix_local,
+            invert=True)
+    return bone.convert_local_to_pose(matrix, bone.matrix_local, invert=True)
+
+
+def bake_constraints(men):
+    """Bake every pose constraint (the IK grips) into the current action on every frame.
+
+    glTF clips store only pose channels, so an IK grip that is not baked is lost in the export.
+    """
+    plans = {}
+    for ob in men:
+        act = ob.animation_data.action if ob.animation_data else None
+        if not act:
+            continue
+        start, end = (int(round(v)) for v in act.frame_range)
+        plans[ob.name] = (act, range(start, end + 1))
+    if not plans:
+        return
+    frames = sorted(set().union(*(set(r) for _act, r in plans.values())))
+    samples = {name: {} for name in plans}
+    for f in frames:
+        bpy.context.scene.frame_set(f)
+        bpy.context.view_layer.update()
+        depsgraph = bpy.context.evaluated_depsgraph_get()
+        for ob in men:
+            if ob.name not in plans or f not in plans[ob.name][1]:
+                continue
+            ev = ob.evaluated_get(depsgraph)
+            samples[ob.name][f] = {pb.name: ev.pose.bones[pb.name].matrix.copy() for pb in ob.pose.bones}
+    for ob in men:
+        for pb in ob.pose.bones:
+            for c in list(pb.constraints):
+                pb.constraints.remove(c)
+    for ob in men:
+        if ob.name not in plans:
+            continue
+        act, frames = plans[ob.name]
+        _clear_pose_fcurves(act)
+        _set_action(ob, act)
+        last_q = {}
+        for f in frames:
+            bpy.context.scene.frame_set(f)
+            bpy.context.view_layer.update()
+            mats = samples[ob.name][f]
+            for pb in ob.pose.bones:
+                pb.rotation_mode = 'QUATERNION'
+                parent = mats[pb.parent.name] if pb.parent else None
+                pb.matrix_basis = _pose_basis(pb.bone, mats[pb.name], parent)
+                q = pb.rotation_quaternion.copy()
+                prev = last_q.get(pb.name)
+                if prev is not None and prev.dot(q) < 0:
+                    pb.rotation_quaternion = -q
+                last_q[pb.name] = pb.rotation_quaternion.copy()
+            for pb in ob.pose.bones:
+                pb.keyframe_insert('rotation_quaternion', frame=f)
+                pb.keyframe_insert('location', frame=f)
+
+
 def build_clips(ids):
     """Build every move spec into the scene and return {game_move_id: [action names]}."""
     clip_names = []
+    men = [bpy.data.objects['Wrestler_A'], bpy.data.objects['Wrestler_B']]
     for move_id in ids:
         spec = movespec.load(os.path.join(HERE, 'moves', move_id + '.json'))
         movespec.build(spec)
+        bake_constraints(men)
         for side in 'AB':
             name = spec['actions'][side]
             act = bpy.data.actions.get(name)

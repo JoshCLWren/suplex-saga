@@ -24,6 +24,12 @@
 December 27, 2026, about 12:05 pm Central. The owner is traveling and asked for a **fresh Opus session** (token
 review: rereading a long session was three-quarters of Opus cost). `AGENTS.md` has the commands, layout and rules.
 
+## State (v0.106.0, December 28)
+
+- GLB clips now bake IK grips per frame (`tools/blender/export_gltf.py`); `tools/blender/check_glb.py` measures
+  every built move and bone (worst 0.003 mm). Re-exported `assets/3d/match/wrestler.glb`; before/after frames in
+  `/mnt/extra/josh/code/suplex-saga-art/arms_{before,after}.png`. PR open for review.
+
 ## Start here (new Opus session)
 
 How work flows now (`docs/agents/job-board.md`): **Dot** (ChatGPT, Astra 6.2, cloud) builds Blender moves on `dot/*`;
@@ -47,8 +53,9 @@ the only merger**: batch ready PRs on a `release/` branch, `pnpm check` + build 
 - Released: Irish whip heads stay apart, superplex lands mid-ring (#505, #506), issue sweep notes (#507).
 - Owner (Dec 28): release and merge reviewed green work without asking; no model reviews code it wrote; no PR or
   issue numbers when talking to the owner.
-- In flight: size jumps #508 (Vibe, #509), move builder from pieces #510 (Agentastic, #514), bug hunt (Capy),
-  lariat #495 (Dot, daily cap). One test failed once under load and is being hunted.
+- In flight: size jumps #508 (Vibe, #509), move builder from pieces #510 (Agentastic, #514: all six steps in
+  `tools/move-editor`, old 2D editor retired, draft PR #531), bug hunt (Capy), lariat #495 (Dot, daily cap).
+  One test failed once under load and is being hunted.
 
 ## State (v0.103.0, December 27, about 7:30 pm Central)
 
