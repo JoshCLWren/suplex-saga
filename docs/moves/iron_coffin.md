@@ -1,6 +1,6 @@
 ## 1. Summary
 
-Iron Coffin is a Tombstone-style kneeling piledriver. Reuse the [Titan Pile Slam](titan_pile_slam.md) lift, turning B belly-to-belly with A during inversion.  
+Tombstone Piledriver is a kneeling piledriver. Reuse the [Sit-Out Tombstone Slam](titan_pile_slam.md) lift, turning B belly-to-belly with A during inversion.  
 A holds B upside down, legs spread beside his shoulders, rises to full height and drops vertically onto both knees, B's crown stopping just above the mat.  
 A holds the inverted position for a beat, releases B onto his back and crosses his own arms over his chest in a kneeling victory pose.
 
@@ -58,7 +58,7 @@ Sheet frames at 60 fps. Angles in degrees, heights in centimetres. Both men appr
 | 146 | -3 | 108 | 50 | 125 | 270 | 180 | 34 | 8 | 11 | 8 | A upright on both knees, chin raised |
 | 162 | -3 | 108 | 50 | 125 | 270 | 180 | 34 | 8 | 11 | 8 | A recovered in signature pose, B motionless |
 
-Reuse Titan Pile Slam's compression and leg drive through frame 34. Offset B toward the camera during the lift so his shoulders can turn past A's near hip. Complete the half-turn before centring his head between A's thighs.
+Reuse Sit-Out Tombstone Slam's compression and leg drive through frame 34. Offset B toward the camera during the lift so his shoulders can turn past A's near hip. Complete the half-turn before centring his head between A's thighs.
 
 At frame 56, separate B's boots enough to leave A's entire head visible between them. Stagger the boots approximately 12 cm in depth and soften one knee by an additional 8° to preserve two distinct silhouettes.
 
@@ -107,7 +107,7 @@ Grip values are animation contact weights from 0 to 1. Interpolate between keys.
 ## 5. The failures that would make it look wrong
 
 1. **B's skull penetrates the mat or his neck collapses.** Preserve the crown clearance through maximum compression. A's knees take the visible landing.
-2. **It becomes Titan Pile Slam.** Keep B vertical through impact and for twelve frames afterward. Save the outward rotation for the release.
+2. **It becomes Sit-Out Tombstone Slam.** Keep B vertical through impact and for twelve frames afterward. Save the outward rotation for the release.
 3. **B faces the wrong way.** Complete the half-turn during the lift so the inverted wrestlers are belly-to-belly, with B's arms around A's waist.
 4. **The drop becomes a jumping piledriver.** A rises tall, pauses and falls directly onto both knees without an upward launch.
 5. **B slides through A's grip.** Keep the pelvis anchored against A's chest and tighten the elbows as the knees absorb impact.

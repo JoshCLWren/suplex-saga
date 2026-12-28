@@ -1,6 +1,6 @@
 ## 1. Summary
 
-Gravity Bomb builds on [Blaze Powerbomb](blaze_powerbomb.md), adding a gut kick, a second upward heave and a much higher release.  
+Release Powerbomb builds on [Powerbomb](blaze_powerbomb.md), adding a gut kick, a second upward heave and a much higher release.  
 A catches B seated on his shoulders, dips under the weight, then hoists B above his shoulder line and holds him there for a beat.  
 A throws B forward and down, letting go early enough to show daylight between them before B crashes onto his upper back. A remains standing.
 
@@ -66,7 +66,7 @@ Sheet frames at 60 fps. All angles in degrees. A faces screen right, B faces scr
 | 154 | 8 | 20/20 | 85 | Guard | −90 | 12 | 20 | 11 | B's heels land, arms fall loose |
 | 164 | −3 | 15/15 | 100 | Brief flex | −90 | 8 | 15 | 11 | A recovered and standing tall, B down |
 
-Reuse Blaze Powerbomb's folded lift and shoulder catch for frames 42–78. The defining change starts at frame 82. Raise B's pelvis approximately 29 cm above the ordinary shoulder seat, with his weight supported through A's palms beneath the proximal thighs.
+Reuse Powerbomb's folded lift and shoulder catch for frames 42–78. The defining change starts at frame 82. Raise B's pelvis approximately 29 cm above the ordinary shoulder seat, with his weight supported through A's palms beneath the proximal thighs.
 
 Keep A's feet approximately 70 cm apart during the lift. B abducts each thigh 25–35° to clear A's neck. At maximum height, leave visible space between B's seat and A's shoulder line, with B's bent legs hanging outside A's upper arms.
 

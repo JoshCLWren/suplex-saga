@@ -1,6 +1,6 @@
 ## 1. Summary
 
-Foundry Buster is a turning spinebuster. A catches the running B around both thighs, sinks low and heaves him chest-high.  
+Spinning Spinebuster is a turning spinebuster. A catches the running B around both thighs, sinks low and heaves him chest-high.  
 Unlike the body slam, B stays upright in a seated position against A's chest while A pivots through 180°, carrying B's feet around with him.  
 A drops to both knees and drives B's upper back into the mat, remaining between B's legs as they kick upward and fall apart.
 

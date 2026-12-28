@@ -1,6 +1,6 @@
 ## 1. Summary
 
-Blaze Chop is a quicker, more economical version of the [Knife-Edge Chop](knife_edge_chop.md), with a shorter wind-up and faster recovery.  
+Snap Chop is a quicker, more economical version of the [Knife-Edge Chop](knife_edge_chop.md), with a shorter wind-up and faster recovery.  
 A coils his right hand across his chest, then whips its little-finger edge across B's upper chest in one crisp backhand sweep.  
 B's chest snaps backward and his arms fly open. A is already back in guard when B stumbles away clutching his chest.
 
