@@ -249,6 +249,20 @@
     },
     "version": 3
   },
+  "sidewalk_slam": {
+    "clip": "docs/evidence/blender/sidewalk_slam_v1.gif",
+    "end": {
+      "A": "standing",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "start": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "facing"
+    },
+    "version": 1
+  },
   "snap_suplex": {
     "clip": "docs/evidence/blender/snap_suplex_v6.gif",
     "end": {
