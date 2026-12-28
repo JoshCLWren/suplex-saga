@@ -218,7 +218,7 @@ export function layoutArena(bout: ArenaBout): void {
     let centerY = artBottom - bgH / 2;
     if (floorView) {
       const men = [...bout.players, ...bout.rivals];
-      centerY = ringsideCenterY(centerY, bgH, bounds.man, topHudSafeY, men, bout.outside);
+      centerY = ringsideCenterY(centerY, bgH, bounds.man, topHudSafeY, men);
     }
     bout.bgImage.setScale(s).setPosition(w / 2, centerY);
     bout.ropesImage?.setScale(s).setPosition(w / 2, centerY);

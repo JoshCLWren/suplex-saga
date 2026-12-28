@@ -92,9 +92,10 @@ export const OPAQUE_WRESTLER_PX = 118;
 export const STANDING_HEAD_FACTOR = 1 + (DOLL_FRAME_H / DOLL_STANDING_PX) * FOOT_GAP;
 
 /**
- * In floor view the ringside picture sits lower than the usual fit: the man left in the ring
+ * In floor view the ringside picture sits lower than the usual fit: a man standing in the ring
  * stands at RINGSIDE_BOUNDS.mat of it, about bgH*manFraction tall, and the top of his head must
- * clear the health bars. With nobody left in the ring the picture stays where the fit put it.
+ * clear the health bars. The shift is worked out from all active men, whether they are in the
+ * ring or out on the floor, so the picture stays put when men leave, enter or are knocked out.
  * Returns the picture's center y.
  */
 export function ringsideCenterY(
@@ -102,12 +103,11 @@ export function ringsideCenterY(
   bgH: number,
   manFraction: number,
   topHudSafeY: number,
-  men: readonly CombatUnit[],
-  outside: ReadonlySet<string>
+  men: readonly CombatUnit[]
 ): number {
-  const ringMen = men.filter((u) => u.activeSlot >= 0 && !u.ko && !outside.has(u.uid));
-  if (ringMen.length === 0) return centerY;
-  const tallest = ringMen.reduce((m, u) => Math.max(m, u.heightScale ?? 1), 1);
+  const activeMen = men.filter((u) => u.activeSlot >= 0);
+  if (activeMen.length === 0) return centerY;
+  const tallest = activeMen.reduce((m, u) => Math.max(m, u.heightScale ?? 1), 1);
   const headRise = bgH * manFraction * tallest * STANDING_HEAD_FACTOR;
   const minBgTop = topHudSafeY + headRise - bgH * RINGSIDE_BOUNDS.mat;
   const bgTop = centerY - bgH / 2;
