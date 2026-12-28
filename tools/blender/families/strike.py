@@ -1,4 +1,4 @@
-"""The strike family: both men stand in a staggered stance; A throws a hand strike at B's head and B recoils.
+"""The strike family: A strikes with an arm, leg or head and B recoils.
 Turns a strike sheet (moves/<move>.sheet.json) into a move spec (moves/<move>.json).
 
 blender -b <copy of wrestlers.blend> -P tools/blender/families/strike.py -- moves/quick_jabs.sheet.json
@@ -11,6 +11,13 @@ cm from A's sternum in his own frame, near = towards the camera), placed by a tw
 pointing along `elbow_pole`. `lead` names each man's forward foot, `strike_arm` A's striking arm, `hand_shape` fist or
 open. The camera sees A's right and B's left. B stands where A's hand meets his `target` (or chin) at the impact
 frame.
+
+For non-arm strikes set strike_part to head or leg and give b_pelvis_cm (distance from start_x).
+Both arms guard unless A shoulder l/r and A elbow l/r are supplied. A head is chin-up degrees.
+For strike_leg (l/r), supply A thigh (forward from down), A knee (flexion), A boot (toes
+up from level), optionally A sweep (azimuth towards the left), or author channels.keys.A.legs
+directly. Root turns and grips use the usual per-key channels. B travel (cm back), B pitch
+(degrees back, included in B torso) and B lift (cm above mat) allow a step and knockdown.
 
 Optional channels (a sheet without them builds exactly as before):
 - `A lean`: lateral spine bend, + lowers A's striking-side shoulder.
@@ -47,8 +54,12 @@ TIME = [tuple(t) for t in SHEET['timing']]
 IMPACT = SHEET['phases']['impact']
 LEAD = SHEET['lead']
 COLS = SHEET['columns'][1:]
-STRIKE = SHEET.get('strike_arm', LEAD['A'])
-PATH = 'hand fwd' in COLS
+PART = SHEET.get('strike_part', 'arm')
+if PART not in ('arm', 'leg', 'head'):
+    raise ValueError('strike_part must be arm, leg or head')
+KICK = SHEET['strike_leg'] if PART == 'leg' else None
+STRIKE = KICK or SHEET.get('strike_arm', LEAD['A'])
+PATH = PART == 'arm' and 'hand fwd' in COLS
 FEET = 'A lead foot fwd' in COLS  # A's feet and pelvis placed from the sheet: he can walk
 SHAPE = SHEET.get('hand_shape', 'fist')
 B_HANDS = SHEET.get('b_hands', 'guard')  # guard: fists at the chest; low: open hands at the lower chest; tight: fists
@@ -180,6 +191,21 @@ def hand_target(ob, r):
             + near * r['hand near'] / 100)
 
 
+def kick(ob, side, r):
+    """Aim the leg in a vertical plane that can sweep across the receiver."""
+    sweep = math.radians(r.get('A sweep', 0))
+
+    def direction(deg):
+        angle = math.radians(deg)
+        return [math.sin(angle) * math.cos(sweep), -math.cos(angle), math.sin(angle) * math.sin(sweep)]
+
+    ahead, rise = BALL_FROM_ANKLE[side]
+    sole = 90 - math.degrees(math.atan2(rise, ahead))
+    posing.leg_support(ob, {side: {'thigh': direction(r['A thigh']),
+                                   'calf': direction(r['A thigh'] - r['A knee']),
+                                   'foot': direction(sole + r['A boot'])}})
+
+
 def pose_A(row, lift, max_x=None):
     r = dict(zip(COLS, row[1:]))
     torso, hips, chest = r['A torso'], r['A hips'], r['A chest']
@@ -204,8 +230,14 @@ def pose_A(row, lift, max_x=None):
         bend(A, 'spine_02', side_sign * r['A lean'] * 0.5, about='fwd')
         bend(A, 'spine_03', side_sign * r['A lean'] * 0.5, about='fwd')
     bend(A, 'neck_01', -chest * 0.8, about='up')  # eyes stay on B
-    bend(A, 'neck_01', -torso * 0.4)
-    if PATH:
+    bend(A, 'neck_01', -r.get('A head', torso * 0.4))
+    if PART != 'arm':
+        for side in ('l', 'r'):
+            if 'A shoulder ' + side in r:
+                arm(A, side, r['A shoulder ' + side] - torso, r['A elbow ' + side], across=-0.22)
+            else:
+                guard(A, side)
+    elif PATH:
         pole = Vector((r['pole fwd'], r['pole up'], r['pole near']) if 'pole fwd' in r
                       else SHEET.get('elbow_pole', [0, -1, 0]))
         near = -posing.axis(A, 'left')
@@ -218,13 +250,18 @@ def pose_A(row, lift, max_x=None):
         shoulder, elbow = r['A shoulder'], r['A elbow']
         extend = max(0.0, (shoulder - 22) / (84 - 22))
         arm(A, STRIKE, shoulder + lift * extend, elbow)
-    guard(A, other(STRIKE))
+    if PART == 'arm':
+        guard(A, other(STRIKE))
     if SHAPE == 'open':
         fist(A, other(STRIKE))
     else:
         fist(A, 'l')
         fist(A, 'r')
-    if not FEET:  # with the feet placed from the sheet, the sheet is the floor
+    if KICK and 'A thigh' in r:
+        kick(A, KICK, r)
+    if KICK and not FEET:
+        plant(A, ('ball_' + other(KICK),))
+    elif not FEET:  # with the feet placed from the sheet, the sheet is the floor
         plant(A, ('ball_' + lead,))
         settle_rear(A, other(lead))
         rest_on_mat(A, 'Body_A', only_if_below=True)
@@ -238,6 +275,10 @@ def pose_B(f, row, bx):
     back = step / 100
     draw = common.lerp_table(DRAW_BACK, f)[0] / 100
     place(B, bx + back / 2, 0, 0)  # B faces -X: his weight goes back (+X) with the step
+    if 'B travel' in r:
+        posing.shift(B, r['B travel'] / 100, 0, 0)
+    pitch = r.get('B pitch', 0)
+    torso += pitch
     relax_arms(B)
     legs(B, lead, k_lead, k_rear, SPLIT / 2 - back / 2 - draw, SPLIT / 2 + back / 2)
     bend(B, 'spine_01', torso * 0.5)
@@ -273,6 +314,12 @@ def pose_B(f, row, bx):
         cup = chin(B) - posing.axis(B, 'fwd') * 0.03 - Vector((0, 0, 0.06))
         reach(B, side, here.lerp(cup, min(1.0, r['B chin hand'])),
               (posing.axis(B, 'left') * 0.6 - posing.axis(B, 'up')).normalized())
+    if pitch:
+        for side in ('l', 'r'):
+            bend(B, 'thigh_' + side, -r.get('B thigh ' + side, 0))
+        posing.root_pose(B, {'pitch': pitch})
+        rest_on_mat(B, 'Body_B', lift=r['B lift'] / 100)
+        return
     airborne_rear = B_REAR_AIR is not None and B_REAR_AIR[0] <= f <= B_REAR_AIR[1]
     plant(B, ('ball_' + lead,) if airborne_rear else ('ball_l', 'ball_r'))
     rest_on_mat(B, 'Body_B', only_if_below=True)
@@ -323,7 +370,9 @@ def target_point(ob):
 impact = row_at(IMPACT)
 pose_B(IMPACT, impact, 0.0)
 lift = 0.0
-if PATH:  # the hand path is Astra's; B stands where the hand meets his target
+if PART != 'arm':
+    bx = AX + SHEET['b_pelvis_cm'] / 100
+elif PATH:  # the hand path is Astra's; B stands where the hand meets his target
     c0 = target_point(B)
     pose_A(impact, lift)
     h = hand_point(A, STRIKE)
@@ -342,7 +391,7 @@ else:  # the jab: lift the arm so the knuckles reach chin height, then stand B w
     pose_A(impact, lift)
     bx = knuckles(A, STRIKE).x - c0.x + 0.01  # the face yields 1 cm under the fist
 print(f'FIT lift {lift:.1f} deg, B stands at {bx:.3f} m')
-if FEET and 'b_pelvis_cm' in SHEET:  # the sheet places B itself; the fit only reports how far off the blow is
+if PART == 'arm' and FEET and 'b_pelvis_cm' in SHEET:  # the sheet places B itself; the fit only reports how far off the blow is
     fit = bx
     bx = AX + SHEET['b_pelvis_cm'] / 100
     pose_B(IMPACT, impact, bx)
