@@ -7,6 +7,7 @@ run at most three at once. `<size>` is `port` (390x844), `land` (844x390) or `de
 | Script | What it does |
 |---|---|
 | `bout.mjs fast\|shots <size> singles,trios,elimination,steel_cage,...` | A bot plays whole matches; `fast` prints results, `shots` saves pictures |
+| `odds.mjs [bouts] [mode,mode]` | A bot plays whole bouts with nothing drawn and counts wins, turns and, in a battle royal, where you finish. Starts no new bout after seven minutes; fails on a page error or a bout that will not start |
 | `acts.mjs <size> <mode\|street\|market> move:body_slam,taunt,...` | Performs chosen actions and films them; a move the wrestler lacks is given to him, and `move:camel_clutch/down` floors the foe first. `MGR=<id>` hires a manager |
 | `session.mjs <log>` | Serves the game on port 8000 for the owner to play, rebuilding on each load, and writes what happens (screens, rooms, money, every turn's health and stamina, menus, choices, commentary, errors) to `<log>` |
 | `film.mjs <move_id>...` | Filmstrips of moves from their data alone, without playing a match |
