@@ -313,9 +313,12 @@ def sample_piece(paint, frame, P, N, hair=False):
     col = sum(W[i][:, None] * colors[i] for i in range(4))
     if not hair:
         return col, None
-    A = sum(W[i] * alphas[i] for i in range(4))
+    # Top-facing scalp has no single facing view, so take the strongest hair mask
+    # instead of averaging it away between front/back and thin side views.
+    A = np.max(np.stack(alphas), axis=0)
+    Aw = sum(W[i] * alphas[i] for i in range(4))
     Ah = sum((W[i] * alphas[i])[:, None] * colors[i] for i in range(4))
-    col = np.where(A[:, None] > 1e-5, Ah / np.maximum(A, 1e-5)[:, None], col)
+    col = np.where(Aw[:, None] > 1e-5, Ah / np.maximum(Aw, 1e-5)[:, None], col)
     return col, A
 
 

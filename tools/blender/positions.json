@@ -139,7 +139,7 @@
     "version": 1
   },
   "forearm_to_the_back": {
-    "clip": "docs/evidence/blender/forearm_to_the_back_v1.gif",
+    "clip": "docs/evidence/blender/forearm_to_the_back_v2.gif",
     "end": {
       "A": "standing",
       "B": "standing",
@@ -150,7 +150,7 @@
       "B": "standing",
       "relation": "behind"
     },
-    "version": 1
+    "version": 2
   },
   "german_suplex": {
     "clip": "docs/evidence/blender/german_suplex_v3.gif",

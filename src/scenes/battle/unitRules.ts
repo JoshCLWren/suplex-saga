@@ -2,7 +2,8 @@
 import Phaser from 'phaser';
 import type { Condition } from '../../systems/matchRules';
 import { MAX_MOMENTUM, type Mover, type Victim } from '../../systems/moveRules';
-import { COMMON_MOVES, getMove, type MoveSpec } from '../../data/moves';
+import { COMMON_MOVES, getMove, MOVES, type MoveSpec } from '../../data/moves';
+import { THREE_D_MOVE_IDS, is3DMove } from '../../data/moves/threeD';
 import { FREE_STRIKES, WRESTLER_TEMPLATES } from '../../data/roster';
 import type { CombatUnit } from './types';
 import type { BattleScene } from '../BattleScene';
@@ -22,7 +23,7 @@ export function victimOf(u: CombatUnit): Victim {
   return { stance: u.stance, hpRatio: u.hp / u.maxHp, staRatio: u.sta / u.maxSta };
 }
 
-/** His own moves first, then the strikes of his type, then what every wrestler knows. */
+/** His own moves first, then the strikes of his type, then what every wrestler knows, then every built 3D move. */
 export function knownMoves(u: CombatUnit): MoveSpec[] {
   const names = [
     ...u.moves.map((m) => m.name),
@@ -30,7 +31,10 @@ export function knownMoves(u: CombatUnit): MoveSpec[] {
     ...FREE_STRIKES[WRESTLER_TEMPLATES[u.templateId]?.archetype ?? 'All-Rounder'],
     ...COMMON_MOVES,
   ];
-  return [...new Map(names.map((n) => getMove(n)).map((m) => [m.id, m])).values()];
+  const built = THREE_D_MOVE_IDS.map((id) => MOVES.get(id)).filter((m): m is MoveSpec => !!m);
+  return [...new Map([...names.map((n) => getMove(n)), ...built].map((m) => [m.id, m])).values()]
+    .filter((m) => is3DMove(m.id))
+    .sort((a, b) => Number(b.id === 'quick_jabs') - Number(a.id === 'quick_jabs'));
 }
 
 export function bodyX(u: CombatUnit): number {

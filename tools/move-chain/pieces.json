@@ -1,8 +1,8 @@
 {
   "moves": {
     "forearm_to_the_back": {
-      "version": 1,
-      "clip": "docs/evidence/blender/forearm_to_the_back_v1.gif"
+      "version": 2,
+      "clip": "docs/evidence/blender/forearm_to_the_back_v2.gif"
     },
     "belly_to_belly": {
       "version": 3,

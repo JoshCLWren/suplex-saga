@@ -6,6 +6,23 @@
   <meta name="pillowfort:mobile-ready" content="any">
   <title>Suplex Saga — 16-Bit Pro-Wrestling JRPG</title>
   <script src="https://cdn.jsdelivr.net/npm/phaser@4.2.1/dist/phaser.min.js" crossorigin="anonymous"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+    window.THREE = THREE;
+    window.GLTFLoader = GLTFLoader;
+    window.SkeletonUtils = SkeletonUtils;
+    window.dispatchEvent(new Event('three-ready'));
+  </script>
   <style>
     @font-face {
       font-family: 'ChakraPetch';
