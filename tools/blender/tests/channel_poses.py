@@ -66,3 +66,27 @@ for frame, expected in enumerate([(1, 0), (0, .5), (0, 0)]):
     near(bindings[1].target.matrix_world.translation - bindings[0].target.matrix_world.translation,
          Vector((-.1, 0, .2)))
 print('FIXTURE ok   root, asymmetric support, hand reach and grip switching')
+
+# The pose baseline covers bones only. Check the rigid attachment through the
+# swing, including interpolated frames, and both wrists at impact/compression.
+chair = movespec.load('moves/folding_chair.json')
+movespec.build(chair)
+body = bpy.data.objects['SagaProp.body']
+key_frames = {k['frame'] for k in chair['keys']}
+for frame in range(1, 49):
+    bpy.context.scene.frame_set(frame)
+    world = body.matrix_world
+    for side, y in [('r', -.212), ('l', .212)]:
+        grip = world @ Vector((0, y, 0))
+        hand = a.pose.bones['hand_' + side]
+        palm = p.bone_world(a, hand.name) + (a.matrix_world @ hand.matrix).to_quaternion() @ Vector((0, .075, 0))
+        # The parent is exact. Between keys the free fist can flex by half
+        # the rail thickness as Blender interpolates the arm bones.
+        limit = .0001 if side == 'r' or frame in key_frames else .02
+        assert (grip - palm).length < limit, (frame, side, grip, palm)
+        if frame in (20, 21):
+            wrist = world.inverted() @ p.bone_world(p.wrestler('B'), 'hand_' + side)
+            assert .22 < wrist.x < .56 and abs(wrist.y) < .205 and -.09 < wrist.z < -.04, wrist
+movespec.build(spec)
+assert not bpy.data.objects.get('SagaProp.body')
+print('FIXTURE ok   chair rails, guard contact and prop cleanup')

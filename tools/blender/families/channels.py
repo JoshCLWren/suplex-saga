@@ -17,6 +17,18 @@ def weight(value):
 def compile_channels(spec, channels):
     setup = spec['setup']
     targets = index(setup.get('targets', []) + channels.get('targets', []))
+    if 'prop' in channels:
+        prop = channels['prop']
+        target = targets.get(prop['target'])
+        if not target or target['bone'] not in ('hand_l', 'hand_r'):
+            raise ValueError('prop target must ride a hand')
+        setup['prop'] = prop
+        for key in spec['keys']:
+            frame = str(key['sheet'])
+            pose = channels['keys'].get(frame, {}).get('prop', {})
+            if any(len(pose.get(k, [])) != 3 for k in ('grip', 'rotation')):
+                raise ValueError(f'sheet {frame}: prop needs grip and rotation triples')
+            key['prop'] = pose
     grips = index(setup.get('grips', []) + channels.get('grips', []))
     keys = {str(k['sheet']): k for k in spec['keys']}
     variants = {}

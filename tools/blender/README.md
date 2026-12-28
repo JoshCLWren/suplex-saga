@@ -152,6 +152,20 @@ still builds its normal pose and timing first. For example, a drop's elbow fit s
   current axes. Directions and offsets use [forward, up, left] in the relevant actor's frame. Two-bone
   solves clamp to reach.
 
+### Held prop
+
+Use one existing hand target as the parent. Under `channels`, set `prop.target` to its ID and
+`prop.boxes` to a list of `[center, dimensions]` pairs in metres. Each pair defines a steel box in
+the rigid prop's local coordinates. For example, one rail of the folded chair uses
+`[[0.36, -0.212, 0], [0.92, 0.038, 0.055]]`.
+
+Each emitted sheet key needs a `prop` pose alongside the actor overrides. For example,
+`"prop": {"grip": [0, -0.212, 0], "rotation": [0, -8, 0]}` puts that point on the rail at the
+palm, with the striking end eight degrees above horizontal. Rotation uses XYZ Euler degrees
+in ring space. The hand carries the pivot through interpolated frames. The other hand in
+`moves/folding_chair.sheet.json` follows the opposite rail through symmetric arm poses.
+Run `tests/channel_poses.py` in Blender to check both palms and guard contact beyond the bone baseline.
+
 ## Moves so far
 
 | Move            | Family | State                                                                                                   |

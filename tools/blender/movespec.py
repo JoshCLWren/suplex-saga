@@ -121,6 +121,8 @@ def build(spec):
         posing.place(ob, setup['stance'][n], 0, 0)
     targets = {t['id']: posing.surface_target(t['id'], men[t['on']], t['bone'], tuple(t['offset']))
                for t in setup.get('targets', [])}
+    import held_prop
+    held_prop.setup(spec, targets)
     grips = {}
     for g in setup.get('grips', []):
         grips[g['id']] = (g['actor'], posing.grip_point(men[g['actor']], g['bone'], targets[g['target']],

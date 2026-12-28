@@ -16,6 +16,20 @@ class Channels(unittest.TestCase):
                           grips=[dict(id='wrap', actor='A', bone='lowerarm_l', target='waist')])
         self.spec = dict(keys=self.keys, setup=self.setup)
 
+    def test_prop_uses_hand_target_and_per_key_grip(self):
+        self.setup['targets'].append(dict(id='palm', on='B', bone='hand_l', offset=[0, 0, .08]))
+        poses = {str(f): dict(prop=dict(grip=[f / 100, 0, 0], rotation=[0, f, 0])) for f in (1, 3, 5)}
+        compile_channels(self.spec, dict(prop=dict(target='palm', boxes=[]), keys=poses))
+        self.assertEqual(self.setup['prop']['target'], 'palm')
+        self.assertEqual([k['prop'] for k in self.keys], [row['prop'] for row in poses.values()])
+
+    def test_reject_non_hand_or_missing_prop_pose(self):
+        with self.assertRaisesRegex(ValueError, 'hand'):
+            compile_channels(self.spec, dict(prop=dict(target='waist'), keys={}))
+        target = dict(id='palm', on='A', bone='hand_r', offset=[0, 0, -.08])
+        with self.assertRaisesRegex(ValueError, 'sheet 1'):
+            compile_channels(self.spec, dict(targets=[target], prop=dict(target='palm'), keys={}))
+
     def test_root_only_on_requested_actor_and_key(self):
         root = dict(anchor='ball_l', yaw=90, pitch=-20, roll=15, world=[0, 0, .03])
         compile_channels(self.spec, {'keys': {'3': {'B': {'root': root}}}})
