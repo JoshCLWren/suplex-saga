@@ -1,6 +1,6 @@
 ## 1. Summary
 
-Grindstone Leglock is a [figure-four leglock](https://en.wikipedia.org/wiki/Professional_wrestling_holds#Figure-four_leglock). Start with the Ironjaw Boston Crab's supine B, but A catches one ankle and spins through B's legs.  
+Figure-Four Leglock is a [figure-four leglock](https://en.wikipedia.org/wiki/Professional_wrestling_holds#Figure-four_leglock). Start with the Boston Crab's supine B, but A catches one ankle and spins through B's legs.  
 A folds B's near ankle across his far knee, sits backward and traps the crossed legs beneath his own shin.  
 A rocks back into two grinding pulls while B sits up in pain, then releases the knot and rises as B collapses clutching his knee.
 

@@ -1,6 +1,6 @@
 ## 1. Summary
 
-Hyper Dragon is a high-arching Dragon suplex, using the German suplex's leg drive and bridge but replacing the waistlock with a full nelson.  
+High-Angle Dragon Suplex is a high-arching Dragon suplex, using the German suplex's leg drive and bridge but replacing the waistlock with a full nelson.  
 A threads both arms under B's armpits, clasps behind his neck and lifts him exceptionally high, B's elbows flared and feet trailing.  
 A snaps backward into a deep bridge, planting B across his shoulder blades and holding his folded body overhead before releasing.
 
@@ -102,7 +102,7 @@ A's near arm passes beneath B's near armpit and his far arm beneath B's far armp
 
 1. **It looks like a German suplex.** Keep A's arms beneath both armpits, hands behind B's neck and B's elbows conspicuously flared throughout the throw.
 2. **B lands on his head or neck.** Lead with the shoulder blades, preserve the chin tuck and keep A's clasp clear of the mat.
-3. **The Hyper variant loses its height.** Show full leg extension, a visibly higher crest and a longer rising arc than the German suplex.
+3. **The high-angle variant loses its height.** Show full leg extension, a visibly higher crest and a longer rising arc than the German suplex.
 4. **B floats motionless at the apex.** Slow the upward travel while continuing backward rotation and leg swing.
 5. **A lifts B by pulling his neck.** Drive with the legs and hips, carrying B through the underarm contacts and chest.
 6. **The full nelson breaks during inversion.** Preserve both underarm hooks and the clasp through impact, compression and the held bridge.

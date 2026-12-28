@@ -41,9 +41,10 @@ const RENAMED: Record<string, string> = { 'Snap Jab Combo': 'Quick Jabs' };
 
 export function findMove(name: string): MoveSpec | undefined {
   if (RENAMED[name]) return findMove(RENAMED[name]);
-  const exact = MOVES.get(moveId(name));
-  if (exact) return exact;
   const n = name.toLowerCase();
+  // the name shown, then the id: a renamed move keeps the id it had before
+  const exact = [...MOVES.values()].find((m) => m.name.toLowerCase() === n) ?? MOVES.get(moveId(name));
+  if (exact) return exact;
   return [...MOVES.values()]
     .filter((m) => n.includes(m.name.toLowerCase()))
     .sort((a, b) => b.name.length - a.name.length)[0];
