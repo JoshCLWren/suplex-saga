@@ -57,7 +57,7 @@ jobs:
         timeout-minutes: 5
 
       - if: ${{ !cancelled() }}
-        run: node tools/playtest/bag.mjs port spot && node tools/playtest/bag.mjs land spot
+        run: node tools/playtest/bagsave.mjs
         timeout-minutes: 5
 
       - if: ${{ !cancelled() }}
