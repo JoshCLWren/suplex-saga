@@ -1,0 +1,107 @@
+{
+ "move": "thunder_lariat",
+ "comment": "Source frames 39–43 arm to chest; Blue in flight until upper back reaches mat at f67. One planted shoe under the kneeling tableau; distinct knee support must also be inspected in the render.",
+ "airborne": [
+  {
+   "actor": "B",
+   "from_ms": 700,
+   "to_ms": 1083
+  }
+ ],
+ "support": [
+  {
+   "actor": "A",
+   "from_ms": 0,
+   "to_ms": 1400,
+   "min_feet": 1
+  },
+  {
+   "actor": "B",
+   "from_ms": 0,
+   "to_ms": 667,
+   "min_feet": 1
+  }
+ ],
+ "planted": [
+  {
+   "actor": "A",
+   "foot": "foot_l",
+   "from_ms": 0,
+   "to_ms": 283
+  },
+  {
+   "actor": "A",
+   "foot": "foot_r",
+   "from_ms": 0,
+   "to_ms": 317
+  },
+  {
+   "actor": "A",
+   "foot": "foot_r",
+   "from_ms": 450,
+   "to_ms": 500
+  },
+  {
+   "actor": "A",
+   "foot": "foot_l",
+   "from_ms": 534,
+   "to_ms": 584
+  },
+  {
+   "actor": "A",
+   "foot": "foot_r",
+   "from_ms": 634,
+   "to_ms": 700
+  },
+  {
+   "actor": "A",
+   "foot": "foot_l",
+   "from_ms": 800,
+   "to_ms": 1400
+  }
+ ],
+ "contacts": [
+  {
+   "id": "thunder_chest",
+   "a": "A.upperarm_l",
+   "b": "B.chest|B.torso_upper",
+   "from_ms": 633,
+   "to_ms": 700,
+   "max_depth": 0.04
+  }
+ ],
+ "allowed_overlap": [
+  {
+   "a": "A.upperarm_l",
+   "b": "B.chest|B.torso_upper",
+   "from_ms": 633,
+   "to_ms": 700,
+   "max_depth": 0.04
+  },
+  {
+   "a": "A.forearm_l",
+   "b": "B.chest|B.torso_upper",
+   "from_ms": 633,
+   "to_ms": 700,
+   "max_depth": 0.04
+  }
+ ],
+ "first_impact": {
+  "actor": "B",
+  "after_ms": 700,
+  "expected": [
+   "torso_upper",
+   "chest"
+  ],
+  "forbidden": [
+   "head",
+   "torso_lower",
+   "forearm_l",
+   "forearm_r",
+   "hand_l",
+   "hand_r",
+   "thigh_l",
+   "thigh_r"
+  ]
+ }
+}
