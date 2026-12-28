@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Suplex Saga move chain",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "moves", "positions"],
+  "properties": {
+    "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "moves": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "version"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "version": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "positions": {
+      "description": "Start position followed by the end position of each move, in order.",
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["A", "B", "relation"],
+        "properties": {
+          "A": { "enum": ["standing", "face-up", "face-down", "seated", "reclining", "top-rope"] },
+          "B": { "enum": ["standing", "face-up", "face-down", "seated", "reclining", "top-rope"] },
+          "relation": { "enum": ["facing", "behind", "near", "straddling"] }
+        }
+      }
+    }
+  }
+}
