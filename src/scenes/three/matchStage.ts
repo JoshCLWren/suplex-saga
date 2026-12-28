@@ -1,7 +1,8 @@
-// The live 3D match: a fixed side camera over a small ring, two painted wrestlers and their clips.
+// The live 3D match: a fixed side camera over a small ring, painted wrestlers and their clips.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { loadThree, type ThreeApi } from './threeLoader';
-import { STYLE, decalMaterial, ringMaterial } from './style';
+import { STYLE } from './style';
+import { buildRing } from './ring';
 
 export interface StageView {
   top: number;
@@ -10,21 +11,62 @@ export interface StageView {
   backdrop?: { src: string; left: number; top: number; width: number; height: number };
 }
 
+/** One wrestler the stage draws: his side and a stable id to match him with the bout. */
+export interface StageMember {
+  uid: string;
+  team: 'player' | 'rival';
+}
+
+/** What the bout says about one wrestler right now. */
+export interface StageMemberState {
+  uid: string;
+  onApron: boolean;
+  down: boolean;
+  hidden: boolean;
+}
+
 const FOV = 32;
-const MAT = STYLE.ringRadius * 2;
 const HOME_X = STYLE.rosterGap;
 const VERTICAL_SPAN = 2.5;
 const HORIZONTAL_SPAN = 2.85;
+// Tag matches show the far corners too, so the partners on the apron fit beside the two men in the ring.
+const TAG_HORIZONTAL_SPAN = 5.1;
+// Where partners wait outside the ropes: on the far apron, one to each side, still inside the camera.
+const APRON_X = 2.6;
+const APRON_Y = -0.3;
+const APRON_Z = -2.95;
+const SWAP_MS = 420;
 // Clips built from the corner pose in sheet space (origin at the turnbuckle) need shifting to centre stage.
 const MOVE_SHIFT_X: Record<string, number> = { top_rope_splash: -2.6 };
 
+interface Home {
+  x: number;
+  y: number;
+  z: number;
+  rot: number;
+}
+
+interface Glide {
+  x: number;
+  z: number;
+  rot: number;
+  start: number;
+}
+
 interface Fighter {
+  uid: string;
+  team: 'player' | 'rival';
   root: any;
   mixer: any;
   idle: any;
   down: boolean;
   wasDown: boolean;
   riseUntil: number;
+  onApron: boolean;
+  lastOnApron: boolean;
+  hidden: boolean;
+  glide?: Glide;
+  target?: Home;
 }
 
 export class MatchStage {
@@ -48,18 +90,24 @@ export class MatchStage {
     this.THREE = api.THREE;
   }
 
-  static async start(host: HTMLElement): Promise<MatchStage> {
+  static async start(
+    host: HTMLElement,
+    roster: StageMember[] = [
+      { uid: 'player', team: 'player' },
+      { uid: 'rival', team: 'rival' },
+    ]
+  ): Promise<MatchStage> {
     const api = await loadThree();
     const canvas = document.createElement('canvas');
     canvas.className = 'match-3d';
     canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;';
     host.appendChild(canvas);
     const stage = new MatchStage(api, canvas);
-    await stage.build(api);
+    await stage.build(api, roster);
     return stage;
   }
 
-  private async build(api: ThreeApi): Promise<void> {
+  private async build(api: ThreeApi, roster: StageMember[]): Promise<void> {
     const THREE = api.THREE;
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, alpha: true, antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -74,7 +122,7 @@ export class MatchStage {
     const rim = new THREE.DirectionalLight(STYLE.rimLight, STYLE.rimIntensity);
     rim.position.set(4, 3, -5);
     this.scene.add(rim);
-    this.buildRing(THREE);
+    buildRing(this.scene, THREE);
 
     const loader = new api.GLTFLoader();
     const [clipGltf, gltfA, gltfB] = await Promise.all([
@@ -83,10 +131,10 @@ export class MatchStage {
       loader.loadAsync('assets/3d/match/painted_b.glb'),
     ]);
     for (const clip of clipGltf.animations) this.clips[clip.name] = clip;
-    const painted = [gltfA, gltfB];
+    const painted = { player: gltfA, rival: gltfB };
 
-    for (let i = 0; i < 2; i++) {
-      const root = api.clone(painted[i].scene);
+    for (const member of roster) {
+      const root = api.clone(painted[member.team].scene);
       root.traverse((obj: any) => {
         if (obj.isMesh) obj.frustumCulled = false;
       });
@@ -97,100 +145,73 @@ export class MatchStage {
       const idleClip = this.clips['Idle_Loop'];
       const idle = idleClip ? mixer.clipAction(idleClip) : null;
       idle?.play();
-      this.men.push({ root: wrapper, mixer, idle, down: false, wasDown: false, riseUntil: 0 });
+      this.men.push({
+        uid: member.uid,
+        team: member.team,
+        root: wrapper,
+        mixer,
+        idle,
+        down: false,
+        wasDown: false,
+        riseUntil: 0,
+        onApron: false,
+        lastOnApron: false,
+        hidden: false,
+      });
     }
     this.idleAll();
     this.last = performance.now();
     this.tick();
   }
 
-  private buildRing(THREE: any): void {
-    const matCanvas = document.createElement('canvas');
-    matCanvas.width = 512;
-    matCanvas.height = 512;
-    const ctx = matCanvas.getContext('2d')!;
-    ctx.fillStyle = '#27407a';
-    ctx.fillRect(0, 0, 512, 512);
-    ctx.strokeStyle = '#dce6ff';
-    ctx.lineWidth = 10;
-    ctx.strokeRect(24, 24, 464, 464);
-    ctx.strokeStyle = '#8aa4e8';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(256, 256, 84, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(24, 256);
-    ctx.lineTo(488, 256);
-    ctx.stroke();
-    const matTexture = new THREE.CanvasTexture(matCanvas);
-    matTexture.colorSpace = THREE.SRGBColorSpace;
-    const matTop = new THREE.Mesh(
-      new THREE.PlaneGeometry(MAT, MAT),
-      new THREE.MeshStandardMaterial({ map: matTexture, roughness: 0.9 })
-    );
-    matTop.rotation.x = -Math.PI / 2;
-    matTop.position.y = 0.01;
-    this.scene.add(matTop);
-    const apron = new THREE.Mesh(new THREE.BoxGeometry(MAT, 0.5, MAT), ringMaterial(THREE, STYLE.apron));
-    apron.position.y = -0.26;
-    this.scene.add(apron);
-
-    const postR = 0.055;
-    const corner = MAT / 2;
-    for (const [x, z] of [
-      [-corner, -corner],
-      [corner, -corner],
-      [-corner, corner],
-      [corner, corner],
-    ]) {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(postR, postR, 1.35, 12), ringMaterial(THREE, STYLE.post));
-      post.position.set(x, 0.675, z);
-      this.scene.add(post);
-      const pad = new THREE.Mesh(
-        new THREE.CylinderGeometry(postR * 2.1, postR * 2.1, 0.34, 12),
-        ringMaterial(THREE, STYLE.pads)
-      );
-      pad.position.set(x, 0.95, z);
-      this.scene.add(pad);
-    }
-    const ropeGeo = new THREE.CylinderGeometry(0.022, 0.022, MAT, 8);
-    const ropeMat = ringMaterial(THREE, STYLE.rope);
-    for (const h of [0.46, 0.76, 1.06]) {
-      for (const z of [-corner, corner]) {
-        const rope = new THREE.Mesh(ropeGeo, ropeMat);
-        rope.rotation.z = Math.PI / 2;
-        rope.position.set(0, h, z);
-        this.scene.add(rope);
-      }
-      for (const x of [-corner, corner]) {
-        const rope = new THREE.Mesh(ropeGeo, ropeMat);
-        rope.rotation.x = Math.PI / 2;
-        rope.position.set(x, h, 0);
-        this.scene.add(rope);
-      }
-    }
-    // A soft contact patch under each man keeps him on the mat rather than floating over it.
-    for (const i of [-1, 1]) {
-      const shadowTex = new THREE.CanvasTexture(shadowCanvas());
-      const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), decalMaterial(THREE, shadowTex));
-      shadow.rotation.x = -Math.PI / 2;
-      shadow.position.set(i * HOME_X, 0.02, 0);
-      shadow.renderOrder = 1;
-      this.scene.add(shadow);
-    }
+  private ringHome(team: Fighter['team']): Home {
+    return team === 'player' ? { x: -HOME_X, y: 0, z: 0, rot: 0 } : { x: HOME_X, y: 0, z: 0, rot: Math.PI };
   }
 
-  private idleAll(): void {
+  /** Partners stand on the far apron and face the middle of the ring. */
+  private apronHome(team: Fighter['team']): Home {
+    const x = team === 'player' ? -APRON_X : APRON_X;
+    return { x, y: APRON_Y, z: APRON_Z, rot: Math.atan2(APRON_Z, -x) };
+  }
+
+  private home(man: Fighter): Home {
+    return man.onApron ? this.apronHome(man.team) : this.ringHome(man.team);
+  }
+
+  private inRing(team: Fighter['team']): Fighter | undefined {
+    return this.men.find((m) => m.team === team && !m.onApron && !m.hidden);
+  }
+
+  private idleAll(glide = false): void {
     this.mode = 'idle';
     const THREE = this.THREE;
     const fall = this.clips['Death01'];
-    for (let i = 0; i < this.men.length; i++) {
-      const man = this.men[i];
-      man.root.position.set(i === 0 ? -HOME_X : HOME_X, 0, 0);
-      man.root.rotation.set(0, i === 0 ? 0 : Math.PI, 0);
+    for (const man of this.men) {
+      man.root.visible = !man.hidden;
+      if (man.hidden) {
+        man.mixer.stopAllAction();
+        man.lastOnApron = man.onApron;
+        continue;
+      }
+      const home = this.home(man);
+      const changed = man.onApron !== man.lastOnApron;
+      if (glide && changed) {
+        man.glide = {
+          x: man.root.position.x,
+          z: man.root.position.z,
+          rot: man.root.rotation.y,
+          start: performance.now(),
+        };
+        man.target = home;
+      } else {
+        man.glide = undefined;
+        man.target = undefined;
+        man.root.position.set(home.x, home.y, home.z);
+        man.root.rotation.set(0, home.rot, 0);
+      }
+      man.lastOnApron = man.onApron;
       man.mixer.stopAllAction();
-      if (man.down && fall) {
+      if (man.down && !man.onApron && fall) {
         const act = man.mixer.clipAction(fall);
         act.reset();
         act.setLoop(THREE.LoopOnce, 1);
@@ -210,14 +231,34 @@ export class MatchStage {
       } else {
         man.idle?.reset().play();
       }
-      man.wasDown = man.down;
+      man.wasDown = man.down && !man.onApron;
     }
   }
 
-  /** Puts both men back on their feet, facing off. */
+  /** Updates who is in the ring, who waits on the apron, who is down and who has left the match. */
+  syncMembers(players: StageMemberState[], rivals: StageMemberState[], glide = true): void {
+    const apply = (list: StageMemberState[]) => {
+      for (const state of list) {
+        const man = this.men.find((m) => m.uid === state.uid);
+        if (!man) continue;
+        man.onApron = state.onApron;
+        man.hidden = state.hidden;
+        if (state.onApron || state.hidden) man.down = false;
+        else man.down = state.down;
+      }
+    };
+    apply(players);
+    apply(rivals);
+    if (this.mode === 'idle') this.idleAll(glide);
+    else for (const man of this.men) man.root.visible = !man.hidden;
+  }
+
+  /** Puts both men in the ring back on their feet, facing off. */
   setDown(down: [boolean, boolean]): void {
-    this.men[0].down = down[0];
-    this.men[1].down = down[1];
+    const p = this.inRing('player');
+    const r = this.inRing('rival');
+    if (p) p.down = down[0];
+    if (r) r.down = down[1];
     if (this.mode === 'idle') this.idleAll();
   }
 
@@ -226,21 +267,25 @@ export class MatchStage {
     const THREE = this.THREE;
     const a = this.clips[`${moveId}_A`];
     const b = this.clips[`${moveId}_B`];
-    if (!a || !b) return 0;
+    const attacker = this.inRing(attackerIsPlayer ? 'player' : 'rival');
+    const target = this.inRing(attackerIsPlayer ? 'rival' : 'player');
+    if (!a || !b || !attacker || !target) return 0;
     this.mode = 'move';
     this.afterMoveDown = down;
     let longest = 0;
-    for (let i = 0; i < 2; i++) {
-      const man = this.men[i];
-      const isAttacker = (i === 0) === attackerIsPlayer;
+    for (const man of [attacker, target]) {
+      const isAttacker = man === attacker;
       const clip = isAttacker ? a : b;
       man.mixer.stopAllAction();
       man.riseUntil = 0;
+      man.glide = undefined;
+      man.target = undefined;
       longest = Math.max(longest, clip.duration);
       if (!isAttacker && !lands) {
         // a missed blow: the target stays home facing the attacker while the attacker swings air
-        man.root.position.set(i === 0 ? -HOME_X : HOME_X, 0, 0);
-        man.root.rotation.set(0, i === 0 ? 0 : Math.PI, 0);
+        const home = this.ringHome(man.team);
+        man.root.position.set(home.x, home.y, home.z);
+        man.root.rotation.set(0, home.rot, 0);
         man.idle?.reset().play();
         continue;
       }
@@ -248,7 +293,7 @@ export class MatchStage {
       man.root.position.set(shift, 0, 0);
       // the built A clip faces the centre from the left; mirror the pair when the rival attacks
       // (on a miss the target already stayed at home facing him, so only the swinging man turns)
-      man.root.rotation.set(0, !attackerIsPlayer && (lands || isAttacker) ? Math.PI : 0, 0);
+      man.root.rotation.set(0, attackerIsPlayer ? 0 : Math.PI, 0);
       const action = man.mixer.clipAction(clip);
       action.reset();
       action.setLoop(THREE.LoopOnce, 1);
@@ -259,11 +304,12 @@ export class MatchStage {
     return longest * 1000;
   }
 
-  /** Called when the bout's own turn has finished, so the 3D man matches the match state. */
+  /** Called when the bout's own turn has finished, so the 3D men match the match state. */
   finishMove(down: [boolean, boolean]): void {
-    this.men[0].down = down[0];
-    this.men[1].down = down[1];
-    this.mode = 'idle';
+    const p = this.inRing('player');
+    const r = this.inRing('rival');
+    if (p) p.down = down[0];
+    if (r) r.down = down[1];
     this.idleAll();
   }
 
@@ -289,9 +335,25 @@ export class MatchStage {
     this.camera.aspect = w / vh;
     this.camera.updateProjectionMatrix();
     const half = Math.tan((FOV * Math.PI) / 360);
-    const dist = Math.max(VERTICAL_SPAN / (2 * half), HORIZONTAL_SPAN / (2 * half * this.camera.aspect));
+    const span = this.men.length > 2 ? TAG_HORIZONTAL_SPAN : HORIZONTAL_SPAN;
+    const dist = Math.max(VERTICAL_SPAN / (2 * half), span / (2 * half * this.camera.aspect));
     this.camera.position.set(0, 1.65, dist);
     this.camera.lookAt(STYLE.lookAt[0], STYLE.lookAt[1], STYLE.lookAt[2]);
+  }
+
+  private stepGlide(man: Fighter, now: number): void {
+    const glide = man.glide;
+    const target = man.target;
+    if (!glide || !target) return;
+    const t = Math.min(1, (now - glide.start) / SWAP_MS);
+    const ease = t * t * (3 - 2 * t);
+    const dRot = Math.atan2(Math.sin(target.rot - glide.rot), Math.cos(target.rot - glide.rot));
+    man.root.position.set(glide.x + (target.x - glide.x) * ease, target.y, glide.z + (target.z - glide.z) * ease);
+    man.root.rotation.set(0, glide.rot + dRot * ease, 0);
+    if (t >= 1) {
+      man.glide = undefined;
+      man.target = undefined;
+    }
   }
 
   private tick = (): void => {
@@ -301,6 +363,7 @@ export class MatchStage {
     const dt = Math.min(0.05, (now - this.last) / 1000);
     this.last = now;
     for (const man of this.men) {
+      if (man.glide) this.stepGlide(man, now);
       if (man.riseUntil && now >= man.riseUntil) {
         man.riseUntil = 0;
         man.mixer.stopAllAction();
@@ -318,16 +381,4 @@ export class MatchStage {
     this.canvas.remove();
     this.renderer?.dispose();
   }
-}
-
-function shadowCanvas(): HTMLCanvasElement {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 128;
-  const ctx = canvas.getContext('2d')!;
-  const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
-  g.addColorStop(0, 'rgba(0,0,0,0.55)');
-  g.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 128, 128);
-  return canvas;
 }

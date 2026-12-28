@@ -46,4 +46,11 @@ describe('3D match moves', () => {
     expect(show3DMatch({ ...base, match: { areaMatchType: 'street_fight' } } as never)).toBe(false);
     expect(show3DMatch({ players: [{}, {}], rivals: [{}], match: {} } as never)).toBe(false);
   });
+
+  it('puts a 2v2 tag match on the 3D stage, but not trios or gauntlet', () => {
+    const tag = { players: [{}, {}], rivals: [{}, {}], match: { format: 'tag' } };
+    expect(show3DMatch(tag as never)).toBe(true);
+    expect(show3DMatch({ ...tag, match: { format: 'trios' } } as never)).toBe(false);
+    expect(show3DMatch({ ...tag, match: { format: 'tag', isGauntlet: true } } as never)).toBe(false);
+  });
 });

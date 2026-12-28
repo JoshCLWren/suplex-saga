@@ -4,9 +4,11 @@
 
 - `tools/blender/export_gltf.py` builds every spec in `tools/blender/moves/` into `wrestlers.blend` and exports the
   clips and `<move_id>_A/_B` to `assets/3d/match/wrestler.glb` (20 moves, 52 animations).
-- Singles ring matches draw two live 3D wrestlers in a fixed side-camera three.js ring over the Phaser canvas
-  (`src/scenes/three/`). The match loads `assets/3d/match/painted_a.glb` (with a separate skinned `Hair` mesh) and
-  `painted_b.glb`, built by `tools/blender/build_match_wrestlers.py`; steel cage matches and brawls stay 2D.
+- Singles and 2v2 tag ring matches draw live 3D wrestlers in a fixed side-camera three.js ring over the Phaser
+  canvas (`src/scenes/three/`). Tag keeps the `changeMen` rules: partners wait on the far apron corners and swap
+  into the ring when a tag happens. The match loads `assets/3d/match/painted_a.glb` (with a separate skinned `Hair`
+  mesh) and `painted_b.glb`, built by `tools/blender/build_match_wrestlers.py`; steel cage, trios, gauntlet and
+  brawls stay 2D.
 - The match menu offers every built 3D move (`src/data/moves/threeD.ts`, quick jabs first), with rules from the move
   library; vertical suplex and kneeling side slam are 3D-only additions in `src/data/moves/threeDOnly.ts`. A move
   waits for the longer of its 2D keys and 3D clip, and a rival attacker mirrors the pair (landed and missed).
