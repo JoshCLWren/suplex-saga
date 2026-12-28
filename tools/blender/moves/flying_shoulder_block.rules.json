@@ -1,0 +1,98 @@
+{
+ "move": "flying_shoulder_block",
+ "contacts": [
+  {
+   "id": "near_shoulder_chest",
+   "from_ms": 500,
+   "to_ms": 550,
+   "a": "A.upperarm_l",
+   "b": "B.chest|B.torso_upper",
+   "max_depth": 0.04
+  }
+ ],
+ "airborne": [
+  {
+   "from_ms": 417,
+   "to_ms": 617,
+   "actor": "A"
+  },
+  {
+   "from_ms": 583,
+   "to_ms": 717,
+   "actor": "B"
+  }
+ ],
+ "support": [
+  {
+   "from_ms": 0,
+   "to_ms": 350,
+   "actor": "A",
+   "min_feet": 1
+  },
+  {
+   "from_ms": 667,
+   "to_ms": 1067,
+   "actor": "A",
+   "min_feet": 1
+  },
+  {
+   "from_ms": 0,
+   "to_ms": 550,
+   "actor": "B",
+   "min_feet": 1
+  }
+ ],
+ "planted": [
+  {
+   "from_ms": 0,
+   "to_ms": 67,
+   "actor": "A",
+   "foot": "foot_l"
+  },
+  {
+   "from_ms": 133,
+   "to_ms": 183,
+   "actor": "A",
+   "foot": "foot_r"
+  },
+  {
+   "from_ms": 233,
+   "to_ms": 300,
+   "actor": "A",
+   "foot": "foot_l"
+  },
+  {
+   "from_ms": 667,
+   "to_ms": 867,
+   "actor": "A",
+   "foot": "foot_r"
+  }
+ ],
+ "allowed_overlap": [
+  {
+   "from_ms": 500,
+   "to_ms": 550,
+   "a": "A.upperarm_l",
+   "b": "B.chest|B.torso_upper",
+   "max_depth": 0.04
+  }
+ ],
+ "first_impact": {
+  "actor": "B",
+  "after_ms": 583,
+  "expected": [
+   "torso_upper",
+   "chest"
+  ],
+  "forbidden": [
+   "head",
+   "torso_lower",
+   "hand_l",
+   "hand_r",
+   "forearm_l",
+   "forearm_r",
+   "thigh_l",
+   "thigh_r"
+  ]
+ }
+}
