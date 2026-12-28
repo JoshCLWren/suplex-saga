@@ -287,12 +287,12 @@
       {
         const families = [
           ['Strikes', 7, 17],
-          ['Grapples', 4, 26],
+          ['Grapples', 5, 26],
           ['From behind', 1, 6],
           ['On the ground', 0, 4],
           ['Holds', 1, 10],
           ['Running', 1, 9],
-          ['Top rope', 0, 9],
+          ['Top rope', 1, 9],
           ['Weapons', 0, 10],
         ]
         const moves = [
@@ -311,6 +311,7 @@
           ['European uppercut', 'european_uppercut', 'A dip and a forearm driven up under the chin.'],
           ['Iron forearm', 'iron_forearm', 'A step in and a forearm driven through the jaw.'],
           ['Haymaker', 'haymaker', 'A wide wind-up and a swinging right that sends him stumbling.'],
+          ['Belly to belly', 'belly_to_belly', 'Locked chest to chest, then thrown back overhead onto his back.'],
           ['German suplex', 'german_suplex', 'From behind, a bridge that drops him on his shoulders.'],
           ['Running lariat', 'running_lariat', 'A run at him and an arm across the chest that flattens him.'],
           [
@@ -319,6 +320,7 @@
             'Scooped up, held flat across his chest and slammed down on his back. New: not in the 2D game.',
             true,
           ],
+          ['Top-rope splash', 'top_rope_splash', 'Up on the corner and a flat dive across him.'],
           ['Camel clutch', 'camel_clutch', 'Sitting on his back and pulling him into an arch.'],
         ]
         const built = families.reduce((s, f) => s + f[1], 0),
