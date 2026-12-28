@@ -1,0 +1,122 @@
+{
+  "move": "avalanche_driver",
+  "comment": "Game-animation checks at 30 fps. Output 52 = seated A; output 53 = B's upper-back beat. First-impact checks the body region, not the exact frame. Airborne windows permit flight; verify actual clearance and landing frames from evaluated rig data before accepting.",
+  "airborne": [
+    {
+      "actor": "A",
+      "from_ms": 1233,
+      "to_ms": 1700
+    },
+    {
+      "actor": "B",
+      "from_ms": 566,
+      "to_ms": 1734
+    }
+  ],
+  "support": [
+    {
+      "actor": "A",
+      "min_feet": 2,
+      "from_ms": 0,
+      "to_ms": 1134
+    },
+    {
+      "actor": "A",
+      "min_feet": 1,
+      "from_ms": 1133,
+      "to_ms": 1200
+    },
+    {
+      "actor": "B",
+      "min_feet": 1,
+      "from_ms": 0,
+      "to_ms": 534
+    },
+    {
+      "actor": "A",
+      "min_feet": 1,
+      "from_ms": 2266,
+      "to_ms": 2434
+    },
+    {
+      "actor": "A",
+      "min_feet": 2,
+      "from_ms": 2433,
+      "to_ms": 2800
+    }
+  ],
+  "planted": [
+    {
+      "actor": "A",
+      "foot": "foot_l",
+      "from_ms": 0,
+      "to_ms": 1134
+    },
+    {
+      "actor": "A",
+      "foot": "foot_r",
+      "from_ms": 0,
+      "to_ms": 1134
+    }
+  ],
+  "contacts": [
+    {
+      "id": "waist",
+      "a": "A.hand_r|A.forearm_r",
+      "b": "B.torso_lower",
+      "max_gap": 0.04,
+      "max_depth": 0.04,
+      "from_ms": 333,
+      "to_ms": 1600
+    },
+    {
+      "id": "near_thigh_before_slide",
+      "a": "A.hand_l|A.forearm_l",
+      "b": "B.thigh_l",
+      "max_gap": 0.04,
+      "max_depth": 0.04,
+      "from_ms": 333,
+      "to_ms": 800
+    },
+    {
+      "id": "near_thigh_after_slide",
+      "a": "A.hand_l|A.forearm_l",
+      "b": "B.thigh_l",
+      "max_gap": 0.04,
+      "max_depth": 0.04,
+      "from_ms": 933,
+      "to_ms": 1600
+    },
+    {
+      "id": "carry_on_left_shoulder",
+      "a": "B.thigh_l",
+      "b": "A.torso_upper|A.upperarm_l",
+      "max_gap": 0.04,
+      "max_depth": 0.04,
+      "from_ms": 733,
+      "to_ms": 1334
+    },
+    {
+      "id": "receiver_brace",
+      "a": "B.hand_r|B.forearm_r",
+      "b": "A.torso_lower",
+      "max_gap": 0.04,
+      "max_depth": 0.04,
+      "from_ms": 333,
+      "to_ms": 600
+    }
+  ],
+  "first_impact": {
+    "actor": "B",
+    "after_ms": 733,
+    "expected": [
+      "torso_upper"
+    ],
+    "forbidden": [
+      "head"
+    ],
+    "required": true
+  },
+  "allowed_overlap": [],
+  "allow_pops": []
+}
