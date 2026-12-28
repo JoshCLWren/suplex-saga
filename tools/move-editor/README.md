@@ -1,17 +1,24 @@
-# Move editor
+# Move builder
 
-One page, three places to run it. Save goes wherever that copy can keep things.
+From the repository root, run `python3 -m http.server 8000` and visit
+`http://localhost:8000/tools/move-chain/`. No build step or dependency install.
 
-| Where | How | Save writes to |
-|---|---|---|
-| This machine | `pnpm editor`, then http://127.0.0.1:8001 | `src/data/moves/` (commit the change) |
-| Any static host | `pnpm editor:build`, serve `tools/move-editor/dist/` | the browser; **Notes → Download all my changes**, then `pnpm editor:import <file>` |
-| claude.ai | https://claude.ai/artifact/QeaX7EkQyTyLxfu9RzYUA7 | that page's `moves` collection |
+`pieces.json` cuts every built 3D move into **pieces**: a frame range of one clip that goes from
+one position to another. Positions are named body states read from the built frames and sheets:
+`standing_facing`, `standing_behind`, `clinch`, `waist_lock`, `across_chest`, `inverted`,
+`inverted_released`, `over_shoulder`, `bridge`, `grounded`, `face_up_flat`, `face_down_flat`,
+`seated_chin`, `top_rope`.
 
-`HOST=0.0.0.0 pnpm editor` lets other devices reach it. Anyone who can reach it can change the game's moves, so only
-do that on a network you trust.
+Pick a start position, then a piece that leaves it. The editor shows every position reachable from
+where the chain ends and which move each piece is cut from, and keeps going until you stop. Play
+loads and decodes every piece before playing the first, then plays only each piece's frame range at
+the GIF's own delay.
+Export writes each piece's move id, version and frame range plus the positions in order.
 
-The copies do not sync with each other. Each starts from the moves in the game when it was built, and whichever save
-is later wins. After `git pull`, restart `pnpm editor` and reload.
+Joins are position-compatible, but two pieces that share a position do not have identical poses,
+so the animation jumps at a join. This is a preview, not a rendered move.
 
-Scripts and agents can make the same edits as the buttons with the functions in `edit.ts`.
+`tool/move-chain/chain-schema.json` records the export contract. `tests/move-chain.test.ts` checks
+that every piece range is inside its clip, that the clip is the built version, and that every join
+is position-compatible. Adding a move: add its version and clip under `moves` and its frame-range
+pieces under `pieces` in `pieces.json`, and update `tools/blender/positions.json` as before.
