@@ -9,6 +9,12 @@ const localStorage = {
 };
 Object.assign(globalThis, { localStorage, window: { localStorage } });
 
+// Load the game once before any test. A file's first load compiles every module, which on a busy
+// machine takes most of a test's 5 seconds; here it is not on any test's clock. loadGame() still
+// starts each game fresh.
+await import('../src/systems/gameState');
+await import('../src/systems/titleShot');
+
 async function loadGame() {
   vi.resetModules();
   const { gameState } = await import('../src/systems/gameState');

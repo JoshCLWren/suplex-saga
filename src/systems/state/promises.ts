@@ -4,6 +4,7 @@ import type {
   AltercationKind,
   AreaMatchType,
   InventoryState,
+  MatchDef,
   OverworldRoomId,
   RovingAltercation,
   TitleTier,
@@ -11,6 +12,7 @@ import type {
   WrestlerPromiseType,
 } from '../../types';
 import { getOrCreateRelationship, recordConflict } from '../relationships';
+import { applyDefeatLoyaltyLoss, evaluatePromisesAfterMatch, resolveBetrayalDefeat } from '../worldSimulation';
 import { pickDojoScouts } from './defaults';
 import type { GameStateManager } from '../gameState';
 
@@ -25,6 +27,7 @@ export type PromisesState = Pick<
   | 'getActiveRevengePactBlockingTarget'
   | 'getActiveRoster'
   | 'isWrestlerJailed'
+  | 'pushNews'
   | 'recordGoalProgress'
   | 'saveNow'
 >;
@@ -97,6 +100,28 @@ export function canTriggerPendingDoubleCross(gs: PromisesState): boolean {
   if (gs.data.inJail || (captainId && gs.isWrestlerJailed(captainId))) return false;
   if (gs.isWrestlerJailed(tcId)) return false;
   return true;
+}
+
+/** Walking away from the grudge match counts as a loss: he leaves and takes anyone who follows. */
+export function declineDoubleCross(gs: PromisesState): string | null {
+  const turncoatId = gs.data.pendingDoubleCrossId;
+  if (!turncoatId) return null;
+  gs.data.pendingDoubleCrossId = null;
+  gs.data.pendingBetrayalReason = null;
+  applyDefeatLoyaltyLoss(gs.data);
+  const promiseRes = evaluatePromisesAfterMatch(gs.data, { rivals: [] } as unknown as MatchDef, false);
+  for (const msg of promiseRes.voidedLogs) gs.pushNews(msg);
+  for (const msg of promiseRes.brokenLogs) gs.pushNews(msg);
+  if (promiseRes.triggeredBetrayerId) {
+    gs.data.pendingDoubleCrossId = promiseRes.triggeredBetrayerId;
+    gs.data.pendingBetrayalReason = promiseRes.betrayalReason;
+  }
+  const betrayal = resolveBetrayalDefeat(gs.data, turncoatId);
+  const poached = betrayal.defectorNames.length > 0 ? ` & ${betrayal.defectorNames.join(', ')}` : '';
+  const msg = `DOUBLE-CROSS WALKOUT!! ${betrayal.turncoatName}${poached} left and formed ${betrayal.newStableName}!`;
+  gs.pushNews(msg);
+  void gs.saveNow();
+  return msg;
 }
 
 export function buildRovingAltercation(
