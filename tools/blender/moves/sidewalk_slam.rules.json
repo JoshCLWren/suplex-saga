@@ -1,0 +1,103 @@
+{
+ "move": "sidewalk_slam",
+ "ground": 0,
+ "airborne": [
+  {
+   "from_ms": 533,
+   "to_ms": 1200,
+   "actor": "B"
+  },
+  {
+   "from_ms": 1000,
+   "to_ms": 1200,
+   "actor": "A"
+  },
+  {
+   "from_ms": 1266,
+   "to_ms": 1367,
+   "actor": "B"
+  }
+ ],
+ "support": [
+  {
+   "from_ms": 366,
+   "to_ms": 967,
+   "actor": "A",
+   "min_feet": 2
+  },
+  {
+   "from_ms": 0,
+   "to_ms": 467,
+   "actor": "B",
+   "min_feet": 1
+  },
+  {
+   "from_ms": 2000,
+   "to_ms": 2167,
+   "actor": "A",
+   "min_feet": 2
+  }
+ ],
+ "planted": [
+  {
+   "from_ms": 400,
+   "to_ms": 967,
+   "actor": "A",
+   "foot": "foot_l"
+  },
+  {
+   "from_ms": 400,
+   "to_ms": 967,
+   "actor": "A",
+   "foot": "foot_r"
+  }
+ ],
+ "contacts": [
+  {
+   "from_ms": 366,
+   "to_ms": 1100,
+   "id": "waist_hold",
+   "a": "A.hand_l|A.forearm_l",
+   "b": "B.torso_lower",
+   "max_depth": 0.04
+  },
+  {
+   "from_ms": 433,
+   "to_ms": 934,
+   "id": "thigh_scoop",
+   "a": "A.hand_r|A.forearm_r",
+   "b": "B.thigh_r|B.thigh_l",
+   "max_depth": 0.04
+  },
+  {
+   "from_ms": 433,
+   "to_ms": 834,
+   "id": "drape",
+   "a": "B.hand_r|B.forearm_r",
+   "b": "A.upperarm_l|A.torso_upper",
+   "max_depth": 0.04
+  },
+  {
+   "from_ms": 466,
+   "to_ms": 1100,
+   "id": "side_support",
+   "a": "A.chest|A.torso_lower|A.thigh_l",
+   "b": "B.torso_lower|B.chest",
+   "max_depth": 0.04
+  }
+ ],
+ "first_impact": {
+  "actor": "B",
+  "after_ms": 1000,
+  "expected": [
+   "torso_upper",
+   "chest"
+  ],
+  "forbidden": [
+   "head",
+   "torso_lower",
+   "hand_l",
+   "hand_r"
+  ]
+ }
+}

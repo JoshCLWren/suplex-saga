@@ -1,0 +1,119 @@
+{
+  "move": "stomp",
+  "comment": "Output sample 19–20 first contact; 26–27 second contact. Attacker always has ground support; independent left foot planted 9–40, right foot before launch and after return. All overlap windows capped at 4cm and limited to brief theatrical contact.",
+  "airborne": [],
+  "support": [
+    {
+      "actor": "A",
+      "from_ms": 0,
+      "to_ms": 1334,
+      "min_feet": 1
+    },
+    {
+      "actor": "A",
+      "from_ms": 300,
+      "to_ms": 334,
+      "min_feet": 2
+    },
+    {
+      "actor": "A",
+      "from_ms": 1100,
+      "to_ms": 1334,
+      "min_feet": 2
+    }
+  ],
+  "planted": [
+    {
+      "actor": "A",
+      "foot": "foot_l",
+      "from_ms": 300,
+      "to_ms": 1334
+    },
+    {
+      "actor": "A",
+      "foot": "foot_r",
+      "from_ms": 300,
+      "to_ms": 334
+    },
+    {
+      "actor": "A",
+      "foot": "foot_r",
+      "from_ms": 1100,
+      "to_ms": 1334
+    }
+  ],
+  "contacts": [
+    {
+      "id": "stomp_one",
+      "a": "A.foot_r|A.toes_r",
+      "b": "B.torso_lower|B.chest",
+      "from_ms": 633,
+      "to_ms": 667
+    },
+    {
+      "id": "stomp_two",
+      "a": "A.foot_r|A.toes_r",
+      "b": "B.torso_lower|B.chest",
+      "from_ms": 866,
+      "to_ms": 901
+    }
+  ],
+  "allowed_overlap": [
+    {
+      "a": "A.foot_r",
+      "b": "B.torso_lower",
+      "from_ms": 633,
+      "to_ms": 667,
+      "max_depth": 0.04
+    },
+    {
+      "a": "A.foot_r",
+      "b": "B.chest",
+      "from_ms": 633,
+      "to_ms": 667,
+      "max_depth": 0.04
+    },
+    {
+      "a": "A.toes_r",
+      "b": "B.torso_lower",
+      "from_ms": 633,
+      "to_ms": 667,
+      "max_depth": 0.04
+    },
+    {
+      "a": "A.toes_r",
+      "b": "B.chest",
+      "from_ms": 633,
+      "to_ms": 667,
+      "max_depth": 0.04
+    },
+    {
+      "a": "A.foot_r",
+      "b": "B.torso_lower",
+      "from_ms": 866,
+      "to_ms": 901,
+      "max_depth": 0.04
+    },
+    {
+      "a": "A.foot_r",
+      "b": "B.chest",
+      "from_ms": 866,
+      "to_ms": 901,
+      "max_depth": 0.04
+    },
+    {
+      "a": "A.toes_r",
+      "b": "B.torso_lower",
+      "from_ms": 866,
+      "to_ms": 901,
+      "max_depth": 0.04
+    },
+    {
+      "a": "A.toes_r",
+      "b": "B.chest",
+      "from_ms": 866,
+      "to_ms": 901,
+      "max_depth": 0.04
+    }
+  ]
+}

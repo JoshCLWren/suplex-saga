@@ -20,6 +20,7 @@ GLB = os.path.join(ROOT, 'assets', '3d', 'match', 'wrestler.glb')
 
 sys.path.insert(0, HERE)
 import movespec  # noqa: E402
+import proportions  # noqa: E402
 
 
 def built_moves():
@@ -54,6 +55,8 @@ def sample(arm, action, frames):
 def build_reference(move_ids):
     ref = {}
     men = {'A': bpy.data.objects['Wrestler_A'], 'B': bpy.data.objects['Wrestler_B']}
+    for side, arm in men.items():
+        proportions.shape_match_body(arm, bpy.data.objects['Body_' + side])
     for move_id in move_ids:
         spec = movespec.load(os.path.join(HERE, 'moves', move_id + '.json'))
         movespec.build(spec)

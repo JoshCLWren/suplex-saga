@@ -144,6 +144,27 @@ def apply_head_scale(arm, body, extras, scale):
     clear_pose(arm)
 
 
+def shape_match_body(arm, body):
+    """Apply the match body proportions to one mesh without moving the clip rig's rest bones."""
+    arm.animation_data_clear()
+    if body.data.users > 1:
+        body.data = body.data.copy()
+    widen_neck(body)
+    smooth_back_bulge(body)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode='EDIT')
+    saved = {b.name: (b.head.copy(), b.tail.copy()) for b in arm.data.edit_bones}
+    bpy.ops.object.mode_set(mode='OBJECT')
+    move_shoulders(arm, body)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode='EDIT')
+    for b in arm.data.edit_bones:
+        b.head, b.tail = saved[b.name]
+    bpy.ops.object.mode_set(mode='OBJECT')
+    apply_head_scale(arm, body, [], AVERAGE['head_scale'])
+    arm.animation_data_clear()
+
+
 def shape_body(arm, body, bulk, belly=0.0, shoulder=0.0):
     """The original mild build variation: inflate the body smoothly along its normals."""
     bone = lambda n: arm.matrix_world @ arm.data.bones[n].head_local

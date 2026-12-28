@@ -60,6 +60,10 @@
       "version": 3,
       "clip": "docs/evidence/blender/running_lariat_v3.gif"
     },
+    "sidewalk_slam": {
+      "version": 1,
+      "clip": "docs/evidence/blender/sidewalk_slam_v1.gif"
+    },
     "snap_suplex": {
       "version": 6,
       "clip": "docs/evidence/blender/snap_suplex_v6.gif"
@@ -79,6 +83,14 @@
     "anvil_press_slam": {
       "version": 4,
       "clip": "docs/evidence/blender/anvil_press_slam_v4.gif"
+    },
+    "stomp": {
+      "version": 1,
+      "clip": "docs/evidence/blender/stomp_v1.gif"
+    },
+    "leg_drop": {
+      "version": 1,
+      "clip": "docs/evidence/blender/leg_drop_v1.gif"
     }
   },
   "positions": {
@@ -566,6 +578,41 @@
       "from": "face_up_flat",
       "to": "face_up_flat",
       "frames": [54, 70]
+    },
+    {
+      "id": "sidewalk_slam_pickup_drop",
+      "move": "sidewalk_slam",
+      "from": "standing_facing",
+      "to": "grounded",
+      "frames": [0, 39]
+    },
+    {
+      "id": "sidewalk_slam_recover",
+      "move": "sidewalk_slam",
+      "from": "grounded",
+      "to": "face_up_flat",
+      "frames": [39, 65]
+    },
+    {
+      "id": "stomp_double",
+      "move": "stomp",
+      "from": "face_up_flat",
+      "to": "face_up_flat",
+      "frames": [0, 40]
+    },
+    {
+      "id": "leg_drop_jump_and_land",
+      "move": "leg_drop",
+      "from": "face_up_flat",
+      "to": "grounded",
+      "frames": [0, 32]
+    },
+    {
+      "id": "leg_drop_recover",
+      "move": "leg_drop",
+      "from": "grounded",
+      "to": "face_up_flat",
+      "frames": [32, 68]
     }
   ]
 }
