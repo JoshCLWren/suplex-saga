@@ -1,5 +1,9 @@
 # Handoff
 
+**#434, Exploder suplex v1 (Dec 27).** The suplex family’s existing channels handle the asymmetric lift,
+separate releases and rise. See [measurements](docs/moves/reviews/exploder_suplex_v1_builder_check.md) and
+[GIF](docs/evidence/blender/exploder_suplex_v1.gif). Astra review pending. Check the scoop silhouette and fast release.
+
 December 27, 2026, about 12:05 pm Central. The owner is traveling and asked for a **fresh Opus session** (token
 review: rereading a long session was three-quarters of Opus cost). `AGENTS.md` has the commands, layout and rules.
 

@@ -1,0 +1,94 @@
+{
+ "move": "exploder_suplex",
+ "airborne": [
+  {
+   "actor": "A",
+   "from_ms": 667,
+   "to_ms": 899
+  },
+  {
+   "actor": "B",
+   "from_ms": 534,
+   "to_ms": 932
+  },
+  {
+   "actor": "B",
+   "from_ms": 1000,
+   "to_ms": 1100
+  }
+ ],
+ "support": [
+  {
+   "actor": "A",
+   "from_ms": 0,
+   "to_ms": 667,
+   "min_feet": 1
+  },
+  {
+   "actor": "B",
+   "from_ms": 0,
+   "to_ms": 534,
+   "min_feet": 1
+  },
+  {
+   "actor": "A",
+   "from_ms": 1733,
+   "to_ms": 1934,
+   "min_feet": 1
+  }
+ ],
+ "planted": [
+  {
+   "actor": "A",
+   "from_ms": 200,
+   "to_ms": 600,
+   "foot": "foot_l"
+  },
+  {
+   "actor": "B",
+   "from_ms": 200,
+   "to_ms": 534,
+   "foot": "foot_l"
+  }
+ ],
+ "contacts": [
+  {
+   "id": "wrap",
+   "a": "A.hand_r|A.forearm_r|A.upperarm_r",
+   "b": "B.torso_upper|B.upperarm_l",
+   "from_ms": 200,
+   "to_ms": 733.4
+  },
+  {
+   "id": "scoop",
+   "a": "A.hand_l|A.forearm_l",
+   "b": "B.thigh_r",
+   "from_ms": 300,
+   "to_ms": 700
+  },
+  {
+   "id": "drape",
+   "a": "B.forearm_l|B.upperarm_l|B.hand_l",
+   "b": "A.torso_upper|A.upperarm_r",
+   "from_ms": 200,
+   "to_ms": 700
+  }
+ ],
+ "first_impact": {
+  "actor": "B",
+  "after_ms": 750,
+  "expected": [
+   "torso_upper"
+  ],
+  "forbidden": [
+   "head"
+  ],
+  "required": true
+ },
+ "continuous_inversion": {
+  "actor": "B",
+  "from_ms": 567,
+  "to_ms": 900,
+  "max_hold_frames": 2
+ }
+}
