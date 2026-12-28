@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Suplex Saga · Move chain</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">SUPLEX SAGA / 3D WORKSHOP</p>
+        <h1>Move chain</h1>
+        <p>Connect compatible positions, preview the clips, and export your sequence.</p>
+      </header>
+      <section class="workspace">
+        <div class="preview panel">
+          <h2>Preview <span id="playing">Ready</span></h2>
+          <div id="stage" class="stage"><p id="empty">Add a move to preview.</p></div>
+          <div class="actions">
+            <button id="play" disabled>Play chain</button><button id="stop" disabled>Stop</button>
+          </div>
+          <p class="hint">A short crossfade joins existing clips. This is a preview, not a newly rendered animation.</p>
+        </div>
+        <div class="panel">
+          <label for="name">Chain name</label>
+          <input id="name" value="My move chain" maxlength="100" />
+          <h2>Sequence <span id="count">0 moves</span></h2>
+          <ol id="sequence"></ol>
+          <p id="end" class="hint"></p>
+          <label for="next">Compatible next move</label>
+          <select id="next"></select>
+          <div class="actions">
+            <button id="add" disabled>Add move</button><button id="export" disabled>Export JSON</button>
+          </div>
+          <p class="hint" id="availability"></p>
+        </div>
+      </section>
+      <p role="status" id="status" aria-live="polite"></p>
+    </main>
+    <script type="module" src="editor.js"></script>
+  </body>
+</html>
