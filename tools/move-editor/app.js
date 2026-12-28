@@ -96,7 +96,6 @@ function syncPanels() {
     timing.appendChild(row);
   }
   $('#length').value = String(state.draft.length);
-  $('#save-name').value = state.draft.id;
 }
 
 async function openMove(id) {
@@ -111,6 +110,7 @@ async function openMove(id) {
   };
   state.playing = false;
   state.accumulator = 0;
+  $('#save-name').value = id;
   syncPlayButton();
   setFrame(0);
 }
@@ -121,6 +121,7 @@ function newMove() {
   state.draft = createDraft(name);
   state.draft.length = Math.max(30, state.frame + 30);
   putKey(state.draft, 0, pair);
+  $('#save-name').value = name;
   state.frame = 0;
   state.playing = false;
   syncPlayButton();
@@ -151,17 +152,35 @@ function exportSheet() {
   return sheetFromWorld(state.draft, worldKeys);
 }
 
-function saveSheet() {
+function saveName() {
+  return ($('#save-name').value || 'new_move').trim().replace(/[^a-z0-9_]+/gi, '_') || 'new_move';
+}
+
+async function saveSheet() {
+  state.draft.id = saveName();
   const sheet = exportSheet();
   const text = JSON.stringify(sheet, null, 1);
   $('#export-preview').textContent = text;
+  try {
+    const response = await fetch('/save', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: text,
+    });
+    if (!response.ok) throw new Error(await response.text());
+    const { saved } = await response.json();
+    $('#status').textContent = `Saved ${saved}. Build it with node tools/move-editor/apply.mjs ${saved}`;
+    return;
+  } catch {
+    /* a hosted copy has no save route: download the file instead */
+  }
   const blob = new Blob([text], { type: 'application/json' });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
   link.download = `${state.draft.id}.sheet.json`;
   link.click();
   URL.revokeObjectURL(link.href);
-  $('#status').textContent = `Saved ${link.download}: run node tools/move-editor/apply.mjs to build and check it.`;
+  $('#status').textContent = `Downloaded ${link.download}. Run node tools/move-editor/apply.mjs on it to build.`;
 }
 
 function wire() {

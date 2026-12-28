@@ -1,7 +1,7 @@
 // Serves the Move editor: `pnpm editor`, then http://127.0.0.1:8001.
 // HOST=0.0.0.0 opens it to the network; PORT changes the port.
 import { createServer } from 'node:http';
-import { access, readFile, readdir } from 'node:fs/promises';
+import { access, readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -43,10 +43,25 @@ async function listMoves() {
 createServer(async (request, response) => {
   const send = (status, type, body) =>
     response.writeHead(status, { 'content-type': type, 'cache-control': 'no-store' }).end(body);
+
+  const body = async () => {
+    const chunks = [];
+    for await (const chunk of request) chunks.push(chunk);
+    return Buffer.concat(chunks).toString('utf8');
+  };
   try {
     const url = decodeURIComponent(new URL(request.url, 'http://x').pathname);
     if (url === '/') return send(200, types['.html'], await readFile(path.join(editor, 'index.html')));
     if (url === '/moves.json') return send(200, types['.json'], JSON.stringify(await listMoves()));
+    if (url === '/save') {
+      if (request.method !== 'POST') return send(405, 'text/plain', 'POST a sheet to save it');
+      const sheet = JSON.parse(await body());
+      const id = sheet.move;
+      if (!/^[a-z][a-z0-9_]*$/.test(id ?? '')) return send(400, 'text/plain', 'bad move name');
+      const file = path.join(root, 'tools/blender/moves', `${id}.sheet.json`);
+      await writeFile(file, JSON.stringify(sheet, null, 1) + '\n');
+      return send(200, types['.json'], JSON.stringify({ saved: `tools/blender/moves/${id}.sheet.json` }));
+    }
     const local = path.resolve(editor, '.' + url);
     if (local.startsWith(editor + path.sep) && (await exists(local))) {
       return send(200, typeOf(local), await readFile(local));
