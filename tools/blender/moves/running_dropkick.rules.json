@@ -1,0 +1,59 @@
+{
+  "move": "running_dropkick",
+  "support": [
+    {
+      "actor": "A",
+      "from_ms": 0,
+      "to_ms": 333,
+      "min_feet": 1
+    },
+    {
+      "actor": "B",
+      "from_ms": 0,
+      "to_ms": 567,
+      "min_feet": 1
+    }
+  ],
+  "airborne": [
+    {
+      "actor": "A",
+      "from_ms": 433,
+      "to_ms": 767
+    },
+    {
+      "actor": "B",
+      "from_ms": 667,
+      "to_ms": 767
+    }
+  ],
+  "contacts": [
+    {
+      "id": "sole_r",
+      "a": "A.foot_r",
+      "b": "B.chest|B.torso_upper",
+      "from_ms": 567,
+      "to_ms": 600,
+      "max_gap": 0.035,
+      "max_depth": 0.04
+    },
+    {
+      "id": "sole_l",
+      "a": "A.foot_l",
+      "b": "B.chest|B.torso_upper",
+      "from_ms": 567,
+      "to_ms": 600,
+      "max_gap": 0.035,
+      "max_depth": 0.04
+    }
+  ],
+  "first_impact": {
+    "actor": "B",
+    "after_ms": 767,
+    "expected": [
+      "torso_upper"
+    ],
+    "forbidden": [
+      "head"
+    ]
+  }
+}
