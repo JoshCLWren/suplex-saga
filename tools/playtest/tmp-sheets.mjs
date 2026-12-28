@@ -50,6 +50,9 @@ for (const [name, width, height] of [
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: true });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  page.on('crash', () => console.log(`${name} PAGE CRASHED`));
+  page.on('framenavigated', (f) => f === page.mainFrame() && console.log(`${name} navigated ${f.url()}`));
+  page.on('close', () => console.log(`${name} page closed, errors ${errors.join(' | ')}`));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   await page.goto(`http://127.0.0.1:${server.address().port}/index.html`);
   await page.click('#btn-start-new');
