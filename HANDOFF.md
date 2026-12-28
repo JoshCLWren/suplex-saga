@@ -1,14 +1,17 @@
 # Handoff
 
-## In progress: the playable 3D match (#264, branch `agentastic/3d-match`)
+## In progress: the playable 3D match (#264, branch `freebuff/painted-match`)
 
-- `tools/blender/export_gltf.py` builds every spec in `tools/blender/moves/` into `wrestlers.blend` and exports the rigged
-  body, `Idle_Loop`, hit/fall clips and `<move_id>_A/_B` clips to `assets/3d/match/wrestler.glb`.
+- `tools/blender/export_gltf.py` builds every spec in `tools/blender/moves/` into `wrestlers.blend` and exports the
+  clips and `<move_id>_A/_B` to `assets/3d/match/wrestler.glb`.
 - Singles ring matches draw two live 3D wrestlers in a fixed side-camera three.js ring over the Phaser canvas
-  (`src/scenes/three/`). Skin, gear and boots come from each wrestler's look; the painted face and hair are cards on his
-  3D head.
+  (`src/scenes/three/`). The match loads `assets/3d/match/painted_a.glb` (with a separate skinned `Hair` mesh) and
+  `painted_b.glb`, built by `tools/blender/build_match_wrestlers.py`; steel cage matches and brawls stay 2D.
 - The match menu offers only moves that have 3D clips (`src/data/moves/threeD.ts`, quick jabs first). All 15 built
   moves play their clips; a slam leaves the man down until his next move.
+- `tools/blender/check_clipping.py` reports arm/chest clipping in `Idle_Loop` and `quick_jabs_A/_B` on the current
+  body. Reshaped bodies are being fixed in `tools/blender/builds.py` (`capy/proportions`); rebuild with `--model` or
+  replace the two GLBs to drop them in, then rerun the check.
 - Unproven: the owner's real browser (headless Chrome with SwiftShader cannot screenshot two WebGL canvases together, so
   the check copied the 3D canvas to 2D). A proper get-up transition and syncing a downed man to his ring position
   between turns are not built yet.
