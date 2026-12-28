@@ -215,12 +215,15 @@ export class Stage {
       const bones = {};
       for (let i = 0; i < man.bones.length; i++) {
         const b = man.bones[i];
-        b.getWorldPosition(pos);
-        b.getWorldQuaternion(quat);
         const rest = this.restWorld[m][i];
-        const same = pos.distanceToSquared(rest.pos) < 1e-8 && Math.abs(quat.dot(rest.quat)) > 0.999999;
-        if (same) continue;
-        bones[b.name] = [...toBlenderPos(pos.toArray()), ...toBlenderQuat(quat.toArray())];
+        b.getWorldQuaternion(quat);
+        const shifted = Boolean(pair[man.who].shifts?.[b.name]);
+        const sameQuat = Math.abs(quat.dot(rest.quat)) > 0.999999;
+        if (sameQuat && !shifted) continue;
+        b.getWorldPosition(pos);
+        bones[b.name] = shifted
+          ? [...toBlenderPos(pos.toArray()), ...toBlenderQuat(quat.toArray())]
+          : toBlenderQuat(quat.toArray());
       }
       man.armature.getWorldPosition(pos);
       man.armature.getWorldQuaternion(quat);

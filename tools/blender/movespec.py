@@ -44,7 +44,7 @@ sys.path.insert(0, HERE)
 import posing  # noqa: E402
 
 STEPS = {'place', 'turn', 'roll', 'shift', 'fist', 'relax_arms', 'bend', 'aim', 'plant', 'rest_on_mat', 'place_by_bone', 'move_bone_to',
-         'slide_bone_x_to', 'root_pose', 'leg_support', 'hand_pose'}
+         'slide_bone_x_to', 'root_pose', 'leg_support', 'hand_pose', 'pose'}
 POINT_STEPS = {'place_by_bone': 2, 'move_bone_to': 2, 'slide_bone_x_to': 2}
 
 

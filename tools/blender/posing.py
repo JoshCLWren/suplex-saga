@@ -402,3 +402,31 @@ def hand_pose(ob, side, target, hand):
             for joint in FIST:
                 ob.pose.bones[f'{finger}_{joint}_{side}'].rotation_quaternion = Quaternion()
         fist(ob, side, 1 - hand['open'])
+
+
+@recorded
+def pose(ob, root, rot, bones):
+    """Set the man's ring placement and every bone that moved, from world transforms.
+
+    `root` is his world position and `rot` his world quaternion ([x, y, z, w]); `bones` maps a bone name to its
+    world quaternion, or to [pos x, y, z, quat x, y, z, w] when the bone also moves off its rest spot.
+    """
+    ob.location = Vector(root)
+    ob.rotation_quaternion = Quaternion(rot)
+    bpy.context.view_layer.update()
+    inv = ob.matrix_world.to_quaternion().inverted()
+    origin = Vector(ob.location)
+    for pb in ob.pose.bones:
+        v = bones.get(pb.name)
+        if not v:
+            continue
+        if len(v) > 4:
+            arm_pos = inv @ (Vector(v[:3]) - origin)
+            arm_rot = inv @ Quaternion(v[3:7])
+        else:
+            arm_pos = pb.matrix.translation.copy()
+            arm_rot = inv @ Quaternion(v)
+        m = arm_rot.to_matrix().to_4x4()
+        m.translation = arm_pos
+        pb.matrix = m
+        bpy.context.view_layer.update()
