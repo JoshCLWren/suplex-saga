@@ -7,7 +7,7 @@
     "A": "AnvilPressSlam_A",
     "B": "AnvilPressSlam_B"
   },
-  "comment": "Authored 60fps poses sampled at odd frames, last pose retained at 141. Shared root/leg/hand channels turn B sideways into supine press. Measured same-rig baseline reach is 49.47cm shoulder to wrist; nominal crest 232cm is unreachable with 101cm pelvis and ~51cm torso rise. Fit crest to 207cm while preserving high face-up load and palm support; all contacts still gated. Exact fit requires Blender. Candidate E: advance A facing into lift, counter-rotate the carry to preserve B path, fit palm reach and exterior drape. Not validated. K candidate: front-facing pickup, moderate squat, receiver feet/knees routed outward, independent palm and drape elbow poles derived from sampled world geometry. Original rules, release/recovery intact. Requires real validation. Constrained arm candidate L minimizes actual capsule contacts using measured world axes and original thresholds, with fixed post-lift sequence. Actual fit pending. Constrained arm candidate L minimizes actual capsule contacts using measured world axes and original thresholds, with fixed post-lift sequence. Actual fit pending. Move-wide planar translation (-0.52m,+1.43m) in fixed orthographic scene clears lower border without changing relative action or camera. Both root and world ankle targets translated equally. Lift receiver forward and above the crown between shoulder load and overhead press; actual mesh clearance checked separately. Constrained arm candidate L minimizes actual capsule contacts using measured world axes and original thresholds, with fixed post-lift sequence. Actual fit pending. Surface-normal hand fit R corrects measured skin penetration, tangential hand direction, slight head clearance adjustments. Original contacts unchanged. S balances six measured contact gaps using the known physically valid Q and surface-safe R without changing rules. T performance: B anticipates and braces, one arm reacts while the drape continues, asymmetric knee tuck and ankle flex replace rigid horizontal carry, one limb lags during release, hands open and settle asymmetrically after the upper-back landing. A, B roots, required drape and grounded support unchanged. Source-only, requires real validation/owner look. U: short natural left-arm tuck during crown pass, safe outward anticipation hand path; other limb performance remains active. V: measured actual B left forearm against A head, keep known clear tucked transition f20\u201326 / f44\u201347 while legs and other arm react, ease the left-arm recovery. W: measured final few crown contacts removed by 2cm outward/upper cast clearance and delayed free-hand opening one frame. X owner correction: A post-impact arms unwind to outside of hips in an asymmetric relaxed settling swing; hands clear the thigh silhouette, elbows bent slightly rearwards rather than flared, wrists point down-out, partial open fingers. Every pose through impact, B performance and root/contacts unchanged. Source-only, actual mesh/visual validation pending.",
+  "comment": "Authored 60fps poses sampled at odd frames, last pose retained at 141. Shared root/leg/hand channels turn B sideways into supine press. Measured same-rig baseline reach is 49.47cm shoulder to wrist; nominal crest 232cm is unreachable with 101cm pelvis and ~51cm torso rise. Fit crest to 207cm while preserving high face-up load and palm support; all contacts still gated. Exact fit requires Blender. Candidate E: advance A facing into lift, counter-rotate the carry to preserve B path, fit palm reach and exterior drape. Not validated. K candidate: front-facing pickup, moderate squat, receiver feet/knees routed outward, independent palm and drape elbow poles derived from sampled world geometry. Original rules, release/recovery intact. Requires real validation. Constrained arm candidate L minimizes actual capsule contacts using measured world axes and original thresholds, with fixed post-lift sequence. Actual fit pending. Constrained arm candidate L minimizes actual capsule contacts using measured world axes and original thresholds, with fixed post-lift sequence. Actual fit pending. Move-wide planar translation (-0.52m,+1.43m) in fixed orthographic scene clears lower border without changing relative action or camera. Both root and world ankle targets translated equally. Lift receiver forward and above the crown between shoulder load and overhead press; actual mesh clearance checked separately. Constrained arm candidate L minimizes actual capsule contacts using measured world axes and original thresholds, with fixed post-lift sequence. Actual fit pending. Surface-normal hand fit R corrects measured skin penetration, tangential hand direction, slight head clearance adjustments. Original contacts unchanged. S balances six measured contact gaps using the known physically valid Q and surface-safe R without changing rules. T performance: B anticipates and braces, one arm reacts while the drape continues, asymmetric knee tuck and ankle flex replace rigid horizontal carry, one limb lags during release, hands open and settle asymmetrically after the upper-back landing. A, B roots, required drape and grounded support unchanged. Source-only, requires real validation/owner look. U: short natural left-arm tuck during crown pass, safe outward anticipation hand path; other limb performance remains active. V: measured actual B left forearm against A head, keep known clear tucked transition f20\u201326 / f44\u201347 while legs and other arm react, ease the left-arm recovery. W: measured final few crown contacts removed by 2cm outward/upper cast clearance and delayed free-hand opening one frame. X owner correction: A post-impact arms unwind to outside of hips in an asymmetric relaxed settling swing; hands clear the thigh silhouette, elbows bent slightly rearwards rather than flared, wrists point down-out, partial open fingers. Every pose through impact, B performance and root/contacts unchanged. Source-only, actual mesh/visual validation pending. Y: lock-out from measured shoulder-to-wrist geometry, low loose receiver arms, continuous right-hand pickup path, reduced early guard reach. Exact X recovery retained; validation pending. Z: measured receiver lateral/downward soft extension, 5 mm extra lockout reach and tapered actual surface normal corrections. Exact X recovery unchanged. Z2: restored exact drape wrist to maintain strict contact, relaxed draped digits and finished exterior thumb clearances.",
   "table": [
     [
       1,
@@ -1591,7 +1591,7 @@
         "B": {
           "root": {
             "world": [
-              -0.32799999999999996,
+              -0.29399999999999993,
               1.31,
               0.9778503179550171
             ]
@@ -1655,7 +1655,7 @@
         "B": {
           "root": {
             "world": [
-              -0.3380001,
+              -0.3240001,
               1.19,
               0.9789978861808777
             ]
@@ -1690,9 +1690,9 @@
             "r": {
               "target": "recovery_guard",
               "offset": [
-                -0.16,
-                -0.19,
-                -0.22
+                -0.20168,
+                -0.217609,
+                -0.21779
               ],
               "pole": [
                 -1,
@@ -1700,9 +1700,9 @@
                 -1
               ],
               "aim": [
-                0,
-                1,
-                0
+                0.64424,
+                -0.664619,
+                -0.378465
               ],
               "open": 0.7,
               "influence": 1
@@ -1820,9 +1820,9 @@
             "r": {
               "target": "recovery_guard",
               "offset": [
-                0.14,
-                -0.21,
-                -0.26
+                0.04999,
+                -0.243697,
+                -0.255198
               ],
               "pole": [
                 0.193285,
@@ -1831,9 +1831,9 @@
               ],
               "open": 0.78,
               "aim": [
-                1,
-                0,
-                0
+                0.497499,
+                -0.791954,
+                -0.353983
               ],
               "influence": 1
             }
@@ -1949,9 +1949,9 @@
             "r": {
               "target": "recovery_guard",
               "offset": [
-                0.14,
-                -0.21,
-                -0.26
+                0.060307,
+                -0.237609,
+                -0.259425
               ],
               "pole": [
                 0.23623,
@@ -1960,9 +1960,9 @@
               ],
               "open": 0.78,
               "aim": [
-                1,
-                0,
-                0
+                0.64096,
+                -0.653219,
+                -0.403082
               ],
               "influence": 1
             }
@@ -2078,8 +2078,8 @@
             "r": {
               "target": "recovery_guard",
               "offset": [
-                0.14,
-                -0.21,
+                0.06500000000000002,
+                -0.235,
                 -0.26
               ],
               "pole": [
@@ -2089,9 +2089,9 @@
               ],
               "open": 0.78,
               "aim": [
-                1,
-                0,
-                0
+                0.55,
+                -0.48,
+                -0.32
               ],
               "influence": 1
             }
@@ -2207,8 +2207,8 @@
             "r": {
               "target": "recovery_guard",
               "offset": [
-                0.14,
-                -0.21,
+                0.06500000000000002,
+                -0.235,
                 -0.26
               ],
               "pole": [
@@ -2218,9 +2218,9 @@
               ],
               "open": 0.78,
               "aim": [
-                1,
-                0,
-                0
+                0.55,
+                -0.48,
+                -0.32
               ],
               "influence": 1
             }
@@ -2336,8 +2336,8 @@
             "r": {
               "target": "recovery_guard",
               "offset": [
-                0.14,
-                -0.21,
+                0.06500000000000002,
+                -0.235,
                 -0.26
               ],
               "pole": [
@@ -2347,9 +2347,9 @@
               ],
               "open": 0.78,
               "aim": [
-                1,
-                0,
-                0
+                0.55,
+                -0.48,
+                -0.32
               ],
               "influence": 1
             }
@@ -2465,8 +2465,8 @@
             "r": {
               "target": "recovery_guard",
               "offset": [
-                0.14,
-                -0.21,
+                0.10250000000000001,
+                -0.235,
                 -0.26
               ],
               "pole": [
@@ -2476,9 +2476,9 @@
               ],
               "open": 0.78,
               "aim": [
-                1,
-                0,
-                0
+                0.55,
+                -0.48,
+                -0.32
               ],
               "influence": 1
             }
@@ -2579,20 +2579,20 @@
             "r": {
               "target": "press_back",
               "offset": [
-                0.237484,
-                0.012265,
-                0.107894
+                0.287952,
+                -0.122073,
+                -0.17583
               ],
               "pole": [
-                0.782187,
-                -0.525996,
-                -0.333934
+                0.12436,
+                -0.502311,
+                0.855697
               ],
               "open": 1,
               "aim": [
-                0.915502,
-                -0.357122,
-                -0.185255
+                0.243762,
+                0.969475,
+                0.026431
               ],
               "influence": 1
             },
@@ -2713,20 +2713,20 @@
             "r": {
               "target": "press_back",
               "offset": [
-                -0.090805,
-                -0.068309,
-                -0.357449
+                0.214418,
+                -0.101264,
+                -0.244731
               ],
               "pole": [
-                0.804911,
-                -0.095787,
-                0.585613
+                -0.124213,
+                -0.276414,
+                0.952978
               ],
               "open": 1,
               "aim": [
-                0.99074,
-                0.131279,
-                -0.034657
+                0.241285,
+                0.969481,
+                0.043454
               ],
               "influence": 1
             },
@@ -2847,20 +2847,20 @@
             "r": {
               "target": "press_back",
               "offset": [
-                0.084606,
-                -0.025724,
-                -0.344717
+                0.132222,
+                -0.0744,
+                -0.277181
               ],
               "pole": [
-                0.654004,
-                -0.546393,
-                0.523195
+                -0.099032,
+                -0.059863,
+                0.993282
               ],
               "open": 1,
               "aim": [
-                0.969714,
-                0.240354,
-                -0.043402
+                0.24342,
+                0.969493,
+                0.028817
               ],
               "influence": 1
             },
@@ -2981,20 +2981,20 @@
             "r": {
               "target": "press_back",
               "offset": [
-                0.235887,
-                0.053593,
-                -0.05422
+                0.031148,
+                -0.045885,
+                -0.28838
               ],
               "pole": [
-                0.593269,
-                -0.097889,
-                0.799031
+                0.129603,
+                -0.037498,
+                0.990857
               ],
               "open": 1,
               "aim": [
-                0.792112,
-                -0.138448,
-                -0.316934
+                0.24436,
+                0.96951,
+                0.018419
               ],
               "influence": 1
             },
@@ -3115,20 +3115,20 @@
             "r": {
               "target": "press_back",
               "offset": [
-                0.105041,
-                -0.007774,
-                -0.344802
+                -0.131506,
+                -0.047043,
+                -0.251369
               ],
               "pole": [
-                0.293496,
-                -0.622042,
-                0.725895
+                0.52138,
+                0.121792,
+                0.844588
               ],
               "open": 1,
               "aim": [
-                0.990722,
-                0.024024,
-                -0.133765
+                0.244818,
+                0.969497,
+                0.011829
               ],
               "influence": 1
             },
@@ -3218,12 +3218,12 @@
                 -0.979798,
                 -0.183862
               ],
-              "open": 1,
+              "open": 0.8,
               "influence": 1,
               "aim": [
-                -0.008845,
-                -0.977516,
-                -0.19992
+                -0.00213,
+                -0.987079,
+                -0.160219
               ]
             },
             "l": {
@@ -3302,20 +3302,20 @@
             "r": {
               "target": "press_back",
               "offset": [
-                -0.214309,
-                -0.193421,
-                -0.225651
+                -0.241446,
+                -0.206258,
+                -0.157027
               ],
               "pole": [
-                0.533102,
-                -0.064335,
-                0.843602
+                0.859529,
+                -0.015037,
+                0.510865
               ],
               "open": 1,
               "aim": [
-                0.990739,
-                0.135636,
-                -0.006182
+                0.244944,
+                0.96949,
+                0.009584
               ],
               "influence": 1
             },
@@ -3398,12 +3398,12 @@
                 -0.886812,
                 0.455861
               ],
-              "open": 1,
+              "open": 0.47,
               "influence": 1,
               "aim": [
-                -0.169693,
-                -0.793451,
-                -0.554088
+                -0.076358,
+                -0.906712,
+                -0.41478
               ]
             },
             "l": {
@@ -3548,7 +3548,7 @@
                 0.047077,
                 0.988539
               ],
-              "open": 1,
+              "open": 0.78,
               "influence": 1,
               "aim": [
                 -0.267117,
@@ -4009,15 +4009,15 @@
               ],
               "open": 1,
               "aim": [
-                0.781999,
-                -0.259503,
-                0.566689
+                0.77308,
+                -0.291256,
+                0.563487
               ],
               "influence": 1,
               "offset": [
-                -0.253445,
-                -0.035516,
-                -0.001334
+                -0.25763,
+                -0.034745,
+                -0.006379
               ]
             },
             "l": {
@@ -4165,17 +4165,17 @@
                 -0.751622,
                 -0.284358
               ],
-              "open": 1,
+              "open": 0.84,
               "aim": [
-                0.990701,
-                0.130397,
-                0.03884
+                0.977169,
+                -0.210608,
+                -0.028026
               ],
               "influence": 1,
               "offset": [
-                -0.222102,
-                -0.028489,
-                -0.014594
+                -0.249306,
+                -0.024368,
+                -0.023757
               ]
             },
             "l": {
@@ -4325,15 +4325,15 @@
               ],
               "open": 1,
               "aim": [
-                0.99076,
-                0.129584,
-                0.040033
+                0.999085,
+                0.036645,
+                0.022038
               ],
               "influence": 1,
               "offset": [
-                -0.221825,
-                -0.031898,
-                -0.003594
+                -0.228158,
+                -0.030766,
+                -0.002119
               ]
             },
             "l": {
@@ -4509,9 +4509,9 @@
               ],
               "influence": 1,
               "offset": [
-                -0.228908,
-                0.011533,
-                0.206458
+                -0.234614,
+                0.010067,
+                0.205318
               ]
             }
           }
@@ -4669,7 +4669,7 @@
                 0.202666,
                 -0.172585
               ],
-              "open": 1,
+              "open": 0.84,
               "aim": [
                 0.990762,
                 0.135574,
@@ -4677,9 +4677,9 @@
               ],
               "influence": 1,
               "offset": [
-                -0.233926,
-                0.008725,
-                0.135422
+                -0.257867,
+                0.003313,
+                0.130673
               ]
             }
           }
@@ -4845,9 +4845,9 @@
               ],
               "influence": 1,
               "offset": [
-                -0.238785,
-                0.034181,
-                0.185031
+                -0.244559,
+                0.033016,
+                0.183891
               ]
             }
           }
@@ -5384,7 +5384,7 @@
             "world": [
               -0.5607,
               1.2632999999999999,
-              1.9775
+              1.9989597285896177
             ],
             "yaw": 180,
             "pitch": 87.25,
@@ -5394,19 +5394,19 @@
             "l": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.23,
-                -0.025,
-                0.33
+                0.011817,
+                -0.057031,
+                0.445718
               ],
               "pole": [
-                0.45,
-                -0.64,
-                0.55
+                -0.9,
+                -0.1,
+                0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                0.67
+                -0.363224,
+                -0.47821,
+                0.799615
               ],
               "open": 0.6881,
               "influence": 0.65
@@ -5414,19 +5414,19 @@
             "r": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.24,
-                -0.12,
-                -0.28
+                0.024051,
+                -0.092965,
+                -0.432575
               ],
               "pole": [
-                0.45,
-                -0.64,
-                -0.55
+                -0.9,
+                -0.1,
+                -0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                -0.67
+                -0.335689,
+                -0.437641,
+                -0.834136
               ],
               "open": 0.6881,
               "influence": 1
@@ -5572,7 +5572,7 @@
             "world": [
               -0.5633,
               1.3067,
-              2.0100000000000002
+              2.0465714366670964
             ],
             "yaw": 180,
             "pitch": 87.75,
@@ -5582,19 +5582,19 @@
             "l": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.22375,
-                -0.046094,
-                0.333125
+                -0.146446,
+                -0.078758,
+                0.529759
               ],
               "pole": [
-                0.45,
-                -0.64,
-                0.55
+                -0.9,
+                -0.1,
+                0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                0.67
+                -0.36896,
+                -0.484009,
+                0.793476
               ],
               "open": 0.67638,
               "influence": 0.9
@@ -5602,19 +5602,19 @@
             "r": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.229062,
-                -0.095,
-                -0.281562
+                -0.133441,
+                -0.070581,
+                -0.53906
               ],
               "pole": [
-                0.45,
-                -0.64,
-                -0.55
+                -0.9,
+                -0.1,
+                -0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                -0.67
+                -0.33692,
+                -0.440102,
+                -0.832343
               ],
               "open": 0.67638,
               "influence": 1
@@ -5760,7 +5760,7 @@
             "world": [
               -0.566,
               1.36,
-              2.0175
+              2.0844670577444777
             ],
             "yaw": 180,
             "pitch": 88.5,
@@ -5770,19 +5770,19 @@
             "l": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.21,
-                -0.0925,
-                0.34
+                -0.245706,
+                -0.082291,
+                0.579005
               ],
               "pole": [
-                0.45,
-                -0.64,
-                0.55
+                -0.9,
+                -0.1,
+                0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                0.67
+                -0.372851,
+                -0.487907,
+                0.789259
               ],
               "open": 0.66362,
               "influence": 1
@@ -5790,19 +5790,19 @@
             "r": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.205,
-                -0.04,
-                -0.285
+                -0.230802,
+                -0.06234,
+                -0.597089
               ],
               "pole": [
-                0.45,
-                -0.64,
-                -0.55
+                -0.9,
+                -0.1,
+                -0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                -0.67
+                -0.340799,
+                -0.445002,
+                -0.828148
               ],
               "open": 0.66362,
               "influence": 1
@@ -5948,7 +5948,7 @@
             "world": [
               -0.5687,
               1.3733,
-              2.0525
+              2.0907958526364374
             ],
             "yaw": 180,
             "pitch": 89.5,
@@ -5958,19 +5958,19 @@
             "l": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.19625,
-                -0.138906,
-                0.346875
+                -0.246437,
+                -0.083056,
+                0.578154
               ],
               "pole": [
-                0.45,
-                -0.64,
-                0.55
+                -0.9,
+                -0.1,
+                0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                0.67
+                -0.374454,
+                -0.489633,
+                0.787429
               ],
               "open": 0.6519,
               "influence": 1
@@ -5978,19 +5978,19 @@
             "r": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.180938,
-                0.015,
-                -0.288437
+                -0.233536,
+                -0.065446,
+                -0.594236
               ],
               "pole": [
-                0.45,
-                -0.64,
-                -0.55
+                -0.9,
+                -0.1,
+                -0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                -0.67
+                -0.346709,
+                -0.451761,
+                -0.822012
               ],
               "open": 0.6519,
               "influence": 1
@@ -6136,7 +6136,7 @@
             "world": [
               -0.57,
               1.38,
-              2.066
+              2.092246768835762
             ],
             "yaw": 180,
             "pitch": 89.8,
@@ -6146,19 +6146,19 @@
             "l": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.19,
-                -0.16,
-                0.35
+                -0.246036,
+                -0.082793,
+                0.578506
               ],
               "pole": [
-                0.45,
-                -0.64,
-                0.55
+                -0.9,
+                -0.1,
+                0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                0.67
+                -0.373595,
+                -0.48907,
+                0.788186
               ],
               "open": 0.64332,
               "influence": 1
@@ -6166,19 +6166,19 @@
             "r": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.17,
-                0.04,
-                -0.29
+                -0.236809,
+                -0.069097,
+                -0.5908
               ],
               "pole": [
-                0.45,
-                -0.64,
-                -0.55
+                -0.9,
+                -0.1,
+                -0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                -0.67
+                -0.353752,
+                -0.459617,
+                -0.814623
               ],
               "open": 0.64332,
               "influence": 1
@@ -6324,7 +6324,7 @@
             "world": [
               -0.57,
               1.38,
-              2.058
+              2.0903362449251834
             ],
             "yaw": 180,
             "pitch": 89.4,
@@ -6334,19 +6334,19 @@
             "l": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.185312,
-                -0.155313,
-                0.345312
+                -0.244561,
+                -0.081515,
+                0.580022
               ],
               "pole": [
-                0.45,
-                -0.64,
-                0.55
+                -0.9,
+                -0.1,
+                0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                0.67
+                -0.370367,
+                -0.486253,
+                0.791446
               ],
               "open": 0.64,
               "influence": 1
@@ -6354,19 +6354,19 @@
             "r": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.173125,
-                0.018125,
-                -0.297812
+                -0.240167,
+                -0.07291,
+                -0.587169
               ],
               "pole": [
-                0.45,
-                -0.64,
-                -0.55
+                -0.9,
+                -0.1,
+                -0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                -0.67
+                -0.360918,
+                -0.467748,
+                -0.806815
               ],
               "open": 0.64,
               "influence": 1
@@ -6512,7 +6512,7 @@
             "world": [
               -0.57,
               1.38,
-              2.05
+              2.088683641942786
             ],
             "yaw": 180,
             "pitch": 89,
@@ -6522,19 +6522,19 @@
             "l": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.175,
-                -0.145,
-                0.335
+                -0.242112,
+                -0.079248,
+                0.582534
               ],
               "pole": [
-                0.45,
-                -0.64,
-                0.55
+                -0.9,
+                -0.1,
+                0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                0.67
+                -0.365133,
+                -0.481364,
+                0.796848
               ],
               "open": 0.64665,
               "influence": 1
@@ -6542,19 +6542,19 @@
             "r": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.18,
-                -0.03,
-                -0.315
+                -0.243091,
+                -0.076465,
+                -0.583753
               ],
               "pole": [
-                0.45,
-                -0.64,
-                -0.55
+                -0.9,
+                -0.1,
+                -0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                -0.67
+                -0.36724,
+                -0.475378,
+                -0.799469
               ],
               "open": 0.64665,
               "influence": 1
@@ -6700,7 +6700,7 @@
             "world": [
               -0.57,
               1.38,
-              2.0557
+              2.0899333609991295
             ],
             "yaw": 180,
             "pitch": 89.2857,
@@ -6710,19 +6710,19 @@
             "l": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.164688,
-                -0.134688,
-                0.324688
+                -0.239053,
+                -0.076202,
+                0.585763
               ],
               "pole": [
-                0.45,
-                -0.64,
-                0.55
+                -0.9,
+                -0.1,
+                0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                0.67
+                -0.358507,
+                -0.474755,
+                0.803791
               ],
               "open": 0.66379,
               "influence": 1
@@ -6730,19 +6730,19 @@
             "r": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.186875,
-                -0.078125,
-                -0.332188
+                -0.245292,
+                -0.079499,
+                -0.580935
               ],
               "pole": [
-                0.45,
-                -0.64,
-                -0.55
+                -0.9,
+                -0.1,
+                -0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                -0.67
+                -0.371923,
+                -0.481846,
+                -0.793409
               ],
               "open": 0.66379,
               "influence": 1
@@ -6888,7 +6888,7 @@
             "world": [
               -0.57,
               1.38,
-              2.0614
+              2.0910996170785565
             ],
             "yaw": 180,
             "pitch": 89.5714,
@@ -6898,19 +6898,19 @@
             "l": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.16,
-                -0.13,
-                0.32
+                -0.23565,
+                -0.07249,
+                0.589346
               ],
               "pole": [
-                0.45,
-                -0.64,
-                0.55
+                -0.9,
+                -0.1,
+                0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                0.67
+                -0.351314,
+                -0.466961,
+                0.811496
               ],
               "open": 0.68723,
               "influence": 1
@@ -6918,19 +6918,19 @@
             "r": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.19,
-                -0.1,
-                -0.34
+                -0.246393,
+                -0.081639,
+                -0.579026
               ],
               "pole": [
-                0.45,
-                -0.64,
-                -0.55
+                -0.9,
+                -0.1,
+                -0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                -0.67
+                -0.374417,
+                -0.486635,
+                -0.789302
               ],
               "open": 0.68723,
               "influence": 1
@@ -7076,7 +7076,7 @@
             "world": [
               -0.57,
               1.38,
-              2.0671
+              2.092961098884613
             ],
             "yaw": 180,
             "pitch": 89.8571,
@@ -7086,19 +7086,19 @@
             "l": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.16208,
-                -0.12584,
-                0.32208
+                -0.232524,
+                -0.068643,
+                0.592879
               ],
               "pole": [
-                0.45,
-                -0.64,
-                0.55
+                -0.9,
+                -0.1,
+                0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                0.67
+                -0.344515,
+                -0.458684,
+                0.819096
               ],
               "open": 0.71277,
               "influence": 1
@@ -7106,19 +7106,19 @@
             "r": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.185312,
-                -0.107031,
-                -0.335313
+                -0.246442,
+                -0.082916,
+                -0.57823
               ],
               "pole": [
-                0.45,
-                -0.64,
-                -0.55
+                -0.9,
+                -0.1,
+                -0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                -0.67
+                -0.374446,
+                -0.489379,
+                -0.78759
               ],
               "open": 0.71277,
               "influence": 1
@@ -7264,7 +7264,7 @@
             "world": [
               -0.57,
               1.38,
-              2.0671
+              2.092969654090576
             ],
             "yaw": 180,
             "pitch": 90,
@@ -7274,19 +7274,19 @@
             "l": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.16704,
-                -0.11592,
-                0.32704
+                -0.229945,
+                -0.065002,
+                0.595967
               ],
               "pole": [
-                0.45,
-                -0.64,
-                0.55
+                -0.9,
+                -0.1,
+                0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                0.67
+                -0.339088,
+                -0.450756,
+                0.825735
               ],
               "open": 0.73621,
               "influence": 1
@@ -7294,19 +7294,19 @@
             "r": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.175,
-                -0.1225,
-                -0.325
+                -0.245256,
+                -0.083183,
+                -0.578627
               ],
               "pole": [
-                0.45,
-                -0.64,
-                -0.55
+                -0.9,
+                -0.1,
+                -0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                -0.67
+                -0.372014,
+                -0.489856,
+                -0.788446
               ],
               "open": 0.73621,
               "influence": 1
@@ -7452,7 +7452,7 @@
             "world": [
               -0.57,
               1.38,
-              2.0614
+              2.0925983936400545
             ],
             "yaw": 180,
             "pitch": 90,
@@ -7462,19 +7462,19 @@
             "l": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.17296,
-                -0.10408,
-                0.33296
+                -0.228478,
+                -0.061878,
+                0.598264
               ],
               "pole": [
-                0.45,
-                -0.64,
-                0.55
+                -0.9,
+                -0.1,
+                0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                0.67
+                -0.33587,
+                -0.444038,
+                0.830676
               ],
               "open": 0.75335,
               "influence": 1
@@ -7482,19 +7482,19 @@
             "r": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.164688,
-                -0.137969,
-                -0.314688
+                -0.243138,
+                -0.082316,
+                -0.580168
               ],
               "pole": [
-                0.45,
-                -0.64,
-                -0.55
+                -0.9,
+                -0.1,
+                -0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                -0.67
+                -0.367397,
+                -0.487992,
+                -0.79176
               ],
               "open": 0.75335,
               "influence": 1
@@ -7640,7 +7640,7 @@
             "world": [
               -0.57,
               1.38,
-              2.0557
+              2.092151515336617
             ],
             "yaw": 180,
             "pitch": 90,
@@ -7650,19 +7650,19 @@
             "l": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.17792,
-                -0.09416,
-                0.33792
+                -0.228214,
+                -0.059676,
+                0.59952
               ],
               "pole": [
-                0.45,
-                -0.64,
-                0.55
+                -0.9,
+                -0.1,
+                0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                0.67
+                -0.335404,
+                -0.439303,
+                0.833377
               ],
               "open": 0.76,
               "influence": 1
@@ -7670,19 +7670,19 @@
             "r": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.16,
-                -0.145,
-                -0.31
+                -0.240174,
+                -0.080402,
+                -0.582677
               ],
               "pole": [
-                0.45,
-                -0.64,
-                -0.55
+                -0.9,
+                -0.1,
+                -0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                -0.67
+                -0.361123,
+                -0.483874,
+                -0.797155
               ],
               "open": 0.76,
               "influence": 1
@@ -7828,7 +7828,7 @@
             "world": [
               -0.57,
               1.38,
-              2.05
+              2.091776164931195
             ],
             "yaw": 180,
             "pitch": 90,
@@ -7838,19 +7838,19 @@
             "l": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.18,
-                -0.09,
-                0.34
+                -0.229364,
+                -0.058657,
+                0.599601
               ],
               "pole": [
-                0.45,
-                -0.64,
-                0.55
+                -0.9,
+                -0.1,
+                0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                0.67
+                -0.337823,
+                -0.437112,
+                0.833552
               ],
               "open": 0.78496,
               "influence": 1
@@ -7858,19 +7858,19 @@
             "r": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.175556,
-                -0.125556,
-                -0.322963
+                -0.236858,
+                -0.077566,
+                -0.585872
               ],
               "pole": [
-                0.45,
-                -0.64,
-                -0.55
+                -0.9,
+                -0.1,
+                -0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                -0.67
+                -0.35394,
+                -0.477775,
+                -0.804026
               ],
               "open": 0.78496,
               "influence": 1
@@ -8016,7 +8016,7 @@
             "world": [
               -0.5633,
               1.28,
-              2.05
+              2.074313110947187
             ],
             "yaw": 0,
             "pitch": 88.6667,
@@ -8026,19 +8026,19 @@
             "l": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.198148,
-                -0.071852,
-                0.358148
+                -0.146168,
+                -0.067304,
+                0.54184
               ],
               "pole": [
-                0.45,
-                -0.64,
-                0.55
+                -0.9,
+                -0.1,
+                0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                0.67
+                -0.342807,
+                -0.437716,
+                0.831197
               ],
               "open": 0.84448,
               "influence": 0.85
@@ -8046,19 +8046,19 @@
             "r": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.204444,
-                -0.089444,
-                -0.347037
+                -0.14367,
+                -0.079321,
+                -0.531934
               ],
               "pole": [
-                0.45,
-                -0.64,
-                -0.55
+                -0.9,
+                -0.1,
+                -0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                -0.67
+                -0.346758,
+                -0.470175,
+                -0.8116
               ],
               "open": 0.84448,
               "influence": 1
@@ -8205,7 +8205,7 @@
             "world": [
               -0.5567,
               1.18,
-              2.0133
+              2.032735381520742
             ],
             "yaw": 0,
             "pitch": 87,
@@ -8215,19 +8215,19 @@
             "l": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.231852,
-                -0.038148,
-                0.391852
+                0.011508,
+                -0.057125,
+                0.475103
               ],
               "pole": [
-                0.45,
-                -0.64,
-                0.55
+                -0.9,
+                -0.1,
+                0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                0.67
+                -0.349631,
+                -0.441027,
+                0.826591
               ],
               "open": 0.91552,
               "influence": 0.4
@@ -8235,19 +8235,19 @@
             "r": {
               "target": "receiver_animation_chest",
               "offset": [
-                0.22,
-                -0.07,
-                -0.36
+                0.01152,
+                -0.074495,
+                -0.458172
               ],
               "pole": [
-                0.45,
-                -0.64,
-                -0.55
+                -0.9,
+                -0.1,
+                -0.2
               ],
               "aim": [
-                0.12,
-                0.73,
-                -0.67
+                -0.340555,
+                -0.461755,
+                -0.819027
               ],
               "open": 0.91552,
               "influence": 1
@@ -13131,7 +13131,7 @@
         "B": {
           "root": {
             "world": [
-              -0.323,
+              -0.263,
               1.43,
               0.9756084680557251
             ]

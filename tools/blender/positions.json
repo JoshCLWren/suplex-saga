@@ -1,6 +1,6 @@
 {
   "anvil_press_slam": {
-    "clip": "docs/evidence/blender/anvil_press_slam_v3.gif",
+    "clip": "docs/evidence/blender/anvil_press_slam_v4.gif",
     "end": {
       "A": "standing",
       "B": "face-up",
@@ -11,7 +11,7 @@
       "B": "standing",
       "relation": "facing"
     },
-    "version": 3
+    "version": 4
   },
   "belly_to_belly": {
     "clip": "docs/evidence/blender/belly_to_belly_v3.gif",

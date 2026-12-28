@@ -1,8 +1,8 @@
 {
   "moves": {
     "anvil_press_slam": {
-      "version": 3,
-      "clip": "docs/evidence/blender/anvil_press_slam_v3.gif"
+      "version": 4,
+      "clip": "docs/evidence/blender/anvil_press_slam_v4.gif"
     },
     "belly_to_belly": {
       "version": 3,
