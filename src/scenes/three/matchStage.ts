@@ -1,9 +1,7 @@
 // The live 3D match: a fixed side camera over a small ring, two painted wrestlers and their clips.
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { WrestlerAppearance } from '../../types';
 import { loadThree, type ThreeApi } from './threeLoader';
 import { STYLE, decalMaterial, ringMaterial } from './style';
-import { addHeadArt, loadLookArt, paintBody, placeHeadArt, type HeadArt } from './wrestlerLook';
 
 export interface StageView {
   top: number;
@@ -22,7 +20,6 @@ interface Fighter {
   down: boolean;
   wasDown: boolean;
   riseUntil: number;
-  headArt: HeadArt | null;
 }
 
 export class MatchStage {
@@ -46,18 +43,18 @@ export class MatchStage {
     this.THREE = api.THREE;
   }
 
-  static async start(host: HTMLElement, looks: WrestlerAppearance[]): Promise<MatchStage> {
+  static async start(host: HTMLElement): Promise<MatchStage> {
     const api = await loadThree();
     const canvas = document.createElement('canvas');
     canvas.className = 'match-3d';
     canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;';
     host.appendChild(canvas);
     const stage = new MatchStage(api, canvas);
-    await stage.build(api, looks);
+    await stage.build(api);
     return stage;
   }
 
-  private async build(api: ThreeApi, looks: WrestlerAppearance[]): Promise<void> {
+  private async build(api: ThreeApi): Promise<void> {
     const THREE = api.THREE;
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, alpha: true, antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -75,14 +72,18 @@ export class MatchStage {
     this.buildRing(THREE);
 
     const loader = new api.GLTFLoader();
-    const gltf = await loader.loadAsync('assets/3d/match/wrestler.glb');
-    for (const clip of gltf.animations) this.clips[clip.name] = clip;
-    const art = await loadLookArt();
+    const [clipGltf, gltfA, gltfB] = await Promise.all([
+      loader.loadAsync('assets/3d/match/wrestler.glb'),
+      loader.loadAsync('assets/3d/match/painted_a.glb'),
+      loader.loadAsync('assets/3d/match/painted_b.glb'),
+    ]);
+    for (const clip of clipGltf.animations) this.clips[clip.name] = clip;
+    const painted = [gltfA, gltfB];
 
     for (let i = 0; i < 2; i++) {
-      const root = api.clone(gltf.scene);
+      const root = api.clone(painted[i].scene);
       root.traverse((obj: any) => {
-        if (obj.isMesh) paintBody(THREE, obj, looks[i]);
+        if (obj.isMesh) obj.frustumCulled = false;
       });
       const wrapper = new THREE.Group();
       wrapper.add(root);
@@ -91,8 +92,7 @@ export class MatchStage {
       const idleClip = this.clips['Idle_Loop'];
       const idle = idleClip ? mixer.clipAction(idleClip) : null;
       idle?.play();
-      const headArt = addHeadArt(THREE, root, looks[i], art, this.scene);
-      this.men.push({ root: wrapper, mixer, idle, down: false, wasDown: false, riseUntil: 0, headArt });
+      this.men.push({ root: wrapper, mixer, idle, down: false, wasDown: false, riseUntil: 0 });
     }
     this.idleAll();
     this.last = performance.now();
@@ -279,8 +279,6 @@ export class MatchStage {
     const now = performance.now();
     const dt = Math.min(0.05, (now - this.last) / 1000);
     this.last = now;
-    const headPos = new this.THREE.Vector3();
-    const headQuat = new this.THREE.Quaternion();
     for (const man of this.men) {
       if (man.riseUntil && now >= man.riseUntil) {
         man.riseUntil = 0;
@@ -288,11 +286,6 @@ export class MatchStage {
         man.idle?.reset().play();
       }
       man.mixer.update(dt);
-      if (man.headArt) {
-        man.headArt.head.getWorldPosition(headPos);
-        man.headArt.head.getWorldQuaternion(headQuat);
-        placeHeadArt(man.headArt, this.THREE, headPos, headQuat);
-      }
     }
     if (this.mode === 'move' && now >= this.moveEndsAt) this.finishMove(this.afterMoveDown);
     this.renderer.render(this.scene, this.camera);

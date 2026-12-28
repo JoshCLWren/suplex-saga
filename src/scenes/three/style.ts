@@ -17,14 +17,6 @@ export const STYLE = {
   keyIntensity: 2.1,
   rimLight: 0x6ea8ff,
   rimIntensity: 0.9,
-  roughness: 0.82,
-  metalness: 0.0,
-  faceSize: 0.48,
-  hairSize: 0.48,
-  faceForward: 0.12,
-  faceUp: 0.11,
-  hairUp: 0.15,
-  hairBack: 0.13,
   viewDistance: 7.2,
   viewHeight: 1.7,
   lookAt: [0, 0.92, 0],
@@ -32,21 +24,12 @@ export const STYLE = {
   rosterGap: 0.72,
 };
 
-/** The shaded skin/gear material used on the body mesh (which carries its region in vertex colours). */
-export function bodyMaterial(THREE: any): any {
-  return new THREE.MeshStandardMaterial({
-    vertexColors: true,
-    roughness: STYLE.roughness,
-    metalness: STYLE.metalness,
-  });
-}
-
 /** The shading for steel: apron, posts, pads, ropes. */
 export function ringMaterial(THREE: any, color: number): any {
   return new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0.15 });
 }
 
-/** The painted face and hair cards are unlit, so the painting stays crisp. */
+/** Soft contact shadows and other decals are unlit. */
 export function decalMaterial(THREE: any, map: any): any {
   return new THREE.MeshBasicMaterial({
     map,

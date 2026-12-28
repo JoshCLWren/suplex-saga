@@ -2,12 +2,16 @@
 import type { BattleScene } from '../BattleScene';
 import { MatchStage } from './matchStage';
 
+/** Only a one-on-one ring match gets the 3D stage; brawls, cage matches and tag teams keep 2D. */
+export function show3DMatch(bout: Pick<BattleScene, 'match' | 'players' | 'rivals'>): boolean {
+  return !bout.match.areaMatchType && !bout.match.isSteelCage && bout.players.length === 1 && bout.rivals.length === 1;
+}
+
 export function startMatch3D(bout: BattleScene): void {
-  if (bout.match.areaMatchType || bout.players.length !== 1 || bout.rivals.length !== 1) return;
+  if (!show3DMatch(bout)) return;
   const host = document.getElementById('game-container');
   if (!host) return;
-  const looks = [bout.players[0].appearance, bout.rivals[0].appearance];
-  void MatchStage.start(host, looks)
+  void MatchStage.start(host)
     .then((stage) => {
       if (!bout.sys.isActive()) {
         stage.dispose();
