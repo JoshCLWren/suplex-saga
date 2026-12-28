@@ -34,7 +34,7 @@ How a move is made:
 | `pose_dump.py`, `tests/equivalence.sh`                 | Every bone, every frame; each move must match its stored baseline in `tests/baselines/` within 0.1 mm          |
 | `cap_overlaps.py` | Caps grapple overlaps at the approved pose inside the rules' `lockup` window (#246); deeper, or outside it, still fails |
 | `wrap_paint.py` | Renders the four-view grey head/body patterns and wraps flat four-view paintings (head, hair, body) onto the body as a textured GLB with a check render |
-| `build_match_wrestlers.py` | Builds the two painted match wrestlers (`assets/3d/match/painted_a.glb` with mohawk hair, `painted_b.glb` bald) from the approved paintings |
+| `build_match_wrestlers.py` | Builds the two painted match wrestlers (`painted_a.glb` with mohawk hair, `painted_b.glb` bald) and the separate face/eye textures in `assets/3d/match/faces/` from the approved paintings |
 | `check_clipping.py` | Measures arm/chest mesh clipping in the painted match wrestler across `Idle_Loop`, `quick_jabs_A` and `quick_jabs_B` |
 | `tests/builder_replay.sh` | Each family builder is run again: the committed spec must be what it writes now, and the replay from JSON must pose every bone as the builder did |
 | `tests/run.sh`, `tests/test_rules.py`                  | Validator self-tests: Blender fixtures and rules tests on synthetic moves (run in CI)                   |
@@ -86,12 +86,19 @@ they frame the whole body (`--check-frame` overrides).
 ## Painted match wrestlers
 
 `build_match_wrestlers.py` turns the approved paintings into the two wrestlers used by the live 3D match:
-`assets/3d/match/painted_a.glb` (body_wrestler + head_face2 + hair_mohawk) and `painted_b.glb`
-(body_wrestler + head_paint_test, no hair). The armature is named `Wrestler_A` and faces +X so the clips in
-`assets/3d/match/wrestler.glb` play on them. Materials are unlit, the separate eyebrow mesh is dropped, and the
-mohawk is a separate skinned `Hair` mesh with its own texture. The live match loads `painted_a.glb` and
-`painted_b.glb` directly, so replacing or rebuilding those files drops in reshaped wrestlers. Pass `--model` to
-wrap a reshaped body glTF; body shapes belong to `builds.py`.
+`assets/3d/match/painted_a.glb` (body_wrestler + Face + Eyes + hair_mohawk) and `painted_b.glb`
+(body_wrestler + Face + Eyes, no hair). The head polygons are a separate skinned `Face` mesh with its own
+`Face_paint` material and texture, the eyes keep their own `Eyes_paint` material, and the mohawk is a separate
+skinned `Hair` mesh; body, face, eyes and hair stay modular. The armature is named `Wrestler_A` and faces +X so
+the clips in `assets/3d/match/wrestler.glb` play on them. Materials are unlit and the separate eyebrow mesh is
+dropped.
+
+The painted faces (`head_face_00..03.png` and `head_face2.png`, which is face 04) are wrapped by the same script
+into `assets/3d/match/faces/face_00.png` .. `face_04.png` and `eyes_00.png` .. `eyes_04.png`. Both GLBs carry
+face 00 as their default; the live match swaps those two textures for each wrestler's saved face, and faces
+not painted yet fall back to face 00. The live match loads `painted_a.glb` and `painted_b.glb` directly, so
+replacing or rebuilding those files drops in reshaped wrestlers. Pass `--model` to wrap a reshaped body glTF;
+body shapes belong to `builds.py`.
 
 ```sh
 blender -b -P tools/blender/build_match_wrestlers.py -- --art /path/to/suplex-saga-art

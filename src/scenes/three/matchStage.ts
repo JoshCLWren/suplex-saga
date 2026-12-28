@@ -2,6 +2,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { loadThree, type ThreeApi } from './threeLoader';
 import { STYLE, decalMaterial, ringMaterial } from './style';
+import { applyFace } from './face';
+import type { WrestlerAppearance } from '../../types/appearance';
 
 export interface StageView {
   top: number;
@@ -62,18 +64,18 @@ export class MatchStage {
     this.backdrop.append(this.backArt, this.ringArt);
   }
 
-  static async start(host: HTMLElement): Promise<MatchStage> {
+  static async start(host: HTMLElement, looks: [WrestlerAppearance, WrestlerAppearance]): Promise<MatchStage> {
     const api = await loadThree();
     const canvas = document.createElement('canvas');
     canvas.className = 'match-3d';
     canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;';
     const stage = new MatchStage(api, canvas);
     host.append(stage.backdrop, canvas);
-    await stage.build(api);
+    await stage.build(api, looks);
     return stage;
   }
 
-  private async build(api: ThreeApi): Promise<void> {
+  private async build(api: ThreeApi, looks: [WrestlerAppearance, WrestlerAppearance]): Promise<void> {
     const THREE = api.THREE;
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, alpha: true, antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -104,6 +106,7 @@ export class MatchStage {
       root.traverse((obj: any) => {
         if (obj.isMesh) obj.frustumCulled = false;
       });
+      await applyFace(THREE, root, looks[i]);
       const wrapper = new THREE.Group();
       wrapper.add(root);
       this.scene.add(wrapper);

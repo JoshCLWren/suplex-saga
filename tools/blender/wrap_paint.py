@@ -322,7 +322,7 @@ def sample_piece(paint, frame, P, N, hair=False):
     return col, A
 
 
-def bake_mesh(o, paints, frames, size, head_cache):
+def bake_mesh(o, paints, frames, size, head_cache, head_only=False):
     me = o.data
     mw = o.matrix_world
     nmat = mw.to_3x3().inverted_safe().transposed()
@@ -382,7 +382,7 @@ def bake_mesh(o, paints, frames, size, head_cache):
 
     P = np.concatenate(ps)
     N = np.concatenate(ns)
-    M = np.concatenate(ms)
+    M = np.ones(len(P), dtype=np.float32) if head_only else np.concatenate(ms)
     idx = np.concatenate(idxs)
     colors = np.empty((len(P), 3), dtype=np.float32)
     body_paint, head_paint, hair_paint = paints
@@ -402,7 +402,7 @@ def bake_mesh(o, paints, frames, size, head_cache):
             a = (ha * m).astype(np.float32)
             col = col * (1.0 - a[:, None]) + hc * a[:, None]
         colors[s:e] = col
-    canvas = np.empty((size, size, 4), dtype=np.float32)
+    canvas = np.zeros((size, size, 4), dtype=np.float32)
     flat = canvas.reshape(-1, 4)
     flat[idx] = np.concatenate([np.clip(colors, 0, 1), np.ones((len(colors), 1), np.float32)], axis=1)
     known = flat[:, 3] > 0

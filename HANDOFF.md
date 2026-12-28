@@ -7,6 +7,11 @@
 - Singles ring matches draw two live 3D wrestlers in a fixed side-camera three.js ring over the Phaser canvas
   (`src/scenes/three/`). The match loads `assets/3d/match/painted_a.glb` (with a separate skinned `Hair` mesh) and
   `painted_b.glb`, built by `tools/blender/build_match_wrestlers.py`; steel cage matches and brawls stay 2D.
+- The 3D wrestlers use modular painted faces (branch `freebuff/match-faces`): `build_match_wrestlers.py` splits the
+  head into a skinned `Face` mesh with its own `Face_paint` material, keeps `Eyes_paint` and `Hair_paint` separate,
+  and wraps `head_face_00..03.png` and `head_face2.png` (face 04) into `assets/3d/match/faces/face_00..04.png` and
+  `eyes_00..04.png`. The match swaps those two textures for each wrestler's saved face (`src/scenes/three/face.ts`);
+  faces not painted yet fall back to face 00. `wrap_paint.bake_mesh` now starts from a zeroed canvas.
 - The match menu offers every built 3D move (`src/data/moves/threeD.ts`, quick jabs first), with rules from the move
   library; vertical suplex and kneeling side slam are 3D-only additions in `src/data/moves/threeDOnly.ts`. A move
   waits for the longer of its 2D keys and 3D clip, and a rival attacker mirrors the pair (landed and missed).
