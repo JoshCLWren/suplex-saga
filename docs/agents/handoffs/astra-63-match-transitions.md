@@ -1,11 +1,11 @@
 # Superseded by [PR #604](https://github.com/JoshCLWren/suplex-saga/pull/604)
 
 Dot requested a separate branch from the actor and camera checkpoint ed775da.
-Use [the integrated handoff](https://github.com/JoshCLWren/suplex-saga/blob/80a319a3fbaea5b0292c50accdd01611a46a3006/docs/agents/handoffs/astra-63-match-transitions.md)
-on `codex/match-transitions-596-integrated` at 80a319a3fbaea5b0292c50accdd01611a46a3006.
+Use [the integrated handoff](https://github.com/JoshCLWren/suplex-saga/blob/090d646acc8891e5ecdf5862cca5bcbf7a53ffed/docs/agents/handoffs/astra-63-match-transitions.md)
+on `codex/match-transitions-596-integrated` at 090d646acc8891e5ecdf5862cca5bcbf7a53ffed.
 This main-based worktree is preserved for recovery only. Do not integrate both.
 The integrated implementation fixes additional floor and side-swap defects and includes the phone video.
-Independent review pending. Dot owns any integration or release.
+[GitHub CI passed](https://github.com/JoshCLWren/suplex-saga/actions/runs/52397418023) after fixing the five-tap test limit. Independent review requested. Dot owns any integration or release.
 
 # Astra 6.3 match transitions, #596 / #590
 
