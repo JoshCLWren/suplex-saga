@@ -17,8 +17,8 @@ Reviews come before building: duet checks `needs-review` first, every time it pi
 
 ## Lanes
 
-An agent takes only issues with its lane label, oldest first, and never one marked `needs-owner`, `needs-art` or
-`idea`.
+An agent takes only issues with its lane label, oldest first, and never one marked `needs-owner`, `needs-art`, `idea`
+or `on-hold`. Since December 28 the game is 3D only: take no 2D work.
 
 | Label              | Lane                                                        | Mainly touches                                        | How to check                                                                            |
 | ------------------ | ----------------------------------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -56,7 +56,7 @@ An agent takes only issues with its lane label, oldest first, and never one mark
 
 ## Review and merge (the integrator)
 
-A different agent or Claude reviews; never the author. A pass is the comment `review: pass <head sha>` and the label
+An agent running a different model from the author reviews. A pass is the comment `review: pass <head sha>` and the label
 `reviewed`; any new push removes it. Pull requests touching shared Blender code, `MoveStage.ts`, `pairArt.ts`,
 `gameState.ts` or saves get a Claude (Opus or Sonnet) review.
 
