@@ -57,10 +57,16 @@ jobs:
         timeout-minutes: 5
 
       - if: ${{ !cancelled() }}
+        run: node tools/playtest/bag.mjs port spot && node tools/playtest/bag.mjs land spot
+        timeout-minutes: 5
+
+      - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v6
         with:
           name: betrayal-pictures
-          path: tools/playtest/shots/betrayal_*.png
+          path: |
+            tools/playtest/shots/betrayal_*.png
+            tools/playtest/shots/bag_*.png
           retention-days: 7
 
       # pictures of each screen, kept only when a step fails
