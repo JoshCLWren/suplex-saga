@@ -1,6 +1,6 @@
 ## 1. Summary
 
-Crown Breaker is a sit-out three-quarter facelock jawbreaker (a Stunner), as specified in `src/data/moves/real/slams.ts`.  
+Sit-Out Jawbreaker is a sit-out three-quarter facelock jawbreaker (a Stunner), as specified in `src/data/moves/real/slams.ts`.  
 A kicks B in the stomach, turns his back to him, hooks his head over the near shoulder and drops abruptly into a seated position.  
 B's jaw stops against A's shoulder, his head springs backward and his whole body follows into a spectacular flat-back landing.
 

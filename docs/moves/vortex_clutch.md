@@ -1,7 +1,7 @@
 ## 1. Summary
 
-A rolls B face-down, traps his near arm between his thighs and clasps his hands across B's lower face, as in the Undertow Crossface.  
-The Vortex Clutch adds a corkscrew pull, A rolling outward onto his hip while drawing B's head and shoulders backward and toward the camera.  
+A rolls B face-down, traps his near arm between his thighs and clasps his hands across B's lower face, as in the Crossface.  
+The Rolling Crossface adds a corkscrew pull, A rolling outward onto his hip while drawing B's head and shoulders backward and toward the camera.  
 B's hips stay grounded as his upper body twists, his free hand claws at the mat and his legs kick before A releases him.
 
 ## 2. Master keyframe table

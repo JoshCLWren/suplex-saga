@@ -51,7 +51,9 @@ Each move PR also updates `tools/blender/positions.json` for `tools/move-chain/`
 the corresponding first and final frames rather than guessing. If the move is an unrendered draft with only
 sheet/rules files, use `version: null` and omit `clip`. On a revision, update the existing entry to the new approved
 GIF and verify its actual endpoints. Preserve all other moves' rows when syncing from main. The
-`tests/move-chain.test.ts` test checks catalog coverage and clip validity; `pnpm check` must pass.
+`tests/move-chain.test.ts` test checks catalog coverage and clip validity; `pnpm check` must pass. Rebuilding an
+existing move also changes its version, so cut its pieces again in `tools/move-chain/pieces.json` at the new
+version; `pnpm check` fails until `pieces.json` matches `tools/blender/positions.json`.
 
 ## Rules
 
