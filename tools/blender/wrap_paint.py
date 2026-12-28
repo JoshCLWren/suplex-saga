@@ -408,21 +408,18 @@ def bake_mesh(o, paints, frames, size, head_cache):
 
 
 def make_material(name, image_path):
+    """Unlit textured material: the image feeds the surface, so glTF exports KHR_materials_unlit."""
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     nt = mat.node_tree
     nt.nodes.clear()
     out = nt.nodes.new('ShaderNodeOutputMaterial')
-    bsdf = nt.nodes.new('ShaderNodeBsdfPrincipled')
     tex = nt.nodes.new('ShaderNodeTexImage')
     img = bpy.data.images.load(image_path, check_existing=False)
     img.colorspace_settings.name = 'sRGB'
     img.pack()
     tex.image = img
-    bsdf.inputs['Roughness'].default_value = 0.8
-    bsdf.inputs['Metallic'].default_value = 0.0
-    nt.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
-    nt.links.new(bsdf.outputs['BSDF'], out.inputs['Surface'])
+    nt.links.new(tex.outputs['Color'], out.inputs['Surface'])
     return mat
 
 
@@ -478,8 +475,11 @@ def check_scene(glb_path):
     sc.collection.objects.link(co)
     sc.camera = co
     sc.render.engine = 'BLENDER_WORKBENCH'
-    sc.display.shading.light = 'STUDIO'
+    sc.display.shading.light = 'FLAT'
     sc.display.shading.color_type = 'TEXTURE'
+    sc.display.shading.show_shadows = False
+    sc.display.shading.show_cavity = False
+    sc.display.shading.show_specular_highlight = False
     sc.render.film_transparent = True
     sc.view_settings.view_transform = 'Standard'
     return sc, co, meshes
@@ -522,7 +522,7 @@ def render_check(glb_path, out_path):
     print('CHECK', out_path)
 
 
-def render_check_views(glb_path, out_dir, names, frames, frame_kind):
+def render_check_views(glb_path, out_dir, names, frames, frame_kind, prefix='check'):
     sc, co, meshes = check_scene(glb_path)
     if frame_kind == 'head':
         ctr, ortho = frames['head']
@@ -538,13 +538,24 @@ def render_check_views(glb_path, out_dir, names, frames, frame_kind):
             rgba = render_angle(sc, co, ctr, ortho, CHECK_VIEWS[name], res, tmp, name)
             a = rgba[..., 3:4]
             rgb = rgba[..., :3] * a + CHECK_BG * (1 - a)
-            path = os.path.join(out_dir, 'check_' + name.replace('-', '_') + '.png')
-            write_png(path, rgb, 'check_' + name)
+            path = os.path.join(out_dir, f'{prefix}_{name.replace("-", "_")}.png')
+            write_png(path, rgb, f'{prefix}_{name}')
             print('RENDER', path)
     finally:
         for f in os.listdir(tmp):
             os.remove(os.path.join(tmp, f))
         os.rmdir(tmp)
+
+
+def remove_eyebrows(meshes):
+    """Drop the model's separate eyebrow mesh: the head painting carries the brows."""
+    out = []
+    for o in meshes:
+        if 'eyebrow' in o.name.lower():
+            bpy.data.objects.remove(o, do_unlink=True)
+        else:
+            out.append(o)
+    return out
 
 
 def main():
@@ -560,6 +571,7 @@ def main():
     ap.add_argument('--check-dir')
     ap.add_argument('--check-views', default='front,side,three-quarter')
     ap.add_argument('--check-frame', choices=['head', 'body'])
+    ap.add_argument('--check-prefix', default='check')
     args = ap.parse_args(argv)
 
     if args.pattern:
@@ -575,6 +587,7 @@ def main():
         ap.error('give --pattern, or at least one of --head, --hair, --body')
     _, meshes = import_model(args.model)
     frames = {'head': view_frames('head', meshes), 'body': view_frames('body', meshes)}
+    meshes = remove_eyebrows(meshes)
     paints = (
         load_paint(args.body) if args.body else None,
         load_paint(args.head) if args.head else None,
@@ -593,7 +606,7 @@ def main():
         if bad:
             ap.error('unknown check view: ' + ', '.join(bad))
         frame_kind = args.check_frame or ('body' if args.body else 'head')
-        render_check_views(out, os.path.abspath(args.check_dir), names, frames, frame_kind)
+        render_check_views(out, os.path.abspath(args.check_dir), names, frames, frame_kind, args.check_prefix)
 
 
 if __name__ == '__main__':
