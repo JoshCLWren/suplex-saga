@@ -55,6 +55,20 @@
     },
     "version": 2
   },
+  "body_kick": {
+    "clip": "docs/evidence/blender/body_kick_v1.gif",
+    "start": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "facing"
+    },
+    "end": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "facing"
+    },
+    "version": 1
+  },
   "body_slam": {
     "clip": "docs/evidence/blender/body_slam_v3.gif",
     "end": {

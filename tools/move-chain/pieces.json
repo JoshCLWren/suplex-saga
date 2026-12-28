@@ -12,6 +12,10 @@
       "version": 2,
       "clip": "docs/evidence/blender/blaze_chop_v2.gif"
     },
+    "body_kick": {
+      "version": 1,
+      "clip": "docs/evidence/blender/body_kick_v1.gif"
+    },
     "body_slam": {
       "version": 3,
       "clip": "docs/evidence/blender/body_slam_v3.gif"
@@ -192,6 +196,13 @@
     {
       "id": "blaze_chop_hit",
       "move": "blaze_chop",
+      "from": "standing_facing",
+      "to": "standing_facing",
+      "frames": [0, 30]
+    },
+    {
+      "id": "body_kick_hit",
+      "move": "body_kick",
       "from": "standing_facing",
       "to": "standing_facing",
       "frames": [0, 30]
