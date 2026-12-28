@@ -16,11 +16,15 @@ const TRACKS: Record<string, string> = {
   sfx_victory: 'assets/audio/sfx_victory.wav',
 };
 
+/** Fight music is fetched the first time a match asks for it, not at start: it is half a megabyte a track. */
+const LATER = new Set(['bgm_battle', 'bgm_boss']);
+
 class SoundSystem {
   private mgr: AudioManager;
   private loaded = false;
   private currentBgm: string | null = null;
   private unlocked = false;
+  private fetched = new Set<string>();
 
   constructor() {
     this.mgr = createAudio({
@@ -34,7 +38,16 @@ class SoundSystem {
   async init(): Promise<void> {
     if (this.loaded) return;
     this.loaded = true;
-    await this.mgr.load(TRACKS);
+    await this.mgr.load(Object.fromEntries(Object.entries(TRACKS).filter(([key]) => !LATER.has(key))));
+  }
+
+  /** Starts the download; the library holds a play of this track until it lands. A failed one is tried again. */
+  private fetchLater(key: string): void {
+    if (!LATER.has(key) || this.fetched.has(key)) return;
+    this.fetched.add(key);
+    void this.mgr.load({ [key]: TRACKS[key] }).then(({ failed }) => {
+      if (failed.length) this.fetched.delete(key);
+    });
   }
 
   unlock(): void {
@@ -47,6 +60,7 @@ class SoundSystem {
   }
 
   playBgm(key: 'bgm_dojo' | 'bgm_battle' | 'bgm_boss'): void {
+    this.fetchLater(key);
     if (this.currentBgm === key && this.unlocked) return;
     this.currentBgm = key;
     if (this.unlocked) {
