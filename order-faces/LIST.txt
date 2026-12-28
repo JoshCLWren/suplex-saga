@@ -1,0 +1,63 @@
+SUPLEX SAGA - 3D FACE AND HAIR PAINTING ORDER (issue #582)
+
+Blank patterns made from head_pattern.png (3072x768, RGB PNG). Do not resize.
+Each image is four 768x768 views in a row: front, left, back, right.
+Background is magenta (#FF0000 + #0000FF). The grey head is the guide; paint over it.
+
+FACES
+Already painted (1 of 24):
+  face_04_old_veteran  ->  ../head_face2.png  (matches 2D face 04 "Old veteran")
+Still to paint (23 of 24) - one blank pattern each:
+  face_00  Hero jaw      face_00_hero_jaw.png
+  face_01  Gaunt         face_01_gaunt.png
+  face_02  Round         face_02_round.png
+  face_03  Broken nose   face_03_broken_nose.png
+  face_05  Pretty boy    face_05_pretty_boy.png
+  face_06  Scarred       face_06_scarred.png
+  face_07  Heavy brow    face_07_heavy_brow.png
+  face_08  Farm boy      face_08_farm_boy.png
+  face_09  Long face     face_09_long_face.png
+  face_10  Boxer         face_10_boxer.png
+  face_11  Hawk nose     face_11_hawk_nose.png
+  face_12  Baby face     face_12_baby_face.png
+  face_13  Sharp eyes    face_13_sharp_eyes.png
+  face_14  Cleft chin    face_14_cleft_chin.png
+  face_15  Droopy eyes   face_15_droopy_eyes.png
+  face_16  Wild grin     face_16_wild_grin.png
+  face_17  Smirk         face_17_smirk.png
+  face_18  Bulldog       face_18_bulldog.png
+  face_19  Deep set      face_19_deep_set.png
+  face_20  Freckled      face_20_freckled.png
+  face_21  Crooked nose  face_21_crooked_nose.png
+  face_22  Brute         face_22_brute.png
+  face_23  Stern         face_23_stern.png
+
+HAIR
+Already painted (1 of 11 hair styles):
+  mohawk  ->  ../hair_mohawk.png  (green #00FF00 where there is no hair)
+No sheet needed (1 of 12):
+  bald  ->  no hair mesh, nothing to paint
+Still to paint (10 of 11 hair styles) - one blank pattern each:
+  mullet      hair_mullet.png
+  spiky       hair_spiky.png
+  afro        hair_afro.png
+  slickback   hair_slickback.png
+  long        hair_long.png
+  buzz        hair_buzz.png
+  pompadour   hair_pompadour.png
+  flattop     hair_flattop.png
+  cornrows    hair_cornrows.png
+  manbun      hair_manbun.png
+
+HOW TO PAINT
+  - Faces: paint the four views of the head on the grey guide, keep the magenta background.
+  - Hair: paint hair over the grey head; fill every pixel with no hair pure green (#00FF00).
+  - Save each file as PNG 3072x768 RGB with the same filename, in this folder.
+  - Do not edit the blank patterns in place; overwrite the same name when painted.
+
+NOTES
+  - 2D face list and order: src/systems/paperDoll.ts FACE_NAMES (24).
+  - 2D hair list: src/systems/characterRenderer.ts HAIR_STYLES (12, bald has no cell).
+  - Quaternius hair pieces already in assets/3d/quaternius/hair/: Beard, Buns, Buzzed,
+    BuzzedFemale, Long, SimpleParted. They can stand in for buzz, long, manbun and beard
+    styles if the owner prefers meshes over painted hair sheets.
