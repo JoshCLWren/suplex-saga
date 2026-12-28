@@ -1,0 +1,585 @@
+{
+  "move": "anvil_press_slam",
+  "comment": "Source sheet phase windows at 30 fps; first substantial landing must be B upper back. Both palms support the load during the full overhead hold; A stays on feet. No overlap exemptions outside actual lockup.",
+  "airborne": [
+    {
+      "actor": "B",
+      "from_ms": 566,
+      "to_ms": 1767
+    }
+  ],
+  "support": [
+    {
+      "actor": "A",
+      "from_ms": 0,
+      "to_ms": 2333,
+      "min_feet": 1
+    },
+    {
+      "actor": "B",
+      "from_ms": 0,
+      "to_ms": 533,
+      "min_feet": 1
+    },
+    {
+      "actor": "A",
+      "from_ms": 800,
+      "to_ms": 1867,
+      "min_feet": 2
+    }
+  ],
+  "planted": [
+    {
+      "actor": "A",
+      "foot": "foot_l",
+      "from_ms": 800,
+      "to_ms": 1900
+    },
+    {
+      "actor": "A",
+      "foot": "foot_r",
+      "from_ms": 800,
+      "to_ms": 1900
+    }
+  ],
+  "contacts": [
+    {
+      "id": "right_palm_back",
+      "a": "A.hand_r",
+      "b": "B.torso_upper|B.chest",
+      "from_ms": 350,
+      "to_ms": 1517,
+      "max_gap": 0.055
+    },
+    {
+      "id": "left_palm_support",
+      "a": "A.hand_l",
+      "b": "B.torso_lower|B.thigh_r|B.thigh_l",
+      "from_ms": 350,
+      "to_ms": 1517,
+      "max_gap": 0.055
+    },
+    {
+      "id": "draped_arm",
+      "a": "B.forearm_r|B.hand_r|B.upperarm_r",
+      "b": "A.torso_upper|A.upperarm_l",
+      "from_ms": 350,
+      "to_ms": 600,
+      "max_gap": 0.055
+    }
+  ],
+  "allowed_overlap": [
+    {
+      "a": "A.calf_r",
+      "b": "B.thigh_r",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.11,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.chest",
+      "b": "B.chest",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.23,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.chest",
+      "b": "B.forearm_r",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.14,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.chest",
+      "b": "B.hand_r",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.08,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.chest",
+      "b": "B.torso_lower",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.18,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.chest",
+      "b": "B.torso_upper",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.08,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.chest",
+      "b": "B.upperarm_r",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.13,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.forearm_l",
+      "b": "B.thigh_l",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.08,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.forearm_l",
+      "b": "B.thigh_r",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.12,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.forearm_l",
+      "b": "B.torso_lower",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.12,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.forearm_r",
+      "b": "B.chest",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.23,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.forearm_r",
+      "b": "B.forearm_r",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.18,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.forearm_r",
+      "b": "B.head",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.11,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.forearm_r",
+      "b": "B.torso_lower",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.23,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.forearm_r",
+      "b": "B.torso_upper",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.25,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.forearm_r",
+      "b": "B.upperarm_l",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.16,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.forearm_r",
+      "b": "B.upperarm_r",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.21,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.hand_l",
+      "b": "B.thigh_r",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.11,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.hand_l",
+      "b": "B.torso_lower",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.09,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.hand_r",
+      "b": "B.chest",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.11,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.hand_r",
+      "b": "B.forearm_r",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.09,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.hand_r",
+      "b": "B.torso_lower",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.14,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.hand_r",
+      "b": "B.torso_upper",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.11,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.hand_r",
+      "b": "B.upperarm_r",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.1,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.head",
+      "b": "B.chest",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.18,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.head",
+      "b": "B.forearm_l",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.2,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.head",
+      "b": "B.forearm_r",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.08,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.head",
+      "b": "B.torso_lower",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.12,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.head",
+      "b": "B.torso_upper",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.16,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.head",
+      "b": "B.upperarm_l",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.23,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.head",
+      "b": "B.upperarm_r",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.19,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.thigh_r",
+      "b": "B.calf_r",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.11,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.thigh_r",
+      "b": "B.chest",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.18,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.thigh_r",
+      "b": "B.thigh_r",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.15,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.thigh_r",
+      "b": "B.torso_lower",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.09,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.thigh_r",
+      "b": "B.torso_upper",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.07,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.thigh_r",
+      "b": "B.upperarm_r",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.09,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.torso_lower",
+      "b": "B.chest",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.2,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.torso_lower",
+      "b": "B.forearm_r",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.12,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.torso_lower",
+      "b": "B.hand_r",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.08,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.torso_lower",
+      "b": "B.torso_lower",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.1,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.torso_lower",
+      "b": "B.torso_upper",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.07,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.torso_lower",
+      "b": "B.upperarm_r",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.1,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.torso_upper",
+      "b": "B.chest",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.27,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.torso_upper",
+      "b": "B.forearm_l",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.13,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.torso_upper",
+      "b": "B.forearm_r",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.25,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.torso_upper",
+      "b": "B.hand_r",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.19,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.torso_upper",
+      "b": "B.head",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.1,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.torso_upper",
+      "b": "B.thigh_r",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.09,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.torso_upper",
+      "b": "B.torso_lower",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.2,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.torso_upper",
+      "b": "B.torso_upper",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.26,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.torso_upper",
+      "b": "B.upperarm_l",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.22,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.torso_upper",
+      "b": "B.upperarm_r",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.2,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.upperarm_l",
+      "b": "B.forearm_r",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.19,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.upperarm_l",
+      "b": "B.hand_r",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.16,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.upperarm_l",
+      "b": "B.upperarm_r",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.12,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.upperarm_r",
+      "b": "B.chest",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.25,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.upperarm_r",
+      "b": "B.head",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.14,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.upperarm_r",
+      "b": "B.torso_lower",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.23,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.upperarm_r",
+      "b": "B.torso_upper",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.27,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.upperarm_r",
+      "b": "B.upperarm_l",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.19,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    },
+    {
+      "a": "A.upperarm_r",
+      "b": "B.upperarm_r",
+      "from_ms": 117,
+      "to_ms": 1517,
+      "max_depth": 0.12,
+      "why": "locked-up grapple overlap, capped at the approved pose (owner, #246)"
+    }
+  ],
+  "first_impact": {
+    "actor": "B",
+    "after_ms": 1533,
+    "expected": [
+      "torso_upper"
+    ],
+    "forbidden": [
+      "head"
+    ],
+    "required": true
+  },
+  "lockup": {
+    "from_ms": 117,
+    "to_ms": 1517,
+    "why": "Scoop and supported press through release only"
+  }
+}
