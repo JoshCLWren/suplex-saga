@@ -44,6 +44,7 @@ tools/blender/tests/equivalence.sh                                              
 tools/blender/tests/builder_replay.sh [move ...]                                    # spec is current; replay = build (slow)
 tools/blender/tests/run.sh                                                          # all fixtures must behave
 python3 -m unittest discover -s tools/blender/tests -p 'test_*.py'                  # rules tests (CI runs them)
+blender -b tools/blender/wrestlers.blend -P tools/blender/export_gltf.py            # assets/3d/match/wrestler.glb for the live 3D match
 ```
 
 Run the family builder on a copy of `wrestlers.blend` (it saves the file). `render.sh` exits 0 when the move renders

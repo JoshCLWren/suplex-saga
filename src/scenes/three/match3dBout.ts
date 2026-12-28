@@ -20,7 +20,11 @@ export function startMatch3D(bout: BattleScene): void {
         const promise = play(options, retried);
         stage.playMove(options.attacker.team === 'player', options.move.id, options.outcome === 'land', [false, false]);
         return promise.then(() => {
-          stage.finishMove([bout.players[0].stance === 'down', bout.rivals[0].stance === 'down']);
+          // the match sets who is down just after the move resolves, so read it on the next tick
+          window.setTimeout(() => {
+            if (!bout.sys.isActive() || !bout.match3d) return;
+            stage.finishMove([bout.players[0].stance === 'down', bout.rivals[0].stance === 'down']);
+          }, 0);
         });
       };
     })

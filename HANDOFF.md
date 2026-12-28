@@ -1,5 +1,18 @@
 # Handoff
 
+## In progress: the playable 3D match (#264, branch `agentastic/3d-match`)
+
+- `tools/blender/export_gltf.py` builds every spec in `tools/blender/moves/` into `wrestlers.blend` and exports the rigged
+  body, `Idle_Loop`, hit/fall clips and `<move_id>_A/_B` clips to `assets/3d/match/wrestler.glb`.
+- Singles ring matches draw two live 3D wrestlers in a fixed side-camera three.js ring over the Phaser canvas
+  (`src/scenes/three/`). Skin, gear and boots come from each wrestler's look; the painted face and hair are cards on his
+  3D head.
+- The match menu offers only moves that have 3D clips (`src/data/moves/threeD.ts`, quick jabs first). All 15 built
+  moves play their clips; a slam leaves the man down until his next move.
+- Unproven: the owner's real browser (headless Chrome with SwiftShader cannot screenshot two WebGL canvases together, so
+  the check copied the 3D canvas to 2D). A proper get-up transition and syncing a downed man to his ring position
+  between turns are not built yet.
+
 December 27, 2026, about 12:05 pm Central. The owner is traveling and asked for a **fresh Opus session** (token
 review: rereading a long session was three-quarters of Opus cost). `AGENTS.md` has the commands, layout and rules.
 
