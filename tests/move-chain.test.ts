@@ -109,7 +109,7 @@ describe('move pieces', () => {
     expect(leaveCount('standing_facing')).toBeGreaterThan(5);
     const value = exportChain('Body slam into exploder', catalog, chain);
     expect(value.pieces.map((piece) => piece.move)).toEqual(['body_slam', 'exploder_suplex', 'exploder_suplex']);
-    expect(value.positions).toEqual(['standing_facing', 'across_chest', 'inverted', 'grounded']);
+    expect(value.positions).toEqual(['standing_facing', 'across_chest', 'inverted_released', 'grounded']);
     expect(validExport(schema, catalog, value)).toBe(true);
     expect(validates(schema, value)).toBe(true);
     expect(validExport(schema, catalog, { ...value, name: '' })).toBe(false);

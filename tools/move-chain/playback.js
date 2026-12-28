@@ -76,11 +76,15 @@ function wait(ms, signal) {
 
 export async function playPieces(canvas, pieces, signal, onPiece) {
   const context = canvas.getContext('2d');
+  signal.throwIfAborted();
+  const loaded = await Promise.all(
+    pieces.map((piece) => loadRange(piece.clip, piece.frames[0], piece.frames[1], signal))
+  );
+  signal.throwIfAborted();
   for (let i = 0; i < pieces.length; i++) {
     signal.throwIfAborted();
-    const piece = pieces[i];
     onPiece(i);
-    const gif = await loadRange(piece.clip, piece.frames[0], piece.frames[1], signal);
+    const gif = loaded[i];
     if (canvas.width !== gif.frames[0].width || canvas.height !== gif.frames[0].height) {
       canvas.width = gif.frames[0].width;
       canvas.height = gif.frames[0].height;

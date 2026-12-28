@@ -95,12 +95,20 @@
       "note": "B held off the mat lying across A's chest or shoulder."
     },
     "inverted": {
-      "label": "Inverted",
-      "note": "B upside down, vertical, at A's chest or shoulder height."
+      "label": "Inverted, held",
+      "note": "B held upside down, vertical, at A's chest or shoulder height."
     },
-    "overhead": {
-      "label": "Overhead",
-      "note": "B inverted straight up above A's head, A balanced."
+    "inverted_released": {
+      "label": "Inverted, released",
+      "note": "B loose upside down in the air, A already down on the mat."
+    },
+    "over_shoulder": {
+      "label": "Over the shoulder",
+      "note": "B lifted level over A's shoulder."
+    },
+    "bridge": {
+      "label": "Bridge",
+      "note": "A bridged on his head and feet, B folded on his shoulders."
     },
     "grounded": {
       "label": "Both down",
@@ -111,8 +119,12 @@
       "note": "B flat on his back on the mat, A on his feet or rising."
     },
     "face_down_flat": {
-      "label": "B face down, A astride",
-      "note": "B prone on the mat, A sitting or standing over him."
+      "label": "B face down, A standing",
+      "note": "B prone on the mat, A standing over him."
+    },
+    "seated_chin": {
+      "label": "Seated chin lock",
+      "note": "B prone on the mat, A seated on his back pulling his chin."
     },
     "top_rope": {
       "label": "Top rope",
@@ -144,7 +156,7 @@
       "id": "belly_over",
       "move": "belly_to_belly",
       "from": "across_chest",
-      "to": "inverted",
+      "to": "inverted_released",
       "frames": [
         21,
         27
@@ -153,7 +165,7 @@
     {
       "id": "belly_slam",
       "move": "belly_to_belly",
-      "from": "inverted",
+      "from": "inverted_released",
       "to": "grounded",
       "frames": [
         27,
@@ -171,22 +183,12 @@
       ]
     },
     {
-      "id": "big_boot_kick",
-      "move": "big_boot",
-      "from": "standing_facing",
-      "to": "standing_facing",
-      "frames": [
-        0,
-        15
-      ]
-    },
-    {
-      "id": "big_boot_knockdown",
+      "id": "big_boot_hit",
       "move": "big_boot",
       "from": "standing_facing",
       "to": "face_up_flat",
       "frames": [
-        15,
+        0,
         30
       ]
     },
@@ -217,7 +219,7 @@
       "to": "across_chest",
       "frames": [
         0,
-        24
+        18
       ]
     },
     {
@@ -226,7 +228,7 @@
       "from": "across_chest",
       "to": "inverted",
       "frames": [
-        24,
+        18,
         28
       ]
     },
@@ -254,26 +256,26 @@
       "id": "camel_seat",
       "move": "camel_clutch",
       "from": "face_down_flat",
-      "to": "face_down_flat",
+      "to": "seated_chin",
       "frames": [
         0,
-        24
+        40
       ]
     },
     {
       "id": "camel_hold",
       "move": "camel_clutch",
-      "from": "face_down_flat",
-      "to": "face_down_flat",
+      "from": "seated_chin",
+      "to": "seated_chin",
       "frames": [
-        24,
+        40,
         98
       ]
     },
     {
       "id": "camel_release",
       "move": "camel_clutch",
-      "from": "face_down_flat",
+      "from": "seated_chin",
       "to": "face_down_flat",
       "frames": [
         98,
@@ -324,7 +326,7 @@
       "id": "exploder_over",
       "move": "exploder_suplex",
       "from": "across_chest",
-      "to": "inverted",
+      "to": "inverted_released",
       "frames": [
         19,
         25
@@ -333,7 +335,7 @@
     {
       "id": "exploder_slam",
       "move": "exploder_suplex",
-      "from": "inverted",
+      "from": "inverted_released",
       "to": "grounded",
       "frames": [
         25,
@@ -364,7 +366,7 @@
       "id": "german_lift",
       "move": "german_suplex",
       "from": "waist_lock",
-      "to": "inverted",
+      "to": "over_shoulder",
       "frames": [
         6,
         27
@@ -373,8 +375,8 @@
     {
       "id": "german_slam",
       "move": "german_suplex",
-      "from": "inverted",
-      "to": "grounded",
+      "from": "over_shoulder",
+      "to": "bridge",
       "frames": [
         27,
         33
@@ -383,8 +385,8 @@
     {
       "id": "german_bridge",
       "move": "german_suplex",
-      "from": "grounded",
-      "to": "grounded",
+      "from": "bridge",
+      "to": "bridge",
       "frames": [
         33,
         45
@@ -393,7 +395,7 @@
     {
       "id": "german_rise",
       "move": "german_suplex",
-      "from": "grounded",
+      "from": "bridge",
       "to": "face_up_flat",
       "frames": [
         45,
@@ -437,7 +439,7 @@
       "to": "across_chest",
       "frames": [
         9,
-        20
+        14
       ]
     },
     {
@@ -446,7 +448,7 @@
       "from": "across_chest",
       "to": "inverted",
       "frames": [
-        20,
+        14,
         25
       ]
     },
@@ -457,7 +459,7 @@
       "to": "face_up_flat",
       "frames": [
         25,
-        34
+        38
       ]
     },
     {
@@ -466,7 +468,7 @@
       "from": "face_up_flat",
       "to": "face_up_flat",
       "frames": [
-        34,
+        38,
         60
       ]
     },
@@ -491,22 +493,12 @@
       ]
     },
     {
-      "id": "lariat_run",
-      "move": "running_lariat",
-      "from": "standing_facing",
-      "to": "standing_facing",
-      "frames": [
-        0,
-        16
-      ]
-    },
-    {
-      "id": "lariat_knockdown",
+      "id": "lariat_hit",
       "move": "running_lariat",
       "from": "standing_facing",
       "to": "face_up_flat",
       "frames": [
-        16,
+        0,
         28
       ]
     },
@@ -614,7 +606,7 @@
       "id": "vertical_over",
       "move": "vertical_suplex",
       "from": "inverted",
-      "to": "overhead",
+      "to": "inverted",
       "frames": [
         35,
         39
@@ -623,8 +615,8 @@
     {
       "id": "vertical_hold",
       "move": "vertical_suplex",
-      "from": "overhead",
-      "to": "overhead",
+      "from": "inverted",
+      "to": "inverted",
       "frames": [
         39,
         101
@@ -633,7 +625,7 @@
     {
       "id": "vertical_throw",
       "move": "vertical_suplex",
-      "from": "overhead",
+      "from": "inverted",
       "to": "grounded",
       "frames": [
         101,
