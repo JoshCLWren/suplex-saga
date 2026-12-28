@@ -111,3 +111,37 @@ including upright re-entry, with the same maximum measured displacement. pnpm ch
 Added docs/evidence/match-transitions-596/{390x844,844x390,1280x800}.jpg.
 Read in row order: ready, left and right jab, swapped landing, attacker recovery, leg drop aftermath,
 pin, floor hold, rise, re-entry. Isolated WebGL only. Next finish fresh 390 match and attach recording.
+
+## Independent review target
+
+Use only codex/match-transitions-596-integrated against dot/phone-match-596 at ed775da75d8477687cfd0df3f24515497a50556b.
+Tested game code d641ae0a73fbe0653e546cec5dead67340112d32. This checkpoint adds only this note and
+match.mp4, receipt.json and taps.txt in docs/evidence/match-transitions-596. No version or dist changes.
+Exact clean worktree setup for review:
+
+```sh
+git fetch origin codex/match-transitions-596-integrated dot/phone-match-596
+git worktree add --detach ../verify596 origin/codex/match-transitions-596-integrated
+cd ../verify596
+pnpm install --frozen-lockfile
+pnpm check
+node scripts/check-format.mjs ed775da75d8477687cfd0df3f24515497a50556b
+npm install --prefix /tmp/transition-three three@0.170.0
+export THREE_PACKAGE_DIR=/tmp/transition-three/node_modules/three
+node tools/playtest/match-transitions.mjs
+pnpm build
+THROW_TEST=1 WIDTH=390 HEIGHT=844 node tools/playtest/phone-match.mjs
+```
+
+Used a separate disposable build directory with identical src and pinned local Three/Phaser, Chromium 158
+SwiftShader using CHROMIUM_PATH. pnpm check passed 94 files, 491 tests. Format passed six code files.
+390x844 full game from New Game through two successful throws to the floor after a side swap, returns,
+missed slam, exploder and vertical suplex, down through count three, victory and back to map. Seven tapped
+turns, 1,232 animation frames measured, 480 pose changes in 642 moving frames. Zero cropped bone frames,
+old camera leaks, page or request errors. Inspected sampled frames throughout the recording.
+Video 129.2 seconds / 1,211 images. Outcomes vary. The leg drop was a separate scripted check.
+Additional full UI opening through Quick Jabs at 844x390 and 1280x800 used the same phone harness stopped
+after one move, 165 and 138 frames respectively, no camera leak, crop, request or page errors.
+Not device hardware testing or all move combinations. No dedicated visible apron shoulder impact during
+the special return, reported to Dot on #596 (ringside event ownership). Next independent review and Dot
+integration only. No merge or release by Astra.

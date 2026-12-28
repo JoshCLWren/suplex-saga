@@ -1,0 +1,219 @@
+{
+  "width": 390,
+  "height": 844,
+  "turns": 7,
+  "captured": 1211,
+  "failed": false,
+  "errors": [],
+  "requestFailures": [],
+  "probe": {
+    "frames": 1232,
+    "moving": 642,
+    "changes": 480,
+    "outside": 0,
+    "cameraLeak": 0,
+    "roles": {
+      "referee": true,
+      "managers": true,
+      "runIn": true,
+      "outside": true,
+      "pin": true
+    },
+    "maxNdc": 0.8176659775642585,
+    "last": "1.545,0.484,0.464,1.593,0.129,-0.165,2.029,0.125,0.016,1.962,0.564,-0.033,1.650,0.132,0.224,2.419,0.281,0.448,2.631,0.281,0.515,2.185,0.326,0.533",
+    "events": [
+      {
+        "key": "animating:DING! DING! VS THE STREET SWEEPERS!",
+        "turns": 0
+      },
+      {
+        "key": "animating:Spear Spencer: EUROPEAN UPPERCUT!",
+        "turns": 0
+      },
+      {
+        "key": "animating:Spear Spencer hits the EUROPEAN UPPERCUT! 20 DMG!",
+        "turns": 0
+      },
+      {
+        "key": "player_menu:PHONE TESTER'S TURN!",
+        "turns": 1
+      },
+      {
+        "key": "animating:Phone Tester: SNAP SUPLEX!",
+        "turns": 1
+      },
+      {
+        "key": "animating:Phone Tester hits the SNAP SUPLEX! 25 DMG!",
+        "turns": 1
+      },
+      {
+        "key": "animating:RUN-IN! Reverend Gorilla of THE NEW BREED is coming for Phone Tester!",
+        "turns": 1
+      },
+      {
+        "key": "animating:Reverend Gorilla blindsides Phone Tester! That's THE NEW BREED's doing!",
+        "turns": 1
+      },
+      {
+        "key": "animating:Spear Spencer: HAYMAKER!",
+        "turns": 1
+      },
+      {
+        "key": "animating:Spear Spencer hits the HAYMAKER! 22 DMG!",
+        "turns": 1
+      },
+      {
+        "key": "player_menu:PHONE TESTER'S TURN!",
+        "turns": 2
+      },
+      {
+        "key": "animating:Phone Tester drags Spear Spencer to the ropes!",
+        "turns": 2
+      },
+      {
+        "key": "animating:PHONE TESTER DUMPS SPEAR SPENCER OUT TO THE FLOOR!",
+        "turns": 2
+      },
+      {
+        "key": "animating:Spear Spencer climbs back into the ring!",
+        "turns": 2
+      },
+      {
+        "key": "player_menu:PHONE TESTER'S TURN!",
+        "turns": 3
+      },
+      {
+        "key": "animating:Phone Tester drags Spear Spencer to the ropes!",
+        "turns": 3
+      },
+      {
+        "key": "animating:PHONE TESTER DUMPS SPEAR SPENCER OUT TO THE FLOOR!",
+        "turns": 3
+      },
+      {
+        "key": "animating:Spear Spencer hops up on the apron...",
+        "turns": 3
+      },
+      {
+        "key": "animating:Spear Spencer drives a shoulder through the ropes into Phone Tester! 15 DMG!",
+        "turns": 3
+      },
+      {
+        "key": "player_menu:PHONE TESTER'S TURN!",
+        "turns": 4
+      },
+      {
+        "key": "animating:Phone Tester: KNEELING SIDE SLAM!",
+        "turns": 4
+      },
+      {
+        "key": "animating:Spear Spencer fights out! The Kneeling Side Slam fails!",
+        "turns": 4
+      },
+      {
+        "key": "animating:Phone Tester gets a second wind!",
+        "turns": 4
+      },
+      {
+        "key": "animating:Spear Spencer: SNAP SUPLEX!",
+        "turns": 4
+      },
+      {
+        "key": "animating:Spear Spencer hits the SNAP SUPLEX! 20 DMG!",
+        "turns": 4
+      },
+      {
+        "key": "animating:Phone Tester can't get up yet!",
+        "turns": 4
+      },
+      {
+        "key": "animating:Spear Spencer drags Phone Tester to the ropes!",
+        "turns": 4
+      },
+      {
+        "key": "animating:Phone Tester hangs on and pulls himself back in!",
+        "turns": 4
+      },
+      {
+        "key": "player_menu:PHONE TESTER'S TURN!",
+        "turns": 5
+      },
+      {
+        "key": "animating:Phone Tester: EXPLODER SUPLEX!",
+        "turns": 5
+      },
+      {
+        "key": "animating:Phone Tester hits the EXPLODER SUPLEX! 26 DMG!",
+        "turns": 5
+      },
+      {
+        "key": "animating:Viper Vance slips Spear Spencer a pair of brass knuckles!",
+        "turns": 5
+      },
+      {
+        "key": "animating:Spear Spencer drags Phone Tester to the ropes!",
+        "turns": 5
+      },
+      {
+        "key": "animating:Phone Tester hangs on and pulls himself back in!",
+        "turns": 5
+      },
+      {
+        "key": "player_menu:PHONE TESTER'S TURN!",
+        "turns": 6
+      },
+      {
+        "key": "animating:Phone Tester: VERTICAL SUPLEX!",
+        "turns": 6
+      },
+      {
+        "key": "animating:Phone Tester hits the VERTICAL SUPLEX! 26 DMG!",
+        "turns": 6
+      },
+      {
+        "key": "animating:Phone Tester gets a second wind!",
+        "turns": 6
+      },
+      {
+        "key": "animating:Spear Spencer can't get up yet!",
+        "turns": 6
+      },
+      {
+        "key": "player_menu:PHONE TESTER'S TURN!",
+        "turns": 7
+      },
+      {
+        "key": "animating:Phone Tester covers Spear Spencer!",
+        "turns": 7
+      },
+      {
+        "key": "animating:ONE!",
+        "turns": 7
+      },
+      {
+        "key": "animating:ONE! TWO!",
+        "turns": 7
+      },
+      {
+        "key": "animating:ONE! TWO! THREE!!",
+        "turns": 7
+      },
+      {
+        "key": "ending:PHONE TESTER PINS SPEAR SPENCER!!",
+        "turns": 7
+      },
+      {
+        "key": "ending:THE WINNER: PHONE TESTER!",
+        "turns": 7
+      },
+      {
+        "key": "victory:THE WINNER: PHONE TESTER!",
+        "turns": 7
+      },
+      {
+        "key": "victory:VICTORY!! VS THE STREET SWEEPERS WON!",
+        "turns": 7
+      }
+    ]
+  }
+}

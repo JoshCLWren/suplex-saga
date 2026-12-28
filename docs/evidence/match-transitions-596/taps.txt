@@ -1,0 +1,8 @@
+tap 1: move:snap_suplex
+tap 2: out_throw
+tap 3: out_throw
+tap 4: move:kneeling_side_slam
+tap 5: move:exploder_suplex
+tap 6: move:vertical_suplex
+tap 7: pin
+PASS: complete 390x844 3D match, 7 tapped turns, 1232 inspected animation frames
