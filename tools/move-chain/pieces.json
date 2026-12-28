@@ -60,6 +60,10 @@
       "version": 3,
       "clip": "docs/evidence/blender/running_lariat_v3.gif"
     },
+    "sidewalk_slam": {
+      "version": 1,
+      "clip": "docs/evidence/blender/sidewalk_slam_v1.gif"
+    },
     "snap_suplex": {
       "version": 6,
       "clip": "docs/evidence/blender/snap_suplex_v6.gif"
@@ -566,6 +570,20 @@
       "from": "face_up_flat",
       "to": "face_up_flat",
       "frames": [54, 70]
+    },
+    {
+      "id": "sidewalk_slam_pickup_drop",
+      "move": "sidewalk_slam",
+      "from": "standing_facing",
+      "to": "grounded",
+      "frames": [0, 39]
+    },
+    {
+      "id": "sidewalk_slam_recover",
+      "move": "sidewalk_slam",
+      "from": "grounded",
+      "to": "face_up_flat",
+      "frames": [39, 65]
     }
   ]
 }
