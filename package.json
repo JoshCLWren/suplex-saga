@@ -14,8 +14,6 @@
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit",
     "editor": "node tools/move-editor/serve.mjs",
-    "editor:build": "node scripts/build-editor.mjs",
-    "editor:import": "node scripts/editor-import.mjs",
     "moves": "node tools/moves-viewer/serve.mjs",
     "lint": "oxlint src tests scripts tools",
     "test": "vitest run",
