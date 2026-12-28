@@ -1,6 +1,9 @@
 import bpy, math, mathutils, os
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+MODEL = os.path.join(ROOT, 'assets', '3d', 'quaternius', 'body', 'Superhero_Male_FullBody.gltf')
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.gltf(filepath='/mnt/extra/josh/code/suplex-saga/assets/3d/quaternius/body/Superhero_Male_FullBody.gltf')
+bpy.ops.import_scene.gltf(filepath=MODEL)
 for o in list(bpy.context.scene.objects):
     if o.name.startswith('Icosphere'): bpy.data.objects.remove(o)
 ms=[o for o in bpy.context.scene.objects if o.type=='MESH']
