@@ -13,7 +13,8 @@
   library; vertical suplex and kneeling side slam are 3D-only additions in `src/data/moves/threeDOnly.ts`. A move
   waits for the longer of its 2D keys and 3D clip, and a rival attacker mirrors the pair (landed and missed).
 - All 20 built moves play their clips; a slam leaves the man down until his next move. Top Rope Splash is shifted
-  from corner sheet space to centre stage (mirrored for a rival attacker).
+  from corner sheet space to centre stage (mirrored for a rival attacker) and uses a wider view so the whole dive,
+  landing and held pose stay on screen at 390x844, 844x390 and 1280x800; a missed splash is centred the same way.
 - `tools/blender/check_clipping.py` reports arm/chest clipping in `Idle_Loop` and `quick_jabs_A/_B` on the current
   body. Reshaped bodies are being fixed in `tools/blender/builds.py` (`capy/proportions`); rebuild with `--model` or
   replace the two GLBs to drop them in, then rerun the check.

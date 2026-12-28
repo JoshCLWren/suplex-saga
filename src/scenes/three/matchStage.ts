@@ -36,8 +36,16 @@ const APRON_X = 2.6;
 const APRON_Y = -0.3;
 const APRON_Z = -2.95;
 const SWAP_MS = 420;
+// Top Rope Splash spans the turnbuckle, the dive and the lying target, so it gets a wider view and a centred shift.
+const TOP_ROPE_HORIZONTAL_SPAN = 5.3;
+const TOP_ROPE_VERTICAL_SPAN = 5.1;
+const MOVE_FRAME: Record<string, { horizontal: number; vertical: number }> = {
+  top_rope_splash: { horizontal: TOP_ROPE_HORIZONTAL_SPAN, vertical: TOP_ROPE_VERTICAL_SPAN },
+};
 // Clips built from the corner pose in sheet space (origin at the turnbuckle) need shifting to centre stage.
-const MOVE_SHIFT_X: Record<string, number> = { top_rope_splash: -2.6 };
+const MOVE_SHIFT_X: Record<string, number> = { top_rope_splash: -2.05 };
+// A missed splash leaves the target standing at home, so the diving man is centred on the ring instead.
+const MOVE_MISS_SHIFT_X: Record<string, number> = { top_rope_splash: -1.6 };
 
 interface Home {
   x: number;
@@ -81,6 +89,8 @@ export class MatchStage {
   private mode: 'idle' | 'move' = 'idle';
   private moveEndsAt = 0;
   private afterMoveDown: [boolean, boolean] = [false, false];
+  private frameMove: string | null = null;
+  private view?: StageView;
   private raf = 0;
 
   private constructor(
@@ -184,6 +194,10 @@ export class MatchStage {
 
   private idleAll(glide = false): void {
     this.mode = 'idle';
+    if (this.frameMove) {
+      this.frameMove = null;
+      this.fitCamera();
+    }
     const THREE = this.THREE;
     const fall = this.clips['Death01'];
     for (const man of this.men) {
@@ -271,6 +285,8 @@ export class MatchStage {
     const target = this.inRing(attackerIsPlayer ? 'rival' : 'player');
     if (!a || !b || !attacker || !target) return 0;
     this.mode = 'move';
+    this.frameMove = MOVE_FRAME[moveId] ? moveId : null;
+    this.fitCamera();
     this.afterMoveDown = down;
     let longest = 0;
     for (const man of [attacker, target]) {
@@ -289,7 +305,7 @@ export class MatchStage {
         man.idle?.reset().play();
         continue;
       }
-      const shift = lands ? (MOVE_SHIFT_X[moveId] ?? 0) * (attackerIsPlayer ? 1 : -1) : 0;
+      const shift = ((lands ? MOVE_SHIFT_X : MOVE_MISS_SHIFT_X)[moveId] ?? 0) * (attackerIsPlayer ? 1 : -1);
       man.root.position.set(shift, 0, 0);
       // the built A clip faces the centre from the left; mirror the pair when the rival attacks
       // (on a miss the target already stayed at home facing him, so only the swinging man turns)
@@ -314,6 +330,7 @@ export class MatchStage {
   }
 
   layout(view: StageView): void {
+    this.view = view;
     const w = window.innerWidth;
     const h = window.innerHeight;
     this.renderer.setSize(w, h, false);
@@ -332,11 +349,21 @@ export class MatchStage {
     } else {
       this.canvas.style.backgroundImage = 'none';
     }
+    this.fitCamera();
+  }
+
+  private fitCamera(): void {
+    const view = this.view;
+    if (!view) return;
+    const w = window.innerWidth;
+    const vh = Math.max(80, view.bottom - view.top);
     this.camera.aspect = w / vh;
     this.camera.updateProjectionMatrix();
+    const frame = this.frameMove ? MOVE_FRAME[this.frameMove] : undefined;
+    const vertical = frame?.vertical ?? VERTICAL_SPAN;
+    const horizontal = frame?.horizontal ?? (this.men.length > 2 ? TAG_HORIZONTAL_SPAN : HORIZONTAL_SPAN);
     const half = Math.tan((FOV * Math.PI) / 360);
-    const span = this.men.length > 2 ? TAG_HORIZONTAL_SPAN : HORIZONTAL_SPAN;
-    const dist = Math.max(VERTICAL_SPAN / (2 * half), span / (2 * half * this.camera.aspect));
+    const dist = Math.max(vertical / (2 * half), horizontal / (2 * half * this.camera.aspect));
     this.camera.position.set(0, 1.65, dist);
     this.camera.lookAt(STYLE.lookAt[0], STYLE.lookAt[1], STYLE.lookAt[2]);
   }
