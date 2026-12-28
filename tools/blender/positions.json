@@ -1,0 +1,294 @@
+{
+  "anvil_press_slam": {
+    "clip": "docs/evidence/blender/anvil_press_slam_v2.gif",
+    "end": {
+      "A": "standing",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "start": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "facing"
+    },
+    "version": 2
+  },
+  "belly_to_belly": {
+    "clip": "docs/evidence/blender/belly_to_belly_v3.gif",
+    "end": {
+      "A": "standing",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "start": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "facing"
+    },
+    "version": 3
+  },
+  "big_boot": {
+    "clip": "docs/evidence/blender/big_boot_v1.gif",
+    "end": {
+      "A": "standing",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "start": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "facing"
+    },
+    "version": 1
+  },
+  "blaze_chop": {
+    "clip": "docs/evidence/blender/blaze_chop_v2.gif",
+    "end": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "facing"
+    },
+    "start": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "facing"
+    },
+    "version": 2
+  },
+  "body_slam": {
+    "clip": "docs/evidence/blender/body_slam_v3.gif",
+    "end": {
+      "A": "standing",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "start": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "facing"
+    },
+    "version": 3
+  },
+  "camel_clutch": {
+    "clip": "docs/evidence/blender/camel_clutch_v2.gif",
+    "end": {
+      "A": "standing",
+      "B": "face-down",
+      "relation": "near"
+    },
+    "start": {
+      "A": "standing",
+      "B": "face-down",
+      "relation": "straddling"
+    },
+    "version": 2
+  },
+  "elbow_drop": {
+    "end": {
+      "A": "standing",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "start": {
+      "A": "standing",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "version": null
+  },
+  "elbow_smash": {
+    "clip": "docs/evidence/blender/elbow_smash_v2.gif",
+    "end": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "facing"
+    },
+    "start": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "facing"
+    },
+    "version": 2
+  },
+  "european_uppercut": {
+    "clip": "docs/evidence/blender/european_uppercut_v2.gif",
+    "end": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "facing"
+    },
+    "start": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "facing"
+    },
+    "version": 2
+  },
+  "exploder_suplex": {
+    "clip": "docs/evidence/blender/exploder_suplex_v1.gif",
+    "end": {
+      "A": "standing",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "start": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "facing"
+    },
+    "version": 1
+  },
+  "german_suplex": {
+    "clip": "docs/evidence/blender/german_suplex_v3.gif",
+    "end": {
+      "A": "standing",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "start": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "behind"
+    },
+    "version": 3
+  },
+  "haymaker": {
+    "clip": "docs/evidence/blender/haymaker_v1.gif",
+    "end": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "facing"
+    },
+    "start": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "facing"
+    },
+    "version": 1
+  },
+  "heavy_forearm": {
+    "end": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "facing"
+    },
+    "start": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "facing"
+    },
+    "version": null
+  },
+  "iron_forearm": {
+    "clip": "docs/evidence/blender/iron_forearm_v1.gif",
+    "end": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "facing"
+    },
+    "start": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "facing"
+    },
+    "version": 1
+  },
+  "kneeling_side_slam": {
+    "clip": "docs/evidence/blender/kneeling_side_slam_v1.gif",
+    "end": {
+      "A": "standing",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "start": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "facing"
+    },
+    "version": 1
+  },
+  "knife_edge_chop": {
+    "clip": "docs/evidence/blender/knife_edge_chop_v2.gif",
+    "end": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "facing"
+    },
+    "start": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "facing"
+    },
+    "version": 2
+  },
+  "quick_jabs": {
+    "clip": "docs/evidence/blender/quick_jabs_v2.gif",
+    "end": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "facing"
+    },
+    "start": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "facing"
+    },
+    "version": 2
+  },
+  "running_lariat": {
+    "clip": "docs/evidence/blender/running_lariat_v3.gif",
+    "end": {
+      "A": "standing",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "start": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "facing"
+    },
+    "version": 3
+  },
+  "snap_suplex": {
+    "clip": "docs/evidence/blender/snap_suplex_v6.gif",
+    "end": {
+      "A": "reclining",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "start": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "facing"
+    },
+    "version": 6
+  },
+  "top_rope_splash": {
+    "clip": "docs/evidence/blender/top_rope_splash_v3.gif",
+    "end": {
+      "A": "standing",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "start": {
+      "A": "top-rope",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "version": 3
+  },
+  "vertical_suplex": {
+    "clip": "docs/evidence/blender/vertical_suplex_v3.gif",
+    "end": {
+      "A": "reclining",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "start": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "facing"
+    },
+    "version": 3
+  }
+}
