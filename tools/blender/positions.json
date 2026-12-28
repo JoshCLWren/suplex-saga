@@ -250,7 +250,7 @@
     "version": 6
   },
   "titan_pile_slam": {
-    "clip": "docs/evidence/blender/titan_pile_slam_v3.gif",
+    "clip": "docs/evidence/blender/titan_pile_slam_v4.gif",
     "end": {
       "A": "standing",
       "B": "face-up",
@@ -261,7 +261,7 @@
       "B": "standing",
       "relation": "facing"
     },
-    "version": 3
+    "version": 4
   },
   "top_rope_splash": {
     "clip": "docs/evidence/blender/top_rope_splash_v3.gif",

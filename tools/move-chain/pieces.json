@@ -64,10 +64,6 @@
       "version": 6,
       "clip": "docs/evidence/blender/snap_suplex_v6.gif"
     },
-    "titan_pile_slam": {
-      "version": 3,
-      "clip": "docs/evidence/blender/titan_pile_slam_v3.gif"
-    },
     "top_rope_splash": {
       "version": 3,
       "clip": "docs/evidence/blender/top_rope_splash_v3.gif"
@@ -75,6 +71,10 @@
     "vertical_suplex": {
       "version": 3,
       "clip": "docs/evidence/blender/vertical_suplex_v3.gif"
+    },
+    "titan_pile_slam": {
+      "version": 4,
+      "clip": "docs/evidence/blender/titan_pile_slam_v4.gif"
     }
   },
   "positions": {

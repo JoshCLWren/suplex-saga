@@ -7,7 +7,7 @@
   "A": "TitanPileSlam_A",
   "B": "TitanPileSlam_B"
  },
- "comment": "Sit-Out Tombstone Slam v3 draft: preserve v2 hips, upper-back landing, knee and ankle tracks. Source-only revised shoulder intake, thigh contact, waist wrap and gradual asymmetric arm recovery. Requires actual strict validator and dual-angle visual review.",
+ "comment": "Sit-Out Tombstone Slam v4: narrow the isolated receiver elbow flick at sheet 79, between sheets 77 and 81. Preserve all other v3 authored channels and the stationary receiver landing.",
  "table": [
   [
    1,
@@ -9239,19 +9239,19 @@
       "l": {
        "target": "fit_B_l",
        "offset": [
-        -0.0432055,
-        -0.3929553,
-        0.0480711
+        -0.0529212,
+        -0.4039265,
+        0.0494816
        ],
        "pole": [
-        0.18592,
-        0.0991439,
-        0.9775501
+        0.9898279,
+        -0.1203991,
+        0.0757948
        ],
        "aim": [
-        -0.505428,
-        0.8435942,
-        0.1813595
+        -0.5633911,
+        0.7745452,
+        0.2875242
        ],
        "influence": 1,
        "open": 0.85
@@ -9259,19 +9259,19 @@
       "r": {
        "target": "fit_B_r",
        "offset": [
-        -0.0344726,
-        -0.3993349,
-        -0.0533507
+        -0.0640562,
+        -0.3868712,
+        -0.0170499
        ],
        "pole": [
-        -0.2675751,
-        0.1502511,
-        -0.95175
+        0.9664872,
+        -0.1508725,
+        -0.2077015
        ],
        "aim": [
-        0.060803,
-        0.9202557,
-        -0.386565
+        0.3058491,
+        0.6781354,
+        -0.6682729
        ],
        "influence": 1,
        "open": 0.85
