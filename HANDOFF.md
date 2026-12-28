@@ -1,12 +1,5 @@
 # Handoff
 
-#276 (local branch `codex/shared-276`) adds leg and head strikes. See `tools/blender/README.md` for sheet
-controls and `docs/evidence/blender/big_boot_v1.gif` for the first kick. Visual review is pending.
-
-**#434, Exploder suplex v1 (Dec 27).** The suplex family’s existing channels handle the asymmetric lift,
-separate releases and rise. See [measurements](docs/moves/reviews/exploder_suplex_v1_builder_check.md) and
-[GIF](docs/evidence/blender/exploder_suplex_v1.gif). Astra review pending. Check the scoop silhouette and fast release.
-
 December 27, 2026, about 12:05 pm Central. The owner is traveling and asked for a **fresh Opus session** (token
 review: rereading a long session was three-quarters of Opus cost). `AGENTS.md` has the commands, layout and rules.
 
@@ -28,24 +21,25 @@ the only merger**: batch ready PRs on a `release/` branch, `pnpm check` + build 
    release: `sed '/^\/\/# sourceMappingURL=/d' dist/bundle.js > dist/page-bundle.js`, `publish_files` it as
    `dist/bundle.js` (the path must be inside the repo), label = version, then delete the temp file.
 
-## State (v0.101.4, December 27, about 4 pm Central)
+## State (v0.103.0, December 27, about 7:30 pm Central)
 
-- This session released 0.88.0 to 0.101.4. Game page at 0.101.0 (bundle unchanged since); progress page at 12 of 90
-  moves (`tools/progress-page/`, slug `41453f63-4498-4e1d-814e-6adbca83510c`, update it whenever a 3D move ships).
-- **Roles (owner, Dec 27):** Opus main manages releases and solves what the agents can't; Dot and duet build, tune
-  and review. Routine Astra work goes through Dot; `tools/agents/astra.sh` / `codex exec -m gpt-6.3-astra -c
-  model_reasoning_effort=low` is for hard 3D problems (quota shared with Dot; check ChatGPT's Usage page in the
-  shared Firefox before a heavy run; no big batches).
-- Watcher subagent and hourly backstop cron run in this session; relaunch both in a new one (steps above).
-- Owner decisions today are in `docs/decisions.md` (oxlint gate #385; #219 counters held back until the third win;
-  #229 empty tank about -30 landing chance).
-- Strikes #267, #268, #269 shipped (Dot's builds); body slam #285 is with Dot (v4).
-- **3D moves into matches (#273, #274, #275), Claude's lane.** Plan from Astra 6.3: comment on #273 (keep
-  `pairArt.ts` unchanged; an offline compiler writes the existing pair format). Done: #416 (head centre, tilt,
-  facing, mat and grip points from the bones), #418 (ID render: who is in front where they overlap). duet: #414
-  (shared pair writer + registry of 3D-made moves), #415 (solo headless painting mode). **Next (Claude):** the
-  compiler's geometry (calibration, cell placement, head entries; plan sections 4-5), then snap_suplex
-  average/average end to end, shown to the owner in a match before it goes in `PAINTED_WINS`.
+- Released through **v0.103.0** (move chain editor #494). Game page at 0.101.10 (bundle unchanged since); progress page
+  at 18 moves (slug `41453f63-4498-4e1d-814e-6adbca83510c`; update it whenever a 3D move ships).
+- **Roles (owner, Dec 27):** Opus main only releases and solves what the agents can't; it writes no code. Dot (Astra 6.2,
+  with subagents) builds moves and tools; duet (Sonnet) reviews and builds `sonnet` issues. **The local Codex CLI is
+  off** ("Kill codex work"): start no Codex runs until the owner says so. Unfinished, unpushed Codex work sits in
+  worktrees `suplex-saga-cx281` (#281 weapons in hand) and `suplex-saga-cx261` (#261 elbow drop landing).
+- **Antseed free models** (owner asked to try): via `~/.npm-global/bin/antseed opencode --model <id> run ...`, buyer
+  balance 0, so only free ones answer (deepseek-v4.1-flash, glm-5.3-flash). A read-only triage trial on glm-5.3-flash
+  timed out after 25 minutes; not good enough for real work yet.
+- **Running lariat (#495):** the owner rejected v3 ("embarrassing") and v4 (PR #501: the run and the arms; arms flap
+  like chicken wings). Dot is building v5 from the brief on #495. Before showing the owner any move, check every frame
+  for the whole body, arms included. An arm/pose check in the validator would be a new gate: only if the owner asks.
+- **Dot's queue:** #495 lariat v5 first; #486 Anvil Press Slam and #496 Titan Pile Slam (review changes); #492 pose
+  tweaking in the chain editor (follow-up to #490); the body slam #285 (v5 became the kneeling side slam, #478).
+- **duet:** #499 real names for every made-up move (#498; display names only, ids stay).
+- Owner decisions today: `docs/decisions.md` (oxlint gate #385; #219; #229); plus Codex on/off as above.
+- The old notes below (3D into matches, overnight Blender) are history; #273/#275 are Dot's (branch `dot/blender-275`).
 
 ## December 27, shared Blender channels (#250)
 
