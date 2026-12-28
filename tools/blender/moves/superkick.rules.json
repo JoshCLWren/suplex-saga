@@ -1,0 +1,42 @@
+{
+  "move": "superkick",
+  "support": [
+    {
+      "actor": "A",
+      "from_ms": 0,
+      "to_ms": 1233,
+      "min_feet": 1
+    },
+    {
+      "actor": "B",
+      "from_ms": 0,
+      "to_ms": 766,
+      "min_feet": 1
+    }
+  ],
+  "airborne": [
+    {
+      "actor": "B",
+      "from_ms": 867,
+      "to_ms": 900
+    }
+  ],
+  "planted": [
+    {
+      "actor": "A",
+      "foot": "foot_r",
+      "from_ms": 233,
+      "to_ms": 833
+    }
+  ],
+  "first_impact": {
+    "actor": "B",
+    "after_ms": 850,
+    "expected": [
+      "torso_upper"
+    ],
+    "forbidden": [
+      "head"
+    ]
+  }
+}
