@@ -3,6 +3,12 @@
 December 27, 2026, about 12:05 pm Central. The owner is traveling and asked for a **fresh Opus session** (token
 review: rereading a long session was three-quarters of Opus cost). `AGENTS.md` has the commands, layout and rules.
 
+## State (v0.106.0, December 28)
+
+- GLB clips now bake IK grips per frame (`tools/blender/export_gltf.py`); `tools/blender/check_glb.py` measures
+  every built move and bone (worst 0.003 mm). Re-exported `assets/3d/match/wrestler.glb`; before/after frames in
+  `/mnt/extra/josh/code/suplex-saga-art/arms_{before,after}.png`. PR open for review.
+
 ## Start here (new Opus session)
 
 How work flows now (`docs/agents/job-board.md`): **Dot** (ChatGPT, Astra 6.2, cloud) builds Blender moves on `dot/*`;
