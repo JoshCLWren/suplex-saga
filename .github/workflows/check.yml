@@ -16,6 +16,35 @@ jobs:
           # The pull request's merge commit and its two parents are all the dist/ check needs.
           fetch-depth: 2
 
+      # Temporary, isolated QA transfer. Never merge this branch.
+      - name: Archive approved tracked QA checkout
+        if: ${{ github.head_ref == 'dot/qa-checkout-archive' }}
+        shell: bash
+        env:
+          CANDIDATE_SHA: 196d220f49ec69ebacb4dc943be9b3e2192e96a7
+          MAIN_SHA: 65b22b3b3f39b9ccbdd3daebbdc116c7848b200e
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin "$CANDIDATE_SHA" "$MAIN_SHA"
+          test "$(git rev-parse "$CANDIDATE_SHA")" = "$CANDIDATE_SHA"
+          test "$(git rev-parse "$MAIN_SHA")" = "$MAIN_SHA"
+          mkdir -p "$RUNNER_TEMP/qa-checkout"
+          git archive --format=tar.gz --output="$RUNNER_TEMP/qa-checkout/suplex-checkout.tar.gz" "$CANDIDATE_SHA"
+          git diff --name-status "$MAIN_SHA" "$CANDIDATE_SHA" > "$RUNNER_TEMP/qa-checkout/main-to-candidate.txt"
+          printf 'candidate=%s\nmain=%s\n' "$CANDIDATE_SHA" "$MAIN_SHA" > "$RUNNER_TEMP/qa-checkout/revisions.txt"
+          cd "$RUNNER_TEMP/qa-checkout"
+          sha256sum suplex-checkout.tar.gz > SHA256SUMS
+
+      - name: Transfer tracked QA checkout
+        if: ${{ github.head_ref == 'dot/qa-checkout-archive' }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: qa-checkout-archive
+          path: ${{ runner.temp }}/qa-checkout/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+
       - name: dist/ is left to the release build
         # batch/ and release/ branches are Claude Code's own, and they carry the built dist/
         if: ${{ !startsWith(github.head_ref, 'batch/') && !startsWith(github.head_ref, 'release/') }}
