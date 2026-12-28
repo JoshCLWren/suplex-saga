@@ -3,6 +3,7 @@
 import { loadThree, type ThreeApi } from './threeLoader';
 import { STYLE } from './style';
 import { buildRing } from './ring';
+import { FOV, fitMatchCamera, isFramedMove } from './framing';
 
 export interface StageView {
   top: number;
@@ -25,23 +26,12 @@ export interface StageMemberState {
   hidden: boolean;
 }
 
-const FOV = 32;
 const HOME_X = STYLE.rosterGap;
-const VERTICAL_SPAN = 2.5;
-const HORIZONTAL_SPAN = 2.85;
-// Tag matches show the far corners too, so the partners on the apron fit beside the two men in the ring.
-const TAG_HORIZONTAL_SPAN = 5.1;
 // Where partners wait outside the ropes: on the far apron, one to each side, still inside the camera.
 const APRON_X = 2.6;
 const APRON_Y = -0.3;
 const APRON_Z = -2.95;
 const SWAP_MS = 420;
-// Top Rope Splash spans the turnbuckle, the dive and the lying target, so it gets a wider view and a centred shift.
-const TOP_ROPE_HORIZONTAL_SPAN = 5.3;
-const TOP_ROPE_VERTICAL_SPAN = 5.1;
-const MOVE_FRAME: Record<string, { horizontal: number; vertical: number }> = {
-  top_rope_splash: { horizontal: TOP_ROPE_HORIZONTAL_SPAN, vertical: TOP_ROPE_VERTICAL_SPAN },
-};
 // Clips built from the corner pose in sheet space (origin at the turnbuckle) need shifting to centre stage.
 const MOVE_SHIFT_X: Record<string, number> = { top_rope_splash: -2.05 };
 // A missed splash leaves the target standing at home, so the diving man is centred on the ring instead.
@@ -285,7 +275,7 @@ export class MatchStage {
     const target = this.inRing(attackerIsPlayer ? 'rival' : 'player');
     if (!a || !b || !attacker || !target) return 0;
     this.mode = 'move';
-    this.frameMove = MOVE_FRAME[moveId] ? moveId : null;
+    this.frameMove = isFramedMove(moveId) ? moveId : null;
     this.fitCamera();
     this.afterMoveDown = down;
     let longest = 0;
@@ -355,17 +345,7 @@ export class MatchStage {
   private fitCamera(): void {
     const view = this.view;
     if (!view) return;
-    const w = window.innerWidth;
-    const vh = Math.max(80, view.bottom - view.top);
-    this.camera.aspect = w / vh;
-    this.camera.updateProjectionMatrix();
-    const frame = this.frameMove ? MOVE_FRAME[this.frameMove] : undefined;
-    const vertical = frame?.vertical ?? VERTICAL_SPAN;
-    const horizontal = frame?.horizontal ?? (this.men.length > 2 ? TAG_HORIZONTAL_SPAN : HORIZONTAL_SPAN);
-    const half = Math.tan((FOV * Math.PI) / 360);
-    const dist = Math.max(vertical / (2 * half), horizontal / (2 * half * this.camera.aspect));
-    this.camera.position.set(0, 1.65, dist);
-    this.camera.lookAt(STYLE.lookAt[0], STYLE.lookAt[1], STYLE.lookAt[2]);
+    fitMatchCamera(this.camera, view, this.men.length > 2, this.frameMove);
   }
 
   private stepGlide(man: Fighter, now: number): void {
