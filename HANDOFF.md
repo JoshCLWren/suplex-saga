@@ -21,6 +21,14 @@ the only merger**: batch ready PRs on a `release/` branch, `pnpm check` + build 
    release: `sed '/^\/\/# sourceMappingURL=/d' dist/bundle.js > dist/page-bundle.js`, `publish_files` it as
    `dist/bundle.js` (the path must be inside the repo), label = version, then delete the temp file.
 
+## State (v0.104.1, December 28, morning)
+
+- Released: Irish whip heads stay apart, superplex lands mid-ring (#505, #506), issue sweep notes (#507).
+- Owner (Dec 28): release and merge reviewed green work without asking; no model reviews code it wrote; no PR or
+  issue numbers when talking to the owner.
+- In flight: size jumps #508 (Vibe, #509), move builder from pieces #510 (Agentastic, #514), bug hunt (Capy),
+  lariat #495 (Dot, daily cap). One test failed once under load and is being hunted.
+
 ## State (v0.103.0, December 27, about 7:30 pm Central)
 
 - **Open-issue sweep (Dec 27, evening):** closed 31 issues that were already merged into `main` (the agents' pull
