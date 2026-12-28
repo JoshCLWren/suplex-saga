@@ -1,6 +1,7 @@
 // The talk screen of a man walking out on the stable, upright and sideways, with the longest note it can carry.
 // Run `pnpm build` first: node tools/playtest/betrayal.mjs. Needs Google Chrome. Phaser comes from node_modules.
-// Exits 1 on a page error or if the answer button cannot be reached. Says how much of the screen needs scrolling.
+// Exits 1 on a page error, if the screen does not open by itself or if the answer button cannot be reached.
+// Says how much of the screen needs scrolling.
 import fs from 'fs';
 import http from 'http';
 import path from 'path';
@@ -82,7 +83,8 @@ for (const [size, [width, height]] of Object.entries(SIZES)) {
       () => false
     );
   if (!(await opened())) {
-    // say what stood in the way, then clear it so the screen can still be pictured
+    // a failure; say what stood in the way, then clear it so the screen can still be pictured
+    bad += 1;
     console.log(
       `${size}: the talk screen did not open by itself:`,
       await page.evaluate(() => ({

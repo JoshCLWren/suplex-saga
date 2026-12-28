@@ -1,6 +1,6 @@
 // The spotter's save on the heavy bag: start a set, never punch, and picture the moment he holds you up.
 // Run `pnpm build` first: node tools/playtest/bagsave.mjs. Needs Google Chrome. Phaser comes from node_modules.
-// Exits 1 on a page error or if the save never comes.
+// Exits 1 on a page error, if the set starts with no spotter's save to use, or if the save never comes.
 import fs from 'fs';
 import http from 'http';
 import path from 'path';
@@ -53,6 +53,8 @@ for (const [size, [width, height]] of Object.entries(SIZES)) {
     window.__ui.openModal('train', { station: 'heavy_bag' });
   });
   await page.click('#btn-bag-start');
+  // with no spotter the set starts at no saves, which would look just like a save already used
+  const armed = await page.evaluate(() => window.__ui.bag?.state.savesLeft === 1);
   const saved = await page
     .waitForFunction(
       () => {
@@ -67,8 +69,11 @@ for (const [size, [width, height]] of Object.entries(SIZES)) {
       () => null
     );
   await page.screenshot({ path: path.join(shots, `bag_${size}_saved.png`) });
-  if (!saved || errors.length) bad += 1;
-  console.log(`${size}: ${saved ? `saved, breath back to ${saved.breath}, spotter says "${saved.says}"` : 'NO SAVE'}`);
+  if (!armed || !saved || errors.length) bad += 1;
+  if (!armed) console.log(`${size}: NO SPOTTER, the set started with no save to use`);
+  console.log(
+    `${size}: ${armed && saved ? `saved, breath back to ${saved.breath}, spotter says "${saved.says}"` : 'NO SAVE'}`
+  );
   for (const e of errors) console.log('PAGE ERROR', e);
   await context.close();
 }

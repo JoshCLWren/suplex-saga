@@ -17,6 +17,8 @@ run at most three at once. `<size>` is `port` (390x844), `land` (844x390) or `de
 | `rooms.mjs <size> x` | Every map room |
 | `squat.mjs <size> x`, `bag.mjs <size> spot\|solo` | Training |
 | `promises.mjs` | The stable card with two promises and the jail notes, at three sizes: every red note shows whole, not covered |
+| `betrayal.mjs` | The talk screen of a man walking out on the stable, at three sizes: fails if it does not open by itself or the answer button cannot be reached |
+| `bagsave.mjs` | A heavy bag set with a spotter and no punches, upright and sideways: fails if there is no save to use or the save never comes |
 | `mapitem.mjs` | Hurts the captain and checks the map's drink or salts button at three sizes: shows whole, not covered, heals |
 | `clipping.mjs` | Title, every room and a match on two upright phones: fails if any text is cut off or past a screen edge |
 | `edges.mjs` | Tag, trios and elimination matches at phone sizes: fails if any man, apron partners included, is past a screen edge |
