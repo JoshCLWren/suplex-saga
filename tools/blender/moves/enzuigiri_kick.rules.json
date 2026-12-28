@@ -1,0 +1,148 @@
+{
+  "move": "enzuigiri_kick",
+  "comment": "Staged 3D animation; the attack reads across camera depth without requiring literal head contact. The caught boot, supported poses, palm-first mat arrival and recovery are judged independently. Ground height, penetration, planted drift and pop defaults unchanged. A planted proxy can be a hand or calf: the validator tests floor distance and XYZ drift for that named proxy.",
+  "airborne": [
+    {
+      "actor": "A",
+      "from_ms": 500,
+      "to_ms": 900
+    }
+  ],
+  "support": [
+    {
+      "actor": "A",
+      "min_feet": 2,
+      "from_ms": 0,
+      "to_ms": 67
+    },
+    {
+      "actor": "A",
+      "min_feet": 1,
+      "from_ms": 100,
+      "to_ms": 467
+    },
+    {
+      "actor": "B",
+      "min_feet": 2,
+      "from_ms": 0,
+      "to_ms": 834
+    },
+    {
+      "actor": "A",
+      "min_feet": 1,
+      "from_ms": 1400,
+      "to_ms": 1667
+    },
+    {
+      "actor": "A",
+      "min_feet": 2,
+      "from_ms": 1700,
+      "to_ms": 1867
+    }
+  ],
+  "planted": [
+    {
+      "actor": "A",
+      "foot": "foot_l",
+      "from_ms": 0,
+      "to_ms": 67
+    },
+    {
+      "actor": "A",
+      "foot": "toes_r",
+      "from_ms": 0,
+      "to_ms": 467
+    },
+    {
+      "actor": "B",
+      "foot": "toes_l",
+      "from_ms": 0,
+      "to_ms": 834
+    },
+    {
+      "actor": "B",
+      "foot": "toes_r",
+      "from_ms": 0,
+      "to_ms": 834
+    },
+    {
+      "actor": "A",
+      "foot": "hand_l",
+      "from_ms": 933,
+      "to_ms": 1267
+    },
+    {
+      "actor": "A",
+      "foot": "hand_r",
+      "from_ms": 933,
+      "to_ms": 1267
+    },
+    {
+      "actor": "A",
+      "foot": "calf_l",
+      "from_ms": 1000,
+      "to_ms": 1367
+    },
+    {
+      "actor": "A",
+      "foot": "calf_r",
+      "from_ms": 1033,
+      "to_ms": 1200
+    },
+    {
+      "actor": "B",
+      "foot": "calf_l",
+      "from_ms": 1000,
+      "to_ms": 1867
+    },
+    {
+      "actor": "B",
+      "foot": "calf_r",
+      "from_ms": 1066,
+      "to_ms": 1867
+    },
+    {
+      "actor": "B",
+      "foot": "hand_r",
+      "from_ms": 1066,
+      "to_ms": 1867
+    }
+  ],
+  "contacts": [
+    {
+      "id": "heel-catch",
+      "a": "B.hand_r",
+      "b": "A.foot_l",
+      "max_gap": 0.035,
+      "max_depth": 0.025,
+      "from_ms": 366,
+      "to_ms": 600
+    },
+    {
+      "id": "cuff-catch",
+      "a": "B.hand_l",
+      "b": "A.calf_l",
+      "max_gap": 0.035,
+      "max_depth": 0.025,
+      "from_ms": 366,
+      "to_ms": 600
+    }
+  ],
+  "first_impact": {
+    "actor": "A",
+    "after_ms": 800,
+    "expected": [
+      "hand_l",
+      "hand_r"
+    ],
+    "forbidden": [
+      "head",
+      "chest",
+      "torso_upper",
+      "torso_lower"
+    ],
+    "required": true
+  },
+  "allowed_overlap": [],
+  "allow_pops": []
+}
