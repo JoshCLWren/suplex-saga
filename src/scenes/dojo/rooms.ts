@@ -41,6 +41,7 @@ export function clearRoomVisuals(dojo: RoomsDojo): void {
   dojo.cellBars = undefined;
   dojo.staff.forEach((o) => o.destroy());
   dojo.staff = [];
+  dojo.signs.forEach((s) => s.text.destroy());
   dojo.signs = [];
   dojo.beltSprite = null;
   dojo.interactables = [];
@@ -389,7 +390,6 @@ export function addStationLabel(
     })
     .setOrigin(0.5)
     .setDepth(900);
-  dojo.roomLayer.add(t);
   dojo.signs.push({ text: t, words: text, x, y });
   return t;
 }

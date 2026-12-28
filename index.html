@@ -632,6 +632,7 @@
 
     .table-scroll {
       width: 100%;
+      flex-shrink: 0;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       border-radius: 6px;
@@ -1042,7 +1043,7 @@
     @keyframes talk-nod { from { transform: translateY(0) rotate(-.7deg); } to { transform: translateY(-5px) rotate(.7deg); } }
     @media (prefers-reduced-motion: reduce) { .talk-face.talking { animation: none; } }
     .talk-words { position: relative; flex: none; display: flex; flex-direction: column; gap: 9px; padding: 24px 14px 14px; border: 3px solid #f4f7ff; border-radius: 0 0 12px 12px; background: #101b49; }
-    .talk-name { position: absolute; top: -20px; left: 12px; right: 12px; width: fit-content; max-width: calc(100% - 24px); padding: 5px 12px; font-size: 18px; font-weight: 700; color: #1c1002; background: var(--gold); border-radius: 6px; }
+    .talk-name { position: relative; align-self: flex-start; width: fit-content; max-width: calc(100% + 4px); margin: -44px 0 0 -2px; padding: 5px 12px; font-size: 18px; font-weight: 700; color: #1c1002; background: var(--gold); border-radius: 6px; }
     .talk-name span { margin-left: 8px; font-size: 13px; font-weight: 600; }
     .talk-bubble { position: relative; padding: 13px 15px; font-size: 20px; line-height: 1.35; font-weight: 600; color: #0b1230; background: #fff; border-radius: 12px; cursor: pointer; }
     .talk-bubble::before { content: ''; position: absolute; left: 50%; top: -11px; border: 12px solid transparent; border-top: 0; border-bottom-color: #fff; }
@@ -1058,7 +1059,7 @@
       .talk-face { width: 100%; object-fit: cover; }
       .talk-stage.two .talk-face { width: 56%; margin: 0 -3%; }
       .talk-words { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 0 12px 12px 0; overflow-y: auto; }
-      .talk-name { position: static; }
+      .talk-name { position: static; max-width: 100%; margin: 0; }
       .talk-bubble { font-size: 17px; padding: 9px 12px; }
       .talk-bubble::before { left: -20px; top: 14px; border: 11px solid transparent; border-right-color: #fff; border-left: 0; }
       .talk-answers { grid-template-columns: 1fr 1fr; }

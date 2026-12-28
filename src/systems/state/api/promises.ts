@@ -4,6 +4,7 @@ import {
   getActiveRevengePactBlockingTarget,
   getProtectTeammatePromisesForTarget,
   canTriggerPendingDoubleCross,
+  declineDoubleCross,
   buildRovingAltercation,
   refreshDojoScouts,
   resolveInfighting,
@@ -39,6 +40,10 @@ export const promisesApi = {
 
   canTriggerPendingDoubleCross(this: GameStateManager): boolean {
     return canTriggerPendingDoubleCross(this);
+  },
+
+  declineDoubleCross(this: GameStateManager): string | null {
+    return declineDoubleCross(this);
   },
 
   buildRovingAltercation(this: GameStateManager, wrestlerId: string, stableId: string | null): RovingAltercation {

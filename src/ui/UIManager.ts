@@ -19,6 +19,7 @@ import { RhythmNote } from './screens/shared';
 import { renderOverworldHUD } from './screens/overworldHud';
 import { renderBattleUI } from './screens/battleHud';
 import { handleSquatLaneHit } from './screens/squatRack';
+import { handleModalEscape } from './modalEscape';
 
 export class UIManager {
   root: HTMLElement;
@@ -228,13 +229,7 @@ export class UIManager {
 
       if (this.activeModal === 'draft') return;
 
-      if (e.code === 'Escape' || e.code === 'KeyX') {
-        if (this.activeModal !== 'none' && this.activeModal !== 'double_cross') {
-          sound.playSfx('sfx_menu_move');
-          this.closeModal();
-        }
-        return;
-      }
+      if (e.code === 'Escape' || e.code === 'KeyX') return handleModalEscape(this);
 
       if (this.battleSnap?.phase === 'player_menu') {
         const btns = Array.from(this.root.querySelectorAll<HTMLButtonElement>('.cmd-btn:not(:disabled)'));
