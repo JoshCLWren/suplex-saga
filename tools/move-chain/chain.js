@@ -1,34 +1,56 @@
-export function matches(a, b) {
-  return a.A === b.A && a.B === b.B && a.relation === b.relation;
+const index = (catalog) => new Map(catalog.pieces.map((piece) => [piece.id, piece]));
+
+export function leaving(catalog, position) {
+  return catalog.pieces.filter((piece) => piece.from === position);
 }
 
-export function playable(catalog, id) {
-  const entry = catalog[id];
-  return entry && Number.isInteger(entry.version) && entry.version > 0 && Boolean(entry.clip);
+export function startPositions(catalog) {
+  return Object.keys(catalog.positions).filter((id) => leaving(catalog, id).length);
 }
 
-export function compatible(catalog, moves) {
-  return moves.every((id, i) => playable(catalog, id) && (!i || matches(catalog[moves[i - 1]].end, catalog[id].start)));
+export function endPosition(catalog, chain) {
+  if (!chain.length) return null;
+  return index(catalog).get(chain.at(-1))?.to ?? null;
 }
 
-export function candidates(catalog, moves) {
-  return Object.keys(catalog).filter((id) => compatible(catalog, [...moves, id]));
+export function compatible(catalog, chain) {
+  const byId = index(catalog);
+  return chain.every((id, i) => {
+    const piece = byId.get(id);
+    return piece && (!i || byId.get(chain[i - 1]).to === piece.from);
+  });
 }
 
-export function exportChain(name, catalog, moves) {
+export function candidates(catalog, chain) {
+  const position = endPosition(catalog, chain);
+  return position ? leaving(catalog, position).map((piece) => piece.id) : [];
+}
+
+export function departureCounts(catalog) {
+  const counts = Object.fromEntries(Object.keys(catalog.positions).map((id) => [id, 0]));
+  for (const piece of catalog.pieces) counts[piece.from] = (counts[piece.from] ?? 0) + 1;
+  return counts;
+}
+
+export function exportChain(name, catalog, chain) {
   const trimmed = name.trim();
-  if (!trimmed || trimmed.length > 100 || !moves.length || !compatible(catalog, moves)) {
+  if (!trimmed || trimmed.length > 100 || !chain.length || !compatible(catalog, chain)) {
     throw new Error('Give a valid, connected chain a name.');
   }
+  const byId = index(catalog);
+  const pieces = chain.map((id) => {
+    const piece = byId.get(id);
+    const move = catalog.moves[piece.move];
+    return { piece: id, move: piece.move, version: move.version, frames: [...piece.frames] };
+  });
   return {
     name: trimmed,
-    moves: moves.map((id) => ({ id, version: catalog[id].version })),
-    positions: [catalog[moves[0]].start, ...moves.map((id) => catalog[id].end)],
+    pieces,
+    positions: [byId.get(chain[0]).from, ...pieces.map((_, i) => byId.get(chain[i]).to)],
   };
 }
 
 // Validate the deliberately small JSON Schema subset used by chain-schema.json.
-// Structural validation is separate from catalog and adjacency checks.
 export function validates(schema, value) {
   if (schema.enum && !schema.enum.includes(value)) return false;
   if (schema.type === 'object') {
@@ -44,6 +66,7 @@ export function validates(schema, value) {
     return (
       Array.isArray(value) &&
       value.length >= (schema.minItems ?? 0) &&
+      value.length <= (schema.maxItems ?? Infinity) &&
       value.every((item) => validates(schema.items, item))
     );
   }
@@ -63,12 +86,19 @@ export function validates(schema, value) {
 
 export function validExport(schema, catalog, value) {
   if (!validates(schema, value)) return false;
-  const ids = value.moves.map(({ id }) => id);
-  if (!compatible(catalog, ids) || value.positions.length !== ids.length + 1) return false;
-  return value.moves.every(
-    ({ id, version }, i) =>
-      catalog[id].version === version &&
-      matches(value.positions[i], catalog[id].start) &&
-      matches(value.positions[i + 1], catalog[id].end)
-  );
+  const byId = index(catalog);
+  if (value.pieces.length !== value.positions.length - 1) return false;
+  return value.pieces.every((item, i) => {
+    const piece = byId.get(item.piece);
+    if (!piece || piece.move !== item.move) return false;
+    const move = catalog.moves[item.move];
+    return (
+      move &&
+      move.version === item.version &&
+      piece.from === value.positions[i] &&
+      piece.to === value.positions[i + 1] &&
+      piece.frames[0] === item.frames[0] &&
+      piece.frames[1] === item.frames[1]
+    );
+  });
 }

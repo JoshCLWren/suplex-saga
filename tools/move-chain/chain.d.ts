@@ -1,27 +1,46 @@
+export interface Move {
+  version: number;
+  clip: string;
+}
+
 export interface Position {
-  A: string;
-  B: string;
-  relation: string;
+  label: string;
+  note: string;
 }
 
-export interface CatalogEntry {
-  start: Position;
-  end: Position;
-  version: number | null;
-  clip?: string;
+export interface Piece {
+  id: string;
+  move: string;
+  from: string;
+  to: string;
+  frames: [number, number];
 }
 
-export type Catalog = Record<string, CatalogEntry>;
+export interface Catalog {
+  moves: Record<string, Move>;
+  positions: Record<string, Position>;
+  pieces: Piece[];
+}
+
+export interface ChainPiece {
+  piece: string;
+  move: string;
+  version: number;
+  frames: [number, number];
+}
+
 export interface Chain {
   name: string;
-  moves: { id: string; version: number }[];
-  positions: Position[];
+  pieces: ChainPiece[];
+  positions: string[];
 }
 
-export function matches(a: Position, b: Position): boolean;
-export function playable(catalog: Catalog, id: string): boolean;
-export function compatible(catalog: Catalog, moves: string[]): boolean;
-export function candidates(catalog: Catalog, moves: string[]): string[];
-export function exportChain(name: string, catalog: Catalog, moves: string[]): Chain;
+export function leaving(catalog: Catalog, position: string): Piece[];
+export function startPositions(catalog: Catalog): string[];
+export function endPosition(catalog: Catalog, chain: string[]): string | null;
+export function compatible(catalog: Catalog, chain: string[]): boolean;
+export function candidates(catalog: Catalog, chain: string[]): string[];
+export function departureCounts(catalog: Catalog): Record<string, number>;
+export function exportChain(name: string, catalog: Catalog, chain: string[]): Chain;
 export function validates(schema: unknown, value: unknown): boolean;
 export function validExport(schema: unknown, catalog: Catalog, value: unknown): boolean;

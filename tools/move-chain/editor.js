@@ -1,13 +1,17 @@
-import { candidates, compatible, exportChain, validExport } from './chain.js';
-import { playClips } from './playback.js';
+import { departureCounts, endPosition, exportChain, leaving, startPositions, validExport } from './chain.js';
+import { playPieces } from './playback.js';
 
 const byId = (id) => document.getElementById(id);
-const moves = [];
+const pretty = (id) => id.replaceAll('_', ' ');
+const part = (piece) => piece.id.split('_').at(-1);
+const labelOf = (id) => catalog.positions[id].label;
+const noteOf = (id) => catalog.positions[id].note;
+
 let catalog;
 let schema;
+let start = null;
+let chain = [];
 let controller;
-const pretty = (id) => id.replaceAll('_', ' ');
-const description = (position) => 'A: ' + position.A + ' · B: ' + position.B + ' · ' + position.relation;
 
 function status(message) {
   byId('status').textContent = message;
@@ -16,90 +20,119 @@ function status(message) {
 function stop() {
   controller?.abort();
   controller = undefined;
-  byId('stage')
-    .querySelectorAll('img')
-    .forEach((image) => image.remove());
-  byId('empty').hidden = false;
   byId('playing').textContent = 'Ready';
+  byId('stop').disabled = true;
+  byId('play').disabled = !chain.length;
 }
 
-function edit(next) {
-  if (!compatible(catalog, next)) {
-    status('That change would leave disconnected positions. Remove or move a different clip.');
+function pieceButton(piece, onClick) {
+  const button = document.createElement('button');
+  button.className = 'piece';
+  button.textContent = pretty(piece.move) + ' · ' + part(piece) + ' · ' + piece.frames.join('–');
+  button.title = labelOf(piece.from) + ' → ' + labelOf(piece.to);
+  button.disabled = Boolean(controller);
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+function currentPosition() {
+  return chain.length ? endPosition(catalog, chain) : start;
+}
+
+function renderChoices() {
+  const host = byId('choices');
+  if (!chain.length && !start) {
+    const heading = document.createElement('p');
+    heading.className = 'where';
+    heading.textContent = 'Start from a position:';
+    const counts = departureCounts(catalog);
+    const list = document.createElement('div');
+    list.className = 'positions';
+    for (const id of startPositions(catalog)) {
+      const button = document.createElement('button');
+      button.textContent = labelOf(id) + ' (' + counts[id] + ')';
+      button.title = noteOf(id);
+      button.disabled = Boolean(controller);
+      button.addEventListener('click', () => {
+        start = id;
+        chain = [];
+        render();
+      });
+      list.append(button);
+    }
+    host.replaceChildren(heading, list);
     return;
   }
-  stop();
-  moves.splice(0, moves.length, ...next);
+  const position = currentPosition();
+  const heading = document.createElement('p');
+  heading.className = 'where';
+  heading.textContent = 'From ' + labelOf(position) + ' you can go to:';
+  const groups = new Map();
+  for (const piece of leaving(catalog, position)) {
+    if (!groups.has(piece.to)) groups.set(piece.to, []);
+    groups.get(piece.to).push(piece);
+  }
+  const nodes = [heading];
+  for (const [to, pieces] of groups) {
+    const group = document.createElement('div');
+    group.className = 'group';
+    const title = document.createElement('h3');
+    title.textContent = '→ ' + labelOf(to) + ' · ' + pieces.length + (pieces.length === 1 ? ' piece' : ' pieces');
+    const list = document.createElement('div');
+    list.className = 'pieces';
+    for (const piece of pieces) list.append(pieceButton(piece, () => pick(piece.id)));
+    group.append(title, list);
+    nodes.push(group);
+  }
+  host.replaceChildren(...nodes);
+}
+
+function pick(id) {
+  chain.push(id);
   status('');
   render();
 }
 
 function render() {
-  const options = candidates(catalog, moves);
-  const select = byId('next');
-  const selected = select.value;
-  select.replaceChildren(...options.map((id) => new Option(pretty(id), id)));
-  if (!options.length) select.append(new Option('No matching rendered move', ''));
-  if (options.includes(selected)) select.value = selected;
-  byId('count').textContent = moves.length + (moves.length === 1 ? ' move' : ' moves');
-  byId('end').textContent = moves.length
-    ? 'Ends: ' + description(catalog[moves.at(-1)].end)
-    : 'Pick any rendered move to begin.';
-  byId('availability').textContent = options.length + ' compatible rendered moves. Unrendered drafts are excluded.';
-  byId('empty').textContent = moves.length ? 'Ready to play ' + moves.length + ' moves.' : 'Add a move to preview.';
-  const busy = Boolean(controller);
-  byId('add').disabled = busy || !options.length;
-  byId('next').disabled = busy || !options.length;
-  byId('play').disabled = busy || !moves.length;
-  byId('export').disabled = busy || !moves.length || !byId('name').value.trim();
-  byId('stop').disabled = !busy;
-
-  const items = moves.map((id, i) => {
+  const position = currentPosition();
+  byId('count').textContent = chain.length + (chain.length === 1 ? ' piece' : ' pieces');
+  byId('where').textContent = position ? labelOf(position) + ' — ' + noteOf(position) : '';
+  const items = chain.map((id, i) => {
+    const piece = catalog.pieces.find((one) => one.id === id);
     const row = document.createElement('li');
-    const label = document.createElement('span');
-    label.textContent = i + 1 + '. ' + pretty(id);
-    row.append(label);
-    const button = (text, title, next, allowed = true) => {
-      const element = document.createElement('button');
-      element.textContent = text;
-      element.setAttribute('aria-label', title);
-      element.disabled = busy || !allowed || !compatible(catalog, next);
-      element.addEventListener('click', () => edit(next));
-      row.append(element);
-    };
-    const swap = (offset) => {
-      const next = [...moves];
-      [next[i], next[i + offset]] = [next[i + offset], next[i]];
-      return next;
-    };
-    if (i) button('↑', 'Move ' + pretty(id) + ' up', swap(-1));
-    if (i < moves.length - 1) button('↓', 'Move ' + pretty(id) + ' down', swap(1));
-    button(
-      '×',
-      'Remove ' + pretty(id),
-      moves.filter((_, j) => i !== j)
-    );
+    const text = document.createElement('span');
+    text.textContent = i + 1 + '. ' + pretty(piece.move) + ' · ' + part(piece);
+    text.title = piece.frames.join('–');
+    row.append(text);
     return row;
   });
   byId('sequence').replaceChildren(...items);
+  renderChoices();
+  const busy = Boolean(controller);
+  byId('undo').disabled = busy || (!chain.length && !start);
+  byId('clear').disabled = busy || (!chain.length && !start);
+  byId('play').disabled = busy || !chain.length;
+  byId('stop').disabled = !busy;
+  byId('export').disabled = busy || !chain.length || !byId('name').value.trim();
+  byId('empty').hidden = Boolean(chain.length);
 }
 
 async function play() {
   const running = new AbortController();
   controller = running;
+  status('');
   byId('empty').hidden = true;
   byId('playing').textContent = 'Loading…';
-  status('');
   render();
+  const pieces = chain.map((id) => {
+    const piece = catalog.pieces.find((one) => one.id === id);
+    return { clip: catalog.moves[piece.move].clip, frames: piece.frames, id };
+  });
   try {
-    await playClips(
-      byId('stage'),
-      moves.map((id) => ({ id, clip: catalog[id].clip })),
-      running.signal,
-      (i) => {
-        byId('playing').textContent = i + 1 + '/' + moves.length + ' · ' + pretty(moves[i]);
-      }
-    );
+    await playPieces(byId('stage'), pieces, running.signal, (i) => {
+      const piece = catalog.pieces.find((one) => one.id === chain[i]);
+      byId('playing').textContent = i + 1 + '/' + pieces.length + ' · ' + pretty(piece.move);
+    });
     if (controller === running) status('Preview finished.');
   } catch (error) {
     if (!running.signal.aborted) status(error.message);
@@ -113,10 +146,19 @@ async function play() {
 
 async function init() {
   try {
-    const responses = await Promise.all([fetch('../blender/positions.json'), fetch('chain-schema.json')]);
-    if (responses.some((response) => !response.ok)) throw new Error('Cannot load the move catalog.');
+    const responses = await Promise.all([fetch('pieces.json'), fetch('chain-schema.json')]);
+    if (responses.some((response) => !response.ok)) throw new Error('Cannot load the piece table.');
     [catalog, schema] = await Promise.all(responses.map((response) => response.json()));
-    byId('add').addEventListener('click', () => edit([...moves, byId('next').value]));
+    byId('undo').addEventListener('click', () => {
+      if (chain.length) chain.pop();
+      else start = null;
+      render();
+    });
+    byId('clear').addEventListener('click', () => {
+      start = null;
+      chain = [];
+      render();
+    });
     byId('play').addEventListener('click', play);
     byId('stop').addEventListener('click', () => {
       stop();
@@ -124,16 +166,16 @@ async function init() {
     });
     byId('name').addEventListener('input', render);
     byId('export').addEventListener('click', () => {
-      const chain = exportChain(byId('name').value, catalog, moves);
-      if (!validExport(schema, catalog, chain)) {
+      const value = exportChain(byId('name').value, catalog, chain);
+      if (!validExport(schema, catalog, value)) {
         status('Invalid chain; export declined.');
         return;
       }
-      const url = URL.createObjectURL(new Blob([JSON.stringify(chain, null, 2) + '\n'], { type: 'application/json' }));
+      const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2) + '\n'], { type: 'application/json' }));
       const anchor = document.createElement('a');
       anchor.href = url;
       anchor.download =
-        chain.name
+        value.name
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, '-')
           .replace(/^-|-$/g, '') + '.json';
