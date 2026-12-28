@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+<script>
+(function(){var errs=[],t0=Date.now();
+addEventListener('error',function(e){var t=e.target;errs.push(t&&t!==window&&(t.src||t.href)?'failed: '+(t.src||t.href).split('/').slice(-2).join('/'):'error: '+e.message)},true);
+addEventListener('unhandledrejection',function(e){errs.push('promise: '+String(e.reason&&e.reason.message||e.reason))});
+addEventListener('securitypolicyviolation',function(e){errs.push('blocked: '+e.violatedDirective+' '+String(e.blockedURI).slice(0,80))});
+setInterval(function(){var st=document.getElementById('status'),box=document.getElementById('load-report');
+if(!st||st.textContent.indexOf('Loading')!==0||Date.now()-t0<12000){if(box&&st&&st.textContent.indexOf('Loading')!==0)box.remove();return}
+if(!box){box=document.createElement('pre');box.id='load-report';box.style.cssText='background:#000;color:#fff;font:12px monospace;padding:8px;border:2px solid #ffd447;white-space:pre-wrap';st.after(box)}
+var r=performance.getEntriesByType('resource');
+box.textContent='LOADING REPORT\nfiles: '+r.map(function(x){return x.name.split('/').slice(-2).join('/')+' '+Math.round(x.duration)+'ms'}).join('\n')+'\n'+errs.slice(0,8).join('\n')},1000)})();
+</script>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Suplex Saga Move Editor</title>
+    <link rel="stylesheet" href="./tools/move-editor/style.css" />
+    <script type="importmap-off">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <h1>Move editor</h1>
+      <select id="move" aria-label="Move"></select>
+      <button id="new-move">New move</button>
+    </header>
+    <main>
+      <section class="viewport">
+        <canvas id="stage"></canvas>
+        <p id="status" role="status">Loading…</p>
+      </section>
+      <section class="panel">
+        <div class="scrub">
+          <button id="play">Play</button>
+          <input id="scrub" type="range" min="0" max="0" step="1" value="0" aria-label="Frame" />
+          <output id="frame">0 / 0</output>
+        </div>
+        <div class="tools">
+          <button data-tool="joint" class="on">Pose</button>
+          <button data-tool="move">Move body</button>
+          <button data-tool="turn">Turn body</button>
+          <span class="who">
+            <button data-who="A" class="on">A</button>
+            <button data-who="B">B</button>
+          </span>
+        </div>
+        <div class="tabs">
+          <button data-tab="keys" class="on">Keys</button>
+          <button data-tab="timing">Timing</button>
+          <button data-tab="borrow">Borrow</button>
+          <button data-tab="save">Save</button>
+        </div>
+        <div class="tab" id="tab-keys">
+          <div class="row">
+            <button id="add-key">Key here</button>
+            <button id="del-key">Delete key</button>
+            <button id="snap">Feet on mat</button>
+          </div>
+          <p class="hint">Drag a joint to turn it. Drag, then it keys the frame you are on.</p>
+          <div id="keylist" class="chips"></div>
+        </div>
+        <div class="tab" id="tab-timing" hidden>
+          <label>Length (frames) <input id="length" type="number" min="1" step="1" /></label>
+          <p class="hint">Change a key's frame to retime it. The keys after it stay where they are.</p>
+          <div id="timinglist"></div>
+        </div>
+        <div class="tab" id="tab-borrow" hidden>
+          <label
+            >From move
+            <select id="borrow-move"></select
+          ></label>
+          <div class="row">
+            <label>from frame <input id="borrow-from" type="number" min="0" value="0" /></label>
+            <label>to frame <input id="borrow-to" type="number" min="1" value="15" /></label>
+          </div>
+          <button id="borrow-add">Insert at this frame</button>
+          <p class="hint">Copies the keys of that range from the other move, starting where you are.</p>
+        </div>
+        <div class="tab" id="tab-save" hidden>
+          <label>Move name <input id="save-name" type="text" value="new_move" /></label>
+          <button id="save-sheet">Save move file</button>
+          <p class="hint">
+            Writes <code>tools/blender/moves/&lt;move&gt;.sheet.json</code>. Build and gate it with
+            <code>node tools/move-editor/apply.mjs</code>.
+          </p>
+          <pre id="export-preview"></pre>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="./tools/move-editor/app.js"></script>
+  </body>
+</html>
