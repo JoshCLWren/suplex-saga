@@ -77,3 +77,25 @@ event names and travel arc. One motion object per Fighter, shared clip transform
 battle units, hold until release, cover anchored at fallen pelvis. pnpm check 491/491 passed.
 390x844 capture started. Still unverified outside landing/return, pin, interrupted recovery and both wide
 sizes. Next run targeted browser regression in addition to the full match. No independent review yet.
+
+## Targeted regression and first full match
+
+Before the follow-up at 9ba40a3: 390x844 passed through victory by pin and back to map, 14 tapped turns,
+1,657 frames probed, 818 moving pose changes, 0 cropped frames, 0 camera leaks, no request or page errors.
+Both throws were held. Dot identified that a side swap could assign the wrong heave clip.
+This update changes matchMotion.ts, matchStage.ts, presentation.ts under src/scenes/three, adds
+tools/playtest/match-transitions.mjs and updates this note. Separate the attacker slot from direction,
+restore omitted bind channels before sampling, account for wrapper travel in blends, leave space at return.
+The targeted test previously failed with standing floor pelvis y=0.094 and revealed re-entry overlap.
+Now pnpm check passed 491/491 and Prettier passed. Targeted runs at 390x844, 844x390, 1280x800 all passed,
+largest instantaneous bone displacement 0.000000121 m across measured switches. Includes jabs both ways,
+side swap, leg drop, pin, both heave roles, down outside, run-in, rise and clear return.
+
+```sh
+npm install --prefix /tmp/transition-three three@0.170.0
+export THREE_PACKAGE_DIR=/tmp/transition-three/node_modules/three
+# Set CHROMIUM_PATH to the local Chromium executable if Chrome is unavailable.
+node tools/playtest/match-transitions.mjs
+```
+
+Next finish the second full phone capture and attach evidence. No claim of physically testing a device.

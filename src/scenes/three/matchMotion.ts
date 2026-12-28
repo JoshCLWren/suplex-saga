@@ -37,6 +37,7 @@ export class WrestlerMotion {
   private readonly pelvis: any;
   private readonly rig: any;
   private readonly joints: any[] = [];
+  private readonly bindPose: ReturnType<WrestlerMotion['pose']>;
   private blend?: (weight: number) => void;
   private onComplete?: (now: number) => void;
   private start = 0;
@@ -60,6 +61,7 @@ export class WrestlerMotion {
     root.traverse((node: any) => {
       if (node.isBone || node === this.rig) this.joints.push(node);
     });
+    this.bindPose = this.pose();
   }
 
   position(): Point {
@@ -90,6 +92,13 @@ export class WrestlerMotion {
     world.p.applyQuaternion(this.root.quaternion).add(this.root.position);
     world.q.premultiply(this.root.quaternion);
     this.mixer.stopAllAction();
+    // Exported clips omit constant channels. A manually blended or interrupted pose must
+    // never become the next action's bind transform, especially during ringside travel.
+    for (const { node, p, q, scale } of this.bindPose) {
+      node.position.copy(p);
+      node.quaternion.copy(q);
+      node.scale.copy(scale);
+    }
     this.action = this.mixer.clipAction(clip).reset();
     this.action.setLoop(this.three.LoopOnce, 1);
     this.action.clampWhenFinished = true;
@@ -129,7 +138,10 @@ export class WrestlerMotion {
           // Rotating a prone rig around its origin would swing the hips in an arc.
           const goal = new this.three.Vector3()
             .copy(origin)
-            .lerp(new this.three.Vector3(x + direction * first.x, y + first.y, z + direction * first.z), weight);
+            .lerp(
+              new this.three.Vector3(direction * first.x, first.y, direction * first.z).add(this.root.position),
+              weight
+            );
           this.rig.position.add(goal.sub(at).applyQuaternion(inverse));
         };
         this.tick(now);

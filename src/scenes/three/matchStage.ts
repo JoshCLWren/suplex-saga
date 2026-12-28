@@ -255,9 +255,9 @@ export class MatchStage {
     } else if (kind === 'pin-release') {
       if (!phase) this.finishMove();
     } else if (kind === 'throw') {
-      beginThrow(this.men, this.clips, direction === 1, this.clock);
+      beginThrow(this.men, this.clips, player, direction, this.clock);
     } else if (kind === 'throw-launch') {
-      launchThrow(man, foe, this.clips, direction === 1, Boolean(phase), this.clock);
+      launchThrow(man, foe, this.clips, direction, Boolean(phase), this.clock);
     } else if (kind === 'throw-held') {
       if (phase) foe.outside = true;
       this.finishMove();
@@ -266,6 +266,21 @@ export class MatchStage {
         man.outside = Boolean(phase);
         const side = Math.sign(man.outside ? other.x : at.x) || -direction;
         const destination = side * (man.outside ? MAT / 2 + 0.65 : MAT / 2 - 0.65);
+        // The thrower may still occupy the entry point. Step back while the other man returns.
+        if (
+          !man.outside &&
+          !foe.outside &&
+          side * (destination - other.x) < 0.92 &&
+          this.readPoses?.()?.[player ? 1 : 0] === 'up'
+        ) {
+          travelTo(
+            foe,
+            foe.root.position.x + destination - side * 0.92 - other.x,
+            0,
+            foe.root.position.z - other.z,
+            0.55
+          );
+        }
         travelTo(
           man,
           man.root.position.x + destination - at.x,

@@ -42,8 +42,13 @@ export function stepTravel(man: Fighter, dt: number): void {
 }
 
 // The existing heave moves the grip to the ropes and carries the fall across the apron.
-export function beginThrow(men: Fighter[], clips: Record<string, any>, player: boolean, now: number): void {
-  const direction = player ? 1 : -1;
+export function beginThrow(
+  men: Fighter[],
+  clips: Record<string, any>,
+  player: boolean,
+  direction: number,
+  now: number
+): void {
   for (const [i, man] of men.entries()) {
     const clip = clips[(i === 0) === player ? 'body_slam_A' : 'body_slam_B'];
     man.travel = undefined;
@@ -56,11 +61,10 @@ export function launchThrow(
   man: Fighter,
   foe: Fighter,
   clips: Record<string, any>,
-  player: boolean,
+  direction: number,
   thrown: boolean,
   now: number
 ): void {
-  const direction = player ? 1 : -1;
   man.travel = undefined;
   man.motion.event(clips.Punch_Jab, direction, now, 0, 110);
   if (thrown) {
