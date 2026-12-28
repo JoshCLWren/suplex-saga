@@ -1,5 +1,6 @@
 // Connects a BattleScene's singles ring match to the live 3D stage.
 import type { BattleScene } from '../BattleScene';
+import { ringPose } from './matchMotion';
 import { MatchStage } from './matchStage';
 
 /** Only a one-on-one ring match gets this 3D stage. Other match types are separate work. */
@@ -41,33 +42,24 @@ export function startMatch3D(bout: BattleScene): void {
         stage.actors?.managerAct(side === 'player', act);
       };
 
+      // Throws, counters, pin escapes and run-ins can all change stance outside stage.play.
+      stage.readPoses = () => (bout.hold ? null : [ringPose(bout.players[0]), ringPose(bout.rivals[0])]);
       const play = bout.stage.play.bind(bout.stage);
       bout.stage.play = async (options, retried) => {
-        // The hidden logic stage still delivers the original rule callbacks for damage,
-        // rope breaks and holds. The turn cannot advance until the actual 3D animation completes.
-        stage.playMove(options.attacker.team === 'player', options.move.id, options.outcome);
-        await Promise.all([play(options, retried), stage.whenMoveDone()]);
-        window.setTimeout(() => {
-          if (!bout.sys.isActive() || bout.match3d !== stage) return;
-          stage.finishMove([bout.players[0].stance === 'down', bout.rivals[0].stance === 'down']);
-        }, 0);
-      };
-      const syncTurn = () => {
-        window.setTimeout(() => {
-          if (!bout.sys.isActive() || bout.match3d !== stage || ['ending', 'victory', 'defeat'].includes(bout.phase))
-            return;
-          stage.finishMove([bout.players[0].stance === 'down', bout.rivals[0].stance === 'down']);
-        }, 0);
-      };
-      const advance = bout.advanceTurn.bind(bout);
-      bout.advanceTurn = () => {
-        advance();
-        syncTurn();
-      };
-      const start = bout.startTurns.bind(bout);
-      bout.startTurns = () => {
-        start();
-        syncTurn();
+        // Pair loading can re-enter play. The first invocation owns the live clip.
+        if (retried) return play(options, true);
+        stage.playMove(
+          options.attacker.team === 'player',
+          options.move.id,
+          options.outcome,
+          options.move.group === 'strike',
+          options.keep
+        );
+        try {
+          await Promise.all([play(options, retried), stage.whenMoveDone()]);
+        } finally {
+          stage.finishMove();
+        }
       };
       if (bout.match3dBellRequested) bout.ringBell();
     })

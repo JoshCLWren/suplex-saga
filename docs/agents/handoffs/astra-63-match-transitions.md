@@ -69,3 +69,11 @@ Next port helper and test #596 f1488 (down outside) and f1782 (beaten after leg 
 Reproduce as above substituting the integrated branch, then in a disposable checkout:
 `pnpm build && THROW_TEST=1 WIDTH=390 HEIGHT=844 node tools/playtest/phone-match.mjs`.
 Do not commit build output. No integrated tests yet.
+
+## Integrated playback WIP
+
+Changed src/scenes/three/matchMotion.ts, src/scenes/three/matchStage.ts, src/scenes/three/match3dBout.ts, tests/match-motion.test.ts, src/scenes/three/presentation.ts and this handoff. Preserved camera, MatchActors, whenMoveDone,
+event names and travel arc. One motion object per Fighter, shared clip transform, readPoses samples live
+battle units, hold until release, cover anchored at fallen pelvis. pnpm check 491/491 passed.
+390x844 capture started. Still unverified outside landing/return, pin, interrupted recovery and both wide
+sizes. Next run targeted browser regression in addition to the full match. No independent review yet.
