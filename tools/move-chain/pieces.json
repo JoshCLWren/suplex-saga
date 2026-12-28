@@ -1,5 +1,9 @@
 {
   "moves": {
+    "leg_drop": {
+      "version": 1,
+      "clip": "docs/evidence/blender/leg_drop_v1.gif"
+    },
     "belly_to_belly": {
       "version": 3,
       "clip": "docs/evidence/blender/belly_to_belly_v3.gif"
@@ -566,6 +570,20 @@
       "from": "face_up_flat",
       "to": "face_up_flat",
       "frames": [54, 70]
+    },
+    {
+      "id": "leg_drop_jump_and_land",
+      "move": "leg_drop",
+      "from": "face_up_flat",
+      "to": "grounded",
+      "frames": [0, 32]
+    },
+    {
+      "id": "leg_drop_recover",
+      "move": "leg_drop",
+      "from": "grounded",
+      "to": "face_up_flat",
+      "frames": [32, 68]
     }
   ]
 }
