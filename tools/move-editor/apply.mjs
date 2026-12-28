@@ -47,7 +47,7 @@ copyFileSync(path.join(blenderDir, 'wrestlers.blend'), temp);
 execFileSync(
   'blender',
   ['-b', temp, '--python-exit-code', '1', '-P', 'families/pose.py', '--', `moves/${id}.sheet.json`],
-  { cwd: blenderDir, env: { ...process.env, MOVESPEC_OUT: movesDir }, stdio: 'inherit' },
+  { cwd: blenderDir, env: { ...process.env, MOVESPEC_OUT: movesDir }, stdio: 'inherit' }
 );
 console.log(`built tools/blender/moves/${id}.json`);
 

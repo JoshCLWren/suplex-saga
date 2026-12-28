@@ -15,7 +15,9 @@ const browser = await chromium.launch({ channel: 'chrome', headless: true, args:
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 page.on('pageerror', (e) => console.log('ERR', String(e.message).slice(0, 300)));
 await page.goto(`http://127.0.0.1:${port}/`);
-await page.waitForFunction(() => /built 3D moves/.test(document.querySelector('#status').textContent), null, { timeout: 30000 });
+await page.waitForFunction(() => /built 3D moves/.test(document.querySelector('#status').textContent), null, {
+  timeout: 30000,
+});
 const id = process.argv[2] ?? 'snap_suplex';
 await page.selectOption('#move', id);
 await page.waitForTimeout(300);
