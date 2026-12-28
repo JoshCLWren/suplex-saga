@@ -108,8 +108,10 @@ for (const [w, h] of [[844, 390], [667, 375], [932, 430]]) {
       }, [kind, station]);
       await page.waitForTimeout(450);
       if (opened !== 'ok') console.log(`${w}x${h} ${menu} NOT OPENED ${opened}`);
-      else if (!(await page.isVisible('.modal-panel'))) console.log(`${w}x${h} ${menu} no .modal-panel`), await say(menu);
-      else await say(menu);
+      else {
+        if (!(await page.isVisible('.modal-panel'))) console.log(`${w}x${h} ${menu} no .modal-panel`);
+        await say(menu);
+      }
       await page.evaluate(() => window.__ui.closeModal());
     }
   } catch (e) {
