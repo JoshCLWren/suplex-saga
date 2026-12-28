@@ -2,6 +2,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { loadThree, type ThreeApi } from './threeLoader';
 import { STYLE, decalMaterial, ringMaterial } from './style';
+import { applyLook } from './look';
+import type { WrestlerAppearance } from '../../types/appearance';
 
 export interface StageView {
   top: number;
@@ -48,18 +50,18 @@ export class MatchStage {
     this.THREE = api.THREE;
   }
 
-  static async start(host: HTMLElement): Promise<MatchStage> {
+  static async start(host: HTMLElement, looks: [WrestlerAppearance, WrestlerAppearance]): Promise<MatchStage> {
     const api = await loadThree();
     const canvas = document.createElement('canvas');
     canvas.className = 'match-3d';
     canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;';
     host.appendChild(canvas);
     const stage = new MatchStage(api, canvas);
-    await stage.build(api);
+    await stage.build(api, looks);
     return stage;
   }
 
-  private async build(api: ThreeApi): Promise<void> {
+  private async build(api: ThreeApi, looks: [WrestlerAppearance, WrestlerAppearance]): Promise<void> {
     const THREE = api.THREE;
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, alpha: true, antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -77,19 +79,20 @@ export class MatchStage {
     this.buildRing(THREE);
 
     const loader = new api.GLTFLoader();
-    const [clipGltf, gltfA, gltfB] = await Promise.all([
+    const [clipGltf, gltfA] = await Promise.all([
       loader.loadAsync('assets/3d/match/wrestler.glb'),
       loader.loadAsync('assets/3d/match/painted_a.glb'),
-      loader.loadAsync('assets/3d/match/painted_b.glb'),
     ]);
     for (const clip of clipGltf.animations) this.clips[clip.name] = clip;
-    const painted = [gltfA, gltfB];
+    // painted_a carries the Hair mesh; painted_b has none, so both men use painted_a until more faces are painted
+    const painted = [gltfA, gltfA];
 
     for (let i = 0; i < 2; i++) {
       const root = api.clone(painted[i].scene);
       root.traverse((obj: any) => {
         if (obj.isMesh) obj.frustumCulled = false;
       });
+      await applyLook(THREE, root, looks[i]);
       const wrapper = new THREE.Group();
       wrapper.add(root);
       this.scene.add(wrapper);

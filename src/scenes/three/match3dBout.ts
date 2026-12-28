@@ -11,7 +11,7 @@ export function startMatch3D(bout: BattleScene): void {
   if (!show3DMatch(bout)) return;
   const host = document.getElementById('game-container');
   if (!host) return;
-  void MatchStage.start(host)
+  void MatchStage.start(host, [bout.players[0].appearance, bout.rivals[0].appearance])
     .then((stage) => {
       if (!bout.sys.isActive()) {
         stage.dispose();

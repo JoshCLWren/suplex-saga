@@ -22,7 +22,8 @@ export function buildPlayerUnits(scene: Phaser.Scene, match: MatchDef): CombatUn
   return matchPlayers.map((w, idx): CombatUnit => {
     const tpl = WRESTLER_TEMPLATES[w.id] ?? WRESTLER_TEMPLATES.rocco;
     const hasBelt = gameState.isWrestlerChampion(w.id);
-    ensureWrestlerTexture(scene, tpl.spriteKey, gameState.inStableGear(w.id, tpl.appearance), undefined, true, hasBelt);
+    const look = gameState.inStableGear(w.id, tpl.appearance);
+    ensureWrestlerTexture(scene, tpl.spriteKey, look, undefined, true, hasBelt);
     const neckPenaltyAtk = w.neckInjury ? NECK_INJURY.attack : 1.0;
     const neckPenaltySta = w.neckInjury ? NECK_INJURY.stamina : 1.0;
     const maxSta = Math.max(MIN_MAX_STAMINA, Math.round(w.maxSta * neckPenaltySta * coachKowalPenalty));
@@ -37,7 +38,7 @@ export function buildPlayerUnits(scene: Phaser.Scene, match: MatchDef): CombatUn
       heightScale: tpl.heightScale ?? 1.0,
       unitScale: 1.5,
       visibleHeight: 170,
-      appearance: tpl.appearance,
+      appearance: look,
       hp: w.maxHp,
       maxHp: w.maxHp,
       sta: maxSta,
