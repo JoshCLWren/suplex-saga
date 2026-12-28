@@ -286,8 +286,8 @@
     <script>
       {
         const families = [
-          ['Strikes', 6, 17],
-          ['Grapples', 3, 25],
+          ['Strikes', 7, 17],
+          ['Grapples', 4, 26],
           ['From behind', 1, 6],
           ['On the ground', 0, 4],
           ['Holds', 1, 10],
@@ -309,9 +309,16 @@
           ['Blaze chop', 'blaze_chop', 'A big wound-up chop that rocks him back.'],
           ['Elbow smash', 'elbow_smash', 'A short elbow from close range; his head and chest snap round.'],
           ['European uppercut', 'european_uppercut', 'A dip and a forearm driven up under the chin.'],
+          ['Iron forearm', 'iron_forearm', 'A step in and a forearm driven through the jaw.'],
           ['Haymaker', 'haymaker', 'A wide wind-up and a swinging right that sends him stumbling.'],
           ['German suplex', 'german_suplex', 'From behind, a bridge that drops him on his shoulders.'],
           ['Running lariat', 'running_lariat', 'A run at him and an arm across the chest that flattens him.'],
+          [
+            'Kneeling side slam',
+            'kneeling_side_slam',
+            'Scooped up, held flat across his chest and slammed down on his back. New: not in the 2D game.',
+            true,
+          ],
           ['Camel clutch', 'camel_clutch', 'Sitting on his back and pulling him into an arch.'],
         ]
         const built = families.reduce((s, f) => s + f[1], 0),
