@@ -1,14 +1,17 @@
 # Handoff
 
-## In progress: the playable 3D match (#264, branch `freebuff/painted-match`)
+## In progress: the playable 3D match (#264, branch `freebuff/match-all-moves`)
 
 - `tools/blender/export_gltf.py` builds every spec in `tools/blender/moves/` into `wrestlers.blend` and exports the
-  clips and `<move_id>_A/_B` to `assets/3d/match/wrestler.glb`.
+  clips and `<move_id>_A/_B` to `assets/3d/match/wrestler.glb` (20 moves, 52 animations).
 - Singles ring matches draw two live 3D wrestlers in a fixed side-camera three.js ring over the Phaser canvas
   (`src/scenes/three/`). The match loads `assets/3d/match/painted_a.glb` (with a separate skinned `Hair` mesh) and
   `painted_b.glb`, built by `tools/blender/build_match_wrestlers.py`; steel cage matches and brawls stay 2D.
-- The match menu offers only moves that have 3D clips (`src/data/moves/threeD.ts`, quick jabs first). All 15 built
-  moves play their clips; a slam leaves the man down until his next move.
+- The match menu offers every built 3D move (`src/data/moves/threeD.ts`, quick jabs first), with rules from the move
+  library; vertical suplex and kneeling side slam are 3D-only additions in `src/data/moves/threeDOnly.ts`. A move
+  waits for the longer of its 2D keys and 3D clip, and a rival attacker mirrors the pair (landed and missed).
+- All 20 built moves play their clips; a slam leaves the man down until his next move. Top Rope Splash is shifted
+  from corner sheet space to centre stage (mirrored for a rival attacker).
 - `tools/blender/check_clipping.py` reports arm/chest clipping in `Idle_Loop` and `quick_jabs_A/_B` on the current
   body. Reshaped bodies are being fixed in `tools/blender/builds.py` (`capy/proportions`); rebuild with `--model` or
   replace the two GLBs to drop them in, then rerun the check.

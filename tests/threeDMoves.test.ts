@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { MOVES } from '../src/data/moves';
 import { THREE_D_MOVE_IDS, is3DMove } from '../src/data/moves/threeD';
 import { show3DMatch } from '../src/scenes/three/match3dBout';
@@ -12,6 +12,27 @@ describe('3D match moves', () => {
     }
     expect(is3DMove('quick_jabs')).toBe(true);
     expect(is3DMove('moonsault')).toBe(false);
+  });
+
+  it('lists every built move, not just the earlier ones', () => {
+    const built = readdirSync('tools/blender/moves')
+      .filter((f) => f.endsWith('.json') && !f.endsWith('.sheet.json') && !f.endsWith('.rules.json'))
+      .map((f) => f.slice(0, -5))
+      .sort();
+    expect([...THREE_D_MOVE_IDS].sort()).toEqual(built);
+  });
+
+  it('exports both clips for every built 3D move', () => {
+    const glb = readFileSync('assets/3d/match/wrestler.glb');
+    const jsonLength = glb.readUInt32LE(12);
+    const gltf = JSON.parse(glb.subarray(20, 20 + jsonLength).toString('utf8')) as {
+      animations?: { name: string }[];
+    };
+    const names = new Set((gltf.animations ?? []).map((a) => a.name));
+    for (const id of THREE_D_MOVE_IDS) {
+      expect(names.has(`${id}_A`), `${id}_A`).toBe(true);
+      expect(names.has(`${id}_B`), `${id}_B`).toBe(true);
+    }
   });
 
   it('puts the quick jab first', () => {

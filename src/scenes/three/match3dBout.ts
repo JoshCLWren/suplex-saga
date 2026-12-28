@@ -21,9 +21,22 @@ export function startMatch3D(bout: BattleScene): void {
       stage.layout(bout.stage.view);
       const play = bout.stage.play.bind(bout.stage);
       bout.stage.play = (options, retried) => {
+        const started = performance.now();
         const promise = play(options, retried);
-        stage.playMove(options.attacker.team === 'player', options.move.id, options.outcome === 'land', [false, false]);
-        return promise.then(() => {
+        const clipMs = stage.playMove(options.attacker.team === 'player', options.move.id, options.outcome === 'land', [
+          false,
+          false,
+        ]);
+        // let the 3D clip finish even when the 2D move keys are shorter
+        const clipDone = promise.then(
+          () =>
+            new Promise<void>((resolve) => {
+              const left = clipMs - (performance.now() - started);
+              if (left > 0) window.setTimeout(resolve, left);
+              else resolve();
+            })
+        );
+        return clipDone.then(() => {
           // the match sets who is down just after the move resolves, so read it on the next tick
           window.setTimeout(() => {
             if (!bout.sys.isActive() || !bout.match3d) return;

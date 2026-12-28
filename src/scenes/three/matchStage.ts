@@ -15,6 +15,8 @@ const MAT = STYLE.ringRadius * 2;
 const HOME_X = STYLE.rosterGap;
 const VERTICAL_SPAN = 2.5;
 const HORIZONTAL_SPAN = 2.85;
+// Clips built from the corner pose in sheet space (origin at the turnbuckle) need shifting to centre stage.
+const MOVE_SHIFT_X: Record<string, number> = { top_rope_splash: -2.6 };
 
 interface Fighter {
   root: any;
@@ -219,12 +221,12 @@ export class MatchStage {
     if (this.mode === 'idle') this.idleAll();
   }
 
-  /** Plays the built move clips: A for the attacker and B for the man taking it. */
-  playMove(attackerIsPlayer: boolean, moveId: string, lands: boolean, down: [boolean, boolean]): void {
+  /** Plays the built move clips: A for the attacker and B for the man taking it. Returns the clip length in ms. */
+  playMove(attackerIsPlayer: boolean, moveId: string, lands: boolean, down: [boolean, boolean]): number {
     const THREE = this.THREE;
     const a = this.clips[`${moveId}_A`];
     const b = this.clips[`${moveId}_B`];
-    if (!a || !b) return;
+    if (!a || !b) return 0;
     this.mode = 'move';
     this.afterMoveDown = down;
     let longest = 0;
@@ -242,9 +244,11 @@ export class MatchStage {
         man.idle?.reset().play();
         continue;
       }
-      man.root.position.set(0, 0, 0);
-      // the built A clip faces the centre from the left; mirror a rival attacker's wrapper for a miss
-      man.root.rotation.set(0, isAttacker && !lands && !attackerIsPlayer ? Math.PI : 0, 0);
+      const shift = lands ? (MOVE_SHIFT_X[moveId] ?? 0) * (attackerIsPlayer ? 1 : -1) : 0;
+      man.root.position.set(shift, 0, 0);
+      // the built A clip faces the centre from the left; mirror the pair when the rival attacks
+      // (on a miss the target already stayed at home facing him, so only the swinging man turns)
+      man.root.rotation.set(0, !attackerIsPlayer && (lands || isAttacker) ? Math.PI : 0, 0);
       const action = man.mixer.clipAction(clip);
       action.reset();
       action.setLoop(THREE.LoopOnce, 1);
@@ -252,6 +256,7 @@ export class MatchStage {
       action.play();
     }
     this.moveEndsAt = performance.now() + longest * 1000;
+    return longest * 1000;
   }
 
   /** Called when the bout's own turn has finished, so the 3D man matches the match state. */

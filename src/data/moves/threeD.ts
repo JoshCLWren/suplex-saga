@@ -13,8 +13,13 @@ export const THREE_D_MOVE_IDS = [
   'running_lariat',
   'body_slam',
   'snap_suplex',
+  'vertical_suplex',
+  'kneeling_side_slam',
   'belly_to_belly',
   'exploder_suplex',
+  'german_suplex',
+  'anvil_press_slam',
+  'titan_pile_slam',
   'camel_clutch',
   'top_rope_splash',
 ] as const;
