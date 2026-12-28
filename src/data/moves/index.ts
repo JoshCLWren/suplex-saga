@@ -2,6 +2,7 @@ import cuts from './cuts.json';
 import edits from './edits.json';
 import { moveId, type Loop, type MoveKey, type MoveRules, type MoveSpec } from './format';
 import { BASE_MOVES } from './library';
+import { THREE_D_ONLY_MOVES } from './threeDOnly';
 import { REAL_MAT } from './real/mat';
 import { REAL_SLAMS } from './real/slams';
 import { REAL_STRIKES } from './real/strikes';
@@ -24,7 +25,7 @@ const REAL: Record<string, MoveKey[]> = { ...REAL_STRIKES, ...REAL_SLAMS, ...REA
 
 /** Every move as it was before anything saved in the editor. */
 export const ORIGINALS: ReadonlyMap<string, MoveSpec> = new Map(
-  BASE_MOVES.map((m) => [m.id, { ...m, keys: REAL[m.id] ?? m.keys }])
+  [...BASE_MOVES, ...THREE_D_ONLY_MOVES].map((m) => [m.id, { ...m, keys: REAL[m.id] ?? m.keys }])
 );
 
 /** Every move in the game, with the changes saved in the move editor laid over the originals. */
