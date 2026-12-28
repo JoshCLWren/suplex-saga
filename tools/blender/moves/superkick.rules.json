@@ -12,6 +12,12 @@
       "from_ms": 0,
       "to_ms": 766,
       "min_feet": 1
+    },
+    {
+      "actor": "B",
+      "from_ms": 1133,
+      "to_ms": 1267,
+      "min_feet": 2
     }
   ],
   "airborne": [
@@ -27,6 +33,18 @@
       "foot": "foot_r",
       "from_ms": 233,
       "to_ms": 833
+    },
+    {
+      "actor": "B",
+      "foot": "foot_l",
+      "from_ms": 1133,
+      "to_ms": 1267
+    },
+    {
+      "actor": "B",
+      "foot": "foot_r",
+      "from_ms": 1133,
+      "to_ms": 1267
     }
   ],
   "first_impact": {
@@ -38,5 +56,16 @@
     "forbidden": [
       "head"
     ]
-  }
+  },
+  "contacts": [
+    {
+      "id": "staged_sole_proximity",
+      "a": "A.foot_l|A.toes_l",
+      "b": "B.head",
+      "from_ms": 500,
+      "to_ms": 534,
+      "max_gap": 0.06,
+      "max_depth": 0.01
+    }
+  ]
 }
