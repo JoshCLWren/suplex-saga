@@ -154,11 +154,12 @@ try {
       tick(12);
       check(positions()[1].distanceTo(outside) < 0.001, 'run-in reset');
       states[1] = 'up';
-      tick(40);
-      check(positions()[1].y > 0.2, 'floor get-up');
+      // Tap Get In as soon as the menu unlocks, while the floor get-up is still playing.
+      tick(innerWidth === 844 ? 40 : 9);
+      if (innerWidth === 844) check(positions()[1].y > 0.2, 'floor get-up');
       shot('09-rise');
       transition(() => stage.playPresentation('outside', false, 0));
-      tick(24);
+      tick(45);
       check(Math.abs(positions()[1].x) < 2.6 && positions()[1].y > 0.7, 'return');
       check(positions()[0].distanceTo(positions()[1]) > 0.75, 'return overlap');
       shot('10-return');

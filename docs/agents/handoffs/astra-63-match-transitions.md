@@ -99,3 +99,15 @@ node tools/playtest/match-transitions.mjs
 ```
 
 Next finish the second full phone capture and attach evidence. No claim of physically testing a device.
+
+## Fast re-entry fix and evidence
+
+The next live match at b9f05a9 reached an actual throw to the floor. The player stayed down through
+count 2 and rolled up only after permission, but tapping Get In during Roll exposed a stale FLOOR_Y
+callback, leaving him knee-deep inside the ring. Changed src/scenes/three/matchMotion.ts to return
+control to live sync after travel instead. Updated tools/playtest/match-transitions.mjs to interrupt
+the get-up at 450 ms at 390 and 1280 widths. 844 waits for a full floor get-up. All three passed,
+including upright re-entry, with the same maximum measured displacement. pnpm check passed 491/491.
+Added docs/evidence/match-transitions-596/{390x844,844x390,1280x800}.jpg.
+Read in row order: ready, left and right jab, swapped landing, attacker recovery, leg drop aftermath,
+pin, floor hold, rise, re-entry. Isolated WebGL only. Next finish fresh 390 match and attach recording.

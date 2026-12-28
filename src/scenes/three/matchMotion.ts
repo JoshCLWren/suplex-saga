@@ -39,7 +39,7 @@ export class WrestlerMotion {
   private readonly joints: any[] = [];
   private readonly bindPose: ReturnType<WrestlerMotion['pose']>;
   private blend?: (weight: number) => void;
-  private onComplete?: (now: number) => void;
+  private onComplete?: () => void;
   private start = 0;
   private floor = 0;
   private lead = 0;
@@ -173,9 +173,10 @@ export class WrestlerMotion {
     );
     this.resting = state;
     if (rise) {
-      this.onComplete = (time) => {
+      // Re-read the current floor after travel ends. Return-to-ring can begin during Roll.
+      this.onComplete = () => {
+        this.onComplete = undefined;
         this.resting = 'move';
-        this.settle(state, side, time, floor);
       };
     } else if (down) {
       this.speed = 3.5;
@@ -218,7 +219,7 @@ export class WrestlerMotion {
       if (this.action.getClip() === this.clips.Death01) {
         this.root.position.y = this.floor + 0.093 * Math.min(1, time / 1.2);
       }
-      if (time === this.end) this.onComplete?.(now);
+      if (time === this.end) this.onComplete?.();
     }
   }
 }
