@@ -52,23 +52,6 @@ jobs:
       - run: node tools/playtest/career.mjs
         timeout-minutes: 10
 
-      # temporary: pictures of the double-cross screen for issue 98, taken out before review
-      - run: node tools/playtest/betrayal.mjs
-        timeout-minutes: 5
-
-      - if: ${{ !cancelled() }}
-        run: node tools/playtest/bagsave.mjs
-        timeout-minutes: 5
-
-      - if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v6
-        with:
-          name: betrayal-pictures
-          path: |
-            tools/playtest/shots/betrayal_*.png
-            tools/playtest/shots/bag_*.png
-          retention-days: 7
-
       # pictures of each screen, kept only when a step fails
       - if: failure()
         uses: actions/upload-artifact@v6
