@@ -23,8 +23,8 @@ export const THREE_D_MOVE_IDS = [
   'camel_clutch',
 ] as const;
 
-// Built but not offered until fixed: the splash lands the attacker off screen.
-export const HELD_BACK_MOVE_IDS: readonly string[] = ['top_rope_splash'];
+// Built but not offered: the splash lands the attacker off screen; Superkick v1 is editor-ready but not yet exported into the match GLB.
+export const HELD_BACK_MOVE_IDS: readonly string[] = ['top_rope_splash', 'superkick'];
 
 export const THREE_D_MOVES: ReadonlySet<string> = new Set(THREE_D_MOVE_IDS);
 
