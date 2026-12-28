@@ -496,7 +496,7 @@
       "id": "lariat_hit",
       "move": "running_lariat",
       "from": "standing_facing",
-      "to": "face_up_flat",
+      "to": "face_down_flat",
       "frames": [
         0,
         28
@@ -505,8 +505,8 @@
     {
       "id": "lariat_recover",
       "move": "running_lariat",
-      "from": "face_up_flat",
-      "to": "face_up_flat",
+      "from": "face_down_flat",
+      "to": "face_down_flat",
       "frames": [
         28,
         48
@@ -515,7 +515,7 @@
     {
       "id": "snap_lock",
       "move": "snap_suplex",
-      "from": "standing_facing",
+      "from": "clinch",
       "to": "clinch",
       "frames": [
         0,
@@ -585,7 +585,7 @@
     {
       "id": "vertical_lock",
       "move": "vertical_suplex",
-      "from": "standing_facing",
+      "from": "clinch",
       "to": "clinch",
       "frames": [
         0,
