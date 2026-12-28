@@ -180,7 +180,8 @@ async function saveSheet() {
   if (downloads) {
     try {
       await downloads.save({ filename: `${state.draft.id}.sheet.json`, data: text });
-      $('#status').textContent = `Saved ${state.draft.id}.sheet.json to your downloads. Send it to me to put in the game.`;
+      $('#status').textContent =
+        `Saved ${state.draft.id}.sheet.json to your downloads. Send it to me to put in the game.`;
     } catch {
       $('#status').textContent = 'Not saved. Tap Save move file again and allow the download.';
     }
