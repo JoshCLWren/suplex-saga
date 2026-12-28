@@ -34,6 +34,7 @@ How a move is made:
 | `cap_overlaps.py` | Caps grapple overlaps at the approved pose inside the rules' `lockup` window (#246); deeper, or outside it, still fails |
 | `wrap_paint.py` | Renders the four-view grey head/body patterns and wraps flat four-view paintings (head, hair, body) onto the body as a textured GLB with a check render |
 | `build_match_wrestlers.py` | Builds the two painted match wrestlers (`assets/3d/match/painted_a.glb` with mohawk hair, `painted_b.glb` bald) from the approved paintings |
+| `check_clipping.py` | Measures arm/chest mesh clipping in the painted match wrestler across `Idle_Loop`, `quick_jabs_A` and `quick_jabs_B` |
 | `tests/builder_replay.sh` | Each family builder is run again: the committed spec must be what it writes now, and the replay from JSON must pose every bone as the builder did |
 | `tests/run.sh`, `tests/test_rules.py`                  | Validator self-tests: Blender fixtures and rules tests on synthetic moves (run in CI)                   |
 
@@ -86,10 +87,14 @@ they frame the whole body (`--check-frame` overrides).
 `assets/3d/match/painted_a.glb` (body_wrestler + head_face2 + hair_mohawk) and `painted_b.glb`
 (body_wrestler + head_paint_test, no hair). The armature is named `Wrestler_A` and faces +X so the clips in
 `assets/3d/match/wrestler.glb` play on them. Materials are unlit, the separate eyebrow mesh is dropped, and the
-mohawk is a separate skinned `Hair` mesh with its own texture.
+mohawk is a separate skinned `Hair` mesh with its own texture. The live match loads `painted_a.glb` and
+`painted_b.glb` directly, so replacing or rebuilding those files drops in reshaped wrestlers. Pass `--model` to
+wrap a reshaped body glTF; body shapes belong to `builds.py`.
 
 ```sh
 blender -b -P tools/blender/build_match_wrestlers.py -- --art /path/to/suplex-saga-art
+blender -b -P tools/blender/build_match_wrestlers.py -- --art /path/to/suplex-saga-art --model /path/to/body.gltf
+blender -b -P tools/blender/check_clipping.py -- --glb assets/3d/match/painted_a.glb
 ```
 
 ## Kicks and headbutts

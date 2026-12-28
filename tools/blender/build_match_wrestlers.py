@@ -101,9 +101,9 @@ def write_and_assign(o, rgb, tex_dir, mat_name):
         p.material_index = 0
 
 
-def build_one(cfg, art_dir, out_dir):
+def build_one(cfg, art_dir, out_dir, model=None):
     wp.reset()
-    arm, meshes = wp.import_model()
+    arm, meshes = wp.import_model(model) if model else wp.import_model()
     frames = {'head': wp.view_frames('head', meshes), 'body': wp.view_frames('body', meshes)}
     meshes = wp.remove_eyebrows(meshes)
     body_paint = wp.load_paint(os.path.join(art_dir, cfg['body']))
@@ -160,9 +160,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--art', required=True, help='folder with body_wrestler.png, head_face2.png, head_paint_test.png, hair_mohawk.png')
     ap.add_argument('--out', default=os.path.join(ROOT, 'assets', '3d', 'match'))
+    ap.add_argument('--model', help='optional reshaped body glTF to wrap instead of the default Quaternius body')
     args = ap.parse_args(argv)
+    model = os.path.abspath(args.model) if args.model else None
     for cfg in PAINTED:
-        build_one(cfg, os.path.abspath(args.art), os.path.abspath(args.out))
+        build_one(cfg, os.path.abspath(args.art), os.path.abspath(args.out), model)
 
 
 if __name__ == '__main__':
