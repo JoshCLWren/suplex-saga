@@ -1,7 +1,7 @@
 // Builds the hosted Move editor copy: index.html and moves.json at the root, the editor under
 // tools/move-editor/, and the wrestler rig under assets/. Upload the whole folder to host it.
 //   node tools/move-editor/build-hosted.mjs [output folder]
-import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -26,7 +26,17 @@ const html = (await readFile(path.join(editor, 'index.html'), 'utf8'))
   .replace('href="./style.css"', 'href="./tools/move-editor/style.css"')
   .replace('src="./app.js"', 'src="./tools/move-editor/app.js"');
 
-await rm(out, { recursive: true, force: true });
+// A supplied output path may be an existing user directory (including the repo).
+// Own the folder before replacing generated files; never delete unrelated files.
+const marker = path.join(out, '.suplex-move-editor-hosted');
+const signature = 'suplex-saga move editor hosted build\n';
+await mkdir(out, { recursive: true });
+const existing = await readdir(out);
+const owned = existing.includes(path.basename(marker)) && (await readFile(marker, 'utf8')) === signature;
+if (existing.length && !owned) {
+  throw new Error(`Refusing to overwrite nonempty output folder: ${out}. Choose an empty folder.`);
+}
+if (!owned) await writeFile(marker, signature, { flag: 'wx' });
 await mkdir(path.join(out, 'tools/move-editor'), { recursive: true });
 await mkdir(path.join(out, 'assets/3d/match'), { recursive: true });
 await writeFile(path.join(out, 'index.html'), html);

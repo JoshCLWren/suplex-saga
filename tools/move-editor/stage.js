@@ -216,6 +216,7 @@ export class Stage {
       }
     }
     this.scene.updateMatrixWorld(true);
+    this.fitPose();
   }
 
   /** Applies a pair and reports both men's world placement and each bone's armature-space transform. */
@@ -265,18 +266,47 @@ export class Stage {
     this.scene.updateMatrixWorld(true);
   }
 
+  /** Keep both posed wrestlers and their joint handles inside the stage. */
+  fitPose() {
+    const bounds = new THREE.Box3();
+    const point = new THREE.Vector3();
+    for (const man of this.men) {
+      for (const bone of man.bones) bounds.expandByPoint(point.setFromMatrixPosition(bone.matrixWorld));
+    }
+    const half = Math.tan((FOV * Math.PI) / 360);
+    const aspect = this.camera.aspect;
+    const nominal = Math.max(1.25 / half, 1.45 / (half * aspect));
+    if (bounds.isEmpty()) {
+      this.camera.position.set(0, 1.35, nominal);
+      this.camera.lookAt(0, 1.1, 0);
+      this.camera.updateMatrixWorld(true);
+      return;
+    }
+
+    // Bones cover the entire animated skeleton; allow room for mesh, boots and handles.
+    bounds.expandByScalar(0.28);
+    const center = bounds.getCenter(new THREE.Vector3());
+    const extent = bounds.getSize(new THREE.Vector3()).multiplyScalar(0.5);
+    const view = new THREE.Vector3(0, 0.05, 1).normalize();
+    // Conservative extents in the camera plane, including depth toward the eye.
+    const up = extent.y * view.z + extent.z * view.y;
+    const near = extent.y * view.y + extent.z * view.z;
+    const distance = Math.max(nominal, near + Math.max(up / half, extent.x / (half * aspect)));
+    this.camera.position.copy(center).addScaledVector(view, distance);
+    this.camera.lookAt(center);
+    this.camera.updateMatrixWorld(true);
+  }
+
   resize() {
     const width = this.canvas.clientWidth;
     const height = this.canvas.clientHeight;
-    if (!width || !height) return;
+    if (!width || !height || (width === this.viewWidth && height === this.viewHeight)) return;
+    this.viewWidth = width;
+    this.viewHeight = height;
     this.renderer.setSize(width, height, false);
-    const aspect = width / height;
-    this.camera.aspect = aspect;
+    this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
-    const half = Math.tan((FOV * Math.PI) / 360);
-    const dist = Math.max(1.25 / half, 1.45 / (half * aspect));
-    this.camera.position.set(0, 1.35, dist);
-    this.camera.lookAt(0, 1.1, 0);
+    this.fitPose();
   }
 
   tick() {

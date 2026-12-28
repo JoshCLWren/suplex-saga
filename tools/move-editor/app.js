@@ -37,6 +37,7 @@ stage.onFrame = () => {
 function commit() {
   putKey(state.draft, state.frame, stage.readPair());
   if (state.draft.length < state.frame) state.draft.length = state.frame;
+  stage.fitPose();
   syncPanels();
 }
 
@@ -151,7 +152,11 @@ function exportSheet() {
     const world = stage.worldPair(pair);
     return { frame: key.frame, A: world.A, B: world.B };
   });
-  return sheetFromWorld(state.draft, worldKeys);
+  const sheet = sheetFromWorld(state.draft, worldKeys);
+  // Sampling world keys changes the live rig. Restore the pose being edited.
+  const current = pairAt(state.draft, state.frame);
+  if (current) stage.applyPair(current);
+  return sheet;
 }
 
 function saveName() {
@@ -176,15 +181,17 @@ async function saveSheet() {
   } catch {
     /* a hosted copy has no save route: download the file instead */
   }
-  const downloads = await globalThis.claude?.use('downloads');
-  if (downloads) {
-    try {
+  try {
+    const downloads = await globalThis.claude?.use?.('downloads');
+    if (downloads) {
       await downloads.save({ filename: `${state.draft.id}.sheet.json`, data: text });
       $('#status').textContent =
         `Saved ${state.draft.id}.sheet.json to your downloads. Send it to me to put in the game.`;
-    } catch {
-      $('#status').textContent = 'Not saved. Tap Save move file again and allow the download.';
+      return;
     }
+  } catch {
+    // Capability acquisition can reject too. Do not bypass an explicit denied permission.
+    $('#status').textContent = 'Not saved. Tap Save move file again and allow the download.';
     return;
   }
   const blob = new Blob([text], { type: 'application/json' });
