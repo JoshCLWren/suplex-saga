@@ -1,6 +1,7 @@
 import type { Loop } from '../data/moves/format';
 import { cutId, loopsOf, MOVES, type BodyPose } from '../data/moves';
 import { cutFrame } from './poseCut';
+import { noteSheet } from './wrestlerSheets';
 import type Phaser from 'phaser';
 import type {
   AppearancePart,
@@ -369,8 +370,7 @@ export const LINEAR_FILTER = 0;
 
 const builtLooks = new WeakMap<Phaser.Textures.Texture, string>();
 
-/** Poses with a part that can go behind the other man get two more frames after the poses: the part, then the rest. */
-/** Every different way any move cuts a pose. Each is baked into the sheet as two extra frames. */
+/** Every different way any move cuts a pose (a part that goes behind the other man). Each adds two frames: part, rest. */
 const CUT_SETS = new Map(
   [...MOVES.values()].flatMap((m) =>
     m.keys.flatMap((k) =>
@@ -395,6 +395,7 @@ export function ensureWrestlerTexture(
   forceRebuild = false,
   hasBelt = false
 ): string {
+  noteSheet(textureKey);
   const texMgr = scene.textures;
   const exists = texMgr.exists(textureKey);
   if (exists && !forceRebuild) return textureKey;
@@ -435,8 +436,7 @@ export function ensureWrestlerTexture(
     }
   }
   canvasTex.refresh();
-  // Painted art is drawn smaller than its source; nearest-neighbour would shred the faces. After the
-  // refresh, which puts the filter back to nearest.
+  // Painted art is drawn smaller than its source, so not nearest-neighbour. Set after the refresh, which resets it.
   canvasTex.setFilter(LINEAR_FILTER);
   builtLooks.set(canvasTex, look);
   return textureKey;

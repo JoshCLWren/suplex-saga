@@ -6,6 +6,7 @@ import { bankCounters } from './teller';
 import Phaser from 'phaser';
 import { CELL_STAND_Y, JAIL_CELLS } from '../../data/rooms';
 import { gameState } from '../../systems/gameState';
+import { freeStaleSheets } from '../../systems/wrestlerSheets';
 import type { OverworldRoomId } from '../../types';
 import { WORLD_W, WORLD_H, DOORSTEP } from './types';
 import { spawnGroundWeapons } from './mapWeapons';
@@ -111,6 +112,7 @@ export function buildRoom(
     dojo.playerShadow.setDisplaySize(60 * dojo.people, 18 * dojo.people).setY(solesY(dojo.player, dojo.player.y));
   }
   dojo.syncWeapons();
+  freeStaleSheets(dojo.game); // last, so everyone in this room is already on screen
 }
 
 export function buildDojoRoom(dojo: RoomsDojo): void {
