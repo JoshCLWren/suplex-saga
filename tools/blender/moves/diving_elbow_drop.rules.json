@@ -1,0 +1,125 @@
+{
+ "move": "diving_elbow_drop",
+ "comment": "Pad to flight; near elbow/upper chest at sheet 104-106, then hip/outer thigh arrives at mat. No splash contact exception.",
+ "support": [
+  {
+   "actor": "A",
+   "surface": "pad",
+   "min_feet": 2,
+   "from_ms": 0,
+   "to_ms": 867
+  },
+  {
+   "actor": "A",
+   "min_feet": 2,
+   "from_ms": 3166,
+   "to_ms": 3267
+  },
+  {
+   "actor": "A",
+   "min_feet": 1,
+   "from_ms": 2766.6,
+   "to_ms": 2999.9
+  },
+  {
+   "actor": "A",
+   "min_feet": 2,
+   "from_ms": 3000,
+   "to_ms": 3267
+  }
+ ],
+ "planted": [
+  {
+   "actor": "A",
+   "surface": "pad",
+   "foot": "foot_l",
+   "from_ms": 0,
+   "to_ms": 766.7
+  },
+  {
+   "actor": "A",
+   "surface": "pad",
+   "foot": "foot_r",
+   "from_ms": 0,
+   "to_ms": 766.7
+  },
+  {
+   "actor": "A",
+   "surface": "pad",
+   "foot": "toes_l",
+   "from_ms": 800,
+   "to_ms": 866.7
+  },
+  {
+   "actor": "A",
+   "surface": "pad",
+   "foot": "toes_r",
+   "from_ms": 800,
+   "to_ms": 866.7
+  },
+  {
+   "actor": "A",
+   "foot": "foot_r",
+   "from_ms": 2766.6,
+   "to_ms": 3267,
+   "max_slide": 0.025
+  },
+  {
+   "actor": "A",
+   "foot": "foot_l",
+   "from_ms": 3000,
+   "to_ms": 3267,
+   "max_slide": 0.025
+  }
+ ],
+ "airborne": [
+  {
+   "actor": "A",
+   "from_ms": 900,
+   "to_ms": 1700
+  }
+ ],
+ "contacts": [
+  {
+   "id": "steady_right",
+   "a": "A.hand_r",
+   "b": "ring.near",
+   "from_ms": 0,
+   "to_ms": 100,
+   "max_gap": 0.035,
+   "max_depth": 0.04
+  },
+  {
+   "id": "steady_left",
+   "a": "A.hand_l",
+   "b": "ring.far",
+   "from_ms": 0,
+   "to_ms": 100,
+   "max_gap": 0.035,
+   "max_depth": 0.04
+  },
+  {
+   "id": "folded_near_elbow",
+   "a": "A.forearm_r",
+   "b": "B.chest",
+   "from_ms": 1733.3,
+   "to_ms": 1766.7,
+   "max_gap": 0.035,
+   "max_depth": 0.04
+  }
+ ],
+ "first_impact": {
+  "actor": "A",
+  "after_ms": 1733,
+  "expected": [
+   "thigh_r",
+   "torso_lower"
+  ],
+  "forbidden": [
+   "head",
+   "hand_l",
+   "hand_r"
+  ],
+  "required": true
+ }
+}
