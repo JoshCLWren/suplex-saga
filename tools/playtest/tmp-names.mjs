@@ -75,7 +75,7 @@ for (const [size, [width, height]] of Object.entries({ port: [390, 844], narrow:
     });
     await page.evaluate((names) => {
       const s = window.__g.scene.getScene('BattleScene');
-      for (const u of s.units ?? []) {
+      for (const u of s.players) {
         u.moves = names.map((name) => ({ name }));
         u.signatureName = undefined;
       }
