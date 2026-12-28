@@ -1,0 +1,100 @@
+{
+  "move": "missile_dropkick",
+  "comment": "30 fps evaluated frames, source frame = 1 + 2 * output frame. The pad ends at 17; output 32 is the bilateral boot contact. A lands at 41, B at 42. Stock first_impact tracks B only; verify A landing, flight clearances and post-contact separation in sampled rig and whole-body frames.",
+  "support": [
+    {
+      "actor": "A",
+      "from_ms": 0,
+      "to_ms": 566.668,
+      "surface": "pad",
+      "min_feet": 2
+    },
+    {
+      "actor": "B",
+      "from_ms": 0,
+      "to_ms": 1033.334,
+      "min_feet": 2
+    },
+    {
+      "actor": "A",
+      "from_ms": 2199.999,
+      "to_ms": 3266.668,
+      "min_feet": 2
+    }
+  ],
+  "planted": [
+    {
+      "actor": "A",
+      "from_ms": 0,
+      "to_ms": 566.668,
+      "foot": "foot_l",
+      "max_slide": 0.025,
+      "surface": "pad"
+    },
+    {
+      "actor": "A",
+      "from_ms": 0,
+      "to_ms": 566.668,
+      "foot": "foot_r",
+      "max_slide": 0.025,
+      "surface": "pad"
+    },
+    {
+      "actor": "B",
+      "from_ms": 0,
+      "to_ms": 1033.334,
+      "foot": "foot_l",
+      "max_slide": 0.025
+    },
+    {
+      "actor": "B",
+      "from_ms": 0,
+      "to_ms": 1033.334,
+      "foot": "foot_r",
+      "max_slide": 0.025
+    }
+  ],
+  "airborne": [
+    {
+      "actor": "A",
+      "from_ms": 599.999,
+      "to_ms": 1333.334
+    },
+    {
+      "actor": "B",
+      "from_ms": 1199.999,
+      "to_ms": 1366.668
+    }
+  ],
+  "contacts": [
+    {
+      "id": "boot_l_to_chest",
+      "a": "A.foot_l",
+      "b": "B.chest",
+      "from_ms": 1066.666,
+      "to_ms": 1066.668,
+      "max_gap": 0.035,
+      "max_depth": 0.04
+    },
+    {
+      "id": "boot_r_to_chest",
+      "a": "A.foot_r",
+      "b": "B.chest",
+      "from_ms": 1066.666,
+      "to_ms": 1066.668,
+      "max_gap": 0.035,
+      "max_depth": 0.04
+    }
+  ],
+  "first_impact": {
+    "actor": "B",
+    "after_ms": 1200,
+    "expected": [
+      "torso_upper"
+    ],
+    "forbidden": [
+      "head"
+    ],
+    "required": true
+  }
+}
