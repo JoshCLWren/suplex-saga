@@ -102,7 +102,7 @@ Grip weights range from 0 to 1. Interpolate between rows.
 1. **It reads as a camel clutch or rear chinlock.** Show the encircling arm, elbow beneath the chin, opposite biceps grip and supporting palm behind the head.
 2. **B never visibly fades.** Give him a strong initial struggle, one high desperate reach, a sinking elbow and a completely limp wrist.
 3. **A drags B down by the head alone.** Keep chest-to-back contact throughout the descent, with both men's knees bending and hips lowering together.
-4. **It becomes the Eclipse Lock.** Keep A kneeling behind B, legs outside the hips. No waist scissors or backward roll onto the mat.
+4. **It becomes the Body Scissors Sleeper.** Keep A kneeling behind B, legs outside the hips. No waist scissors or backward roll onto the mat.
 5. **The two heads intersect or hide the hold.** Offset A's head toward the far side and preserve B's profile above the near forearm.
 6. **B lands on his spine or floats into sitting.** Accelerate the final descent, land buttocks first and compress before settling.
 7. **The sustained hold looks mechanical.** Keep A relatively still while B's irregular kicks, reaching arm and weakening fingers carry the motion.

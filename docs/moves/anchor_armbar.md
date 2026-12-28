@@ -1,6 +1,6 @@
 ## 1. Summary
 
-Anchor Armbar is a seated cross armbar. Reuse the [Camel Clutch](camel_clutch.md) approach, sustained struggle and release timing, with B on his back and A seated perpendicular to him.  
+Cross Armbar is a seated cross armbreaker. Reuse the [Camel Clutch](camel_clutch.md) approach, sustained struggle and release timing, with B on his back and A seated perpendicular to him.  
 A captures B's near wrist in both hands, sits tight against the shoulder and swings one leg across B's face, the other across his chest.  
 A rocks backward, anchoring the straightened arm between his thighs as B kicks and reaches for relief, then releases and stands while B cradles the arm.
 

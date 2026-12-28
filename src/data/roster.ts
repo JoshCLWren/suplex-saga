@@ -385,7 +385,7 @@ const HANDCRAFTED_FOUR: Array<Omit<WrestlerTemplate, 'name'>> = [
     moves: [
       {
         id: 'rocco_chop',
-        name: 'Blaze Chop',
+        name: 'Snap Chop',
         kind: 'strike',
         staminaCost: 0,
         power: 1.0,
@@ -404,7 +404,7 @@ const HANDCRAFTED_FOUR: Array<Omit<WrestlerTemplate, 'name'>> = [
       },
       {
         id: 'blaze_powerbomb',
-        name: 'Blaze Powerbomb',
+        name: 'Powerbomb',
         kind: 'grapple',
         staminaCost: 36,
         power: 2.25,
@@ -450,7 +450,7 @@ const HANDCRAFTED_FOUR: Array<Omit<WrestlerTemplate, 'name'>> = [
     moves: [
       {
         id: 'anvil_lariat',
-        name: 'Anvil Lariat',
+        name: 'Running Clothesline',
         kind: 'strike',
         staminaCost: 0,
         power: 1.05,
@@ -459,7 +459,7 @@ const HANDCRAFTED_FOUR: Array<Omit<WrestlerTemplate, 'name'>> = [
       },
       {
         id: 'spinebuster',
-        name: 'Iron Spinebuster',
+        name: 'Spinebuster',
         kind: 'grapple',
         staminaCost: 24,
         power: 1.75,
@@ -469,7 +469,7 @@ const HANDCRAFTED_FOUR: Array<Omit<WrestlerTemplate, 'name'>> = [
       },
       {
         id: 'titan_slam',
-        name: 'Anvil Press Slam',
+        name: 'Gorilla Press Slam',
         kind: 'grapple',
         staminaCost: 40,
         power: 2.4,
@@ -515,7 +515,7 @@ const HANDCRAFTED_FOUR: Array<Omit<WrestlerTemplate, 'name'>> = [
     moves: [
       {
         id: 'volt_kick',
-        name: 'Volt Dropkick',
+        name: 'Snap Dropkick',
         kind: 'strike',
         staminaCost: 0,
         power: 1.05,
@@ -524,7 +524,7 @@ const HANDCRAFTED_FOUR: Array<Omit<WrestlerTemplate, 'name'>> = [
       },
       {
         id: 'hurricanrana',
-        name: 'Volt Hurricanrana',
+        name: 'Hurricanrana',
         kind: 'grapple',
         staminaCost: 20,
         power: 1.7,
@@ -534,7 +534,7 @@ const HANDCRAFTED_FOUR: Array<Omit<WrestlerTemplate, 'name'>> = [
       },
       {
         id: 'storm_suplex',
-        name: 'Storm Dragon Suplex',
+        name: 'Dragon Suplex',
         kind: 'grapple',
         staminaCost: 34,
         power: 2.3,
@@ -580,7 +580,7 @@ const HANDCRAFTED_FOUR: Array<Omit<WrestlerTemplate, 'name'>> = [
     moves: [
       {
         id: 'iron_forearm',
-        name: 'Iron Forearm',
+        name: 'Forearm Smash',
         kind: 'strike',
         staminaCost: 0,
         power: 1.0,
@@ -599,7 +599,7 @@ const HANDCRAFTED_FOUR: Array<Omit<WrestlerTemplate, 'name'>> = [
       },
       {
         id: 'ironjaw_crab',
-        name: 'Ironjaw Boston Crab',
+        name: 'Boston Crab',
         kind: 'grapple',
         staminaCost: 38,
         power: 2.45,
@@ -683,19 +683,19 @@ const STRIKE_NAMES = [
 
 const GRAPPLE_NAMES = [
   'Belly-to-Belly', 'Snap Suplex', 'Tilt-a-Whirl Slam', 'Northern Lights', 'Fisherman Buster',
-  'Exploder Suplex', 'DDT Spike', 'Sidewalk Slam', 'Gutwrench Throw', 'Tornado Neckbreaker',
+  'Exploder Suplex', 'Spike DDT', 'Sidewalk Slam', 'Gutwrench Throw', 'Swinging Neckbreaker',
 ];
 
 const FINISHER_NAMES = [
-  'Meteor Powerbomb', 'Avalanche Driver', 'Cyclone Suplex', 'Titan Pile-Slam', 'Eclipse Lock',
-  'Starfall Splash', 'Apex Cutter', 'Foundry Buster', 'Vortex Clutch', 'Thunder Lariat',
-  'Gravity Bomb', 'Crown Breaker', 'Hyper Dragon', 'Iron Coffin', 'Solar Flare Slam',
+  'Sit-Out Powerbomb', 'Michinoku Driver', 'Spinning Vertical Suplex', 'Sit-Out Tombstone Slam', 'Body Scissors Sleeper',
+  'High Frog Splash', 'Running Cutter', 'Spinning Spinebuster', 'Rolling Crossface', 'Wind-Up Lariat',
+  'Release Powerbomb', 'Sit-Out Jawbreaker', 'High-Angle Dragon Suplex', 'Tombstone Piledriver', 'Military Press Slam',
 ];
 
 // Submissionists finish with a hold, so theirs are named like one
 const HOLD_FINISHER_NAMES = [
-  'Iron Vise Crab', 'Anchor Armbar', 'Midnight Sleeper', 'Keystone Ankle Lock', 'Grindstone Leglock',
-  'Undertow Crossface', 'Eclipse Lock', 'Vortex Clutch',
+  'High-Angle Boston Crab', 'Cross Armbar', 'Sleeper Hold', 'Ankle Lock', 'Figure-Four Leglock',
+  'Crossface', 'Body Scissors Sleeper', 'Rolling Crossface',
 ];
 const SLAM_FINISHER_NAMES = FINISHER_NAMES.filter((n) => !HOLD_FINISHER_NAMES.includes(n));
 

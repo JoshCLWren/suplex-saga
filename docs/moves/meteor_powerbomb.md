@@ -1,6 +1,6 @@
 ## 1. Summary
 
-Meteor Powerbomb uses the [Blaze Powerbomb](blaze_powerbomb.md) lift through frame 78, bringing B upright astride A's shoulders.  
+Sit-Out Powerbomb uses the [Powerbomb](blaze_powerbomb.md) lift through frame 78, bringing B upright astride A's shoulders.  
 A throws both legs forward and apart, dropping into a seated position as he pulls B violently downward between them.  
 A's buttocks and B's shoulder blades strike the mat together. A remains seated over B, holding his legs in a convincing pinning position.
 
@@ -38,7 +38,7 @@ Sheet frames at 60 fps. All angles in degrees. A faces screen right, B faces scr
 | 64 | −8 | 2 | 12 | 16 | 105 | 100 | 42 | 115 | 100 | 165 | B's thighs clear A's shoulders |
 | 68 | −5 | 8 | 20 | 16 | 95 | 97 | 18 | 100 | 100 | 160 | A dips to catch the weight |
 | 72 | −4 | 4 | 12 | 16 | 90 | 100 | 8 | 95 | 95 | 165 | Shoulder seat established |
-| 78 | −3 | 2 | 8 | 16 | 85 | 102 | 4 | 92 | 92 | 168 | **Highest pose**, last shared Blaze key |
+| 78 | −3 | 2 | 8 | 16 | 85 | 102 | 4 | 92 | 92 | 168 | **Highest pose**, last shared Powerbomb key |
 | 82 | −6 | 6 | 18 | 18 | 90 | 98 | 6 | 95 | 95 | 165 | A gathers B's thighs tightly |
 | 86 | −8 | 15 | 30 | 20 | 95 | 94 | 0 | 100 | 90 | 158 | A shifts weight behind heels, B releases shoulders |
 | 90 | −8 | 30 | 35 | 24 | 88 | 86 | −15 | 105 | 85 | 146 | A's boots leave mat and swing forward |
@@ -57,13 +57,13 @@ Sheet frames at 60 fps. All angles in degrees. A faces screen right, B faces scr
 | 144 | 6 | 96 | 15 | 34 | 58 | 11 | −90 | 102 | 40 | 11 | A lifts his head and looks toward referee |
 | 156 | 8 | 98 | 15 | 34 | 60 | 11 | −90 | 105 | 42 | 11 | A recovered and balanced, B down |
 
-Keep Blaze's shoulder-seat silhouette through frame 78. From frame 86 onward, A's pelvis falls almost vertically while his feet travel forward approximately 75–85 cm. His torso remains close to upright throughout the descent.
+Keep the Powerbomb's shoulder-seat silhouette through frame 78. From frame 86 onward, A's pelvis falls almost vertically while his feet travel forward approximately 75–85 cm. His torso remains close to upright throughout the descent.
 
 At impact, place B's pelvis approximately 40–50 cm forward of A's pelvis. A's extended legs pass outside B's rib cage, with approximately 110–130 cm between A's heels. Keep B's legs inside A's arms.
 
 ## 3. Contacts
 
-Grip values run from 0 to 1. Interpolate between listed frames. Use Blaze's contact schedule through frame 78, then replace its standing release with the following sit-out finish.
+Grip values run from 0 to 1. Interpolate between listed frames. Use the Powerbomb's contact schedule through frame 78, then replace its standing release with the following sit-out finish.
 
 | Sheet frame | A neck control | A waist clasp | A hip/thigh grip | B hands on A | Shoulder seat | A behind knees |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -107,7 +107,7 @@ Grip values run from 0 to 1. Interpolate between listed frames. Use Blaze's cont
 
 ## 5. The failures that would make it look wrong
 
-1. **It becomes Blaze Powerbomb.** A must leave his feet, extend both legs forward and land seated with B.
+1. **It becomes Powerbomb.** A must leave his feet, extend both legs forward and land seated with B.
 2. **A sits down before B falls.** Synchronize A's buttocks and B's upper-back impact on frame 108. Both men descend together.
 3. **B lands on his head or neck.** Keep his chin tucked and shoulder blades leading. Preserve skull clearance through impact.
 4. **A's legs pass through B.** Spread the thighs early enough for the boots to travel outside B's torso. Check the near and far legs from the game camera.

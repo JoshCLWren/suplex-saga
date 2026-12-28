@@ -1,6 +1,6 @@
 ## 1. Summary
 
-Avalanche Driver uses the [Titan Pile Slam](titan_pile_slam.md) inversion, shifting B onto A's near shoulder with his head hanging beside A's hip.  
+Michinoku Driver uses the [Sit-Out Tombstone Slam](titan_pile_slam.md) inversion, shifting B onto A's near shoulder with his head hanging beside A's hip.  
 A visibly adjusts his grip on B's thigh, jumps with both feet and shoots his legs forward into a seated landing.  
 B's shoulders strike the mat beside A, his legs folding overhead before he crumples onto his back. Follow the [dedicated move brief](../guides/moves/avalanche_driver.txt).
 
@@ -60,7 +60,7 @@ Sheet frames at 60 fps. All angles in degrees, distances in centimetres. Both me
 | 156 | 9 | 22 | 95 | 85/90 | 0 | 273 | 10 | 16 | 11 | 72 | 6 | A restores guard, B sinks back |
 | 168 | 7 | 18 | 96 | 90/90 | 0 | 270 | 4 | 8 | 11 | 72 | 0 | A recovered, B down and still |
 
-Reuse Titan Pile Slam's compression and initial leg drive through frame 38, moving B outside A's left thigh from the outset. At frame 46, raise B's pelvis approximately 15 cm higher than in Titan Pile Slam.
+Reuse Sit-Out Tombstone Slam's compression and initial leg drive through frame 38, moving B outside A's left thigh from the outset. At frame 46, raise B's pelvis approximately 15 cm higher than in Sit-Out Tombstone Slam.
 
 During frames 42–74, lean A approximately 6° away from the loaded shoulder to counterbalance B. Keep B's upper thigh seated across A's left trapezius, with his head hanging visibly outside A's ribs.
 
@@ -108,7 +108,7 @@ Grip values are animation contact weights from 0 to 1. Interpolate between keys.
 ## 5. The failures that would make it look wrong
 
 1. **B lands on his head.** Complete the outward tip, round the upper spine and keep the skull clear through shoulder impact.
-2. **It becomes Titan Pile Slam.** B hangs beside A's torso on one shoulder. A lands seated with both legs forward.
+2. **It becomes Sit-Out Tombstone Slam.** B hangs beside A's torso on one shoulder. A lands seated with both legs forward.
 3. **B becomes seated like a powerbomb.** Maintain the inverted silhouette from frames 46–82, boots above A's head.
 4. **The thigh adjustment disappears.** Show the left hand opening, sliding and closing while the opposite arm continues supporting B.
 5. **The jump disappears.** Preserve the second compression, visible boot clearance and forward leg swing before the drop.

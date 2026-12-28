@@ -100,7 +100,7 @@ A plants both feet by frame 148, rocks onto his heels through frame 160 and land
 
 ## 5. The failures that would make it look wrong
 
-1. **The cyclone disappears.** Show the entire revolution while B is inverted, including the reversed side-on silhouette at frame 112.
+1. **The spin disappears.** Show the entire revolution while B is inverted, including the reversed side-on silhouette at frame 112.
 2. **B lands on his head or neck.** Keep his chin tucked and shoulder blades leading the descent.
 3. **A spins on two glued-down feet.** Alternate visible steps, heel lifts and supporting-foot pivots under the load.
 4. **B orbits independently of A.** Maintain the facelock, waistband and shoulder contacts throughout the turn.

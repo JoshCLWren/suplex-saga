@@ -35,7 +35,7 @@ describe('the move list', () => {
 });
 
 describe('prices and conditions', () => {
-  const bomb = getMove('Meteor Powerbomb');
+  const bomb = getMove('Sit-Out Powerbomb');
 
   it('says exactly what is missing', () => {
     expect(whyNot(bomb, me, up)).toContain('health');

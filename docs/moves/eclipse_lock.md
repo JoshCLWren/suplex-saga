@@ -1,7 +1,7 @@
 ## 1. Summary
 
 A enters behind blue, frames a rear sleeper-shaped silhouette, and the pair lower into a seated pose.
-Unlike Midnight Sleeper, red's legs form a visible waist-scissors silhouette and the pair briefly rock backward on the mat.
+Unlike Sleeper Hold, red's legs form a visible waist-scissors silhouette and the pair briefly rock backward on the mat.
 Red opens the staged hold and steps clear; blue regains his feet unsteadily, facing away as the game's back result requires.
 
 ## 2. Master keyframe table
@@ -69,7 +69,7 @@ Grip blend targets, 0–1, interpolate between rows. Wrist and palm targets desc
 
 ## 5. The failures that would make it look wrong
 
-1. No visible waist-scissors silhouette or backward rock, making it indistinguishable from Midnight Sleeper.
+1. No visible waist-scissors silhouette or backward rock, making it indistinguishable from Sleeper Hold.
 2. Contact crosses the throat, joint distortion, or head/body clipping.
 3. Red's feet vanish behind blue's body; separate their depth in camera.
 4. Release or recovery looks like a teleport; separate the bodies first and show both stand independently.

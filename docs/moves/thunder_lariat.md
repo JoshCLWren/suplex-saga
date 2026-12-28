@@ -48,4 +48,4 @@ A drops to one knee, recovers, and blue ends flat.
 
 1. No teleport or sudden reset of unwrapped turn.
 2. No head-supported landing.
-3. Windup and kneel distinguish Thunder from Anvil.
+3. Windup and kneel distinguish the Wind-Up Lariat from the Running Clothesline.

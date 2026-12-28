@@ -1,6 +1,6 @@
 ## 1. Summary
 
-Blaze Powerbomb is the family's base [standing powerbomb](https://en.wikipedia.org/wiki/Powerbomb). A folds B forward between his thighs, locks both arms around B's waist and powers him upward.  
+Powerbomb is the family's base [standing powerbomb](https://en.wikipedia.org/wiki/Powerbomb). A folds B forward between his thighs, locks both arms around B's waist and powers him upward.  
 B rolls up into a high seated position astride A's shoulders, facing A, with one thigh on either side of A's neck. Give the audience 12 frames to read the weight.  
 A bends sharply forward and drives B down onto his back. A stays on his feet while B's legs kick upward from the impact.
 

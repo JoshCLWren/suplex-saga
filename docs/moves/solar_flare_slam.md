@@ -1,6 +1,6 @@
 ## 1. Summary
 
-Solar Flare Slam is a one-pump overhead press slam, using the body slam's scoop but lifting B horizontally above A's head instead of turning him upside down.  
+Military Press Slam is a one-pump overhead press slam, using the body slam's scoop but lifting B horizontally above A's head instead of turning him upside down.  
 A dips the weight once, punches it back overhead and holds the silhouette before an explosive forward throw, B's arms and legs spreading like rays.  
 A drops onto one knee as B crashes upper-back first, then rises and throws both arms overhead in triumph.
 
