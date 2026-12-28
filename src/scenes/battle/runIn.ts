@@ -37,7 +37,6 @@ export function triggerCompetingStableAmbush(bout: RunInBout, candidate: AmbushC
     return;
   }
 
-  sound.playSfx('sfx_bell');
   sound.playSfx('sfx_crowd_pop', { volume: 0.8 });
   bout.logText = `RUN-IN! ${ambusherTpl.name} of ${candidate.stableName} is coming for ${victim.name}!`;
   addCrowdHype(bout, HYPE.runIn);
@@ -67,7 +66,6 @@ export function triggerFriendlyRunIn(bout: RunInBout, friend: Friend): boolean {
   if (!victim || !tpl) return false;
 
   bout.phase = 'animating';
-  sound.playSfx('sfx_bell');
   sound.playSfx('sfx_crowd_pop', { volume: 0.8 });
   bout.logText = `RUN-IN! ${tpl.name} of ${friend.stableName} is coming for ${victim.name}!`;
   addCrowdHype(bout, HYPE.runIn);
