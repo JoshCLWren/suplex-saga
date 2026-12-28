@@ -48,7 +48,7 @@
       "a": "A.hand_r",
       "b": "B.torso_upper|B.chest",
       "from_ms": 350,
-      "to_ms": 1433,
+      "to_ms": 1517,
       "max_gap": 0.055
     },
     {
@@ -56,7 +56,7 @@
       "a": "A.hand_l",
       "b": "B.torso_lower|B.thigh_r|B.thigh_l",
       "from_ms": 350,
-      "to_ms": 1433,
+      "to_ms": 1517,
       "max_gap": 0.055
     },
     {
