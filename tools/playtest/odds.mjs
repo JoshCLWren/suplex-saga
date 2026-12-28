@@ -65,7 +65,10 @@ async function playBout(mode) {
       };
       window.__turns = 0;
       window.__men = s.players.length + s.rivals.length;
+      window.__place = 0;
       window.__bot = setInterval(() => {
+        // where you finish: one more than the men still in when you go out
+        if (!window.__place && s.players.every((p) => p.ko)) window.__place = 1 + s.rivals.filter((r) => !r.ko).length;
         // a tap anywhere is a struggle against a pin or a hold
         if (s.phase !== 'player_menu') return window.dispatchEvent(new PointerEvent('pointerdown'));
         const me = s.getUnit(s.activeUnitUid);
@@ -101,7 +104,8 @@ async function playBout(mode) {
     const end = await page.evaluate(() => {
       clearInterval(window.__bot);
       const s = window.__g.scene.getScene('BattleScene');
-      return { phase: s.phase, turns: window.__turns, men: window.__men, finish: s.finishText, log: s.logText };
+      const place = s.phase === 'victory' ? 1 : window.__place;
+      return { phase: s.phase, turns: window.__turns, men: window.__men, place, finish: s.finishText, log: s.logText };
     });
     return { ...end, seconds: Math.round((Date.now() - t) / 1000), errors };
   } catch (e) {
@@ -118,7 +122,8 @@ const worker = async () => {
     const r = await playBout(job.mode);
     results.push({ mode: job.mode, ...r });
     console.log(
-      `${job.mode} #${job.i + 1}: ${r.phase}, ${r.turns} turns, ${r.men} men, ${r.seconds}s | ${r.finish || r.log}`
+      `${job.mode} #${job.i + 1}: ${r.phase}, ${r.turns} turns, ${r.men} men, ${r.seconds}s` +
+        `${job.mode === 'royal' ? `, you finished ${r.place}` : ''} | ${r.finish || r.log}`
     );
     for (const e of r.errors) console.log('PAGE ERROR', e);
   }
@@ -136,5 +141,12 @@ for (const mode of MODES) {
     `SUMMARY ${mode}: won ${done.filter((r) => r.phase === 'victory').length} of ${done.length} finished (${all.length - done.length} unfinished); ` +
       (turns.length ? `turns ${Math.min(...turns)} to ${Math.max(...turns)}, middle ${middle(turns)}` : 'no turns')
   );
+  if (mode === 'royal' && done.length) {
+    const places = done.map((r) => r.place);
+    console.log(
+      `SUMMARY royal places: best ${Math.min(...places)}, middle ${middle(places)}, ` +
+        `top three in ${places.filter((p) => p && p <= 3).length} of ${places.length}`
+    );
+  }
 }
 process.exitCode = results.some((r) => r.errors.length || r.phase === 'failed') ? 1 : 0;

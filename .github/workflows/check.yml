@@ -53,7 +53,7 @@ jobs:
         timeout-minutes: 10
 
       # temporary: real bouts for the difficulty check, taken out before review
-      - run: node tools/playtest/odds.mjs
+      - run: node tools/playtest/odds.mjs 40 royal
         timeout-minutes: 9
 
       # pictures of each screen, kept only when a step fails
