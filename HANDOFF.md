@@ -1,20 +1,24 @@
 # Handoff
 
-## In progress: the playable 3D match (#264, branch `freebuff/match-all-moves`)
+## In progress: the playable 3D match (#264, branch `freebuff/match-body-moves`)
 
 - `tools/blender/export_gltf.py` builds every spec in `tools/blender/moves/` into `wrestlers.blend` and exports the
-  clips and `<move_id>_A/_B` to `assets/3d/match/wrestler.glb` (20 moves, 52 animations).
+  clips and `<move_id>_A/_B` to `assets/3d/match/wrestler.glb` (23 moves, 58 animations).
 - Singles ring matches draw two live 3D wrestlers in a fixed side-camera three.js ring over the Phaser canvas
   (`src/scenes/three/`). The match loads `assets/3d/match/painted_a.glb` (with a separate skinned `Hair` mesh) and
   `painted_b.glb`, built by `tools/blender/build_match_wrestlers.py`; steel cage matches and brawls stay 2D.
 - The match menu offers every built 3D move (`src/data/moves/threeD.ts`, quick jabs first), with rules from the move
   library; vertical suplex and kneeling side slam are 3D-only additions in `src/data/moves/threeDOnly.ts`. A move
   waits for the longer of its 2D keys and 3D clip, and a rival attacker mirrors the pair (landed and missed).
-- All 20 built moves play their clips; a slam leaves the man down until his next move. Top Rope Splash is shifted
-  from corner sheet space to centre stage (mirrored for a rival attacker).
-- `tools/blender/check_clipping.py` reports arm/chest clipping in `Idle_Loop` and `quick_jabs_A/_B` on the current
-  body. Reshaped bodies are being fixed in `tools/blender/builds.py` (`capy/proportions`); rebuild with `--model` or
-  replace the two GLBs to drop them in, then rerun the check.
+- All 23 built moves play their clips, including Top Rope Splash (back in the match, shifted to centre stage with a
+  wider view, mirrored for a rival attacker) and the reviewed Sidewalk Slam, Stomp and Leg Drop. A slam leaves the man
+  down until his next move.
+- The match bodies use the reviewed proportions from `tools/blender/proportions.py` / `builds.py`; `painted_a.glb`
+  and `painted_b.glb` were rebuilt from the shaped average body, and `wrestler.glb` uses `shape_match_body` for its
+  mesh and grip targets. `check_glb.py` applies the same shape before building its reference (worst 0.003 mm over 23
+  moves x 2 men).
+- `tools/blender/check_clipping.py` still reports arm/chest overlaps in `Idle_Loop` and `quick_jabs_A/_B`; not fixed
+  here.
 - The 3D stage draws the venue's painted arena and crowd backdrop (`ring_<venue>_bare.webp`) behind its transparent
   canvas and uses a closer fixed camera so both men are larger at 390x844, 844x390 and 1280x800 (`freebuff/match-arena`).
 - Unproven: the owner's real browser (headless Chrome with SwiftShader cannot screenshot two WebGL canvases together, so
