@@ -20,6 +20,7 @@ OUT = os.path.join(ROOT, 'assets', '3d', 'match', 'wrestler.glb')
 
 sys.path.insert(0, HERE)
 import movespec  # noqa: E402
+import proportions  # noqa: E402
 
 KEEP = {
     'Idle_Loop', 'Punch_Jab', 'Hit_Head', 'Hit_Chest', 'Death01', 'Jump_Land', 'Jump_Start',
@@ -218,8 +219,31 @@ def paint_regions():
     print('REGIONS', counts)
 
 
+def shape_export_body():
+    """Apply the reviewed body proportions to Body_A while leaving the clip rig's bones unchanged."""
+    arm = bpy.data.objects['Wrestler_A']
+    body = bpy.data.objects['Body_A']
+    arm.animation_data_clear()
+    body.data = body.data.copy()
+    proportions.widen_neck(body)
+    proportions.smooth_back_bulge(body)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode='EDIT')
+    saved = {b.name: (b.head.copy(), b.tail.copy()) for b in arm.data.edit_bones}
+    bpy.ops.object.mode_set(mode='OBJECT')
+    proportions.move_shoulders(arm, body)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode='EDIT')
+    for b in arm.data.edit_bones:
+        b.head, b.tail = saved[b.name]
+    bpy.ops.object.mode_set(mode='OBJECT')
+    proportions.apply_head_scale(arm, body, [], proportions.AVERAGE['head_scale'])
+    arm.animation_data_clear()
+
+
 def main():
     ids = built_moves()
+    shape_export_body()
     clips = build_clips(ids)
     kept = prune_actions(clips)
     print('CLIPS', len(kept), ', '.join(kept))
