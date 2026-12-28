@@ -11,13 +11,17 @@ const server = http.createServer((req, res) => {
   fs.readFile(file, (err, body) => {
     if (err) return res.writeHead(404).end();
     if (file.endsWith('bundle.js'))
-      body = body.toString().replace('window.game = {', 'window.__g=game;window.__ui=ui;window.game = {');
+      body = body
+        .toString()
+        .replace('window.game = {', 'window.__g=game;window.__ui=ui;window.game = {')
+        .replace('var SPARE_SHEETS = 8;', `var SPARE_SHEETS = ${spare};`);
     res.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream' }).end(body);
   });
 });
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] });
 let bad = 0;
+let spare = 8;
 
 const look = () => {
   const game = window.__g;
@@ -43,17 +47,23 @@ const look = () => {
   return { sheets, mb: Math.round(mb), ever: window.__ever.size, broken };
 };
 
-for (const [name, width, height] of [
-  ['port', 390, 844],
-  ['land', 844, 390],
+for (const [name, width, height, keep] of [
+  ['before', 390, 844, 9999],
+  ['port', 390, 844, 8],
+  ['land', 844, 390, 8],
 ]) {
+  spare = keep;
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: true });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  page.on('response', (r) => r.status() >= 400 && console.log(`${name} ${r.status()} ${r.url()}`));
   page.on('crash', () => console.log(`${name} PAGE CRASHED`));
   page.on('framenavigated', (f) => f === page.mainFrame() && console.log(`${name} navigated ${f.url()}`));
   page.on('close', () => console.log(`${name} page closed, errors ${errors.join(' | ')}`));
-  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on(
+    'console',
+    (m) => m.type() === 'error' && !m.text().startsWith('Failed to load resource') && errors.push(m.text())
+  );
   await page.goto(`http://127.0.0.1:${server.address().port}/index.html`);
   await page.click('#btn-start-new');
   await page.click('[data-c=start]');
