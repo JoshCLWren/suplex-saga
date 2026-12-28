@@ -25,3 +25,11 @@ blender -b tools/blender/wrestlers.blend -P tools/blender/export_gltf.py
 ```
 
 `node tools/move-editor/_export.mjs <move>` writes that move's sheet to `/tmp` for a quick round-trip check.
+
+To build the hosted copy (index.html and moves.json at the root, the editor under `tools/move-editor/`, and the
+rig under `assets/3d/match/`), then upload that folder:
+
+```sh
+pnpm editor:hosted
+```
+

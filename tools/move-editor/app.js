@@ -52,11 +52,13 @@ function syncFrame() {
   $('#scrub').max = String(state.draft.length);
   $('#scrub').value = String(state.frame);
   $('#frame').textContent = `${state.frame} / ${state.draft.length}`;
-  syncPanels();
+  // Rebuilding the key lists on every playing frame swallows taps on phones.
+  if (!state.playing) syncPanels();
 }
 
 function syncPlayButton() {
   $('#play').textContent = state.playing ? 'Pause' : 'Play';
+  if (!state.playing && state.draft.keys) syncPanels();
 }
 
 function syncPanels() {
@@ -174,6 +176,16 @@ async function saveSheet() {
   } catch {
     /* a hosted copy has no save route: download the file instead */
   }
+  const downloads = await globalThis.claude?.use('downloads');
+  if (downloads) {
+    try {
+      await downloads.save({ filename: `${state.draft.id}.sheet.json`, data: text });
+      $('#status').textContent = `Saved ${state.draft.id}.sheet.json to your downloads. Send it to me to put in the game.`;
+    } catch {
+      $('#status').textContent = 'Not saved. Tap Save move file again and allow the download.';
+    }
+    return;
+  }
   const blob = new Blob([text], { type: 'application/json' });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
@@ -195,11 +207,16 @@ function wire() {
   select.addEventListener('change', () => openMove(select.value));
   $('#new-move').addEventListener('click', newMove);
 
-  $('#play').addEventListener('click', () => {
+  // Toggle as the finger lands; a keyboard press arrives as a click with detail 0.
+  const toggle = () => {
     state.playing = !state.playing;
     if (state.playing && state.frame >= state.draft.length) setFrame(0);
     state.accumulator = 0;
     syncPlayButton();
+  };
+  $('#play').addEventListener('pointerdown', toggle);
+  $('#play').addEventListener('click', (e) => {
+    if (e.detail === 0) toggle();
   });
   $('#scrub').addEventListener('input', (e) => {
     state.playing = false;
@@ -263,7 +280,7 @@ async function boot() {
         commit();
       },
     });
-    const moves = await fetch('/moves.json').then((response) => response.json());
+    const moves = await fetch('moves.json').then((response) => response.json());
     state.moves = moves
       .filter((move) => clips.includes(`${move.id}_A`) && clips.includes(`${move.id}_B`))
       .toSorted((a, b) => a.id.localeCompare(b.id));

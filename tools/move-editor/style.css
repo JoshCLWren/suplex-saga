@@ -214,3 +214,9 @@ main {
     max-height: none;
   }
 }
+@media (max-width: 640px) {
+  #stage {
+    aspect-ratio: auto;
+    height: clamp(280px, 44vh, 420px);
+  }
+}

@@ -1,7 +1,7 @@
 // The live 3D stage: two wrestlers from the game's rigged GLB, both men poseable live.
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/+esm';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js/+esm';
+import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/SkeletonUtils.js/+esm';
 import { toBlenderPos, toBlenderQuat } from './model.js';
 
 const GLB = new URL('../../assets/3d/match/wrestler.glb', import.meta.url).href;
@@ -274,7 +274,7 @@ export class Stage {
     this.camera.aspect = aspect;
     this.camera.updateProjectionMatrix();
     const half = Math.tan((FOV * Math.PI) / 360);
-    const dist = Math.max(1.75 / half, 2.1 / (half * aspect));
+    const dist = Math.max(1.25 / half, 1.45 / (half * aspect));
     this.camera.position.set(0, 1.35, dist);
     this.camera.lookAt(0, 1.1, 0);
   }
