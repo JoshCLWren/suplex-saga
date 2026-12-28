@@ -1,13 +1,21 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import {
+  builtMoves,
   candidates,
   compatible,
   departureCounts,
   endPosition,
   exportChain,
+  insertAt,
+  insertOptions,
   leaving,
+  loadMove,
+  piecesOfMove,
+  removeAt,
   startPositions,
+  swapAt,
+  swapOptions,
   validExport,
   validates,
 } from '../tools/move-chain/chain.js';
@@ -87,6 +95,67 @@ describe('move pieces', () => {
     }
   });
 
+  test('every built move loads as a valid chain covering its pieces', () => {
+    const builtIds = Object.keys(built)
+      .filter((id) => built[id].version !== null)
+      .sort();
+    expect(builtIds.length).toBeGreaterThan(0);
+    expect(builtMoves(catalog)).toEqual(builtIds);
+    for (const id of builtIds) {
+      const loaded = loadMove(catalog, id);
+      expect(loaded, id).toBeTruthy();
+      expect(loaded!.origin, id).toBe(id);
+      const own = piecesOfMove(catalog, id);
+      expect(loaded!.chain, id).toEqual(own);
+      expect(compatible(catalog, loaded!.chain), id).toBe(true);
+      expect(own.length, id).toBeGreaterThan(0);
+      const pieces = own.map((pieceId) => catalog.pieces.find((piece) => piece.id === pieceId)!);
+      expect(pieces[0].frames[0], id).toBe(0);
+      for (let i = 1; i < pieces.length; i++) {
+        expect(pieces[i].frames[0], id).toBe(pieces[i - 1].frames[1]);
+        expect(pieces[i].from, id).toBe(pieces[i - 1].to);
+      }
+      expect(pieces.at(-1)!.frames[1], id).toBeLessThan(clipFrames(catalog.moves[id].clip));
+      const value = exportChain('Loaded ' + id, catalog, loaded!.chain, id);
+      expect(value.origin, id).toBe(id);
+      expect(validExport(schema, catalog, value), id).toBe(true);
+    }
+    expect(loadMove(catalog, 'not_a_move')).toBeNull();
+  });
+
+  test('pieces can be removed, swapped and added at any position', () => {
+    const chain = loadMove(catalog, 'body_slam')!.chain;
+    expect(swapOptions(catalog, chain, 0)).toContain('belly_lift');
+    expect(swapOptions(catalog, chain, 0)).not.toContain('belly_lock');
+    const swapped = swapAt(catalog, chain, 0, 'belly_lift');
+    expect(swapped).toBeTruthy();
+    expect(compatible(catalog, swapped!)).toBe(true);
+    expect(compatible(catalog, [swapped![0], ...chain.slice(1)])).toBe(true);
+    expect(swapAt(catalog, chain, 0, 'belly_lock')).toBeNull();
+    expect(insertOptions(catalog, chain, 1)).toEqual([]);
+    expect(insertAt(catalog, chain, 1, 'belly_lift')).toBeNull();
+    const before = insertAt(catalog, chain, 0, 'quick_jabs_hit');
+    expect(before).toBeTruthy();
+    expect(compatible(catalog, before!)).toBe(true);
+    const after = insertAt(catalog, chain, chain.length, 'kneeling_recover');
+    expect(after).toBeTruthy();
+    expect(compatible(catalog, after!)).toBe(true);
+    const trimmed = removeAt(catalog, chain, chain.length - 1);
+    expect(trimmed.chain).toEqual(chain.slice(0, -1));
+    expect(trimmed.dropped).toEqual([]);
+    const holed = removeAt(catalog, chain, 1);
+    expect(holed.chain).toEqual(chain.slice(0, 1));
+    expect(holed.dropped).toEqual(chain.slice(2));
+    const selfLoop = [chain[1], 'snap_lock', chain[1]];
+    expect(compatible(catalog, [chain[0], chain[1]])).toBe(true);
+    expect(compatible(catalog, selfLoop)).toBe(false);
+    const joined = [chain[0], 'snap_lock', 'snap_lift', 'snap_slam'];
+    expect(compatible(catalog, joined)).toBe(true);
+    const kept = removeAt(catalog, joined, 1);
+    expect(kept.chain).toEqual([chain[0], 'snap_lift', 'snap_slam']);
+    expect(kept.dropped).toEqual([]);
+  });
+
   test('every piece is reachable from a start position', () => {
     const seen = new Set<string>();
     const queue = startPositions(catalog);
@@ -110,7 +179,13 @@ describe('move pieces', () => {
     const value = exportChain('Body slam into exploder', catalog, chain);
     expect(value.pieces.map((piece) => piece.move)).toEqual(['body_slam', 'exploder_suplex', 'exploder_suplex']);
     expect(value.positions).toEqual(['standing_facing', 'across_chest', 'inverted_released', 'grounded']);
+    expect('origin' in value).toBe(false);
     expect(validExport(schema, catalog, value)).toBe(true);
+    const withOrigin = exportChain('Body slam into exploder', catalog, chain, 'body_slam');
+    expect(withOrigin.origin).toBe('body_slam');
+    expect(validExport(schema, catalog, withOrigin)).toBe(true);
+    expect(validExport(schema, catalog, { ...withOrigin, origin: 'not_a_move' })).toBe(false);
+    expect(() => exportChain('Bad origin', catalog, chain, 'not_a_move')).toThrow();
     expect(validates(schema, value)).toBe(true);
     expect(validExport(schema, catalog, { ...value, name: '' })).toBe(false);
     expect(validExport(schema, catalog, { ...value, positions: value.positions.slice(1) })).toBe(false);

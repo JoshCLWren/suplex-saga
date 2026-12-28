@@ -71,6 +71,7 @@ label {
   margin: 12px 0 5px;
 }
 input,
+select,
 button {
   font: inherit;
   min-height: 44px;
@@ -80,8 +81,22 @@ button {
   background: #10182b;
   padding: 8px 10px;
 }
-input {
+input,
+select {
   width: 100%;
+}
+select {
+  min-height: 44px;
+}
+button.small {
+  min-height: 36px;
+  padding: 5px 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#add-first {
+  margin-top: 6px;
 }
 button {
   cursor: pointer;
@@ -92,7 +107,8 @@ button:disabled {
   cursor: default;
 }
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible {
   outline: 3px solid #6ee7b7;
 }
 #play {
@@ -150,9 +166,10 @@ li {
   display: flex;
   gap: 5px;
   align-items: center;
+  flex-wrap: wrap;
 }
 li > span {
-  flex: 1;
+  flex: 1 1 150px;
   min-width: 0;
   overflow-wrap: anywhere;
 }

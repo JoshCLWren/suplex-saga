@@ -1,114 +1,53 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Suplex Saga Move Editor</title>
-<meta name="claude:search" content="Watch, adjust and save every wrestling move in Suplex Saga">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<style>
-:root{color-scheme:dark;--bg:#0d1326;--panel:#17203c;--line:#33416d;--ink:#eef2ff;--dim:#a9b5d9;--gold:#ffcb3d;--red:#ff6b6b;--blue:#6fb7ff;--ok:#6fe3a1}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
-button,select,input,textarea{font:inherit;color:inherit}
-button,select{min-height:44px;background:#223058;border:1px solid var(--line);border-radius:8px;padding:0 14px;cursor:pointer}
-button:disabled{opacity:.4;cursor:default}
-button.on{background:var(--gold);color:#1b1400;border-color:var(--gold);font-weight:600}
-button.save{background:var(--gold);color:#1b1400;border-color:var(--gold);font-weight:700}
-:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-main{max-width:1240px;margin:0 auto;padding:10px}
-header{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
-h1{font-size:18px;margin:0;flex:1 1 100%}
-#move{flex:1 1 200px;min-width:0;font-weight:600}
-.stick{position:sticky;top:0;z-index:5;background:var(--bg);padding-bottom:6px}
-#stage{display:block;width:100%;aspect-ratio:16/9;max-height:46vh;border-radius:8px;border:1px solid var(--line);touch-action:none;background:#1b2036}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
-#scrub{flex:1 1 140px;height:44px;accent-color:var(--gold)}
-#bodies{display:block;width:100%;margin-top:6px;border-radius:8px;border:1px solid var(--line);background:#1b2036}
-#bodies[hidden]{display:none}
-#timeline{position:relative;height:34px;margin:8px 10px 14px;border-bottom:3px solid var(--line);touch-action:none}
-#timeline i{position:absolute;bottom:-10px;width:18px;height:28px;margin-left:-9px;border-radius:5px;background:#223058;border:1px solid var(--line);cursor:ew-resize}
-#timeline i.on{background:var(--gold)}
-#timeline i[data-fx]{border-top:5px solid var(--red)}
-#timeline b{position:absolute;top:0;bottom:-3px;width:2px;background:var(--blue);pointer-events:none}
-.tools{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:start;margin-bottom:12px}
-.tools>span{color:var(--dim);line-height:44px;font-size:14px}
-#steps{display:flex;gap:6px;overflow-x:auto;padding:4px 2px;margin-top:4px}
-#steps button{flex:0 0 auto;min-width:48px;padding:0 10px;position:relative}
-#steps button[data-fx]::after{content:'';position:absolute;right:5px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--red)}
-.tabs{display:flex;gap:6px;margin:10px 0 8px}
-.tabs button{flex:1}
-section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
-section[hidden]{display:none}
-label.f{display:grid;grid-template-columns:120px 44px 1fr 44px 62px;gap:6px;align-items:center;margin-bottom:6px}
-label.f input[type=range]{width:100%;height:44px;accent-color:var(--gold)}
-label.f button{padding:0;font-size:20px}
-output{text-align:right;font-variant-numeric:tabular-nums;color:var(--gold)}
-.s{display:grid;grid-template-columns:150px 1fr;gap:8px;align-items:center;margin-bottom:8px}
-.s select{width:100%}
-#poses{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;margin:4px 0 12px}
-#poses button{padding:2px;min-height:84px;font-size:12px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
-#poses canvas{width:68px;height:60px}
-textarea{width:100%;min-height:110px;background:#0f1730;border:1px solid var(--line);border-radius:8px;padding:10px}
-p{margin:0 0 10px;color:var(--dim)}
-#summary{color:var(--ink)}
-#status{flex:1 1 100%;min-height:22px;font-size:14px;color:var(--dim)}
-#status.bad{color:var(--red)}#status.good{color:var(--ok)}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-@media(min-width:900px){main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}header{grid-column:1/-1;margin:0}h1{flex:0 0 auto}.stick{top:10px}#stage{max-height:none}.tabs{margin-top:0}}
-@media(max-width:480px){.tabs button{min-width:0;padding:0 2px;font-size:14px}h1{display:none}#move{flex:1 1 100%}header button{flex:1}label.f{grid-template-columns:82px 44px 1fr 44px 50px;font-size:14px}.s{grid-template-columns:110px 1fr}}
-</style>
-</head>
-<body>
-<main>
-<header>
-<h1>Suplex Saga moves</h1>
-<select id="move" aria-label="Move"></select>
-<button id="undo" disabled>Undo</button>
-<button id="redo" disabled>Redo</button>
-<button id="reset">Reset</button>
-<button id="save" class="save">Save</button>
-<div id="status" role="status">Loading…</div>
-</header>
-<div class="stick">
-<canvas id="stage" width="960" height="540" role="img" aria-label="The move, played by two wrestlers"></canvas>
-<canvas id="bodies" width="960" height="240" hidden role="img" aria-label="The move on all four body types"></canvas>
-<div class="row">
-<button id="play" class="on" aria-label="Play or pause">Pause</button>
-<button id="speed">Speed 1x</button>
-<input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Time in the move">
-</div>
-<div id="timeline" aria-label="Steps by time. Drag one to change when it happens"></div>
-<div id="steps" aria-label="Steps of the move"></div>
-</div>
-<div>
-<div class="tabs"><button data-tab="anim" class="on">Animation</button><button data-tab="rules">Price and rules</button><button data-tab="layers">Layers</button><button data-tab="note">Notes</button></div>
-<section id="tab-anim">
-<p>Pick a step, then drag either wrestler in the ring or use the controls.</p>
-<div class="tools">
-<span>See</span><div class="chips"><button id="grid" aria-pressed="false">Grid</button><button id="ghost" aria-pressed="false">Ghost of last step</button><button id="ghost-all" aria-pressed="false">Ghost of all earlier steps</button><button id="ghost-next" aria-pressed="false">Ghost of next step</button><button id="paths" aria-pressed="false">Motion paths</button><button id="zoom">Zoom 1x</button><button id="all-bodies" aria-pressed="false">All body types</button></div>
-<span>Edit</span><div class="chips"><button id="copy-pose">Copy pose</button><button id="paste-pose" disabled>Paste pose</button><button id="pin" aria-pressed="false">Pin a spot</button><button id="lock" aria-pressed="false">Lock this man</button><button id="later" aria-pressed="false">Later steps follow</button></div>
-<span>Loop</span><div class="chips"><button id="loop-from">Start here</button><button id="loop-to">End here</button><button id="loop-off" disabled>Whole move</button></div>
-</div>
-<div class="chips" style="margin-bottom:10px"><button data-who="a">Attacker</button><button data-who="d">Opponent</button></div>
-<div id="poses"></div>
-<div id="fields"></div>
-</section>
-<section id="tab-layers" hidden>
-<p>Drag a loop around the part that belongs behind the other man. Loops belong to the step you are on. Copy them to the other steps when you want the same there.</p>
-<div class="chips" style="margin-bottom:10px"><button data-who="a">Attacker</button><button data-who="d">Opponent</button></div>
-<canvas id="cut" width="768" height="672" style="display:block;width:100%;touch-action:none;background:#0f1730;border:1px solid var(--line);border-radius:8px" aria-label="The pose, to draw a loop on"></canvas>
-<div class="row"><button id="tuck">Behind him</button><button id="cut-clear">Clear loops</button><button id="cut-all">Same layers on every step like this</button></div>
-</section>
-<section id="tab-rules" hidden><p id="summary"></p><div id="rules"></div></section>
-<section id="tab-note" hidden>
-<p>Tell Claude what looks wrong or what you want. It is saved with the move.</p>
-<textarea id="note" aria-label="Note about this move"></textarea>
-<div class="row"><button id="copy">Copy move data</button><button id="download">Download all my changes</button></div>
-<div class="s" style="margin-top:14px"><span>Attacker looks like</span><select id="look-a"></select></div>
-<div class="s"><span>Opponent looks like</span><select id="look-d"></select></div>
-</section>
-</div>
-</main>
-<script src="editor.js"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Suplex Saga · Move builder</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">SUPLEX SAGA / 3D WORKSHOP</p>
+        <h1>Move builder</h1>
+        <p>Open a built move or pick a position, edit the pieces, play the result, export it.</p>
+      </header>
+      <section class="workspace">
+        <div class="preview panel">
+          <h2>Preview <span id="playing">Ready</span></h2>
+          <div class="stage">
+            <canvas id="stage" width="640" height="438"></canvas>
+            <p id="empty">Open a built move, or pick a start position and a piece.</p>
+          </div>
+          <div class="actions">
+            <button id="play" disabled>Play chain</button>
+            <button id="stop" disabled>Stop</button>
+          </div>
+          <p class="hint">Each piece plays only its frame range from the built clip. Joins jump between poses.</p>
+        </div>
+        <div class="panel">
+          <label for="move">Open a built move</label>
+          <select id="move">
+            <option value="">New chain from a position…</option>
+          </select>
+          <label for="name">New move name</label>
+          <input id="name" value="My move" maxlength="100" />
+          <h2>Chain <span id="count">0 pieces</span></h2>
+          <p id="origin" class="where" hidden></p>
+          <ol id="sequence"></ol>
+          <button id="add-first" class="small" disabled>Add before first</button>
+          <p id="where" class="where"></p>
+          <div id="choices"></div>
+          <div class="actions">
+            <button id="undo" disabled>Undo piece</button>
+            <button id="clear" disabled>Clear</button>
+            <button id="export" disabled>Export JSON</button>
+          </div>
+        </div>
+      </section>
+      <p role="status" id="status" aria-live="polite"></p>
+    </main>
+    <script type="module" src="editor.js"></script>
+  </body>
 </html>
