@@ -34,7 +34,7 @@ export class Poser {
    */
   constructor(
     private THREE: any,
-    private root: any,
+    root: any,
     readonly holder: any
   ) {
     holder.add(root);
@@ -45,7 +45,8 @@ export class Poser {
     });
   }
 
-  private at(name: string): any {
+  /** Where a bone is, in metres: right, up, toward the viewer. */
+  at(name: string): any {
     return this.bones.get(name).getWorldPosition(new this.THREE.Vector3());
   }
 

@@ -4,6 +4,7 @@ import {
   BODY_SKIN_REF,
   BUILD_SCALE,
   FLOOR_Y,
+  FRAME_SCALE,
   HEAD_NECK_X,
   HEAD_NECK_Y,
   HEAD_SCALE,
@@ -16,6 +17,7 @@ import {
   readCell,
   tintByRegion,
 } from '../systems/paperDoll';
+import { drawModelPose } from '../scenes/three/modelSheet';
 import type { WrestlerAppearance } from '../types';
 
 export interface Shot {
@@ -125,15 +127,20 @@ export function drawContest(
   const k = canvas.width / VIEW_W;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.imageSmoothingQuality = 'high';
+  // a 3D man is his own pictures; the fan, in street clothes, is painted
+  const model = man.outfit ? undefined : man.model;
+  const solid = (pose: number, x: number) => drawModelPose(ctx, model!, pose, x * k, FLOOR * k, k / FRAME_SCALE);
 
   if (shot.man === 'down') {
-    drawDoll(ctx, man, [{ pose: POSE.FLAT, x: (MID - 90) * k, y: FLOOR * k }], k);
+    if (model) solid(POSE.FLAT, MID - 90);
+    else drawDoll(ctx, man, [{ pose: POSE.FLAT, x: (MID - 90) * k, y: FLOOR * k }], k);
     paintMan(ctx, fan, shot.fan, MID + 270, k, true);
     return;
   }
   const cell = manCell(man.build, shot.man);
   if (!shot.table) {
-    paintMan(ctx, man, cell, MID - 165, k, false);
+    if (model) solid(POSE.STRIKE, MID - 165);
+    else paintMan(ctx, man, cell, MID - 165, k, false);
     paintMan(ctx, fan, shot.fan, MID + 165, k, true);
     return;
   }
@@ -149,6 +156,8 @@ export function drawContest(
     768 * k,
     768 * k
   );
-  paintMan(ctx, man, cell, MID - (CONTEST_HANDS[cell]![0] - 384) * BUILD_SCALE[man.build], k, false);
+  // a 3D man reaches about this far in front of his feet, in painted units, to meet the fan's fist
+  if (model) solid(POSE.SPOT, MID - 170);
+  else paintMan(ctx, man, cell, MID - (CONTEST_HANDS[cell]![0] - 384) * BUILD_SCALE[man.build], k, false);
   paintMan(ctx, fan, shot.fan, MID + (CONTEST_HANDS[shot.fan]![0] - 384) * BUILD_SCALE[fan.build], k, true);
 }

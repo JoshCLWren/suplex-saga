@@ -42,7 +42,12 @@ wait for yes. 2D sheets for reference: a `v0.106.2` worktree (scratchpad `v2d`),
 what 2d had (aside from moves)".** This replaces the yes-at-each-step check-ins: stop asking, finish, then show.
 Still pictures are done (`three/stills.ts`), open hands in the ready stance.
 
-**Now:** find and close every non-move difference from v0.106.2.
+**Parity work done (December 28), committed locally, not pushed:** every between-moves picture posed; portraits
+re-rendered standing naturally; street clothes and uniforms painted again; weapons in the 3D fist; champion's belt;
+gym and fan-contest pictures use the 3D man; women and child-like characters removed from `data/openPool.json`
+(by eye from the portraits). Filmed singles, tag, cage at phone size: 2D staging is back.
+
+**Now:** check new-game, map, royal and weapons; rebuild packs; then report.
 
 **Next:** every other pose against its 2D picture; full-size sharp sheets and brighter light; moves (side by side);
 remove women from the pool (`src/data/openPool.json`; portraits of all 720 numbered by

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { SHEET_SCALE } from '../systems/characterRenderer';
+import { isModelTexture, modelHand } from './three/hands';
 import { DOLL_STANDING_PX, POSE } from '../systems/paperDoll';
 import type { BodyBuild } from '../types';
 import { carryAngle, mapHand, WEAPON_CELL, WEAPON_GRIP, weaponLook, weaponScale } from '../systems/weaponArt';
@@ -38,7 +39,7 @@ export class MapWeapon {
     const angle = frame === POSE.WIND_UP ? -125 : frame === POSE.SWING ? 5 : carryAngle(name);
     const unit = man.scaleY * DOLL_STANDING_PX * SHEET_SCALE;
     const scale = weaponScale(name, unit);
-    const at = handSpot(build, hand);
+    const at = (isModelTexture(man.texture.key) && modelHand(frame)) || handSpot(build, hand);
     this.image
       .setVisible(true)
       .setFrame(weaponLook(name).cell)

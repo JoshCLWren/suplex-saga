@@ -30,6 +30,7 @@ import {
   hasLongTights,
 } from './paperDoll';
 import { paintModelSheet } from '../scenes/three/modelSheet';
+import { noteModelTexture } from '../scenes/three/hands';
 
 // --- Curated Palettes & Part Pools ---
 
@@ -151,21 +152,9 @@ export const TORSO_STYLES: TorsoStyle[] = [
   'war_paint',
 ];
 
-export const LEG_STYLES: LegStyle[] = [
-  'trunks',
-  'tights',
-  'shorts',
-  'pants',
-  'striped_tights',
-  'camo_pants',
-];
+export const LEG_STYLES: LegStyle[] = ['trunks', 'tights', 'shorts', 'pants', 'striped_tights', 'camo_pants'];
 
-export const BOOT_STYLES: BootStyle[] = [
-  'tall_boots',
-  'wrestling_shoes',
-  'knee_pads',
-  'shin_guards',
-];
+export const BOOT_STYLES: BootStyle[] = ['tall_boots', 'wrestling_shoes', 'knee_pads', 'shin_guards'];
 
 // --- Deterministic Seeded PRNG (Mulberry32) ---
 
@@ -215,11 +204,7 @@ function rollBuild(archetype: Archetype, rng: () => number): BodyBuild {
  * Out of 100, in the order of FACE_NAMES and HAIR_COLORS. A wrestling roster is mostly men in their prime,
  * so the lined faces and the grey and platinum hair are rare.
  */
-export const FACE_ODDS = [
-  8, 2, 6, 5, 1, 7, 3, 3,
-  7, 3, 5, 4, 5, 2, 6, 1,
-  3, 6, 4, 4, 6, 3, 3, 3,
-] as const;
+export const FACE_ODDS = [8, 2, 6, 5, 1, 7, 3, 3, 7, 3, 5, 4, 5, 2, 6, 1, 3, 6, 4, 4, 6, 3, 3, 3] as const;
 export const HAIR_COLOR_ODDS = [28, 22, 17, 12, 3, 6, 6, 1, 2, 3] as const;
 
 /** An index into `odds`, never `not`. `roll` is from 0 up to 1. */
@@ -235,10 +220,7 @@ function weighted(odds: readonly number[], roll: number, not?: number): number {
  * Uses stratified coprime indexing combined with Mulberry32 so all 64 wrestlers are guaranteed
  * visually distinct across build, skin tone, hair, facial hair, headgear, outfit, and colors.
  */
-export function generateDeterministicAppearance(
-  draftNumber: number,
-  archetype: Archetype
-): WrestlerAppearance {
+export function generateDeterministicAppearance(draftNumber: number, archetype: Archetype): WrestlerAppearance {
   const n = Math.max(1, draftNumber);
   const rng = mulberry32(n * 2654435761 + 0x9e3779b9);
 
@@ -373,7 +355,9 @@ const builtLooks = new WeakMap<Phaser.Textures.Texture, string>();
 const CUT_SETS = new Map(
   [...MOVES.values()].flatMap((m) =>
     m.keys.flatMap((k) =>
-      [k.a, k.d].filter((b) => b.tuck && b.p !== 'walk' && b.p !== 'run' && loopsOf(b).length).map((b) => [cutId(b.p, loopsOf(b)), b] as const)
+      [k.a, k.d]
+        .filter((b) => b.tuck && b.p !== 'walk' && b.p !== 'run' && loopsOf(b).length)
+        .map((b) => [cutId(b.p, loopsOf(b)), b] as const)
     )
   )
 );
@@ -414,21 +398,30 @@ export function ensureWrestlerTexture(
     full.height = SHEET_H;
     ctx = full.getContext('2d')!;
   }
-  if (appearance.model) {
+  // street clothes and uniforms are still the painted ones
+  const model = appearance.outfit ? undefined : appearance.model;
+  noteModelTexture(textureKey, Boolean(model));
+  if (model) {
     // a 3D character: his pictures are taken from the model, and arrive a moment later
-    paintModelSheet(appearance.model, sheet, SHEET_SCALE, () => {
-      canvasTex.refresh();
-      canvasTex.setFilter(LINEAR_FILTER);
-    });
+    paintModelSheet(
+      model,
+      sheet,
+      SHEET_SCALE,
+      () => {
+        canvasTex.refresh();
+        canvasTex.setFilter(LINEAR_FILTER);
+      },
+      hasBelt
+    );
   } else drawDollSheet(ctx, appearance, { primary: overridePrimary, hasBelt });
-  for (const body of appearance.model ? [] : CUT_SETS.values()) {
+  for (const body of model ? [] : CUT_SETS.values()) {
     const [sx, sy] = dollFrameOrigin(frameOfPose(body.p as BodyPose['p']));
     const cut = cutFrame(ctx.canvas, sx, sy, DOLL_FRAME_W, DOLL_FRAME_H, loopsOf(body));
     cutFrames(body)!.forEach((f, i) => ctx.drawImage(i ? cut.rest : cut.part, ...dollFrameOrigin(f)));
     // a phone counts every canvas until it is collected, so give them back now
     for (const done of [cut.part, cut.rest]) done.width = done.height = 0;
   }
-  if (ctx !== sheet && !appearance.model) {
+  if (ctx !== sheet && !model) {
     sheet.imageSmoothingQuality = 'high';
     sheet.drawImage(ctx.canvas, 0, 0, canvasTex.width, canvasTex.height);
     ctx.canvas.width = ctx.canvas.height = 0;

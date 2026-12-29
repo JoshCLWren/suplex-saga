@@ -47,10 +47,6 @@ const reach: Limb = [
   [0.85, -0.35, 0.3],
   [0.95, 0.15, -0.15],
 ];
-const high: Limb = [
-  [0.25, 0.95, 0.35],
-  [0.15, 1, -0.05],
-];
 const straight: Limb = [
   [0, -1, 0.06],
   [0, -1, 0],
@@ -74,160 +70,14 @@ const seated: Limb = [
 
 const ready: Pose = { lean: 16, armL: guardLead, armR: guardRear, legL: braced, legR: trailing };
 const upright: Pose = { lean: 0, armL: hang, armR: hang, legL: straight, legR: straight, yaw: 45 };
-const flat: Pose = { ...upright, roll: 88, yaw: 15 };
-const prone: Pose = { ...upright, roll: -88, yaw: 15, armL: high, armR: high };
 
+// only the old paired moves ask for these; everything else is in stills.ts
 const BY_POSE: Partial<Record<number, Pose>> = {
   [POSE.IDLE]: ready,
-  [POSE.STAND]: upright,
-  [POSE.STRIKE]: {
-    ...ready,
-    lean: 24,
-    armR: [
-      [1, -0.02, 0.05],
-      [1, 0.02, -0.08],
-    ],
-  },
-  [POSE.OVERHEAD]: { ...ready, lean: -4, armL: high, armR: high },
-  [POSE.HURT]: {
-    ...ready,
-    lean: -22,
-    nod: -25,
-    armL: [
-      [0.2, -0.5, 0.75],
-      [0.6, -0.1, 0.4],
-    ],
-    armR: [
-      [-0.35, -0.6, 0.6],
-      [0.2, -0.3, 0.3],
-    ],
-  },
-  [POSE.EXHAUSTED]: {
-    ...ready,
-    lean: 48,
-    nod: -15,
-    armL: [
-      [0.3, -0.95, 0.2],
-      [-0.1, -1, -0.1],
-    ],
-    armR: [
-      [0.3, -0.95, 0.2],
-      [-0.1, -1, -0.1],
-    ],
-  },
-  [POSE.TAUNT]: {
-    ...upright,
-    lean: -6,
-    armL: [
-      [0, 0.45, 1],
-      [0.1, 1, 0.15],
-    ],
-    armR: [
-      [0, 0.45, 1],
-      [0.1, 1, 0.15],
-    ],
-  },
-  [POSE.REACH]: { ...ready, lean: 26, armL: reach, armR: reach },
-  [POSE.WAIST_LOCK]: {
-    ...ready,
-    lean: 34,
-    armL: [
-      [0.8, -0.55, 0.35],
-      [0.75, -0.05, -0.65],
-    ],
-    armR: [
-      [0.8, -0.55, 0.35],
-      [0.75, -0.05, -0.65],
-    ],
-  },
   [POSE.BRIDGE]: { ...ready, lean: -45, nod: -30, armL: reach, armR: reach, legL: tucked, legR: braced },
   [POSE.UPSIDE_DOWN]: { ...upright, roll: 180, lift: 0.5 },
-  [POSE.KICK]: {
-    ...ready,
-    lean: -14,
-    legR: [
-      [1, -0.05, 0.05],
-      [1, 0.05, 0],
-    ],
-    legL: straight,
-  },
-  [POSE.AIRBORNE]: { ...ready, lean: 25, armL: reach, armR: high, legL: tucked, legR: trailing, lift: 0.3 },
-  [POSE.FLAT]: flat,
-  // the same picture stands for a man lying on his face and a man covering him
-  [POSE.COVER]: { ...prone, roll: -80, lean: 6, armL: reach, armR: reach },
-  [POSE.BACK]: { ...ready, yaw: 150 },
   [POSE.SIT_PULL]: { lean: -15, armL: reach, armR: reach, legL: seated, legR: seated },
-  [POSE.BELLY_PULLED]: { ...prone, lean: -35, nod: -20 },
-  [POSE.CLOTHESLINE]: {
-    ...ready,
-    lean: 12,
-    yaw: 55,
-    armR: [
-      [0.55, 0, 0.85],
-      [0.65, 0.05, 0.75],
-    ],
-  },
-  [POSE.WIND_UP]: {
-    ...ready,
-    lean: 4,
-    armR: [
-      [-0.75, 0.2, 0.55],
-      [-0.2, 0.95, 0.15],
-    ],
-  },
-  [POSE.SWING]: { ...ready, lean: 30, armL: reach, armR: reach },
-  [POSE.HEADLOCK]: {
-    ...ready,
-    lean: 14,
-    armR: [
-      [0.7, -0.15, 0.65],
-      [0.3, 0, -0.95],
-    ],
-    armL: reach,
-  },
-  [POSE.SIT]: {
-    lean: 8,
-    armL: [
-      [0.3, -0.9, 0.2],
-      [0.9, -0.3, 0],
-    ],
-    armR: [
-      [0.3, -0.9, 0.2],
-      [0.9, -0.3, 0],
-    ],
-    legL: seated,
-    legR: seated,
-  },
-  [POSE.THROWN]: { ...ready, lean: -20, armL: high, armR: reach, legL: tucked, legR: trailing, roll: 65, lift: 0.4 },
-  [POSE.HANG]: { ...upright, armL: high, armR: high, legL: trailing, legR: braced, yaw: 15 },
-  [POSE.CLING]: { ...ready, lean: 28, armL: reach, armR: reach, legL: tucked, legR: braced },
-  [POSE.HEAVE]: { ...ready, lean: -8, armL: high, armR: reach },
-  [POSE.DRINK]: {
-    ...upright,
-    nod: -25,
-    armR: [
-      [0.5, -0.55, 0.3],
-      [0.1, 1, -0.65],
-    ],
-  },
-  [POSE.TAG]: {
-    ...ready,
-    lean: 16,
-    armR: [
-      [0.85, 0.2, 0.1],
-      [0.9, 0.45, 0],
-    ],
-    armL: hang,
-  },
-  [POSE.HOOK]: {
-    ...ready,
-    lean: 10,
-    armR: [
-      [0.55, 0.05, 0.75],
-      [0.9, 0.2, -0.35],
-    ],
-  },
-  [POSE.SPOT]: { ...ready, lean: 10, armL: reach, armR: reach, yaw: 25 },
+  [POSE.BELLY_PULLED]: { ...upright, lean: -35, nod: -20, roll: -88, yaw: 15 },
 };
 
 /** The pose for a sheet frame. Frames that only the old paintings used show him ready. */
