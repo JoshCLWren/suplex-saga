@@ -7,6 +7,12 @@ Everything Claude set up on December 29 to keep work going without a Claude sess
 `suplex` shows what is on and what is not on `main`. `suplex stop`, `suplex stop all` (editor too),
 `suplex start`, `suplex log dot|agentastic|freebuff`, `suplex help`. `suplex` does not control Capy.
 
+## Watching them live
+
+`suplex watch freebuff` or `suplex watch agentastic`. Leave with Ctrl+b then d; the agent keeps running. Freebuff's
+view is read-only. Without `suplex`: `tmux attach -r -t freebuff-loop`, and
+`tail -F ~/.local/state/agent-loop/agentastic.log`. Dot is in Firefox; Capy is in its app.
+
 ## What runs
 
 Each is a temporary systemd user unit: `systemctl --user status <unit>`, `journalctl --user -u <unit>`.

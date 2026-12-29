@@ -12,6 +12,7 @@ suplex            what is running, and what is waiting to be merged
 suplex stop       stop the agents and the Dot prods (your editor stays up)
 suplex stop all   stop the editor too
 suplex start      start whatever is stopped
+suplex watch freebuff     live view in tmux (also: agentastic); leave with Ctrl+b then d
 suplex log dot    last messages from: dot, agentastic or freebuff
 
 Everything else (scripts, agents, how to change them): docs/agents/background-agents.md
@@ -39,6 +40,12 @@ case "${1:-status}" in
     for a in agentastic freebuff; do systemctl --user is-active -q agent-loop-$a || systemd-run --user --unit=agent-loop-$a "${env_[@]}" "$HOME/.local/bin/agent-loop" $a; done
     systemctl --user is-active -q move-editor || systemd-run --user --unit=move-editor --working-directory="$editor" --setenv=PATH="$PATH" --setenv=PORT=8010 "$(command -v node)" tools/move-editor/serve.mjs
     status;;
+  watch) log=$HOME/.local/state/agent-loop/agentastic.log
+         case "${2:-}" in
+           freebuff) exec tmux attach -r -t freebuff-loop;;
+           agentastic) exec tmux new -A -s agentastic-watch "tail -n 100 -F $log";;
+           *) echo "suplex watch freebuff | agentastic   (leave with Ctrl+b then d)";;
+         esac;;
   log) case "${2:-dot}" in dot) journalctl --user -u nudge-dot.service -n 20 --no-pager;; *) journalctl --user -u agent-loop-"$2" -n 20 --no-pager;; esac;;
   *) help;;
 esac

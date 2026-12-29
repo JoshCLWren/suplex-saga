@@ -37,7 +37,7 @@ while (( $(date +%s) < until )); do
   echo "round $n: ${jobs[n % ${#jobs[@]}]}"
   case $who in
     agy) timeout 45m agy --sandbox --print-timeout 40m -p "$brief" 2>&1 | tail -15; code=${PIPESTATUS[0]};;
-    agentastic) timeout 45m "$HOME/.agentastic/bin/agentastic" exec --dangerously-bypass-approvals-and-sandbox "$brief" </dev/null 2>&1 | tail -15; code=${PIPESTATUS[0]};;
+    agentastic) timeout 45m "$HOME/.agentastic/bin/agentastic" exec --dangerously-bypass-approvals-and-sandbox "$brief" </dev/null 2>&1 | tee -a "$HOME/.local/state/agent-loop/agentastic.log" | tail -15; code=${PIPESTATUS[0]};;
     freebuff)
       # one session of its own, started again if it goes away
       tmux has-session -t '=freebuff-loop' 2>/dev/null || { tmux new-session -d -s freebuff-loop -c "$dir" freebuff; sleep 15; }
