@@ -16,6 +16,15 @@ const num = (a: number, b: number, t: number) => a + (b - a) * t;
 /** The diver's corner is behind him; a man sent up top sits in the one behind the defender. */
 export const cornerX = (category: string) => (category === 'toprope' ? CORNER : -CORNER);
 
+/** The same conversion serves sampling, posing and editor insertion. Corner height is absolute. */
+export function worldPoint(p: Man['hips'], corner: number, spread: number, height: number): Vec {
+  return [
+    (p.from === 'corner' ? corner : 0) + p.forward * spread,
+    p.up * (p.from === 'corner' ? 1 : height),
+    p.right * spread,
+  ];
+}
+
 /** How stiffly each loose part is held. */
 const FIRM = { head: 120 };
 
@@ -47,11 +56,8 @@ export function poseMen(
   const corner = cornerX(category);
   const size = (who: Role) => sizeOf(men[who]);
   const spread = (size('attacker') + size('defender')) / 2;
-  const place = (p: { from: 'start' | 'corner'; forward: number; up: number; right: number }, high: number): Vec => [
-    (p.from === 'corner' ? cornerX(category) : 0) + p.forward * spread,
-    p.up * (p.from === 'corner' ? 1 : high),
-    p.right * spread,
-  ];
+  const place = (p: { from: 'start' | 'corner'; forward: number; up: number; right: number }, high: number): Vec =>
+    worldPoint(p, corner, spread, high);
 
   // bodies first: hands and feet may hold either man
   for (const who of ROLES) {

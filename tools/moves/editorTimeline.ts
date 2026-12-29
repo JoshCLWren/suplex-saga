@@ -47,6 +47,15 @@ export function removeKey(doc: Move, outcome: string, key: string): Move {
   return cut;
 }
 
+/** Selects the step at `seconds`, adding one there first when needed. */
+export function dragKeyAt(doc: Move, result: Result, seconds: number) {
+  const existing = result.poses.find((p) => Math.abs(p.seconds - seconds) < 0.0015);
+  const { move, key } = existing ? { move: doc, key: existing.id } : addKey(doc, result.id, seconds);
+  const pose = move.results.find((r) => r.id === result.id)?.poses.find((p) => p.id === key);
+  if (!pose) throw Error('Could not select a step');
+  return { move, key, seconds: pose.seconds };
+}
+
 /** Adds a moment at `requested`, posed as the move looks there, ready to be changed. */
 export function addKey(doc: Move, outcome: string, requested: number): { move: Move; key: string } {
   const r = doc.results.find((v) => v.id === outcome);

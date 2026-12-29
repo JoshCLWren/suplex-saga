@@ -48,6 +48,13 @@
         <button id="undo">Undo</button><button id="export">Export JSON</button>
       </nav>
       <nav aria-label="Pose correction">
+        <label
+          >Drag
+          <select id="manipulation-mode">
+            <option value="pose">Pose</option>
+            <option value="turn">Turn body / palm</option>
+          </select></label
+        >
         <label>Blend before (s) <input id="blend-before" type="number" min="0" max="30" step="0.1" value="0" /></label>
         <label>after (s) <input id="blend-after" type="number" min="0" max="30" step="0.1" value="0" /></label>
         <label
@@ -105,8 +112,9 @@
     </div>
     <p id="status" role="status">Loading the game's roster and poser…</p>
     <p class="hint">
-      Stop anywhere and drag a dot; a step is made there if needed. Hands, feet and hips drag in the current viewing plane.
-      Select a second fixed view for depth. Drag any dot at any moment. Export checks the JSON and leaves it a draft.
+      Stop anywhere and drag a dot; a step is made there if needed. Drag a wrestler or a joint in the current viewing
+      plane. Dragging an anchored hand or foot releases only that endpoint. Select a second fixed view for depth. Drag
+      any dot at any moment. Export checks the JSON and leaves it a draft.
     </p>
     <!-- Loader from the game itself is inserted here by serve.mjs. -->
     <script src="/file-editor.js"></script>

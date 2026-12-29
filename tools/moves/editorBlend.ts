@@ -222,6 +222,29 @@ function setTurn(man: Man, channel: TurnChannel, value: number): void {
   }
 }
 
+/** Edit a local direction or another pose channel while preserving the original contact barriers. */
+export function editMan(
+  original: Move,
+  s: EditScope,
+  range: BlendRange,
+  apply: (man: Man, weight: number) => void
+): Move {
+  const weights = blendWeights(original, s, range);
+  const out = structuredClone(original),
+    source = resultOf(original, s),
+    result = resultOf(out, s);
+  for (const pose of result.poses) {
+    const w = weights.get(pose.id),
+      before = source.poses.find((p) => p.id === pose.id);
+    if (!w || !before) continue;
+    const man = structuredClone(manAt(original, source, before, s));
+    apply(man, w);
+    putMan(out, result, pose, s, man);
+  }
+  out.status = 'draft';
+  return out;
+}
+
 /** Signed degree delta, not a quaternion shortest-path turn: 360 degrees is still a full turn. */
 export function turnEdit(original: Move, s: EditScope, channel: TurnChannel, degrees: number, range: BlendRange): Move {
   if (!Number.isFinite(degrees)) throw new Error('Invalid turn.');

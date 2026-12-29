@@ -285,3 +285,8 @@ button.spin.defender {
 button.spin.defender {
   background: #8ec9ff;
 }
+
+.marker.selected {
+  outline: 2px solid white;
+  z-index: 3;
+}
