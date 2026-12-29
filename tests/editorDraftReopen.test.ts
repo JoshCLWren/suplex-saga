@@ -4,7 +4,7 @@ import { readMove } from '../src/data/moveFile/check';
 import type { Move } from '../src/data/moveFile/move';
 import type { Revision, VersionStore } from '../tools/moves/editorVersionStore';
 import { editorMoveSource } from '../tools/moves/editorMoveSource';
-import { readEditableMove } from '../tools/moves/editorDraftRead';
+import { draftBackup, readEditableMove } from '../tools/moves/editorDraftRead';
 import { markReady } from '../tools/moves/editorTimeline';
 import { exportMove } from '../tools/moves/editorEdit';
 
@@ -99,4 +99,20 @@ test('unsafe revision is retained and skipped, with specific recovery warning if
   rows.pop();
   await expect(open(broken.id)).rejects.toThrow(/unsafe timeline history is preserved/);
   expect(rows).toHaveLength(1);
+});
+
+test('backup keeps a rule-broken navigable Draft exact, never declaring it Ready', () => {
+  const { local, broken } = splash();
+  expect(JSON.parse(draftBackup(local))).toEqual(local);
+  const bytes = draftBackup(broken);
+  const backup: unknown = JSON.parse(bytes);
+  expect(backup).toEqual(broken);
+  expect(readEditableMove(backup).ok).toBe(true);
+  expect(readMove(backup).ok).toBe(false);
+  expect(() => exportMove(broken)).toThrow(/diving move starts/);
+  expect(() => markReady(broken)).toThrow(/diving move starts/);
+  expect(() => draftBackup({ ...local, status: 'ready' })).toThrow(/Draft/);
+  const unsafe = structuredClone(broken);
+  unsafe.results[0].poses[1].id = unsafe.results[0].poses[0].id;
+  expect(() => draftBackup(unsafe)).toThrow(/structurally editable Draft/);
 });

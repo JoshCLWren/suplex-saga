@@ -1,5 +1,6 @@
 import type { Move } from '../../src/data/moveFile/move';
-import { button, input, report, handles, element } from './editorDom';
+import { beginFileRead, button, input, report, handles, element } from './editorDom';
+import { draftBackup } from './editorDraftRead';
 import { exportMove } from './editorEdit';
 
 export function playbackControls(
@@ -51,33 +52,55 @@ export function playbackControls(
   return { stop, isPlaying: () => playing };
 }
 
+function downloadJson(bytes: string, name: string) {
+  const href = URL.createObjectURL(new Blob([bytes], { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = href;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(href), 1000);
+}
+
 export function fileControls(current: () => Move | undefined, open: (value: unknown) => void): void {
   button('export').onclick = () => {
     try {
       const doc = current();
       if (!doc) return;
-      const checked = exportMove(doc);
-      const blob = new Blob([doc.status === 'ready' ? JSON.stringify(doc, null, 2) + '\n' : checked], {
-        type: 'application/json',
-      });
-      const href = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = href;
-      link.download = doc.id + '.json';
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(href), 1000);
+      downloadJson(exportMove(doc), doc.id + '.json');
     } catch (e) {
       report(String(e));
     }
   };
-  input('file').onchange = async () => {
+  button('draft-backup').onclick = () => {
     try {
-      const file = input('file').files?.[0];
-      if (file) open(JSON.parse(await file.text()));
+      const doc = current();
+      if (!doc) return;
+      downloadJson(draftBackup(doc), doc.id + '.draft-backup.json');
+      report('Draft backup download requested. Check your downloads; this file is not game-ready.');
     } catch (e) {
       report(String(e));
-    } finally {
-      input('file').value = '';
+    }
+  };
+  const picker = input('file');
+  picker.onchange = async () => {
+    const file = picker.files?.[0];
+    // Capture the chosen File before resetting, so retrying the same filename works and
+    // a stale read never clears the new picker selection.
+    picker.value = '';
+    if (!file) return;
+    const active = beginFileRead();
+    let text: string;
+    try {
+      text = await file.text();
+    } catch (e) {
+      if (active()) report(String(e));
+      return;
+    }
+    if (!active()) return;
+    try {
+      open(JSON.parse(text));
+    } catch (e) {
+      report(String(e));
     }
   };
 }

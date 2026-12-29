@@ -67,6 +67,17 @@ test('prop span rejects duplicate ids, missing or reversed keys, duplicate and o
   expect(() => saveProp(doc, r.id, undefined, { ...p, fromPose: b.id })).toThrow(/Start and end/);
   expect(() => saveProp(doc, r.id, undefined, { ...p, toPose: 'missing' })).toThrow(/Start and end/);
   expect(() => saveProp(doc, r.id, undefined, { ...p, item: 'invented_item' })).toThrow(/existing item/);
+  function rejectProp(value: unknown, field: string) {
+    const read = readMove({
+      ...doc,
+      results: doc.results.map((v) => (v === r ? { ...r, props: [...r.props, value] } : v)),
+    });
+    expect(read.ok).toBe(false);
+    if (!read.ok) expect(read.problems.join('\n')).toContain('.props[' + p.id + '].' + field + ': expected one of');
+  }
+  rejectProp({ ...p, who: 'crowd' }, 'who');
+  rejectProp({ ...p, hand: 'foot' }, 'hand');
+  expect(() => saveProp(doc, 'no_such_outcome', undefined, p)).toThrow(/outcome with named poses/);
   expect(() => saveProp(doc, r.id, undefined, { ...p, angles: [{ ...angle, id: c.id }] })).toThrow(/inside/);
   expect(() => saveProp(doc, r.id, undefined, { ...p, angles: [angle, angle] })).toThrow(/Only one angle/);
   expect(() =>
