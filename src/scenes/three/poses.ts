@@ -72,7 +72,7 @@ const seated: Limb = [
   [0.05, -1, 0],
 ];
 
-const ready: Pose = { fist: true, lean: 16, armL: guardLead, armR: guardRear, legL: braced, legR: trailing };
+const ready: Pose = { lean: 16, armL: guardLead, armR: guardRear, legL: braced, legR: trailing };
 const upright: Pose = { lean: 0, armL: hang, armR: hang, legL: straight, legR: straight, yaw: 45 };
 const flat: Pose = { ...upright, roll: 88, yaw: 15 };
 const prone: Pose = { ...upright, roll: -88, yaw: 15, armL: high, armR: high };

@@ -40,7 +40,7 @@ wait for yes. 2D sheets for reference: a `v0.106.2` worktree (scratchpad `v2d`),
 
 **Step 2 (still pictures) built and sent to the owner, waiting for their yes.** Poses are in `three/stills.ts`
 (copied from the 2D pictures as seen on screen), closed fists in `three/poser.ts` (`makeFists`, pose flag `fist`).
-The ready stance now has fists too; ask whether they want that or open hands. Do not touch moves (owner: "stop
+Owner: ready stance keeps **open hands**. Owner: "Some are off" among the stills; finding out which. Do not touch moves (owner: "stop
 trying to make moves"). Not checked: a full match with these pictures, a second man, `pnpm check`.
 
 **Next:** every other pose against its 2D picture; full-size sharp sheets and brighter light; moves (side by side);
