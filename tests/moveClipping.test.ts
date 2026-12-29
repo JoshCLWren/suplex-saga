@@ -14,6 +14,11 @@ test('axis distance covers crossings, disjoint parallel segments, end caps and s
   expect(segmentDistance([0, 0, 0], [0, 0, 0], [1, 2, 2], [1, 2, 2])).toBe(3);
   expect(segmentDistance([0, 1, 0], [0, 1, 0], [-1, 0, 0], [1, 0, 0])).toBe(1);
 });
+test('a negative or non-finite clipping tolerance is refused instead of hiding overlaps', () => {
+  expect(() => clippingWarnings('lift', [], -0.01)).toThrow(/Invalid clipping tolerance/);
+  expect(() => clippingWarnings('lift', [], NaN)).toThrow(/Invalid clipping tolerance/);
+  expect(clippingWarnings('lift', [], 0)).toEqual([]);
+});
 test('words identify both men, named key and measured depth; touch is not clipping', () => {
   const head: Capsule = { who: 'defender', part: 'head', start: [0, 0.13, 0], end: [0, 0.13, 0], radius: 0.1 };
   const chest: Capsule = { who: 'attacker', part: 'chest', start: [-0.15, 0, 0], end: [0.15, 0, 0], radius: 0.15 };

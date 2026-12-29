@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { readMove } from '../src/data/moveFile/check';
 import { lengthOf, momentAt } from '../src/data/moveFile/sample';
-import { arc, bend, length, stance, sub, turn, unit, type Vec } from '../src/data/moveFile/vec';
+import { arc, bend, length, scale, stance, sub, turn, unit, type Vec } from '../src/data/moveFile/vec';
 
 const close = (a: readonly number[], b: readonly number[]) => a.forEach((v, i) => expect(v).toBeCloseTo(b[i], 5));
 
@@ -20,6 +20,23 @@ test('a limb bends at its middle joint and keeps both bone lengths', () => {
   close(end, [0.4, 1, 0]);
   expect(joint[1]).toBeLessThan(1);
   expect(bend([0, 0, 0], [5, 0, 0], 0.3, 0.3, [0, 1, 0]).end[0]).toBeCloseTo(0.6, 3);
+});
+
+test('a limb pole in line with its reach still picks a finite, deterministic bend plane', () => {
+  for (const axis of [
+    [1, 0, 0],
+    [0, 0, 1],
+  ] as const) {
+    const target = scale(axis, 0.4);
+    const first = bend([0, 0, 0], target, 0.3, 0.3, axis);
+    const second = bend([0, 0, 0], target, 0.3, 0.3, axis);
+    expect(first.joint).toEqual(second.joint);
+    expect(first.joint.every(Number.isFinite)).toBe(true);
+    close(first.end, target);
+    expect(length(sub(first.joint, scale(axis, 0.2)))).toBeGreaterThan(0.1);
+    expect(length(sub(first.joint, [0, 0, 0]))).toBeCloseTo(0.3);
+    expect(length(sub(first.end, first.joint))).toBeCloseTo(0.3);
+  }
 });
 
 test('the shortest arc takes any direction to another using a unit quaternion', () => {
