@@ -22,8 +22,8 @@ interface Man {
 export interface PairScene {
   /** How long the clips run, in ms. */
   length: number;
-  /** Draws that moment onto `canvas` and says how far along the ring each man's hips are, in metres. */
-  draw(ms: number): { a: number; b: number };
+  /** Draws that moment onto `canvas` and says where each man's hips are, in metres: along the ring, and up. */
+  draw(ms: number): { a: number; b: number; up: { a: number; b: number } };
   dispose(): void;
 }
 
@@ -83,8 +83,13 @@ export async function pairScene(
       const ctx = canvas.getContext('2d')!;
       ctx.clearRect(0, 0, PAIR_W, PAIR_H);
       ctx.drawImage(renderer.domElement, 0, 0);
-      const where = (m: Man | null) => (m ? (m.hips ?? m.root).getWorldPosition(at).x : 0);
-      return { a: where(a), b: where(b) };
+      const where = (m: Man | null) => {
+        if (!m) return { x: 0, y: 1 };
+        const p = (m.hips ?? m.root).getWorldPosition(at);
+        return { x: p.x, y: p.y };
+      };
+      const [wa, wb] = [where(a), where(b)];
+      return { a: wa.x, b: wb.x, up: { a: wa.y, b: wb.y } };
     },
     dispose() {
       for (const m of men) m.mixer.stopAllAction();

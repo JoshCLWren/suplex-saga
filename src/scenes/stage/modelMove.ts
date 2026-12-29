@@ -8,6 +8,7 @@ import { POSE, runFrame, walkFrame } from '../../systems/paperDoll';
 import type { CombatUnit } from '../BattleScene';
 import { PAIR_FLOOR, PAIR_H, PAIR_W, PX_PER_METRE, pairScene, type PairScene } from '../three/pairRenderer';
 import type { StageCamera } from './camera';
+import { SETTLE_MS, settleFor, settleFrame, staysDown, type Settle } from './settle';
 import { clamp, ROPE_GIVE_MS, type PlayOptions, type RingGeometry } from './types';
 
 /** Where the clips stand the two men, in metres from the spot they share. */
@@ -47,7 +48,9 @@ interface Running {
   landed: boolean;
   freeze: number;
   blocked: number;
-  hips: { a: number; b: number };
+  hips: { a: number; b: number; up: { a: number; b: number } };
+  /** After the clip: who is still falling or getting up, and for how long so far. */
+  settle?: { who: Settle; ms: number };
   resolve: () => void;
 }
 
@@ -117,7 +120,7 @@ export class ModelMoves {
         landed: false,
         freeze: 0,
         blocked: 0,
-        hips: { a: A_AT, b: B_AT },
+        hips: { a: A_AT, b: B_AT, up: { a: 1, b: 1 } },
         resolve: () => resolve(true),
       };
       a.setVisible(true);
@@ -172,6 +175,7 @@ export class ModelMoves {
     place(m.o.attacker, m.hips.a);
     if (m.o.outcome === 'land') place(m.o.target, m.hips.b);
     else m.o.target.sprite!.setVisible(true);
+    if (staysDown(m.o.move.rules.leaves, m.o.outcome, m.hips.up)) m.o.target.sprite!.setFrame(POSE.FLAT);
     this.sprite?.setVisible(false);
     m.scene.dispose();
   }
@@ -210,6 +214,7 @@ export class ModelMoves {
     }
     const m = this.now;
     if (!m) return { done: false, kept: false };
+    if (m.settle) return this.settling(m, dt);
     if (this.approach(m, dt, camera)) return { done: false, kept: false };
     camera.focus({ x: m.origin, y: m.floor - m.metre, spread: m.metre * 0.8 });
     if (m.freeze > 0) {
@@ -231,11 +236,31 @@ export class ModelMoves {
       else this.hit(m);
     }
     if (m.clip < end) return { done: false, kept: false };
+    const who = keep ? {} : settleFor(m.o.move.group, m.o.move.rules.leaves, m.o.outcome, m.hips.up);
+    if (who.attacker || who.target) {
+      this.finish(m);
+      m.settle = { who, ms: 0 };
+      return this.settling(m, 0);
+    }
     this.now = null;
     if (keep) this.held = { ...m, strain: 0 };
     else this.finish(m);
     m.resolve();
     return { done: true, kept: Boolean(keep) };
+  }
+
+  /** The fall or the getting up that the clips left out. */
+  private settling(m: Running, dt: number): { done: boolean; kept: boolean } {
+    const s = m.settle!;
+    s.ms = Math.min(SETTLE_MS, s.ms + dt);
+    const share = s.ms / SETTLE_MS;
+    const { attacker, target } = s.who;
+    if (attacker) m.o.attacker.sprite!.setFrame(settleFrame(attacker, share, attacker === 'fall'));
+    if (target) m.o.target.sprite!.setFrame(settleFrame(target, share, false));
+    if (s.ms < SETTLE_MS) return { done: false, kept: false };
+    this.now = null;
+    m.resolve();
+    return { done: true, kept: false };
   }
 
   private hit(m: Running): void {
