@@ -1,8 +1,14 @@
 # Handoff
 
+## Current landing direction (December 29, after 0.110.0)
+
+Main is now release 0.110.0, commit `167f12c04bcb599217663d3d64f0bd969bc96d21`, containing the owner's original timeline/rotation. The owner now directs the existing single integration request to main after green checks, not a new feature-only request. This branch merges main while preserving its package and dist objects, operator commands, and the reviewed repair of owner rotation (proper world-axis math and atomic cancellation). No version bump or dist regeneration is part of this integration. Real model checks in the local checklist are evidence still to collect, not a new merge gate beyond the owner's current direction.
+
+Owner's editor runs at http://127.0.0.1:8010/file-editor (user unit move-editor, folder ../suplex-saga-editor-live, dot/owner-timeline). Background agent loops and nudge timer, plus suplex stop/start/status/help/log controls, are recorded in [operator commands](docs/suplex-command.md) from main; their older feature-only merge destination is superseded by the current owner instruction above. Do not overwrite these local jobs. Direct joint dragging, split views, quick poses and import recovery are now integrated; sticky attachment remains in a separate work lane.
+
 ## Move editor — active continuation (December 29)
 
-The last feature-branch integration remains `9eb1dd82dd77d21f34d252e421378093187cd066` (the reviewed integration at `3d285a3c0afe3014e997d81cc15f99ef0e7d8bce`). **Do not release or land another feature-branch integration until the current lanes are independently approved and the combined check passes.** Nothing goes to main. The earlier integration summary below is retained as its receipt.
+The last feature-branch integration remains `9eb1dd82dd77d21f34d252e421378093187cd066` (the reviewed integration at `3d285a3c0afe3014e997d81cc15f99ef0e7d8bce`). **The prior feature-only direction is historical; use the current owner instruction above.** The earlier integration summary below is retained as its receipt.
 
 Current combined code checkpoint on `dot/editor-integration`: `1aed6d4ae86e214f8675353361bba3e4dcf8d7a3`. All source lanes independently passed, integrated owner rotation first, and then four others. Final overlap resolutions require another model’s exact-head review before any feature integration. No feature-branch write or release occurred. Four active lanes maximum.
 
