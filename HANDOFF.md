@@ -17,6 +17,15 @@ Update this file before you stop. Older notes: `docs/history/handoff-before-dec-
 - The computer is his too. If you drive Firefox, activate the window first (clicks otherwise land in his terminal),
   and give focus back.
 
+## Release 0.110.1 (Capy)
+
+- 0.110.1 bumps `version` and rebuilds `dist/bundle.js` on top of main `492274c1` (editor integration, sound/props/import, compact workspace, retime/save/import recovery).
+- Quick pose preset fixes: Standing at a mid-move step keeps planted feet at their existing targets and solves the hips for straight legs (no foot-slide export errors to neighbouring keys); posed arms hang 19° out instead of 9° (no forearm/hip self-overlap). Pair-aware size overrides preserved.
+- Verified in Chrome 1280×800 with the real roster models on the final compact dual-view editor, `body_slam` / `hit` / `impact`: attacker Standing (pitch 0, feet targets unchanged, slides `no`, no clipping), defender Face up (pitch 270, open straight arms, feet marked sliding, no clipping), dragged attacker and defender elbows, knees, head and chest (hand/foot targets unchanged, Export JSON valid after every edit), defender Face down (pitch 90) and Undo restored pitch 270; no page errors. Quick pose buttons in viewport at 390×844 and 844×390. `node tools/move-editor/acceptance/quick-presets.mjs /tmp/editor-acceptance` passes.
+- `pnpm check`: 135 files, 763 tests passed after the last main sync; `pnpm format:check`: ok; `pnpm build`: done.
+- Actual roster checks in `docs/editor-local-checks.md` remain only partly verified (this body slam pose at 1280×800; not a full match, not every move).
+
+
 ## What he wants now
 
 The **move editor**, so he can polish moves himself. Then the 3D game. Only 3D work.
@@ -24,7 +33,7 @@ Plan and his rulings: `docs/plan-move-editor.md`, `docs/decisions.md`, issues #6
 
 What he asked the editor to do, and where it stands:
 
-| Ask | State in the merged editor on main (0.110.0) |
+| Ask | State in the merged editor on main (0.110.1) |
 |---|---|
 | Stop anywhere on the timeline and drag a wrestler | Works: hands, feet, hips; a step is made if needed |
 | Rotate a wrestler without typing degrees | Works: the round arrow grip; "also turns later steps" box |
@@ -36,7 +45,7 @@ What he asked the editor to do, and where it stands:
 | Drop a GIF in and get a drafted move (#626) | Reference pane, export/import and private local agent inbox integrated; hosted service not wired |
 | Big wrestlers, few buttons | Compact workspace merged into main; stage larger, secondary controls disclosed; real roster check still local |
 
-**Do next:** six batches are merged into main: editor integration at `b1ad1784` (707 green), game sound/props/import at `20e996eb` (725 green), the four Freebuff editor repairs at `c13806d2` (739 green), compact workspace/reference clip recovery at `469b0b5c` (739 green), timeline, coverage audit and game import recovery at `492274c1` (759 green), and documentation reconciliation, contact-span controls and local Ready handoff at `99235911` (764 green). All independently reviewed and CI green. This is source integration, not a hosted release, version bump, dist rebuild or tag; actual roster and actual physical phone validation remain local. The latest retime/save/nearest-key repair, Agentastic test audit and game import recovery are independently reviewed and merged. Documentation reconciliation, contact-span controls and the local Ready handoff are independently reviewed and merged into main. Weapon/prop-span authoring and failed-save recovery are independently reviewed and integrated on this branch; they have not been merged into main or released. Do not claim a hosted deployment.
+**Do next:** six batches are merged into main: editor integration at `b1ad1784` (707 green), game sound/props/import at `20e996eb` (725 green), the four Freebuff editor repairs at `c13806d2` (739 green), compact workspace/reference clip recovery at `469b0b5c` (739 green), timeline, coverage audit and game import recovery at `492274c1` (759 green), and documentation reconciliation, contact-span controls and local Ready handoff at `99235911` (764 green). All independently reviewed and CI green. Capy separately published repository version 0.110.1 at main `39ab772e`, rebuilding dist and fixing quick pose presets. The current integration does not bump version or change dist beyond that main release. Hosted publication and full actual-roster/phone match validation remain unverified. The latest retime/save/nearest-key repair, Agentastic test audit and game import recovery are independently reviewed and merged. Documentation reconciliation, contact-span controls and the local Ready handoff are independently reviewed and merged into main. Weapon/prop-span authoring and failed-save recovery are independently reviewed and integrated on this branch; they have not been merged into main or released. Do not claim a hosted deployment.
 
 ## Compact editor workspace
 
@@ -144,7 +153,7 @@ free usage until about January 1. Mistral Vibe needs a paid plan; the gemini CLI
 
 ## Unchecked
 
-- Nobody has played a match on `main` 0.110.0, or looked at a hosted copy.
+- A full real-roster match and hosted copy of 0.110.1 remain unchecked; Capy verified the body-slam preset/drag case on actual models at desktop and button viewport presence on phones.
 - 19 old-animation extractions were audited; 17 integrated with raw poses and authored contact/key names preserved, two parked for incompatible timeline landmarks. See `docs/extraction-integrity-618.md`. Actual model appearance still needs review.
 - Five moves have clip setups but no extracted Blender clip in the supplied GLB: leg drop (27 authored hit poses), running big boot (24), sidewalk slam (46), stomp (22), superkick (20). Each already has authored animation and an impact; do not call them missing moves.
 - Freebuff/agy findings acted on through the reviewed lanes below; Agentastic's additional test-only audit remains separate.
