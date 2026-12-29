@@ -46,12 +46,13 @@ try {
   const base = process.env.EDITOR_URL ?? 'http://127.0.0.1:8001';
   const ids = await (await page.request.get(base + '/file-moves.json')).json();
   const fetchMove = async (id) => (await page.request.get(base + '/moves/' + id + '.json')).json();
-  // Use a real bundled empty ID when present, without assuming Josh must keep one empty forever.
+  // Use a compatible real empty ID when available. Holds require a held pose and release;
+  // this test completes a simple hit with only a second key and impact.
   let empty;
   for (const id of new Set(['roll_up', 'heavy_forearm', ...ids])) {
     if (!ids.includes(id)) continue;
     const value = await fetchMove(id);
-    if (value.status === 'draft' && value.category !== 'diving' && value.results.length === 0) {
+    if (value.status === 'draft' && !['diving', 'hold'].includes(value.category) && value.results.length === 0) {
       empty = value;
       break;
     }
