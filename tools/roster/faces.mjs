@@ -12,14 +12,18 @@ const sheets = [...new Set(pool.map(([, , cell]) => Math.floor(cell / 48)))].sor
 const code = (
   await build({ entryPoints: [path.join(import.meta.dirname, 'faces.entry.ts')], bundle: true, write: false })
 ).outputFiles[0].text;
-const loader = fs.readFileSync(path.join(root, 'index.html'), 'utf8').match(/<script type="(importmap|module)">[\s\S]*?<\/script>/g);
+const loader = fs
+  .readFileSync(path.join(root, 'index.html'), 'utf8')
+  .match(/<script type="(importmap|module)">[\s\S]*?<\/script>/g);
 const page = `<!DOCTYPE html><meta charset="utf-8">${loader.join('')}<body></body>`;
 const server = http.createServer((q, r) => {
   const url = decodeURIComponent(new URL(q.url, 'http://x').pathname);
   if (url === '/') return r.writeHead(200, { 'content-type': 'text/html' }).end(page);
   fs.readFile(path.join(root, url), (error, body) => {
     if (error) return r.writeHead(404).end();
-    r.writeHead(200, { 'content-type': url.endsWith('.js') ? 'text/javascript' : 'application/octet-stream' }).end(body);
+    r.writeHead(200, { 'content-type': url.endsWith('.js') ? 'text/javascript' : 'application/octet-stream' }).end(
+      body
+    );
   });
 });
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
