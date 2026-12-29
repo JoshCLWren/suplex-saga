@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { readMove } from '../src/data/moveFile/check';
 import { gifParts } from '../tools/moves/reference/gifFrames';
-import { videoTimes, frameAt } from '../tools/moves/reference/movieFrames';
+import { videoTimes, frameAt, referenceIndex } from '../tools/moves/reference/movieFrames';
 import { clipType, returnedDraft, type DraftRequest, type Attachment } from '../tools/moves/reference/store';
 const buffer = (a: number[]) => Uint8Array.from(a).buffer;
 const enc = (s: string) => Array.from(s, (c) => c.charCodeAt(0));
@@ -55,7 +55,12 @@ test('returned file must be a valid draft for the active move, clip and request'
     requestedAt: 'now',
     start: move,
   };
-  const msg = { kind: 'suplex-clip-result', clipId: 'a', requestId: 'one', move };
+  const msg = {
+    kind: 'suplex-clip-result',
+    clipId: 'a',
+    requestId: 'one',
+    move,
+  };
   expect(returnedDraft(msg, r, c)).toEqual(move);
   for (const change of [
     { requestId: 'old' },
@@ -97,4 +102,14 @@ test('streaming WebM: an unknown-sized Cluster ends at its Segment sibling, not 
   );
   expect(videoTimes(file, 'video/webm')).toEqual([0.001, 0.052, 0.103]);
   expect(frameAt(videoTimes(file, 'video/webm'), 0.104)).toBe(2);
+});
+
+test('reference preview can seek before any game timeline, then follows the authored timeline', () => {
+  const starts = [0, 0.05, 0.22];
+  expect(referenceIndex(starts, 0.4, 0, 0, -1)).toBe(0);
+  expect(referenceIndex(starts, 0.4, 0, 0, 1)).toBe(1);
+  expect(referenceIndex(starts, 0.4, 0, 0, 99)).toBe(2);
+  expect(referenceIndex(starts, 0.4, 0, 2, 2)).toBe(0);
+  expect(referenceIndex(starts, 0.4, 0.5, 2, 0)).toBe(1);
+  expect(referenceIndex(starts, 0.4, 2, 2, 0)).toBe(2);
 });

@@ -249,6 +249,100 @@ try {
   await Promise.all([answer(true, /Replace.*first.gif/), attach('second.gif')]);
   await waitMessage('second.gif · saved');
   console.log('PASS rule-broken editable start matched, strict return validation, busy picker clear and retry.');
+
+  // An unposed Draft can preview its clip before the agent has created any timeline.
+  const posed = {
+    ...(await (await page.request.get(base + '/moves/body_slam.json')).json()),
+    id: 'reference_preview_empty',
+    name: 'Reference preview empty',
+    status: 'draft',
+  };
+  const empty = { ...posed, results: [], sizeOverrides: [] };
+  await page.locator('#file').setInputFiles({
+    name: empty.id + '.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(empty)),
+  });
+  await page.waitForFunction(() => document.querySelector('#move').value === 'reference_preview_empty');
+  await waitMessage('Drop a GIF');
+  const multi = Buffer.from(
+    'R0lGODlhIAAgAPAAAP8AAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQACAAAACwAAAAAIAAgAAACHoSPqcvtD6OctNqLs968+w+G4kiW5omm6sq27gubBQAh+QQAEwAAACwAAAAAIAAgAIAAgAAAAAACHoSPqcvtD6OctNqLs968+w+G4kiW5omm6sq27gubBQAh+QQABQAAACwAAAAAIAAgAIAAAP8AAAACHoSPqcvtD6OctNqLs968+w+G4kiW5omm6sq27gubBQA7',
+    'base64'
+  );
+  const upload = (name) =>
+    page.getByLabel('Attach reference file').setInputFiles({
+      name,
+      mimeType: 'image/gif',
+      buffer: multi,
+    });
+  const preview = page.getByLabel('Reference preview frame');
+  const time = page.locator('#timeline');
+  const waitFrame = (n) =>
+    page.waitForFunction(
+      (index) =>
+        document.querySelector('[aria-label="Reference frame"]')?.textContent.startsWith('Frame ' + index + ' / 3'),
+      n
+    );
+  await upload('multi.gif');
+  await waitMessage('multi.gif · saved');
+  await preview.waitFor();
+  await waitFrame(1);
+  const request = await exportRequest();
+  assert.deepEqual(request.request.start.results, []);
+  const pixels = () => page.locator('.reference-screen canvas').evaluate((el) => el.toDataURL());
+  const frame1 = await pixels();
+  await button('Next clip frame').click();
+  await waitFrame(2);
+  assert.notEqual(await pixels(), frame1);
+  await preview.focus();
+  await page.keyboard.press('End');
+  await waitFrame(3);
+  await page.waitForTimeout(100);
+  assert.equal(await preview.inputValue(), '2');
+  assert.equal(await time.inputValue(), '0');
+  assert.equal(await time.getAttribute('max'), '0');
+  assert.equal(await page.locator('#key option').count(), 0);
+  await button('Previous clip frame').click();
+  await waitFrame(2);
+  await Promise.all([answer(false, /Replace.*multi.gif/), upload('another.gif')]);
+  await waitMessage('Reference kept');
+  await waitFrame(2);
+  assert.equal((await readState(empty.id)).request.requestId, request.request.requestId);
+  await page.reload();
+  await page.waitForSelector('.marker');
+  await page.selectOption('#move', empty.id);
+  await page.locator('#scene-extra').evaluate((node) => {
+    const details = node.closest('details');
+    if (details) details.open = true;
+  });
+  await button('Reference clip').click();
+  await waitMessage('multi.gif · saved');
+  await preview.waitFor();
+  await waitFrame(1);
+  await preview.focus();
+  await page.keyboard.press('End');
+  await waitFrame(3);
+  await Promise.all([answer(true, /Replace.*multi.gif/), upload('newmulti.gif')]);
+  await waitMessage('newmulti.gif · saved');
+  await waitFrame(1);
+  await preview.waitFor();
+  assert.equal(await time.getAttribute('max'), '0');
+  const newRequest = await exportRequest();
+  assert.deepEqual(newRequest.request.start.results, []);
+  await page.getByLabel('Returned reference draft').setInputFiles(result({ ...newRequest.request, start: posed }));
+  await waitMessage('Imported the returned move');
+  await preview.waitFor({ state: 'hidden' });
+  assert(Number(await time.getAttribute('max')) > 0);
+  await waitFrame(1);
+  await button('Next clip frame').click();
+  await waitFrame(2);
+  assert(Number(await time.inputValue()) > 0);
+  await time.focus();
+  await page.keyboard.press('End');
+  await waitFrame(3);
+  console.log(
+    'PASS clip-only preview seek/step, cancel/replace/reload, no invented keys, returned draft joins the actual timeline.'
+  );
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

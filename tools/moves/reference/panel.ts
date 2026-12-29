@@ -1,7 +1,7 @@
 import type { Move } from '../../../src/data/moveFile/move';
 import { type ReferenceMedia } from './gifFrames';
 import { mediaFor } from './media';
-import { frameAt } from './movieFrames';
+import { referenceIndex } from './movieFrames';
 import { Attachment, BrowserClipStore, CLIP_LIMIT, ClipStore, clipType, packet, returnedDraft } from './store';
 
 const el = <K extends keyof HTMLElementTagNameMap>(name: K, text?: string) => {
@@ -45,6 +45,8 @@ export function referencePanel(
  .reference-screen>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
  .reference-actions{display:flex;flex-wrap:wrap;gap:3px}.reference-actions button{font-size:12px}
  .reference-side output{overflow-wrap:anywhere;font-size:12px}
+ .reference-preview[hidden]{display:none}.reference-preview:not([hidden]){flex-direction:column;align-items:stretch;font-size:12px}
+ .reference-preview input{width:100%;min-width:0}
  @media(max-width:700px){.reference-side:not([hidden]){width:38%}}
  `;
   document.head.append(style);
@@ -55,7 +57,17 @@ export function referencePanel(
   clock.setAttribute('aria-label', 'Reference frame');
   const actions = el('div');
   actions.className = 'reference-actions';
-  side.append(screen, clock, actions, msg);
+  // A clip attached to an empty or single-pose Draft has no shared time range yet.
+  const preview = el('label', 'Reference only · no move timeline');
+  preview.className = 'reference-preview';
+  const seek = el('input');
+  seek.type = 'range';
+  seek.min = '0';
+  seek.step = '1';
+  seek.setAttribute('aria-label', 'Reference preview frame');
+  preview.append(seek);
+  preview.hidden = true;
+  side.append(screen, clock, preview, actions, msg);
   const say = (s: string) => (msg.textContent = s);
   const run = (fn: () => void | Promise<void>) => () => {
     try {
@@ -131,18 +143,27 @@ export function referencePanel(
     frame = -1;
     screen.replaceChildren();
     clock.value = '';
+    preview.hidden = true;
+  }
+  function showFrame(i: number) {
+    if (!media || i === frame) return;
+    frame = i;
+    media.show(i);
+    seek.value = String(i);
+    clock.value = 'Frame ' + (i + 1) + ' / ' + media.starts.length + ' · ' + media.starts[i].toFixed(3) + ' s';
   }
   function sync() {
     if (!media) return;
-    const duration = Number(timeline.max),
-      seconds = Number(timeline.value);
-    const i = frameAt(media.starts, duration > 0 ? (seconds / duration) * media.duration : 0);
-    if (i !== frame) {
-      frame = i;
-      media.show(i);
-      clock.value = 'Frame ' + (i + 1) + ' / ' + media.starts.length + ' · ' + media.starts[i].toFixed(3) + ' s';
-    }
+    const duration = Number(timeline.max);
+    if (preview.hidden !== duration > 0) preview.hidden = duration > 0;
+    const max = String(media.starts.length - 1);
+    if (seek.max !== max) seek.max = max;
+    showFrame(referenceIndex(media.starts, media.duration, Number(timeline.value), duration, frame));
   }
+  seek.oninput = () => {
+    if (!media || Number(timeline.max) > 0) return;
+    showFrame(referenceIndex(media.starts, media.duration, 0, 0, seek.valueAsNumber));
+  };
   async function show(c: Attachment, seq: number) {
     const loaded = await mediaFor(c);
     if (seq !== revision || c.moveId !== current()?.id) {
@@ -246,7 +267,7 @@ export function referencePanel(
     const i = Math.max(0, Math.min(media.starts.length - 1, frame + dir));
     const t = (media.starts[i] / media.duration) * Number(timeline.max);
     if (!(Number(timeline.max) > 0)) {
-      say('This move needs a nonzero timeline to step both views.');
+      showFrame(i);
       return;
     }
     timeline.value = String(t);
@@ -288,7 +309,10 @@ export function referencePanel(
     })
   );
   if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
-    const headers = { 'x-suplex-editor': 'clip-job-v1', 'content-type': 'application/json' };
+    const headers = {
+      'x-suplex-editor': 'clip-job-v1',
+      'content-type': 'application/json',
+    };
     btn(
       actions,
       'Queue for local agent',
