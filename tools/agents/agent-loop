@@ -8,6 +8,7 @@ set -u
 who=$1
 dir=/mnt/extra/josh/code/suplex-saga-$([[ $who == agy ]] && echo checks || { [[ $who == agentastic ]] && echo extract-agentastic || echo review-freebuff; })
 until=$(( $(date +%s) + 12 * 3600 )); n=0; fails=0
+state_dir=${XDG_STATE_HOME:-$HOME/.local/state}/agent-loop; mkdir -p "$state_dir"
 case $who in
   agy) jobs=(
     "Follow docs/editor-local-checks.md on the real wrestlers with playwright-core and Chrome, with screenshots."
@@ -15,10 +16,12 @@ case $who in
     "Check the editor at 1280x800 and 390x844 with a small and a huge wrestler. Report cropped, overlapping or unreadable things, with screenshots."
     "Play whole matches at 390x844 using moves from moves/. Report poses that look wrong, with the move, time and screenshot.");;
   agentastic) jobs=(
+    "Inspect open PRs and newest origin/dot branches. Pick the newest unreviewed code path, reproduce one real failure or missing regression, add the smallest focused test, and run pnpm check. Do not duplicate existing coverage."
     "Review the newest origin/dot/local-* branch and current main for an untested editor or move-loading fault. Reproduce it first, add a focused regression test, and run pnpm check. Do not duplicate existing Agentastic coverage."
     "Inspect three extracted moves in moves/ that look least like their names using pnpm move:strip and the reference material. Report concrete visual mismatches and suggested authoring fixes in docs/local; do not change move data."
     "Audit the editor-to-game Ready/import path for a real failure mode not already covered by tests. Add the smallest regression test, run pnpm check and pnpm format:check, and document the evidence.");;
   freebuff) jobs=(
+    "Review the oldest open PR with green checks that lacks an independent review. Inspect the exact head, run the relevant checks, reproduce claims where possible, and report a pass or concrete blocker. Never merge."
     "Review the newest origin/dot/editor-integration and origin/dot/local-* changes for real bugs: wrong maths, lost edits, unchecked input, casts, and src files over 400 lines. Reproduce before reporting."
     "Review saving, versions, import and Ready handoff for ways a person could lose work. Check the current main implementation and latest local branches, and report only actionable findings with evidence."
     "Reconcile HANDOFF.md and editor documentation with current main and incoming branches. Flag claims that are stale or unproven, and identify the next concrete 3D validation needed; do not invent acceptance.");;
@@ -34,7 +37,9 @@ while (( $(date +%s) < until )); do
   git checkout -q -B "$branch" origin/dot/editor-integration || { echo "cannot switch branch"; exit 1; }
   pnpm install --frozen-lockfile >/dev/null 2>&1
   brief="You work on the Suplex Saga move editor in the folder $dir (branch $branch, real wrestler models linked). Job: ${jobs[n % ${#jobs[@]}]} Rules: never merge, never push another branch, never commit dist/ or assets/, never change moves/body_slam.json, stop any server you start. Write what you did and found to docs/local/$who-$(date +%m%d-%H%M).md, commit, then: git push --no-verify -u origin $branch"
-  echo "round $n: ${jobs[n % ${#jobs[@]}]}"
+  task="${jobs[n % ${#jobs[@]}]}"
+  printf 'status=working\nround=%s\nstarted_epoch=%s\ntask=%s\n' "$n" "$start" "$task" >"$state_dir/$who.status"
+  echo "round $n: $task"
   case $who in
     agy) timeout 45m agy --sandbox --print-timeout 40m -p "$brief" 2>&1 | tail -15; code=${PIPESTATUS[0]};;
     agentastic) timeout 45m "$HOME/.agentastic/bin/agentastic" exec --dangerously-bypass-approvals-and-sandbox "$brief" </dev/null 2>&1 | tee -a "$HOME/.local/state/agent-loop/agentastic.log" | tail -15; code=${PIPESTATUS[0]};;
@@ -54,6 +59,8 @@ while (( $(date +%s) < until )); do
   if (( code != 0 && ( $(date +%s) - start < 180 || code == 1 ) )); then fails=$(( fails + 1 )); else fails=0; fi
   (( fails >= 3 )) && { echo "failed 3 times running, stopping"; exit 1; }
   n=$(( n + 1 ))
-  sleep $(( 600 + RANDOM % 300 ))
+  next=$(( $(date +%s) + 600 + RANDOM % 300 ))
+  printf 'status=resting\nround=%s\nnext_epoch=%s\ntask=%s\n' "$n" "$next" "$task" >"$state_dir/$who.status"
+  sleep $(( next - $(date +%s) ))
 done
 echo "12 hours up"
