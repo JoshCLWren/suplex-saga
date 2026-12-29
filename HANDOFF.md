@@ -103,3 +103,7 @@ free usage until about January 1. Mistral Vibe needs a paid plan; the gemini CLI
 - `career` playtest was flaky once on a slow machine.
 - Other old open pull requests (Blender strikes, faces, match stage) predate the editor work.
 - Disk `/` was 90% full: `/mnt/extra/josh/local-factory/gc.sh`.
+
+## Actual-roster local check (December 29, about 12:36 pm Central)
+
+Run on `c13806d2` in a separate worktree (`local/editor-acceptance`) with the real model packs: the editor loads the real roster in both views, Body Slam plays through its keys on real bodies, an elbow drag edits and undoes exactly, the phone-width editor has no sideways overflow, and the phone career gate passes (imported move rendered, 12-turn match, back to the map). Details and what was not covered: `docs/editor-local-checks.md`. No other agent's checkout or server was touched; this ran on a spare port because the usual editor port was already in use locally.
