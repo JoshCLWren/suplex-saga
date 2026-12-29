@@ -1,6 +1,7 @@
 import type { Man } from '../../src/data/moveFile/body';
 import type { Move } from '../../src/data/moveFile/move';
 import type { Vec } from '../../src/data/moveFile/vec';
+import type { BodyHandle } from './editorPicking';
 import type { Handle } from './editorEdit';
 
 export function dragTargetWorld(doc: Move, man: Man, handle: Handle, spread: number, height: number, world: Vec): Vec {
@@ -15,7 +16,7 @@ export function dragTargetWorld(doc: Move, man: Man, handle: Handle, spread: num
     : world;
 }
 
-export function dragMarker(who: 'attacker' | 'defender', handle: Handle, x: number, y: number, anchor: boolean) {
+export function dragMarker(who: 'attacker' | 'defender', handle: BodyHandle, x: number, y: number, anchor: boolean) {
   const marker = document.createElement('button');
   marker.className = 'marker ' + who;
   marker.style.left = x + 'px';

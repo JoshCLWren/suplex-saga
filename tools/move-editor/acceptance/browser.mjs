@@ -1,4 +1,5 @@
 import { checkHistoryOutcomes } from './history-outcomes.mjs';
+import { checkBodyDrag } from './body-drag.mjs';
 import { checkViewports } from './viewport.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
@@ -98,6 +99,7 @@ try {
   );
   await checkHistoryOutcomes(page, start);
   await checkViewports(page);
+  await checkBodyDrag(page, download);
   assert.deepEqual(errors, []);
   console.log('PASS editor browser polish, history/reload, create, Ready, export, reimport at 1280×800.');
 } finally {

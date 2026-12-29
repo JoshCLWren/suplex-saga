@@ -265,3 +265,8 @@ nav input[type='number'] {
   overflow: auto;
   margin: 0;
 }
+
+.marker.selected {
+  outline: 2px solid white;
+  z-index: 3;
+}

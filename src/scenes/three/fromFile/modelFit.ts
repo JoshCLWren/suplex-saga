@@ -11,6 +11,10 @@ export function setSurfaceProfile(man: Skeleton, radii: PartRadii): void {
   profiles.set(man, radii);
 }
 
+export function surfaceProfile(man: Skeleton): PartRadii {
+  return profiles.get(man) ?? {};
+}
+
 /** Preserve existing size bands. Bind height is stable when a man crouches or is lifted. */
 export function measuredSize(man: Skeleton): Size {
   const height = man.height();
