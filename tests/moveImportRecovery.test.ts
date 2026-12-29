@@ -6,6 +6,7 @@ import {
   persistImportHistory,
   readImportStorage,
   recoverImportStorage,
+  sameImportHistory,
 } from '../src/data/moveFile/importStorage';
 import { readMove } from '../src/data/moveFile/check';
 import fixture from './fixtures/body_slam.json';
@@ -61,6 +62,7 @@ describe('recoverable game move imports', () => {
     const other = { ...ready, id: 'other_move' };
     expect(replaceStored([invalid, other, ready, null], ready.id)).toEqual([invalid, other, null]);
     expect(replaceStored([invalid, other, ready, null], ready.id, [ready])).toEqual([invalid, other, null, ready]);
+    expect(replaceStored([{}, ready], ready.id)).toEqual([{}]);
   });
   test('all imported versions are recoverable; same-status imports need consent too', () => {
     const cat = new MoveCatalogue(),
@@ -154,6 +156,14 @@ describe('recoverable game move imports', () => {
     expect(JSON.parse(raw)).toEqual([malformed, other, first, second]);
     expect(persistImportHistory(ready.id, [first, second], [first], access)).toBe('ok');
     expect(JSON.parse(raw)).toEqual([malformed, other, first]);
+  });
+  test('an empty store is a clean import list and history comparisons ignore malformed and unrelated rows', () => {
+    expect(readImportStorage(() => ({ getItem: () => null, setItem: () => {} }))).toEqual({ kind: 'ok', rows: [] });
+    const other = { ...ready, id: 'other_move' };
+    const malformed = { id: ready.id, bad: true };
+    const newer = { ...ready, name: 'Newer import' };
+    expect(sameImportHistory([malformed, other, ready, newer], ready.id, [ready, newer])).toBe(true);
+    expect(sameImportHistory([newer, ready], ready.id, [ready, newer])).toBe(false);
   });
   test('a late file read cannot replace a newer selection or a removed move', async () => {
     const reads = importReads();

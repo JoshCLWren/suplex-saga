@@ -58,6 +58,23 @@ test('invalid IDs, duplicate IDs, dangling endpoints, reversed spans and invalid
     contact = newContact(r, r.poses[0].id),
     before = structuredClone(move);
   expect(() => saveContact(move, r.id, undefined, { ...contact, id: 'Not a contact' })).toThrow(/lowercase/);
+  // Invalid strings arrive through file input, not the typed authoring API.
+  function rejectContact(value: unknown, field: string) {
+    const read = readMove({
+      ...move,
+      results: move.results.map((v) => (v === r ? { ...r, contacts: [...r.contacts, value] } : v)),
+    });
+    expect(read.ok).toBe(false);
+    if (!read.ok)
+      expect(read.problems.join('\n')).toContain('.contacts[' + contact.id + '].' + field + ': expected one of');
+  }
+  rejectContact({ ...contact, part: 'tail' }, 'part');
+  rejectContact({ ...contact, who: 'crowd' }, 'who');
+  rejectContact(
+    { ...contact, against: { kind: 'body', who: 'attacker', part: 'tail', offset: { forward: 0, up: 0, right: 0 } } },
+    'against.part'
+  );
+  expect(() => saveContact(move, 'no_such_outcome', undefined, contact)).toThrow(/outcome with named poses/);
   expect(() => saveContact(move, r.id, undefined, { ...contact, fromPose: 'ghost' })).toThrow(/endpoints/);
   expect(() => saveContact(move, r.id, undefined, { ...contact, fromPose: r.poses[1].id })).toThrow(/before/);
   expect(() =>

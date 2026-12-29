@@ -98,6 +98,17 @@ test('self limb excluded; a mutual dependency does not become an attachment', ()
   expect(move.results[0].poses[0].attacker.leftHand.target).toEqual(pose.attacker.leftHand.target);
 });
 
+test('a torso drop on a turned-away man names the back instead of the chest', () => {
+  const { move, result, pose, men } = fixture();
+  pose.defender.facing = 180;
+  poseMen(men, momentAt(move, result, 0, 'medium', 'medium'), move.category);
+  const axes = cameraAxes('front', 0, 0);
+  const [x, y] = project(partAt(men.defender, 'chest', [0, 0, 0]), axes, 800, 500);
+  const hit = dropTarget(men, { who: 'attacker', limb: 'leftHand' }, axes, 800, 500, x, y);
+  expect(hit?.who).toBe('defender');
+  expect(hit?.part).toBe('upper_back');
+});
+
 test('the posed hand follows its named grip through motion between two keys', () => {
   const { men, gesture, axes } = fixture();
   const [x, y] = project(partAt(men.defender, 'chest', [0, 0, 0]), axes, 800, 500);
