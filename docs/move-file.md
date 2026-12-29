@@ -190,7 +190,7 @@ a forearm under a thigh, a chest on a chest, shoulders on the mat, weight on a t
 ## Weapons
 
 A `props` entry says who holds which item, with which hand, from which pose to which, and `angles`: which way the item
-points at chosen poses (a chair raised behind the head, then swung down).
+points at chosen poses (a chair raised behind the head, then swung down). In the move editor, use **Scene → Held props** to add or edit these spans and their named direction angles, or delete a span. No hand-written JSON is required. The direction components use the holding wrestler’s chest axes; the form changes the prop metadata, not the hand pose. Inspect the held item on the actual model, and keep pose targets/contact rules aligned.
 
 ## Outcomes
 
