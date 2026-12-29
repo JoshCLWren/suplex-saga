@@ -117,3 +117,6 @@ Agentastic [16:56 reference audit](https://github.com/JoshCLWren/suplex-saga/blo
 
 
 Current integration after main `7731a44f` differs only in handoff/checklist docs. No additional runtime changes since the [actual latest E2E receipt](https://github.com/JoshCLWren/suplex-saga/issues/621#issuecomment-8203612642); preserve real roster/physical phone/Ready/hosted acceptance checks and pending Agentastic #620 review, Capy separate.
+
+
+Latest separate #617 Drafts, claim released: Big Boot `94532e3a` impact gap 32.08→0.09 cm, no overlap warnings, foot capsule transient −6.44 cm despite sole +0.55 cm; Superkick `34d7ad17` 19.61→−0.33 cm, support stable, mat −2.94 cm and near-locked knee/stiff arms; Running Cutter `9137443d` two advisory overlaps and stiff/high finish; independently passed only as editable reference Drafts. Boston Crab `4d2bad5c` changes requested/parked: 47 intervals, 26.56 cm guide miss, release thigh −12.25 cm, not approved. Full real-model contact, support/arm positions, mixed sizes/outcomes, visual owner acceptance before any Ready selection; no original replacements or game merge. #617 release [receipt](https://github.com/JoshCLWren/suplex-saga/issues/617#issuecomment-8203971842). Main 836 hosted, no production changes. Separate Capy/Agentastic still active/pending review as above.
