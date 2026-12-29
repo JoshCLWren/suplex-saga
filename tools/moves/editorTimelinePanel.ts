@@ -47,6 +47,12 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
   bundled.hidden = true;
   historyMount.append(bundled);
   let pending = Promise.resolve();
+  let writes = 0;
+  const warnBeforeLeaving = (event: BeforeUnloadEvent) => {
+    if (!writes) return;
+    event.preventDefault();
+    event.returnValue = '';
+  };
   let stamp = 0;
   async function show(id: string) {
     const ticket = ++stamp,
@@ -80,18 +86,23 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
     if (before === next) return;
     bundled.hidden = true;
     state.textContent = 'Saving…';
+    if (++writes === 1) window.addEventListener('beforeunload', warnBeforeLeaving);
     pending = pending
       .then(async () => {
-        await store.save(before ?? next, next);
-        if (a.current()?.id === next.id) {
+        try {
+          await store.save(before ?? next, next);
+        } finally {
+          if (--writes === 0) window.removeEventListener('beforeunload', warnBeforeLeaving);
+        }
+        if (!writes && a.current()?.id === next.id) {
           const count = await show(next.id);
-          if (a.current()?.id === next.id)
+          if (!writes && a.current()?.id === next.id)
             state.textContent =
               (next.status === 'ready' ? 'Ready version saved' : 'Draft saved') + unavailableNotice(count);
         }
       })
       .catch((e: unknown) => {
-        state.textContent = 'Not saved: ' + String(e);
+        state.textContent = (writes ? 'Saving…; earlier save failed: ' : 'Not saved: ') + String(e);
       });
   }
 
@@ -145,17 +156,23 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
   document.getElementById('timeline')?.addEventListener('change', () => {
     const doc = a.current();
     const poses = doc?.results.find((r) => r.id === a.selected().result)?.poses ?? [];
-    const near = poses.find((p) => Math.abs(p.seconds - a.time()) <= 0.08);
+    const time = a.time();
+    // Keys are ordered: retain the earlier one on a true equal-distance tie.
+    const near = poses.reduce<(typeof poses)[number] | undefined>((closest, p) => {
+      const distance = Math.abs(p.seconds - time);
+      return distance <= 0.08 && (!closest || distance < Math.abs(closest.seconds - time)) ? p : closest;
+    }, undefined);
     if (near) a.seek(near.id);
   });
   return {
     saved,
     async opened(doc: Move, catalog: boolean, restore: (m: Move) => void, active = () => true) {
       bundled.hidden = true;
-      state.textContent = '';
+      state.textContent = writes ? 'Saving…' : '';
       history.replaceChildren();
       try {
         await pending;
+        if (active() && a.current() === doc && !writes && state.textContent === 'Saving…') state.textContent = '';
         const listed = await show(doc.id);
         if (!active() || a.current() !== doc) return;
         const rows = listed ?? [];
@@ -278,8 +295,13 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
         const doc = a.current();
         if (!doc) return;
         e.preventDefault();
+        // One deliberate press, not every keyboard auto-repeat, is an undoable saved edit.
+        if (e.repeat) return;
         a.seek(id);
         a.commit(retime(doc, r.id, id, seconds + (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 0.1 : 0.01)));
+        // Commit rebuilds the buttons; keep keyboard focus on the same named step.
+        const next = track.children[r.poses.findIndex((p) => p.id === id)];
+        if (next instanceof HTMLButtonElement) next.focus({ preventScroll: true });
       };
     },
   };
