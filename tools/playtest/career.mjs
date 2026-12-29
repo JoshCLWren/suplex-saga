@@ -125,6 +125,8 @@ async function playMatch() {
     step = `match, turn ${turns + 1}`;
     const button = page.locator(`[data-menu="${key}"]`);
     // the choice may be on a later page of the menu
+    // and looking before the menu is drawn would miss that there are more pages
+    await page.locator('[data-menu]').first().waitFor();
     for (let pages = 0; pages < 5 && !(await button.isVisible()) && (await page.isVisible('[data-more]')); pages++) {
       await page.click('[data-more]');
       await check('match menu, next page', false);

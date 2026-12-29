@@ -1,5 +1,5 @@
 // Joint handles over the two rigs: pick a joint and drag to turn it, or move / turn a whole man.
-import * as THREE from 'three';
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/+esm';
 import { axisAngle, multiply } from './model.js';
 
 export const JOINTS = [
@@ -81,6 +81,7 @@ export class Handles {
     let bestDist = PICK_PX;
     const v = new THREE.Vector3();
     for (const handle of this.handles) {
+      if (handle.who !== this.who) continue;
       handle.bone.getWorldPosition(v);
       v.project(this.stage.camera);
       const x = ((v.x + 1) / 2) * rect.width;
@@ -191,8 +192,8 @@ export class Handles {
     const pos = new THREE.Vector3();
     const active = this.tool === 'joint';
     for (const handle of this.handles) {
-      handle.mesh.visible = active;
-      if (!active) continue;
+      handle.mesh.visible = active && handle.who === this.who;
+      if (!handle.mesh.visible) continue;
       handle.bone.getWorldPosition(pos);
       handle.mesh.position.copy(pos);
       const dist = pos.distanceTo(camera.position);
