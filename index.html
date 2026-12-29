@@ -1125,7 +1125,7 @@
     .face-tile { display: flex; flex-direction: column; padding: 0; border: 2px solid #35498a; border-radius: 6px; overflow: hidden; background: radial-gradient(circle at 50% 35%, #2b3f7a 0%, #101a3f 78%); color: #fff; font: 700 14px var(--font-ui); cursor: pointer; }
     .face-picker :focus-visible, .create-figure .face:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
     .face-tile[hidden] { display: none; }
-    .face-tile .face { position: relative; width: 100%; aspect-ratio: 3 / 5; background-color: #162552; }
+    .face-tile .face { position: relative; width: 100%; aspect-ratio: 3 / 5; }
     .face-tile .face:not(.painted)::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.1) 50%, transparent 70%); background-size: 220% 100%; animation: face-loading 1.2s linear infinite; }
     @keyframes face-loading { from { background-position: 120% 0; } to { background-position: -120% 0; } }
     @media (prefers-reduced-motion: reduce) { .face-tile .face:not(.painted)::after { animation: none; } }
