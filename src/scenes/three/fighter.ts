@@ -23,6 +23,7 @@ export class Fighter {
   private mixer: any;
   private pose: 'idle' | 'down' | 'rise' | 'move' = 'idle';
   private until = 0;
+  private hips: any;
 
   private constructor(
     private THREE: any,
@@ -32,6 +33,9 @@ export class Fighter {
   ) {
     this.root = wrapper.children[0];
     this.mixer = new THREE.AnimationMixer(this.root);
+    this.root.traverse((obj: any) => {
+      if (!this.hips && obj.isBone && /hips|pelvis/i.test(obj.name)) this.hips = obj;
+    });
   }
 
   static create(api: ThreeApi, clips: Record<string, any>, model: any, state: ManState): Fighter {
@@ -45,6 +49,11 @@ export class Fighter {
     man.place(state);
     man.start('Idle_Loop', true);
     return man;
+  }
+
+  /** Where his body is now: a clip can carry it well away from the spot he was placed on. */
+  body(): { x: number; z: number } {
+    return (this.hips ?? this.wrapper).getWorldPosition(new this.THREE.Vector3());
   }
 
   get busy(): boolean {

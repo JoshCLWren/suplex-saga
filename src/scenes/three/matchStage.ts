@@ -18,6 +18,8 @@ export interface StageView {
 const FOV = 32;
 const VERTICAL_SPAN = 2.5;
 const HORIZONTAL_SPAN = 2.85;
+// Half the width a man takes up, arms and all.
+const BODY_ROOM = 0.65;
 // Clips built from the corner pose in sheet space (origin at the turnbuckle) need shifting to centre stage.
 const MOVE_SHIFT_X: Record<string, number> = { top_rope_splash: -2.6 };
 export class MatchStage {
@@ -32,7 +34,7 @@ export class MatchStage {
   private running = true;
   private last = 0;
   private raf = 0;
-  private view = { x: 0, wide: HORIZONTAL_SPAN };
+  private view = { x: 0, dist: 0 };
   private backdrop: HTMLDivElement;
   private backArt: HTMLDivElement;
   private ringArt: HTMLDivElement;
@@ -151,20 +153,23 @@ export class MatchStage {
 
   /** The camera stays on everyone in the fight: centred between them, far enough back to hold them all. */
   private frame(dt: number): void {
-    let lo = Infinity;
-    let hi = -Infinity;
-    for (const man of this.men.values()) {
-      if (!man.wrapper.visible) continue;
-      lo = Math.min(lo, man.wrapper.position.x);
-      hi = Math.max(hi, man.wrapper.position.x);
-    }
-    if (lo > hi) lo = hi = 0;
-    const ease = Math.min(1, dt * 4);
-    this.view.x += ((lo + hi) / 2 - this.view.x) * ease;
-    this.view.wide += (Math.max(HORIZONTAL_SPAN, hi - lo + 1.6) - this.view.wide) * ease;
+    const bodies = [...this.men.values()].filter((man) => man.wrapper.visible).map((man) => man.body());
+    const lo = bodies.length ? Math.min(...bodies.map((b) => b.x)) : 0;
+    const hi = bodies.length ? Math.max(...bodies.map((b) => b.x)) : 0;
     const half = Math.tan((FOV * Math.PI) / 360);
-    const dist = Math.max(VERTICAL_SPAN / (2 * half), this.view.wide / (2 * half * this.camera.aspect));
-    this.camera.position.set(this.view.x, 1.65, dist);
+    const across = half * this.camera.aspect;
+    const centre = (lo + hi) / 2;
+    // a man nearer the camera than the middle of the ring needs it that much further back
+    const need = Math.max(
+      HORIZONTAL_SPAN / (2 * across),
+      VERTICAL_SPAN / (2 * half),
+      ...bodies.map((b) => (Math.abs(b.x - centre) + BODY_ROOM) / across + b.z)
+    );
+    const ease = Math.min(1, dt * 4);
+    this.view.x += (centre - this.view.x) * ease;
+    // pull back at once enough to keep everyone in, close in gently
+    this.view.dist = Math.max(need + Math.abs(centre - this.view.x) / across, this.view.dist + (need - this.view.dist) * ease);
+    this.camera.position.set(this.view.x, 1.65, this.view.dist);
     this.camera.lookAt(this.view.x + STYLE.lookAt[0], STYLE.lookAt[1], STYLE.lookAt[2]);
   }
 
