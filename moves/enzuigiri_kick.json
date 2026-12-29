@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "enzuigiri_kick",
+  "name": "Enzuigiri Kick",
+  "category": "strike",
+  "status": "draft",
+  "rules": {
+    "stamina": 13,
+    "momentum": 10,
+    "foeHealthMax": 85,
+    "myStaminaMin": 0,
+    "power": 1.25,
+    "foe": [
+      "standing"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

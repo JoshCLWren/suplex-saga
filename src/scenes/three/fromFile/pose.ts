@@ -89,17 +89,28 @@ const GIVE = 0.1;
 const SLACK = 0.15;
 const SLACK_FOR = 0.45;
 
+/** A forward player may retain only the most recent fixed step; scrubbing backwards restarts it. */
+export function poseClock() {
+  return { next: 0, weights: new Map<string, Weight>() };
+}
+
 /** A move at one moment, with the weight of every loose part stepped up to it from the start. */
 export function poseAt(
   men: Men,
   at: (seconds: number) => Moment,
   seconds: number,
   category: string,
-  impact?: number
+  impact?: number,
+  clock = poseClock()
 ): void {
-  const weights = new Map<string, Weight>();
+  const weights = clock.weights;
+  if ((clock.next - 1) * STEP > seconds) {
+    clock.next = 0;
+    weights.clear();
+  }
   const ends = () => new Map([...weights].map(([key, weight]) => [key, weight.at]));
-  for (let i = 0; i * STEP <= seconds; i++) {
+  for (let i = clock.next; i * STEP <= seconds; i++) {
+    clock.next = i + 1;
     const hangs = poseMen(men, at(i * STEP), category, ends());
     // a part that is being held again stops swinging
     for (const key of weights.keys()) if (!hangs.has(key)) weights.delete(key);

@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "running_dropkick",
+  "name": "Running Dropkick",
+  "category": "running",
+  "status": "draft",
+  "rules": {
+    "stamina": 16,
+    "momentum": 5,
+    "foeHealthMax": 90,
+    "myStaminaMin": 0,
+    "power": 1.25,
+    "foe": [
+      "standing"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

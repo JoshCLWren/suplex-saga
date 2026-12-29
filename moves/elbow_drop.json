@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "elbow_drop",
+  "name": "Elbow Drop",
+  "category": "ground",
+  "status": "draft",
+  "rules": {
+    "stamina": 8,
+    "momentum": 0,
+    "foeHealthMax": 100,
+    "myStaminaMin": 0,
+    "power": 1,
+    "foe": [
+      "down"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

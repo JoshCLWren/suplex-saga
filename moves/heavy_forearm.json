@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "heavy_forearm",
+  "name": "Heavy Forearm",
+  "category": "strike",
+  "status": "draft",
+  "rules": {
+    "stamina": 6,
+    "momentum": 0,
+    "foeHealthMax": 100,
+    "myStaminaMin": 0,
+    "power": 1,
+    "foe": [
+      "standing"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

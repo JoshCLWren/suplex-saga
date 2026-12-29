@@ -1,6 +1,7 @@
 // Bundles src/main.ts into dist/bundle.js, the file index.html loads.
 // Phaser is not bundled: index.html loads it from a CDN as window.Phaser.
 import { fileURLToPath } from 'node:url';
+import { moveBundle } from './move-bundle.mjs';
 import * as esbuild from 'esbuild';
 
 const phaserGlobal = {
@@ -21,7 +22,7 @@ const options = {
   bundle: true,
   format: 'iife',
   sourcemap: 'inline',
-  plugins: [phaserGlobal],
+  plugins: [phaserGlobal, moveBundle],
   logLevel: 'info',
 };
 

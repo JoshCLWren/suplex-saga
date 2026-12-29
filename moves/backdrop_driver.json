@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "backdrop_driver",
+  "name": "Backdrop Driver",
+  "category": "behind",
+  "status": "draft",
+  "rules": {
+    "stamina": 26,
+    "momentum": 20,
+    "foeHealthMax": 75,
+    "myStaminaMin": 0,
+    "power": 1.5,
+    "foe": [
+      "turned_away"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

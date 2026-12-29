@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "bamboo_cane",
+  "name": "Bamboo Cane",
+  "category": "weapon",
+  "status": "draft",
+  "rules": {
+    "stamina": 6,
+    "momentum": 0,
+    "foeHealthMax": 100,
+    "myStaminaMin": 0,
+    "power": 1.2,
+    "foe": [
+      "standing"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

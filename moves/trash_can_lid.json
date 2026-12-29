@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "trash_can_lid",
+  "name": "Trash Can Lid",
+  "category": "weapon",
+  "status": "draft",
+  "rules": {
+    "stamina": 6,
+    "momentum": 0,
+    "foeHealthMax": 100,
+    "myStaminaMin": 0,
+    "power": 1.15,
+    "foe": [
+      "standing"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

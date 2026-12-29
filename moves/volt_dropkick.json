@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "volt_dropkick",
+  "name": "Snap Dropkick",
+  "category": "strike",
+  "status": "draft",
+  "rules": {
+    "stamina": 12,
+    "momentum": 10,
+    "foeHealthMax": 90,
+    "myStaminaMin": 0,
+    "power": 1.2,
+    "foe": [
+      "standing"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

@@ -1,6 +1,7 @@
 // A 3D move played in the 2D ring: he walks in (off the ropes first for a running move), the two
 // clips play as one picture, it lands, and both men are left where the clips put them.
 import type Phaser from 'phaser';
+import { matchFiles, resultOf } from '../../data/moveFile/catalogue';
 import { is3DMove } from '../../data/moves/threeD';
 import { HELD_MS, IMPACT_MS } from '../../data/moves/threeDImpact';
 import { impactOf } from '../../systems/impact';
@@ -67,6 +68,8 @@ export class ModelMoves {
 
   /** Both are 3D men and the move is built. Weapons and everything else are played the old way. */
   takes(o: PlayOptions): boolean {
+    const file = matchFiles.get(o.move.id);
+    if (file) return file.status === 'ready';
     return Boolean(!o.weapon && is3DMove(o.move.id) && o.attacker.appearance.model && o.target.appearance.model);
   }
 
@@ -78,32 +81,36 @@ export class ModelMoves {
     const a = o.attacker.sprite;
     const t = o.target.sprite;
     if (!a || !t) return false;
-    const solo = o.outcome === 'dodge';
+    const file = matchFiles.get(o.move.id);
+    const result = file && resultOf(file, o.outcome);
+    const solo = !file && o.outcome === 'dodge';
     const scene = await pairScene(
       this.canvas,
       o.move.id,
-      o.attacker.appearance.model!,
-      solo ? null : o.target.appearance.model!
+      o.attacker.appearance.model ?? '',
+      solo ? null : (o.target.appearance.model ?? ''),
+      file && result ? { move: file, result } : undefined
     ).catch((error) => (console.error('3D move unavailable:', error), null));
     if (!scene) return false;
     const dir = o.attacker.team === 'player' ? 1 : -1;
     const metre = (o.attacker.visibleHeight + o.target.visibleHeight) / 2 / MAN_METRES;
     const floor = o.target.homeY;
-    const origin = clamp(t.x - dir * B_AT * metre, ring.left + EDGE * metre, ring.right - EDGE * metre);
-    const start = origin + dir * A_AT * metre;
+    const initial = scene.file ? scene.draw(0) : { a: A_AT, b: B_AT, up: { a: 1, b: 1 } };
+    const origin = clamp(t.x - dir * initial.b * metre, ring.left + EDGE * metre, ring.right - EDGE * metre);
+    const start = origin + dir * initial.a * metre;
     const leg = (from: number, to: number, perMetre: number): Leg => ({
       from,
       to,
       ms: clamp((Math.abs(to - from) / metre) * perMetre, 1, 900),
     });
     let legs = [leg(a.x, start, WALK_MS_PER_METRE)];
-    if (o.move.group === 'running') {
+    if (!file && o.move.group === 'running') {
       // off the ropes behind him
       const rope =
         dir > 0 ? (ring.ropeAt?.(floor) ?? ring.left) : ring.left + ring.right - (ring.ropeAt?.(floor) ?? ring.left);
       legs = [leg(a.x, rope, RUN_MS_PER_METRE), leg(rope, start, RUN_MS_PER_METRE)];
     }
-    const target = leg(t.x, origin + dir * B_AT * metre, WALK_MS_PER_METRE);
+    const target = leg(t.x, origin + dir * initial.b * metre, WALK_MS_PER_METRE);
     return new Promise((resolve) => {
       this.now = {
         o,
@@ -116,11 +123,13 @@ export class ModelMoves {
         target,
         ms: 0,
         clip: 0,
-        impact: Math.min(IMPACT_MS[o.move.id] ?? scene.length / 2, scene.length - 1),
+        impact: scene.file
+          ? (scene.file.impact ?? scene.length)
+          : Math.min(IMPACT_MS[o.move.id] ?? scene.length / 2, scene.length - 1),
         landed: false,
         freeze: 0,
         blocked: 0,
-        hips: { a: A_AT, b: B_AT, up: { a: 1, b: 1 } },
+        hips: initial,
         resolve: () => resolve(true),
       };
       a.setVisible(true);
@@ -159,7 +168,7 @@ export class ModelMoves {
       .setFlipX(m.dir < 0)
       .setDepth(DEPTH)
       .setVisible(true);
-    const solo = m.o.outcome === 'dodge';
+    const solo = !m.scene.file && m.o.outcome === 'dodge';
     m.o.attacker.sprite!.setVisible(false);
     m.o.target.sprite!.setVisible(solo);
     const under = (u: CombatUnit, x: number) => u.shadow?.setPosition(m.origin + m.dir * x * m.metre, m.floor);
@@ -173,7 +182,7 @@ export class ModelMoves {
       u.sprite!.setVisible(true).setPosition(m.origin + m.dir * x * m.metre, u.sprite!.y);
     };
     place(m.o.attacker, m.hips.a);
-    if (m.o.outcome === 'land') place(m.o.target, m.hips.b);
+    if (m.scene.file || m.o.outcome === 'land') place(m.o.target, m.hips.b);
     else m.o.target.sprite!.setVisible(true);
     if (staysDown(m.o.move.rules.leaves, m.o.outcome, m.hips.up)) m.o.target.sprite!.setFrame(POSE.FLAT);
     this.sprite?.setVisible(false);
@@ -222,21 +231,21 @@ export class ModelMoves {
       return { done: false, kept: false };
     }
     if (m.blocked > 0) return this.blocked(m, dt);
-    const keep = m.o.keep && m.o.outcome === 'land';
-    const end = keep ? (HELD_MS[m.o.move.id] ?? m.impact) : m.scene.length;
+    const keep = (!m.scene.file || m.scene.file.held !== undefined) && m.o.keep && m.o.outcome === 'land';
+    const end = keep ? (m.scene.file?.held ?? HELD_MS[m.o.move.id] ?? m.impact) : m.scene.length;
     m.clip = Math.min(end, m.clip + dt);
     this.show(m);
     // a grapple is stopped before he has the man off his feet
-    if (m.o.outcome === 'block' && m.clip >= Math.min(m.impact * 0.5, 450)) {
+    if (!m.scene.file && m.o.outcome === 'block' && m.clip >= Math.min(m.impact * 0.5, 450)) {
       m.blocked = BLOCK_MS;
       m.o.onWhiff?.();
     } else if (!m.landed && m.clip >= m.impact) {
       m.landed = true;
-      if (m.o.outcome === 'dodge') m.o.onWhiff?.();
+      if (m.o.outcome !== 'land') m.o.onWhiff?.();
       else this.hit(m);
     }
     if (m.clip < end) return { done: false, kept: false };
-    const who = keep ? {} : settleFor(m.o.move.group, m.o.move.rules.leaves, m.o.outcome, m.hips.up);
+    const who = keep || m.scene.file ? {} : settleFor(m.o.move.group, m.o.move.rules.leaves, m.o.outcome, m.hips.up);
     if (who.attacker || who.target) {
       this.finish(m);
       m.settle = { who, ms: 0 };
@@ -265,7 +274,7 @@ export class ModelMoves {
 
   private hit(m: Running): void {
     const slam = ['grapple', 'behind', 'ground'].includes(m.o.move.group);
-    const kind = slam ? 'slam' : 'hit';
+    const kind = (m.scene.file ? m.scene.file.sound === 'slam' : slam) ? 'slam' : 'hit';
     const power = m.o.power ?? m.o.move.rules.power;
     m.freeze = impactOf(kind, power).freezeMs;
     const x = m.origin + m.dir * m.hips.b * m.metre;

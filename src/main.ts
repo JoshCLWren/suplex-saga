@@ -1,3 +1,4 @@
+import { loadMatchMoves } from './ui/importMoves';
 import Phaser from 'phaser';
 import { BattleScene } from './scenes/BattleScene';
 import { BootScene } from './scenes/BootScene';
@@ -12,6 +13,7 @@ async function bootstrap(): Promise<void> {
     await document.fonts.ready;
   }
 
+  loadMatchMoves();
   void sound.init();
   const hasSave = await gameState.hydrate();
 
@@ -97,7 +99,12 @@ async function bootstrap(): Promise<void> {
   });
 
   window.addEventListener('keydown', (e) => {
-    if (gameState.screen === 'title' && assetsReady && (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyZ')) {
+    if (e.target instanceof HTMLElement && e.target.closest('#import-game-move, #game-move-file')) return;
+    if (
+      gameState.screen === 'title' &&
+      assetsReady &&
+      (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyZ')
+    ) {
       e.preventDefault();
       void startFlow(!hasSave || !gameState.data.draftCompleted);
     }
@@ -112,9 +119,7 @@ async function bootstrap(): Promise<void> {
     get state() {
       const dojo = game.scene.getScene('DojoScene') as DojoScene | undefined;
       const pos =
-        gameState.screen === 'playing' && dojo?.scene?.isActive()
-          ? dojo.getPlayerPosition()
-          : gameState.data.playerPos;
+        gameState.screen === 'playing' && dojo?.scene?.isActive() ? dojo.getPlayerPosition() : gameState.data.playerPos;
       return {
         screen: gameState.screen,
         score: gameState.getScore(),

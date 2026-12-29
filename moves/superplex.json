@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "superplex",
+  "name": "Superplex",
+  "category": "toprope",
+  "status": "draft",
+  "rules": {
+    "stamina": 26,
+    "momentum": 20,
+    "foeHealthMax": 90,
+    "myStaminaMin": 0,
+    "power": 1.7,
+    "foe": [
+      "on_top_rope"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

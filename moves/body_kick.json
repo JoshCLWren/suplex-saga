@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "body_kick",
+  "name": "Body Kick",
+  "category": "strike",
+  "status": "draft",
+  "rules": {
+    "stamina": 7,
+    "momentum": 0,
+    "foeHealthMax": 100,
+    "myStaminaMin": 0,
+    "power": 1,
+    "foe": [
+      "standing"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

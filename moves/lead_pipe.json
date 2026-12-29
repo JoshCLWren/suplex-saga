@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "lead_pipe",
+  "name": "Lead Pipe",
+  "category": "weapon",
+  "status": "draft",
+  "rules": {
+    "stamina": 8,
+    "momentum": 0,
+    "foeHealthMax": 100,
+    "myStaminaMin": 0,
+    "power": 1.3,
+    "foe": [
+      "standing"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}
