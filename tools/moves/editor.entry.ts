@@ -37,7 +37,6 @@ import {
   syncMovePicker,
   reconcileOutcomes,
   bindRosterReload,
-  resetTimeline,
   outcome,
   key,
   timeline,
@@ -227,7 +226,7 @@ async function start() {
   });
   function seek(id: string) {
     stop();
-    key.value = id;
+    versionPanel.selectKey(id);
     time = result?.poses.find((p) => p.id === id)?.seconds ?? 0;
     timeline.value = String(time);
     draw();
@@ -241,7 +240,7 @@ async function start() {
     stop();
     result = reconcileOutcomes(doc);
     time = 0;
-    resetTimeline(result, versionPanel.tick);
+    versionPanel.reset(result);
     reframe(true);
     draw();
   }

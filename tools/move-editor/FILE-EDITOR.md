@@ -21,7 +21,10 @@ Choose the roster pair and outcome. The editor renders each scrub time through t
 - Play/Pause and speed (0.5×, 1×, 0.25×) are independent controls. Playback loops; named ticks select or retime
   the keys. Drag a named tick to change its time. In **Files / steps**, use Add step here, Delete step or Set impact.
   Contact and prop span references are maintained when steps are deleted or move pieces are assembled. Use the
-  contact form described below for additional grip, press or support rules.
+  contact form described below for additional grip, press or support rules. In **Files / steps → Step name and easing**,
+  rename the selected step or choose how the wrestlers travel into it (the first step has no incoming motion). Apply
+  commits both fields as one edit and updates all named references in that outcome; other outcomes, timing and body
+  poses stay unchanged.
 
 ## Contact span rules
 
