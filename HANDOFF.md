@@ -38,6 +38,10 @@ plays the game, so a release is only a commit. Ask with multiple choice when uns
 **Now:** step 2, match every other sheet picture (walk, hurt, pin, tag, ...) against the 2D one, send side by side,
 wait for yes. 2D sheets for reference: a `v0.106.2` worktree (scratchpad `v2d`), `tools/playtest/_sheet.mjs` there.
 
+**Stopped by the owner while starting step 2** ("Why would you do the moves too?", "Wait what are you doing"). Step 2
+is still pictures only (walk, hurt, down, pin, tag, climb ...); **moves come from the 3D clips and are not remade**.
+No code changed since the approved stance. **New ask: the men should be able to close their fists** (not built).
+
 **Next:** every other pose against its 2D picture; full-size sharp sheets and brighter light; moves (side by side);
 remove women from the pool (`src/data/openPool.json`; portraits of all 720 numbered by
 `git show v0.108.0:assets/3d/faces/sheetN.webp`, 8x6 a sheet) and rebuild packs; portraits; `pnpm check`; release.
