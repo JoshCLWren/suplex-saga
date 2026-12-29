@@ -36,7 +36,7 @@ form pre-filled from a similar move. Miss and block drafts can be generated from
 draft with a visually verified move.
 
 Edits autosave locally as drafts; the browser's IndexedDB version store keeps saved history without pruning. Wait
-for the save receipt before closing. A rule-broken but structurally editable Draft can reopen with warnings; unsafe
+for the save receipt before closing. If a save fails, use **Recover** to retry or download the exact unsaved snapshot. Recovery survives switching moves while the page is open; leaving warns before memory-only work can be lost. A rule-broken but structurally editable Draft can reopen with warnings; unsafe
 or unreadable saved revisions are preserved and not restored. When a local saved move differs from its bundled
 file, the editor reopens the local revision and offers **Open bundled version** without erasing history. Use Restore
 version to reopen an older usable revision as a draft. Export validates the move file and preserves its current
@@ -61,3 +61,7 @@ and intermediate poses. The current rendered pose expands it when necessary; mov
 and resizing recomputes aspect. Synthetic skinned-rig long-lift verification passed at 1280 × 800 across all five
 views tested and resize. See [local checks](../../docs/editor-local-checks.md) for the actual roster and
 phone acceptance still needed.
+
+## Held prop spans and angles
+
+In **Scene → Held prop spans**, select an outcome and **New prop**, or choose an existing prop ID. Select an existing game item (or a prop already in the file), the holder, hand and inclusive start/end pose names. To author orientation, choose a named pose inside the span and add an angle. The forward/up/right components are directions in the holder’s chest axes, not positions; no angle defaults to up. Remove or change out-of-range angles when shrinking a span. Add/Save prop commits the span and all of its angles as one draft revision; Delete and Undo also use version history. Props use the existing shared editor/game visual, or a generic marker when no art exists. No inventory, damage, sticky grip or body pose is changed by placing a visual prop.

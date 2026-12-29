@@ -17,6 +17,15 @@ Update this file before you stop. Older notes: `docs/history/handoff-before-dec-
 - The computer is his too. If you drive Firefox, activate the window first (clicks otherwise land in his terminal),
   and give focus back.
 
+## Release 0.110.1 (Capy)
+
+- 0.110.1 bumps `version` and rebuilds `dist/bundle.js` on top of main `492274c1` (editor integration, sound/props/import, compact workspace, retime/save/import recovery).
+- Quick pose preset fixes: Standing at a mid-move step keeps planted feet at their existing targets and solves the hips for straight legs (no foot-slide export errors to neighbouring keys); posed arms hang 19° out instead of 9° (no forearm/hip self-overlap). Pair-aware size overrides preserved.
+- Verified in Chrome 1280×800 with the real roster models on the final compact dual-view editor, `body_slam` / `hit` / `impact`: attacker Standing (pitch 0, feet targets unchanged, slides `no`, no clipping), defender Face up (pitch 270, open straight arms, feet marked sliding, no clipping), dragged attacker and defender elbows, knees, head and chest (hand/foot targets unchanged, Export JSON valid after every edit), defender Face down (pitch 90) and Undo restored pitch 270; no page errors. Quick pose buttons in viewport at 390×844 and 844×390. `node tools/move-editor/acceptance/quick-presets.mjs /tmp/editor-acceptance` passes.
+- `pnpm check`: 135 files, 763 tests passed after the last main sync; `pnpm format:check`: ok; `pnpm build`: done.
+- Actual roster checks in `docs/editor-local-checks.md` remain only partly verified (this body slam pose at 1280×800; not a full match, not every move).
+
+
 ## What he wants now
 
 The **move editor**, so he can polish moves himself. Then the 3D game. Only 3D work.
@@ -24,7 +33,7 @@ Plan and his rulings: `docs/plan-move-editor.md`, `docs/decisions.md`, issues #6
 
 What he asked the editor to do, and where it stands:
 
-| Ask | State in the merged editor on main (0.110.0) |
+| Ask | State in the merged editor on main (0.110.1) |
 |---|---|
 | Stop anywhere on the timeline and drag a wrestler | Works: hands, feet, hips; a step is made if needed |
 | Rotate a wrestler without typing degrees | Works: the round arrow grip; "also turns later steps" box |
@@ -36,7 +45,7 @@ What he asked the editor to do, and where it stands:
 | Drop a GIF in and get a drafted move (#626) | Reference pane, export/import and private local agent inbox integrated; hosted service not wired |
 | Big wrestlers, few buttons | Compact workspace merged into main; stage larger, secondary controls disclosed; real roster check still local |
 
-**Do next:** five batches are merged into main: editor integration at `b1ad1784` (707 green), game sound/props/import at `20e996eb` (725 green), the four Freebuff editor repairs at `c13806d2` (739 green), compact workspace/reference clip recovery at `469b0b5c` (739 green), and timeline, coverage audit and game import recovery at `492274c1` (759 green). All independently reviewed and CI green. This is source integration, not a hosted release, version bump, dist rebuild or tag; actual roster and actual physical phone validation remain local. The latest retime/save/nearest-key repair, Agentastic test audit and game import recovery are independently reviewed and merged. Documentation reconciliation, contact-span controls and the local Ready handoff are independently reviewed and integrated on the Dot branch, not yet on main. Do not claim a hosted deployment.
+**Do next:** six batches are merged into main: editor integration at `b1ad1784` (707 green), game sound/props/import at `20e996eb` (725 green), the four Freebuff editor repairs at `c13806d2` (739 green), compact workspace/reference clip recovery at `469b0b5c` (739 green), timeline, coverage audit and game import recovery at `492274c1` (759 green), and documentation reconciliation, contact-span controls and local Ready handoff at `99235911` (764 green). All independently reviewed and CI green. Capy separately published repository version 0.110.1 at main `39ab772e`, rebuilding dist and fixing quick pose presets. The current integration does not bump version or change dist beyond that main release. Hosted publication and full actual-roster/phone match validation remain unverified. The latest retime/save/nearest-key repair, Agentastic test audit and game import recovery are independently reviewed and merged. Documentation reconciliation, contact-span controls and the local Ready handoff are independently reviewed and merged into main. Weapon/prop-span authoring and failed-save recovery are independently reviewed and integrated on this branch; they have not been merged into main or released. Do not claim a hosted deployment.
 
 ## Compact editor workspace
 
@@ -60,13 +69,23 @@ Freebuff 12:13 findings 3 and 5: same-status imports can replace a previous over
 
 ## Contact-span editor and latest duplicate import audit
 
-Under Scene → Contact spans, the selected outcome can now add, edit or delete named grip, press and support rules, choosing an actor/body part, mat/wrestler/ring target, optional metre offsets and named first/last keys. One edit is one draft/undoable save, independent per outcome. It does not pose a limb or infer a sticky anchor; adjust the actual limb separately. Invalid span references and reversed intervals are rejected, and Ready remains strict. Independently [reviewed by Terra](https://github.com/JoshCLWren/suplex-saga/issues/619#issuecomment-8196580595) at `f6881027`; merged on the integration branch only. Actual contact quality on Josh's wrestlers needs the local visual check.
+Under Scene → Contact spans, the selected outcome can now add, edit or delete named grip, press and support rules, choosing an actor/body part, mat/wrestler/ring target, optional metre offsets and named first/last keys. One edit is one draft/undoable save, independent per outcome. It does not pose a limb or infer a sticky anchor; adjust the actual limb separately. Invalid span references and reversed intervals are rejected, and Ready remains strict. Independently [reviewed by Terra](https://github.com/JoshCLWren/suplex-saga/issues/619#issuecomment-8196580595) at `f6881027`; merged into main at `99235911`. Actual contact quality on Josh's wrestlers needs the local visual check.
 
 Agentastic 12:51 branch [79491e0f](https://github.com/JoshCLWren/suplex-saga/commit/79491e0fa332b01d303a9060ad2b4e4920538f0f) independently confirmed the import history/raw-backup problem class without browser evidence. Its duplicate implementation was not merged: main `492274c1` already contains our independently reviewed recovery with per-ID stale-tab protection, plus 759 checks and actual two-tab browser verification. Its alternate docs also incorrectly claim Ready export downgrades, clip history is append-only and hosted file editor build is available; retain the independently reviewed current guide instead. No source or data changes from the duplicate branch.
 
+## Failed editor save recovery
+
+Freebuff 13:00 finding 2 reproduced on actual Chromium: a failed final IndexedDB write showed Not saved, switching cleared it, and reload returned the older version without warning. Independently [Sol-reviewed](https://github.com/JoshCLWren/suplex-saga/issues/620#issuecomment-8197106799) repair `8f167308` retains unsaved exact snapshots in memory with a persistent Recover button across move changes and successful unrelated writes. Safe latest retry, exact recovery JSON download, and explicit discard confirmation are available; an older uncovered failure cannot be retried over newer work. Pending or unsaved work warns on actual tab reload/close. A successful later save which includes the failed version as its stored baseline clears that warning; a history refresh failure after durable write does not claim the data was unsaved. Actual disposable-browser tests passed all of these, including real beforeunload cancellation, retry/reload, recovery export, intermediate recovery and discard. The separately reviewed Ready handoff and discrete timeline retime remain intact. No new history store, cap, automatic discard or release.
+
+Freebuff 13:00 finding 1 is a narrow hypothetical simultaneous localStorage interleaving between game import tabs; the prior stale-tab tests already cover actual observed outdated-state and consent races. No concurrent loss was demonstrated. Do not introduce a new locking/storage architecture for this unproven scenario; revisit only with concrete reproduction or owner direction.
+
+## Held prop span editor
+
+Scene → Held props now adds, edits and deletes existing-catalogue items for either wrestler and hand, with first/last named poses and optional chest-relative direction angles at named keys. Each edit commits one draft/undoable save; no poses, other outcomes, contact rules, game art or schema rewrite. The exact lane `a937a345` was independently [reviewed by Terra](https://github.com/JoshCLWren/suplex-saga/issues/619#issuecomment-8196998583). Source checks (768 tests / 139 files), actual reference Chromium two-pane rendering and create/edit/angle/delete/Undo/reload at desktop and phone sizes passed; actual roster grip and weapon alignment remain local. The weapon catalogue was extracted unchanged from the roster to avoid bundling the legacy renderer. Not a hosted release or main merge.
+
 ## Ready handoff (local only)
 
-The explicit Ready click validates and saves that exact version before handing it to the private loopback inbox, indexed by a content hash. Same content is idempotent; distinct Ready versions keep separate immutable receipts. Draft edits, Undo, restoring and importing do not enqueue anything. The queue records the clicked snapshot even if another edit follows, and its obsolete completion cannot claim the current Draft or another move was queued. Failed saves cannot enqueue; failed queue leaves the Ready file saved and retryable. The hosted or LAN editor can only save locally and export; there is no hosted release adapter or automatic agent execution, repository write, publish, or merge. Independently [Sol-reviewed actual Chromium](https://github.com/JoshCLWren/suplex-saga/issues/620#issuecomment-8196613091) at `b135688d`; see [Ready handoff instructions](docs/editor-ready-handoff.md). Combined full suite passes 764 tests / 138 files plus both explicit local clip-inbox tests. Real temporary-inbox Chromium verified exact queued bytes, idempotence, failed-save refusal, retry, Undo/reload and the old Ready receipt race. Real roster review and a user-selected release receipt remain required for actual move release.
+The explicit Ready click validates and saves that exact version before handing it to the private loopback inbox, indexed by a content hash. Same content is idempotent; distinct Ready versions keep separate immutable receipts. Draft edits, Undo, restoring and importing do not enqueue anything. The queue records the clicked snapshot even if another edit follows, and its obsolete completion cannot claim the current Draft or another move was queued. Failed saves cannot enqueue; failed queue leaves the Ready file saved and retryable. The hosted or LAN editor can only save locally and export; there is no hosted release adapter or automatic agent execution, repository write, publish, or merge. Independently [Sol-reviewed actual Chromium](https://github.com/JoshCLWren/suplex-saga/issues/620#issuecomment-8196613091) at `b135688d`; see [Ready handoff instructions](docs/editor-ready-handoff.md). Merged into main at `99235911` after hosted checks passed. Combined full suite passes 764 tests / 138 files plus both explicit local clip-inbox tests. Real temporary-inbox Chromium verified exact queued bytes, idempotence, failed-save refusal, retry, Undo/reload and the old Ready receipt race. Real roster review and a user-selected release receipt remain required for actual move release.
 
 ## Latest editor repair batch (Freebuff 11:48 report)
 
@@ -99,7 +118,7 @@ Terra independently confirmed the reported content observations. Camel Clutch is
 
 ## Documentation reconciliation
 
-Freebuff 12:42 audit of the merged source found stale feature descriptions; the corrected documentation at `0a30e4fd` independently [passed Terra review](https://github.com/JoshCLWren/suplex-saga/issues/622#issuecomment-8196418771). The game loads Ready files and paints authored props; architecture notes describe existing dependencies and actual checks, file format notes and editor feature list match implemented behavior, and local clip-result conditions are accurate. No new source changes. Manual contact-span metadata now has a dedicated Scene form on the integration branch; prop angles remain authored separately.
+Freebuff 12:42 audit of the merged source found stale feature descriptions; the corrected documentation at `0a30e4fd` independently [passed Terra review](https://github.com/JoshCLWren/suplex-saga/issues/622#issuecomment-8196418771). The game loads Ready files and paints authored props; architecture notes describe existing dependencies and actual checks, file format notes and editor feature list match implemented behavior, and local clip-result conditions are accurate. No new source changes. Manual contact-span metadata now has a dedicated Scene form on main; prop angles remain authored separately.
 
 ## His feedback to remember
 
@@ -134,18 +153,10 @@ free usage until about January 1. Mistral Vibe needs a paid plan; the gemini CLI
 
 ## Unchecked
 
-- Nobody has played a match on `main` 0.110.0, or looked at a hosted copy.
+- A full real-roster match and hosted copy of 0.110.1 remain unchecked; Capy verified the body-slam preset/drag case on actual models at desktop and button viewport presence on phones.
 - 19 old-animation extractions were audited; 17 integrated with raw poses and authored contact/key names preserved, two parked for incompatible timeline landmarks. See `docs/extraction-integrity-618.md`. Actual model appearance still needs review.
 - Five moves have clip setups but no extracted Blender clip in the supplied GLB: leg drop (27 authored hit poses), running big boot (24), sidewalk slam (46), stomp (22), superkick (20). Each already has authored animation and an impact; do not call them missing moves.
 - Freebuff/agy findings acted on through the reviewed lanes below; Agentastic's additional test-only audit remains separate.
 - `career` playtest was flaky once on a slow machine.
 - Other old open pull requests (Blender strikes, faces, match stage) predate the editor work.
 - Disk `/` was 90% full: `/mnt/extra/josh/local-factory/gc.sh`.
-
-## Release 0.110.1 (Capy)
-
-- 0.110.1 bumps `version` and rebuilds `dist/bundle.js` on top of main `492274c1` (editor integration, sound/props/import, compact workspace, retime/save/import recovery).
-- Quick pose preset fixes: Standing at a mid-move step keeps planted feet at their existing targets and solves the hips for straight legs (no foot-slide export errors to neighbouring keys); posed arms hang 19° out instead of 9° (no forearm/hip self-overlap). Pair-aware size overrides preserved.
-- Verified in Chrome 1280×800 with the real roster models on the final compact dual-view editor, `body_slam` / `hit` / `impact`: attacker Standing (pitch 0, feet targets unchanged, slides `no`, no clipping), defender Face up (pitch 270, open straight arms, feet marked sliding, no clipping), dragged attacker and defender elbows, knees, head and chest (hand/foot targets unchanged, Export JSON valid after every edit), defender Face down (pitch 90) and Undo restored pitch 270; no page errors. Quick pose buttons in viewport at 390×844 and 844×390. `node tools/move-editor/acceptance/quick-presets.mjs /tmp/editor-acceptance` passes.
-- `pnpm check`: 135 files, 763 tests passed after the last main sync; `pnpm format:check`: ok; `pnpm build`: done.
-- Actual roster checks in `docs/editor-local-checks.md` remain only partly verified (this body slam pose at 1280×800; not a full match, not every move).

@@ -1,5 +1,6 @@
 import type { Move } from '../../src/data/moveFile/move';
 import type { Role } from '../../src/data/moveFile/sample';
+import { propPanel } from './editorPropPanel';
 import { contactPanel } from './editorContactPanel';
 import { button, element, input, sel } from './editorDom';
 import { applyDetail, type PoseDetail } from './editorHandPose';
@@ -22,9 +23,15 @@ export function detailPanel(o: DetailPanelOptions) {
     outcome: () => sel('outcome').value,
     key: () => sel('key').value,
   });
+  const refreshProps = propPanel(element('scene-extra', HTMLDivElement), {
+    ...o,
+    outcome: () => sel('outcome').value,
+    key: () => sel('key').value,
+  });
   const scope = () => o.select(actor.value === 'defender' ? 'defender' : 'attacker');
   const refresh = () => {
     refreshContacts();
+    refreshProps();
     const move = o.current(),
       s = scope();
     button('detail-set-head').disabled = button('detail-set-hand').disabled = !move || !s;

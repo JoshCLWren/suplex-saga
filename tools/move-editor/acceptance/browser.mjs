@@ -1,3 +1,4 @@
+import { checkPropSpans } from './prop-spans.mjs';
 import { checkContactSpans } from './contacts.mjs';
 import { openMenu, checkWorkspace } from './workspace.mjs';
 import { checkStickyDrop } from './sticky-drop.mjs';
@@ -118,6 +119,7 @@ try {
   await checkBodyDrag(page, download);
   await checkStickyDrop(page, download);
   await checkContactSpans(page, start, download);
+  await checkPropSpans(page, start, download);
   await checkWorkspace(page);
   assert.deepEqual(errors, []);
   console.log('PASS editor browser polish, history/reload, create, Ready, export, reimport at 1280×800.');
