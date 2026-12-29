@@ -1,5 +1,47 @@
 # Handoff
 
+## 3D characters: unreleased, ready to take over (December 28, evening; read this first)
+
+Owner: "game is ready to proceed cut a release", then asked for a handoff to give another AI. **Nothing is released;
+the live game is still 0.107.x with painted wrestlers.** Work is on branch `feat/opengame-wrestlers` (worktree
+`../suplex-saga-opengame`), no PR yet. `pnpm check` passed (488 tests). Owner rulings are in `docs/decisions.md`;
+the vision is in `docs/plan-opengame-roster.md` (its status notes are older than this section).
+
+Works (headless Chrome, 390x844, this computer only):
+
+- New game: pick any of 540 (`src/ui/wrestlerFaces.ts`); each career draws 64 (`src/data/openCast.ts`, save `cast`).
+- One 3D stage for any number of men, following each unit (`src/scenes/three/`). Singles, tag, cage, hardcore and
+  royal start and show the new men; none was played to the finish.
+- Map sprites are rendered from the models at run time (`modelSheet.ts`); portraits come from `assets/3d/faces/`.
+- `wrestler.glb` gained one clip, `Walk_Loop`; the others are unchanged in name, length and channel count.
+- `index.html` loads three.js by full `+esm` address: an import map breaks inside the claude.ai wrapper.
+
+Not done, in order:
+
+1. Test whether a claude.ai page accepts about 470 MB of models. It is the biggest risk.
+2. Cage, staff/referee/managers, weapons/top rope/run-ins (each has an issue under #605).
+3. Map sprites are soft on a phone (half-size sheets); the last sharpening change was not looked at. Walking has 4
+   frames.
+4. Whole matches at all three sizes, watching motion; review by another model; version, tag, game page.
+
+Not in git:
+
+- Converted models: `../suplex-saga-art/opengame/comic/*.glb` (678). Copy into `assets/3d/men/` to run locally.
+  Rebuild with `tools/roster/build.py --style 'anime|cel|comic|inked'`.
+- `../suplex-saga-art/opengame/handoff/`: copies of the two claude.ai pages and throwaway scripts (their paths
+  point at a temporary folder; edit before running).
+- `assets/3d/match/opengame/` in the worktree: ten early conversions, safe to ignore.
+
+Private claude.ai pages: picker https://claude.ai/artifact/UcJSd3fKYyXEYcMd2286w9 (exclusions in its database,
+`picks/anime`; if the owner changes them, regenerate `src/data/openPool.json`), two-man test
+https://claude.ai/artifact/35hzVeBtoaLpK4iKaTgZca.
+
+Licence: https://github.com/opengamehq/game-character-database/blob/main/LICENSE.md (use in a game; never
+redistribute the files). Keep the repository private or take the models and face sheets out first.
+
+The open PRs and branches in the section below that paint faces or match the 2D look (#594, #595, #597) are
+superseded by this; several others touch `src/scenes/three/` and will conflict.
+
 ## Coordinator stopped by the owner, December 28, about 3:35 pm Central (read this first)
 
 Released: v0.107.3 (this note; game code as in 0.107.2). Only the coordinating Claude session stopped; Dot, duet and the other agents were told to carry on. No pulse is scheduled.
