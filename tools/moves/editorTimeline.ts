@@ -1,3 +1,4 @@
+import { manBetween } from './editorMix';
 import { readMove } from '../../src/data/moveFile/check';
 import type { Move, Result } from '../../src/data/moveFile/move';
 
@@ -46,7 +47,7 @@ export function removeKey(doc: Move, outcome: string, key: string): Move {
   return cut;
 }
 
-/** Adds a moment at `requested`, posed like the step nearest to it, ready to be changed. */
+/** Adds a moment at `requested`, posed as the move looks there, ready to be changed. */
 export function addKey(doc: Move, outcome: string, requested: number): { move: Move; key: string } {
   const r = doc.results.find((v) => v.id === outcome);
   if (!r || !r.poses.length || !Number.isFinite(requested)) throw new Error('Open a move first');
@@ -58,10 +59,21 @@ export function addKey(doc: Move, outcome: string, requested: number): { move: M
   }
   if (taken(seconds) || seconds > 30) throw new Error('No room for a step here. Move the next one later first');
   const near = r.poses.reduce((a, b) => (Math.abs(b.seconds - seconds) < Math.abs(a.seconds - seconds) ? b : a));
+  const after = r.poses.find((p) => p.seconds > seconds);
+  const before = [...r.poses].reverse().find((p) => p.seconds < seconds) ?? near;
+  const share = after ? (seconds - before.seconds) / (after.seconds - before.seconds) : 0;
+  const now = after
+    ? {
+        attacker: manBetween(before.attacker, after.attacker, share),
+        defender: manBetween(before.defender, after.defender, share),
+      }
+    : { attacker: structuredClone(before.attacker), defender: structuredClone(before.defender) };
   let n = 1;
   while (r.poses.some((p) => p.id === 'step_' + n)) n++;
   const key = 'step_' + n;
-  const poses = [...r.poses, { ...structuredClone(near), id: key, seconds }].sort((a, b) => a.seconds - b.seconds);
+  const poses = [...r.poses, { ...structuredClone(near), ...now, id: key, seconds }].sort(
+    (a, b) => a.seconds - b.seconds
+  );
   const copies = doc.sizeOverrides
     .filter((o) => o.result === outcome && o.pose === near.id)
     .map((o) => ({ ...structuredClone(o), pose: key }));

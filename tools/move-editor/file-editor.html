@@ -44,7 +44,6 @@
             <option value="edit">Before last edit</option>
           </select></label
         >
-        <label><input id="release" type="checkbox" /> Release anchor for next drag</label>
         <button id="undo">Undo</button><button id="export">Export JSON</button>
       </nav>
       <nav aria-label="Pose correction">
@@ -105,8 +104,8 @@
     </div>
     <p id="status" role="status">Loading the game's roster and poser…</p>
     <p class="hint">
-      Choose a named key to edit; scrub between keys to inspect. Hands, feet and hips drag in the current viewing plane.
-      Select a second fixed view for depth. Anchors are locked by default. Export checks the JSON and leaves it a draft.
+      Stop anywhere and drag a dot; a step is made there if needed. Hands, feet and hips drag in the current viewing plane.
+      Select a second fixed view for depth. Drag any dot at any moment. Export checks the JSON and leaves it a draft.
     </p>
     <!-- Loader from the game itself is inserted here by serve.mjs. -->
     <script src="/file-editor.js"></script>

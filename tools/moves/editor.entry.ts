@@ -3,6 +3,7 @@ import { playbackControls, fileControls, clearPreview } from './editorTransport'
 import { referencePanel } from './reference/panel';
 import { editorMoveSource } from './editorMoveSource';
 import { authorPanel } from './editorCreatePanel';
+import { addKey } from './editorTimeline';
 import { timelinePanel } from './editorTimelinePanel';
 import { localVersions } from './editorVersionStore';
 import { clipOverlay } from './editorClipping';
@@ -148,7 +149,7 @@ async function start() {
     handles.replaceChildren();
     const clock = element('clock', HTMLSpanElement);
     clock.textContent = time.toFixed(2) + 's / ' + lengthOf(result).toFixed(2) + 's';
-    if (isPlaying() || (result.poses.find((p) => p.id === key.value)?.seconds !== time && !drag)) return;
+    if (isPlaying()) return;
     const targets = (['attacker', 'defender'] as const).flatMap((who) =>
       HANDLES.map((handle) => ({ who, handle, world: partAt(men![who], bones[handle], [0, 0, 0]) }))
     );
@@ -162,18 +163,18 @@ async function start() {
       marker.className = 'marker ' + who;
       marker.style.left = x + 'px';
       marker.style.top = y + 'px';
-      marker.title = who + ' ' + handle + (anchor ? ' (locked)' : '');
+      marker.title = who + ' ' + handle;
       marker.setAttribute('aria-label', marker.title);
       marker.classList.toggle('locked', anchor);
       marker.addEventListener('pointerdown', (e) => {
         if (!doc || !result) return;
-        if (anchor && !input('release').checked) {
-          report('Locked anchor: enable Release anchor before dragging this limb.');
-          return;
-        }
         e.preventDefault();
         e.stopPropagation();
-        const man = selectionAt(doc, s).man;
+        // Grabbing a dot between two steps makes a step there first.
+        const step = result.poses.find((p) => p.seconds === time)?.id ?? newStep();
+        const at = { ...s, pose: step };
+        const man = selectionAt(doc, at).man;
+        const release = locked(man, handle);
         const target = handle === 'hips' ? man.hips : man[handle].target;
         const a = sizeOf(men!.attacker),
           d = sizeOf(men!.defender);
@@ -189,12 +190,12 @@ async function start() {
           : world;
         drag = {
           original: doc,
-          selected: s,
+          selected: at,
           world,
           targetWorld,
           x: e.clientX,
           y: e.clientY,
-          release: input('release').checked,
+          release,
           blend: blendRange(),
           axes,
         };
@@ -240,6 +241,16 @@ async function start() {
     seek,
     time: () => time,
   });
+  function newStep(): string {
+    if (!doc) throw new Error('Open a move first');
+    const added = addKey(doc, outcome.value, time);
+    versionPanel.saved(doc, added.move);
+    undo.push(doc);
+    doc = added.move;
+    rebuildTimeline();
+    seek(added.key);
+    return added.key;
+  }
   function seek(id: string) {
     stop();
     key.value = id;
@@ -323,7 +334,6 @@ async function start() {
         versionPanel.saved(drag.original, doc);
       }
       drag = undefined;
-      input('release').checked = false;
       refresh();
     }
     orbit = undefined;

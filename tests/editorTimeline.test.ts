@@ -72,6 +72,11 @@ test('a step can be added to the body slam and stays sound', () => {
   const { move, key } = addKey(read.move, 'hit', 1.8);
   const poses = move.results[0].poses;
   expect(poses.find((p) => p.id === key)?.seconds).toBe(1.8);
+  // Posed partway, not copied from a neighbour, so nothing jumps when a step appears.
+  const [before, added, after] = [-1, 0, 1].map((n) => poses[poses.findIndex((p) => p.id === key) + n]);
+  const [low, high] = [before.defender.hips.up, after.defender.hips.up].sort((a, b) => a - b);
+  expect(added.defender.hips.up).toBeGreaterThanOrEqual(low);
+  expect(added.defender.hips.up).toBeLessThanOrEqual(high);
   expect(poses.map((p) => p.seconds)).toEqual(poses.map((p) => p.seconds).sort((a, b) => a - b));
   expect(readMove(move).ok).toBe(true);
   expect(addKey(move, 'hit', 1.8).move.results[0].poses).toHaveLength(poses.length + 1);
