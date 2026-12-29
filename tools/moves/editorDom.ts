@@ -21,6 +21,12 @@ export const addOption = (s: HTMLSelectElement, value: string, title = value) =>
 
 const selection = selectionGate();
 let opened: string | undefined;
+/** File and catalogue choices compete for the same open ticket. Until the file is
+ * accepted, keep the picker on the document that is actually on screen. */
+export function beginFileRead() {
+  if (opened !== undefined) sel('move').value = opened;
+  return selection.start();
+}
 export function syncMovePicker(doc: Move) {
   const picker = sel('move');
   const option = [...picker.options].find((o) => o.value === doc.id);

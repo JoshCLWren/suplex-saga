@@ -63,3 +63,10 @@ export function editableOrThrow(value: unknown): Extract<Editable, { ok: true }>
 export function historySafe(doc: Move): boolean {
   return doc.status === 'draft' ? navigable(doc) : readMove(doc).ok;
 }
+
+/** Local recovery only: preserve the exact navigable draft, including failed move rules. */
+export function draftBackup(doc: Move): string {
+  if (doc.status !== 'draft' || !navigable(doc)) throw Error('Only a structurally editable Draft can be backed up.');
+  const checked = editableOrThrow(doc);
+  return JSON.stringify(checked.move, null, 2) + '\n';
+}

@@ -47,3 +47,7 @@ The reference-browser regression chooses an empty bundled ID when available, sta
 checks cancellation and Undo, then reloads the saved pose on a phone-size viewport, adds a step and impact,
 and verifies strict Draft export and Ready refusal. It does not publish the move or assume catalogue entries
 must remain empty forever.
+
+With the editor server running, `CHROMIUM_PATH=/path/to/chromium node tools/move-editor/acceptance/open-json-backup.mjs`
+verifies actual delayed Open JSON races, stale errors, same-file retry, a saved invalid Draft reopened after reload,
+strict Export and Ready refusal, and exact backup download/reopen without a history write. The browser uses disposable local storage.
