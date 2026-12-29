@@ -1,0 +1,11 @@
+[Unit]
+Description=Periodic Suplex Saga agent watch
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=15min
+RandomizedDelaySec=3min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
