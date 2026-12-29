@@ -1,3 +1,4 @@
+import { editorMoveSource } from './editorMoveSource';
 import { authorPanel } from './editorCreatePanel';
 import { timelinePanel } from './editorTimelinePanel';
 import { localVersions } from './editorVersionStore';
@@ -448,12 +449,14 @@ async function start() {
   rosterA.onchange = reload;
   rosterB.onchange = reload;
   new ResizeObserver(() => draw()).observe(stage);
+  const source = editorMoveSource(store);
   authorPanel(
     () => doc,
     (move) => open(move, false, 'record'),
-    report
+    report,
+    source
   );
-  await bindMovePicker((value) => open(value, true), stop, store);
+  await bindMovePicker((value) => open(value, true), stop, store, source);
   await loadMen();
 }
 void start().catch((e) => report(String(e)));
