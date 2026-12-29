@@ -95,6 +95,10 @@
     "stomp": {
       "version": 1,
       "clip": "docs/evidence/blender/stomp_v1.gif"
+    },
+    "sidewalk_slam": {
+      "version": 1,
+      "clip": "docs/evidence/blender/sidewalk_slam_v1.gif"
     }
   },
   "positions": {
@@ -824,6 +828,26 @@
       "frames": [
         0,
         40
+      ]
+    },
+    {
+      "id": "sidewalk_slam_pickup_drop",
+      "move": "sidewalk_slam",
+      "from": "standing_facing",
+      "to": "grounded",
+      "frames": [
+        0,
+        39
+      ]
+    },
+    {
+      "id": "sidewalk_slam_recover",
+      "move": "sidewalk_slam",
+      "from": "grounded",
+      "to": "face_up_flat",
+      "frames": [
+        39,
+        65
       ]
     }
   ]
