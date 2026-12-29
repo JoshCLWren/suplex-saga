@@ -1,5 +1,9 @@
 # Handoff
 
+## Move editor integration #621 (current on this branch)
+
+`dot/editor-integration` is the sole integration lane. Timeline/store at `4a309479`, owner playtest fix at `d917f049`, combined merge `450fa282`. Other lane heads and conversion setup are pending serial integration. See [local acceptance checks](docs/editor-local-checks.md). No release. Actual models and hosted store are not available here. Timeline source tests and reference-rig browser smoke passed; combined checks pending.
+
 ## Move editor (December 29, the current priority; read first)
 
 **Now (Dec 29 morning):** `feat/pose-from-file` (#625) has posing and loose limbs; `feat/clip-to-file` on top has
