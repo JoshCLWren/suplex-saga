@@ -16,14 +16,24 @@ export function editorMoveSource(store: VersionStore, bundle: (id: string) => Pr
     const rows = await store.list(id);
     // Editing can leave a draft breaking a rule. Open from the newest sound revision; the version panel
     // then puts the latest draft back on screen, problems and all, so no edit is locked away.
-    // A damaged or unreadable revision still throws: that is not permission to swap in an old pose.
+    // Keep damaged entries in history; the editor warns when it reopens an older readable version.
     let checked: ReturnType<typeof readMove> | undefined;
     for (const row of rows) {
+      if (row.status === 'unreadable') continue;
       checked = readMove(await store.read(id, row.revision));
       if (checked.ok) break;
     }
     if (!checked?.ok) {
-      const original = originals.get(id) ?? (await bundle(id));
+      let original: unknown;
+      try {
+        original = originals.get(id) ?? (await bundle(id));
+      } catch (e) {
+        if (rows.some((row) => row.status === 'unreadable'))
+          throw Error(
+            'No readable version of ' + id + '; unreadable history is preserved. Import a valid JSON file to recover.'
+          );
+        throw e;
+      }
       checked = readMove(original);
       if (checked.ok) originals.set(id, checked.move);
     }

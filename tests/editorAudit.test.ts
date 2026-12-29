@@ -13,7 +13,10 @@ test('retime moves later keys together and never crosses the earlier one', () =>
   const move = fixture(),
     r = move.results[0],
     key = r.poses[1].id;
-  r.poses[2].seconds = 2.007;
+  const shift = 2.007 - r.poses[2].seconds;
+  r.poses.slice(2).forEach((pose) => {
+    pose.seconds += shift;
+  });
   const gap = 2.007 - r.poses[1].seconds;
   const next = retime(move, r.id, key, 3).results[0].poses;
   expect(next[1].seconds).toBe(3);

@@ -1,5 +1,10 @@
+import { checkStickyDrop } from './sticky-drop.mjs';
+import { checkRotationGesture } from './rotation.mjs';
+import { checkImportRecovery } from './import-recovery.mjs';
 import { checkHistoryOutcomes } from './history-outcomes.mjs';
+import { checkBodyDrag } from './body-drag.mjs';
 import { checkViewports } from './viewport.mjs';
+import { checkDualView } from './dual-view.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
@@ -97,7 +102,12 @@ try {
     'Desktop viewport should fit without scrolling'
   );
   await checkHistoryOutcomes(page, start);
+  await checkRotationGesture(page);
+  await checkDualView(page, folder);
   await checkViewports(page);
+  await checkImportRecovery(page, start, folder);
+  await checkBodyDrag(page, download);
+  await checkStickyDrop(page, download);
   assert.deepEqual(errors, []);
   console.log('PASS editor browser polish, history/reload, create, Ready, export, reimport at 1280×800.');
 } finally {

@@ -6,7 +6,7 @@ import { move, type Move } from '../../src/data/moveFile/move';
 export interface Revision {
   revision: number;
   time: number;
-  status: Move['status'];
+  status: Move['status'] | 'unreadable';
 }
 export interface VersionStore {
   save(before: Move, after: Move): Promise<void>;
@@ -30,7 +30,8 @@ function item(value: unknown) {
     !('doc' in value) ||
     !matches(move, value.doc) ||
     !('time' in value) ||
-    typeof value.time !== 'number'
+    typeof value.time !== 'number' ||
+    !Number.isFinite(value.time)
   )
     throw new Error('Unreadable saved version');
   return { doc: value.doc, time: value.time };
@@ -44,7 +45,17 @@ export function localVersions(): VersionStore {
       request.onupgradeneeded = () => {
         request.result.createObjectStore('versions', { autoIncrement: true }).createIndex('move', 'doc.id');
       };
-      request.onsuccess = () => resolve(request.result);
+      request.onsuccess = () => {
+        const db = request.result;
+        db.onclose = () => {
+          connection = undefined;
+        };
+        db.onversionchange = () => {
+          db.close();
+          connection = undefined;
+        };
+        resolve(db);
+      };
       request.onerror = () => {
         connection = undefined;
         reject(request.error);
@@ -59,8 +70,21 @@ export function localVersions(): VersionStore {
       latest.onsuccess = () => {
         // Even first edits or explicit imports of a different baseline remain recoverable.
         try {
-          const prior = latest.result ? item(latest.result.value).doc : undefined;
-          if (before.id === after.id && JSON.stringify(before) !== JSON.stringify(prior))
+          let prior: Move | undefined;
+          if (latest.result) {
+            try {
+              prior = item(latest.result.value).doc;
+            } catch {
+              // The damaged row remains untouched. Only skip it for baseline comparison.
+              latest.result.continue();
+              return;
+            }
+          }
+          if (
+            before.id === after.id &&
+            JSON.stringify(before) !== JSON.stringify(after) &&
+            JSON.stringify(before) !== JSON.stringify(prior)
+          )
             table.add({ time: Date.now(), doc: before });
           table.add({ time: Date.now(), doc: after });
         } catch {
@@ -91,8 +115,12 @@ export function localVersions(): VersionStore {
         if (!c) return;
         try {
           if (typeof c.primaryKey !== 'number') throw new Error('Invalid revision');
-          const record = item(c.value);
-          rows.push({ revision: c.primaryKey, time: record.time, status: record.doc.status });
+          try {
+            const record = item(c.value);
+            rows.push({ revision: c.primaryKey, time: record.time, status: record.doc.status });
+          } catch {
+            rows.push({ revision: c.primaryKey, time: NaN, status: 'unreadable' });
+          }
           c.continue();
         } catch {
           tx.abort();

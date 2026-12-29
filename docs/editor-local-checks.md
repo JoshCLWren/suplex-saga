@@ -4,7 +4,7 @@ Integration branch: `dot/editor-integration`. No release from this branch. Sourc
 
 ## Actual roster, camera and game playback
 
-On Josh machine, use a separate checkout with the ignored/private model packs copied from the working game setup (not committed). Node 22+, pnpm 10.15.0, Chrome, network to the game CDN. Verify assets/3d/packs and assets/3d/match/wrestler.glb actually exist. Don't overwrite any local work.
+On the Josh's machine, use a separate checkout with the ignored/private model packs copied from the working game setup (not committed). Node 22+, pnpm 10.15.0, Chrome, network to the game CDN. Verify assets/3d/packs and assets/3d/match/wrestler.glb actually exist. Don't overwrite any local work.
 
 ```sh
 git fetch origin
@@ -16,9 +16,20 @@ pnpm editor
 
 Open http://127.0.0.1:8001/file-editor. At 1280x800, then phone width, test two actual roster pairs (including small/huge); select a move, orbit and each fixed view, all key and intermediate poses, drag limbs and hips, pinned feet/grip release, turn/blend, separate speed and play loop. Drag a named key, set impact, undo, select Ready, reload and restore an older revision; export checks both draft and ready. Do not clear site data. Export a JSON backup.
 
+## Actual wrestler direct manipulation and quick poses (pending current-lane acceptance)
+
+The current lanes are integrated at `1aed6d4a` and passed stand-in browser checks; combined independent review passed. After updating the live editor, run the same owner-machine checkout and `pnpm editor` command above (fetch and use the current integration head; do not reuse an older build). In Chrome open `http://127.0.0.1:8001/file-editor` at 1280×800, then 390×844. Record the exact tested head (`git rev-parse HEAD`), selected roster pair, move, view, key/time and observed result, with screenshots or video. The new controls need real-model acceptance rather than placeholder geometry:
+
+- Show both views at once. Drag elbows, knees, chest and head directly on each man from **each** view, including Side and three-quarter Behind lifter; compare their matching key and neighbouring poses in the other view. Verify no wrong-side changes, jumps, clipped hands/head, impossible joints, or newly floating feet. Repeat with a turned wrestler (facing 90°) and verify rotations follow the intended visible axis.
+- At an intermediate time, drag then cancel. No unintended key, pose or history entry remains. Commit a drag at another intermediate time, scrub, undo, redo if offered, save/reload: the actual model must visibly return to the expected pose and contact. Inspect whole bodies and feet/grips across neighbouring keys, not merely their destinations.
+- Drop a hand or foot onto either wrestler in both panes and verify the target label, body-relative attachment and actual model contact as the target moves; undo both the attachment and the later motion. Use each quick pose button on a representative actual wrestler in each view. Compare the intended physical stance and limbs, verify actual soles/torso meet the mat and elbows/knees straighten; presets replace only the chosen man’s limb anchors, while another man’s authored body targets stay attached and may visibly follow. Inspect dependent grips/contact rules before marking Ready, and check undo and reload, including different-sized wrestlers. Confirm the buttons remain accessible on a phone without obscuring the stage or timeline.
+- Check real head/hand controls, measured surface contacts, red overlap warnings and camera framing during lifts in both views. Actual model geometry is required to distinguish real clipping from ordinary bind-pose intersections; a synthetic rig pass does not suffice.
+
+Do not declare these passed until the real model check has been observed and recorded. The Agentastic test-only report covers model-free numeric/logic guards (including synthetic Three geometry); its passing tests are not substitutes for these viewport checks.
+
 ## Extract / compare real clips
 
-Use the [actual extraction audit](extraction-integrity-618.md) before re-extracting. Seventeen real sampled clips are integrated with authored names restored; no need to re-extract them blindly. Five clips are absent from the supplied real GLB: leg_drop, running_big_boot, sidewalk_slam, stomp, superkick. Export both A/B clips from the reviewed Blender moves first. Do not replace camel_clutch or top_rope_splash until Josh has mapped their old named landmarks to the substantially different new timelines; visual verification, not elapsed-time scaling, decides the correct correspondences. Preserve Josh's intentional 4.30-second body slam. In German Suplex, inspect actual shoulder-to-mat contact and timing at 1.1–1.233s and reported ankle twist. The new comparison camera fits both complete sequences; verify it with real skinned models.
+Use the [actual extraction audit](extraction-integrity-618.md) before re-extracting. Seventeen real sampled clips are integrated with authored names restored; no need to re-extract them blindly. Five clips are absent from the supplied real GLB: leg_drop, running_big_boot, sidewalk_slam, stomp, superkick. Export both A/B clips from the reviewed Blender moves first. Do not replace camel_clutch or top_rope_splash until the owner has mapped their old named landmarks to the substantially different new timelines; visual verification, not elapsed-time scaling, decides the correct correspondences. Preserve the owner's intentional 4.30-second body slam. In German Suplex, inspect actual shoulder-to-mat contact and timing at 1.1–1.233s and reported ankle twist. The new comparison camera fits both complete sequences; verify it with real skinned models.
 
 ```sh
 pnpm move:from-clip body_slam --compare

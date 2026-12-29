@@ -48,6 +48,13 @@
         <button id="undo">Undo</button><button id="export">Export JSON</button>
       </nav>
       <nav aria-label="Pose correction">
+        <label
+          >Drag
+          <select id="manipulation-mode">
+            <option value="pose">Pose</option>
+            <option value="turn">Turn body / palm</option>
+          </select></label
+        >
         <label>Blend before (s) <input id="blend-before" type="number" min="0" max="30" step="0.1" value="0" /></label>
         <label>after (s) <input id="blend-after" type="number" min="0" max="30" step="0.1" value="0" /></label>
         <label
@@ -94,7 +101,16 @@
       <label><input id="clip-raw" type="checkbox" /> Include normal bind-pose self overlaps</label>
       <pre id="clip-detail"></pre>
     </details>
-    <div id="stage"><div id="handles"></div></div>
+    <div id="stage">
+      <div id="view-first" class="view-pane" role="group" aria-label="First pose view">
+        <button class="view-label" type="button">Front</button>
+        <div id="handles" class="view-handles"></div>
+      </div>
+      <div id="view-second" class="view-pane" role="group" aria-label="Second pose view">
+        <button class="view-label" type="button">Side</button>
+        <div id="handles-secondary" class="view-handles"></div>
+      </div>
+    </div>
     <div class="transport">
       <button id="play">Play</button><button id="speed" title="Playback speed">0.5×</button><span id="clock"></span>
       <div class="track">
@@ -105,8 +121,9 @@
     </div>
     <p id="status" role="status">Loading the game's roster and poser…</p>
     <p class="hint">
-      Stop anywhere and drag a dot; a step is made there if needed. Hands, feet and hips drag in the current viewing plane.
-      Select a second fixed view for depth. Drag any dot at any moment. Export checks the JSON and leaves it a draft.
+      Stop anywhere and drag a dot or wrestler; a step is made there if needed. Hands, feet and joints drag in either
+      view. Front and side show the same pose. Select a view label to change its camera. Anchored limbs release only
+      when moved. Export checks the JSON and preserves its status.
     </p>
     <!-- Loader from the game itself is inserted here by serve.mjs. -->
     <script src="/file-editor.js"></script>

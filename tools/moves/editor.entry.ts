@@ -1,11 +1,13 @@
-import { viewAxis } from './editorRotate';
-import { rotateGrip, type GripActions } from './editorRotateGrip';
-import { bones } from './editorHandleBones';
-import { playbackControls, fileControls, clearPreview } from './editorTransport';
+import { presetPanel, scrubControls } from './editorPresetPanel';
+import { finishBodyDrag } from './editorSticky';
+import { captureGesture, type ActiveDrag } from './editorGesture';
+import { previewManipulation } from './editorManipulation';
+import { bodyTargets, pointHandle, pickBody, type BodyTarget } from './editorPicking';
+import { playbackControls, fileControls } from './editorTransport';
 import { referencePanel } from './reference/panel';
 import { editorMoveSource } from './editorMoveSource';
 import { authorPanel } from './editorCreatePanel';
-import { addKey } from './editorTimeline';
+import { paneWidgets, bindViewportButtons } from './editorPaneWidgets';
 import { timelinePanel } from './editorTimelinePanel';
 import { localVersions } from './editorVersionStore';
 import { clipOverlay } from './editorClipping';
@@ -15,23 +17,20 @@ import { sizePanels, fillRoster } from './editorSizePanel';
 import { readMove } from '../../src/data/moveFile/check';
 import type { Move, Result } from '../../src/data/moveFile/move';
 import { lengthOf, momentAt, type Role } from '../../src/data/moveFile/sample';
-import { add, sub, type Vec } from '../../src/data/moveFile/vec';
 import { poseAt, type Men } from '../../src/scenes/three/fromFile/pose';
 import { Skeleton } from '../../src/scenes/three/fromFile/skeleton';
-import { partAt, sizeOf } from '../../src/scenes/three/fromFile/parts';
+import { sizeOf } from '../../src/scenes/three/fromFile/parts';
 import { light } from '../../src/scenes/three/style';
 import { drawing } from './drawing.entry';
-import { dragPoint, HANDLES, locked, selectionAt, type Handle, type Selection } from './editorEdit';
-import { cameraAxes, dragWorld, fitView, project, separateDots, type View } from './editorView';
+import { type Handle, type Selection } from './editorEdit';
+import { editorViewport, type ViewFrame, type ViewPane } from './editorViewport';
 import { Envelope, meshMeasure, resultBounds } from './editorBounds';
-import { blendPointEdit, type BlendRange } from './editorBlend';
 import { blendNotice, blendRange, turnPanel } from './editorTurnPanel';
 import {
   element,
   input,
   button,
   stage,
-  handles,
   report,
   bindMovePicker,
   syncMovePicker,
@@ -46,18 +45,13 @@ import {
 } from './editorDom';
 async function start() {
   const { models, three, clone } = await drawing();
-  const renderer = new three.WebGLRenderer({ antialias: true });
-  renderer.setClearColor(0x334455);
-  stage.prepend(renderer.domElement);
-  const clipping = clipOverlay(stage);
+  const views = editorViewport(stage, three);
+  const clipping = clipOverlay(views.panes);
   let scene = new three.Scene(),
     men: Men | undefined;
   let overlay: ReturnType<typeof overlays> | undefined;
   let doc: Move | undefined, result: Result | undefined;
-  let view: View = 'side',
-    yaw = 0.45,
-    pitch = 0.22,
-    time = 0;
+  let time = 0;
   const undo: Move[] = [];
   const measure = meshMeasure(three);
   let envelope = new Envelope();
@@ -80,20 +74,9 @@ async function start() {
     draw();
   }
   let loadSequence = 0;
-  let drag:
-    | {
-        original: Move;
-        selected: Selection;
-        world: Vec;
-        targetWorld: Vec;
-        x: number;
-        y: number;
-        release: boolean;
-        blend: BlendRange;
-        axes: ReturnType<typeof cameraAxes>;
-      }
-    | undefined;
-  let orbit: { x: number; y: number; yaw: number; pitch: number } | undefined;
+  let drag: (ActiveDrag & { pane: ViewPane }) | undefined;
+  let selectedBody: BodyTarget | undefined;
+  let orbit: { x: number; y: number; yaw: number; pitch: number; pane: ViewPane; pointer: number } | undefined;
   const sizes = sizePanels(
     rosterA,
     rosterB,
@@ -115,12 +98,42 @@ async function start() {
           pairingOnly: input('pairing').checked,
         }
       : undefined;
+  function beginBodyDrag(e: PointerEvent, target: BodyTarget, frame: ViewFrame) {
+    if (!doc || !result || !men || isPlaying() || drag || orbit || !e.isPrimary || e.button !== 0) return;
+    const s = select(target.who, pointHandle(target.part) ? target.part : 'hips');
+    if (!s) return;
+    e.preventDefault();
+    e.stopPropagation();
+    selectedBody = target;
+    const mode = document.getElementById('manipulation-mode');
+    views.activate(frame.pane);
+    drag = {
+      ...captureGesture(
+        e,
+        doc,
+        result,
+        time,
+        men,
+        s,
+        target,
+        frame.axes,
+        frame.height,
+        blendRange(),
+        mode instanceof HTMLSelectElement && mode.value === 'turn'
+      ),
+      pane: frame.pane,
+    };
+    frame.pane.element.setPointerCapture(e.pointerId);
+    report(target.who + ' ' + target.part + ' selected');
+  }
   function draw() {
     if (!men || !doc || !result?.poses.length) {
-      clearPreview(renderer, clipping, refreshDetail);
+      views.clear();
+      clipping.clear();
+      element('clock', HTMLSpanElement).textContent = '0.00s / 0.00s';
+      refreshDetail();
       return;
     }
-    renderer.domElement.style.visibility = 'visible';
     const [a, d] = sizes();
     poseAt(
       men,
@@ -129,87 +142,48 @@ async function start() {
       doc.category,
       result.poses.find((p) => p.id === result?.impact?.pose)?.seconds
     );
-    const w = Math.max(1, stage.clientWidth),
-      h = Math.max(1, stage.clientHeight);
-    renderer.setSize(w, h);
     envelope.include(measure(men));
-    const axes = fitView(view, yaw, pitch, envelope.corners(), w, h);
-    const camera = new three.OrthographicCamera(
-      (-axes.half * w) / h,
-      (axes.half * w) / h,
-      axes.half,
-      -axes.half,
-      0.1,
-      100
-    );
-    camera.position.set(...axes.position);
-    camera.lookAt(...axes.center);
-    overlay?.draw(men, doc, result, time, [a, d], drag?.original ?? undo.at(-1));
-    renderer.render(scene, camera);
-    clipping.draw(men, result.poses.find((p) => p.seconds === time)?.id ?? time.toFixed(2) + 's', axes, w, h);
+    overlay?.draw(men, doc, result, time, [a, d], drag?.gesture.original ?? undo.at(-1));
+    const frames = views.draw(scene, envelope.corners(), drag && { pane: drag.pane, axes: drag.gesture.axes });
+    clipping.draw(men, result.poses.find((p) => p.seconds === time)?.id ?? time.toFixed(2) + 's', frames);
     if (!isPlaying() && !drag) refreshDetail();
-    handles.replaceChildren();
-    const clock = element('clock', HTMLSpanElement);
-    clock.textContent = time.toFixed(2) + 's / ' + lengthOf(result).toFixed(2) + 's';
-    if (isPlaying()) return;
-    const targets = (['attacker', 'defender'] as const).flatMap((who) =>
-      HANDLES.map((handle) => ({ who, handle, world: partAt(men![who], bones[handle], [0, 0, 0]) }))
+    element('clock', HTMLSpanElement).textContent = time.toFixed(2) + 's / ' + lengthOf(result).toFixed(2) + 's';
+    paneWidgets(
+      frames,
+      men,
+      isPlaying(),
+      selectedBody,
+      (who, part) => {
+        const s = select(who, pointHandle(part) ? part : 'hips');
+        return s && doc ? { doc, s } : undefined;
+      },
+      beginBodyDrag,
+      (target) => {
+        selectedBody = target;
+        report(target.who + ' ' + target.part + ' selected');
+      },
+      {
+        current: () =>
+          !drag && doc && result && men
+            ? { doc, result, time, scales: [sizeOf(men.attacker), sizeOf(men.defender)] }
+            : undefined,
+        stop,
+        report,
+        preview: (next, seconds) => {
+          doc = next;
+          result = doc.results.find((r) => r.id === outcome.value);
+          time = seconds;
+          draw();
+        },
+        commit: (before, next, step) => {
+          undo.push(before);
+          versionPanel.saved(before, next);
+          doc = next;
+          rebuildTimeline();
+          seek(step);
+        },
+      }
     );
-    const positions = separateDots(targets.map((t) => project(t.world, axes, w, h)));
-    for (const [index, { who, handle, world }] of targets.entries()) {
-      const s = select(who, handle);
-      if (!s) continue;
-      const [x, y] = positions[index];
-      const marker = document.createElement('button');
-      const anchor = locked(selectionAt(doc, s).man, handle);
-      marker.className = 'marker ' + who;
-      marker.style.left = x + 'px';
-      marker.style.top = y + 'px';
-      marker.title = who + ' ' + handle;
-      marker.setAttribute('aria-label', marker.title);
-      marker.classList.toggle('locked', anchor);
-      marker.addEventListener('pointerdown', (e) => {
-        if (!doc || !result) return;
-        e.preventDefault();
-        e.stopPropagation();
-        // Grabbing a dot between two steps makes a step there first.
-        const step = stepNow();
-        const at = { ...s, pose: step };
-        const man = selectionAt(doc, at).man;
-        const release = locked(man, handle);
-        const target = handle === 'hips' ? man.hips : man[handle].target;
-        const a = sizeOf(men!.attacker),
-          d = sizeOf(men!.defender);
-        const spread = (a + d) / 2,
-          height = who === 'attacker' ? a : d;
-        const spot = target && 'from' in target ? target : undefined;
-        const targetWorld: Vec = spot
-          ? [
-              (spot.from === 'corner' ? (doc.category === 'toprope' ? 1.5 : -1.5) : 0) + spot.forward * spread,
-              spot.up * (spot.from === 'corner' ? 1 : height),
-              spot.right * spread,
-            ]
-          : world;
-        drag = {
-          original: doc,
-          selected: at,
-          world,
-          targetWorld,
-          x: e.clientX,
-          y: e.clientY,
-          release,
-          blend: blendRange(),
-          axes,
-        };
-        stage.setPointerCapture(e.pointerId);
-      });
-      handles.append(marker);
-    }
-    const toViewer = sub(axes.position, axes.center);
-    for (const who of ['attacker', 'defender'] as const) {
-      const hips = project(partAt(men[who], bones.hips, [0, 0, 0]), axes, w, h);
-      handles.append(rotateGrip(who, [hips[0], hips[1]], viewAxis(toViewer), handles, grips));
-    }
   }
   async function loadMen() {
     const seq = ++loadSequence;
@@ -247,40 +221,8 @@ async function start() {
     },
     seek,
     time: () => time,
+    scales: () => (men ? [sizeOf(men.attacker), sizeOf(men.defender)] : [1, 1]),
   });
-  const stepNow = () => result?.poses.find((p) => p.seconds === time)?.id ?? newStep();
-  const show = (next: Move) => {
-    doc = next;
-    result = doc.results.find((r) => r.id === outcome.value);
-    draw();
-  };
-  const grips: GripActions = {
-    begin: () => {
-      stop();
-      const step = stepNow();
-      if (!doc) throw new Error('Open a move first');
-      return { doc, outcome: outcome.value, key: step };
-    },
-    preview: show,
-    commit: (original, next) => {
-      if (original !== next) {
-        versionPanel.saved(original, next);
-        undo.push(original);
-      }
-      show(next);
-    },
-    report,
-  };
-  function newStep(): string {
-    if (!doc) throw new Error('Open a move first');
-    const added = addKey(doc, outcome.value, time);
-    versionPanel.saved(doc, added.move);
-    undo.push(doc);
-    doc = added.move;
-    rebuildTimeline();
-    seek(added.key);
-    return added.key;
-  }
   function seek(id: string) {
     stop();
     key.value = id;
@@ -305,10 +247,8 @@ async function start() {
     const checked = readMove(value);
     if (!checked.ok) throw new Error(checked.problems.join('\n'));
     if (history === 'clear') undo.length = 0;
-    if (history === 'record' && doc) {
-      undo.push(doc);
-      versionPanel.saved(doc, checked.move);
-    }
+    if (history === 'record' && doc) undo.push(doc);
+    if (history === 'record') versionPanel.saved(doc, checked.move);
     doc = checked.move;
     const active = syncMovePicker(doc);
     chooseResult();
@@ -326,50 +266,73 @@ async function start() {
     report(doc.name);
   }
   stage.addEventListener('pointerdown', (e) => {
-    if (view !== 'orbit' || e.target !== renderer.domElement) return;
-    orbit = { x: e.clientX, y: e.clientY, yaw, pitch };
-    stage.setPointerCapture(e.pointerId);
+    const pane = views.paneFor(e.target);
+    if (!pane || drag || orbit || !e.isPrimary || e.button !== 0) return;
+    views.activate(pane);
+    if (e.target !== pane.element) return;
+    const frame = views.frameFor(pane);
+    if (men && frame && !e.altKey && !isPlaying()) {
+      const rect = pane.element.getBoundingClientRect();
+      const hit = pickBody(
+        bodyTargets(men),
+        frame.axes,
+        frame.width,
+        frame.height,
+        e.clientX - rect.left,
+        e.clientY - rect.top
+      );
+      if (hit) {
+        beginBodyDrag(e, hit, frame);
+        return;
+      }
+    }
+    if (pane.view !== 'orbit') return;
+    orbit = { x: e.clientX, y: e.clientY, yaw: pane.yaw, pitch: pane.pitch, pane, pointer: e.pointerId };
+    pane.element.setPointerCapture(e.pointerId);
   });
   stage.addEventListener('pointermove', (e) => {
-    if (drag && men) {
-      const world = dragWorld(drag.world, drag.axes, e.clientX - drag.x, e.clientY - drag.y, stage.clientHeight);
-      const [a, d] = [sizeOf(men.attacker), sizeOf(men.defender)];
-      const direct = dragPoint(
-        drag.original,
-        drag.selected,
-        add(drag.targetWorld, sub(world, drag.world)),
-        {
-          spread: (a + d) / 2,
-          height: drag.selected.who === 'attacker' ? a : d,
-          corner: doc?.category === 'toprope' ? 1.5 : -1.5,
-        },
-        drag.release
-      );
-      doc = blendPointEdit(drag.original, direct, drag.selected, drag.blend);
-      if (!drag.release) report(blendNotice(drag.original, doc, drag.selected));
+    if (drag && men && e.pointerId === drag.pointer) {
+      const g = drag.gesture;
+      const next = previewManipulation(g, e.clientX - drag.x, e.clientY - drag.y);
+      if (next === g.original && doc === drag.before) return;
+      doc = next;
+      time =
+        doc.results.find((r) => r.id === g.selected.result)?.poses.find((p) => p.id === g.selected.pose)?.seconds ??
+        drag.timeBefore;
+      report(blendNotice(g.original, doc, g.selected));
       result = doc.results.find((r) => r.id === outcome.value);
       draw();
-    } else if (orbit) {
-      yaw = orbit.yaw + (e.clientX - orbit.x) / 180;
-      pitch = Math.max(-1.4, Math.min(1.4, orbit.pitch + (e.clientY - orbit.y) / 180));
+    } else if (orbit && orbit.pointer === e.pointerId) {
+      orbit.pane.yaw = orbit.yaw + (e.clientX - orbit.x) / 180;
+      orbit.pane.pitch = Math.max(-1.4, Math.min(1.4, orbit.pitch + (e.clientY - orbit.y) / 180));
       draw();
     }
   });
-  const finish = (cancel: boolean) => {
+  const finish = (cancel: boolean, pointer?: number, point?: PointerEvent) => {
+    const capture = drag ?? orbit;
+    if (!capture || (pointer !== undefined && capture.pointer !== pointer)) return;
     if (drag) {
-      if (cancel) {
-        doc = drag.original;
-      } else if (doc && doc !== drag.original) {
-        undo.push(drag.original);
-        versionPanel.saved(drag.original, doc);
+      const done = finishBodyDrag(drag, doc, cancel, point, men, views.frameFor(drag.pane));
+      doc = done.move;
+      if (!done.committed) time = drag.timeBefore;
+      else {
+        undo.push(drag.before);
+        versionPanel.saved(drag.before, doc);
       }
       drag = undefined;
-      refresh();
+      if (done.inserted && done.committed) {
+        rebuildTimeline();
+        seek(done.selected);
+      } else refresh();
+      if (done.message) report(done.message);
     }
     orbit = undefined;
+    if (capture.pane.element.hasPointerCapture(capture.pointer))
+      capture.pane.element.releasePointerCapture(capture.pointer);
   };
-  stage.addEventListener('pointerup', () => finish(false));
-  stage.addEventListener('pointercancel', () => finish(true));
+  stage.addEventListener('pointerup', (e) => finish(false, e.pointerId, e));
+  stage.addEventListener('pointercancel', (e) => finish(true, e.pointerId));
+  stage.addEventListener('lostpointercapture', (e) => finish(true, e.pointerId));
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') finish(true);
   });
@@ -402,30 +365,27 @@ async function start() {
     },
     report,
   };
+  presetPanel(
+    () => (!doc || !result || !men || drag ? undefined : { doc, result, men, time, sizes: sizes() }),
+    (next) => {
+      stop();
+      panel.commit(next.move);
+      rebuildTimeline();
+      seek(next.key);
+    }
+  );
   turnPanel(panel);
   const refreshDetail = detailPanel(panel);
   clipping.onToggle(draw);
-  fileControls(() => doc, open);
-  timeline.oninput = () => {
-    stop();
-    time = Number(timeline.value);
-    draw();
-  };
-  key.onchange = () => {
-    stop();
-    time = result?.poses.find((p) => p.id === key.value)?.seconds ?? 0;
-    timeline.value = String(time);
-    draw();
-  };
+  fileControls(
+    () => doc,
+    (value) => open(value, false, 'record')
+  );
+  scrubControls(seek, (seconds) => (time = seconds), stop, draw);
   outcome.onchange = chooseResult;
-  for (const v of ['front', 'side', 'top', 'behind', 'orbit', 'match'] as const)
-    button(v).onclick = () => {
-      view = v;
-      draw();
-    };
+  bindViewportButtons(views.choose, draw);
   fillRoster(rosterA, rosterB);
   bindRosterReload(stop, loadMen);
-  new ResizeObserver(() => draw()).observe(stage);
   const source = editorMoveSource(store);
   const current = () => doc;
   const acceptDraft = (move: Move) => open(move, false, 'record');

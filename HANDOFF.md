@@ -1,6 +1,6 @@
 # Handoff: Suplex Saga
 
-Written December 29, 11:49 am Central, by Claude as it ran low on usage. Whoever reads this next is not Claude.
+Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
 ## How to work with Josh
@@ -24,20 +24,23 @@ Plan and his rulings: `docs/plan-move-editor.md`, `docs/decisions.md`, issues #6
 
 What he asked the editor to do, and where it stands:
 
-| Ask | State on `main` (0.110.0) |
+| Ask | State on the integration branch (main still 0.110.0) |
 |---|---|
 | Stop anywhere on the timeline and drag a wrestler | Works: hands, feet, hips; a step is made if needed |
 | Rotate a wrestler without typing degrees | Works: the round arrow grip; "also turns later steps" box |
-| Drag elbows, knees, head, chest | Not on `main`. Built on Dot's branches and also given to Capy: compare, keep one |
-| Face up / Face down / Standing buttons | Not on `main`. Same: Dot and Capy |
-| Front and side views together | Not on `main`. Dot's branch |
-| Hands stick to a body part and follow it | Not on `main`. Dot's `editor-sticky-targets` |
+| Drag elbows, knees, head, chest | Integrated and synthetic browser-tested |
+| Face up / Face down / Standing buttons | Integrated for either wrestler, undoable and autosaved |
+| Front and side views together | Integrated, both draggable |
+| Hands stick to a body part and follow it | Integrated: body-relative hand/foot drops and visible target labels, follow when the target moves |
 | Retime, add and delete steps | Works |
-| Drop a GIF in and get a drafted move (#626) | Not built |
+| Drop a GIF in and get a drafted move (#626) | Reference pane, export/import and private local agent inbox integrated; hosted service not wired |
 | Big wrestlers, few buttons | Not done; the screen is still crowded |
 
-**Do next:** the open pull request from `dot/editor-integration` into `main` carries most of the missing rows. Try it
-by posing a body slam by hand, merge it, then check Capy's `capy/editor-posing` for anything it does better.
+**Do next:** the single [integration pull request](https://github.com/JoshCLWren/suplex-saga/pull/631) targets main; merge when its current checks pass, as Josh directed. Capy's branch may be compared separately; don't duplicate working controls. Actual model posing checks in `docs/editor-local-checks.md` are still unverified, not an extra gate.
+
+## Dot integration evidence
+
+Prior exact code checkpoint `1aed6d4a`, subsequently synced main to `55b90b31` and retargeted via `26a1959a` (CI green for main 167f12c0). All 703 tests passed, pinned formatting passed, synthetic Chromium exercised both view axes, body controls, rotation cancellation/undo, six pose presets, import/corrupt-history recovery and exported file playback. Latest main documentation/scripts `ae119d62` synced at `2e046149` without replacing reviewed source. Sticky lane `d2ec941f` independently [approved by Sol](https://github.com/JoshCLWren/suplex-saga/issues/619#issuecomment-8194657499) and merged as `6a1a1978`. All 707 tests across 125 files passed and pinned Prettier passed all 39 changed code paths relative to main. The exact six sticky-lane code blobs are the only code changes since the previous reviewed integration; no dist/package or background-agent files differ from main. Review receipts: timeline [Terra](https://github.com/JoshCLWren/suplex-saga/issues/619#issuecomment-8193968467), rotation [Terra](https://github.com/JoshCLWren/suplex-saga/issues/619#issuecomment-8194307981), import [Sol](https://github.com/JoshCLWren/suplex-saga/issues/620#issuecomment-8194138044), presets [Terra](https://github.com/JoshCLWren/suplex-saga/issues/619#issuecomment-8194199374), direct body [Sol](https://github.com/JoshCLWren/suplex-saga/issues/619#issuecomment-8194250653), dual views [Sol](https://github.com/JoshCLWren/suplex-saga/issues/619#issuecomment-8194298675). All 92 production move files remain drafts intentionally; Ready fixture playback verified, actual Josh-polished old and new moves still need verification. Combined synthetic browser passed sticky drops and following moving body targets in both panes, independent undo of attachment and target movement, plus previous regressions. No new version or dist built by Dot in this sync.
 
 ## His feedback to remember
 
@@ -73,10 +76,9 @@ free usage until about January 1. Mistral Vibe needs a paid plan; the gemini CLI
 ## Unchecked
 
 - Nobody has played a match on `main` 0.110.0, or looked at a hosted copy.
-- 19 moves were copied from the old animations by Agentastic; they pass the checker, nobody has looked at them.
-  Its German suplex lost some named grips (see `docs/editor-local-results.md` on `dot/local-checks-agy`).
+- 19 old-animation extractions were audited; 17 integrated with raw poses and authored contact/key names preserved, two parked for incompatible timeline landmarks. See `docs/extraction-integrity-618.md`. Actual model appearance still needs review.
 - Five moves have clip setups but no animation: leg drop, running big boot, sidewalk slam, stomp, superkick.
-- Freebuff and agy findings are on `dot/local-*` branches; not all have been acted on.
+- Freebuff/agy findings acted on through the reviewed lanes below; Agentastic's additional test-only audit remains separate.
 - `career` playtest was flaky once on a slow machine.
 - Other old open pull requests (Blender strikes, faces, match stage) predate the editor work.
 - Disk `/` was 90% full: `/mnt/extra/josh/local-factory/gc.sh`.

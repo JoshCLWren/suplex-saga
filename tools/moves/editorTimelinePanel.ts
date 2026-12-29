@@ -10,6 +10,7 @@ interface Actions {
   stop(): void;
   seek(id: string): void;
   time(): number;
+  scales(): readonly [number, number];
   report(text: string): void;
 }
 
@@ -44,25 +45,35 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
       rows = await store.list(id);
     if (ticket !== stamp || a.current()?.id !== id) return;
     history.replaceChildren();
-    for (const v of rows)
-      history.add(
-        new Option(
-          '#' + v.revision + ' ' + v.status + ' · ' + new Date(v.time).toLocaleTimeString(),
-          String(v.revision)
-        )
+    for (const v of rows) {
+      const unavailable = v.status === 'unreadable';
+      const option = new Option(
+        '#' +
+          v.revision +
+          ' ' +
+          (unavailable ? 'unreadable (preserved)' : v.status + ' · ' + new Date(v.time).toLocaleTimeString()),
+        String(v.revision)
       );
+      option.disabled = unavailable;
+      history.add(option);
+    }
     history.disabled = !rows.length;
+    return rows.filter((row) => row.status === 'unreadable').length;
   }
-  function saved(before: Move, next: Move) {
+  const unreadableNotice = (count: number | undefined) =>
+    count ? '; ' + count + ' unreadable saved version(s) preserved.' : '';
+  function saved(before: Move | undefined, next: Move) {
     if (before === next) return;
     bundled.hidden = true;
     state.textContent = 'Saving…';
     pending = pending
       .then(async () => {
-        await store.save(before, next);
+        await store.save(before ?? next, next);
         if (a.current()?.id === next.id) {
-          await show(next.id);
-          state.textContent = next.status === 'ready' ? 'Ready version saved' : 'Draft saved';
+          const count = await show(next.id);
+          if (a.current()?.id === next.id)
+            state.textContent =
+              (next.status === 'ready' ? 'Ready version saved' : 'Draft saved') + unreadableNotice(count);
         }
       })
       .catch((e: unknown) => {
@@ -89,7 +100,7 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
     const doc = a.current();
     if (!doc) return;
     a.stop();
-    const added = addKey(doc, a.selected().result, a.time());
+    const added = addKey(doc, a.selected().result, a.time(), a.scales());
     a.commit(added.move);
     a.seek(added.key);
     a.report('Added ' + added.key + '. Drag the dots to pose it, or drag its name to retime it.');
@@ -123,7 +134,7 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
       history.replaceChildren();
       try {
         await pending;
-        const latest = catalog ? (await store.list(doc.id))[0] : undefined;
+        const latest = catalog ? (await store.list(doc.id)).find((row) => row.status !== 'unreadable') : undefined;
         const restored = latest && (await store.read(doc.id, latest.revision));
         if (!active() || a.current() !== doc) return;
         if (restored) {
@@ -140,7 +151,9 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
                 a.stop();
                 restore(other);
                 bundled.hidden = true;
-                state.textContent = 'Showing bundled version; saved history unchanged.';
+                state.textContent =
+                  'Showing bundled version; saved history unchanged.' +
+                  unreadableNotice([...history.options].filter((o) => o.disabled).length);
               };
             }
           } catch (e) {
@@ -148,7 +161,9 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
             state.textContent += '; cannot compare bundled version: ' + String(e);
           }
         }
-        await show(doc.id);
+        const count = await show(doc.id);
+        if (active() && a.current()?.id === doc.id && count)
+          state.textContent = (state.textContent || 'Showing available file') + unreadableNotice(count);
       } catch (e) {
         if (active() && a.current() === doc) state.textContent = 'Local history unavailable: ' + String(e);
       }

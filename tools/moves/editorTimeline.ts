@@ -1,6 +1,9 @@
 import { manBetween } from './editorMix';
 import { readMove } from '../../src/data/moveFile/check';
-import type { Move, Result } from '../../src/data/moveFile/move';
+import { SIZES, type Move, type Result } from '../../src/data/moveFile/move';
+import { cornerX } from '../../src/scenes/three/fromFile/pose';
+import { momentAt } from '../../src/data/moveFile/sample';
+import { ROLES } from '../../src/data/moveFile/body';
 
 /** Changes the pause before `key`. Every later key moves with it, so their own pauses stay as they were. */
 export function retime(doc: Move, outcome: string, key: string, requested: number): Move {
@@ -9,13 +12,17 @@ export function retime(doc: Move, outcome: string, key: string, requested: numbe
   if (!r || i <= 0 || !Number.isFinite(requested)) return doc;
   const from = r.poses[i].seconds,
     last = r.poses[r.poses.length - 1].seconds;
-  const lo = (Math.floor(r.poses[i - 1].seconds * 1000) + 1) / 1000;
-  const hi = Math.floor((30 - (last - from)) * 1000) / 1000;
-  if (lo > hi) return doc;
-  const delta = Math.max(lo, Math.min(hi, Math.round(requested * 1000) / 1000)) - from;
-  if (Math.abs(delta) < 0.0005) return doc;
-  const shift = (seconds: number) => Math.round((seconds + delta) * 1000) / 1000;
-  return replace(doc, r, { ...r, poses: r.poses.map((p, n) => (n < i ? p : { ...p, seconds: shift(p.seconds) })) });
+  const before = r.poses[i - 1].seconds;
+  const lower = Math.round(before * 1000);
+  const lo = (lower / 1000 > before ? lower : lower + 1) / 1000;
+  const limit = 30 - (last - from);
+  if (lo > limit) return doc;
+  const moved = Math.max(lo, Math.min(limit, Math.round(requested * 1000) / 1000));
+  if (moved === from) return doc;
+  // Move the whole suffix by one delta, rather than rounding each key independently.
+  const poses = r.poses.map((p, n) => (n < i ? p : { ...p, seconds: Math.min(30, moved + (p.seconds - from)) }));
+  if (poses.some((p, n) => n > 0 && p.seconds <= poses[n - 1].seconds)) return doc;
+  return replace(doc, r, { ...r, poses });
 }
 
 /** Removes one moment. Grips and props that started or ended on it shrink to the moment beside it. */
@@ -48,7 +55,12 @@ export function removeKey(doc: Move, outcome: string, key: string): Move {
 }
 
 /** Adds a moment at `requested`, posed as the move looks there, ready to be changed. */
-export function addKey(doc: Move, outcome: string, requested: number): { move: Move; key: string } {
+export function addKey(
+  doc: Move,
+  outcome: string,
+  requested: number,
+  scales: readonly [number, number] = [1, 1]
+): { move: Move; key: string } {
   const r = doc.results.find((v) => v.id === outcome);
   if (!r || !r.poses.length || !Number.isFinite(requested)) throw new Error('Open a move first');
   const taken = (t: number) => r.poses.some((p) => Math.abs(p.seconds - t) < 0.0015);
@@ -59,24 +71,32 @@ export function addKey(doc: Move, outcome: string, requested: number): { move: M
   }
   if (taken(seconds) || seconds > 30) throw new Error('No room for a step here. Move the next one later first');
   const near = r.poses.reduce((a, b) => (Math.abs(b.seconds - seconds) < Math.abs(a.seconds - seconds) ? b : a));
-  const after = r.poses.find((p) => p.seconds > seconds);
-  const before = [...r.poses].reverse().find((p) => p.seconds < seconds) ?? near;
-  const share = after ? (seconds - before.seconds) / (after.seconds - before.seconds) : 0;
-  const now = after
-    ? {
-        attacker: manBetween(before.attacker, after.attacker, share),
-        defender: manBetween(before.defender, after.defender, share),
-      }
-    : { attacker: structuredClone(before.attacker), defender: structuredClone(before.defender) };
+  const authored = momentAt({ ...doc, sizeOverrides: [] }, r, seconds, 'medium', 'medium');
+  const geometry = (who: (typeof ROLES)[number]) => ({
+    corner: cornerX(doc.category),
+    spread: (scales[0] + scales[1]) / 2,
+    height: scales[who === 'attacker' ? 0 : 1],
+  });
+  const now = {
+    attacker: manBetween(authored.from.attacker, authored.to.attacker, authored.share, geometry('attacker')),
+    defender: manBetween(authored.from.defender, authored.to.defender, authored.share, geometry('defender')),
+  };
   let n = 1;
   while (r.poses.some((p) => p.id === 'step_' + n)) n++;
   const key = 'step_' + n;
   const poses = [...r.poses, { ...structuredClone(near), ...now, id: key, seconds }].sort(
     (a, b) => a.seconds - b.seconds
   );
-  const copies = doc.sizeOverrides
-    .filter((o) => o.result === outcome && o.pose === near.id)
-    .map((o) => ({ ...structuredClone(o), pose: key }));
+  const copies: Move['sizeOverrides'] = [];
+  for (const attackerSize of SIZES)
+    for (const defenderSize of SIZES) {
+      const pair = momentAt(doc, r, seconds, attackerSize, defenderSize);
+      for (const who of ROLES) {
+        const man = manBetween(pair.from[who], pair.to[who], pair.share, geometry(who));
+        if (JSON.stringify(man) !== JSON.stringify(now[who]))
+          copies.push({ result: r.id, pose: key, who, attackerSize, defenderSize, man });
+      }
+    }
   const move = replace(doc, r, { ...r, poses });
   return { move: { ...move, sizeOverrides: [...doc.sizeOverrides, ...copies] }, key };
 }
@@ -98,4 +118,13 @@ export function markReady(doc: Move): Move {
   const checked = readMove({ ...doc, status: 'ready' });
   if (!checked.ok) throw new Error(checked.problems.join('\n'));
   return doc.status === 'ready' ? doc : checked.move;
+}
+
+/** Scrubbing onto (or within the slider's resolution of) an existing key edits that key. */
+export function dragKeyAt(doc: Move, result: Result, seconds: number, scales: readonly [number, number] = [1, 1]) {
+  const existing = result.poses.find((p) => Math.abs(p.seconds - seconds) < 0.0015);
+  const { move, key } = existing ? { move: doc, key: existing.id } : addKey(doc, result.id, seconds, scales);
+  const pose = move.results.find((r) => r.id === result.id)?.poses.find((p) => p.id === key);
+  if (!pose) throw Error('Could not select a step');
+  return { move, key, seconds: pose.seconds };
 }
