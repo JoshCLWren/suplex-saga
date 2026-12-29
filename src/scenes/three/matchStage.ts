@@ -1,6 +1,7 @@
 // The live 3D match: a side camera over the ring or the floor, and every man in the bout with his own model.
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { loadThree, type ThreeApi } from './threeLoader';
+import type { ThreeApi } from './threeLoader';
+import { loadModels, type Models } from './models';
 import { STYLE } from './style';
 import { buildRing } from './ring3d';
 import { Fighter, type ManState } from './fighter';
@@ -19,21 +20,15 @@ const VERTICAL_SPAN = 2.5;
 const HORIZONTAL_SPAN = 2.85;
 // Clips built from the corner pose in sheet space (origin at the turnbuckle) need shifting to centre stage.
 const MOVE_SHIFT_X: Record<string, number> = { top_rope_splash: -2.6 };
-/** A man whose own model will not load still has a body. */
-const STAND_IN = 'assets/3d/match/painted_a.glb';
-export const modelUrl = (model: string): string => (model ? `assets/3d/men/${model}.glb` : STAND_IN);
-
 export class MatchStage {
   private renderer: any;
   private scene: any;
   private camera: any;
   private men = new Map<string, Fighter>();
   private loading = new Set<string>();
-  private models = new Map<string, Promise<any>>();
+  private models!: Models;
   private states: ManState[] = [];
-  private clips: Record<string, any> = {};
   private api!: ThreeApi;
-  private loader: any;
   private running = true;
   private last = 0;
   private raf = 0;
@@ -62,17 +57,19 @@ export class MatchStage {
 
   /** `ring` is false for a fight on somebody's floor. */
   static async start(host: HTMLElement, ring: boolean): Promise<MatchStage> {
-    const api = await loadThree();
+    const models = await loadModels();
+    const api = models.api;
     const canvas = document.createElement('canvas');
     canvas.className = 'match-3d';
     canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;';
     const stage = new MatchStage(api, canvas);
     host.append(stage.backdrop, canvas);
-    await stage.build(api, ring);
+    stage.models = models;
+    stage.build(api, ring);
     return stage;
   }
 
-  private async build(api: ThreeApi, ring: boolean): Promise<void> {
+  private build(api: ThreeApi, ring: boolean): void {
     const THREE = api.THREE;
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, alpha: true, antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -88,27 +85,8 @@ export class MatchStage {
     rim.position.set(4, 3, -5);
     this.scene.add(rim);
     if (ring) buildRing(THREE, this.scene);
-
-    this.loader = new api.GLTFLoader();
-    if (api.DRACOLoader) {
-      this.loader.setDRACOLoader(new api.DRACOLoader().setDecoderPath('assets/3d/draco/').setDecoderConfig({ type: 'js' }));
-    }
-    const moves = await this.loader.loadAsync('assets/3d/match/wrestler.glb');
-    for (const clip of moves.animations) this.clips[clip.name] = clip;
     this.last = performance.now();
     this.tick();
-  }
-
-  private model(id: string): Promise<any> {
-    let model = this.models.get(id);
-    if (!model) {
-      model = this.loader
-        .loadAsync(modelUrl(id))
-        .catch(() => this.loader.loadAsync(STAND_IN))
-        .then((gltf: any) => gltf.scene);
-      this.models.set(id, model!);
-    }
-    return model!;
   }
 
   /** Who is in the fight and where each one is. Called every frame. */
@@ -117,10 +95,10 @@ export class MatchStage {
     for (const state of states) {
       if (this.men.has(state.uid) || this.loading.has(state.uid)) continue;
       this.loading.add(state.uid);
-      void this.model(state.model).then((model) => {
+      void this.models.model(state.model).then((model) => {
         this.loading.delete(state.uid);
         if (!this.running) return;
-        const man = Fighter.create(this.api, this.clips, model, state);
+        const man = Fighter.create(this.api, this.models.clips, model, state);
         this.men.set(state.uid, man);
         this.scene.add(man.wrapper, man.shadow);
       });
@@ -133,7 +111,7 @@ export class MatchStage {
     const target = this.men.get(targetUid);
     const from = this.states.find((m) => m.uid === attackerUid);
     const to = this.states.find((m) => m.uid === targetUid);
-    if (!attacker || !target || !from || !to || !this.clips[`${moveId}_A`] || !this.clips[`${moveId}_B`]) return 0;
+    if (!attacker || !target || !from || !to || !this.models.clips[`${moveId}_A`] || !this.models.clips[`${moveId}_B`]) return 0;
     const now = performance.now();
     // the built A clip faces right from the left: mirror the pair when the attacker comes from the right
     const turned = from.x > to.x;
