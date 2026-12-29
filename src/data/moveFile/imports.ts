@@ -3,10 +3,10 @@ import { type MoveCatalogue } from './catalogue';
 import { readMove, type Read } from './check';
 import type { Move } from './move';
 
-type Proposal = Extract<Read, { ok: false }> | { ok: true; move: Move; hides?: Move };
+type Proposal = Extract<Read, { ok: false }> | { ok: true; move: Move; hides?: Move; replaces?: Move };
 export class MoveImports {
   private readonly bundled = new Map<string, Move>();
-  private readonly overrides = new Map<string, Move>();
+  private readonly overrides = new Map<string, Move[]>();
   constructor(private readonly catalogue: MoveCatalogue) {}
 
   bundle(filename: string, value: unknown): Read {
@@ -21,35 +21,45 @@ export class MoveImports {
     return {
       ...read,
       hides: current?.status === 'ready' && read.move.status === 'draft' ? current : undefined,
+      replaces: this.overrides.get(read.move.id)?.at(-1),
     };
   }
   /** After validation and any required consent, or while reopening an existing stored import. */
   accept(value: unknown): Read {
     const read = this.catalogue.put(value);
-    if (read.ok) this.overrides.set(read.move.id, read.move);
+    if (read.ok) {
+      const versions = this.overrides.get(read.move.id) ?? [];
+      versions.push(read.move);
+      this.overrides.set(read.move.id, versions);
+    }
     return read;
   }
   all(): Move[] {
-    return [...this.overrides.values()];
+    return [...this.overrides.values()].flatMap((history) => history.slice(-1));
   }
-  remove(id: string): { removed: Move; restored?: Move } | undefined {
-    const removed = this.overrides.get(id);
+  history(id?: string): Move[] {
+    return id === undefined ? [...this.overrides.values()].flat() : [...(this.overrides.get(id) ?? [])];
+  }
+  remove(id: string): { removed: Move; restored?: Move; source?: 'import' | 'bundle' } | undefined {
+    const versions = this.overrides.get(id);
+    const removed = versions?.pop();
     if (!removed) return undefined;
-    this.overrides.delete(id);
-    const restored = this.bundled.get(id);
+    const previous = versions?.at(-1);
+    if (!previous) this.overrides.delete(id);
+    const restored = previous ?? this.bundled.get(id);
     if (restored) this.catalogue.put(restored);
     else this.catalogue.remove(id);
-    return { removed, restored };
+    return { removed, restored, source: previous ? 'import' : restored ? 'bundle' : undefined };
   }
 }
 
 /** Keep unrelated and unreadable stored rows intact, even if an unreadable row names the same move. */
-export function replaceStored(rows: readonly unknown[], id: string, replacement?: Move): unknown[] {
+export function replaceStored(rows: readonly unknown[], id: string, history: readonly Move[] = []): unknown[] {
   const keep = rows.filter((row) => {
     if (!row || typeof row !== 'object' || !('id' in row) || row.id !== id) return true;
     return !readMove(row).ok;
   });
-  return replacement ? [...keep, replacement] : keep;
+  return [...keep, ...history];
 }
 
 /** File reads may finish in reverse order. Only the newest picker interaction may apply a change. */

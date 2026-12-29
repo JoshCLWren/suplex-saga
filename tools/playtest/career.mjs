@@ -171,6 +171,10 @@ async function importFixture() {
     document.querySelector('#game-move-status')?.textContent.includes('hidden from matches')
   );
   await page.getByRole('button', { name: 'Remove ' + draft.name, exact: true }).click();
+  await page.waitForFunction(() =>
+    document.querySelector('#game-move-status')?.textContent.includes('restored previous imported')
+  );
+  await page.getByRole('button', { name: 'Remove ' + fixtureName, exact: true }).click();
   await page.waitForFunction(() => document.querySelector('#game-move-imports')?.hidden);
   await uploadMove(fixture);
   await receipt();
