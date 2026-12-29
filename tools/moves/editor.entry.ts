@@ -1,9 +1,9 @@
 import { clipOverlay } from './editorClipping';
 import { detailPanel, type DetailPanelOptions } from './editorDetailPanel';
-import pool from '../../src/data/openPool.json';
+import { sizePanels, fillRoster } from './editorSizePanel';
 import { readMove } from '../../src/data/moveFile/check';
 import type { Move, Result } from '../../src/data/moveFile/move';
-import { lengthOf, momentAt, type Role, type Size } from '../../src/data/moveFile/sample';
+import { lengthOf, momentAt, type Role } from '../../src/data/moveFile/sample';
 import { add, sub, type Vec } from '../../src/data/moveFile/vec';
 import { poseAt, type Men } from '../../src/scenes/three/fromFile/pose';
 import { Skeleton } from '../../src/scenes/three/fromFile/skeleton';
@@ -15,14 +15,12 @@ import { cameraAxes, dragWorld, fitView, project, separateDots, type View } from
 import { Envelope, meshMeasure, resultBounds } from './editorBounds';
 import { blendPointEdit, type BlendRange } from './editorBlend';
 import { blendNotice, blendRange, turnPanel } from './editorTurnPanel';
-
 import { element, sel, input, button, stage, handles, report, addOption, bindMovePicker } from './editorDom';
 const outcome = sel('outcome'),
   key = sel('key'),
   timeline = input('timeline');
 const rosterA = sel('attacker'),
   rosterB = sel('defender');
-const sizeClass = (s: Skeleton): Size => (s.height() < 1.7 ? 'small' : s.height() > 2 ? 'huge' : 'medium');
 
 async function start() {
   const { models, three, clone } = await drawing();
@@ -113,7 +111,16 @@ async function start() {
     leftFoot: 'left_foot',
     rightFoot: 'right_foot',
   };
-  const sizes = (): [Size, Size] => (men ? [sizeClass(men.attacker), sizeClass(men.defender)] : ['medium', 'medium']);
+  const sizes = sizePanels(
+    rosterA,
+    rosterB,
+    () => men,
+    () => {
+      stop();
+      reframe(true);
+      draw();
+    }
+  );
   const select = (who: Role, handle: Handle): Selection | undefined =>
     result && key.value
       ? {
@@ -377,14 +384,7 @@ async function start() {
       view = v;
       draw();
     };
-  for (const row of pool) {
-    const [id, name] = row;
-    if (typeof id === 'string' && typeof name === 'string') {
-      addOption(rosterA, id, name);
-      addOption(rosterB, id, name);
-    }
-  }
-  rosterB.selectedIndex = 1;
+  fillRoster(rosterA, rosterB);
   const reload = () => {
     stop();
     void loadMen().catch((e) => report(String(e)));

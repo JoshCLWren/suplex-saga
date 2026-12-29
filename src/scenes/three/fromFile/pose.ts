@@ -97,19 +97,34 @@ export function poseAt(
   category: string,
   impact?: number
 ): void {
+  poseSequence(men, at, category, impact)(seconds);
+}
+
+/** A chronological scan reuses fixed physics steps without changing the result of scrubbing.
+ * One cursor per immutable move/outcome, roster and size pairing. Rewinding restarts it. */
+export function poseSequence(men: Men, at: (seconds: number) => Moment, category: string, impact?: number) {
+  let i = 0,
+    last = -Infinity;
   const weights = new Map<string, Weight>();
   const ends = () => new Map([...weights].map(([key, weight]) => [key, weight.at]));
-  for (let i = 0; i * STEP <= seconds; i++) {
-    const hangs = poseMen(men, at(i * STEP), category, ends());
-    // a part that is being held again stops swinging
-    for (const key of weights.keys()) if (!hangs.has(key)) weights.delete(key);
-    // braced until the slam; then the man who took it goes slack for a moment
-    const slack = impact !== undefined && i * STEP >= impact && i * STEP < impact + SLACK_FOR;
-    for (const [key, hang] of hangs) {
-      const firm = slack && key.startsWith('defender.') ? hang.firm * SLACK : hang.firm;
-      const give = firm === hang.firm && !key.endsWith('.head') ? GIVE : undefined;
-      weights.set(key, swing(weights.get(key), { ...hang, firm, give }));
+  return (seconds: number) => {
+    if (seconds < last) {
+      i = 0;
+      weights.clear();
     }
-  }
-  poseMen(men, at(seconds), category, ends());
+    last = seconds;
+    for (; i * STEP <= seconds; i++) {
+      const hangs = poseMen(men, at(i * STEP), category, ends());
+      // a part that is being held again stops swinging
+      for (const key of weights.keys()) if (!hangs.has(key)) weights.delete(key);
+      // braced until the slam; then the man who took it goes slack for a moment
+      const slack = impact !== undefined && i * STEP >= impact && i * STEP < impact + SLACK_FOR;
+      for (const [key, hang] of hangs) {
+        const firm = slack && key.startsWith('defender.') ? hang.firm * SLACK : hang.firm;
+        const give = firm === hang.firm && !key.endsWith('.head') ? GIVE : undefined;
+        weights.set(key, swing(weights.get(key), { ...hang, firm, give }));
+      }
+    }
+    poseMen(men, at(seconds), category, ends());
+  };
 }

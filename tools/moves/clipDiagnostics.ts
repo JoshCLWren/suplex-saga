@@ -3,7 +3,8 @@ import { clippingWarnings, type Overlap } from '../../src/data/moveFile/clipping
 import type { Move, Result } from '../../src/data/moveFile/move';
 import { momentAt, type Size } from '../../src/data/moveFile/sample';
 import { bodyCapsules, type WrestlerRadii } from '../../src/scenes/three/fromFile/capsules';
-import { poseAt, type Men } from '../../src/scenes/three/fromFile/pose';
+import { setSurfaceProfile } from '../../src/scenes/three/fromFile/modelFit';
+import { poseSequence, type Men } from '../../src/scenes/three/fromFile/pose';
 import { referenceSkeleton } from './referenceRig';
 
 export interface ScanOptions {
@@ -22,7 +23,15 @@ export interface SampleWarnings {
  * Size flags select the file's size overrides; the two diagnostic rigs remain 1.80 m. */
 export function* scanMove(move: Move, options: ScanOptions = {}): Generator<SampleWarnings> {
   const men: Men = { attacker: referenceSkeleton(), defender: referenceSkeleton() };
+  setSurfaceProfile(men.attacker, options.radii?.attacker ?? {});
+  setSurfaceProfile(men.defender, options.radii?.defender ?? {});
   for (const result of move.results) {
+    const draw = poseSequence(
+      men,
+      (t) => momentAt(move, result, t, options.attackerSize ?? 'medium', options.defenderSize ?? 'medium'),
+      move.category,
+      result.poses.find((p) => p.id === result.impact?.pose)?.seconds
+    );
     for (let i = 0; i < result.poses.length; i++) {
       const key = result.poses[i],
         next = result.poses[i + 1];
@@ -30,13 +39,7 @@ export function* scanMove(move: Move, options: ScanOptions = {}): Generator<Samp
       for (let j = 0; j < steps; j++) {
         const seconds = key.seconds + (next ? ((next.seconds - key.seconds) * j) / steps : 0);
         const pose = j === 0 ? key.id : `${key.id} → ${next.id} (${seconds.toFixed(3)} s)`;
-        poseAt(
-          men,
-          (t) => momentAt(move, result, t, options.attackerSize ?? 'medium', options.defenderSize ?? 'medium'),
-          seconds,
-          move.category,
-          result.impact ? result.poses.find((p) => p.id === result.impact?.pose)?.seconds : undefined
-        );
+        draw(seconds);
         const shapes = [
           ...bodyCapsules('attacker', men.attacker, options.radii?.attacker),
           ...bodyCapsules('defender', men.defender, options.radii?.defender),

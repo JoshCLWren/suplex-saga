@@ -1,3 +1,4 @@
+import { setSurfaceProfile } from './modelFit';
 import type { SkinnedMesh, Vector3 } from 'three';
 import { measureBody, measuredProfile } from './measureRadii';
 import type { Skeleton, Node } from './skeleton';
@@ -31,5 +32,7 @@ export function rosterMeasurements(man: Skeleton, api: unknown) {
   }
   const body = meshes.filter((m) => /body|superhero|wrestler|torso|skin/i.test(m.name));
   const rows = hasSkinApi(api) ? measureBody(man, body.length ? body : meshes, () => new api.Vector3()) : [];
-  return { radii: measuredProfile(rows), measured: rows.filter((r) => r.source === 'mesh').length };
+  const radii = measuredProfile(rows);
+  setSurfaceProfile(man, radii);
+  return { radii, measured: rows.filter((r) => r.source === 'mesh').length };
 }

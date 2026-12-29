@@ -6,7 +6,8 @@ import type { Man } from '../../../data/moveFile/body';
 import type { Hang } from '../../../data/moveFile/loose';
 import type { Role } from '../../../data/moveFile/sample';
 import { about, add, bend, cross, dot, mix, scale, sub, times, turn, unit, type Vec } from '../../../data/moveFile/vec';
-import { partAt, sizeOf } from './parts';
+import { surfaceAt } from './modelFit';
+import { sizeOf } from './parts';
 import type { Skeleton } from './skeleton';
 
 export type Men = Record<Role, Skeleton>;
@@ -109,7 +110,7 @@ export function poseLimb(job: LimbJob): Hang | undefined {
       return loose.get(key) ?? rest;
     }
     if (target.kind === 'space') return place(target, sizeOf(man));
-    if (target.kind === 'body') return partAt(men[target.who], target.part, vec(target.offset));
+    if (target.kind === 'body') return surfaceAt(men[target.who], target.part, vec(target.offset), root);
     return add(ringAt(target.part, corner), vec(target.offset));
   };
   const pole = (pose: Man): Vec => {
