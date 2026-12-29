@@ -34,3 +34,6 @@ The test uses isolated browser storage and intercepts the local queue POST. It v
 
 
 Run `CHROMIUM_PATH=/path/to/chromium node tools/move-editor/acceptance/retime-save.mjs /tmp/editor-retime-save` with the editor server running to verify discrete keyboard retiming, dense timeline nearest-key snap, preserved revisions and actual pending-write beforeunload confirmation. The test uses isolated storage, temporarily holds an IndexedDB write transaction, and dismisses the real browser reload prompt before releasing the write. It never deletes a saved revision.
+
+
+Run `CHROMIUM_PATH=/path/to/chromium node tools/move-editor/acceptance/save-failure.mjs /tmp/editor-save-failure` with the editor server running. It injects real local version-store write failures in disposable browser storage: an unsaved snapshot remains recoverable after switching moves, even after successful other saves, reload prompts until retry/discard, and a successful later baseline clears the recovered failure. Older uncovered versions remain downloadable, without replacing newer edits. The test confirms explicit discard rather than silently deleting a version.

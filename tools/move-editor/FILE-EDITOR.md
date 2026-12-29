@@ -36,7 +36,7 @@ form pre-filled from a similar move. Miss and block drafts can be generated from
 draft with a visually verified move.
 
 Edits autosave locally as drafts; the browser's IndexedDB version store keeps saved history without pruning. Wait
-for the save receipt before closing. A rule-broken but structurally editable Draft can reopen with warnings; unsafe
+for the save receipt before closing. If a save fails, use **Recover** to retry or download the exact unsaved snapshot. Recovery survives switching moves while the page is open; leaving warns before memory-only work can be lost. A rule-broken but structurally editable Draft can reopen with warnings; unsafe
 or unreadable saved revisions are preserved and not restored. When a local saved move differs from its bundled
 file, the editor reopens the local revision and offers **Open bundled version** without erasing history. Use Restore
 version to reopen an older usable revision as a draft. Export validates the move file and preserves its current
