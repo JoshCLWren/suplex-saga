@@ -24,20 +24,24 @@ Plan and his rulings: `docs/plan-move-editor.md`, `docs/decisions.md`, issues #6
 
 What he asked the editor to do, and where it stands:
 
-| Ask | State on `main` (0.110.0) |
+| Ask | State on `main` (0.110.1) |
 |---|---|
 | Stop anywhere on the timeline and drag a wrestler | Works: hands, feet, hips; a step is made if needed |
 | Rotate a wrestler without typing degrees | Works: the round arrow grip; "also turns later steps" box |
-| Drag elbows, knees, head, chest | Not on `main`. Built on Dot's branches and also given to Capy: compare, keep one |
-| Face up / Face down / Standing buttons | Not on `main`. Same: Dot and Capy |
+| Drag elbows, knees, head, chest | Works (0.110.1, Capy): grab the elbow, knee, head or chest dot. Elbow/knee drags turn the bend; head/chest drags turn or bend the body. |
+| Face up / Face down / Standing buttons | Works (0.110.1, Capy): a button for each wrestler at the current step. Arms and legs straighten; planted feet stay put; a step is added if needed. |
 | Front and side views together | Not on `main`. Dot's branch |
 | Hands stick to a body part and follow it | Not on `main`. Dot's `editor-sticky-targets` |
 | Retime, add and delete steps | Works |
 | Drop a GIF in and get a drafted move (#626) | Not built |
 | Big wrestlers, few buttons | Not done; the screen is still crowded |
 
-**Do next:** the open pull request from `dot/editor-integration` into `main` carries most of the missing rows. Try it
-by posing a body slam by hand, merge it, then check Capy's `capy/editor-posing` for anything it does better.
+**Do next:** Dot's `dot/editor-integration` pull request (#631) still carries the missing rows (front and side views
+together, hands that stick to a body part) and its own copy of the pose buttons and direct dragging. Sync it with
+`main` and keep one. Capy posed the body slam `impact` in Chrome at 1280×800 with the real roster models (0.110.1):
+attacker Standing, defender Face up, dragged both elbows, knees, head and chest, Face down and Undo, and Export JSON
+validated with no page errors. The editor was also checked at 844×390; at 390×844 the controls still overflow the
+fixed viewport (the tool is desktop-first).
 
 ## His feedback to remember
 
