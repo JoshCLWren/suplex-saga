@@ -2,7 +2,7 @@
 export type { Men };
 import type { Man } from '../../../data/moveFile/body';
 import type { Moment, Role } from '../../../data/moveFile/sample';
-import { type Hang, STEP, swing, type Weight } from '../../../data/moveFile/loose';
+import { constrainHang, type Hang, STEP, swing, type Weight } from '../../../data/moveFile/loose';
 import { about, add, scale, length, mix, stance, sub, times, turn, type Vec } from '../../../data/moveFile/vec';
 import { LIMBS, type Men, poseLimb } from './limbs';
 import { sizeOf } from './parts';
@@ -49,7 +49,8 @@ export function poseMen(
   moment: Moment,
   category: string,
   loose = new Map<string, Vec>(),
-  cold: (who: Role) => number = () => 0
+  cold: (who: Role) => number = () => 0,
+  renderBraced = false
 ): Map<string, Hang> {
   const hangs = new Map<string, Hang>();
   const { from, to, share } = moment;
@@ -83,9 +84,15 @@ export function poseMen(
       const natural = man.at('Head');
       const lengthOfNeck = length(sub(natural, root));
       const rest = mix(natural, add(root, scale(chested([0.85, 0.53, 0]), lengthOfNeck)), cold(who));
-      hangs.set(`${who}.head`, { root, rest, reach: length(sub(rest, root)), firm: FIRM.head });
+      const hang = { root, rest, reach: length(sub(rest, root)), firm: FIRM.head };
+      hangs.set(`${who}.head`, hang);
       const heavy = loose.get(`${who}.head`);
-      if (heavy) man.aim('neck_01', 'Head', heavy);
+      if (heavy)
+        man.aim(
+          'neck_01',
+          'Head',
+          renderBraced && !cold(who) ? constrainHang(heavy, { ...hang, give: HEAD_GIVE }) : heavy
+        );
     }
   }
 
@@ -105,6 +112,7 @@ export function poseMen(
           loose,
           last: pass === 1,
           cold: cold(who),
+          renderGive: renderBraced && !cold(who) ? GIVE : undefined,
         });
         if (hang) hangs.set(`${who}.${limb.name}`, hang);
       }
@@ -115,6 +123,7 @@ export function poseMen(
 
 /** Metres a braced arm or leg can trail behind the body. */
 const GIVE = 0.1;
+const HEAD_GIVE = 0.04;
 const SLACK = 0.15;
 const SLACK_FOR = 0.45;
 
@@ -160,10 +169,12 @@ export function poseSequence(
         const who: Role = key.startsWith('defender.') ? 'defender' : 'attacker';
         const dead = cold(who) > 0;
         const firm = hang.firm * (dead ? SLACK : slack && who === 'defender' ? 0.65 : 1);
-        const give = dead ? undefined : key.endsWith('.head') ? 0.04 : GIVE;
+        const give = dead ? undefined : key.endsWith('.head') ? HEAD_GIVE : GIVE;
         weights.set(key, swing(weights.get(key), { ...hang, firm, give }));
       }
     }
-    poseMen(men, at(seconds), category, ends(), (who) => coldAmount(context, who, seconds));
+    // The draw may fall between fixed steps. Keep conscious loose endpoints bounded against this
+    // frame's body without feeding the rendered correction back into the physics cursor.
+    poseMen(men, at(seconds), category, ends(), (who) => coldAmount(context, who, seconds), true);
   };
 }

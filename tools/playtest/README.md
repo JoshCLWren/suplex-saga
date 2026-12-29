@@ -30,3 +30,16 @@ run at most three at once. `<size>` is `port` (390x844), `land` (844x390) or `de
 | `sheet.py <out.png> <width> <columns> <shot names>` | Joins pictures into one (needs Pillow) |
 
 Recruiting from a script needs `gameState.data.cash = 9999` first.
+
+`game-import-reload.mjs` checks that the real game loads a persisted Ready import on a fresh boot and shows
+it as an enabled 1v1 move. It then removes the import at the title screen and checks a new match no longer
+offers the bundled Draft (or the absent custom ID). It uses disposable browser storage and reference rigs,
+not the player's files. It selects a current bundled Draft rather than requiring any exact inventory.
+
+Run with an in-memory production build (no `dist/` changes):
+
+```sh
+PORT=8000 node scripts/build.mjs --serve
+# In another terminal:
+CHROMIUM_PATH=/path/to/chromium GAME_URL=http://127.0.0.1:8000/index.html node tools/playtest/game-import-reload.mjs
+```

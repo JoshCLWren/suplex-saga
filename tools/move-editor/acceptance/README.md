@@ -53,3 +53,9 @@ verifies actual delayed Open JSON races, stale errors, same-file retry, a saved 
 strict Export and Ready refusal, and exact backup download/reopen without a history write. The browser uses disposable local storage.
 
 Run `CHROMIUM_PATH=/path/to/chromium node tools/move-editor/acceptance/stale-editor-tabs.mjs /tmp/editor-stale-tabs` with the editor running. Two tabs share disposable IndexedDB; the test confirms atomic revision conflicts, exact recovery download, fresh reopen, cached stale Ready refusal, distinct move independence, simultaneous same-ID writers and recovery from an unreadable raw head. Ready requests are intercepted, not sent to a real release inbox.
+
+Run `CHROMIUM_PATH=/path/to/chromium node tools/move-editor/acceptance/model-size-correction.mjs` with the editor
+server running. It uses two differently scaled reference rigs and checks that Auto detects their sizes, correction
+follows a roster ID between slots (including both slots using the same model), survives reload, and resets durably.
+Actual roster model packs and the visual surface/contact result still need the local check in
+`docs/editor-local-checks.md`.
