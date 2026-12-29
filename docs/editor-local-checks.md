@@ -105,3 +105,6 @@ Latest #621 reference editor stress [Terra receipt](https://github.com/JoshCLWre
 
 
 Agentastic active #620 `aef991d6` storage-read failure report is under independent review; do not duplicate or assume bundled-open fallback fixed until approved and merged. Prior #621 stress/ring source merged and all 835 hosted tests passed. Actual source roster, Ready and hosted publishing remain local acceptance; no production draft changes.
+
+
+Agentastic [16:56 reference audit](https://github.com/JoshCLWren/suplex-saga/blob/7960a74c/docs/local/agentastic-1229-1656.md), active #618 claim: big_boot head gap 32.1 cm, superkick chin gap 19.6 cm, stomp both chest gaps 19.4 cm/no recoil. Keep originals unchanged; separate visual correction after claim ownership resolved and actual model fit/owner review. Agentastic #620 [Sol changes-requested](https://github.com/JoshCLWren/suplex-saga/issues/620#issuecomment-8202607748) requires warning about inaccessible newer row and unavailable-versus-empty history, no deletion/CAS bypass found; not merged, no duplicate Dot work. Freebuff 39800a6 no additional fault. Capy #653 exact 5d30dc27 open; selector 39463b38 remains separate. Real model/phone/hosted acceptance as above.
