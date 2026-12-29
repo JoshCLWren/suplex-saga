@@ -24,6 +24,7 @@ export function locked(man: Man, handle: Handle): boolean {
   return (
     target.kind === 'ring' ||
     target.kind === 'body' ||
+    ('shape' in limb && limb.shape === 'grip') ||
     ('slides' in limb && target.kind === 'space' && target.up === 0 && limb.slides === 'no')
   );
 }
@@ -92,4 +93,9 @@ export function exportMove(move: Move): string {
   const read = readMove(move);
   if (!read.ok) throw new Error(read.problems.join('\n'));
   return JSON.stringify({ ...move, status: 'draft' }, null, 2) + '\n';
+}
+
+/** What the Export button downloads: checked move-format JSON, always as a draft. */
+export function exportDownload(move: Move): { filename: string; text: string } {
+  return { filename: move.id + '.json', text: exportMove(move) };
 }

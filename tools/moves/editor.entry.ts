@@ -16,7 +16,7 @@ import { Skeleton } from '../../src/scenes/three/fromFile/skeleton';
 import { partAt, sizeOf } from '../../src/scenes/three/fromFile/parts';
 import { light } from '../../src/scenes/three/style';
 import { drawing } from './drawing.entry';
-import { dragPoint, exportMove, HANDLES, locked, selectionAt, type Handle, type Selection } from './editorEdit';
+import { dragPoint, exportDownload, HANDLES, locked, selectionAt, type Handle, type Selection } from './editorEdit';
 import { cameraAxes, dragWorld, fitView, project, separateDots, type View } from './editorView';
 import { Envelope, meshMeasure, resultBounds } from './editorBounds';
 import { blendPointEdit, type BlendRange } from './editorBlend';
@@ -403,14 +403,12 @@ async function start() {
   button('export').onclick = () => {
     try {
       if (!doc) return;
-      const checked = exportMove(doc);
-      const blob = new Blob([doc.status === 'ready' ? JSON.stringify(doc, null, 2) + '\n' : checked], {
-        type: 'application/json',
-      });
+      const download = exportDownload(doc);
+      const blob = new Blob([download.text], { type: 'application/json' });
       const href = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = href;
-      link.download = doc.id + '.json';
+      link.download = download.filename;
       link.click();
       setTimeout(() => URL.revokeObjectURL(href), 1000);
     } catch (e) {

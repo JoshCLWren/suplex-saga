@@ -7,8 +7,9 @@ export function retime(doc: Move, outcome: string, key: string, requested: numbe
   if (!r || i <= 0 || !Number.isFinite(requested)) return doc;
   const before = r.poses[i - 1].seconds,
     after = r.poses[i + 1]?.seconds;
-  const lo = (Math.floor(before * 1000) + 1) / 1000;
-  const hi = after === undefined ? 30 : (Math.ceil(after * 1000) - 1) / 1000;
+  const ms = (seconds: number) => Math.round(seconds * 1000);
+  const lo = (ms(before) + 1) / 1000;
+  const hi = after === undefined ? 30 : (ms(after) - 1) / 1000;
   if (lo > hi || lo <= before || (after !== undefined && hi >= after)) return doc;
   const seconds = Math.max(lo, Math.min(hi, Math.round(requested * 1000) / 1000));
   if (seconds === r.poses[i].seconds) return doc;

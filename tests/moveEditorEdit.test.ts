@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import { readMove } from '../src/data/moveFile/check';
 import { momentAt } from '../src/data/moveFile/sample';
 import { poseAt } from '../src/scenes/three/fromFile/pose';
-import { dragPoint, exportMove, selectionAt, type Selection } from '../tools/moves/editorEdit';
+import { dragPoint, exportDownload, exportMove, locked, selectionAt, type Selection } from '../tools/moves/editorEdit';
 import { cameraAxes, dragWorld, fitView, project, separateDots } from '../tools/moves/editorView';
 import { Envelope } from '../tools/moves/editorBounds';
 import { rig } from './support/rig';
@@ -58,6 +58,31 @@ test('planted foot remains locked until release, pairing edit leaves base alone'
     right: 0,
   });
   expect(JSON.parse(exportMove(move)).status).toBe('draft');
+});
+test('a gripping hand is locked until released, matching the blend rule', () => {
+  const move = load(),
+    result = move.results[0],
+    pose = result.poses[0];
+  pose.attacker.leftHand.shape = 'grip';
+  pose.attacker.leftHand.target = { kind: 'space', from: 'start', forward: 0.2, up: 1.2, right: 0 };
+  const s: Selection = {
+    result: result.id,
+    pose: pose.id,
+    who: 'attacker',
+    handle: 'leftHand',
+    sizes: ['medium', 'medium'],
+    pairingOnly: false,
+  };
+  expect(locked(pose.attacker, 'leftHand')).toBe(true);
+  expect(dragPoint(move, s, [0.3, 1, 0], scale, false)).toBe(move);
+  const released = dragPoint(move, s, [0.3, 1, 0], scale, true);
+  expect(released.results[0].poses[0].attacker.leftHand.target).not.toEqual(pose.attacker.leftHand.target);
+});
+test('Export downloads a ready revision as a draft', () => {
+  const move = { ...load(), status: 'ready' as const };
+  const download = exportDownload(move);
+  expect(download.filename).toBe('body_slam.json');
+  expect(JSON.parse(download.text).status).toBe('draft');
 });
 test('drag matches projected shift in each view', () => {
   for (const view of ['front', 'side', 'top', 'behind', 'orbit'] as const) {

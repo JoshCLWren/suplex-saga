@@ -32,6 +32,15 @@ test('the zero key is fixed, interior keys cannot cross and the final duration c
   expect(retime(m, r.id, p.id, 90).results[0].poses[1].seconds).toBeLessThan(r.poses[2].seconds);
   expect(retime(m, r.id, last.id, 90).results[0].poses.at(-1)?.seconds).toBe(30);
 });
+test('retime moves a key before a next pose whose seconds round up in floating point', () => {
+  const m = fixture(),
+    r = m.results[0];
+  const poses = r.poses.map((p, i) => ({ ...p, seconds: i >= 3 ? p.seconds + 2 : p.seconds }));
+  poses[2] = { ...poses[2], seconds: 2.007 };
+  m.results[0] = { ...r, poses };
+  const next = retime(m, r.id, poses[1].id, 1.5);
+  expect(next.results[0].poses[1].seconds).toBe(1.5);
+});
 test('selecting an impact retains the sound and is independent of timing', () => {
   const m = fixture(),
     r = m.results[0],
