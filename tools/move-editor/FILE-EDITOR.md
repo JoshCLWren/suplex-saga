@@ -40,8 +40,7 @@ for the save receipt before closing. A rule-broken but structurally editable Dra
 or unreadable saved revisions are preserved and not restored. When a local saved move differs from its bundled
 file, the editor reopens the local revision and offers **Open bundled version** without erasing history. Use Restore
 version to reopen an older usable revision as a draft. Export validates the move file and preserves its current
-status. **Ready** explicitly marks and saves a validated version locally; it does not publish, change the repo or
-notify a service. Export that Ready JSON and use the game's Import Move button to test it.
+status. **Ready** explicitly marks and saves the validated version locally, then the loopback editor queues the exact saved snapshot for local release review. The receipt does not mean the move was published, approved or released. The hosted/LAN editor saves only and offers manual export. See [Ready handoff](../../docs/editor-ready-handoff.md), then export Ready JSON and use the game's Import Move button to test it.
 
 **Scene → Reference clip** opens the GIF/video reference pane and local draft request controls; see
 [Draft a move from a reference clip](../../docs/editor-clip-drafting.md). No external inference service is invoked.

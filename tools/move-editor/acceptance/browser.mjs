@@ -50,6 +50,11 @@ try {
       headers: { 'access-control-allow-origin': '*' },
     });
   });
+  // This acceptance creates synthetic test moves. Never send them to a user's private release inbox.
+  await page.route('**/ready-moves/queue', async (route) => {
+    const move = route.request().postDataJSON();
+    await route.fulfill({ json: { id: move.id, receipt: '0'.repeat(64), created: true }, status: 201 });
+  });
   await page.goto((process.env.EDITOR_URL ?? 'http://127.0.0.1:8001') + '/file-editor');
   await page.waitForSelector('.marker');
   const button = (name) => page.getByRole('button', { name, exact: true });
