@@ -22,6 +22,20 @@ test('a limb bends at its middle joint and keeps both bone lengths', () => {
   expect(bend([0, 0, 0], [5, 0, 0], 0.3, 0.3, [0, 1, 0]).end[0]).toBeCloseTo(0.6, 3);
 });
 
+test('a limb pole in line with its reach still picks a finite, deterministic bend plane', () => {
+  for (const axis of [
+    [1, 0, 0],
+    [0, 0, 1],
+  ] as const) {
+    const first = bend([0, 0, 0], axis, 0.3, 0.3, axis);
+    const second = bend([0, 0, 0], axis, 0.3, 0.3, axis);
+    expect(first.joint).toEqual(second.joint);
+    expect(first.joint.every(Number.isFinite)).toBe(true);
+    expect(length(sub(first.joint, [0, 0, 0]))).toBeCloseTo(0.3);
+    expect(length(sub(first.end, first.joint))).toBeCloseTo(0.3);
+  }
+});
+
 test('the shortest arc takes any direction to another using a unit quaternion', () => {
   const cases: readonly [Vec, Vec][] = [
     [

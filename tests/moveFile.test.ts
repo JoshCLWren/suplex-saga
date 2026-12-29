@@ -112,6 +112,39 @@ test('starting places and held poses must make sense', () => {
   expect(problems(file).join('\n')).toContain('release poses after');
 });
 
+test('numeric limits, ID patterns and unknown variant kinds are rejected before load', () => {
+  const long = example();
+  long.results[0].poses[1].seconds = 31;
+  expect(problems(long).join('\n')).toContain('at most 30');
+
+  const stamina = example();
+  stamina.rules.stamina = -1;
+  expect(problems(stamina).join('\n')).toContain('at least 0');
+
+  const badId = example();
+  badId.results[0].poses[0].id = 'Bad ID';
+  expect(problems(badId).join('\n')).toContain('expected text like ^[a-z][a-z0-9_]*$');
+
+  const badKind = example();
+  badKind.results[0].poses[0].attacker.leftHand.target = { kind: 'weird' } as never;
+  expect(problems(badKind).join('\n')).toContain('expected "kind" to be one of');
+});
+
+test('a planted foot may roll onto another contact part, but a real slide is still caught', () => {
+  const file = example();
+  const poses = file.results[0].poses;
+  for (const p of poses) {
+    p.attacker.leftFoot.target = { kind: 'space', from: 'start', forward: 0.1, up: 0, right: -0.2 };
+    p.attacker.leftFoot.slides = 'no';
+    p.attacker.leftFoot.touches = 'sole';
+  }
+  poses[1].attacker.leftFoot.touches = 'toes';
+  expect(problems(file)).toEqual([]);
+  poses[2].attacker.leftFoot.target = { kind: 'space', from: 'start', forward: 0.2, up: 0, right: -0.2 };
+  poses[2].attacker.leftFoot.touches = 'sole';
+  expect(problems(file).join('\n')).toContain('attacker.leftFoot slides');
+});
+
 test('a size override cannot take a diver off the turnbuckle, or lift anyone else onto it', () => {
   const read = readMove(load('top_rope_splash.json'));
   if (!read.ok) throw new Error('example is broken');

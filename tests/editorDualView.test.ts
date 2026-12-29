@@ -45,6 +45,12 @@ describe('the shared editor scene in independent viewports', () => {
       }
     }
   });
+  test('an empty posed result keeps the default camera instead of framing Infinity', () => {
+    const axes = fitView('side', 0, 0, [], 400, 300);
+    expect(axes.center).toEqual([0, 1.05, 0]);
+    expect(axes.half).toBe(1.2);
+    expect(axes.position.every(Number.isFinite)).toBe(true);
+  });
   test('coincident dots at a pane edge still fit and remain separately pickable', () => {
     const placed = boundedMarkers(
       Array.from({ length: 10 }, () => [1, 1]),

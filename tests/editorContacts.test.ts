@@ -58,6 +58,14 @@ test('invalid IDs, duplicate IDs, dangling endpoints, reversed spans and invalid
     contact = newContact(r, r.poses[0].id),
     before = structuredClone(move);
   expect(() => saveContact(move, r.id, undefined, { ...contact, id: 'Not a contact' })).toThrow(/lowercase/);
+  expect(() => saveContact(move, r.id, undefined, { ...contact, part: 'tail' as never })).toThrow(/actor, body part/);
+  expect(() => saveContact(move, r.id, undefined, { ...contact, who: 'crowd' as never })).toThrow(/actor, body part/);
+  expect(() =>
+    saveContact(move, r.id, undefined, {
+      ...contact,
+      against: { kind: 'body', who: 'attacker', part: 'tail', offset: { forward: 0, up: 0, right: 0 } },
+    } as never)
+  ).toThrow(/valid body target/);
   expect(() => saveContact(move, r.id, undefined, { ...contact, fromPose: 'ghost' })).toThrow(/endpoints/);
   expect(() => saveContact(move, r.id, undefined, { ...contact, fromPose: r.poses[1].id })).toThrow(/before/);
   expect(() =>

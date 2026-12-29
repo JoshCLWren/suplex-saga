@@ -73,6 +73,30 @@ test('a latest draft that breaks a rule opens from the newest sound version inst
   expect((await open(sound.id)).name).toBe('Sound edit');
 });
 
+test('a missing bundle with no local history reports the bundle failure; a wrong-ID bundle is refused', async () => {
+  const read = readMove(JSON.parse(readFileSync('tests/fixtures/body_slam.json', 'utf8')));
+  if (!read.ok) throw Error('Invalid fixture');
+  const example = read.move;
+  const empty: VersionStore = {
+    async save() {},
+    async ids() {
+      return [];
+    },
+    async list() {
+      return [];
+    },
+    async read() {
+      throw Error('No local revision expected');
+    },
+  };
+  const missing = editorMoveSource(empty, async () => {
+    throw Error('Move unavailable: ' + example.id);
+  });
+  await expect(missing(example.id)).rejects.toThrow(/Move unavailable/);
+  const wrong = editorMoveSource(empty, async () => ({ ...example, id: 'other_move' }));
+  await expect(wrong(example.id)).rejects.toThrow(/Wrong move returned/);
+});
+
 test('unreadable revisions are preserved but never used instead of a readable version', async () => {
   const read = readMove(JSON.parse(readFileSync('tests/fixtures/body_slam.json', 'utf8')));
   if (!read.ok) throw Error('Invalid fixture');
