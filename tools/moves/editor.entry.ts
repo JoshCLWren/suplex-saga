@@ -20,7 +20,18 @@ import { Envelope, meshMeasure, resultBounds } from './editorBounds';
 import { blendPointEdit, type BlendRange } from './editorBlend';
 import { blendNotice, blendRange, turnPanel } from './editorTurnPanel';
 
-import { element, sel, input, button, stage, handles, report, addOption, bindMovePicker } from './editorDom';
+import {
+  element,
+  sel,
+  input,
+  button,
+  stage,
+  handles,
+  report,
+  addOption,
+  bindMovePicker,
+  syncMovePicker,
+} from './editorDom';
 const outcome = sel('outcome'),
   key = sel('key'),
   timeline = input('timeline');
@@ -294,21 +305,23 @@ async function start() {
       versionPanel.saved(doc, checked.move);
     }
     doc = checked.move;
-    if (history === 'record') {
-      const picker = sel('move');
-      if (![...picker.options].some((o) => o.value === doc?.id)) addOption(picker, doc.id, doc.name);
-      picker.value = doc.id;
-    }
+    const active = syncMovePicker(doc);
     outcome.replaceChildren();
     for (const r of doc.results) addOption(outcome, r.id);
     chooseResult();
     if (history !== 'record')
-      void versionPanel.opened(doc, catalog, (restored) => {
-        doc = restored;
-        outcome.replaceChildren();
-        for (const r of doc.results) addOption(outcome, r.id);
-        chooseResult();
-      });
+      void versionPanel.opened(
+        doc,
+        catalog,
+        (restored) => {
+          if (!active()) return;
+          doc = restored;
+          outcome.replaceChildren();
+          for (const r of doc.results) addOption(outcome, r.id);
+          chooseResult();
+        },
+        active
+      );
     report(doc.name);
   }
   stage.addEventListener('pointerdown', (e) => {
@@ -368,6 +381,7 @@ async function start() {
       if (before.id !== doc?.id || before.results.length !== doc.results.length) open(before, false, 'keep');
       else {
         doc = before;
+        syncMovePicker(doc);
         rebuildTimeline();
       }
     }

@@ -65,3 +65,15 @@ test('local edits survive comparison and bundles must match the ID; local-only I
     })
   ).toBeUndefined();
 });
+
+test('a newer selection or an editor open invalidates every earlier request including repeated ids', async () => {
+  const { selectionGate } = await import('../tools/moves/editorSelection');
+  const gate = selectionGate(),
+    first = gate.start(),
+    second = gate.start();
+  expect(first()).toBe(false);
+  expect(second()).toBe(true);
+  const opened = gate.start();
+  expect(second()).toBe(false);
+  expect(opened()).toBe(true);
+});

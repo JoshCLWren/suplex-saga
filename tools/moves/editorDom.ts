@@ -1,3 +1,5 @@
+import { selectionGate } from './editorSelection';
+import type { Move } from '../../src/data/moveFile/move';
 import { registerBundled } from './editorBundledChoice';
 import type { VersionStore } from './editorVersionStore';
 export function element<T extends HTMLElement>(id: string, kind: { new (): T }): T {
@@ -13,6 +15,15 @@ export const status = element('status', HTMLParagraphElement);
 export const handles = element('handles', HTMLDivElement);
 export const report = (message: string) => (status.textContent = message);
 export const addOption = (s: HTMLSelectElement, value: string, title = value) => s.add(new Option(title, value));
+
+const selection = selectionGate();
+let opened: string | undefined;
+export function syncMovePicker(doc: Move) {
+  const picker = sel('move');
+  if (![...picker.options].some((o) => o.value === doc.id)) addOption(picker, doc.id, doc.name);
+  picker.value = opened = doc.id;
+  return selection.start();
+}
 
 export async function bindMovePicker(
   open: (value: unknown) => void,
@@ -38,20 +49,27 @@ export async function bindMovePicker(
   }
   if ([...moves.options].some((o) => o.value === 'body_slam')) moves.value = 'body_slam';
   const loadMove = async () => {
+    const id = moves.value;
+    const active = selection.start();
     try {
+      let value: unknown;
       if (store) {
-        const latest = (await store.list(moves.value))[0];
-        if (latest) {
-          open(await store.read(moves.value, latest.revision));
-          return;
-        }
+        const latest = (await store.list(id))[0];
+        if (!active()) return;
+        if (latest) value = await store.read(id, latest.revision);
       }
+      if (!active()) return;
+      if (value === undefined) {
+        const response = await fetch('/moves/' + encodeURIComponent(id) + '.json');
+        if (!response.ok) throw new Error('Move unavailable');
+        value = await response.json();
+      }
+      if (active() && moves.value === id) open(value);
     } catch (e) {
-      report('Could not load local move: ' + String(e));
+      if (!active() || moves.value !== id) return;
+      if (opened !== undefined) moves.value = opened;
+      report(String(e));
     }
-    const response = await fetch('/moves/' + encodeURIComponent(moves.value) + '.json');
-    if (!response.ok) throw new Error('Move unavailable');
-    open(await response.json());
   };
   moves.onchange = () => {
     stop();

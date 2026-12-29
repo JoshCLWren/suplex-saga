@@ -13,3 +13,9 @@ Review source: `dot/local-review-freebuff` at `854b3377`, reviewing integration 
 | File size          | **Confirmed as maintenance, not a runtime or source-gate failure.** The original editor entry is 454 lines and lives in tools, outside the src check. The integration lane owns its split. No competing refactor here.                                                                                                                                                          |
 
 The old and new picker/timeline/creation modules were run in headless Chromium with isolated local version storage and controlled bundled JSON. The editor unit checks also exercise valid and invalid Ready exports, tick clamping, grip release, mismatched bundled IDs and local-only moves. No roster assets are needed for any of these reproductions.
+
+### Follow-up: asynchronous selection identity
+
+Independent Sol reproduced two additional real browser problems. Re-ran its exact reference Chromium test before the fix: cross-ID Undo left the picker on `breaker_temp` while exporting `body_slam`; a delayed `anchor_armbar` response replaced a later `anvil_lariat` selection. Both follow from allowing an asynchronous picker load to commit without a current ticket, and from updating the selector only for newly recorded drafts.
+
+A generation ticket now expires when a newer selection or an editor open starts; opening, importing, restoring and undoing a document synchronize its actual ID. A failed stale selection cannot display an error or restore a previously selected ID. The integrated browser rerun (using the existing saved-first resolver) reported matching picker/export IDs for both defects, zero page errors, and retained eight-version history, repeated drags, Escape cancellation, Ready/draft/Undo and local-only fork after reload.

@@ -89,7 +89,7 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
   controls.append(state);
   return {
     saved,
-    async opened(doc: Move, catalog: boolean, restore: (m: Move) => void) {
+    async opened(doc: Move, catalog: boolean, restore: (m: Move) => void, active = () => true) {
       bundled.hidden = true;
       state.textContent = '';
       history.replaceChildren();
@@ -97,18 +97,18 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
         await pending;
         const latest = catalog ? (await store.list(doc.id))[0] : undefined;
         const restored = latest && (await store.read(doc.id, latest.revision));
-        if (a.current() !== doc) return;
+        if (!active() || a.current() !== doc) return;
         if (restored) {
           restore(restored);
           state.textContent = 'Reopened local version #' + latest.revision;
           try {
             const other = await differentBundled(restored);
-            if (a.current() !== restored) return;
+            if (!active() || a.current() !== restored) return;
             if (other) {
               state.textContent += '; the bundled version differs.';
               bundled.hidden = false;
               bundled.onclick = () => {
-                if (a.current() !== restored) return;
+                if (!active() || a.current() !== restored) return;
                 a.stop();
                 restore(other);
                 bundled.hidden = true;
@@ -116,13 +116,13 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
               };
             }
           } catch (e) {
-            if (a.current() !== restored) return;
+            if (!active() || a.current() !== restored) return;
             state.textContent += '; cannot compare bundled version: ' + String(e);
           }
         }
         await show(doc.id);
       } catch (e) {
-        if (a.current() === doc) state.textContent = 'Local history unavailable: ' + String(e);
+        if (active() && a.current() === doc) state.textContent = 'Local history unavailable: ' + String(e);
       }
     },
     tick(b: HTMLButtonElement, track: HTMLElement, r: Result, id: string, seconds: number) {
