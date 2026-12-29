@@ -4,8 +4,9 @@ import { poseAt, type Men } from '../../src/scenes/three/fromFile/pose';
 import { Skeleton, type Node } from '../../src/scenes/three/fromFile/skeleton';
 import type { Drawing } from './drawing.entry';
 import { input, sel } from './editorDom';
-import { neighbours, previousResult, propAt } from './editorStageData';
-import { stageThree, ring, handProp, placeProp, pieces, painted, type Art } from './editorStageObjects';
+import { neighbours, previousResult } from './editorStageData';
+import { stageThree, ring, pieces, painted } from './editorStageObjects';
+import { propLayer } from '../../src/scenes/three/fromFile/propLayer';
 type Scene = { add(node: unknown): void; remove(node: unknown): void };
 export function overlays(
   drawing: Drawing,
@@ -21,7 +22,7 @@ export function overlays(
     three = stageThree(drawing),
     arena = ring(three);
   scene.add(arena.root);
-  const props = new Map<string, Art>();
+  const props = propLayer(three, scene, 'editor prop');
   function ghost(colour: number) {
     const group = pieces(three);
     const material = new three.MeshBasicMaterial({
@@ -71,27 +72,7 @@ export function overlays(
     draw(men: Men, doc: Move, result: Result, time: number, sizes: [Size, Size], before: Move | undefined) {
       arena.root.visible = ringSwitch.checked;
       arena.setCorner(doc.category);
-      const keep = new Set<string>();
-      for (const p of result.props) {
-        const frame = propAt(men, result, p, time);
-        if (!frame) continue;
-        const id = p.id + ':' + p.item;
-        keep.add(id);
-        let art = props.get(id);
-        if (!art) {
-          art = handProp(three, p.item);
-          art.root.name = 'editor prop ' + p.item;
-          props.set(id, art);
-          scene.add(art.root);
-        }
-        placeProp(art, frame.grip, frame.points);
-      }
-      for (const [id, art] of props)
-        if (!keep.has(id)) {
-          scene.remove(art.root);
-          art.dispose();
-          props.delete(id);
-        }
+      props.draw(men, result, time);
       for (const g of ghosts.values()) g.hide();
       function show(k: string, color: number, m: Move, r: Result, t: number | undefined) {
         if (t === undefined) return;
@@ -114,10 +95,7 @@ export function overlays(
     dispose() {
       scene.remove(arena.root);
       arena.dispose();
-      for (const a of props.values()) {
-        scene.remove(a.root);
-        a.dispose();
-      }
+      props.dispose();
       for (const g of ghosts.values()) g.dispose();
     },
   };

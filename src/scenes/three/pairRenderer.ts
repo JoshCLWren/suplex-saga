@@ -3,6 +3,7 @@
 import { MATCH_STAGE_TURN } from './matchAngle';
 import { filePlayback, type FileCombatState } from './fromFile/matchPlayback';
 import { rosterMeasurements } from './fromFile/rosterMeasurements';
+import { propLayer } from './fromFile/propLayer';
 import { Skeleton } from './fromFile/skeleton';
 import type { Move, Result } from '../../data/moveFile/move';
 import { light } from './style';
@@ -75,12 +76,15 @@ export async function pairScene(
     };
     const [a, b] = await Promise.all([load(attacker), load(defender)]);
     stage.add(a.holder, b.holder);
-    const motion = filePlayback({ attacker: a, defender: b }, authored.move, authored.result, authored.state);
+    const men = { attacker: a, defender: b };
+    const motion = filePlayback(men, authored.move, authored.result, authored.state);
+    const props = authored.result.props.length ? propLayer(THREE, stage) : undefined;
     return {
       length: motion.length,
       file: motion,
       draw(ms) {
         const { a, b } = motion.draw(ms);
+        props?.draw(men, authored.result, Math.max(0, Math.min(ms, motion.length)) / 1000);
         paint();
         return {
           a: Math.cos(MATCH_STAGE_TURN) * a[0] + Math.sin(MATCH_STAGE_TURN) * a[2],
@@ -89,6 +93,7 @@ export async function pairScene(
         };
       },
       dispose() {
+        props?.dispose();
         stage.remove(a.holder, b.holder);
       },
     };
