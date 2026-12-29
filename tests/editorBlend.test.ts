@@ -164,3 +164,28 @@ test('size-pair-only rotation leaves base and other sizes untouched', () => {
   );
   expect(next.sizeOverrides.length).toBe(3);
 });
+
+test('falls off before a nearer barrier and leaves a selected impact as a single-key correction', () => {
+  const old = fixture();
+  hit(old).heldPose = 'left_edge';
+  hit(old).impact = { pose: 'right_edge', sound: 'slam' };
+  const weighted = blendWeights(old, scope, { before: 1, after: 2 });
+  expect(weighted.get('near_left')).toBeCloseTo(0.5);
+  expect(weighted.get('near_right')).toBeCloseTo(0.5);
+  expect(weighted.has('left_edge')).toBe(false);
+  expect(weighted.has('right_edge')).toBe(false);
+  const atImpact = { ...scope, pose: 'right_edge' };
+  expect([...blendWeights(old, atImpact, { before: 2, after: 2 })]).toEqual([['right_edge', 1]]);
+});
+
+test('a deliberate release is never softened into neighbouring locked poses', () => {
+  const old = fixture();
+  const direct = structuredClone(old);
+  const man = key(direct, 'edit').attacker;
+  man.rightHand.shape = 'open';
+  man.rightHand.target = { kind: 'space', from: 'start', forward: 0.3, up: 1, right: 0.2 };
+  const result = blendPointEdit(old, direct, { ...scope, handle: 'rightHand' }, { before: 2, after: 2 });
+  expect(result).toEqual(direct);
+  expect(key(result, 'near_left').attacker.rightHand).toEqual(key(old, 'near_left').attacker.rightHand);
+  expect(key(result, 'near_right').attacker.rightHand).toEqual(key(old, 'near_right').attacker.rightHand);
+});
