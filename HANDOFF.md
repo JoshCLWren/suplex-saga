@@ -314,3 +314,12 @@ All source lanes are merged at main `8526a863`, 834 hosted green; latest integra
 [Independent Terra adversarial pass](https://github.com/JoshCLWren/suplex-saga/issues/621#issuecomment-8202402076) at `c4a2d6c7` (program main `8526a863`): 570/570 available program/move/editor blobs, 39 focused tests, actual reference Chromium at 1280×800 and 390×844. Rapid braced translation/turn arbitrary-time scrub deterministic and authored JSON unchanged; canvas select, elbow drag, other anchors and exact Undo; sticky grip follows target in both panes and double Undo; Top Rope Splash hip drag inserts exactly one key in each pane, preserves both turnbuckle foot targets and other keys, save/Undo/reload exact; separate size correction Auto/identity/roles/reload passed, zero page errors/no synthetic Ready queued. No new runtime defect. Claim #621 receipt 8202343123; actual real roster/phone acceptance still pending.
 
 Agentastic's earlier brittle test was rejected by Sol because normal 1 cm owner pose offsets failed. Astra corrected exact `52e2711d`, [Sol independent PASS](https://github.com/JoshCLWren/suplex-saga/issues/621#issuecomment-8202424974), integrated only test blob `9db25ac5d` at `300e2b0a`: typed test-owned pose independent of shipping move data, both soles and two reachable heights, 0/+1cm offsets; independently reconstructs sole world coordinates against pad geometry, actual erroneous pad height mutation fails. Independent 8/8 nearby tests; combined 835 tests /152 files, focused test and pinned format green. No production source, move data, or new release. Freebuff 16:32 report docs-only, Capy selector `39463b38` remains separate/unmerged; real roster/Ready/hosted checks unchanged.
+
+## Standing Shooting Star Press (isolated draft)
+
+Josh requested a fresh move and a partial push. `codex/standing-shooting-star-press` adds only
+`moves/standing_shooting_star_press.json` and this note. No shared editor, roster, release or match changes.
+Hit, roll-away miss and forearm block each have 18 keys. Move checker and Prettier pass. No capsule warnings
+on the reference rigs (all size selectors use the same poses). Rendered with the game poser on painted_a/b,
+including a reverse view of the hit. Blue gear is a preview tint only. No private pack or full-match test.
+Keep as Draft pending independent visual review, real roster and phone checks, balance tuning and full CI.
