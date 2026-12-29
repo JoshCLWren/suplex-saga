@@ -3,7 +3,7 @@
  * back from it, with the hand or foot turned the way the pose asks.
  */
 import type { Man } from '../../../data/moveFile/body';
-import type { Hang } from '../../../data/moveFile/loose';
+import { constrainHang, type Hang } from '../../../data/moveFile/loose';
 import type { Role } from '../../../data/moveFile/sample';
 import {
   about,
@@ -54,6 +54,8 @@ export interface LimbJob {
   /** The pass after which nothing moves again; fingers fold only then, or they fold twice. */
   last: boolean;
   cold?: number;
+  /** Render-only bracing against the current pose, not a new physics step. */
+  renderGive?: number;
 }
 
 const ROPES = 2.4;
@@ -104,7 +106,7 @@ function shapeHand(man: Skeleton, s: string, shape: keyof typeof CURL, want: Vec
 
 /** Poses the limb, and says where it would rest when nobody has posed it. */
 export function poseLimb(job: LimbJob): Hang | undefined {
-  const { men, who, limb, from, to, share, place, corner, loose, last, cold = 0 } = job;
+  const { men, who, limb, from, to, share, place, corner, loose, last, cold = 0, renderGive } = job;
   const man = men[who];
   const [upper, lower, end] = limb.bones;
   const root = man.at(upper);
@@ -123,7 +125,8 @@ export function poseLimb(job: LimbJob): Hang | undefined {
       const reach = lengths[0] + lengths[1];
       const rest = add(root, scale(own(down), reach * (0.96 - (!limb.arm ? 0.24 * cold : 0))));
       hang = { root, rest, reach: reach * (0.99 - (!limb.arm ? 0.16 * cold : 0)), firm: limb.arm ? 70 : 140 };
-      return loose.get(key) ?? rest;
+      const heavy = loose.get(key);
+      return heavy && renderGive !== undefined ? constrainHang(heavy, { ...hang, give: renderGive }) : (heavy ?? rest);
     }
     if (target.kind === 'space') return place(target, sizeOf(man));
     if (target.kind === 'body') return surfaceAt(men[target.who], target.part, vec(target.offset), root);
