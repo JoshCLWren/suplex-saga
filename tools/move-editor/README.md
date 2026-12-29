@@ -1,5 +1,7 @@
 # Move editor
 
+> This is the old editor. It is being rebuilt on move files (`docs/plan-move-editor.md`, #622).
+
 A live 3D pose and timing editor for the built moves. Run it on this machine:
 
 ```sh

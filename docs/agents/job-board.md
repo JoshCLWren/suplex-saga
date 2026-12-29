@@ -26,7 +26,7 @@ or `on-hold`. Since December 28 the game is 3D only: take no 2D work.
 | `lane:career`      | balance, promises, rivalries, titles, the manager's story   | `src/systems/`, `src/data/`                           | a rule test that fails first                                                            |
 | `lane:match-craft` | ringside, throw-outs, weapons, rivals using the ropes       | `src/scenes/battle/`, `MoveStage.ts`, `matchRules.ts` | rule tests + pictures                                                                   |
 | `lane:city`        | the map, shops, jail, bank, hospital                        | `src/scenes/dojo/`, `src/ui/screens/`                 | pictures at 390x844 and 844x390                                                         |
-| `lane:blender`     | one Blender move per issue                                  | `tools/blender/moves/`, `docs/moves/`                 | `tools/blender/check_move.sh <move> vN` prints `GATE PASS` ([runbook](build-a-move.md)) |
+| `lane:blender`     | **stopped, see #622** (was: one Blender move per issue)                                  | `tools/blender/moves/`, `docs/moves/`                 | `tools/blender/check_move.sh <move> vN` prints `GATE PASS` ([runbook](build-a-move.md)) |
 | `astra`            | move sheets and reviews                                     | `docs/moves/`                                         | Dot (Astra 6.2) in its tab; `tools/agents/astra.sh` for very hard 3D problems            |
 | `lane:shared`      | shared Blender code, new move families, validator, paint-over pipeline | anything                                   | local Codex CLI (`gpt-6.3-astra`, low), started by main with a brief; main pushes and opens the PR |
 
