@@ -155,6 +155,84 @@ try {
   console.log(
     'PASS reference cancel, request cancel/export/queue, accepted replacement, stale rejection, return and reload.'
   );
+  // A navigable but rule-broken draft must retain its request identity; only the return needs strict validation.
+  const base = process.env.EDITOR_URL ?? 'http://127.0.0.1:8001';
+  const valid = {
+    ...(await (await page.request.get(base + '/moves/top_rope_splash.json')).json()),
+    id: 'reference_repair_splash',
+    name: 'Reference repair splash',
+  };
+  await page.locator('#file').setInputFiles({
+    name: 'splash.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(valid)),
+  });
+  await page.waitForFunction(() => document.querySelector('#move').value === 'reference_repair_splash');
+  await page.selectOption('#outcome', 'hit');
+  await page.locator('#key').selectOption({ index: 0 });
+  await page
+    .getByRole('group', { name: 'attacker quick poses' })
+    .getByRole('button', { name: 'Standing', exact: true })
+    .click();
+  await page.waitForFunction(() =>
+    Array.from(document.querySelectorAll('output')).some((o) => o.textContent === 'Draft saved')
+  );
+  await page.reload();
+  await page.waitForSelector('.marker');
+  await page.selectOption('#move', valid.id);
+  await page.waitForFunction(() => document.querySelector('#status').textContent.includes('diving move starts'));
+  await button('Reference clip').click();
+  await waitMessage('Drop a GIF');
+  await attach('first.gif');
+  await waitMessage('first.gif · saved');
+  const invalidRequest = await exportRequest();
+  assert.equal(invalidRequest.request.start.status, 'draft');
+  assert.equal(invalidRequest.request.start.results[0].poses[0].attacker.hips.from, 'start');
+  await page.reload();
+  await page.waitForSelector('.marker');
+  await page.selectOption('#move', valid.id);
+  await page.waitForFunction(() => document.querySelector('#status').textContent.includes('diving move starts'));
+  await button('Reference clip').click();
+  await waitMessage('first.gif · saved');
+  // The active invalid start still triggers the replacement confirmation and can receive a corrected return.
+  await Promise.all([answer(false, /supersede/i), button('Export draft request').click()]);
+  await waitMessage('Draft request kept');
+  assert.equal((await readState(valid.id)).request.requestId, invalidRequest.request.requestId);
+  await page.getByLabel('Returned reference draft').setInputFiles(result(invalidRequest.request));
+  await waitMessage('diving move starts');
+  const correction = { ...invalidRequest.request, start: { ...valid, status: 'draft' } };
+  await page.getByLabel('Returned reference draft').setInputFiles(result(correction));
+  await waitMessage('Imported the returned move');
+  // A picker event during an outstanding request must clear the file input and explicitly ask to retry.
+  let finishQueue;
+  const blockedQueue = new Promise((resolve) => {
+    finishQueue = resolve;
+  });
+  let queueReceived;
+  const arrived = new Promise((resolve) => {
+    queueReceived = resolve;
+  });
+  await page.unroute('**/clip-drafts/queue');
+  await page.route('**/clip-drafts/queue', async (route) => {
+    queueReceived();
+    await blockedQueue;
+    await route.fulfill({ status: 200, body: '{}' });
+  });
+  await Promise.all([answer(true, /supersede/i), button('Queue for local agent').click(), arrived]);
+  const beforeBusy = await readState(valid.id);
+  await attach('second.gif');
+  await waitMessage('Reference operation in progress. Try again');
+  assert.equal(await page.getByLabel('Attach reference file').inputValue(), '');
+  await page.getByLabel('Returned reference draft').setInputFiles(result(correction));
+  await waitMessage('Reference operation in progress. Try again');
+  assert.equal(await page.getByLabel('Returned reference draft').inputValue(), '');
+  assert.deepEqual(await readState(valid.id), beforeBusy);
+  finishQueue();
+  await waitMessage('Saved to the private local agent inbox');
+  // Retry the exact same file and confirm replacement now that the operation is complete.
+  await Promise.all([answer(true, /Replace.*first.gif/), attach('second.gif')]);
+  await waitMessage('second.gif · saved');
+  console.log('PASS rule-broken editable start matched, strict return validation, busy picker clear and retry.');
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

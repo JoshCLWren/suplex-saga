@@ -67,7 +67,10 @@ export function referencePanel(
   // Serialize reference changes so a second click cannot supersede an unresolved confirmation.
   let changing = false;
   const exclusive = (fn: () => Promise<void>) => async () => {
-    if (changing) return;
+    if (changing) {
+      say('Reference operation in progress. Try again when it finishes.');
+      return;
+    }
     changing = true;
     try {
       await fn();
@@ -225,13 +228,11 @@ export function referencePanel(
     say(f.name + ' · saved on this device');
     sync();
   }
-  file.onchange = run(
-    exclusive(async () => {
-      const picked = file.files?.[0];
-      file.value = '';
-      if (picked) await attach(picked);
-    })
-  );
+  file.onchange = run(() => {
+    const picked = file.files?.[0];
+    file.value = '';
+    if (picked) return exclusive(() => attach(picked))();
+  });
   btn(actions, 'Attach clip', () => file.click());
   side.ondragover = (e) => e.preventDefault();
   side.ondrop = (e) => {
@@ -329,10 +330,10 @@ export function referencePanel(
     );
   }
   btn(actions, 'Import agent draft', () => imported.click());
-  imported.onchange = run(
-    exclusive(async () => {
-      const f = imported.files?.[0];
-      imported.value = '';
+  imported.onchange = run(() => {
+    const f = imported.files?.[0];
+    imported.value = '';
+    return exclusive(async () => {
       const c = attachment,
         m = current();
       if (!f || !c || m?.id !== c.moveId) return;
@@ -343,7 +344,7 @@ export function referencePanel(
         throw new Error('The active move or reference has changed.');
       apply(next);
       say('Imported the returned move as a draft. Undo is available.');
-    })
-  );
+    })();
+  });
   return { visibility };
 }
