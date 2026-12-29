@@ -2,6 +2,12 @@
 
 ## Move editor (December 29, the current priority; read first)
 
+**Now (Dec 29 morning):** `feat/pose-from-file` (#625) has posing and loose limbs; `feat/clip-to-file` on top has
+extraction from the old animations and a body slam posed from the owner's reference GIF. The owner will polish that
+slam later ("I'll fix it later"): in the old animations he saw no body slam, so copying them is only a starting
+point. Dot reviews both and starts the editor (#619). Renders for the owner: from behind the lifter, as MP4 (a GIF
+did not load on his device). New: drop a clip in the editor, get a drafted move (#626).
+
 Owner approved `docs/plan-move-editor.md` after ten rounds of questions. Parent issue #622, pieces #616 to #621.
 #616 (format) is merged. #617: `feat/pose-from-file` poses roster men from a file and draws a picture strip
 (`pnpm move:strip`); still missing clipping warnings, size classes from the model, weapons and palm direction. Nothing goes to the owner until all of it is done. Older sections below that
