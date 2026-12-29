@@ -1,6 +1,8 @@
 import { authorPanel } from './editorCreatePanel';
 import { timelinePanel } from './editorTimelinePanel';
 import { localVersions } from './editorVersionStore';
+import { clipOverlay } from './editorClipping';
+import { detailPanel, type DetailPanelOptions } from './editorDetailPanel';
 import pool from '../../src/data/openPool.json';
 import { readMove } from '../../src/data/moveFile/check';
 import type { Move, Result } from '../../src/data/moveFile/move';
@@ -30,6 +32,7 @@ async function start() {
   const renderer = new three.WebGLRenderer({ antialias: true });
   renderer.setClearColor(0x334455);
   stage.prepend(renderer.domElement);
+  const clipping = clipOverlay(stage);
   let scene = new three.Scene(),
     men: Men | undefined;
   let doc: Move | undefined, result: Result | undefined;
@@ -151,6 +154,8 @@ async function start() {
     camera.position.set(...axes.position);
     camera.lookAt(...axes.center);
     renderer.render(scene, camera);
+    clipping.draw(men, result.poses.find((p) => p.seconds === time)?.id ?? time.toFixed(2) + 's', axes, w, h);
+    if (!playing && !drag) refreshDetail();
     handles.replaceChildren();
     const clock = element('clock', HTMLSpanElement);
     clock.textContent = time.toFixed(2) + 's / ' + lengthOf(result).toFixed(2) + 's';
@@ -218,6 +223,7 @@ async function start() {
       attacker: new Skeleton(three, clone(a)),
       defender: new Skeleton(three, clone(d)),
     };
+    clipping.bind(men, three);
     scene = new three.Scene();
     light(three, scene);
     scene.add(men.attacker.holder);
@@ -361,7 +367,7 @@ async function start() {
       }
     }
   };
-  turnPanel({
+  const panel: DetailPanelOptions = {
     current: () => doc,
     select: (who) =>
       !playing && !drag && result?.poses.find((p) => p.id === key.value)?.seconds === time
@@ -376,7 +382,10 @@ async function start() {
       }
     },
     report,
-  });
+  };
+  turnPanel(panel);
+  const refreshDetail = detailPanel(panel);
+  clipping.onToggle(draw);
   button('export').onclick = () => {
     try {
       if (!doc) return;
