@@ -34,6 +34,9 @@ Owner: any LLM handed the spec must be able to tweak, fix and make moves, becaus
 
 ## The editor
 
+- **From a clip** (owner, December 29): drop in a GIF or video; an agent drafts the move from its frames, and the clip
+  plays beside the 3D view while the owner fixes poses (https://github.com/JoshCLWren/suplex-saga/issues/626).
+
 - A private web link, made for a computer. Pick any two roster men.
 - Drag a hand or foot and the whole limb follows. Feet and grips stay planted until unpinned. A fix blends into
   the frames around it. Move and turn handles, front, side and top views, undo.

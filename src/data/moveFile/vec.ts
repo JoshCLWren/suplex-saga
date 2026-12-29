@@ -66,3 +66,30 @@ export function arc(from: Vec, to: Vec): Quat {
   const l = Math.hypot(x, y, z, w);
   return [x / l, y / l, z / l, w / l];
 }
+
+/** The turn whose forward, up and right are these directions. */
+export function frame(up: Vec, right: Vec): Quat {
+  const u = unit(up);
+  const r = unit(sub(right, scale(u, dot(right, u))));
+  const f = cross(u, r);
+  // columns of the rotation: where forward, up and right end up
+  const [m00, m10, m20] = f;
+  const [m01, m11, m21] = u;
+  const [m02, m12, m22] = r;
+  // solve from the largest part, so a half turn keeps its signs
+  const trace = m00 + m11 + m22;
+  if (trace > 0) {
+    const s = 2 * Math.sqrt(1 + trace);
+    return [(m21 - m12) / s, (m02 - m20) / s, (m10 - m01) / s, s / 4];
+  }
+  if (m00 > m11 && m00 > m22) {
+    const s = 2 * Math.sqrt(1 + m00 - m11 - m22);
+    return [s / 4, (m01 + m10) / s, (m02 + m20) / s, (m21 - m12) / s];
+  }
+  if (m11 > m22) {
+    const s = 2 * Math.sqrt(1 + m11 - m00 - m22);
+    return [(m01 + m10) / s, s / 4, (m12 + m21) / s, (m02 - m20) / s];
+  }
+  const s = 2 * Math.sqrt(1 + m22 - m00 - m11);
+  return [(m02 + m20) / s, (m12 + m21) / s, s / 4, (m10 - m01) / s];
+}

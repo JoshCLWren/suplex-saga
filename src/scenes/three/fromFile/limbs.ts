@@ -105,7 +105,7 @@ export function poseLimb(job: LimbJob): Hang | undefined {
       const down: Vec = limb.arm ? [0.06, -1, limb.side * 0.16] : [0, -1, limb.side * 0.04];
       const reach = lengths[0] + lengths[1];
       const rest = add(root, scale(own(down), reach * 0.96));
-      hang = { root, rest, reach: reach * 0.99, firm: limb.arm ? 8 : 18 };
+      hang = { root, rest, reach: reach * 0.99, firm: limb.arm ? 70 : 140 };
       return loose.get(key) ?? rest;
     }
     if (target.kind === 'space') return place(target, sizeOf(man));
@@ -126,6 +126,11 @@ export function poseLimb(job: LimbJob): Hang | undefined {
   const now = share < 0.5 ? from : to;
   const want = mix(point(from), point(to), share);
   const planted = (pose: Man) => pose[limb.name].target.kind !== 'relaxed';
+  // a foot in the air is not standing on anything: the ankle goes to the point and the foot follows the shin
+  const airborne = (pose: Man) => {
+    const target = pose[limb.name].target;
+    return target.kind === 'space' && target.up > 0.03;
+  };
 
   if (limb.arm) {
     const posed = now[limb.name];
@@ -141,7 +146,7 @@ export function poseLimb(job: LimbJob): Hang | undefined {
     return hang;
   }
 
-  if (!planted(now)) {
+  if (!planted(now) || airborne(now)) {
     solve(want);
     return hang;
   }

@@ -2,29 +2,9 @@
 import { readMove } from '../../src/data/moveFile/check';
 import { lengthOf, momentAt, type Size } from '../../src/data/moveFile/sample';
 import { poseAt, type Men } from '../../src/scenes/three/fromFile/pose';
-import { Skeleton, type Maths, type Node } from '../../src/scenes/three/fromFile/skeleton';
-import { loadModels } from '../../src/scenes/three/models';
+import { Skeleton } from '../../src/scenes/three/fromFile/skeleton';
+import { drawing } from './drawing.entry';
 import { light } from '../../src/scenes/three/style';
-
-interface Scene {
-  add(thing: unknown): void;
-}
-interface Camera {
-  position: { set(x: number, y: number, z: number): void };
-  lookAt(x: number, y: number, z: number): void;
-}
-interface Renderer {
-  domElement: HTMLCanvasElement;
-  setSize(w: number, h: number): void;
-  setClearColor(colour: number): void;
-  render(scene: Scene, camera: Camera): void;
-}
-interface Drawing extends Maths {
-  Scene: new () => Scene;
-  WebGLRenderer: new (o: object) => Renderer;
-  OrthographicCamera: new (l: number, r: number, t: number, b: number, near: number, far: number) => Camera;
-  GridHelper: new (size: number, parts: number) => unknown;
-}
 
 export interface Request {
   /** As read from disk; checked before use. */
@@ -40,30 +20,12 @@ export interface Request {
 
 const CELL = { w: 360, h: 320 };
 
-const isDrawing = (value: unknown): value is Drawing =>
-  typeof value === 'object' &&
-  value !== null &&
-  ['Group', 'Quaternion', 'Scene', 'WebGLRenderer', 'OrthographicCamera', 'GridHelper'].every(
-    (name) => typeof Reflect.get(value, name) === 'function'
-  );
-const isNode = (value: unknown): value is Node =>
-  typeof value === 'object' &&
-  value !== null &&
-  ['traverse', 'add', 'updateMatrixWorld'].every((name) => typeof Reflect.get(value, name) === 'function');
-
 async function strip(request: Request): Promise<string> {
   const { outcome, attacker, defender, count } = request;
   const read = readMove(request.move);
   if (!read.ok) throw new Error(read.problems.join('\n'));
   const { move } = read;
-  const models = await loadModels();
-  const three: unknown = models.api.THREE;
-  if (!isDrawing(three)) throw new Error('three.js is missing something this needs');
-  const clone = (model: unknown): Node => {
-    const copy: unknown = models.api.clone(model);
-    if (!isNode(copy)) throw new Error('the model could not be copied');
-    return copy;
-  };
+  const { models, three, clone } = await drawing();
   const result = move.results.find((r) => r.id === outcome);
   if (!result) throw new Error(`${move.id} has no "${outcome}" result`);
   const men: Men = {
@@ -101,7 +63,8 @@ async function strip(request: Request): Promise<string> {
   times.forEach(({ at, name }, i) => {
     const a = request.attackerSize ?? sizeOf(men.attacker);
     const d = request.defenderSize ?? sizeOf(men.defender);
-    poseAt(men, (t) => momentAt(move, result, t, a, d), at, move.category);
+    const impact = result.poses.find((p) => p.id === result.impact?.pose)?.seconds;
+    poseAt(men, (t) => momentAt(move, result, t, a, d), at, move.category, impact);
     renderer.render(scene, camera);
     const [x, y] = [(i % across) * CELL.w, Math.floor(i / across) * CELL.h];
     ctx.drawImage(renderer.domElement, x, y);

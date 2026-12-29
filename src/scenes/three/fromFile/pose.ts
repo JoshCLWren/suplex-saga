@@ -17,7 +17,7 @@ const num = (a: number, b: number, t: number) => a + (b - a) * t;
 const cornerX = (category: string) => (category === 'toprope' ? CORNER : -CORNER);
 
 /** How stiffly each loose part is held. */
-const FIRM = { arm: 8, leg: 18, head: 40 };
+const FIRM = { head: 120 };
 
 /**
  * Poses both men. `loose` gives where the weight of each loose part is now; the answer says where each would rest,
@@ -84,15 +84,32 @@ export function poseMen(men: Men, moment: Moment, category: string, loose = new 
   return hangs;
 }
 
+/** Metres a braced arm or leg can trail behind the body. */
+const GIVE = 0.1;
+const SLACK = 0.15;
+const SLACK_FOR = 0.45;
+
 /** A move at one moment, with the weight of every loose part stepped up to it from the start. */
-export function poseAt(men: Men, at: (seconds: number) => Moment, seconds: number, category: string): void {
+export function poseAt(
+  men: Men,
+  at: (seconds: number) => Moment,
+  seconds: number,
+  category: string,
+  impact?: number
+): void {
   const weights = new Map<string, Weight>();
   const ends = () => new Map([...weights].map(([key, weight]) => [key, weight.at]));
   for (let i = 0; i * STEP <= seconds; i++) {
     const hangs = poseMen(men, at(i * STEP), category, ends());
     // a part that is being held again stops swinging
     for (const key of weights.keys()) if (!hangs.has(key)) weights.delete(key);
-    for (const [key, hang] of hangs) weights.set(key, swing(weights.get(key), hang));
+    // braced until the slam; then the man who took it goes slack for a moment
+    const slack = impact !== undefined && i * STEP >= impact && i * STEP < impact + SLACK_FOR;
+    for (const [key, hang] of hangs) {
+      const firm = slack && key.startsWith('defender.') ? hang.firm * SLACK : hang.firm;
+      const give = firm === hang.firm && !key.endsWith('.head') ? GIVE : undefined;
+      weights.set(key, swing(weights.get(key), { ...hang, firm, give }));
+    }
   }
   poseMen(men, at(seconds), category, ends());
 }

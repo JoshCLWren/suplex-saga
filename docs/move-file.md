@@ -6,6 +6,9 @@ example with a hit, a miss and a block.
 **Status:** format 1. The game does not play these files yet (#618). You can see a move with `pnpm move:strip`;
 weapons, ropes and the turnbuckle are not drawn yet.
 
+To copy a move the game already has, `pnpm move:from-clip <id>` reads its reviewed animation into the file
+(setup in `tools/moves/clips/<id>.json`); add `--compare` to draw the two side by side.
+
 ## Start here
 
 1. Copy the move closest to what you want to `moves/<id>.json`. Set `id` to the file name.
@@ -162,6 +165,11 @@ comes with posing (#617).
 `seconds` counts from the start of the move and the first pose is at 0. `ease` says how the men arrive at that pose:
 `smooth` (default choice), `steady`, `speed_up` (falls, blows), `slow_down` (lifts, landings), `snap` (no travel).
 
+## Posting
+
+The man being lifted normally helps: a hand on the lifter, a small jump, his body held tight. Pose that. Only a
+knocked-out man is dead weight, and then he folds at the waist, knees and neck, which is a different move.
+
 ## Fixing a move
 
 | Complaint                  | Change                                                                           |
@@ -178,4 +186,3 @@ comes with posing (#617).
 
 One file should fit everyone. Add to `sizeOverrides` only for a pairing that looks wrong: name the `result`, `pose`
 and `who`, the `attackerSize` and `defenderSize` (`small`, `medium`, `huge`), and give that man in full.
-The example does this for a small man slamming a huge one.

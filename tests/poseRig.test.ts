@@ -7,7 +7,7 @@ import { partAt } from '../src/scenes/three/fromFile/parts';
 import { poseMen } from '../src/scenes/three/fromFile/pose';
 import { rig } from './support/rig';
 
-const read = readMove(JSON.parse(readFileSync('moves/body_slam.json', 'utf8')));
+const read = readMove(JSON.parse(readFileSync('tests/fixtures/body_slam.json', 'utf8')));
 if (!read.ok) throw new Error('example is broken');
 const [stand] = read.move.results[0].poses;
 
