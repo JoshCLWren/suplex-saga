@@ -4,7 +4,9 @@
 
 Owner approved `docs/plan-move-editor.md` after ten rounds of questions. Parent issue #622, pieces #616 to #621.
 #616 (format) is merged. #617: `feat/pose-from-file` poses roster men from a file and draws a picture strip
-(`pnpm move:strip`); still missing clipping warnings, size classes from the model, weapons and palm direction. Nothing goes to the owner until all of it is done. Older sections below that
+(`pnpm move:strip`); still missing clipping warnings, size classes from the model, weapons and palm direction. Nothing goes to the owner until all of it is done. Model-free clipping diagnostics are on `dot/clipping-warnings-617` (not merged): `pnpm move:clips <file>` samples the
+actual poser with two 1.80 m reference skeletons. These are capsule estimates, not roster mesh or visual validation.
+Older sections below that
 say otherwise about moves or the editor are history.
 
 ## Restoring the 2D game with 3D men (December 29; read this first, and update it every turn)

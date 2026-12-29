@@ -18,6 +18,32 @@ weapons, ropes and the turnbuckle are not drawn yet.
 `pnpm move:strip <id> [hit|miss|blocked] [attacker] [defender]` draws the move on two roster men and prints the
 picture's path. It needs Chrome and the model packs in `assets/3d/packs/`, so it runs on the owner's machine.
 
+### Check clipping without the models
+
+Run `pnpm move:clips moves/body_slam.json` after installing the project's dev dependencies. It uses #617's actual
+poser and two joint-only 1.80 m reference skeletons. No model packs, WebGL, Chrome or network are needed to run it.
+It checks each result, all its named keys, and intermediate samples at most 1/30 second apart. An empty draft has no
+samples, not proof of clearance. Optional size arguments, e.g. `small huge`, select file overrides; they do not
+pretend that the reference rigs are actual small/huge roster meshes.
+
+For each uninterrupted overlap over 2 cm between the men or between non-neighbouring parts of one man, it prints the outcome, worst sampled pose
+(or the neighbouring keys and time), parts and approximate depth in centimetres. Depth is the sum of the two capsule
+radii minus the closest distance between their central segments. Positive depth is overlap, zero is touch. The
+smaller-radius part is named first; this is not a guess about which man moved. Ordinary connected-joint seams and
+shallow contact are ignored. Grips and supports can touch, but they do not turn off deeper overlap warnings.
+
+Use `--radii profiles.json` to supply measured soft-tissue radii (metres, not
+diameters), independently for each wrestler, for example
+`{"attacker":{"chest":0.18},"defender":{"chest":0.12,"left_forearm":0.04}}`.
+Omitted parts use their reference radius. Allowed parts are head, neck, chest, belly,
+hips, and left/right upper_arm, forearm, hand, thigh, shin and foot (e.g. left_hand).
+The size options select file data; they do not silently resize either reference rig.
+
+These are advisory estimates for an average build, not mesh tests. They cover head, neck, trunk, hips, arms, legs,
+hands and feet, not fingers, hair, gear, props, mat or ropes. Motion between samples can be missed. No warning does
+not certify a move; warnings do not make `move:check` fail. Invalid files/arguments do exit nonzero. Rerun on the
+corrected poser when the outstanding #625 part-frame, contact, rotation and scaling fixes land.
+
 ## What is in a file
 
 | Field           | What it is                                                                       |
