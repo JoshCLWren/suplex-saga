@@ -1,6 +1,6 @@
 # Handoff
 
-## Move editor, December 29 about 11:45 (read first)
+## Move editor, December 29, late morning (read first)
 
 - Owner is using the editor at http://127.0.0.1:8010/file-editor (user unit `move-editor`, folder
   `../suplex-saga-editor-live`, branch `dot/owner-timeline`). That branch needs review by another model, then
