@@ -1,18 +1,21 @@
+import { MATCH_VIEW_DIRECTION } from '../../src/scenes/three/matchAngle';
 import { add, cross, dot, scale, sub, unit, type Vec } from '../../src/data/moveFile/vec';
-export type View = 'front' | 'side' | 'top' | 'behind' | 'orbit';
+export type View = 'front' | 'side' | 'top' | 'behind' | 'orbit' | 'match';
 const CENTER: Vec = [0, 1.05, 0];
 const HALF = 1.2;
 export function cameraAxes(view: View, yaw: number, pitch: number, center: Vec = CENTER, half = HALF) {
   const back: Vec =
-    view === 'front'
-      ? [1, 0.18, 0]
-      : view === 'behind'
-        ? [-7, 2, 5]
-        : view === 'side'
-          ? [0, 0.18, 1]
-          : view === 'top'
-            ? [0, 1, 0.00001]
-            : [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)];
+    view === 'match'
+      ? MATCH_VIEW_DIRECTION
+      : view === 'front'
+        ? [1, 0.18, 0]
+        : view === 'behind'
+          ? [-7, 2, 5]
+          : view === 'side'
+            ? [0, 0.18, 1]
+            : view === 'top'
+              ? [0, 1, 0.00001]
+              : [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)];
   const normal = unit(back);
   const right = unit(cross([0, 1, 0], normal));
   const up = cross(normal, right);

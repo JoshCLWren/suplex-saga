@@ -1,5 +1,6 @@
 // Draws both men of a 3D move into one picture, moment by moment, for the 2D ring to show.
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { MATCH_STAGE_TURN } from './matchAngle';
 import { light } from './style';
 import { loadModels } from './models';
 
@@ -9,8 +10,6 @@ export const PAIR_W = 832;
 export const PAIR_H = 512;
 /** The mat, from the bottom of the picture, in metres. */
 export const PAIR_FLOOR = 0.35;
-/** The men are turned this far to the viewer, so a move is not a flat cut-out. */
-const TURN = (-18 * Math.PI) / 180;
 
 interface Man {
   mixer: any;
@@ -47,7 +46,7 @@ export async function pairScene(
   const camera = new THREE.OrthographicCamera(-half, half, tall - PAIR_FLOOR, -PAIR_FLOOR, 0.1, 30);
   camera.position.set(0, 0, 10);
   const stage = new THREE.Group();
-  stage.rotation.y = TURN;
+  stage.rotation.y = MATCH_STAGE_TURN;
   scene.add(stage);
 
   const man = async (id: string, side: 'A' | 'B'): Promise<Man> => {

@@ -1,3 +1,4 @@
+import { overlays } from './editorStageOverlay';
 import pool from '../../src/data/openPool.json';
 import { readMove } from '../../src/data/moveFile/check';
 import type { Move, Result } from '../../src/data/moveFile/move';
@@ -29,6 +30,7 @@ async function start() {
   stage.prepend(renderer.domElement);
   let scene = new three.Scene(),
     men: Men | undefined;
+  let overlay: ReturnType<typeof overlays> | undefined;
   let doc: Move | undefined, result: Result | undefined;
   let view: View = 'side',
     yaw = 0.45,
@@ -147,6 +149,7 @@ async function start() {
     );
     camera.position.set(...axes.position);
     camera.lookAt(...axes.center);
+    overlay?.draw(men, doc, result, time, [a, d], drag?.original ?? undo.at(-1));
     renderer.render(scene, camera);
     handles.replaceChildren();
     const clock = element('clock', HTMLSpanElement);
@@ -215,7 +218,9 @@ async function start() {
       attacker: new Skeleton(three, clone(a)),
       defender: new Skeleton(three, clone(d)),
     };
+    overlay?.dispose();
     scene = new three.Scene();
+    overlay = overlays(three, scene, clone, a, d, draw);
     light(three, scene);
     scene.add(men.attacker.holder);
     scene.add(men.defender.holder);
@@ -363,7 +368,7 @@ async function start() {
     draw();
   };
   outcome.onchange = chooseResult;
-  for (const v of ['front', 'side', 'top', 'behind', 'orbit'] as const)
+  for (const v of ['front', 'side', 'top', 'behind', 'orbit', 'match'] as const)
     button(v).onclick = () => {
       view = v;
       draw();
