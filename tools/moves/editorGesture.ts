@@ -17,7 +17,7 @@ export interface ActiveDrag {
   pointer: number;
 }
 export function captureGesture(
-  e: PointerEvent,
+  e: Pick<PointerEvent, 'clientX' | 'clientY' | 'pointerId'>,
   doc: Move,
   result: Result,
   time: number,
