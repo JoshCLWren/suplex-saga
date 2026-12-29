@@ -1,3 +1,4 @@
+import { referencePanel } from './reference/panel';
 import { editorMoveSource } from './editorMoveSource';
 import { authorPanel } from './editorCreatePanel';
 import { timelinePanel } from './editorTimelinePanel';
@@ -450,12 +451,10 @@ async function start() {
   rosterB.onchange = reload;
   new ResizeObserver(() => draw()).observe(stage);
   const source = editorMoveSource(store);
-  authorPanel(
-    () => doc,
-    (move) => open(move, false, 'record'),
-    report,
-    source
-  );
+  const current = () => doc;
+  const acceptDraft = (move: Move) => open(move, false, 'record');
+  referencePanel(current, acceptDraft);
+  authorPanel(current, acceptDraft, report, source);
   await bindMovePicker((value) => open(value, true), stop, store, source);
   await loadMen();
 }
