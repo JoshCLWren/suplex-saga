@@ -48,6 +48,8 @@ Verified against the landed editor: game loader read all 92 bundled JSON move fi
 
 Sound lane `b0d894e4` (Astra, independent [Terra pass](https://github.com/JoshCLWren/suplex-saga/issues/618#issuecomment-8195003973)) merged at `e61d77fc`: authored hit/miss/block cue survives actual one-shot impact dispatch; no damage on whiffs, legacy/null cue fallback kept. Existing sounds only; rope uses a softened lower-pitch hit and whoosh the existing miss cue. No asset, visual height, animation or category rewrite. Full approved lane 719 tests/126 files passed.
 
+Props lane `60284163` independently [approved by Sol](https://github.com/JoshCLWren/suplex-saga/issues/618#issuecomment-8195038281) and merged at `76ce67c1`. Editor and game share the authored prop sampler and art: same grip (left/right/both), chest-relative orientation, named time span and teardown. Actual Chromium pairScene pixel checks with reference bodies independently showed no prop before/after the span, visible prop during hit, miss and block and correct rewind; focused 14 tests (including rotation and disposal), author full suite 708 passed. No new art or legacy fallback. Actual props on painted roster and whole real match remain local. Import recovery lane still awaiting final review.
+
 Keep every saved version per Josh's plan. Do not add a 40-version cap or silently prune history; recover corrupt entries without deleting them. Import persistence is not permission to discard or publish draft edits. No actual-model release claim, version bump or dist regeneration by this branch.
 
 ## His feedback to remember
