@@ -1,4 +1,7 @@
 import type { MoveSource } from './editorMoveSource';
+import { selectionGate } from './editorSelection';
+import type { Move } from '../../src/data/moveFile/move';
+import { registerBundled } from './editorBundledChoice';
 import type { VersionStore } from './editorVersionStore';
 export function element<T extends HTMLElement>(id: string, kind: { new (): T }): T {
   const node = document.getElementById(id);
@@ -14,6 +17,15 @@ export const handles = element('handles', HTMLDivElement);
 export const report = (message: string) => (status.textContent = message);
 export const addOption = (s: HTMLSelectElement, value: string, title = value) => s.add(new Option(title, value));
 
+const selection = selectionGate();
+let opened: string | undefined;
+export function syncMovePicker(doc: Move) {
+  const picker = sel('move');
+  if (![...picker.options].some((o) => o.value === doc.id)) addOption(picker, doc.id, doc.name);
+  picker.value = opened = doc.id;
+  return selection.start();
+}
+
 export async function bindMovePicker(
   open: (value: unknown) => void,
   stop: () => void,
@@ -26,7 +38,10 @@ export async function bindMovePicker(
   if (!Array.isArray(names)) throw new Error('Invalid move list');
   const moves = sel('move');
   for (const id of names)
-    if (typeof id === 'string' && /^[a-z][a-z0-9_]*$/.test(id)) addOption(moves, id, id.replaceAll('_', ' '));
+    if (typeof id === 'string' && /^[a-z][a-z0-9_]*$/.test(id)) {
+      registerBundled(id);
+      addOption(moves, id, id.replaceAll('_', ' '));
+    }
   try {
     for (const id of (await store?.ids()) ?? []) {
       if (![...moves.options].some((o) => o.value === id)) addOption(moves, id, id.replaceAll('_', ' '));
@@ -35,7 +50,17 @@ export async function bindMovePicker(
     report('Local move list unavailable: ' + String(e));
   }
   if ([...moves.options].some((o) => o.value === 'body_slam')) moves.value = 'body_slam';
-  const loadMove = async () => open(await source(moves.value));
+  const loadMove = async () => {
+    const id = moves.value, active = selection.start();
+    try {
+      const value = await source(id);
+      if (active() && moves.value === id) open(value);
+    } catch(e) {
+      if (!active() || moves.value !== id) return;
+      if (opened !== undefined) moves.value = opened;
+      report(String(e));
+    }
+  };
   moves.onchange = () => {
     stop();
     void loadMove().catch((e) => report(String(e)));

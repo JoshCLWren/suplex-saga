@@ -22,6 +22,7 @@ export function locked(man: Man, handle: Handle): boolean {
   const limb = man[handle];
   const target = limb.target;
   return (
+    ('shape' in limb && limb.shape === 'grip') ||
     target.kind === 'ring' ||
     target.kind === 'body' ||
     ('slides' in limb && target.kind === 'space' && target.up === 0 && limb.slides === 'no')
@@ -91,5 +92,5 @@ export function dragPoint(original: Move, selected: Selection, world: Vec, scale
 export function exportMove(move: Move): string {
   const read = readMove(move);
   if (!read.ok) throw new Error(read.problems.join('\n'));
-  return JSON.stringify({ ...move, status: 'draft' }, null, 2) + '\n';
+  return JSON.stringify(read.move, null, 2) + '\n';
 }
