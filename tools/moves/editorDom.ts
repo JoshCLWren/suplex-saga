@@ -1,3 +1,4 @@
+import type { MoveSource } from './editorMoveSource';
 import type { VersionStore } from './editorVersionStore';
 export function element<T extends HTMLElement>(id: string, kind: { new (): T }): T {
   const node = document.getElementById(id);
@@ -16,7 +17,8 @@ export const addOption = (s: HTMLSelectElement, value: string, title = value) =>
 export async function bindMovePicker(
   open: (value: unknown) => void,
   stop: () => void,
-  store?: VersionStore
+  store: VersionStore,
+  source: MoveSource
 ): Promise<void> {
   const list = await fetch('/file-moves.json');
   if (!list.ok) throw new Error('Move list unavailable');
@@ -33,22 +35,7 @@ export async function bindMovePicker(
     report('Local move list unavailable: ' + String(e));
   }
   if ([...moves.options].some((o) => o.value === 'body_slam')) moves.value = 'body_slam';
-  const loadMove = async () => {
-    try {
-      if (store) {
-        const latest = (await store.list(moves.value))[0];
-        if (latest) {
-          open(await store.read(moves.value, latest.revision));
-          return;
-        }
-      }
-    } catch (e) {
-      report('Could not load local move: ' + String(e));
-    }
-    const response = await fetch('/moves/' + encodeURIComponent(moves.value) + '.json');
-    if (!response.ok) throw new Error('Move unavailable');
-    open(await response.json());
-  };
+  const loadMove = async () => open(await source(moves.value));
   moves.onchange = () => {
     stop();
     void loadMove().catch((e) => report(String(e)));

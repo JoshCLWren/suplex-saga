@@ -1,5 +1,5 @@
 import { libraryPicker } from './editorPoseLibrary';
-import { readMove } from '../../src/data/moveFile/check';
+import type { MoveSource } from './editorMoveSource';
 import { CATEGORIES, STANCES, type Move } from '../../src/data/moveFile/move';
 import {
   assembleDraft,
@@ -96,7 +96,12 @@ function rulesForm() {
 }
 
 /** Mounted once, outside the stage. Reloading or closing the dialog does not change the edited move. */
-export function authorPanel(current: () => Move | undefined, open: (m: Move) => void, report: (s: string) => void) {
+export function authorPanel(
+  current: () => Move | undefined,
+  open: (m: Move) => void,
+  report: (s: string) => void,
+  source: MoveSource
+) {
   const nav = document.getElementById('export')?.parentElement;
   if (!nav) throw new Error('Missing editor navigation');
   const dialog = tag('dialog');
@@ -136,20 +141,12 @@ export function authorPanel(current: () => Move | undefined, open: (m: Move) => 
   const aEnd = choice(STANCES),
     dEnd = choice(STANCES),
     sound = choice(['hit', 'slam', 'rope', 'whoosh']);
-  const data = new Map<string, Move>();
   async function load(key: string) {
     if (key === '@current') {
       const doc = current();
       if (doc) return doc;
     }
-    const cached = data.get(key);
-    if (cached) return cached;
-    const res = await fetch('/moves/' + encodeURIComponent(key) + '.json');
-    if (!res.ok) throw new Error('Could not load ' + key);
-    const checked = readMove(await res.json());
-    if (!checked.ok) throw new Error(checked.problems.join('\n'));
-    data.set(key, checked.move);
-    return checked.move;
+    return source(key);
   }
   const existing = () =>
     Array.from(document.querySelectorAll<HTMLSelectElement>('select#move')).flatMap((s) =>
