@@ -1,3 +1,4 @@
+import type { PairSizes } from './editorPairGeometry';
 import type { Move, Result } from '../../src/data/moveFile/move';
 import { sub } from '../../src/data/moveFile/vec';
 import type { Men } from '../../src/scenes/three/fromFile/pose';
@@ -11,6 +12,7 @@ interface Frame {
   result: Result;
   time: number;
   scales: readonly [number, number];
+  sizes: PairSizes;
 }
 interface GripActions {
   current(): Frame | undefined;
@@ -73,6 +75,7 @@ function rotateGrip(
         turn: degrees * view.toward,
         later: all,
         scales: before.scales,
+        sizes: before.sizes,
       });
       visible = next;
       a.preview(next, added.seconds);

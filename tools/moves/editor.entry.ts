@@ -165,7 +165,7 @@ async function start() {
       {
         current: () =>
           !drag && doc && result && men
-            ? { doc, result, time, scales: [sizeOf(men.attacker), sizeOf(men.defender)] }
+            ? { doc, result, time, scales: [sizeOf(men.attacker), sizeOf(men.defender)], sizes: sizes() }
             : undefined,
         stop,
         report,
