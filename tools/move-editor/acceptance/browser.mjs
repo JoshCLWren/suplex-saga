@@ -1,3 +1,4 @@
+import { checkImportRecovery } from './import-recovery.mjs';
 import { checkHistoryOutcomes } from './history-outcomes.mjs';
 import { checkViewports } from './viewport.mjs';
 import assert from 'node:assert/strict';
@@ -98,6 +99,7 @@ try {
   );
   await checkHistoryOutcomes(page, start);
   await checkViewports(page);
+  await checkImportRecovery(page, start, folder);
   assert.deepEqual(errors, []);
   console.log('PASS editor browser polish, history/reload, create, Ready, export, reimport at 1280×800.');
 } finally {

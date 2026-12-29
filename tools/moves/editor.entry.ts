@@ -257,10 +257,8 @@ async function start() {
     const checked = readMove(value);
     if (!checked.ok) throw new Error(checked.problems.join('\n'));
     if (history === 'clear') undo.length = 0;
-    if (history === 'record' && doc) {
-      undo.push(doc);
-      versionPanel.saved(doc, checked.move);
-    }
+    if (history === 'record' && doc) undo.push(doc);
+    if (history === 'record') versionPanel.saved(doc, checked.move);
     doc = checked.move;
     const active = syncMovePicker(doc);
     chooseResult();
@@ -365,7 +363,10 @@ async function start() {
   turnPanel(panel);
   const refreshDetail = detailPanel(panel);
   clipping.onToggle(draw);
-  fileControls(() => doc, open);
+  fileControls(
+    () => doc,
+    (value) => open(value, false, 'record')
+  );
   timeline.oninput = () => {
     stop();
     time = Number(timeline.value);

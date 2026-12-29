@@ -72,3 +72,33 @@ test('a latest draft that breaks a rule opens from the newest sound version inst
   const open = editorMoveSource(store, async () => read.move);
   expect((await open(sound.id)).name).toBe('Sound edit');
 });
+
+test('unreadable revisions are preserved but never used instead of a readable version', async () => {
+  const read = readMove(JSON.parse(readFileSync('tests/fixtures/body_slam.json', 'utf8')));
+  if (!read.ok) throw Error('Invalid fixture');
+  const saved = { ...read.move, name: 'Recovered prior version' };
+  const rows: Revision[] = [
+    { revision: 3, time: NaN, status: 'unreadable' },
+    { revision: 2, time: 1, status: 'draft' },
+  ];
+  const store: VersionStore = {
+    async save() {},
+    async ids() {
+      return [saved.id];
+    },
+    async list() {
+      return rows;
+    },
+    async read(_, rev) {
+      if (rev !== 2) throw Error('Unreadable revision must not be read');
+      return saved;
+    },
+  };
+  const open = editorMoveSource(store, async () => {
+    throw Error('No bundle');
+  });
+  expect((await open(saved.id)).name).toBe(saved.name);
+  rows.pop();
+  await expect(open(saved.id)).rejects.toThrow(/unreadable history is preserved/);
+  expect(rows).toHaveLength(1);
+});
