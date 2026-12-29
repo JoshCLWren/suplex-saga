@@ -1,3 +1,5 @@
+import { timelinePanel } from './editorTimelinePanel';
+import { localVersions } from './editorVersionStore';
 import pool from '../../src/data/openPool.json';
 import { readMove } from '../../src/data/moveFile/check';
 import type { Move, Result } from '../../src/data/moveFile/move';
@@ -224,6 +226,32 @@ async function start() {
     report('Ready; select a key to drag.');
     draw();
   }
+  const versionPanel = timelinePanel(localVersions(), button('export').parentElement!, {
+    current: () => doc,
+    selected: () => ({ result: outcome.value, key: key.value }),
+    stop,
+    report,
+    commit: (next) => {
+      if (!doc || doc === next) return;
+      versionPanel.saved(doc, next);
+      undo.push(doc);
+      doc = next;
+      rebuildTimeline();
+    },
+    seek,
+  });
+  function seek(id: string) {
+    stop();
+    key.value = id;
+    time = result?.poses.find((p) => p.id === id)?.seconds ?? 0;
+    timeline.value = String(time);
+    draw();
+  }
+  function rebuildTimeline() {
+    const priorKey = key.value;
+    chooseResult();
+    if (result?.poses.some((p) => p.id === priorKey)) seek(priorKey);
+  }
   function chooseResult() {
     stop();
     result = doc?.results.find((r) => r.id === outcome.value);
@@ -238,19 +266,13 @@ async function start() {
       tick.textContent = p.id;
       tick.title = p.id + ' (' + p.seconds + 's)';
       tick.style.left = (lengthOf(result!) ? (p.seconds / lengthOf(result!)) * 100 : 0) + '%';
-      tick.onclick = () => {
-        stop();
-        time = p.seconds;
-        timeline.value = String(time);
-        key.value = p.id;
-        draw();
-      };
+      versionPanel.tick(tick, ticks, result!, p.id, p.seconds);
       ticks.append(tick);
     }
     reframe(true);
     draw();
   }
-  function open(value: unknown) {
+  function open(value: unknown, catalog = false) {
     const checked = readMove(value);
     if (!checked.ok) throw new Error(checked.problems.join('\n'));
     doc = checked.move;
@@ -258,7 +280,13 @@ async function start() {
     outcome.replaceChildren();
     for (const r of doc.results) addOption(outcome, r.id);
     chooseResult();
-    report(doc.name + ' · draft edits export as JSON');
+    void versionPanel.opened(doc, catalog, (restored) => {
+      doc = restored;
+      outcome.replaceChildren();
+      for (const r of doc.results) addOption(outcome, r.id);
+      chooseResult();
+    });
+    report(doc.name);
   }
   stage.addEventListener('pointerdown', (e) => {
     if (view !== 'orbit' || e.target !== renderer.domElement) return;
@@ -294,7 +322,10 @@ async function start() {
     if (drag) {
       if (cancel) {
         doc = drag.original;
-      } else if (doc !== drag.original) undo.push(drag.original);
+      } else if (doc && doc !== drag.original) {
+        undo.push(drag.original);
+        versionPanel.saved(drag.original, doc);
+      }
       drag = undefined;
       input('release').checked = false;
       refresh();
@@ -310,8 +341,9 @@ async function start() {
     const before = undo.pop();
     if (before) {
       stop();
+      if (doc) versionPanel.saved(doc, before);
       doc = before;
-      refresh();
+      rebuildTimeline();
     }
   };
   turnPanel({
@@ -322,6 +354,7 @@ async function start() {
         : undefined,
     commit: (next) => {
       if (doc && doc !== next) {
+        versionPanel.saved(doc, next);
         undo.push(doc);
         doc = next;
         refresh();
@@ -332,7 +365,10 @@ async function start() {
   button('export').onclick = () => {
     try {
       if (!doc) return;
-      const blob = new Blob([exportMove(doc)], { type: 'application/json' });
+      const checked = exportMove(doc);
+      const blob = new Blob([doc.status === 'ready' ? JSON.stringify(doc, null, 2) + '\n' : checked], {
+        type: 'application/json',
+      });
       const href = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = href;
@@ -383,7 +419,7 @@ async function start() {
   rosterA.onchange = reload;
   rosterB.onchange = reload;
   new ResizeObserver(() => draw()).observe(stage);
-  await bindMovePicker(open, stop);
+  await bindMovePicker((value) => open(value, true), stop);
   await loadMen();
 }
 void start().catch((e) => report(String(e)));
