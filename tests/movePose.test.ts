@@ -23,7 +23,7 @@ test('a limb bends at its middle joint and keeps both bone lengths', () => {
 });
 
 test('a moment lies between two key poses and uses the override for that size', () => {
-  const read = readMove(JSON.parse(readFileSync('moves/body_slam.json', 'utf8')));
+  const read = readMove(JSON.parse(readFileSync('tests/fixtures/body_slam.json', 'utf8')));
   if (!read.ok) throw new Error('example is broken');
   const [hit] = read.move.results;
   const at = (seconds: number) => momentAt(read.move, hit, seconds, 'medium', 'medium');

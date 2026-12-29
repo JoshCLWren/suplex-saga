@@ -22,7 +22,8 @@
     "format:check": "node scripts/check-format.mjs",
     "check": "pnpm run typecheck && pnpm run lint && node scripts/check-file-size.mjs && pnpm run test",
     "move:check": "esbuild tools/moves/check.ts --bundle --platform=node --format=esm --log-level=warning --outfile=node_modules/.cache/move-check.mjs && node node_modules/.cache/move-check.mjs",
-    "move:strip": "node tools/moves/strip.mjs"
+    "move:strip": "node tools/moves/strip.mjs",
+    "move:from-clip": "node tools/moves/fromClip.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

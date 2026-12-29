@@ -6,6 +6,8 @@ import { toJsonSchema } from '../src/data/moveFile/schema';
 
 const files = readdirSync('moves').filter((f) => f.endsWith('.json') && !f.endsWith('.schema.json'));
 const load = (file: string): unknown => JSON.parse(readFileSync(`moves/${file}`, 'utf8'));
+// the body slam the checker tests pick apart: written by hand, with steps and a size override
+const sample = (): unknown => JSON.parse(readFileSync('tests/fixtures/body_slam.json', 'utf8'));
 const problems = (value: unknown) => {
   const read = readMove(value);
   return read.ok ? [] : read.problems;
@@ -25,7 +27,7 @@ test('the published JSON schema matches the definition', async () => {
 });
 
 test('mistakes are named in words', () => {
-  const broken = JSON.stringify(load('body_slam.json'))
+  const broken = JSON.stringify(sample())
     .replace('"part":"upper_back"', '"part":"back"')
     .replace('"impact":{', '"toString":2,"speed":2,"impact":{');
   const found = problems(JSON.parse(broken)).join('\n');
@@ -35,7 +37,7 @@ test('mistakes are named in words', () => {
 });
 
 test('a ready move needs every outcome, in time order', () => {
-  const read = readMove(load('body_slam.json'));
+  const read = readMove(sample());
   if (!read.ok) throw new Error('example is broken');
   const [hit] = read.move.results;
   const poses = [...hit.poses].reverse();
@@ -45,7 +47,7 @@ test('a ready move needs every outcome, in time order', () => {
 });
 
 const example = () => {
-  const read = readMove(load('body_slam.json'));
+  const read = readMove(sample());
   if (!read.ok) throw new Error('example is broken');
   return structuredClone(read.move);
 };

@@ -101,7 +101,8 @@ async function strip(request: Request): Promise<string> {
   times.forEach(({ at, name }, i) => {
     const a = request.attackerSize ?? sizeOf(men.attacker);
     const d = request.defenderSize ?? sizeOf(men.defender);
-    poseAt(men, (t) => momentAt(move, result, t, a, d), at, move.category);
+    const impact = result.poses.find((p) => p.id === result.impact?.pose)?.seconds;
+    poseAt(men, (t) => momentAt(move, result, t, a, d), at, move.category, impact);
     renderer.render(scene, camera);
     const [x, y] = [(i % across) * CELL.w, Math.floor(i / across) * CELL.h];
     ctx.drawImage(renderer.domElement, x, y);

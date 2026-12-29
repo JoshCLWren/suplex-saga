@@ -1,0 +1,26 @@
+{
+  "middle": 0.115,
+  "moments": [
+    ["stand", 0],
+    ["step_in", 0.15],
+    ["reach", 0.27],
+    ["grip", 0.37],
+    ["load", 0.52],
+    ["pick_up", 0.63],
+    ["lift", 0.73],
+    ["turn_over", 0.83],
+    ["carry", 0.93],
+    ["apex", 1.0],
+    ["drop", 1.1],
+    ["impact", 1.23],
+    ["rebound", 1.33],
+    ["down", 1.42],
+    ["rise", 1.62],
+    ["recover", 1.97]
+  ],
+  "holds": [
+    { "who": "attacker", "limb": "rightHand", "part": "upper_back", "from": 0.35, "to": 0.99 },
+    { "who": "attacker", "limb": "leftHand", "part": "right_thigh", "from": 0.35, "to": 0.94 },
+    { "who": "defender", "limb": "rightHand", "part": "left_shoulder", "from": 0.35, "to": 0.77 }
+  ]
+}
