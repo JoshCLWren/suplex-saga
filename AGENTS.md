@@ -4,7 +4,8 @@ Suplex Saga is a 16-bit pro-wrestling JRPG: TypeScript, Phaser 4, and an HTML ov
 code here. Pillowfort (Gemini) only paints the art (Josh, December 26).
 
 **Background agents running on this computer** (how to see, stop, change them): `docs/agents/background-agents.md`.
-Call him Josh, never "Josh".
+Call him Josh, never "the owner".
+Never guess the time: run `date` before writing or saying any time or date.
 
 **Agents taking work (dot, duet, Codex, any Claude):** `docs/agents/job-board.md` (lanes, claims, review, merge).
 
