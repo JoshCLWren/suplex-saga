@@ -1,11 +1,11 @@
 ---
 name: ship-release
-description: Release Suplex Saga - checks, version, pull request, merge, tag, issues, handoff and the claude.ai pages. Use when work is finished and verified, or the owner asks to merge or wrap up. The owner has said never to hesitate on releases.
+description: Release Suplex Saga - checks, version, pull request, merge, tag, issues, handoff and the claude.ai pages. Use when work is finished and verified, or Josh asks to merge or wrap up. Josh has said never to hesitate on releases.
 ---
 
 # Ship a release
 
-Ship finished, verified work without asking (owner, December 23, 2026). Leave no pull request open.
+Ship finished, verified work without asking (Josh, December 23, 2026). Leave no pull request open.
 
 1. `pnpm check` and `pnpm build`. Commit `dist/bundle.js` with the source. Watch what changed (`watch-the-game`).
 2. Bump `version` in `package.json`: minor if a player would notice, patch if not. Do not ask which.
@@ -16,7 +16,7 @@ Ship finished, verified work without asking (owner, December 23, 2026). Leave no
 
 ## The claude.ai pages (private)
 
-Update them when the owner wants to play on a phone or edit moves. Publish to the same page, never a new one, and
+Update them when Josh wants to play on a phone or edit moves. Publish to the same page, never a new one, and
 read its live version first.
 
 | Page | Slug | Files |
@@ -30,6 +30,6 @@ read its live version first.
   `<meta name="claude:search" ...>` line in the head of `index.html`; the repo's copy does not have it.
 - Move editor also runs locally and writes straight into `src/data/moves/` (`tools/move-editor/README.md`); commit
   those changes rather than overwriting them.
-- Move editor: moves the owner saves are in the page's `moves` collection. Read them before republishing, and copy
+- Move editor: moves Josh saves are in the page's `moves` collection. Read them before republishing, and copy
   them into `src/data/moves/edits.json` without overwriting what is there. A move with layers keeps its keys as text in `keysText`;
   unpack it with `unpack` from `tools/move-editor/store.ts`.

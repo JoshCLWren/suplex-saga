@@ -4,4 +4,4 @@ Repaired the lead-foot slide identified by the independent Claude reviewer: the 
 
 `check_move.sh blaze_chop v2` exits 0, validator 0 errors / 2 warnings, 31 frames, builder replay equivalent 0.0006 mm, all six baselines equivalent and 28 rule tests passed.
 
-This is the builder's visual check, not an independent Astra score. The owner's Dot-only/no-Codex instruction means the Codex-based `tools/agents/astra.sh review` command was not run. The independent Claude review is recorded on PR #304; the owner may decide whether that reviewer stands in for the score. No fake score or approval.
+This is the builder's visual check, not an independent Astra score. Josh's Dot-only/no-Codex instruction means the Codex-based `tools/agents/astra.sh review` command was not run. The independent Claude review is recorded on PR #304; Josh may decide whether that reviewer stands in for the score. No fake score or approval.

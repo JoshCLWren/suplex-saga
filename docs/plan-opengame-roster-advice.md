@@ -23,13 +23,13 @@ There are three delivery approaches worth testing, in order.
 |---|---|
 | One Claude artifact containing the whole game | Best outcome. Test its actual capacity first. |
 | One complete game artifact per style | Useful if the size limit falls between one style and the entire library. Preserve the unrestricted player picker through the import mechanism below. |
-| Claude game with a local file picker | Test whether the sandbox allows selecting and reading local files. An automated companion build could prepare the owner's private game data, read selectively with `File.slice()`. |
+| Claude game with a local file picker | Test whether the sandbox allows selecting and reading local files. An automated companion build could prepare Josh's private game data, read selectively with `File.slice()`. |
 
 The third option keeps gameplay on claude.ai without connectors. It adds an initial file-selection step. Check whether the browser retains access between sessions. Do not distribute a standalone character pack.
 
 Claude's documented [artifact storage allowance](https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them) concerns persistent application data. It does **not** establish the maximum size of published game files.
 
-**Run a capacity experiment:** publish disposable private test games with 10, 50, 100, 200 and 300 MB of synthetic binary files. Test file count separately. Verify publication, opening on the owner's phone, random file reads, cold launch and repeat launch. Establish whether opening the game downloads every file.
+**Run a capacity experiment:** publish disposable private test games with 10, 50, 100, 200 and 300 MB of synthetic binary files. Test file count separately. Verify publication, opening on Josh's phone, random file reads, cold launch and repeat launch. Establish whether opening the game downloads every file.
 
 ## 2. Skeleton fitting belongs in Blender
 
@@ -77,11 +77,11 @@ I would make new game a three-screen flow.
 2. **Meet the 64.** Show the random draw as a scrollable portrait grid with OpenGame names. Allow another draw.
 3. **Choose your wrestler.** Default to the drawn 64, with an equally accessible **All Characters** tab, name search and a random button. Tap for a rotating preview and existing wrestling statistics.
 
-Use catalogue `styles` for the owner's launch themes. Keep `genres` and `themes` available as additional metadata. They describe different things.
+Use catalogue `styles` for Josh's launch themes. Keep `genres` and `themes` available as additional metadata. They describe different things.
 
 Sample 64 distinct successfully built IDs without replacement. No gender, occupation or subjective suitability filters. No manually assigned labels.
 
-If the selected player is outside the draw, my recommendation is to replace one randomly selected slot with that player, retaining exactly 64 active wrestlers. Confirm that interpretation with the owner before implementation.
+If the selected player is outside the draw, my recommendation is to replace one randomly selected slot with that player, retaining exactly 64 active wrestlers. Confirm that interpretation with Josh before implementation.
 
 Save the selected style, draw seed, ordered character IDs and player selection. Reloading must reproduce the same world. Preserve the exact OpenGame names, even where display names repeat.
 
@@ -129,7 +129,7 @@ Attach held props to the appropriate hand bone. Reuse the same GLB for dropped o
 | 2 | Convert two visually different wrestlers. Show them walking on the map, enter a singles match, perform a suplex and return to the map. |
 | 3 | Repair the existing phone match presentation problems in #590 and #596. Verify a complete match, including the finish. |
 | 4 | Harden the converter and build 65 successful characters of one style. This is enough to demonstrate a 64-person draw and choosing someone outside it. |
-| 5 | Implement the picker, template mapping, save/reload and stable generation. Give the owner a private playable preview. |
+| 5 | Implement the picker, template mapping, save/reload and stable generation. Give Josh a private playable preview. |
 | 6 | Expand to the whole first style, add props, cover remaining match modes, then add other styles. |
 
 Test at 390×844, 844×390 and 1280×800. Measure cold start, room changes, match loading and memory after repeated matches. Keep the existing assets and renderer available throughout development. Require owner acceptance before release.

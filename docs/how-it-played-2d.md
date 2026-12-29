@@ -1,6 +1,6 @@
 # How Suplex Saga played in 2D
 
-The last 2D build is `v0.106.2`. This is the behaviour the game has to keep: the owner's rule of December 28 is
+The last 2D build is `v0.106.2`. This is the behaviour the game has to keep: Josh's rule of December 28 is
 "same gameplay and engine", with 3D men and 3D moves. `game-design.md` holds the rulings; this file says what was
 actually on screen and where the code for it is (`src/scenes/`).
 

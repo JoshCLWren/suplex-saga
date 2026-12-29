@@ -1,17 +1,17 @@
 # Job board
 
 How any agent works on Suplex Saga: cloud agents (dot, duet), Codex (Astra, Sol) or any Claude model. The board is
-GitHub issues. Owner, December 27: agents do the work; Claude reviews and merges, and any Claude model can do that
+GitHub issues. Josh, December 27: agents do the work; Claude reviews and merges, and any Claude model can do that
 by following the integrator steps below.
 
-## Who does what (owner, December 27)
+## Who does what (Josh, December 27)
 
 | Who                 | Does                                                                                                                               | Never                                |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
 | **dot** (Astra 6.2) | builds `lane:blender` and `astra` issues                                                                                           | reviews or merges                    |
 | **duet** (Sonnet)   | reviews every pull request it did not write; between reviews builds `lane:career`, `lane:quality`, `lane:match-craft`, `lane:city` | reviews its own pull request, merges |
 | **dot** reviewing   | reviews duet's pull requests (duet can't review its own)                                                                           | merges                               |
-| **Claude Code**     | on demand: releases reviewed pull requests and fixes only what every agent has tried and failed at; writes no code by default (owner, Dec 27)        | is the only one that merges          |
+| **Claude Code**     | on demand: releases reviewed pull requests and fixes only what every agent has tried and failed at; writes no code by default (Josh, Dec 27)        | is the only one that merges          |
 
 Reviews come before building: duet checks `needs-review` first, every time it picks new work.
 
@@ -45,7 +45,7 @@ or `on-hold`. Since December 28 the game is 3D only: take no 2D work.
    recommendation, add `needs-owner`, move on.
 7. The pull request says what you checked, with the output of `pnpm check` (and `GATE PASS` for Blender moves). If a
    screen changed, attach pictures at 390x844 and 844x390, or write "not seen on screen".
-8. Never write code to repair, migrate or keep old saves working (owner, Dec 27).
+8. Never write code to repair, migrate or keep old saves working (Josh, Dec 27).
    Men and women never fight; every wrestler is male.
 9. **Small, separate files, so builders don't collide.** New behaviour goes in a new file with one job, called
    from the big shared file in a line or two; never grow `gameState.ts`, `worldSimulation.ts`, `BattleScene.ts`,
@@ -60,7 +60,7 @@ An agent running a different model from the author reviews. A pass is the commen
 `reviewed`; any new push removes it. Pull requests touching shared Blender code, `MoveStage.ts`, `pairArt.ts`,
 `gameState.ts` or saves get a Claude (Opus or Sonnet) review.
 
-The integrator (Claude Code, any model), whenever the owner says work is waiting:
+The integrator (Claude Code, any model), whenever Josh says work is waiting:
 
 ```sh
 gh pr list --label reviewed                        # candidates
@@ -71,7 +71,7 @@ For each reviewed, green pull request: check out its branch, run `pnpm check` an
 (patch for fixes and tooling, minor for anything a player would notice), commit `dist/` and the version, push, then
 `gh pr merge <n> --merge --match-head-commit <sha>`, pull `main`, confirm it matches, `gh release create vX.Y.Z`.
 Three or more waiting: combine them on one `release/` branch from `main` and test once. Full steps:
-`.claude/skills/ship-release/SKILL.md`. Then answer `needs-owner` issues as one multiple-choice batch to the owner,
+`.claude/skills/ship-release/SKILL.md`. Then answer `needs-owner` issues as one multiple-choice batch to Josh,
 and record answers in `docs/decisions.md`.
 
 ## Stopping

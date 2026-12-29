@@ -5,7 +5,7 @@ description: See Suplex Saga running and judge whether a change looks right. Use
 
 # Watch the game
 
-Passing tests say nothing about how it looks. The owner judges what is on screen.
+Passing tests say nothing about how it looks. Josh judges what is on screen.
 
 1. `pnpm check`, then `pnpm build`. The scripts load the built bundle.
 2. Pick a script from [tools/playtest](../../../tools/playtest/README.md). Set `GPU=1`. Run all three sizes at once

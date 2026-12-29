@@ -52,7 +52,7 @@ Final standalone checks on the exact final files:
 
 ## Final unchanged single-session gate: PASS
 
-After the owner authorized removing exactly 27 byte-identical original-rig backup files, 196 MiB
+After Josh authorized removing exactly 27 byte-identical original-rig backup files, 196 MiB
 was reclaimed (66 to 262 MiB available). No rig/source/evidence/log/cache or unique backup was
 removed. Retrying the unchanged gate with a workspace TMPDIR and one-thread software renderer
 succeeded, exit 0:

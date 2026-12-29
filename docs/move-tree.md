@@ -2,7 +2,7 @@
 
 See it with pictures: the private claude.ai page "Suplex Saga move tree" (slug `470093f8-1f01-43da-ad97-051865d06a30`). Issue #210.
 
-The owner asked for base animations that other moves inherit, so moves look and play alike. Each base is a class
+Josh asked for base animations that other moves inherit, so moves look and play alike. Each base is a class
 holding the shared keyframes and rules; a child changes only what makes it different. Edit the **first move named**
 in each branch first: the rest follow it.
 

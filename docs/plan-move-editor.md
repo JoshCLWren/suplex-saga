@@ -2,7 +2,7 @@
 
 Parent issue: #622. Pieces: #616 to #621. **This plan wins over any older doc or issue.**
 
-**Done when:** the owner polishes one existing move and builds one new one, and both play in a match. Nothing is
+**Done when:** Josh polishes one existing move and builds one new one, and both play in a match. Nothing is
 handed over before then.
 
 ## Every move is one file
@@ -17,11 +17,11 @@ handed over before then.
 - The older 2D-only moves become draft files, hidden from matches until posed. About two dozen moves stay playable.
 - Blender moves from other agents are converted into move files.
 
-Loose limbs and heads, the ones nobody posed, react with gravity and swing (owner, December 29).
+Loose limbs and heads, the ones nobody posed, react with gravity and swing (Josh, December 29).
 
 ## A file any model can edit
 
-Owner: any LLM handed the spec must be able to tweak, fix and make moves, because it is that intuitive.
+Josh: any LLM handed the spec must be able to tweak, fix and make moves, because it is that intuitive.
 
 - Poses are written in plain body terms, not raw bone rotations: where the hips, hands and feet are, which way the
   chest and head face, and what each hand grips on the other man ("A's right arm under B's left thigh").
@@ -34,8 +34,8 @@ Owner: any LLM handed the spec must be able to tweak, fix and make moves, becaus
 
 ## The editor
 
-- **From a clip** (owner, December 29): drop in a GIF or video; an agent drafts the move from its frames, and the clip
-  plays beside the 3D view while the owner fixes poses (https://github.com/JoshCLWren/suplex-saga/issues/626).
+- **From a clip** (Josh, December 29): drop in a GIF or video; an agent drafts the move from its frames, and the clip
+  plays beside the 3D view while Josh fixes poses (https://github.com/JoshCLWren/suplex-saga/issues/626).
 
 - A private web link, made for a computer. Pick any two roster men.
 - Drag a hand or foot and the whole limb follows. Feet and grips stay planted until unpinned. A fix blends into

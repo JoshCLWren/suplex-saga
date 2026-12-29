@@ -9,10 +9,10 @@ Gemini paints and Claude writes the code. Never draw characters or scenery in co
 
 ## 1. Order it
 
-Claude does this itself and does not ask first (owner, December 25). In the owner's Firefox with xdotool, check the
+Claude does this itself and does not ask first (Josh, December 25). In Josh's Firefox with xdotool, check the
 active window is the Pillowfort tab before every click or keystroke, and paste the order from the clipboard.
 
-1. In the owner's signed-in Firefox (or Chrome, if its extension connects), open
+1. In Josh's signed-in Firefox (or Chrome, if its extension connects), open
    https://labs.google.com/pillowfort/game/a14a29ab-7349-4d44-bdf7-773283629c8e
 2. Take a screenshot, click the star button at the bottom centre, and type the order on one line (a line break may send it).
 3. Take a screenshot, then click the arrow to send. **While Gemini works, that same button is Stop.** An order takes
@@ -30,7 +30,7 @@ What makes an order come back right:
 
 ## 2. Collect it
 
-Share, then Download project (.zip). It lands in `~/Downloads`. The owner has approved this download.
+Share, then Download project (.zip). It lands in `~/Downloads`. Josh has approved this download.
 **Never press Publish, Update or Unpublish.** Copy only the new files. The zip's game code is older than this repo.
 Look at every picture before using it. Close the tab afterward.
 

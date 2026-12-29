@@ -1,6 +1,6 @@
 # Snap suplex: move sheet
 
-Source: Astra (owner's anatomy assistant), December 26, 2026, condensed to the parts the Blender script uses.
+Source: Astra (Josh's anatomy assistant), December 26, 2026, condensed to the parts the Blender script uses.
 Script: `tools/blender/moves/snap_suplex.py`. Sheet frames are at 60 fps; the script keys at 30 (frame // 2).
 
 A snap suplex shows acceleration, not strength: no hang at the top, the hips lead and the feet follow, and

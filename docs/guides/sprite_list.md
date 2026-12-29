@@ -1,6 +1,6 @@
 # Sprite list
 
-Owner, December 25: "Keep ordering every sprite we need." Traditional method: each man a separate headless sprite, painted to fit the other, heads apart.
+Josh, December 25: "Keep ordering every sprite we need." Traditional method: each man a separate headless sprite, painted to fit the other, heads apart.
 Order top to bottom, four files an order (about 15 minutes each). Tick a line when its files are in `assets/sprites/parts/` and looked at.
 
 ## 1. One man, average build
