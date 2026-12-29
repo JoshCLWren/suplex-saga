@@ -17,6 +17,8 @@ handed over before then.
 - The older 2D-only moves become draft files, hidden from matches until posed. About two dozen moves stay playable.
 - Blender moves from other agents are converted into move files.
 
+Loose limbs and heads, the ones nobody posed, react with gravity and swing (owner, December 29).
+
 ## A file any model can edit
 
 Owner: any LLM handed the spec must be able to tweak, fix and make moves, because it is that intuitive.

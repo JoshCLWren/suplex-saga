@@ -3,8 +3,8 @@
 Everything you need to write a move is here and in `moves/move.schema.json`. `moves/body_slam.json` is a worked
 example with a hit, a miss and a block.
 
-**Status:** format 1. The game does not play these files yet (#617, #618), so a new move has not been seen on
-screen until then. Until then "correct" means the checker passes.
+**Status:** format 1. The game does not play these files yet (#618). You can see a move with `pnpm move:strip`;
+weapons, ropes and the turnbuckle are not drawn yet.
 
 ## Start here
 
@@ -12,6 +12,11 @@ screen until then. Until then "correct" means the checker passes.
 2. Change the key poses.
 3. Run `pnpm move:check moves/<id>.json` and fix every line it prints.
 4. Keep `status` as `draft`. It becomes `ready` once someone has watched it.
+
+## See your move
+
+`pnpm move:strip <id> [hit|miss|blocked] [attacker] [defender]` draws the move on two roster men and prints the
+picture's path. It needs Chrome and the model packs in `assets/3d/packs/`, so it runs on the owner's machine.
 
 ## What is in a file
 
@@ -83,9 +88,12 @@ have one on its hit; a pin such as a roll-up uses it too. `moves/camel_clutch.js
 - `leftHand`, `rightHand`: `shape` (`open`, `fist`, `grip`), a `target`, `palm` and `elbow`.
 - `leftFoot`, `rightFoot`: a `target`, which part `touches` it (`sole`, `toes`, `heel`, `instep`), `slides` and `knee`.
 
-`palm`, `elbow` and `knee` are directions in the man's own chest directions (`forward` his front, `up` his head,
-`right` his right), or `null`. Elbows and knees are worked out for you: state them only when they bend wrongly. For "natural" write `null`, never
+`palm` and `elbow` are directions in the man's own chest directions (`forward` his front, `up` his head,
+`right` his right), and `knee` is the same measured from his hips. Each may be `null`. Elbows and knees are worked out for you: state them only when they bend wrongly. For "natural" write `null`, never
 all zeros.
+
+A `relaxed` hand or foot, and the head of a tipped-over or upside-down man with `nod` and `turn` both 0, is loose: it hangs towards the mat, lags behind fast
+movement and flops on impact. To keep a limb stiff or pointed somewhere, give it a `space` or `body` target.
 
 ### Targets
 
