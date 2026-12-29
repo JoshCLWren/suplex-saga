@@ -49,8 +49,12 @@ gym and fan-contest pictures use the 3D man; women and child-like characters rem
 
 **Checked at 390x844:** new game, map, booking, a full singles match to the result, tag, cage, battle royal (not to
 the end). Painting is done in small pieces and the bell waits until everyone is visible. **Not checked:** landscape,
-desktop, a real phone, claude.ai. **Still unlike 2D:** soft sprites on phones and no restyling (issues filed). The
-game page still serves 0.108.0; nothing new is released. **Now:** waiting for the owner to look.
+desktop, a real phone, claude.ai. **Still unlike 2D:** soft sprites on phones and no restyling (issues filed). **December 29:** the game page now serves this branch (owner asked to play it on the phone). It is **not merged to
+`main`**. Main got five reviewed moves as 0.108.1 (held back from matches, no match clips). 12 pull requests stay
+open: four moves repaired and waiting for re-review; the ones built on the removed 3D match layer are probably
+obsolete (ask the owner before closing).
+
+
 
 **Next:** every other pose against its 2D picture; full-size sharp sheets and brighter light; moves (side by side);
 remove women from the pool (`src/data/openPool.json`; portraits of all 720 numbered by
