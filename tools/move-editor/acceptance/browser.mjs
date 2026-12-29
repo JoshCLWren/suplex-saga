@@ -74,24 +74,17 @@ try {
     );
   }
   const start = await download("original.json");
-  await page.fill("#detail-turn", "23");
-  await page.fill("#detail-nod", "-6");
-  await button("Set gaze").click();
-  await page.selectOption("#detail-shape", "fist");
-  await button("Set fingers").click();
-  await button("Ready").click();
-  await page.waitForFunction(() =>
-    [...document.querySelectorAll("output")].some(
-      (o) => o.textContent === "Ready version saved",
-    ),
-  );
+  await page.selectOption("#turn-channel", "head.turn");
+  await page.fill("#turn-degrees", "23");
+  await button("Apply turn").click();
+  await ready();
   const polished = await download("polished.json");
   assert.notDeepEqual(polished.results, start.results);
   assert.equal(polished.status, "ready");
-  assert.deepEqual(polished.results[0].poses[0].attacker.head, {
-    nod: -6,
-    turn: 23,
-  });
+  assert.equal(
+    polished.results[0].poses[0].attacker.head.turn,
+    start.results[0].poses[0].attacker.head.turn + 23,
+  );
   // Save survives reload; keep previous versions, including the unmodified original.
   await page.reload();
   await page.waitForSelector(".marker");
@@ -109,8 +102,9 @@ try {
   await button("Create draft").click();
   await dialog.waitFor({ state: "hidden" });
   // Source already has hit/miss/block. Owner's new move gets its own name and independent edits.
-  await page.fill("#detail-turn", "-21");
-  await button("Set gaze").click();
+  await page.selectOption("#turn-channel", "head.turn");
+  await page.fill("#turn-degrees", "-21");
+  await button("Apply turn").click();
   await ready();
   const created = await download("created.json");
   assert.equal(created.id, "acceptance_new_slam");
