@@ -50,3 +50,25 @@ test('bundle cache never shadows a saved edit, new move or later revision', asyn
   expect((await reloaded(local.id)).name).toBe('Later revision');
   expect(requests).toBe(1);
 });
+
+test('a latest draft that breaks a rule opens from the newest sound version instead of locking the move', async () => {
+  const read = readMove(JSON.parse(readFileSync('tests/fixtures/body_slam.json', 'utf8')));
+  if (!read.ok) throw Error('Invalid fixture');
+  const sound = { ...read.move, name: 'Sound edit' };
+  const broken = { ...read.move, name: 'Broken edit', results: [], status: 'ready' as const };
+  const docs = [sound, broken];
+  const store: VersionStore = {
+    async save() {},
+    async ids() {
+      return [sound.id];
+    },
+    async list() {
+      return [2, 1].map((revision) => ({ revision, time: 0, status: 'draft' }));
+    },
+    async read(_, revision) {
+      return docs[revision - 1];
+    },
+  };
+  const open = editorMoveSource(store, async () => read.move);
+  expect((await open(sound.id)).name).toBe('Sound edit');
+});

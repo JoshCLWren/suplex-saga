@@ -1,8 +1,11 @@
+import { viewAxis } from './editorRotate';
+import { rotateGrip, type GripActions } from './editorRotateGrip';
 import { bones } from './editorHandleBones';
 import { playbackControls, fileControls, clearPreview } from './editorTransport';
 import { referencePanel } from './reference/panel';
 import { editorMoveSource } from './editorMoveSource';
 import { authorPanel } from './editorCreatePanel';
+import { addKey } from './editorTimeline';
 import { timelinePanel } from './editorTimelinePanel';
 import { localVersions } from './editorVersionStore';
 import { clipOverlay } from './editorClipping';
@@ -148,7 +151,7 @@ async function start() {
     handles.replaceChildren();
     const clock = element('clock', HTMLSpanElement);
     clock.textContent = time.toFixed(2) + 's / ' + lengthOf(result).toFixed(2) + 's';
-    if (isPlaying() || (result.poses.find((p) => p.id === key.value)?.seconds !== time && !drag)) return;
+    if (isPlaying()) return;
     const targets = (['attacker', 'defender'] as const).flatMap((who) =>
       HANDLES.map((handle) => ({ who, handle, world: partAt(men![who], bones[handle], [0, 0, 0]) }))
     );
@@ -162,18 +165,18 @@ async function start() {
       marker.className = 'marker ' + who;
       marker.style.left = x + 'px';
       marker.style.top = y + 'px';
-      marker.title = who + ' ' + handle + (anchor ? ' (locked)' : '');
+      marker.title = who + ' ' + handle;
       marker.setAttribute('aria-label', marker.title);
       marker.classList.toggle('locked', anchor);
       marker.addEventListener('pointerdown', (e) => {
         if (!doc || !result) return;
-        if (anchor && !input('release').checked) {
-          report('Locked anchor: enable Release anchor before dragging this limb.');
-          return;
-        }
         e.preventDefault();
         e.stopPropagation();
-        const man = selectionAt(doc, s).man;
+        // Grabbing a dot between two steps makes a step there first.
+        const step = stepNow();
+        const at = { ...s, pose: step };
+        const man = selectionAt(doc, at).man;
+        const release = locked(man, handle);
         const target = handle === 'hips' ? man.hips : man[handle].target;
         const a = sizeOf(men!.attacker),
           d = sizeOf(men!.defender);
@@ -189,18 +192,23 @@ async function start() {
           : world;
         drag = {
           original: doc,
-          selected: s,
+          selected: at,
           world,
           targetWorld,
           x: e.clientX,
           y: e.clientY,
-          release: input('release').checked,
+          release,
           blend: blendRange(),
           axes,
         };
         stage.setPointerCapture(e.pointerId);
       });
       handles.append(marker);
+    }
+    const toViewer = sub(axes.position, axes.center);
+    for (const who of ['attacker', 'defender'] as const) {
+      const hips = project(partAt(men[who], bones.hips, [0, 0, 0]), axes, w, h);
+      handles.append(rotateGrip(who, [hips[0], hips[1]], viewAxis(toViewer), handles, grips));
     }
   }
   async function loadMen() {
@@ -238,7 +246,41 @@ async function start() {
       rebuildTimeline();
     },
     seek,
+    time: () => time,
   });
+  const stepNow = () => result?.poses.find((p) => p.seconds === time)?.id ?? newStep();
+  const show = (next: Move) => {
+    doc = next;
+    result = doc.results.find((r) => r.id === outcome.value);
+    draw();
+  };
+  const grips: GripActions = {
+    begin: () => {
+      stop();
+      const step = stepNow();
+      if (!doc) throw new Error('Open a move first');
+      return { doc, outcome: outcome.value, key: step };
+    },
+    preview: show,
+    commit: (original, next) => {
+      if (original !== next) {
+        versionPanel.saved(original, next);
+        undo.push(original);
+      }
+      show(next);
+    },
+    report,
+  };
+  function newStep(): string {
+    if (!doc) throw new Error('Open a move first');
+    const added = addKey(doc, outcome.value, time);
+    versionPanel.saved(doc, added.move);
+    undo.push(doc);
+    doc = added.move;
+    rebuildTimeline();
+    seek(added.key);
+    return added.key;
+  }
   function seek(id: string) {
     stop();
     key.value = id;
@@ -322,7 +364,6 @@ async function start() {
         versionPanel.saved(drag.original, doc);
       }
       drag = undefined;
-      input('release').checked = false;
       refresh();
     }
     orbit = undefined;

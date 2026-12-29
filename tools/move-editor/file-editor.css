@@ -265,3 +265,23 @@ nav input[type='number'] {
   overflow: auto;
   margin: 0;
 }
+button.spin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 20px;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+}
+button.spin.attacker,
+button.spin.defender {
+  background: #ffc247;
+  color: #111;
+}
+button.spin.defender {
+  background: #8ec9ff;
+}

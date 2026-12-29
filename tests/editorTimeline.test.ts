@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { readMove } from '../src/data/moveFile/check';
-import { markImpact, markReady, retime } from '../tools/moves/editorTimeline';
+import { markImpact, markReady, addKey, removeKey, retime } from '../tools/moves/editorTimeline';
 
 function fixture() {
   const parsed = readMove(JSON.parse(readFileSync('tests/fixtures/body_slam.json', 'utf8')));
@@ -21,7 +21,7 @@ test('retiming changes only seconds, not named grips, held poses, size overrides
   expect(next.results.slice(1)).toEqual(m.results.slice(1));
   expect(readMove(next).ok).toBe(true);
 });
-test('the zero key is fixed, interior keys cannot cross and the final duration can change', () => {
+test('the zero key is fixed, and a key takes every later key with it', () => {
   const m = fixture(),
     r = m.results[0],
     p = r.poses[1],
@@ -29,7 +29,9 @@ test('the zero key is fixed, interior keys cannot cross and the final duration c
   expect(retime(m, r.id, r.poses[0].id, 0.5)).toBe(m);
   expect(retime(m, r.id, p.id, NaN)).toBe(m);
   expect(retime(m, r.id, p.id, -10).results[0].poses[1].seconds).toBeGreaterThan(0);
-  expect(retime(m, r.id, p.id, 90).results[0].poses[1].seconds).toBeLessThan(r.poses[2].seconds);
+  const longer = retime(m, r.id, p.id, p.seconds + 1).results[0].poses;
+  longer.forEach((k, n) => expect(k.seconds).toBeCloseTo(r.poses[n].seconds + (n ? 1 : 0), 3));
+  expect(retime(m, r.id, p.id, 90).results[0].poses.at(-1)?.seconds).toBe(30);
   expect(retime(m, r.id, last.id, 90).results[0].poses.at(-1)?.seconds).toBe(30);
 });
 test('selecting an impact retains the sound and is independent of timing', () => {
@@ -50,4 +52,32 @@ test('Ready uses the game reader and a later edit becomes a draft', () => {
   const r = ready.results[0];
   expect(retime(ready, r.id, r.poses[1].id, 0.02).status).toBe('draft');
   expect(ready.status).toBe('ready');
+});
+
+test('a step can be deleted from the body slam, but not the start or the impact', () => {
+  const read = readMove(JSON.parse(readFileSync('moves/body_slam.json', 'utf8')));
+  if (!read.ok) throw new Error(read.problems.join('\n'));
+  const m = read.move,
+    r = m.results[0];
+  expect(() => removeKey(m, r.id, r.poses[0].id)).toThrow(/starts/);
+  expect(() => removeKey(m, r.id, r.impact?.pose ?? '')).toThrow(/impact/);
+  const next = removeKey(m, r.id, 'turn');
+  expect(next.results[0].poses.map((p) => p.id)).toEqual(r.poses.filter((p) => p.id !== 'turn').map((p) => p.id));
+  expect(readMove(next).ok).toBe(true);
+});
+
+test('a step can be added to the body slam and stays sound', () => {
+  const read = readMove(JSON.parse(readFileSync('moves/body_slam.json', 'utf8')));
+  if (!read.ok) throw new Error(read.problems.join('\n'));
+  const { move, key } = addKey(read.move, 'hit', 1.8);
+  const poses = move.results[0].poses;
+  expect(poses.find((p) => p.id === key)?.seconds).toBe(1.8);
+  // Posed partway, not copied from a neighbour, so nothing jumps when a step appears.
+  const [before, added, after] = [-1, 0, 1].map((n) => poses[poses.findIndex((p) => p.id === key) + n]);
+  const [low, high] = [before.defender.hips.up, after.defender.hips.up].sort((a, b) => a - b);
+  expect(added.defender.hips.up).toBeGreaterThanOrEqual(low);
+  expect(added.defender.hips.up).toBeLessThanOrEqual(high);
+  expect(poses.map((p) => p.seconds)).toEqual(poses.map((p) => p.seconds).sort((a, b) => a - b));
+  expect(readMove(move).ok).toBe(true);
+  expect(addKey(move, 'hit', 1.8).move.results[0].poses).toHaveLength(poses.length + 1);
 });
