@@ -4,7 +4,7 @@ Integration branch: `dot/editor-integration`. No release from this branch. Sourc
 
 ## Actual roster, camera and game playback
 
-On the Josh's machine, use a separate checkout with the ignored/private model packs copied from the working game setup (not committed). Node 22+, pnpm 10.15.0, Chrome, network to the game CDN. Verify assets/3d/packs and assets/3d/match/wrestler.glb actually exist. Don't overwrite any local work.
+On Josh's machine, use a separate checkout with the ignored/private model packs copied from the working game setup (not committed). Node 22+, pnpm 10.15.0, Chrome, network to the game CDN. Verify assets/3d/packs and assets/3d/match/wrestler.glb actually exist. Don't overwrite any local work.
 
 ```sh
 git fetch origin
@@ -18,7 +18,7 @@ Open http://127.0.0.1:8001/file-editor. At 1280x800, then phone width, test two 
 
 ## Actual wrestler direct manipulation and quick poses (pending current-lane acceptance)
 
-The current lanes are integrated at `1aed6d4a` and passed stand-in browser checks; combined independent review passed. After updating the live editor, run the same owner-machine checkout and `pnpm editor` command above (fetch and use the current integration head; do not reuse an older build). In Chrome open `http://127.0.0.1:8001/file-editor` at 1280×800, then 390×844. Record the exact tested head (`git rev-parse HEAD`), selected roster pair, move, view, key/time and observed result, with screenshots or video. The new controls need real-model acceptance rather than placeholder geometry:
+The editor is merged into main at `b1ad1784` and passed stand-in browser checks; the sound follow-up is integrated separately at `e61d77fc`. After updating the live editor, run the same local checkout and `pnpm editor` command above (fetch and use the current integration head; do not reuse an older build). In Chrome open `http://127.0.0.1:8001/file-editor` at 1280×800, then 390×844. Record the exact tested head (`git rev-parse HEAD`), selected roster pair, move, view, key/time and observed result, with screenshots or video. The new controls need real-model acceptance rather than placeholder geometry:
 
 - Show both views at once. Drag elbows, knees, chest and head directly on each man from **each** view, including Side and three-quarter Behind lifter; compare their matching key and neighbouring poses in the other view. Verify no wrong-side changes, jumps, clipped hands/head, impossible joints, or newly floating feet. Repeat with a turned wrestler (facing 90°) and verify rotations follow the intended visible axis.
 - At an intermediate time, drag then cancel. No unintended key, pose or history entry remains. Commit a drag at another intermediate time, scrub, undo, redo if offered, save/reload: the actual model must visibly return to the expected pose and contact. Inspect whole bodies and feet/grips across neighbouring keys, not merely their destinations.
@@ -26,6 +26,8 @@ The current lanes are integrated at `1aed6d4a` and passed stand-in browser check
 - Check real head/hand controls, measured surface contacts, red overlap warnings and camera framing during lifts in both views. Actual model geometry is required to distinguish real clipping from ordinary bind-pose intersections; a synthetic rig pass does not suffice.
 
 Do not declare these passed until the real model check has been observed and recorded. The Agentastic test-only report covers model-free numeric/logic guards (including synthetic Three geometry); its passing tests are not substitutes for these viewport checks.
+
+The reference game test loaded 92 bundled drafts with zero invalid files, rendered all three outcomes and completed a 390×844 match (12 turns / 972 actual file-renderer frames). This does not certify actual model appearance or phone hardware. For real verification, keep the production drafts unchanged until Josh polishes them; ready/export/import one existing and one new move, verify both can be selected, then watch them through hit, miss and block. Verify the authored impact sound triggers once for each result using existing game cues, no damage on a miss/block. Do not auto-promote or silently remove browser drafts/versions.
 
 ## Extract / compare real clips
 

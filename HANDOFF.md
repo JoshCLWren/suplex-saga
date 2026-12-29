@@ -24,7 +24,7 @@ Plan and his rulings: `docs/plan-move-editor.md`, `docs/decisions.md`, issues #6
 
 What he asked the editor to do, and where it stands:
 
-| Ask | State on the integration branch (main still 0.110.0) |
+| Ask | State in the merged editor on main (0.110.0) |
 |---|---|
 | Stop anywhere on the timeline and drag a wrestler | Works: hands, feet, hips; a step is made if needed |
 | Rotate a wrestler without typing degrees | Works: the round arrow grip; "also turns later steps" box |
@@ -36,11 +36,19 @@ What he asked the editor to do, and where it stands:
 | Drop a GIF in and get a drafted move (#626) | Reference pane, export/import and private local agent inbox integrated; hosted service not wired |
 | Big wrestlers, few buttons | Not done; the screen is still crowded |
 
-**Do next:** the single [integration pull request](https://github.com/JoshCLWren/suplex-saga/pull/631) targets main; merge when its current checks pass, as Josh directed. Capy's branch may be compared separately; don't duplicate working controls. Actual model posing checks in `docs/editor-local-checks.md` are still unverified, not an extra gate.
+**Do next:** the [editor integration](https://github.com/JoshCLWren/suplex-saga/pull/631) merged into main at `b1ad1784a8d227f34f2819e6fb372f6e427690c9` with 707 green tests. Continue the game/editor outcome checks: fast-forwarded `dot/editor-integration` to that main, then merged the reviewed authored sound repair. Import and weapons follow-ups remain separate until reviewed. No new feature PR yet. Actual real-model checks in `docs/editor-local-checks.md` remain unverified; do not claim actual roster quality from reference rigs.
 
 ## Dot integration evidence
 
 Prior exact code checkpoint `1aed6d4a`, subsequently synced main to `55b90b31` and retargeted via `26a1959a` (CI green for main 167f12c0). All 703 tests passed, pinned formatting passed, synthetic Chromium exercised both view axes, body controls, rotation cancellation/undo, six pose presets, import/corrupt-history recovery and exported file playback. Latest main documentation/scripts `ae119d62` synced at `2e046149` without replacing reviewed source. Sticky lane `d2ec941f` independently [approved by Sol](https://github.com/JoshCLWren/suplex-saga/issues/619#issuecomment-8194657499) and merged as `6a1a1978`. All 707 tests across 125 files passed and pinned Prettier passed all 39 changed code paths relative to main. The exact six sticky-lane code blobs are the only code changes since the previous reviewed integration; no dist/package or background-agent files differ from main. Review receipts: timeline [Terra](https://github.com/JoshCLWren/suplex-saga/issues/619#issuecomment-8193968467), rotation [Terra](https://github.com/JoshCLWren/suplex-saga/issues/619#issuecomment-8194307981), import [Sol](https://github.com/JoshCLWren/suplex-saga/issues/620#issuecomment-8194138044), presets [Terra](https://github.com/JoshCLWren/suplex-saga/issues/619#issuecomment-8194199374), direct body [Sol](https://github.com/JoshCLWren/suplex-saga/issues/619#issuecomment-8194250653), dual views [Sol](https://github.com/JoshCLWren/suplex-saga/issues/619#issuecomment-8194298675). All 92 production move files remain drafts intentionally; Ready fixture playback verified, actual Josh-polished old and new moves still need verification. Combined synthetic browser passed sticky drops and following moving body targets in both panes, independent undo of attachment and target movement, plus previous regressions. No new version or dist built by Dot in this sync.
+
+## Game move-file acceptance follow-up
+
+Verified against the landed editor: game loader read all 92 bundled JSON move files with zero invalid/rejected records. All 92 are drafts by design; drafts are hidden from matches and a Ready move imported through the normal game UI is selectable and played through the file poser. A draft may replace a Ready import of the same ID and hides it until explicitly restored/removed or imported Ready again; the import follow-up will make this recoverable. Synthetic reference pair playback covered all three outcomes; a complete 390×844 phone reference match finished 12 turns with 972 actual file-renderer frames. Real roster art, real physical iPhone behavior and Josh's actual polished existing/new moves remain unverified. Do not auto-promote production moves to Ready.
+
+Sound lane `b0d894e4` (Astra, independent [Terra pass](https://github.com/JoshCLWren/suplex-saga/issues/618#issuecomment-8195003973)) merged at `e61d77fc`: authored hit/miss/block cue survives actual one-shot impact dispatch; no damage on whiffs, legacy/null cue fallback kept. Existing sounds only; rope uses a softened lower-pitch hit and whoosh the existing miss cue. No asset, visual height, animation or category rewrite. Full approved lane 719 tests/126 files passed.
+
+Keep every saved version per Josh's plan. Do not add a 40-version cap or silently prune history; recover corrupt entries without deleting them. Import persistence is not permission to discard or publish draft edits. No actual-model release claim, version bump or dist regeneration by this branch.
 
 ## His feedback to remember
 
