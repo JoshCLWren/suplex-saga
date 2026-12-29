@@ -29,11 +29,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.5074,
+              "forward": -0.5404,
               "up": 0.9494,
-              "right": -0.1859
+              "right": 0.0
             },
-            "facing": 162.0,
+            "facing": 2.121,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -72,9 +72,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.3332,
+                "forward": -0.2964,
                 "up": 0.0,
-                "right": 0.048
+                "right": -0.1597
               },
               "touches": "sole",
               "slides": "no",
@@ -111,9 +111,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.5199,
+                "forward": -0.6111,
                 "up": 0.0,
-                "right": -0.3572
+                "right": 0.1565
               },
               "touches": "sole",
               "slides": "no",
@@ -127,11 +127,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": -0.5074,
+              "forward": 0.5404,
               "up": 0.971,
-              "right": 0.1859
+              "right": 0.0
             },
-            "facing": 342.0,
+            "facing": 182.121,
             "pitch": 8.0,
             "roll": 0.0,
             "chest": {
@@ -170,9 +170,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.6388,
+                "forward": 0.6245,
                 "up": 0.0,
-                "right": 0.0718
+                "right": 0.1524
               },
               "touches": "sole",
               "slides": "no",
@@ -209,9 +209,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.249,
+                "forward": 0.3229,
                 "up": 0.0,
-                "right": 0.2589
+                "right": -0.1574
               },
               "touches": "sole",
               "slides": "no",
@@ -230,11 +230,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.4359,
+              "forward": -0.4662,
               "up": 0.9359,
-              "right": -0.1657
+              "right": 0.0056
             },
-            "facing": 165.4286,
+            "facing": 5.5495,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -273,9 +273,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.3332,
+                "forward": -0.2964,
                 "up": 0.0,
-                "right": 0.048
+                "right": -0.1597
               },
               "touches": "sole",
               "slides": "no",
@@ -312,9 +312,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.5199,
+                "forward": -0.6111,
                 "up": 0.0,
-                "right": -0.3572
+                "right": 0.1565
               },
               "touches": "sole",
               "slides": "no",
@@ -328,11 +328,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": -0.4697,
+              "forward": 0.5163,
               "up": 0.9751,
-              "right": 0.2187
+              "right": -0.0438
             },
-            "facing": 350.5714,
+            "facing": 190.6923,
             "pitch": 9.1428,
             "roll": 0.0,
             "chest": {
@@ -371,9 +371,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.6388,
+                "forward": 0.6245,
                 "up": 0.0,
-                "right": 0.0718
+                "right": 0.1524
               },
               "touches": "sole",
               "slides": "no",
@@ -410,9 +410,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.249,
+                "forward": 0.3229,
                 "up": 0.0,
-                "right": 0.2589
+                "right": -0.1574
               },
               "touches": "sole",
               "slides": "no",
@@ -431,11 +431,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.3643,
+              "forward": -0.3921,
               "up": 0.9172,
-              "right": -0.1454
+              "right": 0.0112
             },
-            "facing": 168.8572,
+            "facing": 8.9781,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -474,9 +474,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.2514,
+                "forward": -0.2057,
                 "up": 0.0485,
-                "right": 0.088
+                "right": -0.1691
               },
               "touches": "sole",
               "slides": "no",
@@ -513,9 +513,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.5199,
+                "forward": -0.6111,
                 "up": 0.0,
-                "right": -0.3572
+                "right": 0.1565
               },
               "touches": "sole",
               "slides": "no",
@@ -529,11 +529,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": -0.4201,
+              "forward": 0.4797,
               "up": 0.9772,
-              "right": 0.2477
+              "right": -0.088
             },
-            "facing": 351.6429,
+            "facing": 191.7638,
             "pitch": 10.2857,
             "roll": 0.0,
             "chest": {
@@ -572,9 +572,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.6388,
+                "forward": 0.6245,
                 "up": 0.0,
-                "right": 0.0718
+                "right": 0.1524
               },
               "touches": "sole",
               "slides": "no",
@@ -611,9 +611,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.249,
+                "forward": 0.3229,
                 "up": 0.0,
-                "right": 0.2589
+                "right": -0.1574
               },
               "touches": "sole",
               "slides": "no",
@@ -632,11 +632,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.2928,
+              "forward": -0.318,
               "up": 0.8938,
-              "right": -0.1252
+              "right": 0.0168
             },
-            "facing": 172.2858,
+            "facing": 12.4067,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -675,9 +675,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.2125,
+                "forward": -0.1629,
                 "up": 0.0726,
-                "right": 0.1067
+                "right": -0.1733
               },
               "touches": "sole",
               "slides": "no",
@@ -714,9 +714,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.5199,
+                "forward": -0.6111,
                 "up": 0.0,
-                "right": -0.3572
+                "right": 0.1565
               },
               "touches": "sole",
               "slides": "no",
@@ -730,11 +730,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": -0.3705,
+              "forward": 0.4431,
               "up": 0.9712,
-              "right": 0.2766
+              "right": -0.1323
             },
-            "facing": 352.7143,
+            "facing": 192.8352,
             "pitch": 11.4286,
             "roll": 0.0,
             "chest": {
@@ -773,9 +773,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.6388,
+                "forward": 0.6245,
                 "up": 0.0,
-                "right": 0.0718
+                "right": 0.1524
               },
               "touches": "sole",
               "slides": "no",
@@ -812,9 +812,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.249,
+                "forward": 0.3229,
                 "up": 0.0,
-                "right": 0.2589
+                "right": -0.1574
               },
               "touches": "sole",
               "slides": "no",
@@ -833,11 +833,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.257,
+              "forward": -0.2809,
               "up": 0.91,
-              "right": -0.115
+              "right": 0.0196
             },
-            "facing": 174.0,
+            "facing": 14.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -876,9 +876,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.152,
+                "forward": -0.099,
                 "up": 0.0873,
-                "right": 0.1271
+                "right": -0.1717
               },
               "touches": "sole",
               "slides": "no",
@@ -915,9 +915,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.493,
+                "forward": -0.5875,
                 "up": 0.0273,
-                "right": -0.3623
+                "right": 0.1706
               },
               "touches": "sole",
               "slides": "no",
@@ -931,11 +931,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": -0.3398,
+              "forward": 0.4185,
               "up": 0.9681,
-              "right": 0.2892
+              "right": -0.1546
             },
-            "facing": 349.5,
+            "facing": 189.6209,
             "pitch": 12.0,
             "roll": 0.0,
             "chest": {
@@ -974,9 +974,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.6388,
+                "forward": 0.6245,
                 "up": 0.0,
-                "right": 0.0718
+                "right": 0.1524
               },
               "touches": "sole",
               "slides": "no",
@@ -1013,9 +1013,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.249,
+                "forward": 0.3229,
                 "up": 0.0,
-                "right": 0.2589
+                "right": -0.1574
               },
               "touches": "sole",
               "slides": "no",
@@ -1034,11 +1034,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.1726,
+              "forward": -0.1908,
               "up": 0.8762,
-              "right": -0.0837
+              "right": 0.0192
             },
-            "facing": 177.0,
+            "facing": 17.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -1077,9 +1077,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.029,
+                "forward": 0.093,
                 "up": 0.0573,
-                "right": 0.1911
+                "right": -0.1695
               },
               "touches": "sole",
               "slides": "no",
@@ -1116,9 +1116,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.3521,
+                "forward": -0.4418,
                 "up": 0.0,
-                "right": -0.3233
+                "right": 0.1824
               },
               "touches": "sole",
               "slides": "no",
@@ -1132,11 +1132,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": -0.292,
+              "forward": 0.3894,
               "up": 0.9537,
-              "right": 0.3347
+              "right": -0.2138
             },
-            "facing": 368.25,
+            "facing": 208.3709,
             "pitch": 13.125,
             "roll": 0.0,
             "chest": {
@@ -1175,9 +1175,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.6388,
+                "forward": 0.6245,
                 "up": 0.0,
-                "right": 0.0718
+                "right": 0.1524
               },
               "touches": "sole",
               "slides": "no",
@@ -1214,9 +1214,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.249,
+                "forward": 0.3229,
                 "up": 0.0,
-                "right": 0.2589
+                "right": -0.1574
               },
               "touches": "sole",
               "slides": "no",
@@ -1235,11 +1235,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.1163,
+              "forward": -0.1308,
               "up": 0.8538,
-              "right": -0.0628
+              "right": 0.0189
             },
-            "facing": 177.0,
+            "facing": 17.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -1278,9 +1278,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.1495,
+                "forward": 0.2217,
                 "up": 0.0373,
-                "right": 0.2363
+                "right": -0.1704
               },
               "touches": "sole",
               "slides": "no",
@@ -1317,9 +1317,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.2407,
+                "forward": -0.3248,
                 "up": 0.0335,
-                "right": -0.2871
+                "right": 0.1867
               },
               "touches": "sole",
               "slides": "no",
@@ -1333,11 +1333,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": -0.3658,
+              "forward": 0.4922,
               "up": 0.9472,
-              "right": 0.4323
+              "right": -0.2801
             },
-            "facing": 395.75,
+            "facing": 235.8709,
             "pitch": 13.875,
             "roll": 0.0,
             "chest": {
@@ -1376,9 +1376,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.6388,
+                "forward": 0.6245,
                 "up": 0.0,
-                "right": 0.0718
+                "right": 0.1524
               },
               "touches": "sole",
               "slides": "no",
@@ -1415,9 +1415,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.249,
+                "forward": 0.3229,
                 "up": 0.0,
-                "right": 0.2589
+                "right": -0.1574
               },
               "touches": "sole",
               "slides": "no",
@@ -1436,11 +1436,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.06,
+              "forward": -0.0707,
               "up": 0.8124,
-              "right": -0.0418
+              "right": 0.0186
             },
-            "facing": 177.0,
+            "facing": 17.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -1479,9 +1479,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.2177,
+                "forward": 0.2944,
                 "up": 0.0,
-                "right": 0.2614
+                "right": -0.1706
               },
               "touches": "sole",
               "slides": "no",
@@ -1518,9 +1518,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.1293,
+                "forward": -0.2077,
                 "up": 0.0885,
-                "right": -0.2509
+                "right": 0.1911
               },
               "touches": "sole",
               "slides": "no",
@@ -1534,11 +1534,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": -0.2319,
+              "forward": 0.3745,
               "up": 0.9362,
-              "right": 0.4554
+              "right": -0.3479
             },
-            "facing": 423.25,
+            "facing": 263.3709,
             "pitch": 14.625,
             "roll": 0.0,
             "chest": {
@@ -1577,9 +1577,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.6388,
+                "forward": 0.6245,
                 "up": 0.0,
-                "right": 0.0718
+                "right": 0.1524
               },
               "touches": "sole",
               "slides": "no",
@@ -1616,9 +1616,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.249,
+                "forward": 0.3229,
                 "up": 0.0,
-                "right": 0.2589
+                "right": -0.1574
               },
               "touches": "sole",
               "slides": "no",
@@ -1637,11 +1637,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.0319,
+              "forward": -0.0407,
               "up": 0.8047,
-              "right": -0.0314
+              "right": 0.0185
             },
-            "facing": 177.0,
+            "facing": 17.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -1680,9 +1680,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.2177,
+                "forward": 0.2944,
                 "up": 0.0,
-                "right": 0.2614
+                "right": -0.1706
               },
               "touches": "sole",
               "slides": "no",
@@ -1719,9 +1719,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.0931,
+                "forward": -0.1738,
                 "up": 0.0776,
-                "right": -0.2511
+                "right": 0.2038
               },
               "touches": "sole",
               "slides": "no",
@@ -1735,11 +1735,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": -0.2046,
+              "forward": 0.354,
               "up": 0.9291,
-              "right": 0.4706
+              "right": -0.3714
             },
-            "facing": 442.0,
+            "facing": 282.1209,
             "pitch": 15.0,
             "roll": 0.0,
             "chest": {
@@ -1778,9 +1778,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.6388,
+                "forward": 0.6245,
                 "up": 0.0,
-                "right": 0.0718
+                "right": 0.1524
               },
               "touches": "sole",
               "slides": "no",
@@ -1817,9 +1817,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.249,
+                "forward": 0.3229,
                 "up": 0.0,
-                "right": 0.2589
+                "right": -0.1574
               },
               "touches": "sole",
               "slides": "no",
@@ -1838,11 +1838,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": -0.0173,
+              "forward": 0.0146,
               "up": 0.7652,
-              "right": -0.0049
+              "right": 0.0105
             },
-            "facing": 177.0,
+            "facing": 17.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -1881,9 +1881,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.2177,
+                "forward": 0.2944,
                 "up": 0.0,
-                "right": 0.2614
+                "right": -0.1706
               },
               "touches": "sole",
               "slides": "no",
@@ -1920,9 +1920,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.0153,
+                "forward": -0.0723,
                 "up": 0.0448,
-                "right": -0.252
+                "right": 0.2418
               },
               "touches": "sole",
               "slides": "no",
@@ -1936,11 +1936,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": -0.1662,
+              "forward": 0.3254,
               "up": 0.9037,
-              "right": 0.4923
+              "right": -0.4051
             },
-            "facing": 462.8333,
+            "facing": 302.9543,
             "pitch": 10.0,
             "roll": 0.0,
             "chest": {
@@ -1979,9 +1979,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.6388,
+                "forward": 0.6245,
                 "up": 0.0,
-                "right": 0.0718
+                "right": 0.1524
               },
               "touches": "sole",
               "slides": "no",
@@ -2018,9 +2018,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.249,
+                "forward": 0.3229,
                 "up": 0.0,
-                "right": 0.2589
+                "right": -0.1574
               },
               "touches": "sole",
               "slides": "no",
@@ -2039,11 +2039,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": -0.0502,
+              "forward": 0.0515,
               "up": 0.7353,
-              "right": 0.0128
+              "right": 0.0052
             },
-            "facing": 177.0,
+            "facing": 17.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -2082,9 +2082,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.2177,
+                "forward": 0.2944,
                 "up": 0.0,
-                "right": 0.2614
+                "right": -0.1706
               },
               "touches": "sole",
               "slides": "no",
@@ -2121,9 +2121,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.0876,
+                "forward": -0.0046,
                 "up": 0.0,
-                "right": -0.2525
+                "right": 0.2672
               },
               "touches": "sole",
               "slides": "no",
@@ -2137,11 +2137,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": -0.137,
+              "forward": 0.3065,
               "up": 0.8827,
-              "right": 0.517
+              "right": -0.4383
             },
-            "facing": 474.5,
+            "facing": 314.6209,
             "pitch": 6.6667,
             "roll": 0.0,
             "chest": {
@@ -2180,9 +2180,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.6388,
+                "forward": 0.6245,
                 "up": 0.0,
-                "right": 0.0718
+                "right": 0.1524
               },
               "touches": "sole",
               "slides": "no",
@@ -2219,9 +2219,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.249,
+                "forward": 0.3229,
                 "up": 0.0,
-                "right": 0.2589
+                "right": -0.1574
               },
               "touches": "sole",
               "slides": "no",
@@ -2240,11 +2240,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": -0.0666,
+              "forward": 0.0699,
               "up": 0.7187,
-              "right": 0.0216
+              "right": 0.0026
             },
-            "facing": 177.0,
+            "facing": 17.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -2283,9 +2283,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.2177,
+                "forward": 0.2944,
                 "up": 0.0,
-                "right": 0.2614
+                "right": -0.1706
               },
               "touches": "sole",
               "slides": "no",
@@ -2322,9 +2322,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.0876,
+                "forward": -0.0046,
                 "up": 0.0,
-                "right": -0.2525
+                "right": 0.2672
               },
               "touches": "sole",
               "slides": "no",
@@ -2338,11 +2338,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": -0.1214,
+              "forward": 0.3001,
               "up": 0.8721,
-              "right": 0.5411
+              "right": -0.4664
             },
-            "facing": 477.0,
+            "facing": 317.1209,
             "pitch": 5.0,
             "roll": 0.0,
             "chest": {
@@ -2381,9 +2381,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.6388,
+                "forward": 0.6245,
                 "up": 0.0,
-                "right": 0.0718
+                "right": 0.1524
               },
               "touches": "sole",
               "slides": "no",
@@ -2420,9 +2420,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.249,
+                "forward": 0.3229,
                 "up": 0.0,
-                "right": 0.2589
+                "right": -0.1574
               },
               "touches": "sole",
               "slides": "no",
@@ -2441,11 +2441,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": -0.0999,
+              "forward": 0.1049,
               "up": 0.6687,
-              "right": 0.0324
+              "right": 0.0039
             },
-            "facing": 177.0,
+            "facing": 17.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -2484,9 +2484,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.2177,
+                "forward": 0.2944,
                 "up": 0.0,
-                "right": 0.2614
+                "right": -0.1706
               },
               "touches": "sole",
               "slides": "no",
@@ -2523,9 +2523,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.0876,
+                "forward": -0.0046,
                 "up": 0.0,
-                "right": -0.2525
+                "right": 0.2672
               },
               "touches": "sole",
               "slides": "no",
@@ -2539,11 +2539,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 0.0603,
+              "forward": 0.1199,
               "up": 0.8158,
-              "right": 0.5131
+              "right": -0.5026
             },
-            "facing": 502.0,
+            "facing": 342.1209,
             "pitch": -3.5,
             "roll": 0.0,
             "chest": {
@@ -2582,9 +2582,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.6388,
+                "forward": 0.6245,
                 "up": 0.0,
-                "right": 0.0718
+                "right": 0.1524
               },
               "touches": "sole",
               "slides": "no",
@@ -2621,9 +2621,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.249,
+                "forward": 0.3229,
                 "up": 0.0,
-                "right": 0.2589
+                "right": -0.1574
               },
               "touches": "sole",
               "slides": "no",
@@ -2642,11 +2642,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": -0.122,
+              "forward": 0.1282,
               "up": 0.6353,
-              "right": 0.0397
+              "right": 0.0047
             },
-            "facing": 177.0,
+            "facing": 17.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -2685,9 +2685,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.2177,
+                "forward": 0.2944,
                 "up": 0.0,
-                "right": 0.2614
+                "right": -0.1706
               },
               "touches": "sole",
               "slides": "no",
@@ -2724,9 +2724,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.0876,
+                "forward": -0.0046,
                 "up": 0.0,
-                "right": -0.2525
+                "right": 0.2672
               },
               "touches": "sole",
               "slides": "no",
@@ -2740,11 +2740,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 0.0872,
+              "forward": 0.0963,
               "up": 0.7774,
-              "right": 0.5178
+              "right": -0.5162
             },
-            "facing": 523.6667,
+            "facing": 363.7876,
             "pitch": -9.1667,
             "roll": 0.0,
             "chest": {
@@ -2783,9 +2783,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.6388,
+                "forward": 0.6245,
                 "up": 0.0,
-                "right": 0.0718
+                "right": 0.1524
               },
               "touches": "sole",
               "slides": "no",
@@ -2822,9 +2822,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.249,
+                "forward": 0.3229,
                 "up": 0.0,
-                "right": 0.2589
+                "right": -0.1574
               },
               "touches": "sole",
               "slides": "no",
@@ -2843,11 +2843,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": -0.1331,
+              "forward": 0.1399,
               "up": 0.6187,
-              "right": 0.0433
+              "right": 0.0052
             },
-            "facing": 177.0,
+            "facing": 17.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -2886,9 +2886,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.2177,
+                "forward": 0.2944,
                 "up": 0.0,
-                "right": 0.2614
+                "right": -0.1706
               },
               "touches": "sole",
               "slides": "no",
@@ -2925,9 +2925,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.0876,
+                "forward": -0.0046,
                 "up": 0.0,
-                "right": -0.2525
+                "right": 0.2672
               },
               "touches": "sole",
               "slides": "no",
@@ -2941,11 +2941,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": -0.099,
+              "forward": 0.2885,
               "up": 0.758,
-              "right": 0.5686
+              "right": -0.4998
             },
-            "facing": 527.0,
+            "facing": 367.1209,
             "pitch": -12.0,
             "roll": 0.0,
             "chest": {
@@ -2984,9 +2984,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.6388,
+                "forward": 0.6245,
                 "up": 0.0,
-                "right": 0.0718
+                "right": 0.1524
               },
               "touches": "sole",
               "slides": "no",
@@ -3023,9 +3023,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.249,
+                "forward": 0.3229,
                 "up": 0.0,
-                "right": 0.2589
+                "right": -0.1574
               },
               "touches": "sole",
               "slides": "no",
@@ -3044,11 +3044,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": -0.1314,
+              "forward": 0.138,
               "up": 0.6862,
-              "right": 0.0427
+              "right": 0.0051
             },
-            "facing": 177.0,
+            "facing": 17.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -3087,9 +3087,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.2177,
+                "forward": 0.2944,
                 "up": 0.0,
-                "right": 0.2614
+                "right": -0.1706
               },
               "touches": "sole",
               "slides": "no",
@@ -3126,9 +3126,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.0876,
+                "forward": -0.0046,
                 "up": 0.0,
-                "right": -0.2525
+                "right": 0.2672
               },
               "touches": "sole",
               "slides": "no",
@@ -3142,11 +3142,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": -0.1368,
+              "forward": 0.3227,
               "up": 0.8613,
-              "right": 0.5647
+              "right": -0.4831
             },
-            "facing": 530.75,
+            "facing": 370.8709,
             "pitch": -22.5,
             "roll": 0.0,
             "chest": {
@@ -3185,9 +3185,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.6388,
+                "forward": 0.6245,
                 "up": 0.0,
-                "right": 0.0718
+                "right": 0.1524
               },
               "touches": "sole",
               "slides": "no",
@@ -3224,9 +3224,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.249,
+                "forward": 0.3229,
                 "up": 0.0,
-                "right": 0.2589
+                "right": -0.1574
               },
               "touches": "sole",
               "slides": "no",
@@ -3245,11 +3245,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": -0.1308,
+              "forward": 0.1374,
               "up": 0.7087,
-              "right": 0.0425
+              "right": 0.0051
             },
-            "facing": 177.0,
+            "facing": 17.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -3288,9 +3288,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.2177,
+                "forward": 0.2944,
                 "up": 0.0,
-                "right": 0.2614
+                "right": -0.1706
               },
               "touches": "sole",
               "slides": "no",
@@ -3327,9 +3327,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.0876,
+                "forward": -0.0046,
                 "up": 0.0,
-                "right": -0.2525
+                "right": 0.2672
               },
               "touches": "sole",
               "slides": "no",
@@ -3343,11 +3343,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": -0.1414,
+              "forward": 0.335,
               "up": 0.86,
-              "right": 0.5878
+              "right": -0.5033
             },
-            "facing": 530.0,
+            "facing": 370.1209,
             "pitch": -26.0,
             "roll": 0.0,
             "chest": {
@@ -3386,9 +3386,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.2857,
+                "forward": 0.4987,
                 "up": 0.023,
-                "right": 0.67
+                "right": -0.5308
               },
               "touches": "sole",
               "slides": "no",
@@ -3425,9 +3425,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.249,
+                "forward": 0.3229,
                 "up": 0.0,
-                "right": 0.2589
+                "right": -0.1574
               },
               "touches": "sole",
               "slides": "no",
@@ -3446,11 +3446,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": -0.129,
+              "forward": 0.1355,
               "up": 0.8062,
-              "right": 0.0419
+              "right": 0.005
             },
-            "facing": 177.0,
+            "facing": 17.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -3489,9 +3489,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.2177,
+                "forward": 0.2944,
                 "up": 0.0,
-                "right": 0.2614
+                "right": -0.1706
               },
               "touches": "sole",
               "slides": "no",
@@ -3528,9 +3528,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.0876,
+                "forward": -0.0046,
                 "up": 0.0,
-                "right": -0.2525
+                "right": 0.2672
               },
               "touches": "sole",
               "slides": "no",
@@ -3544,11 +3544,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": -0.0955,
+              "forward": 0.2825,
               "up": 0.935,
-              "right": 0.5605
+              "right": -0.4934
             },
-            "facing": 528.0,
+            "facing": 368.1209,
             "pitch": -38.75,
             "roll": 0.0,
             "chest": {
@@ -3587,9 +3587,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.3456,
+                "forward": 0.5653,
                 "up": 0.1603,
-                "right": 0.7
+                "right": -0.5384
               },
               "touches": "sole",
               "slides": "no",
@@ -3626,9 +3626,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.2205,
+                "forward": 0.3789,
                 "up": 0.1647,
-                "right": 0.4998
+                "right": -0.3934
               },
               "touches": "sole",
               "slides": "no",
@@ -3647,11 +3647,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": -0.126,
+              "forward": 0.1324,
               "up": 0.9387,
-              "right": 0.0409
+              "right": 0.0049
             },
-            "facing": 177.0,
+            "facing": 17.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -3690,9 +3690,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.2177,
+                "forward": 0.2944,
                 "up": 0.0,
-                "right": 0.2614
+                "right": -0.1706
               },
               "touches": "sole",
               "slides": "no",
@@ -3729,9 +3729,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.0876,
+                "forward": -0.0046,
                 "up": 0.0,
-                "right": -0.2525
+                "right": 0.2672
               },
               "touches": "sole",
               "slides": "no",
@@ -3745,11 +3745,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": -0.0584,
+              "forward": 0.2421,
               "up": 1.05,
-              "right": 0.5443
+              "right": -0.491
             },
-            "facing": 522.0,
+            "facing": 362.1209,
             "pitch": -60.0,
             "roll": 0.0,
             "chest": {
@@ -3788,9 +3788,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.8079,
+                "forward": 1.0734,
                 "up": 0.9372,
-                "right": 0.9152
+                "right": -0.5814
               },
               "touches": "sole",
               "slides": "no",
@@ -3827,9 +3827,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.846,
+                "forward": 1.0296,
                 "up": 0.9746,
-                "right": 0.6837
+                "right": -0.3509
               },
               "touches": "sole",
               "slides": "no",
@@ -3848,11 +3848,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": -0.1205,
+              "forward": 0.1266,
               "up": 0.9524,
-              "right": 0.0391
+              "right": 0.0047
             },
-            "facing": 172.0,
+            "facing": 12.121,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -3891,9 +3891,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.2177,
+                "forward": 0.2944,
                 "up": 0.0,
-                "right": 0.2614
+                "right": -0.1706
               },
               "touches": "sole",
               "slides": "no",
@@ -3930,9 +3930,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.0876,
+                "forward": -0.0046,
                 "up": 0.0,
-                "right": -0.2525
+                "right": 0.2672
               },
               "touches": "sole",
               "slides": "no",
@@ -3946,11 +3946,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": -0.1137,
+              "forward": 0.3133,
               "up": 1.14,
-              "right": 0.6005
+              "right": -0.5247
             },
-            "facing": 522.0,
+            "facing": 362.1209,
             "pitch": -84.0,
             "roll": 0.0,
             "chest": {
@@ -3989,9 +3989,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.9195,
+                "forward": 1.2013,
                 "up": 1.0616,
-                "right": 0.9824
+                "right": -0.6062
               },
               "touches": "sole",
               "slides": "no",
@@ -4028,9 +4028,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.9776,
+                "forward": 1.1797,
                 "up": 1.1045,
-                "right": 0.761
+                "right": -0.3782
               },
               "touches": "sole",
               "slides": "no",
@@ -4049,11 +4049,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": -0.1181,
+              "forward": 0.1241,
               "up": 0.9518,
-              "right": 0.0384
+              "right": 0.0046
             },
-            "facing": 172.0,
+            "facing": 12.121,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -4092,9 +4092,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.2177,
+                "forward": 0.2944,
                 "up": 0.0,
-                "right": 0.2614
+                "right": -0.1706
               },
               "touches": "sole",
               "slides": "no",
@@ -4131,9 +4131,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.0876,
+                "forward": -0.0046,
                 "up": 0.0,
-                "right": -0.2525
+                "right": 0.2672
               },
               "touches": "sole",
               "slides": "no",
@@ -4147,11 +4147,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": -0.114,
+              "forward": 0.3118,
               "up": 1.125,
-              "right": 0.5953
+              "right": -0.5198
             },
-            "facing": 522.0,
+            "facing": 362.1209,
             "pitch": -85.5,
             "roll": 0.0,
             "chest": {
@@ -4190,9 +4190,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.9218,
+                "forward": 1.202,
                 "up": 1.0522,
-                "right": 0.978
+                "right": -0.6012
               },
               "touches": "sole",
               "slides": "no",
@@ -4229,9 +4229,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.9805,
+                "forward": 1.181,
                 "up": 1.0953,
-                "right": 0.7567
+                "right": -0.3732
               },
               "touches": "sole",
               "slides": "no",
@@ -4250,11 +4250,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": -0.1141,
+              "forward": 0.1199,
               "up": 0.9187,
-              "right": 0.0371
+              "right": 0.0044
             },
-            "facing": 172.0,
+            "facing": 12.121,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -4293,9 +4293,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.2177,
+                "forward": 0.2944,
                 "up": 0.0,
-                "right": 0.2614
+                "right": -0.1706
               },
               "touches": "sole",
               "slides": "no",
@@ -4332,9 +4332,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.0876,
+                "forward": -0.0046,
                 "up": 0.0,
-                "right": -0.2525
+                "right": 0.2672
               },
               "touches": "sole",
               "slides": "no",
@@ -4348,11 +4348,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": -0.1084,
+              "forward": 0.304,
               "up": 1.06,
-              "right": 0.5876
+              "right": -0.5144
             },
-            "facing": 522.0001,
+            "facing": 362.121,
             "pitch": -85.0,
             "roll": 0.0,
             "chest": {
@@ -4391,9 +4391,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.9157,
+                "forward": 1.1935,
                 "up": 0.9739,
-                "right": 0.97
+                "right": -0.5958
               },
               "touches": "sole",
               "slides": "no",
@@ -4430,9 +4430,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.9746,
+                "forward": 1.1727,
                 "up": 1.0171,
-                "right": 0.7488
+                "right": -0.3678
               },
               "touches": "sole",
               "slides": "no",
@@ -4451,11 +4451,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": -0.0927,
+              "forward": 0.0974,
               "up": 0.8362,
-              "right": 0.0301
+              "right": 0.0036
             },
-            "facing": 170.5,
+            "facing": 10.6209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -4494,9 +4494,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.2177,
+                "forward": 0.2944,
                 "up": 0.0,
-                "right": 0.2614
+                "right": -0.1706
               },
               "touches": "sole",
               "slides": "no",
@@ -4533,9 +4533,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.0876,
+                "forward": -0.0046,
                 "up": 0.0,
-                "right": -0.2525
+                "right": 0.2672
               },
               "touches": "sole",
               "slides": "no",
@@ -4549,11 +4549,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": -0.0782,
+              "forward": 0.269,
               "up": 0.9775,
-              "right": 0.5683
+              "right": -0.5067
             },
-            "facing": 522.0001,
+            "facing": 362.121,
             "pitch": -85.75,
             "roll": 0.0,
             "chest": {
@@ -4592,9 +4592,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.8829,
+                "forward": 1.1557,
                 "up": 0.902,
-                "right": 0.9499
+                "right": -0.5882
               },
               "touches": "sole",
               "slides": "no",
@@ -4631,9 +4631,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.9407,
+                "forward": 1.1338,
                 "up": 0.9448,
-                "right": 0.7283
+                "right": -0.3603
               },
               "touches": "sole",
               "slides": "no",
@@ -4652,11 +4652,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": -0.0856,
+              "forward": 0.0899,
               "up": 0.8087,
-              "right": 0.0278
+              "right": 0.0033
             },
-            "facing": 170.0,
+            "facing": 10.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -4695,9 +4695,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.2177,
+                "forward": 0.2944,
                 "up": 0.0,
-                "right": 0.2614
+                "right": -0.1706
               },
               "touches": "sole",
               "slides": "no",
@@ -4734,9 +4734,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.0876,
+                "forward": -0.0046,
                 "up": 0.0,
-                "right": -0.2525
+                "right": 0.2672
               },
               "touches": "sole",
               "slides": "no",
@@ -4750,11 +4750,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": -0.1488,
+              "forward": 0.3525,
               "up": 0.95,
-              "right": 0.6184
+              "right": -0.5295
             },
-            "facing": 522.0001,
+            "facing": 362.121,
             "pitch": -86.0,
             "roll": 0.0001,
             "chest": {
@@ -4793,9 +4793,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.9525,
+                "forward": 1.2383,
                 "up": 0.8781,
-                "right": 0.9997
+                "right": -0.611
               },
               "touches": "sole",
               "slides": "no",
@@ -4832,9 +4832,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -1.01,
+                "forward": 1.216,
                 "up": 0.9208,
-                "right": 0.778
+                "right": -0.3831
               },
               "touches": "sole",
               "slides": "no",
@@ -4853,11 +4853,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": -0.0606,
+              "forward": 0.0637,
               "up": 0.69,
-              "right": 0.0197
+              "right": 0.0024
             },
-            "facing": 168.5,
+            "facing": 8.6209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -4896,9 +4896,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.335,
+                "forward": 0.4224,
                 "up": 0.0729,
-                "right": 0.3137
+                "right": -0.1793
               },
               "touches": "sole",
               "slides": "no",
@@ -4935,9 +4935,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.2955,
+                "forward": 0.2179,
                 "up": 0.0969,
-                "right": -0.1733
+                "right": 0.2644
               },
               "touches": "sole",
               "slides": "no",
@@ -4951,11 +4951,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": -0.0932,
+              "forward": 0.2984,
               "up": 0.815,
-              "right": 0.6132
+              "right": -0.5437
             },
-            "facing": 522.0003,
+            "facing": 362.1212,
             "pitch": -87.5,
             "roll": 0.0002,
             "chest": {
@@ -4994,9 +4994,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.8967,
+                "forward": 1.184,
                 "up": 0.7654,
-                "right": 0.9944
+                "right": -0.6253
               },
               "touches": "sole",
               "slides": "no",
@@ -5033,9 +5033,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.9536,
+                "forward": 1.1612,
                 "up": 0.8079,
-                "right": 0.7726
+                "right": -0.3974
               },
               "touches": "sole",
               "slides": "no",
@@ -5054,11 +5054,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": -0.0523,
+              "forward": 0.055,
               "up": 0.65,
-              "right": 0.017
+              "right": 0.002
             },
-            "facing": 168.0,
+            "facing": 8.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -5097,9 +5097,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.3612,
+                "forward": 0.4506,
                 "up": 0.0951,
-                "right": 0.3239
+                "right": -0.1799
               },
               "touches": "sole",
               "slides": "no",
@@ -5136,9 +5136,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.3531,
+                "forward": 0.2801,
                 "up": 0.1271,
-                "right": -0.1497
+                "right": 0.2621
               },
               "touches": "sole",
               "slides": "no",
@@ -5152,11 +5152,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": -0.0736,
+              "forward": 0.2765,
               "up": 0.77,
-              "right": 0.6027
+              "right": -0.5406
             },
-            "facing": 522.0001,
+            "facing": 362.1211,
             "pitch": -88.0,
             "roll": 0.0001,
             "chest": {
@@ -5195,9 +5195,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.8769,
+                "forward": 1.1619,
                 "up": 0.7279,
-                "right": 0.9839
+                "right": -0.6222
               },
               "touches": "sole",
               "slides": "no",
@@ -5234,9 +5234,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.9337,
+                "forward": 1.1388,
                 "up": 0.7704,
-                "right": 0.762
+                "right": -0.3943
               },
               "touches": "sole",
               "slides": "no",
@@ -5255,11 +5255,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": -0.0273,
+              "forward": 0.0287,
               "up": 0.4925,
-              "right": 0.0089
+              "right": 0.0011
             },
-            "facing": 167.25,
+            "facing": 7.3709,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -5298,9 +5298,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.4672,
+                "forward": 0.5626,
                 "up": 0.1133,
-                "right": 0.3604
+                "right": -0.1777
               },
               "touches": "sole",
               "slides": "no",
@@ -5337,9 +5337,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.5261,
+                "forward": 0.4665,
                 "up": 0.1293,
-                "right": -0.0799
+                "right": 0.256
               },
               "touches": "sole",
               "slides": "no",
@@ -5353,11 +5353,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 0.0106,
+              "forward": 0.1733,
               "up": 0.5825,
-              "right": 0.5329
+              "right": -0.504
             },
-            "facing": 522.0002,
+            "facing": 362.1211,
             "pitch": -89.0,
             "roll": 0.0002,
             "chest": {
@@ -5396,9 +5396,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.795,
+                "forward": 1.0611,
                 "up": 0.533,
-                "right": 0.9148
+                "right": -0.5855
               },
               "touches": "sole",
               "slides": "no",
@@ -5435,9 +5435,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.8526,
+                "forward": 1.039,
                 "up": 0.5757,
-                "right": 0.6932
+                "right": -0.3575
               },
               "touches": "sole",
               "slides": "no",
@@ -5460,7 +5460,7 @@
               "up": 0.25,
               "right": 0.0
             },
-            "facing": 167.0,
+            "facing": 7.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -5499,9 +5499,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.606,
+                "forward": 0.7086,
                 "up": 0.0836,
-                "right": 0.4058
+                "right": -0.1726
               },
               "touches": "sole",
               "slides": "no",
@@ -5538,9 +5538,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.723,
+                "forward": 0.6779,
                 "up": 0.0678,
-                "right": -0.003
+                "right": 0.2515
               },
               "touches": "sole",
               "slides": "no",
@@ -5554,11 +5554,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 0.062,
+              "forward": 0.1281,
               "up": 0.33,
-              "right": 0.5417
+              "right": -0.53
             },
-            "facing": 522.0001,
+            "facing": 362.121,
             "pitch": -88.0,
             "roll": 0.0001,
             "chest": {
@@ -5597,9 +5597,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7439,
+                "forward": 1.0162,
                 "up": 0.2578,
-                "right": 0.9238
+                "right": -0.6115
               },
               "touches": "sole",
               "slides": "no",
@@ -5636,9 +5636,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.802,
+                "forward": 0.9947,
                 "up": 0.3008,
-                "right": 0.7023
+                "right": -0.3835
               },
               "touches": "sole",
               "slides": "no",
@@ -5657,11 +5657,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.0127,
+              "forward": -0.0133,
               "up": 0.16,
-              "right": -0.0041
+              "right": -0.0005
             },
-            "facing": 167.0,
+            "facing": 7.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -5700,9 +5700,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.644,
+                "forward": 0.7486,
                 "up": 0.0361,
-                "right": 0.4182
+                "right": -0.1711
               },
               "touches": "sole",
               "slides": "no",
@@ -5739,9 +5739,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7706,
+                "forward": 0.7278,
                 "up": 0.0288,
-                "right": 0.0125
+                "right": 0.2534
               },
               "touches": "sole",
               "slides": "no",
@@ -5755,11 +5755,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 0.088,
+              "forward": 0.1081,
               "up": 0.248,
-              "right": 0.5546
+              "right": -0.5511
             },
-            "facing": 522.0001,
+            "facing": 362.121,
             "pitch": -96.0,
             "roll": 0.0001,
             "chest": {
@@ -5798,9 +5798,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.6918,
+                "forward": 0.9689,
                 "up": 0.3133,
-                "right": 0.9282
+                "right": -0.6336
               },
               "touches": "sole",
               "slides": "no",
@@ -5837,9 +5837,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7424,
+                "forward": 0.9394,
                 "up": 0.353,
-                "right": 0.7043
+                "right": -0.4059
               },
               "touches": "sole",
               "slides": "no",
@@ -5858,11 +5858,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.019,
+              "forward": -0.02,
               "up": 0.12,
-              "right": -0.0062
+              "right": -0.0007
             },
-            "facing": 167.0,
+            "facing": 7.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -5901,9 +5901,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.663,
+                "forward": 0.7685,
                 "up": 0.0,
-                "right": 0.4244
+                "right": -0.1704
               },
               "touches": "sole",
               "slides": "no",
@@ -5940,9 +5940,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7944,
+                "forward": 0.7528,
                 "up": 0.0,
-                "right": 0.0202
+                "right": 0.2543
               },
               "touches": "sole",
               "slides": "no",
@@ -5956,11 +5956,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 0.0897,
+              "forward": 0.1023,
               "up": 0.23,
-              "right": 0.5423
+              "right": -0.54
             },
-            "facing": 522.0,
+            "facing": 362.1209,
             "pitch": -101.0,
             "roll": 0.0,
             "chest": {
@@ -5999,9 +5999,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.6592,
+                "forward": 0.9306,
                 "up": 0.3776,
-                "right": 0.9058
+                "right": -0.6238
               },
               "touches": "sole",
               "slides": "no",
@@ -6038,9 +6038,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7048,
+                "forward": 0.8958,
                 "up": 0.414,
-                "right": 0.6802
+                "right": -0.3963
               },
               "touches": "sole",
               "slides": "no",
@@ -6059,11 +6059,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.019,
+              "forward": -0.02,
               "up": 0.1527,
-              "right": -0.0062
+              "right": -0.0007
             },
-            "facing": 174.0,
+            "facing": 14.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -6102,9 +6102,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.663,
+                "forward": 0.7685,
                 "up": 0.0,
-                "right": 0.4244
+                "right": -0.1704
               },
               "touches": "sole",
               "slides": "no",
@@ -6141,9 +6141,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7944,
+                "forward": 0.7528,
                 "up": 0.0,
-                "right": 0.0202
+                "right": 0.2543
               },
               "touches": "sole",
               "slides": "no",
@@ -6157,11 +6157,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 0.0993,
+              "forward": 0.1009,
               "up": 0.1863,
-              "right": 0.5645
+              "right": -0.5642
             },
-            "facing": 521.9981,
+            "facing": 362.119,
             "pitch": -90.3333,
             "roll": -0.0019,
             "chest": {
@@ -6200,9 +6200,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.6502,
+                "forward": 0.9298,
                 "up": 0.2518,
-                "right": 0.9282
+                "right": -0.6478
               },
               "touches": "sole",
               "slides": "no",
@@ -6239,9 +6239,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.6953,
+                "forward": 0.8945,
                 "up": 0.2878,
-                "right": 0.7024
+                "right": -0.4204
               },
               "touches": "sole",
               "slides": "no",
@@ -6260,11 +6260,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.019,
+              "forward": -0.02,
               "up": 0.2,
-              "right": -0.0062
+              "right": -0.0007
             },
-            "facing": 177.0,
+            "facing": 17.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -6303,9 +6303,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.663,
+                "forward": 0.7685,
                 "up": 0.0,
-                "right": 0.4244
+                "right": -0.1704
               },
               "touches": "sole",
               "slides": "no",
@@ -6342,9 +6342,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7944,
+                "forward": 0.7528,
                 "up": 0.0,
-                "right": 0.0202
+                "right": 0.2543
               },
               "touches": "sole",
               "slides": "no",
@@ -6358,11 +6358,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 0.1082,
+              "forward": 0.102,
               "up": 0.18,
-              "right": 0.5919
+              "right": -0.593
             },
-            "facing": 522.0024,
+            "facing": 362.1233,
             "pitch": -89.6667,
             "roll": 0.0024,
             "chest": {
@@ -6401,9 +6401,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7007,
+                "forward": 0.9933,
                 "up": 0.0964,
-                "right": 0.9749
+                "right": -0.6744
               },
               "touches": "sole",
               "slides": "no",
@@ -6440,9 +6440,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7601,
+                "forward": 0.9731,
                 "up": 0.1397,
-                "right": 0.7539
+                "right": -0.4464
               },
               "touches": "sole",
               "slides": "no",
@@ -6461,11 +6461,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.019,
+              "forward": -0.02,
               "up": 0.1912,
-              "right": -0.0062
+              "right": -0.0007
             },
-            "facing": 177.0,
+            "facing": 17.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -6504,9 +6504,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.663,
+                "forward": 0.7685,
                 "up": 0.0,
-                "right": 0.4244
+                "right": -0.1704
               },
               "touches": "sole",
               "slides": "no",
@@ -6543,9 +6543,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.6103,
+                "forward": 0.5569,
                 "up": 0.0279,
-                "right": -0.0469
+                "right": 0.254
               },
               "touches": "sole",
               "slides": "no",
@@ -6559,11 +6559,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 0.1093,
+              "forward": 0.1021,
               "up": 0.17,
-              "right": 0.5954
+              "right": -0.5966
             },
-            "facing": 450.0,
+            "facing": 290.1209,
             "pitch": -90.0,
             "roll": -72.0,
             "chest": {
@@ -6602,9 +6602,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7029,
+                "forward": 0.9969,
                 "up": 0.0756,
-                "right": 0.9794
+                "right": -0.6779
               },
               "touches": "sole",
               "slides": "no",
@@ -6641,9 +6641,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7639,
+                "forward": 0.9783,
                 "up": 0.1193,
-                "right": 0.7589
+                "right": -0.4498
               },
               "touches": "sole",
               "slides": "no",
@@ -6662,11 +6662,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.0322,
+              "forward": -0.0393,
               "up": 0.23,
-              "right": -0.0262
+              "right": 0.0135
             },
-            "facing": 177.0,
+            "facing": 17.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -6705,9 +6705,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.663,
+                "forward": 0.7685,
                 "up": 0.0,
-                "right": 0.4244
+                "right": -0.1704
               },
               "touches": "sole",
               "slides": "no",
@@ -6744,9 +6744,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.4244,
+                "forward": 0.3636,
                 "up": 0.0464,
-                "right": -0.1015
+                "right": 0.2413
               },
               "touches": "sole",
               "slides": "no",
@@ -6760,11 +6760,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 0.1093,
+              "forward": 0.1021,
               "up": 0.151,
-              "right": 0.5954
+              "right": -0.5966
             },
-            "facing": 522.0,
+            "facing": 362.1209,
             "pitch": -87.0,
             "roll": 0.0,
             "chest": {
@@ -6803,9 +6803,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7011,
+                "forward": 0.9951,
                 "up": 0.0231,
-                "right": 0.9789
+                "right": -0.6779
               },
               "touches": "sole",
               "slides": "no",
@@ -6842,9 +6842,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7627,
+                "forward": 0.9771,
                 "up": 0.067,
-                "right": 0.7585
+                "right": -0.4498
               },
               "touches": "sole",
               "slides": "no",
@@ -6863,11 +6863,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.041,
+              "forward": -0.0521,
               "up": 0.2512,
-              "right": -0.0396
+              "right": 0.0231
             },
-            "facing": 177.0,
+            "facing": 17.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -6906,9 +6906,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.663,
+                "forward": 0.7685,
                 "up": 0.0,
-                "right": 0.4244
+                "right": -0.1704
               },
               "touches": "sole",
               "slides": "no",
@@ -6945,9 +6945,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.3005,
+                "forward": 0.2347,
                 "up": 0.0588,
-                "right": -0.138
+                "right": 0.2329
               },
               "touches": "sole",
               "slides": "no",
@@ -6961,11 +6961,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 0.1093,
+              "forward": 0.1021,
               "up": 0.172,
-              "right": 0.5954
+              "right": -0.5966
             },
-            "facing": 522.0001,
+            "facing": 362.121,
             "pitch": -85.0,
             "roll": 0.0,
             "chest": {
@@ -7004,9 +7004,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.6989,
+                "forward": 0.9927,
                 "up": 0.0,
-                "right": 0.9781
+                "right": -0.678
               },
               "touches": "sole",
               "slides": "no",
@@ -7043,9 +7043,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7609,
+                "forward": 0.9751,
                 "up": 0.066,
-                "right": 0.7579
+                "right": -0.4499
               },
               "touches": "sole",
               "slides": "no",
@@ -7064,11 +7064,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.0498,
+              "forward": -0.065,
               "up": 0.2725,
-              "right": -0.053
+              "right": 0.0326
             },
-            "facing": 177.0,
+            "facing": 17.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -7107,9 +7107,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.663,
+                "forward": 0.7685,
                 "up": 0.0,
-                "right": 0.4244
+                "right": -0.1704
               },
               "touches": "sole",
               "slides": "no",
@@ -7146,9 +7146,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.1766,
+                "forward": 0.1058,
                 "up": 0.0712,
-                "right": -0.1744
+                "right": 0.2245
               },
               "touches": "sole",
               "slides": "no",
@@ -7162,11 +7162,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 0.1093,
+              "forward": 0.1021,
               "up": 0.193,
-              "right": 0.5954
+              "right": -0.5966
             },
-            "facing": 522.0,
+            "facing": 362.1209,
             "pitch": -83.0,
             "roll": 0.0,
             "chest": {
@@ -7205,9 +7205,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.6989,
+                "forward": 0.9927,
                 "up": 0.0,
-                "right": 0.9781
+                "right": -0.678
               },
               "touches": "sole",
               "slides": "no",
@@ -7244,9 +7244,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7581,
+                "forward": 0.9722,
                 "up": 0.0653,
-                "right": 0.757
+                "right": -0.45
               },
               "touches": "sole",
               "slides": "no",
@@ -7265,11 +7265,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.0542,
+              "forward": -0.0714,
               "up": 0.29,
-              "right": -0.0597
+              "right": 0.0374
             },
-            "facing": 177.0,
+            "facing": 17.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -7308,9 +7308,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.663,
+                "forward": 0.7685,
                 "up": 0.0,
-                "right": 0.4244
+                "right": -0.1704
               },
               "touches": "sole",
               "slides": "no",
@@ -7347,9 +7347,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.1147,
+                "forward": 0.0414,
                 "up": 0.0773,
-                "right": -0.1926
+                "right": 0.2203
               },
               "touches": "sole",
               "slides": "no",
@@ -7363,11 +7363,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 0.1093,
+              "forward": 0.1021,
               "up": 0.194,
-              "right": 0.5954
+              "right": -0.5966
             },
-            "facing": 522.0001,
+            "facing": 362.121,
             "pitch": -82.0,
             "roll": 0.0,
             "chest": {
@@ -7406,9 +7406,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.6989,
+                "forward": 0.9927,
                 "up": 0.0,
-                "right": 0.9781
+                "right": -0.678
               },
               "touches": "sole",
               "slides": "no",
@@ -7445,9 +7445,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7564,
+                "forward": 0.9704,
                 "up": 0.0556,
-                "right": 0.7564
+                "right": -0.4501
               },
               "touches": "sole",
               "slides": "no",
@@ -7466,11 +7466,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.0687,
+              "forward": -0.0964,
               "up": 0.362,
-              "right": -0.0928
+              "right": 0.0635
             },
-            "facing": 177.0,
+            "facing": 17.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -7509,9 +7509,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.4899,
+                "forward": 0.5586,
                 "up": 0.0238,
-                "right": 0.2868
+                "right": -0.1008
               },
               "touches": "sole",
               "slides": "no",
@@ -7548,9 +7548,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.0326,
+                "forward": -0.0556,
                 "up": 0.0563,
-                "right": -0.2508
+                "right": 0.2467
               },
               "touches": "sole",
               "slides": "no",
@@ -7564,11 +7564,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 0.1093,
+              "forward": 0.1021,
               "up": 0.195,
-              "right": 0.5954
+              "right": -0.5966
             },
-            "facing": 522.0,
+            "facing": 362.1209,
             "pitch": -83.2,
             "roll": 0.0,
             "chest": {
@@ -7607,9 +7607,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.6964,
+                "forward": 0.9901,
                 "up": 0.0232,
-                "right": 0.9773
+                "right": -0.6781
               },
               "touches": "sole",
               "slides": "no",
@@ -7646,9 +7646,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7589,
+                "forward": 0.9731,
                 "up": 0.0673,
-                "right": 0.7573
+                "right": -0.45
               },
               "touches": "sole",
               "slides": "no",
@@ -7667,11 +7667,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.088,
+              "forward": -0.1297,
               "up": 0.458,
-              "right": -0.1369
+              "right": 0.0983
             },
-            "facing": 177.0,
+            "facing": 17.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -7710,9 +7710,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.3691,
+                "forward": 0.4173,
                 "up": 0.0432,
-                "right": 0.2055
+                "right": -0.066
               },
               "touches": "sole",
               "slides": "no",
@@ -7749,9 +7749,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.0767,
+                "forward": -0.185,
                 "up": 0.0283,
-                "right": -0.3284
+                "right": 0.282
               },
               "touches": "sole",
               "slides": "no",
@@ -7765,11 +7765,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 0.1093,
+              "forward": 0.1021,
               "up": 0.197,
-              "right": 0.5954
+              "right": -0.5966
             },
-            "facing": 522.0,
+            "facing": 362.1209,
             "pitch": -84.8,
             "roll": 0.0,
             "chest": {
@@ -7808,9 +7808,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.6993,
+                "forward": 0.9932,
                 "up": 0.0397,
-                "right": 0.9783
+                "right": -0.678
               },
               "touches": "sole",
               "slides": "no",
@@ -7847,9 +7847,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7619,
+                "forward": 0.9762,
                 "up": 0.0838,
-                "right": 0.7582
+                "right": -0.4499
               },
               "touches": "sole",
               "slides": "no",
@@ -7868,11 +7868,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.0977,
+              "forward": -0.1464,
               "up": 0.506,
-              "right": -0.159
+              "right": 0.1157
             },
-            "facing": 177.0,
+            "facing": 17.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -7911,9 +7911,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.3087,
+                "forward": 0.3466,
                 "up": 0.0528,
-                "right": 0.1648
+                "right": -0.0486
               },
               "touches": "sole",
               "slides": "no",
@@ -7950,9 +7950,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.1314,
+                "forward": -0.2497,
                 "up": 0.0,
-                "right": -0.3672
+                "right": 0.2996
               },
               "touches": "sole",
               "slides": "no",
@@ -7966,11 +7966,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 0.1093,
+              "forward": 0.1021,
               "up": 0.1951,
-              "right": 0.5954
+              "right": -0.5966
             },
-            "facing": 521.9999,
+            "facing": 362.1209,
             "pitch": -85.6,
             "roll": -0.0001,
             "chest": {
@@ -8009,9 +8009,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7006,
+                "forward": 0.9945,
                 "up": 0.0451,
-                "right": 0.9787
+                "right": -0.678
               },
               "touches": "sole",
               "slides": "no",
@@ -8048,9 +8048,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7631,
+                "forward": 0.9775,
                 "up": 0.0892,
-                "right": 0.7586
+                "right": -0.4498
               },
               "touches": "sole",
               "slides": "no",
@@ -8069,11 +8069,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.125,
+              "forward": -0.191,
               "up": 0.665,
-              "right": -0.2141
+              "right": 0.158
             },
-            "facing": 177.0,
+            "facing": 17.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -8112,9 +8112,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.1441,
+                "forward": 0.1492,
                 "up": 0.0448,
-                "right": 0.0404
+                "right": 0.0117
               },
               "touches": "sole",
               "slides": "no",
@@ -8151,9 +8151,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.1314,
+                "forward": -0.2497,
                 "up": 0.0,
-                "right": -0.3672
+                "right": 0.2996
               },
               "touches": "sole",
               "slides": "no",
@@ -8167,11 +8167,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 0.1093,
+              "forward": 0.1021,
               "up": 0.1894,
-              "right": 0.5954
+              "right": -0.5966
             },
-            "facing": 522.0002,
+            "facing": 362.1211,
             "pitch": -87.5,
             "roll": 0.0002,
             "chest": {
@@ -8210,9 +8210,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7045,
+                "forward": 0.9986,
                 "up": 0.0468,
-                "right": 0.98
+                "right": -0.6778
               },
               "touches": "sole",
               "slides": "no",
@@ -8249,9 +8249,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7681,
+                "forward": 0.9828,
                 "up": 0.091,
-                "right": 0.7603
+                "right": -0.4496
               },
               "touches": "sole",
               "slides": "no",
@@ -8270,11 +8270,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.134,
+              "forward": -0.2055,
               "up": 0.7167,
-              "right": -0.2317
+              "right": 0.1715
             },
-            "facing": 177.0,
+            "facing": 17.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -8313,9 +8313,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.0948,
+                "forward": 0.0883,
                 "up": 0.0275,
-                "right": -0.0019
+                "right": 0.0344
               },
               "touches": "sole",
               "slides": "no",
@@ -8352,9 +8352,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.1314,
+                "forward": -0.2497,
                 "up": 0.0,
-                "right": -0.3672
+                "right": 0.2996
               },
               "touches": "sole",
               "slides": "no",
@@ -8368,11 +8368,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 0.1093,
+              "forward": 0.1021,
               "up": 0.1876,
-              "right": 0.5954
+              "right": -0.5966
             },
-            "facing": 522.0,
+            "facing": 362.1209,
             "pitch": -88.1,
             "roll": 0.0,
             "chest": {
@@ -8411,9 +8411,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7056,
+                "forward": 0.9998,
                 "up": 0.0464,
-                "right": 0.9803
+                "right": -0.6778
               },
               "touches": "sole",
               "slides": "no",
@@ -8450,9 +8450,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7697,
+                "forward": 0.9844,
                 "up": 0.0907,
-                "right": 0.7608
+                "right": -0.4496
               },
               "touches": "sole",
               "slides": "no",
@@ -8471,11 +8471,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.1429,
+              "forward": -0.22,
               "up": 0.7707,
-              "right": -0.2494
+              "right": 0.185
             },
-            "facing": 177.0,
+            "facing": 17.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -8514,9 +8514,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.0454,
+                "forward": 0.0274,
                 "up": 0.0,
-                "right": -0.0443
+                "right": 0.0572
               },
               "touches": "sole",
               "slides": "no",
@@ -8553,9 +8553,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.1314,
+                "forward": -0.2497,
                 "up": 0.0,
-                "right": -0.3672
+                "right": 0.2996
               },
               "touches": "sole",
               "slides": "no",
@@ -8569,11 +8569,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 0.1093,
+              "forward": 0.1021,
               "up": 0.1857,
-              "right": 0.5954
+              "right": -0.5966
             },
-            "facing": 522.0,
+            "facing": 362.1209,
             "pitch": -88.7,
             "roll": 0.0,
             "chest": {
@@ -8612,9 +8612,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7066,
+                "forward": 1.0008,
                 "up": 0.046,
-                "right": 0.9806
+                "right": -0.6777
               },
               "touches": "sole",
               "slides": "no",
@@ -8651,9 +8651,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7711,
+                "forward": 0.9859,
                 "up": 0.0904,
-                "right": 0.7612
+                "right": -0.4495
               },
               "touches": "sole",
               "slides": "no",
@@ -8672,11 +8672,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.1554,
+              "forward": -0.2374,
               "up": 0.8402,
-              "right": -0.266
+              "right": 0.1963
             },
-            "facing": 177.0,
+            "facing": 17.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -8715,9 +8715,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.0454,
+                "forward": 0.0274,
                 "up": 0.0,
-                "right": -0.0443
+                "right": 0.0572
               },
               "touches": "sole",
               "slides": "no",
@@ -8754,9 +8754,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.1314,
+                "forward": -0.2497,
                 "up": 0.0,
-                "right": -0.3672
+                "right": 0.2996
               },
               "touches": "sole",
               "slides": "no",
@@ -8770,11 +8770,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 0.1093,
+              "forward": 0.1021,
               "up": 0.1819,
-              "right": 0.5954
+              "right": -0.5966
             },
-            "facing": 521.9997,
+            "facing": 362.1206,
             "pitch": -89.25,
             "roll": -0.0004,
             "chest": {
@@ -8813,9 +8813,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7077,
+                "forward": 1.002,
                 "up": 0.045,
-                "right": 0.981
+                "right": -0.6777
               },
               "touches": "sole",
               "slides": "no",
@@ -8852,9 +8852,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7728,
+                "forward": 0.9877,
                 "up": 0.0895,
-                "right": 0.7618
+                "right": -0.4494
               },
               "touches": "sole",
               "slides": "no",
@@ -8873,11 +8873,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.1766,
+              "forward": -0.2646,
               "up": 0.9535,
-              "right": -0.287
+              "right": 0.2087
             },
-            "facing": 174.5,
+            "facing": 14.6209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -8916,9 +8916,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.0454,
+                "forward": 0.0274,
                 "up": 0.0,
-                "right": -0.0443
+                "right": 0.0572
               },
               "touches": "sole",
               "slides": "no",
@@ -8955,9 +8955,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.1314,
+                "forward": -0.2497,
                 "up": 0.0,
-                "right": -0.3672
+                "right": 0.2996
               },
               "touches": "sole",
               "slides": "no",
@@ -8971,11 +8971,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 0.1093,
+              "forward": 0.1021,
               "up": 0.165,
-              "right": 0.5954
+              "right": -0.5966
             },
-            "facing": 522.0043,
+            "facing": 362.1252,
             "pitch": -89.9167,
             "roll": 0.0043,
             "chest": {
@@ -9014,9 +9014,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7091,
+                "forward": 1.0035,
                 "up": 0.0336,
-                "right": 0.9815
+                "right": -0.6776
               },
               "touches": "sole",
               "slides": "no",
@@ -9053,9 +9053,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7752,
+                "forward": 0.9902,
                 "up": 0.0782,
-                "right": 0.7626
+                "right": -0.4494
               },
               "touches": "sole",
               "slides": "no",
@@ -9074,11 +9074,11 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.1793,
+              "forward": -0.268,
               "up": 0.9594,
-              "right": -0.2896
+              "right": 0.2102
             },
-            "facing": 174.0,
+            "facing": 14.1209,
             "pitch": 0.0,
             "roll": 0.0,
             "chest": {
@@ -9117,9 +9117,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.0454,
+                "forward": 0.0274,
                 "up": 0.0,
-                "right": -0.0443
+                "right": 0.0572
               },
               "touches": "sole",
               "slides": "no",
@@ -9156,9 +9156,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.1314,
+                "forward": -0.2497,
                 "up": 0.0,
-                "right": -0.3672
+                "right": 0.2996
               },
               "touches": "sole",
               "slides": "no",
@@ -9172,11 +9172,11 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 0.1093,
+              "forward": 0.1021,
               "up": 0.16,
-              "right": 0.5954
+              "right": -0.5966
             },
-            "facing": 585.0,
+            "facing": 425.1209,
             "pitch": -90.0,
             "roll": 63.0,
             "chest": {
@@ -9215,9 +9215,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7092,
+                "forward": 1.0036,
                 "up": 0.0293,
-                "right": 0.9815
+                "right": -0.6776
               },
               "touches": "sole",
               "slides": "no",
@@ -9254,9 +9254,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.7754,
+                "forward": 0.9905,
                 "up": 0.0739,
-                "right": 0.7626
+                "right": -0.4493
               },
               "touches": "sole",
               "slides": "no",
