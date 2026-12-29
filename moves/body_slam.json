@@ -7,7 +7,9 @@
   "rules": {
     "stamina": 14,
     "momentum": 0,
-    "foe": ["up"],
+    "foe": [
+      "up"
+    ],
     "foeHealthMax": 100,
     "myStaminaMin": 0,
     "power": 1.2,
@@ -26,7 +28,7 @@
             "hips": {
               "forward": -0.35,
               "up": 0.95,
-              "right": 0.0
+              "right": 0
             },
             "facing": 0,
             "pitch": 0,
@@ -77,7 +79,7 @@
             "hips": {
               "forward": 0.35,
               "up": 0.95,
-              "right": 0.0
+              "right": 0
             },
             "facing": 180,
             "pitch": 0,
@@ -133,7 +135,7 @@
             "hips": {
               "forward": -0.1,
               "up": 0.65,
-              "right": 0.0
+              "right": 0
             },
             "facing": 0,
             "pitch": 0,
@@ -188,7 +190,7 @@
             "hips": {
               "forward": 0.25,
               "up": 0.92,
-              "right": 0.0
+              "right": 0
             },
             "facing": 180,
             "pitch": 0,
@@ -246,7 +248,7 @@
             "hips": {
               "forward": -0.1,
               "up": 0.95,
-              "right": 0.0
+              "right": 0
             },
             "facing": 0,
             "pitch": 0,
@@ -301,7 +303,7 @@
             "hips": {
               "forward": 0.2,
               "up": 1.25,
-              "right": 0.0
+              "right": 0
             },
             "facing": 180,
             "pitch": 115,
@@ -353,7 +355,7 @@
             "hips": {
               "forward": -0.1,
               "up": 0.98,
-              "right": 0.0
+              "right": 0
             },
             "facing": 0,
             "pitch": 0,
@@ -408,7 +410,7 @@
             "hips": {
               "forward": 0.3,
               "up": 1.45,
-              "right": 0.0
+              "right": 0
             },
             "facing": 180,
             "pitch": 200,
@@ -454,13 +456,13 @@
         },
         {
           "id": "impact",
-          "seconds": 2.1,
+          "seconds": 1.8,
           "ease": "speed_up",
           "attacker": {
             "hips": {
               "forward": -0.05,
               "up": 0.62,
-              "right": 0.0
+              "right": 0
             },
             "facing": 0,
             "pitch": 0,
@@ -495,7 +497,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
-                "forward": -0.05,
+                "forward": -0.1,
                 "up": 0,
                 "right": -0.18
               },
@@ -504,7 +506,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
-                "forward": -0.05,
+                "forward": -0.1,
                 "up": 0,
                 "right": 0.18
               },
@@ -515,7 +517,7 @@
             "hips": {
               "forward": 0.6,
               "up": 0.14,
-              "right": 0.0
+              "right": 0
             },
             "facing": 180,
             "pitch": 270,
@@ -565,13 +567,13 @@
         },
         {
           "id": "down",
-          "seconds": 2.6,
+          "seconds": 2.3,
           "ease": "slow_down",
           "attacker": {
             "hips": {
               "forward": -0.1,
               "up": 0.7,
-              "right": 0.0
+              "right": 0
             },
             "facing": 0,
             "pitch": 0,
@@ -622,7 +624,7 @@
             "hips": {
               "forward": 0.62,
               "up": 0.12,
-              "right": 0.0
+              "right": 0
             },
             "facing": 180,
             "pitch": 270,
@@ -678,13 +680,13 @@
         },
         {
           "id": "recover",
-          "seconds": 3.2,
+          "seconds": 2.9,
           "ease": "smooth",
           "attacker": {
             "hips": {
               "forward": -0.25,
               "up": 0.95,
-              "right": 0.0
+              "right": 0
             },
             "facing": 0,
             "pitch": 0,
@@ -735,7 +737,7 @@
             "hips": {
               "forward": 0.62,
               "up": 0.12,
-              "right": 0.0
+              "right": 0
             },
             "facing": 180,
             "pitch": 270,
@@ -805,7 +807,7 @@
             "hips": {
               "forward": -0.35,
               "up": 0.95,
-              "right": 0.0
+              "right": 0
             },
             "facing": 0,
             "pitch": 0,
@@ -856,7 +858,7 @@
             "hips": {
               "forward": 0.35,
               "up": 0.95,
-              "right": 0.0
+              "right": 0
             },
             "facing": 180,
             "pitch": 0,
@@ -910,9 +912,9 @@
           "ease": "smooth",
           "attacker": {
             "hips": {
-              "forward": 0.0,
+              "forward": 0,
               "up": 0.7,
-              "right": 0.0
+              "right": 0
             },
             "facing": 0,
             "pitch": 0,
@@ -949,7 +951,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
-                "forward": 0.0,
+                "forward": 0,
                 "up": 0,
                 "right": -0.18
               },
@@ -958,7 +960,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
-                "forward": 0.0,
+                "forward": 0,
                 "up": 0,
                 "right": 0.18
               },
@@ -969,7 +971,7 @@
             "hips": {
               "forward": 0.75,
               "up": 0.9,
-              "right": 0.0
+              "right": 0
             },
             "facing": 180,
             "pitch": 0,
@@ -1019,13 +1021,13 @@
         },
         {
           "id": "stumble",
-          "seconds": 1.0,
+          "seconds": 1,
           "ease": "smooth",
           "attacker": {
             "hips": {
               "forward": 0.15,
               "up": 0.75,
-              "right": 0.0
+              "right": 0
             },
             "facing": 0,
             "pitch": 0,
@@ -1076,7 +1078,7 @@
             "hips": {
               "forward": 0.85,
               "up": 0.95,
-              "right": 0.0
+              "right": 0
             },
             "facing": 180,
             "pitch": 0,
@@ -1132,7 +1134,7 @@
             "hips": {
               "forward": -0.2,
               "up": 0.95,
-              "right": 0.0
+              "right": 0
             },
             "facing": 0,
             "pitch": 0,
@@ -1183,7 +1185,7 @@
             "hips": {
               "forward": 0.55,
               "up": 0.95,
-              "right": 0.0
+              "right": 0
             },
             "facing": 180,
             "pitch": 0,
@@ -1246,7 +1248,7 @@
             "hips": {
               "forward": -0.35,
               "up": 0.95,
-              "right": 0.0
+              "right": 0
             },
             "facing": 0,
             "pitch": 0,
@@ -1297,7 +1299,7 @@
             "hips": {
               "forward": 0.35,
               "up": 0.95,
-              "right": 0.0
+              "right": 0
             },
             "facing": 180,
             "pitch": 0,
@@ -1353,7 +1355,7 @@
             "hips": {
               "forward": -0.1,
               "up": 0.65,
-              "right": 0.0
+              "right": 0
             },
             "facing": 0,
             "pitch": 0,
@@ -1408,7 +1410,7 @@
             "hips": {
               "forward": 0.25,
               "up": 0.92,
-              "right": 0.0
+              "right": 0
             },
             "facing": 180,
             "pitch": 0,
@@ -1460,13 +1462,13 @@
         },
         {
           "id": "elbow",
-          "seconds": 1.0,
+          "seconds": 1,
           "ease": "speed_up",
           "attacker": {
             "hips": {
               "forward": -0.15,
               "up": 0.6,
-              "right": 0.0
+              "right": 0
             },
             "facing": 0,
             "pitch": 0,
@@ -1521,7 +1523,7 @@
             "hips": {
               "forward": 0.25,
               "up": 0.9,
-              "right": 0.0
+              "right": 0
             },
             "facing": 180,
             "pitch": 0,
@@ -1581,7 +1583,7 @@
             "hips": {
               "forward": -0.6,
               "up": 0.85,
-              "right": 0.0
+              "right": 0
             },
             "facing": 0,
             "pitch": 0,
@@ -1632,7 +1634,7 @@
             "hips": {
               "forward": 0.3,
               "up": 0.95,
-              "right": 0.0
+              "right": 0
             },
             "facing": 180,
             "pitch": 0,
@@ -1688,13 +1690,13 @@
         },
         {
           "id": "recover",
-          "seconds": 2.0,
+          "seconds": 2,
           "ease": "smooth",
           "attacker": {
             "hips": {
               "forward": -0.45,
               "up": 0.95,
-              "right": 0.0
+              "right": 0
             },
             "facing": 0,
             "pitch": 0,
@@ -1745,7 +1747,7 @@
             "hips": {
               "forward": 0.35,
               "up": 0.95,
-              "right": 0.0
+              "right": 0
             },
             "facing": 180,
             "pitch": 0,
