@@ -117,6 +117,50 @@ test('the real bundled inventory controls match selection by status, including a
   }
 });
 
+test('a stored Ready import stays selectable after reload and removing it restores the bundle', () => {
+  const unit = {
+    moves: [{ name: 'Body Slam' }],
+    signatureName: 'Quick Jabs',
+    templateId: Object.keys(WRESTLER_TEMPLATES)[0],
+  };
+  const bundled: Move = { ...example(), id: 'body_slam', name: 'Body Slam', status: 'draft' };
+  const imported: Move = {
+    ...example(),
+    id: 'body_slam',
+    name: 'Body Slam',
+    status: 'ready',
+    rules: { ...example().rules, power: 6 },
+  };
+  let raw: string | null = null;
+  const access = () => ({
+    getItem: () => raw,
+    setItem: (_key: string, value: string) => {
+      raw = value;
+    },
+  });
+  try {
+    // First session: the bundled file is a Draft, so the stored Ready import overrides it.
+    const first = new MoveImports(matchFiles);
+    expect(first.bundle('body_slam.json', bundled).ok).toBe(true);
+    expect(first.accept(imported).ok).toBe(true);
+    expect(persistImportHistory(imported.id, [], [imported], access)).toBe('ok');
+    expect(knownMoves(unit).filter((m) => m.id === 'body_slam')).toEqual([matchSpec(imported)]);
+
+    // Reload: a fresh game bundles the file first, then replays saved imports from storage.
+    matchFiles.remove('body_slam');
+    const reloaded = new MoveImports(matchFiles);
+    expect(reloaded.bundle('body_slam.json', bundled).ok).toBe(true);
+    const stored = readImportStorage(access);
+    expect(stored.kind).toBe('ok');
+    if (stored.kind === 'ok') for (const row of stored.rows) reloaded.accept(row);
+    expect(knownMoves(unit).filter((m) => m.id === 'body_slam')).toEqual([matchSpec(imported)]);
+    expect(reloaded.remove('body_slam')?.restored).toEqual(bundled);
+    expect(knownMoves(unit).some((m) => m.id === 'body_slam')).toBe(false);
+  } finally {
+    matchFiles.remove('body_slam');
+  }
+});
+
 test('bundled comparison ignores member order at every depth but array order stays meaningful', async () => {
   const saved = { ...example(), id: 'bundle_order_probe' };
   registerBundled(saved.id);
