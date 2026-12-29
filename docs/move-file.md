@@ -3,8 +3,9 @@
 Everything you need to write a move is here and in `moves/move.schema.json`. `moves/body_slam.json` is a worked
 example with a hit, a miss and a block.
 
-**Status:** format 1. The game does not play these files yet (#618). You can see a move with `pnpm move:strip`;
-weapons, ropes and the turnbuckle are not drawn yet.
+**Status:** format 1. The game loads `moves/*.json` when it builds: Ready files are playable in matches and
+drafts are hidden. You can see a move with `pnpm move:strip`, which does not draw weapons, ropes or the
+turnbuckle; the editor does.
 
 To copy a move the game already has, `pnpm move:from-clip <id>` reads its reviewed animation into the file
 (setup in `tools/moves/clips/<id>.json`); add `--compare` to draw the two side by side.
@@ -51,9 +52,10 @@ not certify a move; warnings do not make `move:check` fail. Invalid files/argume
 At model load in the bind pose, call `measureBody(skeleton, bodyMeshes, vectorFactory)` in
 `src/scenes/three/fromFile/measureRadii.ts`. Pass body meshes only; gear and hair can bias radii.
 The measurement uses each vertex's skin weights and distance in world metres to its body-part
-joint axis. It uses a weighted 90th percentile, ignores influences below 0.25 and deduplicates
-positions. Parts with fewer than 8 distinct vertices or less than 4 total influence weight use
-height-scaled reference defaults. Each row exposes its source and sample coverage. Use
+joint axis. It uses a weighted 90th percentile, summing every positive influence for the part (ignoring a
+vertex only when that combined weight is below 0.25, capped at 1) and deduplicates positions. Parts with fewer
+than 8 distinct vertices or less than 4 total influence weight use height-scaled reference defaults. Each row
+exposes its source and sample coverage. Use
 `measuredProfile` to turn each man's measurements into independent inputs to `bodyCapsules`;
 `clippingParts` returns unique role/id/depth entries for red highlighting. Capsule estimates
 are not mesh intersections.
@@ -113,7 +115,8 @@ turnbuckle, never just "on top of" the other man).
 Set the result's `heldPose` to the pose where it is fully locked in. The game plays up to it and stays there until the
 match says he escapes or gives up, then plays the poses after it: the release. So a hold always has at least one pose
 after `heldPose`. Contacts that should last while held run from or before that pose to it or after. A `hold` move must
-have one on its hit; a pin such as a roll-up uses it too. `moves/camel_clutch.json` is the worked example.
+have one on its hit; a pin such as a roll-up can set one too, though the checker does not require it.
+`moves/camel_clutch.json` is the worked example.
 
 ## A man in a pose
 

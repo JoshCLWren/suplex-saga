@@ -15,8 +15,9 @@ table is in `AGENTS.md`; the intended game is in `game-design.md`.
 Shared types are in `src/types/`, one file to a subject, and imported from `src/types.ts`; what a bout is made of is in `src/scenes/battle/types.ts`. `src/main.ts`
 loads the save, starts Phaser, builds the `UIManager` and runs the title screen.
 
-`systems/` does not import from `scenes/` or `ui/`. Keep it so: it is what lets the tests run rules without a
-game on screen. `data/roster.ts` does import from `systems/`, to dress the wrestlers.
+`systems/` mostly avoids importing from `scenes/` or `ui/`, so the rule tests can run without a game on screen.
+A few modules now do: tuning constants from `scenes/battle/tuning.ts`, and model/portrait helpers from
+`scenes/three/` and `ui/wrestlerFaces.ts`. `data/roster.ts` imports from `systems/`, to dress the wrestlers.
 
 ## Scenes
 
@@ -59,11 +60,12 @@ write code to repair, migrate or keep old saves working.
 
 ## Moves
 
-**Changing (#622):** every move will be one typed file, see `plan-move-editor.md`. Today:
-
-A move is keyframes plus rules (`data/moves/format.ts`). `data/moves/index.ts` builds the list the game uses:
-the originals in `library.ts`, with the newer keyframes in `real/`, and then the changes saved from the move
-editor (`edits.json`) laid on top. The price and odds of landing a move are in `systems/moveRules.ts`.
+A move is keyframes plus rules, either one typed file in `moves/<id>.json` (`docs/move-file.md`) or a legacy
+entry built in `data/moves/index.ts` from `library.ts`, `real/` and `edits.json`. At build time
+`scripts/move-bundle.mjs` embeds every `moves/*.json` file; `src/ui/importMoves.ts` loads them into `matchFiles`
+(`data/moveFile/catalogue.ts`). `findMove` checks those files first, and `scenes/battle/unitRules.ts` adds Ready
+files to matches; drafts stay hidden. A Ready file is posed by `src/scenes/three/fromFile/matchPlayback.ts`. The
+price and odds of landing a move are in `systems/moveRules.ts`.
 
 ## Where new behaviour goes
 
@@ -83,8 +85,8 @@ on an older big file that grows (`scripts/file-size-baseline.json`).
 
 ## What checks what
 
-- `pnpm check`: types, file sizes and the tests. The tests cover rules and saved state, not layout or
-  animation.
+- `pnpm check`: types, file sizes and the tests. The tests cover rules, saved state, move posing, clipping
+  measurement and editor helpers, not screen layout; look at screens by eye at 390x844 and 844x390.
 - CI also runs the Blender tools' tests, builds the game and plays it at phone size
   (`tools/playtest/career.mjs`).
 - A change to a screen is looked at by eye at 390x844 and 844x390.

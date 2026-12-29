@@ -36,6 +36,9 @@ export class MoveCatalogue {
   get(id: string): Move | undefined {
     return this.files.get(id);
   }
+  remove(id: string): void {
+    this.files.delete(id);
+  }
   ready(): Move[] {
     return [...this.files.values()].filter((m) => m.status === 'ready');
   }

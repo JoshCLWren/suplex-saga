@@ -15,6 +15,22 @@ export interface VersionStore {
   read(id: string, revision: number): Promise<Move>;
 }
 
+/** Keeps the newest revisions for a move so repeated edits cannot fill browser storage. */
+export const VERSION_LIMIT = 40;
+
+/** Newest-first rows: the oldest revisions to discard, keeping the newest limit and the newest Ready. */
+export function revisionsToPrune(rows: readonly Revision[], limit = VERSION_LIMIT): number[] {
+  const newestReady = rows.find((row) => row.status === 'ready')?.revision;
+  const keep = new Set<number>();
+  const drop: number[] = [];
+  for (const row of rows) {
+    if (row.status === 'unreadable') continue;
+    if (keep.size < limit || row.revision === newestReady) keep.add(row.revision);
+    else drop.push(row.revision);
+  }
+  return drop;
+}
+
 function done(tx: IDBTransaction): Promise<void> {
   return new Promise((resolve, reject) => {
     tx.oncomplete = () => resolve();
@@ -62,6 +78,29 @@ export function localVersions(): VersionStore {
       };
     }));
   }
+  async function prune(id: string) {
+    const tx = (await db()).transaction('versions', 'readwrite'),
+      table = tx.objectStore('versions');
+    const rows: Revision[] = [];
+    const cursor = table.index('move').openCursor(id, 'prev');
+    cursor.onsuccess = () => {
+      const row = cursor.result;
+      if (!row) {
+        for (const revision of revisionsToPrune(rows)) table.delete(revision);
+        return;
+      }
+      if (typeof row.primaryKey === 'number') {
+        try {
+          const record = item(row.value);
+          rows.push({ revision: row.primaryKey, time: record.time, status: record.doc.status });
+        } catch {
+          rows.push({ revision: row.primaryKey, time: NaN, status: 'unreadable' });
+        }
+      }
+      row.continue();
+    };
+    await done(tx);
+  }
   return {
     async save(before, after) {
       const tx = (await db()).transaction('versions', 'readwrite'),
@@ -91,7 +130,12 @@ export function localVersions(): VersionStore {
           tx.abort();
         }
       };
-      return done(tx);
+      await done(tx);
+      try {
+        await prune(after.id);
+      } catch {
+        // The edit is already saved; trimming old snapshots can wait for the next save.
+      }
     },
     async ids() {
       const tx = (await db()).transaction('versions');

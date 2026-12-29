@@ -255,14 +255,21 @@ export function referencePanel(
   imported.onchange = run(async () => {
     const f = imported.files?.[0];
     imported.value = '';
-    const c = attachment,
-      m = current();
-    if (!f || !c || m?.id !== c.moveId) return;
-    const req = await store.pending(m.id);
+    const m = current();
+    if (!f || !m) return;
+    const value: unknown = JSON.parse(await f.text());
+    const requestId =
+      value && typeof value === 'object' && 'requestId' in value && typeof value.requestId === 'string'
+        ? value.requestId
+        : '';
+    if (!requestId) throw new Error('This returned draft does not match the active request and clip.');
+    const req = await store.requestById(requestId);
     if (!req) throw new Error('No matching draft request on this device.');
-    const next = returnedDraft(JSON.parse(await f.text()), req, c);
-    if (current()?.id !== m.id || attachment?.clipId !== c.clipId)
-      throw new Error('The active move or reference has changed.');
+    if (req.moveId !== m.id) throw new Error('This returned draft belongs to a different move.');
+    const c = await store.clip(req.moveId, req.clipId);
+    if (!c) throw new Error('The reference clip for this request is no longer on this device.');
+    const next = returnedDraft(value, req, c);
+    if (current()?.id !== m.id) throw new Error('The active move has changed.');
     apply(next);
     say('Imported the returned move as a draft. Undo is available.');
   });
