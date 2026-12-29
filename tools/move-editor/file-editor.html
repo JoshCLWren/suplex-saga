@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Move file editor</title>
+  <link rel="stylesheet" href="/file-editor.css" />
+  <body>
+    <h1>Move file editor</h1>
+    <nav>
+      <label
+        >Open JSON <input id="file" type="file" accept=".json,application/json"
+      /></label>
+      <label
+        >Attacker
+        <select id="attacker"></select></label
+      ><label
+        >Defender
+        <select id="defender"></select
+      ></label>
+      <label
+        >Result
+        <select id="outcome"></select
+      ></label>
+      <label
+        >Key
+        <select id="key"></select
+      ></label>
+      <label
+        ><input id="pairing" type="checkbox" /> This size pairing only</label
+      >
+    </nav>
+    <nav>
+      <button id="front">Front</button><button id="side">Side</button
+      ><button id="top">Top</button><button id="behind">Behind lifter</button
+      ><button id="orbit">Orbit (drag background)</button>
+      <label
+        ><input id="release" type="checkbox" /> Release anchor for next
+        drag</label
+      >
+      <button id="undo">Undo</button><button id="export">Export JSON</button>
+    </nav>
+    <div id="stage"><div id="handles"></div></div>
+    <label
+      >Scrub (seconds) <input id="timeline" type="range" min="0" step="any"
+    /></label>
+    <p id="status" role="status">Loading the game's roster and poser…</p>
+    <p>
+      Choose a named key to edit; scrub between keys to inspect. Hands, feet and
+      hips drag in the current viewing plane. Select a second fixed view for
+      depth. Anchors are locked by default. Export checks the JSON and leaves it
+      a draft.
+    </p>
+    <!-- Loader from the game itself is inserted here by serve.mjs. -->
+    <script src="/file-editor.js"></script>
+  </body>
+</html>

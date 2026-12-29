@@ -1,0 +1,64 @@
+:root {
+  color-scheme: dark;
+  font: 15px system-ui;
+  background: #131b2a;
+  color: white;
+}
+body {
+  margin: 1rem;
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 0.7rem;
+}
+label {
+  display: inline-flex;
+  gap: 0.3rem;
+  align-items: center;
+}
+button,
+select {
+  font: inherit;
+  padding: 0.4rem;
+  max-width: 100%;
+}
+#stage {
+  position: relative;
+  height: min(60vh, 700px);
+  min-height: 240px;
+  touch-action: none;
+  overflow: hidden;
+}
+#stage canvas {
+  display: block;
+}
+#handles {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
+.marker {
+  pointer-events: auto;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 11px;
+  padding: 2px 4px;
+  background: #efb945;
+  color: #171717;
+  border: 1px solid #eee;
+  border-radius: 6px;
+  cursor: grab;
+  touch-action: none;
+}
+.marker.defender {
+  background: #8dc9ff;
+}
+#timeline {
+  width: min(75vw, 65rem);
+}
+#status {
+  white-space: pre-wrap;
+}
