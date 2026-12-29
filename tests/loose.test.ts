@@ -32,3 +32,10 @@ test('a braced limb cannot trail far behind a fast turn', () => {
   expect(length(sub(run(flung, 0.52).at, [-0.6, 1.5, 0]))).toBeLessThanOrEqual(0.7);
   expect(length(sub(run(flung, 0.4).at, [0.6, 1.5, 0]))).toBeLessThanOrEqual(0.1001);
 });
+
+test('near the mat a braced limb keeps both limits', () => {
+  const hang: Hang = { root: [0, 0.5, 0], rest: [0, 0, 0], reach: 0.6, firm: 70, give: 0.1 };
+  const { at } = swing({ at: [0.2, 0, 0], before: [0.2, 0, 0] }, hang);
+  expect(at[1]).toBeCloseTo(0.06);
+  expect(length(sub(at, hang.rest))).toBeLessThanOrEqual(0.1001);
+});
