@@ -238,6 +238,7 @@ async function start() {
       rebuildTimeline();
     },
     seek,
+    time: () => time,
   });
   function seek(id: string) {
     stop();

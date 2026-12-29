@@ -46,6 +46,29 @@ export function removeKey(doc: Move, outcome: string, key: string): Move {
   return cut;
 }
 
+/** Adds a moment at `requested`, posed like the step nearest to it, ready to be changed. */
+export function addKey(doc: Move, outcome: string, requested: number): { move: Move; key: string } {
+  const r = doc.results.find((v) => v.id === outcome);
+  if (!r || !r.poses.length || !Number.isFinite(requested)) throw new Error('Open a move first');
+  const taken = (t: number) => r.poses.some((p) => Math.abs(p.seconds - t) < 0.0015);
+  let seconds = Math.round(Math.max(0, Math.min(30, requested)) * 1000) / 1000;
+  if (taken(seconds)) {
+    const next = r.poses.find((p) => p.seconds > seconds + 0.0015)?.seconds;
+    seconds = Math.round((next === undefined ? seconds + 0.2 : (seconds + next) / 2) * 1000) / 1000;
+  }
+  if (taken(seconds) || seconds > 30) throw new Error('No room for a step here. Move the next one later first');
+  const near = r.poses.reduce((a, b) => (Math.abs(b.seconds - seconds) < Math.abs(a.seconds - seconds) ? b : a));
+  let n = 1;
+  while (r.poses.some((p) => p.id === 'step_' + n)) n++;
+  const key = 'step_' + n;
+  const poses = [...r.poses, { ...structuredClone(near), id: key, seconds }].sort((a, b) => a.seconds - b.seconds);
+  const copies = doc.sizeOverrides
+    .filter((o) => o.result === outcome && o.pose === near.id)
+    .map((o) => ({ ...structuredClone(o), pose: key }));
+  const move = replace(doc, r, { ...r, poses });
+  return { move: { ...move, sizeOverrides: [...doc.sizeOverrides, ...copies] }, key };
+}
+
 function replace(doc: Move, old: Result, next: Result): Move {
   return { ...doc, status: 'draft', results: doc.results.map((r) => (r === old ? next : r)) };
 }

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { readMove } from '../src/data/moveFile/check';
-import { markImpact, markReady, removeKey, retime } from '../tools/moves/editorTimeline';
+import { markImpact, markReady, addKey, removeKey, retime } from '../tools/moves/editorTimeline';
 
 function fixture() {
   const parsed = readMove(JSON.parse(readFileSync('tests/fixtures/body_slam.json', 'utf8')));
@@ -64,4 +64,15 @@ test('a step can be deleted from the body slam, but not the start or the impact'
   const next = removeKey(m, r.id, 'turn');
   expect(next.results[0].poses.map((p) => p.id)).toEqual(r.poses.filter((p) => p.id !== 'turn').map((p) => p.id));
   expect(readMove(next).ok).toBe(true);
+});
+
+test('a step can be added to the body slam and stays sound', () => {
+  const read = readMove(JSON.parse(readFileSync('moves/body_slam.json', 'utf8')));
+  if (!read.ok) throw new Error(read.problems.join('\n'));
+  const { move, key } = addKey(read.move, 'hit', 1.8);
+  const poses = move.results[0].poses;
+  expect(poses.find((p) => p.id === key)?.seconds).toBe(1.8);
+  expect(poses.map((p) => p.seconds)).toEqual(poses.map((p) => p.seconds).sort((a, b) => a - b));
+  expect(readMove(move).ok).toBe(true);
+  expect(addKey(move, 'hit', 1.8).move.results[0].poses).toHaveLength(poses.length + 1);
 });

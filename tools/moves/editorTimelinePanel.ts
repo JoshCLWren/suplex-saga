@@ -1,6 +1,6 @@
 import type { Move, Result } from '../../src/data/moveFile/move';
 import { differentBundled } from './editorBundledChoice';
-import { markImpact, markReady, removeKey, retime } from './editorTimeline';
+import { addKey, markImpact, markReady, removeKey, retime } from './editorTimeline';
 import type { VersionStore } from './editorVersionStore';
 
 interface Actions {
@@ -9,6 +9,7 @@ interface Actions {
   commit(next: Move): void;
   stop(): void;
   seek(id: string): void;
+  time(): number;
   report(text: string): void;
 }
 
@@ -84,6 +85,15 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
     if (previous) a.seek(previous);
     a.report('Deleted ' + s.key + '. Undo brings it back.');
   }
+  action('Add step here', () => {
+    const doc = a.current();
+    if (!doc) return;
+    a.stop();
+    const added = addKey(doc, a.selected().result, a.time());
+    a.commit(added.move);
+    a.seek(added.key);
+    a.report('Added ' + added.key + '. Drag the dots to pose it, or drag its name to retime it.');
+  });
   action('Delete step', remove);
   action('Ready', () => {
     const doc = a.current();
