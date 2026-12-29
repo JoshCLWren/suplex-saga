@@ -11,6 +11,7 @@ import { gameState } from '../../systems/gameState';
 import { slipChance } from '../../systems/food';
 import { knockOff } from '../../systems/knockOff';
 import { REF } from '../MoveStage';
+import { impactAudio } from '../stage/impactCue';
 import { impactOf } from '../../systems/impact';
 import type { CombatUnit } from './types';
 import {
@@ -194,9 +195,10 @@ export async function performMove(
     keep: locks,
     power,
     defenderKnockout: willKnockOutAtImpact(bout.match, target.hp, dmg, locks),
-    onImpact: (kind, _first, x, y) => {
+    onImpact: (kind, _first, x, y, cue) => {
       const hit = impactOf(kind, power);
-      sound.playSfx(kind === 'slam' ? 'sfx_slam' : 'sfx_hit');
+      const audio = impactAudio(cue, kind === 'slam' ? 'sfx_slam' : 'sfx_hit');
+      sound.playSfx(audio.key, audio.options);
       bout.cameras.main.shake(hit.shakeMs, hit.shake);
       const spooky = attacker.styles.includes('Supernatural');
       spawnImpactBurst(bout, x, y, spooky ? 0xa78bfa : 0xffd447, hit.sparks);
@@ -269,8 +271,9 @@ export async function missMove(
     outcome: grabbing ? 'block' : 'dodge',
     weapon,
     onImpact: () => undefined,
-    onWhiff: () => {
-      sound.playSfx(crash ? 'sfx_slam' : grabbing ? 'sfx_hit' : 'sfx_timing_miss');
+    onWhiff: (cue) => {
+      const audio = impactAudio(cue, crash ? 'sfx_slam' : grabbing ? 'sfx_hit' : 'sfx_timing_miss');
+      sound.playSfx(audio.key, audio.options);
       showFloatingText(
         bout,
         bodyX(target),

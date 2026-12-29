@@ -4,6 +4,7 @@ import type Phaser from 'phaser';
 import { matchFiles, resultOf } from '../../data/moveFile/catalogue';
 import { is3DMove } from '../../data/moves/threeD';
 import { HELD_MS, IMPACT_MS } from '../../data/moves/threeDImpact';
+import { fireImpact } from './impactCue';
 import { impactOf } from '../../systems/impact';
 import { POSE, runFrame, walkFrame } from '../../systems/paperDoll';
 import type { CombatUnit } from '../BattleScene';
@@ -251,11 +252,7 @@ export class ModelMoves {
     if (!m.scene.file && m.o.outcome === 'block' && m.clip >= Math.min(m.impact * 0.5, 450)) {
       m.blocked = BLOCK_MS;
       m.o.onWhiff?.();
-    } else if (!m.landed && m.clip >= m.impact) {
-      m.landed = true;
-      if (m.o.outcome !== 'land') m.o.onWhiff?.();
-      else this.hit(m);
-    }
+    } else fireImpact(m, m.o.outcome, m.scene.file?.sound, (cue) => this.hit(m, cue), m.o.onWhiff);
     if (m.clip < end) return { done: false, kept: false };
     const who = keep || m.scene.file ? {} : settleFor(m.o.move.group, m.o.move.rules.leaves, m.o.outcome, m.hips.up);
     if (who.attacker || who.target) {
@@ -284,13 +281,13 @@ export class ModelMoves {
     return { done: true, kept: false };
   }
 
-  private hit(m: Running): void {
+  private hit(m: Running, cue = m.scene.file?.sound): void {
     const slam = ['grapple', 'behind', 'ground'].includes(m.o.move.group);
     const kind = (m.scene.file ? m.scene.file.sound === 'slam' : slam) ? 'slam' : 'hit';
     const power = m.o.power ?? m.o.move.rules.power;
     m.freeze = impactOf(kind, power).freezeMs;
     const x = m.origin + m.dir * m.hips.b * m.metre;
-    m.o.onImpact(kind, true, x, m.floor - (slam ? 0 : 1.2 * m.metre));
+    m.o.onImpact(kind, true, x, m.floor - (slam ? 0 : 1.2 * m.metre), cue);
   }
 
   /** The other man throws him off. */
