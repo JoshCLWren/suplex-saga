@@ -37,9 +37,11 @@ test('local-only navigable draft reopens despite a game-rule fault, without bund
       if (!doc) throw Error('Missing');
       return doc;
     },
-    async save(_, doc) {
+    async save(_, doc, expected) {
+      expect(expected).toBe(1);
       docs.set(2, doc);
       rows.unshift({ revision: 2, time: 2, status: doc.status });
+      return 2;
     },
   };
   let fetches = 0;
@@ -54,7 +56,7 @@ test('local-only navigable draft reopens despite a game-rule fault, without bund
   expect(fetches).toBe(0);
   expect(() => markReady(restored)).toThrow(/diving move starts/);
   expect(() => exportMove(restored)).toThrow(/diving move starts/);
-  await store.save(restored, local);
+  await store.save(restored, local, 1);
   expect(await open()(local.id)).toEqual(local);
   expect(rows).toHaveLength(2);
   expect(docs.get(1)).toEqual(broken);
@@ -90,7 +92,9 @@ test('unsafe revision is retained and skipped, with specific recovery warning if
       if (revision !== 1) throw Error('Unsafe row must not be read');
       return local;
     },
-    async save() {},
+    async save() {
+      throw Error('Unexpected save');
+    },
   };
   const open = editorMoveSource(store, async () => {
     throw Error('No bundled file');

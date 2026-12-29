@@ -52,7 +52,7 @@ Use **Files / steps → New move** to start from a copy, pieces of other moves o
 form pre-filled from a similar move. Miss and block drafts can be generated from the hit. Do not confuse a plausible
 draft with a visually verified move.
 
-Edits autosave locally as drafts; the browser's IndexedDB version store keeps saved history without pruning. Wait
+Edits autosave locally as drafts; the browser's IndexedDB version store keeps saved history without pruning. Each tab saves against the exact latest revision it opened or saved. If another tab saved the same move, your stale edit cannot replace it or queue Ready. Use Recover to download the unsaved snapshot, then reselect the move and apply changes to its latest saved version. Other move IDs remain independent. Wait
 for the save receipt before closing. If a save fails, use **Recover** to retry or download the exact unsaved snapshot. Recovery survives switching moves while the page is open; leaving warns before memory-only work can be lost. A rule-broken but structurally editable Draft can reopen with warnings; unsafe
 or unreadable saved revisions are preserved and not restored. When a local saved move differs from its bundled
 file, the editor reopens the local revision and offers **Open bundled version** without erasing history. Use Restore
