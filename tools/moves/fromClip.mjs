@@ -39,6 +39,14 @@ try {
   tab.on('pageerror', (e) => console.log('ERR', e.message));
   await tab.goto(`http://127.0.0.1:${server.address().port}/`);
   await tab.addScriptTag({ content: code });
+  // the same check the game uses, on what is about to be written
+  const checker = await build({
+    entryPoints: [path.join(root, 'src/data/moveFile/check.ts')],
+    bundle: true,
+    format: 'esm',
+    write: false,
+  });
+  const { readMove } = await import(`data:text/javascript,${encodeURIComponent(checker.outputFiles[0].text)}`);
   const request = { id, ...setup, attacker: pool[1][0], defender: pool[5][0], compare: flag ? move : undefined };
   const out = JSON.parse(await tab.evaluate((r) => window.run(r), request));
   if (flag) {
@@ -52,9 +60,16 @@ try {
   } else {
     const hit = move.results.find((r) => r.id === 'hit');
     hit.poses = out;
-    hit.impact = { pose: 'impact', sound: 'slam' };
+    const impact = setup.impact ?? 'impact';
+    hit.impact = out.some((p) => p.id === impact) ? { pose: impact, sound: setup.sound ?? 'slam' } : null;
+    const used = new Map();
+    /** A second grip by the same hand gets its own name. */
+    const name = (base) => {
+      used.set(base, (used.get(base) ?? 0) + 1);
+      return used.get(base) === 1 ? base : `${base}_${used.get(base)}`;
+    };
     hit.contacts = setup.holds.map((h) => ({
-      id: `${h.who}_${h.limb === 'leftHand' ? 'left' : 'right'}_hand`,
+      id: name(`${h.who}_${h.limb === 'leftHand' ? 'left' : 'right'}_hand`),
       hold: 'support',
       who: h.who,
       part: h.limb === 'leftHand' ? 'left_hand' : 'right_hand',
@@ -67,7 +82,8 @@ try {
       fromPose: out.find((p) => p.seconds >= h.from).id,
       toPose: [...out].reverse().find((p) => p.seconds <= h.to).id,
     }));
-    move.sizeOverrides = [];
+    const read = readMove(move);
+    if (!read.ok) throw new Error(`not written:\n${read.problems.join('\n')}`);
     fs.writeFileSync(file, `${JSON.stringify(move, null, 2)}\n`);
     console.log(file, out.length, 'poses');
   }

@@ -5,22 +5,23 @@ import type { Move, Result } from '../../src/data/moveFile/move';
 import { momentAt } from '../../src/data/moveFile/sample';
 import {
   about,
-  cross,
   dot,
+  frame,
   inverse,
-  type Quat,
+  mix,
   scale,
   stance,
   sub,
   times,
   turn,
-  unit,
+  type Quat,
   type Vec,
+  unit,
 } from '../../src/data/moveFile/vec';
 import { partAt, sizeOf } from '../../src/scenes/three/fromFile/parts';
 import { poseAt, type Men } from '../../src/scenes/three/fromFile/pose';
 import { Skeleton } from '../../src/scenes/three/fromFile/skeleton';
-import { loadModels } from '../../src/scenes/three/models';
+import { drawing } from './drawing.entry';
 import { light } from '../../src/scenes/three/style';
 
 type Role = 'attacker' | 'defender';
@@ -43,19 +44,18 @@ export interface Request {
 }
 
 const loaded = async (request: Request) => {
-  const models = await loadModels();
-  const { THREE } = models.api;
+  const { models, three: THREE, clone, clip } = await drawing();
   const man = async (model: string, side: 'A' | 'B') => {
-    const root = models.api.clone(await models.model(model));
+    const root = clone(await models.model(model));
     const skeleton = new Skeleton(THREE, root);
     const mixer = new THREE.AnimationMixer(root);
-    const clip = models.clips[`${request.id}_${side}`];
-    const action = mixer.clipAction(clip);
+    const animation = clip(`${request.id}_${side}`);
+    const action = mixer.clipAction(animation);
     action.setLoop(THREE.LoopOnce, 1);
     action.clampWhenFinished = true;
     action.play();
     const at = (seconds: number) => {
-      action.time = Math.min(seconds, clip.duration - 0.001);
+      action.time = Math.min(seconds, animation.duration - 0.001);
       mixer.update(0);
       skeleton.holder.updateMatrixWorld(true);
     };
@@ -86,19 +86,6 @@ function fit(build: (v: number[]) => Quat, want: Quat, start: number[]): number[
     }
   }
   return best.map((x) => Math.round(x));
-}
-
-/** The turn whose forward, up and right are these directions. */
-function frame(up: Vec, right: Vec): Quat {
-  const u = unit(up);
-  const r = unit(sub(right, scale(u, dot(right, u))));
-  const f = cross(u, r);
-  const [m00, m01, m02, m10, m11, m12, m20, m21, m22] = [f[0], u[0], r[0], f[1], u[1], r[1], f[2], u[2], r[2]];
-  const w = Math.sqrt(Math.max(0, 1 + m00 + m11 + m22)) / 2;
-  const x = Math.sqrt(Math.max(0, 1 + m00 - m11 - m22)) / 2;
-  const y = Math.sqrt(Math.max(0, 1 - m00 + m11 - m22)) / 2;
-  const z = Math.sqrt(Math.max(0, 1 - m00 - m11 + m22)) / 2;
-  return [Math.sign(m21 - m12 || 1) * x, Math.sign(m02 - m20 || 1) * y, Math.sign(m10 - m01 || 1) * z, w];
 }
 
 const cm = (x: number) => Math.round(x * 100) / 100;
@@ -174,9 +161,7 @@ async function read(request: Request): Promise<string> {
         return spot(turn(inverse(man.turned(turns)), unit(side)));
       };
       const hand = (s: 'l' | 'r', limb: Hold['limb']): Man['leftHand'] => {
-        const palm: Vec = [0, 1, 2].map(
-          (i) => at(`hand_${s}`)[i] + (at(`middle_01_${s}`)[i] - at(`hand_${s}`)[i]) * 0.6
-        ) as unknown as Vec;
+        const palm = mix(at(`hand_${s}`), at(`middle_01_${s}`), 0.6);
         const hold = request.holds.find(
           (h) => h.who === who && h.limb === limb && seconds >= h.from && seconds <= h.to
         );
