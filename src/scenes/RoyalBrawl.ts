@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { newTargets } from '../systems/battleRoyal';
+import { wrestlerSheetComplete, wrestlerTextureReady } from '../systems/characterRenderer';
 import { POSE, runFrame, walkFrame } from '../systems/paperDoll';
 
 export interface Brawler {
@@ -131,12 +132,13 @@ export class RoyalBrawl {
       m.homeX = box.left + wide * Phaser.Math.Clamp(spot.u, 0.04, 0.96);
       m.homeY = box.top + deep * Phaser.Math.Clamp(spot.v, 0, 1);
       if (!s || this.busy.has(m.uid) || this.walks.has(m.uid)) return;
-      const onFoot = !settling && same && s.visible;
-      s.setVisible(true)
+      const ready = wrestlerTextureReady(s.texture?.key ?? '');
+      const onFoot = ready && !settling && same && s.visible;
+      s.setVisible(ready)
         .setAlpha(1)
         .setAngle(0)
         .setDepth(25 + Math.round(m.homeY));
-      m.shadow?.setVisible(true).setDepth(20 + Math.round(m.homeY));
+      m.shadow?.setVisible(ready).setDepth(20 + Math.round(m.homeY));
       if (onFoot) this.send(m, m.homeX, m.homeY);
       else s.setPosition(m.homeX, m.homeY);
     });
@@ -145,7 +147,9 @@ export class RoyalBrawl {
 
   /** A man with nobody left to fight walks up to another one like him. */
   private seekTargets(): void {
-    const standing = this.men.filter((m) => m.sprite && !this.busy.has(m.uid));
+    const standing = this.men.filter(
+      (m) => m.sprite && !this.busy.has(m.uid) && wrestlerTextureReady(m.sprite.texture?.key ?? '')
+    );
     const moves = newTargets(
       this.partners,
       standing.map((m) => ({ uid: m.uid, x: m.sprite!.x, y: m.sprite!.y }))
@@ -207,10 +211,14 @@ export class RoyalBrawl {
     const byUid = new Map(this.men.map((m) => [m.uid, m]));
     // a man on his way somewhere is left to walk
     const free = (m?: Brawler) =>
-      m?.sprite?.active && !this.busy.has(m.uid) && !this.walks.has(m.uid) ? m : undefined;
+      m?.sprite?.active && m.sprite.visible && !this.busy.has(m.uid) && !this.walks.has(m.uid) ? m : undefined;
     const seen = new Set<string>();
     this.men.forEach((man, i) => {
       if (seen.has(man.uid) || !free(man)) return;
+      if (!wrestlerSheetComplete(man.sprite!.texture?.key ?? '')) {
+        man.sprite!.setFrame(POSE.IDLE);
+        return;
+      }
       const mate = byUid.get(this.partners.get(man.uid) ?? '');
       if (!mate) {
         man.sprite!.setFrame(this.beat % 4 < 2 ? POSE.IDLE : POSE.OVERHEAD);

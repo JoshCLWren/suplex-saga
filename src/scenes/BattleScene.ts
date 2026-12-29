@@ -1,5 +1,5 @@
 import { breathe, condition } from '../systems/breathing';
-import { whenEveryoneIsSeen } from './three/modelSheet';
+import { whenWrestlerTexturesReady } from '../systems/characterRenderer';
 import Phaser from 'phaser';
 import { isBrawl, type Side } from '../systems/matchRules';
 import type { MoveSpec } from '../data/moves';
@@ -14,7 +14,8 @@ import { type MenuEntry, type CombatUnit, type BattleUISnapshot, getInjuryLabel 
 import { APRON_DEPTH, FRONT_ROPES_DEPTH, MANAGER_DEPTH, BRAWL_ART } from './battle/tuning';
 import { firePyro, mist } from './battle/effects';
 import { spawnAllUnitSprites, trackShadows } from './battle/posing';
-import { addWatcher, layoutArena, layFloorProps, clearTheRopes } from './battle/arena';
+import { layoutArena, layFloorProps, clearTheRopes } from './battle/arena';
+import { addWatcher } from './battle/watcher';
 import { emitSnapshot, trackTurnArrow } from './battle/hud';
 import { knownMoves } from './battle/unitRules';
 import { hasRopes, isWeaponLegalInMatch, canFleeMatch } from './battle/boutRules';
@@ -274,7 +275,10 @@ export class BattleScene extends Phaser.Scene {
   ringBell(): void {
     if (this.phase !== 'intro') return;
     this.phase = 'animating';
-    whenEveryoneIsSeen(() => {
+    const keys = [...this.players, ...this.rivals].map((u) => u.spriteKey);
+    if (this.watcher) keys.push(this.watcher.texture.key);
+    whenWrestlerTexturesReady(keys, () => {
+      if (!this.scene.isActive()) return;
       sound.playSfx('sfx_bell');
       this.emitSnapshot();
       this.time.delayedCall(350, () => this.startTurns());

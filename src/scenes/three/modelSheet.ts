@@ -37,7 +37,13 @@ function belt(poser: Poser, ctx: CanvasRenderingContext2D, x: number, y: number,
 }
 
 /** Renders the man once for each picture asked for and hands each over, in order. */
-function shoot(models: Models, model: any, poses: Iterable<number>, take: (pose: number, poser: Poser) => void): void {
+async function shoot(
+  models: Models,
+  model: any,
+  poses: Iterable<number>,
+  take: (pose: number, poser: Poser) => void,
+  valid?: () => boolean
+): Promise<void> {
   const { THREE, clone } = { THREE: models.api.THREE, clone: models.api.clone };
   renderer ||= new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
   // drawn large and shrunk into the sheet, or thin parts break up on a phone's half-size sheets
@@ -62,10 +68,14 @@ function shoot(models: Models, model: any, poses: Iterable<number>, take: (pose:
     20
   );
   camera.position.set(0, 0, 6);
+  let painted = 0;
   for (const pose of poses) {
+    if (valid && !valid()) return;
     poser.apply(poseFor(pose));
     renderer.render(scene, camera);
     take(pose, poser);
+    // Keep the game responsive between pictures; the shared renderer stays serialized in this one loop.
+    if (++painted % 2 === 0) await new Promise<void>((turn) => setTimeout(turn));
   }
 }
 
@@ -75,82 +85,183 @@ const FIRST: number[] = ([POSE.IDLE, POSE.STAND, POSE.WALK_1, POSE.WALK_2] as nu
 );
 /** Pictures taken before the game gets the screen back. */
 const AT_ONCE = 8;
+/** Models fetched and decoded ahead of the single WebGL painter. */
+const MAX_MODEL_LOADS = 4;
 
-type Job = (models: Models, model: any) => void;
-const urgent: Array<[string, Job]> = [];
-const later: Array<[string, Job]> = [];
+interface Job {
+  id: string;
+  run: (models: Models, model: any) => void | Promise<void>;
+  fail?: (error: unknown) => void;
+  valid?: () => boolean;
+}
+
+const urgent: Job[] = [];
+const later: Job[] = [];
 let working = false;
+
+const started = new Set<string>();
+const loading = new Set<Promise<void>>();
+let prefetching = false;
+let wakePrefetch: (() => void) | null = null;
+
+function wakeLoader(): void {
+  const wake = wakePrefetch;
+  wakePrefetch = null;
+  wake?.();
+}
+
+function queuedIds(): string[] {
+  const ids: string[] = [];
+  for (const job of [...urgent, ...later]) {
+    if (started.has(job.id) || ids.includes(job.id)) continue;
+    if (job.valid && !job.valid()) continue;
+    ids.push(job.id);
+  }
+  return ids;
+}
+
+/** Fetches and decodes models in parallel, bounded, while WebGL painting stays in one serial queue. */
+async function prefetchModels(): Promise<void> {
+  if (prefetching) return;
+  prefetching = true;
+  try {
+    const models = await loadMen();
+    for (;;) {
+      for (const id of queuedIds()) {
+        if (loading.size >= MAX_MODEL_LOADS) break;
+        started.add(id);
+        const load = models
+          .model(id)
+          .then(
+            () => undefined,
+            () => undefined
+          )
+          .finally(() => {
+            loading.delete(load);
+            wakeLoader();
+          });
+        loading.add(load);
+      }
+      if (!loading.size) {
+        if (!queuedIds().length) break;
+        continue;
+      }
+      await new Promise<void>((resolve) => {
+        wakePrefetch = resolve;
+      });
+    }
+  } catch (error) {
+    console.error('3D models unavailable:', error);
+  } finally {
+    prefetching = false;
+    wakePrefetch = null;
+  }
+}
+
+function startQueues(): void {
+  if (prefetching) wakeLoader();
+  else void prefetchModels();
+  void work().catch((error) => console.error('3D models unavailable:', error));
+}
 
 async function work(): Promise<void> {
   if (working) return;
   working = true;
-  const models = await loadMen();
-  for (let next; (next = urgent.shift() ?? later.shift());) {
-    const [id, job] = next;
-    try {
-      job(models, await models.model(id));
-    } catch (error) {
-      console.error('3D sprite unavailable:', error);
+  try {
+    const models = await loadMen();
+    for (let next; (next = urgent.shift() ?? later.shift());) {
+      const job = next;
+      if (job.valid && !job.valid()) continue;
+      try {
+        await job.run(models, await models.model(job.id));
+      } catch (error) {
+        console.error('3D sprite unavailable:', error);
+        job.fail?.(error);
+      }
+      await new Promise((turn) => setTimeout(turn));
     }
-    if (!urgent.length) for (const seen of waiting.splice(0)) seen();
-    await new Promise((turn) => setTimeout(turn));
+  } catch (error) {
+    console.error('3D models unavailable:', error);
+    for (const list of [urgent, later]) {
+      for (const job of list.splice(0)) job.fail?.(error);
+    }
+  } finally {
+    working = false;
   }
-  working = false;
 }
 
-const waiting: Array<() => void> = [];
-
-/** Runs `then` once everyone asked for so far can be seen, or after a few seconds regardless. */
-export function whenEveryoneIsSeen(then: () => void): void {
-  if (!urgent.length) return then();
-  let done = false;
-  const once = () => {
-    if (done) return;
-    done = true;
-    then();
-  };
-  waiting.push(once);
-  setTimeout(once, 8000);
+function inTurn(list: Job[], job: Job): void {
+  list.push(job);
+  startQueues();
 }
 
-function inTurn(list: Array<[string, Job]>, id: string, job: Job): void {
-  list.push([id, job]);
-  work().catch((error) => console.error('3D models unavailable:', error));
+export interface SheetPaintOptions {
+  scale: number;
+  hasBelt?: boolean;
+  /** Runs once the first pictures (standing, walking, breathing) are painted. */
+  onReady: () => void;
+  /** Runs once every picture on the sheet is painted. */
+  onDone?: () => void;
+  /** Runs if this sheet cannot be painted, so callers can still show a body. */
+  onFail?: (error: unknown) => void;
+  isValid?: () => boolean;
 }
 
 /**
- * Everyone is stood up first and the rest of their pictures follow, a few at a time. `done` runs each time there
- * is something new to show.
+ * Everyone is stood up first and the rest of their pictures follow, a few at a time. `onReady` runs once the man
+ * can stand and walk; `onDone` once every pose is painted. Returns a cancel that stops queued and running poses.
  */
-export function paintModelSheet(
-  id: string,
-  ctx: CanvasRenderingContext2D,
-  scale: number,
-  done: () => void,
-  hasBelt = false
-): void {
-  const paint = (models: Models, model: any, poses: number[]) => {
-    shoot(models, model, poses, (pose, poser) => {
-      const [x, y] = dollFrameOrigin(pose);
-      const [w, h] = [DOLL_FRAME_W * scale, DOLL_FRAME_H * scale];
-      ctx.clearRect(x * scale, y * scale, w, h);
-      ctx.drawImage(renderer.domElement, x * scale, y * scale, w, h);
-      if (hasBelt) belt(poser, ctx, x, y, scale);
-      const fist = poser.at('hand_r');
-      noteHand(pose, fist.x / MAN_METRES, fist.y / MAN_METRES);
-    });
+export function paintModelSheet(id: string, ctx: CanvasRenderingContext2D, options: SheetPaintOptions): () => void {
+  const { scale, hasBelt = false, onReady, onDone, onFail, isValid } = options;
+  let cancelled = false;
+  let failed = false;
+  const valid = () => !cancelled && !failed && (!isValid || isValid());
+  const fail = (error: unknown) => {
+    if (failed) return;
+    failed = true;
+    onFail?.(error);
+  };
+  const paint = async (models: Models, model: any, poses: number[]) => {
+    await shoot(
+      models,
+      model,
+      poses,
+      (pose, poser) => {
+        const [x, y] = dollFrameOrigin(pose);
+        const [w, h] = [DOLL_FRAME_W * scale, DOLL_FRAME_H * scale];
+        ctx.clearRect(x * scale, y * scale, w, h);
+        ctx.drawImage(renderer.domElement, x * scale, y * scale, w, h);
+        if (hasBelt) belt(poser, ctx, x, y, scale);
+        const fist = poser.at('hand_r');
+        noteHand(pose, fist.x / MAN_METRES, fist.y / MAN_METRES);
+      },
+      valid
+    );
   };
   const rest = Array.from({ length: DOLL_FRAME_COUNT }, (_, n) => n).filter((n) => !FIRST.includes(n));
-  inTurn(urgent, id, (models, model) => {
-    paint(models, model, FIRST);
-    done();
+  inTurn(urgent, {
+    id,
+    valid,
+    fail,
+    run: async (models, model) => {
+      await paint(models, model, FIRST);
+      if (valid()) onReady();
+    },
   });
   for (let n = 0; n < rest.length; n += AT_ONCE) {
-    inTurn(later, id, (models, model) => {
-      paint(models, model, rest.slice(n, n + AT_ONCE));
-      if (n + AT_ONCE >= rest.length) done();
+    inTurn(later, {
+      id,
+      valid,
+      fail,
+      run: async (models, model) => {
+        await paint(models, model, rest.slice(n, n + AT_ONCE));
+        if (valid() && n + AT_ONCE >= rest.length) onDone?.();
+      },
     });
   }
+  return () => {
+    cancelled = true;
+  };
 }
 
 const singles = new Map<string, HTMLCanvasElement | null>();
@@ -179,15 +290,18 @@ export function drawModelPose(
   };
   const ready = singles.get(key);
   if (ready) return draw(ready);
-  inTurn(urgent, id, (models, model) => {
-    let picture = singles.get(key);
-    if (!picture) {
-      picture = document.createElement('canvas');
-      picture.width = DOLL_FRAME_W * 2;
-      picture.height = DOLL_FRAME_H * 2;
-      shoot(models, model, [pose], () => picture!.getContext('2d')!.drawImage(renderer.domElement, 0, 0));
-      singles.set(key, picture);
-    }
-    draw(picture);
+  inTurn(urgent, {
+    id,
+    run: async (models, model) => {
+      let picture = singles.get(key);
+      if (!picture) {
+        picture = document.createElement('canvas');
+        picture.width = DOLL_FRAME_W * 2;
+        picture.height = DOLL_FRAME_H * 2;
+        await shoot(models, model, [pose], () => picture!.getContext('2d')!.drawImage(renderer.domElement, 0, 0));
+        singles.set(key, picture);
+      }
+      draw(picture);
+    },
   });
 }

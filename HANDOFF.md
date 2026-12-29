@@ -25,6 +25,27 @@ Update this file before you stop. Older notes: `docs/history/handoff-before-dec-
 - `pnpm check`: 135 files, 763 tests passed after the last main sync; `pnpm format:check`: ok; `pnpm build`: done.
 - Actual roster checks in `docs/editor-local-checks.md` remain only partly verified (this body slam pose at 1280×800; not a full match, not every move).
 
+## Cold-load readiness repair (Capy, Dec 29)
+
+Branch `capy/loading-644`, pending independent review; no version or dist bump. Fixes #644 on the real 3D packs:
+models fetch/decode with bounded concurrency (4) while the single shared WebGL painter stays serialized. Player, rovers,
+shadows, labels, taps and battle units wait for the first painted standing/walking pictures; title skips painting the
+player and crowd; Continue rebuilds them; the bell and run-ins wait for usable sheets; battle-royal spare men hold
+painted idle frames until their rest-of-sheet poses finish.
+
+Verified in SwiftShader headless Chrome with the real packs at 390×844, 1280×800 and 844×390: title requests 0 packs and
+shows no rovers/player; after New Game every rover and the player are hidden and unpainted, and movement is gated until
+ready; all ready at 6.6–26.1 s (SwiftShader varies with CPU load) with 0 exposed-unpainted violations; movement works after ready; warm rebuild 11–30 ms
+with no new pack fetches; battle bell waited for unit sheets and started turns with 0 exposed-unpainted violations;
+10-man battle royal smoke showed all 10 painted/visible with 0 violations; Continue showed 0 packs/rovers on the title
+then the player and crowd appeared as painted. No page or console errors. `pnpm check`: 139 files, 772 tests passed;
+format, file-size and move checks passed.
+
+Still unverified: real GPU/hardware timings (all timings are SwiftShader); finish belt repaint, run-in mid-match and the
+watcher path visually; battle move reactions can still use later sheet poses while the rest-of-sheet batches paint in
+the background after the first body/walk pictures are ready. Selector usability (#645) and visual proof (#646) are
+separate lanes.
+
 
 ## What he wants now
 

@@ -3,7 +3,7 @@ import { addShadow, solesY } from '../shadow';
 import Phaser from 'phaser';
 import { CELL_PEN, CELL_STAND_Y, JAIL_CELLS, ROOM_FLOORS } from '../../data/rooms';
 import { ALL_WRESTLER_LIST, civilianName, WRESTLER_TEMPLATES } from '../../data/roster';
-import { ensureWrestlerTexture, WRESTLER_SPRITE_UNIT } from '../../systems/characterRenderer';
+import { ensureWrestlerTexture, whenWrestlerTextureReady, WRESTLER_SPRITE_UNIT } from '../../systems/characterRenderer';
 import { gameState } from '../../systems/gameState';
 import { inHospital } from '../../systems/hospital';
 import { arenaLineup } from '../../systems/storyRivals';
@@ -40,6 +40,8 @@ export function rebuildDojoScouts(dojo: CrowdDojo): void {
   });
   dojo.rovingWrestlers = [];
   dojo.hoveredWrestlerId = null;
+  // Behind the title card nobody is playing yet; do not load a whole cast only for New Game to replace it.
+  if (gameState.screen === 'title') return;
 
   const rankings = gameState.getRankings();
   const usedIds = new Set<string>(gameState.data.rosterIds);
@@ -184,14 +186,15 @@ export function rebuildDojoScouts(dojo: CrowdDojo): void {
 
     const shadow = addShadow(dojo.phaserScene, pos.x, pos.y)
       .setDisplaySize(56 * dojo.people, 17 * dojo.people)
-      .setDepth(pos.y - 1);
+      .setDepth(pos.y - 1)
+      .setVisible(false);
     const sprite = dojo.add
       .sprite(pos.x, pos.y, spriteKey, 0)
       .setOrigin(0.5, 1)
       .setScale(baseScale)
-      .setDepth(entry.isJailed ? 210 : pos.y);
+      .setDepth(entry.isJailed ? 210 : pos.y)
+      .setVisible(false);
     shadow.setY(solesY(sprite, pos.y));
-    sprite.setInteractive({ useHandCursor: true });
     sprite.setFlipX(pos.x >= WORLD_W / 2);
 
     sprite.on('pointerover', () => {
@@ -246,7 +249,7 @@ export function rebuildDojoScouts(dojo: CrowdDojo): void {
       })
       .setOrigin(0.5)
       .setDepth(905)
-      .setVisible(Boolean(entry.isJailed || entry.isAlly));
+      .setVisible(false);
 
     const hpBarBg = dojo.add
       .rectangle(pos.x, pos.y - 90 * dojo.people, 42, 7, 0x090b16, 0.85)
@@ -261,12 +264,13 @@ export function rebuildDojoScouts(dojo: CrowdDojo): void {
     const savedAlly = entry.isAlly ? gameState.getWrestler(entry.wrestlerId) : undefined;
     const maxHp = savedAlly ? savedAlly.maxHp : Math.round(tpl.baseStats.maxHp * 0.72);
     const wp = pickRovingWaypoint(dojo);
-    dojo.rovingWrestlers.push({
+    const entity: RovingWrestlerEntity = {
       wrestlerId: entry.wrestlerId,
       stableId: entry.stableId,
       isAlly: entry.isAlly,
       isFan: entry.isFan,
       isJailed: entry.isJailed,
+      ready: false,
       sprite,
       shadow,
       label,
@@ -289,6 +293,14 @@ export function rebuildDojoScouts(dojo: CrowdDojo): void {
       speed: entry.isJailed ? 0 : entry.isAlly ? 165 : 68 + (idx % 3) * 12,
       pauseTimer: 0.3 + idx * 0.35,
       walkPhase: idx * 1.1,
+    };
+    dojo.rovingWrestlers.push(entity);
+    whenWrestlerTextureReady(spriteKey, () => {
+      if (!sprite.active || !shadow.active) return;
+      entity.ready = true;
+      sprite.setVisible(true).setInteractive({ useHandCursor: true });
+      shadow.setVisible(true);
+      updateNameplateVisibility(dojo);
     });
   });
 
@@ -301,8 +313,8 @@ export function updateNameplateVisibility(dojo: CrowdDojo): void {
   const standing = dojo.rovingWrestlers.filter((r) => !r.knockedOut);
   const nearest = standing.filter((r) => away(r) < NAME_TAG_RANGE).sort((a, b) => away(a) - away(b))[0];
   for (const r of dojo.rovingWrestlers) {
-    const shown = r === nearest || r.hostileTo || r.wrestlerId === dojo.hoveredWrestlerId;
-    r.label.setVisible(!r.knockedOut && Boolean(shown));
+    const shown = r.ready !== false && (r === nearest || r.hostileTo || r.wrestlerId === dojo.hoveredWrestlerId);
+    r.label.setVisible(r.ready !== false && !r.knockedOut && Boolean(shown));
   }
 
   for (const gw of dojo.groundWeapons) {

@@ -1,7 +1,3 @@
-import type { Loop } from '../data/moves/format';
-import { cutId, loopsOf, MOVES, type BodyPose } from '../data/moves';
-import { cutFrame } from './poseCut';
-import type Phaser from 'phaser';
 import type {
   AppearancePart,
   Archetype,
@@ -15,22 +11,7 @@ import type {
   TorsoStyle,
   WrestlerAppearance,
 } from '../types';
-import {
-  DOLL_FRAME_COUNT,
-  DOLL_FRAME_H,
-  DOLL_FRAME_W,
-  DOLL_SHEET_H,
-  frameOfPose,
-  DOLL_SHEET_W,
-  DOLL_STANDING_PX,
-  FACE_NAMES,
-  dollFrameOrigin,
-  drawDollSheet,
-  faceIndex,
-  hasLongTights,
-} from './paperDoll';
-import { paintModelSheet } from '../scenes/three/modelSheet';
-import { noteModelTexture } from '../scenes/three/hands';
+import { FACE_NAMES, faceIndex, hasLongTights } from './paperDoll';
 
 // --- Curated Palettes & Part Pools ---
 
@@ -326,118 +307,20 @@ export function randomizeLook(app: WrestlerAppearance, archetype: Archetype): Wr
   return { ...generateDeterministicAppearance(seed, archetype), build: app.build };
 }
 
-/**
- * A phone keeps half-size sheets. A battle royal needs fifteen, and at full size they are more picture
- * memory than a phone browser allows, so it closes the game. Half size is still about what the screen shows.
- */
-function sheetScale(): number {
-  return typeof window !== 'undefined' && Math.min(window.innerWidth, window.innerHeight) < 600 ? 0.5 : 1;
-}
-export const SHEET_SCALE = sheetScale();
-
-/** Sprite scale that makes a standing wrestler as tall as the old 118px frame did at scale 1. */
-export const WRESTLER_SPRITE_UNIT = 118 / DOLL_STANDING_PX / sheetScale();
-/** People in the walk-around rooms are drawn this much larger, to match the painted furniture and doors. */
-export const ROOM_PEOPLE = 1.45;
-export const ROOM_SPRITE_UNIT = WRESTLER_SPRITE_UNIT * ROOM_PEOPLE;
-/** The street shows whole buildings, so a man out there has to be much smaller to fit through their doors. */
-export function roomPeople(room: string): number {
-  return room === 'streets' ? ROOM_PEOPLE * 0.45 : ROOM_PEOPLE;
-}
-
-/** Phaser.Textures.FilterMode.LINEAR; the rule tests import this file, so Phaser stays type-only. */
-export const LINEAR_FILTER = 0;
-
-const builtLooks = new WeakMap<Phaser.Textures.Texture, string>();
-
-/** Poses with a part that can go behind the other man get two more frames after the poses: the part, then the rest. */
-/** Every different way any move cuts a pose. Each is baked into the sheet as two extra frames. */
-const CUT_SETS = new Map(
-  [...MOVES.values()].flatMap((m) =>
-    m.keys.flatMap((k) =>
-      [k.a, k.d]
-        .filter((b) => b.tuck && b.p !== 'walk' && b.p !== 'run' && loopsOf(b).length)
-        .map((b) => [cutId(b.p, loopsOf(b)), b] as const)
-    )
-  )
-);
-const CUT_IDS = [...CUT_SETS.keys()];
-export const cutFrames = (body: { p: string; cut?: Loop[] }): [part: number, rest: number] | undefined => {
-  const i = CUT_IDS.indexOf(cutId(body.p, loopsOf(body)));
-  return i < 0 ? undefined : [DOLL_FRAME_COUNT + i * 2, DOLL_FRAME_COUNT + i * 2 + 1];
-};
-const SHEET_FRAMES = DOLL_FRAME_COUNT + CUT_IDS.length * 2;
-const SHEET_H = Math.max(DOLL_SHEET_H, dollFrameOrigin(SHEET_FRAMES - 1)[1] + DOLL_FRAME_H);
-
-/** Builds (or refreshes) a wrestler's pose sheet. Unchanged looks are not repainted. */
-export function ensureWrestlerTexture(
-  scene: Phaser.Scene,
-  textureKey: string,
-  appearance: WrestlerAppearance,
-  overridePrimary?: string,
-  forceRebuild = false,
-  hasBelt = false
-): string {
-  const texMgr = scene.textures;
-  const exists = texMgr.exists(textureKey);
-  if (exists && !forceRebuild) return textureKey;
-
-  const look = JSON.stringify([appearance, overridePrimary ?? null, hasBelt]);
-  const canvasTex = exists
-    ? (texMgr.get(textureKey) as Phaser.Textures.CanvasTexture)
-    : texMgr.createCanvas(textureKey, DOLL_SHEET_W * SHEET_SCALE, SHEET_H * SHEET_SCALE);
-  if (!canvasTex || builtLooks.get(canvasTex) === look) return textureKey;
-
-  // painted at full size, then shrunk into the sheet where the screen is small
-  const sheet = canvasTex.getContext();
-  sheet.clearRect(0, 0, canvasTex.width, canvasTex.height);
-  let ctx = sheet;
-  if (SHEET_SCALE !== 1) {
-    const full = document.createElement('canvas');
-    full.width = DOLL_SHEET_W;
-    full.height = SHEET_H;
-    ctx = full.getContext('2d')!;
-  }
-  // street clothes and uniforms are still the painted ones
-  const model = appearance.outfit ? undefined : appearance.model;
-  noteModelTexture(textureKey, Boolean(model));
-  if (model) {
-    // a 3D character: his pictures are taken from the model, and arrive a moment later
-    paintModelSheet(
-      model,
-      sheet,
-      SHEET_SCALE,
-      () => {
-        canvasTex.refresh();
-        canvasTex.setFilter(LINEAR_FILTER);
-      },
-      hasBelt
-    );
-  } else drawDollSheet(ctx, appearance, { primary: overridePrimary, hasBelt });
-  for (const body of model ? [] : CUT_SETS.values()) {
-    const [sx, sy] = dollFrameOrigin(frameOfPose(body.p as BodyPose['p']));
-    const cut = cutFrame(ctx.canvas, sx, sy, DOLL_FRAME_W, DOLL_FRAME_H, loopsOf(body));
-    cutFrames(body)!.forEach((f, i) => ctx.drawImage(i ? cut.rest : cut.part, ...dollFrameOrigin(f)));
-    // a phone counts every canvas until it is collected, so give them back now
-    for (const done of [cut.part, cut.rest]) done.width = done.height = 0;
-  }
-  if (ctx !== sheet && !model) {
-    sheet.imageSmoothingQuality = 'high';
-    sheet.drawImage(ctx.canvas, 0, 0, canvasTex.width, canvasTex.height);
-    ctx.canvas.width = ctx.canvas.height = 0;
-  }
-  if (!exists) {
-    for (let f = 0; f < SHEET_FRAMES; f++) {
-      const [x, y] = dollFrameOrigin(f);
-      canvasTex.add(f, 0, x * SHEET_SCALE, y * SHEET_SCALE, DOLL_FRAME_W * SHEET_SCALE, DOLL_FRAME_H * SHEET_SCALE);
-    }
-  }
-  canvasTex.refresh();
-  // Painted art is drawn smaller than its source; nearest-neighbour would shred the faces. After the
-  // refresh, which puts the filter back to nearest.
-  canvasTex.setFilter(LINEAR_FILTER);
-  builtLooks.set(canvasTex, look);
-  return textureKey;
-}
+export {
+  cutFrames,
+  ensureWrestlerTexture,
+  LINEAR_FILTER,
+  ROOM_PEOPLE,
+  ROOM_SPRITE_UNIT,
+  roomPeople,
+  SHEET_SCALE,
+  waitForWrestlerTexture,
+  whenWrestlerTextureReady,
+  whenWrestlerTexturesReady,
+  wrestlerSheetComplete,
+  wrestlerTextureReady,
+  WRESTLER_SPRITE_UNIT,
+} from './wrestlerSheets';
 
 export { renderWrestlerFaceCanvas, renderWrestlerPreviewCanvas } from './wrestlerPortraits';

@@ -1,7 +1,7 @@
 // Somebody running in from the back: a rival stable's ambush, or a friend on your side.
 import { WRESTLER_TEMPLATES } from '../../data/roster';
 import { sound } from '../../systems/audio';
-import { ensureWrestlerTexture } from '../../systems/characterRenderer';
+import { ensureWrestlerTexture, waitForWrestlerTexture } from '../../systems/characterRenderer';
 import { POSE } from '../../systems/paperDoll';
 import { gameState } from '../../systems/gameState';
 import type { AmbushCandidate } from '../../systems/worldSimulation';
@@ -87,6 +87,8 @@ export function triggerFriendlyRunIn(bout: RunInBout, friend: Friend): boolean {
 /** Runs in, says why, lays the man out, and leaves through the ropes. */
 export async function runIn(bout: RunInBout, told: Told, who: WrestlerTemplate, victim: CombatUnit): Promise<void> {
   ensureWrestlerTexture(bout.phaserScene, who.spriteKey, who.appearance);
+  await waitForWrestlerTexture(who.spriteKey);
+  if (bout.phaserScene && !bout.phaserScene.scene.isActive()) return;
   const h = victim.visibleHeight;
   const spr = bout.add
     .sprite(bout.scale.width + h, victim.homeY, who.spriteKey, POSE.WALK_1)

@@ -32,6 +32,7 @@ export type RoversDojo = Pick<DojoScene, 'pace' | 'playerHp' | 'playerMaxHp'> &
 
 /** One man's frame. True when it opened something that ends the frame for everybody. */
 export function updateRover(dojo: RoversDojo, r: RovingWrestlerEntity, idx: number, dt: number): boolean {
+  if (r.ready === false) return false;
   if (r.knockedOut) {
     tickKnockedOut(dojo, r, dt);
     return false;
