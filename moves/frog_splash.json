@@ -49,11 +49,11 @@
               "shape": "grip",
               "target": {
                 "kind": "ring",
-                "part": "far_top_rope",
+                "part": "top_turnbuckle",
                 "offset": {
-                  "forward": 0.0,
-                  "up": 0.0,
-                  "right": 0.0
+                  "forward": 0.32,
+                  "up": 0.2006,
+                  "right": -0.38
                 }
               },
               "palm": {
@@ -89,11 +89,11 @@
               "shape": "grip",
               "target": {
                 "kind": "ring",
-                "part": "near_top_rope",
+                "part": "top_turnbuckle",
                 "offset": {
-                  "forward": 0.0,
-                  "up": 0.0,
-                  "right": 0.0
+                  "forward": 0.32,
+                  "up": 0.2006,
+                  "right": 0.38
                 }
               },
               "palm": {
@@ -252,11 +252,11 @@
               "shape": "grip",
               "target": {
                 "kind": "ring",
-                "part": "far_top_rope",
+                "part": "top_turnbuckle",
                 "offset": {
-                  "forward": 0.0,
-                  "up": 0.0,
-                  "right": 0.0
+                  "forward": 0.32,
+                  "up": 0.2006,
+                  "right": -0.38
                 }
               },
               "palm": {
@@ -292,11 +292,11 @@
               "shape": "grip",
               "target": {
                 "kind": "ring",
-                "part": "near_top_rope",
+                "part": "top_turnbuckle",
                 "offset": {
-                  "forward": 0.0,
-                  "up": 0.0,
-                  "right": 0.0
+                  "forward": 0.32,
+                  "up": 0.2006,
+                  "right": 0.38
                 }
               },
               "palm": {
@@ -8309,11 +8309,11 @@
           "part": "right_wrist",
           "against": {
             "kind": "ring",
-            "part": "near_top_rope",
+            "part": "top_turnbuckle",
             "offset": {
-              "forward": 0.0,
-              "up": 0.0,
-              "right": 0.0
+              "forward": 0.32,
+              "up": 0.2006,
+              "right": 0.38
             }
           },
           "fromPose": "start",
@@ -8326,11 +8326,11 @@
           "part": "left_wrist",
           "against": {
             "kind": "ring",
-            "part": "far_top_rope",
+            "part": "top_turnbuckle",
             "offset": {
-              "forward": 0.0,
-              "up": 0.0,
-              "right": 0.0
+              "forward": 0.32,
+              "up": 0.2006,
+              "right": -0.38
             }
           },
           "fromPose": "start",

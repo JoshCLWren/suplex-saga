@@ -1090,15 +1090,15 @@
               }
             },
             "rightHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
-                "who": "attacker",
-                "part": "chest",
+                "who": "defender",
+                "part": "belly",
                 "offset": {
-                  "forward": 0.3609,
-                  "up": 0.0068,
-                  "right": 0.1747
+                  "forward": -0.2207,
+                  "up": -0.128,
+                  "right": -0.1834
                 }
               },
               "palm": {
@@ -1291,15 +1291,15 @@
               }
             },
             "rightHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
-                "who": "attacker",
-                "part": "chest",
+                "who": "defender",
+                "part": "belly",
                 "offset": {
-                  "forward": 0.3219,
-                  "up": -0.0435,
-                  "right": 0.19
+                  "forward": -0.2207,
+                  "up": -0.128,
+                  "right": -0.1834
                 }
               },
               "palm": {
@@ -1492,15 +1492,15 @@
               }
             },
             "rightHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
-                "who": "attacker",
-                "part": "chest",
+                "who": "defender",
+                "part": "belly",
                 "offset": {
-                  "forward": 0.3948,
-                  "up": 0.0809,
-                  "right": 0.118
+                  "forward": -0.2207,
+                  "up": -0.128,
+                  "right": -0.1834
                 }
               },
               "palm": {
@@ -1693,15 +1693,15 @@
               }
             },
             "rightHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
-                "who": "attacker",
-                "part": "chest",
+                "who": "defender",
+                "part": "belly",
                 "offset": {
-                  "forward": 0.4044,
-                  "up": 0.1433,
-                  "right": 0.0647
+                  "forward": -0.2207,
+                  "up": -0.128,
+                  "right": -0.1834
                 }
               },
               "palm": {
@@ -1894,15 +1894,15 @@
               }
             },
             "rightHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
-                "who": "attacker",
-                "part": "chest",
+                "who": "defender",
+                "part": "belly",
                 "offset": {
-                  "forward": 0.3753,
-                  "up": 0.4882,
-                  "right": 0.0573
+                  "forward": -0.2207,
+                  "up": -0.128,
+                  "right": -0.1834
                 }
               },
               "palm": {
@@ -2095,15 +2095,15 @@
               }
             },
             "rightHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
-                "who": "attacker",
-                "part": "chest",
+                "who": "defender",
+                "part": "belly",
                 "offset": {
-                  "forward": 0.2358,
-                  "up": 0.5794,
-                  "right": 0.0679
+                  "forward": -0.2207,
+                  "up": -0.128,
+                  "right": -0.1834
                 }
               },
               "palm": {
@@ -2296,15 +2296,15 @@
               }
             },
             "rightHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
-                "who": "attacker",
-                "part": "chest",
+                "who": "defender",
+                "part": "belly",
                 "offset": {
-                  "forward": 0.3107,
-                  "up": 0.5352,
-                  "right": 0.1097
+                  "forward": -0.2207,
+                  "up": -0.128,
+                  "right": -0.1834
                 }
               },
               "palm": {
@@ -2497,15 +2497,15 @@
               }
             },
             "rightHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
-                "who": "attacker",
-                "part": "chest",
+                "who": "defender",
+                "part": "belly",
                 "offset": {
-                  "forward": 0.4288,
-                  "up": 0.1611,
-                  "right": 0.1865
+                  "forward": -0.2207,
+                  "up": -0.128,
+                  "right": -0.1834
                 }
               },
               "palm": {
@@ -2698,15 +2698,15 @@
               }
             },
             "rightHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
-                "who": "attacker",
-                "part": "chest",
+                "who": "defender",
+                "part": "belly",
                 "offset": {
-                  "forward": 0.4248,
-                  "up": 0.155,
-                  "right": 0.1575
+                  "forward": -0.2207,
+                  "up": -0.128,
+                  "right": -0.1834
                 }
               },
               "palm": {
@@ -2860,15 +2860,15 @@
               "turn": 0.0
             },
             "leftHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
-                "who": "attacker",
-                "part": "chest",
+                "who": "defender",
+                "part": "upper_back",
                 "offset": {
-                  "forward": 0.4017,
-                  "up": 0.1087,
-                  "right": -0.3219
+                  "forward": -0.113,
+                  "up": -0.1075,
+                  "right": 0.0071
                 }
               },
               "palm": {
@@ -2899,15 +2899,15 @@
               }
             },
             "rightHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
-                "who": "attacker",
-                "part": "chest",
+                "who": "defender",
+                "part": "belly",
                 "offset": {
-                  "forward": 0.4056,
-                  "up": 0.0889,
-                  "right": 0.1753
+                  "forward": -0.2207,
+                  "up": -0.128,
+                  "right": -0.1834
                 }
               },
               "palm": {
@@ -5267,7 +5267,7 @@
             }
           },
           "fromPose": "f_11",
-          "toPose": "f_29"
+          "toPose": "f_32"
         },
         {
           "id": "scoop",
@@ -5285,7 +5285,7 @@
             }
           },
           "fromPose": "f_11",
-          "toPose": "f_28"
+          "toPose": "f_32"
         },
         {
           "id": "draped_arm",

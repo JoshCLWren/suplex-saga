@@ -721,12 +721,12 @@
               "shape": "open",
               "target": {
                 "kind": "body",
-                "who": "defender",
-                "part": "right_thigh",
+                "who": "attacker",
+                "part": "chest",
                 "offset": {
-                  "forward": 0,
-                  "up": 0,
-                  "right": 0
+                  "forward": 0.26,
+                  "up": -0.24,
+                  "right": -0.28
                 }
               },
               "palm": null,
@@ -736,12 +736,12 @@
               "shape": "open",
               "target": {
                 "kind": "body",
-                "who": "defender",
-                "part": "upper_back",
+                "who": "attacker",
+                "part": "chest",
                 "offset": {
-                  "forward": 0,
-                  "up": 0,
-                  "right": 0
+                  "forward": 0.26,
+                  "up": -0.24,
+                  "right": 0.28
                 }
               },
               "palm": null,

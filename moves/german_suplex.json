@@ -4267,14 +4267,14 @@
               "turn": 0.0
             },
             "leftHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
-                "who": "attacker",
-                "part": "chest",
+                "who": "defender",
+                "part": "belly",
                 "offset": {
-                  "forward": 0.5056,
-                  "up": 0.3648,
+                  "forward": 0.1642,
+                  "up": 0.0933,
                   "right": -0.14
                 }
               },
@@ -4306,14 +4306,14 @@
               }
             },
             "rightHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
-                "who": "attacker",
-                "part": "chest",
+                "who": "defender",
+                "part": "belly",
                 "offset": {
-                  "forward": 0.5056,
-                  "up": 0.3648,
+                  "forward": 0.1642,
+                  "up": 0.0933,
                   "right": 0.14
                 }
               },
@@ -9086,7 +9086,7 @@
             }
           },
           "fromPose": "locked",
-          "toPose": "f_44"
+          "toPose": "bridge_last"
         },
         {
           "id": "right_waistlock",
@@ -9104,7 +9104,7 @@
             }
           },
           "fromPose": "locked",
-          "toPose": "f_44"
+          "toPose": "bridge_last"
         },
         {
           "id": "b_left_peels",

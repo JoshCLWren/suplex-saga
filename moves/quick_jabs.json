@@ -2220,7 +2220,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 0.956,
-                "up": 0.0602,
+                "up": 0.0167,
                 "right": -0.1143
               },
               "touches": "sole",
@@ -2421,7 +2421,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 0.9568,
-                "up": 0.0582,
+                "up": 0.0,
                 "right": -0.1143
               },
               "touches": "sole",
