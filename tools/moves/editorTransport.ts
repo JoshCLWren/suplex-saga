@@ -1,6 +1,7 @@
 import type { Move } from '../../src/data/moveFile/move';
 import { button, input, report, handles, element } from './editorDom';
 import { exportMove } from './editorEdit';
+import { filePicker } from './editorFilePick';
 
 export function playbackControls(
   durationOf: () => number,
@@ -70,10 +71,11 @@ export function fileControls(current: () => Move | undefined, open: (value: unkn
       report(String(e));
     }
   };
+  const pick = filePicker(open);
   input('file').onchange = async () => {
     try {
       const file = input('file').files?.[0];
-      if (file) open(JSON.parse(await file.text()));
+      if (file) await pick(() => file.text());
     } catch (e) {
       report(String(e));
     } finally {
