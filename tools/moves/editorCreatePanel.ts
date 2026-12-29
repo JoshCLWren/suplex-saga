@@ -1,4 +1,5 @@
 import { libraryPicker } from './editorPoseLibrary';
+import { startHitPanel } from './editorStartHit';
 import type { MoveSource } from './editorMoveSource';
 import { CATEGORIES, STANCES, type Move } from '../../src/data/moveFile/move';
 import {
@@ -309,6 +310,7 @@ export function authorPanel(
     await Promise.all([sourceKeys(), similarRules()]);
   });
   nav.append(action('New move', show));
+  startHitPanel(nav, current, open, report, source);
   const extra = document.getElementById('author-extra') ?? nav;
   for (const outcome of ['miss', 'blocked'] as const)
     extra.append(
