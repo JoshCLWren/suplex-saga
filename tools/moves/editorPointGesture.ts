@@ -31,7 +31,7 @@ export function beginPointGesture(
   scales: readonly [number, number],
   blend: BlendRange
 ): { gesture: PointGesture; seconds: number } {
-  const added = dragKeyAt(before, result, timeBefore, scales);
+  const added = dragKeyAt(before, result, timeBefore, scales, selected.sizes);
   const at = { ...selected, pose: added.key };
   const man = selectionAt(added.move, at).man;
   const [a, d] = scales;

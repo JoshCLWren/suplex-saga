@@ -1,3 +1,4 @@
+import type { PairSizes } from './editorPairGeometry';
 import type { Move, Result } from '../../src/data/moveFile/move';
 import { differentBundled } from './editorBundledChoice';
 import { addKey, markImpact, markReady, removeKey, retime } from './editorTimeline';
@@ -11,6 +12,7 @@ interface Actions {
   seek(id: string): void;
   time(): number;
   scales(): readonly [number, number];
+  sizes(): PairSizes;
   report(text: string): void;
 }
 
@@ -100,7 +102,7 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
     const doc = a.current();
     if (!doc) return;
     a.stop();
-    const added = addKey(doc, a.selected().result, a.time(), a.scales());
+    const added = addKey(doc, a.selected().result, a.time(), a.scales(), a.sizes());
     a.commit(added.move);
     a.seek(added.key);
     a.report('Added ' + added.key + '. Drag the dots to pose it, or drag its name to retime it.');

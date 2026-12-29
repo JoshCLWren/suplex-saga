@@ -54,7 +54,7 @@ function rotateGrip(
     const later = document.getElementById('turn-later');
     let added: ReturnType<typeof dragKeyAt>;
     try {
-      added = dragKeyAt(before.doc, before.result, before.time, before.scales);
+      added = dragKeyAt(before.doc, before.result, before.time, before.scales, before.sizes);
     } catch (e) {
       a.report(String(e));
       return;

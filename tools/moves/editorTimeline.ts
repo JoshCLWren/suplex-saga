@@ -1,7 +1,7 @@
 import { manBetween } from './editorMix';
 import { readMove } from '../../src/data/moveFile/check';
 import { SIZES, type Move, type Result } from '../../src/data/moveFile/move';
-import { cornerX } from '../../src/scenes/three/fromFile/pose';
+import { pairGeometry, sizeForScale, type PairSizes } from './editorPairGeometry';
 import { momentAt } from '../../src/data/moveFile/sample';
 import { ROLES } from '../../src/data/moveFile/body';
 
@@ -59,7 +59,8 @@ export function addKey(
   doc: Move,
   outcome: string,
   requested: number,
-  scales: readonly [number, number] = [1, 1]
+  scales: readonly [number, number] = [1, 1],
+  current: PairSizes = [sizeForScale(scales[0]), sizeForScale(scales[1])]
 ): { move: Move; key: string } {
   const r = doc.results.find((v) => v.id === outcome);
   if (!r || !r.poses.length || !Number.isFinite(requested)) throw new Error('Open a move first');
@@ -72,11 +73,8 @@ export function addKey(
   if (taken(seconds) || seconds > 30) throw new Error('No room for a step here. Move the next one later first');
   const near = r.poses.reduce((a, b) => (Math.abs(b.seconds - seconds) < Math.abs(a.seconds - seconds) ? b : a));
   const authored = momentAt({ ...doc, sizeOverrides: [] }, r, seconds, 'medium', 'medium');
-  const geometry = (who: (typeof ROLES)[number]) => ({
-    corner: cornerX(doc.category),
-    spread: (scales[0] + scales[1]) / 2,
-    height: scales[who === 'attacker' ? 0 : 1],
-  });
+  const geometry = (who: (typeof ROLES)[number], wanted: PairSizes = current) =>
+    pairGeometry(doc.category, who, scales, current, wanted);
   const now = {
     attacker: manBetween(authored.from.attacker, authored.to.attacker, authored.share, geometry('attacker')),
     defender: manBetween(authored.from.defender, authored.to.defender, authored.share, geometry('defender')),
@@ -92,7 +90,7 @@ export function addKey(
     for (const defenderSize of SIZES) {
       const pair = momentAt(doc, r, seconds, attackerSize, defenderSize);
       for (const who of ROLES) {
-        const man = manBetween(pair.from[who], pair.to[who], pair.share, geometry(who));
+        const man = manBetween(pair.from[who], pair.to[who], pair.share, geometry(who, [attackerSize, defenderSize]));
         if (JSON.stringify(man) !== JSON.stringify(now[who]))
           copies.push({ result: r.id, pose: key, who, attackerSize, defenderSize, man });
       }
@@ -121,9 +119,15 @@ export function markReady(doc: Move): Move {
 }
 
 /** Scrubbing onto (or within the slider's resolution of) an existing key edits that key. */
-export function dragKeyAt(doc: Move, result: Result, seconds: number, scales: readonly [number, number] = [1, 1]) {
+export function dragKeyAt(
+  doc: Move,
+  result: Result,
+  seconds: number,
+  scales: readonly [number, number] = [1, 1],
+  current?: PairSizes
+) {
   const existing = result.poses.find((p) => Math.abs(p.seconds - seconds) < 0.0015);
-  const { move, key } = existing ? { move: doc, key: existing.id } : addKey(doc, result.id, seconds, scales);
+  const { move, key } = existing ? { move: doc, key: existing.id } : addKey(doc, result.id, seconds, scales, current);
   const pose = move.results.find((r) => r.id === result.id)?.poses.find((p) => p.id === key);
   if (!pose) throw Error('Could not select a step');
   return { move, key, seconds: pose.seconds };
