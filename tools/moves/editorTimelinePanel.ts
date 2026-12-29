@@ -2,12 +2,14 @@ import type { PairSizes } from './editorPairGeometry';
 import type { Move, Result } from '../../src/data/moveFile/move';
 import { handoffReady } from './editorReadyHandoff';
 import { saveRecovery } from './editorSaveRecovery';
+import { keyMetadataPanel } from './editorKeyMetadataPanel';
+import { outcomePanel } from './editorOutcomePanel';
+import { resetTimeline, sel } from './editorDom';
 import { differentBundled } from './editorBundledChoice';
 import { addKey, markImpact, markReady, removeKey, retime } from './editorTimeline';
 import { readEditableMove, editableOrThrow } from './editorDraftRead';
 import { unavailableRevision } from './editorMoveSource';
 import type { Revision, VersionStore } from './editorVersionStore';
-
 interface Actions {
   current(): Move | undefined;
   selected(): { result: string; key: string };
@@ -19,7 +21,6 @@ interface Actions {
   sizes(): PairSizes;
   report(text: string): void;
 }
-
 /** All version writes use the injected boundary. Only explicit Ready clicks queue a local handoff. */
 export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Actions) {
   const controls = document.createElement('span'),
@@ -136,7 +137,7 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
     lastWrite = { doc: next, result };
     return result;
   }
-
+  const refreshKey = keyMetadataPanel(stepMount, a);
   action(
     'Set impact',
     () => {
@@ -146,6 +147,7 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
     },
     stepMount
   );
+  const refreshOutcome = outcomePanel(stepMount, a);
   function remove() {
     const doc = a.current(),
       s = a.selected();
@@ -240,6 +242,15 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
     if (near) a.seek(near.id);
   });
   return {
+    reset(r: Result | undefined) {
+      resetTimeline(r, this.tick);
+      queueMicrotask(refreshKey);
+      refreshOutcome();
+    },
+    selectKey(id: string) {
+      sel('key').value = id;
+      refreshKey();
+    },
     saved,
     async opened(doc: Move, catalog: boolean, restore: (m: Move) => void, active = () => true) {
       bundled.hidden = true;

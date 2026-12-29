@@ -4,6 +4,7 @@ import { lengthOf } from '../../src/data/moveFile/sample';
 import type { Move, Result } from '../../src/data/moveFile/move';
 import { registerBundled } from './editorBundledChoice';
 import type { VersionStore } from './editorVersionStore';
+import { needsHit } from './editorStartHit';
 export function element<T extends HTMLElement>(id: string, kind: { new (): T }): T {
   const node = document.getElementById(id);
   if (!(node instanceof kind)) throw new Error('Missing ' + id);
@@ -22,7 +23,9 @@ const selection = selectionGate();
 let opened: string | undefined;
 export function syncMovePicker(doc: Move) {
   const picker = sel('move');
-  if (![...picker.options].some((o) => o.value === doc.id)) addOption(picker, doc.id, doc.name);
+  const option = [...picker.options].find((o) => o.value === doc.id);
+  if (option) option.text = doc.name;
+  else addOption(picker, doc.id, doc.name);
   picker.value = opened = doc.id;
   return selection.start();
 }
@@ -78,6 +81,8 @@ export const rosterA = sel('attacker'),
 
 /** A restored revision can add or remove outcomes. Preserve selection only while it exists. */
 export function reconcileOutcomes(doc: Move | undefined) {
+  const start = document.getElementById('start-hit');
+  if (start) start.hidden = !needsHit(doc);
   const previous = outcome.value;
   outcome.replaceChildren();
   for (const r of doc?.results ?? []) addOption(outcome, r.id);
