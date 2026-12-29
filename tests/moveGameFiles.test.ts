@@ -1,9 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, test } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { MoveCatalogue, matchSpec, resultOf } from '../src/data/moveFile/catalogue';
-import { filePlayback } from '../src/scenes/three/fromFile/matchPlayback';
+import { filePlayback, fileCombatContext, willKnockOutAtImpact } from '../src/scenes/three/fromFile/matchPlayback';
+import { length, sub } from '../src/data/moveFile/vec';
 import { rig } from './support/rig';
 import { readMove } from '../src/data/moveFile/check';
+import { restoreFileEnds } from '../src/scenes/stage/fileEnds';
+import { POSE } from '../src/systems/paperDoll';
 import { whyNot } from '../src/systems/moveRules';
 import bodySlam from '../moves/body_slam.json';
 
@@ -60,4 +63,82 @@ describe('moves shipped or imported into a match', () => {
       expect(forward.impact).toBe(r.impact ? r.poses.find((p) => p.id === r.impact?.pose)!.seconds * 1000 : undefined);
       expect(forward.draw(forward.length)).not.toEqual(forward.draw(0));
     });
+});
+
+test('only actual brawl knockout is scheduled at the hit, not ordinary damage or a locked hold', () => {
+  const brawl = { areaMatchType: 'supermarket_brawl' } satisfies Parameters<typeof willKnockOutAtImpact>[0];
+  expect(willKnockOutAtImpact({}, 7, 9, false)).toBe(false);
+  expect(willKnockOutAtImpact(brawl, 7, 9, true)).toBe(false);
+  expect(willKnockOutAtImpact(brawl, 10, 9, false)).toBe(false);
+  expect(willKnockOutAtImpact(brawl, 7, 9, false)).toBe(true);
+  const hit = resultOf(move, 'land');
+  const miss = resultOf(move, 'dodge');
+  if (!hit || !miss) throw Error('Missing outcomes');
+  expect(fileCombatContext(hit)).toEqual({ outColdAt: {} });
+  expect(fileCombatContext(hit, { attackerOutCold: true, defenderOutCold: true })).toEqual({
+    outColdAt: { attacker: 0, defender: 0 },
+  });
+  expect(fileCombatContext(hit, { defenderKnockout: true }).outColdAt?.defender).toBe(
+    hit.poses.find((p) => p.id === hit.impact?.pose)?.seconds
+  );
+  expect(fileCombatContext(miss, { defenderKnockout: true })).toEqual({ outColdAt: {} });
+});
+
+test('a file outcome ending with the attacker down restores his real flat frame instead of standing', () => {
+  const r = resultOf(move, 'land');
+  if (!r) throw Error('Missing hit');
+  const outcome = structuredClone(r);
+  outcome.attackerEnds = 'down';
+  outcome.defenderEnds = 'standing';
+  const motion = filePlayback({ attacker: rig(), defender: rig() }, move, outcome);
+  motion.draw(motion.length);
+  const sprite = () => ({
+    angle: 30,
+    frame: Number(POSE.STRIKE),
+    setAngle(angle: number) {
+      this.angle = angle;
+    },
+    setFrame(frame: number) {
+      this.frame = frame;
+    },
+  });
+  const a = sprite(),
+    d = sprite();
+  restoreFileEnds(motion, a, d);
+  expect(a.frame).toBe(POSE.FLAT);
+  expect(d.frame).toBe(POSE.IDLE);
+  expect([a.angle, d.angle]).toEqual([0, 0]);
+});
+
+test('game dispatch stays identical before actual knockout and folds only its unconscious defender afterwards', () => {
+  const r = resultOf(move, 'land');
+  if (!r) throw Error('Missing hit');
+  const outcome = structuredClone(r);
+  const first = structuredClone(outcome.poses[0]);
+  first.defender.chest = { bend: 0, side: 0, twist: 0 };
+  first.defender.head = { nod: 0, turn: 0 };
+  first.defender.leftHand.target = { kind: 'relaxed' };
+  first.defender.rightHand.target = { kind: 'relaxed' };
+  first.defender.rightFoot.target = { kind: 'relaxed' };
+  outcome.poses = [
+    first,
+    { ...structuredClone(first), seconds: 0.5, id: 'impact' },
+    { ...structuredClone(first), seconds: 1, id: 'end' },
+  ];
+  outcome.impact = { pose: 'impact', sound: 'hit' };
+  const alive = { attacker: rig(), defender: rig() };
+  const cold = { attacker: rig(), defender: rig() };
+  const normal = filePlayback(alive, move, outcome);
+  const knockout = filePlayback(cold, move, outcome, { defenderKnockout: true });
+  normal.draw(300);
+  knockout.draw(300);
+  expect(cold.defender.at('Head')).toEqual(alive.defender.at('Head'));
+  normal.draw(900);
+  knockout.draw(900);
+  expect(length(sub(cold.defender.at('Head'), alive.defender.at('Head')))).toBeGreaterThan(0.1);
+  expect(cold.attacker.at('Head')).toEqual(alive.attacker.at('Head'));
+  expect(length(sub(cold.defender.at('foot_l'), alive.defender.at('foot_l')))).toBeLessThan(1e-6);
+  knockout.draw(300);
+  normal.draw(300);
+  expect(cold.defender.at('Head')).toEqual(alive.defender.at('Head'));
 });

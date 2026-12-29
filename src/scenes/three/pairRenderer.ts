@@ -1,6 +1,7 @@
 // Draws both men of a 3D move into one picture, moment by moment, for the 2D ring to show.
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { filePlayback } from './fromFile/matchPlayback';
+import { filePlayback, type FileCombatState } from './fromFile/matchPlayback';
+import { rosterMeasurements } from './fromFile/rosterMeasurements';
 import { Skeleton } from './fromFile/skeleton';
 import type { Move, Result } from '../../data/moveFile/move';
 import { light } from './style';
@@ -25,7 +26,7 @@ interface Man {
 export interface PairScene {
   /** How long the clips run, in ms. */
   length: number;
-  file?: { impact?: number; held?: number; sound?: string };
+  file?: Pick<ReturnType<typeof filePlayback>, 'impact' | 'held' | 'sound' | 'attackerEnds' | 'defenderEnds'>;
   /** Draws that moment onto `canvas` and says where each man's hips are, in metres: along the ring, and up. */
   draw(ms: number): { a: number; b: number; up: { a: number; b: number } };
   dispose(): void;
@@ -39,7 +40,7 @@ export async function pairScene(
   move: string,
   attacker: string,
   defender: string | null,
-  authored?: { move: Move; result: Result }
+  authored?: { move: Move; result: Result; state?: FileCombatState }
 ): Promise<PairScene | null> {
   const models = await (authored ? loadMen() : loadModels());
   const { THREE, clone } = models.api;
@@ -68,10 +69,14 @@ export async function pairScene(
     stage.rotation.y = 0;
     camera.position.set(-Math.sin(TURN) * 10, 0, Math.cos(TURN) * 10);
     camera.lookAt(0, 0, 0);
-    const load = async (id: string) => new Skeleton(THREE, clone(await models.model(id)));
+    const load = async (id: string) => {
+      const man = new Skeleton(THREE, clone(await models.model(id)));
+      rosterMeasurements(man, THREE);
+      return man;
+    };
     const [a, b] = await Promise.all([load(attacker), load(defender)]);
     stage.add(a.holder, b.holder);
-    const motion = filePlayback({ attacker: a, defender: b }, authored.move, authored.result);
+    const motion = filePlayback({ attacker: a, defender: b }, authored.move, authored.result, authored.state);
     return {
       length: motion.length,
       file: motion,

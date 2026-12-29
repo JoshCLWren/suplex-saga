@@ -1,28 +1,55 @@
 /** The match uses the same deterministic sampler and poser as the editor, for the chosen result. */
 import type { Move, Result } from '../../../data/moveFile/move';
-import { momentAt, lengthOf, type Size } from '../../../data/moveFile/sample';
-import { poseAt, poseClock, type Men } from './pose';
-import type { Skeleton } from './skeleton';
-const sizeOf = (man: Skeleton): Size => (man.height() < 1.7 ? 'small' : man.height() > 2 ? 'huge' : 'medium');
+import { momentAt, lengthOf } from '../../../data/moveFile/sample';
+import { isBrawl } from '../../../systems/matchRules';
+import { poseSequence, type Men, type PoseContext } from './pose';
+import { measuredSize } from './modelFit';
 
-export function filePlayback(men: Men, file: Move, result: Result) {
-  const [a, d] = [sizeOf(men.attacker), sizeOf(men.defender)];
+export interface FileCombatState {
+  attackerOutCold?: boolean;
+  defenderOutCold?: boolean;
+  defenderKnockout?: boolean;
+}
+
+/** Ordinary wrestling damage and elimination are not unconsciousness; brawls actually end on a knockdown. */
+export function willKnockOutAtImpact(
+  match: Parameters<typeof isBrawl>[0],
+  hp: number,
+  damage: number,
+  keepsHold: boolean
+) {
+  return isBrawl(match) && hp <= damage && !keepsHold;
+}
+
+export function fileCombatContext(result: Result, state: FileCombatState = {}): PoseContext {
+  const outColdAt: NonNullable<PoseContext['outColdAt']> = {};
+  if (state.attackerOutCold) outColdAt.attacker = 0;
+  if (state.defenderOutCold) outColdAt.defender = 0;
+  else if (state.defenderKnockout && result.id === 'hit')
+    outColdAt.defender = result.poses.find((p) => p.id === result.impact?.pose)?.seconds ?? lengthOf(result);
+  return { outColdAt };
+}
+
+export function filePlayback(men: Men, file: Move, result: Result, state?: FileCombatState) {
+  const [a, d] = [measuredSize(men.attacker), measuredSize(men.defender)];
   const time = (id?: string | null) => result.poses.find((p) => p.id === id)?.seconds;
   const impact = time(result.impact?.pose);
   const held = time(result.heldPose);
   const length = lengthOf(result);
   const sample = (seconds: number) => momentAt(file, result, seconds, a, d);
-  const clock = poseClock();
+  const draw = poseSequence(men, sample, file.category, impact, fileCombatContext(result, state));
   let last = -1;
   return {
     length: length * 1000,
     impact: impact === undefined ? undefined : impact * 1000,
     held: held === undefined ? undefined : held * 1000,
     sound: result.impact?.sound,
+    attackerEnds: result.attackerEnds,
+    defenderEnds: result.defenderEnds,
     draw(ms: number) {
       const seconds = Math.max(0, Math.min(ms / 1000, length));
       if (seconds !== last) {
-        poseAt(men, sample, seconds, file.category, impact, clock);
+        draw(seconds);
         last = seconds;
       }
       return { a: men.attacker.at('pelvis'), b: men.defender.at('pelvis') };

@@ -9,6 +9,7 @@ import { POSE, runFrame, walkFrame } from '../../systems/paperDoll';
 import type { CombatUnit } from '../BattleScene';
 import { PAIR_FLOOR, PAIR_H, PAIR_W, PX_PER_METRE, pairScene, type PairScene } from '../three/pairRenderer';
 import type { StageCamera } from './camera';
+import { restoreFileEnds } from './fileEnds';
 import { SETTLE_MS, settleFor, settleFrame, staysDown, type Settle } from './settle';
 import { clamp, ROPE_GIVE_MS, type PlayOptions, type RingGeometry } from './types';
 
@@ -89,7 +90,17 @@ export class ModelMoves {
       o.move.id,
       o.attacker.appearance.model ?? '',
       solo ? null : (o.target.appearance.model ?? ''),
-      file && result ? { move: file, result } : undefined
+      file && result
+        ? {
+            move: file,
+            result,
+            state: {
+              attackerOutCold: o.attacker.outCold,
+              defenderOutCold: o.target.outCold,
+              defenderKnockout: o.defenderKnockout,
+            },
+          }
+        : undefined
     ).catch((error) => (console.error('3D move unavailable:', error), null));
     if (!scene) return false;
     const dir = o.attacker.team === 'player' ? 1 : -1;
@@ -184,7 +195,8 @@ export class ModelMoves {
     place(m.o.attacker, m.hips.a);
     if (m.scene.file || m.o.outcome === 'land') place(m.o.target, m.hips.b);
     else m.o.target.sprite!.setVisible(true);
-    if (staysDown(m.o.move.rules.leaves, m.o.outcome, m.hips.up)) m.o.target.sprite!.setFrame(POSE.FLAT);
+    if (m.scene.file) restoreFileEnds(m.scene.file, m.o.attacker.sprite!, m.o.target.sprite!);
+    else if (staysDown(m.o.move.rules.leaves, m.o.outcome, m.hips.up)) m.o.target.sprite!.setFrame(POSE.FLAT);
     this.sprite?.setVisible(false);
     m.scene.dispose();
   }

@@ -1,5 +1,6 @@
 // One move from price to landing: hit or miss, damage, injury, and where it leaves both men.
 import { matchFiles, matchStance, resultOf } from '../../data/moveFile/catalogue';
+import { willKnockOutAtImpact } from '../three/fromFile/matchPlayback';
 import { CRASH_DAMAGE, hitCap, rivalEdge, softenHit } from '../../systems/matchRules';
 import { landChance, momentumGain } from '../../systems/moveRules';
 import type { MoveSpec } from '../../data/moves';
@@ -192,6 +193,7 @@ export async function performMove(
     weapon: opts.weapon,
     keep: locks,
     power,
+    defenderKnockout: willKnockOutAtImpact(bout.match, target.hp, dmg, locks),
     onImpact: (kind, _first, x, y) => {
       const hit = impactOf(kind, power);
       sound.playSfx(kind === 'slam' ? 'sfx_slam' : 'sfx_hit');
