@@ -1,5 +1,11 @@
 # Handoff
 
+## Move editor (December 29, newest ask)
+
+Ten rounds of questions answered. The plan is `docs/plan-move-editor.md`: **shown to the owner, waiting for their yes;
+build nothing before it.** On yes: review and merge pull request #601 (owner: merge, no new copy for them), then
+start piece 1. Nothing goes to the owner until the whole plan is done.
+
 ## Restoring the 2D game with 3D men (December 29; read this first, and update it every turn)
 
 The owner: "KEEP TRACK OF THIS AS IF YOU ARE GETTING REPLACED EVERY TURN". Update this section after every step.

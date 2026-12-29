@@ -53,3 +53,4 @@ a numbered list of 2-4 options if your tool has none), then record the answer he
 | Dec 29 | The match plays as the 2D build did; only the art (3D men) and the moves (3D) change. Stances copy the 2D pictures; own body shapes, same size; smooth motion; bright and sharp; angled like 2D | #605 |
 | Dec 29 | **Women are removed from the game completely.** Grown men and creatures (monsters, robots, animal-headed) wrestle; no kids. Replaces "no gender labelling" and the animal-headed exclusion | #605 |
 | Dec 29 | Managers and other people become 3D models too, later | #608 |
+| Dec 29 | **Move editor:** every move is one fully typed JSON file, loaded from the moves folder at launch and by an Import button; none hard-coded. Desktop-first web link, roster men, body-size overrides, hit/miss/block, new moves. Full plan: `docs/plan-move-editor.md`. Replaces "saving into the game comes later" (#510) | ten rounds |
