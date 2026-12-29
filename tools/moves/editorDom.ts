@@ -27,12 +27,16 @@ export function beginFileRead() {
   if (opened !== undefined) sel('move').value = opened;
   return selection.start();
 }
-export function syncMovePicker(doc: Move) {
+function updateMovePickerLabel(doc: Move) {
   const picker = sel('move');
   const option = [...picker.options].find((o) => o.value === doc.id);
   if (option) option.text = doc.name;
   else addOption(picker, doc.id, doc.name);
-  picker.value = opened = doc.id;
+}
+
+export function syncMovePicker(doc: Move) {
+  updateMovePickerLabel(doc);
+  sel('move').value = opened = doc.id;
   return selection.start();
 }
 
@@ -85,8 +89,10 @@ export const outcome = sel('outcome'),
 export const rosterA = sel('attacker'),
   rosterB = sel('defender');
 
-/** A restored revision can add or remove outcomes. Preserve selection only while it exists. */
+/** A restored revision can rename a move or change its outcomes. Update its label
+ * without invalidating pending file/catalogue choices; preserve the active outcome if it exists. */
 export function reconcileOutcomes(doc: Move | undefined) {
+  if (doc) updateMovePickerLabel(doc);
   const start = document.getElementById('start-hit');
   if (start) start.hidden = !needsHit(doc);
   const previous = outcome.value;
