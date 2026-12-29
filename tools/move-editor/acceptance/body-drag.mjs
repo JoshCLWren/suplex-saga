@@ -11,15 +11,15 @@ export async function checkBodyDrag(page, download) {
     await page.locator('#key').selectOption({ index: 0 });
     const before = await download('body-before-' + width + '.json');
     // An actual body hit through the canvas, not a marker click.
-    const p = await page.locator('[aria-label="attacker chest"]').evaluate((el) => {
-      const stage = document.getElementById('stage').getBoundingClientRect();
+    const p = await page.locator('#view-first [aria-label="attacker chest"]').evaluate((el) => {
+      const stage = document.getElementById('view-first').getBoundingClientRect();
       document.querySelectorAll('.marker').forEach((marker) => (marker.style.pointerEvents = 'none'));
       return { x: stage.x + Number(el.dataset.bodyX), y: stage.y + Number(el.dataset.bodyY) };
     });
     await page.mouse.click(p.x, p.y);
     await page.waitForFunction(() => document.querySelector('#status').textContent.includes('selected'));
     assert.deepEqual(await download('body-click-' + width + '.json'), before, 'selection must not edit the move');
-    const elbow = page.locator('[aria-label="attacker leftElbow"]');
+    const elbow = page.locator('#view-first [aria-label="attacker leftElbow"]');
     const box = await elbow.boundingBox();
     assert(box);
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);

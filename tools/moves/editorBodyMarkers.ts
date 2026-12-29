@@ -3,7 +3,8 @@ import type { Role } from '../../src/data/moveFile/sample';
 import { dragMarker } from './editorDragTarget';
 import { locked, selectionAt, type Selection } from './editorEdit';
 import { pointHandle, uniqueTargets, type BodyHandle, type BodyTarget, type PickTarget } from './editorPicking';
-import { project, separateDots, type cameraAxes } from './editorView';
+import { project, type cameraAxes } from './editorView';
+import { boundedMarkers } from './editorViewport';
 
 type Axes = ReturnType<typeof cameraAxes>;
 export function drawBodyMarkers(
@@ -18,7 +19,11 @@ export function drawBodyMarkers(
   selected: (target: BodyTarget) => void
 ): void {
   const targets = uniqueTargets(picks);
-  const positions = separateDots(targets.map((t) => project(t.world, axes, w, h)));
+  const positions = boundedMarkers(
+    targets.map((t) => project(t.world, axes, w, h)),
+    w,
+    h
+  );
   for (const [index, target] of targets.entries()) {
     const { who, part } = target,
       selection = select(who, part);

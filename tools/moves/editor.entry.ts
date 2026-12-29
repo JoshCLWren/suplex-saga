@@ -1,13 +1,12 @@
 import { presetPanel, scrubControls } from './editorPresetPanel';
 import { captureGesture, type ActiveDrag } from './editorGesture';
 import { previewManipulation } from './editorManipulation';
-import { bodyTargets, pointHandle, pickBody, type BodyTarget, type PickTarget } from './editorPicking';
-import { playbackControls, fileControls, clearPreview } from './editorTransport';
+import { bodyTargets, pointHandle, pickBody, type BodyTarget } from './editorPicking';
+import { playbackControls, fileControls } from './editorTransport';
 import { referencePanel } from './reference/panel';
 import { editorMoveSource } from './editorMoveSource';
 import { authorPanel } from './editorCreatePanel';
-import { rotationGrips } from './editorRotateGrip';
-import { drawBodyMarkers } from './editorBodyMarkers';
+import { paneWidgets, bindViewportButtons } from './editorPaneWidgets';
 import { timelinePanel } from './editorTimelinePanel';
 import { localVersions } from './editorVersionStore';
 import { clipOverlay } from './editorClipping';
@@ -23,7 +22,7 @@ import { sizeOf } from '../../src/scenes/three/fromFile/parts';
 import { light } from '../../src/scenes/three/style';
 import { drawing } from './drawing.entry';
 import { type Handle, type Selection } from './editorEdit';
-import { cameraAxes, fitView, type View } from './editorView';
+import { editorViewport, type ViewFrame, type ViewPane } from './editorViewport';
 import { Envelope, meshMeasure, resultBounds } from './editorBounds';
 import { blendNotice, blendRange, turnPanel } from './editorTurnPanel';
 import {
@@ -31,7 +30,6 @@ import {
   input,
   button,
   stage,
-  handles,
   report,
   bindMovePicker,
   syncMovePicker,
@@ -46,18 +44,13 @@ import {
 } from './editorDom';
 async function start() {
   const { models, three, clone } = await drawing();
-  const renderer = new three.WebGLRenderer({ antialias: true });
-  renderer.setClearColor(0x334455);
-  stage.prepend(renderer.domElement);
-  const clipping = clipOverlay(stage);
+  const views = editorViewport(stage, three);
+  const clipping = clipOverlay(views.panes);
   let scene = new three.Scene(),
     men: Men | undefined;
   let overlay: ReturnType<typeof overlays> | undefined;
   let doc: Move | undefined, result: Result | undefined;
-  let view: View = 'side',
-    yaw = 0.45,
-    pitch = 0.22,
-    time = 0;
+  let time = 0;
   const undo: Move[] = [];
   const measure = meshMeasure(three);
   let envelope = new Envelope();
@@ -80,11 +73,9 @@ async function start() {
     draw();
   }
   let loadSequence = 0;
-  let drag: ActiveDrag | undefined;
-  let picking:
-    { targets: PickTarget[]; axes: ReturnType<typeof cameraAxes>; width: number; height: number } | undefined;
+  let drag: (ActiveDrag & { pane: ViewPane }) | undefined;
   let selectedBody: BodyTarget | undefined;
-  let orbit: { x: number; y: number; yaw: number; pitch: number } | undefined;
+  let orbit: { x: number; y: number; yaw: number; pitch: number; pane: ViewPane; pointer: number } | undefined;
   const sizes = sizePanels(
     rosterA,
     rosterB,
@@ -106,36 +97,42 @@ async function start() {
           pairingOnly: input('pairing').checked,
         }
       : undefined;
-  function beginBodyDrag(e: PointerEvent, target: BodyTarget, axes: ReturnType<typeof cameraAxes>, height: number) {
-    if (!doc || !result || !men || isPlaying() || drag || !e.isPrimary || e.button !== 0) return;
+  function beginBodyDrag(e: PointerEvent, target: BodyTarget, frame: ViewFrame) {
+    if (!doc || !result || !men || isPlaying() || drag || orbit || !e.isPrimary || e.button !== 0) return;
     const s = select(target.who, pointHandle(target.part) ? target.part : 'hips');
     if (!s) return;
     e.preventDefault();
     e.stopPropagation();
     selectedBody = target;
     const mode = document.getElementById('manipulation-mode');
-    drag = captureGesture(
-      e,
-      doc,
-      result,
-      time,
-      men,
-      s,
-      target,
-      axes,
-      height,
-      blendRange(),
-      mode instanceof HTMLSelectElement && mode.value === 'turn'
-    );
-    stage.setPointerCapture(e.pointerId);
+    views.activate(frame.pane);
+    drag = {
+      ...captureGesture(
+        e,
+        doc,
+        result,
+        time,
+        men,
+        s,
+        target,
+        frame.axes,
+        frame.height,
+        blendRange(),
+        mode instanceof HTMLSelectElement && mode.value === 'turn'
+      ),
+      pane: frame.pane,
+    };
+    frame.pane.element.setPointerCapture(e.pointerId);
     report(target.who + ' ' + target.part + ' selected');
   }
   function draw() {
     if (!men || !doc || !result?.poses.length) {
-      clearPreview(renderer, clipping, refreshDetail);
+      views.clear();
+      clipping.clear();
+      element('clock', HTMLSpanElement).textContent = '0.00s / 0.00s';
+      refreshDetail();
       return;
     }
-    renderer.domElement.style.visibility = 'visible';
     const [a, d] = sizes();
     poseAt(
       men,
@@ -144,37 +141,16 @@ async function start() {
       doc.category,
       result.poses.find((p) => p.id === result?.impact?.pose)?.seconds
     );
-    const w = Math.max(1, stage.clientWidth),
-      h = Math.max(1, stage.clientHeight);
-    renderer.setSize(w, h);
     envelope.include(measure(men));
-    const axes = fitView(view, yaw, pitch, envelope.corners(), w, h);
-    const camera = new three.OrthographicCamera(
-      (-axes.half * w) / h,
-      (axes.half * w) / h,
-      axes.half,
-      -axes.half,
-      0.1,
-      100
-    );
-    camera.position.set(...axes.position);
-    camera.lookAt(...axes.center);
     overlay?.draw(men, doc, result, time, [a, d], drag?.gesture.original ?? undo.at(-1));
-    renderer.render(scene, camera);
-    clipping.draw(men, result.poses.find((p) => p.seconds === time)?.id ?? time.toFixed(2) + 's', axes, w, h);
+    const frames = views.draw(scene, envelope.corners(), drag && { pane: drag.pane, axes: drag.gesture.axes });
+    clipping.draw(men, result.poses.find((p) => p.seconds === time)?.id ?? time.toFixed(2) + 's', frames);
     if (!isPlaying() && !drag) refreshDetail();
-    handles.replaceChildren();
-    const clock = element('clock', HTMLSpanElement);
-    clock.textContent = time.toFixed(2) + 's / ' + lengthOf(result).toFixed(2) + 's';
-    if (isPlaying()) return void (picking = undefined);
-    const picks = bodyTargets(men);
-    picking = { targets: picks, axes, width: w, height: h };
-    drawBodyMarkers(
-      handles,
-      picks,
-      axes,
-      w,
-      h,
+    element('clock', HTMLSpanElement).textContent = time.toFixed(2) + 's / ' + lengthOf(result).toFixed(2) + 's';
+    paneWidgets(
+      frames,
+      men,
+      isPlaying(),
       selectedBody,
       (who, part) => {
         const s = select(who, pointHandle(part) ? part : 'hips');
@@ -184,27 +160,29 @@ async function start() {
       (target) => {
         selectedBody = target;
         report(target.who + ' ' + target.part + ' selected');
+      },
+      {
+        current: () =>
+          !drag && doc && result && men
+            ? { doc, result, time, scales: [sizeOf(men.attacker), sizeOf(men.defender)] }
+            : undefined,
+        stop,
+        report,
+        preview: (next, seconds) => {
+          doc = next;
+          result = doc.results.find((r) => r.id === outcome.value);
+          time = seconds;
+          draw();
+        },
+        commit: (before, next, step) => {
+          undo.push(before);
+          versionPanel.saved(before, next);
+          doc = next;
+          rebuildTimeline();
+          seek(step);
+        },
       }
     );
-    rotationGrips(handles, men, axes, w, h, {
-      current: () =>
-        !drag && doc && result && men ? { doc, result, time, scales: [sizeOf(men.attacker), sizeOf(men.defender)] } : undefined,
-      stop,
-      report,
-      preview: (next, seconds) => {
-        doc = next;
-        result = doc.results.find((r) => r.id === outcome.value);
-        time = seconds;
-        draw();
-      },
-      commit: (before, next, step) => {
-        undo.push(before);
-        versionPanel.saved(before, next);
-        doc = next;
-        rebuildTimeline();
-        seek(step);
-      },
-    });
   }
   async function loadMen() {
     const seq = ++loadSequence;
@@ -287,25 +265,29 @@ async function start() {
     report(doc.name);
   }
   stage.addEventListener('pointerdown', (e) => {
-    if (e.target !== renderer.domElement || !e.isPrimary || e.button !== 0) return;
-    if (picking && !e.altKey) {
-      const rect = stage.getBoundingClientRect();
+    const pane = views.paneFor(e.target);
+    if (!pane || drag || orbit || !e.isPrimary || e.button !== 0) return;
+    views.activate(pane);
+    if (e.target !== pane.element) return;
+    const frame = views.frameFor(pane);
+    if (men && frame && !e.altKey && !isPlaying()) {
+      const rect = pane.element.getBoundingClientRect();
       const hit = pickBody(
-        picking.targets,
-        picking.axes,
-        picking.width,
-        picking.height,
+        bodyTargets(men),
+        frame.axes,
+        frame.width,
+        frame.height,
         e.clientX - rect.left,
         e.clientY - rect.top
       );
       if (hit) {
-        beginBodyDrag(e, hit, picking.axes, picking.height);
+        beginBodyDrag(e, hit, frame);
         return;
       }
     }
-    if (view !== 'orbit') return;
-    orbit = { x: e.clientX, y: e.clientY, yaw, pitch };
-    stage.setPointerCapture(e.pointerId);
+    if (pane.view !== 'orbit') return;
+    orbit = { x: e.clientX, y: e.clientY, yaw: pane.yaw, pitch: pane.pitch, pane, pointer: e.pointerId };
+    pane.element.setPointerCapture(e.pointerId);
   });
   stage.addEventListener('pointermove', (e) => {
     if (drag && men && e.pointerId === drag.pointer) {
@@ -319,13 +301,15 @@ async function start() {
       report(blendNotice(g.original, doc, g.selected));
       result = doc.results.find((r) => r.id === outcome.value);
       draw();
-    } else if (orbit) {
-      yaw = orbit.yaw + (e.clientX - orbit.x) / 180;
-      pitch = Math.max(-1.4, Math.min(1.4, orbit.pitch + (e.clientY - orbit.y) / 180));
+    } else if (orbit && orbit.pointer === e.pointerId) {
+      orbit.pane.yaw = orbit.yaw + (e.clientX - orbit.x) / 180;
+      orbit.pane.pitch = Math.max(-1.4, Math.min(1.4, orbit.pitch + (e.clientY - orbit.y) / 180));
       draw();
     }
   });
-  const finish = (cancel: boolean) => {
+  const finish = (cancel: boolean, pointer?: number) => {
+    const capture = drag ?? orbit;
+    if (!capture || (pointer !== undefined && capture.pointer !== pointer)) return;
     if (drag) {
       const inserted = drag.before !== drag.gesture.original;
       const committed = !cancel && doc && doc !== drag.gesture.original && doc !== drag.before;
@@ -344,13 +328,12 @@ async function start() {
       } else refresh();
     }
     orbit = undefined;
+    if (capture.pane.element.hasPointerCapture(capture.pointer))
+      capture.pane.element.releasePointerCapture(capture.pointer);
   };
-  stage.addEventListener('pointerup', (e) => {
-    if (!drag || drag.pointer === e.pointerId) finish(false);
-  });
-  stage.addEventListener('pointercancel', (e) => {
-    if (!drag || drag.pointer === e.pointerId) finish(true);
-  });
+  stage.addEventListener('pointerup', (e) => finish(false, e.pointerId));
+  stage.addEventListener('pointercancel', (e) => finish(true, e.pointerId));
+  stage.addEventListener('lostpointercapture', (e) => finish(true, e.pointerId));
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') finish(true);
   });
@@ -401,11 +384,7 @@ async function start() {
   );
   scrubControls(seek, (seconds) => (time = seconds), stop, draw);
   outcome.onchange = chooseResult;
-  for (const v of ['front', 'side', 'top', 'behind', 'orbit', 'match'] as const)
-    button(v).onclick = () => {
-      view = v;
-      draw();
-    };
+  bindViewportButtons(views.choose, draw);
   fillRoster(rosterA, rosterB);
   bindRosterReload(stop, loadMen);
   const source = editorMoveSource(store);

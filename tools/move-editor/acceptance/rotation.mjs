@@ -19,8 +19,8 @@ export async function checkRotationGesture(page) {
       t.dispatchEvent(new Event('input', { bubbles: true }));
     }, duration * 0.13);
   async function rotate(cancel) {
-    const grip = await button('Rotate attacker').boundingBox(),
-      hips = await button('attacker hips').boundingBox();
+    const grip = await page.locator('#view-first [aria-label="Rotate attacker"]').boundingBox(),
+      hips = await page.locator('#view-first [aria-label="attacker hips"]').boundingBox();
     assert(grip && hips);
     await page.evaluate(() =>
       window.addEventListener(
