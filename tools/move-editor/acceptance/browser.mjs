@@ -1,3 +1,4 @@
+import { checkViewports } from "./viewport.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
@@ -128,6 +129,7 @@ try {
     ),
     "Desktop viewport should fit without scrolling",
   );
+  await checkViewports(page);
   assert.deepEqual(errors, []);
   console.log(
     "PASS editor browser polish, history/reload, create, Ready, export, reimport at 1280×800.",

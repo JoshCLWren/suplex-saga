@@ -52,6 +52,13 @@ createServer(async (request, response) => {
   };
   try {
     const url = decodeURIComponent(new URL(request.url, 'http://x').pathname);
+    if (url === '/favicon.ico') {
+      return send(
+        200,
+        'image/svg+xml',
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#172437"/><path d="M6 10h20v12H6zm0 6h20" stroke="#ffd86e" fill="none" stroke-width="2"/></svg>'
+      );
+    }
     if (url === '/file-editor') {
       const page = await readFile(path.join(editor, 'file-editor.html'), 'utf8');
       const game = await readFile(path.join(root, 'index.html'), 'utf8');

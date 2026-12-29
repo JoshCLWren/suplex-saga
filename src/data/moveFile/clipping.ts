@@ -66,9 +66,27 @@ function jointSeam(a: Part, b: Part): boolean {
   return false;
 }
 
+/** Rest envelopes can intersect within a single model without its skin intersecting. Record
+ * only same-wrestler pairs, even though both freshly cloned models share the origin. */
+export function bindSelfOverlaps(shapes: readonly Capsule[]): ReadonlyMap<string, number> {
+  return new Map(
+    clippingWarnings('bind', shapes, 0)
+      .filter((w) => w.inside.who === w.other.who)
+      .map((w) => [selfKey(w.inside.who, w.inside.part, w.other.part), w.depthMetres])
+  );
+}
+function selfKey(who: Role, a: Part, b: Part) {
+  return who + ':' + (a < b ? a + ':' + b : b + ':' + a);
+}
+
 /** Cross-body and non-neighbour self overlaps. A contact allows touch, not arbitrary penetration.
  * Default tolerance is 2 cm because the capsule envelope approximates the skin. */
-export function clippingWarnings(pose: string, shapes: readonly Capsule[], toleranceMetres = 0.02): Overlap[] {
+export function clippingWarnings(
+  pose: string,
+  shapes: readonly Capsule[],
+  toleranceMetres = 0.02,
+  bind?: ReadonlyMap<string, number>
+): Overlap[] {
   if (!Number.isFinite(toleranceMetres) || toleranceMetres < 0) throw new RangeError('Invalid clipping tolerance');
   const rows: Overlap[] = [];
   for (let i = 0; i < shapes.length; i++) {
@@ -76,7 +94,8 @@ export function clippingWarnings(pose: string, shapes: readonly Capsule[], toler
     for (let j = i + 1; j < shapes.length; j++) {
       const b = shapes[j];
       if (a.who === b.who && jointSeam(a.part, b.part)) continue;
-      const depthMetres = a.radius + b.radius - segmentDistance(a.start, a.end, b.start, b.end);
+      const baseline = a.who === b.who ? (bind?.get(selfKey(a.who, a.part, b.part)) ?? 0) : 0;
+      const depthMetres = a.radius + b.radius - segmentDistance(a.start, a.end, b.start, b.end) - baseline;
       if (depthMetres <= toleranceMetres + 1e-9) continue;
       const [part, other] = a.radius <= b.radius ? [a, b] : [b, a];
       rows.push({

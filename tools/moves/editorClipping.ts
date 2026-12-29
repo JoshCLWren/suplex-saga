@@ -1,15 +1,24 @@
 import { rosterMeasurements } from '../../src/scenes/three/fromFile/rosterMeasurements';
-import { clippingParts, clippingWarnings, describeOverlap, type Capsule } from '../../src/data/moveFile/clipping';
+import {
+  bindSelfOverlaps,
+  clippingParts,
+  clippingWarnings,
+  describeOverlap,
+  type Capsule,
+} from '../../src/data/moveFile/clipping';
 import { bodyCapsules, type WrestlerRadii } from '../../src/scenes/three/fromFile/capsules';
 import type { Men } from '../../src/scenes/three/fromFile/pose';
 import { project, type cameraAxes } from './editorView';
 
-export function clipFrame(men: Men, radii: WrestlerRadii, label: string) {
-  const shapes = [
+function shapesFor(men: Men, radii: WrestlerRadii) {
+  return [
     ...bodyCapsules('attacker', men.attacker, radii.attacker),
     ...bodyCapsules('defender', men.defender, radii.defender),
   ];
-  const warnings = clippingWarnings(label, shapes);
+}
+export function clipFrame(men: Men, radii: WrestlerRadii, label: string, bind?: ReadonlyMap<string, number>) {
+  const shapes = shapesFor(men, radii);
+  const warnings = clippingWarnings(label, shapes, 0.02, bind);
   const parts = new Set(clippingParts(warnings).map((p) => p.role + ':' + p.id));
   return { shapes: shapes.filter((p) => parts.has(p.who + ':' + p.part)), warnings };
 }
@@ -22,17 +31,24 @@ export function clipOverlay(stage: HTMLElement) {
   const text = document.getElementById('clip-summary');
   const detail = document.getElementById('clip-detail');
   const toggle = document.getElementById('clip-show');
+  const raw = document.getElementById('clip-raw');
+  if (!(raw instanceof HTMLInputElement)) throw new Error('Missing clipping baseline control.');
   if (!ctx || !text || !detail || !(toggle instanceof HTMLInputElement)) throw new Error('Missing clipping display.');
+  let bind: ReadonlyMap<string, number> = new Map();
   let radii: WrestlerRadii = {},
     source = '';
   function drawCapsule(p: Capsule, axes: ReturnType<typeof cameraAxes>, w: number, h: number) {
     if (!ctx) return;
     const a = project(p.start, axes, w, h),
       b = project(p.end, axes, w, h);
-    ctx.lineWidth = Math.max(2, (p.radius * h) / axes.half);
+    ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(a[0], a[1]);
-    ctx.lineTo(b[0] + 0.001, b[1]);
+    ctx.lineTo(b[0], b[1]);
+    const x = (a[0] + b[0]) / 2,
+      y = (a[1] + b[1]) / 2;
+    ctx.moveTo(x + 3, y);
+    ctx.arc(x, y, 3, 0, 2 * Math.PI);
     ctx.stroke();
   }
   return {
@@ -40,6 +56,7 @@ export function clipOverlay(stage: HTMLElement) {
       const a = rosterMeasurements(men.attacker, api),
         d = rosterMeasurements(men.defender, api);
       radii = { attacker: a.radii, defender: d.radii };
+      bind = bindSelfOverlaps(shapesFor(men, radii));
       source =
         'Mesh-measured: attacker ' +
         a.measured +
@@ -56,17 +73,24 @@ export function clipOverlay(stage: HTMLElement) {
         detail.textContent = '';
         return;
       }
-      const frame = clipFrame(men, radii, label);
+      const frame = clipFrame(men, radii, label, raw.checked ? undefined : bind);
       ctx.strokeStyle = 'rgba(255,40,58,0.58)';
       ctx.lineCap = 'round';
       for (const shape of frame.shapes) drawCapsule(shape, axes, w, h);
       text.textContent = frame.warnings.length
         ? frame.warnings.length + ' overlaps · ' + describeOverlap(frame.warnings[0])
         : 'No clipping above 2 cm';
-      detail.textContent = [source, ...frame.warnings.map(describeOverlap)].join('\n');
+      detail.textContent = [
+        source,
+        raw.checked
+          ? 'Raw capsule estimates.'
+          : 'Self overlaps show penetration beyond this wrestler’s bind pose. Between wrestlers the estimate is absolute.',
+        ...frame.warnings.map(describeOverlap),
+      ].join('\n');
     },
     onToggle(draw: () => void) {
       toggle.onchange = draw;
+      raw.onchange = draw;
     },
   };
 }
