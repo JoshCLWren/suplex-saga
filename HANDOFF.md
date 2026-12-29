@@ -141,3 +141,11 @@ free usage until about January 1. Mistral Vibe needs a paid plan; the gemini CLI
 - `career` playtest was flaky once on a slow machine.
 - Other old open pull requests (Blender strikes, faces, match stage) predate the editor work.
 - Disk `/` was 90% full: `/mnt/extra/josh/local-factory/gc.sh`.
+
+## Release 0.110.1 (Capy)
+
+- 0.110.1 bumps `version` and rebuilds `dist/bundle.js` on top of main `492274c1` (editor integration, sound/props/import, compact workspace, retime/save/import recovery).
+- Quick pose preset fixes: Standing at a mid-move step keeps planted feet at their existing targets and solves the hips for straight legs (no foot-slide export errors to neighbouring keys); posed arms hang 19° out instead of 9° (no forearm/hip self-overlap). Pair-aware size overrides preserved.
+- Verified in Chrome 1280×800 with the real roster models on the final compact dual-view editor, `body_slam` / `hit` / `impact`: attacker Standing (pitch 0, feet targets unchanged, slides `no`, no clipping), defender Face up (pitch 270, open straight arms, feet marked sliding, no clipping), dragged attacker and defender elbows, knees, head and chest (hand/foot targets unchanged, Export JSON valid after every edit), defender Face down (pitch 90) and Undo restored pitch 270; no page errors. Quick pose buttons in viewport at 390×844 and 844×390. `node tools/move-editor/acceptance/quick-presets.mjs /tmp/editor-acceptance` passes.
+- `pnpm check`: 135 files, 763 tests passed after the last main sync; `pnpm format:check`: ok; `pnpm build`: done.
+- Actual roster checks in `docs/editor-local-checks.md` remain only partly verified (this body slam pose at 1280×800; not a full match, not every move).

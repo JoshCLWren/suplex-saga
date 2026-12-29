@@ -43,6 +43,35 @@ test.each(PRESETS)('%s uses straight posed limbs and only changes selected man',
     else expect(man.at('pelvis')[1]).toBeGreaterThan(0.05);
   }
 });
+test('Standing keeps planted feet where they are', () => {
+  const doc = fixture();
+  const r = doc.results[0];
+  const p = r.poses.find((pose) => pose.id === 'impact');
+  if (!p) throw Error('no impact pose');
+  const men = { attacker: rig(0.85), defender: rig(1.15) };
+  const edit = applyPreset(doc, r, p.seconds, men, ['small', 'huge'], false, 'attacker', 'Standing');
+  const after = edit.move.results[0].poses.find((pose) => pose.id === 'impact');
+  if (!after) throw Error('no impact pose after');
+  for (const foot of ['leftFoot', 'rightFoot'] as const) {
+    expect(after.attacker[foot].target).toEqual(p.attacker[foot].target);
+    expect(after.attacker[foot].slides).toBe(p.attacker[foot].slides);
+  }
+});
+
+test.each(PRESETS)('%s keeps every result of the body slam valid', (preset) => {
+  const doc = fixture();
+  const men = { attacker: rig(0.85), defender: rig(1.15) };
+  for (const r of doc.results) {
+    for (const who of ['attacker', 'defender'] as const) {
+      for (const p of r.poses) {
+        const edit = applyPreset(doc, r, p.seconds, men, ['small', 'huge'], false, who, preset);
+        const checked = readMove(edit.move);
+        if (!checked.ok) throw Error(`${r.id} ${who} ${p.id} ${preset}: ${checked.problems.join('\n')}`);
+      }
+    }
+  }
+});
+
 test('pairing-only preset at intermediate time inserts one step and changes only selected override', () => {
   const doc = fixture(),
     r = doc.results[0],
