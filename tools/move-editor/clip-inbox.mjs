@@ -1,25 +1,10 @@
 // Private file rendezvous for the local dev editor. No agent service, network upload or directory listing.
+import { localEditorRequest } from './local-editor-request.mjs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export const inboxRoot = () => path.join(homedir(), '.local', 'share', 'suplex-saga', 'clip-jobs');
-function local(request) {
-  const host = request.headers.host ?? '';
-  if (!/^(127\.0\.0\.1|localhost|\[::1\])(?::\d+)?$/i.test(host)) return false;
-  if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(request.socket.remoteAddress)) return false;
-  // Normal JSON fetch from the editor, never a third-party form, cross-site fetch or DNS-rebound origin.
-  if (
-    request.headers.origin &&
-    request.headers.origin !== 'http://' + host &&
-    request.headers.origin !== 'https://' + host
-  )
-    return false;
-  return (
-    request.headers['x-suplex-editor'] === 'clip-job-v1' &&
-    !['cross-site', 'same-site'].includes(request.headers['sec-fetch-site'])
-  );
-}
 async function readPacket(request) {
   const limit = 35 * 1024 * 1024;
   let size = 0;
@@ -59,7 +44,8 @@ export async function clipInbox(request, response, url, root = inboxRoot()) {
       .end(JSON.stringify(data));
     return true;
   };
-  if (!local(request)) return send(403, { message: 'Use the loopback editor on this computer or export a request.' });
+  if (!localEditorRequest(request, 'clip-job-v1'))
+    return send(403, { message: 'Use the loopback editor on this computer or export a request.' });
   try {
     if (url === '/clip-drafts/queue' && request.method === 'POST') {
       if (!request.headers['content-type']?.startsWith('application/json'))

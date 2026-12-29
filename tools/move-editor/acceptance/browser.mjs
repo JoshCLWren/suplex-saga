@@ -1,3 +1,4 @@
+import { checkContactSpans } from './contacts.mjs';
 import { openMenu, checkWorkspace } from './workspace.mjs';
 import { checkStickyDrop } from './sticky-drop.mjs';
 import { checkRotationGesture } from './rotation.mjs';
@@ -48,6 +49,11 @@ try {
       contentType: 'text/javascript',
       headers: { 'access-control-allow-origin': '*' },
     });
+  });
+  // This acceptance creates synthetic test moves. Never send them to a user's private release inbox.
+  await page.route('**/ready-moves/queue', async (route) => {
+    const move = route.request().postDataJSON();
+    await route.fulfill({ json: { id: move.id, receipt: '0'.repeat(64), created: true }, status: 201 });
   });
   await page.goto((process.env.EDITOR_URL ?? 'http://127.0.0.1:8001') + '/file-editor');
   await page.waitForSelector('.marker');
@@ -111,6 +117,7 @@ try {
   await checkImportRecovery(page, start, folder);
   await checkBodyDrag(page, download);
   await checkStickyDrop(page, download);
+  await checkContactSpans(page, start, download);
   await checkWorkspace(page);
   assert.deepEqual(errors, []);
   console.log('PASS editor browser polish, history/reload, create, Ready, export, reimport at 1280×800.');
