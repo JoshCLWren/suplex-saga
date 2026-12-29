@@ -1,3 +1,4 @@
+import { checkHistoryOutcomes } from "./history-outcomes.mjs";
 import { checkViewports } from "./viewport.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
@@ -129,6 +130,7 @@ try {
     ),
     "Desktop viewport should fit without scrolling",
   );
+  await checkHistoryOutcomes(page, start);
   await checkViewports(page);
   assert.deepEqual(errors, []);
   console.log(

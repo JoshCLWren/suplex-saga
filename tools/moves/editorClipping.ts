@@ -88,6 +88,11 @@ export function clipOverlay(stage: HTMLElement) {
         ...frame.warnings.map(describeOverlap),
       ].join('\n');
     },
+    clear() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      text.textContent = 'No posed result';
+      detail.textContent = '';
+    },
     onToggle(draw: () => void) {
       toggle.onchange = draw;
       raw.onchange = draw;

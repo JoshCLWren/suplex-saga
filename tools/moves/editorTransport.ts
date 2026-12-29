@@ -1,5 +1,5 @@
 import type { Move } from '../../src/data/moveFile/move';
-import { button, input, report } from './editorDom';
+import { button, input, report, handles, element } from './editorDom';
 import { exportMove } from './editorEdit';
 
 export function playbackControls(
@@ -78,4 +78,12 @@ export function fileControls(current: () => Move | undefined, open: (value: unkn
       report(String(e));
     }
   };
+}
+
+export function clearPreview(renderer: { domElement: HTMLCanvasElement }, clipping: { clear(): void }, refresh: () => void) {
+  renderer.domElement.style.visibility = "hidden";
+  clipping.clear();
+  handles.replaceChildren();
+  element('clock', HTMLSpanElement).textContent = '0.00s / 0.00s';
+  refresh();
 }

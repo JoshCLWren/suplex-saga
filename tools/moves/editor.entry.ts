@@ -1,5 +1,5 @@
 import { bones } from './editorHandleBones';
-import { playbackControls, fileControls } from './editorTransport';
+import { playbackControls, fileControls, clearPreview } from './editorTransport';
 import { referencePanel } from './reference/panel';
 import { editorMoveSource } from './editorMoveSource';
 import { authorPanel } from './editorCreatePanel';
@@ -23,7 +23,7 @@ import { cameraAxes, dragWorld, fitView, project, separateDots, type View } from
 import { Envelope, meshMeasure, resultBounds } from './editorBounds';
 import { blendPointEdit, type BlendRange } from './editorBlend';
 import { blendNotice, blendRange, turnPanel } from './editorTurnPanel';
-import { element, input, button, stage, handles, report, addOption, bindMovePicker, syncMovePicker, outcome, key, timeline, rosterA, rosterB } from './editorDom';
+import { element, input, button, stage, handles, report, addOption, bindMovePicker, syncMovePicker, reconcileOutcomes, outcome, key, timeline, rosterA, rosterB } from './editorDom';
 async function start() {
   const { models, three, clone } = await drawing();
   const renderer = new three.WebGLRenderer({ antialias: true });
@@ -97,7 +97,11 @@ async function start() {
         }
       : undefined;
   function draw() {
-    if (!men || !doc || !result || !result.poses.length) return;
+    if (!men || !doc || !result?.poses.length) {
+      clearPreview(renderer, clipping, refreshDetail);
+      return;
+    }
+    renderer.domElement.style.visibility = "visible";
     const [a, d] = sizes();
     poseAt(
       men,
@@ -233,7 +237,7 @@ async function start() {
   }
   function chooseResult() {
     stop();
-    result = doc?.results.find((r) => r.id === outcome.value);
+    result = reconcileOutcomes(doc);
     key.replaceChildren();
     for (const p of result?.poses ?? []) addOption(key, p.id, p.id + ' (' + p.seconds + 's)');
     timeline.max = String(result ? lengthOf(result) : 0);
@@ -261,8 +265,6 @@ async function start() {
     }
     doc = checked.move;
     const active = syncMovePicker(doc);
-    outcome.replaceChildren();
-    for (const r of doc.results) addOption(outcome, r.id);
     chooseResult();
     if (history !== 'record')
       void versionPanel.opened(
@@ -271,8 +273,6 @@ async function start() {
         (restored) => {
           if (!active()) return;
           doc = restored;
-          outcome.replaceChildren();
-          for (const r of doc.results) addOption(outcome, r.id);
           chooseResult();
         },
         active

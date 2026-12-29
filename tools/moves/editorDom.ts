@@ -73,3 +73,13 @@ export const outcome = sel('outcome'),
   timeline = input('timeline');
 export const rosterA = sel('attacker'),
   rosterB = sel('defender');
+
+/** A restored revision can add or remove outcomes. Preserve selection only while it exists. */
+export function reconcileOutcomes(doc: Move | undefined) {
+  const previous = outcome.value;
+  outcome.replaceChildren();
+  for (const r of doc?.results ?? []) addOption(outcome, r.id);
+  const chosen = doc?.results.find((r) => r.id === previous) ?? doc?.results.find((r) => r.id === 'hit') ?? doc?.results[0];
+  outcome.value = chosen?.id ?? '';
+  return chosen;
+}
