@@ -70,6 +70,7 @@ export function overlays(
   return {
     draw(men: Men, doc: Move, result: Result, time: number, sizes: [Size, Size], before: Move | undefined) {
       arena.root.visible = ringSwitch.checked;
+      arena.setCorner(doc.category);
       const keep = new Set<string>();
       for (const p of result.props) {
         const frame = propAt(men, result, p, time);

@@ -2,14 +2,14 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { readMove } from '../src/data/moveFile/check';
 import { momentAt } from '../src/data/moveFile/sample';
-import { poseAt } from '../src/scenes/three/fromFile/pose';
+import { cornerX, poseAt } from '../src/scenes/three/fromFile/pose';
 import { partAt } from '../src/scenes/three/fromFile/parts';
 import { ringAt } from '../src/scenes/three/fromFile/limbs';
 import { MATCH_STAGE_TURN } from '../src/scenes/three/matchAngle';
 import { dot, sub, unit, length, mix } from '../src/data/moveFile/vec';
 import type { Result } from '../src/data/moveFile/move';
 import { rig } from './support/rig';
-import { neighbours, previousResult, propAt, ringLayout } from '../tools/moves/editorStageData';
+import { activeCorner, neighbours, previousResult, propAt, ringLayout } from '../tools/moves/editorStageData';
 import { cameraAxes } from '../tools/moves/editorView';
 const move = () => {
   const read = readMove(JSON.parse(readFileSync('moves/body_slam.json', 'utf8')));
@@ -66,4 +66,14 @@ test('held prop exists only inside its named span, follows posed hands and turns
   expect(dot(first.points, last.points)).toBeCloseTo(-1);
   expect(dot(first.points, half.points)).toBeCloseTo(0);
   expect(length(half.points)).toBeCloseTo(1);
+});
+
+test('the active pad and post coincide with the poser targets in both raised categories', () => {
+  for (const cat of ['diving', 'toprope'] as const) {
+    const corner = activeCorner(cat);
+    expect(corner.post).toEqual(ringAt('corner_post', cornerX(cat)));
+    expect(corner.pad).toEqual(ringAt('top_turnbuckle', cornerX(cat)));
+    expect(corner.post).toEqual([cat === 'diving' ? -1.5 : 1.5, 1.4, 0]);
+    expect(corner.pad).toEqual([cat === 'diving' ? -1.5 : 1.5, 1.3, 0]);
+  }
 });

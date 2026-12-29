@@ -1,7 +1,8 @@
+import type { Move } from '../../src/data/moveFile/move';
 import type { Drawing } from './drawing.entry';
 import type { Node } from '../../src/scenes/three/fromFile/skeleton';
 import { arc, type Vec } from '../../src/data/moveFile/vec';
-import { ringLayout } from './editorStageData';
+import { activeCorner, ringLayout } from './editorStageData';
 
 interface Resource {
   dispose(): void;
@@ -64,7 +65,7 @@ export function pieces(three: StageThree) {
     },
   };
 }
-export function ring(three: StageThree): Art {
+export function ring(three: StageThree) {
   const art = pieces(three);
   const { near, far, left, right, rows, postHeight } = ringLayout();
   const cx = (near + far) / 2,
@@ -78,7 +79,18 @@ export function ring(three: StageThree): Art {
     for (const x of [near, far]) art.box([0.025, 0.025, deep], [x, y, cz], 0xebc18b, 0.45);
     for (const z of [left, right]) art.box([wide, 0.025, 0.025], [cx, y, z], 0xebc18b, 0.45);
   }
-  return art;
+  const post = art.box([0.09, postHeight, 0.09], [0, postHeight / 2, 0], 0x84909d, 0.75);
+  // Pad's upper face is the actual foot contact plane at y = 1.3.
+  const pad = art.box([0.24, 0.14, 0.27], [0, 1.23, 0], 0xdca959);
+  post.name = 'active corner post';
+  pad.name = 'active top turnbuckle';
+  function setCorner(category: Move['category']) {
+    const corner = activeCorner(category);
+    post.position.set(corner.post[0], corner.post[1] / 2, corner.post[2]);
+    pad.position.set(corner.pad[0], corner.pad[1] - 0.07, corner.pad[2]);
+    post.visible = pad.visible = category === 'diving' || category === 'toprope';
+  }
+  return { ...art, setCorner };
 }
 /** Readable low-poly stand-ins in the editor. Unknown objects use a grip-and-direction marker instead of guessing art. */
 export function handProp(three: StageThree, item: string): Art {

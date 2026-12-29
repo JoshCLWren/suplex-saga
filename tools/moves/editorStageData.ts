@@ -2,7 +2,7 @@ import type { Move, Result } from '../../src/data/moveFile/move';
 import { about, arc, length, mix, turn, unit, type Vec } from '../../src/data/moveFile/vec';
 import { ringAt } from '../../src/scenes/three/fromFile/limbs';
 import { partAt } from '../../src/scenes/three/fromFile/parts';
-import type { Men } from '../../src/scenes/three/fromFile/pose';
+import { cornerX, type Men } from '../../src/scenes/three/fromFile/pose';
 
 type Prop = Result['props'][number];
 type Times = Pick<Result, 'poses'>;
@@ -59,4 +59,10 @@ export function ringLayout() {
 }
 export function previousResult(before: Move | undefined, current: Move, result: Result) {
   return before?.id === current.id ? before.results.find((r) => r.id === result.id && r.poses.length) : undefined;
+}
+
+/** The file poser uses a nearer, centred active corner, separate from the perimeter rope diagram. */
+export function activeCorner(category: Move['category']) {
+  const x = cornerX(category);
+  return { post: ringAt('corner_post', x), pad: ringAt('top_turnbuckle', x) };
 }
