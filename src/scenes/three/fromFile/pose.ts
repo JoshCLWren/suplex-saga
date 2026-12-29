@@ -73,6 +73,8 @@ export function poseMen(men: Men, moment: Moment, category: string, loose = new 
   return hangs;
 }
 
+/** Metres a braced arm or leg can trail behind the body. */
+const GIVE = 0.1;
 const SLACK = 0.15;
 const SLACK_FOR = 0.45;
 
@@ -94,7 +96,8 @@ export function poseAt(
     const slack = impact !== undefined && i * STEP >= impact && i * STEP < impact + SLACK_FOR;
     for (const [key, hang] of hangs) {
       const firm = slack && key.startsWith('defender.') ? hang.firm * SLACK : hang.firm;
-      weights.set(key, swing(weights.get(key), { ...hang, firm }));
+      const give = firm === hang.firm && !key.endsWith('.head') ? GIVE : undefined;
+      weights.set(key, swing(weights.get(key), { ...hang, firm, give }));
     }
   }
   poseMen(men, at(seconds), category, ends());

@@ -558,7 +558,11 @@
             },
             "leftFoot": {
               "target": {
-                "kind": "relaxed"
+                "kind": "space",
+                "from": "start",
+                "forward": 0.12,
+                "up": 1.8,
+                "right": 0.95
               },
               "touches": "sole",
               "slides": "no",
@@ -566,7 +570,11 @@
             },
             "rightFoot": {
               "target": {
-                "kind": "relaxed"
+                "kind": "space",
+                "from": "start",
+                "forward": 0.02,
+                "up": 1.4,
+                "right": 1.05
               },
               "touches": "sole",
               "slides": "no",
