@@ -25,7 +25,9 @@ export function victimOf(u: CombatUnit): Victim {
 }
 
 /** His own moves first, then the strikes of his type, then what every wrestler knows, then every built 3D move. */
-export function knownMoves(u: CombatUnit): MoveSpec[] {
+export function knownMoves(
+  u: Pick<CombatUnit, 'templateId' | 'signatureName'> & { moves: readonly Pick<CombatUnit['moves'][number], 'name'>[] }
+): MoveSpec[] {
   const names = [
     ...u.moves.map((m) => m.name),
     ...(u.signatureName ? [u.signatureName] : []),

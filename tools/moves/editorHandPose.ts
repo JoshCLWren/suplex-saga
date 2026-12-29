@@ -1,6 +1,6 @@
 import type { Man } from '../../src/data/moveFile/body';
-import { readMove } from '../../src/data/moveFile/check';
 import type { Move } from '../../src/data/moveFile/move';
+import { readEditableMove } from './editorDraftRead';
 import { selectionAt, type Selection } from './editorEdit';
 export type PoseDetail =
   | { kind: 'head'; nod: number; turn: number }
@@ -27,7 +27,7 @@ export function applyDetail(move: Move, s: Selection, edit: PoseDetail): Move {
     else next.sizeOverrides[i] = override;
   }
   next.status = 'draft';
-  const checked = readMove(next);
+  const checked = readEditableMove(next);
   if (!checked.ok) throw new Error(checked.problems.join('\n'));
   return checked.move;
 }
