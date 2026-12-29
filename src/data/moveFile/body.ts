@@ -120,7 +120,12 @@ const foot = object('A foot.', {
   target,
   touches: oneOf('Which part of the foot meets the target.', ['sole', 'toes', 'heel', 'instep']),
   slides: oneOf('yes: it is dragged along the mat on the way to this pose, on purpose.', ['no', 'yes']),
-  knee: nullable(direction),
+  knee: nullable(
+    object(
+      "Which way the knee points, in the man's own hip directions. Only the direction matters.",
+      axes('His front.', 'Towards his head.', 'His right.')
+    )
+  ),
 });
 
 export const man = object('One man in one pose. Every field is always stated.', {

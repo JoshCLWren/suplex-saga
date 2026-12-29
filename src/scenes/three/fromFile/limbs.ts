@@ -35,6 +35,8 @@ export interface LimbJob {
   place: (p: Place, high: number) => Vec;
   corner: number;
   loose: Map<string, Vec>;
+  /** The pass after which nothing moves again; fingers fold only then, or they fold twice. */
+  last: boolean;
 }
 
 const ROPES = 2.4;
@@ -85,7 +87,7 @@ function shapeHand(man: Skeleton, s: string, shape: keyof typeof CURL, want: Vec
 
 /** Poses the limb, and says where it would rest when nobody has posed it. */
 export function poseLimb(job: LimbJob): Hang | undefined {
-  const { men, who, limb, from, to, share, place, corner, loose } = job;
+  const { men, who, limb, from, to, share, place, corner, loose, last } = job;
   const man = men[who];
   const [upper, lower, end] = limb.bones;
   const root = man.at(upper);
@@ -140,7 +142,7 @@ export function poseLimb(job: LimbJob): Hang | undefined {
       const toPalm = scale(sub(man.at(`middle_01_${limb.s}`), man.at(end)), 0.6);
       solve(sub(want, toPalm));
     }
-    shapeHand(man, limb.s, shape, palm);
+    shapeHand(man, limb.s, last ? shape : 'open', palm);
     return hang;
   }
 

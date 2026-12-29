@@ -65,7 +65,18 @@ export function poseMen(men: Men, moment: Moment, category: string, loose = new 
   for (let pass = 0; pass < 2; pass++) {
     for (const who of ROLES) {
       for (const limb of LIMBS) {
-        const hang = poseLimb({ men, who, limb, from: from[who], to: to[who], share, place, corner, loose });
+        const hang = poseLimb({
+          men,
+          who,
+          limb,
+          from: from[who],
+          to: to[who],
+          share,
+          place,
+          corner,
+          loose,
+          last: pass === 1,
+        });
         if (hang) hangs.set(`${who}.${limb.name}`, hang);
       }
     }
