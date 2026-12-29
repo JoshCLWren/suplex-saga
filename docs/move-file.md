@@ -205,6 +205,11 @@ comes with posing (#617).
 `seconds` counts from the start of the move and the first pose is at 0. `ease` says how the men arrive at that pose:
 `smooth` (default choice), `steady`, `speed_up` (falls, blows), `slow_down` (lifts, landings), `snap` (no travel).
 
+Inserting an editor step between two keys samples the pose at that time and uses the later key's ease for the
+new incoming segment. The later key keeps its own ease. Steady motion (and snap timing) can retain the same
+interpolated scalar path; nonlinear eases start again on the two shorter spans, so the motion between keys may
+change even when the inserted pose itself matches the sampled moment.
+
 ## Posting
 
 The man being lifted normally helps: a hand on the lifter, a small jump, his body held tight. Pose that. Only a

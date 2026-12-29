@@ -71,7 +71,9 @@ export function addKey(
     seconds = Math.round((next === undefined ? seconds + 0.2 : (seconds + next) / 2) * 1000) / 1000;
   }
   if (taken(seconds) || seconds > 30) throw new Error('No room for a step here. Move the next one later first');
-  const near = r.poses.reduce((a, b) => (Math.abs(b.seconds - seconds) < Math.abs(a.seconds - seconds) ? b : a));
+  // Easing belongs to the destination, not the nearest pose. Keep the same easing style when splitting.
+  // A nonlinear curve usually cannot be divided exactly using only the five named eases.
+  const destination = r.poses.find((p) => p.seconds > seconds) ?? r.poses[r.poses.length - 1];
   const authored = momentAt({ ...doc, sizeOverrides: [] }, r, seconds, 'medium', 'medium');
   const geometry = (who: (typeof ROLES)[number], wanted: PairSizes = current) =>
     pairGeometry(doc.category, who, scales, current, wanted);
@@ -82,7 +84,7 @@ export function addKey(
   let n = 1;
   while (r.poses.some((p) => p.id === 'step_' + n)) n++;
   const key = 'step_' + n;
-  const poses = [...r.poses, { ...structuredClone(near), ...now, id: key, seconds }].sort(
+  const poses = [...r.poses, { ...now, id: key, seconds, ease: destination.ease }].sort(
     (a, b) => a.seconds - b.seconds
   );
   const copies: Move['sizeOverrides'] = [];
