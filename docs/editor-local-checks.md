@@ -4,7 +4,7 @@ Integration branch: `dot/editor-integration`. No release from this branch. Sourc
 
 ## Actual roster, camera and game playback
 
-On the owner machine, use a separate checkout with the ignored/private model packs copied from the working game setup (not committed). Node 22+, pnpm 10.15.0, Chrome, network to the game CDN. Verify assets/3d/packs and assets/3d/match/wrestler.glb actually exist. Don't overwrite any local work.
+On the Josh's machine, use a separate checkout with the ignored/private model packs copied from the working game setup (not committed). Node 22+, pnpm 10.15.0, Chrome, network to the game CDN. Verify assets/3d/packs and assets/3d/match/wrestler.glb actually exist. Don't overwrite any local work.
 
 ```sh
 git fetch origin
@@ -18,7 +18,7 @@ Open http://127.0.0.1:8001/file-editor. At 1280x800, then phone width, test two 
 
 ## Actual wrestler direct manipulation and quick poses (pending current-lane acceptance)
 
-The current lanes are integrated at `1aed6d4a` and passed stand-in browser checks; final combined independent review is pending. After that review, run the same owner-machine checkout and `pnpm editor` command above (fetch and use the current integration head; do not reuse an older build). In Chrome open `http://127.0.0.1:8001/file-editor` at 1280×800, then 390×844. Record the exact tested head (`git rev-parse HEAD`), selected roster pair, move, view, key/time and observed result, with screenshots or video. The new controls need real-model acceptance rather than placeholder geometry:
+The current lanes are integrated at `1aed6d4a` and passed stand-in browser checks; combined independent review passed. After updating the live editor, run the same owner-machine checkout and `pnpm editor` command above (fetch and use the current integration head; do not reuse an older build). In Chrome open `http://127.0.0.1:8001/file-editor` at 1280×800, then 390×844. Record the exact tested head (`git rev-parse HEAD`), selected roster pair, move, view, key/time and observed result, with screenshots or video. The new controls need real-model acceptance rather than placeholder geometry:
 
 - Show both views at once. Drag elbows, knees, chest and head directly on each man from **each** view, including Side and three-quarter Behind lifter; compare their matching key and neighbouring poses in the other view. Verify no wrong-side changes, jumps, clipped hands/head, impossible joints, or newly floating feet. Repeat with a turned wrestler (facing 90°) and verify rotations follow the intended visible axis.
 - At an intermediate time, drag then cancel. No unintended key, pose or history entry remains. Commit a drag at another intermediate time, scrub, undo, redo if offered, save/reload: the actual model must visibly return to the expected pose and contact. Inspect whole bodies and feet/grips across neighbouring keys, not merely their destinations.

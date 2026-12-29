@@ -3,7 +3,7 @@
 > Being replaced by move files (`docs/plan-move-editor.md`, #622). Start no new move here.
 
 Wrestling moves are made as key poses in Blender and rendered as 16-bit sprites. Not in the game yet: this is the
-pipeline (December 26-27, 2026; issues #244, #246, #250). Blender 5.3 is at `blender` on the owner's machine.
+pipeline (December 26-27, 2026; issues #244, #246, #250). Blender 5.3 is at `blender` on Josh's machine.
 
 How a move is made:
 

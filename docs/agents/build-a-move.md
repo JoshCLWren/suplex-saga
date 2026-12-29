@@ -1,6 +1,6 @@
 # Build a Blender move (runbook for any agent)
 
-> **Stopped (owner, December 29).** Do not start a new Blender move. Moves are becoming typed move files
+> **Stopped (Josh, December 29).** Do not start a new Blender move. Moves are becoming typed move files
 > (`docs/plan-move-editor.md`, #622); finished Blender moves are converted by #618. This runbook is for reference.
 
 For Codex, Claude or any other agent picking up a `blender-move` issue. Read `AGENTS.md` first, then
@@ -15,7 +15,7 @@ For Codex, Claude or any other agent picking up a `blender-move` issue. Read `AG
 | Build                                     | implementer | run the family builder, then `render.sh` (below)                                       |
 | Review                                    | Astra       | push the frame sheet, ask Dot for the review; apply fixes; repeat until 7+/10          |
 | Gate                                      | implementer | `tools/blender/check_move.sh <move> vN` must print `GATE PASS`                         |
-| Look                                      | owner       | GIF in the pull request; the owner judges by eye                                       |
+| Look                                      | owner       | GIF in the pull request; Josh judges by eye                                       |
 
 A move in an existing family is implementer work. A move that needs something its family builder cannot do (a new
 step type, a new validator rule, a prop, a new family) is `lane:shared`: stop, comment on the issue what is
@@ -23,7 +23,7 @@ missing, and take another issue.
 
 ## Steps
 
-Astra runs in Dot (owner, Dec 27): routine sheets and reviews go to Dot in its Firefox tab (`~/.local/bin/ff-tab ^Dot`),
+Astra runs in Dot (Josh, Dec 27): routine sheets and reviews go to Dot in its Firefox tab (`~/.local/bin/ff-tab ^Dot`),
 with the frame sheet pushed so Dot can open it. `tools/agents/astra.sh` (Codex CLI, gpt-6.3-astra, low effort) is for
 very hard 3D problems only.
 

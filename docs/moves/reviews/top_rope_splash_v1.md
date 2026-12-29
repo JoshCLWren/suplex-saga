@@ -4,7 +4,7 @@ Independent visual review of the actual 99-frame GIF and final frame sheet: **7.
 
 - The corner rise, deep reload, two-foot push and visible upward arc read as a top-rope dive; frames 30–49 show a broad horizontal body approaching B.
 - B remains grounded and still before contact; the shoulder curl/leg kick begin after the visible hit. A clears B and stands deliberately.
-- Residual: output frames 51–52 pitch A's boots up rather abruptly and they remain high through the drape (through about frame 69). This reads as a slightly exaggerated chest flop rather than the sheet's shallow rebound. It is not a review blocker; polish the leg trajectory in a later pass if the owner wants it, without weakening the gate.
+- Residual: output frames 51–52 pitch A's boots up rather abruptly and they remain high through the drape (through about frame 69). This reads as a slightly exaggerated chest flop rather than the sheet's shallow rebound. It is not a review blocker; polish the leg trajectory in a later pass if Josh wants it, without weakening the gate.
 
 ## Physical checks
 

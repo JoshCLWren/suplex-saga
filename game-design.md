@@ -5,9 +5,9 @@
 together. The guy who spots you at the squat rack might save you in a street fight, walk out over a broken promise,
 then show up across the ring wearing your belt.
 
-**How to read this** • This is the source of truth for how the game should play. **Rulings** are the owner's
+**How to read this** • This is the source of truth for how the game should play. **Rulings** are Josh's
 decisions, dated. **Proposals** are how something works now and can be tuned. **Open** items name an issue and are
-not settled: ask the owner with multiple choice, never decide them yourself. When a ruling changes, rewrite the text
+not settled: ask Josh with multiple choice, never decide them yourself. When a ruling changes, rewrite the text
 it replaces instead of adding a new section; git history keeps the old wording.
 
 **Who makes what (ruling, December 26)** • Claude Code writes all the code, here. Pillowfort (Gemini) only paints.
@@ -162,11 +162,11 @@ resists everything you have, or hits you for double. Picking a rival yourself is
   overlap of a lock-up. Matches play as the 2D game did with 3D men and 3D moves. Wrestlers get only moves that exist
   in 3D, in every match (#527); unposed moves stay hidden drafts.
 - **Impact.** A pause, a shake and sparks that scale with the move.
-- **Move tree (#210, #250).** One base move per family that the rest follow, judged by the owner on all four builds
+- **Move tree (#210, #250).** One base move per family that the rest follow, judged by Josh on all four builds
   (#288).
-- **Best wins, not newest (ruling, December 26).** A new painting or animation replaces an old one only when the owner
+- **Best wins, not newest (ruling, December 26).** A new painting or animation replaces an old one only when Josh
   has seen both in the game and it looks better.
-- **Moves are files (owner, December 29).** Every move is one fully typed JSON file that any LLM can tweak, fix and
+- **Moves are files (Josh, December 29).** Every move is one fully typed JSON file that any LLM can tweak, fix and
   make; the game loads all of them at launch and can import one; no move is hard-coded. The move editor poses roster
   men and writes that file (`docs/plan-move-editor.md`).
 - Everything selectable has its own clear animation. Show, don't tell.

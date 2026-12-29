@@ -1,6 +1,6 @@
 # Draft a move from a reference clip
 
-**Owner:** Open an existing move or create a draft, then choose **Reference clip**. Attach a short GIF, WebM or ordinary MP4/MOV (one video track, under 24 MiB). Drop also works inside the reference pane. Editor and clip share a normalized clock: the beginning and end of the move line up with the beginning and end of the reference. Scrub, use the editor's Play button, or step the clip's own frames. Adjust the move timing if its absolute duration should match the clip. Only your move goes into game JSON. Your clip stays in this browser/device unless you export and share it. An embedded private page may restrict browser storage: a save error is reported, not treated as success.
+**Josh:** Open an existing move or create a draft, then choose **Reference clip**. Attach a short GIF, WebM or ordinary MP4/MOV (one video track, under 24 MiB). Drop also works inside the reference pane. Editor and clip share a normalized clock: the beginning and end of the move line up with the beginning and end of the reference. Scrub, use the editor's Play button, or step the clip's own frames. Adjust the move timing if its absolute duration should match the clip. Only your move goes into game JSON. Your clip stays in this browser/device unless you export and share it. An embedded private page may restrict browser storage: a save error is reported, not treated as success.
 
 **Request:** Click **Export draft request**, then give the downloaded JSON file to the authorized agent privately. It includes the original media bytes, editable starting move and request identity. Making another request or replacing the clip supersedes that return slot. No external inference service is called. A future hosted adapter can implement `ClipStore`; it must enforce the private page's access rules before making media available to a worker.
 
@@ -16,7 +16,7 @@ ffprobe -v error -select_streams v:0 -show_entries frame=best_effort_timestamp_t
 ffmpeg -v error -i "$MEDIA" -map 0:v:0 -fps_mode passthrough frames/%05d.png
 ```
 
-Match `frames/00001.png` to the first frame timestamp; subtract the first action time. Do not assume 30 fps. Watch the complete motion, then examine both men at setup, anticipation, contact, carry/apex, impact and recovery. Record seconds, supports, grips, which limbs are independently posed, the landing order and the final stances. Note anything the camera hides rather than guessing that a collision or hand contact is correct. If the clip has irrelevant lead-in, map only the action into the move and tell the owner.
+Match `frames/00001.png` to the first frame timestamp; subtract the first action time. Do not assume 30 fps. Watch the complete motion, then examine both men at setup, anticipation, contact, carry/apex, impact and recovery. Record seconds, supports, grips, which limbs are independently posed, the landing order and the final stances. Note anything the camera hides rather than guessing that a collision or hand contact is correct. If the clip has irrelevant lead-in, map only the action into the move and tell Josh.
 
 Edit **the existing file named by `$MOVE`** in the job, not any shipped move. Preserve its ID, status draft, game units, axes and valid rules. Populate the poses that the reference substantiates. Keep any proposed miss/block corrections clearly draft; never invent proof for an unseen outcome. Record relevant size limitations. Open the draft in the editor with this reference and compare frame by frame, in more than one 3D view. Watch transitions between keys, planted feet, grips and both endings. Correct them and run:
 
@@ -27,11 +27,11 @@ pnpm move:check "clip-job/$MOVE.json"
 node tools/moves/clip-request.mjs pack ./clip-job ./clip-result.json
 ```
 
-Return `clip-result.json` privately, with a note on anything unverified. **Owner:** open the move on the device holding the request, then **Reference clip → Import agent draft**. A stale request, changed clip, wrong move, invalid schema or non-draft is refused. Import is undoable; no automatic Ready or publication occurs.
+Return `clip-result.json` privately, with a note on anything unverified. **Josh:** open the move on the device holding the request, then **Reference clip → Import agent draft**. A stale request, changed clip, wrong move, invalid schema or non-draft is refused. Import is undoable; no automatic Ready or publication occurs.
 
 ## Local agent inbox (no manual sharing on the same computer)
 
-When using `pnpm editor` on **localhost**, **Queue for local agent** writes the exact packet privately on that computer. It does not start a paid model or send media to a service. The agent receives its own request ID, not unrestricted web access to an inbox listing. If the owner has a hosted private page instead, use the explicit export/import exchange above until a private hosted store is wired.
+When using `pnpm editor` on **localhost**, **Queue for local agent** writes the exact packet privately on that computer. It does not start a paid model or send media to a service. The agent receives its own request ID, not unrestricted web access to an inbox listing. If Josh has a hosted private page instead, use the explicit export/import exchange above until a private hosted store is wired.
 
 Using the request ID displayed by the editor:
 
@@ -44,4 +44,4 @@ pnpm move:check "$JOB/work/$MOVE.json"
 node tools/moves/clip-request.mjs pack "$JOB/work" "$JOB/result.json"
 ```
 
-The owner chooses **Load local result**. It shows “No returned draft yet” until the agent publishes the result and never replaces the active move on its own.
+Josh chooses **Load local result**. It shows “No returned draft yet” until the agent publishes the result and never replaces the active move on its own.

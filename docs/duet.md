@@ -3,17 +3,17 @@
 **Superseded December 27 by [docs/agents/job-board.md](agents/job-board.md)**, which covers every agent (dot, duet,
 Codex, Claude) and the newer lanes. Kept for history.
 
-Owner, December 26: "Don't limit yourself, be ambitious, think beyond the work you know about. The game isn't done."
+Josh, December 26: "Don't limit yourself, be ambitious, think beyond the work you know about. The game isn't done."
 
-**Status (owner, December 26):** no permanent decision on this setup. Agent work is judged on its quality and on how
-well it fits the owner's vision in `game-design.md`, not on who wrote it.
+**Status (Josh, December 26):** no permanent decision on this setup. Agent work is judged on its quality and on how
+well it fits Josh's vision in `game-design.md`, not on who wrote it.
 
-Duet runs Sonnet agents, one lane each. Claude Code on the owner's computer is the integrator. The owner carries
+Duet runs Sonnet agents, one lane each. Claude Code on Josh's computer is the integrator. Josh carries
 messages between the two.
 
 ## First goal: one complete career, start to finish
 
-Make a wrestler, run one rivalry with a betrayal, win a title match. **No ending yet** (owner,
+Make a wrestler, run one rivalry with a betrayal, win a title match. **No ending yet** (Josh,
 December 26): the career carries on. Nothing is widened until that path works from a new game to the title, on a phone. After that: more rivalries, the city, match craft,
 sound and menus, and a game worth finishing again.
 
@@ -55,7 +55,7 @@ small and put new behaviour in new files.
 - **Review by another agent, never the author.** Quality reviews moves, moves reviews career, career reviews
   quality. A pass is the comment `review: pass <head sha>` plus the label `reviewed`. Any new push removes the
   label and needs a new review.
-- **Claude Code merges**, checking about once an hour while its session is open, and whenever the owner says
+- **Claude Code merges**, checking about once an hour while its session is open, and whenever Josh says
   there is work waiting. It merges only a `reviewed` pull request with a green check on that exact commit, then
   builds `dist/`, bumps the version, releases and updates the playable page.
 - **Claude Code picks up `needs-art`** (orders the painting) and **`needs-owner`** (puts the questions to the
@@ -64,7 +64,7 @@ small and put new behaviour in new files.
 ## Stopping
 
 Each agent parks after **three merged pull requests**, or as soon as it is told to park: it finishes the pull
-request it is on and takes nothing new. The owner can raise the limit.
+request it is on and takes nothing new. Josh can raise the limit.
 
 ## Art sources
 

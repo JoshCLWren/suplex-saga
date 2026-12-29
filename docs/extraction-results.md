@@ -1,6 +1,6 @@
 # Real-clip extraction results (#618)
 
-Run on the owner machine with the real `assets/3d/match/wrestler.glb` on `dot/local-extract-agentastic`.
+Run on Josh machine with the real `assets/3d/match/wrestler.glb` on `dot/local-extract-agentastic`.
 `moves/body_slam.json` was not touched.
 
 ## Method

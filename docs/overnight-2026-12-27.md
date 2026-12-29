@@ -1,6 +1,6 @@
 # Overnight, December 27
 
-What happened while the owner slept. Everything here is tooling for making moves; nothing in the game changed. Each
+What happened while Josh slept. Everything here is tooling for making moves; nothing in the game changed. Each
 line was released on its own, with CI green and `main` matching the tested commit.
 
 ## Moves you can look at
