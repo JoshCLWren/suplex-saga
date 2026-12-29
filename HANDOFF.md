@@ -48,6 +48,13 @@ the only merger**: batch ready PRs on a `release/` branch, `pnpm check` + build 
    release: `sed '/^\/\/# sourceMappingURL=/d' dist/bundle.js > dist/page-bundle.js`, `publish_files` it as
    `dist/bundle.js` (the path must be inside the repo), label = version, then delete the temp file.
 
+## Move editor (#598, PR #601, December 29)
+
+- Hosted builds refuse unmanaged folders. Use an empty folder for the first build.
+- Run `node tools/move-editor/check-hosted.mjs <local-site-url>` against the served hosted copy in Chrome.
+  It checks pause, the inverted foot at snap suplex frame 20, body edits, timing, borrowing and downloads.
+  Permission failures are simulated. Physical phones and the live host remain unverified.
+
 ## State (v0.104.1, December 28, morning)
 
 - Released: Irish whip heads stay apart, superplex lands mid-ring (#505, #506), issue sweep notes (#507).
