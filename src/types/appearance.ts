@@ -52,6 +52,8 @@ export interface WrestlerAppearance {
   face?: number;
   /** Street clothes or a uniform, for the men who are not wrestling. Set by `dressedAsFan`/`dressedAsCop`. */
   outfit?: Outfit;
+  /** The 3D character he is, by catalogue id. */
+  model?: string;
 }
 
 export type Outfit = 'fan' | 'cop' | 'banker' | 'grocer';

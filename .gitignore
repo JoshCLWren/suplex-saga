@@ -7,3 +7,6 @@ tools/playtest/shots/
 __pycache__/
 *.blend1
 tools/blender/out/
+
+# 3D characters, converted by tools/roster/build.py; not redistributed (see the OpenGame licence)
+assets/3d/men/
