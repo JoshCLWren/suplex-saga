@@ -14,6 +14,8 @@ export function navigable(doc: Move): boolean {
     const ids = r.poses.map((p) => p.id);
     if (!r.poses.length || r.poses[0].seconds !== 0 || !unique(ids)) return false;
     if (r.poses.some((p, i) => i > 0 && p.seconds <= r.poses[i - 1].seconds)) return false;
+    // Each panel reselects a saved span by ID. The two span namespaces are independent.
+    if (!unique(r.contacts.map((s) => s.id)) || !unique(r.props.map((s) => s.id))) return false;
     const spans = [...r.contacts, ...r.props];
     if (r.impact && !ids.includes(r.impact.pose)) return false;
     if (r.heldPose && !ids.includes(r.heldPose)) return false;
@@ -23,6 +25,19 @@ export function navigable(doc: Move): boolean {
       )
     )
       return false;
+    for (const prop of r.props) {
+      const angleIds = prop.angles.map((a) => a.id);
+      const from = ids.indexOf(prop.fromPose),
+        to = ids.indexOf(prop.toPose);
+      if (
+        !unique(angleIds) ||
+        angleIds.some((id) => {
+          const i = ids.indexOf(id);
+          return i < from || i > to;
+        })
+      )
+        return false;
+    }
   }
   const overrideIds = doc.sizeOverrides.map((o) => [o.result, o.pose, o.who, o.attackerSize, o.defenderSize].join('/'));
   return (
