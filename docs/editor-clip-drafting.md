@@ -2,7 +2,13 @@
 
 **Josh:** Open an existing move or create a draft, then choose **Reference clip**. Attach a short GIF, WebM or ordinary MP4/MOV (one video track, under 24 MiB). Drop also works inside the reference pane. Editor and clip share a normalized clock: the beginning and end of the move line up with the beginning and end of the reference. Scrub, use the editor's Play button, or step the clip's own frames. Adjust the move timing if its absolute duration should match the clip. Only your move goes into game JSON. Your clip stays in this browser/device unless you export and share it. An embedded private page may restrict browser storage: a save error is reported, not treated as success.
 
-**Request:** Click **Export draft request**, then give the downloaded JSON file to the authorized agent privately. It includes the original media bytes, editable starting move and request identity. Making another request or replacing the clip supersedes that return slot. No external inference service is called. A future hosted adapter can implement `ClipStore`; it must enforce the private page's access rules before making media available to a worker.
+**Request:** Click **Export draft request**, then give the downloaded JSON file to the authorized agent privately.
+It includes the original media bytes, editable starting move and request identity. A move has one active clip and one
+return slot. Replacing the clip or making another request for that clip asks for confirmation; **Keep existing**
+preserves the old bytes and request, while confirming makes the older return stale. A structurally editable Draft
+with rule failures can be a starting move, but its returned correction must pass the strict move checker. No external
+inference service is called. A future hosted adapter can implement `ClipStore`; it must enforce the private page's
+access rules before making media available to a worker.
 
 **Agent:** Work only from media supplied for this request. Follow the current guide in `docs/move-file.md` and `moves/move.schema.json`. Do not upload the clip elsewhere. From the repository root:
 
@@ -44,4 +50,7 @@ pnpm move:check "$JOB/work/$MOVE.json"
 node tools/moves/clip-request.mjs pack "$JOB/work" "$JOB/result.json"
 ```
 
-Josh chooses **Load local result**. It shows “No returned draft yet” until the agent publishes the result and never replaces the active move on its own.
+Josh chooses **Load local result**. With no matching request for the active clip it says “No matching request for
+this reference.” With a matching local request, a server response of 202 says “No returned draft yet.” Once the
+agent publishes the result, the button loads it only if the request, clip, move ID and validated Draft all match.
+It never replaces the active move on its own.
