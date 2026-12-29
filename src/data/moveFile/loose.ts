@@ -28,6 +28,19 @@ export interface Hang {
   give?: number;
 }
 
+/**
+ * Lifts an end back onto the mat. A braced part stays within `give` of its rest along the mat too, unless its
+ * rest is so far under the mat that no point is both: then the mat wins.
+ */
+function onMat([x, , z]: Vec, rest: Vec, give: number | undefined): Vec {
+  const under = FLOOR - rest[1];
+  if (give === undefined || Math.abs(under) > give) return [x, FLOOR, z];
+  const [across, along] = [x - rest[0], z - rest[2]];
+  const far = Math.hypot(across, along);
+  const keep = Math.min(1, Math.sqrt(give * give - under * under) / (far || 1));
+  return [rest[0] + across * keep, FLOOR, rest[2] + along * keep];
+}
+
 /** One step on. A new weight starts at rest. */
 export function swing(weight: Weight | undefined, { root, rest, reach, firm, give }: Hang): Weight {
   if (!weight) return { at: rest, before: rest };
@@ -40,6 +53,6 @@ export function swing(weight: Weight | undefined, { root, rest, reach, firm, giv
   if (give !== undefined && length(trail) > give) at = add(rest, scale(unit(trail), give));
   const out = sub(at, root);
   if (length(out) > reach) at = add(root, scale(unit(out), reach));
-  if (at[1] < FLOOR) at = [at[0], FLOOR, at[2]];
+  if (at[1] < FLOOR) at = onMat(at, rest, give);
   return { at, before: weight.at };
 }
