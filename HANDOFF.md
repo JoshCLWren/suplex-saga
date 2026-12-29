@@ -1,5 +1,21 @@
 # Handoff
 
+## Move editor — active continuation (December 29)
+
+The last feature-branch integration remains `9eb1dd82dd77d21f34d252e421378093187cd066` (the reviewed integration at `3d285a3c0afe3014e997d81cc15f99ef0e7d8bce`). **Do not release or land another feature-branch integration until the current lanes are independently approved and the combined check passes.** Nothing goes to main. The earlier integration summary below is retained as its receipt.
+
+Current code checkpoint on `dot/editor-integration`: `91fd555e3972ec6d615a354c667da4f91b32b4ad`, which merged the independently reviewed owner timeline and intermediate-pose editing. Its full check passed 687 tests. Four active lanes maximum; use separate author/reviewer models.
+
+| Lane | Current state |
+| --- | --- |
+| Owner timeline/rotation | Owner's newer rotation head `89360504` is changes-requested by Terra: world-axis rotation at facing 90°, and cancellation/automatic key insertion. Repair underway; first timeline is already integrated. |
+| Direct body manipulation | Astra `2a34e2b`, 689 tests green; independent review/rebase against the owner timeline still required. |
+| Dual views | Underway; test both views with direct manipulation. |
+| Quick pose presets | Underway; verify presets with actual wrestlers and undo. |
+| Import/recovery | Astra `1ddbbbaf3f14b001928f6ba19aafa9ae9dbb6c29`; Sol independent PASS ([receipt](https://github.com/JoshCLWren/suplex-saga/issues/620#issuecomment-8194138044)), awaiting integration. Synthetic Chromium reproduced the original imported-file loss and stale file-input bug, then confirmed persistent same-file replacement, reload, recovery of an older valid revision without deleting the corrupted revision, and successful save/restore. Previous cross-ID undo and delayed selection regression tests remain green. |
+
+Local Agentastic's [test audit](https://github.com/JoshCLWren/suplex-saga/blob/eb8c6c55265067344f8a3751535231fcfb7a55ca/docs/local/agentastic-1229-1115.md) (commit `eb8c6c55265067344f8a3751535231fcfb7a55ca`) is test-only, reported 695 tests passing on its own checkout and no production fault in covered paths. Its proposed guards cover move loading/import persistence, saved-source validation, match stance mapping, prop spans/easing, pairing-only drags, corner anchors, blend limits, library search, mesh bounds and plant transitions. Review against current integration before taking any of its tests; in particular its old damaged-saved-revision rejection expectation must be reconciled with the approved recovery behaviour. That audit did not itself establish actual wrestler appearance or end-to-end interaction quality. Use [local acceptance](docs/editor-local-checks.md) for actual roster visual checks, including direct elbows/knees/chest/head, both views, and quick pose buttons.
+
 ## Move editor integration: current branch checkpoint
 
 The only integration branch is `dot/editor-integration`; nothing here is a release. Timeline and version history, new-move creation, clipping/hand controls, stage overlays, reference-media drafting, saved-source selection, file-based game playback and the measured-body poser now share a tree. All three source lane tips below were written by GPT-6.2 Astra and landed as separate two-parent merges:
