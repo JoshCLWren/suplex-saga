@@ -24,7 +24,14 @@ export const THREE_D_MOVE_IDS = [
 ] as const;
 
 // Built and editor-ready but not offered in matches: no match clips exported, or (the splash) bad framing.
-export const HELD_BACK_MOVE_IDS: readonly string[] = ['top_rope_splash', 'running_big_boot', 'superkick'];
+export const HELD_BACK_MOVE_IDS: readonly string[] = [
+  'top_rope_splash',
+  'running_big_boot',
+  'superkick',
+  'leg_drop',
+  'stomp',
+  'sidewalk_slam',
+];
 
 export const THREE_D_MOVES: ReadonlySet<string> = new Set(THREE_D_MOVE_IDS);
 
