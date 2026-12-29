@@ -5,7 +5,22 @@
 import type { Man } from '../../../data/moveFile/body';
 import type { Hang } from '../../../data/moveFile/loose';
 import type { Role } from '../../../data/moveFile/sample';
-import { about, add, bend, cross, dot, mix, scale, sub, times, turn, unit, type Vec } from '../../../data/moveFile/vec';
+import {
+  about,
+  add,
+  arc,
+  bend,
+  cross,
+  dot,
+  length,
+  mix,
+  scale,
+  sub,
+  times,
+  turn,
+  unit,
+  type Vec,
+} from '../../../data/moveFile/vec';
 import { surfaceAt } from './modelFit';
 import { sizeOf } from './parts';
 import type { Skeleton } from './skeleton';
@@ -138,12 +153,16 @@ export function poseLimb(job: LimbJob): Hang | undefined {
     const posed = now[limb.name];
     const palm = 'palm' in posed && posed.palm ? own(vec(posed.palm)) : null;
     const shape = 'shape' in posed ? posed.shape : 'open';
-    solve(want);
-    // the palm, not the wrist, goes on the target
     if (planted(now)) {
-      const toPalm = scale(sub(man.at(`middle_01_${limb.s}`), man.at(end)), 0.6);
-      solve(sub(want, toPalm));
-    }
+      // Bend to the actual palm centre, not a wrist offset guessed before the elbow turns.
+      // The lower arm and the hand contribute one effective reach even when the bind hand is bent.
+      const palmPoint = () => mix(man.at(end), man.at(`middle_01_${limb.s}`), 0.6);
+      const reach = length(sub(palmPoint(), man.at(lower)));
+      const bent = bend(root, want, lengths[0], reach, hint);
+      man.aim(upper, lower, bent.joint);
+      const elbow = man.at(lower);
+      man.turnBone(lower, arc(sub(palmPoint(), elbow), sub(bent.end, elbow)));
+    } else solve(want);
     shapeHand(man, limb.s, last ? shape : 'open', palm);
     return hang;
   }
