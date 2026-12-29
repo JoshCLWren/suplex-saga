@@ -1,0 +1,266 @@
+// A 3D move played in the 2D ring: he walks in (off the ropes first for a running move), the two
+// clips play as one picture, it lands, and both men are left where the clips put them.
+import type Phaser from 'phaser';
+import { is3DMove } from '../../data/moves/threeD';
+import { HELD_MS, IMPACT_MS } from '../../data/moves/threeDImpact';
+import { impactOf } from '../../systems/impact';
+import { POSE, runFrame, walkFrame } from '../../systems/paperDoll';
+import type { CombatUnit } from '../BattleScene';
+import { PAIR_FLOOR, PAIR_H, PAIR_W, PX_PER_METRE, pairScene, type PairScene } from '../three/pairRenderer';
+import type { StageCamera } from './camera';
+import { clamp, ROPE_GIVE_MS, type PlayOptions, type RingGeometry } from './types';
+
+/** Where the clips stand the two men, in metres from the spot they share. */
+const A_AT = -0.3;
+const B_AT = 0.53;
+/** Height of a man in the clips, to match him to his picture on the mat. */
+const MAN_METRES = 1.85;
+/** Room kept between the shared spot and the edge of the mat, in metres. */
+const EDGE = 0.9;
+const WALK_MS_PER_METRE = 230;
+const RUN_MS_PER_METRE = 150;
+const STEP_MS = 120;
+const BLOCK_MS = 420;
+const DEPTH = 1202;
+const KEY = 'model_pair';
+
+interface Leg {
+  from: number;
+  to: number;
+  ms: number;
+}
+
+interface Running {
+  o: PlayOptions;
+  scene: PairScene;
+  dir: 1 | -1;
+  /** Screen pixels to a metre of the clips. */
+  metre: number;
+  origin: number;
+  floor: number;
+  /** The way in: a walk, or a run to the ropes and back. */
+  legs: Leg[];
+  target: Leg;
+  ms: number;
+  clip: number;
+  impact: number;
+  landed: boolean;
+  freeze: number;
+  blocked: number;
+  hips: { a: number; b: number };
+  resolve: () => void;
+}
+
+export class ModelMoves {
+  private now: Running | null = null;
+  private held: (Running & { strain: number }) | null = null;
+  private sprite?: Phaser.GameObjects.Sprite;
+  private canvas = document.createElement('canvas');
+
+  constructor(private scene: Phaser.Scene) {
+    this.canvas.width = PAIR_W;
+    this.canvas.height = PAIR_H;
+  }
+
+  /** Both are 3D men and the move is built. Weapons and everything else are played the old way. */
+  takes(o: PlayOptions): boolean {
+    return Boolean(!o.weapon && is3DMove(o.move.id) && o.attacker.appearance.model && o.target.appearance.model);
+  }
+
+  get playing(): boolean {
+    return this.now !== null;
+  }
+
+  async play(o: PlayOptions, ring: RingGeometry): Promise<boolean> {
+    const a = o.attacker.sprite;
+    const t = o.target.sprite;
+    if (!a || !t) return false;
+    const solo = o.outcome === 'dodge';
+    const scene = await pairScene(
+      this.canvas,
+      o.move.id,
+      o.attacker.appearance.model!,
+      solo ? null : o.target.appearance.model!
+    ).catch((error) => (console.error('3D move unavailable:', error), null));
+    if (!scene) return false;
+    const dir = o.attacker.team === 'player' ? 1 : -1;
+    const metre = (o.attacker.visibleHeight + o.target.visibleHeight) / 2 / MAN_METRES;
+    const floor = o.target.homeY;
+    const origin = clamp(t.x - dir * B_AT * metre, ring.left + EDGE * metre, ring.right - EDGE * metre);
+    const start = origin + dir * A_AT * metre;
+    const leg = (from: number, to: number, perMetre: number): Leg => ({
+      from,
+      to,
+      ms: clamp((Math.abs(to - from) / metre) * perMetre, 1, 900),
+    });
+    let legs = [leg(a.x, start, WALK_MS_PER_METRE)];
+    if (o.move.group === 'running') {
+      // off the ropes behind him
+      const rope =
+        dir > 0 ? (ring.ropeAt?.(floor) ?? ring.left) : ring.left + ring.right - (ring.ropeAt?.(floor) ?? ring.left);
+      legs = [leg(a.x, rope, RUN_MS_PER_METRE), leg(rope, start, RUN_MS_PER_METRE)];
+    }
+    const target = leg(t.x, origin + dir * B_AT * metre, WALK_MS_PER_METRE);
+    return new Promise((resolve) => {
+      this.now = {
+        o,
+        scene,
+        dir,
+        metre,
+        origin,
+        floor,
+        legs,
+        target,
+        ms: 0,
+        clip: 0,
+        impact: Math.min(IMPACT_MS[o.move.id] ?? scene.length / 2, scene.length - 1),
+        landed: false,
+        freeze: 0,
+        blocked: 0,
+        hips: { a: A_AT, b: B_AT },
+        resolve: () => resolve(true),
+      };
+      a.setVisible(true);
+      t.setVisible(true);
+    });
+  }
+
+  /** Makes him strain against the hold, for a turn spent in it. */
+  strain(ms: number): void {
+    if (this.held) this.held.strain = ms;
+  }
+
+  /** Ends a locked hold: the two are themselves again. */
+  unlock(): void {
+    if (this.held) this.finish(this.held);
+    this.held = null;
+  }
+
+  private sheet(): Phaser.GameObjects.Sprite {
+    const textures = this.scene.textures;
+    if (!textures.exists(KEY)) textures.addCanvas(KEY, this.canvas);
+    this.sprite ??= this.scene.add
+      .sprite(0, 0, KEY)
+      .setOrigin(0.5, 1 - (PAIR_FLOOR * PX_PER_METRE) / PAIR_H)
+      .setVisible(false);
+    return this.sprite;
+  }
+
+  private show(m: Running, shake = 0): void {
+    m.hips = m.scene.draw(m.clip);
+    const sprite = this.sheet();
+    (this.scene.textures.get(KEY) as Phaser.Textures.CanvasTexture).refresh();
+    sprite
+      .setPosition(m.origin + shake, m.floor)
+      .setScale(m.metre / PX_PER_METRE)
+      .setFlipX(m.dir < 0)
+      .setDepth(DEPTH)
+      .setVisible(true);
+    const solo = m.o.outcome === 'dodge';
+    m.o.attacker.sprite!.setVisible(false);
+    m.o.target.sprite!.setVisible(solo);
+    const under = (u: CombatUnit, x: number) => u.shadow?.setPosition(m.origin + m.dir * x * m.metre, m.floor);
+    under(m.o.attacker, m.hips.a);
+    if (!solo) under(m.o.target, m.hips.b);
+  }
+
+  /** Puts both men's own pictures back where the clips left them. */
+  private finish(m: Running): void {
+    const place = (u: CombatUnit, x: number) => {
+      u.sprite!.setVisible(true).setPosition(m.origin + m.dir * x * m.metre, u.sprite!.y);
+    };
+    place(m.o.attacker, m.hips.a);
+    if (m.o.outcome === 'land') place(m.o.target, m.hips.b);
+    else m.o.target.sprite!.setVisible(true);
+    this.sprite?.setVisible(false);
+    m.scene.dispose();
+  }
+
+  /** The walk or run in, one picture at a time. True while they are still on their way. */
+  private approach(m: Running, dt: number, camera: StageCamera): boolean {
+    const total = m.legs.reduce((sum, l) => sum + l.ms, 0);
+    if (m.ms >= total) return false;
+    const before = m.ms;
+    m.ms = Math.min(total, m.ms + dt);
+    let gone = 0;
+    for (const [i, l] of m.legs.entries()) {
+      if (m.ms <= gone + l.ms) {
+        const running = m.legs.length > 1;
+        const x = l.from + (l.to - l.from) * ((m.ms - gone) / l.ms);
+        m.o.attacker
+          .sprite!.setPosition(x, m.o.attacker.sprite!.y)
+          .setFlipX(l.to < l.from)
+          .setFrame(running ? runFrame(m.ms / (STEP_MS * 0.75)) : walkFrame(m.ms / STEP_MS));
+        if (running && i === 1 && before < gone) m.o.onRope?.(l.from);
+        break;
+      }
+      gone += l.ms;
+    }
+    const k = m.ms / total;
+    m.o.target.sprite!.x = m.target.from + (m.target.to - m.target.from) * k;
+    camera.focus({ x: m.origin, y: m.floor - m.metre, spread: m.metre * 0.8 });
+    return true;
+  }
+
+  update(dt: number, camera: StageCamera): { done: boolean; kept: boolean } {
+    const h = this.held;
+    if (h && !this.now) {
+      h.strain = Math.max(0, h.strain - dt);
+      this.show(h, h.strain > 0 ? Math.sin(h.strain / 30) * h.metre * 0.04 : 0);
+    }
+    const m = this.now;
+    if (!m) return { done: false, kept: false };
+    if (this.approach(m, dt, camera)) return { done: false, kept: false };
+    camera.focus({ x: m.origin, y: m.floor - m.metre, spread: m.metre * 0.8 });
+    if (m.freeze > 0) {
+      m.freeze -= dt;
+      return { done: false, kept: false };
+    }
+    if (m.blocked > 0) return this.blocked(m, dt);
+    const keep = m.o.keep && m.o.outcome === 'land';
+    const end = keep ? (HELD_MS[m.o.move.id] ?? m.impact) : m.scene.length;
+    m.clip = Math.min(end, m.clip + dt);
+    this.show(m);
+    // a grapple is stopped before he has the man off his feet
+    if (m.o.outcome === 'block' && m.clip >= Math.min(m.impact * 0.5, 450)) {
+      m.blocked = BLOCK_MS;
+      m.o.onWhiff?.();
+    } else if (!m.landed && m.clip >= m.impact) {
+      m.landed = true;
+      if (m.o.outcome === 'dodge') m.o.onWhiff?.();
+      else this.hit(m);
+    }
+    if (m.clip < end) return { done: false, kept: false };
+    this.now = null;
+    if (keep) this.held = { ...m, strain: 0 };
+    else this.finish(m);
+    m.resolve();
+    return { done: true, kept: Boolean(keep) };
+  }
+
+  private hit(m: Running): void {
+    const slam = ['grapple', 'behind', 'ground'].includes(m.o.move.group);
+    const kind = slam ? 'slam' : 'hit';
+    const power = m.o.power ?? m.o.move.rules.power;
+    m.freeze = impactOf(kind, power).freezeMs;
+    const x = m.origin + m.dir * m.hips.b * m.metre;
+    m.o.onImpact(kind, true, x, m.floor - (slam ? 0 : 1.2 * m.metre));
+  }
+
+  /** The other man throws him off. */
+  private blocked(m: Running, dt: number): { done: boolean; kept: boolean } {
+    this.sprite?.setVisible(false);
+    const { attacker, target } = m.o;
+    attacker
+      .sprite!.setVisible(true)
+      .setPosition(m.origin + m.dir * (A_AT - 0.3) * m.metre, attacker.sprite!.y)
+      .setFrame(POSE.HURT);
+    target.sprite!.setVisible(true).setFrame(POSE.STRIKE);
+    m.blocked -= Math.max(dt, ROPE_GIVE_MS / 20);
+    if (m.blocked > 0) return { done: false, kept: false };
+    this.now = null;
+    m.scene.dispose();
+    m.resolve();
+    return { done: true, kept: false };
+  }
+}

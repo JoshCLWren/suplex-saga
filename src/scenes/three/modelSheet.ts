@@ -5,34 +5,17 @@ import {
   DOLL_FRAME_H,
   DOLL_FRAME_W,
   DOLL_STANDING_PX,
-  POSE,
-  WALK_STEPS,
   dollFrameOrigin,
 } from '../../systems/paperDoll';
 import { STYLE } from './style';
 import { loadModels, type Models } from './models';
+import { Poser } from './poser';
+import { poseFor } from './poses';
 
 /** Crown to sole of the shared skeleton, in metres. */
 const MAN_METRES = 1.85;
 /** Where the soles sit in a frame, from its top. */
 const FEET_Y = 220;
-
-/** Which moment of which clip stands for a sprite pose. */
-export function clipForPose(pose: number): [clip: string, at: number] {
-  const within = (first: number) => pose >= first && pose < first + WALK_STEPS;
-  if (within(POSE.CYCLE)) return ['Walk_Loop', (pose - POSE.CYCLE) / WALK_STEPS];
-  if (within(POSE.RUN)) return ['Walk_Loop', (pose - POSE.RUN) / WALK_STEPS];
-  if (within(POSE.BREATH)) return ['Idle_Loop', (pose - POSE.BREATH) / WALK_STEPS];
-  if (pose === POSE.WALK_1) return ['Walk_Loop', 0.25];
-  if (pose === POSE.WALK_2) return ['Walk_Loop', 0.75];
-  if (pose === POSE.STRIKE || pose === POSE.KICK || pose === POSE.CLOTHESLINE || pose === POSE.SWING)
-    return ['Punch_Jab', 0.4];
-  if (pose === POSE.HURT) return ['Hit_Chest', 0.4];
-  if (pose === POSE.FLAT || pose === POSE.FLAT + 1) return ['Death01', 1];
-  if (pose === POSE.SIT || pose === POSE.SIT_PULL || pose === POSE.DRINK) return ['Sitting_Enter', 1];
-  if (pose === POSE.AIRBORNE || pose === POSE.THROWN) return ['Jump_Loop', 0];
-  return ['Idle_Loop', 0];
-}
 
 let renderer: any;
 let queue: Promise<void> = Promise.resolve();
@@ -53,7 +36,9 @@ function shoot(models: Models, model: any, ctx: CanvasRenderingContext2D, scale:
   root.traverse((o: any) => {
     if (o.isMesh) o.frustumCulled = false;
   });
-  scene.add(root);
+  const holder = new THREE.Group();
+  scene.add(holder);
+  const poser = new Poser(THREE, root, holder);
   const perPixel = MAN_METRES / DOLL_STANDING_PX;
   const half = (DOLL_FRAME_W * perPixel) / 2;
   const camera = new THREE.OrthographicCamera(
@@ -65,15 +50,8 @@ function shoot(models: Models, model: any, ctx: CanvasRenderingContext2D, scale:
     20
   );
   camera.position.set(0, 0, 6);
-  const mixer = new THREE.AnimationMixer(root);
   for (let pose = 0; pose < DOLL_FRAME_COUNT; pose++) {
-    const [name, at] = clipForPose(pose);
-    const clip = models.clips[name];
-    if (!clip) continue;
-    mixer.stopAllAction();
-    const action = mixer.clipAction(clip);
-    action.play();
-    mixer.setTime(Math.min(clip.duration * at, clip.duration - 0.001));
+    poser.apply(poseFor(pose));
     renderer.render(scene, camera);
     const [x, y] = dollFrameOrigin(pose);
     ctx.clearRect(x * scale, y * scale, DOLL_FRAME_W * scale, DOLL_FRAME_H * scale);

@@ -1,5 +1,46 @@
 # Handoff
 
+## Restoring the 2D game with 3D men (December 29; read this first, and update it every turn)
+
+The owner: "KEEP TRACK OF THIS AS IF YOU ARE GETTING REPLACED EVERY TURN". Update this section after every step.
+
+**Where:** this computer, `/mnt/extra/josh/code/suplex-saga-opengame`, branch `feat/opengame-wrestlers`.
+
+**The ask:** keep the 3D art and 3D moves; everything else works the way it did in the 2D build (`v0.106.2`). How
+that played: `docs/how-it-played-2d.md` (owner's copy: https://claude.ai/artifact/HoyoYmXbU9XtMG8aJatj3K).
+Release 0.108.0 broke it by drawing a 3D layer over the whole game. The owner plays from a phone. Nobody else
+plays the game, so a release is only a commit. Ask with multiple choice when unsure; do not guess what they mean.
+
+**The owner's answers (ten rounds of questions, all binding):**
+
+1. Stance was what looked un-wrestler: copy the 2D painted pictures pose for pose (wide feet, bent knees, chest to
+   the viewer, elbows out, hands up). One stance set for every man, as in 2D. Every picture must look right.
+2. Keep each character's own body shape. Same size on screen as the 2D men.
+3. Smooth 3D motion, in the same places and at the same moments as 2D.
+4. Brighter (too dark and muddy) and sharp (blurry).
+5. Moves are seen angled like 2D (chests and faces show). Only moves that exist in 3D are offered.
+6. Portraits stand naturally, not arms-out.
+7. **Women are gone completely** (not kept for managers). Grown men and creatures (monsters, robots,
+   animal-headed) wrestle; no kids. Managers and other people become 3D later.
+8. Check in at each step with 2D and 3D side by side: stance first, then moves, then portraits. Wait for a yes.
+
+**Done, not yet approved by the owner:**
+
+- The 3D overlay is deleted; the 2D engine draws the match again (referee, managers, apron, tags, ropes, text).
+- `src/scenes/three/poses.ts` and `poser.ts`: a bent-skeleton pose for every 2D sheet picture. Models face +X.
+- `src/scenes/stage/modelMove.ts`, `three/pairRenderer.ts`, `data/moves/threeDImpact.ts`: 3D move clips play
+  inside the 2D ring. Filmed: body slam, lariat, chop, clutch, blocked suplex. Seen before the facing fix.
+- `assets/3d/faces/` was re-rendered from the models with the facing wrong (side-on): redo at the portrait step.
+- `tools/roster/faces.mjs` renders portraits; `_stance.mjs` is a temporary comparison harness.
+
+**Now:** step 1, the stance picture beside the 2D man, then wait for the owner's yes.
+
+**Next:** every other pose against its 2D picture; full-size sharp sheets and brighter light; moves (side by side);
+remove women from the pool (`src/data/openPool.json`; portraits of all 720 numbered by
+`git show v0.108.0:assets/3d/faces/sheetN.webp`, 8x6 a sheet) and rebuild packs; portraits; `pnpm check`; release.
+
+**Not checked:** `pnpm check` since these changes; a full bout since the poses; cage drawing with 3D men.
+
 ## 3D characters released in 0.108.0 (December 28, night; read this first)
 
 The 540 OpenGame wrestlers are in matches and on the map, on the private game page. A page version holds at most

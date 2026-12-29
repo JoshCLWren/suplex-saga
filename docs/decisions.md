@@ -50,3 +50,6 @@ a numbered list of 2-4 options if your tool has none), then record the answer he
 | Dec 28 | Pool is comic/anime minus the owner's exclusions, kid-looking and animal-headed characters (540)                                                                                                                  | #605         |
 | Dec 28 | The game stays on claude.ai, with no connectors                                                                                                                                                                   | #605         |
 | Dec 28   | Ship the OpenGame wrestlers without a cage, referee, managers or weapons on screen; they come in later updates. Replaces "every match type goes 3D before the release" | #605 |
+| Dec 29 | The match plays as the 2D build did; only the art (3D men) and the moves (3D) change. Stances copy the 2D pictures; own body shapes, same size; smooth motion; bright and sharp; angled like 2D | #605 |
+| Dec 29 | **Women are removed from the game completely.** Grown men and creatures (monsters, robots, animal-headed) wrestle; no kids. Replaces "no gender labelling" and the animal-headed exclusion | #605 |
+| Dec 29 | Managers and other people become 3D models too, later | #608 |

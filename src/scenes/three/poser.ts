@@ -1,0 +1,112 @@
+// Bends a model's skeleton into a pose: each limb bone is turned until it points where the pose says.
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { Dir, Limb, Pose } from './poses';
+
+/** Turned a little to the viewer, so a man facing right is not a flat cut-out. */
+const YAW = 48;
+/** How far the head turns back to the man in front of him, as a share of the body's turn. */
+const WATCH = 0.7;
+/** Ball of the foot above the mat when standing. */
+const SOLE = 0.02;
+/** How thick a lying man is, from bone to mat. */
+const BODY_DEPTH = 0.12;
+
+const LIMBS = [
+  ['armL', 'upperarm_l', 'lowerarm_l', 'hand_l', 1],
+  ['armR', 'upperarm_r', 'lowerarm_r', 'hand_r', -1],
+  ['legL', 'thigh_l', 'calf_l', 'foot_l', 1],
+  ['legR', 'thigh_r', 'calf_r', 'foot_r', -1],
+] as const;
+
+const rad = (deg: number) => (deg * Math.PI) / 180;
+
+export class Poser {
+  private bones = new Map<string, any>();
+  private rest = new Map<any, any>();
+
+  /**
+   * `root` is the man as loaded, standing in his bind pose and facing +X, so his own left is -Z.
+   * `holder` is an empty group around him that this turns to face the right of the ring.
+   */
+  constructor(
+    private THREE: any,
+    private root: any,
+    readonly holder: any
+  ) {
+    holder.add(root);
+    root.traverse((o: any) => {
+      if (!o.isBone) return;
+      this.bones.set(o.name, o);
+      this.rest.set(o, o.quaternion.clone());
+    });
+  }
+
+  private at(name: string): any {
+    return this.bones.get(name).getWorldPosition(new this.THREE.Vector3());
+  }
+
+  /** Turns `bone` so that the line to `child` runs along `want`, a world direction. */
+  private aim(bone: string, child: string, want: any): void {
+    const { THREE } = this;
+    const b = this.bones.get(bone);
+    if (!b || !this.bones.get(child)) return;
+    const now = this.at(child).sub(this.at(bone)).normalize();
+    const turn = new THREE.Quaternion().setFromUnitVectors(now, want.clone().normalize());
+    this.turnWorld(b, turn);
+  }
+
+  private turnWorld(bone: any, turn: any): void {
+    const { THREE } = this;
+    const world = bone.getWorldQuaternion(new THREE.Quaternion());
+    const parent = bone.parent.getWorldQuaternion(new THREE.Quaternion());
+    bone.quaternion.copy(parent.invert().multiply(turn).multiply(world));
+    bone.updateWorldMatrix(false, true);
+  }
+
+  apply(pose: Pose): void {
+    const { THREE, holder } = this;
+    for (const [bone, q] of this.rest) bone.quaternion.copy(q);
+    holder.position.set(0, 0, 0);
+    holder.quaternion.identity();
+    holder.updateMatrixWorld(true);
+    // the pose is built facing +X, then the whole man is turned and toppled
+    const dir = ([fwd, up, out]: Dir, side: number) => new THREE.Vector3(fwd, up, -out * side);
+    const across = new THREE.Vector3(0, 0, 1);
+    if (pose.lean) {
+      const spine = this.bones.get('spine_01');
+      if (spine) this.turnWorld(spine, new THREE.Quaternion().setFromAxisAngle(across, rad(-pose.lean)));
+    }
+    const head = this.bones.get('Head');
+    if (head)
+      this.turnWorld(head, new THREE.Quaternion().setFromAxisAngle(across, rad(pose.lean * 0.6 - (pose.nod ?? 0))));
+    if (head && !pose.roll) {
+      const back = rad((pose.yaw ?? YAW) * WATCH);
+      this.turnWorld(head, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), back));
+    }
+    for (const [key, upper, lower, end, side] of LIMBS) {
+      const [first, second]: Limb = pose[key];
+      this.aim(upper, lower, dir(first, side));
+      this.aim(lower, end, dir(second, side));
+    }
+    // topple about the line across the ring's depth, then turn him to face right
+    const yaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rad(-(pose.yaw ?? YAW)));
+    const roll = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), rad(pose.roll ?? 0));
+    holder.quaternion.copy(roll.multiply(yaw));
+    holder.updateMatrixWorld(true);
+    this.ground(pose);
+  }
+
+  /** Stands his lowest point on the mat, centred on his hips. */
+  private ground(pose: Pose): void {
+    const lying = Math.abs(pose.roll ?? 0) > 45;
+    let low = Infinity;
+    for (const name of this.bones.keys()) low = Math.min(low, this.at(name).y);
+    const hips = this.bones.has('pelvis') ? this.at('pelvis') : new this.THREE.Vector3();
+    const middle =
+      lying && this.bones.has('Head') && this.bones.has('foot_l')
+        ? (this.at('Head').x + this.at('foot_l').x) / 2
+        : hips.x;
+    this.holder.position.set(-middle, (lying ? BODY_DEPTH : SOLE) - low + (pose.lift ?? 0), -hips.z);
+    this.holder.updateMatrixWorld(true);
+  }
+}

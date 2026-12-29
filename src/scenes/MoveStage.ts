@@ -5,6 +5,7 @@ import { loadPairArt, pairArtReady, PAIR_MOVES, pairKeys } from '../systems/pair
 import type { CombatUnit } from './BattleScene';
 import { StageCamera } from './stage/camera';
 import { BodyLayers } from './stage/layers';
+import { ModelMoves } from './stage/modelMove';
 import { PairPictures } from './stage/pairPictures';
 import { HELD_PICTURE, planMove } from './stage/plan';
 import { Referee, REF } from './stage/referee';
@@ -34,6 +35,7 @@ export class MoveStage {
   private weapons: HeldWeapons;
   private layers: BodyLayers;
   private pictures: PairPictures;
+  private models: ModelMoves;
   /** A hold that is still on: the two stay tangled, between turns, until it is let go. */
   private held: Held | null = null;
 
@@ -43,6 +45,7 @@ export class MoveStage {
     this.weapons = new HeldWeapons(scene);
     this.layers = new BodyLayers(scene);
     this.pictures = new PairPictures(scene);
+    this.models = new ModelMoves(scene);
   }
 
   /** The part of the screen between the health bars and the menu. */
@@ -59,13 +62,14 @@ export class MoveStage {
   }
 
   get playing(): boolean {
-    return this.now !== null;
+    return this.now !== null || this.models.playing;
   }
 
   // --- Moves ---
 
   /** Ends a locked hold: the two are themselves again. */
   unlock(): void {
+    this.models.unlock();
     const held = this.held;
     if (!held) return;
     this.held = null;
@@ -79,11 +83,16 @@ export class MoveStage {
 
   /** Makes him strain against the hold, for a turn spent in it. */
   strain(): void {
+    this.models.strain(STRAIN_MS * 4);
     if (this.held) this.held.ms = STRAIN_MS * 4;
   }
 
   play(o: PlayOptions, retried = false): Promise<void> {
     this.unlock();
+    if (!retried && this.models.takes(o)) {
+      // a clip or a man that will not load leaves the move to the old stage
+      return this.models.play(o, this.ring).then((played) => (played ? undefined : this.play(o, true)));
+    }
     const atk = o.attacker.sprite;
     const tgt = o.target.sprite;
     const fits = PAINTED_FOR_ALL.has(o.move.id) ? bare : plain;
@@ -204,6 +213,7 @@ export class MoveStage {
     const dt = Math.min(deltaMs, 50);
     if (this.now) this.step(this.now, dt);
     else if (this.held) this.holdStill(dt);
+    this.models.update(dt, this.camera);
     this.camera.update(dt);
   }
 }
