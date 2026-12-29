@@ -1,0 +1,135 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { expect, test } from 'vitest';
+import { readMove } from '../src/data/moveFile/check';
+import { move } from '../src/data/moveFile/move';
+import { toJsonSchema } from '../src/data/moveFile/schema';
+
+const files = readdirSync('moves').filter((f) => f.endsWith('.json') && !f.endsWith('.schema.json'));
+const load = (file: string): unknown => JSON.parse(readFileSync(`moves/${file}`, 'utf8'));
+const problems = (value: unknown) => {
+  const read = readMove(value);
+  return read.ok ? [] : read.problems;
+};
+
+test.each(files)('%s is a sound move file', (file) => {
+  expect(problems(load(file))).toEqual([]);
+});
+
+test('the published JSON schema matches the definition', async () => {
+  const schema = {
+    $schema: 'https://json-schema.org/draft/2020-12/schema',
+    title: 'Suplex Saga move',
+    ...toJsonSchema(move.spec),
+  };
+  await expect(`${JSON.stringify(schema, null, 2)}\n`).toMatchFileSnapshot('../moves/move.schema.json');
+});
+
+test('mistakes are named in words', () => {
+  const broken = JSON.stringify(load('body_slam.json'))
+    .replace('"part":"upper_back"', '"part":"back"')
+    .replace('"impact":{', '"toString":2,"speed":2,"impact":{');
+  const found = problems(JSON.parse(broken)).join('\n');
+  expect(found).toContain('.part: expected one of head');
+  expect(found).toContain('.speed: unknown field');
+  expect(found).toContain('.toString: unknown field');
+});
+
+test('a ready move needs every outcome, in time order', () => {
+  const read = readMove(load('body_slam.json'));
+  if (!read.ok) throw new Error('example is broken');
+  const [hit] = read.move.results;
+  const poses = [...hit.poses].reverse();
+  const found = problems({ ...read.move, status: 'ready', results: [{ ...hit, poses }] }).join('\n');
+  expect(found).toContain('needs a "miss" result');
+  expect(found).toContain('must come after');
+});
+
+const example = () => {
+  const read = readMove(load('body_slam.json'));
+  if (!read.ok) throw new Error('example is broken');
+  return structuredClone(read.move);
+};
+
+test('a sliding foot is caught unless it is meant', () => {
+  const file = example();
+  const after = file.results[0].poses[3].attacker.leftFoot;
+  if (after.target.kind !== 'space') throw new Error('expected a planted foot');
+  after.target.forward += 0.4;
+  expect(problems(file).join('\n')).toContain('attacker.leftFoot slides');
+  after.slides = 'yes';
+  expect(problems(file).join('\n')).not.toContain('"load" to "lift"');
+});
+
+test('replacement poses and intervals are checked like the rest', () => {
+  const file = example();
+  file.sizeOverrides[0].man.hips.up = -1;
+  const [contact] = file.results[0].contacts;
+  [contact.fromPose, contact.toPose] = [contact.toPose, contact.fromPose];
+  file.results[0].contacts.push(structuredClone(contact));
+  file.rules.foe.push('standing');
+  const found = problems(file).join('\n');
+  expect(found).toContain('hips are below the mat');
+  expect(found).toContain('comes before fromPose');
+  expect(found).toContain('two contacts are called');
+  expect(found).toContain('"standing" appears twice');
+});
+
+test('a foot that creeps, or slides only for one pairing of sizes, is caught', () => {
+  const creeping = example();
+  const poses = creeping.results[0].poses;
+  poses.forEach((p, i) => {
+    const to = p.defender.leftFoot.target;
+    if (to.kind === 'space' && to.up === 0 && i < 4) to.forward += 0.03 * i;
+  });
+  expect(problems(creeping).join('\n')).toContain('defender.leftFoot slides');
+
+  const sized = example();
+  const lift = sized.results[0].poses.find((p) => p.id === 'lift');
+  if (!lift) throw new Error('no lift pose');
+  const man = structuredClone(lift.attacker);
+  if (man.leftFoot.target.kind !== 'space') throw new Error('expected a planted foot');
+  man.leftFoot.target.forward += 0.4;
+  sized.sizeOverrides.push({
+    result: 'hit',
+    pose: 'lift',
+    who: 'attacker',
+    attackerSize: 'small',
+    defenderSize: 'huge',
+    man,
+  });
+  expect(problems(sized).join('\n')).toContain('attacker.leftFoot slides');
+});
+
+test('starting places and held poses must make sense', () => {
+  const file = example();
+  file.category = 'diving';
+  expect(problems(file).join('\n')).toContain('starts with the attacker on the turnbuckle');
+  file.category = 'hold';
+  expect(problems(file).join('\n')).toContain('a hold needs a "heldPose"');
+  file.results[0].heldPose = 'recover';
+  expect(problems(file).join('\n')).toContain('release poses after');
+});
+
+test('a size override cannot take a diver off the turnbuckle, or lift anyone else onto it', () => {
+  const read = readMove(load('top_rope_splash.json'));
+  if (!read.ok) throw new Error('example is broken');
+  const dive = structuredClone(read.move);
+  const [hit] = dive.results;
+  const man = structuredClone(hit.poses[0].attacker);
+  man.hips = { from: 'start', forward: -0.4, up: 0.95, right: 0 };
+  const where = {
+    result: hit.id,
+    pose: hit.poses[0].id,
+    who: 'attacker',
+    attackerSize: 'small',
+    defenderSize: 'huge',
+  } as const;
+  dive.sizeOverrides.push({ ...where, man });
+  expect(problems(dive).join('\n')).toContain('starts with the attacker on the turnbuckle');
+
+  const slam = example();
+  const high = structuredClone(slam.results[0].poses[0].attacker);
+  high.hips.up = 2;
+  slam.sizeOverrides.push({ ...where, pose: slam.results[0].poses[0].id, man: high });
+  expect(problems(slam).join('\n')).toContain('only a diving move');
+});

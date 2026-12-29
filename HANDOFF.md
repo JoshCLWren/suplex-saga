@@ -3,7 +3,7 @@
 ## Move editor (December 29, the current priority; read first)
 
 Owner approved `docs/plan-move-editor.md` after ten rounds of questions. Parent issue #622, pieces #616 to #621.
-**Next: #616, the move file format.** Nothing goes to the owner until all of it is done. Older sections below that
+**#616, the move file format, is in a pull request awaiting a non-Claude review (Dot). Next: #617, posing men from a file.** Nothing goes to the owner until all of it is done. Older sections below that
 say otherwise about moves or the editor are history.
 
 ## Restoring the 2D game with 3D men (December 29; read this first, and update it every turn)
