@@ -1,5 +1,7 @@
 # Move builder
 
+> Being merged into the new move editor (`docs/plan-move-editor.md`, #620).
+
 From the repository root, run `python3 -m http.server 8000` and visit
 `http://localhost:8000/tools/move-chain/`. No build step or dependency install.
 

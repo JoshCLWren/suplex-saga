@@ -59,6 +59,8 @@ write code to repair, migrate or keep old saves working.
 
 ## Moves
 
+**Changing (#622):** every move will be one typed file, see `plan-move-editor.md`. Today:
+
 A move is keyframes plus rules (`data/moves/format.ts`). `data/moves/index.ts` builds the list the game uses:
 the originals in `library.ts`, with the newer keyframes in `real/`, and then the changes saved from the move
 editor (`edits.json`) laid on top. The price and odds of landing a move are in `systems/moveRules.ts`.

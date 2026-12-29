@@ -157,20 +157,18 @@ resists everything you have, or hits you for double. Picking a rival yourself is
 
 ## 6 • Moves and animation
 
-- **How moves are made (rulings, December 27–28).** Each move is posed in 3D (Blender, by script, from Astra's anatomy
-  sheet) and checked automatically: no floating, no sliding feet, no bodies passing through each other beyond the
-  capped overlap of a lock-up. Its key poses are also **painted over** in the game's 2D style, and the 2D matches play
-  them through the two-man painted moves (#273, #275), with positions, timing and heads taken from the 3D. **The game is
-  3D only (owner, December 28, `docs/NOW.md`):** singles ring matches render the two painted 3D wrestlers live in the
-  ring with the built 3D move clips; steel cage, tag and area matches keep the 2D painted art. Wrestlers get only moves
-  that exist in 3D, in every match (owner, December 28, #527); moves not built in 3D are not offered. The playable 3D
-  match is first (#264), and more moves are added as they are built.
+- **How moves are made (rulings, December 28–29).** A move is posed in its move file (see below), on the 3D roster
+  men, and checked automatically: no floating, no sliding feet, no bodies passing through each other beyond the capped
+  overlap of a lock-up. Matches play as the 2D game did with 3D men and 3D moves. Wrestlers get only moves that exist
+  in 3D, in every match (#527); unposed moves stay hidden drafts.
 - **Impact.** A pause, a shake and sparks that scale with the move.
 - **Move tree (#210, #250).** One base move per family that the rest follow, judged by the owner on all four builds
   (#288).
 - **Best wins, not newest (ruling, December 26).** A new painting or animation replaces an old one only when the owner
   has seen both in the game and it looks better.
-- Moves are data: animation, price and conditions can be edited in the move editor.
+- **Moves are files (owner, December 29).** Every move is one fully typed JSON file that any LLM can tweak, fix and
+  make; the game loads all of them at launch and can import one; no move is hard-coded. The move editor poses roster
+  men and writes that file (`docs/plan-move-editor.md`).
 - Everything selectable has its own clear animation. Show, don't tell.
 - Props and moves that look wrong get painted sprites, not code nudges: the DDT, a carried weapon in the hand (#215),
   standing on the apron.

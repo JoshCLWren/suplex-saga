@@ -5,8 +5,8 @@ code here. Pillowfort (Gemini) only paints the art (owner, December 26).
 
 **Agents taking work (dot, duet, Codex, any Claude):** `docs/agents/job-board.md` (lanes, claims, review, merge).
 
-**This week (Dec 27):** Codex does most work, Claude the hard parts: `docs/plan-week-dec-27.md`. Building a
-Blender move: `docs/agents/build-a-move.md`. Owner decisions: `docs/decisions.md` (ask with multiple choice, record
+**This week (Dec 27):** Codex does most work, Claude the hard parts: `docs/plan-week-dec-27.md`. Moves are
+changing to files: `docs/plan-move-editor.md` (#622). Owner decisions: `docs/decisions.md` (ask with multiple choice, record
 the answer there).
 
 **Start with `HANDOFF.md`:** what is in progress, what is unproven, and what comes next. Update it before you stop.
@@ -45,7 +45,7 @@ How the parts fit together and where new behaviour goes: `docs/ARCHITECTURE.md`.
 | `src/systems/worldSimulation.ts` | NPCs, rival stables, betrayals, promise evaluation |
 | `src/systems/matchRules.ts` | How matches are won: falls, tap-outs, throw-outs, escapes, rope breaks, disqualification, difficulty |
 | `src/systems/moveRules.ts` | What a move costs, when it is allowed, how likely it is to land |
-| `src/data/moves/` | Every move as keyframes and rules. `library.ts` holds the originals, `edits.json` the changes |
+| `src/data/moves/` | Every move as keyframes and rules. `library.ts` holds the originals, `edits.json` the changes. Being replaced by one file per move (#622) |
 | `src/scenes/Ringside.ts` | Managers on the apron |
 | `src/scenes/RoyalBrawl.ts`, `src/systems/battleRoyal.ts` | Battle royal: spare men fighting, helping, breaking up |
 | `src/systems/managerPlay.ts`, `src/scenes/managerOnMap.ts` | What a manager does at ringside and when; him walking with you |
@@ -93,7 +93,8 @@ How the parts fit together and where new behaviour goes: `docs/ARCHITECTURE.md`.
   it. If it grows or shrinks mid-match, the mat slides out from under the wrestlers.
 - The overworld room fills the screen and the camera follows the player. Do not fill spare space with a copy of
   the room or shrink the room to fit between the menus.
-- Tweak a move in `src/data/moves/edits.json` as `{"move_id": {"keys": [...], "rules": {...}}}`. The owner and
+- Moves are moving to one typed file each (`docs/plan-move-editor.md`); add no new hard-coded move. Until #618 lands,
+  tweak a move in `src/data/moves/edits.json` as `{"move_id": {"keys": [...], "rules": {...}}}`. The owner and
   other agents edit that file, so check its diff and never overwrite it.
 - Matches have no timing mini-games. A move lands or misses on its price, conditions and situation.
 - Match sides are fixed at the bell. Partners wait on the apron and tag in for their turns
