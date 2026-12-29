@@ -4,15 +4,20 @@
 
 The last feature-branch integration remains `9eb1dd82dd77d21f34d252e421378093187cd066` (the reviewed integration at `3d285a3c0afe3014e997d81cc15f99ef0e7d8bce`). **Do not release or land another feature-branch integration until the current lanes are independently approved and the combined check passes.** Nothing goes to main. The earlier integration summary below is retained as its receipt.
 
-Current code checkpoint on `dot/editor-integration`: `91fd555e3972ec6d615a354c667da4f91b32b4ad`, which merged the independently reviewed owner timeline and intermediate-pose editing. Its full check passed 687 tests. Four active lanes maximum; use separate author/reviewer models.
+Current combined code checkpoint on `dot/editor-integration`: `1aed6d4ae86e214f8675353361bba3e4dcf8d7a3`. All source lanes independently passed, integrated owner rotation first, and then four others. Final overlap resolutions require another model’s exact-head review before any feature integration. No feature-branch write or release occurred. Four active lanes maximum.
 
-| Lane | Current state |
-| --- | --- |
-| Owner timeline/rotation | Owner's newer rotation head `89360504` is changes-requested by Terra: world-axis rotation at facing 90°, and cancellation/automatic key insertion. Repair underway; first timeline is already integrated. |
-| Direct body manipulation | Astra `2a34e2b`, 689 tests green; independent review/rebase against the owner timeline still required. |
-| Dual views | Underway; test both views with direct manipulation. |
-| Quick pose presets | Underway; verify presets with actual wrestlers and undo. |
-| Import/recovery | Astra `1ddbbbaf3f14b001928f6ba19aafa9ae9dbb6c29`; Sol independent PASS ([receipt](https://github.com/JoshCLWren/suplex-saga/issues/620#issuecomment-8194138044)), awaiting integration. Synthetic Chromium reproduced the original imported-file loss and stale file-input bug, then confirmed persistent same-file replacement, reload, recovery of an older valid revision without deleting the corrupted revision, and successful save/restore. Previous cross-ID undo and delayed selection regression tests remain green. |
+| Lane | Reviewed tip | Integration checkpoint | Independent review |
+| --- | --- | --- | --- |
+| Owner timeline | `701a8d13` | `91fd555e` | Terra [pass](https://github.com/JoshCLWren/suplex-saga/issues/619#issuecomment-8193968467) |
+| Owner rotation + repairs | `7df9aacb` | `33c2deaf` | Terra [pass](https://github.com/JoshCLWren/suplex-saga/issues/619#issuecomment-8194307981) |
+| Import/recovery | `1ddbbbaf` | `196d377a` | Sol [pass](https://github.com/JoshCLWren/suplex-saga/issues/620#issuecomment-8194138044) |
+| Quick pose presets | `0ee87891` | `c611da00` | Terra [pass](https://github.com/JoshCLWren/suplex-saga/issues/619#issuecomment-8194199374) |
+| Direct body manipulation | `2a34e2b9` | `df3f95fe` | Sol [pass](https://github.com/JoshCLWren/suplex-saga/issues/619#issuecomment-8194250653) |
+| Simultaneous views | `65369b40` | `1aed6d4a` | Sol [pass](https://github.com/JoshCLWren/suplex-saga/issues/619#issuecomment-8194298675) |
+
+Owner timeline and initial rotation authored by Claude Sonnet 5.6; repair and other implementation lanes by GPT-6.2 Astra. Owner timeline ref `89360504` was unchanged and exact body slam blob `52ec8584a19f0a5913091240e72035b54b65806e` kept. Combined overlap resolution uses one pose document, actual body surface picking in each viewport, frozen axes during gesture, per-pane markers and world-axis rotation grips. Entry 398 lines.
+
+Exact combined local checks: `pnpm check` 124 files / 703 tests passed; pinned Prettier checked all 38 changed code files. Synthetic Chromium verified direct elbow/body surface selection from both desktop and phone, anchor preservation, simultaneous views and independently frozen drag axes, one undo/save, intermediate key insertion, rotation Escape/cancel/undo/reload, all 44 German Suplex keys at both widths with no page scrolling, import persistence and same-file/corrupt-history recovery, Ready/export/reimport; six individually labelled quick-pose controls, actor independence, inserted key and saved/undo verified separately. Both exported Ready files passed game file playback at three outcomes and three size pairings. No real roster visual proof; all 92 production files remain draft pending actual owner polish. Local playability previously verified using a temporary imported Ready fixture only. The next owner priority after these is sticky body attachment (dropping a hand/foot onto a named part, showing the target, following the part as it moves). Private hosted storage/Ready handoff and real owner-polished existing/new moves remain outstanding.
 
 Local Agentastic's [test audit](https://github.com/JoshCLWren/suplex-saga/blob/eb8c6c55265067344f8a3751535231fcfb7a55ca/docs/local/agentastic-1229-1115.md) (commit `eb8c6c55265067344f8a3751535231fcfb7a55ca`) is test-only, reported 695 tests passing on its own checkout and no production fault in covered paths. Its proposed guards cover move loading/import persistence, saved-source validation, match stance mapping, prop spans/easing, pairing-only drags, corner anchors, blend limits, library search, mesh bounds and plant transitions. Review against current integration before taking any of its tests; in particular its old damaged-saved-revision rejection expectation must be reconciled with the approved recovery behaviour. That audit did not itself establish actual wrestler appearance or end-to-end interaction quality. Use [local acceptance](docs/editor-local-checks.md) for actual roster visual checks, including direct elbows/knees/chest/head, both views, and quick pose buttons.
 
