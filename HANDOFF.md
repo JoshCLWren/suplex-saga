@@ -38,10 +38,11 @@ plays the game, so a release is only a commit. Ask with multiple choice when uns
 **Now:** step 2, match every other sheet picture (walk, hurt, pin, tag, ...) against the 2D one, send side by side,
 wait for yes. 2D sheets for reference: a `v0.106.2` worktree (scratchpad `v2d`), `tools/playtest/_sheet.mjs` there.
 
-**Step 2 (still pictures) built and sent to the owner, waiting for their yes.** Poses are in `three/stills.ts`
-(copied from the 2D pictures as seen on screen), closed fists in `three/poser.ts` (`makeFists`, pose flag `fist`).
-Owner: ready stance keeps **open hands**. Owner: "Some are off" among the stills; finding out which. Do not touch moves (owner: "stop
-trying to make moves"). Not checked: a full match with these pictures, a second man, `pnpm check`.
+**Owner, December 28: "I'm not going to click through a questionnaire all night. Just get it to feature parity with
+what 2d had (aside from moves)".** This replaces the yes-at-each-step check-ins: stop asking, finish, then show.
+Still pictures are done (`three/stills.ts`), open hands in the ready stance.
+
+**Now:** find and close every non-move difference from v0.106.2.
 
 **Next:** every other pose against its 2D picture; full-size sharp sheets and brighter light; moves (side by side);
 remove women from the pool (`src/data/openPool.json`; portraits of all 720 numbered by

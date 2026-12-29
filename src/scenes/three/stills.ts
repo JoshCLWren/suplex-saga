@@ -17,19 +17,24 @@ const legL = l(-0.22, -1, 0, -0.1, -1, 0);
 /** Lying: along the mat, toward the feet at the right of the picture. */
 const along = (z: number) => l(1, -0.05, z, 1, 0, z * 0.3);
 
-const stand = seen({ armL: downR, armR: downL, legL: legR, legR: legL, yaw: 45 });
-const flat = seen({ armL: along(-0.25), armR: along(0.35), legL: along(-0.1), legR: along(0.12), roll: 88, yaw: 15 });
+const outR = l(0.45, -0.9, 0.1, 0.25, -1, 0.15);
+const outL = l(-0.45, -0.9, 0.1, -0.2, -1, 0.15);
+const stand = seen({ armL: outR, armR: outL, legL: legR, legR: legL, yaw: 68 });
+// lying, he is turned so his chest shows, as if seen a little from above
+const flat = seen({ armL: along(-0.25), armR: along(0.35), legL: along(-0.1), legR: along(0.12), roll: 88, yaw: 55 });
 const propped = l(0.15, -1, 0.2, 1, -0.1, 0.1);
 const behind = l(-1, -0.02, 0.1, -1, 0.05, 0);
+const footUp = l(-1, -0.02, 0.1, -0.7, 0.7, 0);
 const prone = seen({
   lean: -22,
   nod: -15,
+  tilt: -30,
   armL: propped,
   armR: propped,
   legL: behind,
-  legR: behind,
+  legR: footUp,
   roll: -88,
-  yaw: 20,
+  yaw: 52,
 });
 
 /** Four steps: each leg in turn swings through while the other carries him. */
@@ -114,17 +119,18 @@ const STILLS: Partial<Record<number, Pose>> = {
   }),
   [POSE.TAUNT]: seen({
     fist: true,
-    armL: l(1, 0.1, 0, -0.25, 1, 0),
-    armR: l(-1, 0.1, 0, 0.25, 1, 0),
+    yaw: 82,
+    armL: l(1, -0.05, 0, -0.55, 0.75, 0.15),
+    armR: l(-1, -0.05, 0, 0.55, 0.75, 0.15),
     legL: l(0.3, -0.95, 0, 0.12, -1, 0),
     legR: l(-0.3, -0.95, 0, -0.12, -1, 0),
   }),
   [POSE.TAG]: seen({
-    tilt: 12,
-    armL: l(0.95, 0.2, 0, 0.9, 0.45, 0),
-    armR: l(-0.8, -0.6, 0, -0.55, -0.85, 0),
-    legL: l(0.55, -0.8, 0.2, 0.1, -1, 0),
-    legR: l(-0.45, -0.85, 0.2, -0.35, -0.95, 0),
+    tilt: 20,
+    armL: l(1, 0.1, 0.1, 1, 0.3, 0.1),
+    armR: l(-0.75, -0.65, 0.1, -0.5, -0.85, 0.2),
+    legL: l(0.65, -0.75, 0.2, 0.05, -1, 0),
+    legR: l(-0.55, -0.82, 0.2, -0.4, -0.92, 0),
   }),
   [POSE.OVERHEAD]: seen({
     fist: true,
@@ -135,20 +141,22 @@ const STILLS: Partial<Record<number, Pose>> = {
   }),
   [POSE.HANG]: seen({
     fist: true,
-    armL: l(0.3, 0.95, 0, -0.02, 1, 0),
-    armR: l(-0.3, 0.95, 0, 0.02, 1, 0),
+    yaw: 80,
+    armL: l(0.7, 0.7, 0, -0.05, 1, 0),
+    armR: l(-0.7, 0.7, 0, 0.05, 1, 0),
     legL: l(0.18, -0.95, 0.2, -0.05, -1, -0.1),
     legR: l(-0.1, -1, 0, -0.2, -0.95, 0),
   }),
   [POSE.CLING]: seen({
     fist: true,
     tilt: 5,
-    armL: l(1, 0.05, 0.2, 0, -1, 0.35),
-    armR: l(-1, 0.05, 0.2, 0, -1, 0.35),
+    yaw: 75,
+    armL: l(1, 0.05, 0.2, -0.3, -0.7, 0.65),
+    armR: l(-1, 0.05, 0.2, 0.3, -0.7, 0.65),
     legL: l(0.75, -0.3, 0.55, 0.45, -0.9, 0),
     legR: l(-0.1, -1, 0, -0.05, -1, 0),
   }),
-  [POSE.BACK]: seen({ fist: true, armL: downR, armR: downL, legL: legR, legR: legL, yaw: -75 }),
+  [POSE.BACK]: seen({ fist: true, armL: outL, armR: outR, legL: legL, legR: legR, yaw: -80 }),
 };
 
 export function stillFor(frame: number): Pose | undefined {
