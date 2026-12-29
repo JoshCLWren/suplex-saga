@@ -22,7 +22,9 @@ Update this file before you stop. Older notes: `docs/history/handoff-before-dec-
 - 0.110.1 bumps `version` and rebuilds `dist/bundle.js` on top of main `492274c1` (editor integration, sound/props/import, compact workspace, retime/save/import recovery).
 - Quick pose preset fixes: Standing at a mid-move step keeps planted feet at their existing targets and solves the hips for straight legs (no foot-slide export errors to neighbouring keys); posed arms hang 19° out instead of 9° (no forearm/hip self-overlap). Pair-aware size overrides preserved.
 - Verified in Chrome 1280×800 with the real roster models on the final compact dual-view editor, `body_slam` / `hit` / `impact`: attacker Standing (pitch 0, feet targets unchanged, slides `no`, no clipping), defender Face up (pitch 270, open straight arms, feet marked sliding, no clipping), dragged attacker and defender elbows, knees, head and chest (hand/foot targets unchanged, Export JSON valid after every edit), defender Face down (pitch 90) and Undo restored pitch 270; no page errors. Quick pose buttons in viewport at 390×844 and 844×390. `node tools/move-editor/acceptance/quick-presets.mjs /tmp/editor-acceptance` passes.
-- `pnpm check`: 135 files, 763 tests passed after the last main sync; `pnpm format:check`: ok; `pnpm build`: done.
+- Capy's historical sync receipt reported `pnpm check` 135 files / 763 tests, formatting ok and build done. This
+  is not an exact test count for the released tree `39ab772e`; that count is not established here. The later main
+  batch `bb39a814` has its own 787-test hosted receipt, recorded below.
 - Actual roster checks in `docs/editor-local-checks.md` remain only partly verified (this body slam pose at 1280×800; not a full match, not every move).
 
 
@@ -81,7 +83,7 @@ Freebuff 13:00 finding 1 is a narrow hypothetical simultaneous localStorage inte
 
 ## Held prop span editor
 
-Scene → Held props now adds, edits and deletes existing-catalogue items for either wrestler and hand, with first/last named poses and optional chest-relative direction angles at named keys. Each edit commits one draft/undoable save; no poses, other outcomes, contact rules, game art or schema rewrite. The exact lane `a937a345` was independently [reviewed by Terra](https://github.com/JoshCLWren/suplex-saga/issues/619#issuecomment-8196998583). Source checks (768 tests / 139 files), actual reference Chromium two-pane rendering and create/edit/angle/delete/Undo/reload at desktop and phone sizes passed; actual roster grip and weapon alignment remain local. The weapon catalogue was extracted unchanged from the roster to avoid bundling the legacy renderer. Merged into main at `ba6cebc`; no new hosted release.
+Scene → Held prop spans now adds, edits and deletes existing-catalogue items for either wrestler and hand, with first/last named poses and optional chest-relative direction angles at named keys. Each edit commits one draft/undoable save; no poses, other outcomes, contact rules, game art or schema rewrite. The exact lane `a937a345` was independently [reviewed by Terra](https://github.com/JoshCLWren/suplex-saga/issues/619#issuecomment-8196998583). Source checks (768 tests / 139 files), actual reference Chromium two-pane rendering and create/edit/angle/delete/Undo/reload at desktop and phone sizes passed; actual roster grip and weapon alignment remain local. The weapon catalogue was extracted unchanged from the roster to avoid bundling the legacy renderer. Merged into main at `ba6cebc`; no new hosted release.
 
 ## Ready handoff (local only)
 

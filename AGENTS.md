@@ -98,9 +98,10 @@ How the parts fit together and where new behaviour goes: `docs/ARCHITECTURE.md`.
   it. If it grows or shrinks mid-match, the mat slides out from under the wrestlers.
 - The overworld room fills the screen and the camera follows the player. Do not fill spare space with a copy of
   the room or shrink the room to fit between the menus.
-- Moves are moving to one typed file each (`docs/plan-move-editor.md`); add no new hard-coded move. Until #618 lands,
-  tweak a move in `src/data/moves/edits.json` as `{"move_id": {"keys": [...], "rules": {...}}}`. Josh and
-  other agents edit that file, so check its diff and never overwrite it.
+- Moves are written as typed files (`docs/plan-move-editor.md`); add no new hard-coded move. #618 has landed:
+  edit `moves/<id>.json` with its guide and schema. The game loads those files, offers Ready moves and hides Drafts;
+  `src/data/moves/edits.json` is legacy for older callers, not a second authoring path. Josh and other agents edit
+  move files, so check the diff and never overwrite their work.
 - Matches have no timing mini-games. A move lands or misses on its price, conditions and situation.
 - Match sides are fixed at the bell. Partners wait on the apron and tag in for their turns
   (`changeMen`): two turns each, then the next man. Do not add substitutions, or tags that let a
