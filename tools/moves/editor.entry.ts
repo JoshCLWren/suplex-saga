@@ -1,3 +1,4 @@
+import { authorPanel } from './editorCreatePanel';
 import { timelinePanel } from './editorTimelinePanel';
 import { localVersions } from './editorVersionStore';
 import pool from '../../src/data/openPool.json';
@@ -226,7 +227,8 @@ async function start() {
     report('Ready; select a key to drag.');
     draw();
   }
-  const versionPanel = timelinePanel(localVersions(), button('export').parentElement!, {
+  const store = localVersions();
+  const versionPanel = timelinePanel(store, button('export').parentElement!, {
     current: () => doc,
     selected: () => ({ result: outcome.value, key: key.value }),
     stop,
@@ -272,20 +274,30 @@ async function start() {
     reframe(true);
     draw();
   }
-  function open(value: unknown, catalog = false) {
+  function open(value: unknown, catalog = false, history: 'clear' | 'record' | 'keep' = 'clear') {
     const checked = readMove(value);
     if (!checked.ok) throw new Error(checked.problems.join('\n'));
+    if (history === 'clear') undo.length = 0;
+    if (history === 'record' && doc) {
+      undo.push(doc);
+      versionPanel.saved(doc, checked.move);
+    }
     doc = checked.move;
-    undo.length = 0;
+    if (history === 'record') {
+      const picker = sel('move');
+      if (![...picker.options].some((o) => o.value === doc?.id)) addOption(picker, doc.id, doc.name);
+      picker.value = doc.id;
+    }
     outcome.replaceChildren();
     for (const r of doc.results) addOption(outcome, r.id);
     chooseResult();
-    void versionPanel.opened(doc, catalog, (restored) => {
-      doc = restored;
-      outcome.replaceChildren();
-      for (const r of doc.results) addOption(outcome, r.id);
-      chooseResult();
-    });
+    if (history !== 'record')
+      void versionPanel.opened(doc, catalog, (restored) => {
+        doc = restored;
+        outcome.replaceChildren();
+        for (const r of doc.results) addOption(outcome, r.id);
+        chooseResult();
+      });
     report(doc.name);
   }
   stage.addEventListener('pointerdown', (e) => {
@@ -341,9 +353,12 @@ async function start() {
     const before = undo.pop();
     if (before) {
       stop();
-      if (doc) versionPanel.saved(doc, before);
-      doc = before;
-      rebuildTimeline();
+      if (doc && doc.id === before.id) versionPanel.saved(doc, before);
+      if (before.id !== doc?.id || before.results.length !== doc.results.length) open(before, false, 'keep');
+      else {
+        doc = before;
+        rebuildTimeline();
+      }
     }
   };
   turnPanel({
@@ -419,7 +434,12 @@ async function start() {
   rosterA.onchange = reload;
   rosterB.onchange = reload;
   new ResizeObserver(() => draw()).observe(stage);
-  await bindMovePicker((value) => open(value, true), stop);
+  authorPanel(
+    () => doc,
+    (move) => open(move, false, 'record'),
+    report
+  );
+  await bindMovePicker((value) => open(value, true), stop, store);
   await loadMen();
 }
 void start().catch((e) => report(String(e)));

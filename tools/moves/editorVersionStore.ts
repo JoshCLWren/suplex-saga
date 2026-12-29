@@ -10,6 +10,7 @@ export interface Revision {
 }
 export interface VersionStore {
   save(before: Move, after: Move): Promise<void>;
+  ids(): Promise<string[]>;
   list(id: string): Promise<Revision[]>;
   read(id: string, revision: number): Promise<Move>;
 }
@@ -67,6 +68,19 @@ export function localVersions(): VersionStore {
         }
       };
       return done(tx);
+    },
+    async ids() {
+      const tx = (await db()).transaction('versions');
+      const cursor = tx.objectStore('versions').index('move').openKeyCursor(null, 'nextunique');
+      const ids: string[] = [];
+      cursor.onsuccess = () => {
+        const c = cursor.result;
+        if (!c) return;
+        if (typeof c.key === 'string') ids.push(c.key);
+        c.continue();
+      };
+      await done(tx);
+      return ids;
     },
     async list(id) {
       const tx = (await db()).transaction('versions');
