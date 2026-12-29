@@ -15,6 +15,19 @@ handed over before then.
 - The older 2D-only moves become draft files, hidden from matches until posed. About two dozen moves stay playable.
 - Blender moves from other agents are converted into move files.
 
+## A file any model can edit
+
+Owner: any LLM handed the spec must be able to tweak, fix and make moves, because it is that intuitive.
+
+- Poses are written in plain body terms, not raw bone rotations: where the hips, hands and feet are, which way the
+  chest and head face, and what each hand grips on the other man ("A's right arm under B's left thigh").
+- Key poses have names and times ("lift", "apex", "impact"). Distances are in metres from named points.
+- The schema describes every field in plain words. One short guide with worked examples is all a model needs.
+- A checker says what is wrong in words ("at apex, B's head is 12 cm inside A's chest") and renders a picture strip
+  of the move, so a model can see what it made.
+- **Test:** a model that has never seen the project, given only the guide and schema, fixes a broken move and makes
+  a new one. If it cannot, the format changes.
+
 ## The editor
 
 - A private web link, made for a computer. Pick any two roster men.
