@@ -1,5 +1,25 @@
 # Handoff
 
+## Move editor integration: current branch checkpoint
+
+The only integration branch is `dot/editor-integration`; nothing here is a release. Timeline and version history, new-move creation, clipping/hand controls, stage overlays, reference-media drafting, saved-source selection, file-based game playback and the measured-body poser now share a tree. All three source lane tips below were written by GPT-6.2 Astra and landed as separate two-parent merges:
+
+| Lane | Reviewed tip | Integration commit | Independent reviewer |
+| --- | --- | --- | --- |
+| Saved-source picker | `072a1c62` | `52cb8b85` | Terra, receipt 8191783227 |
+| Reference-clip drafting | `ede696fb` | `96030dcf` | Sol, receipt 8191805938 |
+| Game loading, measured surfaces and KO | `7a78c41d` | `d71f9f67` | Terra, receipt 8191842369 |
+
+The merge required replacing obsolete camera-turn references with the shared constant. Also split transport/file controls out of the editor entry and made the acceptance harness fail explicitly on a missing impact pose. These integration edits are by Astra and still need independent review. No check was weakened. Combined `pnpm check`: typecheck, lint, size limits and all 668 tests passed. Synthetic Chromium acceptance at 1280×800 exercised editing, revision history, reload, new move, Ready, export and reimport. The two exported files played with the production file poser through three outcomes and three size pairings. Reference rigs do not certify the real wrestler models.
+
+Three real-model report lanes have since been integrated separately:
+
+- Extraction integrity `f2382387` (Terra receipt 8192459105), merged at `33f86b81`: 17 of 19 actual extractions preserve the raw pose arrays and authored contact/key metadata; original camel clutch and splash remain in place because their authored landmark names need reconciliation. All 92 move files passed move:check. Full extraction check 672 tests passed. [Reproduction and disposition](docs/extraction-integrity-618.md) and [original report](docs/extraction-results.md).
+- Phone playtest fixes `4ec09634` (Terra receipt 8192469222), merged at `9e6172ed`: repairs observed mobile creation/booking/signage issues and preserves existing playtest script improvements.
+- Visual editor fixes `d8a4ee11` (Sol receipt 8192470983), merged at `5ff5ae73`: responsive stage, dense timeline accessibility and bind-pose clipping repairs; merged both clip inbox and favicon routes. [Original local editor report](https://github.com/JoshCLWren/suplex-saga/blob/dot/local-checks-agy/docs/editor-local-results.md). The actual roster still needs the local visual acceptance, not just stand-in rigs. The earlier scanner timeout is already addressed by the integrated poseSequence fix; do not increase its timeout.
+
+Combined extraction, phone and viewport repairs passed `pnpm check` (117 files, 674 tests). Synthetic Chromium verified both 1280×800 and 390×844 show all 44 German Suplex key markers without scrolling or overlapping labels; the stage remains 406px tall. Save/reload/creation/export/reimport and the 3-outcome × 3-pair game-poser playback passed again. Merged the independently reviewed identity repair `cd0df460` (Sol 8192546116) at `b6709da3`. See [review reproductions and dispositions](docs/editor-review-reproductions.md). Restore older revisions now reconciles outcome selection; the old browser harness timed out because the miss selector remained after loading a hit-only revision. Added a browser regression covering restore backward and forward. Combined full pnpm check: 118 test files and 679 tests pass. All 92 checked-in moves are drafts, not a playable Ready catalogue: actual roster polish and owner validation precede Ready/export/import. Keep one integration request into `feat/opengame-wrestlers` after final independent review, never main. Earlier handoff notes below are historical.
+
 ## Move editor (December 29, the current priority; read first)
 
 **Now (Dec 29 morning):** `feat/pose-from-file` (#625) has posing and loose limbs; `feat/clip-to-file` on top has

@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "gravity_bomb",
+  "name": "Release Powerbomb",
+  "category": "grapple",
+  "status": "draft",
+  "rules": {
+    "stamina": 34,
+    "momentum": 50,
+    "foeHealthMax": 40,
+    "myStaminaMin": 40,
+    "power": 1.9,
+    "foe": [
+      "standing"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

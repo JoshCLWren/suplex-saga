@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "thunder_lariat",
+  "name": "Wind-Up Lariat",
+  "category": "running",
+  "status": "draft",
+  "rules": {
+    "stamina": 24,
+    "momentum": 40,
+    "foeHealthMax": 50,
+    "myStaminaMin": 30,
+    "power": 1.7,
+    "foe": [
+      "standing"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

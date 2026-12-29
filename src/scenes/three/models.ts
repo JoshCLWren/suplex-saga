@@ -13,17 +13,15 @@ export interface Models {
 }
 
 let shared: Promise<Models> | null = null;
+let clipsReady: Promise<Models> | undefined;
 
-export function loadModels(): Promise<Models> {
+export function loadMen(): Promise<Models> {
   shared ||= (async () => {
     const api = await loadThree();
     const loader = new api.GLTFLoader();
     if (api.DRACOLoader) {
       loader.setDRACOLoader(new api.DRACOLoader().setDecoderPath('assets/3d/draco/').setDecoderConfig({ type: 'js' }));
     }
-    const moves = await loader.loadAsync('assets/3d/match/wrestler.glb');
-    const clips: Record<string, any> = {};
-    for (const clip of moves.animations) clips[clip.name] = clip;
     const cache = new Map<string, Promise<any>>();
     const model = (id: string) => {
       let found = cache.get(id);
@@ -36,7 +34,27 @@ export function loadModels(): Promise<Models> {
       }
       return found!;
     };
-    return { api, clips, model };
+    return { api, clips: {}, model };
   })();
   return shared;
+}
+
+/** Only legacy clip playback and extraction need the Blender clip library. */
+export function loadModels(): Promise<Models> {
+  clipsReady ??= (async () => {
+    const men = await loadMen();
+    const loader = new men.api.GLTFLoader();
+    if (men.api.DRACOLoader)
+      loader.setDRACOLoader(
+        new men.api.DRACOLoader().setDecoderPath('assets/3d/draco/').setDecoderConfig({ type: 'js' })
+      );
+    const gltf = await loader.loadAsync('assets/3d/match/wrestler.glb');
+    const clips: Models['clips'] = {};
+    for (const clip of gltf.animations) clips[clip.name] = clip;
+    return { ...men, clips };
+  })().catch((error: unknown) => {
+    clipsReady = undefined;
+    throw error;
+  });
+  return clipsReady;
 }

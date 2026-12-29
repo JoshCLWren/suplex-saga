@@ -1,7 +1,12 @@
 // Draws both men of a 3D move into one picture, moment by moment, for the 2D ring to show.
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { MATCH_STAGE_TURN } from './matchAngle';
+import { filePlayback, type FileCombatState } from './fromFile/matchPlayback';
+import { rosterMeasurements } from './fromFile/rosterMeasurements';
+import { Skeleton } from './fromFile/skeleton';
+import type { Move, Result } from '../../data/moveFile/move';
 import { light } from './style';
-import { loadModels } from './models';
+import { loadMen, loadModels } from './models';
 
 /** Pixels of the picture to a metre of ring. */
 export const PX_PER_METRE = 128;
@@ -9,8 +14,6 @@ export const PAIR_W = 832;
 export const PAIR_H = 512;
 /** The mat, from the bottom of the picture, in metres. */
 export const PAIR_FLOOR = 0.35;
-/** The men are turned this far to the viewer, so a move is not a flat cut-out. */
-const TURN = (-18 * Math.PI) / 180;
 
 interface Man {
   mixer: any;
@@ -22,6 +25,7 @@ interface Man {
 export interface PairScene {
   /** How long the clips run, in ms. */
   length: number;
+  file?: Pick<ReturnType<typeof filePlayback>, 'impact' | 'held' | 'sound' | 'attackerEnds' | 'defenderEnds'>;
   /** Draws that moment onto `canvas` and says where each man's hips are, in metres: along the ring, and up. */
   draw(ms: number): { a: number; b: number; up: { a: number; b: number } };
   dispose(): void;
@@ -34,11 +38,12 @@ export async function pairScene(
   canvas: HTMLCanvasElement,
   move: string,
   attacker: string,
-  defender: string | null
+  defender: string | null,
+  authored?: { move: Move; result: Result; state?: FileCombatState }
 ): Promise<PairScene | null> {
-  const models = await loadModels();
-  const { THREE, clone } = models.api as any;
-  if (!models.clips[`${move}_A`] || !models.clips[`${move}_B`]) return null;
+  const models = await (authored ? loadMen() : loadModels());
+  const { THREE, clone } = models.api;
+  if (!authored && (!models.clips[`${move}_A`] || !models.clips[`${move}_B`])) return null;
   renderer ||= new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
   const scene = new THREE.Scene();
   light(THREE, scene);
@@ -47,9 +52,47 @@ export async function pairScene(
   const camera = new THREE.OrthographicCamera(-half, half, tall - PAIR_FLOOR, -PAIR_FLOOR, 0.1, 30);
   camera.position.set(0, 0, 10);
   const stage = new THREE.Group();
-  stage.rotation.y = TURN;
+  stage.rotation.y = MATCH_STAGE_TURN;
   scene.add(stage);
 
+  const paint = () => {
+    renderer.setSize(PAIR_W, PAIR_H, false);
+    renderer.setClearColor(0x000000, 0);
+    renderer.render(scene, camera);
+    const ctx = canvas.getContext('2d')!;
+    ctx.clearRect(0, 0, PAIR_W, PAIR_H);
+    ctx.drawImage(renderer.domElement, 0, 0);
+  };
+  if (authored && defender !== null) {
+    // Keep the solver's world axes unchanged. Angle the camera rather than the skeleton parents.
+    stage.rotation.y = 0;
+    camera.position.set(-Math.sin(MATCH_STAGE_TURN) * 10, 0, Math.cos(MATCH_STAGE_TURN) * 10);
+    camera.lookAt(0, 0, 0);
+    const load = async (id: string) => {
+      const man = new Skeleton(THREE, clone(await models.model(id)));
+      rosterMeasurements(man, THREE);
+      return man;
+    };
+    const [a, b] = await Promise.all([load(attacker), load(defender)]);
+    stage.add(a.holder, b.holder);
+    const motion = filePlayback({ attacker: a, defender: b }, authored.move, authored.result, authored.state);
+    return {
+      length: motion.length,
+      file: motion,
+      draw(ms) {
+        const { a, b } = motion.draw(ms);
+        paint();
+        return {
+          a: Math.cos(MATCH_STAGE_TURN) * a[0] + Math.sin(MATCH_STAGE_TURN) * a[2],
+          b: Math.cos(MATCH_STAGE_TURN) * b[0] + Math.sin(MATCH_STAGE_TURN) * b[2],
+          up: { a: a[1], b: b[1] },
+        };
+      },
+      dispose() {
+        stage.remove(a.holder, b.holder);
+      },
+    };
+  }
   const man = async (id: string, side: 'A' | 'B'): Promise<Man> => {
     const root = clone(await models.model(id));
     let hips: any;
@@ -77,12 +120,7 @@ export async function pairScene(
         m.action.time = Math.min(ms / 1000, m.action.getClip().duration - 0.001);
         m.mixer.update(0);
       }
-      renderer.setSize(PAIR_W, PAIR_H, false);
-      renderer.setClearColor(0x000000, 0);
-      renderer.render(scene, camera);
-      const ctx = canvas.getContext('2d')!;
-      ctx.clearRect(0, 0, PAIR_W, PAIR_H);
-      ctx.drawImage(renderer.domElement, 0, 0);
+      paint();
       const where = (m: Man | null) => {
         if (!m) return { x: 0, y: 1 };
         const p = (m.hips ?? m.root).getWorldPosition(at);

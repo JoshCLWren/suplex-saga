@@ -35,6 +35,8 @@ export interface PlayOptions {
   keep?: boolean;
   /** How hard it lands, when not the move's own power (specials, weapons). */
   power?: number;
+  /** A true brawl knockout begins at the hit, not ordinary wrestling damage. */
+  defenderKnockout?: boolean;
 }
 
 export interface Playing extends PlayOptions {

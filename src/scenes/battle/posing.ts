@@ -114,8 +114,8 @@ export function leave(target: CombatUnit, move: MoveSpec): void {
   target.stance = next;
   target.climbing = false;
   if (next !== 'down') return;
-  const end = move.keys[move.keys.length - 1].d;
+  const end = move.keys.at(-1)?.d;
   const s = target.sprite;
   target.lieX = s ? s.x + Math.sin(s.rotation) * target.visibleHeight * 0.5 : target.homeX;
-  target.lieFace = end.p === 'onbelly' || end.p === 'bellypulled' ? 'down' : 'up';
+  target.lieFace = end?.p === 'onbelly' || end?.p === 'bellypulled' ? 'down' : 'up';
 }

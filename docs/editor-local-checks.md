@@ -1,0 +1,41 @@
+# Editor integration: local acceptance (#621)
+
+Integration branch: `dot/editor-integration`. No release from this branch. Source tests do **not** establish the actual roster's appearance or contact quality.
+
+## Actual roster, camera and game playback
+
+On the owner machine, use a separate checkout with the ignored/private model packs copied from the working game setup (not committed). Node 22+, pnpm 10.15.0, Chrome, network to the game CDN. Verify assets/3d/packs and assets/3d/match/wrestler.glb actually exist. Don't overwrite any local work.
+
+```sh
+git fetch origin
+git worktree add -b local/editor-acceptance ../editor-acceptance origin/dot/editor-integration
+cd ../editor-acceptance
+pnpm install --frozen-lockfile
+pnpm editor
+```
+
+Open http://127.0.0.1:8001/file-editor. At 1280x800, then phone width, test two actual roster pairs (including small/huge); select a move, orbit and each fixed view, all key and intermediate poses, drag limbs and hips, pinned feet/grip release, turn/blend, separate speed and play loop. Drag a named key, set impact, undo, select Ready, reload and restore an older revision; export checks both draft and ready. Do not clear site data. Export a JSON backup.
+
+## Extract / compare real clips
+
+Use the [actual extraction audit](extraction-integrity-618.md) before re-extracting. Seventeen real sampled clips are integrated with authored names restored; no need to re-extract them blindly. Five clips are absent from the supplied real GLB: leg_drop, running_big_boot, sidewalk_slam, stomp, superkick. Export both A/B clips from the reviewed Blender moves first. Do not replace camel_clutch or top_rope_splash until the owner has mapped their old named landmarks to the substantially different new timelines; visual verification, not elapsed-time scaling, decides the correct correspondences. Preserve the owner's intentional 4.30-second body slam. In German Suplex, inspect actual shoulder-to-mat contact and timing at 1.1–1.233s and reported ankle twist. The new comparison camera fits both complete sequences; verify it with real skinned models.
+
+```sh
+pnpm move:from-clip body_slam --compare
+pnpm move:check moves/german_suplex.json
+pnpm move:from-clip german_suplex --compare
+pnpm move:strip german_suplex hit
+```
+
+The no-flag extraction rewrites the move hit data: inspect git diff and preserve other outcomes, contacts and named keys. Compare PNG frames in node_modules/.cache/compare and the strip in node_modules/.cache/german_suplex-hit.png. Compare separately for each move, because the compare directory is regenerated. Verify impact, contacts, endings and actual poses, not merely the checker. No extraction on the cloud without original model assets.
+
+## Playable-game gate
+
+```sh
+pnpm build
+node tools/playtest/career.mjs
+```
+
+That script drives a complete phone game path (390 × 844) and records screenshots in tools/playtest/shots. Inspect all pictures; also manually watch an entire match at that viewport with the edited move and a newly created move. All 92 checked-in files are drafts. Polish an existing move and a new move using all hit, miss and blocked outcomes with real wrestlers; mark each Ready, export and import in the game, then verify both become selectable. Verify opposing body directions, contact, pin, miss/block, start/end continuity and return to map, plus no loading/request/page errors. Test actual roster and another pairing. A single successful automated script is not enough for release. Do not commit dist or version changes.
+
+Source-only checks and receipts are tracked in HANDOFF.md, not repeated here. Keep only checks requiring actual models on this list; hosted persistence and synthetic-browser receipts belong in HANDOFF.md.

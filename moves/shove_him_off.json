@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "shove_him_off",
+  "name": "Shove Him Off",
+  "category": "toprope",
+  "status": "draft",
+  "rules": {
+    "stamina": 8,
+    "momentum": 0,
+    "foeHealthMax": 100,
+    "myStaminaMin": 0,
+    "power": 1.2,
+    "foe": [
+      "on_top_rope"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

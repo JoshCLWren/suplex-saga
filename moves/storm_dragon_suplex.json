@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "storm_dragon_suplex",
+  "name": "Dragon Suplex",
+  "category": "behind",
+  "status": "draft",
+  "rules": {
+    "stamina": 26,
+    "momentum": 20,
+    "foeHealthMax": 75,
+    "myStaminaMin": 0,
+    "power": 1.5,
+    "foe": [
+      "turned_away"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

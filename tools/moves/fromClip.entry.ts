@@ -22,6 +22,9 @@ import { partAt, sizeOf } from '../../src/scenes/three/fromFile/parts';
 import { poseAt, type Men } from '../../src/scenes/three/fromFile/pose';
 import { Skeleton } from '../../src/scenes/three/fromFile/skeleton';
 import { drawing } from './drawing.entry';
+import { Envelope, meshMeasure } from './editorBounds';
+import { fitView } from './editorView';
+import { clipPlace, ringTarget, ringSpanAt, hipsOrigin, originX, type RingSpan } from './fromClipCorner';
 import { light } from '../../src/scenes/three/style';
 
 type Role = 'attacker' | 'defender';
@@ -40,6 +43,9 @@ export interface Request {
   defender: string;
   /** Where the middle of the start mark is in the clip, along the ring. */
   middle: number;
+  category: string;
+  corner?: number;
+  ringSpans?: RingSpan[];
   compare?: Move;
 }
 
@@ -120,6 +126,7 @@ async function read(request: Request): Promise<string> {
   const men: Men = { attacker: attacker.skeleton, defender: defender.skeleton };
   const spread = (sizeOf(men.attacker) + sizeOf(men.defender)) / 2;
   const last: Record<Role, number[]> = { attacker: [0, 0, 0], defender: [180, 0, 0] };
+  const anchors = new Map<string, Target>();
   const poses = request.moments.map(([id, seconds]) => {
     attacker.at(seconds);
     defender.at(seconds);
@@ -128,7 +135,7 @@ async function read(request: Request): Promise<string> {
       const size = sizeOf(man);
       const at = (bone: string) => man.at(bone);
       /** A world place in file terms. */
-      const place = (p: Vec): Vec => [(p[0] - request.middle) / spread, p[1] / size, p[2] / spread];
+      const place = (p: Vec): Vec => [(p[0] - originX(request)) / spread, p[1] / size, p[2] / spread];
       const hipsTurn = frame(sub(at('spine_01'), at('pelvis')), sub(at('thigh_r'), at('thigh_l')));
       const stoodHips = frame(
         sub(man.stood('spine_01'), man.stood('pelvis')),
@@ -178,8 +185,10 @@ async function read(request: Request): Promise<string> {
           );
           target = { kind: 'body', who: other, part: hold.part, offset: spot(own) };
         }
+        const ring = ringSpanAt(request.ringSpans ?? [], who, limb, seconds);
+        if (ring) target = ringTarget(request, ring.part, palm);
         return {
-          shape: hold ? 'grip' : 'open',
+          shape: hold || ring ? 'grip' : 'open',
           target,
           palm: null,
           elbow: pole(`upperarm_${s}`, `lowerarm_${s}`, `hand_${s}`, 'spine_03'),
@@ -190,15 +199,30 @@ async function read(request: Request): Promise<string> {
         const height = man.stood(`foot_${s}`)[1];
         const lifted = ankle[1] - height > 0.05;
         const where = place(ankle);
+        const ring = ringSpanAt(request.ringSpans ?? [], who, s === 'l' ? 'leftFoot' : 'rightFoot', seconds);
+        const toes = ring?.touches === 'toes';
+        const bone = toes ? `ball_${s}` : `foot_${s}`;
+        const restHeight = man.stood(bone)[1];
+        const measured = sub(at(bone), [0, restHeight, 0]);
+        const contact: Vec = [measured[0], ring?.surfaceHeight ?? measured[1], measured[2]];
+        if (ring && !anchors.has(ring.id)) anchors.set(ring.id, ringTarget(request, ring.part, contact));
         return {
-          target: { kind: 'space', from: 'start', ...spot([where[0], lifted ? where[1] : 0, where[2]]) },
-          touches: 'sole',
+          target: ring
+            ? (anchors.get(ring.id) ?? ringTarget(request, ring.part, contact))
+            : { kind: 'space', from: 'start', ...spot([where[0], lifted ? where[1] : 0, where[2]]) },
+          touches: toes ? 'toes' : 'sole',
           slides: 'no',
           knee: pole(`thigh_${s}`, `calf_${s}`, `foot_${s}`, 'pelvis'),
         };
       };
       return {
-        hips: { from: 'start', ...spot(place(at('pelvis'))) },
+        hips: clipPlace(
+          request,
+          at('pelvis'),
+          spread,
+          size,
+          hipsOrigin(request, who, seconds, request.ringSpans ?? [])
+        ),
         facing,
         pitch,
         roll,
@@ -231,9 +255,6 @@ async function compare(request: Request): Promise<string> {
     return s;
   };
   const [left, right] = [scene(clip), scene(file)];
-  const camera = new THREE.OrthographicCamera(-1.6, 1.6, 2.1, -1.1, 0.1, 40);
-  camera.position.set(1.5, 2, 9);
-  camera.lookAt(0, 0.7, 0);
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   const [w, h] = [520, 520];
   renderer.setSize(w, h);
@@ -246,15 +267,31 @@ async function compare(request: Request): Promise<string> {
   const end = result.poses[result.poses.length - 1].seconds;
   const frames: string[] = [];
   const men: Men = { attacker: file.attacker.skeleton, defender: file.defender.skeleton };
-  for (let t = 0; t <= end + 1e-9; t += 1 / 20) {
+  const sample = (t: number) => {
     clip.attacker.at(t);
     clip.defender.at(t);
     // the clip stands the men about its own middle; bring it to the file's
-    clip.attacker.skeleton.holder.position.set(-request.middle, 0, 0);
-    clip.defender.skeleton.holder.position.set(-request.middle, 0, 0);
+    clip.attacker.skeleton.holder.position.set(-originX(request), 0, 0);
+    clip.defender.skeleton.holder.position.set(-originX(request), 0, 0);
+    poseAt(men, (s) => momentAt(request.compare!, result, s, 'medium', 'medium'), t, request.compare!.category, impact);
+  };
+  // Fit both complete performances in the same fixed camera, including skinned vertices and loose limbs.
+  const bounds = new Envelope();
+  const measure = meshMeasure(THREE);
+  const original: Men = { attacker: clip.attacker.skeleton, defender: clip.defender.skeleton };
+  for (let t = 0; t <= end + 1e-9; t += 1 / 20) {
+    sample(t);
+    bounds.include(measure(original));
+    bounds.include(measure(men));
+  }
+  const view = fitView('orbit', Math.atan2(1.5, 9), Math.atan2(1.3, Math.hypot(1.5, 9)), bounds.corners(), w, h);
+  const camera = new THREE.OrthographicCamera(-view.half, view.half, view.half, -view.half, 0.1, 100);
+  camera.position.set(...view.position);
+  camera.lookAt(...view.center);
+  for (let t = 0; t <= end + 1e-9; t += 1 / 20) {
+    sample(t);
     renderer.render(left, camera);
     ctx.drawImage(renderer.domElement, 0, 0);
-    poseAt(men, (s) => momentAt(request.compare!, result, s, 'medium', 'medium'), t, request.compare!.category, impact);
     renderer.render(right, camera);
     ctx.drawImage(renderer.domElement, w, 0);
     ctx.fillStyle = '#fff';

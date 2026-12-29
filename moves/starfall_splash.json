@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "starfall_splash",
+  "name": "High Frog Splash",
+  "category": "diving",
+  "status": "draft",
+  "rules": {
+    "stamina": 30,
+    "momentum": 50,
+    "foeHealthMax": 45,
+    "myStaminaMin": 0,
+    "power": 2,
+    "foe": [
+      "down"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

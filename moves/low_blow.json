@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "low_blow",
+  "name": "Low Blow",
+  "category": "strike",
+  "status": "draft",
+  "rules": {
+    "stamina": 4,
+    "momentum": 0,
+    "foeHealthMax": 100,
+    "myStaminaMin": 0,
+    "power": 1.1,
+    "foe": [
+      "standing"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

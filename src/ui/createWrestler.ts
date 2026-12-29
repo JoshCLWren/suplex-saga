@@ -24,12 +24,19 @@ const NAME_MAX = 22;
 
 /** Names end up inside menus and headlines, so anything that could be markup is dropped. */
 export function cleanName(raw: string, fallback: string): string {
-  const name = raw.replace(/<[^>]*>?|[>&"`]/g, '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX);
+  const name = raw
+    .replace(/<[^>]*>?|[>&"`]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, NAME_MAX);
   return name || fallback;
 }
 
 /** The new-game screen: the player picks which man to be, renames him and gives him a type. */
-export function openCreateWrestler(root: HTMLElement, onStart: (hero: WrestlerTemplate, stableName: string) => void): void {
+export function openCreateWrestler(
+  root: HTMLElement,
+  onStart: (hero: WrestlerTemplate, stableName: string) => void
+): void {
   const id = ALL_WRESTLER_LIST[0].id;
   let hero = shuffleWrestlerTemplate(id, 'All-Rounder');
   let stable = generateRandomStableName();
@@ -56,6 +63,7 @@ export function openCreateWrestler(root: HTMLElement, onStart: (hero: WrestlerTe
         <label class="create-field"><span>NAME</span><input data-c="name" aria-label="Wrestler name" maxlength="${NAME_MAX}" autocomplete="off" spellcheck="false" /><button class="btn-retro" data-c="reroll" aria-label="Whole new random wrestler">🎲</button></label>
         <label class="create-field"><span>STABLE</span><input data-c="stable" aria-label="Stable name" maxlength="${NAME_MAX}" autocomplete="off" spellcheck="false" /><button class="btn-retro" data-c="restable" aria-label="Random stable name">🎲</button></label>
         </div>
+        <div class="create-stats create-vitals" data-c="vitals"></div>
         <div class="create-scroll">
         <div class="create-types">${Object.keys(TYPES)
           .map((t) => `<button class="btn-retro" data-type="${t}">${t}</button>`)
@@ -75,9 +83,12 @@ export function openCreateWrestler(root: HTMLElement, onStart: (hero: WrestlerTe
 
   const draw = () => {
     paintFace(get('face'), OPEN_POOL.find(([id]) => id === hero.appearance.model)![2]);
-    root.querySelectorAll<HTMLElement>('[data-type]').forEach((b) => b.classList.toggle('primary', b.dataset.type === hero.archetype));
+    root
+      .querySelectorAll<HTMLElement>('[data-type]')
+      .forEach((b) => b.classList.toggle('primary', b.dataset.type === hero.archetype));
     const { strong, weak } = getMatchups(hero.styles);
     const s = hero.baseStats;
+    get('vitals').innerHTML = bar('Health', s.maxHp, 195) + bar('Stamina', s.maxSta, 105);
     const own = hero.moves.filter((m) => m.kind !== 'strike' || m.launch).map((m) => m.name);
     get('info').innerHTML = `
       <h3>${hero.archetype.toUpperCase()}</h3>
@@ -88,7 +99,7 @@ export function openCreateWrestler(root: HTMLElement, onStart: (hero: WrestlerTe
         <div class="create-weak"><b>WEAK TO</b>${weak.join(', ') || 'Nobody special'}</div>
       </div>
       <div class="create-stats">
-        ${bar('Health', s.maxHp, 195)}${bar('Stamina', s.maxSta, 105)}${bar('Striking', s.strike, 32)}${bar('Throwing', s.grapple, 34)}${bar('Toughness', s.def, 21)}${bar('Speed', s.spd, 27)}
+        ${bar('Striking', s.strike, 32)}${bar('Throwing', s.grapple, 34)}${bar('Toughness', s.def, 21)}${bar('Speed', s.spd, 27)}
       </div>
       <div>His moves: <span style="color:var(--cyan)">${own.join(', ')}</span></div>
     `;
@@ -102,11 +113,12 @@ export function openCreateWrestler(root: HTMLElement, onStart: (hero: WrestlerTe
     hero.accentColor = look.primaryColor;
     draw();
   };
-  const on = (key: string, fn: () => void) => get(key).addEventListener('click', (e) => {
-    e.preventDefault();
-    sound.playSfx('sfx_menu_move');
-    fn();
-  });
+  const on = (key: string, fn: () => void) =>
+    get(key).addEventListener('click', (e) => {
+      e.preventDefault();
+      sound.playSfx('sfx_menu_move');
+      fn();
+    });
   const pick = (model: string) => {
     become(model);
     nameEl.value = hero.name;

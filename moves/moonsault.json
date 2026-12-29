@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "moonsault",
+  "name": "Moonsault",
+  "category": "diving",
+  "status": "draft",
+  "rules": {
+    "stamina": 24,
+    "momentum": 25,
+    "foeHealthMax": 75,
+    "myStaminaMin": 0,
+    "power": 1.7,
+    "foe": [
+      "down"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

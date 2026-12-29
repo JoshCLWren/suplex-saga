@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "missile_dropkick",
+  "name": "Missile Dropkick",
+  "category": "diving",
+  "status": "draft",
+  "rules": {
+    "stamina": 18,
+    "momentum": 10,
+    "foeHealthMax": 100,
+    "myStaminaMin": 0,
+    "power": 1.4,
+    "foe": [
+      "standing"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

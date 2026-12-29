@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "roll_up",
+  "name": "Roll-Up",
+  "category": "behind",
+  "status": "draft",
+  "rules": {
+    "stamina": 10,
+    "momentum": 0,
+    "foeHealthMax": 100,
+    "myStaminaMin": 0,
+    "power": 0.3,
+    "foe": [
+      "turned_away"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

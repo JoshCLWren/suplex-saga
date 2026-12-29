@@ -46,8 +46,24 @@ try {
     format: 'esm',
     write: false,
   });
+  const metadata = await build({
+    entryPoints: [path.join(import.meta.dirname, 'clipSemantics.ts')],
+    bundle: true,
+    format: 'esm',
+    write: false,
+  });
+  const { retainAuthoredHit } = await import(
+    `data:text/javascript,${encodeURIComponent(metadata.outputFiles[0].text)}`
+  );
   const { readMove } = await import(`data:text/javascript,${encodeURIComponent(checker.outputFiles[0].text)}`);
-  const request = { id, ...setup, attacker: pool[1][0], defender: pool[5][0], compare: flag ? move : undefined };
+  const request = {
+    id,
+    ...setup,
+    category: move.category,
+    attacker: pool[1][0],
+    defender: pool[5][0],
+    compare: flag ? move : undefined,
+  };
   const out = JSON.parse(await tab.evaluate((r) => window.run(r), request));
   if (flag) {
     const dir = path.join(root, 'node_modules/.cache/compare');
@@ -58,18 +74,23 @@ try {
     );
     console.log(dir);
   } else {
-    const hit = move.results.find((r) => r.id === 'hit');
+    const authored = move.results.find((r) => r.id === 'hit');
+    if (!authored) throw new Error('No authored hit result');
+    // Work on a copy: validation errors must not modify the file.
+    const hit = { ...authored };
     hit.poses = out;
     const impact = setup.impact ?? 'impact';
     hit.impact = out.some((p) => p.id === impact) ? { pose: impact, sound: setup.sound ?? 'slam' } : null;
-    const used = new Map();
-    /** A second grip by the same hand gets its own name. */
-    const name = (base) => {
-      used.set(base, (used.get(base) ?? 0) + 1);
-      return used.get(base) === 1 ? base : `${base}_${used.get(base)}`;
+    const occurrences = new Map();
+    const idFor = (h) => {
+      if (h.id) return h.id;
+      const base = `${h.who}_${h.limb === 'leftHand' ? 'left' : 'right'}_hand`;
+      const count = (occurrences.get(base) ?? 0) + 1;
+      occurrences.set(base, count);
+      return count === 1 ? base : `${base}_${count}`;
     };
     hit.contacts = setup.holds.map((h) => ({
-      id: name(`${h.who}_${h.limb === 'leftHand' ? 'left' : 'right'}_hand`),
+      id: idFor(h),
       hold: 'support',
       who: h.who,
       part: h.limb === 'leftHand' ? 'left_hand' : 'right_hand',
@@ -82,6 +103,27 @@ try {
       fromPose: out.find((p) => p.seconds >= h.from).id,
       toPose: [...out].reverse().find((p) => p.seconds <= h.to).id,
     }));
+    for (const span of setup.ringSpans ?? []) {
+      const first = out.find((p) => p.seconds >= span.from && p.seconds <= span.to);
+      const last = [...out].reverse().find((p) => p.seconds >= span.from && p.seconds <= span.to);
+      if (!first || !last) throw new Error(`No sampled keys for ring contact ${span.id}`);
+      const target = first[span.who][span.limb].target;
+      if (target.kind !== 'ring') throw new Error(`No ring target for ${span.id}`);
+      const part = { leftHand: 'left_hand', rightHand: 'right_hand', leftFoot: 'left_foot', rightFoot: 'right_foot' }[
+        span.limb
+      ];
+      hit.contacts.push({
+        id: span.id,
+        hold: span.touches ? 'support' : 'grip',
+        who: span.who,
+        part,
+        against: target,
+        fromPose: first.id,
+        toPose: last.id,
+      });
+    }
+    const joined = retainAuthoredHit(authored, hit);
+    move.results = move.results.map((r) => (r === authored ? joined : r));
     const read = readMove(move);
     if (!read.ok) throw new Error(`not written:\n${read.problems.join('\n')}`);
     fs.writeFileSync(file, `${JSON.stringify(move, null, 2)}\n`);

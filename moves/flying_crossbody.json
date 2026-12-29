@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "flying_crossbody",
+  "name": "Flying Crossbody",
+  "category": "running",
+  "status": "draft",
+  "rules": {
+    "stamina": 16,
+    "momentum": 5,
+    "foeHealthMax": 90,
+    "myStaminaMin": 0,
+    "power": 1.25,
+    "foe": [
+      "standing"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

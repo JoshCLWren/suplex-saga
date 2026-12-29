@@ -11,7 +11,7 @@ import {
 } from '../../systems/paperDoll';
 import { noteHand } from './hands';
 import { light } from './style';
-import { loadModels, type Models } from './models';
+import { loadMen, type Models } from './models';
 import { Poser } from './poser';
 import { poseFor } from './poses';
 
@@ -84,7 +84,7 @@ let working = false;
 async function work(): Promise<void> {
   if (working) return;
   working = true;
-  const models = await loadModels();
+  const models = await loadMen();
   for (let next; (next = urgent.shift() ?? later.shift());) {
     const [id, job] = next;
     try {

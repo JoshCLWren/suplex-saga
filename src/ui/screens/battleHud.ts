@@ -8,12 +8,16 @@ import { getInjuryLabel, type BattleUISnapshot, CombatUnit } from '../../scenes/
 import { sound } from '../../systems/audio';
 import type { UIManager } from '../UIManager';
 
+// Move names can come from a file chosen by the player. Put them in the HUD as text.
+const hudText = (value: string) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
 /** What the two styles do to your damage. The styles themselves are named under each man's health. */
 function styleHint(attacker: { styles: CombatUnit['styles'] }, target: { styles: CombatUnit['styles'] }): string {
   const chart = getStyleEffectiveness(attacker.styles, target.styles).multiplier;
   // the menu is yours, and your resisted blows are raised for a rookie
   const level = gameState.getAverageLevel();
-  const multiplier = chart > 0 ? Number(styleMultiplier(chart, { rival: false, plainStrike: false, level }).toFixed(2)) : 0;
+  const multiplier =
+    chart > 0 ? Number(styleMultiplier(chart, { rival: false, plainStrike: false, level }).toFixed(2)) : 0;
   if (multiplier === 1) return '';
   const strong = multiplier > 1;
   const words = strong
@@ -128,7 +132,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
   let cmdHtml = `
     <div class="battle-log" aria-live="polite">
       ${acting && snap.phase !== 'intro' ? `<div class="turn-tag ${theirs ? 'theirs' : ''}">${theirs ? 'THEIR TURN' : 'YOUR TURN'}: ${acting.name}</div>` : ''}
-      <div>${snap.logText}</div>
+      <div>${hudText(snap.logText)}</div>
     </div>`;
   if (snap.phase === 'player_menu' && activePlayer && target) {
     ui.battleTargetUid = target.uid;
@@ -168,7 +172,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
         ${menu
           .map(
             (m) => `<button class="cmd-btn ${m.tone ?? ''}" data-menu="${m.key}" ${m.locked ? 'disabled' : ''}>
-              <span>${m.label}</span><span class="cmd-sub">${m.locked ?? m.sub}</span>
+              <span>${hudText(m.label)}</span><span class="cmd-sub">${m.locked ?? m.sub}</span>
             </button>`
           )
           .join('')}
@@ -191,7 +195,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
           <h2 class="modal-title" style="color:${r.victory ? 'var(--gold)' : 'var(--crimson)'}">
             ${r.victory ? (r.isDQ ? 'WIN BY DISQUALIFICATION!' : r.isGauntlet ? `${snap.match.isRoyal ? 'BATTLE ROYAL' : 'GAUNTLET'} WINNER!!` : r.isChampionship ? 'NEW CHAMPION!!' : 'MATCH VICTORY!') : r.isDQ ? 'DISQUALIFIED!! (CAUGHT CHEATING)' : 'DEFEATED...'}
           </h2>
-          ${r.finishText ? `<div style="font-size:16px;color:var(--cyan);font-weight:700">${r.finishText}</div>` : ''}
+          ${r.finishText ? `<div style="font-size:16px;color:var(--cyan);font-weight:700">${hudText(r.finishText)}</div>` : ''}
           ${r.victory && r.isDQ && snap.match.titleTier ? `<div style="font-size:16px;color:var(--gold)">Titles do not change hands on a disqualification.</div>` : ''}
           <div class="card-meta" style="font-size:16px;color:var(--text)">
             ${

@@ -10,7 +10,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "nodemon --watch src --watch scripts --watch assets --watch index.html --ext ts,js,mjs,json,html,css,png,webp --exec \"node scripts/build.mjs --serve\"",
+    "dev": "nodemon --watch moves --watch src --watch scripts --watch assets --watch index.html --ext ts,js,mjs,json,html,css,png,webp --exec \"node scripts/build.mjs --serve\"",
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit",
     "editor": "node tools/move-editor/serve.mjs",
@@ -23,7 +23,8 @@
     "check": "pnpm run typecheck && pnpm run lint && node scripts/check-file-size.mjs && pnpm run test",
     "move:check": "esbuild tools/moves/check.ts --bundle --platform=node --format=esm --log-level=warning --outfile=node_modules/.cache/move-check.mjs && node node_modules/.cache/move-check.mjs",
     "move:strip": "node tools/moves/strip.mjs",
-    "move:from-clip": "node tools/moves/fromClip.mjs"
+    "move:from-clip": "node tools/moves/fromClip.mjs",
+    "move:clips": "esbuild tools/moves/clips.ts --bundle --platform=node --format=esm --log-level=warning --outfile=node_modules/.cache/move-clips.mjs && node node_modules/.cache/move-clips.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
@@ -34,7 +35,9 @@
     "playwright-core": "^1.66.1",
     "prettier": "3.10.3",
     "typescript": "7.1.2",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "three": "0.170.0",
+    "@types/three": "0.170.0"
   },
   "dependencies": {
     "@faker-js/faker": "^10.6.0"

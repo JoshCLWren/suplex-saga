@@ -7,7 +7,9 @@
   "rules": {
     "stamina": 10,
     "momentum": 5,
-    "foe": ["down"],
+    "foe": [
+      "down"
+    ],
     "foeHealthMax": 100,
     "myStaminaMin": 10,
     "power": 1
@@ -832,7 +834,7 @@
         "pose": "landing",
         "sound": "slam"
       },
-      "attackerEnds": "down",
+      "attackerEnds": "standing",
       "defenderEnds": "down",
       "contacts": [
         {

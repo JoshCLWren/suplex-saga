@@ -1,0 +1,198 @@
+import type { Move, Result } from '../../src/data/moveFile/move';
+import { differentBundled } from './editorBundledChoice';
+import { markImpact, markReady, retime } from './editorTimeline';
+import type { VersionStore } from './editorVersionStore';
+
+interface Actions {
+  current(): Move | undefined;
+  selected(): { result: string; key: string };
+  commit(next: Move): void;
+  stop(): void;
+  seek(id: string): void;
+  report(text: string): void;
+}
+
+/** All writes use the injected boundary. Ready saves locally until a hosted adapter is supplied. */
+export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Actions) {
+  const controls = document.createElement('span'),
+    history = document.createElement('select');
+  const state = document.createElement('output');
+  history.setAttribute('aria-label', 'Saved versions');
+  state.setAttribute('aria-live', 'polite');
+  mount.append(controls);
+  const action = (name: string, fn: () => Promise<void> | void) => {
+    const b = document.createElement('button');
+    b.textContent = name;
+    b.type = 'button';
+    b.onclick = () => {
+      void Promise.resolve()
+        .then(fn)
+        .catch((e: unknown) => a.report(String(e)));
+    };
+    controls.append(b);
+  };
+  const bundled = document.createElement('button');
+  bundled.type = 'button';
+  bundled.textContent = 'Open bundled version';
+  bundled.hidden = true;
+  controls.append(bundled);
+  let pending = Promise.resolve();
+  let stamp = 0;
+  async function show(id: string) {
+    const ticket = ++stamp,
+      rows = await store.list(id);
+    if (ticket !== stamp || a.current()?.id !== id) return;
+    history.replaceChildren();
+    for (const v of rows)
+      history.add(
+        new Option(
+          '#' + v.revision + ' ' + v.status + ' · ' + new Date(v.time).toLocaleTimeString(),
+          String(v.revision)
+        )
+      );
+    history.disabled = !rows.length;
+  }
+  function saved(before: Move, next: Move) {
+    if (before === next) return;
+    bundled.hidden = true;
+    state.textContent = 'Saving…';
+    pending = pending
+      .then(async () => {
+        await store.save(before, next);
+        if (a.current()?.id === next.id) {
+          await show(next.id);
+          state.textContent = next.status === 'ready' ? 'Ready version saved' : 'Draft saved';
+        }
+      })
+      .catch((e: unknown) => {
+        state.textContent = 'Not saved: ' + String(e);
+      });
+  }
+
+  action('Set impact', () => {
+    const doc = a.current(),
+      s = a.selected();
+    if (doc) a.commit(markImpact(doc, s.result, s.key));
+  });
+  action('Ready', () => {
+    const doc = a.current();
+    if (doc) a.commit(markReady(doc));
+  });
+  controls.append(history);
+  action('Restore version', async () => {
+    const doc = a.current(),
+      revision = Number(history.value);
+    if (!doc || !revision) return;
+    const restored = await store.read(doc.id, revision);
+    if (a.current() === doc) a.commit({ ...restored, status: 'draft' });
+  });
+  controls.append(state);
+  return {
+    saved,
+    async opened(doc: Move, catalog: boolean, restore: (m: Move) => void, active = () => true) {
+      bundled.hidden = true;
+      state.textContent = '';
+      history.replaceChildren();
+      try {
+        await pending;
+        const latest = catalog ? (await store.list(doc.id))[0] : undefined;
+        const restored = latest && (await store.read(doc.id, latest.revision));
+        if (!active() || a.current() !== doc) return;
+        if (restored) {
+          restore(restored);
+          state.textContent = 'Reopened local version #' + latest.revision;
+          try {
+            const other = await differentBundled(restored);
+            if (!active() || a.current() !== restored) return;
+            if (other) {
+              state.textContent += '; the bundled version differs.';
+              bundled.hidden = false;
+              bundled.onclick = () => {
+                if (!active() || a.current() !== restored) return;
+                a.stop();
+                restore(other);
+                bundled.hidden = true;
+                state.textContent = 'Showing bundled version; saved history unchanged.';
+              };
+            }
+          } catch (e) {
+            if (!active() || a.current() !== restored) return;
+            state.textContent += '; cannot compare bundled version: ' + String(e);
+          }
+        }
+        await show(doc.id);
+      } catch (e) {
+        if (active() && a.current() === doc) state.textContent = 'Local history unavailable: ' + String(e);
+      }
+    },
+    tick(b: HTMLButtonElement, track: HTMLElement, r: Result, id: string, seconds: number) {
+      b.style.touchAction = 'none';
+      if (r.impact?.pose === id) {
+        b.textContent = '◆ ' + id;
+        b.setAttribute('aria-label', id + ' (impact)');
+      }
+      let gesture: { pointer: number; x: number; width: number; duration: number; doc: Move } | undefined;
+      const release = () => {
+        if (!gesture) return;
+        const { pointer } = gesture;
+        gesture = undefined;
+        if (b.hasPointerCapture(pointer)) b.releasePointerCapture(pointer);
+        b.style.removeProperty('transform');
+      };
+      b.onpointerdown = (e) => {
+        const doc = a.current();
+        if (!doc || !e.isPrimary || e.button !== 0) return;
+        e.preventDefault();
+        a.stop();
+        a.seek(id);
+        gesture = {
+          doc,
+          pointer: e.pointerId,
+          x: e.clientX,
+          width: Math.max(1, track.clientWidth),
+          duration: r.poses.at(-1)?.seconds ?? 0,
+        };
+        b.setPointerCapture(e.pointerId);
+      };
+      function candidate(x: number) {
+        if (!gesture) return;
+        const { doc, duration, width } = gesture;
+        return retime(doc, r.id, id, seconds + ((x - gesture.x) * duration) / width);
+      }
+      b.onpointermove = (e) => {
+        if (gesture?.pointer !== e.pointerId) return;
+        const t =
+          candidate(e.clientX)
+            ?.results.find((v) => v.id === r.id)
+            ?.poses.find((p) => p.id === id)?.seconds ?? seconds;
+        const dx = gesture.duration ? ((t - seconds) * gesture.width) / gesture.duration : 0;
+        b.style.transform = 'translateX(calc(-50% + ' + dx + 'px))';
+        b.title = id + ' (' + t.toFixed(3) + 's)';
+      };
+      b.onpointerup = (e) => {
+        if (gesture?.pointer !== e.pointerId) return;
+        const next =
+          gesture.doc === a.current() && Math.abs(e.clientX - gesture.x) >= 2 ? candidate(e.clientX) : undefined;
+        release();
+        if (next) a.commit(next);
+      };
+      b.onlostpointercapture = b.onpointercancel = () => {
+        release();
+        b.title = id + ' (' + seconds + 's)';
+      };
+      b.onclick = () => a.seek(id);
+      b.onkeydown = (e) => {
+        if (e.key === 'Escape') {
+          release();
+          return;
+        }
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        const doc = a.current();
+        if (!doc) return;
+        e.preventDefault();
+        a.seek(id);
+        a.commit(retime(doc, r.id, id, seconds + (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 0.1 : 0.01)));
+      };
+    },
+  };
+}
