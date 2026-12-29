@@ -18,11 +18,10 @@ Open http://127.0.0.1:8001/file-editor. At 1280x800, then phone width, test two 
 
 ## Extract / compare real clips
 
-Use the extraction setup inventory; verify the actual binary contains both A/B animations, including Running Big Boot and Superkick, before extracting. Do not blindly re-extract the owner's body slam. Corner-aware setup is integrated; verify Top Rope Splash actually starts at its intended corner in the original and extracted animation. Earlier inventory also flags named size overrides/heldPose references.
+Use the [actual extraction audit](extraction-integrity-618.md) before re-extracting. Seventeen real sampled clips are integrated with authored names restored; no need to re-extract them blindly. Five clips are absent from the supplied real GLB: leg_drop, running_big_boot, sidewalk_slam, stomp, superkick. Export both A/B clips from the reviewed Blender moves first. Do not replace camel_clutch or top_rope_splash until the owner has mapped their old named landmarks to the substantially different new timelines; visual verification, not elapsed-time scaling, decides the correct correspondences. Preserve the owner's intentional 4.30-second body slam. In German Suplex, inspect actual shoulder-to-mat contact and timing at 1.1–1.233s and reported ankle twist. The new comparison camera fits both complete sequences; verify it with real skinned models.
 
 ```sh
 pnpm move:from-clip body_slam --compare
-pnpm move:from-clip german_suplex
 pnpm move:check moves/german_suplex.json
 pnpm move:from-clip german_suplex --compare
 pnpm move:strip german_suplex hit
