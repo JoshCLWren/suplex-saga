@@ -56,6 +56,7 @@ export function openCreateWrestler(root: HTMLElement, onStart: (hero: WrestlerTe
         <label class="create-field"><span>NAME</span><input data-c="name" aria-label="Wrestler name" maxlength="${NAME_MAX}" autocomplete="off" spellcheck="false" /><button class="btn-retro" data-c="reroll" aria-label="Whole new random wrestler">🎲</button></label>
         <label class="create-field"><span>STABLE</span><input data-c="stable" aria-label="Stable name" maxlength="${NAME_MAX}" autocomplete="off" spellcheck="false" /><button class="btn-retro" data-c="restable" aria-label="Random stable name">🎲</button></label>
         </div>
+        <div class="create-stats create-vitals" data-c="vitals"></div>
         <div class="create-scroll">
         <div class="create-types">${Object.keys(TYPES)
           .map((t) => `<button class="btn-retro" data-type="${t}">${t}</button>`)
@@ -78,6 +79,7 @@ export function openCreateWrestler(root: HTMLElement, onStart: (hero: WrestlerTe
     root.querySelectorAll<HTMLElement>('[data-type]').forEach((b) => b.classList.toggle('primary', b.dataset.type === hero.archetype));
     const { strong, weak } = getMatchups(hero.styles);
     const s = hero.baseStats;
+    get('vitals').innerHTML = bar('Health', s.maxHp, 195) + bar('Stamina', s.maxSta, 105);
     const own = hero.moves.filter((m) => m.kind !== 'strike' || m.launch).map((m) => m.name);
     get('info').innerHTML = `
       <h3>${hero.archetype.toUpperCase()}</h3>
@@ -88,7 +90,7 @@ export function openCreateWrestler(root: HTMLElement, onStart: (hero: WrestlerTe
         <div class="create-weak"><b>WEAK TO</b>${weak.join(', ') || 'Nobody special'}</div>
       </div>
       <div class="create-stats">
-        ${bar('Health', s.maxHp, 195)}${bar('Stamina', s.maxSta, 105)}${bar('Striking', s.strike, 32)}${bar('Throwing', s.grapple, 34)}${bar('Toughness', s.def, 21)}${bar('Speed', s.spd, 27)}
+        ${bar('Striking', s.strike, 32)}${bar('Throwing', s.grapple, 34)}${bar('Toughness', s.def, 21)}${bar('Speed', s.spd, 27)}
       </div>
       <div>His moves: <span style="color:var(--cyan)">${own.join(', ')}</span></div>
     `;

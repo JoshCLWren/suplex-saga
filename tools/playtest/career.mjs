@@ -161,6 +161,20 @@ try {
   await page.fill('[data-c=stable]', 'Small Screens');
   await page.click('[data-type=Giant]');
   await check('new-wrestler');
+  // The two key bars must be visible before starting, not buried under the fixed Start button.
+  const visibleVitals = await page.evaluate(() => {
+    const vitals = document.querySelector('.create-vitals');
+    const start = document.querySelector('.create-start');
+    if (!vitals || !start || !vitals.textContent.includes('Health') || !vitals.textContent.includes('Stamina')) return false;
+    const box = vitals.getBoundingClientRect();
+    return box.top >= 0 && box.bottom <= start.getBoundingClientRect().top &&
+      [...vitals.children].every((row) => {
+        const r = row.getBoundingClientRect();
+        const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return row.contains(top);
+      });
+  });
+  if (!visibleVitals) throw new Error('Health and Stamina must be visible above Start My Career');
   await page.click('[data-c=start]');
 
   await page.waitForSelector('#btn-open-matches');
