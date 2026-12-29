@@ -108,6 +108,14 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
     if (a.current() === doc) a.commit({ ...restored, status: 'draft' });
   });
   controls.append(state);
+  // The dots only show exactly on a step, so letting go of the slider near one lands on it.
+  document.getElementById('timeline')?.addEventListener('change', () => {
+    const doc = a.current();
+    const poses = doc?.results.find((r) => r.id === a.selected().result)?.poses ?? [];
+    const near = poses.find((p) => Math.abs(p.seconds - a.time()) <= 0.08);
+    if (near) a.seek(near.id);
+    else a.report('Between steps, so no dots. Click a step name, or Add step here to pose this moment.');
+  });
   return {
     saved,
     async opened(doc: Move, catalog: boolean, restore: (m: Move) => void, active = () => true) {
