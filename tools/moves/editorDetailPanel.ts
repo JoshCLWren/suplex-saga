@@ -1,5 +1,6 @@
 import type { Move } from '../../src/data/moveFile/move';
 import type { Role } from '../../src/data/moveFile/sample';
+import { rulesPanel } from './editorRulesPanel';
 import { propPanel } from './editorPropPanel';
 import { contactPanel } from './editorContactPanel';
 import { button, element, input, sel } from './editorDom';
@@ -13,6 +14,7 @@ export interface DetailPanelOptions {
   report: (s: string) => void;
 }
 export function detailPanel(o: DetailPanelOptions) {
+  rulesPanel(element('author-extra', HTMLSpanElement), o);
   const actor = sel('turn-who'),
     hand = sel('detail-hand'),
     shape = sel('detail-shape'),
