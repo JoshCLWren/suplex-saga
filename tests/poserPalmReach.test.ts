@@ -214,3 +214,35 @@ test('palm twist and fingers change the hand without losing authored palm; a loo
   near(men.attacker.at('hand_r'), loose);
   lengths(men.attacker);
 });
+
+test('a target inside a folded arm clamps to the elbow-to-palm inner reach, not just the forearm length', () => {
+  const reach = (up: number) =>
+    stationary(
+      (a) => {
+        a.hips = { from: 'start', forward: 0, up: 0.95, right: 0 };
+        a.facing = 0;
+        a.pitch = 0;
+        a.roll = 0;
+        a.chest = { bend: 0, twist: 0, side: 0 };
+        a.rightHand = {
+          shape: 'grip',
+          target: { kind: 'space', from: 'start', forward: 0, up, right: 0.19 },
+          palm: null,
+          elbow: null,
+        };
+      },
+      { attacker: rig(), defender: rig() }
+    ).attacker;
+  // 1.5 cm above the shoulder is closer than the shortest folded arm, whose wrist cannot reach the shoulder.
+  const folded = reach(1.455);
+  const shoulder = folded.at('upperarm_r');
+  const upper = folded.span('upperarm_r', 'lowerarm_r');
+  const palmReach = length(
+    sub(mix(folded.stood('hand_r'), folded.stood('middle_01_r'), 0.6), folded.stood('lowerarm_r'))
+  );
+  const inner = Math.abs(upper - palmReach) + 1e-4;
+  near(sub(palm(folded), shoulder), scale([0, 1, 0], inner));
+  lengths(folded);
+  // A reachable target still places the palm centre on it.
+  near(palm(reach(1.8)), [0, 1.8, 0.19]);
+});
