@@ -14,7 +14,7 @@ const ROLES: Role[] = ['attacker', 'defender'];
 
 const num = (a: number, b: number, t: number) => a + (b - a) * t;
 /** The diver's corner is behind him; a man sent up top sits in the one behind the defender. */
-const cornerX = (category: string) => (category === 'toprope' ? CORNER : -CORNER);
+export const cornerX = (category: string) => (category === 'toprope' ? CORNER : -CORNER);
 
 /** How stiffly each loose part is held. */
 const FIRM = { head: 120 };

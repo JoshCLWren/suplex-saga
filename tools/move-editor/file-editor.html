@@ -32,6 +32,16 @@
     <nav>
       <button id="front">Front</button><button id="side">Side</button><button id="top">Top</button
       ><button id="behind">Behind lifter</button><button id="orbit">Orbit (drag background)</button>
+      <button id="match">Match camera</button>
+      <label><input id="stage-ring" type="checkbox" checked /> Ring</label>
+      <label
+        >Ghosts
+        <select id="stage-ghosts">
+          <option value="none">Off</option>
+          <option value="keys">Previous / next keys</option>
+          <option value="edit">Before last edit</option>
+        </select></label
+      >
       <label><input id="release" type="checkbox" /> Release anchor for next drag</label>
       <button id="undo">Undo</button><button id="export">Export JSON</button>
     </nav>

@@ -3,6 +3,7 @@ import { timelinePanel } from './editorTimelinePanel';
 import { localVersions } from './editorVersionStore';
 import { clipOverlay } from './editorClipping';
 import { detailPanel, type DetailPanelOptions } from './editorDetailPanel';
+import { overlays } from './editorStageOverlay';
 import pool from '../../src/data/openPool.json';
 import { readMove } from '../../src/data/moveFile/check';
 import type { Move, Result } from '../../src/data/moveFile/move';
@@ -35,6 +36,7 @@ async function start() {
   const clipping = clipOverlay(stage);
   let scene = new three.Scene(),
     men: Men | undefined;
+  let overlay: ReturnType<typeof overlays> | undefined;
   let doc: Move | undefined, result: Result | undefined;
   let view: View = 'side',
     yaw = 0.45,
@@ -153,6 +155,7 @@ async function start() {
     );
     camera.position.set(...axes.position);
     camera.lookAt(...axes.center);
+    overlay?.draw(men, doc, result, time, [a, d], drag?.original ?? undo.at(-1));
     renderer.render(scene, camera);
     clipping.draw(men, result.poses.find((p) => p.seconds === time)?.id ?? time.toFixed(2) + 's', axes, w, h);
     if (!playing && !drag) refreshDetail();
@@ -224,7 +227,9 @@ async function start() {
       defender: new Skeleton(three, clone(d)),
     };
     clipping.bind(men, three);
+    overlay?.dispose();
     scene = new three.Scene();
+    overlay = overlays(three, scene, clone, a, d, draw);
     light(three, scene);
     scene.add(men.attacker.holder);
     scene.add(men.defender.holder);
@@ -423,7 +428,7 @@ async function start() {
     draw();
   };
   outcome.onchange = chooseResult;
-  for (const v of ['front', 'side', 'top', 'behind', 'orbit'] as const)
+  for (const v of ['front', 'side', 'top', 'behind', 'orbit', 'match'] as const)
     button(v).onclick = () => {
       view = v;
       draw();
