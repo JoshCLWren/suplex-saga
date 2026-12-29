@@ -346,5 +346,19 @@
       "relation": "facing"
     },
     "version": 3
+  },
+  "stomp": {
+    "clip": "docs/evidence/blender/stomp_v1.gif",
+    "end": {
+      "A": "standing",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "start": {
+      "A": "standing",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "version": 1
   }
 }

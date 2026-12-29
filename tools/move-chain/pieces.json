@@ -91,6 +91,10 @@
     "leg_drop": {
       "version": 1,
       "clip": "docs/evidence/blender/leg_drop_v1.gif"
+    },
+    "stomp": {
+      "version": 1,
+      "clip": "docs/evidence/blender/stomp_v1.gif"
     }
   },
   "positions": {
@@ -810,6 +814,16 @@
       "frames": [
         32,
         68
+      ]
+    },
+    {
+      "id": "stomp_double",
+      "move": "stomp",
+      "from": "face_up_flat",
+      "to": "face_up_flat",
+      "frames": [
+        0,
+        40
       ]
     }
   ]
