@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { readMove } from '../src/data/moveFile/check';
 import { lengthOf, momentAt } from '../src/data/moveFile/sample';
-import { bend, length, stance, sub, turn } from '../src/data/moveFile/vec';
+import { arc, bend, length, stance, sub, turn, unit, type Vec } from '../src/data/moveFile/vec';
 
 const close = (a: readonly number[], b: readonly number[]) => a.forEach((v, i) => expect(v).toBeCloseTo(b[i], 5));
 
@@ -20,6 +20,66 @@ test('a limb bends at its middle joint and keeps both bone lengths', () => {
   close(end, [0.4, 1, 0]);
   expect(joint[1]).toBeLessThan(1);
   expect(bend([0, 0, 0], [5, 0, 0], 0.3, 0.3, [0, 1, 0]).end[0]).toBeCloseTo(0.6, 3);
+});
+
+test('the shortest arc takes any direction to another using a unit quaternion', () => {
+  const cases: readonly [Vec, Vec][] = [
+    [
+      [1, 0, 0],
+      [0, 1, 0],
+    ],
+    [
+      [0, 1, 0],
+      [-1, 0, 0],
+    ],
+    [
+      [1, 2, 3],
+      [-2, 1, 0.5],
+    ],
+    [
+      [1, 0, 0],
+      [1, 0, 0],
+    ],
+  ];
+  for (const [from, to] of cases) {
+    const a = unit(from),
+      b = unit(to),
+      q = arc(from, to);
+    turn(q, a).forEach((value, i) => expect(value).toBeCloseTo(b[i], 8));
+    expect(Math.hypot(...q)).toBeCloseTo(1, 8);
+    // A unit quaternion whose scalar part is cos(half the minimal angle).
+    const cosine = a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    expect(q[3]).toBeCloseTo(Math.sqrt((1 + cosine) / 2), 8);
+  }
+});
+
+test('opposite directions choose the documented deterministic half-turn axes', () => {
+  const cases: readonly [Vec, Vec][] = [
+    [
+      [1, 0, 0],
+      [0, 0, 1],
+    ],
+    [
+      [0, 1, 0],
+      [0, 0, -1],
+    ],
+    [
+      [0, 0, 1],
+      [0, 1, 0],
+    ],
+    [
+      [-1, 0, 0],
+      [0, 0, -1],
+    ],
+  ];
+  for (const [from, axis] of cases) {
+    const to: Vec = [-from[0], -from[1], -from[2]];
+    const q = arc(from, to);
+    const expected = [...axis, 0];
+    q.forEach((value, i) => expect(value).toBeCloseTo(expected[i], 8));
+    expect(Math.hypot(...q)).toBeCloseTo(1, 8);
+    turn(q, from).forEach((value, i) => expect(value).toBeCloseTo(to[i], 8));
+  }
 });
 
 test('a moment lies between two key poses and uses the override for that size', () => {
