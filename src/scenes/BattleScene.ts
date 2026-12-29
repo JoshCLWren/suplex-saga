@@ -1,4 +1,5 @@
 import { breathe, condition } from '../systems/breathing';
+import { whenEveryoneIsSeen } from './three/modelSheet';
 import Phaser from 'phaser';
 import { isBrawl, type Side } from '../systems/matchRules';
 import type { MoveSpec } from '../data/moves';
@@ -273,9 +274,11 @@ export class BattleScene extends Phaser.Scene {
   ringBell(): void {
     if (this.phase !== 'intro') return;
     this.phase = 'animating';
-    sound.playSfx('sfx_bell');
-    this.emitSnapshot();
-    this.time.delayedCall(350, () => this.startTurns());
+    whenEveryoneIsSeen(() => {
+      sound.playSfx('sfx_bell');
+      this.emitSnapshot();
+      this.time.delayedCall(350, () => this.startTurns());
+    });
   }
 
   getUnit(uid: string | null): CombatUnit | undefined {

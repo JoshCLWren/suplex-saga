@@ -47,7 +47,10 @@ re-rendered standing naturally; street clothes and uniforms painted again; weapo
 gym and fan-contest pictures use the 3D man; women and child-like characters removed from `data/openPool.json`
 (by eye from the portraits). Filmed singles, tag, cage at phone size: 2D staging is back.
 
-**Now:** check new-game, map, royal and weapons; rebuild packs; then report.
+**Checked at 390x844:** new game, map, booking, a full singles match to the result, tag, cage, battle royal (not to
+the end). Painting is done in small pieces and the bell waits until everyone is visible. **Not checked:** landscape,
+desktop, a real phone, claude.ai. **Still unlike 2D:** soft sprites on phones and no restyling (issues filed). The
+game page still serves 0.108.0; nothing new is released. **Now:** waiting for the owner to look.
 
 **Next:** every other pose against its 2D picture; full-size sharp sheets and brighter light; moves (side by side);
 remove women from the pool (`src/data/openPool.json`; portraits of all 720 numbered by
