@@ -31,6 +31,10 @@ A contact rule does not move a hand or foot, infer a new sticky grip, or replace
 
 Unsubmitted contact and prop fields survive other edits to the same move and outcome, including timeline changes. They are not saved until you choose Add/Save. If a referenced key disappears, choose another; if the underlying saved span changes, Reset form is required before saving or deleting it. Switching the selected span asks before discarding pending fields; switching moves or outcomes discards them with a warning.
 
+## Outcome metadata
+
+In **Files / steps → Outcome metadata**, choose the result’s held pose (or play straight through), impact pose and sound, and each wrestler’s end position. Changes are separate undoable draft edits; a held pose must have release steps after it. Clearing the held pose allows deleting that step, but a hold move still needs a held pose before Ready or export. Only miss and blocked results can clear impact; a hit must have one. These fields describe timing and match state, not the actual body pose.
+
 ## New moves and files
 
 Use **Files / steps → New move** to start from a copy, pieces of other moves or the pose library, with the rules

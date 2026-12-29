@@ -1,3 +1,4 @@
+import { checkOutcomeMetadata } from './outcome-metadata.mjs';
 import { checkSpanRetention } from './span-form-retention.mjs';
 import { checkPropSpans } from './prop-spans.mjs';
 import { checkContactSpans } from './contacts.mjs';
@@ -122,6 +123,7 @@ try {
   await checkContactSpans(page, start, download);
   await checkSpanRetention(page, start, download);
   await checkPropSpans(page, start, download);
+  await checkOutcomeMetadata(page, start, download);
   await checkWorkspace(page);
   assert.deepEqual(errors, []);
   console.log('PASS editor browser polish, history/reload, create, Ready, export, reimport at 1280×800.');

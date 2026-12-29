@@ -1,5 +1,7 @@
 import type { PairSizes } from './editorPairGeometry';
 import type { Move, Result } from '../../src/data/moveFile/move';
+import { resetTimeline } from './editorDom';
+import { outcomePanel } from './editorOutcomePanel';
 import { handoffReady } from './editorReadyHandoff';
 import { saveRecovery } from './editorSaveRecovery';
 import { differentBundled } from './editorBundledChoice';
@@ -146,6 +148,7 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
     },
     stepMount
   );
+  const refreshOutcome = outcomePanel(stepMount, a);
   function remove() {
     const doc = a.current(),
       s = a.selected();
@@ -241,6 +244,10 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
   });
   return {
     saved,
+    reset(result: Result | undefined) {
+      resetTimeline(result, this.tick);
+      refreshOutcome();
+    },
     async opened(doc: Move, catalog: boolean, restore: (m: Move) => void, active = () => true) {
       bundled.hidden = true;
       ++readyTicket;
