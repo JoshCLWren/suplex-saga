@@ -8,7 +8,8 @@ import { resetTimeline, sel } from './editorDom';
 import { differentBundled } from './editorBundledChoice';
 import { addKey, markImpact, markReady, removeKey, retime } from './editorTimeline';
 import { readEditableMove, editableOrThrow } from './editorDraftRead';
-import { sourceRevision, unavailableRevision } from './editorMoveSource';
+import { sourceRevision, unavailableRevision, unreadableReads } from './editorMoveSource';
+import { unavailableNotice } from './editorHistoryNotice';
 import type { Revision, VersionStore } from './editorVersionStore';
 interface Actions {
   current(): Move | undefined;
@@ -76,14 +77,6 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
     history.disabled = !rows.length;
     return rows;
   }
-  const unavailableNotice = (rows: readonly Revision[] | undefined) =>
-    (['unreadable', 'unsafe'] as const)
-      .map((status) => {
-        const count = rows?.filter((row) => row.status === status).length ?? 0;
-        return count ? '; ' + count + ' ' + status + ' saved version(s) preserved.' : '';
-      })
-      .join('');
-
   const writer = versionWriter(store, saveMount, state, a.current, show, unavailableNotice);
   function saved(before: Move | undefined, next: Move) {
     if (before === next) return;
@@ -244,6 +237,8 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
         const listed = await show(doc.id);
         if (!active() || a.current() !== doc) return;
         const rows = listed ?? [];
+        const failed = new Set(unreadableReads(doc));
+        const notice = () => unavailableNotice(rows, [...failed]);
         let latest: Revision | undefined, restored: Move | undefined;
         if (catalog)
           for (const row of rows) {
@@ -256,14 +251,15 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
                 break;
               }
             } catch {
-              /* A bad row does not block older versions. */
+              /* A bad row does not block older versions; it is reported below. */
+              failed.add(row.revision);
             }
           }
         if (!active() || a.current() !== doc) return;
         if (restored && latest) {
           writer.observe(restored, rows[0]?.revision ?? null);
           restore(restored);
-          state.textContent = 'Reopened local version #' + latest.revision;
+          state.textContent = 'Reopened local version #' + latest.revision + notice();
           try {
             const other = await differentBundled(restored);
             if (!active() || a.current() !== restored) return;
@@ -275,16 +271,16 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
                 a.stop();
                 restore(other);
                 bundled.hidden = true;
-                state.textContent = 'Showing bundled version; saved history unchanged.' + unavailableNotice(rows);
+                state.textContent = 'Showing bundled version; saved history unchanged.' + notice();
               };
             }
           } catch (e) {
             if (!active() || a.current() !== restored) return;
             state.textContent += '; cannot compare bundled version: ' + String(e);
           }
+        } else if (active() && a.current()?.id === doc.id && notice()) {
+          state.textContent = (state.textContent || 'Showing available file') + notice();
         }
-        if (active() && a.current()?.id === doc.id && rows.some(unavailableRevision))
-          state.textContent = (state.textContent || 'Showing available file') + unavailableNotice(rows);
       } catch (e) {
         if (active() && a.current() === doc) state.textContent = 'Local history unavailable: ' + String(e);
       }
