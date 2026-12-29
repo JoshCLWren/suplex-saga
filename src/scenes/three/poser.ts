@@ -11,6 +11,10 @@ const SOLE = 0.02;
 /** How thick a lying man is, from bone to mat. */
 const BODY_DEPTH = 0.12;
 
+/** How far each finger joint bends in a fist, degrees. The thumb folds less. */
+const CURL = 82;
+const THUMB_CURL = 40;
+
 const LIMBS = [
   ['armL', 'upperarm_l', 'lowerarm_l', 'hand_l', 1],
   ['armR', 'upperarm_r', 'lowerarm_r', 'hand_r', -1],
@@ -63,12 +67,27 @@ export class Poser {
     bone.updateWorldMatrix(false, true);
   }
 
+  /** Folds his fingers into the palm. Done while he is still in the bind pose, palms down. */
+  private makeFists(): void {
+    const { THREE } = this;
+    for (const [name, bone] of this.bones) {
+      const finger = /^(index|middle|ring|pinky|thumb)_0[123]_([lr])$/.exec(name);
+      if (!finger) continue;
+      const side = finger[2] === 'l' ? 1 : -1;
+      const thumb = finger[1] === 'thumb';
+      const axis = new THREE.Vector3(1, 0, 0);
+      // parents first, as the skeleton was walked, so each joint adds to the one before
+      this.turnWorld(bone, new THREE.Quaternion().setFromAxisAngle(axis, rad(-side * (thumb ? THUMB_CURL : CURL))));
+    }
+  }
+
   apply(pose: Pose): void {
     const { THREE, holder } = this;
     for (const [bone, q] of this.rest) bone.quaternion.copy(q);
     holder.position.set(0, 0, 0);
     holder.quaternion.identity();
     holder.updateMatrixWorld(true);
+    if (pose.fist) this.makeFists();
     // the pose is built facing +X, then the whole man is turned and toppled
     const dir = ([fwd, up, out]: Dir, side: number) => new THREE.Vector3(fwd, up, -out * side);
     const across = new THREE.Vector3(0, 0, 1);
@@ -79,21 +98,32 @@ export class Poser {
     const head = this.bones.get('Head');
     if (head)
       this.turnWorld(head, new THREE.Quaternion().setFromAxisAngle(across, rad(pose.lean * 0.6 - (pose.nod ?? 0))));
-    if (head && !pose.roll) {
+    if (head && !pose.roll && (pose.yaw ?? YAW) > 0) {
       const back = rad((pose.yaw ?? YAW) * WATCH);
       this.turnWorld(head, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), back));
     }
-    for (const [key, upper, lower, end, side] of LIMBS) {
-      const [first, second]: Limb = pose[key];
-      this.aim(upper, lower, dir(first, side));
-      this.aim(lower, end, dir(second, side));
-    }
+    if (!pose.seen) this.limbs(pose, dir);
     // topple about the line across the ring's depth, then turn him to face right
     const yaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rad(-(pose.yaw ?? YAW)));
     const roll = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), rad(pose.roll ?? 0));
     holder.quaternion.copy(roll.multiply(yaw));
     holder.updateMatrixWorld(true);
+    if (pose.tilt) {
+      const spine = this.bones.get('spine_01');
+      const toRight = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), rad(-pose.tilt));
+      if (spine) this.turnWorld(spine, toRight);
+    }
+    // a pose copied from a painting points where it is seen to point, however his body is turned
+    if (pose.seen) this.limbs(pose, ([x, y, z]: Dir) => new THREE.Vector3(x, y, z));
     this.ground(pose);
+  }
+
+  private limbs(pose: Pose, dir: (d: Dir, side: number) => any): void {
+    for (const [key, upper, lower, end, side] of LIMBS) {
+      const [first, second]: Limb = pose[key];
+      this.aim(upper, lower, dir(first, side));
+      this.aim(lower, end, dir(second, side));
+    }
   }
 
   /** Stands his lowest point on the mat, centred on his hips. */

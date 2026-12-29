@@ -1,5 +1,6 @@
 // How a 3D man holds himself for every picture the 2D game asks for.
 import { POSE, WALK_STEPS } from '../../systems/paperDoll';
+import { stillFor } from './stills';
 
 /** A direction in the man's own space: forward, up, out from his side. */
 export type Dir = readonly [fwd: number, up: number, out: number];
@@ -7,6 +8,12 @@ export type Dir = readonly [fwd: number, up: number, out: number];
 export type Limb = readonly [Dir, Dir];
 
 export interface Pose {
+  /** Limbs are given as seen on screen (right, up, toward the viewer) instead of from the man's side. */
+  seen?: boolean;
+  /** Trunk tipped toward the right of the picture, degrees. */
+  tilt?: number;
+  /** Hands closed. */
+  fist?: boolean;
   /** Forward lean of the trunk, degrees. */
   lean: number;
   armL: Limb;
@@ -65,7 +72,7 @@ const seated: Limb = [
   [0.05, -1, 0],
 ];
 
-const ready: Pose = { lean: 16, armL: guardLead, armR: guardRear, legL: braced, legR: trailing };
+const ready: Pose = { fist: true, lean: 16, armL: guardLead, armR: guardRear, legL: braced, legR: trailing };
 const upright: Pose = { lean: 0, armL: hang, armR: hang, legL: straight, legR: straight, yaw: 45 };
 const flat: Pose = { ...upright, roll: 88, yaw: 15 };
 const prone: Pose = { ...upright, roll: -88, yaw: 15, armL: high, armR: high };
@@ -223,62 +230,12 @@ const BY_POSE: Partial<Record<number, Pose>> = {
   [POSE.SPOT]: { ...ready, lean: 10, armL: reach, armR: reach, yaw: 25 },
 };
 
-/** A walk or run, one of its four steps. `front` is the leg swinging forward. */
-function stride(step: number, run: boolean): Pose {
-  const swing = run ? 0.75 : 0.45;
-  const contact = step % 2 === 0;
-  const front = step < 2 ? 1 : -1;
-  const planted: Limb = [
-    [0, -1, 0.08],
-    [-0.05, -1, 0],
-  ];
-  const passing: Limb = [
-    [run ? 0.75 : 0.4, -0.8, 0.08],
-    [run ? -0.75 : -0.45, -0.75, 0],
-  ];
-  const ahead: Limb = [
-    [swing, -0.9, 0.08],
-    [swing * 0.5, -1, 0],
-  ];
-  const behind: Limb = [
-    [-swing, -0.9, 0.08],
-    [-swing * 1.5, -0.75, 0],
-  ];
-  const legL = contact ? (front > 0 ? ahead : behind) : front > 0 ? planted : passing;
-  const legR = contact ? (front > 0 ? behind : ahead) : front > 0 ? passing : planted;
-  const arm = (dir: number): Limb => {
-    const a = contact ? dir * swing * 0.8 : 0;
-    return run
-      ? [
-          [a, -0.85, 0.3],
-          [a + 0.75, -0.15, 0],
-        ]
-      : [
-          [a, -1, 0.16],
-          [a + 0.3, -0.95, 0.05],
-        ];
-  };
-  return { lean: run ? 20 : 6, armL: arm(-front), armR: arm(front), legL, legR };
-}
-
 /** The pose for a sheet frame. Frames that only the old paintings used show him ready. */
 export function poseFor(frame: number): Pose {
   const step = (first: number) => (frame >= first && frame < first + WALK_STEPS ? frame - first : -1);
-  if (step(POSE.CYCLE) >= 0) return stride(step(POSE.CYCLE), false);
-  if (step(POSE.RUN) >= 0) return stride(step(POSE.RUN), true);
-  if (frame === POSE.WALK_1) return stride(0, false);
-  if (frame === POSE.WALK_2) return stride(2, false);
+  const still = stillFor(frame);
+  if (still) return still;
   const breath = step(POSE.BREATH);
   if (breath >= 0) return { ...ready, lean: ready.lean + [0, 2, 3, 1][breath] };
-  const tap = step(POSE.TAP);
-  if (tap >= 0) {
-    // hand up, on its way down, flat on the mat, lifting
-    const up = [0.9, 0.45, 0, 0.3][tap];
-    const arm: Limb = [
-      [up, 1 - up, 0.45],
-      [up, 1 - up, 0],
-    ];
-    return { ...prone, lean: -12, armR: arm };
-  }
   return BY_POSE[frame] ?? ready;
 }

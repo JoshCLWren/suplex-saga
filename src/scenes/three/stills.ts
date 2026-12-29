@@ -1,0 +1,162 @@
+// The pictures between moves, each limb copied from the 2D painting as it looks on screen:
+// right, up, toward the viewer. "Lead" is the arm or leg on the right of the picture, "rear" the left one.
+import { POSE, WALK_STEPS } from '../../systems/paperDoll';
+import type { Limb, Pose } from './poses';
+
+const l = (ux: number, uy: number, uz: number, x: number, y: number, z: number): Limb => [
+  [ux, uy, uz],
+  [x, y, z],
+];
+/** armL and legL are his left, which is the right of the picture. */
+const seen = (rest: Omit<Pose, 'seen' | 'lean'> & { lean?: number }): Pose => ({ lean: 0, ...rest, seen: true });
+
+const downR = l(0.32, -1, 0, 0.2, -1, 0.1);
+const downL = l(-0.32, -1, 0, -0.15, -1, 0.1);
+const legR = l(0.22, -1, 0, 0.1, -1, 0);
+const legL = l(-0.22, -1, 0, -0.1, -1, 0);
+/** Lying: along the mat, toward the feet at the right of the picture. */
+const along = (z: number) => l(1, -0.05, z, 1, 0, z * 0.3);
+
+const stand = seen({ armL: downR, armR: downL, legL: legR, legR: legL, yaw: 45 });
+const flat = seen({ armL: along(-0.25), armR: along(0.35), legL: along(-0.1), legR: along(0.12), roll: 88, yaw: 15 });
+const propped = l(0.15, -1, 0.2, 1, -0.1, 0.1);
+const behind = l(-1, -0.02, 0.1, -1, 0.05, 0);
+const prone = seen({
+  lean: -22,
+  nod: -15,
+  armL: propped,
+  armR: propped,
+  legL: behind,
+  legR: behind,
+  roll: -88,
+  yaw: 20,
+});
+
+/** Four steps: each leg in turn swings through while the other carries him. */
+function walk(step: number): Pose {
+  const ahead = l(0.45, -0.9, 0, 0.3, -1, 0);
+  const back = l(-0.4, -0.92, 0, -0.55, -0.82, 0);
+  const planted = l(0.05, -1, 0, -0.05, -1, 0);
+  const lifted = l(0.3, -0.95, 0, -0.45, -0.85, 0);
+  const legs = [
+    [ahead, back],
+    [planted, lifted],
+    [back, ahead],
+    [lifted, planted],
+  ][step % 4];
+  const swing = [-0.3, 0, 0.3, 0][step % 4];
+  return seen({
+    lean: 4,
+    tilt: 6,
+    fist: true,
+    armL: l(0.3 + swing, -1, 0, 0.2 + swing * 1.6, -0.9, 0.2),
+    armR: l(-0.3 - swing, -1, 0, -0.15 - swing * 1.6, -0.9, 0.2),
+    legL: legs[0],
+    legR: legs[1],
+    yaw: 50,
+  });
+}
+
+function run(step: number): Pose {
+  const drive = l(0.85, -0.55, 0, 0.1, -1, 0);
+  const kick = l(-0.35, -0.9, 0, -1, -0.15, 0);
+  const land = l(0.45, -0.9, 0, 0.45, -0.9, 0);
+  const pass = l(0.2, -1, 0, -0.7, -0.6, 0);
+  const legs = [
+    [drive, kick],
+    [land, pass],
+    [kick, drive],
+    [pass, land],
+  ][step % 4];
+  const pump = [-0.45, -0.1, 0.45, 0.1][step % 4];
+  return seen({
+    tilt: 16,
+    fist: true,
+    armL: l(0.35 + pump, -0.8, 0, 0.8 + pump, 0.35, 0.2),
+    armR: l(-0.45 - pump, -0.75, 0, 0.35 - pump, 0.5, 0.3),
+    legL: legs[0],
+    legR: legs[1],
+    yaw: 45,
+  });
+}
+
+/** Face down, the near hand slapping: high, on its way down, flat, lifting. */
+function tap(step: number): Pose {
+  const arm = [
+    l(-0.25, 0.9, 0.3, -0.05, 1, 0),
+    l(0.1, 0.65, 0.45, 0.45, 0.8, 0),
+    l(0.5, -0.45, 0.6, 1, -0.15, 0.2),
+    l(0.1, 0.45, 0.45, 0.55, 0.65, 0),
+  ][step];
+  return { ...prone, tilt: -55, armR: arm };
+}
+
+const STILLS: Partial<Record<number, Pose>> = {
+  [POSE.STAND]: stand,
+  [POSE.FLAT]: flat,
+  [POSE.COVER]: prone,
+  [POSE.HURT]: seen({
+    tilt: -14,
+    nod: -20,
+    armL: l(0.9, -0.15, 0, 0.85, 0.45, 0.1),
+    armR: l(-0.9, -0.3, 0, -0.75, 0.5, 0.3),
+    legL: l(0.75, -0.65, 0, 0.8, -0.6, 0),
+    legR: l(-0.1, -1, 0.1, -0.2, -1, 0),
+  }),
+  [POSE.EXHAUSTED]: seen({
+    lean: 30,
+    tilt: 20,
+    nod: 10,
+    armL: l(0.35, -0.9, 0.2, 0.5, -0.65, 0.45),
+    armR: l(-0.15, -0.95, 0.35, 0.65, -0.55, 0.45),
+    legL: l(0.75, -0.2, 0.62, 0.05, -1, 0),
+    legR: l(-0.15, -1, 0, -1, -0.05, 0),
+  }),
+  [POSE.TAUNT]: seen({
+    fist: true,
+    armL: l(1, 0.1, 0, -0.25, 1, 0),
+    armR: l(-1, 0.1, 0, 0.25, 1, 0),
+    legL: l(0.3, -0.95, 0, 0.12, -1, 0),
+    legR: l(-0.3, -0.95, 0, -0.12, -1, 0),
+  }),
+  [POSE.TAG]: seen({
+    tilt: 12,
+    armL: l(0.95, 0.2, 0, 0.9, 0.45, 0),
+    armR: l(-0.8, -0.6, 0, -0.55, -0.85, 0),
+    legL: l(0.55, -0.8, 0.2, 0.1, -1, 0),
+    legR: l(-0.45, -0.85, 0.2, -0.35, -0.95, 0),
+  }),
+  [POSE.OVERHEAD]: seen({
+    fist: true,
+    armL: l(0.65, 0.75, 0, -0.3, 1, 0),
+    armR: l(-0.65, 0.75, 0, 0.3, 1, 0),
+    legL: l(0.3, -0.95, 0, 0.15, -1, 0),
+    legR: l(-0.3, -0.95, 0, -0.15, -1, 0),
+  }),
+  [POSE.HANG]: seen({
+    fist: true,
+    armL: l(0.3, 0.95, 0, -0.02, 1, 0),
+    armR: l(-0.3, 0.95, 0, 0.02, 1, 0),
+    legL: l(0.18, -0.95, 0.2, -0.05, -1, -0.1),
+    legR: l(-0.1, -1, 0, -0.2, -0.95, 0),
+  }),
+  [POSE.CLING]: seen({
+    fist: true,
+    tilt: 5,
+    armL: l(1, 0.05, 0.2, 0, -1, 0.35),
+    armR: l(-1, 0.05, 0.2, 0, -1, 0.35),
+    legL: l(0.75, -0.3, 0.55, 0.45, -0.9, 0),
+    legR: l(-0.1, -1, 0, -0.05, -1, 0),
+  }),
+  [POSE.BACK]: seen({ fist: true, armL: downR, armR: downL, legL: legR, legR: legL, yaw: -75 }),
+};
+
+export function stillFor(frame: number): Pose | undefined {
+  const step = (first: number) => (frame >= first && frame < first + WALK_STEPS ? frame - first : -1);
+  if (step(POSE.CYCLE) >= 0) return walk(step(POSE.CYCLE));
+  if (step(POSE.RUN) >= 0) return run(step(POSE.RUN));
+  if (step(POSE.TAP) >= 0) return tap(step(POSE.TAP));
+  if (frame === POSE.WALK_1) return walk(0);
+  if (frame === POSE.WALK_2) return run(0);
+  return STILLS[frame];
+}

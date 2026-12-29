@@ -38,9 +38,10 @@ plays the game, so a release is only a commit. Ask with multiple choice when uns
 **Now:** step 2, match every other sheet picture (walk, hurt, pin, tag, ...) against the 2D one, send side by side,
 wait for yes. 2D sheets for reference: a `v0.106.2` worktree (scratchpad `v2d`), `tools/playtest/_sheet.mjs` there.
 
-**Stopped by the owner while starting step 2** ("Why would you do the moves too?", "Wait what are you doing"). Step 2
-is still pictures only (walk, hurt, down, pin, tag, climb ...); **moves come from the 3D clips and are not remade**.
-No code changed since the approved stance. **New ask: the men should be able to close their fists** (not built).
+**Step 2 (still pictures) built and sent to the owner, waiting for their yes.** Poses are in `three/stills.ts`
+(copied from the 2D pictures as seen on screen), closed fists in `three/poser.ts` (`makeFists`, pose flag `fist`).
+The ready stance now has fists too; ask whether they want that or open hands. Do not touch moves (owner: "stop
+trying to make moves"). Not checked: a full match with these pictures, a second man, `pnpm check`.
 
 **Next:** every other pose against its 2D picture; full-size sharp sheets and brighter light; moves (side by side);
 remove women from the pool (`src/data/openPool.json`; portraits of all 720 numbered by
