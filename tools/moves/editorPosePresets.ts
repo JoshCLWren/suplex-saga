@@ -1,13 +1,15 @@
 import type { Man } from '../../src/data/moveFile/body';
-import type { Move, Result } from '../../src/data/moveFile/move';
+import { SIZES, type Move, type Result } from '../../src/data/moveFile/move';
 import { manFor } from '../../src/data/moveFile/plants';
 import type { Role, Size } from '../../src/data/moveFile/sample';
 import { add, scale, stance, sub, turn, unit, type Vec } from '../../src/data/moveFile/vec';
 import { REFERENCE_RADII } from '../../src/scenes/three/fromFile/capsules';
-import { sizeOf } from '../../src/scenes/three/fromFile/parts';
+import { REFERENCE, sizeOf } from '../../src/scenes/three/fromFile/parts';
 import { cornerX, worldPoint, type Men } from '../../src/scenes/three/fromFile/pose';
 import type { Skeleton } from '../../src/scenes/three/fromFile/skeleton';
 import { selectionAt } from './editorEdit';
+import { pairScales, type PairSizes } from './editorPairGeometry';
+import { referencePoseRig } from './referenceBind';
 import { dragKeyAt } from './editorTimeline';
 
 export type Preset = 'Face up' | 'Face down' | 'Standing';
@@ -21,13 +23,13 @@ const planted = (target: Man['leftFoot']['target'] | undefined): target is Space
  * explicitly posed (not loose) so straight limbs do not swing into the mat. */
 export function presetMan(
   original: Man,
-  man: Skeleton,
+  man: Pick<Skeleton, 'height' | 'stood' | 'span'>,
   spread: number,
   category: string,
   preset: Preset,
   next?: Man
 ): Man {
-  const height = sizeOf(man);
+  const height = man.height() / REFERENCE;
   const pitch = preset === 'Standing' ? 0 : preset === 'Face up' ? 270 : 90;
   const facing = original.facing;
   const q = stance(facing, pitch, 0);
@@ -180,14 +182,16 @@ export function applyPreset(
   preset: Preset
 ) {
   const scales = [sizeOf(men.attacker), sizeOf(men.defender)] as const;
-  const added = dragKeyAt(doc, result, seconds, scales);
+  const added = dragKeyAt(doc, result, seconds, scales, sizes);
   const next = structuredClone(added.move);
   const selected = { result: result.id, pose: added.key, who, handle: 'hips' as const, sizes, pairingOnly };
-  const { result: edited, pose, man } = selectionAt(next, selected);
-  const at = edited.poses.findIndex((p) => p.id === pose.id);
-  const after = edited.poses[at + 1];
-  const nextOf = (sizes: [Size, Size]) => (after ? manFor(next, edited, after, who, sizes[0], sizes[1]) : undefined);
-  const updated = presetMan(man, men[who], (scales[0] + scales[1]) / 2, doc.category, preset, nextOf(sizes));
+  const source = selectionAt(added.move, selected);
+  const at = source.result.poses.findIndex((p) => p.id === source.pose.id);
+  const after = source.result.poses[at + 1];
+  const afterFor = (pair: readonly [Size, Size]) =>
+    after ? manFor(added.move, source.result, after, who, pair[0], pair[1]) : undefined;
+  const updated = presetMan(source.man, men[who], (scales[0] + scales[1]) / 2, doc.category, preset, afterFor(sizes));
+  const { pose } = selectionAt(next, selected);
   if (pairingOnly) {
     const [attackerSize, defenderSize] = sizes;
     next.sizeOverrides = next.sizeOverrides.filter(
@@ -202,24 +206,31 @@ export function applyPreset(
     );
     next.sizeOverrides.push({ result: result.id, pose: pose.id, who, attackerSize, defenderSize, man: updated });
   } else {
+    // A common edit applies the same desired pose across all nine pairings. The actor's
+    // measured bind geometry is available only for his current class; other classes
+    // use the canonical model-free reference skeleton. Never reuse another actor's anatomy.
     pose[who] = updated;
-    // A base edit applies to all sizes; preserve unrelated actor overrides and reapply the
-    // same preset using each override's original anchor/facing rather than erasing them.
-    next.sizeOverrides = next.sizeOverrides.map((o) =>
-      o.result === result.id && o.pose === pose.id && o.who === who
-        ? {
-            ...o,
-            man: presetMan(
-              o.man,
-              men[who],
-              (scales[0] + scales[1]) / 2,
-              doc.category,
-              preset,
-              nextOf([o.attackerSize, o.defenderSize])
-            ),
-          }
-        : o
+    const actor = who === 'attacker' ? 0 : 1;
+    next.sizeOverrides = next.sizeOverrides.filter(
+      (o) => !(o.result === result.id && o.pose === pose.id && o.who === who)
     );
+    for (const attackerSize of SIZES)
+      for (const defenderSize of SIZES) {
+        const pair: PairSizes = [attackerSize, defenderSize];
+        const original = manFor(added.move, source.result, source.pose, who, attackerSize, defenderSize);
+        const [a, d] = pairScales(scales, sizes, pair);
+        const rig = pair[actor] === sizes[actor] ? men[who] : referencePoseRig(actor === 0 ? a : d);
+        const variant = presetMan(original, rig, (a + d) / 2, doc.category, preset, afterFor(pair));
+        if (JSON.stringify(variant) !== JSON.stringify(updated))
+          next.sizeOverrides.push({
+            result: result.id,
+            pose: pose.id,
+            who,
+            attackerSize,
+            defenderSize,
+            man: variant,
+          });
+      }
   }
   next.status = 'draft';
   return { move: next, key: added.key, seconds: added.seconds };

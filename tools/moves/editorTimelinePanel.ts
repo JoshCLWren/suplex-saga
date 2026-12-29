@@ -1,7 +1,10 @@
+import type { PairSizes } from './editorPairGeometry';
 import type { Move, Result } from '../../src/data/moveFile/move';
 import { differentBundled } from './editorBundledChoice';
 import { addKey, markImpact, markReady, removeKey, retime } from './editorTimeline';
-import type { VersionStore } from './editorVersionStore';
+import { readEditableMove, editableOrThrow } from './editorDraftRead';
+import { unavailableRevision } from './editorMoveSource';
+import type { Revision, VersionStore } from './editorVersionStore';
 
 interface Actions {
   current(): Move | undefined;
@@ -11,6 +14,7 @@ interface Actions {
   seek(id: string): void;
   time(): number;
   scales(): readonly [number, number];
+  sizes(): PairSizes;
   report(text: string): void;
 }
 
@@ -22,7 +26,11 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
   history.setAttribute('aria-label', 'Saved versions');
   state.setAttribute('aria-live', 'polite');
   mount.append(controls);
-  const action = (name: string, fn: () => Promise<void> | void) => {
+  const historyMount = document.getElementById('history-controls') ?? controls;
+  const stepMount = document.getElementById('step-extra') ?? controls;
+  const saveMount = document.getElementById('save-state') ?? controls;
+  controls.className = 'primary-buttons';
+  const action = (name: string, fn: () => Promise<void> | void, parent = controls) => {
     const b = document.createElement('button');
     b.textContent = name;
     b.type = 'button';
@@ -31,13 +39,13 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
         .then(fn)
         .catch((e: unknown) => a.report(String(e)));
     };
-    controls.append(b);
+    parent.append(b);
   };
   const bundled = document.createElement('button');
   bundled.type = 'button';
   bundled.textContent = 'Open bundled version';
   bundled.hidden = true;
-  controls.append(bundled);
+  historyMount.append(bundled);
   let pending = Promise.resolve();
   let stamp = 0;
   async function show(id: string) {
@@ -46,22 +54,28 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
     if (ticket !== stamp || a.current()?.id !== id) return;
     history.replaceChildren();
     for (const v of rows) {
-      const unavailable = v.status === 'unreadable';
+      const unavailable = unavailableRevision(v);
       const option = new Option(
         '#' +
           v.revision +
           ' ' +
-          (unavailable ? 'unreadable (preserved)' : v.status + ' · ' + new Date(v.time).toLocaleTimeString()),
+          (unavailable ? v.status + ' (preserved)' : v.status + ' · ' + new Date(v.time).toLocaleTimeString()),
         String(v.revision)
       );
       option.disabled = unavailable;
       history.add(option);
     }
     history.disabled = !rows.length;
-    return rows.filter((row) => row.status === 'unreadable').length;
+    return rows;
   }
-  const unreadableNotice = (count: number | undefined) =>
-    count ? '; ' + count + ' unreadable saved version(s) preserved.' : '';
+  const unavailableNotice = (rows: readonly Revision[] | undefined) =>
+    (['unreadable', 'unsafe'] as const)
+      .map((status) => {
+        const count = rows?.filter((row) => row.status === status).length ?? 0;
+        return count ? '; ' + count + ' ' + status + ' saved version(s) preserved.' : '';
+      })
+      .join('');
+
   function saved(before: Move | undefined, next: Move) {
     if (before === next) return;
     bundled.hidden = true;
@@ -73,7 +87,7 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
           const count = await show(next.id);
           if (a.current()?.id === next.id)
             state.textContent =
-              (next.status === 'ready' ? 'Ready version saved' : 'Draft saved') + unreadableNotice(count);
+              (next.status === 'ready' ? 'Ready version saved' : 'Draft saved') + unavailableNotice(count);
         }
       })
       .catch((e: unknown) => {
@@ -81,11 +95,15 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
       });
   }
 
-  action('Set impact', () => {
-    const doc = a.current(),
-      s = a.selected();
-    if (doc) a.commit(markImpact(doc, s.result, s.key));
-  });
+  action(
+    'Set impact',
+    () => {
+      const doc = a.current(),
+        s = a.selected();
+      if (doc) a.commit(markImpact(doc, s.result, s.key));
+    },
+    stepMount
+  );
   function remove() {
     const doc = a.current(),
       s = a.selected();
@@ -100,25 +118,29 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
     const doc = a.current();
     if (!doc) return;
     a.stop();
-    const added = addKey(doc, a.selected().result, a.time(), a.scales());
+    const added = addKey(doc, a.selected().result, a.time(), a.scales(), a.sizes());
     a.commit(added.move);
     a.seek(added.key);
     a.report('Added ' + added.key + '. Drag the dots to pose it, or drag its name to retime it.');
   });
-  action('Delete step', remove);
+  action('Delete step', remove, stepMount);
   action('Ready', () => {
     const doc = a.current();
     if (doc) a.commit(markReady(doc));
   });
-  controls.append(history);
-  action('Restore version', async () => {
-    const doc = a.current(),
-      revision = Number(history.value);
-    if (!doc || !revision) return;
-    const restored = await store.read(doc.id, revision);
-    if (a.current() === doc) a.commit({ ...restored, status: 'draft' });
-  });
-  controls.append(state);
+  historyMount.append(history);
+  action(
+    'Restore version',
+    async () => {
+      const doc = a.current(),
+        revision = Number(history.value);
+      if (!doc || !revision) return;
+      const restored = editableOrThrow(await store.read(doc.id, revision)).move;
+      if (a.current() === doc) a.commit({ ...restored, status: 'draft' });
+    },
+    historyMount
+  );
+  saveMount.append(state);
   // Letting go of the slider just beside a step lands on it, so a drag edits that step instead of adding one.
   document.getElementById('timeline')?.addEventListener('change', () => {
     const doc = a.current();
@@ -134,10 +156,26 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
       history.replaceChildren();
       try {
         await pending;
-        const latest = catalog ? (await store.list(doc.id)).find((row) => row.status !== 'unreadable') : undefined;
-        const restored = latest && (await store.read(doc.id, latest.revision));
+        const listed = await show(doc.id);
         if (!active() || a.current() !== doc) return;
-        if (restored) {
+        const rows = listed ?? [];
+        let latest: Revision | undefined, restored: Move | undefined;
+        if (catalog)
+          for (const row of rows) {
+            if (unavailableRevision(row)) continue;
+            try {
+              const checked = readEditableMove(await store.read(doc.id, row.revision));
+              if (checked.ok) {
+                latest = row;
+                restored = checked.move;
+                break;
+              }
+            } catch {
+              /* A bad row does not block older versions. */
+            }
+          }
+        if (!active() || a.current() !== doc) return;
+        if (restored && latest) {
           restore(restored);
           state.textContent = 'Reopened local version #' + latest.revision;
           try {
@@ -151,9 +189,7 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
                 a.stop();
                 restore(other);
                 bundled.hidden = true;
-                state.textContent =
-                  'Showing bundled version; saved history unchanged.' +
-                  unreadableNotice([...history.options].filter((o) => o.disabled).length);
+                state.textContent = 'Showing bundled version; saved history unchanged.' + unavailableNotice(rows);
               };
             }
           } catch (e) {
@@ -161,9 +197,8 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
             state.textContent += '; cannot compare bundled version: ' + String(e);
           }
         }
-        const count = await show(doc.id);
-        if (active() && a.current()?.id === doc.id && count)
-          state.textContent = (state.textContent || 'Showing available file') + unreadableNotice(count);
+        if (active() && a.current()?.id === doc.id && rows.some(unavailableRevision))
+          state.textContent = (state.textContent || 'Showing available file') + unavailableNotice(rows);
       } catch (e) {
         if (active() && a.current() === doc) state.textContent = 'Local history unavailable: ' + String(e);
       }

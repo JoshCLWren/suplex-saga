@@ -1,3 +1,4 @@
+import { openMenu } from './workspace.mjs';
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -50,6 +51,7 @@ export async function checkImportRecovery(page, bodySlam, folder) {
     [...document.querySelectorAll('output')].some((o) => o.textContent.includes('unreadable saved version'))
   );
   assert.ok(await history.locator('option[disabled]').count());
+  await openMenu(page, 'files');
   await history.selectOption(oldest);
   await page.getByRole('button', { name: 'Restore version', exact: true }).click();
   await page.waitForFunction(() =>

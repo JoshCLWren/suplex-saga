@@ -43,7 +43,7 @@ export function presetPanel(
     }
     panel.append(group);
   }
-  document.querySelector('.editor-controls')?.append(panel);
+  (document.getElementById('quick-poses') ?? document.querySelector('.editor-controls'))?.append(panel);
 }
 
 export function scrubControls(

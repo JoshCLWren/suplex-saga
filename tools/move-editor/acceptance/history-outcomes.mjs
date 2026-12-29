@@ -1,3 +1,4 @@
+import { openMenu } from './workspace.mjs';
 import assert from 'node:assert/strict';
 
 export async function checkHistoryOutcomes(page, bodySlam) {
@@ -14,6 +15,7 @@ export async function checkHistoryOutcomes(page, bodySlam) {
     buffer: Buffer.from(JSON.stringify(hitOnly)),
   });
   await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Acceptance History'));
+  await openMenu(page, 'files');
   await page.getByRole('button', { name: 'Draft miss', exact: true }).click();
   await page.waitForFunction(() => document.querySelector('#outcome').value === 'miss');
   const history = page.getByLabel('Saved versions');
