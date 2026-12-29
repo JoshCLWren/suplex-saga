@@ -89,7 +89,8 @@ export function contactPanel(mount: HTMLElement, a: Actions) {
     labelled('Offset right m', right)
   );
   const apply = button('Add contact', 'submit'),
-    remove = button('Delete contact');
+    remove = button('Delete contact'),
+    reset = button('Reset contact form');
   const status = document.createElement('output');
   status.setAttribute('role', 'status');
   status.setAttribute('aria-label', 'Contact status');
@@ -106,13 +107,26 @@ export function contactPanel(mount: HTMLElement, a: Actions) {
     bodyLabel,
     ringLabel
   );
-  fieldset.append(row, offsetRow, apply, remove, status);
+  fieldset.append(row, offsetRow, apply, remove, reset, status);
   form.append(fieldset);
   disclosure.append(summary, hint, form);
   mount.append(disclosure);
   let signature = '';
   let scope = '';
   let selected = '';
+  let original: Contact | undefined;
+  let dirty = false,
+    conflict = false;
+  function clean(value: Contact | undefined) {
+    original = value;
+    dirty = false;
+    conflict = false;
+    reset.disabled = true;
+  }
+  function changed() {
+    dirty = true;
+    reset.disabled = false;
+  }
   const current = () => {
     const doc = a.current(),
       r = doc?.results.find((r) => r.id === a.outcome());
@@ -133,6 +147,7 @@ export function contactPanel(mount: HTMLElement, a: Actions) {
   function fill(r: Result) {
     const c = selected === '' ? newContact(r, a.key()) : r.contacts[Number(selected)];
     if (!c) return;
+    clean(selected === '' ? undefined : c);
     id.value = c.id;
     hold.value = c.hold;
     who.value = c.who;
@@ -159,23 +174,47 @@ export function contactPanel(mount: HTMLElement, a: Actions) {
     if (signature === next) return;
     signature = next;
     const context = JSON.stringify([doc?.id, r?.id]);
-    if (scope !== context) {
+    const switched = scope !== context;
+    const discarded = switched && dirty;
+    if (switched) {
       selected = '';
       scope = context;
+      clean(undefined);
+    }
+    const preserve = dirty;
+    const range = [from.value, to.value];
+    if (original && r) {
+      const at = r.contacts.findIndex((value) => value.id === original?.id);
+      selected = at < 0 ? '' : String(at);
+      conflict = preserve && (at < 0 || JSON.stringify(r.contacts[at]) !== JSON.stringify(original));
     }
     status.textContent = '';
     fieldset.disabled = !r?.poses.length;
     summary.textContent = 'Contact spans (' + (r?.contacts.length ?? 0) + ')';
-    if (!r?.poses.length) {
+    if (!doc || !r?.poses.length) {
       pick.replaceChildren();
+      if (discarded) tell('Unsaved contact fields discarded when changing move or outcome.');
       return;
     }
-    if (selected !== '' && !r.contacts[Number(selected)]) selected = '';
-    pick.replaceChildren(new Option('New contact', ''), ...r.contacts.map((c, i) => new Option(c.id, String(i))));
+    pick.replaceChildren(new Option('New contact', ''), ...r.contacts.map((v, i) => new Option(v.id, String(i))));
     pick.value = selected;
-    for (const s of [from, to])
-      s.replaceChildren(...r.poses.map((p) => new Option(p.id + ' (' + p.seconds + 's)', p.id)));
-    fill(r);
+    for (const [i, control] of [from, to].entries()) {
+      control.replaceChildren(...r.poses.map((p) => new Option(p.id + ' (' + p.seconds + 's)', p.id)));
+      if (preserve) {
+        const value = range[i];
+        if (!r.poses.some((p) => p.id === value)) control.add(new Option(value + ' (missing; choose another)', value));
+        control.value = value;
+      }
+    }
+    if (preserve) {
+      targetFields();
+      if (conflict)
+        tell('Saved contact changed. Unsaved fields retained; reset the form before editing the saved span.');
+      else tell('Unsaved contact fields retained.');
+    } else {
+      fill(r);
+      if (discarded) tell('Unsaved contact fields discarded when changing move or outcome.');
+    }
   }
   function fresh() {
     const { doc, r } = current();
@@ -184,6 +223,7 @@ export function contactPanel(mount: HTMLElement, a: Actions) {
       refresh();
       throw Error('Contacts changed. Select the contact again.');
     }
+    if (conflict) throw Error('Saved contact changed. Reset the form before saving or deleting.');
     return { doc, r };
   }
   function target(): Contact['against'] {
@@ -194,7 +234,21 @@ export function contactPanel(mount: HTMLElement, a: Actions) {
       ? { kind, who: choice(other, ROLES), part: choice(bodyPart, BODY_POINTS), offset }
       : { kind, part: choice(ringPart, RING_PARTS), offset };
   }
+  const markDirty = (event: Event) => {
+    if (event.target !== pick) changed();
+  };
+  form.addEventListener('input', markDirty);
+  form.addEventListener('change', markDirty);
+  reset.onclick = () => {
+    const { doc, r } = current();
+    if (doc && r) fill(r);
+    status.textContent = 'Form reset.';
+  };
   pick.onchange = () => {
+    if (dirty && !window.confirm('Discard unsaved contact fields?')) {
+      pick.value = selected;
+      return;
+    }
     selected = pick.value;
     const { r } = current();
     if (r) fill(r);
@@ -217,6 +271,7 @@ export function contactPanel(mount: HTMLElement, a: Actions) {
       const index = selected === '' ? undefined : Number(selected);
       const next = saveContact(doc, r.id, index, c);
       selected = String(index ?? r.contacts.length);
+      clean(c);
       a.commit(next);
       refresh();
       tell(next === doc ? 'No contact changes.' : 'Saved contact ' + c.id + '.');
@@ -232,6 +287,7 @@ export function contactPanel(mount: HTMLElement, a: Actions) {
         deleted = r.contacts[index]?.id;
       const next = deleteContact(doc, r.id, index);
       selected = '';
+      clean(undefined);
       a.commit(next);
       refresh();
       tell('Deleted contact ' + deleted + '. Undo restores it.');

@@ -29,6 +29,8 @@ In **Scene → Contact spans**, choose the outcome in the main editor and select
 
 A contact rule does not move a hand or foot, infer a new sticky grip, or replace the authored targets. Pose the actual limb separately. Ready still validates the entire move with the normal checker.
 
+Unsubmitted contact and prop fields survive other edits to the same move and outcome, including timeline changes. They are not saved until you choose Add/Save. If a referenced key disappears, choose another; if the underlying saved span changes, Reset form is required before saving or deleting it. Switching the selected span asks before discarding pending fields; switching moves or outcomes discards them with a warning.
+
 ## New moves and files
 
 Use **Files / steps → New move** to start from a copy, pieces of other moves or the pose library, with the rules

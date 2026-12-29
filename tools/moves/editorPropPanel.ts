@@ -102,11 +102,12 @@ export function propPanel(mount: HTMLElement, a: Actions) {
     addAngle = button('Add angle');
   angleBar.append(label('Angle at pose', angleKey), addAngle);
   const save = button('Add prop', 'submit'),
-    remove = button('Delete prop');
+    remove = button('Delete prop'),
+    reset = button('Reset prop form');
   const status = document.createElement('output');
   status.setAttribute('role', 'status');
   status.setAttribute('aria-label', 'Prop status');
-  field.append(row, angleHint, angles, angleBar, save, remove, status);
+  field.append(row, angleHint, angles, angleBar, save, remove, reset, status);
   form.append(field);
   details.append(summary, hint, form);
   mount.append(details);
@@ -114,6 +115,19 @@ export function propPanel(mount: HTMLElement, a: Actions) {
   let signature = '',
     scope = '',
     selected = '';
+  let original: Prop | undefined;
+  let dirty = false,
+    conflict = false;
+  function clean(value: Prop | undefined) {
+    original = value;
+    dirty = false;
+    conflict = false;
+    reset.disabled = true;
+  }
+  function changed() {
+    dirty = true;
+    reset.disabled = false;
+  }
   const current = () => {
     const doc = a.current(),
       r = doc?.results.find((r) => r.id === a.outcome());
@@ -151,6 +165,7 @@ export function propPanel(mount: HTMLElement, a: Actions) {
     remove.onclick = () => {
       rows = rows.filter((r) => r !== entry);
       row.remove();
+      changed();
       angleChoices();
     };
     row.append(
@@ -165,6 +180,7 @@ export function propPanel(mount: HTMLElement, a: Actions) {
   function fill(doc: Move, r: Result) {
     const p = selected === '' ? newProp(r, a.key()) : r.props[Number(selected)];
     if (!p) return;
+    clean(selected === '' ? undefined : p);
     id.value = p.id;
     item.replaceChildren(...propItems(doc).map((v) => new Option(v.name, v.id)));
     item.value = p.item;
@@ -185,23 +201,46 @@ export function propPanel(mount: HTMLElement, a: Actions) {
     if (signature === next) return;
     signature = next;
     const context = JSON.stringify([doc?.id, r?.id]);
-    if (scope !== context) {
+    const switched = scope !== context;
+    const discarded = switched && dirty;
+    if (switched) {
       selected = '';
       scope = context;
+      clean(undefined);
+    }
+    const preserve = dirty;
+    const range = [from.value, to.value];
+    if (original && r) {
+      const at = r.props.findIndex((value) => value.id === original?.id);
+      selected = at < 0 ? '' : String(at);
+      conflict = preserve && (at < 0 || JSON.stringify(r.props[at]) !== JSON.stringify(original));
     }
     status.textContent = '';
     field.disabled = !r?.poses.length;
     summary.textContent = 'Held prop spans (' + (r?.props.length ?? 0) + ')';
     if (!doc || !r?.poses.length) {
       pick.replaceChildren();
+      if (discarded) tell('Unsaved prop fields discarded when changing move or outcome.');
       return;
     }
-    if (selected !== '' && !r.props[Number(selected)]) selected = '';
-    pick.replaceChildren(new Option('New prop', ''), ...r.props.map((p, i) => new Option(p.id, String(i))));
+    pick.replaceChildren(new Option('New prop', ''), ...r.props.map((v, i) => new Option(v.id, String(i))));
     pick.value = selected;
-    for (const s of [from, to])
-      s.replaceChildren(...r.poses.map((p) => new Option(p.id + ' (' + p.seconds + 's)', p.id)));
-    fill(doc, r);
+    for (const [i, control] of [from, to].entries()) {
+      control.replaceChildren(...r.poses.map((p) => new Option(p.id + ' (' + p.seconds + 's)', p.id)));
+      if (preserve) {
+        const value = range[i];
+        if (!r.poses.some((p) => p.id === value)) control.add(new Option(value + ' (missing; choose another)', value));
+        control.value = value;
+      }
+    }
+    if (preserve) {
+      angleChoices();
+      if (conflict) tell('Saved prop changed. Unsaved fields retained; reset the form before editing the saved span.');
+      else tell('Unsaved prop fields retained.');
+    } else {
+      fill(doc, r);
+      if (discarded) tell('Unsaved prop fields discarded when changing move or outcome.');
+    }
   }
   function fresh() {
     const { doc, r } = current();
@@ -210,9 +249,24 @@ export function propPanel(mount: HTMLElement, a: Actions) {
       refresh();
       throw Error('Props changed. Select the prop again.');
     }
+    if (conflict) throw Error('Saved prop changed. Reset the form before saving or deleting.');
     return { doc, r };
   }
+  const markDirty = (event: Event) => {
+    if (event.target !== pick && event.target !== angleKey) changed();
+  };
+  form.addEventListener('input', markDirty);
+  form.addEventListener('change', markDirty);
+  reset.onclick = () => {
+    const { doc, r } = current();
+    if (doc && r) fill(doc, r);
+    status.textContent = 'Form reset.';
+  };
   pick.onchange = () => {
+    if (dirty && !window.confirm('Discard unsaved prop fields?')) {
+      pick.value = selected;
+      return;
+    }
     selected = pick.value;
     const { doc, r } = current();
     if (doc && r) fill(doc, r);
@@ -222,6 +276,7 @@ export function propPanel(mount: HTMLElement, a: Actions) {
   addAngle.onclick = () => {
     if (!angleKey.value) return;
     addRow({ id: angleKey.value, points: { forward: 0, up: 1, right: 0 } });
+    changed();
     angleChoices();
   };
   form.onsubmit = (e) => {
@@ -243,6 +298,7 @@ export function propPanel(mount: HTMLElement, a: Actions) {
       const index = selected === '' ? undefined : Number(selected);
       const next = saveProp(doc, r.id, index, prop);
       selected = String(index ?? r.props.length);
+      clean(prop);
       a.commit(next);
       refresh();
       tell(next === doc ? 'No prop changes.' : 'Saved prop ' + prop.id + '.');
@@ -258,6 +314,7 @@ export function propPanel(mount: HTMLElement, a: Actions) {
         deleted = r.props[index]?.id;
       const next = deleteProp(doc, r.id, index);
       selected = '';
+      clean(undefined);
       a.commit(next);
       refresh();
       tell('Deleted prop ' + deleted + '. Undo restores it.');
