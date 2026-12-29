@@ -231,6 +231,30 @@
       margin-top: 4px;
     }
 
+    #game-move-imports:not([hidden]) {
+      display: grid;
+      gap: 4px;
+      width: 100%;
+      max-height: min(8rem, 17dvh);
+      overflow: auto;
+      text-align: left;
+    }
+    .game-import-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+    .game-import-row span {
+      flex: 1;
+      overflow-wrap: anywhere;
+    }
+    .game-import-row button {
+      flex: none;
+      min-height: 44px;
+    }
+
     .title-hint {
       font-size: 15px;
       color: var(--muted);
@@ -1436,6 +1460,7 @@
         <button id="import-game-move" class="btn-retro">IMPORT MOVE</button>
         <input id="game-move-file" type="file" accept=".json,application/json" hidden>
         <small id="game-move-status" role="status"></small>
+        <div id="game-move-imports" hidden aria-label="Imported moves"></div>
         <button id="btn-start-new" class="btn-retro primary" disabled>LOADING RING...</button>
         <button id="btn-continue" class="btn-retro gold hidden">CONTINUE SAGA</button>
       </div>

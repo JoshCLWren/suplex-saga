@@ -137,20 +137,43 @@ const press = (button) =>
     el.click();
   });
 
+async function uploadMove(fixture) {
+  const [picker] = await Promise.all([page.waitForEvent('filechooser'), page.click('#import-game-move')]);
+  await picker.setFiles({
+    name: fixture.id + '.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(fixture)),
+  });
+}
+
 /** A new browser has no owner-approved moves yet. Import a dedicated test fixture as a player would. */
 async function importFixture() {
   const source = JSON.parse(fs.readFileSync(path.join(root, 'tests/fixtures/body_slam.json'), 'utf8'));
   const fixture = { ...source, id: fixtureId, name: fixtureName, status: 'ready' };
-  const [picker] = await Promise.all([page.waitForEvent('filechooser'), page.click('#import-game-move')]);
-  await picker.setFiles({
-    name: fixtureId + '.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(JSON.stringify(fixture)),
-  });
-  await page.waitForFunction(
-    (name) => document.querySelector('#game-move-status')?.textContent === name + ' is available in matches.',
-    fixtureName
+  const receipt = () =>
+    page.waitForFunction(
+      (name) => document.querySelector('#game-move-status')?.textContent === name + ' is available in matches.',
+      fixtureName
+    );
+  await uploadMove(fixture);
+  await receipt();
+  // Replacing an effective Ready by a Draft is intentional only after consent. Test both paths.
+  const draft = { ...fixture, status: 'draft', name: fixtureName + ' Draft' };
+  const decline = page.waitForEvent('dialog').then((dialog) => dialog.dismiss());
+  await Promise.all([uploadMove(draft), decline]);
+  await page.waitForFunction(() =>
+    document.querySelector('#game-move-status')?.textContent.includes('draft not imported')
   );
+  await page.getByRole('button', { name: 'Remove ' + fixtureName, exact: true }).waitFor();
+  const accept = page.waitForEvent('dialog').then((dialog) => dialog.accept());
+  await Promise.all([uploadMove(draft), accept]);
+  await page.waitForFunction(() =>
+    document.querySelector('#game-move-status')?.textContent.includes('hidden from matches')
+  );
+  await page.getByRole('button', { name: 'Remove ' + draft.name, exact: true }).click();
+  await page.waitForFunction(() => document.querySelector('#game-move-imports')?.hidden);
+  await uploadMove(fixture);
+  await receipt();
 }
 
 async function playMatch() {

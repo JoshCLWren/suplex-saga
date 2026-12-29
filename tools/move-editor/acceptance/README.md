@@ -13,3 +13,11 @@ node /tmp/move-editor-acceptance/check-playback.mjs /tmp/move-editor-acceptance/
 
 If Playwright's standard Chromium is already installed, omit CHROMIUM_PATH. The browser traffic mocks GLTF loading, using differently sized synthetic Three.js rigs. Outputs are actual downloaded files, checked by the same catalogue and file poser as matches. This is not an actual match or a visual approval of real wrestling.
 On Josh computer with assets, additionally launch the real editor, load two different roster pairs, repeat edits, Ready and downloads; use the game's Import button to import both downloaded files, encounter a match in which the moves are available, select each, and watch the real attack and receiver through each outcome. Test with small/huge swapped and a reference-sized pair. Check contact, pinning, feet, clipping, framing and on-screen control readability. Watch a complete 390×844 match before release. The hosted store adapter and private page need a local host/publisher.
+
+For authored weapon props, run the stand-alone browser regression (it starts and stops its own server):
+
+```sh
+CHROMIUM_PATH=/path/to/chromium node tools/move-editor/acceptance/props-browser.mjs
+```
+
+The test imports two validated Ready move files through the match catalogue and renders the actual match pair canvas using the same reference rigs. Only the authored prop differs. Pixel comparisons cover hit/miss/block, before/during/after each named prop span and rewind. The shared low-poly shapes are unchanged from the editor. This checks render plumbing, not real roster animation quality.
