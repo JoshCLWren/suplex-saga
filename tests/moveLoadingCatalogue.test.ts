@@ -127,7 +127,9 @@ test('saved import rewrites keep unreadable, malformed and unrelated rows intact
   const other = { ...ready, id: 'other_move' };
   const rows = ['keep', 7, null, unreadable, other, ready];
   expect(replaceStored(rows, ready.id)).toEqual(['keep', 7, null, unreadable, other]);
-  expect(replaceStored(rows, ready.id, ready)).toEqual(['keep', 7, null, unreadable, other, ready]);
+  expect(replaceStored(rows, ready.id, [ready])).toEqual(['keep', 7, null, unreadable, other, ready]);
+  const newer = { ...ready, name: 'Newer ready' };
+  expect(replaceStored(rows, ready.id, [ready, newer])).toEqual(['keep', 7, null, unreadable, other, ready, newer]);
 });
 
 test('ready file moves are selectable in matches by name and id, and removal restores the built-in move', () => {
