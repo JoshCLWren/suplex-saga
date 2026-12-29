@@ -41,18 +41,25 @@ function onMat([x, , z]: Vec, rest: Vec, give: number | undefined): Vec {
   return [rest[0] + across * keep, FLOOR, rest[2] + along * keep];
 }
 
-/** One step on. A new weight starts at rest. */
-export function swing(weight: Weight | undefined, { root, rest, reach, firm, give }: Hang): Weight {
-  if (!weight) return { at: rest, before: rest };
-  const speed = scale(sub(weight.at, weight.before), 1 / STEP);
-  // damped a little short of critical, so it overshoots once and settles
-  const drag = scale(speed, -1.4 * Math.sqrt(firm));
-  const pull = add(add(GRAVITY, scale(sub(rest, weight.at), firm)), drag);
-  let at = add(weight.at, add(sub(weight.at, weight.before), scale(pull, STEP * STEP)));
+/** Bound a loose endpoint against the current posed body and mat.
+ * Render sampling can use the same limits without advancing the saved physics weight. */
+export function constrainHang(at: Vec, { root, rest, reach, give }: Hang): Vec {
   const trail = sub(at, rest);
   if (give !== undefined && length(trail) > give) at = add(rest, scale(unit(trail), give));
   const out = sub(at, root);
   if (length(out) > reach) at = add(root, scale(unit(out), reach));
   if (at[1] < FLOOR) at = onMat(at, rest, give);
-  return { at, before: weight.at };
+  return at;
+}
+
+/** One step on. A new weight starts at rest. */
+export function swing(weight: Weight | undefined, hang: Hang): Weight {
+  const { rest, firm } = hang;
+  if (!weight) return { at: rest, before: rest };
+  const speed = scale(sub(weight.at, weight.before), 1 / STEP);
+  // damped a little short of critical, so it overshoots once and settles
+  const drag = scale(speed, -1.4 * Math.sqrt(firm));
+  const pull = add(add(GRAVITY, scale(sub(rest, weight.at), firm)), drag);
+  const at = add(weight.at, add(sub(weight.at, weight.before), scale(pull, STEP * STEP)));
+  return { at: constrainHang(at, hang), before: weight.at };
 }
