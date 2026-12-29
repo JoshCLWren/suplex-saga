@@ -1,6 +1,6 @@
 // Draws both men of a 3D move into one picture, moment by moment, for the 2D ring to show.
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { STYLE } from './style';
+import { light } from './style';
 import { loadModels } from './models';
 
 /** Pixels of the picture to a metre of ring. */
@@ -41,10 +41,7 @@ export async function pairScene(
   if (!models.clips[`${move}_A`] || !models.clips[`${move}_B`]) return null;
   renderer ||= new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
   const scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight(STYLE.ambient, STYLE.background, STYLE.ambientIntensity * 1.5));
-  const key = new THREE.DirectionalLight(STYLE.keyLight, STYLE.keyIntensity);
-  key.position.set(-3, 6, 5);
-  scene.add(key);
+  light(THREE, scene);
   const half = PAIR_W / PX_PER_METRE / 2;
   const tall = PAIR_H / PX_PER_METRE;
   const camera = new THREE.OrthographicCamera(-half, half, tall - PAIR_FLOOR, -PAIR_FLOOR, 0.1, 30);

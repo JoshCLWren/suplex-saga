@@ -7,7 +7,7 @@ import {
   DOLL_STANDING_PX,
   dollFrameOrigin,
 } from '../../systems/paperDoll';
-import { STYLE } from './style';
+import { light } from './style';
 import { loadModels, type Models } from './models';
 import { Poser } from './poser';
 import { poseFor } from './poses';
@@ -27,11 +27,7 @@ function shoot(models: Models, model: any, ctx: CanvasRenderingContext2D, scale:
   renderer.setSize(DOLL_FRAME_W * 2, DOLL_FRAME_H * 2, false);
   renderer.setClearColor(0x000000, 0);
   const scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight(STYLE.ambient, STYLE.background, STYLE.ambientIntensity * 1.5));
-  ctx.imageSmoothingQuality = 'high';
-  const key = new THREE.DirectionalLight(STYLE.keyLight, STYLE.keyIntensity);
-  key.position.set(-3, 6, 5);
-  scene.add(key);
+  light(THREE, scene);
   const root = clone(model);
   root.traverse((o: any) => {
     if (o.isMesh) o.frustumCulled = false;

@@ -3,9 +3,9 @@
 import type { Dir, Limb, Pose } from './poses';
 
 /** Turned a little to the viewer, so a man facing right is not a flat cut-out. */
-const YAW = 48;
+const YAW = 62;
 /** How far the head turns back to the man in front of him, as a share of the body's turn. */
-const WATCH = 0.7;
+const WATCH = 0.4;
 /** Ball of the foot above the mat when standing. */
 const SOLE = 0.02;
 /** How thick a lying man is, from bone to mat. */

@@ -4,7 +4,7 @@ import { OPEN_POOL } from '../../src/data/openPool';
 import { loadModels } from '../../src/scenes/three/models';
 import { Poser } from '../../src/scenes/three/poser';
 import { poseFor } from '../../src/scenes/three/poses';
-import { STYLE } from '../../src/scenes/three/style';
+import { light } from '../../src/scenes/three/style';
 import { POSE } from '../../src/systems/paperDoll';
 
 const [W, H, COLS, ROWS] = [180, 300, 8, 6];
@@ -32,10 +32,7 @@ async function sheet(n: number): Promise<string> {
   for (const [id, , cell] of OPEN_POOL) {
     if (Math.floor(cell / (COLS * ROWS)) !== n) continue;
     const scene = new THREE.Scene();
-    scene.add(new THREE.HemisphereLight(STYLE.ambient, STYLE.background, STYLE.ambientIntensity * 1.8));
-    const key = new THREE.DirectionalLight(STYLE.keyLight, STYLE.keyIntensity);
-    key.position.set(-3, 6, 5);
-    scene.add(key);
+    light(THREE, scene);
     const holder = new THREE.Group();
     scene.add(holder);
     const root = clone(await models.model(id));
