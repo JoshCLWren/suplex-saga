@@ -1,4 +1,5 @@
 // Questions about one man, answered from the unit alone.
+import { matchFiles, matchSpec } from '../../data/moveFile/catalogue';
 import Phaser from 'phaser';
 import type { Condition } from '../../systems/matchRules';
 import { MAX_MOMENTUM, type Mover, type Victim } from '../../systems/moveRules';
@@ -32,8 +33,15 @@ export function knownMoves(u: CombatUnit): MoveSpec[] {
     ...COMMON_MOVES,
   ];
   const built = THREE_D_MOVE_IDS.map((id) => MOVES.get(id)).filter((m): m is MoveSpec => !!m);
-  return [...new Map([...names.map((n) => getMove(n)), ...built].map((m) => [m.id, m])).values()]
-    .filter((m) => is3DMove(m.id))
+  return [
+    ...new Map(
+      [...names.map((n) => getMove(n)), ...built, ...matchFiles.ready().map(matchSpec)].map((m) => [m.id, m])
+    ).values(),
+  ]
+    .filter((m) => {
+      const file = matchFiles.get(m.id);
+      return file ? file.status === 'ready' : is3DMove(m.id);
+    })
     .sort((a, b) => Number(b.id === 'quick_jabs') - Number(a.id === 'quick_jabs'));
 }
 

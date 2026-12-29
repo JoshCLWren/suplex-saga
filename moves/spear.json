@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "spear",
+  "name": "Spear",
+  "category": "running",
+  "status": "draft",
+  "rules": {
+    "stamina": 20,
+    "momentum": 20,
+    "foeHealthMax": 70,
+    "myStaminaMin": 0,
+    "power": 1.45,
+    "foe": [
+      "standing"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

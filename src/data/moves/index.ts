@@ -1,3 +1,4 @@
+import { matchFiles, matchSpec } from '../moveFile/catalogue';
 import cuts from './cuts.json';
 import edits from './edits.json';
 import { moveId, type Loop, type MoveKey, type MoveRules, type MoveSpec } from './format';
@@ -41,14 +42,21 @@ export const MOVES: ReadonlyMap<string, MoveSpec> = new Map(
 const RENAMED: Record<string, string> = { 'Snap Jab Combo': 'Quick Jabs' };
 
 export function findMove(name: string): MoveSpec | undefined {
+  const file = matchFiles.get(name) ?? [...matchFiles.all()].find((m) => m.name.toLowerCase() === name.toLowerCase());
+  if (file) return matchSpec(file);
   if (RENAMED[name]) return findMove(RENAMED[name]);
   const n = name.toLowerCase();
   // the name shown, then the id: a renamed move keeps the id it had before
   const exact = [...MOVES.values()].find((m) => m.name.toLowerCase() === n) ?? MOVES.get(moveId(name));
-  if (exact) return exact;
-  return [...MOVES.values()]
+  if (exact) {
+    const replacement = matchFiles.get(exact.id);
+    return replacement ? matchSpec(replacement) : exact;
+  }
+  const variant = [...MOVES.values()]
     .filter((m) => n.includes(m.name.toLowerCase()))
     .sort((a, b) => b.name.length - a.name.length)[0];
+  const replacement = variant && matchFiles.get(variant.id);
+  return replacement ? matchSpec(replacement) : variant;
 }
 
 export function getMove(name: string): MoveSpec {

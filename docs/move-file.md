@@ -3,8 +3,11 @@
 Everything you need to write a move is here and in `moves/move.schema.json`. `moves/body_slam.json` is a worked
 example with a hit, a miss and a block.
 
-**Status:** format 1. The game does not play these files yet (#617, #618), so a new move has not been seen on
-screen until then. Until then "correct" means the checker passes.
+**Status:** format 1. The game does not play these files yet (#618). You can see a move with `pnpm move:strip`;
+weapons, ropes and the turnbuckle are not drawn yet.
+
+To copy a move the game already has, `pnpm move:from-clip <id>` reads its reviewed animation into the file
+(setup in `tools/moves/clips/<id>.json`); add `--compare` to draw the two side by side.
 
 ## Start here
 
@@ -12,6 +15,48 @@ screen until then. Until then "correct" means the checker passes.
 2. Change the key poses.
 3. Run `pnpm move:check moves/<id>.json` and fix every line it prints.
 4. Keep `status` as `draft`. It becomes `ready` once someone has watched it.
+
+## See your move
+
+`pnpm move:strip <id> [hit|miss|blocked] [attacker] [defender]` draws the move on two roster men and prints the
+picture's path. It needs Chrome and the model packs in `assets/3d/packs/`, so it runs on the owner's machine.
+
+### Check clipping without the models
+
+Run `pnpm move:clips moves/body_slam.json` after installing the project's dev dependencies. It uses #617's actual
+poser and two joint-only 1.80 m reference skeletons. No model packs, WebGL, Chrome or network are needed to run it.
+It checks each result, all its named keys, and intermediate samples at most 1/30 second apart. An empty draft has no
+samples, not proof of clearance. Optional size arguments, e.g. `small huge`, select file overrides; they do not
+pretend that the reference rigs are actual small/huge roster meshes.
+
+For each uninterrupted overlap over 2 cm between the men or between non-neighbouring parts of one man, it prints the outcome, worst sampled pose
+(or the neighbouring keys and time), parts and approximate depth in centimetres. Depth is the sum of the two capsule
+radii minus the closest distance between their central segments. Positive depth is overlap, zero is touch. The
+smaller-radius part is named first; this is not a guess about which man moved. Ordinary connected-joint seams and
+shallow contact are ignored. Grips and supports can touch, but they do not turn off deeper overlap warnings.
+
+Use `--radii profiles.json` to supply measured soft-tissue radii (metres, not
+diameters), independently for each wrestler, for example
+`{"attacker":{"chest":0.18},"defender":{"chest":0.12,"left_forearm":0.04}}`.
+Omitted parts use their reference radius. Allowed parts are head, neck, chest, belly,
+hips, and left/right upper_arm, forearm, hand, thigh, shin and foot (e.g. left_hand).
+The size options select file data; they do not silently resize either reference rig.
+
+These are advisory estimates for an average build, not mesh tests. They cover head, neck, trunk, hips, arms, legs,
+hands and feet, not fingers, hair, gear, props, mat or ropes. Motion between samples can be missed. No warning does
+not certify a move; warnings do not make `move:check` fail. Invalid files/arguments do exit nonzero. 
+
+### Model-aware clipping for the editor
+
+At model load in the bind pose, call `measureBody(skeleton, bodyMeshes, vectorFactory)` in
+`src/scenes/three/fromFile/measureRadii.ts`. Pass body meshes only; gear and hair can bias radii.
+The measurement uses each vertex's skin weights and distance in world metres to its body-part
+joint axis. It uses a weighted 90th percentile, ignores influences below 0.25 and deduplicates
+positions. Parts with fewer than 8 distinct vertices or less than 4 total influence weight use
+height-scaled reference defaults. Each row exposes its source and sample coverage. Use
+`measuredProfile` to turn each man's measurements into independent inputs to `bodyCapsules`;
+`clippingParts` returns unique role/id/depth entries for red highlighting. Capsule estimates
+are not mesh intersections.
 
 ## What is in a file
 
@@ -83,9 +128,12 @@ have one on its hit; a pin such as a roll-up uses it too. `moves/camel_clutch.js
 - `leftHand`, `rightHand`: `shape` (`open`, `fist`, `grip`), a `target`, `palm` and `elbow`.
 - `leftFoot`, `rightFoot`: a `target`, which part `touches` it (`sole`, `toes`, `heel`, `instep`), `slides` and `knee`.
 
-`palm`, `elbow` and `knee` are directions in the man's own chest directions (`forward` his front, `up` his head,
-`right` his right), or `null`. Elbows and knees are worked out for you: state them only when they bend wrongly. For "natural" write `null`, never
+`palm` and `elbow` are directions in the man's own chest directions (`forward` his front, `up` his head,
+`right` his right), and `knee` is the same measured from his hips. Each may be `null`. Elbows and knees are worked out for you: state them only when they bend wrongly. For "natural" write `null`, never
 all zeros.
+
+A `relaxed` hand or foot, and the head of a tipped-over or upside-down man with `nod` and `turn` both 0, is loose: it hangs towards the mat, lags behind fast
+movement and flops on impact. To keep a limb stiff or pointed somewhere, give it a `space` or `body` target.
 
 ### Targets
 
@@ -154,6 +202,11 @@ comes with posing (#617).
 `seconds` counts from the start of the move and the first pose is at 0. `ease` says how the men arrive at that pose:
 `smooth` (default choice), `steady`, `speed_up` (falls, blows), `slow_down` (lifts, landings), `snap` (no travel).
 
+## Posting
+
+The man being lifted normally helps: a hand on the lifter, a small jump, his body held tight. Pose that. Only a
+knocked-out man is dead weight, and then he folds at the waist, knees and neck, which is a different move.
+
 ## Fixing a move
 
 | Complaint                  | Change                                                                           |
@@ -170,4 +223,3 @@ comes with posing (#617).
 
 One file should fit everyone. Add to `sizeOverrides` only for a pairing that looks wrong: name the `result`, `pose`
 and `who`, the `attackerSize` and `defenderSize` (`small`, `medium`, `huge`), and give that man in full.
-The example does this for a small man slamming a huge one.

@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "trash_can",
+  "name": "Trash Can",
+  "category": "weapon",
+  "status": "draft",
+  "rules": {
+    "stamina": 10,
+    "momentum": 0,
+    "foeHealthMax": 100,
+    "myStaminaMin": 0,
+    "power": 1.35,
+    "foe": [
+      "standing"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

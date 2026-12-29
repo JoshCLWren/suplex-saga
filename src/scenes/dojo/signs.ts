@@ -64,10 +64,31 @@ function hudBottomInRoom(dojo: SignScene): number {
   return cam.worldView.top + pixels / cam.zoom;
 }
 
+/** The room-coordinate top of the touch controls. They can cover the bottom of the map. */
+function controlsTopInRoom(dojo: SignScene): number {
+  const controls = [...document.querySelectorAll<HTMLElement>('.touch-action-pad, #thumb-zone:not([hidden])')];
+  const canvas = dojo.game.canvas.getBoundingClientRect();
+  const cam = dojo.cameras.main;
+  return controls.reduce((limit, control) => {
+    const box = control.getBoundingClientRect();
+    if (!box.height || !box.width) return limit;
+    const pixels = ((box.top - canvas.top) * dojo.scale.height) / canvas.height;
+    return Math.min(limit, cam.worldView.top + pixels / cam.zoom);
+  }, Infinity);
+}
+/** Lift bottom-edge signs above controls; hide them if no readable spot remains. */
+export function signBetweenBars(y: number, height: number, hudBottom: number, controlsTop: number): number | null {
+  const top = signBelowHud(y, height, hudBottom);
+  if (top === null) return null;
+  const clearY = Math.min(top, controlsTop - SIGN_MARGIN - height / 2);
+  return clearY - height / 2 >= hudBottom + SIGN_MARGIN ? clearY : null;
+}
+
 /** A sign whose place is off the side of the screen waits at that edge with an arrow. */
 export function keepSignsInView(dojo: SignScene): void {
   const { left, right } = dojo.cameras.main.worldView;
   const hudBottom = hudBottomInRoom(dojo);
+  const controlsTop = controlsTopInRoom(dojo);
   const live: Array<{ text: Phaser.GameObjects.Text; x: number; y: number }> = [];
   const boxes: Array<SignBox | null> = [];
   for (const { text, words, x, y } of dojo.signs) {
@@ -76,16 +97,17 @@ export function keepSignsInView(dojo: SignScene): void {
     text.setText(side < 0 ? `◀ ${words}` : side > 0 ? `${words} ▶` : words);
     const half = text.width / 2 + SIGN_MARGIN;
     const cx = Math.max(Math.min(left + half, right - half), Math.min(x, Math.max(left + half, right - half)));
-    const clearY = signBelowHud(y, text.height, hudBottom);
+    const clearY = signBetweenBars(y, text.height, hudBottom, controlsTop);
     live.push({ text, x: cx, y });
     boxes.push(clearY === null ? null : { x: cx, y: clearY, width: text.width, height: text.height });
   }
   const ys = stackSigns(boxes);
   live.forEach(({ text, x, y }, i) => {
     const clearY = ys[i];
+    const fits = clearY !== null && clearY + text.height / 2 + SIGN_MARGIN <= controlsTop;
     text
       .setX(x)
-      .setVisible(clearY !== null)
+      .setVisible(fits)
       .setY(clearY ?? y);
   });
 }

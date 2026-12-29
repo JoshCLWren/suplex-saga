@@ -2,6 +2,8 @@
 import type Phaser from 'phaser';
 import type { BodyPose } from '../../data/moves';
 import { carryAngle, heldWeapon, WEAPON_CELL, WEAPON_GRIP, weaponLook, weaponScale } from '../../systems/weaponArt';
+import { frameOfPose } from '../../systems/paperDoll';
+import { isModelTexture, modelHand } from '../three/hands';
 import type { CombatUnit } from '../BattleScene';
 import { FEET_ORIGIN, NAME_OF } from './place';
 import type { Playing } from './types';
@@ -31,7 +33,8 @@ export class HeldWeapons {
     unit: number,
     depth: number
   ): void {
-    const at = heldWeapon(b, w, 1, u.appearance.build);
+    const solid = u.sprite && isModelTexture(u.sprite.texture.key);
+    const at = heldWeapon(b, w, 1, u.appearance.build, solid ? modelHand(frameOfPose(b.p)) : undefined);
     const s = weaponScale(name, unit);
     this.weaponSprite(u)
       .setVisible(true)

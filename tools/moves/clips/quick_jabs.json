@@ -1,0 +1,52 @@
+{
+  "middle": 0.1151,
+  "moments": [
+    [
+      "start",
+      0
+    ],
+    [
+      "frame_3",
+      0.1
+    ],
+    [
+      "jab_start",
+      0.166667
+    ],
+    [
+      "impact",
+      0.2
+    ],
+    [
+      "jab_end",
+      0.233333
+    ],
+    [
+      "frame_9",
+      0.3
+    ],
+    [
+      "frame_12",
+      0.4
+    ],
+    [
+      "frame_15",
+      0.5
+    ],
+    [
+      "frame_18",
+      0.6
+    ],
+    [
+      "frame_21",
+      0.7
+    ],
+    [
+      "finish",
+      0.8
+    ]
+  ],
+  "holds": [],
+  "impact": "impact",
+  "sound": "hit"
+}

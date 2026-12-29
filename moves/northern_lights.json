@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "northern_lights",
+  "name": "Northern Lights",
+  "category": "grapple",
+  "status": "draft",
+  "rules": {
+    "stamina": 22,
+    "momentum": 10,
+    "foeHealthMax": 85,
+    "myStaminaMin": 0,
+    "power": 1.3,
+    "foe": [
+      "standing"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

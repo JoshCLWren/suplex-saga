@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "blaze_powerbomb",
+  "name": "Powerbomb",
+  "category": "grapple",
+  "status": "draft",
+  "rules": {
+    "stamina": 28,
+    "momentum": 30,
+    "foeHealthMax": 60,
+    "myStaminaMin": 35,
+    "power": 1.55,
+    "foe": [
+      "standing"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

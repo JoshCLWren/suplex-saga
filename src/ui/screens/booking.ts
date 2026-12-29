@@ -142,7 +142,7 @@ export function bookingHtml(_ui: BookingUI): string {
       const rank = gameState.getRankings().find((r) => r.id === st.id)?.rank ?? 1;
       return `
         <div class="fight-row">
-          <span><b>#${rank} ${st.name}</b><small>${st.wins} wins, ${st.losses} losses${n === 0 ? '. Nobody free to fight' : ''}</small></span>
+          <span><b>#${rank} ${st.name}</b><small>${st.wins} ${st.wins === 1 ? 'win' : 'wins'}, ${st.losses} ${st.losses === 1 ? 'loss' : 'losses'}${n === 0 ? '. Nobody free to fight' : ''}</small></span>
           <div class="fight-sizes">${FIGHT_SIZES.map(
             ({ format, size, short }) =>
               `<button class="btn-retro hud-btn-sm" data-fight-stable="${st.id}" data-format="${format}" ${crew < size || n < size ? 'disabled' : ''}>${short}</button>`

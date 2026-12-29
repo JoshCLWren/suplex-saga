@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "spinning_backfist",
+  "name": "Spinning Backfist",
+  "category": "strike",
+  "status": "draft",
+  "rules": {
+    "stamina": 7,
+    "momentum": 0,
+    "foeHealthMax": 100,
+    "myStaminaMin": 0,
+    "power": 1.05,
+    "foe": [
+      "standing"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

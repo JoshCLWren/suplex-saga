@@ -1,10 +1,117 @@
 # Handoff
 
+## Move editor, December 29 about 11:45 (read first)
+
+- Owner is using the editor at http://127.0.0.1:8010/file-editor (user unit `move-editor`, folder
+  `../suplex-saga-editor-live`, branch `dot/owner-timeline`). That branch needs review by another model, then
+  merging into `dot/editor-integration`. It adds: retime moves later steps, add and delete step, drag any dot at any
+  moment, rotate grip, broken drafts reopen, body slam falls without the half twist.
+- Owner finds the editor hard to use. Still missing, from the original request: drag elbows, knees, head and chest;
+  hands stick to bodies; front and side views together. Test by posing a move by hand, not only by unit tests.
+- Running without any Claude session: `nudge-dot.timer` (`~/.local/bin/nudge-dot`), `agent-loop-agentastic` and
+  `agent-loop-freebuff` (`~/.local/bin/agent-loop`), each for 12 hours from mid-morning. agy is out of quota.
+  Owner controls: `suplex` (status), `suplex stop`, `suplex start`, `suplex help` (includes how to merge).
+- Nothing from today's editor work is in `feat/opengame-wrestlers` or `main` beyond what was merged before 10:00.
+
+## Move editor integration: current branch checkpoint
+
+The only integration branch is `dot/editor-integration`; nothing here is a release. Timeline and version history, new-move creation, clipping/hand controls, stage overlays, reference-media drafting, saved-source selection, file-based game playback and the measured-body poser now share a tree. All three source lane tips below were written by GPT-6.2 Astra and landed as separate two-parent merges:
+
+| Lane | Reviewed tip | Integration commit | Independent reviewer |
+| --- | --- | --- | --- |
+| Saved-source picker | `072a1c62` | `52cb8b85` | Terra, receipt 8191783227 |
+| Reference-clip drafting | `ede696fb` | `96030dcf` | Sol, receipt 8191805938 |
+| Game loading, measured surfaces and KO | `7a78c41d` | `d71f9f67` | Terra, receipt 8191842369 |
+
+The merge required replacing obsolete camera-turn references with the shared constant. Also split transport/file controls out of the editor entry and made the acceptance harness fail explicitly on a missing impact pose. These integration edits are by Astra and still need independent review. No check was weakened. Combined `pnpm check`: typecheck, lint, size limits and all 668 tests passed. Synthetic Chromium acceptance at 1280×800 exercised editing, revision history, reload, new move, Ready, export and reimport. The two exported files played with the production file poser through three outcomes and three size pairings. Reference rigs do not certify the real wrestler models.
+
+Three real-model report lanes have since been integrated separately:
+
+- Extraction integrity `f2382387` (Terra receipt 8192459105), merged at `33f86b81`: 17 of 19 actual extractions preserve the raw pose arrays and authored contact/key metadata; original camel clutch and splash remain in place because their authored landmark names need reconciliation. All 92 move files passed move:check. Full extraction check 672 tests passed. [Reproduction and disposition](docs/extraction-integrity-618.md) and [original report](docs/extraction-results.md).
+- Phone playtest fixes `4ec09634` (Terra receipt 8192469222), merged at `9e6172ed`: repairs observed mobile creation/booking/signage issues and preserves existing playtest script improvements.
+- Visual editor fixes `d8a4ee11` (Sol receipt 8192470983), merged at `5ff5ae73`: responsive stage, dense timeline accessibility and bind-pose clipping repairs; merged both clip inbox and favicon routes. [Original local editor report](https://github.com/JoshCLWren/suplex-saga/blob/dot/local-checks-agy/docs/editor-local-results.md). The actual roster still needs the local visual acceptance, not just stand-in rigs. The earlier scanner timeout is already addressed by the integrated poseSequence fix; do not increase its timeout.
+
+Combined extraction, phone and viewport repairs passed `pnpm check` (117 files, 674 tests). Synthetic Chromium verified both 1280×800 and 390×844 show all 44 German Suplex key markers without scrolling or overlapping labels; the stage remains 406px tall. Save/reload/creation/export/reimport and the 3-outcome × 3-pair game-poser playback passed again. Merged the independently reviewed identity repair `cd0df460` (Sol 8192546116) at `b6709da3`. See [review reproductions and dispositions](docs/editor-review-reproductions.md). Restore older revisions now reconciles outcome selection; the old browser harness timed out because the miss selector remained after loading a hit-only revision. Added a browser regression covering restore backward and forward. Combined full pnpm check: 118 test files and 679 tests pass. All 92 checked-in moves are drafts, not a playable Ready catalogue: actual roster polish and owner validation precede Ready/export/import. Keep one integration request into `feat/opengame-wrestlers` after final independent review, never main. Earlier handoff notes below are historical.
+
 ## Move editor (December 29, the current priority; read first)
 
+**Now (Dec 29 morning):** `feat/pose-from-file` (#625) has posing and loose limbs; `feat/clip-to-file` on top has
+extraction from the old animations and a body slam posed from the owner's reference GIF. The owner will polish that
+slam later ("I'll fix it later"): in the old animations he saw no body slam, so copying them is only a starting
+point. Dot reviews both and starts the editor (#619). Renders for the owner: from behind the lifter, as MP4 (a GIF
+did not load on his device). New: drop a clip in the editor, get a drafted move (#626).
+
 Owner approved `docs/plan-move-editor.md` after ten rounds of questions. Parent issue #622, pieces #616 to #621.
-**#616, the move file format, is in a pull request awaiting a non-Claude review (Dot). Next: #617, posing men from a file.** Nothing goes to the owner until all of it is done. Older sections below that
+#616 (format) is merged. #617: `feat/pose-from-file` poses roster men from a file and draws a picture strip
+(`pnpm move:strip`); still missing clipping warnings, size classes from the model, weapons and palm direction. Nothing goes to the owner until all of it is done. Older sections below that
 say otherwise about moves or the editor are history.
+
+## Restoring the 2D game with 3D men (December 29; read this first, and update it every turn)
+
+The owner: "KEEP TRACK OF THIS AS IF YOU ARE GETTING REPLACED EVERY TURN". Update this section after every step.
+
+**Where:** this computer, `/mnt/extra/josh/code/suplex-saga-opengame`, branch `feat/opengame-wrestlers`.
+
+**The ask:** keep the 3D art and 3D moves; everything else works the way it did in the 2D build (`v0.106.2`). How
+that played: `docs/how-it-played-2d.md` (owner's copy: https://claude.ai/artifact/HoyoYmXbU9XtMG8aJatj3K).
+Release 0.108.0 broke it by drawing a 3D layer over the whole game. The owner plays from a phone. Nobody else
+plays the game, so a release is only a commit. Ask with multiple choice when unsure; do not guess what they mean.
+
+**The owner's answers (ten rounds of questions, all binding):**
+
+1. Stance was what looked un-wrestler: copy the 2D painted pictures pose for pose (wide feet, bent knees, chest to
+   the viewer, elbows out, hands up). One stance set for every man, as in 2D. Every picture must look right.
+2. Keep each character's own body shape. Same size on screen as the 2D men.
+3. Smooth 3D motion, in the same places and at the same moments as 2D.
+4. Brighter (too dark and muddy) and sharp (blurry).
+5. Moves are seen angled like 2D (chests and faces show). Only moves that exist in 3D are offered.
+6. Portraits stand naturally, not arms-out.
+7. **Women are gone completely** (not kept for managers). Grown men and creatures (monsters, robots,
+   animal-headed) wrestle; no kids. Managers and other people become 3D later.
+8. Check in at each step with 2D and 3D side by side: stance first, then moves, then portraits. Wait for a yes.
+
+**Done, not yet approved by the owner:**
+
+- The 3D overlay is deleted; the 2D engine draws the match again (referee, managers, apron, tags, ropes, text).
+- `src/scenes/three/poses.ts` and `poser.ts`: a bent-skeleton pose for every 2D sheet picture. Models face +X.
+- `src/scenes/stage/modelMove.ts`, `three/pairRenderer.ts`, `data/moves/threeDImpact.ts`: 3D move clips play
+  inside the 2D ring. Filmed: body slam, lariat, chop, clutch, blocked suplex. Seen before the facing fix.
+- `assets/3d/faces/` was re-rendered from the models with the facing wrong (side-on): redo at the portrait step.
+- `tools/roster/faces.mjs` renders portraits; `_stance.mjs` is a temporary comparison harness.
+
+**Step 1 (stance): owner said yes** ("Yes, do all poses").
+
+**Now:** step 2, match every other sheet picture (walk, hurt, pin, tag, ...) against the 2D one, send side by side,
+wait for yes. 2D sheets for reference: a `v0.106.2` worktree (scratchpad `v2d`), `tools/playtest/_sheet.mjs` there.
+
+**Owner, December 28: "I'm not going to click through a questionnaire all night. Just get it to feature parity with
+what 2d had (aside from moves)".** This replaces the yes-at-each-step check-ins: stop asking, finish, then show.
+Still pictures are done (`three/stills.ts`), open hands in the ready stance.
+
+**Parity work done (December 28), committed locally, not pushed:** every between-moves picture posed; portraits
+re-rendered standing naturally; street clothes and uniforms painted again; weapons in the 3D fist; champion's belt;
+gym and fan-contest pictures use the 3D man; women and child-like characters removed from `data/openPool.json`
+(by eye from the portraits). Filmed singles, tag, cage at phone size: 2D staging is back.
+
+**Checked at 390x844:** new game, map, booking, a full singles match to the result, tag, cage, battle royal (not to
+the end). Painting is done in small pieces and the bell waits until everyone is visible. **Not checked:** landscape,
+desktop, a real phone, claude.ai. **Still unlike 2D:** soft sprites on phones and no restyling (issues filed). **Owner report, Dec 29:** "wrestlers move awkwardly ... sometimes they lay down for no reason". Fixed in the
+stage (`src/scenes/stage/settle.ts`), no clips changed: men the rules drop are seen falling (haymaker, missed
+running moves), a thrown man no longer stands for a moment before lying, and an attacker rises through a sit.
+Still awkward and not touched: the walk-in before a move, and the step between a clip and the painted stills.
+
+**December 29:** the game page now serves this branch (owner asked to play it on the phone). It is **not merged to
+`main`**. Main got five reviewed moves as 0.108.1 (held back from matches, no match clips). 12 pull requests stay
+open: four moves repaired and waiting for re-review; the ones built on the removed 3D match layer are probably
+obsolete (ask the owner before closing).
+
+
+
+**Next:** every other pose against its 2D picture; full-size sharp sheets and brighter light; moves (side by side);
+remove women from the pool (`src/data/openPool.json`; portraits of all 720 numbered by
+`git show v0.108.0:assets/3d/faces/sheetN.webp`, 8x6 a sheet) and rebuild packs; portraits; `pnpm check`; release.
+
+**Not checked:** `pnpm check` since these changes; a full bout since the poses; cage drawing with 3D men.
 
 ## 3D characters released in 0.108.0 (December 28, night; read this first)
 

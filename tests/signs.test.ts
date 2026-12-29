@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SIGN_NUDGE, signBelowHud, stackSigns } from '../src/scenes/dojo/signs';
+import { SIGN_NUDGE, signBelowHud, stackSigns, signBetweenBars } from '../src/scenes/dojo/signs';
 
 describe('room signs and the top bar', () => {
   it('stays put when the bar does not reach it', () => {
@@ -54,4 +54,13 @@ describe('room signs that would overlap', () => {
       }
     }
   });
+});
+
+it('moves the room exit above the phone controls, without covering the top bar', () => {
+  // Room 640 high, exit at y614, 24 high. Bottom 130 occupied by touch controls.
+  expect(signBelowHud(614, 24, 100)).toBe(614);
+  const y = signBetweenBars(614, 24, 100, 510);
+  expect(y).toBe(492);
+  expect(signBetweenBars(614, 24, 500, 510)).toBeNull();
+  expect(signBetweenBars(614, 24, 100, Infinity)).toBe(614);
 });

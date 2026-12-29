@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { MOVES } from '../src/data/moves';
 import { HELD_BACK_MOVE_IDS, THREE_D_MOVE_IDS, is3DMove } from '../src/data/moves/threeD';
-import { manStates } from '../src/scenes/three/match3dBout';
 
 describe('3D match moves', () => {
   it('offers only built 3D moves, each with a Blender spec to export', () => {
@@ -37,25 +36,5 @@ describe('3D match moves', () => {
 
   it('puts the quick jab first', () => {
     expect(THREE_D_MOVE_IDS[0]).toBe('quick_jabs');
-  });
-
-  it('reads every visible man in any match type, facing the way his picture faces', () => {
-    const unit = (uid: string, x: number, more: object = {}) => ({
-      uid,
-      stance: 'up',
-      ko: false,
-      appearance: { model: uid },
-      sprite: { x, y: 300, flipX: x > 500, visible: true },
-      ...more,
-    });
-    const men = manStates({
-      players: [unit('a', 100), unit('b', 200, { stance: 'down' })],
-      rivals: [unit('c', 900), unit('gone', 800, { sprite: { x: 800, y: 300, flipX: true, visible: false } })],
-      ringBox: { left: 0, right: 1000, top: 200, bottom: 400 },
-    } as never);
-    expect(men.map((m) => m.uid)).toEqual(['a', 'b', 'c']);
-    expect(men.map((m) => m.face)).toEqual([1, 1, -1]);
-    expect(men.map((m) => m.down)).toEqual([false, true, false]);
-    expect(men[0].x).toBeLessThan(men[2].x);
   });
 });

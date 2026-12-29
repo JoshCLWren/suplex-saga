@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Move file editor</title>
+  <link rel="icon" href="/favicon.ico" type="image/svg+xml" />
+  <link rel="stylesheet" href="/file-editor.css" />
+  <body>
+    <h1>Move file editor</h1>
+    <section class="editor-controls" aria-label="Editing controls" tabindex="0">
+      <nav>
+        <label
+          >Move
+          <select id="move"></select
+        ></label>
+        <label>Open JSON <input id="file" type="file" accept=".json,application/json" /></label>
+        <label
+          >Attacker
+          <select id="attacker"></select></label
+        ><label
+          >Defender
+          <select id="defender"></select
+        ></label>
+        <label
+          >Result
+          <select id="outcome"></select
+        ></label>
+        <label
+          >Key
+          <select id="key"></select
+        ></label>
+        <label><input id="pairing" type="checkbox" /> This size pairing only</label>
+      </nav>
+      <nav>
+        <button id="front">Front</button><button id="side">Side</button><button id="top">Top</button
+        ><button id="behind">Behind lifter</button><button id="orbit">Orbit (drag background)</button>
+        <button id="match">Match camera</button>
+        <label><input id="stage-ring" type="checkbox" checked /> Ring</label>
+        <label
+          >Ghosts
+          <select id="stage-ghosts">
+            <option value="none">Off</option>
+            <option value="keys">Previous / next keys</option>
+            <option value="edit">Before last edit</option>
+          </select></label
+        >
+        <label><input id="turn-later" type="checkbox" /> ↻ also turns later steps</label>
+        <button id="undo">Undo</button><button id="export">Export JSON</button>
+      </nav>
+      <nav aria-label="Pose correction">
+        <label>Blend before (s) <input id="blend-before" type="number" min="0" max="30" step="0.1" value="0" /></label>
+        <label>after (s) <input id="blend-after" type="number" min="0" max="30" step="0.1" value="0" /></label>
+        <label
+          >Turn
+          <select id="turn-who">
+            <option value="attacker">Attacker</option>
+            <option value="defender">Defender</option>
+          </select></label
+        >
+        <select id="turn-channel" aria-label="Turn channel">
+          <option value="facing">Hips facing</option>
+          <option value="pitch">Hips pitch</option>
+          <option value="roll">Hips roll</option>
+          <option value="chest.bend">Chest bend</option>
+          <option value="chest.side">Chest side</option>
+          <option value="chest.twist">Chest twist</option>
+          <option value="head.nod">Head nod</option>
+          <option value="head.turn">Head turn</option>
+        </select>
+        <label>By ° <input id="turn-degrees" type="number" step="1" value="15" /></label>
+        <button id="turn-apply">Apply turn</button>
+      </nav>
+      <nav aria-label="Key pose details">
+        <label
+          >Hand
+          <select id="detail-hand">
+            <option value="leftHand">Left</option>
+            <option value="rightHand">Right</option>
+          </select></label
+        >
+        <select id="detail-shape" aria-label="Finger shape">
+          <option>open</option>
+          <option>grip</option>
+          <option>fist</option></select
+        ><button id="detail-set-hand">Set fingers</button>
+        <label>Look right ° <input id="detail-turn" type="number" step="any" /></label
+        ><label>Chin down ° <input id="detail-nod" type="number" step="any" /></label
+        ><button id="detail-set-head">Set gaze</button>
+        <label><input id="clip-show" type="checkbox" checked /> Show clipping</label>
+      </nav>
+    </section>
+    <details id="clip-info">
+      <summary id="clip-summary">Checking clipping…</summary>
+      <label><input id="clip-raw" type="checkbox" /> Include normal bind-pose self overlaps</label>
+      <pre id="clip-detail"></pre>
+    </details>
+    <div id="stage"><div id="handles"></div></div>
+    <div class="transport">
+      <button id="play">Play</button><button id="speed" title="Playback speed">0.5×</button><span id="clock"></span>
+      <div class="track">
+        <label class="visually-hidden" for="timeline">Scrub (seconds)</label>
+        <input id="timeline" type="range" min="0" step="any" />
+        <div id="ticks"></div>
+      </div>
+    </div>
+    <p id="status" role="status">Loading the game's roster and poser…</p>
+    <p class="hint">
+      Stop anywhere and drag a dot; a step is made there if needed. Hands, feet and hips drag in the current viewing plane.
+      Select a second fixed view for depth. Drag any dot at any moment. Export checks the JSON and leaves it a draft.
+    </p>
+    <!-- Loader from the game itself is inserted here by serve.mjs. -->
+    <script src="/file-editor.js"></script>
+  </body>
+</html>

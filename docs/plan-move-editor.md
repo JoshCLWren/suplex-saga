@@ -17,6 +17,8 @@ handed over before then.
 - The older 2D-only moves become draft files, hidden from matches until posed. About two dozen moves stay playable.
 - Blender moves from other agents are converted into move files.
 
+Loose limbs and heads, the ones nobody posed, react with gravity and swing (owner, December 29).
+
 ## A file any model can edit
 
 Owner: any LLM handed the spec must be able to tweak, fix and make moves, because it is that intuitive.
@@ -31,6 +33,9 @@ Owner: any LLM handed the spec must be able to tweak, fix and make moves, becaus
   a new one. If it cannot, the format changes.
 
 ## The editor
+
+- **From a clip** (owner, December 29): drop in a GIF or video; an agent drafts the move from its frames, and the clip
+  plays beside the 3D view while the owner fixes poses (https://github.com/JoshCLWren/suplex-saga/issues/626).
 
 - A private web link, made for a computer. Pick any two roster men.
 - Drag a hand or foot and the whole limb follows. Feet and grips stay planted until unpinned. A fix blends into

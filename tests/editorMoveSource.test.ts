@@ -1,0 +1,74 @@
+import { readFileSync } from 'node:fs';
+import { expect, test } from 'vitest';
+import { readMove } from '../src/data/moveFile/check';
+import { editorMoveSource } from '../tools/moves/editorMoveSource';
+import type { VersionStore, Revision } from '../tools/moves/editorVersionStore';
+import type { Move } from '../src/data/moveFile/move';
+
+test('bundle cache never shadows a saved edit, new move or later revision', async () => {
+  const read = readMove(JSON.parse(readFileSync('tests/fixtures/body_slam.json', 'utf8')));
+  if (!read.ok) throw Error('Invalid fixture');
+  const example = read.move;
+  let requests = 0;
+  const saved = new Map<string, { revision: Revision; move: Move }>();
+  const store: VersionStore = {
+    async save(_, m) {
+      saved.set(m.id, {
+        move: structuredClone(m),
+        revision: { status: m.status, time: 0, revision: (saved.get(m.id)?.revision.revision ?? 0) + 1 },
+      });
+    },
+    async ids() {
+      return [...saved.keys()];
+    },
+    async list(id) {
+      const found = saved.get(id);
+      return found ? [found.revision] : [];
+    },
+    async read(id, rev) {
+      const hit = saved.get(id);
+      if (!hit || hit.revision.revision !== rev) throw Error('Missing revision');
+      return hit.move;
+    },
+  };
+  const source = () =>
+    editorMoveSource(store, async (id) => {
+      requests++;
+      if (id !== example.id) throw Error('No bundled move by that ID');
+      return example;
+    });
+  const resolve = source();
+  expect((await resolve(example.id)).name).toBe(example.name);
+  const edit = { ...example, name: 'My changed bundled move' };
+  await store.save(example, edit);
+  expect((await resolve(example.id)).name).toBe(edit.name);
+  const local = { ...example, id: 'new_local_move', name: 'New local move' };
+  await store.save(local, local);
+  const reloaded = source();
+  expect((await reloaded(local.id)).id).toBe(local.id);
+  await store.save(local, { ...local, name: 'Later revision' });
+  expect((await reloaded(local.id)).name).toBe('Later revision');
+  expect(requests).toBe(1);
+});
+
+test('a latest draft that breaks a rule opens from the newest sound version instead of locking the move', async () => {
+  const read = readMove(JSON.parse(readFileSync('tests/fixtures/body_slam.json', 'utf8')));
+  if (!read.ok) throw Error('Invalid fixture');
+  const sound = { ...read.move, name: 'Sound edit' };
+  const broken = { ...read.move, name: 'Broken edit', results: [], status: 'ready' as const };
+  const docs = [sound, broken];
+  const store: VersionStore = {
+    async save() {},
+    async ids() {
+      return [sound.id];
+    },
+    async list() {
+      return [2, 1].map((revision) => ({ revision, time: 0, status: 'draft' }));
+    },
+    async read(_, revision) {
+      return docs[revision - 1];
+    },
+  };
+  const open = editorMoveSource(store, async () => read.move);
+  expect((await open(sound.id)).name).toBe('Sound edit');
+});

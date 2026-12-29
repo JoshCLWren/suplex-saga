@@ -36,24 +36,88 @@ const DOWN_HAND = [500, 420] as const;
  */
 const MAP_HANDS: Record<BodyBuild, Record<'carry' | 'walk' | 'run', ReadonlyArray<readonly [number, number]>>> = {
   lean: {
-    carry: [[356, 336], [204, 400], [266, 144], [228, 260], [500, 326]],
-    walk: [[250, 470], [284, 460], [434, 436], [296, 460]],
-    run: [[220, 420], [242, 410], [484, 340], [232, 416]],
+    carry: [
+      [356, 336],
+      [204, 400],
+      [266, 144],
+      [228, 260],
+      [500, 326],
+    ],
+    walk: [
+      [250, 470],
+      [284, 460],
+      [434, 436],
+      [296, 460],
+    ],
+    run: [
+      [220, 420],
+      [242, 410],
+      [484, 340],
+      [232, 416],
+    ],
   },
   average: {
-    carry: [[360, 376], [134, 282], [256, 128], [228, 262], [494, 312]],
-    walk: [[254, 466], [306, 444], [436, 432], [298, 452]],
-    run: [[244, 428], [248, 402], [490, 348], [242, 428]],
+    carry: [
+      [360, 376],
+      [134, 282],
+      [256, 128],
+      [228, 262],
+      [494, 312],
+    ],
+    walk: [
+      [254, 466],
+      [306, 444],
+      [436, 432],
+      [298, 452],
+    ],
+    run: [
+      [244, 428],
+      [248, 402],
+      [490, 348],
+      [242, 428],
+    ],
   },
   heavyweight: {
-    carry: [[360, 374], [134, 314], [256, 128], [228, 264], [514, 294]],
-    walk: [[248, 464], [278, 450], [434, 434], [292, 448]],
-    run: [[216, 420], [236, 408], [484, 336], [226, 416]],
+    carry: [
+      [360, 374],
+      [134, 314],
+      [256, 128],
+      [228, 264],
+      [514, 294],
+    ],
+    walk: [
+      [248, 464],
+      [278, 450],
+      [434, 434],
+      [292, 448],
+    ],
+    run: [
+      [216, 420],
+      [236, 408],
+      [484, 336],
+      [226, 416],
+    ],
   },
   giant: {
-    carry: [[356, 262], [188, 312], [256, 104], [212, 236], [514, 306]],
-    walk: [[244, 460], [272, 446], [438, 410], [280, 440]],
-    run: [[220, 420], [224, 388], [494, 332], [216, 408]],
+    carry: [
+      [356, 262],
+      [188, 312],
+      [256, 104],
+      [212, 236],
+      [514, 306],
+    ],
+    walk: [
+      [244, 460],
+      [272, 446],
+      [438, 410],
+      [280, 440],
+    ],
+    run: [
+      [220, 420],
+      [224, 388],
+      [494, 332],
+      [216, 408],
+    ],
   },
 };
 const CARRY_FRAMES: readonly number[] = [POSE.IDLE, POSE.HURT, POSE.TAUNT, POSE.WIND_UP, POSE.SWING];
@@ -73,9 +137,10 @@ export function heldWeapon(
   b: BodyPose,
   w: number,
   side: 1 | -1,
-  build: BodyBuild = 'average'
+  build: BodyBuild = 'average',
+  hand?: { across: number; up: number }
 ): { x: number; y: number; angle: number; flip: boolean } {
-  const { across, up } = handSpot(build, BATTLE_HANDS[build][b.p] ?? DOWN_HAND);
+  const { across, up } = hand ?? handSpot(build, BATTLE_HANDS[build][b.p] ?? DOWN_HAND);
   const s = b.f * side;
   const vx = across * s;
   const vy = up - 0.5;
@@ -115,6 +180,16 @@ export function drawHeldWeapon(
   ctx.translate(stage.x + at.x * stage.unit, stage.y - at.y * stage.unit);
   ctx.rotate((at.angle * Math.PI) / 180);
   ctx.scale(at.flip ? -s : s, s);
-  ctx.drawImage(art, weaponLook(name).cell * WEAPON_CELL, 0, WEAPON_CELL, WEAPON_CELL, -WEAPON_GRIP.x, -WEAPON_GRIP.y, WEAPON_CELL, WEAPON_CELL);
+  ctx.drawImage(
+    art,
+    weaponLook(name).cell * WEAPON_CELL,
+    0,
+    WEAPON_CELL,
+    WEAPON_CELL,
+    -WEAPON_GRIP.x,
+    -WEAPON_GRIP.y,
+    WEAPON_CELL,
+    WEAPON_CELL
+  );
   ctx.restore();
 }

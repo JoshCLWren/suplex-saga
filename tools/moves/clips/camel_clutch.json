@@ -1,0 +1,257 @@
+{
+  "middle": -0.755,
+  "moments": [
+    [
+      "start",
+      0
+    ],
+    [
+      "frame_3",
+      0.1
+    ],
+    [
+      "frame_6",
+      0.2
+    ],
+    [
+      "reach",
+      0.3
+    ],
+    [
+      "frame_12",
+      0.4
+    ],
+    [
+      "arm_grip",
+      0.433333
+    ],
+    [
+      "frame_15",
+      0.5
+    ],
+    [
+      "frame_18",
+      0.6
+    ],
+    [
+      "arm_grip_l_end",
+      0.666667
+    ],
+    [
+      "seat",
+      0.7
+    ],
+    [
+      "seat_start",
+      0.766667
+    ],
+    [
+      "frame_24",
+      0.8
+    ],
+    [
+      "frame_27",
+      0.9
+    ],
+    [
+      "chin_clasp_l_start",
+      0.966667
+    ],
+    [
+      "chin_clasp",
+      1
+    ],
+    [
+      "frame_33",
+      1.1
+    ],
+    [
+      "frame_36",
+      1.2
+    ],
+    [
+      "frame_39",
+      1.3
+    ],
+    [
+      "impact",
+      1.4
+    ],
+    [
+      "frame_45",
+      1.5
+    ],
+    [
+      "hold",
+      1.6
+    ],
+    [
+      "frame_51",
+      1.7
+    ],
+    [
+      "frame_54",
+      1.8
+    ],
+    [
+      "frame_57",
+      1.9
+    ],
+    [
+      "frame_60",
+      2
+    ],
+    [
+      "frame_63",
+      2.1
+    ],
+    [
+      "frame_66",
+      2.2
+    ],
+    [
+      "frame_69",
+      2.3
+    ],
+    [
+      "frame_72",
+      2.4
+    ],
+    [
+      "frame_75",
+      2.5
+    ],
+    [
+      "frame_78",
+      2.6
+    ],
+    [
+      "frame_81",
+      2.7
+    ],
+    [
+      "frame_84",
+      2.8
+    ],
+    [
+      "frame_87",
+      2.9
+    ],
+    [
+      "frame_90",
+      3
+    ],
+    [
+      "frame_93",
+      3.1
+    ],
+    [
+      "frame_96",
+      3.2
+    ],
+    [
+      "frame_97",
+      3.233333
+    ],
+    [
+      "last_hold",
+      3.266667
+    ],
+    [
+      "frame_99",
+      3.3
+    ],
+    [
+      "arm_over_thigh_l_end",
+      3.366667
+    ],
+    [
+      "frame_102",
+      3.4
+    ],
+    [
+      "frame_105",
+      3.5
+    ],
+    [
+      "release",
+      3.533333
+    ],
+    [
+      "frame_108",
+      3.6
+    ],
+    [
+      "frame_111",
+      3.7
+    ],
+    [
+      "frame_114",
+      3.8
+    ],
+    [
+      "frame_117",
+      3.9
+    ],
+    [
+      "rise",
+      3.933333
+    ],
+    [
+      "frame_120",
+      4
+    ],
+    [
+      "frame_123",
+      4.1
+    ],
+    [
+      "frame_126",
+      4.2
+    ],
+    [
+      "frame_129",
+      4.3
+    ],
+    [
+      "finish",
+      4.4
+    ]
+  ],
+  "holds": [
+    {
+      "who": "attacker",
+      "limb": "leftHand",
+      "part": "left_upper_arm",
+      "from": 0.417,
+      "to": 0.683,
+      "id": "arm_grip_l"
+    },
+    {
+      "who": "attacker",
+      "limb": "leftHand",
+      "part": "head",
+      "from": 0.983,
+      "to": 3.25,
+      "id": "chin_clasp_l"
+    },
+    {
+      "who": "attacker",
+      "limb": "rightHand",
+      "part": "right_upper_arm",
+      "from": 0.417,
+      "to": 0.683,
+      "id": "arm_grip_r"
+    },
+    {
+      "who": "attacker",
+      "limb": "rightHand",
+      "part": "head",
+      "from": 0.983,
+      "to": 3.25,
+      "id": "chin_clasp_r"
+    }
+  ],
+  "impact": "impact",
+  "sound": "hit"
+}

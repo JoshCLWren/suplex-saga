@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "cyclone_suplex",
+  "name": "Spinning Vertical Suplex",
+  "category": "grapple",
+  "status": "draft",
+  "rules": {
+    "stamina": 24,
+    "momentum": 15,
+    "foeHealthMax": 80,
+    "myStaminaMin": 0,
+    "power": 1.35,
+    "foe": [
+      "standing"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

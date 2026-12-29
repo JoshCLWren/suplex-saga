@@ -1,6 +1,8 @@
 // Serves the Move editor: `pnpm editor`, then http://127.0.0.1:8001.
 // HOST=0.0.0.0 opens it to the network; PORT changes the port.
+import { clipInbox } from './clip-inbox.mjs';
 import { createServer } from 'node:http';
+import { build } from 'esbuild';
 import { access, readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -51,6 +53,46 @@ createServer(async (request, response) => {
   };
   try {
     const url = decodeURIComponent(new URL(request.url, 'http://x').pathname);
+    if (await clipInbox(request, response, url)) return;
+    if (url === '/favicon.ico') {
+      return send(
+        200,
+        'image/svg+xml',
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#172437"/><path d="M6 10h20v12H6zm0 6h20" stroke="#ffd86e" fill="none" stroke-width="2"/></svg>'
+      );
+    }
+    if (url === '/file-editor') {
+      const page = await readFile(path.join(editor, 'file-editor.html'), 'utf8');
+      const game = await readFile(path.join(root, 'index.html'), 'utf8');
+      const loader = game.match(/<script type="(importmap|module)">[\s\S]*?<\/script>/g);
+      if (!loader?.length) throw new Error('The game model loader was not found');
+      return send(
+        200,
+        types['.html'],
+        page.replace('<!-- Loader from the game itself is inserted here by serve.mjs. -->', loader.join(''))
+      );
+    }
+    if (url === '/file-moves.json') {
+      const files = await readdir(path.join(root, 'moves'));
+      return send(
+        200,
+        types['.json'],
+        JSON.stringify(
+          files
+            .filter((file) => /^[a-z][a-z0-9_]*\.json$/.test(file))
+            .map((file) => file.slice(0, -5))
+            .sort()
+        )
+      );
+    }
+    if (url === '/file-editor.js') {
+      const code = await build({
+        entryPoints: [path.join(root, 'tools/moves/editor.entry.ts')],
+        bundle: true,
+        write: false,
+      });
+      return send(200, types['.js'], code.outputFiles[0].text);
+    }
     if (url === '/') return send(200, types['.html'], await readFile(path.join(editor, 'index.html')));
     if (url === '/moves.json') return send(200, types['.json'], JSON.stringify(await listMoves()));
     if (url === '/save') {
@@ -66,7 +108,7 @@ createServer(async (request, response) => {
     if (local.startsWith(editor + path.sep) && (await exists(local))) {
       return send(200, typeOf(local), await readFile(local));
     }
-    const shared = url.startsWith('/assets/') || url.startsWith('/tools/blender/');
+    const shared = url.startsWith('/assets/') || url.startsWith('/tools/blender/') || url.startsWith('/moves/');
     const file = path.resolve(root, '.' + url);
     if (shared && file.startsWith(root + path.sep) && (await exists(file))) {
       return send(200, typeOf(file), await readFile(file));

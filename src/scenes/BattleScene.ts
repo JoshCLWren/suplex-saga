@@ -1,4 +1,5 @@
 import { breathe, condition } from '../systems/breathing';
+import { whenEveryoneIsSeen } from './three/modelSheet';
 import Phaser from 'phaser';
 import { isBrawl, type Side } from '../systems/matchRules';
 import type { MoveSpec } from '../data/moves';
@@ -22,8 +23,6 @@ import { doMenu, takeTurnWith } from './battle/actions';
 import { startTurns, advanceTurn, finishTurn } from './battle/turns';
 import { performMove } from './battle/strikes';
 import { checkBattleEnd } from './battle/finish';
-import { MatchStage } from './three/matchStage';
-import { startMatch3D } from './three/match3dBout';
 
 export { getInjuryLabel } from './battle/types';
 export type { BattleUISnapshot, CombatUnit, MenuEntry } from './battle/types';
@@ -84,7 +83,6 @@ export class BattleScene extends Phaser.Scene {
 
   recentMoves = new Map<string, string[]>();
   stage!: MoveStage;
-  match3d?: MatchStage;
   ringBox = { left: 0, right: 0, top: 0, bottom: 0 };
   /** What a brawl has lying about: where each lies, as a share of the floor. */
   floorProps: { name: string; sprite: Phaser.GameObjects.Sprite; rx: number; ry: number }[] = [];
@@ -240,15 +238,12 @@ export class BattleScene extends Phaser.Scene {
     addWatcher(this);
     this.layoutArena();
     layFloorProps(this);
-    startMatch3D(this);
 
     this.resizeHandler = () => this.layoutArena();
     this.layoutEventHandler = () => this.layoutArena();
     this.scale.on('resize', this.resizeHandler);
     this.game.events.on('battle-ui-layout', this.layoutEventHandler);
     this.events.once('shutdown', () => {
-      this.match3d?.dispose();
-      this.match3d = undefined;
       this.brawl?.stop();
       if (this.resizeHandler) {
         this.scale.off('resize', this.resizeHandler);
@@ -279,9 +274,11 @@ export class BattleScene extends Phaser.Scene {
   ringBell(): void {
     if (this.phase !== 'intro') return;
     this.phase = 'animating';
-    sound.playSfx('sfx_bell');
-    this.emitSnapshot();
-    this.time.delayedCall(350, () => this.startTurns());
+    whenEveryoneIsSeen(() => {
+      sound.playSfx('sfx_bell');
+      this.emitSnapshot();
+      this.time.delayedCall(350, () => this.startTurns());
+    });
   }
 
   getUnit(uid: string | null): CombatUnit | undefined {
@@ -326,10 +323,8 @@ export class BattleScene extends Phaser.Scene {
     return checkBattleEnd(this);
   }
 
-  /** A singles ring match is fought as two live 3D men in the ring. */
   layoutArena(): void {
     layoutArena(this);
-    this.match3d?.layout(this.stage.view);
   }
 
   performMove(

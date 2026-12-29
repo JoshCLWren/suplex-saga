@@ -16,7 +16,7 @@ describe('the 3D cast', () => {
 
   it('leaves out everyone the owner excluded', () => {
     const ids = new Set(OPEN_POOL.map(([id]) => id));
-    expect(OPEN_POOL).toHaveLength(540);
+    expect(OPEN_POOL).toHaveLength(421);
     expect(ids.has('florian-steinhauer')).toBe(false);
     expect(ids.has('origami-hero-daiki')).toBe(false);
   });

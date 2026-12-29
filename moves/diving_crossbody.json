@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "diving_crossbody",
+  "name": "Diving Crossbody",
+  "category": "diving",
+  "status": "draft",
+  "rules": {
+    "stamina": 18,
+    "momentum": 10,
+    "foeHealthMax": 100,
+    "myStaminaMin": 0,
+    "power": 1.4,
+    "foe": [
+      "standing"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}
