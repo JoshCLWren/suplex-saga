@@ -105,6 +105,46 @@ try {
   await page.waitForSelector('.marker');
   await page.waitForFunction(() => document.querySelector('#save-state').textContent.includes('Reopened local'));
   assert.deepEqual(JSON.parse(await readFile(join(root, second), 'utf8')), await download());
+  // Hold a real handoff while switching documents through the New move record path.
+  await openMenu(page, 'pose');
+  await page.selectOption('#turn-channel', 'head.turn');
+  await page.fill('#turn-degrees', '17');
+  await button('Apply turn').click();
+  await page.waitForFunction(() => document.querySelector('#save-state').textContent.includes('Draft saved'));
+  let release, observed;
+  const gate = new Promise((resolve) => (release = resolve));
+  const intercepted = new Promise((resolve) => (observed = resolve));
+  await page.route('**/ready-moves/queue', async (route) => {
+    observed(route.request().postDataJSON());
+    await gate;
+    await route.continue();
+  });
+  await button('Ready').click();
+  const clicked = await intercepted;
+  assert.equal(clicked.id, 'body_slam');
+  await button('New move').click();
+  const dialog = page.getByRole('dialog', { name: 'New move studio' });
+  await dialog.getByLabel('New move ID').fill('race_new_move');
+  await dialog.getByLabel('Display name').fill('Race test move');
+  await dialog.getByLabel('Source move').selectOption('body_slam');
+  await dialog.getByRole('button', { name: 'Create draft' }).click();
+  await dialog.waitFor({ state: 'hidden' });
+  await page.waitForFunction(() => document.querySelector('#move').value === 'race_new_move');
+  await page.waitForFunction(() => document.querySelector('#save-state').textContent.includes('Draft saved'));
+  await expectNotice('Current draft not queued');
+  const status = await handoff.textContent();
+  const response = page.waitForResponse((res) => res.url().endsWith('/ready-moves/queue'));
+  release();
+  const queued = await response;
+  assert(queued.ok());
+  const receipt = await queued.json();
+  assert.equal(receipt.id, 'body_slam');
+  assert.deepEqual(JSON.parse(await readFile(join(root, receipt.receipt + '.json'), 'utf8')), clicked);
+  // The original request completes, but its stale receipt must never overwrite the new draft notice.
+  await page.waitForTimeout(200);
+  assert.equal(await handoff.textContent(), status);
+  assert.equal((await download()).id, 'race_new_move');
+  console.log('PASS delayed Ready completion preserves the new draft status and queues the original exact document');
   assert.deepEqual(errors, []);
   console.log(
     'PASS real local queue: exact Ready export, idempotence, undo retention, failed-save refusal, retry and persisted Ready reload'

@@ -53,6 +53,7 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
   let pending = Promise.resolve();
   let lastWrite: { doc: Move; result: Promise<boolean> } | undefined;
   let readyTicket = 0;
+  let readyDoc: Move | undefined;
   let writes = 0;
   const warnBeforeLeaving = (event: BeforeUnloadEvent) => {
     if (!writes) return;
@@ -91,6 +92,14 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
   function saved(before: Move | undefined, next: Move) {
     if (before === next) return;
     bundled.hidden = true;
+    if (next !== readyDoc) {
+      ++readyTicket;
+      readyDoc = undefined;
+      if (next.status === 'ready') {
+        handoff.textContent = '';
+        handoff.title = '';
+      }
+    }
     if (next.status === 'draft' && handoff.textContent) {
       handoff.textContent = ' · Current draft not queued; earlier Ready snapshots unchanged.';
       handoff.title = '';
@@ -154,8 +163,9 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
     const doc = a.current();
     if (!doc) return;
     const ticket = ++readyTicket;
+    let target = doc;
     const notice = (text: string, title = '') => {
-      if (ticket === readyTicket) {
+      if (ticket === readyTicket && a.current() === target) {
         handoff.textContent = ' · ' + text;
         handoff.title = title;
       }
@@ -167,15 +177,17 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
       notice('Current version not queued; fix validation errors.');
       throw e;
     }
-    notice('Preparing ' + next.id + '…');
+    target = readyDoc = next;
     let write = lastWrite?.doc === next ? lastWrite.result : undefined;
     if (next !== doc) {
       a.commit(next);
       write = lastWrite?.doc === next ? lastWrite.result : undefined;
     } else if (!write || !(await write)) {
       // A loaded Ready or a previous failed write needs a local snapshot before queueing.
+      if (ticket !== readyTicket || a.current() !== next) return;
       write = saved(undefined, next);
     }
+    notice('Preparing ' + next.id + '…');
     if (!write || !(await write)) {
       notice('Not queued: save failed. Retry Ready or export.');
       return;
@@ -225,6 +237,7 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
     async opened(doc: Move, catalog: boolean, restore: (m: Move) => void, active = () => true) {
       bundled.hidden = true;
       ++readyTicket;
+      readyDoc = undefined;
       handoff.textContent = '';
       handoff.title = '';
       state.textContent = writes ? 'Saving…' : '';
