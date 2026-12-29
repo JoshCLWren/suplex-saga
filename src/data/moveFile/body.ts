@@ -30,6 +30,10 @@ export const BODY_POINTS = [
   'right_knee',
   'right_shin',
   'right_ankle',
+  'left_hand',
+  'right_hand',
+  'left_foot',
+  'right_foot',
 ] as const;
 
 const metres = (description: string) => number(description, { min: -8, max: 8 });

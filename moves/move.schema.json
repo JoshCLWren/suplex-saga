@@ -503,7 +503,11 @@
                                     "right_thigh",
                                     "right_knee",
                                     "right_shin",
-                                    "right_ankle"
+                                    "right_ankle",
+                                    "left_hand",
+                                    "right_hand",
+                                    "left_foot",
+                                    "right_foot"
                                   ]
                                 },
                                 "offset": {
@@ -825,7 +829,11 @@
                                     "right_thigh",
                                     "right_knee",
                                     "right_shin",
-                                    "right_ankle"
+                                    "right_ankle",
+                                    "left_hand",
+                                    "right_hand",
+                                    "left_foot",
+                                    "right_foot"
                                   ]
                                 },
                                 "offset": {
@@ -1138,7 +1146,11 @@
                                     "right_thigh",
                                     "right_knee",
                                     "right_shin",
-                                    "right_ankle"
+                                    "right_ankle",
+                                    "left_hand",
+                                    "right_hand",
+                                    "left_foot",
+                                    "right_foot"
                                   ]
                                 },
                                 "offset": {
@@ -1431,7 +1443,11 @@
                                     "right_thigh",
                                     "right_knee",
                                     "right_shin",
-                                    "right_ankle"
+                                    "right_ankle",
+                                    "left_hand",
+                                    "right_hand",
+                                    "left_foot",
+                                    "right_foot"
                                   ]
                                 },
                                 "offset": {
@@ -1862,7 +1878,11 @@
                                     "right_thigh",
                                     "right_knee",
                                     "right_shin",
-                                    "right_ankle"
+                                    "right_ankle",
+                                    "left_hand",
+                                    "right_hand",
+                                    "left_foot",
+                                    "right_foot"
                                   ]
                                 },
                                 "offset": {
@@ -2184,7 +2204,11 @@
                                     "right_thigh",
                                     "right_knee",
                                     "right_shin",
-                                    "right_ankle"
+                                    "right_ankle",
+                                    "left_hand",
+                                    "right_hand",
+                                    "left_foot",
+                                    "right_foot"
                                   ]
                                 },
                                 "offset": {
@@ -2497,7 +2521,11 @@
                                     "right_thigh",
                                     "right_knee",
                                     "right_shin",
-                                    "right_ankle"
+                                    "right_ankle",
+                                    "left_hand",
+                                    "right_hand",
+                                    "left_foot",
+                                    "right_foot"
                                   ]
                                 },
                                 "offset": {
@@ -2790,7 +2818,11 @@
                                     "right_thigh",
                                     "right_knee",
                                     "right_shin",
-                                    "right_ankle"
+                                    "right_ankle",
+                                    "left_hand",
+                                    "right_hand",
+                                    "left_foot",
+                                    "right_foot"
                                   ]
                                 },
                                 "offset": {
@@ -3038,7 +3070,11 @@
                     "right_thigh",
                     "right_knee",
                     "right_shin",
-                    "right_ankle"
+                    "right_ankle",
+                    "left_hand",
+                    "right_hand",
+                    "left_foot",
+                    "right_foot"
                   ]
                 },
                 "against": {
@@ -3098,7 +3134,11 @@
                             "right_thigh",
                             "right_knee",
                             "right_shin",
-                            "right_ankle"
+                            "right_ankle",
+                            "left_hand",
+                            "right_hand",
+                            "left_foot",
+                            "right_foot"
                           ]
                         },
                         "offset": {
@@ -3673,7 +3713,11 @@
                               "right_thigh",
                               "right_knee",
                               "right_shin",
-                              "right_ankle"
+                              "right_ankle",
+                              "left_hand",
+                              "right_hand",
+                              "left_foot",
+                              "right_foot"
                             ]
                           },
                           "offset": {
@@ -3995,7 +4039,11 @@
                               "right_thigh",
                               "right_knee",
                               "right_shin",
-                              "right_ankle"
+                              "right_ankle",
+                              "left_hand",
+                              "right_hand",
+                              "left_foot",
+                              "right_foot"
                             ]
                           },
                           "offset": {
@@ -4308,7 +4356,11 @@
                               "right_thigh",
                               "right_knee",
                               "right_shin",
-                              "right_ankle"
+                              "right_ankle",
+                              "left_hand",
+                              "right_hand",
+                              "left_foot",
+                              "right_foot"
                             ]
                           },
                           "offset": {
@@ -4601,7 +4653,11 @@
                               "right_thigh",
                               "right_knee",
                               "right_shin",
-                              "right_ankle"
+                              "right_ankle",
+                              "left_hand",
+                              "right_hand",
+                              "left_foot",
+                              "right_foot"
                             ]
                           },
                           "offset": {

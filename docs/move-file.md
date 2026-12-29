@@ -3,8 +3,8 @@
 Everything you need to write a move is here and in `moves/move.schema.json`. `moves/body_slam.json` is a worked
 example with a hit, a miss and a block.
 
-**Status:** format 1. The game does not play these files yet (#617, #618), so a new move has not been seen on
-screen until then. Until then "correct" means the checker passes.
+**Status:** format 1. The game does not play these files yet (#618). You can see a move with `pnpm move:strip`;
+weapons, ropes and the turnbuckle are not drawn yet.
 
 ## Start here
 
@@ -12,6 +12,11 @@ screen until then. Until then "correct" means the checker passes.
 2. Change the key poses.
 3. Run `pnpm move:check moves/<id>.json` and fix every line it prints.
 4. Keep `status` as `draft`. It becomes `ready` once someone has watched it.
+
+## See your move
+
+`pnpm move:strip <id> [hit|miss|blocked] [attacker] [defender]` draws the move on two roster men and prints the
+picture's path. It needs Chrome and the model packs in `assets/3d/packs/`, so it runs on the owner's machine.
 
 ## What is in a file
 
