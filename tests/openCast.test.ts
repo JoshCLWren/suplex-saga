@@ -1,0 +1,31 @@
+import { describe, expect, it } from 'vitest';
+import { OPEN_POOL, applyCast, castWith, drawCast } from '../src/data/openCast';
+import { WRESTLER_TEMPLATES } from '../src/data/roster';
+
+describe('the 3D cast', () => {
+  it('draws a different character for every wrestler and gives each his name', () => {
+    const cast = drawCast();
+    expect(cast).toHaveLength(Object.keys(WRESTLER_TEMPLATES).length);
+    expect(new Set(cast).size).toBe(cast.length);
+    applyCast(cast);
+    const names = new Map(OPEN_POOL.map(([id, name]) => [id, name]));
+    const men = Object.values(WRESTLER_TEMPLATES);
+    expect(men.map((m) => m.appearance.model)).toEqual(cast);
+    expect(men.map((m) => m.name)).toEqual(cast.map((id) => names.get(id)));
+  });
+
+  it('leaves out everyone the owner excluded', () => {
+    const ids = new Set(OPEN_POOL.map(([id]) => id));
+    expect(OPEN_POOL).toHaveLength(540);
+    expect(ids.has('florian-steinhauer')).toBe(false);
+    expect(ids.has('origami-hero-daiki')).toBe(false);
+  });
+
+  it('puts the chosen man in the player slot without doubling him', () => {
+    const slot = Object.keys(WRESTLER_TEMPLATES).indexOf('rocco');
+    const cast = Object.keys(WRESTLER_TEMPLATES).map((_, i) => `m${i}`);
+    const next = castWith(cast, 'rocco', cast[(slot + 1) % cast.length]);
+    expect(next[slot]).toBe(cast[(slot + 1) % cast.length]);
+    expect(new Set(next).size).toBe(next.length);
+  });
+});

@@ -1,24 +1,73 @@
 # Handoff
 
-## In progress: the playable 3D match (#264, branch `freebuff/match-body-moves`)
+## PR #591 on main ec9243d
+
+The shaped wrestler export covers 25 moves. Top Rope Splash, Sidewalk Slam, Stomp and Leg Drop are playable.
+Running Big Boot and Superkick remain held back. Main still uses MatchStage. Check splash framing separately
+when integrating the 2D staging from feat/opengame-wrestlers.
+
+## 3D characters released in 0.108.0 (December 28, night; read this first)
+
+The 540 OpenGame wrestlers are in matches and on the map, on the private game page. A page version holds at most
+256 MiB; this one is about 238 MiB, so there is little room for more.
+
+- Models on the page are the shrunk ones: `tools/roster/shrink.py` (from the full ones in
+  `../suplex-saga-art/opengame/comic/` into `assets/3d/men/`, not in git). Shrunk copies: `../suplex-saga-art/opengame/small/`.
+- A version also holds at most 512 files, so the game loads the men four to a file from `assets/3d/packs/`
+  (`tools/roster/pack.py`; rerun it when the pool changes).
+- Page files: `index.html`, `dist/bundle.js`, and `assets/` without `3d/men/`, `sprites/parts/`,
+  `backgrounds/*.png`, `3d/quaternius/`, `3d/match/opengame/`.
+- Owner chose to ship without: the cage (#607), referee, staff and managers (#608), weapons and run-ins on screen.
+- Not looked at: the owner's own phone; map sprites are still soft.
+- A private staging page from the size test can be deleted: https://claude.ai/artifact/Lw8UjLW5KX6gSjNnNaqdbb
+
+The open PRs that paint faces or match the 2D look (#594, #595, #597) are superseded.
+
+## Coordinator stopped by the owner, December 28, about 3:35 pm Central (read this first)
+
+Released: v0.107.3 (this note; game code as in 0.107.2). Only the coordinating Claude session stopped; Dot, duet and the other agents were told to carry on. No pulse is scheduled.
+
+**The game cannot be played properly.** 3D singles matches, on by default since 0.107.0, are broken on a phone: men
+at the screen edges striking air, ropes across them, and pins, referee, managers, run-ins and throws outside hidden
+under the 3D layer (#596, #590). It was released without being played at phone size. Turning the old 2D matches back
+on was offered and not chosen. Before any release: tap through a whole match at 390x844 and watch it move.
+
+**Owner's words:** the game is 3D only; men must look like their 2D selves; build art by script rather than ordering
+paintings; everything modular. The Move editor's pause did nothing on their phone.
+
+| Work                               | Where                                             | State                                                               |
+| ---------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------- |
+| Phone match fix (#596)             | `freebuff/match-3d-phone`, no PR                  | unfinished, unverified, last commit is wip                          |
+| New proportions and moves          | #591                                              | review passed, not merged                                           |
+| Men's own colours and build (#582) | #594                                              | changes asked (boots, wristbands); Capy's follow-up not re-reviewed |
+| Painted faces in the match         | #595                                              | unreviewed; paintings in `../suplex-saga-art`                       |
+| Faces by script (#593)             | #597                                              | not usable: broken from front and side                              |
+| Phone Move editor (#598)           | `agentastic/editor-598`, no PR                    | stopped half done, wip                                              |
+| Dot's 3D moves                     | #501 #551 #553 #564 #565 #571 #578 #583 #587 #589 | several fixed and awaiting re-review                                |
+| Tag matches in 3D                  | #552                                              | unreviewed                                                          |
+
+- Move editor on the phone: https://claude.ai/artifact/QeaX7EkQyTyLxfu9RzYUA7. Its files were patched by hand
+  (pause, library addresses, Save as download); those fixes are not in the repo until #598 lands. Pause fix is
+  unconfirmed by the owner.
+- Game on the phone: https://claude.ai/artifact/AhMpdCVY29TrhKKsviBj23 (0.107.2).
+- Pillowfort: faces 00-04 and mohawk hair collected; faces 05-08 ordered, not downloaded.
+- Older unpushed or uncommitted work from other agents: worktrees `../suplex-saga-508`, `-cx261`, `-cx281`.
+
+## In progress: the playable 3D match (#264, branch `freebuff/match-all-moves`)
 
 - `tools/blender/export_gltf.py` builds every spec in `tools/blender/moves/` into `wrestlers.blend` and exports the
-  clips and `<move_id>_A/_B` to `assets/3d/match/wrestler.glb` (23 moves, 58 animations).
+  clips and `<move_id>_A/_B` to `assets/3d/match/wrestler.glb` (20 moves, 52 animations).
 - Singles ring matches draw two live 3D wrestlers in a fixed side-camera three.js ring over the Phaser canvas
   (`src/scenes/three/`). The match loads `assets/3d/match/painted_a.glb` (with a separate skinned `Hair` mesh) and
   `painted_b.glb`, built by `tools/blender/build_match_wrestlers.py`; steel cage matches and brawls stay 2D.
 - The match menu offers every built 3D move (`src/data/moves/threeD.ts`, quick jabs first), with rules from the move
   library; vertical suplex and kneeling side slam are 3D-only additions in `src/data/moves/threeDOnly.ts`. A move
   waits for the longer of its 2D keys and 3D clip, and a rival attacker mirrors the pair (landed and missed).
-- All 23 built moves play their clips, including Top Rope Splash (back in the match, shifted to centre stage with a
-  wider view, mirrored for a rival attacker) and the reviewed Sidewalk Slam, Stomp and Leg Drop. A slam leaves the man
-  down until his next move.
-- The match bodies use the reviewed proportions from `tools/blender/proportions.py` / `builds.py`; `painted_a.glb`
-  and `painted_b.glb` were rebuilt from the shaped average body, and `wrestler.glb` uses `shape_match_body` for its
-  mesh and grip targets. `check_glb.py` applies the same shape before building its reference (worst 0.003 mm over 23
-  moves x 2 men).
-- `tools/blender/check_clipping.py` still reports arm/chest overlaps in `Idle_Loop` and `quick_jabs_A/_B`; not fixed
-  here.
+- All 20 built moves play their clips; a slam leaves the man down until his next move. Top Rope Splash is shifted
+  from corner sheet space to centre stage (mirrored for a rival attacker).
+- `tools/blender/check_clipping.py` reports arm/chest clipping in `Idle_Loop` and `quick_jabs_A/_B` on the current
+  body. Reshaped bodies are being fixed in `tools/blender/builds.py` (`capy/proportions`); rebuild with `--model` or
+  replace the two GLBs to drop them in, then rerun the check.
 - The 3D stage draws the venue's painted arena and crowd backdrop (`ring_<venue>_bare.webp`) behind its transparent
   canvas and uses a closer fixed camera so both men are larger at 390x844, 844x390 and 1280x800 (`freebuff/match-arena`).
 - Unproven: the owner's real browser (headless Chrome with SwiftShader cannot screenshot two WebGL canvases together, so
@@ -174,6 +223,7 @@ matches, and tells the owner to reload. Stop the server when done. The owner's s
 ## 0.71.0: from the owner's play session (December 26)
 
 The owner played a new game on `tools/playtest/session.mjs` while Claude read the log. Fixed in 0.71.0:
+
 - Standing men stand still and shift now and then; tired and hurt men breathe harder and more often.
 - A broken hold no longer leaves the escapee stuck in the hold's pose (camel clutch arch).
 - A man taps out while still caught in the hold; the hold lets go after.

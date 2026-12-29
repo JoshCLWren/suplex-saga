@@ -1,0 +1,53 @@
+{
+  "move": "running_big_boot",
+  "airborne": [
+    {
+      "actor": "B",
+      "from_ms": 633,
+      "to_ms": 733
+    }
+  ],
+  "support": [
+    {
+      "actor": "A",
+      "from_ms": 0,
+      "to_ms": 1067,
+      "min_feet": 1
+    },
+    {
+      "actor": "B",
+      "from_ms": 0,
+      "to_ms": 583,
+      "min_feet": 1
+    }
+  ],
+  "planted": [
+    {
+      "actor": "A",
+      "foot": "foot_l",
+      "from_ms": 400,
+      "to_ms": 567
+    }
+  ],
+  "contacts": [
+    {
+      "id": "boot_chest_silhouette",
+      "a": "A.foot_r",
+      "b": "B.torso_upper",
+      "from_ms": 500,
+      "to_ms": 533,
+      "max_gap": 0.01,
+      "max_depth": 0.04
+    }
+  ],
+  "first_impact": {
+    "actor": "B",
+    "after_ms": 700,
+    "expected": [
+      "torso_upper"
+    ],
+    "forbidden": [
+      "head"
+    ]
+  }
+}

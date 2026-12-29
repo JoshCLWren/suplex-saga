@@ -27,7 +27,7 @@ export const THREE_D_MOVE_IDS = [
   'leg_drop',
 ] as const;
 
-export const HELD_BACK_MOVE_IDS: readonly string[] = [];
+export const HELD_BACK_MOVE_IDS: readonly string[] = ['running_big_boot', 'superkick'];
 
 export const THREE_D_MOVES: ReadonlySet<string> = new Set(THREE_D_MOVE_IDS);
 

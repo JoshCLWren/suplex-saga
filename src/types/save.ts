@@ -12,6 +12,8 @@ export interface SaveData {
   schemaVersion: number;
   draftCompleted: boolean;
   stableName: string;
+  /** The 3D character each wrestler is, in roster order. */
+  cast: string[];
   hero: WrestlerTemplate | null; // the wrestler the player created; null on saves from before that
   cash: number;
   wins: number;

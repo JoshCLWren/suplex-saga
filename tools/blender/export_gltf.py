@@ -24,7 +24,7 @@ import proportions  # noqa: E402
 
 KEEP = {
     'Idle_Loop', 'Punch_Jab', 'Hit_Head', 'Hit_Chest', 'Death01', 'Jump_Land', 'Jump_Start',
-    'Jump_Loop', 'Roll', 'Sitting_Enter', 'Sitting_Exit', 'Pistol_Shoot',
+    'Jump_Loop', 'Roll', 'Sitting_Enter', 'Sitting_Exit', 'Pistol_Shoot', 'Walk_Loop',
 }
 
 # Body regions written to the second UV set.
