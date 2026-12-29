@@ -13,13 +13,22 @@ export function editorMoveSource(store: VersionStore, bundle: (id: string) => Pr
   const originals = new Map<string, Move>();
   return async (id) => {
     if (!/^[a-z][a-z0-9_]*$/.test(id)) throw Error('Invalid move ID: ' + id);
-    const latest = (await store.list(id))[0];
-    // A damaged or unavailable saved revision is not permission to silently substitute an old bundled pose.
-    const value = latest ? await store.read(id, latest.revision) : (originals.get(id) ?? (await bundle(id)));
-    const checked = readMove(value);
+    const rows = await store.list(id);
+    // Editing can leave a draft breaking a rule. Open from the newest sound revision; the version panel
+    // then puts the latest draft back on screen, problems and all, so no edit is locked away.
+    // A damaged or unreadable revision still throws: that is not permission to swap in an old pose.
+    let checked: ReturnType<typeof readMove> | undefined;
+    for (const row of rows) {
+      checked = readMove(await store.read(id, row.revision));
+      if (checked.ok) break;
+    }
+    if (!checked?.ok) {
+      const original = originals.get(id) ?? (await bundle(id));
+      checked = readMove(original);
+      if (checked.ok) originals.set(id, checked.move);
+    }
     if (!checked.ok) throw Error(checked.problems.join('\n'));
     if (checked.move.id !== id) throw Error('Wrong move returned for ' + id);
-    if (!latest) originals.set(id, checked.move);
     return structuredClone(checked.move);
   };
 }

@@ -1,6 +1,6 @@
 import type { Move, Result } from '../../src/data/moveFile/move';
 import { differentBundled } from './editorBundledChoice';
-import { markImpact, markReady, retime } from './editorTimeline';
+import { addKey, markImpact, markReady, removeKey, retime } from './editorTimeline';
 import type { VersionStore } from './editorVersionStore';
 
 interface Actions {
@@ -9,6 +9,8 @@ interface Actions {
   commit(next: Move): void;
   stop(): void;
   seek(id: string): void;
+  time(): number;
+  scales(): readonly [number, number];
   report(text: string): void;
 }
 
@@ -74,6 +76,26 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
       s = a.selected();
     if (doc) a.commit(markImpact(doc, s.result, s.key));
   });
+  function remove() {
+    const doc = a.current(),
+      s = a.selected();
+    const poses = doc?.results.find((r) => r.id === s.result)?.poses ?? [];
+    if (!doc) return;
+    const previous = poses[poses.findIndex((p) => p.id === s.key) - 1]?.id;
+    a.commit(removeKey(doc, s.result, s.key));
+    if (previous) a.seek(previous);
+    a.report('Deleted ' + s.key + '. Undo brings it back.');
+  }
+  action('Add step here', () => {
+    const doc = a.current();
+    if (!doc) return;
+    a.stop();
+    const added = addKey(doc, a.selected().result, a.time(), a.scales());
+    a.commit(added.move);
+    a.seek(added.key);
+    a.report('Added ' + added.key + '. Drag the dots to pose it, or drag its name to retime it.');
+  });
+  action('Delete step', remove);
   action('Ready', () => {
     const doc = a.current();
     if (doc) a.commit(markReady(doc));
@@ -87,6 +109,13 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
     if (a.current() === doc) a.commit({ ...restored, status: 'draft' });
   });
   controls.append(state);
+  // Letting go of the slider just beside a step lands on it, so a drag edits that step instead of adding one.
+  document.getElementById('timeline')?.addEventListener('change', () => {
+    const doc = a.current();
+    const poses = doc?.results.find((r) => r.id === a.selected().result)?.poses ?? [];
+    const near = poses.find((p) => Math.abs(p.seconds - a.time()) <= 0.08);
+    if (near) a.seek(near.id);
+  });
   return {
     saved,
     async opened(doc: Move, catalog: boolean, restore: (m: Move) => void, active = () => true) {
@@ -184,6 +213,16 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
       b.onkeydown = (e) => {
         if (e.key === 'Escape') {
           release();
+          return;
+        }
+        if (e.key === 'Delete') {
+          e.preventDefault();
+          a.seek(id);
+          try {
+            remove();
+          } catch (error) {
+            a.report(String(error));
+          }
           return;
         }
         if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;

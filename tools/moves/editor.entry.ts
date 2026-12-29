@@ -3,6 +3,8 @@ import { playbackControls, fileControls, clearPreview } from './editorTransport'
 import { referencePanel } from './reference/panel';
 import { editorMoveSource } from './editorMoveSource';
 import { authorPanel } from './editorCreatePanel';
+import { dragMarker, dragTargetWorld } from './editorDragTarget';
+import { dragKeyAt } from './editorTimeline';
 import { timelinePanel } from './editorTimelinePanel';
 import { localVersions } from './editorVersionStore';
 import { clipOverlay } from './editorClipping';
@@ -80,6 +82,8 @@ async function start() {
   let drag:
     | {
         original: Move;
+        before: Move;
+        timeBefore: number;
         selected: Selection;
         world: Vec;
         targetWorld: Vec;
@@ -148,7 +152,7 @@ async function start() {
     handles.replaceChildren();
     const clock = element('clock', HTMLSpanElement);
     clock.textContent = time.toFixed(2) + 's / ' + lengthOf(result).toFixed(2) + 's';
-    if (isPlaying() || (result.poses.find((p) => p.id === key.value)?.seconds !== time && !drag)) return;
+    if (isPlaying()) return;
     const targets = (['attacker', 'defender'] as const).flatMap((who) =>
       HANDLES.map((handle) => ({ who, handle, world: partAt(men![who], bones[handle], [0, 0, 0]) }))
     );
@@ -157,44 +161,32 @@ async function start() {
       const s = select(who, handle);
       if (!s) continue;
       const [x, y] = positions[index];
-      const marker = document.createElement('button');
-      const anchor = locked(selectionAt(doc, s).man, handle);
-      marker.className = 'marker ' + who;
-      marker.style.left = x + 'px';
-      marker.style.top = y + 'px';
-      marker.title = who + ' ' + handle + (anchor ? ' (locked)' : '');
-      marker.setAttribute('aria-label', marker.title);
-      marker.classList.toggle('locked', anchor);
+      const marker = dragMarker(who, handle, x, y, locked(selectionAt(doc, s).man, handle));
       marker.addEventListener('pointerdown', (e) => {
         if (!doc || !result) return;
-        if (anchor && !input('release').checked) {
-          report('Locked anchor: enable Release anchor before dragging this limb.');
-          return;
-        }
         e.preventDefault();
         e.stopPropagation();
-        const man = selectionAt(doc, s).man;
-        const target = handle === 'hips' ? man.hips : man[handle].target;
+        // Grabbing a dot between two steps makes a step there first.
+        const before = doc,
+          timeBefore = time;
+        const added = dragKeyAt(doc, result, time, [sizeOf(men!.attacker), sizeOf(men!.defender)]);
+        doc = added.move;
+        time = added.seconds;
+        const at = { ...s, pose: added.key };
+        const man = selectionAt(doc, at).man;
+        const release = locked(man, handle);
         const a = sizeOf(men!.attacker),
           d = sizeOf(men!.defender);
-        const spread = (a + d) / 2,
-          height = who === 'attacker' ? a : d;
-        const spot = target && 'from' in target ? target : undefined;
-        const targetWorld: Vec = spot
-          ? [
-              (spot.from === 'corner' ? (doc.category === 'toprope' ? 1.5 : -1.5) : 0) + spot.forward * spread,
-              spot.up * (spot.from === 'corner' ? 1 : height),
-              spot.right * spread,
-            ]
-          : world;
         drag = {
           original: doc,
-          selected: s,
+          before,
+          timeBefore,
+          selected: at,
           world,
-          targetWorld,
+          targetWorld: dragTargetWorld(doc, man, handle, (a + d) / 2, who === 'attacker' ? a : d, world),
           x: e.clientX,
           y: e.clientY,
-          release: input('release').checked,
+          release,
           blend: blendRange(),
           axes,
         };
@@ -238,6 +230,8 @@ async function start() {
       rebuildTimeline();
     },
     seek,
+    time: () => time,
+    scales: () => (men ? [sizeOf(men.attacker), sizeOf(men.defender)] : [1, 1]),
   });
   function seek(id: string) {
     stop();
@@ -290,6 +284,7 @@ async function start() {
   });
   stage.addEventListener('pointermove', (e) => {
     if (drag && men) {
+      if (e.clientX === drag.x && e.clientY === drag.y && doc === drag.original) return;
       const world = dragWorld(drag.world, drag.axes, e.clientX - drag.x, e.clientY - drag.y, stage.clientHeight);
       const [a, d] = [sizeOf(men.attacker), sizeOf(men.defender)];
       const direct = dragPoint(
@@ -315,15 +310,21 @@ async function start() {
   });
   const finish = (cancel: boolean) => {
     if (drag) {
-      if (cancel) {
-        doc = drag.original;
-      } else if (doc && doc !== drag.original) {
-        undo.push(drag.original);
-        versionPanel.saved(drag.original, doc);
+      const inserted = drag.before !== drag.original;
+      const committed = !cancel && doc && doc !== drag.original;
+      const selected = drag.selected.pose;
+      if (!committed) {
+        doc = drag.before;
+        time = drag.timeBefore;
+      } else if (doc) {
+        undo.push(drag.before);
+        versionPanel.saved(drag.before, doc);
       }
       drag = undefined;
-      input('release').checked = false;
-      refresh();
+      if (inserted && committed) {
+        rebuildTimeline();
+        seek(selected);
+      } else refresh();
     }
     orbit = undefined;
   };

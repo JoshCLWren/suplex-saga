@@ -9,19 +9,20 @@ function fixture() {
   if (!r.ok) throw Error(r.problems.join('\n'));
   return r.move;
 }
-test('retime honours strict neighbours even at inexact millisecond boundaries', () => {
+test('retime moves later keys together and never crosses the earlier one', () => {
   const move = fixture(),
     r = move.results[0],
     key = r.poses[1].id;
-  for (const end of [2.007, 2.011, 2.015, 2.019, 2.00701]) {
-    r.poses[2].seconds = end;
-    expect(retime(move, r.id, key, 1.5).results[0].poses[1].seconds).toBe(1.5);
-    const latest = retime(move, r.id, key, 3).results[0].poses[1].seconds;
-    expect(latest).toBeLessThan(end);
-    expect((Math.round(latest * 1000) + 1) / 1000).toBeGreaterThanOrEqual(end);
-  }
+  const shift = 2.007 - r.poses[2].seconds;
+  r.poses.slice(2).forEach((pose) => {
+    pose.seconds += shift;
+  });
+  const gap = 2.007 - r.poses[1].seconds;
+  const next = retime(move, r.id, key, 3).results[0].poses;
+  expect(next[1].seconds).toBe(3);
+  expect(next[2].seconds).toBeCloseTo(3 + gap, 3);
   r.poses[0].seconds = 1.001;
-  r.poses[2].seconds = 1.0019;
+  r.poses[1].seconds = 1.002;
   expect(retime(move, r.id, key, 1.0015)).toBe(move);
 });
 test('a gripping space-target hand only moves when explicitly released', () => {
