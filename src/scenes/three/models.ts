@@ -1,10 +1,10 @@
 // The 3D characters and their clips, loaded once and shared by the match stage and the map pictures.
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { manBytes } from './menPacks';
 import { loadThree, type ThreeApi } from './threeLoader';
 
 /** A man whose own model will not load still has a body. */
 const STAND_IN = 'assets/3d/match/painted_a.glb';
-export const modelUrl = (model: string): string => (model ? `assets/3d/men/${model}.glb` : STAND_IN);
 
 export interface Models {
   api: ThreeApi;
@@ -28,10 +28,10 @@ export function loadModels(): Promise<Models> {
     const model = (id: string) => {
       let found = cache.get(id);
       if (!found) {
-        found = loader
-          .loadAsync(modelUrl(id))
-          .catch(() => loader.loadAsync(STAND_IN))
-          .then((gltf: any) => gltf.scene);
+        const own = id
+          ? manBytes(id).then((bytes) => loader.parseAsync(bytes, ''))
+          : Promise.reject(new Error('no model'));
+        found = own.catch(() => loader.loadAsync(STAND_IN)).then((gltf: any) => gltf.scene);
         cache.set(id, found!);
       }
       return found!;
