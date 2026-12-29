@@ -1,6 +1,7 @@
 import type { PairSizes } from './editorPairGeometry';
 import type { Move, Result } from '../../src/data/moveFile/move';
 import { handoffReady } from './editorReadyHandoff';
+import { saveRecovery } from './editorSaveRecovery';
 import { differentBundled } from './editorBundledChoice';
 import { addKey, markImpact, markReady, removeKey, retime } from './editorTimeline';
 import { readEditableMove, editableOrThrow } from './editorDraftRead';
@@ -54,12 +55,7 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
   let lastWrite: { doc: Move; result: Promise<boolean> } | undefined;
   let readyTicket = 0;
   let readyDoc: Move | undefined;
-  let writes = 0;
-  const warnBeforeLeaving = (event: BeforeUnloadEvent) => {
-    if (!writes) return;
-    event.preventDefault();
-    event.returnValue = '';
-  };
+  const recovery = saveRecovery(saveMount, a.current, write);
   let stamp = 0;
   async function show(id: string) {
     const ticket = ++stamp,
@@ -104,26 +100,37 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
       handoff.textContent = ' · Current draft not queued; earlier Ready snapshots unchanged.';
       handoff.title = '';
     }
+    return write(before ?? next, next);
+  }
+  function write(before: Move, next: Move) {
     state.textContent = 'Saving…';
-    if (++writes === 1) window.addEventListener('beforeunload', warnBeforeLeaving);
+    const ticket = recovery.started(next);
     let persisted = false;
     pending = pending
       .then(async () => {
         try {
-          await store.save(before ?? next, next);
+          await store.save(before, next);
           persisted = true;
+          recovery.saved(before, next);
+        } catch (e) {
+          recovery.failed(before, next, ticket, e);
+          throw e;
         } finally {
-          if (--writes === 0) window.removeEventListener('beforeunload', warnBeforeLeaving);
+          recovery.settled();
         }
-        if (!writes && a.current()?.id === next.id) {
+        if (!recovery.writes() && a.current()?.id === next.id) {
           const count = await show(next.id);
-          if (!writes && a.current()?.id === next.id)
+          if (!recovery.writes() && a.current()?.id === next.id)
             state.textContent =
               (next.status === 'ready' ? 'Ready version saved' : 'Draft saved') + unavailableNotice(count);
+        } else if (!recovery.writes() && state.textContent === 'Saving…') {
+          state.textContent = 'Saved ' + next.name;
         }
       })
       .catch((e: unknown) => {
-        state.textContent = (writes ? 'Saving…; earlier save failed: ' : 'Not saved: ') + String(e);
+        state.textContent = persisted
+          ? 'Saved ' + next.name + '; history unavailable: ' + String(e)
+          : (recovery.writes() ? 'Saving…; earlier save failed: ' : 'Not saved: ') + String(e);
       });
     const result = pending.then(() => persisted);
     lastWrite = { doc: next, result };
@@ -240,11 +247,12 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
       readyDoc = undefined;
       handoff.textContent = '';
       handoff.title = '';
-      state.textContent = writes ? 'Saving…' : '';
+      state.textContent = recovery.writes() ? 'Saving…' : '';
       history.replaceChildren();
       try {
         await pending;
-        if (active() && a.current() === doc && !writes && state.textContent === 'Saving…') state.textContent = '';
+        if (active() && a.current() === doc && !recovery.writes() && state.textContent === 'Saving…')
+          state.textContent = '';
         const listed = await show(doc.id);
         if (!active() || a.current() !== doc) return;
         const rows = listed ?? [];
