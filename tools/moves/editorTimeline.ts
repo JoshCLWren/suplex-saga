@@ -7,10 +7,13 @@ export function retime(doc: Move, outcome: string, key: string, requested: numbe
   if (!r || i <= 0 || !Number.isFinite(requested)) return doc;
   const before = r.poses[i - 1].seconds,
     after = r.poses[i + 1]?.seconds;
-  const lo = (Math.floor(before * 1000) + 1) / 1000;
-  const hi = after === undefined ? 30 : (Math.ceil(after * 1000) - 1) / 1000;
-  if (lo > hi || lo <= before || (after !== undefined && hi >= after)) return doc;
-  const seconds = Math.max(lo, Math.min(hi, Math.round(requested * 1000) / 1000));
+  // Compare in seconds after rounding to the closest integer tick: 2.007 * 1000 is not exactly 2007.
+  const lower = Math.round(before * 1000);
+  const lo = lower / 1000 > before ? lower : lower + 1;
+  const upper = Math.round((after ?? 30) * 1000);
+  const hi = after === undefined || upper / 1000 < after ? upper : upper - 1;
+  if (lo > hi) return doc;
+  const seconds = Math.max(lo, Math.min(hi, Math.round(requested * 1000))) / 1000;
   if (seconds === r.poses[i].seconds) return doc;
   return replace(doc, r, { ...r, poses: r.poses.map((p, n) => (n === i ? { ...p, seconds } : p)) });
 }

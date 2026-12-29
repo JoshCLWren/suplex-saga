@@ -1,4 +1,5 @@
 /** Pose corrections in authored units. Each preview is derived from the gesture's original Move. */
+import { locked } from './editorEdit';
 import type { Man } from '../../src/data/moveFile/body';
 import type { Move, Pose, Result } from '../../src/data/moveFile/move';
 import { manFor } from '../../src/data/moveFile/plants';
@@ -48,18 +49,6 @@ function putMan(move: Move, result: Result, pose: Pose, s: EditScope, man: Man):
   const entry = { result: result.id, pose: pose.id, who: s.who, attackerSize, defenderSize, man };
   if (i < 0) move.sizeOverrides.push(entry);
   else move.sizeOverrides[i] = entry;
-}
-
-function locked(man: Man, handle: PointHandle): boolean {
-  if (handle === 'hips') return false;
-  const limb = man[handle];
-  const target = limb.target;
-  return (
-    target.kind === 'body' ||
-    target.kind === 'ring' ||
-    ('shape' in limb && limb.shape === 'grip') ||
-    ('slides' in limb && target.kind === 'space' && target.up === 0 && limb.slides === 'no')
-  );
 }
 
 function anchorSignature(man: Man): string {

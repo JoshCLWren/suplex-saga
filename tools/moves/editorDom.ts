@@ -1,3 +1,4 @@
+import { registerBundled } from './editorBundledChoice';
 import type { VersionStore } from './editorVersionStore';
 export function element<T extends HTMLElement>(id: string, kind: { new (): T }): T {
   const node = document.getElementById(id);
@@ -24,7 +25,10 @@ export async function bindMovePicker(
   if (!Array.isArray(names)) throw new Error('Invalid move list');
   const moves = sel('move');
   for (const id of names)
-    if (typeof id === 'string' && /^[a-z][a-z0-9_]*$/.test(id)) addOption(moves, id, id.replaceAll('_', ' '));
+    if (typeof id === 'string' && /^[a-z][a-z0-9_]*$/.test(id)) {
+      registerBundled(id);
+      addOption(moves, id, id.replaceAll('_', ' '));
+    }
   try {
     for (const id of (await store?.ids()) ?? []) {
       if (![...moves.options].some((o) => o.value === id)) addOption(moves, id, id.replaceAll('_', ' '));

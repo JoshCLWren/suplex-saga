@@ -395,7 +395,7 @@ async function start() {
     try {
       if (!doc) return;
       const checked = exportMove(doc);
-      const blob = new Blob([doc.status === 'ready' ? JSON.stringify(doc, null, 2) + '\n' : checked], {
+      const blob = new Blob([checked], {
         type: 'application/json',
       });
       const href = URL.createObjectURL(blob);

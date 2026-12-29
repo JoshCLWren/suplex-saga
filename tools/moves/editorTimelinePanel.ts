@@ -1,4 +1,5 @@
 import type { Move, Result } from '../../src/data/moveFile/move';
+import { differentBundled } from './editorBundledChoice';
 import { markImpact, markReady, retime } from './editorTimeline';
 import type { VersionStore } from './editorVersionStore';
 
@@ -30,6 +31,11 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
     };
     controls.append(b);
   };
+  const bundled = document.createElement('button');
+  bundled.type = 'button';
+  bundled.textContent = 'Open bundled version';
+  bundled.hidden = true;
+  controls.append(bundled);
   let pending = Promise.resolve();
   let stamp = 0;
   async function show(id: string) {
@@ -48,6 +54,7 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
   }
   function saved(before: Move, next: Move) {
     if (before === next) return;
+    bundled.hidden = true;
     state.textContent = 'Saving…';
     pending = pending
       .then(async () => {
@@ -83,6 +90,7 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
   return {
     saved,
     async opened(doc: Move, catalog: boolean, restore: (m: Move) => void) {
+      bundled.hidden = true;
       state.textContent = '';
       history.replaceChildren();
       try {
@@ -92,7 +100,25 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
         if (a.current() !== doc) return;
         if (restored) {
           restore(restored);
-          state.textContent = 'Reopened version #' + latest.revision;
+          state.textContent = 'Reopened local version #' + latest.revision;
+          try {
+            const other = await differentBundled(restored);
+            if (a.current() !== restored) return;
+            if (other) {
+              state.textContent += '; the bundled version differs.';
+              bundled.hidden = false;
+              bundled.onclick = () => {
+                if (a.current() !== restored) return;
+                a.stop();
+                restore(other);
+                bundled.hidden = true;
+                state.textContent = 'Showing bundled version; saved history unchanged.';
+              };
+            }
+          } catch (e) {
+            if (a.current() !== restored) return;
+            state.textContent += '; cannot compare bundled version: ' + String(e);
+          }
         }
         await show(doc.id);
       } catch (e) {
