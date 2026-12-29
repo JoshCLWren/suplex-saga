@@ -1,6 +1,7 @@
 import type { Move } from '../../src/data/moveFile/move';
 import type { Role } from '../../src/data/moveFile/sample';
-import { button, input, sel } from './editorDom';
+import { contactPanel } from './editorContactPanel';
+import { button, element, input, sel } from './editorDom';
 import { applyDetail, type PoseDetail } from './editorHandPose';
 import { selectionAt, type Selection } from './editorEdit';
 
@@ -16,8 +17,14 @@ export function detailPanel(o: DetailPanelOptions) {
     shape = sel('detail-shape'),
     nod = input('detail-nod'),
     turn = input('detail-turn');
+  const refreshContacts = contactPanel(element('scene-extra', HTMLDivElement), {
+    ...o,
+    outcome: () => sel('outcome').value,
+    key: () => sel('key').value,
+  });
   const scope = () => o.select(actor.value === 'defender' ? 'defender' : 'attacker');
   const refresh = () => {
+    refreshContacts();
     const move = o.current(),
       s = scope();
     button('detail-set-head').disabled = button('detail-set-hand').disabled = !move || !s;
