@@ -92,6 +92,9 @@ have one on its hit; a pin such as a roll-up uses it too. `moves/camel_clutch.js
 `right` his right), or `null`. Elbows and knees are worked out for you: state them only when they bend wrongly. For "natural" write `null`, never
 all zeros.
 
+A `relaxed` hand or foot, and the head of a tipped-over or upside-down man with `nod` and `turn` both 0, is loose: it hangs towards the mat, lags behind fast
+movement and flops on impact. To keep a limb stiff or pointed somewhere, give it a `space` or `body` target.
+
 ### Targets
 
 | `kind`    | Means                                 | Example                                                                     |

@@ -49,3 +49,20 @@ export function bend(root: Vec, target: Vec, upper: number, lower: number, pole:
   const joint = add(root, add(scale(way, upper * cos), scale(unit(side), upper * Math.sqrt(1 - cos * cos))));
   return { joint, end: add(root, scale(way, reach)) };
 }
+
+export const cross = (a: Vec, b: Vec): Vec => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
+];
+export const inverse = ([x, y, z, w]: Quat): Quat => [-x, -y, -z, w];
+
+/** The shortest turn taking one direction to another. Opposite directions turn half way round a fixed side. */
+export function arc(from: Vec, to: Vec): Quat {
+  const [a, b] = [unit(from), unit(to)];
+  const w = 1 + dot(a, b);
+  if (w < 1e-9) return about(cross(a, Math.abs(a[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]), 180);
+  const [x, y, z] = cross(a, b);
+  const l = Math.hypot(x, y, z, w);
+  return [x / l, y / l, z / l, w / l];
+}

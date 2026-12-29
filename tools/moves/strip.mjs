@@ -1,4 +1,4 @@
-// pnpm move:strip <move id> [hit|miss|blocked] [attacker] [defender]   Writes a row of pictures of the move.
+// pnpm move:strip <move id> [hit|miss|blocked] [attacker] [defender] [attackerSize] [defenderSize]   Writes a row of pictures of the move.
 // Needs Chrome, the model packs in assets/3d/packs/ and the network (three.js comes from a CDN).
 import { build } from 'esbuild';
 import fs from 'node:fs';
@@ -7,7 +7,7 @@ import path from 'node:path';
 import { chromium } from 'playwright-core';
 
 const root = path.resolve(import.meta.dirname, '../..');
-const [id, outcome = 'hit', attacker, defender] = process.argv.slice(2);
+const [id, outcome = 'hit', attacker, defender, attackerSize, defenderSize] = process.argv.slice(2);
 if (!id) throw new Error('usage: pnpm move:strip <move id> [outcome] [attacker] [defender]');
 const move = JSON.parse(fs.readFileSync(path.join(root, 'moves', `${id}.json`), 'utf8'));
 const pool = JSON.parse(fs.readFileSync(path.join(root, 'src/data/openPool.json'), 'utf8'));
@@ -44,6 +44,8 @@ try {
     attacker: attacker ?? pool[1][0],
     defender: defender ?? pool[5][0],
     count: 12,
+    attackerSize,
+    defenderSize,
   });
   const out = path.join(root, 'node_modules/.cache', `${id}-${outcome}.png`);
   fs.mkdirSync(path.dirname(out), { recursive: true });

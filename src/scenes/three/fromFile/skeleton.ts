@@ -1,5 +1,5 @@
 /** The few things posing needs from a loaded model, and the bones it moves. three.js itself comes from a CDN. */
-import { add, length, mix, type Quat, sub, times, unit, type Vec } from '../../../data/moveFile/vec';
+import { add, arc, inverse, length, mix, type Quat, sub, times, type Vec } from '../../../data/moveFile/vec';
 
 interface Turning {
   x: number;
@@ -27,8 +27,6 @@ export interface Maths {
   Group: new () => Node;
   Quaternion: new () => Turning;
 }
-
-const inverse = ([x, y, z, w]: Quat): Quat => [-x, -y, -z, w];
 
 export class Skeleton {
   readonly holder: Node;
@@ -70,6 +68,10 @@ export class Skeleton {
     const bone = this.bones.get(name);
     if (!bone) throw new Error(`model has no bone ${name}`);
     return bone;
+  }
+
+  has(name: string): boolean {
+    return this.bones.has(name);
   }
 
   at(name: string): Vec {
@@ -117,14 +119,8 @@ export class Skeleton {
 
   /** Turns `name` so the line to `child` points from where it is at `towards`. */
   aim(name: string, child: string, towards: Vec): void {
-    const now = unit(sub(this.at(child), this.at(name)));
-    const want = unit(sub(towards, this.at(name)));
-    const x = now[1] * want[2] - now[2] * want[1];
-    const y = now[2] * want[0] - now[0] * want[2];
-    const z = now[0] * want[1] - now[1] * want[0];
-    const w = 1 + now[0] * want[0] + now[1] * want[1] + now[2] * want[2];
-    const l = Math.hypot(x, y, z, w);
-    if (l > 1e-6) this.turnBone(name, [x / l, y / l, z / l, w / l]);
+    const here = this.at(name);
+    this.turnBone(name, arc(sub(this.at(child), here), sub(towards, here)));
   }
 
   /** Stands the whole man with a turn, then moves him so his hips are at `hips`. */

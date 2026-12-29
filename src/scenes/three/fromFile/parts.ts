@@ -1,31 +1,43 @@
-/** Where the named parts of a posed man are, and which way they face. */
+/** Where the named parts of a posed man are. Each part has its own forward, up and right. */
 import type { BODY_POINTS } from '../../../data/moveFile/body';
-import { add, turn, type Vec } from '../../../data/moveFile/vec';
+import { add, arc, inverse, scale, sub, turn, unit, type Vec } from '../../../data/moveFile/vec';
 import type { Skeleton } from './skeleton';
 
+/** The height the files are written for, in metres. */
+export const REFERENCE = 1.8;
+export const sizeOf = (man: Skeleton): number => man.height() / REFERENCE;
+
 type Part = (typeof BODY_POINTS)[number];
-/** The bones a part lies between, the bone it turns with, and how far its surface is out to the front. */
 interface Where {
   a: string;
   b?: string;
   turns: string;
+  /** For a limb: the bones from its body end to its far end. */
+  along?: [string, string];
+  /** How far its surface is out to the front, on the reference man. */
   front?: number;
 }
 
 const DEPTH = 0.12;
-const side = (s: 'l' | 'r') => ({
-  shoulder: { a: `upperarm_${s}`, turns: `upperarm_${s}` },
-  upper_arm: { a: `upperarm_${s}`, b: `lowerarm_${s}`, turns: `upperarm_${s}` },
-  elbow: { a: `lowerarm_${s}`, turns: `lowerarm_${s}` },
-  forearm: { a: `lowerarm_${s}`, b: `hand_${s}`, turns: `lowerarm_${s}` },
-  wrist: { a: `hand_${s}`, turns: `hand_${s}` },
-  hand: { a: `middle_01_${s}`, turns: `hand_${s}` },
-  thigh: { a: `thigh_${s}`, b: `calf_${s}`, turns: `thigh_${s}` },
-  knee: { a: `calf_${s}`, turns: `calf_${s}` },
-  shin: { a: `calf_${s}`, b: `foot_${s}`, turns: `calf_${s}` },
-  ankle: { a: `foot_${s}`, turns: `foot_${s}` },
-  foot: { a: `ball_${s}`, turns: `foot_${s}` },
-});
+const side = (s: 'l' | 'r') => {
+  const upper: [string, string] = [`upperarm_${s}`, `lowerarm_${s}`];
+  const fore: [string, string] = [`lowerarm_${s}`, `hand_${s}`];
+  const thigh: [string, string] = [`thigh_${s}`, `calf_${s}`];
+  const shin: [string, string] = [`calf_${s}`, `foot_${s}`];
+  return {
+    shoulder: { a: `upperarm_${s}`, turns: `upperarm_${s}` },
+    upper_arm: { a: upper[0], b: upper[1], turns: upper[0], along: upper },
+    elbow: { a: `lowerarm_${s}`, turns: upper[0], along: upper },
+    forearm: { a: fore[0], b: fore[1], turns: fore[0], along: fore },
+    wrist: { a: `hand_${s}`, turns: `hand_${s}`, along: fore },
+    hand: { a: `middle_01_${s}`, turns: `hand_${s}`, along: fore },
+    thigh: { a: thigh[0], b: thigh[1], turns: thigh[0], along: thigh },
+    knee: { a: `calf_${s}`, turns: thigh[0], along: thigh },
+    shin: { a: shin[0], b: shin[1], turns: shin[0], along: shin },
+    ankle: { a: `foot_${s}`, turns: shin[0], along: shin },
+    foot: { a: `ball_${s}`, turns: `foot_${s}` },
+  } satisfies Record<string, Where>;
+};
 const l = side('l');
 const r = side('r');
 
@@ -61,9 +73,18 @@ const PARTS: Record<Part, Where> = {
   right_foot: r.foot,
 };
 
-/** `offset` is forward, up, right in the part's own directions. Models are bound standing, facing +x. */
+/**
+ * `offset` is forward, up, right in the part's own directions, on the reference man. For a limb they are its
+ * directions when it hangs at his side, so up is always towards its body end.
+ */
 export function partAt(man: Skeleton, part: Part, offset: Vec): Vec {
   const where = PARTS[part];
   const at = where.b ? man.between(where.a, where.b) : man.at(where.a);
-  return add(at, turn(man.turned(where.turns), [offset[0] + (where.front ?? 0), offset[1], offset[2]]));
+  let own = scale(add(offset, [where.front ?? 0, 0, 0]), sizeOf(man));
+  if (where.along) {
+    const [from, to] = where.along;
+    // bind directions are those of the hanging limb, carried back to how the limb was bound
+    own = turn(inverse(arc(unit(sub(man.stood(to), man.stood(from))), [0, -1, 0])), own);
+  }
+  return add(at, turn(man.turned(where.turns), own));
 }

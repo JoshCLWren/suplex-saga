@@ -1,7 +1,7 @@
 // Runs in the page: draws one outcome of a move as a row of moments, with two roster men.
-import type { Move } from '../../src/data/moveFile/move';
+import { readMove } from '../../src/data/moveFile/check';
 import { lengthOf, momentAt, type Size } from '../../src/data/moveFile/sample';
-import { poseMen, type Men } from '../../src/scenes/three/fromFile/pose';
+import { poseAt, type Men } from '../../src/scenes/three/fromFile/pose';
 import { Skeleton, type Maths, type Node } from '../../src/scenes/three/fromFile/skeleton';
 import { loadModels } from '../../src/scenes/three/models';
 import { light } from '../../src/scenes/three/style';
@@ -27,7 +27,11 @@ interface Drawing extends Maths {
 }
 
 export interface Request {
-  move: Move;
+  /** As read from disk; checked before use. */
+  move: unknown;
+  /** Overrides what is worked out from the model. */
+  attackerSize?: Size;
+  defenderSize?: Size;
   outcome: string;
   attacker: string;
   defender: string;
@@ -36,10 +40,30 @@ export interface Request {
 
 const CELL = { w: 360, h: 320 };
 
-async function strip({ move, outcome, attacker, defender, count }: Request): Promise<string> {
+const isDrawing = (value: unknown): value is Drawing =>
+  typeof value === 'object' &&
+  value !== null &&
+  ['Group', 'Quaternion', 'Scene', 'WebGLRenderer', 'OrthographicCamera', 'GridHelper'].every(
+    (name) => typeof Reflect.get(value, name) === 'function'
+  );
+const isNode = (value: unknown): value is Node =>
+  typeof value === 'object' &&
+  value !== null &&
+  ['traverse', 'add', 'updateMatrixWorld'].every((name) => typeof Reflect.get(value, name) === 'function');
+
+async function strip(request: Request): Promise<string> {
+  const { outcome, attacker, defender, count } = request;
+  const read = readMove(request.move);
+  if (!read.ok) throw new Error(read.problems.join('\n'));
+  const { move } = read;
   const models = await loadModels();
-  const three: Drawing = models.api.THREE;
-  const clone: (o: unknown) => Node = models.api.clone;
+  const three: unknown = models.api.THREE;
+  if (!isDrawing(three)) throw new Error('three.js is missing something this needs');
+  const clone = (model: unknown): Node => {
+    const copy: unknown = models.api.clone(model);
+    if (!isNode(copy)) throw new Error('the model could not be copied');
+    return copy;
+  };
   const result = move.results.find((r) => r.id === outcome);
   if (!result) throw new Error(`${move.id} has no "${outcome}" result`);
   const men: Men = {
@@ -75,7 +99,9 @@ async function strip({ move, outcome, attacker, defender, count }: Request): Pro
   sheet.height = CELL.h * Math.ceil(times.length / across);
   const ctx = sheet.getContext('2d')!;
   times.forEach(({ at, name }, i) => {
-    poseMen(men, momentAt(move, result, at, sizeOf(men.attacker), sizeOf(men.defender)), move.category);
+    const a = request.attackerSize ?? sizeOf(men.attacker);
+    const d = request.defenderSize ?? sizeOf(men.defender);
+    poseAt(men, (t) => momentAt(move, result, t, a, d), at, move.category);
     renderer.render(scene, camera);
     const [x, y] = [(i % across) * CELL.w, Math.floor(i / across) * CELL.h];
     ctx.drawImage(renderer.domElement, x, y);
