@@ -43,7 +43,7 @@ function putMan(move: Move, result: Result, pose: Pose, s: EditScope, man: Man):
       o.pose === pose.id &&
       o.who === s.who &&
       o.attackerSize === attackerSize &&
-      o.defenderSize === defenderSize,
+      o.defenderSize === defenderSize
   );
   const entry = { result: result.id, pose: pose.id, who: s.who, attackerSize, defenderSize, man };
   if (i < 0) move.sizeOverrides.push(entry);
@@ -79,7 +79,7 @@ function contactsAt(result: Result, i: number): string {
   return JSON.stringify(
     [...result.contacts, ...result.props]
       .filter((span) => order(span.fromPose) <= i && order(span.toPose) >= i)
-      .map((span) => span.id),
+      .map((span) => span.id)
   );
 }
 
@@ -92,7 +92,7 @@ function masked(move: Move, pose: Pose, s: EditScope): boolean {
         o.pose === pose.id &&
         o.who === s.who &&
         o.attackerSize === s.sizes[0] &&
-        o.defenderSize === s.sizes[1],
+        o.defenderSize === s.sizes[1]
     )
   );
 }

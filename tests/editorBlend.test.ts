@@ -92,7 +92,7 @@ test('elapsed seconds, exact centre, half offsets and no changes outside blend',
   }
   expect(hit(blended).impact).toEqual(hit(old).impact);
   expect(hit(blended).poses.map((p) => [p.id, p.seconds, p.ease])).toEqual(
-    hit(old).poses.map((p) => [p.id, p.seconds, p.ease]),
+    hit(old).poses.map((p) => [p.id, p.seconds, p.ease])
   );
   expect(blendPointEdit(old, one, scope, range)).toEqual(blended);
   expect(key(old, 'edit').attacker.leftHand.target).not.toEqual(key(one, 'edit').attacker.leftHand.target);
@@ -157,10 +157,10 @@ test('size-pair-only rotation leaves base and other sizes untouched', () => {
   const next = turnEdit(old, isolated, 'roll', 20, range);
   expect(next.results).toEqual(old.results);
   expect(manFor(next, hit(next), key(next, 'edit'), 'attacker', 'small', 'huge').roll).toBe(
-    key(old, 'edit').attacker.roll + 20,
+    key(old, 'edit').attacker.roll + 20
   );
   expect(manFor(next, hit(next), key(next, 'edit'), 'attacker', 'medium', 'medium').roll).toBe(
-    key(old, 'edit').attacker.roll,
+    key(old, 'edit').attacker.roll
   );
   expect(next.sizeOverrides.length).toBe(3);
 });
