@@ -59,4 +59,7 @@ That script drives a complete phone game path (390 × 844) and records screensho
 Source-only checks and receipts are tracked in HANDOFF.md, not repeated here. Keep only checks requiring actual models on this list; hosted persistence and synthetic-browser receipts belong in HANDOFF.md.
 
 
-Open JSON ordering and Draft backup are model-free checks: combined reference Chromium `node tools/move-editor/acceptance/open-json-backup.mjs` passed at `bab72c07` (819 local tests). No need to rerun these merely because real geometry is available; strict Ready/export/game stays separate. Actual roster/phone, polish and hosted adapter checks above remain.
+Open JSON ordering and Draft backup are model-free checks: combined reference Chromium `node tools/move-editor/acceptance/open-json-backup.mjs` passed at `bab72c07` (819 local tests); merged main `39cdcce6` after 819 hosted tests passed. No need to rerun these merely because real geometry is available; strict Ready/export/game stays separate. Actual roster/phone, polish and hosted adapter checks above remain.
+
+
+The selector #645 candidate `36e1263e` is under independent reference browser review (desktop, phone and landscape); the claimed lane is separate from Capy's #644 readiness. Actual real roster portraits/previews must still be checked, including identity preservation when returning from a filtered page. No selector source is integrated by this documentation update.
