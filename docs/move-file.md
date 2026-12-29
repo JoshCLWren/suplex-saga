@@ -40,6 +40,36 @@ A man facing back has his right on your negative `right`, so his left foot is at
 All numbers are written for a medium man, about 1.80 m tall with hips at 0.95 m standing. The game scales them to
 the two real men.
 
+### Measured from the corner
+
+Every place says what it is measured `from`. `start` is the mark above. `corner` is the post of the turnbuckle in use:
+the one behind the attacker for a `diving` move, the one behind the defender for `toprope`. The game picks which real
+corner that is. `forward`, `right` and `up` point the same ways; `up` is still above the mat. The top turnbuckle pad is
+at `forward 0, up 1.30`, so a man perched on it has hips near `from corner, forward 0.1, up 2.1`. Use `corner` while
+he is on it and `start` once he has left for the target.
+
+## Who starts where
+
+| `category` | Attacker at the first pose                  | `rules.foe`                  |
+| ---------- | ------------------------------------------- | ---------------------------- |
+| `diving`   | Already on the turnbuckle (`from` `corner`) | Usually `down` or `standing` |
+| `toprope`  | On the mat; climbs to the defender          | `on_top_rope`                |
+| `running`  | On the mat, standing; runs during the move  | As the move needs            |
+| Others     | On the mat, next to the defender            | As the move needs            |
+
+Positions, for `rules.foe` and the two `...Ends` fields: `standing`; `turned_away` (on his feet with his back to the
+other man); `down` (on the mat, face up or down, also a man covering or pinning); `on_top_rope` (up on the
+turnbuckle, never just "on top of" the other man).
+
+`moves/top_rope_splash.json` is the worked example.
+
+## Holds and pins that stay on
+
+Set the result's `heldPose` to the pose where it is fully locked in. The game plays up to it and stays there until the
+match says he escapes or gives up, then plays the poses after it: the release. So a hold always has at least one pose
+after `heldPose`. Contacts that should last while held run from or before that pose to it or after. A `hold` move must
+have one on its hit; a pin such as a roll-up uses it too. `moves/camel_clutch.json` is the worked example.
+
 ## A man in a pose
 
 - `hips`: where the middle of him is. About `up 0.95` standing, `0.65` crouched, `0.12` lying.
@@ -54,16 +84,17 @@ the two real men.
 - `leftFoot`, `rightFoot`: a `target`, which part `touches` it (`sole`, `toes`, `heel`, `instep`), `slides` and `knee`.
 
 `palm`, `elbow` and `knee` are directions in the man's own chest directions (`forward` his front, `up` his head,
-`right` his right), or `null`. Elbows and knees are worked out for you: state them only when they bend wrongly.
+`right` his right), or `null`. Elbows and knees are worked out for you: state them only when they bend wrongly. For "natural" write `null`, never
+all zeros.
 
 ### Targets
 
-| `kind`    | Means                                 | Example                                                    |
-| --------- | ------------------------------------- | ---------------------------------------------------------- |
-| `relaxed` | Hangs or stands naturally             | `{"kind": "relaxed"}`                                      |
-| `space`   | A place in the ring                   | `{"kind": "space", "forward": 0.4, "up": 0, "right": 0.2}` |
-| `body`    | On a part of a man, whatever his size | `who`, `part` and `offset` from the middle of the part     |
-| `ring`    | On a rope, post, turnbuckle or apron  | `part` (such as `far_top_rope`) and `offset`               |
+| `kind`    | Means                                 | Example                                                                     |
+| --------- | ------------------------------------- | --------------------------------------------------------------------------- |
+| `relaxed` | Hangs or stands naturally             | `{"kind": "relaxed"}`                                                       |
+| `space`   | A place in the ring                   | `{"kind": "space", "from": "start", "forward": 0.4, "up": 0, "right": 0.2}` |
+| `body`    | On a part of a man, whatever his size | `who`, `part` and `offset` from the middle of the part                      |
+| `ring`    | On a rope, post, turnbuckle or apron  | `part` (such as `far_top_rope`) and `offset`                                |
 
 A `body` offset is in that part's own directions: `forward` out of its front, `up` towards the head end, `right` to
 that man's right. `{"forward": -0.12, "up": 0, "right": 0}` on `upper_back` is behind the back, not inside it.
@@ -75,7 +106,8 @@ target.
 Prefer `body` for every grip and strike. It is what makes one move fit big and small men.
 To keep a foot planted, give it the same `space` target in both poses. To take a step, add a pose where that foot is
 lifted (`up` above 0), then put it down. A foot that moves along the mat without lifting is an error unless its
-`slides` is `"yes"`.
+`slides` is `"yes"`. This is measured from where the foot first came down, for every pairing of sizes. Changing
+`touches` (rolling from sole to toes, turning on the ball of the foot) may shift it up to 30 cm.
 
 ## Holds, supports and pins
 

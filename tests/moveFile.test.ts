@@ -66,10 +66,46 @@ test('replacement poses and intervals are checked like the rest', () => {
   const [contact] = file.results[0].contacts;
   [contact.fromPose, contact.toPose] = [contact.toPose, contact.fromPose];
   file.results[0].contacts.push(structuredClone(contact));
-  file.rules.foe.push('up');
+  file.rules.foe.push('standing');
   const found = problems(file).join('\n');
   expect(found).toContain('hips are below the mat');
   expect(found).toContain('comes before fromPose');
   expect(found).toContain('two contacts are called');
-  expect(found).toContain('"up" appears twice');
+  expect(found).toContain('"standing" appears twice');
+});
+
+test('a foot that creeps, or slides only for one pairing of sizes, is caught', () => {
+  const creeping = example();
+  const poses = creeping.results[0].poses;
+  poses.forEach((p, i) => {
+    const to = p.defender.leftFoot.target;
+    if (to.kind === 'space' && to.up === 0 && i < 4) to.forward += 0.03 * i;
+  });
+  expect(problems(creeping).join('\n')).toContain('defender.leftFoot slides');
+
+  const sized = example();
+  const lift = sized.results[0].poses.find((p) => p.id === 'lift');
+  if (!lift) throw new Error('no lift pose');
+  const man = structuredClone(lift.attacker);
+  if (man.leftFoot.target.kind !== 'space') throw new Error('expected a planted foot');
+  man.leftFoot.target.forward += 0.4;
+  sized.sizeOverrides.push({
+    result: 'hit',
+    pose: 'lift',
+    who: 'attacker',
+    attackerSize: 'small',
+    defenderSize: 'huge',
+    man,
+  });
+  expect(problems(sized).join('\n')).toContain('attacker.leftFoot slides');
+});
+
+test('starting places and held poses must make sense', () => {
+  const file = example();
+  file.category = 'diving';
+  expect(problems(file).join('\n')).toContain('starts with the attacker on the turnbuckle');
+  file.category = 'hold';
+  expect(problems(file).join('\n')).toContain('a hold needs a "heldPose"');
+  file.results[0].heldPose = 'recover';
+  expect(problems(file).join('\n')).toContain('release poses after');
 });

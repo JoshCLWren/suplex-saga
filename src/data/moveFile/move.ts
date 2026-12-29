@@ -4,7 +4,7 @@ import { type Infer, list, nullable, number, object, oneOf, text, union } from '
 
 export const OUTCOMES = ['hit', 'miss', 'blocked'] as const;
 export const SIZES = ['small', 'medium', 'huge'] as const;
-export const STANCES = ['up', 'back', 'down', 'top'] as const;
+export const STANCES = ['standing', 'turned_away', 'down', 'on_top_rope'] as const;
 export const CATEGORIES = [
   'strike',
   'grapple',
@@ -63,7 +63,11 @@ const contact = object('Two things that must stay touching from one pose to anot
   toPose: id('Let go after this pose.'),
 });
 
-const ends = oneOf('Where he is when it is over.', STANCES);
+const ends = oneOf(
+  'His position when it is over: standing, turned_away (his back to the other man), down (on the mat, also when ' +
+    'covering or pinning him) or on_top_rope (still up on the turnbuckle).',
+  STANCES
+);
 
 export const result = object('What plays for one outcome.', {
   id: outcome,
@@ -76,6 +80,12 @@ export const result = object('What plays for one outcome.', {
   attackerEnds: ends,
   defenderEnds: ends,
   poses: list('The key poses, in time order, starting at 0 seconds.', pose),
+  heldPose: nullable(
+    id(
+      'For a hold or pin that stays on: play up to this pose and stay on it until the match says he escapes or gives ' +
+        'up. The poses after it are the release. null: play straight through.'
+    )
+  ),
   contacts: list('Holds, supports and touches, on top of the hand and foot targets.', contact),
   props: list('Weapons and objects. Usually empty.', prop),
 });
@@ -92,7 +102,14 @@ const sizeOverride = object("Replaces one man's part of one pose for one pairing
 export const rules = object('When the move is allowed and what it does.', {
   stamina: number('Stamina it uses up.', { min: 0, max: 100 }),
   momentum: number('Momentum it uses up.', { min: 0, max: 100 }),
-  foe: list('The defender must be in one of these positions.', oneOf('A position.', STANCES)),
+  foe: list(
+    'The defender must be in one of these positions before the move.',
+    oneOf(
+      'standing: on his feet. turned_away: on his feet, attacker behind him. down: on the mat, either way up. ' +
+        'on_top_rope: sitting on the turnbuckle.',
+      STANCES
+    )
+  ),
   foeHealthMax: number("The defender's health must be at or below this percentage. 100: any.", { min: 0, max: 100 }),
   myStaminaMin: number("The attacker's stamina must be at least this percentage. Checked, not spent.", {
     min: 0,
@@ -105,7 +122,11 @@ export const move = object('One wrestling move.', {
   format: oneOf('Version of this file format.', ['1']),
   id: id('Unique, and the same as the file name.'),
   name: text('What the player sees.'),
-  category: oneOf('Menu group.', CATEGORIES),
+  category: oneOf(
+    'Menu group, and where the attacker starts. diving: he has already climbed the turnbuckle. Every other group: ' +
+      'he starts on the mat. toprope: the defender sits on the turnbuckle and he goes up to him.',
+    CATEGORIES
+  ),
   status: oneOf('draft: hidden from matches. ready: offered in matches.', ['draft', 'ready']),
   rules,
   results: list('One entry per outcome. A ready move has hit, miss and blocked. A draft may have none.', result),

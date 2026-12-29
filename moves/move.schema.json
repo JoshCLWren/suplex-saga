@@ -35,7 +35,7 @@
     },
     "category": {
       "type": "string",
-      "description": "Menu group.",
+      "description": "Menu group, and where the attacker starts. diving: he has already climbed the turnbuckle. Every other group: he starts on the mat. toprope: the defender sits on the turnbuckle and he goes up to him.",
       "enum": [
         "strike",
         "grapple",
@@ -83,15 +83,15 @@
         },
         "foe": {
           "type": "array",
-          "description": "The defender must be in one of these positions.",
+          "description": "The defender must be in one of these positions before the move.",
           "items": {
             "type": "string",
-            "description": "A position.",
+            "description": "standing: on his feet. turned_away: on his feet, attacker behind him. down: on the mat, either way up. on_top_rope: sitting on the turnbuckle.",
             "enum": [
-              "up",
-              "back",
+              "standing",
+              "turned_away",
               "down",
-              "top"
+              "on_top_rope"
             ]
           }
         },
@@ -128,6 +128,7 @@
           "attackerEnds",
           "defenderEnds",
           "poses",
+          "heldPose",
           "contacts",
           "props"
         ],
@@ -178,22 +179,22 @@
           },
           "attackerEnds": {
             "type": "string",
-            "description": "Where he is when it is over.",
+            "description": "His position when it is over: standing, turned_away (his back to the other man), down (on the mat, also when covering or pinning him) or on_top_rope (still up on the turnbuckle).",
             "enum": [
-              "up",
-              "back",
+              "standing",
+              "turned_away",
               "down",
-              "top"
+              "on_top_rope"
             ]
           },
           "defenderEnds": {
             "type": "string",
-            "description": "Where he is when it is over.",
+            "description": "His position when it is over: standing, turned_away (his back to the other man), down (on the mat, also when covering or pinning him) or on_top_rope (still up on the turnbuckle).",
             "enum": [
-              "up",
-              "back",
+              "standing",
+              "turned_away",
               "down",
-              "top"
+              "on_top_rope"
             ]
           },
           "poses": {
@@ -256,14 +257,23 @@
                       "description": "A place in the ring.",
                       "additionalProperties": false,
                       "required": [
+                        "from",
                         "forward",
                         "up",
                         "right"
                       ],
                       "properties": {
+                        "from": {
+                          "type": "string",
+                          "description": "What the numbers are measured from. start: the middle of the start mark. corner: the post of the turnbuckle in use.",
+                          "enum": [
+                            "start",
+                            "corner"
+                          ]
+                        },
                         "forward": {
                           "type": "number",
-                          "description": "Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.",
+                          "description": "Metres along the line from attacker to defender at the start. Negative: back towards the attacker.",
                           "minimum": -8,
                           "maximum": 8
                         },
@@ -398,6 +408,7 @@
                               "additionalProperties": false,
                               "required": [
                                 "kind",
+                                "from",
                                 "forward",
                                 "up",
                                 "right"
@@ -410,9 +421,17 @@
                                     "space"
                                   ]
                                 },
+                                "from": {
+                                  "type": "string",
+                                  "description": "What the numbers are measured from. start: the middle of the start mark. corner: the post of the turnbuckle in use.",
+                                  "enum": [
+                                    "start",
+                                    "corner"
+                                  ]
+                                },
                                 "forward": {
                                   "type": "number",
-                                  "description": "Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.",
+                                  "description": "Metres along the line from attacker to defender at the start. Negative: back towards the attacker.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
@@ -711,6 +730,7 @@
                               "additionalProperties": false,
                               "required": [
                                 "kind",
+                                "from",
                                 "forward",
                                 "up",
                                 "right"
@@ -723,9 +743,17 @@
                                     "space"
                                   ]
                                 },
+                                "from": {
+                                  "type": "string",
+                                  "description": "What the numbers are measured from. start: the middle of the start mark. corner: the post of the turnbuckle in use.",
+                                  "enum": [
+                                    "start",
+                                    "corner"
+                                  ]
+                                },
                                 "forward": {
                                   "type": "number",
-                                  "description": "Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.",
+                                  "description": "Metres along the line from attacker to defender at the start. Negative: back towards the attacker.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
@@ -1015,6 +1043,7 @@
                               "additionalProperties": false,
                               "required": [
                                 "kind",
+                                "from",
                                 "forward",
                                 "up",
                                 "right"
@@ -1027,9 +1056,17 @@
                                     "space"
                                   ]
                                 },
+                                "from": {
+                                  "type": "string",
+                                  "description": "What the numbers are measured from. start: the middle of the start mark. corner: the post of the turnbuckle in use.",
+                                  "enum": [
+                                    "start",
+                                    "corner"
+                                  ]
+                                },
                                 "forward": {
                                   "type": "number",
-                                  "description": "Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.",
+                                  "description": "Metres along the line from attacker to defender at the start. Negative: back towards the attacker.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
@@ -1299,6 +1336,7 @@
                               "additionalProperties": false,
                               "required": [
                                 "kind",
+                                "from",
                                 "forward",
                                 "up",
                                 "right"
@@ -1311,9 +1349,17 @@
                                     "space"
                                   ]
                                 },
+                                "from": {
+                                  "type": "string",
+                                  "description": "What the numbers are measured from. start: the middle of the start mark. corner: the post of the turnbuckle in use.",
+                                  "enum": [
+                                    "start",
+                                    "corner"
+                                  ]
+                                },
                                 "forward": {
                                   "type": "number",
-                                  "description": "Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.",
+                                  "description": "Metres along the line from attacker to defender at the start. Negative: back towards the attacker.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
@@ -1570,14 +1616,23 @@
                       "description": "A place in the ring.",
                       "additionalProperties": false,
                       "required": [
+                        "from",
                         "forward",
                         "up",
                         "right"
                       ],
                       "properties": {
+                        "from": {
+                          "type": "string",
+                          "description": "What the numbers are measured from. start: the middle of the start mark. corner: the post of the turnbuckle in use.",
+                          "enum": [
+                            "start",
+                            "corner"
+                          ]
+                        },
                         "forward": {
                           "type": "number",
-                          "description": "Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.",
+                          "description": "Metres along the line from attacker to defender at the start. Negative: back towards the attacker.",
                           "minimum": -8,
                           "maximum": 8
                         },
@@ -1712,6 +1767,7 @@
                               "additionalProperties": false,
                               "required": [
                                 "kind",
+                                "from",
                                 "forward",
                                 "up",
                                 "right"
@@ -1724,9 +1780,17 @@
                                     "space"
                                   ]
                                 },
+                                "from": {
+                                  "type": "string",
+                                  "description": "What the numbers are measured from. start: the middle of the start mark. corner: the post of the turnbuckle in use.",
+                                  "enum": [
+                                    "start",
+                                    "corner"
+                                  ]
+                                },
                                 "forward": {
                                   "type": "number",
-                                  "description": "Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.",
+                                  "description": "Metres along the line from attacker to defender at the start. Negative: back towards the attacker.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
@@ -2025,6 +2089,7 @@
                               "additionalProperties": false,
                               "required": [
                                 "kind",
+                                "from",
                                 "forward",
                                 "up",
                                 "right"
@@ -2037,9 +2102,17 @@
                                     "space"
                                   ]
                                 },
+                                "from": {
+                                  "type": "string",
+                                  "description": "What the numbers are measured from. start: the middle of the start mark. corner: the post of the turnbuckle in use.",
+                                  "enum": [
+                                    "start",
+                                    "corner"
+                                  ]
+                                },
                                 "forward": {
                                   "type": "number",
-                                  "description": "Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.",
+                                  "description": "Metres along the line from attacker to defender at the start. Negative: back towards the attacker.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
@@ -2329,6 +2402,7 @@
                               "additionalProperties": false,
                               "required": [
                                 "kind",
+                                "from",
                                 "forward",
                                 "up",
                                 "right"
@@ -2341,9 +2415,17 @@
                                     "space"
                                   ]
                                 },
+                                "from": {
+                                  "type": "string",
+                                  "description": "What the numbers are measured from. start: the middle of the start mark. corner: the post of the turnbuckle in use.",
+                                  "enum": [
+                                    "start",
+                                    "corner"
+                                  ]
+                                },
                                 "forward": {
                                   "type": "number",
-                                  "description": "Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.",
+                                  "description": "Metres along the line from attacker to defender at the start. Negative: back towards the attacker.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
@@ -2613,6 +2695,7 @@
                               "additionalProperties": false,
                               "required": [
                                 "kind",
+                                "from",
                                 "forward",
                                 "up",
                                 "right"
@@ -2625,9 +2708,17 @@
                                     "space"
                                   ]
                                 },
+                                "from": {
+                                  "type": "string",
+                                  "description": "What the numbers are measured from. start: the middle of the start mark. corner: the post of the turnbuckle in use.",
+                                  "enum": [
+                                    "start",
+                                    "corner"
+                                  ]
+                                },
                                 "forward": {
                                   "type": "number",
-                                  "description": "Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.",
+                                  "description": "Metres along the line from attacker to defender at the start. Negative: back towards the attacker.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
@@ -2864,6 +2955,20 @@
                 }
               }
             }
+          },
+          "heldPose": {
+            "description": "For a hold or pin that stays on: play up to this pose and stay on it until the match says he escapes or gives up. The poses after it are the release. null: play straight through.",
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "For a hold or pin that stays on: play up to this pose and stay on it until the match says he escapes or gives up. The poses after it are the release. null: play straight through.",
+                "minLength": 1,
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "contacts": {
             "type": "array",
@@ -3322,14 +3427,23 @@
                 "description": "A place in the ring.",
                 "additionalProperties": false,
                 "required": [
+                  "from",
                   "forward",
                   "up",
                   "right"
                 ],
                 "properties": {
+                  "from": {
+                    "type": "string",
+                    "description": "What the numbers are measured from. start: the middle of the start mark. corner: the post of the turnbuckle in use.",
+                    "enum": [
+                      "start",
+                      "corner"
+                    ]
+                  },
                   "forward": {
                     "type": "number",
-                    "description": "Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.",
+                    "description": "Metres along the line from attacker to defender at the start. Negative: back towards the attacker.",
                     "minimum": -8,
                     "maximum": 8
                   },
@@ -3464,6 +3578,7 @@
                         "additionalProperties": false,
                         "required": [
                           "kind",
+                          "from",
                           "forward",
                           "up",
                           "right"
@@ -3476,9 +3591,17 @@
                               "space"
                             ]
                           },
+                          "from": {
+                            "type": "string",
+                            "description": "What the numbers are measured from. start: the middle of the start mark. corner: the post of the turnbuckle in use.",
+                            "enum": [
+                              "start",
+                              "corner"
+                            ]
+                          },
                           "forward": {
                             "type": "number",
-                            "description": "Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.",
+                            "description": "Metres along the line from attacker to defender at the start. Negative: back towards the attacker.",
                             "minimum": -8,
                             "maximum": 8
                           },
@@ -3777,6 +3900,7 @@
                         "additionalProperties": false,
                         "required": [
                           "kind",
+                          "from",
                           "forward",
                           "up",
                           "right"
@@ -3789,9 +3913,17 @@
                               "space"
                             ]
                           },
+                          "from": {
+                            "type": "string",
+                            "description": "What the numbers are measured from. start: the middle of the start mark. corner: the post of the turnbuckle in use.",
+                            "enum": [
+                              "start",
+                              "corner"
+                            ]
+                          },
                           "forward": {
                             "type": "number",
-                            "description": "Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.",
+                            "description": "Metres along the line from attacker to defender at the start. Negative: back towards the attacker.",
                             "minimum": -8,
                             "maximum": 8
                           },
@@ -4081,6 +4213,7 @@
                         "additionalProperties": false,
                         "required": [
                           "kind",
+                          "from",
                           "forward",
                           "up",
                           "right"
@@ -4093,9 +4226,17 @@
                               "space"
                             ]
                           },
+                          "from": {
+                            "type": "string",
+                            "description": "What the numbers are measured from. start: the middle of the start mark. corner: the post of the turnbuckle in use.",
+                            "enum": [
+                              "start",
+                              "corner"
+                            ]
+                          },
                           "forward": {
                             "type": "number",
-                            "description": "Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.",
+                            "description": "Metres along the line from attacker to defender at the start. Negative: back towards the attacker.",
                             "minimum": -8,
                             "maximum": 8
                           },
@@ -4365,6 +4506,7 @@
                         "additionalProperties": false,
                         "required": [
                           "kind",
+                          "from",
                           "forward",
                           "up",
                           "right"
@@ -4377,9 +4519,17 @@
                               "space"
                             ]
                           },
+                          "from": {
+                            "type": "string",
+                            "description": "What the numbers are measured from. start: the middle of the start mark. corner: the post of the turnbuckle in use.",
+                            "enum": [
+                              "start",
+                              "corner"
+                            ]
+                          },
                           "forward": {
                             "type": "number",
-                            "description": "Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.",
+                            "description": "Metres along the line from attacker to defender at the start. Negative: back towards the attacker.",
                             "minimum": -8,
                             "maximum": 8
                           },

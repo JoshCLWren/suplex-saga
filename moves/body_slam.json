@@ -7,7 +7,7 @@
   "rules": {
     "stamina": 14,
     "momentum": 0,
-    "foe": ["up"],
+    "foe": ["standing"],
     "foeHealthMax": 100,
     "myStaminaMin": 0,
     "power": 1.2
@@ -19,7 +19,7 @@
         "pose": "impact",
         "sound": "slam"
       },
-      "attackerEnds": "up",
+      "attackerEnds": "standing",
       "defenderEnds": "down",
       "poses": [
         {
@@ -28,6 +28,7 @@
           "ease": "smooth",
           "attacker": {
             "hips": {
+              "from": "start",
               "forward": -0.35,
               "up": 0.95,
               "right": 0.0
@@ -63,6 +64,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.35,
                 "up": 0,
                 "right": -0.18
@@ -74,6 +76,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.35,
                 "up": 0,
                 "right": 0.18
@@ -85,6 +88,7 @@
           },
           "defender": {
             "hips": {
+              "from": "start",
               "forward": 0.35,
               "up": 0.95,
               "right": 0.0
@@ -120,6 +124,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.35,
                 "up": 0,
                 "right": 0.18
@@ -131,6 +136,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.35,
                 "up": 0,
                 "right": -0.18
@@ -147,6 +153,7 @@
           "ease": "smooth",
           "attacker": {
             "hips": {
+              "from": "start",
               "forward": -0.22,
               "up": 0.9,
               "right": 0.0
@@ -182,6 +189,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.2,
                 "up": 0.15,
                 "right": -0.18
@@ -193,6 +201,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.22,
                 "up": 0.1,
                 "right": 0.18
@@ -204,6 +213,7 @@
           },
           "defender": {
             "hips": {
+              "from": "start",
               "forward": 0.35,
               "up": 0.95,
               "right": 0.0
@@ -239,6 +249,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.35,
                 "up": 0,
                 "right": 0.18
@@ -250,6 +261,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.35,
                 "up": 0,
                 "right": -0.18
@@ -266,6 +278,7 @@
           "ease": "smooth",
           "attacker": {
             "hips": {
+              "from": "start",
               "forward": -0.1,
               "up": 0.65,
               "right": 0.0
@@ -315,6 +328,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.1,
                 "up": 0,
                 "right": -0.18
@@ -326,6 +340,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.1,
                 "up": 0,
                 "right": 0.18
@@ -337,6 +352,7 @@
           },
           "defender": {
             "hips": {
+              "from": "start",
               "forward": 0.25,
               "up": 0.92,
               "right": 0.0
@@ -379,6 +395,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.35,
                 "up": 0,
                 "right": 0.18
@@ -390,6 +407,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.35,
                 "up": 0,
                 "right": -0.18
@@ -406,6 +424,7 @@
           "ease": "slow_down",
           "attacker": {
             "hips": {
+              "from": "start",
               "forward": -0.1,
               "up": 0.95,
               "right": 0.0
@@ -455,6 +474,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.1,
                 "up": 0,
                 "right": -0.18
@@ -466,6 +486,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.1,
                 "up": 0,
                 "right": 0.18
@@ -477,6 +498,7 @@
           },
           "defender": {
             "hips": {
+              "from": "start",
               "forward": 0.2,
               "up": 1.25,
               "right": 0.0
@@ -540,6 +562,7 @@
           "ease": "smooth",
           "attacker": {
             "hips": {
+              "from": "start",
               "forward": -0.1,
               "up": 0.98,
               "right": 0.0
@@ -589,6 +612,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.1,
                 "up": 0,
                 "right": -0.18
@@ -600,6 +624,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.1,
                 "up": 0,
                 "right": 0.18
@@ -611,6 +636,7 @@
           },
           "defender": {
             "hips": {
+              "from": "start",
               "forward": 0.3,
               "up": 1.45,
               "right": 0.0
@@ -674,6 +700,7 @@
           "ease": "speed_up",
           "attacker": {
             "hips": {
+              "from": "start",
               "forward": -0.05,
               "up": 0.62,
               "right": 0.0
@@ -723,6 +750,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.05,
                 "up": 0,
                 "right": -0.18
@@ -734,6 +762,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.05,
                 "up": 0,
                 "right": 0.18
@@ -745,6 +774,7 @@
           },
           "defender": {
             "hips": {
+              "from": "start",
               "forward": 0.6,
               "up": 0.14,
               "right": 0.0
@@ -780,6 +810,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.15,
                 "up": 0.35,
                 "right": 0.2
@@ -791,6 +822,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.15,
                 "up": 0.35,
                 "right": -0.2
@@ -807,6 +839,7 @@
           "ease": "slow_down",
           "attacker": {
             "hips": {
+              "from": "start",
               "forward": -0.1,
               "up": 0.7,
               "right": 0.0
@@ -842,6 +875,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.1,
                 "up": 0,
                 "right": -0.18
@@ -853,6 +887,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.1,
                 "up": 0,
                 "right": 0.18
@@ -864,6 +899,7 @@
           },
           "defender": {
             "hips": {
+              "from": "start",
               "forward": 0.62,
               "up": 0.12,
               "right": 0.0
@@ -884,6 +920,7 @@
               "shape": "open",
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.95,
                 "up": 0.05,
                 "right": 0.45
@@ -895,6 +932,7 @@
               "shape": "open",
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.95,
                 "up": 0.05,
                 "right": -0.45
@@ -905,6 +943,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.1,
                 "up": 0.05,
                 "right": 0.2
@@ -916,6 +955,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.1,
                 "up": 0.05,
                 "right": -0.2
@@ -932,6 +972,7 @@
           "ease": "smooth",
           "attacker": {
             "hips": {
+              "from": "start",
               "forward": -0.2,
               "up": 0.95,
               "right": 0.0
@@ -967,6 +1008,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.1,
                 "up": 0,
                 "right": -0.18
@@ -978,6 +1020,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.1,
                 "up": 0,
                 "right": 0.18
@@ -989,6 +1032,7 @@
           },
           "defender": {
             "hips": {
+              "from": "start",
               "forward": 0.62,
               "up": 0.12,
               "right": 0.0
@@ -1009,6 +1053,7 @@
               "shape": "open",
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.95,
                 "up": 0.05,
                 "right": 0.45
@@ -1020,6 +1065,7 @@
               "shape": "open",
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.95,
                 "up": 0.05,
                 "right": -0.45
@@ -1030,6 +1076,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.1,
                 "up": 0.05,
                 "right": 0.2
@@ -1041,6 +1088,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.1,
                 "up": 0.05,
                 "right": -0.2
@@ -1052,6 +1100,7 @@
           }
         }
       ],
+      "heldPose": null,
       "contacts": [
         {
           "id": "scoop",
@@ -1106,8 +1155,8 @@
     {
       "id": "miss",
       "impact": null,
-      "attackerEnds": "up",
-      "defenderEnds": "up",
+      "attackerEnds": "standing",
+      "defenderEnds": "standing",
       "poses": [
         {
           "id": "stand",
@@ -1115,6 +1164,7 @@
           "ease": "smooth",
           "attacker": {
             "hips": {
+              "from": "start",
               "forward": -0.35,
               "up": 0.95,
               "right": 0.0
@@ -1150,6 +1200,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.35,
                 "up": 0,
                 "right": -0.18
@@ -1161,6 +1212,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.35,
                 "up": 0,
                 "right": 0.18
@@ -1172,6 +1224,7 @@
           },
           "defender": {
             "hips": {
+              "from": "start",
               "forward": 0.35,
               "up": 0.95,
               "right": 0.0
@@ -1207,6 +1260,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.35,
                 "up": 0,
                 "right": 0.18
@@ -1218,6 +1272,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.35,
                 "up": 0,
                 "right": -0.18
@@ -1234,6 +1289,7 @@
           "ease": "smooth",
           "attacker": {
             "hips": {
+              "from": "start",
               "forward": -0.35,
               "up": 0.9,
               "right": 0.0
@@ -1269,6 +1325,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.35,
                 "up": 0,
                 "right": -0.18
@@ -1280,6 +1337,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.35,
                 "up": 0,
                 "right": 0.18
@@ -1291,6 +1349,7 @@
           },
           "defender": {
             "hips": {
+              "from": "start",
               "forward": 0.55,
               "up": 0.95,
               "right": 0.0
@@ -1326,6 +1385,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.55,
                 "up": 0.15,
                 "right": 0.18
@@ -1337,6 +1397,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.55,
                 "up": 0.1,
                 "right": -0.18
@@ -1353,6 +1414,7 @@
           "ease": "smooth",
           "attacker": {
             "hips": {
+              "from": "start",
               "forward": 0.0,
               "up": 0.7,
               "right": 0.0
@@ -1373,6 +1435,7 @@
               "shape": "open",
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.4,
                 "up": 0.55,
                 "right": -0.1
@@ -1384,6 +1447,7 @@
               "shape": "open",
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.45,
                 "up": 0.9,
                 "right": 0.1
@@ -1394,6 +1458,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.35,
                 "up": 0,
                 "right": -0.18
@@ -1405,6 +1470,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.35,
                 "up": 0,
                 "right": 0.18
@@ -1416,6 +1482,7 @@
           },
           "defender": {
             "hips": {
+              "from": "start",
               "forward": 0.75,
               "up": 0.9,
               "right": 0.0
@@ -1451,6 +1518,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.75,
                 "up": 0,
                 "right": 0.18
@@ -1462,6 +1530,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.75,
                 "up": 0,
                 "right": -0.18
@@ -1478,6 +1547,7 @@
           "ease": "smooth",
           "attacker": {
             "hips": {
+              "from": "start",
               "forward": 0.15,
               "up": 0.75,
               "right": 0.0
@@ -1513,6 +1583,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.35,
                 "up": 0,
                 "right": -0.18
@@ -1524,6 +1595,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.35,
                 "up": 0,
                 "right": 0.18
@@ -1535,6 +1607,7 @@
           },
           "defender": {
             "hips": {
+              "from": "start",
               "forward": 0.85,
               "up": 0.95,
               "right": 0.0
@@ -1570,6 +1643,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.75,
                 "up": 0,
                 "right": 0.18
@@ -1581,6 +1655,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.75,
                 "up": 0,
                 "right": -0.18
@@ -1597,6 +1672,7 @@
           "ease": "smooth",
           "attacker": {
             "hips": {
+              "from": "start",
               "forward": -0.05,
               "up": 0.85,
               "right": 0.0
@@ -1632,6 +1708,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.05,
                 "up": 0.15,
                 "right": -0.18
@@ -1643,6 +1720,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.05,
                 "up": 0.1,
                 "right": 0.18
@@ -1654,6 +1732,7 @@
           },
           "defender": {
             "hips": {
+              "from": "start",
               "forward": 0.65,
               "up": 0.95,
               "right": 0.0
@@ -1689,6 +1768,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.65,
                 "up": 0.15,
                 "right": 0.18
@@ -1700,6 +1780,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.65,
                 "up": 0.1,
                 "right": -0.18
@@ -1716,6 +1797,7 @@
           "ease": "smooth",
           "attacker": {
             "hips": {
+              "from": "start",
               "forward": -0.2,
               "up": 0.95,
               "right": 0.0
@@ -1751,6 +1833,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.2,
                 "up": 0,
                 "right": -0.18
@@ -1762,6 +1845,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.2,
                 "up": 0,
                 "right": 0.18
@@ -1773,6 +1857,7 @@
           },
           "defender": {
             "hips": {
+              "from": "start",
               "forward": 0.55,
               "up": 0.95,
               "right": 0.0
@@ -1808,6 +1893,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.55,
                 "up": 0,
                 "right": 0.18
@@ -1819,6 +1905,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.55,
                 "up": 0,
                 "right": -0.18
@@ -1830,6 +1917,7 @@
           }
         }
       ],
+      "heldPose": null,
       "contacts": [],
       "props": []
     },
@@ -1839,8 +1927,8 @@
         "pose": "elbow",
         "sound": "hit"
       },
-      "attackerEnds": "up",
-      "defenderEnds": "up",
+      "attackerEnds": "standing",
+      "defenderEnds": "standing",
       "poses": [
         {
           "id": "stand",
@@ -1848,6 +1936,7 @@
           "ease": "smooth",
           "attacker": {
             "hips": {
+              "from": "start",
               "forward": -0.35,
               "up": 0.95,
               "right": 0.0
@@ -1883,6 +1972,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.35,
                 "up": 0,
                 "right": -0.18
@@ -1894,6 +1984,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.35,
                 "up": 0,
                 "right": 0.18
@@ -1905,6 +1996,7 @@
           },
           "defender": {
             "hips": {
+              "from": "start",
               "forward": 0.35,
               "up": 0.95,
               "right": 0.0
@@ -1940,6 +2032,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.35,
                 "up": 0,
                 "right": 0.18
@@ -1951,6 +2044,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.35,
                 "up": 0,
                 "right": -0.18
@@ -1967,6 +2061,7 @@
           "ease": "smooth",
           "attacker": {
             "hips": {
+              "from": "start",
               "forward": -0.22,
               "up": 0.9,
               "right": 0.0
@@ -2002,6 +2097,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.2,
                 "up": 0.15,
                 "right": -0.18
@@ -2013,6 +2109,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.22,
                 "up": 0.1,
                 "right": 0.18
@@ -2024,6 +2121,7 @@
           },
           "defender": {
             "hips": {
+              "from": "start",
               "forward": 0.35,
               "up": 0.95,
               "right": 0.0
@@ -2059,6 +2157,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.35,
                 "up": 0,
                 "right": 0.18
@@ -2070,6 +2169,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.35,
                 "up": 0,
                 "right": -0.18
@@ -2086,6 +2186,7 @@
           "ease": "smooth",
           "attacker": {
             "hips": {
+              "from": "start",
               "forward": -0.1,
               "up": 0.65,
               "right": 0.0
@@ -2135,6 +2236,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.1,
                 "up": 0,
                 "right": -0.18
@@ -2146,6 +2248,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.1,
                 "up": 0,
                 "right": 0.18
@@ -2157,6 +2260,7 @@
           },
           "defender": {
             "hips": {
+              "from": "start",
               "forward": 0.25,
               "up": 0.92,
               "right": 0.0
@@ -2199,6 +2303,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.35,
                 "up": 0,
                 "right": 0.18
@@ -2210,6 +2315,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.35,
                 "up": 0,
                 "right": -0.18
@@ -2226,6 +2332,7 @@
           "ease": "speed_up",
           "attacker": {
             "hips": {
+              "from": "start",
               "forward": -0.15,
               "up": 0.6,
               "right": 0.0
@@ -2275,6 +2382,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.15,
                 "up": 0,
                 "right": -0.18
@@ -2286,6 +2394,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.15,
                 "up": 0,
                 "right": 0.18
@@ -2297,6 +2406,7 @@
           },
           "defender": {
             "hips": {
+              "from": "start",
               "forward": 0.25,
               "up": 0.9,
               "right": 0.0
@@ -2346,6 +2456,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.35,
                 "up": 0,
                 "right": 0.18
@@ -2357,6 +2468,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.35,
                 "up": 0,
                 "right": -0.18
@@ -2373,6 +2485,7 @@
           "ease": "smooth",
           "attacker": {
             "hips": {
+              "from": "start",
               "forward": -0.35,
               "up": 0.85,
               "right": 0.0
@@ -2408,6 +2521,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.35,
                 "up": 0.18,
                 "right": -0.18
@@ -2419,6 +2533,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.35,
                 "up": 0.12,
                 "right": 0.18
@@ -2430,6 +2545,7 @@
           },
           "defender": {
             "hips": {
+              "from": "start",
               "forward": 0.3,
               "up": 0.95,
               "right": 0.0
@@ -2465,6 +2581,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.3,
                 "up": 0,
                 "right": 0.18
@@ -2476,6 +2593,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.3,
                 "up": 0,
                 "right": -0.18
@@ -2492,6 +2610,7 @@
           "ease": "slow_down",
           "attacker": {
             "hips": {
+              "from": "start",
               "forward": -0.6,
               "up": 0.85,
               "right": 0.0
@@ -2527,6 +2646,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.6,
                 "up": 0,
                 "right": -0.18
@@ -2538,6 +2658,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.6,
                 "up": 0,
                 "right": 0.18
@@ -2549,6 +2670,7 @@
           },
           "defender": {
             "hips": {
+              "from": "start",
               "forward": 0.3,
               "up": 0.95,
               "right": 0.0
@@ -2569,6 +2691,7 @@
               "shape": "open",
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.15,
                 "up": 1.3,
                 "right": 0.2
@@ -2580,6 +2703,7 @@
               "shape": "open",
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.15,
                 "up": 1.3,
                 "right": -0.2
@@ -2590,6 +2714,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.35,
                 "up": 0,
                 "right": 0.18
@@ -2601,6 +2726,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.35,
                 "up": 0,
                 "right": -0.18
@@ -2617,6 +2743,7 @@
           "ease": "smooth",
           "attacker": {
             "hips": {
+              "from": "start",
               "forward": -0.6,
               "up": 0.95,
               "right": 0.0
@@ -2652,6 +2779,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.6,
                 "up": 0,
                 "right": -0.18
@@ -2663,6 +2791,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": -0.6,
                 "up": 0,
                 "right": 0.18
@@ -2674,6 +2803,7 @@
           },
           "defender": {
             "hips": {
+              "from": "start",
               "forward": 0.35,
               "up": 0.95,
               "right": 0.0
@@ -2709,6 +2839,7 @@
             "leftFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.35,
                 "up": 0,
                 "right": 0.18
@@ -2720,6 +2851,7 @@
             "rightFoot": {
               "target": {
                 "kind": "space",
+                "from": "start",
                 "forward": 0.35,
                 "up": 0,
                 "right": -0.18
@@ -2731,6 +2863,7 @@
           }
         }
       ],
+      "heldPose": null,
       "contacts": [],
       "props": []
     }
@@ -2744,6 +2877,7 @@
       "defenderSize": "huge",
       "man": {
         "hips": {
+          "from": "start",
           "forward": 0.3,
           "up": 1.2,
           "right": 0.0

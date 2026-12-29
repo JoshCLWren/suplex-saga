@@ -1,14 +1,14 @@
 /** Reads a move file: first its shape, then whether it makes sense. Every problem is a sentence. */
 import type { Man } from './body';
-import { move, type Move, OUTCOMES, type Pose, type Result } from './move';
+import { move, type Move, OUTCOMES, type Result } from './move';
+import { plantProblems } from './plants';
 import { matches, problemsIn } from './schema';
 
 const repeated = (values: readonly string[]) => [...new Set(values.filter((v, i) => values.indexOf(v) !== i))];
 
 const LIMBS = ['leftHand', 'rightHand', 'leftFoot', 'rightFoot'] as const;
-const FEET = ['leftFoot', 'rightFoot'] as const;
-/** A planted foot may settle this far, in metres, without counting as a slide. */
-const SETTLE = 0.05;
+/** A man starting this high, in metres, is up on the turnbuckle. */
+const PERCHED = 1.2;
 
 function manProblems(man: Man, at: string): string[] {
   const under = LIMBS.filter((limb) => {
@@ -16,23 +16,6 @@ function manProblems(man: Man, at: string): string[] {
     return to.kind === 'space' && to.up < 0;
   }).map((limb) => `${at}.${limb} is below the mat.`);
   return man.hips.up < 0 ? [...under, `${at}.hips are below the mat.`] : under;
-}
-
-function slides(before: Pose, after: Pose, at: string): string[] {
-  return (['attacker', 'defender'] as const).flatMap((who) =>
-    FEET.flatMap((name) => {
-      const a = before[who][name].target;
-      const b = after[who][name].target;
-      if (a.kind !== 'space' || b.kind !== 'space' || a.up > 0 || b.up > 0 || after[who][name].slides === 'yes')
-        return [];
-      const far = Math.hypot(b.forward - a.forward, b.right - a.right);
-      if (far <= SETTLE) return [];
-      return [
-        `${at}: ${who}.${name} slides ${Math.round(far * 100)} cm from "${before.id}" to "${after.id}". ` +
-          'Keep it in place, add a pose with the foot lifted (a step), or set "slides": "yes".',
-      ];
-    })
-  );
 }
 
 function resultProblems(result: Result): string[] {
@@ -49,9 +32,12 @@ function resultProblems(result: Result): string[] {
     for (const who of ['attacker', 'defender'] as const) {
       out.push(...manProblems(p[who], `${at}, pose "${p.id}": ${who}`));
     }
-    if (before) out.push(...slides(before, p, at));
   });
   if (result.id === 'hit' && !result.impact) out.push(`${at}: a hit needs an impact.`);
+  if (result.heldPose !== null) {
+    if (!ids.includes(result.heldPose)) out.push(`${at}: there is no pose called "${result.heldPose}".`);
+    else if (order(result.heldPose) === ids.length - 1) out.push(`${at}: add the release poses after the held pose.`);
+  }
   const spans = [...result.props, ...result.contacts];
   const named = [...(result.impact ? [result.impact.pose] : []), ...spans.flatMap((s) => [s.fromPose, s.toPose])];
   for (const id of new Set(named)) if (!ids.includes(id)) out.push(`${at}: there is no pose called "${id}".`);
@@ -79,6 +65,30 @@ function resultProblems(result: Result): string[] {
   return out;
 }
 
+/** The category and the positions must agree with where the men begin. */
+function startProblems(file: Move): string[] {
+  const top = file.rules.foe.includes('on_top_rope');
+  const out = top === (file.category === 'toprope') ? [] : ['category "toprope" and foe "on_top_rope" go together.'];
+  for (const result of file.results) {
+    const first = result.poses[0];
+    if (!first) continue;
+    const at = `result "${result.id}", pose "${first.id}"`;
+    const perched = first.attacker.hips.from === 'corner' && first.attacker.hips.up >= PERCHED;
+    if (file.category === 'diving' && !perched) {
+      out.push(
+        `${at}: a diving move starts with the attacker on the turnbuckle: hips from "corner", up ${PERCHED} or more.`
+      );
+    }
+    if (file.category !== 'diving' && first.attacker.hips.up >= PERCHED) {
+      out.push(`${at}: the attacker starts up high, which only a diving move does.`);
+    }
+    if (result.id === 'hit' && file.category === 'hold' && result.heldPose === null) {
+      out.push('result "hit": a hold needs a "heldPose".');
+    }
+  }
+  return out;
+}
+
 function senseProblems(file: Move): string[] {
   const results = file.results.map((r) => r.id);
   const overrides = file.sizeOverrides.map(
@@ -92,6 +102,8 @@ function senseProblems(file: Move): string[] {
     ...(file.rules.foe.length ? [] : ['rules.foe: name at least one position.']),
     ...repeated(file.rules.foe).map((stance) => `rules.foe: "${stance}" appears twice.`),
     ...file.results.flatMap(resultProblems),
+    ...startProblems(file),
+    ...plantProblems(file),
     ...repeated(overrides).map((key) => `sizeOverrides: ${key} appears twice.`),
     ...file.sizeOverrides.flatMap((o) => manProblems(o.man, `sizeOverrides ${o.result}/${o.pose}: ${o.who}`)),
     ...file.sizeOverrides

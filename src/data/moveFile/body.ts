@@ -40,12 +40,16 @@ const axes = (forward: string, up: string, right: string) => ({
   right: metres(right),
 });
 
+const origin = oneOf(
+  'What the numbers are measured from. start: the middle of the start mark. corner: the post of the turnbuckle in use.',
+  ['start', 'corner']
+);
 const spot = axes(
-  'Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.',
+  'Metres along the line from attacker to defender at the start. Negative: back towards the attacker.',
   'Metres above the mat.',
   "Metres to the attacker's right at the start. Negative is left."
 );
-export const point = object('A place in the ring.', spot);
+export const point = object('A place in the ring.', { from: origin, ...spot });
 
 export const direction = object(
   "A direction, in the man's own chest directions. Only the direction matters, not the length.",
@@ -93,6 +97,7 @@ export const target = union('What a hand or foot goes to.', [
   }),
   object('A fixed place in the ring. A foot with up 0 stands on the mat.', {
     kind: oneOf('A place.', ['space']),
+    from: origin,
     ...spot,
   }),
   object('Holding or touching part of a man. It follows him, whatever his size.', bodyPlace),
