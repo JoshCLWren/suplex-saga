@@ -169,7 +169,7 @@ async function start() {
         // Grabbing a dot between two steps makes a step there first.
         const before = doc,
           timeBefore = time;
-        const added = dragKeyAt(doc, result, time);
+        const added = dragKeyAt(doc, result, time, [sizeOf(men!.attacker), sizeOf(men!.defender)]);
         doc = added.move;
         time = added.seconds;
         const at = { ...s, pose: added.key };
@@ -231,6 +231,7 @@ async function start() {
     },
     seek,
     time: () => time,
+    scales: () => (men ? [sizeOf(men.attacker), sizeOf(men.defender)] : [1, 1]),
   });
   function seek(id: string) {
     stop();

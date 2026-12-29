@@ -19,6 +19,15 @@ export const cornerX = (category: string) => (category === 'toprope' ? CORNER : 
 /** How stiffly each loose part is held. */
 const FIRM = { head: 120 };
 
+/** The same conversion serves sampling, posing and editor insertion. Corner height is absolute. */
+export function worldPoint(p: Man['hips'], corner: number, spread: number, height: number): Vec {
+  return [
+    (p.from === 'corner' ? corner : 0) + p.forward * spread,
+    p.up * (p.from === 'corner' ? 1 : height),
+    p.right * spread,
+  ];
+}
+
 export interface PoseContext {
   /** Seconds on this outcome's timeline. Omit a conscious wrestler; zero means already unconscious. */
   outColdAt?: Partial<Record<Role, number>>;
@@ -47,11 +56,7 @@ export function poseMen(
   const corner = cornerX(category);
   const size = (who: Role) => sizeOf(men[who]);
   const spread = (size('attacker') + size('defender')) / 2;
-  const place = (p: { from: 'start' | 'corner'; forward: number; up: number; right: number }, high: number): Vec => [
-    (p.from === 'corner' ? cornerX(category) : 0) + p.forward * spread,
-    p.up * (p.from === 'corner' ? 1 : high),
-    p.right * spread,
-  ];
+  const place = (p: Man['hips'], high: number): Vec => worldPoint(p, corner, spread, high);
 
   // bodies first: hands and feet may hold either man
   for (const who of ROLES) {

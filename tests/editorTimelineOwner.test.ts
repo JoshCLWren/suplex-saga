@@ -58,3 +58,54 @@ test('a speed-up interpolation uses eased coordinates rather than the raw elapse
   const { move, key } = addKey(doc, r.id, t);
   expect(move.results[0].poses.find((p) => p.id === key)?.attacker.hips.up).toBeCloseTo(expected, 9);
 });
+
+test('crossing from a corner to the start keeps the displayed position at the inserted key', () => {
+  const parsed = readMove(JSON.parse(readFileSync('moves/top_rope_splash.json', 'utf8')));
+  if (!parsed.ok) throw Error(parsed.problems.join('\n'));
+  const doc = parsed.move,
+    r = doc.results[0];
+  const t = 0.405;
+  const { move, key } = addKey(doc, r.id, t);
+  const p = move.results[0].poses.find((p) => p.id === key);
+  expect(p?.attacker.hips.from).toBe('start');
+  expect(p?.attacker.hips.forward).toBeCloseTo(-0.685, 9);
+  expect(p?.attacker.hips.up).toBeCloseTo(2.2125, 9);
+});
+
+test('mixed anchors preserve actual size-pair world coordinates and fixed space targets', async () => {
+  const { worldPoint, cornerX } = await import('../src/scenes/three/fromFile/pose');
+  const { mix } = await import('../src/data/moveFile/vec');
+  const parsed = readMove(JSON.parse(readFileSync('moves/top_rope_splash.json', 'utf8')));
+  if (!parsed.ok) throw Error(parsed.problems.join('\n'));
+  const doc = parsed.move,
+    r = doc.results[0],
+    coil = r.poses[1],
+    flight = r.poses[2];
+  const scales = [0.88, 1.13] as const,
+    spread = (scales[0] + scales[1]) / 2,
+    corner = cornerX(doc.category);
+  const man = structuredClone(coil.attacker);
+  man.hips.up += 0.1;
+  man.leftHand.target = { kind: 'space', from: 'corner', forward: 0.2, up: 2.3, right: 0.25 };
+  flight.attacker.leftHand.target = { kind: 'space', from: 'start', forward: -0.3, up: 2.4, right: 0.1 };
+  doc.sizeOverrides.push({
+    result: r.id,
+    pose: coil.id,
+    who: 'attacker',
+    attackerSize: 'small',
+    defenderSize: 'huge',
+    man,
+  });
+  const at = momentAt(doc, r, 0.405, 'small', 'huge');
+  const added = addKey(doc, r.id, 0.405, scales);
+  const exact = momentAt(added.move, added.move.results[0], 0.405, 'small', 'huge');
+  const w = (p: typeof man.hips) => worldPoint(p, corner, spread, scales[0]);
+  const expectWorld = (actual: readonly number[], wanted: readonly number[]) =>
+    actual.forEach((value, i) => expect(value).toBeCloseTo(wanted[i], 10));
+  expectWorld(w(exact.from.attacker.hips), mix(w(at.from.attacker.hips), w(at.to.attacker.hips), at.share));
+  const a = at.from.attacker.leftHand.target,
+    b = at.to.attacker.leftHand.target,
+    actual = exact.from.attacker.leftHand.target;
+  if (a.kind !== 'space' || b.kind !== 'space' || actual.kind !== 'space') throw Error('Expected space targets');
+  expectWorld(w(actual), mix(w(a), w(b), at.share));
+});

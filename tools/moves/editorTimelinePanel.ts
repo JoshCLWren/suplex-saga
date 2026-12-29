@@ -10,6 +10,7 @@ interface Actions {
   stop(): void;
   seek(id: string): void;
   time(): number;
+  scales(): readonly [number, number];
   report(text: string): void;
 }
 
@@ -89,7 +90,7 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
     const doc = a.current();
     if (!doc) return;
     a.stop();
-    const added = addKey(doc, a.selected().result, a.time());
+    const added = addKey(doc, a.selected().result, a.time(), a.scales());
     a.commit(added.move);
     a.seek(added.key);
     a.report('Added ' + added.key + '. Drag the dots to pose it, or drag its name to retime it.');
