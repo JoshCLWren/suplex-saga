@@ -12,5 +12,5 @@
       "@pillowfort/web-kit/*": ["./vendor/web-kit/*"]
     }
   },
-  "include": ["src", "tests", "vendor"]
+  "include": ["src", "tests", "tools/moves", "vendor"]
 }

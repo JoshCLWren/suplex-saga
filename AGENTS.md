@@ -51,6 +51,7 @@ How the parts fit together and where new behaviour goes: `docs/ARCHITECTURE.md`.
 | `src/systems/managerPlay.ts`, `src/scenes/managerOnMap.ts` | What a manager does at ringside and when; him walking with you |
 | `src/systems/brawl.ts` | Fights on the map |
 | `src/systems/heavyBag.ts`, `src/ui/heavyBag.ts` | Heavy bag rules and picture |
+| `moves/`, `src/data/moveFile/` | Move files, one per move, and their types and checker. Guide: `docs/move-file.md`; `pnpm move:check` |
 | `src/data/ringNames.ts` | Generated ring names (Faker). Never hard-code a wrestler's name |
 | `src/data/banter.ts`, `src/ui/balloon.ts` | Speech balloons |
 | `tools/playtest/` | Scripts that play the game in Chrome and take pictures |
