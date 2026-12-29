@@ -42,3 +42,9 @@ export async function bindMovePicker(
   };
   if (moves.value) await loadMove();
 }
+
+export const outcome = sel('outcome'),
+  key = sel('key'),
+  timeline = input('timeline');
+export const rosterA = sel('attacker'),
+  rosterB = sel('defender');

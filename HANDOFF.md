@@ -1,8 +1,18 @@
 # Handoff
 
-## Move editor integration #621 (current on this branch)
+## Move editor integration: current branch checkpoint
 
-`dot/editor-integration` is the sole integration lane. Timeline/store at `4a309479`, owner playtest fix at `d917f049`, combined merge `450fa282`. Creation and outcomes merged at `c978ed58` from `6fdd1f31`, including saved local copy IDs that survive reload. Clipping controls merged at `d30235f5` from `f060e775`; all head/hand edits use the same version commit adapter. Remaining lanes are pending independent reviews before further serial integration. Stage local three-way merge was staged but unpublished. See [local acceptance checks](docs/editor-local-checks.md). No release. Actual models and hosted store are not available here. Timeline source tests and reference-rig browser smoke passed, including 6 version entries. Creation browser test continued through copy creation and reload and reopened persisted copy; subsequent attempt to seed a duplicate outcome intentionally refused (test fixture must instead omit that outcome). Combined TypeScript passed. Focused 19/20 tests passed; model-free clipping replay timed out at default 5 seconds during concurrent work, longer-timeout repeat pending. Full `pnpm check` initially refused the prior symlinked dependency directory (safety guard); recreated independent local links without changing other dependency stores. Await combined suite and independent reviews before opening the one integration PR.
+The only integration branch is `dot/editor-integration`; nothing here is a release. Timeline and version history, new-move creation, clipping/hand controls, stage overlays, reference-media drafting, saved-source selection, file-based game playback and the measured-body poser now share a tree. All three source lane tips below were written by GPT-6.2 Astra and landed as separate two-parent merges:
+
+| Lane | Reviewed tip | Integration commit | Independent reviewer |
+| --- | --- | --- | --- |
+| Saved-source picker | `072a1c62` | `52cb8b85` | Terra, receipt 8191783227 |
+| Reference-clip drafting | `ede696fb` | `96030dcf` | Sol, receipt 8191805938 |
+| Game loading, measured surfaces and KO | `7a78c41d` | `d71f9f67` | Terra, receipt 8191842369 |
+
+The merge required replacing obsolete camera-turn references with the shared constant. Also split transport/file controls out of the editor entry and made the acceptance harness fail explicitly on a missing impact pose. These integration edits are by Astra and still need independent review. No check was weakened. Combined `pnpm check`: typecheck, lint, size limits and all 668 tests passed. Synthetic Chromium acceptance at 1280×800 exercised editing, revision history, reload, new move, Ready, export and reimport. The two exported files played with the production file poser through three outcomes and three size pairings. Reference rigs do not certify the real wrestler models.
+
+The visual/playtest report, DeepSeek review and re-extraction are separate active lanes; do not treat their findings as repaired or the 19 extracted moves as accepted merely because the automated gates passed. In particular preserve authored named keys and contacts. Run the [real roster acceptance](docs/editor-local-checks.md) when those repairs land. Keep one integration request into `feat/opengame-wrestlers` after final independent review, never main. Earlier handoff notes below are historical.
 
 ## Move editor (December 29, the current priority; read first)
 

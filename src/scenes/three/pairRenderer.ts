@@ -66,7 +66,7 @@ export async function pairScene(
   if (authored && defender !== null) {
     // Keep the solver's world axes unchanged. Angle the camera rather than the skeleton parents.
     stage.rotation.y = 0;
-    camera.position.set(-Math.sin(TURN) * 10, 0, Math.cos(TURN) * 10);
+    camera.position.set(-Math.sin(MATCH_STAGE_TURN) * 10, 0, Math.cos(MATCH_STAGE_TURN) * 10);
     camera.lookAt(0, 0, 0);
     const load = async (id: string) => {
       const man = new Skeleton(THREE, clone(await models.model(id)));
@@ -83,8 +83,8 @@ export async function pairScene(
         const { a, b } = motion.draw(ms);
         paint();
         return {
-          a: Math.cos(TURN) * a[0] + Math.sin(TURN) * a[2],
-          b: Math.cos(TURN) * b[0] + Math.sin(TURN) * b[2],
+          a: Math.cos(MATCH_STAGE_TURN) * a[0] + Math.sin(MATCH_STAGE_TURN) * a[2],
+          b: Math.cos(MATCH_STAGE_TURN) * b[0] + Math.sin(MATCH_STAGE_TURN) * b[2],
           up: { a: a[1], b: b[1] },
         };
       },

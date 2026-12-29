@@ -64,12 +64,11 @@ for (const move of catalogue.ready()) {
         second,
         "Scrub and play must agree.",
       );
-      if (result.impact)
-        assert.equal(
-          playback.impact,
-          result.poses.find((p) => p.id === result.impact?.pose)?.seconds! *
-            1000,
-        );
+      if (result.impact) {
+        const impact = result.poses.find((p) => p.id === result.impact?.pose);
+        assert.ok(impact, "Impact must reference a named pose.");
+        assert.equal(playback.impact, impact.seconds * 1000);
+      }
     }
   }
   console.log(

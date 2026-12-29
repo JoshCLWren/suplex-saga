@@ -1,3 +1,5 @@
+import { bones } from './editorHandleBones';
+import { playbackControls, fileControls } from './editorTransport';
 import { referencePanel } from './reference/panel';
 import { editorMoveSource } from './editorMoveSource';
 import { authorPanel } from './editorCreatePanel';
@@ -16,18 +18,12 @@ import { Skeleton } from '../../src/scenes/three/fromFile/skeleton';
 import { partAt, sizeOf } from '../../src/scenes/three/fromFile/parts';
 import { light } from '../../src/scenes/three/style';
 import { drawing } from './drawing.entry';
-import { dragPoint, exportMove, HANDLES, locked, selectionAt, type Handle, type Selection } from './editorEdit';
+import { dragPoint, HANDLES, locked, selectionAt, type Handle, type Selection } from './editorEdit';
 import { cameraAxes, dragWorld, fitView, project, separateDots, type View } from './editorView';
 import { Envelope, meshMeasure, resultBounds } from './editorBounds';
 import { blendPointEdit, type BlendRange } from './editorBlend';
 import { blendNotice, blendRange, turnPanel } from './editorTurnPanel';
-import { element, sel, input, button, stage, handles, report, addOption, bindMovePicker } from './editorDom';
-const outcome = sel('outcome'),
-  key = sel('key'),
-  timeline = input('timeline');
-const rosterA = sel('attacker'),
-  rosterB = sel('defender');
-
+import { element, sel, input, button, stage, handles, report, addOption, bindMovePicker, outcome, key, timeline, rosterA, rosterB } from './editorDom';
 async function start() {
   const { models, three, clone } = await drawing();
   const renderer = new three.WebGLRenderer({ antialias: true });
@@ -43,50 +39,18 @@ async function start() {
     pitch = 0.22,
     time = 0;
   const undo: Move[] = [];
-  let playbackFrame = 0;
-  let playing = false,
-    lastTick: number | undefined;
   const measure = meshMeasure(three);
   let envelope = new Envelope();
-  let speed = 0.5;
-  const play = button('play');
-  const speedButton = button('speed');
-  speedButton.onclick = () => {
-    speed = speed === 0.5 ? 1 : speed === 1 ? 0.25 : 0.5;
-    speedButton.textContent = speed + '×';
-  };
   const ticks = element('ticks', HTMLDivElement);
-  const stop = () => {
-    playing = false;
-    cancelAnimationFrame(playbackFrame);
-    lastTick = undefined;
-    play.textContent = 'Play';
-  };
-  function tick(now: number) {
-    if (!playing) return;
-    const duration = result ? lengthOf(result) : 0;
-    if (!duration) {
-      stop();
-      return;
-    }
-    const delta = lastTick === undefined ? 0 : ((now - lastTick) / 1000) * speed;
-    lastTick = now;
-    time = (time + Math.min(0.12, delta)) % duration;
-    timeline.value = String(time);
-    draw();
-    playbackFrame = requestAnimationFrame(tick);
-  }
-  play.onclick = () => {
-    if (playing) {
-      stop();
-      draw();
-    } else {
-      playing = true;
-      lastTick = undefined;
-      play.textContent = 'Pause';
-      playbackFrame = requestAnimationFrame(tick);
-    }
-  };
+  const { stop, isPlaying } = playbackControls(
+    () => (result ? lengthOf(result) : 0),
+    () => time,
+    (next) => {
+      time = next;
+      timeline.value = String(next);
+    },
+    draw
+  );
   function reframe(reset = false) {
     if (reset) envelope = new Envelope();
     if (men && doc && result) envelope.include(resultBounds(men, doc, result, sizes(), measure));
@@ -111,13 +75,6 @@ async function start() {
       }
     | undefined;
   let orbit: { x: number; y: number; yaw: number; pitch: number } | undefined;
-  const bones: Record<Handle, Parameters<typeof partAt>[1]> = {
-    hips: 'hips',
-    leftHand: 'left_hand',
-    rightHand: 'right_hand',
-    leftFoot: 'left_foot',
-    rightFoot: 'right_foot',
-  };
   const sizes = sizePanels(
     rosterA,
     rosterB,
@@ -167,11 +124,11 @@ async function start() {
     overlay?.draw(men, doc, result, time, [a, d], drag?.original ?? undo.at(-1));
     renderer.render(scene, camera);
     clipping.draw(men, result.poses.find((p) => p.seconds === time)?.id ?? time.toFixed(2) + 's', axes, w, h);
-    if (!playing && !drag) refreshDetail();
+    if (!isPlaying() && !drag) refreshDetail();
     handles.replaceChildren();
     const clock = element('clock', HTMLSpanElement);
     clock.textContent = time.toFixed(2) + 's / ' + lengthOf(result).toFixed(2) + 's';
-    if (playing || (result.poses.find((p) => p.id === key.value)?.seconds !== time && !drag)) return;
+    if (isPlaying() || (result.poses.find((p) => p.id === key.value)?.seconds !== time && !drag)) return;
     const targets = (['attacker', 'defender'] as const).flatMap((who) =>
       HANDLES.map((handle) => ({ who, handle, world: partAt(men![who], bones[handle], [0, 0, 0]) }))
     );
@@ -384,7 +341,7 @@ async function start() {
   const panel: DetailPanelOptions = {
     current: () => doc,
     select: (who) =>
-      !playing && !drag && result?.poses.find((p) => p.id === key.value)?.seconds === time
+      !isPlaying() && !drag && result?.poses.find((p) => p.id === key.value)?.seconds === time
         ? select(who, 'hips')
         : undefined,
     commit: (next) => {
@@ -400,31 +357,7 @@ async function start() {
   turnPanel(panel);
   const refreshDetail = detailPanel(panel);
   clipping.onToggle(draw);
-  button('export').onclick = () => {
-    try {
-      if (!doc) return;
-      const checked = exportMove(doc);
-      const blob = new Blob([doc.status === 'ready' ? JSON.stringify(doc, null, 2) + '\n' : checked], {
-        type: 'application/json',
-      });
-      const href = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = href;
-      link.download = doc.id + '.json';
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(href), 1000);
-    } catch (e) {
-      report(String(e));
-    }
-  };
-  input('file').onchange = async () => {
-    try {
-      const file = input('file').files?.[0];
-      if (file) open(JSON.parse(await file.text()));
-    } catch (e) {
-      report(String(e));
-    }
-  };
+  fileControls(() => doc, open);
   timeline.oninput = () => {
     stop();
     time = Number(timeline.value);
