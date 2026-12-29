@@ -126,6 +126,63 @@ try {
     page.getByRole('button', { name: 'Export JSON', exact: true }).click(),
   ]);
   assert.deepEqual(JSON.parse(await readFile(await download.path(), 'utf8')), valid);
+  const validCount = await history.locator('option').count();
+  const badDuplicate = structuredClone(valid);
+  badDuplicate.results[0].poses[1].id = badDuplicate.results[0].poses[0].id;
+  const badReady = structuredClone(valid);
+  badReady.status = 'ready';
+  badReady.results[0].poses[0].attacker.hips.from = 'start';
+  await page.evaluate(
+    async (docs) => {
+      const db = await new Promise((resolve, reject) => {
+        const q = indexedDB.open('suplex-move-editor-versions', 1);
+        q.onsuccess = () => resolve(q.result);
+        q.onerror = () => reject(q.error);
+      });
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction('versions', 'readwrite'),
+          table = tx.objectStore('versions');
+        for (const doc of docs) table.add({ doc, time: Date.now() });
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    },
+    [badDuplicate, badReady, { id: valid.id, name: 'Corrupt' }]
+  );
+  await page.reload();
+  await page.waitForSelector('.marker');
+  await page.selectOption('#move', valid.id);
+  await page.waitForFunction(
+    (n) => document.querySelector('[aria-label="Saved versions"]').options.length === n + 3,
+    validCount,
+    { timeout: 5000 }
+  );
+  assert.equal(await history.locator('option:disabled').count(), 3);
+  assert.equal(await history.locator('option:disabled').filter({ hasText: 'unsafe' }).count(), 2);
+  assert.equal(await history.locator('option:disabled').filter({ hasText: 'unreadable' }).count(), 1);
+  for (const option of await history.locator('option:disabled').all()) {
+    const rev = await option.getAttribute('value');
+    // Even a forced selection of a disabled row must not bypass validation.
+    await history.evaluate((el, id) => {
+      el.value = id;
+    }, rev);
+    await page.locator('#status').evaluate((el) => (el.textContent = 'Checking unsafe Restore'));
+    await page.getByRole('button', { name: 'Restore version', exact: true }).click();
+    await page.waitForFunction(() => document.querySelector('#status').textContent !== 'Checking unsafe Restore');
+    assert.equal(await history.locator('option').count(), validCount + 3);
+  }
+  const good = history.locator('option:not(:disabled)').first();
+  await history.selectOption(await good.getAttribute('value'));
+  await page.getByRole('button', { name: 'Restore version', exact: true }).click();
+  await page.waitForFunction(
+    (n) => document.querySelector('[aria-label="Saved versions"]').options.length > n,
+    validCount + 3
+  );
+  assert.equal(await history.locator('option:disabled').count(), 3);
+  console.log(
+    'PASS unsafe latest Ready and duplicate timeline kept, older version shown, invalid Restore blocked, valid Restore works'
+  );
   assert.deepEqual(errors, []);
   console.log(
     'PASS local-only invalid rule draft reopened, warns, Ready blocked, autosave/reload, valid correction exported and all history kept'

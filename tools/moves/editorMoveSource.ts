@@ -1,8 +1,10 @@
 import { readEditableMove } from './editorDraftRead';
 import type { Move } from '../../src/data/moveFile/move';
-import type { VersionStore } from './editorVersionStore';
+import type { VersionStore, Revision } from './editorVersionStore';
 
 /** Resolve a move again on each selection. A saved override, including a newly created ID, outranks bundled content. */
+export const unavailableRevision = (r: Revision) => r.status === 'unreadable' || r.status === 'unsafe';
+
 export type MoveSource = (id: string) => Promise<Move>;
 async function bundled(id: string): Promise<unknown> {
   const response = await fetch('/moves/' + encodeURIComponent(id) + '.json');
@@ -19,7 +21,7 @@ export function editorMoveSource(store: VersionStore, bundle: (id: string) => Pr
     // Keep damaged entries in history; the editor warns when it reopens an older readable version.
     let checked: ReturnType<typeof readEditableMove> | undefined;
     for (const row of rows) {
-      if (row.status === 'unreadable') continue;
+      if (unavailableRevision(row)) continue;
       checked = readEditableMove(await store.read(id, row.revision));
       if (checked.ok) break;
     }
@@ -28,10 +30,15 @@ export function editorMoveSource(store: VersionStore, bundle: (id: string) => Pr
       try {
         original = originals.get(id) ?? (await bundle(id));
       } catch (e) {
-        if (rows.some((row) => row.status === 'unreadable'))
-          throw Error(
-            'No readable version of ' + id + '; unreadable history is preserved. Import a valid JSON file to recover.'
-          );
+        if (rows.some(unavailableRevision)) {
+          const reasons = [
+            rows.some((r) => r.status === 'unreadable') ? 'unreadable history is preserved' : '',
+            rows.some((r) => r.status === 'unsafe') ? 'unsafe timeline history is preserved' : '',
+          ]
+            .filter(Boolean)
+            .join('; ');
+          throw Error('No readable version of ' + id + '; ' + reasons + '. Import a valid JSON file to recover.');
+        }
         throw e;
       }
       checked = readEditableMove(original);

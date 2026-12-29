@@ -72,3 +72,31 @@ test('ready rule violations, malformed shape, or unusable timelines are not acce
   duplicate.results[0].poses[1].id = duplicate.results[0].poses[0].id;
   expect(readEditableMove(duplicate).ok).toBe(false);
 });
+
+test('unsafe revision is retained and skipped, with specific recovery warning if it is the only row', async () => {
+  const { local, broken } = splash();
+  const rows: Revision[] = [
+    { revision: 2, time: 2, status: 'unsafe' },
+    { revision: 1, time: 1, status: 'draft' },
+  ];
+  const store: VersionStore = {
+    async ids() {
+      return [local.id];
+    },
+    async list() {
+      return rows;
+    },
+    async read(_, revision) {
+      if (revision !== 1) throw Error('Unsafe row must not be read');
+      return local;
+    },
+    async save() {},
+  };
+  const open = editorMoveSource(store, async () => {
+    throw Error('No bundled file');
+  });
+  expect(await open(local.id)).toEqual(local);
+  rows.pop();
+  await expect(open(broken.id)).rejects.toThrow(/unsafe timeline history is preserved/);
+  expect(rows).toHaveLength(1);
+});

@@ -8,7 +8,7 @@ const unique = (ids: readonly string[]) => new Set(ids).size === ids.length;
 
 /** Only a structurally navigable draft may be shown despite failed move rules.
  * The game, Ready and export always use readMove, not this editor-only parser. */
-function navigable(doc: Move): boolean {
+export function navigable(doc: Move): boolean {
   if (!unique(doc.results.map((r) => r.id))) return false;
   for (const r of doc.results) {
     const ids = r.poses.map((p) => p.id);
@@ -42,4 +42,9 @@ export function editableOrThrow(value: unknown): Extract<Editable, { ok: true }>
   const checked = readEditableMove(value);
   if (!checked.ok) throw Error(checked.problems.join('\n'));
   return checked;
+}
+
+/** History needs a cheap eligibility check for drafts, not a full semantic warning scan on every row. */
+export function historySafe(doc: Move): boolean {
+  return doc.status === 'draft' ? navigable(doc) : readMove(doc).ok;
 }
