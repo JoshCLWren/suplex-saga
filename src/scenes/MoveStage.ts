@@ -1,3 +1,4 @@
+import { matchFiles } from '../data/moveFile/catalogue';
 import type Phaser from 'phaser';
 import { PAINTED_FOR_ALL, PAINTED_KEYS } from '../data/moves/painted';
 import { PAINTED_WINS } from '../data/moves/pairs/winners';
@@ -89,6 +90,13 @@ export class MoveStage {
 
   play(o: PlayOptions, retried = false): Promise<void> {
     this.unlock();
+    const file = matchFiles.get(o.move.id);
+    if (file) {
+      if (file.status !== 'ready') throw new Error(file.name + ' is not ready for matches.');
+      return this.models.play(o, this.ring).then((played) => {
+        if (!played) throw new Error('Could not play the 3D move: ' + file.name);
+      });
+    }
     if (!retried && this.models.takes(o)) {
       // a clip or a man that will not load leaves the move to the old stage
       return this.models.play(o, this.ring).then((played) => (played ? undefined : this.play(o, true)));

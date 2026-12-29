@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "eclipse_lock",
+  "name": "Body Scissors Sleeper",
+  "category": "hold",
+  "status": "draft",
+  "rules": {
+    "stamina": 22,
+    "momentum": 30,
+    "foeHealthMax": 55,
+    "myStaminaMin": 0,
+    "power": 1.2,
+    "foe": [
+      "turned_away"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

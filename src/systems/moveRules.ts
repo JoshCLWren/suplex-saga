@@ -1,3 +1,4 @@
+import { matchFiles } from '../data/moveFile/catalogue';
 import type { InjuryKind } from '../types';
 import type { MoveGroup, MoveSpec, Stance } from '../data/moves';
 import { KNOCK_OFF } from '../scenes/battle/tuning';
@@ -48,8 +49,10 @@ const LOCKED_BY: Record<InjuryKind, (m: MoveSpec) => boolean> = {
 
 /** Why this move cannot be done right now, in words for the menu, or null when it can. */
 export function whyNot(move: MoveSpec, me: Mover, foe: Victim, ropes = true): string | null {
+  if (matchFiles.get(move.id)?.status === 'draft') return 'Not ready for matches';
   const r = move.rules;
-  if (!ropes && (move.group === 'running' || move.group === 'diving' || move.group === 'toprope')) return 'No ropes here';
+  if (!ropes && (move.group === 'running' || move.group === 'diving' || move.group === 'toprope'))
+    return 'No ropes here';
   if (me.injury && LOCKED_BY[me.injury](move)) return 'You are hurt';
   if (me.onTop !== (move.group === 'diving')) return me.onTop ? 'Climb down first' : 'Climb the turnbuckle first';
   if (!r.foe.includes(foe.stance)) return NEEDS_FOE[r.foe[0]];

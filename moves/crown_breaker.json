@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "crown_breaker",
+  "name": "Sit-Out Jawbreaker",
+  "category": "grapple",
+  "status": "draft",
+  "rules": {
+    "stamina": 26,
+    "momentum": 40,
+    "foeHealthMax": 50,
+    "myStaminaMin": 30,
+    "power": 1.7,
+    "foe": [
+      "standing"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

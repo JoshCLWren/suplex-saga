@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "diving_elbow_drop",
+  "name": "Diving Elbow Drop",
+  "category": "diving",
+  "status": "draft",
+  "rules": {
+    "stamina": 18,
+    "momentum": 10,
+    "foeHealthMax": 100,
+    "myStaminaMin": 0,
+    "power": 1.45,
+    "foe": [
+      "down"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

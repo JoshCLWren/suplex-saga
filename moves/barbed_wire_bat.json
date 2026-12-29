@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "barbed_wire_bat",
+  "name": "Barbed Wire Bat",
+  "category": "weapon",
+  "status": "draft",
+  "rules": {
+    "stamina": 10,
+    "momentum": 0,
+    "foeHealthMax": 100,
+    "myStaminaMin": 0,
+    "power": 1.5,
+    "foe": [
+      "standing"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "volt_hurricanrana",
+  "name": "Hurricanrana",
+  "category": "grapple",
+  "status": "draft",
+  "rules": {
+    "stamina": 20,
+    "momentum": 15,
+    "foeHealthMax": 80,
+    "myStaminaMin": 0,
+    "power": 1.3,
+    "foe": [
+      "standing"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

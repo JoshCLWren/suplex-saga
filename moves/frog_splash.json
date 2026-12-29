@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "frog_splash",
+  "name": "Frog Splash",
+  "category": "diving",
+  "status": "draft",
+  "rules": {
+    "stamina": 22,
+    "momentum": 20,
+    "foeHealthMax": 80,
+    "myStaminaMin": 0,
+    "power": 1.6,
+    "foe": [
+      "down"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

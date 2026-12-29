@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "ironjaw_boston_crab",
+  "name": "Boston Crab",
+  "category": "hold",
+  "status": "draft",
+  "rules": {
+    "stamina": 18,
+    "momentum": 10,
+    "foeHealthMax": 80,
+    "myStaminaMin": 0,
+    "power": 0.95,
+    "foe": [
+      "down"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

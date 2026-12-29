@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "apex_cutter",
+  "name": "Running Cutter",
+  "category": "grapple",
+  "status": "draft",
+  "rules": {
+    "stamina": 26,
+    "momentum": 40,
+    "foeHealthMax": 50,
+    "myStaminaMin": 30,
+    "power": 1.7,
+    "foe": [
+      "standing"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

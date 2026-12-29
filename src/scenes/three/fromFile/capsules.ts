@@ -30,49 +30,44 @@ export type ProxyPart = keyof typeof REFERENCE_RADII;
 export type PartRadii = Readonly<Partial<Record<ProxyPart, number>>>;
 export type WrestlerRadii = Readonly<Partial<Record<Role, PartRadii>>>;
 
-export function bodyCapsules(
-  who: Role,
-  man: Pick<Skeleton, 'at' | 'height' | 'turned'>,
-  measurements: PartRadii = {}
-): Capsule[] {
+const axes: Record<Exclude<ProxyPart, 'head'>, readonly [string, string]> = {
+  neck: ['neck_01', 'Head'],
+  chest: ['spine_02', 'spine_03'],
+  belly: ['pelvis', 'spine_02'],
+  hips: ['thigh_l', 'thigh_r'],
+  left_upper_arm: ['upperarm_l', 'lowerarm_l'],
+  right_upper_arm: ['upperarm_r', 'lowerarm_r'],
+  left_forearm: ['lowerarm_l', 'hand_l'],
+  right_forearm: ['lowerarm_r', 'hand_r'],
+  left_hand: ['hand_l', 'middle_01_l'],
+  right_hand: ['hand_r', 'middle_01_r'],
+  left_thigh: ['thigh_l', 'calf_l'],
+  right_thigh: ['thigh_r', 'calf_r'],
+  left_shin: ['calf_l', 'foot_l'],
+  right_shin: ['calf_r', 'foot_r'],
+  left_foot: ['foot_l', 'ball_l'],
+  right_foot: ['foot_r', 'ball_r'],
+};
+type Posed = Pick<Skeleton, 'at' | 'height' | 'turned'>;
+
+/** Single-part lookup for IK; same axes and thickness as the warnings. */
+export function capsuleFor(who: Role, man: Posed, part: ProxyPart, measurements: PartRadii = {}): Capsule {
   const k = man.height() / REFERENCE;
-  const radius = (part: ProxyPart) => {
-    const r = measurements[part] ?? REFERENCE_RADII[part] * k;
-    if (!Number.isFinite(r) || r <= 0) throw new RangeError(`Invalid ${who} ${part} radius; use positive metres.`);
-    return r;
-  };
-  const segment = (part: ProxyPart, a: string, b: string): Capsule => ({
-    who,
-    part,
-    start: man.at(a),
-    end: man.at(b),
-    radius: radius(part),
-  });
-  const head = man.at('Head');
-  const result: Capsule[] = [
-    {
-      who,
-      part: 'head',
-      start: head,
-      end: add(head, turn(man.turned('Head'), scale([0, 0.04, 0], k))),
-      radius: radius('head'),
-    },
-    segment('neck', 'neck_01', 'Head'),
-    segment('chest', 'spine_02', 'spine_03'),
-    segment('belly', 'pelvis', 'spine_02'),
-    segment('hips', 'thigh_l', 'thigh_r'),
-  ];
-  for (const side of ['left', 'right'] as const) {
-    const suffix = side === 'left' ? 'l' : 'r';
-    const limb = (part: ProxyPart, a: string, b: string) => segment(part, `${a}_${suffix}`, `${b}_${suffix}`);
-    result.push(
-      limb(`${side}_upper_arm`, 'upperarm', 'lowerarm'),
-      limb(`${side}_forearm`, 'lowerarm', 'hand'),
-      limb(`${side}_hand`, 'hand', 'middle_01'),
-      limb(`${side}_thigh`, 'thigh', 'calf'),
-      limb(`${side}_shin`, 'calf', 'foot'),
-      limb(`${side}_foot`, 'foot', 'ball')
-    );
+  const radius = measurements[part] ?? REFERENCE_RADII[part] * k;
+  if (!Number.isFinite(radius) || radius <= 0)
+    throw new RangeError(`Invalid ${who} ${part} radius; use positive metres.`);
+  if (part === 'head') {
+    const start = man.at('Head');
+    return { who, part, start, end: add(start, turn(man.turned('Head'), scale([0, 0.04, 0], k))), radius };
   }
-  return result;
+  const [a, b] = axes[part];
+  return { who, part, start: man.at(a), end: man.at(b), radius };
+}
+function isPart(s: string): s is ProxyPart {
+  return Object.hasOwn(REFERENCE_RADII, s);
+}
+export function bodyCapsules(who: Role, man: Posed, measurements: PartRadii = {}): Capsule[] {
+  return Object.keys(REFERENCE_RADII)
+    .filter(isPart)
+    .map((part) => capsuleFor(who, man, part, measurements));
 }

@@ -1,4 +1,6 @@
 // One move from price to landing: hit or miss, damage, injury, and where it leaves both men.
+import { matchFiles, matchStance, resultOf } from '../../data/moveFile/catalogue';
+import { willKnockOutAtImpact } from '../three/fromFile/matchPlayback';
 import { CRASH_DAMAGE, hitCap, rivalEdge, softenHit } from '../../systems/matchRules';
 import { landChance, momentumGain } from '../../systems/moveRules';
 import type { MoveSpec } from '../../data/moves';
@@ -119,6 +121,8 @@ export async function performMove(
   move: MoveSpec,
   opts: { name?: string; power?: number; weapon?: string; free?: boolean; special?: boolean } = {}
 ): Promise<boolean> {
+  const file = matchFiles.get(move.id);
+  if (file?.status === 'draft') return false;
   const name = opts.name ?? move.name;
   const power = opts.power ?? move.rules.power;
   const recent = bout.recentMoves.get(attacker.uid) ?? [];
@@ -146,7 +150,7 @@ export async function performMove(
       bout.logText = `${attacker.name} SLIPS on the food and blows the ${name}!`;
       bout.emitSnapshot();
     }
-    if (wasTop && attacker.stance === 'top') attacker.stance = 'up';
+    if (!file && wasTop && attacker.stance === 'top') attacker.stance = 'up';
     return false;
   }
 
@@ -189,6 +193,7 @@ export async function performMove(
     weapon: opts.weapon,
     keep: locks,
     power,
+    defenderKnockout: willKnockOutAtImpact(bout.match, target.hp, dmg, locks),
     onImpact: (kind, _first, x, y) => {
       const hit = impactOf(kind, power);
       sound.playSfx(kind === 'slam' ? 'sfx_slam' : 'sfx_hit');
@@ -205,7 +210,9 @@ export async function performMove(
   reap?.();
   pay(bodyX(target), target.homeY - target.visibleHeight / 2);
 
-  attacker.stance = 'up';
+  const hit = file && resultOf(file, 'land');
+  attacker.stance = hit ? matchStance(hit.attackerEnds) : 'up';
+  if (attacker.stance === 'down') attacker.lieX = bodyX(attacker);
   gainMomentum(attacker, momentumGain(move));
   if (attacker.team === 'player') addCrowdHype(bout, Math.round(HYPE.move.base + power * HYPE.move.perPower));
   if (locks) {
@@ -294,6 +301,14 @@ export async function missMove(
   ) {
     attacker.stance = 'back';
     attacker.stunned = 0;
+  }
+  const file = matchFiles.get(move.id);
+  const end = file && resultOf(file, grabbing ? 'block' : 'dodge');
+  if (end) {
+    attacker.stance = matchStance(end.attackerEnds);
+    target.stance = matchStance(end.defenderEnds);
+    if (attacker.stance === 'down') attacker.lieX = bodyX(attacker);
+    if (target.stance === 'down') target.lieX = bodyX(target);
   }
   attacker.hp = Math.max(0, attacker.hp - dmg);
   if (dmg > 0)

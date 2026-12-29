@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "anvil_lariat",
+  "name": "Running Clothesline",
+  "category": "running",
+  "status": "draft",
+  "rules": {
+    "stamina": 15,
+    "momentum": 5,
+    "foeHealthMax": 95,
+    "myStaminaMin": 0,
+    "power": 1.25,
+    "foe": [
+      "standing"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}

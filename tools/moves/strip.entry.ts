@@ -1,4 +1,6 @@
+import { rosterMeasurements } from '../../src/scenes/three/fromFile/rosterMeasurements';
 // Runs in the page: draws one outcome of a move as a row of moments, with two roster men.
+import { measuredSize } from '../../src/scenes/three/fromFile/modelFit';
 import { readMove } from '../../src/data/moveFile/check';
 import { lengthOf, momentAt, type Size } from '../../src/data/moveFile/sample';
 import { poseAt, type Men } from '../../src/scenes/three/fromFile/pose';
@@ -32,8 +34,9 @@ async function strip(request: Request): Promise<string> {
     attacker: new Skeleton(three, clone(await models.model(attacker))),
     defender: new Skeleton(three, clone(await models.model(defender))),
   };
-  const sizeOf = (man: Skeleton): Size => (man.height() < 1.7 ? 'small' : man.height() > 2 ? 'huge' : 'medium');
 
+  rosterMeasurements(men.attacker, three);
+  rosterMeasurements(men.defender, three);
   const scene = new three.Scene();
   light(three, scene);
   scene.add(men.attacker.holder);
@@ -61,8 +64,8 @@ async function strip(request: Request): Promise<string> {
   sheet.height = CELL.h * Math.ceil(times.length / across);
   const ctx = sheet.getContext('2d')!;
   times.forEach(({ at, name }, i) => {
-    const a = request.attackerSize ?? sizeOf(men.attacker);
-    const d = request.defenderSize ?? sizeOf(men.defender);
+    const a = request.attackerSize ?? measuredSize(men.attacker);
+    const d = request.defenderSize ?? measuredSize(men.defender);
     const impact = result.poses.find((p) => p.id === result.impact?.pose)?.seconds;
     poseAt(men, (t) => momentAt(move, result, t, a, d), at, move.category, impact);
     renderer.render(scene, camera);

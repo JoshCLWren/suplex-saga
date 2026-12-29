@@ -1,0 +1,19 @@
+{
+  "format": "1",
+  "id": "iron_spinebuster",
+  "name": "Spinebuster",
+  "category": "grapple",
+  "status": "draft",
+  "rules": {
+    "stamina": 22,
+    "momentum": 10,
+    "foeHealthMax": 80,
+    "myStaminaMin": 0,
+    "power": 1.3,
+    "foe": [
+      "standing"
+    ]
+  },
+  "results": [],
+  "sizeOverrides": []
+}
