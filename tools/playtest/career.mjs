@@ -7,6 +7,8 @@ import fs from 'fs';
 import path from 'path';
 
 const root = path.resolve(import.meta.dirname, '../..');
+const fixtureId = 'career_test_slam';
+const fixtureName = 'Career Test Slam';
 const shots = path.join(import.meta.dirname, 'shots');
 fs.mkdirSync(shots, { recursive: true });
 
@@ -102,7 +104,7 @@ const scene = (key) => page.evaluate((k) => window.__g.scene.isActive(k), key);
 
 /** What a plain player would press next. Never gives up, runs or cheats. */
 const choose = () =>
-  page.evaluate(() => {
+  page.evaluate((fixture) => {
     const battle = window.__g.scene.getScene('BattleScene');
     if (battle.phase !== 'player_menu') return null;
     const open = battle
@@ -115,11 +117,12 @@ const choose = () =>
       first('escape:break') ??
       first('cage') ??
       first('get_in') ??
+      (!window.__careerFileFrames ? first('move:' + fixture) : undefined) ??
       moves[Math.floor(Math.random() * moves.length)] ??
       first('rest') ??
       open[0];
     return pick?.key ?? null;
-  });
+  }, fixtureId);
 
 /**
  * Presses a match button the way a finger could: enabled, and nothing on top of it. A pointer click waits on
@@ -134,19 +137,59 @@ const press = (button) =>
     el.click();
   });
 
+/** A new browser has no owner-approved moves yet. Import a dedicated test fixture as a player would. */
+async function importFixture() {
+  const source = JSON.parse(fs.readFileSync(path.join(root, 'tests/fixtures/body_slam.json'), 'utf8'));
+  const fixture = { ...source, id: fixtureId, name: fixtureName, status: 'ready' };
+  const [picker] = await Promise.all([page.waitForEvent('filechooser'), page.click('#import-game-move')]);
+  await picker.setFiles({
+    name: fixtureId + '.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(fixture)),
+  });
+  await page.waitForFunction(
+    (name) => document.querySelector('#game-move-status')?.textContent === name + ' is available in matches.',
+    fixtureName
+  );
+}
+
 async function playMatch() {
   step = 'match';
-  await page.evaluate((speed) => {
-    const battle = window.__g.scene.getScene('BattleScene');
-    battle.time.timeScale = speed;
-    battle.tweens.timeScale = speed;
-    const update = battle.stage.update.bind(battle.stage);
-    battle.stage.update = (delta) => {
-      for (let i = 0; i < speed; i++) update(delta);
-    };
-  }, 4);
+  await page.evaluate(
+    ({ speed, fixture }) => {
+      const battle = window.__g.scene.getScene('BattleScene');
+      battle.time.timeScale = speed;
+      battle.tweens.timeScale = speed;
+      // Observe the actual file poser drawing, not merely a menu entry or generic damage.
+      window.__careerFileFrames = 0;
+      const model = battle.stage.models;
+      const seen = new WeakSet();
+      const tick = model.update.bind(model);
+      model.update = (delta, camera) => {
+        const running = model.now;
+        const scene = running?.scene;
+        if (running?.o.move.id === fixture && scene?.file && !seen.has(scene)) {
+          seen.add(scene);
+          const draw = scene.draw.bind(scene);
+          scene.draw = (ms) => {
+            const frame = draw(ms);
+            if (ms > 0 && [frame.a, frame.b, frame.up.a, frame.up.b].every(Number.isFinite))
+              window.__careerFileFrames++;
+            return frame;
+          };
+        }
+        return tick(delta, camera);
+      };
+      const update = battle.stage.update.bind(battle.stage);
+      battle.stage.update = (delta) => {
+        for (let i = 0; i < speed; i++) update(delta);
+      };
+    },
+    { speed: 4, fixture: fixtureId }
+  );
   const until = Date.now() + 8 * 60 * 1000;
   let turns = 0;
+  let selectedFixture = false;
   while (!(await page.isVisible('#btn-return-dojo'))) {
     if (errors.length) throw new Error('page error');
     if (Date.now() > until) throw new Error(`the match did not end after ${turns} turns`);
@@ -166,8 +209,13 @@ async function playMatch() {
       await check('match menu, next page', false);
     }
     await press(button);
+    if (key === 'move:' + fixtureId) selectedFixture = true;
     turns++;
   }
+  const frames = await page.evaluate(() => window.__careerFileFrames);
+  if (!selectedFixture || !frames)
+    throw new Error('the imported Ready fixture was not selected and drawn by the file poser');
+  console.log('ok imported file move rendered,', frames, 'frames');
   console.log('ok match played,', turns, 'turns');
 }
 
@@ -176,6 +224,9 @@ try {
   await page.goto(`http://127.0.0.1:${server.address().port}/index.html`);
   await page.waitForFunction("!document.getElementById('btn-start-new').disabled");
   await check('title');
+  step = 'import test move';
+  await importFixture();
+  await check('imported-ready-move');
   await page.click('#btn-start-new');
 
   await page.waitForSelector('[data-c=start]');
