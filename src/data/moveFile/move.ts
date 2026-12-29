@@ -1,6 +1,6 @@
 /** A move file. See docs/move-file.md, which explains it to whoever writes one. */
-import { man, role } from './body';
-import { type Infer, list, number, object, oneOf, text } from './schema';
+import { bodyPlace, direction, man, ringPlace, role } from './body';
+import { type Infer, list, nullable, number, object, oneOf, text, union } from './schema';
 
 export const OUTCOMES = ['hit', 'miss', 'blocked'] as const;
 export const SIZES = ['small', 'medium', 'huge'] as const;
@@ -30,18 +30,53 @@ export const pose = object('A key pose. The game moves smoothly from each to the
 });
 
 const prop = object('A weapon or object in use.', {
-  id: id('Name of this use.'),
+  id: id('Name of this use, unique in the result.'),
   item: id('Which item, such as chair.'),
   who: role,
   hand: oneOf('Which hand holds it.', ['left', 'right', 'both']),
   fromPose: id('Appears at this pose.'),
   toPose: id('Gone after this pose.'),
+  angles: list(
+    'How the item is held, at chosen poses between fromPose and toPose. It swings smoothly between them.',
+    object('The item at one pose.', {
+      id: id('The pose.'),
+      points: direction,
+    })
+  ),
 });
+
+const contact = object('Two things that must stay touching from one pose to another.', {
+  id: id('Name, such as scoop, pin_shoulders or plant_left.'),
+  hold: oneOf('grip: fingers hold on. press: surfaces touch. support: it carries his weight.', [
+    'grip',
+    'press',
+    'support',
+  ]),
+  who: role,
+  part: bodyPlace.part,
+  against: union('What that part touches.', [
+    object('Part of either man.', bodyPlace),
+    object('Part of the ring.', ringPlace),
+    object('The mat.', { kind: oneOf('The mat.', ['mat']) }),
+  ]),
+  fromPose: id('Touching from this pose.'),
+  toPose: id('Let go after this pose.'),
+});
+
+const ends = oneOf('Where he is when it is over.', STANCES);
 
 export const result = object('What plays for one outcome.', {
   id: outcome,
-  impactPose: id('The pose where the blow connects or the man hits the mat. Damage and sound happen here.'),
+  impact: nullable(
+    object('The moment the blow connects or the man hits the mat. Damage happens here on a hit only.', {
+      pose: id('The pose.'),
+      sound: oneOf('What is heard.', ['hit', 'slam', 'rope', 'whoosh']),
+    })
+  ),
+  attackerEnds: ends,
+  defenderEnds: ends,
   poses: list('The key poses, in time order, starting at 0 seconds.', pose),
+  contacts: list('Holds, supports and touches, on top of the hand and foot targets.', contact),
   props: list('Weapons and objects. Usually empty.', prop),
 });
 
@@ -64,7 +99,6 @@ export const rules = object('When the move is allowed and what it does.', {
     max: 100,
   }),
   power: number('Damage multiplier.', { min: 0, max: 10 }),
-  leaves: oneOf('Where it leaves the defender.', STANCES),
 });
 
 export const move = object('One wrestling move.', {

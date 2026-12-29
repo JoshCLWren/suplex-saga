@@ -66,8 +66,7 @@
         "foe",
         "foeHealthMax",
         "myStaminaMin",
-        "power",
-        "leaves"
+        "power"
       ],
       "properties": {
         "stamina": {
@@ -113,16 +112,6 @@
           "description": "Damage multiplier.",
           "minimum": 0,
           "maximum": 10
-        },
-        "leaves": {
-          "type": "string",
-          "description": "Where it leaves the defender.",
-          "enum": [
-            "up",
-            "back",
-            "down",
-            "top"
-          ]
         }
       }
     },
@@ -135,8 +124,11 @@
         "additionalProperties": false,
         "required": [
           "id",
-          "impactPose",
+          "impact",
+          "attackerEnds",
+          "defenderEnds",
           "poses",
+          "contacts",
           "props"
         ],
         "properties": {
@@ -149,11 +141,60 @@
               "blocked"
             ]
           },
-          "impactPose": {
+          "impact": {
+            "description": "The moment the blow connects or the man hits the mat. Damage happens here on a hit only.",
+            "anyOf": [
+              {
+                "type": "object",
+                "description": "The moment the blow connects or the man hits the mat. Damage happens here on a hit only.",
+                "additionalProperties": false,
+                "required": [
+                  "pose",
+                  "sound"
+                ],
+                "properties": {
+                  "pose": {
+                    "type": "string",
+                    "description": "The pose.",
+                    "minLength": 1,
+                    "pattern": "^[a-z][a-z0-9_]*$"
+                  },
+                  "sound": {
+                    "type": "string",
+                    "description": "What is heard.",
+                    "enum": [
+                      "hit",
+                      "slam",
+                      "rope",
+                      "whoosh"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attackerEnds": {
             "type": "string",
-            "description": "The pose where the blow connects or the man hits the mat. Damage and sound happen here.",
-            "minLength": 1,
-            "pattern": "^[a-z][a-z0-9_]*$"
+            "description": "Where he is when it is over.",
+            "enum": [
+              "up",
+              "back",
+              "down",
+              "top"
+            ]
+          },
+          "defenderEnds": {
+            "type": "string",
+            "description": "Where he is when it is over.",
+            "enum": [
+              "up",
+              "back",
+              "down",
+              "top"
+            ]
           },
           "poses": {
             "type": "array",
@@ -222,7 +263,7 @@
                       "properties": {
                         "forward": {
                           "type": "number",
-                          "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                          "description": "Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.",
                           "minimum": -8,
                           "maximum": 8
                         },
@@ -318,6 +359,7 @@
                       "required": [
                         "shape",
                         "target",
+                        "palm",
                         "elbow"
                       ],
                       "properties": {
@@ -335,7 +377,7 @@
                           "oneOf": [
                             {
                               "type": "object",
-                              "description": "Hanging or standing naturally under the body.",
+                              "description": "Follows the body: hangs or stands naturally, also when the man is tipped or upside down.",
                               "additionalProperties": false,
                               "required": [
                                 "kind"
@@ -370,7 +412,7 @@
                                 },
                                 "forward": {
                                   "type": "number",
-                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "description": "Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
@@ -395,7 +437,8 @@
                               "required": [
                                 "kind",
                                 "who",
-                                "part"
+                                "part",
+                                "offset"
                               ],
                               "properties": {
                                 "kind": {
@@ -415,7 +458,7 @@
                                 },
                                 "part": {
                                   "type": "string",
-                                  "description": "The part held.",
+                                  "description": "The part.",
                                   "enum": [
                                     "head",
                                     "neck",
@@ -443,6 +486,36 @@
                                     "right_shin",
                                     "right_ankle"
                                   ]
+                                },
+                                "offset": {
+                                  "type": "object",
+                                  "description": "A shift from the middle of a body part, in that part's own directions, in metres.",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "forward",
+                                    "up",
+                                    "right"
+                                  ],
+                                  "properties": {
+                                    "forward": {
+                                      "type": "number",
+                                      "description": "Out of its front.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "up": {
+                                      "type": "number",
+                                      "description": "Towards the head end of the part.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "right": {
+                                      "type": "number",
+                                      "description": "To that man's right.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    }
+                                  }
                                 }
                               }
                             },
@@ -452,12 +525,13 @@
                               "additionalProperties": false,
                               "required": [
                                 "kind",
-                                "part"
+                                "part",
+                                "offset"
                               ],
                               "properties": {
                                 "kind": {
                                   "type": "string",
-                                  "description": "Part of the ring.",
+                                  "description": "Part of the ring. Near is behind the attacker, far is behind the defender.",
                                   "enum": [
                                     "ring"
                                   ]
@@ -466,24 +540,59 @@
                                   "type": "string",
                                   "description": "Which part.",
                                   "enum": [
-                                    "near_rope",
-                                    "far_rope",
-                                    "left_rope",
-                                    "right_rope",
+                                    "near_top_rope",
+                                    "near_middle_rope",
+                                    "far_top_rope",
+                                    "far_middle_rope",
+                                    "left_top_rope",
+                                    "left_middle_rope",
+                                    "right_top_rope",
+                                    "right_middle_rope",
                                     "corner_post",
-                                    "top_turnbuckle"
+                                    "top_turnbuckle",
+                                    "apron"
                                   ]
+                                },
+                                "offset": {
+                                  "type": "object",
+                                  "description": "A shift from a ring part, in ring directions, in metres.",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "forward",
+                                    "up",
+                                    "right"
+                                  ],
+                                  "properties": {
+                                    "forward": {
+                                      "type": "number",
+                                      "description": "Along forward.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "up": {
+                                      "type": "number",
+                                      "description": "Up.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "right": {
+                                      "type": "number",
+                                      "description": "Along right.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    }
+                                  }
                                 }
                               }
                             }
                           ]
                         },
-                        "elbow": {
-                          "description": "Which way the elbow points, as a direction from the hand-to-shoulder line. null: natural.",
+                        "palm": {
+                          "description": "Which way the palm faces. null: natural.",
                           "anyOf": [
                             {
                               "type": "object",
-                              "description": "Which way the elbow points, as a direction from the hand-to-shoulder line. null: natural.",
+                              "description": "Which way the palm faces. null: natural.",
                               "additionalProperties": false,
                               "required": [
                                 "forward",
@@ -493,19 +602,57 @@
                               "properties": {
                                 "forward": {
                                   "type": "number",
-                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "description": "His front.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
                                 "up": {
                                   "type": "number",
-                                  "description": "Metres above the mat.",
+                                  "description": "Towards his head.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
                                 "right": {
                                   "type": "number",
-                                  "description": "Metres to the attacker's right at the start. Negative is left.",
+                                  "description": "His right.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "elbow": {
+                          "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
+                              "additionalProperties": false,
+                              "required": [
+                                "forward",
+                                "up",
+                                "right"
+                              ],
+                              "properties": {
+                                "forward": {
+                                  "type": "number",
+                                  "description": "His front.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "up": {
+                                  "type": "number",
+                                  "description": "Towards his head.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "right": {
+                                  "type": "number",
+                                  "description": "His right.",
                                   "minimum": -8,
                                   "maximum": 8
                                 }
@@ -525,6 +672,7 @@
                       "required": [
                         "shape",
                         "target",
+                        "palm",
                         "elbow"
                       ],
                       "properties": {
@@ -542,7 +690,7 @@
                           "oneOf": [
                             {
                               "type": "object",
-                              "description": "Hanging or standing naturally under the body.",
+                              "description": "Follows the body: hangs or stands naturally, also when the man is tipped or upside down.",
                               "additionalProperties": false,
                               "required": [
                                 "kind"
@@ -577,7 +725,7 @@
                                 },
                                 "forward": {
                                   "type": "number",
-                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "description": "Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
@@ -602,7 +750,8 @@
                               "required": [
                                 "kind",
                                 "who",
-                                "part"
+                                "part",
+                                "offset"
                               ],
                               "properties": {
                                 "kind": {
@@ -622,7 +771,7 @@
                                 },
                                 "part": {
                                   "type": "string",
-                                  "description": "The part held.",
+                                  "description": "The part.",
                                   "enum": [
                                     "head",
                                     "neck",
@@ -650,6 +799,36 @@
                                     "right_shin",
                                     "right_ankle"
                                   ]
+                                },
+                                "offset": {
+                                  "type": "object",
+                                  "description": "A shift from the middle of a body part, in that part's own directions, in metres.",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "forward",
+                                    "up",
+                                    "right"
+                                  ],
+                                  "properties": {
+                                    "forward": {
+                                      "type": "number",
+                                      "description": "Out of its front.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "up": {
+                                      "type": "number",
+                                      "description": "Towards the head end of the part.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "right": {
+                                      "type": "number",
+                                      "description": "To that man's right.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    }
+                                  }
                                 }
                               }
                             },
@@ -659,12 +838,13 @@
                               "additionalProperties": false,
                               "required": [
                                 "kind",
-                                "part"
+                                "part",
+                                "offset"
                               ],
                               "properties": {
                                 "kind": {
                                   "type": "string",
-                                  "description": "Part of the ring.",
+                                  "description": "Part of the ring. Near is behind the attacker, far is behind the defender.",
                                   "enum": [
                                     "ring"
                                   ]
@@ -673,24 +853,59 @@
                                   "type": "string",
                                   "description": "Which part.",
                                   "enum": [
-                                    "near_rope",
-                                    "far_rope",
-                                    "left_rope",
-                                    "right_rope",
+                                    "near_top_rope",
+                                    "near_middle_rope",
+                                    "far_top_rope",
+                                    "far_middle_rope",
+                                    "left_top_rope",
+                                    "left_middle_rope",
+                                    "right_top_rope",
+                                    "right_middle_rope",
                                     "corner_post",
-                                    "top_turnbuckle"
+                                    "top_turnbuckle",
+                                    "apron"
                                   ]
+                                },
+                                "offset": {
+                                  "type": "object",
+                                  "description": "A shift from a ring part, in ring directions, in metres.",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "forward",
+                                    "up",
+                                    "right"
+                                  ],
+                                  "properties": {
+                                    "forward": {
+                                      "type": "number",
+                                      "description": "Along forward.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "up": {
+                                      "type": "number",
+                                      "description": "Up.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "right": {
+                                      "type": "number",
+                                      "description": "Along right.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    }
+                                  }
                                 }
                               }
                             }
                           ]
                         },
-                        "elbow": {
-                          "description": "Which way the elbow points, as a direction from the hand-to-shoulder line. null: natural.",
+                        "palm": {
+                          "description": "Which way the palm faces. null: natural.",
                           "anyOf": [
                             {
                               "type": "object",
-                              "description": "Which way the elbow points, as a direction from the hand-to-shoulder line. null: natural.",
+                              "description": "Which way the palm faces. null: natural.",
                               "additionalProperties": false,
                               "required": [
                                 "forward",
@@ -700,19 +915,57 @@
                               "properties": {
                                 "forward": {
                                   "type": "number",
-                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "description": "His front.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
                                 "up": {
                                   "type": "number",
-                                  "description": "Metres above the mat.",
+                                  "description": "Towards his head.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
                                 "right": {
                                   "type": "number",
-                                  "description": "Metres to the attacker's right at the start. Negative is left.",
+                                  "description": "His right.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "elbow": {
+                          "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
+                              "additionalProperties": false,
+                              "required": [
+                                "forward",
+                                "up",
+                                "right"
+                              ],
+                              "properties": {
+                                "forward": {
+                                  "type": "number",
+                                  "description": "His front.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "up": {
+                                  "type": "number",
+                                  "description": "Towards his head.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "right": {
+                                  "type": "number",
+                                  "description": "His right.",
                                   "minimum": -8,
                                   "maximum": 8
                                 }
@@ -731,6 +984,8 @@
                       "additionalProperties": false,
                       "required": [
                         "target",
+                        "touches",
+                        "slides",
                         "knee"
                       ],
                       "properties": {
@@ -739,7 +994,7 @@
                           "oneOf": [
                             {
                               "type": "object",
-                              "description": "Hanging or standing naturally under the body.",
+                              "description": "Follows the body: hangs or stands naturally, also when the man is tipped or upside down.",
                               "additionalProperties": false,
                               "required": [
                                 "kind"
@@ -774,7 +1029,7 @@
                                 },
                                 "forward": {
                                   "type": "number",
-                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "description": "Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
@@ -799,7 +1054,8 @@
                               "required": [
                                 "kind",
                                 "who",
-                                "part"
+                                "part",
+                                "offset"
                               ],
                               "properties": {
                                 "kind": {
@@ -819,7 +1075,7 @@
                                 },
                                 "part": {
                                   "type": "string",
-                                  "description": "The part held.",
+                                  "description": "The part.",
                                   "enum": [
                                     "head",
                                     "neck",
@@ -847,6 +1103,36 @@
                                     "right_shin",
                                     "right_ankle"
                                   ]
+                                },
+                                "offset": {
+                                  "type": "object",
+                                  "description": "A shift from the middle of a body part, in that part's own directions, in metres.",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "forward",
+                                    "up",
+                                    "right"
+                                  ],
+                                  "properties": {
+                                    "forward": {
+                                      "type": "number",
+                                      "description": "Out of its front.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "up": {
+                                      "type": "number",
+                                      "description": "Towards the head end of the part.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "right": {
+                                      "type": "number",
+                                      "description": "To that man's right.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    }
+                                  }
                                 }
                               }
                             },
@@ -856,12 +1142,13 @@
                               "additionalProperties": false,
                               "required": [
                                 "kind",
-                                "part"
+                                "part",
+                                "offset"
                               ],
                               "properties": {
                                 "kind": {
                                   "type": "string",
-                                  "description": "Part of the ring.",
+                                  "description": "Part of the ring. Near is behind the attacker, far is behind the defender.",
                                   "enum": [
                                     "ring"
                                   ]
@@ -870,24 +1157,77 @@
                                   "type": "string",
                                   "description": "Which part.",
                                   "enum": [
-                                    "near_rope",
-                                    "far_rope",
-                                    "left_rope",
-                                    "right_rope",
+                                    "near_top_rope",
+                                    "near_middle_rope",
+                                    "far_top_rope",
+                                    "far_middle_rope",
+                                    "left_top_rope",
+                                    "left_middle_rope",
+                                    "right_top_rope",
+                                    "right_middle_rope",
                                     "corner_post",
-                                    "top_turnbuckle"
+                                    "top_turnbuckle",
+                                    "apron"
                                   ]
+                                },
+                                "offset": {
+                                  "type": "object",
+                                  "description": "A shift from a ring part, in ring directions, in metres.",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "forward",
+                                    "up",
+                                    "right"
+                                  ],
+                                  "properties": {
+                                    "forward": {
+                                      "type": "number",
+                                      "description": "Along forward.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "up": {
+                                      "type": "number",
+                                      "description": "Up.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "right": {
+                                      "type": "number",
+                                      "description": "Along right.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    }
+                                  }
                                 }
                               }
                             }
                           ]
                         },
+                        "touches": {
+                          "type": "string",
+                          "description": "Which part of the foot meets the target.",
+                          "enum": [
+                            "sole",
+                            "toes",
+                            "heel",
+                            "instep"
+                          ]
+                        },
+                        "slides": {
+                          "type": "string",
+                          "description": "yes: it is dragged along the mat on the way to this pose, on purpose.",
+                          "enum": [
+                            "no",
+                            "yes"
+                          ]
+                        },
                         "knee": {
-                          "description": "Which way the knee points, as a direction. null: forwards, the natural way.",
+                          "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
                           "anyOf": [
                             {
                               "type": "object",
-                              "description": "Which way the knee points, as a direction. null: forwards, the natural way.",
+                              "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
                               "additionalProperties": false,
                               "required": [
                                 "forward",
@@ -897,19 +1237,19 @@
                               "properties": {
                                 "forward": {
                                   "type": "number",
-                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "description": "His front.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
                                 "up": {
                                   "type": "number",
-                                  "description": "Metres above the mat.",
+                                  "description": "Towards his head.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
                                 "right": {
                                   "type": "number",
-                                  "description": "Metres to the attacker's right at the start. Negative is left.",
+                                  "description": "His right.",
                                   "minimum": -8,
                                   "maximum": 8
                                 }
@@ -928,6 +1268,8 @@
                       "additionalProperties": false,
                       "required": [
                         "target",
+                        "touches",
+                        "slides",
                         "knee"
                       ],
                       "properties": {
@@ -936,7 +1278,7 @@
                           "oneOf": [
                             {
                               "type": "object",
-                              "description": "Hanging or standing naturally under the body.",
+                              "description": "Follows the body: hangs or stands naturally, also when the man is tipped or upside down.",
                               "additionalProperties": false,
                               "required": [
                                 "kind"
@@ -971,7 +1313,7 @@
                                 },
                                 "forward": {
                                   "type": "number",
-                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "description": "Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
@@ -996,7 +1338,8 @@
                               "required": [
                                 "kind",
                                 "who",
-                                "part"
+                                "part",
+                                "offset"
                               ],
                               "properties": {
                                 "kind": {
@@ -1016,7 +1359,7 @@
                                 },
                                 "part": {
                                   "type": "string",
-                                  "description": "The part held.",
+                                  "description": "The part.",
                                   "enum": [
                                     "head",
                                     "neck",
@@ -1044,6 +1387,36 @@
                                     "right_shin",
                                     "right_ankle"
                                   ]
+                                },
+                                "offset": {
+                                  "type": "object",
+                                  "description": "A shift from the middle of a body part, in that part's own directions, in metres.",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "forward",
+                                    "up",
+                                    "right"
+                                  ],
+                                  "properties": {
+                                    "forward": {
+                                      "type": "number",
+                                      "description": "Out of its front.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "up": {
+                                      "type": "number",
+                                      "description": "Towards the head end of the part.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "right": {
+                                      "type": "number",
+                                      "description": "To that man's right.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    }
+                                  }
                                 }
                               }
                             },
@@ -1053,12 +1426,13 @@
                               "additionalProperties": false,
                               "required": [
                                 "kind",
-                                "part"
+                                "part",
+                                "offset"
                               ],
                               "properties": {
                                 "kind": {
                                   "type": "string",
-                                  "description": "Part of the ring.",
+                                  "description": "Part of the ring. Near is behind the attacker, far is behind the defender.",
                                   "enum": [
                                     "ring"
                                   ]
@@ -1067,24 +1441,77 @@
                                   "type": "string",
                                   "description": "Which part.",
                                   "enum": [
-                                    "near_rope",
-                                    "far_rope",
-                                    "left_rope",
-                                    "right_rope",
+                                    "near_top_rope",
+                                    "near_middle_rope",
+                                    "far_top_rope",
+                                    "far_middle_rope",
+                                    "left_top_rope",
+                                    "left_middle_rope",
+                                    "right_top_rope",
+                                    "right_middle_rope",
                                     "corner_post",
-                                    "top_turnbuckle"
+                                    "top_turnbuckle",
+                                    "apron"
                                   ]
+                                },
+                                "offset": {
+                                  "type": "object",
+                                  "description": "A shift from a ring part, in ring directions, in metres.",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "forward",
+                                    "up",
+                                    "right"
+                                  ],
+                                  "properties": {
+                                    "forward": {
+                                      "type": "number",
+                                      "description": "Along forward.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "up": {
+                                      "type": "number",
+                                      "description": "Up.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "right": {
+                                      "type": "number",
+                                      "description": "Along right.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    }
+                                  }
                                 }
                               }
                             }
                           ]
                         },
+                        "touches": {
+                          "type": "string",
+                          "description": "Which part of the foot meets the target.",
+                          "enum": [
+                            "sole",
+                            "toes",
+                            "heel",
+                            "instep"
+                          ]
+                        },
+                        "slides": {
+                          "type": "string",
+                          "description": "yes: it is dragged along the mat on the way to this pose, on purpose.",
+                          "enum": [
+                            "no",
+                            "yes"
+                          ]
+                        },
                         "knee": {
-                          "description": "Which way the knee points, as a direction. null: forwards, the natural way.",
+                          "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
                           "anyOf": [
                             {
                               "type": "object",
-                              "description": "Which way the knee points, as a direction. null: forwards, the natural way.",
+                              "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
                               "additionalProperties": false,
                               "required": [
                                 "forward",
@@ -1094,19 +1521,19 @@
                               "properties": {
                                 "forward": {
                                   "type": "number",
-                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "description": "His front.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
                                 "up": {
                                   "type": "number",
-                                  "description": "Metres above the mat.",
+                                  "description": "Towards his head.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
                                 "right": {
                                   "type": "number",
-                                  "description": "Metres to the attacker's right at the start. Negative is left.",
+                                  "description": "His right.",
                                   "minimum": -8,
                                   "maximum": 8
                                 }
@@ -1150,7 +1577,7 @@
                       "properties": {
                         "forward": {
                           "type": "number",
-                          "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                          "description": "Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.",
                           "minimum": -8,
                           "maximum": 8
                         },
@@ -1246,6 +1673,7 @@
                       "required": [
                         "shape",
                         "target",
+                        "palm",
                         "elbow"
                       ],
                       "properties": {
@@ -1263,7 +1691,7 @@
                           "oneOf": [
                             {
                               "type": "object",
-                              "description": "Hanging or standing naturally under the body.",
+                              "description": "Follows the body: hangs or stands naturally, also when the man is tipped or upside down.",
                               "additionalProperties": false,
                               "required": [
                                 "kind"
@@ -1298,7 +1726,7 @@
                                 },
                                 "forward": {
                                   "type": "number",
-                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "description": "Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
@@ -1323,7 +1751,8 @@
                               "required": [
                                 "kind",
                                 "who",
-                                "part"
+                                "part",
+                                "offset"
                               ],
                               "properties": {
                                 "kind": {
@@ -1343,7 +1772,7 @@
                                 },
                                 "part": {
                                   "type": "string",
-                                  "description": "The part held.",
+                                  "description": "The part.",
                                   "enum": [
                                     "head",
                                     "neck",
@@ -1371,6 +1800,36 @@
                                     "right_shin",
                                     "right_ankle"
                                   ]
+                                },
+                                "offset": {
+                                  "type": "object",
+                                  "description": "A shift from the middle of a body part, in that part's own directions, in metres.",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "forward",
+                                    "up",
+                                    "right"
+                                  ],
+                                  "properties": {
+                                    "forward": {
+                                      "type": "number",
+                                      "description": "Out of its front.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "up": {
+                                      "type": "number",
+                                      "description": "Towards the head end of the part.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "right": {
+                                      "type": "number",
+                                      "description": "To that man's right.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    }
+                                  }
                                 }
                               }
                             },
@@ -1380,12 +1839,13 @@
                               "additionalProperties": false,
                               "required": [
                                 "kind",
-                                "part"
+                                "part",
+                                "offset"
                               ],
                               "properties": {
                                 "kind": {
                                   "type": "string",
-                                  "description": "Part of the ring.",
+                                  "description": "Part of the ring. Near is behind the attacker, far is behind the defender.",
                                   "enum": [
                                     "ring"
                                   ]
@@ -1394,24 +1854,59 @@
                                   "type": "string",
                                   "description": "Which part.",
                                   "enum": [
-                                    "near_rope",
-                                    "far_rope",
-                                    "left_rope",
-                                    "right_rope",
+                                    "near_top_rope",
+                                    "near_middle_rope",
+                                    "far_top_rope",
+                                    "far_middle_rope",
+                                    "left_top_rope",
+                                    "left_middle_rope",
+                                    "right_top_rope",
+                                    "right_middle_rope",
                                     "corner_post",
-                                    "top_turnbuckle"
+                                    "top_turnbuckle",
+                                    "apron"
                                   ]
+                                },
+                                "offset": {
+                                  "type": "object",
+                                  "description": "A shift from a ring part, in ring directions, in metres.",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "forward",
+                                    "up",
+                                    "right"
+                                  ],
+                                  "properties": {
+                                    "forward": {
+                                      "type": "number",
+                                      "description": "Along forward.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "up": {
+                                      "type": "number",
+                                      "description": "Up.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "right": {
+                                      "type": "number",
+                                      "description": "Along right.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    }
+                                  }
                                 }
                               }
                             }
                           ]
                         },
-                        "elbow": {
-                          "description": "Which way the elbow points, as a direction from the hand-to-shoulder line. null: natural.",
+                        "palm": {
+                          "description": "Which way the palm faces. null: natural.",
                           "anyOf": [
                             {
                               "type": "object",
-                              "description": "Which way the elbow points, as a direction from the hand-to-shoulder line. null: natural.",
+                              "description": "Which way the palm faces. null: natural.",
                               "additionalProperties": false,
                               "required": [
                                 "forward",
@@ -1421,19 +1916,57 @@
                               "properties": {
                                 "forward": {
                                   "type": "number",
-                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "description": "His front.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
                                 "up": {
                                   "type": "number",
-                                  "description": "Metres above the mat.",
+                                  "description": "Towards his head.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
                                 "right": {
                                   "type": "number",
-                                  "description": "Metres to the attacker's right at the start. Negative is left.",
+                                  "description": "His right.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "elbow": {
+                          "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
+                              "additionalProperties": false,
+                              "required": [
+                                "forward",
+                                "up",
+                                "right"
+                              ],
+                              "properties": {
+                                "forward": {
+                                  "type": "number",
+                                  "description": "His front.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "up": {
+                                  "type": "number",
+                                  "description": "Towards his head.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "right": {
+                                  "type": "number",
+                                  "description": "His right.",
                                   "minimum": -8,
                                   "maximum": 8
                                 }
@@ -1453,6 +1986,7 @@
                       "required": [
                         "shape",
                         "target",
+                        "palm",
                         "elbow"
                       ],
                       "properties": {
@@ -1470,7 +2004,7 @@
                           "oneOf": [
                             {
                               "type": "object",
-                              "description": "Hanging or standing naturally under the body.",
+                              "description": "Follows the body: hangs or stands naturally, also when the man is tipped or upside down.",
                               "additionalProperties": false,
                               "required": [
                                 "kind"
@@ -1505,7 +2039,7 @@
                                 },
                                 "forward": {
                                   "type": "number",
-                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "description": "Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
@@ -1530,7 +2064,8 @@
                               "required": [
                                 "kind",
                                 "who",
-                                "part"
+                                "part",
+                                "offset"
                               ],
                               "properties": {
                                 "kind": {
@@ -1550,7 +2085,7 @@
                                 },
                                 "part": {
                                   "type": "string",
-                                  "description": "The part held.",
+                                  "description": "The part.",
                                   "enum": [
                                     "head",
                                     "neck",
@@ -1578,6 +2113,36 @@
                                     "right_shin",
                                     "right_ankle"
                                   ]
+                                },
+                                "offset": {
+                                  "type": "object",
+                                  "description": "A shift from the middle of a body part, in that part's own directions, in metres.",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "forward",
+                                    "up",
+                                    "right"
+                                  ],
+                                  "properties": {
+                                    "forward": {
+                                      "type": "number",
+                                      "description": "Out of its front.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "up": {
+                                      "type": "number",
+                                      "description": "Towards the head end of the part.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "right": {
+                                      "type": "number",
+                                      "description": "To that man's right.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    }
+                                  }
                                 }
                               }
                             },
@@ -1587,12 +2152,13 @@
                               "additionalProperties": false,
                               "required": [
                                 "kind",
-                                "part"
+                                "part",
+                                "offset"
                               ],
                               "properties": {
                                 "kind": {
                                   "type": "string",
-                                  "description": "Part of the ring.",
+                                  "description": "Part of the ring. Near is behind the attacker, far is behind the defender.",
                                   "enum": [
                                     "ring"
                                   ]
@@ -1601,24 +2167,59 @@
                                   "type": "string",
                                   "description": "Which part.",
                                   "enum": [
-                                    "near_rope",
-                                    "far_rope",
-                                    "left_rope",
-                                    "right_rope",
+                                    "near_top_rope",
+                                    "near_middle_rope",
+                                    "far_top_rope",
+                                    "far_middle_rope",
+                                    "left_top_rope",
+                                    "left_middle_rope",
+                                    "right_top_rope",
+                                    "right_middle_rope",
                                     "corner_post",
-                                    "top_turnbuckle"
+                                    "top_turnbuckle",
+                                    "apron"
                                   ]
+                                },
+                                "offset": {
+                                  "type": "object",
+                                  "description": "A shift from a ring part, in ring directions, in metres.",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "forward",
+                                    "up",
+                                    "right"
+                                  ],
+                                  "properties": {
+                                    "forward": {
+                                      "type": "number",
+                                      "description": "Along forward.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "up": {
+                                      "type": "number",
+                                      "description": "Up.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "right": {
+                                      "type": "number",
+                                      "description": "Along right.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    }
+                                  }
                                 }
                               }
                             }
                           ]
                         },
-                        "elbow": {
-                          "description": "Which way the elbow points, as a direction from the hand-to-shoulder line. null: natural.",
+                        "palm": {
+                          "description": "Which way the palm faces. null: natural.",
                           "anyOf": [
                             {
                               "type": "object",
-                              "description": "Which way the elbow points, as a direction from the hand-to-shoulder line. null: natural.",
+                              "description": "Which way the palm faces. null: natural.",
                               "additionalProperties": false,
                               "required": [
                                 "forward",
@@ -1628,19 +2229,57 @@
                               "properties": {
                                 "forward": {
                                   "type": "number",
-                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "description": "His front.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
                                 "up": {
                                   "type": "number",
-                                  "description": "Metres above the mat.",
+                                  "description": "Towards his head.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
                                 "right": {
                                   "type": "number",
-                                  "description": "Metres to the attacker's right at the start. Negative is left.",
+                                  "description": "His right.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "elbow": {
+                          "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
+                              "additionalProperties": false,
+                              "required": [
+                                "forward",
+                                "up",
+                                "right"
+                              ],
+                              "properties": {
+                                "forward": {
+                                  "type": "number",
+                                  "description": "His front.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "up": {
+                                  "type": "number",
+                                  "description": "Towards his head.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "right": {
+                                  "type": "number",
+                                  "description": "His right.",
                                   "minimum": -8,
                                   "maximum": 8
                                 }
@@ -1659,6 +2298,8 @@
                       "additionalProperties": false,
                       "required": [
                         "target",
+                        "touches",
+                        "slides",
                         "knee"
                       ],
                       "properties": {
@@ -1667,7 +2308,7 @@
                           "oneOf": [
                             {
                               "type": "object",
-                              "description": "Hanging or standing naturally under the body.",
+                              "description": "Follows the body: hangs or stands naturally, also when the man is tipped or upside down.",
                               "additionalProperties": false,
                               "required": [
                                 "kind"
@@ -1702,7 +2343,7 @@
                                 },
                                 "forward": {
                                   "type": "number",
-                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "description": "Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
@@ -1727,7 +2368,8 @@
                               "required": [
                                 "kind",
                                 "who",
-                                "part"
+                                "part",
+                                "offset"
                               ],
                               "properties": {
                                 "kind": {
@@ -1747,7 +2389,7 @@
                                 },
                                 "part": {
                                   "type": "string",
-                                  "description": "The part held.",
+                                  "description": "The part.",
                                   "enum": [
                                     "head",
                                     "neck",
@@ -1775,6 +2417,36 @@
                                     "right_shin",
                                     "right_ankle"
                                   ]
+                                },
+                                "offset": {
+                                  "type": "object",
+                                  "description": "A shift from the middle of a body part, in that part's own directions, in metres.",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "forward",
+                                    "up",
+                                    "right"
+                                  ],
+                                  "properties": {
+                                    "forward": {
+                                      "type": "number",
+                                      "description": "Out of its front.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "up": {
+                                      "type": "number",
+                                      "description": "Towards the head end of the part.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "right": {
+                                      "type": "number",
+                                      "description": "To that man's right.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    }
+                                  }
                                 }
                               }
                             },
@@ -1784,12 +2456,13 @@
                               "additionalProperties": false,
                               "required": [
                                 "kind",
-                                "part"
+                                "part",
+                                "offset"
                               ],
                               "properties": {
                                 "kind": {
                                   "type": "string",
-                                  "description": "Part of the ring.",
+                                  "description": "Part of the ring. Near is behind the attacker, far is behind the defender.",
                                   "enum": [
                                     "ring"
                                   ]
@@ -1798,24 +2471,77 @@
                                   "type": "string",
                                   "description": "Which part.",
                                   "enum": [
-                                    "near_rope",
-                                    "far_rope",
-                                    "left_rope",
-                                    "right_rope",
+                                    "near_top_rope",
+                                    "near_middle_rope",
+                                    "far_top_rope",
+                                    "far_middle_rope",
+                                    "left_top_rope",
+                                    "left_middle_rope",
+                                    "right_top_rope",
+                                    "right_middle_rope",
                                     "corner_post",
-                                    "top_turnbuckle"
+                                    "top_turnbuckle",
+                                    "apron"
                                   ]
+                                },
+                                "offset": {
+                                  "type": "object",
+                                  "description": "A shift from a ring part, in ring directions, in metres.",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "forward",
+                                    "up",
+                                    "right"
+                                  ],
+                                  "properties": {
+                                    "forward": {
+                                      "type": "number",
+                                      "description": "Along forward.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "up": {
+                                      "type": "number",
+                                      "description": "Up.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "right": {
+                                      "type": "number",
+                                      "description": "Along right.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    }
+                                  }
                                 }
                               }
                             }
                           ]
                         },
+                        "touches": {
+                          "type": "string",
+                          "description": "Which part of the foot meets the target.",
+                          "enum": [
+                            "sole",
+                            "toes",
+                            "heel",
+                            "instep"
+                          ]
+                        },
+                        "slides": {
+                          "type": "string",
+                          "description": "yes: it is dragged along the mat on the way to this pose, on purpose.",
+                          "enum": [
+                            "no",
+                            "yes"
+                          ]
+                        },
                         "knee": {
-                          "description": "Which way the knee points, as a direction. null: forwards, the natural way.",
+                          "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
                           "anyOf": [
                             {
                               "type": "object",
-                              "description": "Which way the knee points, as a direction. null: forwards, the natural way.",
+                              "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
                               "additionalProperties": false,
                               "required": [
                                 "forward",
@@ -1825,19 +2551,19 @@
                               "properties": {
                                 "forward": {
                                   "type": "number",
-                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "description": "His front.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
                                 "up": {
                                   "type": "number",
-                                  "description": "Metres above the mat.",
+                                  "description": "Towards his head.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
                                 "right": {
                                   "type": "number",
-                                  "description": "Metres to the attacker's right at the start. Negative is left.",
+                                  "description": "His right.",
                                   "minimum": -8,
                                   "maximum": 8
                                 }
@@ -1856,6 +2582,8 @@
                       "additionalProperties": false,
                       "required": [
                         "target",
+                        "touches",
+                        "slides",
                         "knee"
                       ],
                       "properties": {
@@ -1864,7 +2592,7 @@
                           "oneOf": [
                             {
                               "type": "object",
-                              "description": "Hanging or standing naturally under the body.",
+                              "description": "Follows the body: hangs or stands naturally, also when the man is tipped or upside down.",
                               "additionalProperties": false,
                               "required": [
                                 "kind"
@@ -1899,7 +2627,7 @@
                                 },
                                 "forward": {
                                   "type": "number",
-                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "description": "Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
@@ -1924,7 +2652,8 @@
                               "required": [
                                 "kind",
                                 "who",
-                                "part"
+                                "part",
+                                "offset"
                               ],
                               "properties": {
                                 "kind": {
@@ -1944,7 +2673,7 @@
                                 },
                                 "part": {
                                   "type": "string",
-                                  "description": "The part held.",
+                                  "description": "The part.",
                                   "enum": [
                                     "head",
                                     "neck",
@@ -1972,6 +2701,36 @@
                                     "right_shin",
                                     "right_ankle"
                                   ]
+                                },
+                                "offset": {
+                                  "type": "object",
+                                  "description": "A shift from the middle of a body part, in that part's own directions, in metres.",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "forward",
+                                    "up",
+                                    "right"
+                                  ],
+                                  "properties": {
+                                    "forward": {
+                                      "type": "number",
+                                      "description": "Out of its front.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "up": {
+                                      "type": "number",
+                                      "description": "Towards the head end of the part.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "right": {
+                                      "type": "number",
+                                      "description": "To that man's right.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    }
+                                  }
                                 }
                               }
                             },
@@ -1981,12 +2740,13 @@
                               "additionalProperties": false,
                               "required": [
                                 "kind",
-                                "part"
+                                "part",
+                                "offset"
                               ],
                               "properties": {
                                 "kind": {
                                   "type": "string",
-                                  "description": "Part of the ring.",
+                                  "description": "Part of the ring. Near is behind the attacker, far is behind the defender.",
                                   "enum": [
                                     "ring"
                                   ]
@@ -1995,24 +2755,77 @@
                                   "type": "string",
                                   "description": "Which part.",
                                   "enum": [
-                                    "near_rope",
-                                    "far_rope",
-                                    "left_rope",
-                                    "right_rope",
+                                    "near_top_rope",
+                                    "near_middle_rope",
+                                    "far_top_rope",
+                                    "far_middle_rope",
+                                    "left_top_rope",
+                                    "left_middle_rope",
+                                    "right_top_rope",
+                                    "right_middle_rope",
                                     "corner_post",
-                                    "top_turnbuckle"
+                                    "top_turnbuckle",
+                                    "apron"
                                   ]
+                                },
+                                "offset": {
+                                  "type": "object",
+                                  "description": "A shift from a ring part, in ring directions, in metres.",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "forward",
+                                    "up",
+                                    "right"
+                                  ],
+                                  "properties": {
+                                    "forward": {
+                                      "type": "number",
+                                      "description": "Along forward.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "up": {
+                                      "type": "number",
+                                      "description": "Up.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    },
+                                    "right": {
+                                      "type": "number",
+                                      "description": "Along right.",
+                                      "minimum": -8,
+                                      "maximum": 8
+                                    }
+                                  }
                                 }
                               }
                             }
                           ]
                         },
+                        "touches": {
+                          "type": "string",
+                          "description": "Which part of the foot meets the target.",
+                          "enum": [
+                            "sole",
+                            "toes",
+                            "heel",
+                            "instep"
+                          ]
+                        },
+                        "slides": {
+                          "type": "string",
+                          "description": "yes: it is dragged along the mat on the way to this pose, on purpose.",
+                          "enum": [
+                            "no",
+                            "yes"
+                          ]
+                        },
                         "knee": {
-                          "description": "Which way the knee points, as a direction. null: forwards, the natural way.",
+                          "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
                           "anyOf": [
                             {
                               "type": "object",
-                              "description": "Which way the knee points, as a direction. null: forwards, the natural way.",
+                              "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
                               "additionalProperties": false,
                               "required": [
                                 "forward",
@@ -2022,19 +2835,19 @@
                               "properties": {
                                 "forward": {
                                   "type": "number",
-                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "description": "His front.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
                                 "up": {
                                   "type": "number",
-                                  "description": "Metres above the mat.",
+                                  "description": "Towards his head.",
                                   "minimum": -8,
                                   "maximum": 8
                                 },
                                 "right": {
                                   "type": "number",
-                                  "description": "Metres to the attacker's right at the start. Negative is left.",
+                                  "description": "His right.",
                                   "minimum": -8,
                                   "maximum": 8
                                 }
@@ -2052,6 +2865,269 @@
               }
             }
           },
+          "contacts": {
+            "type": "array",
+            "description": "Holds, supports and touches, on top of the hand and foot targets.",
+            "items": {
+              "type": "object",
+              "description": "Two things that must stay touching from one pose to another.",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "hold",
+                "who",
+                "part",
+                "against",
+                "fromPose",
+                "toPose"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Name, such as scoop, pin_shoulders or plant_left.",
+                  "minLength": 1,
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "hold": {
+                  "type": "string",
+                  "description": "grip: fingers hold on. press: surfaces touch. support: it carries his weight.",
+                  "enum": [
+                    "grip",
+                    "press",
+                    "support"
+                  ]
+                },
+                "who": {
+                  "type": "string",
+                  "description": "Which man: the one doing the move or the one taking it.",
+                  "enum": [
+                    "attacker",
+                    "defender"
+                  ]
+                },
+                "part": {
+                  "type": "string",
+                  "description": "The part.",
+                  "enum": [
+                    "head",
+                    "neck",
+                    "chest",
+                    "upper_back",
+                    "belly",
+                    "lower_back",
+                    "hips",
+                    "left_shoulder",
+                    "left_upper_arm",
+                    "left_elbow",
+                    "left_forearm",
+                    "left_wrist",
+                    "right_shoulder",
+                    "right_upper_arm",
+                    "right_elbow",
+                    "right_forearm",
+                    "right_wrist",
+                    "left_thigh",
+                    "left_knee",
+                    "left_shin",
+                    "left_ankle",
+                    "right_thigh",
+                    "right_knee",
+                    "right_shin",
+                    "right_ankle"
+                  ]
+                },
+                "against": {
+                  "description": "What that part touches.",
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "description": "Part of either man.",
+                      "additionalProperties": false,
+                      "required": [
+                        "kind",
+                        "who",
+                        "part",
+                        "offset"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "description": "A body part.",
+                          "enum": [
+                            "body"
+                          ]
+                        },
+                        "who": {
+                          "type": "string",
+                          "description": "Which man: the one doing the move or the one taking it.",
+                          "enum": [
+                            "attacker",
+                            "defender"
+                          ]
+                        },
+                        "part": {
+                          "type": "string",
+                          "description": "The part.",
+                          "enum": [
+                            "head",
+                            "neck",
+                            "chest",
+                            "upper_back",
+                            "belly",
+                            "lower_back",
+                            "hips",
+                            "left_shoulder",
+                            "left_upper_arm",
+                            "left_elbow",
+                            "left_forearm",
+                            "left_wrist",
+                            "right_shoulder",
+                            "right_upper_arm",
+                            "right_elbow",
+                            "right_forearm",
+                            "right_wrist",
+                            "left_thigh",
+                            "left_knee",
+                            "left_shin",
+                            "left_ankle",
+                            "right_thigh",
+                            "right_knee",
+                            "right_shin",
+                            "right_ankle"
+                          ]
+                        },
+                        "offset": {
+                          "type": "object",
+                          "description": "A shift from the middle of a body part, in that part's own directions, in metres.",
+                          "additionalProperties": false,
+                          "required": [
+                            "forward",
+                            "up",
+                            "right"
+                          ],
+                          "properties": {
+                            "forward": {
+                              "type": "number",
+                              "description": "Out of its front.",
+                              "minimum": -8,
+                              "maximum": 8
+                            },
+                            "up": {
+                              "type": "number",
+                              "description": "Towards the head end of the part.",
+                              "minimum": -8,
+                              "maximum": 8
+                            },
+                            "right": {
+                              "type": "number",
+                              "description": "To that man's right.",
+                              "minimum": -8,
+                              "maximum": 8
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "description": "Part of the ring.",
+                      "additionalProperties": false,
+                      "required": [
+                        "kind",
+                        "part",
+                        "offset"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "description": "Part of the ring. Near is behind the attacker, far is behind the defender.",
+                          "enum": [
+                            "ring"
+                          ]
+                        },
+                        "part": {
+                          "type": "string",
+                          "description": "Which part.",
+                          "enum": [
+                            "near_top_rope",
+                            "near_middle_rope",
+                            "far_top_rope",
+                            "far_middle_rope",
+                            "left_top_rope",
+                            "left_middle_rope",
+                            "right_top_rope",
+                            "right_middle_rope",
+                            "corner_post",
+                            "top_turnbuckle",
+                            "apron"
+                          ]
+                        },
+                        "offset": {
+                          "type": "object",
+                          "description": "A shift from a ring part, in ring directions, in metres.",
+                          "additionalProperties": false,
+                          "required": [
+                            "forward",
+                            "up",
+                            "right"
+                          ],
+                          "properties": {
+                            "forward": {
+                              "type": "number",
+                              "description": "Along forward.",
+                              "minimum": -8,
+                              "maximum": 8
+                            },
+                            "up": {
+                              "type": "number",
+                              "description": "Up.",
+                              "minimum": -8,
+                              "maximum": 8
+                            },
+                            "right": {
+                              "type": "number",
+                              "description": "Along right.",
+                              "minimum": -8,
+                              "maximum": 8
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "description": "The mat.",
+                      "additionalProperties": false,
+                      "required": [
+                        "kind"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "description": "The mat.",
+                          "enum": [
+                            "mat"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "fromPose": {
+                  "type": "string",
+                  "description": "Touching from this pose.",
+                  "minLength": 1,
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "toPose": {
+                  "type": "string",
+                  "description": "Let go after this pose.",
+                  "minLength": 1,
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                }
+              }
+            }
+          },
           "props": {
             "type": "array",
             "description": "Weapons and objects. Usually empty.",
@@ -2065,12 +3141,13 @@
                 "who",
                 "hand",
                 "fromPose",
-                "toPose"
+                "toPose",
+                "angles"
               ],
               "properties": {
                 "id": {
                   "type": "string",
-                  "description": "Name of this use.",
+                  "description": "Name of this use, unique in the result.",
                   "minLength": 1,
                   "pattern": "^[a-z][a-z0-9_]*$"
                 },
@@ -2108,6 +3185,57 @@
                   "description": "Gone after this pose.",
                   "minLength": 1,
                   "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "angles": {
+                  "type": "array",
+                  "description": "How the item is held, at chosen poses between fromPose and toPose. It swings smoothly between them.",
+                  "items": {
+                    "type": "object",
+                    "description": "The item at one pose.",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "points"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "The pose.",
+                        "minLength": 1,
+                        "pattern": "^[a-z][a-z0-9_]*$"
+                      },
+                      "points": {
+                        "type": "object",
+                        "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
+                        "additionalProperties": false,
+                        "required": [
+                          "forward",
+                          "up",
+                          "right"
+                        ],
+                        "properties": {
+                          "forward": {
+                            "type": "number",
+                            "description": "His front.",
+                            "minimum": -8,
+                            "maximum": 8
+                          },
+                          "up": {
+                            "type": "number",
+                            "description": "Towards his head.",
+                            "minimum": -8,
+                            "maximum": 8
+                          },
+                          "right": {
+                            "type": "number",
+                            "description": "His right.",
+                            "minimum": -8,
+                            "maximum": 8
+                          }
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -2201,7 +3329,7 @@
                 "properties": {
                   "forward": {
                     "type": "number",
-                    "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                    "description": "Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.",
                     "minimum": -8,
                     "maximum": 8
                   },
@@ -2297,6 +3425,7 @@
                 "required": [
                   "shape",
                   "target",
+                  "palm",
                   "elbow"
                 ],
                 "properties": {
@@ -2314,7 +3443,7 @@
                     "oneOf": [
                       {
                         "type": "object",
-                        "description": "Hanging or standing naturally under the body.",
+                        "description": "Follows the body: hangs or stands naturally, also when the man is tipped or upside down.",
                         "additionalProperties": false,
                         "required": [
                           "kind"
@@ -2349,7 +3478,7 @@
                           },
                           "forward": {
                             "type": "number",
-                            "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                            "description": "Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.",
                             "minimum": -8,
                             "maximum": 8
                           },
@@ -2374,7 +3503,8 @@
                         "required": [
                           "kind",
                           "who",
-                          "part"
+                          "part",
+                          "offset"
                         ],
                         "properties": {
                           "kind": {
@@ -2394,7 +3524,7 @@
                           },
                           "part": {
                             "type": "string",
-                            "description": "The part held.",
+                            "description": "The part.",
                             "enum": [
                               "head",
                               "neck",
@@ -2422,6 +3552,36 @@
                               "right_shin",
                               "right_ankle"
                             ]
+                          },
+                          "offset": {
+                            "type": "object",
+                            "description": "A shift from the middle of a body part, in that part's own directions, in metres.",
+                            "additionalProperties": false,
+                            "required": [
+                              "forward",
+                              "up",
+                              "right"
+                            ],
+                            "properties": {
+                              "forward": {
+                                "type": "number",
+                                "description": "Out of its front.",
+                                "minimum": -8,
+                                "maximum": 8
+                              },
+                              "up": {
+                                "type": "number",
+                                "description": "Towards the head end of the part.",
+                                "minimum": -8,
+                                "maximum": 8
+                              },
+                              "right": {
+                                "type": "number",
+                                "description": "To that man's right.",
+                                "minimum": -8,
+                                "maximum": 8
+                              }
+                            }
                           }
                         }
                       },
@@ -2431,12 +3591,13 @@
                         "additionalProperties": false,
                         "required": [
                           "kind",
-                          "part"
+                          "part",
+                          "offset"
                         ],
                         "properties": {
                           "kind": {
                             "type": "string",
-                            "description": "Part of the ring.",
+                            "description": "Part of the ring. Near is behind the attacker, far is behind the defender.",
                             "enum": [
                               "ring"
                             ]
@@ -2445,24 +3606,59 @@
                             "type": "string",
                             "description": "Which part.",
                             "enum": [
-                              "near_rope",
-                              "far_rope",
-                              "left_rope",
-                              "right_rope",
+                              "near_top_rope",
+                              "near_middle_rope",
+                              "far_top_rope",
+                              "far_middle_rope",
+                              "left_top_rope",
+                              "left_middle_rope",
+                              "right_top_rope",
+                              "right_middle_rope",
                               "corner_post",
-                              "top_turnbuckle"
+                              "top_turnbuckle",
+                              "apron"
                             ]
+                          },
+                          "offset": {
+                            "type": "object",
+                            "description": "A shift from a ring part, in ring directions, in metres.",
+                            "additionalProperties": false,
+                            "required": [
+                              "forward",
+                              "up",
+                              "right"
+                            ],
+                            "properties": {
+                              "forward": {
+                                "type": "number",
+                                "description": "Along forward.",
+                                "minimum": -8,
+                                "maximum": 8
+                              },
+                              "up": {
+                                "type": "number",
+                                "description": "Up.",
+                                "minimum": -8,
+                                "maximum": 8
+                              },
+                              "right": {
+                                "type": "number",
+                                "description": "Along right.",
+                                "minimum": -8,
+                                "maximum": 8
+                              }
+                            }
                           }
                         }
                       }
                     ]
                   },
-                  "elbow": {
-                    "description": "Which way the elbow points, as a direction from the hand-to-shoulder line. null: natural.",
+                  "palm": {
+                    "description": "Which way the palm faces. null: natural.",
                     "anyOf": [
                       {
                         "type": "object",
-                        "description": "Which way the elbow points, as a direction from the hand-to-shoulder line. null: natural.",
+                        "description": "Which way the palm faces. null: natural.",
                         "additionalProperties": false,
                         "required": [
                           "forward",
@@ -2472,19 +3668,57 @@
                         "properties": {
                           "forward": {
                             "type": "number",
-                            "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                            "description": "His front.",
                             "minimum": -8,
                             "maximum": 8
                           },
                           "up": {
                             "type": "number",
-                            "description": "Metres above the mat.",
+                            "description": "Towards his head.",
                             "minimum": -8,
                             "maximum": 8
                           },
                           "right": {
                             "type": "number",
-                            "description": "Metres to the attacker's right at the start. Negative is left.",
+                            "description": "His right.",
+                            "minimum": -8,
+                            "maximum": 8
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "elbow": {
+                    "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
+                        "additionalProperties": false,
+                        "required": [
+                          "forward",
+                          "up",
+                          "right"
+                        ],
+                        "properties": {
+                          "forward": {
+                            "type": "number",
+                            "description": "His front.",
+                            "minimum": -8,
+                            "maximum": 8
+                          },
+                          "up": {
+                            "type": "number",
+                            "description": "Towards his head.",
+                            "minimum": -8,
+                            "maximum": 8
+                          },
+                          "right": {
+                            "type": "number",
+                            "description": "His right.",
                             "minimum": -8,
                             "maximum": 8
                           }
@@ -2504,6 +3738,7 @@
                 "required": [
                   "shape",
                   "target",
+                  "palm",
                   "elbow"
                 ],
                 "properties": {
@@ -2521,7 +3756,7 @@
                     "oneOf": [
                       {
                         "type": "object",
-                        "description": "Hanging or standing naturally under the body.",
+                        "description": "Follows the body: hangs or stands naturally, also when the man is tipped or upside down.",
                         "additionalProperties": false,
                         "required": [
                           "kind"
@@ -2556,7 +3791,7 @@
                           },
                           "forward": {
                             "type": "number",
-                            "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                            "description": "Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.",
                             "minimum": -8,
                             "maximum": 8
                           },
@@ -2581,7 +3816,8 @@
                         "required": [
                           "kind",
                           "who",
-                          "part"
+                          "part",
+                          "offset"
                         ],
                         "properties": {
                           "kind": {
@@ -2601,7 +3837,7 @@
                           },
                           "part": {
                             "type": "string",
-                            "description": "The part held.",
+                            "description": "The part.",
                             "enum": [
                               "head",
                               "neck",
@@ -2629,6 +3865,36 @@
                               "right_shin",
                               "right_ankle"
                             ]
+                          },
+                          "offset": {
+                            "type": "object",
+                            "description": "A shift from the middle of a body part, in that part's own directions, in metres.",
+                            "additionalProperties": false,
+                            "required": [
+                              "forward",
+                              "up",
+                              "right"
+                            ],
+                            "properties": {
+                              "forward": {
+                                "type": "number",
+                                "description": "Out of its front.",
+                                "minimum": -8,
+                                "maximum": 8
+                              },
+                              "up": {
+                                "type": "number",
+                                "description": "Towards the head end of the part.",
+                                "minimum": -8,
+                                "maximum": 8
+                              },
+                              "right": {
+                                "type": "number",
+                                "description": "To that man's right.",
+                                "minimum": -8,
+                                "maximum": 8
+                              }
+                            }
                           }
                         }
                       },
@@ -2638,12 +3904,13 @@
                         "additionalProperties": false,
                         "required": [
                           "kind",
-                          "part"
+                          "part",
+                          "offset"
                         ],
                         "properties": {
                           "kind": {
                             "type": "string",
-                            "description": "Part of the ring.",
+                            "description": "Part of the ring. Near is behind the attacker, far is behind the defender.",
                             "enum": [
                               "ring"
                             ]
@@ -2652,24 +3919,59 @@
                             "type": "string",
                             "description": "Which part.",
                             "enum": [
-                              "near_rope",
-                              "far_rope",
-                              "left_rope",
-                              "right_rope",
+                              "near_top_rope",
+                              "near_middle_rope",
+                              "far_top_rope",
+                              "far_middle_rope",
+                              "left_top_rope",
+                              "left_middle_rope",
+                              "right_top_rope",
+                              "right_middle_rope",
                               "corner_post",
-                              "top_turnbuckle"
+                              "top_turnbuckle",
+                              "apron"
                             ]
+                          },
+                          "offset": {
+                            "type": "object",
+                            "description": "A shift from a ring part, in ring directions, in metres.",
+                            "additionalProperties": false,
+                            "required": [
+                              "forward",
+                              "up",
+                              "right"
+                            ],
+                            "properties": {
+                              "forward": {
+                                "type": "number",
+                                "description": "Along forward.",
+                                "minimum": -8,
+                                "maximum": 8
+                              },
+                              "up": {
+                                "type": "number",
+                                "description": "Up.",
+                                "minimum": -8,
+                                "maximum": 8
+                              },
+                              "right": {
+                                "type": "number",
+                                "description": "Along right.",
+                                "minimum": -8,
+                                "maximum": 8
+                              }
+                            }
                           }
                         }
                       }
                     ]
                   },
-                  "elbow": {
-                    "description": "Which way the elbow points, as a direction from the hand-to-shoulder line. null: natural.",
+                  "palm": {
+                    "description": "Which way the palm faces. null: natural.",
                     "anyOf": [
                       {
                         "type": "object",
-                        "description": "Which way the elbow points, as a direction from the hand-to-shoulder line. null: natural.",
+                        "description": "Which way the palm faces. null: natural.",
                         "additionalProperties": false,
                         "required": [
                           "forward",
@@ -2679,19 +3981,57 @@
                         "properties": {
                           "forward": {
                             "type": "number",
-                            "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                            "description": "His front.",
                             "minimum": -8,
                             "maximum": 8
                           },
                           "up": {
                             "type": "number",
-                            "description": "Metres above the mat.",
+                            "description": "Towards his head.",
                             "minimum": -8,
                             "maximum": 8
                           },
                           "right": {
                             "type": "number",
-                            "description": "Metres to the attacker's right at the start. Negative is left.",
+                            "description": "His right.",
+                            "minimum": -8,
+                            "maximum": 8
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "elbow": {
+                    "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
+                        "additionalProperties": false,
+                        "required": [
+                          "forward",
+                          "up",
+                          "right"
+                        ],
+                        "properties": {
+                          "forward": {
+                            "type": "number",
+                            "description": "His front.",
+                            "minimum": -8,
+                            "maximum": 8
+                          },
+                          "up": {
+                            "type": "number",
+                            "description": "Towards his head.",
+                            "minimum": -8,
+                            "maximum": 8
+                          },
+                          "right": {
+                            "type": "number",
+                            "description": "His right.",
                             "minimum": -8,
                             "maximum": 8
                           }
@@ -2710,6 +4050,8 @@
                 "additionalProperties": false,
                 "required": [
                   "target",
+                  "touches",
+                  "slides",
                   "knee"
                 ],
                 "properties": {
@@ -2718,7 +4060,7 @@
                     "oneOf": [
                       {
                         "type": "object",
-                        "description": "Hanging or standing naturally under the body.",
+                        "description": "Follows the body: hangs or stands naturally, also when the man is tipped or upside down.",
                         "additionalProperties": false,
                         "required": [
                           "kind"
@@ -2753,7 +4095,7 @@
                           },
                           "forward": {
                             "type": "number",
-                            "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                            "description": "Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.",
                             "minimum": -8,
                             "maximum": 8
                           },
@@ -2778,7 +4120,8 @@
                         "required": [
                           "kind",
                           "who",
-                          "part"
+                          "part",
+                          "offset"
                         ],
                         "properties": {
                           "kind": {
@@ -2798,7 +4141,7 @@
                           },
                           "part": {
                             "type": "string",
-                            "description": "The part held.",
+                            "description": "The part.",
                             "enum": [
                               "head",
                               "neck",
@@ -2826,6 +4169,36 @@
                               "right_shin",
                               "right_ankle"
                             ]
+                          },
+                          "offset": {
+                            "type": "object",
+                            "description": "A shift from the middle of a body part, in that part's own directions, in metres.",
+                            "additionalProperties": false,
+                            "required": [
+                              "forward",
+                              "up",
+                              "right"
+                            ],
+                            "properties": {
+                              "forward": {
+                                "type": "number",
+                                "description": "Out of its front.",
+                                "minimum": -8,
+                                "maximum": 8
+                              },
+                              "up": {
+                                "type": "number",
+                                "description": "Towards the head end of the part.",
+                                "minimum": -8,
+                                "maximum": 8
+                              },
+                              "right": {
+                                "type": "number",
+                                "description": "To that man's right.",
+                                "minimum": -8,
+                                "maximum": 8
+                              }
+                            }
                           }
                         }
                       },
@@ -2835,12 +4208,13 @@
                         "additionalProperties": false,
                         "required": [
                           "kind",
-                          "part"
+                          "part",
+                          "offset"
                         ],
                         "properties": {
                           "kind": {
                             "type": "string",
-                            "description": "Part of the ring.",
+                            "description": "Part of the ring. Near is behind the attacker, far is behind the defender.",
                             "enum": [
                               "ring"
                             ]
@@ -2849,24 +4223,77 @@
                             "type": "string",
                             "description": "Which part.",
                             "enum": [
-                              "near_rope",
-                              "far_rope",
-                              "left_rope",
-                              "right_rope",
+                              "near_top_rope",
+                              "near_middle_rope",
+                              "far_top_rope",
+                              "far_middle_rope",
+                              "left_top_rope",
+                              "left_middle_rope",
+                              "right_top_rope",
+                              "right_middle_rope",
                               "corner_post",
-                              "top_turnbuckle"
+                              "top_turnbuckle",
+                              "apron"
                             ]
+                          },
+                          "offset": {
+                            "type": "object",
+                            "description": "A shift from a ring part, in ring directions, in metres.",
+                            "additionalProperties": false,
+                            "required": [
+                              "forward",
+                              "up",
+                              "right"
+                            ],
+                            "properties": {
+                              "forward": {
+                                "type": "number",
+                                "description": "Along forward.",
+                                "minimum": -8,
+                                "maximum": 8
+                              },
+                              "up": {
+                                "type": "number",
+                                "description": "Up.",
+                                "minimum": -8,
+                                "maximum": 8
+                              },
+                              "right": {
+                                "type": "number",
+                                "description": "Along right.",
+                                "minimum": -8,
+                                "maximum": 8
+                              }
+                            }
                           }
                         }
                       }
                     ]
                   },
+                  "touches": {
+                    "type": "string",
+                    "description": "Which part of the foot meets the target.",
+                    "enum": [
+                      "sole",
+                      "toes",
+                      "heel",
+                      "instep"
+                    ]
+                  },
+                  "slides": {
+                    "type": "string",
+                    "description": "yes: it is dragged along the mat on the way to this pose, on purpose.",
+                    "enum": [
+                      "no",
+                      "yes"
+                    ]
+                  },
                   "knee": {
-                    "description": "Which way the knee points, as a direction. null: forwards, the natural way.",
+                    "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
                     "anyOf": [
                       {
                         "type": "object",
-                        "description": "Which way the knee points, as a direction. null: forwards, the natural way.",
+                        "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
                         "additionalProperties": false,
                         "required": [
                           "forward",
@@ -2876,19 +4303,19 @@
                         "properties": {
                           "forward": {
                             "type": "number",
-                            "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                            "description": "His front.",
                             "minimum": -8,
                             "maximum": 8
                           },
                           "up": {
                             "type": "number",
-                            "description": "Metres above the mat.",
+                            "description": "Towards his head.",
                             "minimum": -8,
                             "maximum": 8
                           },
                           "right": {
                             "type": "number",
-                            "description": "Metres to the attacker's right at the start. Negative is left.",
+                            "description": "His right.",
                             "minimum": -8,
                             "maximum": 8
                           }
@@ -2907,6 +4334,8 @@
                 "additionalProperties": false,
                 "required": [
                   "target",
+                  "touches",
+                  "slides",
                   "knee"
                 ],
                 "properties": {
@@ -2915,7 +4344,7 @@
                     "oneOf": [
                       {
                         "type": "object",
-                        "description": "Hanging or standing naturally under the body.",
+                        "description": "Follows the body: hangs or stands naturally, also when the man is tipped or upside down.",
                         "additionalProperties": false,
                         "required": [
                           "kind"
@@ -2950,7 +4379,7 @@
                           },
                           "forward": {
                             "type": "number",
-                            "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                            "description": "Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.",
                             "minimum": -8,
                             "maximum": 8
                           },
@@ -2975,7 +4404,8 @@
                         "required": [
                           "kind",
                           "who",
-                          "part"
+                          "part",
+                          "offset"
                         ],
                         "properties": {
                           "kind": {
@@ -2995,7 +4425,7 @@
                           },
                           "part": {
                             "type": "string",
-                            "description": "The part held.",
+                            "description": "The part.",
                             "enum": [
                               "head",
                               "neck",
@@ -3023,6 +4453,36 @@
                               "right_shin",
                               "right_ankle"
                             ]
+                          },
+                          "offset": {
+                            "type": "object",
+                            "description": "A shift from the middle of a body part, in that part's own directions, in metres.",
+                            "additionalProperties": false,
+                            "required": [
+                              "forward",
+                              "up",
+                              "right"
+                            ],
+                            "properties": {
+                              "forward": {
+                                "type": "number",
+                                "description": "Out of its front.",
+                                "minimum": -8,
+                                "maximum": 8
+                              },
+                              "up": {
+                                "type": "number",
+                                "description": "Towards the head end of the part.",
+                                "minimum": -8,
+                                "maximum": 8
+                              },
+                              "right": {
+                                "type": "number",
+                                "description": "To that man's right.",
+                                "minimum": -8,
+                                "maximum": 8
+                              }
+                            }
                           }
                         }
                       },
@@ -3032,12 +4492,13 @@
                         "additionalProperties": false,
                         "required": [
                           "kind",
-                          "part"
+                          "part",
+                          "offset"
                         ],
                         "properties": {
                           "kind": {
                             "type": "string",
-                            "description": "Part of the ring.",
+                            "description": "Part of the ring. Near is behind the attacker, far is behind the defender.",
                             "enum": [
                               "ring"
                             ]
@@ -3046,24 +4507,77 @@
                             "type": "string",
                             "description": "Which part.",
                             "enum": [
-                              "near_rope",
-                              "far_rope",
-                              "left_rope",
-                              "right_rope",
+                              "near_top_rope",
+                              "near_middle_rope",
+                              "far_top_rope",
+                              "far_middle_rope",
+                              "left_top_rope",
+                              "left_middle_rope",
+                              "right_top_rope",
+                              "right_middle_rope",
                               "corner_post",
-                              "top_turnbuckle"
+                              "top_turnbuckle",
+                              "apron"
                             ]
+                          },
+                          "offset": {
+                            "type": "object",
+                            "description": "A shift from a ring part, in ring directions, in metres.",
+                            "additionalProperties": false,
+                            "required": [
+                              "forward",
+                              "up",
+                              "right"
+                            ],
+                            "properties": {
+                              "forward": {
+                                "type": "number",
+                                "description": "Along forward.",
+                                "minimum": -8,
+                                "maximum": 8
+                              },
+                              "up": {
+                                "type": "number",
+                                "description": "Up.",
+                                "minimum": -8,
+                                "maximum": 8
+                              },
+                              "right": {
+                                "type": "number",
+                                "description": "Along right.",
+                                "minimum": -8,
+                                "maximum": 8
+                              }
+                            }
                           }
                         }
                       }
                     ]
                   },
+                  "touches": {
+                    "type": "string",
+                    "description": "Which part of the foot meets the target.",
+                    "enum": [
+                      "sole",
+                      "toes",
+                      "heel",
+                      "instep"
+                    ]
+                  },
+                  "slides": {
+                    "type": "string",
+                    "description": "yes: it is dragged along the mat on the way to this pose, on purpose.",
+                    "enum": [
+                      "no",
+                      "yes"
+                    ]
+                  },
                   "knee": {
-                    "description": "Which way the knee points, as a direction. null: forwards, the natural way.",
+                    "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
                     "anyOf": [
                       {
                         "type": "object",
-                        "description": "Which way the knee points, as a direction. null: forwards, the natural way.",
+                        "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
                         "additionalProperties": false,
                         "required": [
                           "forward",
@@ -3073,19 +4587,19 @@
                         "properties": {
                           "forward": {
                             "type": "number",
-                            "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                            "description": "His front.",
                             "minimum": -8,
                             "maximum": 8
                           },
                           "up": {
                             "type": "number",
-                            "description": "Metres above the mat.",
+                            "description": "Towards his head.",
                             "minimum": -8,
                             "maximum": 8
                           },
                           "right": {
                             "type": "number",
-                            "description": "Metres to the attacker's right at the start. Negative is left.",
+                            "description": "His right.",
                             "minimum": -8,
                             "maximum": 8
                           }

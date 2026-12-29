@@ -87,7 +87,7 @@ export function problemsIn(spec: Spec, value: unknown, at = 'move'): string[] {
       });
     case 'object': {
       if (!isRecord(value)) return wrong('an object');
-      const unknown = Object.keys(value).filter((key) => !(key in spec.fields));
+      const unknown = Object.keys(value).filter((key) => !Object.hasOwn(spec.fields, key));
       return [
         ...unknown.map((key) => `${at}.${key}: unknown field. Allowed: ${Object.keys(spec.fields).join(', ')}.`),
         ...Object.entries(spec.fields).flatMap(([key, field]) => problemsIn(field, value[key], `${at}.${key}`)),

@@ -34,43 +34,84 @@ export const BODY_POINTS = [
 
 const metres = (description: string) => number(description, { min: -8, max: 8 });
 const degrees = (description: string) => number(description, { min: -1080, max: 1080 });
+const axes = (forward: string, up: string, right: string) => ({
+  forward: metres(forward),
+  up: metres(up),
+  right: metres(right),
+});
 
-const spot = {
-  forward: metres('Metres towards where the defender stood at the start. Negative is back towards the attacker.'),
-  up: metres('Metres above the mat.'),
-  right: metres("Metres to the attacker's right at the start. Negative is left."),
-};
+const spot = axes(
+  'Metres from the middle of the ring start mark, towards where the defender stood. Negative: back towards the attacker.',
+  'Metres above the mat.',
+  "Metres to the attacker's right at the start. Negative is left."
+);
 export const point = object('A place in the ring.', spot);
 
+export const direction = object(
+  "A direction, in the man's own chest directions. Only the direction matters, not the length.",
+  axes('His front.', 'Towards his head.', 'His right.')
+);
+export const bodyOffset = object(
+  "A shift from the middle of a body part, in that part's own directions, in metres.",
+  axes('Out of its front.', 'Towards the head end of the part.', "To that man's right.")
+);
+export const ringOffset = object('A shift from a ring part, in ring directions, in metres.', {
+  forward: metres('Along forward.'),
+  up: metres('Up.'),
+  right: metres('Along right.'),
+});
+
+export const RING_PARTS = [
+  'near_top_rope',
+  'near_middle_rope',
+  'far_top_rope',
+  'far_middle_rope',
+  'left_top_rope',
+  'left_middle_rope',
+  'right_top_rope',
+  'right_middle_rope',
+  'corner_post',
+  'top_turnbuckle',
+  'apron',
+] as const;
+
+export const bodyPlace = {
+  kind: oneOf('A body part.', ['body']),
+  who: role,
+  part: oneOf('The part.', BODY_POINTS),
+  offset: bodyOffset,
+};
+export const ringPlace = {
+  kind: oneOf('Part of the ring. Near is behind the attacker, far is behind the defender.', ['ring']),
+  part: oneOf('Which part.', RING_PARTS),
+  offset: ringOffset,
+};
+
 export const target = union('What a hand or foot goes to.', [
-  object('Hanging or standing naturally under the body.', {
+  object('Follows the body: hangs or stands naturally, also when the man is tipped or upside down.', {
     kind: oneOf('Natural position.', ['relaxed']),
   }),
   object('A fixed place in the ring. A foot with up 0 stands on the mat.', {
     kind: oneOf('A place.', ['space']),
     ...spot,
   }),
-  object('Holding or touching part of a man. It follows him, whatever his size.', {
-    kind: oneOf('A body part.', ['body']),
-    who: role,
-    part: oneOf('The part held.', BODY_POINTS),
-  }),
-  object('Holding or standing on the ring.', {
-    kind: oneOf('Part of the ring.', ['ring']),
-    part: oneOf('Which part.', ['near_rope', 'far_rope', 'left_rope', 'right_rope', 'corner_post', 'top_turnbuckle']),
-  }),
+  object('Holding or touching part of a man. It follows him, whatever his size.', bodyPlace),
+  object('Holding or standing on the ring.', ringPlace),
 ]);
 
 const hand = object('A hand.', {
   shape: oneOf('How the fingers are.', ['open', 'fist', 'grip']),
   target,
-  elbow: nullable(
-    object('Which way the elbow points, as a direction from the hand-to-shoulder line. null: natural.', spot)
+  palm: nullable(
+    object('Which way the palm faces. null: natural.', axes('His front.', 'Towards his head.', 'His right.'))
   ),
+  elbow: nullable(direction),
 });
 const foot = object('A foot.', {
   target,
-  knee: nullable(object('Which way the knee points, as a direction. null: forwards, the natural way.', spot)),
+  touches: oneOf('Which part of the foot meets the target.', ['sole', 'toes', 'heel', 'instep']),
+  slides: oneOf('yes: it is dragged along the mat on the way to this pose, on purpose.', ['no', 'yes']),
+  knee: nullable(direction),
 });
 
 export const man = object('One man in one pose. Every field is always stated.', {
