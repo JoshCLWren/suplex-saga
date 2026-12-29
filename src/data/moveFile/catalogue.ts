@@ -33,6 +33,9 @@ export class MoveCatalogue {
     this.files.set(result.move.id, result.move);
     return result;
   }
+  remove(id: string): void {
+    this.files.delete(id);
+  }
   get(id: string): Move | undefined {
     return this.files.get(id);
   }
