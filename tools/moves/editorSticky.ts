@@ -197,13 +197,14 @@ export function stickyDrop(
   return { move, message: source.who + ' ' + source.limb + ' ' + describeTarget(target) };
 }
 
+// Only the original pane's geometry and the captured pointer coordinates are needed.
+type DropFrame = Pick<import('./editorViewport').ViewFrame, 'axes' | 'width' | 'height'> & {
+  pane: { element: { getBoundingClientRect(): Pick<DOMRect, 'left' | 'top'> } };
+};
+type DropPoint = Pick<PointerEvent, 'clientX' | 'clientY'>;
+
 /** Pointer capture belongs to the original pane; dropping in the gutter or other pane does not snap. */
-export function pointerDrop(
-  drag: import('./editorGesture').ActiveDrag,
-  men: Men,
-  frame: import('./editorViewport').ViewFrame,
-  point: PointerEvent
-) {
+export function pointerDrop(drag: import('./editorGesture').ActiveDrag, men: Men, frame: DropFrame, point: DropPoint) {
   const rect = frame.pane.element.getBoundingClientRect();
   return stickyDrop(
     drag.gesture,
@@ -223,9 +224,9 @@ export function finishBodyDrag(
   drag: import('./editorGesture').ActiveDrag,
   preview: Move | undefined,
   cancel: boolean,
-  point?: PointerEvent,
+  point?: DropPoint,
   men?: Men,
-  frame?: import('./editorViewport').ViewFrame
+  frame?: DropFrame
 ) {
   let message: string | undefined;
   if (!cancel && point && men && frame && preview && preview !== drag.before && preview !== drag.gesture.original) {
