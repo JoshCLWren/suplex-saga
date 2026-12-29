@@ -67,3 +67,43 @@ test('chronological scan and backward scrub match fresh fixed-step posing for bo
         expect(seq[role].at(bone)).toEqual(fresh[role].at(bone));
   }
 });
+
+test('only unconscious men acquire the persistent folded pose; authored grips and plants keep their poses', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { readMove } = await import('../src/data/moveFile/check');
+  const { poseAt, poseSequence } = await import('../src/scenes/three/fromFile/pose');
+  const read = readMove(JSON.parse(readFileSync('tests/fixtures/body_slam.json', 'utf8')));
+  if (!read.ok) throw Error('Invalid fixture');
+  const a = structuredClone(read.move.results[0].poses[0].attacker);
+  const d = structuredClone(read.move.results[0].poses[0].defender);
+  d.hips.up = 1.4;
+  d.leftFoot.target = { kind: 'relaxed' };
+  d.rightFoot.target = { kind: 'relaxed' };
+  d.leftHand.target = { kind: 'relaxed' };
+  d.rightHand.target = { kind: 'relaxed' };
+  const both = { attacker: a, defender: d };
+  const at = () => ({ from: both, to: both, share: 0 });
+  const make = () => ({ attacker: rig(), defender: rig() });
+  const before = make(),
+    conscious = make(),
+    knockedOut = make();
+  poseAt(before, at, 0.1, 'grapple', 0.2, { outColdAt: { defender: 0.2 } });
+  poseAt(conscious, at, 0.1, 'grapple', 0.2);
+  expect(before.defender.at('Head')).toEqual(conscious.defender.at('Head'));
+  poseAt(conscious, at, 1, 'grapple', 0.2);
+  poseAt(knockedOut, at, 1, 'grapple', 0.2, { outColdAt: { defender: 0.2 } });
+  expect(knockedOut.attacker.at('foot_l')).toEqual(conscious.attacker.at('foot_l'));
+  expect(length(sub(knockedOut.defender.at('Head'), conscious.defender.at('Head')))).toBeGreaterThan(0.12);
+  expect(length(sub(knockedOut.defender.at('calf_l'), conscious.defender.at('calf_l')))).toBeGreaterThan(0.04);
+  const scrub = poseSequence(knockedOut, at, 'grapple', 0.2, { outColdAt: { defender: 0.2 } });
+  scrub(1);
+  scrub(0.1);
+  expect(knockedOut.defender.at('Head')).toEqual(before.defender.at('Head'));
+  d.leftFoot = structuredClone(read.move.results[0].poses[0].defender.leftFoot);
+  d.chest.bend = 15;
+  d.head.nod = 10;
+  poseAt(conscious, at, 1, 'grapple', 0.2);
+  poseAt(knockedOut, at, 1, 'grapple', 0.2, { outColdAt: { defender: 0 } });
+  expect(knockedOut.defender.at('foot_l')).toEqual(conscious.defender.at('foot_l'));
+  expect(knockedOut.defender.at('Head')).toEqual(conscious.defender.at('Head'));
+});

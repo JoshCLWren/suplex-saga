@@ -3,7 +3,7 @@ export type { Men };
 import type { Man } from '../../../data/moveFile/body';
 import type { Moment, Role } from '../../../data/moveFile/sample';
 import { type Hang, STEP, swing, type Weight } from '../../../data/moveFile/loose';
-import { about, length, mix, stance, sub, times, turn, type Vec } from '../../../data/moveFile/vec';
+import { about, add, scale, length, mix, stance, sub, times, turn, type Vec } from '../../../data/moveFile/vec';
 import { LIMBS, type Men, poseLimb } from './limbs';
 import { sizeOf } from './parts';
 
@@ -19,11 +19,29 @@ const cornerX = (category: string) => (category === 'toprope' ? CORNER : -CORNER
 /** How stiffly each loose part is held. */
 const FIRM = { head: 120 };
 
+export interface PoseContext {
+  /** Seconds on this outcome's timeline. Omit a conscious wrestler; zero means already unconscious. */
+  outColdAt?: Partial<Record<Role, number>>;
+}
+const KO_FOLD_TIME = 0.2;
+function coldAmount(context: PoseContext, who: Role, seconds: number): number {
+  const at = context.outColdAt?.[who];
+  if (at === undefined || seconds < at) return 0;
+  if (at === 0) return 1;
+  return Math.min(1, (seconds - at) / KO_FOLD_TIME);
+}
+
 /**
  * Poses both men. `loose` gives where the weight of each loose part is now; the answer says where each would rest,
  * to step those weights on.
  */
-export function poseMen(men: Men, moment: Moment, category: string, loose = new Map<string, Vec>()): Map<string, Hang> {
+export function poseMen(
+  men: Men,
+  moment: Moment,
+  category: string,
+  loose = new Map<string, Vec>(),
+  cold: (who: Role) => number = () => 0
+): Map<string, Hang> {
   const hangs = new Map<string, Hang>();
   const { from, to, share } = moment;
   const corner = cornerX(category);
@@ -43,7 +61,12 @@ export function poseMen(men: Men, moment: Moment, category: string, loose = new 
     const whole = stance(num(a.facing, b.facing, share), num(a.pitch, b.pitch, share), num(a.roll, b.roll, share));
     man.stand(whole, mix(place(a.hips, size(who)), place(b.hips, size(who)), share));
     const axis = (v: Vec) => turn(whole, v);
-    const chest = (key: keyof Man['chest']) => num(a.chest[key], b.chest[key], share) / 3;
+    // Do not fold a supported or explicitly bent torso; only let a completely unposed torso go limp.
+    const canFold = [a, b].every(
+      (p) => !p.chest.bend && !p.chest.side && !p.chest.twist && LIMBS.every((l) => p[l.name].target.kind === 'relaxed')
+    );
+    const chest = (key: keyof Man['chest']) =>
+      (num(a.chest[key], b.chest[key], share) + (key === 'bend' && canFold ? 42 * cold(who) : 0)) / 3;
     for (const spine of ['spine_01', 'spine_02', 'spine_03']) {
       man.turnBone(spine, times(about(axis([0, 0, 1]), -chest('bend')), about(axis([1, 0, 0]), chest('side'))));
       man.turnBone(spine, about(axis([0, 1, 0]), -chest('twist')));
@@ -52,9 +75,11 @@ export function poseMen(men: Men, moment: Moment, category: string, loose = new 
     man.turnBone('Head', about(chested([0, 0, 1]), -num(a.head.nod, b.head.nod, share)));
     man.turnBone('Head', about(chested([0, 1, 0]), -num(a.head.turn, b.head.turn, share)));
     // a head nobody has turned lolls, once he is tipped far enough that he is not holding it up himself
-    if (chested([0, 1, 0])[1] < 0.5 && ![a, b].some((pose) => pose.head.nod || pose.head.turn)) {
+    if ((cold(who) > 0 || chested([0, 1, 0])[1] < 0.5) && ![a, b].some((pose) => pose.head.nod || pose.head.turn)) {
       const root = man.at('neck_01');
-      const rest = man.at('Head');
+      const natural = man.at('Head');
+      const lengthOfNeck = length(sub(natural, root));
+      const rest = mix(natural, add(root, scale(chested([0.85, 0.53, 0]), lengthOfNeck)), cold(who));
       hangs.set(`${who}.head`, { root, rest, reach: length(sub(rest, root)), firm: FIRM.head });
       const heavy = loose.get(`${who}.head`);
       if (heavy) man.aim('neck_01', 'Head', heavy);
@@ -76,6 +101,7 @@ export function poseMen(men: Men, moment: Moment, category: string, loose = new 
           corner,
           loose,
           last: pass === 1,
+          cold: cold(who),
         });
         if (hang) hangs.set(`${who}.${limb.name}`, hang);
       }
@@ -95,14 +121,21 @@ export function poseAt(
   at: (seconds: number) => Moment,
   seconds: number,
   category: string,
-  impact?: number
+  impact?: number,
+  context: PoseContext = {}
 ): void {
-  poseSequence(men, at, category, impact)(seconds);
+  poseSequence(men, at, category, impact, context)(seconds);
 }
 
 /** A chronological scan reuses fixed physics steps without changing the result of scrubbing.
  * One cursor per immutable move/outcome, roster and size pairing. Rewinding restarts it. */
-export function poseSequence(men: Men, at: (seconds: number) => Moment, category: string, impact?: number) {
+export function poseSequence(
+  men: Men,
+  at: (seconds: number) => Moment,
+  category: string,
+  impact?: number,
+  context: PoseContext = {}
+) {
   let i = 0,
     last = -Infinity;
   const weights = new Map<string, Weight>();
@@ -114,17 +147,20 @@ export function poseSequence(men: Men, at: (seconds: number) => Moment, category
     }
     last = seconds;
     for (; i * STEP <= seconds; i++) {
-      const hangs = poseMen(men, at(i * STEP), category, ends());
+      const cold = (who: Role) => coldAmount(context, who, i * STEP);
+      const hangs = poseMen(men, at(i * STEP), category, ends(), cold);
       // a part that is being held again stops swinging
       for (const key of weights.keys()) if (!hangs.has(key)) weights.delete(key);
-      // braced until the slam; then the man who took it goes slack for a moment
+      // A conscious wrestler recoils briefly but is still braced. Only true KO removes the travel limit.
       const slack = impact !== undefined && i * STEP >= impact && i * STEP < impact + SLACK_FOR;
       for (const [key, hang] of hangs) {
-        const firm = slack && key.startsWith('defender.') ? hang.firm * SLACK : hang.firm;
-        const give = firm === hang.firm && !key.endsWith('.head') ? GIVE : undefined;
+        const who: Role = key.startsWith('defender.') ? 'defender' : 'attacker';
+        const dead = cold(who) > 0;
+        const firm = hang.firm * (dead ? SLACK : slack && who === 'defender' ? 0.65 : 1);
+        const give = dead ? undefined : key.endsWith('.head') ? 0.04 : GIVE;
         weights.set(key, swing(weights.get(key), { ...hang, firm, give }));
       }
     }
-    poseMen(men, at(seconds), category, ends());
+    poseMen(men, at(seconds), category, ends(), (who) => coldAmount(context, who, seconds));
   };
 }
