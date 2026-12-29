@@ -54,3 +54,9 @@ a numbered list of 2-4 options if your tool has none), then record the answer he
 | Dec 29 | Managers and other people become 3D models too, later | #608 |
 | Dec 29 | **Move editor:** every move is one fully typed JSON file any LLM can tweak, fix and make; the game loads the moves folder at launch and has an Import button; none hard-coded. Desktop-first web link, roster men, body-size overrides, hit, miss and block, new moves. No new Blender moves. Plan: `docs/plan-move-editor.md` | #622 |
 | Dec 29 | **Move from a clip:** the move editor takes a GIF or video, an agent drafts the move from it, and the clip plays beside the 3D view while Josh polishes (https://github.com/JoshCLWren/suplex-saga/issues/626) |
+
+Josh selected Kojiro Sakamoto and Tane Whakatau as good OpenGame examples for the visual proof pair. Preserve full-quality source assets for evaluation; this does not authorize a wholesale roster replacement.
+
+Josh suggested OpenGame `darius-mistry` as a referee candidate. Managers may use any otherwise eligible character; no manager-specific asset or catalogue role is required. Include this casting flexibility in the visual proof (#646); Darius is a candidate, not a finalized replacement.
+
+Josh suggested `marcia-dunkley` as a cop visual candidate (#646). Targetable chase/combat assignment remains unresolved under existing eligibility rules; no gameplay exception is inferred.

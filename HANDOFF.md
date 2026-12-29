@@ -192,3 +192,29 @@ Capy owns readiness/release work separately; actual Kojiro/Tane and Darius refer
 - `career` playtest was flaky once on a slow machine.
 - Other old open pull requests (Blender strikes, faces, match stage) predate the editor work.
 - Disk `/` was 90% full: `/mnt/extra/josh/local-factory/gc.sh`.
+
+## Codex model-quality comparison
+
+Josh clarified the selected OpenGame source models look good; in-game degradation and slow loading are the problem, not replacement art direction. OpenGame MCP added globally and verified. Declan source versus exact packed asset offline comparison: `/tmp/suplex-model-comparison/comparison.png` (source left, packed right, same camera/light/height, different native rest poses). Source ~11 MB, 4096 color plus 2048 normal/ORM; packed ~266 KB, one texture. Conversion strips normal/ORM and shrink further reduces texture/mesh. Evidence recorded on existing issue #613. This is an offline asset comparison, not actual game-renderer acceptance; in-game comparison and load timings remain outstanding. No assets changed. Usage checker: `python3 ~/.local/state/suplex-coordinator/usage.py`; latest five-hour remaining 79%, so pause additional paid workers under the stated 80% threshold.
+
+Follow-up comparison uses production `paintModelSheet`, `Poser`, `loadMen`, packed bytes and `style.light` in a standalone Three.js browser harness: `/tmp/suplex-model-comparison/runtime.png` and runtime.{ts,mjs}. Desktop 256x224 versus phone 128x112 extracted actual idle sprite; full-material source beside it under game lighting. Source native rest pose differs; this is the real sprite pipeline, not full game UI or move pairRenderer. No game code or assets changed.
+
+Josh reports selector unusable and moving shadows before character bodies, with serial appearance. Tracked separately as #644 (readiness/loading) and #645 (selector usability). Capy received #644 through existing desktop app bridge and visibly began working; instructed to check claims, reproduce cold load, preserve quality, use bounded fetch/decode concurrency and safe shared rendering, provide browser evidence and PR for independent review. Selector #645 cross-linked on #644. No runtime fix by Codex yet.
+
+Visual proof pair chosen by Josh: `kojiro-sakamoto` and `tane-whakatau`, verified through OpenGame MCP (both rigged, source ~10 MB each). Follow-up tracked at https://github.com/JoshCLWren/suplex-saga/issues/646. Preserve source materials/detail; evaluate before broad conversion.
+
+Visual proof casting follow-up: Darius Mistry (`darius-mistry`) is Josh’s referee candidate; managers can use any otherwise eligible character. Recorded on #646 and in decisions. No models or runtime changed.
+
+Marcia Dunkley (`marcia-dunkley`) added to #646 as Josh’s cop visual candidate. Existing non-targetable eligibility restriction needs resolution before assigning chase/combat behavior.
+
+## Playable full-source local exhibition
+
+Local demo http://127.0.0.1:8130 served by systemd user `suplex-fullres-demo`; scripts `/tmp/suplex-fullres-demo/{serve.mjs,boot.ts,models.ts}`. Original Kojiro/Tane, Darius referee, Declan manager. Source geometry/materials/textures intact; runtime bone alias/root rotation, no shrink/conversion. Production game bundled in memory with demo-only resolution/loading/boot overrides, isolated save key and validated exhibition Body Slam fixture. No production move promotion. Desktop automation completed 8 player turns to defeat with no page exception; screenshots match.png/end.png. Visible Firefox opened for Josh; he explicitly requests visible browsers for further work. NPCs have only basic stand/crouch poses; phone/landscape and broader moves remain unverified. Ref PNGs for Josh’s own converter test: ../suplex-saga-art/conversion-tests/referee-standing.png and referee-standing-white.png. Convert3D reports his GPU unsupported; no conversion produced.
+
+Demo move follow-up: all92 source JSONs checked using readMove with Ready on a copy; only Body Slam, Camel Clutch and Top Rope Splash pass full outcomes. Those3 are enabled in demo roster; no production promotions. Visible Chrome now open and at player_menu; /tmp/suplex-fullres-demo/visible.mjs controls it and leaves it open for Josh. Clutch/splash keep down-foe requirements. Legacy clip pairs exist separately; not enabled through draft bypass.
+
+Josh’s pasted archived wrestling move descriptions are saved verbatim in `docs/references/wrestling-move-descriptions.txt`, including aliases, variations and original capture header. Use as move-authoring reference; historical descriptions are not visual approval. The reference GIF is `/tmp/suplex-fullres-demo/reference.gif`, with MP4 copy and Video Understanding inspection of lift/landing.
+
+## Agent coordination refresh
+
+Checked actual visible Dot thread: 4/4 slots on empty start, existing rules, outcome metadata and key metadata/easing; two lanes ready for independent tests. Capy visibly working #644 readiness with full-check rerun, not stalled. Agentastic actively adding tests; Freebuff reviewing saving/import. Corrected stale priorities in source + installed `nudge-dot` (bash -n passes); sent Dot current priorities, shared reference GIF and requested per-slot delivery/blocker report. Demo legacy-rig/floor bug remains unresolved; Josh rejects current move quality. Do not call demo or animations accepted. No new paid workers. The editor authoring-controls batch is now merged and released as v0.111.0 after 804 checks, build and formatting passed. Agent prompts now keep Capy on #644, Dot on authoring/3D quality, Agentastic on targeted tests and visual audits, and Freebuff on independent review/data-loss/docs checks.
