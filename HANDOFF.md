@@ -1,5 +1,18 @@
 # Handoff
 
+## Move editor, December 29 about 11:45 (read first)
+
+- Owner is using the editor at http://127.0.0.1:8010/file-editor (user unit `move-editor`, folder
+  `../suplex-saga-editor-live`, branch `dot/owner-timeline`). That branch needs review by another model, then
+  merging into `dot/editor-integration`. It adds: retime moves later steps, add and delete step, drag any dot at any
+  moment, rotate grip, broken drafts reopen, body slam falls without the half twist.
+- Owner finds the editor hard to use. Still missing, from the original request: drag elbows, knees, head and chest;
+  hands stick to bodies; front and side views together. Test by posing a move by hand, not only by unit tests.
+- Running without any Claude session: `nudge-dot.timer` (`~/.local/bin/nudge-dot`), `agent-loop-agentastic` and
+  `agent-loop-freebuff` (`~/.local/bin/agent-loop`), each for 12 hours from mid-morning. agy is out of quota.
+  Owner controls: `suplex` (status), `suplex stop`, `suplex start`, `suplex help` (includes how to merge).
+- Nothing from today's editor work is in `feat/opengame-wrestlers` or `main` beyond what was merged before 10:00.
+
 ## Move editor integration: current branch checkpoint
 
 The only integration branch is `dot/editor-integration`; nothing here is a release. Timeline and version history, new-move creation, clipping/hand controls, stage overlays, reference-media drafting, saved-source selection, file-based game playback and the measured-body poser now share a tree. All three source lane tips below were written by GPT-6.2 Astra and landed as separate two-parent merges:

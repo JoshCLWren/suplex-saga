@@ -1,3 +1,5 @@
+import { viewAxis } from './editorRotate';
+import { rotateGrip, type GripActions } from './editorRotateGrip';
 import { bones } from './editorHandleBones';
 import { playbackControls, fileControls, clearPreview } from './editorTransport';
 import { referencePanel } from './reference/panel';
@@ -171,7 +173,7 @@ async function start() {
         e.preventDefault();
         e.stopPropagation();
         // Grabbing a dot between two steps makes a step there first.
-        const step = result.poses.find((p) => p.seconds === time)?.id ?? newStep();
+        const step = stepNow();
         const at = { ...s, pose: step };
         const man = selectionAt(doc, at).man;
         const release = locked(man, handle);
@@ -202,6 +204,11 @@ async function start() {
         stage.setPointerCapture(e.pointerId);
       });
       handles.append(marker);
+    }
+    const toViewer = sub(axes.position, axes.center);
+    for (const who of ['attacker', 'defender'] as const) {
+      const hips = project(partAt(men[who], bones.hips, [0, 0, 0]), axes, w, h);
+      handles.append(rotateGrip(who, [hips[0], hips[1]], viewAxis(toViewer), handles, grips));
     }
   }
   async function loadMen() {
@@ -241,6 +248,29 @@ async function start() {
     seek,
     time: () => time,
   });
+  const stepNow = () => result?.poses.find((p) => p.seconds === time)?.id ?? newStep();
+  const show = (next: Move) => {
+    doc = next;
+    result = doc.results.find((r) => r.id === outcome.value);
+    draw();
+  };
+  const grips: GripActions = {
+    begin: () => {
+      stop();
+      const step = stepNow();
+      if (!doc) throw new Error('Open a move first');
+      return { doc, outcome: outcome.value, key: step };
+    },
+    preview: show,
+    commit: (original, next) => {
+      if (original !== next) {
+        versionPanel.saved(original, next);
+        undo.push(original);
+      }
+      show(next);
+    },
+    report,
+  };
   function newStep(): string {
     if (!doc) throw new Error('Open a move first');
     const added = addKey(doc, outcome.value, time);
