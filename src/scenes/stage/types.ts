@@ -1,4 +1,5 @@
 // What the stage is asked to play, and what it keeps while playing it.
+import type { MoveSound } from './impactCue';
 import type Phaser from 'phaser';
 import type { MoveSpec, RingAnchors } from '../../data/moves';
 import type { CombatUnit } from '../BattleScene';
@@ -27,8 +28,8 @@ export interface PlayOptions {
   move: MoveSpec;
   outcome: Outcome;
   weapon?: string;
-  onImpact: (kind: 'hit' | 'slam', first: boolean, x: number, y: number) => void;
-  onWhiff?: () => void;
+  onImpact: (kind: 'hit' | 'slam', first: boolean, x: number, y: number, cue?: MoveSound) => void;
+  onWhiff?: (cue?: MoveSound) => void;
   /** A man has run into the side ropes at this x. */
   onRope?: (x: number) => void;
   /** A hold that stays on afterwards. */

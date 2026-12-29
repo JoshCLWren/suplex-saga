@@ -189,7 +189,10 @@ points at chosen poses (a chair raised behind the head, then swung down).
 ## Outcomes
 
 Each result says where both men end (`attackerEnds`, `defenderEnds`) and its `impact`: the pose and sound, or `null`
-when nothing connects. Damage is only ever done by the impact of a hit.
+when nothing connects. Damage is only ever done by the impact of a hit. The authored sound is used once at that
+moment, including on a miss or block. Until there are dedicated rope and whoosh recordings, rope uses a quieter,
+lower-pitched hit and whoosh uses the existing miss cue. A miss or block with no impact retains the ordinary
+outcome sound.
 
 ## What the checker does and does not catch
 
