@@ -6,6 +6,7 @@ import {
   isOldStableName,
 } from '../../data/roster';
 import type { SaveData, TitleTier, WrestlerState } from '../../types';
+import { applyCast, drawCast } from '../../data/openCast';
 import { createInitialChampionships, syncLegacyTitleFlags } from '../championships';
 import { buildAuthoritativeWrestlerState, ensureAll64WrestlersInitialized } from '../worldSimulation';
 
@@ -49,6 +50,9 @@ export function renameOldStables<T extends Partial<SaveData>>(save: T): T {
 }
 
 export function createDefaultSave(starterId = 'rocco', customStableName?: string): SaveData {
+  // cast first, so everything built below already has their names
+  const cast = drawCast();
+  applyCast(cast);
   const stableName = customStableName || generateRandomStableName();
   const rivalStables = createInitialRivalStables(stableName, new Set([starterId]));
   const taken = new Set<string>([starterId]);
@@ -62,6 +66,7 @@ export function createDefaultSave(starterId = 'rocco', customStableName?: string
     schemaVersion: 4,
     draftCompleted: false,
     stableName,
+    cast,
     hero: null,
     cash: 110,
     wins: 0,

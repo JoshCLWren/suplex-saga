@@ -1,16 +1,14 @@
 import {
   ALL_WRESTLER_LIST,
   generateRandomStableName,
-  randomizeWrestlerLook,
-  randomWrestlerName,
   shuffleWrestlerTemplate,
   WRESTLER_TEMPLATES,
 } from '../data/roster';
 import { getMatchups } from '../data/styles';
 import { sound } from '../systems/audio';
-import { renderWrestlerPreviewCanvas } from '../systems/characterRenderer';
+import { OPEN_POOL } from '../data/openCast';
+import { openFacePicker, paintFace } from './wrestlerFaces';
 import type { Archetype, WrestlerTemplate } from '../types';
-import { openLookEditor, partAtHeight, type LookEditor } from './lookEditor';
 
 const TYPES: Record<Archetype, string> = {
   'All-Rounder': 'Good at everything, best at nothing. The easiest type to start with.',
@@ -30,19 +28,27 @@ export function cleanName(raw: string, fallback: string): string {
   return name || fallback;
 }
 
-/** The new-game screen: a random wrestler the player can reshape, rename and give a type. */
+/** The new-game screen: the player picks which man to be, renames him and gives him a type. */
 export function openCreateWrestler(root: HTMLElement, onStart: (hero: WrestlerTemplate, stableName: string) => void): void {
   const id = ALL_WRESTLER_LIST[0].id;
   let hero = shuffleWrestlerTemplate(id, 'All-Rounder');
   let stable = generateRandomStableName();
+  const randomMan = () => OPEN_POOL[Math.floor(Math.random() * OPEN_POOL.length)][0];
+  /** Makes the hero this character, under his name. */
+  const become = (model: string) => {
+    const [, name] = OPEN_POOL.find(([id]) => id === model)!;
+    hero.name = name;
+    hero.appearance = { ...hero.appearance, model };
+  };
+  become(randomMan());
 
   root.innerHTML = `
     <div class="create" role="dialog" aria-label="Create your wrestler">
       <div class="create-stage">
-        <canvas width="680" height="940" title="Tap to change one part"></canvas>
+        <div class="create-figure"><div class="face" data-c="face" role="button" aria-label="Choose wrestler"></div></div>
         <div class="create-stage-btns">
-          <button class="btn-retro hud-btn-sm primary" data-c="look">RANDOM LOOK</button>
-          <button class="btn-retro hud-btn-sm" data-c="edit">CHANGE PARTS</button>
+          <button class="btn-retro hud-btn-sm primary" data-c="choose">CHOOSE WRESTLER</button>
+          <button class="btn-retro hud-btn-sm" data-c="look">RANDOM ONE</button>
         </div>
       </div>
       <div class="jrpg-box create-side">
@@ -63,13 +69,12 @@ export function openCreateWrestler(root: HTMLElement, onStart: (hero: WrestlerTe
   const get = <T extends HTMLElement>(key: string) => root.querySelector<T>(`[data-c="${key}"]`)!;
   const nameEl = get<HTMLInputElement>('name');
   const stableEl = get<HTMLInputElement>('stable');
-  const canvas = root.querySelector('canvas')!;
 
   const bar = (label: string, value: number, max: number) =>
     `<div>${label}<i style="--v:${Math.round(Math.min(1, value / max) * 100)}%"></i></div>`;
 
   const draw = () => {
-    renderWrestlerPreviewCanvas(canvas, hero.appearance);
+    paintFace(get('face'), OPEN_POOL.find(([id]) => id === hero.appearance.model)![2]);
     root.querySelectorAll<HTMLElement>('[data-type]').forEach((b) => b.classList.toggle('primary', b.dataset.type === hero.archetype));
     const { strong, weak } = getMatchups(hero.styles);
     const s = hero.baseStats;
@@ -102,42 +107,16 @@ export function openCreateWrestler(root: HTMLElement, onStart: (hero: WrestlerTe
     sound.playSfx('sfx_menu_move');
     fn();
   });
-  const side = root.querySelector<HTMLElement>('.create-side')!;
-  let editor: LookEditor | null = null;
-  const editParts = () => {
-    hero.name = cleanName(nameEl.value, hero.name);
-    editor ??= openLookEditor(
-      side,
-      hero,
-      (updated) => {
-        hero = updated;
-        draw();
-      },
-      () => (editor = null)
-    );
-    return editor;
-  };
-
-  on('look', () => {
-    // A whole new look is a new starting point, so the part buttons start again from it
-    editor?.close();
-    hero = randomizeWrestlerLook(id) ?? hero;
-    draw();
-  });
-  on('edit', editParts);
-  // Tapping him changes the part under the finger
-  canvas.addEventListener('click', (e) => {
-    const rect = canvas.getBoundingClientRect();
-    const drawn = Math.min(rect.height, (rect.width * canvas.height) / canvas.width);
-    const y = (e.clientY - rect.top - (rect.height - drawn) / 2) / drawn;
-    // His crown sits about 9% below the canvas top and his soles 2% above the bottom
-    const figureY = (y - 0.09) / 0.89;
-    if (figureY > -0.1 && figureY < 1.02) editParts().swap(partAtHeight(figureY));
-  });
-  on('reroll', () => {
-    hero.name = randomWrestlerName();
+  const pick = (model: string) => {
+    become(model);
     nameEl.value = hero.name;
-  });
+    draw();
+  };
+  const choose = () => openFacePicker(root, pick);
+  on('choose', choose);
+  on('face', choose);
+  on('look', () => pick(randomMan()));
+  on('reroll', () => pick(randomMan()));
   on('restable', () => {
     stable = generateRandomStableName();
     stableEl.value = stable;

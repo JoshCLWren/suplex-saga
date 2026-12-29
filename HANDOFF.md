@@ -1,5 +1,52 @@
 # Handoff
 
+## 3D characters released in 0.108.0 (December 28, night; read this first)
+
+The 540 OpenGame wrestlers are in matches and on the map, on the private game page. A page version holds at most
+256 MiB; this one is about 238 MiB, so there is little room for more.
+
+- Models on the page are the shrunk ones: `tools/roster/shrink.py` (from the full ones in
+  `../suplex-saga-art/opengame/comic/` into `assets/3d/men/`, not in git). Shrunk copies: `../suplex-saga-art/opengame/small/`.
+- A version also holds at most 512 files, so the game loads the men four to a file from `assets/3d/packs/`
+  (`tools/roster/pack.py`; rerun it when the pool changes).
+- Page files: `index.html`, `dist/bundle.js`, and `assets/` without `3d/men/`, `sprites/parts/`,
+  `backgrounds/*.png`, `3d/quaternius/`, `3d/match/opengame/`.
+- Owner chose to ship without: the cage (#607), referee, staff and managers (#608), weapons and run-ins on screen.
+- Not looked at: the owner's own phone; map sprites are still soft.
+- A private staging page from the size test can be deleted: https://claude.ai/artifact/Lw8UjLW5KX6gSjNnNaqdbb
+
+The open PRs that paint faces or match the 2D look (#594, #595, #597) are superseded.
+
+## Coordinator stopped by the owner, December 28, about 3:35 pm Central (read this first)
+
+Released: v0.107.3 (this note; game code as in 0.107.2). Only the coordinating Claude session stopped; Dot, duet and the other agents were told to carry on. No pulse is scheduled.
+
+**The game cannot be played properly.** 3D singles matches, on by default since 0.107.0, are broken on a phone: men
+at the screen edges striking air, ropes across them, and pins, referee, managers, run-ins and throws outside hidden
+under the 3D layer (#596, #590). It was released without being played at phone size. Turning the old 2D matches back
+on was offered and not chosen. Before any release: tap through a whole match at 390x844 and watch it move.
+
+**Owner's words:** the game is 3D only; men must look like their 2D selves; build art by script rather than ordering
+paintings; everything modular. The Move editor's pause did nothing on their phone.
+
+| Work                               | Where                                             | State                                                               |
+| ---------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------- |
+| Phone match fix (#596)             | `freebuff/match-3d-phone`, no PR                  | unfinished, unverified, last commit is wip                          |
+| New proportions and moves          | #591                                              | review passed, not merged                                           |
+| Men's own colours and build (#582) | #594                                              | changes asked (boots, wristbands); Capy's follow-up not re-reviewed |
+| Painted faces in the match         | #595                                              | unreviewed; paintings in `../suplex-saga-art`                       |
+| Faces by script (#593)             | #597                                              | not usable: broken from front and side                              |
+| Phone Move editor (#598)           | `agentastic/editor-598`, no PR                    | stopped half done, wip                                              |
+| Dot's 3D moves                     | #501 #551 #553 #564 #565 #571 #578 #583 #587 #589 | several fixed and awaiting re-review                                |
+| Tag matches in 3D                  | #552                                              | unreviewed                                                          |
+
+- Move editor on the phone: https://claude.ai/artifact/QeaX7EkQyTyLxfu9RzYUA7. Its files were patched by hand
+  (pause, library addresses, Save as download); those fixes are not in the repo until #598 lands. Pause fix is
+  unconfirmed by the owner.
+- Game on the phone: https://claude.ai/artifact/AhMpdCVY29TrhKKsviBj23 (0.107.2).
+- Pillowfort: faces 00-04 and mohawk hair collected; faces 05-08 ordered, not downloaded.
+- Older unpushed or uncommitted work from other agents: worktrees `../suplex-saga-508`, `-cx261`, `-cx281`.
+
 ## In progress: the playable 3D match (#264, branch `freebuff/match-all-moves`)
 
 - `tools/blender/export_gltf.py` builds every spec in `tools/blender/moves/` into `wrestlers.blend` and exports the
@@ -177,6 +224,7 @@ matches, and tells the owner to reload. Stop the server when done. The owner's s
 ## 0.71.0: from the owner's play session (December 26)
 
 The owner played a new game on `tools/playtest/session.mjs` while Claude read the log. Fixed in 0.71.0:
+
 - Standing men stand still and shift now and then; tired and hurt men breathe harder and more often.
 - A broken hold no longer leaves the escapee stuck in the hold's pose (camel clutch arch).
 - A man taps out while still caught in the hold; the hold lets go after.

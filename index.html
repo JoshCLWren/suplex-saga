@@ -6,20 +6,15 @@
   <meta name="pillowfort:mobile-ready" content="any">
   <title>Suplex Saga — 16-Bit Pro-Wrestling JRPG</title>
   <script src="https://cdn.jsdelivr.net/npm/phaser@4.2.1/dist/phaser.min.js" crossorigin="anonymous"></script>
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-      }
-    }
-  </script>
+  <!-- Full addresses, not an import map: an import map does not survive the claude.ai page wrapper. -->
   <script type="module">
-    import * as THREE from 'three';
-    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-    import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/+esm';
+    import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js/+esm';
+    import { DRACOLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/DRACOLoader.js/+esm';
+    import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/SkeletonUtils.js/+esm';
     window.THREE = THREE;
     window.GLTFLoader = GLTFLoader;
+    window.DRACOLoader = DRACOLoader;
     window.SkeletonUtils = SkeletonUtils;
     window.dispatchEvent(new Event('three-ready'));
   </script>
@@ -891,7 +886,7 @@
       .cmd-btn:hover { border-color: var(--gold); background: rgba(45, 76, 165, 0.96); }
     }
 
-    .cmd-scroll { flex: 1 1 0; min-height: 0; overflow: hidden; align-content: start; }
+    .cmd-scroll { flex: 1 1 0; min-height: 0; overflow: hidden; align-content: start; grid-auto-rows: max-content; }
     .cmd-head em { font-style: normal; color: #ff8a93; }
     .cmd-btn.more { border-style: dashed; color: var(--gold); }
     .fighter.aimed-at { outline: 2px solid #ff4757; }
@@ -1090,7 +1085,17 @@
     /* Create your wrestler */
     .create { position: fixed; inset: 0; z-index: 40; pointer-events: auto; background: #070b1c; box-shadow: 0 0 0 100vmax #070b1c; display: grid; grid-template-columns: minmax(220px, 34%) minmax(0, 1fr); gap: 14px; padding: 14px; max-width: 1120px; margin: auto; }
     .create-stage { position: relative; display: flex; flex-direction: column; min-height: 0; border-radius: 10px; border: 3px solid var(--gold); overflow: hidden; background: radial-gradient(circle at 50% 45%, #24356e 0%, #080e26 78%); }
-    .create-stage canvas { flex: 1; min-height: 0; width: 100%; object-fit: contain; cursor: pointer; }
+    .create-figure { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; container-type: size; }
+    .create-figure .face { width: min(100cqw, 60cqh); aspect-ratio: 3 / 5; cursor: pointer; }
+    .face { display: block; background-repeat: no-repeat; }
+    .face-picker { position: fixed; inset: 0; z-index: 41; display: flex; flex-direction: column; background: #070b1c; pointer-events: auto; }
+    .face-bar { display: flex; gap: 8px; padding: 10px; }
+    .face-bar input { flex: 1; min-width: 0; height: 44px; padding: 0 10px; font: 700 18px var(--font-ui); color: #fff; background: #0b1436; border: 2px solid #597cd4; border-radius: 6px; user-select: text; -webkit-user-select: text; }
+    .face-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; padding: 0 10px 10px; align-content: start; grid-auto-rows: max-content; }
+    .face-tile { display: flex; flex-direction: column; padding: 0; border: 2px solid #35498a; border-radius: 6px; overflow: hidden; background: #777; color: #fff; font: 700 12px var(--font-ui); cursor: pointer; }
+    .face-tile[hidden] { display: none; }
+    .face-tile .face { width: 100%; aspect-ratio: 3 / 5; }
+    .face-tile span:last-child { padding: 4px; background: #0b1436; flex: 1; width: 100%; }
     .create-stage-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px; }
     .create-side { display: flex; flex-direction: column; gap: 10px; min-height: 0; padding: 14px; }
     .create-scroll { display: flex; flex-direction: column; gap: 10px; flex: 1 1 auto; min-height: 0; overflow-y: auto; }
@@ -1136,7 +1141,7 @@
     .create-side.editing > :not(.look-editor) { display: none; }
     .look-editor { display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
     .look-editor [role='status'] { font-size: 14px; color: var(--cyan); }
-    .look-editor-parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; flex: 1; min-height: 0; overflow-y: auto; align-content: start; }
+    .look-editor-parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; flex: 1; min-height: 0; overflow-y: auto; align-content: start; grid-auto-rows: max-content; }
     .look-editor-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
     @media (max-height: 460px) {
       .look-editor { gap: 6px; }

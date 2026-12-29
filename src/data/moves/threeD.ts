@@ -23,8 +23,15 @@ export const THREE_D_MOVE_IDS = [
   'camel_clutch',
 ] as const;
 
-// Built but not offered until fixed: the splash lands the attacker off screen.
-export const HELD_BACK_MOVE_IDS: readonly string[] = ['top_rope_splash'];
+// Built and editor-ready but not offered in matches: no match clips exported, or (the splash) bad framing.
+export const HELD_BACK_MOVE_IDS: readonly string[] = [
+  'top_rope_splash',
+  'running_big_boot',
+  'superkick',
+  'leg_drop',
+  'stomp',
+  'sidewalk_slam',
+];
 
 export const THREE_D_MOVES: ReadonlySet<string> = new Set(THREE_D_MOVE_IDS);
 
