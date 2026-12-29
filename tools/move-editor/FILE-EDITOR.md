@@ -42,6 +42,12 @@ In **Files / steps → Outcome metadata**, choose the result’s held pose (or p
 
 Open **Files / steps → Move rules** to edit the existing move display name, category and match rules without changing the stable ID or pose data. Apply saves a Draft; invalid rule combinations can be corrected in the editor but must pass strict validation before Ready.
 
+For an existing named Draft without a hit (for example an unposed catalogue entry), select it and choose **Start hit**.
+Choose a source move and a single pose. This copies only the selected starting pose and its size corrections;
+the original ID, name, category and rules stay in place. Add steps, pose the motion, set its impact and actual
+endings, and add any holds, contacts or props yourself. The seed is deliberately incomplete; export and Ready
+still use strict checking. Cancel leaves the move alone, and Undo brings back its previous empty state.
+
 Use **Files / steps → New move** to start from a copy, pieces of other moves or the pose library, with the rules
 form pre-filled from a similar move. Miss and block drafts can be generated from the hit. Do not confuse a plausible
 draft with a visually verified move.

@@ -40,3 +40,10 @@ Run `CHROMIUM_PATH=/path/to/chromium node tools/move-editor/acceptance/save-fail
 
 
 Run `CHROMIUM_PATH=/path/to/chromium node tools/move-editor/acceptance/key-metadata.mjs /tmp/key-metadata-proof` with the editor server running. This verifies referenced step rename and incoming easing, invalid duplicate refusal, one saved revision and Undo, exact reload, mobile controls and unsent same-key fields surviving retime.
+
+With the editor server running, check an existing unposed draft using
+`CHROMIUM_PATH=/path/to/chromium node tools/move-editor/acceptance/start-empty-hit.mjs`.
+The reference-browser regression chooses an empty bundled ID when available, starts it from one source pose,
+checks cancellation and Undo, then reloads the saved pose on a phone-size viewport, adds a step and impact,
+and verifies strict Draft export and Ready refusal. It does not publish the move or assume catalogue entries
+must remain empty forever.
