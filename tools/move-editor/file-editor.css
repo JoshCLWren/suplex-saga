@@ -194,16 +194,6 @@ input[type='file'] {
   overflow: hidden;
   clip-path: inset(50%);
 }
-/* Only the control shelf scrolls. Keep the stage, scrubber and time in view. */
-.editor-controls {
-  display: grid;
-  gap: 0.35rem;
-  flex: 0 1 auto;
-  min-height: 0;
-  max-height: 38dvh;
-  overflow: auto;
-  scrollbar-gutter: stable;
-}
 #ticks button {
   line-height: 1;
 }
@@ -242,10 +232,6 @@ input[type='file'] {
   #stage {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: repeat(2, minmax(0, 1fr));
-  }
-  .editor-controls {
-    max-height: 31dvh;
-    border-bottom: 1px solid #657387;
   }
   .transport {
     display: grid;

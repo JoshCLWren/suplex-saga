@@ -1,3 +1,4 @@
+import { openMenu } from './workspace.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -168,12 +169,14 @@ try {
       el.value = id;
     }, rev);
     await page.locator('#status').evaluate((el) => (el.textContent = 'Checking unsafe Restore'));
+    await openMenu(page, 'files');
     await page.getByRole('button', { name: 'Restore version', exact: true }).click();
     await page.waitForFunction(() => document.querySelector('#status').textContent !== 'Checking unsafe Restore');
     assert.equal(await history.locator('option').count(), validCount + 3);
   }
   const good = history.locator('option:not(:disabled)').first();
   await history.selectOption(await good.getAttribute('value'));
+  await openMenu(page, 'files');
   await page.getByRole('button', { name: 'Restore version', exact: true }).click();
   await page.waitForFunction(
     (n) => document.querySelector('[aria-label="Saved versions"]').options.length > n,

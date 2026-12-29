@@ -24,7 +24,7 @@ export function referencePanel(
 ) {
   const stage = document.getElementById('stage'),
     rawTimeline = document.getElementById('timeline'),
-    nav = document.getElementById('export')?.parentElement;
+    nav = document.getElementById('scene-extra') ?? document.getElementById('export')?.parentElement;
   if (!stage || !(rawTimeline instanceof HTMLInputElement) || !nav)
     throw new Error('Reference needs a stage and timeline.');
   const timeline = rawTimeline;
@@ -45,7 +45,7 @@ export function referencePanel(
  .reference-screen>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
  .reference-actions{display:flex;flex-wrap:wrap;gap:3px}.reference-actions button{font-size:12px}
  .reference-side output{overflow-wrap:anywhere;font-size:12px}
- @media(max-width:700px){.paired-stage{min-height:46vh;flex:none}.reference-side:not([hidden]){width:38%}}
+ @media(max-width:700px){.reference-side:not([hidden]){width:38%}}
  `;
   document.head.append(style);
   const screen = el('div');

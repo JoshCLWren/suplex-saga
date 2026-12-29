@@ -1,3 +1,4 @@
+import { openMenu, checkWorkspace } from './workspace.mjs';
 import { checkStickyDrop } from './sticky-drop.mjs';
 import { checkRotationGesture } from './rotation.mjs';
 import { checkImportRecovery } from './import-recovery.mjs';
@@ -64,6 +65,7 @@ try {
     );
   }
   const start = await download('original.json');
+  await openMenu(page, 'pose');
   await page.selectOption('#turn-channel', 'head.turn');
   await page.fill('#turn-degrees', '23');
   await button('Apply turn').click();
@@ -85,6 +87,7 @@ try {
   await button('Create draft').click();
   await dialog.waitFor({ state: 'hidden' });
   // Source already has hit/miss/block. Owner's new move gets its own name and independent edits.
+  await openMenu(page, 'pose');
   await page.selectOption('#turn-channel', 'head.turn');
   await page.fill('#turn-degrees', '-21');
   await button('Apply turn').click();
@@ -108,6 +111,7 @@ try {
   await checkImportRecovery(page, start, folder);
   await checkBodyDrag(page, download);
   await checkStickyDrop(page, download);
+  await checkWorkspace(page);
   assert.deepEqual(errors, []);
   console.log('PASS editor browser polish, history/reload, create, Ready, export, reimport at 1280×800.');
 } finally {

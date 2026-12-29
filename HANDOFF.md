@@ -34,9 +34,13 @@ What he asked the editor to do, and where it stands:
 | Hands stick to a body part and follow it | Integrated: body-relative hand/foot drops and visible target labels, follow when the target moves |
 | Retime, add and delete steps | Works |
 | Drop a GIF in and get a drafted move (#626) | Reference pane, export/import and private local agent inbox integrated; hosted service not wired |
-| Big wrestlers, few buttons | Not done; the screen is still crowded |
+| Big wrestlers, few buttons | Compact workspace integrated on Dot branch; stage larger, secondary controls disclosed; real roster check still local |
 
-**Do next:** three batches are merged into main: editor integration at `b1ad1784` (707 green), game sound/props/import at `20e996eb` (725 green), and the four Freebuff editor repairs at `c13806d2` (739 green). All independently reviewed and CI green. This is source integration, not a hosted release, version bump, dist rebuild or tag; actual roster and actual physical phone validation remain local. The compact editor and authored clip request worker lanes are ongoing; the clip request reviewer requested changes ([receipt](https://github.com/JoshCLWren/suplex-saga/issues/626#issuecomment-8195634233)), repair in progress. Do not claim those lanes shipped yet.
+**Do next:** three batches are merged into main: editor integration at `b1ad1784` (707 green), game sound/props/import at `20e996eb` (725 green), and the four Freebuff editor repairs at `c13806d2` (739 green). All independently reviewed and CI green. This is source integration, not a hosted release, version bump, dist rebuild or tag; actual roster and actual physical phone validation remain local. The compact editor has now passed independent review and is integrated on the Dot branch, pending the next combined merge. The authored clip request worker lane is ongoing; the clip request reviewer requested changes ([receipt](https://github.com/JoshCLWren/suplex-saga/issues/626#issuecomment-8195634233)), repair in progress. Do not claim those lanes shipped yet.
+
+## Compact editor workspace
+
+Independently [reviewed by Terra](https://github.com/JoshCLWren/suplex-saga/issues/619#issuecomment-8195710535) at `65cfb283`. Fewer permanent controls, advanced controls disclosed when needed, both views maintained, no page scrolling. Reference desktop stage increased from 354 to 544 px (+53%); phone stage from 388 to 477 px (+23%). No pose or move data changes. Pending the next combined main merge and real-roster confirmation on Josh's device.
 
 ## Latest editor repair batch (Freebuff 11:48 report)
 
