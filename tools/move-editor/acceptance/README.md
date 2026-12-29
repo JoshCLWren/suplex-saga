@@ -51,3 +51,5 @@ must remain empty forever.
 With the editor server running, `CHROMIUM_PATH=/path/to/chromium node tools/move-editor/acceptance/open-json-backup.mjs`
 verifies actual delayed Open JSON races, stale errors, same-file retry, a saved invalid Draft reopened after reload,
 strict Export and Ready refusal, and exact backup download/reopen without a history write. The browser uses disposable local storage.
+
+Run `CHROMIUM_PATH=/path/to/chromium node tools/move-editor/acceptance/stale-editor-tabs.mjs /tmp/editor-stale-tabs` with the editor running. Two tabs share disposable IndexedDB; the test confirms atomic revision conflicts, exact recovery download, fresh reopen, cached stale Ready refusal, distinct move independence, simultaneous same-ID writers and recovery from an unreadable raw head. Ready requests are intercepted, not sent to a real release inbox.
