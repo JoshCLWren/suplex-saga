@@ -53,3 +53,4 @@ a numbered list of 2-4 options if your tool has none), then record the answer he
 | Dec 29 | **Women are removed from the game completely.** Grown men and creatures (monsters, robots, animal-headed) wrestle; no kids. Replaces "no gender labelling" and the animal-headed exclusion | #605 |
 | Dec 29 | Managers and other people become 3D models too, later | #608 |
 | Dec 29 | **Move editor:** every move is one fully typed JSON file any LLM can tweak, fix and make; the game loads the moves folder at launch and has an Import button; none hard-coded. Desktop-first web link, roster men, body-size overrides, hit, miss and block, new moves. No new Blender moves. Plan: `docs/plan-move-editor.md` | #622 |
+| Dec 29 | **Move from a clip:** the move editor takes a GIF or video, an agent drafts the move from it, and the clip plays beside the 3D view while the owner polishes (https://github.com/JoshCLWren/suplex-saga/issues/626) |
