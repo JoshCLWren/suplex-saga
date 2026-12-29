@@ -68,40 +68,52 @@ test('a wrestler who lists a built move and signature of that name still sees it
   expect(knownMoves(unit).filter((m) => m.id === 'body_slam')).toHaveLength(1);
 });
 
-test('the actual bundled drafts hide the legacy menu; a valid imported Ready appears and removal restores its Draft', () => {
+test('the real bundled inventory controls match selection by status, including a file import and restoration', () => {
   const unit = {
     moves: [{ name: 'Body Slam' }],
     signatureName: 'Quick Jabs',
     templateId: Object.keys(WRESTLER_TEMPLATES)[0],
   };
   const book = new MoveImports(matchFiles);
-  const filenames = readdirSync('moves').filter((name) => name.endsWith('.json') && name !== 'move.schema.json');
-  const loaded: string[] = [];
+  const filenames = readdirSync('moves')
+    .filter((name) => name.endsWith('.json') && name !== 'move.schema.json')
+    .sort();
+  const loaded: Move[] = [];
+  // Adding or promoting authored files is legitimate. Assert the gate, not today's inventory size or all-Draft state.
+  const assertMenu = () => {
+    const menu = knownMoves(unit);
+    expect(new Set(menu.map((m) => m.id)).size).toBe(menu.length);
+    for (const file of matchFiles.all()) {
+      const entries = menu.filter((m) => m.id === file.id);
+      expect(entries, file.id).toEqual(file.status === 'ready' ? [matchSpec(file)] : []);
+    }
+    return menu;
+  };
   try {
-    expect(filenames).toHaveLength(92);
     for (const name of filenames) {
       const read = book.bundle(name, JSON.parse(readFileSync('moves/' + name, 'utf8')));
       if (!read.ok) throw Error(name + ': ' + read.problems.join('\n'));
-      loaded.push(read.move.id);
-      expect(read.move.status, name).toBe('draft');
+      loaded.push(read.move);
     }
-    expect(matchFiles.ready()).toEqual([]);
-    expect(knownMoves(unit)).toEqual([]);
+    expect([...matchFiles.all()]).toEqual(loaded);
+    expect(matchFiles.ready()).toEqual(loaded.filter((file) => file.status === 'ready'));
+    const baseline = assertMenu();
 
-    const bundled = matchFiles.get('body_slam');
-    if (!bundled) throw Error('Bundled body slam missing');
+    const bundled = matchFiles.get('body_slam') ?? loaded[0];
+    if (!bundled) return; // An empty folder is still tested above; explicit fixture tests cover imports.
     const ready: Move = { ...example(), id: bundled.id, name: 'Imported Slam', status: 'ready' };
     const proposed = book.prepare(ready);
     if (!proposed.ok) throw Error(proposed.problems.join('\n'));
     expect(book.accept(proposed.move).ok).toBe(true);
-    expect(knownMoves(unit)).toEqual([matchSpec(ready)]);
+    const imported = assertMenu();
+    expect(imported.filter((m) => m.id === ready.id)).toEqual([matchSpec(ready)]);
     expect(book.accept({ ...ready, results: [] }).ok).toBe(false);
-    expect(knownMoves(unit)).toEqual([matchSpec(ready)]);
+    expect(assertMenu()).toEqual(imported);
 
     expect(book.remove(ready.id)?.restored).toEqual(bundled);
-    expect(knownMoves(unit)).toEqual([]);
+    expect(assertMenu()).toEqual(baseline);
   } finally {
-    for (const id of loaded) matchFiles.remove(id);
+    for (const file of loaded) matchFiles.remove(file.id);
   }
 });
 
