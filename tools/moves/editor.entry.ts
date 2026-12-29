@@ -3,7 +3,8 @@ import { playbackControls, fileControls, clearPreview } from './editorTransport'
 import { referencePanel } from './reference/panel';
 import { editorMoveSource } from './editorMoveSource';
 import { authorPanel } from './editorCreatePanel';
-import { addKey } from './editorTimeline';
+import { dragMarker, dragTargetWorld } from './editorDragTarget';
+import { dragKeyAt } from './editorTimeline';
 import { timelinePanel } from './editorTimelinePanel';
 import { localVersions } from './editorVersionStore';
 import { clipOverlay } from './editorClipping';
@@ -81,6 +82,8 @@ async function start() {
   let drag:
     | {
         original: Move;
+        before: Move;
+        timeBefore: number;
         selected: Selection;
         world: Vec;
         targetWorld: Vec;
@@ -158,41 +161,29 @@ async function start() {
       const s = select(who, handle);
       if (!s) continue;
       const [x, y] = positions[index];
-      const marker = document.createElement('button');
-      const anchor = locked(selectionAt(doc, s).man, handle);
-      marker.className = 'marker ' + who;
-      marker.style.left = x + 'px';
-      marker.style.top = y + 'px';
-      marker.title = who + ' ' + handle;
-      marker.setAttribute('aria-label', marker.title);
-      marker.classList.toggle('locked', anchor);
+      const marker = dragMarker(who, handle, x, y, locked(selectionAt(doc, s).man, handle));
       marker.addEventListener('pointerdown', (e) => {
         if (!doc || !result) return;
         e.preventDefault();
         e.stopPropagation();
         // Grabbing a dot between two steps makes a step there first.
-        const step = result.poses.find((p) => p.seconds === time)?.id ?? newStep();
-        const at = { ...s, pose: step };
+        const before = doc,
+          timeBefore = time;
+        const added = dragKeyAt(doc, result, time);
+        doc = added.move;
+        time = added.seconds;
+        const at = { ...s, pose: added.key };
         const man = selectionAt(doc, at).man;
         const release = locked(man, handle);
-        const target = handle === 'hips' ? man.hips : man[handle].target;
         const a = sizeOf(men!.attacker),
           d = sizeOf(men!.defender);
-        const spread = (a + d) / 2,
-          height = who === 'attacker' ? a : d;
-        const spot = target && 'from' in target ? target : undefined;
-        const targetWorld: Vec = spot
-          ? [
-              (spot.from === 'corner' ? (doc.category === 'toprope' ? 1.5 : -1.5) : 0) + spot.forward * spread,
-              spot.up * (spot.from === 'corner' ? 1 : height),
-              spot.right * spread,
-            ]
-          : world;
         drag = {
           original: doc,
+          before,
+          timeBefore,
           selected: at,
           world,
-          targetWorld,
+          targetWorld: dragTargetWorld(doc, man, handle, (a + d) / 2, who === 'attacker' ? a : d, world),
           x: e.clientX,
           y: e.clientY,
           release,
@@ -241,16 +232,6 @@ async function start() {
     seek,
     time: () => time,
   });
-  function newStep(): string {
-    if (!doc) throw new Error('Open a move first');
-    const added = addKey(doc, outcome.value, time);
-    versionPanel.saved(doc, added.move);
-    undo.push(doc);
-    doc = added.move;
-    rebuildTimeline();
-    seek(added.key);
-    return added.key;
-  }
   function seek(id: string) {
     stop();
     key.value = id;
@@ -302,6 +283,7 @@ async function start() {
   });
   stage.addEventListener('pointermove', (e) => {
     if (drag && men) {
+      if (e.clientX === drag.x && e.clientY === drag.y && doc === drag.original) return;
       const world = dragWorld(drag.world, drag.axes, e.clientX - drag.x, e.clientY - drag.y, stage.clientHeight);
       const [a, d] = [sizeOf(men.attacker), sizeOf(men.defender)];
       const direct = dragPoint(
@@ -327,14 +309,21 @@ async function start() {
   });
   const finish = (cancel: boolean) => {
     if (drag) {
-      if (cancel) {
-        doc = drag.original;
-      } else if (doc && doc !== drag.original) {
-        undo.push(drag.original);
-        versionPanel.saved(drag.original, doc);
+      const inserted = drag.before !== drag.original;
+      const committed = !cancel && doc && doc !== drag.original;
+      const selected = drag.selected.pose;
+      if (!committed) {
+        doc = drag.before;
+        time = drag.timeBefore;
+      } else if (doc) {
+        undo.push(drag.before);
+        versionPanel.saved(drag.before, doc);
       }
       drag = undefined;
-      refresh();
+      if (inserted && committed) {
+        rebuildTimeline();
+        seek(selected);
+      } else refresh();
     }
     orbit = undefined;
   };
