@@ -1,3 +1,4 @@
+import { presetPanel, scrubControls } from './editorPresetPanel';
 import { bones } from './editorHandleBones';
 import { playbackControls, fileControls, clearPreview } from './editorTransport';
 import { referencePanel } from './reference/panel';
@@ -356,6 +357,15 @@ async function start() {
     },
     report,
   };
+  presetPanel(
+    () => (!doc || !result || !men || drag ? undefined : { doc, result, men, time, sizes: sizes() }),
+    (next) => {
+      stop();
+      panel.commit(next.move);
+      rebuildTimeline();
+      seek(next.key);
+    }
+  );
   turnPanel(panel);
   const refreshDetail = detailPanel(panel);
   clipping.onToggle(draw);
@@ -363,17 +373,7 @@ async function start() {
     () => doc,
     (value) => open(value, false, 'record')
   );
-  timeline.oninput = () => {
-    stop();
-    time = Number(timeline.value);
-    draw();
-  };
-  key.onchange = () => {
-    stop();
-    time = result?.poses.find((p) => p.id === key.value)?.seconds ?? 0;
-    timeline.value = String(time);
-    draw();
-  };
+  scrubControls(seek, (seconds) => (time = seconds), stop, draw);
   outcome.onchange = chooseResult;
   for (const v of ['front', 'side', 'top', 'behind', 'orbit', 'match'] as const)
     button(v).onclick = () => {
@@ -382,7 +382,6 @@ async function start() {
     };
   fillRoster(rosterA, rosterB);
   bindRosterReload(stop, loadMen);
-  new ResizeObserver(() => draw()).observe(stage);
   const source = editorMoveSource(store);
   const current = () => doc;
   const acceptDraft = (move: Move) => open(move, false, 'record');
