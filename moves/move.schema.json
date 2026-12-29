@@ -1,0 +1,3107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Suplex Saga move",
+  "type": "object",
+  "description": "One wrestling move.",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "id",
+    "name",
+    "category",
+    "status",
+    "rules",
+    "results",
+    "sizeOverrides"
+  ],
+  "properties": {
+    "format": {
+      "type": "string",
+      "description": "Version of this file format.",
+      "enum": [
+        "1"
+      ]
+    },
+    "id": {
+      "type": "string",
+      "description": "Unique, and the same as the file name.",
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "name": {
+      "type": "string",
+      "description": "What the player sees.",
+      "minLength": 1
+    },
+    "category": {
+      "type": "string",
+      "description": "Menu group.",
+      "enum": [
+        "strike",
+        "grapple",
+        "behind",
+        "ground",
+        "hold",
+        "running",
+        "diving",
+        "toprope",
+        "weapon"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "description": "draft: hidden from matches. ready: offered in matches.",
+      "enum": [
+        "draft",
+        "ready"
+      ]
+    },
+    "rules": {
+      "type": "object",
+      "description": "When the move is allowed and what it does.",
+      "additionalProperties": false,
+      "required": [
+        "stamina",
+        "momentum",
+        "foe",
+        "foeHealthMax",
+        "myStaminaMin",
+        "power",
+        "leaves"
+      ],
+      "properties": {
+        "stamina": {
+          "type": "number",
+          "description": "Stamina it uses up.",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "momentum": {
+          "type": "number",
+          "description": "Momentum it uses up.",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "foe": {
+          "type": "array",
+          "description": "The defender must be in one of these positions.",
+          "items": {
+            "type": "string",
+            "description": "A position.",
+            "enum": [
+              "up",
+              "back",
+              "down",
+              "top"
+            ]
+          }
+        },
+        "foeHealthMax": {
+          "type": "number",
+          "description": "The defender's health must be at or below this percentage. 100: any.",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "myStaminaMin": {
+          "type": "number",
+          "description": "The attacker's stamina must be at least this percentage. Checked, not spent.",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "power": {
+          "type": "number",
+          "description": "Damage multiplier.",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "leaves": {
+          "type": "string",
+          "description": "Where it leaves the defender.",
+          "enum": [
+            "up",
+            "back",
+            "down",
+            "top"
+          ]
+        }
+      }
+    },
+    "results": {
+      "type": "array",
+      "description": "One entry per outcome. A ready move has hit, miss and blocked. A draft may have none.",
+      "items": {
+        "type": "object",
+        "description": "What plays for one outcome.",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "impactPose",
+          "poses",
+          "props"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "How the move turned out.",
+            "enum": [
+              "hit",
+              "miss",
+              "blocked"
+            ]
+          },
+          "impactPose": {
+            "type": "string",
+            "description": "The pose where the blow connects or the man hits the mat. Damage and sound happen here.",
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "poses": {
+            "type": "array",
+            "description": "The key poses, in time order, starting at 0 seconds.",
+            "items": {
+              "type": "object",
+              "description": "A key pose. The game moves smoothly from each to the next.",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "seconds",
+                "ease",
+                "attacker",
+                "defender"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "A short name for the moment, such as lift, apex or impact.",
+                  "minLength": 1,
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "seconds": {
+                  "type": "number",
+                  "description": "Time from the start of the move.",
+                  "minimum": 0,
+                  "maximum": 30
+                },
+                "ease": {
+                  "type": "string",
+                  "description": "How the men travel here from the pose before.",
+                  "enum": [
+                    "smooth",
+                    "steady",
+                    "speed_up",
+                    "slow_down",
+                    "snap"
+                  ]
+                },
+                "attacker": {
+                  "type": "object",
+                  "description": "One man in one pose. Every field is always stated.",
+                  "additionalProperties": false,
+                  "required": [
+                    "hips",
+                    "facing",
+                    "pitch",
+                    "roll",
+                    "chest",
+                    "head",
+                    "leftHand",
+                    "rightHand",
+                    "leftFoot",
+                    "rightFoot"
+                  ],
+                  "properties": {
+                    "hips": {
+                      "type": "object",
+                      "description": "A place in the ring.",
+                      "additionalProperties": false,
+                      "required": [
+                        "forward",
+                        "up",
+                        "right"
+                      ],
+                      "properties": {
+                        "forward": {
+                          "type": "number",
+                          "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                          "minimum": -8,
+                          "maximum": 8
+                        },
+                        "up": {
+                          "type": "number",
+                          "description": "Metres above the mat.",
+                          "minimum": -8,
+                          "maximum": 8
+                        },
+                        "right": {
+                          "type": "number",
+                          "description": "Metres to the attacker's right at the start. Negative is left.",
+                          "minimum": -8,
+                          "maximum": 8
+                        }
+                      }
+                    },
+                    "facing": {
+                      "type": "number",
+                      "description": "Which way his front points, turning about the vertical. 0: forward. 180: back. 90: right.",
+                      "minimum": -1080,
+                      "maximum": 1080
+                    },
+                    "pitch": {
+                      "type": "number",
+                      "description": "Tip of the whole body, head towards his own front. 0 upright, 90 face down, 180 upside down, 270 flat on his back.",
+                      "minimum": -1080,
+                      "maximum": 1080
+                    },
+                    "roll": {
+                      "type": "number",
+                      "description": "Tip of the whole body to his own right. 0 none, 90 lying on his right side.",
+                      "minimum": -1080,
+                      "maximum": 1080
+                    },
+                    "chest": {
+                      "type": "object",
+                      "description": "The upper body, measured from the hips.",
+                      "additionalProperties": false,
+                      "required": [
+                        "bend",
+                        "side",
+                        "twist"
+                      ],
+                      "properties": {
+                        "bend": {
+                          "type": "number",
+                          "description": "Folding forward at the waist. Negative arches back.",
+                          "minimum": -1080,
+                          "maximum": 1080
+                        },
+                        "side": {
+                          "type": "number",
+                          "description": "Leaning to his right.",
+                          "minimum": -1080,
+                          "maximum": 1080
+                        },
+                        "twist": {
+                          "type": "number",
+                          "description": "Turning the shoulders to his right.",
+                          "minimum": -1080,
+                          "maximum": 1080
+                        }
+                      }
+                    },
+                    "head": {
+                      "type": "object",
+                      "description": "The head, measured from the chest.",
+                      "additionalProperties": false,
+                      "required": [
+                        "nod",
+                        "turn"
+                      ],
+                      "properties": {
+                        "nod": {
+                          "type": "number",
+                          "description": "Chin down. Negative looks up.",
+                          "minimum": -1080,
+                          "maximum": 1080
+                        },
+                        "turn": {
+                          "type": "number",
+                          "description": "Looking to his right.",
+                          "minimum": -1080,
+                          "maximum": 1080
+                        }
+                      }
+                    },
+                    "leftHand": {
+                      "type": "object",
+                      "description": "A hand.",
+                      "additionalProperties": false,
+                      "required": [
+                        "shape",
+                        "target",
+                        "elbow"
+                      ],
+                      "properties": {
+                        "shape": {
+                          "type": "string",
+                          "description": "How the fingers are.",
+                          "enum": [
+                            "open",
+                            "fist",
+                            "grip"
+                          ]
+                        },
+                        "target": {
+                          "description": "What a hand or foot goes to.",
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "description": "Hanging or standing naturally under the body.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "Natural position.",
+                                  "enum": [
+                                    "relaxed"
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "description": "A fixed place in the ring. A foot with up 0 stands on the mat.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind",
+                                "forward",
+                                "up",
+                                "right"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "A place.",
+                                  "enum": [
+                                    "space"
+                                  ]
+                                },
+                                "forward": {
+                                  "type": "number",
+                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "up": {
+                                  "type": "number",
+                                  "description": "Metres above the mat.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "right": {
+                                  "type": "number",
+                                  "description": "Metres to the attacker's right at the start. Negative is left.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "description": "Holding or touching part of a man. It follows him, whatever his size.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind",
+                                "who",
+                                "part"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "A body part.",
+                                  "enum": [
+                                    "body"
+                                  ]
+                                },
+                                "who": {
+                                  "type": "string",
+                                  "description": "Which man: the one doing the move or the one taking it.",
+                                  "enum": [
+                                    "attacker",
+                                    "defender"
+                                  ]
+                                },
+                                "part": {
+                                  "type": "string",
+                                  "description": "The part held.",
+                                  "enum": [
+                                    "head",
+                                    "neck",
+                                    "chest",
+                                    "upper_back",
+                                    "belly",
+                                    "lower_back",
+                                    "hips",
+                                    "left_shoulder",
+                                    "left_upper_arm",
+                                    "left_elbow",
+                                    "left_forearm",
+                                    "left_wrist",
+                                    "right_shoulder",
+                                    "right_upper_arm",
+                                    "right_elbow",
+                                    "right_forearm",
+                                    "right_wrist",
+                                    "left_thigh",
+                                    "left_knee",
+                                    "left_shin",
+                                    "left_ankle",
+                                    "right_thigh",
+                                    "right_knee",
+                                    "right_shin",
+                                    "right_ankle"
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "description": "Holding or standing on the ring.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind",
+                                "part"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "Part of the ring.",
+                                  "enum": [
+                                    "ring"
+                                  ]
+                                },
+                                "part": {
+                                  "type": "string",
+                                  "description": "Which part.",
+                                  "enum": [
+                                    "near_rope",
+                                    "far_rope",
+                                    "left_rope",
+                                    "right_rope",
+                                    "corner_post",
+                                    "top_turnbuckle"
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "elbow": {
+                          "description": "Which way the elbow points, as a direction from the hand-to-shoulder line. null: natural.",
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "description": "Which way the elbow points, as a direction from the hand-to-shoulder line. null: natural.",
+                              "additionalProperties": false,
+                              "required": [
+                                "forward",
+                                "up",
+                                "right"
+                              ],
+                              "properties": {
+                                "forward": {
+                                  "type": "number",
+                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "up": {
+                                  "type": "number",
+                                  "description": "Metres above the mat.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "right": {
+                                  "type": "number",
+                                  "description": "Metres to the attacker's right at the start. Negative is left.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "rightHand": {
+                      "type": "object",
+                      "description": "A hand.",
+                      "additionalProperties": false,
+                      "required": [
+                        "shape",
+                        "target",
+                        "elbow"
+                      ],
+                      "properties": {
+                        "shape": {
+                          "type": "string",
+                          "description": "How the fingers are.",
+                          "enum": [
+                            "open",
+                            "fist",
+                            "grip"
+                          ]
+                        },
+                        "target": {
+                          "description": "What a hand or foot goes to.",
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "description": "Hanging or standing naturally under the body.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "Natural position.",
+                                  "enum": [
+                                    "relaxed"
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "description": "A fixed place in the ring. A foot with up 0 stands on the mat.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind",
+                                "forward",
+                                "up",
+                                "right"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "A place.",
+                                  "enum": [
+                                    "space"
+                                  ]
+                                },
+                                "forward": {
+                                  "type": "number",
+                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "up": {
+                                  "type": "number",
+                                  "description": "Metres above the mat.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "right": {
+                                  "type": "number",
+                                  "description": "Metres to the attacker's right at the start. Negative is left.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "description": "Holding or touching part of a man. It follows him, whatever his size.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind",
+                                "who",
+                                "part"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "A body part.",
+                                  "enum": [
+                                    "body"
+                                  ]
+                                },
+                                "who": {
+                                  "type": "string",
+                                  "description": "Which man: the one doing the move or the one taking it.",
+                                  "enum": [
+                                    "attacker",
+                                    "defender"
+                                  ]
+                                },
+                                "part": {
+                                  "type": "string",
+                                  "description": "The part held.",
+                                  "enum": [
+                                    "head",
+                                    "neck",
+                                    "chest",
+                                    "upper_back",
+                                    "belly",
+                                    "lower_back",
+                                    "hips",
+                                    "left_shoulder",
+                                    "left_upper_arm",
+                                    "left_elbow",
+                                    "left_forearm",
+                                    "left_wrist",
+                                    "right_shoulder",
+                                    "right_upper_arm",
+                                    "right_elbow",
+                                    "right_forearm",
+                                    "right_wrist",
+                                    "left_thigh",
+                                    "left_knee",
+                                    "left_shin",
+                                    "left_ankle",
+                                    "right_thigh",
+                                    "right_knee",
+                                    "right_shin",
+                                    "right_ankle"
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "description": "Holding or standing on the ring.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind",
+                                "part"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "Part of the ring.",
+                                  "enum": [
+                                    "ring"
+                                  ]
+                                },
+                                "part": {
+                                  "type": "string",
+                                  "description": "Which part.",
+                                  "enum": [
+                                    "near_rope",
+                                    "far_rope",
+                                    "left_rope",
+                                    "right_rope",
+                                    "corner_post",
+                                    "top_turnbuckle"
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "elbow": {
+                          "description": "Which way the elbow points, as a direction from the hand-to-shoulder line. null: natural.",
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "description": "Which way the elbow points, as a direction from the hand-to-shoulder line. null: natural.",
+                              "additionalProperties": false,
+                              "required": [
+                                "forward",
+                                "up",
+                                "right"
+                              ],
+                              "properties": {
+                                "forward": {
+                                  "type": "number",
+                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "up": {
+                                  "type": "number",
+                                  "description": "Metres above the mat.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "right": {
+                                  "type": "number",
+                                  "description": "Metres to the attacker's right at the start. Negative is left.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "leftFoot": {
+                      "type": "object",
+                      "description": "A foot.",
+                      "additionalProperties": false,
+                      "required": [
+                        "target",
+                        "knee"
+                      ],
+                      "properties": {
+                        "target": {
+                          "description": "What a hand or foot goes to.",
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "description": "Hanging or standing naturally under the body.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "Natural position.",
+                                  "enum": [
+                                    "relaxed"
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "description": "A fixed place in the ring. A foot with up 0 stands on the mat.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind",
+                                "forward",
+                                "up",
+                                "right"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "A place.",
+                                  "enum": [
+                                    "space"
+                                  ]
+                                },
+                                "forward": {
+                                  "type": "number",
+                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "up": {
+                                  "type": "number",
+                                  "description": "Metres above the mat.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "right": {
+                                  "type": "number",
+                                  "description": "Metres to the attacker's right at the start. Negative is left.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "description": "Holding or touching part of a man. It follows him, whatever his size.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind",
+                                "who",
+                                "part"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "A body part.",
+                                  "enum": [
+                                    "body"
+                                  ]
+                                },
+                                "who": {
+                                  "type": "string",
+                                  "description": "Which man: the one doing the move or the one taking it.",
+                                  "enum": [
+                                    "attacker",
+                                    "defender"
+                                  ]
+                                },
+                                "part": {
+                                  "type": "string",
+                                  "description": "The part held.",
+                                  "enum": [
+                                    "head",
+                                    "neck",
+                                    "chest",
+                                    "upper_back",
+                                    "belly",
+                                    "lower_back",
+                                    "hips",
+                                    "left_shoulder",
+                                    "left_upper_arm",
+                                    "left_elbow",
+                                    "left_forearm",
+                                    "left_wrist",
+                                    "right_shoulder",
+                                    "right_upper_arm",
+                                    "right_elbow",
+                                    "right_forearm",
+                                    "right_wrist",
+                                    "left_thigh",
+                                    "left_knee",
+                                    "left_shin",
+                                    "left_ankle",
+                                    "right_thigh",
+                                    "right_knee",
+                                    "right_shin",
+                                    "right_ankle"
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "description": "Holding or standing on the ring.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind",
+                                "part"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "Part of the ring.",
+                                  "enum": [
+                                    "ring"
+                                  ]
+                                },
+                                "part": {
+                                  "type": "string",
+                                  "description": "Which part.",
+                                  "enum": [
+                                    "near_rope",
+                                    "far_rope",
+                                    "left_rope",
+                                    "right_rope",
+                                    "corner_post",
+                                    "top_turnbuckle"
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "knee": {
+                          "description": "Which way the knee points, as a direction. null: forwards, the natural way.",
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "description": "Which way the knee points, as a direction. null: forwards, the natural way.",
+                              "additionalProperties": false,
+                              "required": [
+                                "forward",
+                                "up",
+                                "right"
+                              ],
+                              "properties": {
+                                "forward": {
+                                  "type": "number",
+                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "up": {
+                                  "type": "number",
+                                  "description": "Metres above the mat.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "right": {
+                                  "type": "number",
+                                  "description": "Metres to the attacker's right at the start. Negative is left.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "rightFoot": {
+                      "type": "object",
+                      "description": "A foot.",
+                      "additionalProperties": false,
+                      "required": [
+                        "target",
+                        "knee"
+                      ],
+                      "properties": {
+                        "target": {
+                          "description": "What a hand or foot goes to.",
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "description": "Hanging or standing naturally under the body.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "Natural position.",
+                                  "enum": [
+                                    "relaxed"
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "description": "A fixed place in the ring. A foot with up 0 stands on the mat.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind",
+                                "forward",
+                                "up",
+                                "right"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "A place.",
+                                  "enum": [
+                                    "space"
+                                  ]
+                                },
+                                "forward": {
+                                  "type": "number",
+                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "up": {
+                                  "type": "number",
+                                  "description": "Metres above the mat.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "right": {
+                                  "type": "number",
+                                  "description": "Metres to the attacker's right at the start. Negative is left.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "description": "Holding or touching part of a man. It follows him, whatever his size.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind",
+                                "who",
+                                "part"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "A body part.",
+                                  "enum": [
+                                    "body"
+                                  ]
+                                },
+                                "who": {
+                                  "type": "string",
+                                  "description": "Which man: the one doing the move or the one taking it.",
+                                  "enum": [
+                                    "attacker",
+                                    "defender"
+                                  ]
+                                },
+                                "part": {
+                                  "type": "string",
+                                  "description": "The part held.",
+                                  "enum": [
+                                    "head",
+                                    "neck",
+                                    "chest",
+                                    "upper_back",
+                                    "belly",
+                                    "lower_back",
+                                    "hips",
+                                    "left_shoulder",
+                                    "left_upper_arm",
+                                    "left_elbow",
+                                    "left_forearm",
+                                    "left_wrist",
+                                    "right_shoulder",
+                                    "right_upper_arm",
+                                    "right_elbow",
+                                    "right_forearm",
+                                    "right_wrist",
+                                    "left_thigh",
+                                    "left_knee",
+                                    "left_shin",
+                                    "left_ankle",
+                                    "right_thigh",
+                                    "right_knee",
+                                    "right_shin",
+                                    "right_ankle"
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "description": "Holding or standing on the ring.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind",
+                                "part"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "Part of the ring.",
+                                  "enum": [
+                                    "ring"
+                                  ]
+                                },
+                                "part": {
+                                  "type": "string",
+                                  "description": "Which part.",
+                                  "enum": [
+                                    "near_rope",
+                                    "far_rope",
+                                    "left_rope",
+                                    "right_rope",
+                                    "corner_post",
+                                    "top_turnbuckle"
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "knee": {
+                          "description": "Which way the knee points, as a direction. null: forwards, the natural way.",
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "description": "Which way the knee points, as a direction. null: forwards, the natural way.",
+                              "additionalProperties": false,
+                              "required": [
+                                "forward",
+                                "up",
+                                "right"
+                              ],
+                              "properties": {
+                                "forward": {
+                                  "type": "number",
+                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "up": {
+                                  "type": "number",
+                                  "description": "Metres above the mat.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "right": {
+                                  "type": "number",
+                                  "description": "Metres to the attacker's right at the start. Negative is left.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                "defender": {
+                  "type": "object",
+                  "description": "One man in one pose. Every field is always stated.",
+                  "additionalProperties": false,
+                  "required": [
+                    "hips",
+                    "facing",
+                    "pitch",
+                    "roll",
+                    "chest",
+                    "head",
+                    "leftHand",
+                    "rightHand",
+                    "leftFoot",
+                    "rightFoot"
+                  ],
+                  "properties": {
+                    "hips": {
+                      "type": "object",
+                      "description": "A place in the ring.",
+                      "additionalProperties": false,
+                      "required": [
+                        "forward",
+                        "up",
+                        "right"
+                      ],
+                      "properties": {
+                        "forward": {
+                          "type": "number",
+                          "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                          "minimum": -8,
+                          "maximum": 8
+                        },
+                        "up": {
+                          "type": "number",
+                          "description": "Metres above the mat.",
+                          "minimum": -8,
+                          "maximum": 8
+                        },
+                        "right": {
+                          "type": "number",
+                          "description": "Metres to the attacker's right at the start. Negative is left.",
+                          "minimum": -8,
+                          "maximum": 8
+                        }
+                      }
+                    },
+                    "facing": {
+                      "type": "number",
+                      "description": "Which way his front points, turning about the vertical. 0: forward. 180: back. 90: right.",
+                      "minimum": -1080,
+                      "maximum": 1080
+                    },
+                    "pitch": {
+                      "type": "number",
+                      "description": "Tip of the whole body, head towards his own front. 0 upright, 90 face down, 180 upside down, 270 flat on his back.",
+                      "minimum": -1080,
+                      "maximum": 1080
+                    },
+                    "roll": {
+                      "type": "number",
+                      "description": "Tip of the whole body to his own right. 0 none, 90 lying on his right side.",
+                      "minimum": -1080,
+                      "maximum": 1080
+                    },
+                    "chest": {
+                      "type": "object",
+                      "description": "The upper body, measured from the hips.",
+                      "additionalProperties": false,
+                      "required": [
+                        "bend",
+                        "side",
+                        "twist"
+                      ],
+                      "properties": {
+                        "bend": {
+                          "type": "number",
+                          "description": "Folding forward at the waist. Negative arches back.",
+                          "minimum": -1080,
+                          "maximum": 1080
+                        },
+                        "side": {
+                          "type": "number",
+                          "description": "Leaning to his right.",
+                          "minimum": -1080,
+                          "maximum": 1080
+                        },
+                        "twist": {
+                          "type": "number",
+                          "description": "Turning the shoulders to his right.",
+                          "minimum": -1080,
+                          "maximum": 1080
+                        }
+                      }
+                    },
+                    "head": {
+                      "type": "object",
+                      "description": "The head, measured from the chest.",
+                      "additionalProperties": false,
+                      "required": [
+                        "nod",
+                        "turn"
+                      ],
+                      "properties": {
+                        "nod": {
+                          "type": "number",
+                          "description": "Chin down. Negative looks up.",
+                          "minimum": -1080,
+                          "maximum": 1080
+                        },
+                        "turn": {
+                          "type": "number",
+                          "description": "Looking to his right.",
+                          "minimum": -1080,
+                          "maximum": 1080
+                        }
+                      }
+                    },
+                    "leftHand": {
+                      "type": "object",
+                      "description": "A hand.",
+                      "additionalProperties": false,
+                      "required": [
+                        "shape",
+                        "target",
+                        "elbow"
+                      ],
+                      "properties": {
+                        "shape": {
+                          "type": "string",
+                          "description": "How the fingers are.",
+                          "enum": [
+                            "open",
+                            "fist",
+                            "grip"
+                          ]
+                        },
+                        "target": {
+                          "description": "What a hand or foot goes to.",
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "description": "Hanging or standing naturally under the body.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "Natural position.",
+                                  "enum": [
+                                    "relaxed"
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "description": "A fixed place in the ring. A foot with up 0 stands on the mat.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind",
+                                "forward",
+                                "up",
+                                "right"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "A place.",
+                                  "enum": [
+                                    "space"
+                                  ]
+                                },
+                                "forward": {
+                                  "type": "number",
+                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "up": {
+                                  "type": "number",
+                                  "description": "Metres above the mat.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "right": {
+                                  "type": "number",
+                                  "description": "Metres to the attacker's right at the start. Negative is left.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "description": "Holding or touching part of a man. It follows him, whatever his size.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind",
+                                "who",
+                                "part"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "A body part.",
+                                  "enum": [
+                                    "body"
+                                  ]
+                                },
+                                "who": {
+                                  "type": "string",
+                                  "description": "Which man: the one doing the move or the one taking it.",
+                                  "enum": [
+                                    "attacker",
+                                    "defender"
+                                  ]
+                                },
+                                "part": {
+                                  "type": "string",
+                                  "description": "The part held.",
+                                  "enum": [
+                                    "head",
+                                    "neck",
+                                    "chest",
+                                    "upper_back",
+                                    "belly",
+                                    "lower_back",
+                                    "hips",
+                                    "left_shoulder",
+                                    "left_upper_arm",
+                                    "left_elbow",
+                                    "left_forearm",
+                                    "left_wrist",
+                                    "right_shoulder",
+                                    "right_upper_arm",
+                                    "right_elbow",
+                                    "right_forearm",
+                                    "right_wrist",
+                                    "left_thigh",
+                                    "left_knee",
+                                    "left_shin",
+                                    "left_ankle",
+                                    "right_thigh",
+                                    "right_knee",
+                                    "right_shin",
+                                    "right_ankle"
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "description": "Holding or standing on the ring.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind",
+                                "part"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "Part of the ring.",
+                                  "enum": [
+                                    "ring"
+                                  ]
+                                },
+                                "part": {
+                                  "type": "string",
+                                  "description": "Which part.",
+                                  "enum": [
+                                    "near_rope",
+                                    "far_rope",
+                                    "left_rope",
+                                    "right_rope",
+                                    "corner_post",
+                                    "top_turnbuckle"
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "elbow": {
+                          "description": "Which way the elbow points, as a direction from the hand-to-shoulder line. null: natural.",
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "description": "Which way the elbow points, as a direction from the hand-to-shoulder line. null: natural.",
+                              "additionalProperties": false,
+                              "required": [
+                                "forward",
+                                "up",
+                                "right"
+                              ],
+                              "properties": {
+                                "forward": {
+                                  "type": "number",
+                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "up": {
+                                  "type": "number",
+                                  "description": "Metres above the mat.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "right": {
+                                  "type": "number",
+                                  "description": "Metres to the attacker's right at the start. Negative is left.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "rightHand": {
+                      "type": "object",
+                      "description": "A hand.",
+                      "additionalProperties": false,
+                      "required": [
+                        "shape",
+                        "target",
+                        "elbow"
+                      ],
+                      "properties": {
+                        "shape": {
+                          "type": "string",
+                          "description": "How the fingers are.",
+                          "enum": [
+                            "open",
+                            "fist",
+                            "grip"
+                          ]
+                        },
+                        "target": {
+                          "description": "What a hand or foot goes to.",
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "description": "Hanging or standing naturally under the body.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "Natural position.",
+                                  "enum": [
+                                    "relaxed"
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "description": "A fixed place in the ring. A foot with up 0 stands on the mat.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind",
+                                "forward",
+                                "up",
+                                "right"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "A place.",
+                                  "enum": [
+                                    "space"
+                                  ]
+                                },
+                                "forward": {
+                                  "type": "number",
+                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "up": {
+                                  "type": "number",
+                                  "description": "Metres above the mat.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "right": {
+                                  "type": "number",
+                                  "description": "Metres to the attacker's right at the start. Negative is left.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "description": "Holding or touching part of a man. It follows him, whatever his size.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind",
+                                "who",
+                                "part"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "A body part.",
+                                  "enum": [
+                                    "body"
+                                  ]
+                                },
+                                "who": {
+                                  "type": "string",
+                                  "description": "Which man: the one doing the move or the one taking it.",
+                                  "enum": [
+                                    "attacker",
+                                    "defender"
+                                  ]
+                                },
+                                "part": {
+                                  "type": "string",
+                                  "description": "The part held.",
+                                  "enum": [
+                                    "head",
+                                    "neck",
+                                    "chest",
+                                    "upper_back",
+                                    "belly",
+                                    "lower_back",
+                                    "hips",
+                                    "left_shoulder",
+                                    "left_upper_arm",
+                                    "left_elbow",
+                                    "left_forearm",
+                                    "left_wrist",
+                                    "right_shoulder",
+                                    "right_upper_arm",
+                                    "right_elbow",
+                                    "right_forearm",
+                                    "right_wrist",
+                                    "left_thigh",
+                                    "left_knee",
+                                    "left_shin",
+                                    "left_ankle",
+                                    "right_thigh",
+                                    "right_knee",
+                                    "right_shin",
+                                    "right_ankle"
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "description": "Holding or standing on the ring.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind",
+                                "part"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "Part of the ring.",
+                                  "enum": [
+                                    "ring"
+                                  ]
+                                },
+                                "part": {
+                                  "type": "string",
+                                  "description": "Which part.",
+                                  "enum": [
+                                    "near_rope",
+                                    "far_rope",
+                                    "left_rope",
+                                    "right_rope",
+                                    "corner_post",
+                                    "top_turnbuckle"
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "elbow": {
+                          "description": "Which way the elbow points, as a direction from the hand-to-shoulder line. null: natural.",
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "description": "Which way the elbow points, as a direction from the hand-to-shoulder line. null: natural.",
+                              "additionalProperties": false,
+                              "required": [
+                                "forward",
+                                "up",
+                                "right"
+                              ],
+                              "properties": {
+                                "forward": {
+                                  "type": "number",
+                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "up": {
+                                  "type": "number",
+                                  "description": "Metres above the mat.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "right": {
+                                  "type": "number",
+                                  "description": "Metres to the attacker's right at the start. Negative is left.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "leftFoot": {
+                      "type": "object",
+                      "description": "A foot.",
+                      "additionalProperties": false,
+                      "required": [
+                        "target",
+                        "knee"
+                      ],
+                      "properties": {
+                        "target": {
+                          "description": "What a hand or foot goes to.",
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "description": "Hanging or standing naturally under the body.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "Natural position.",
+                                  "enum": [
+                                    "relaxed"
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "description": "A fixed place in the ring. A foot with up 0 stands on the mat.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind",
+                                "forward",
+                                "up",
+                                "right"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "A place.",
+                                  "enum": [
+                                    "space"
+                                  ]
+                                },
+                                "forward": {
+                                  "type": "number",
+                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "up": {
+                                  "type": "number",
+                                  "description": "Metres above the mat.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "right": {
+                                  "type": "number",
+                                  "description": "Metres to the attacker's right at the start. Negative is left.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "description": "Holding or touching part of a man. It follows him, whatever his size.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind",
+                                "who",
+                                "part"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "A body part.",
+                                  "enum": [
+                                    "body"
+                                  ]
+                                },
+                                "who": {
+                                  "type": "string",
+                                  "description": "Which man: the one doing the move or the one taking it.",
+                                  "enum": [
+                                    "attacker",
+                                    "defender"
+                                  ]
+                                },
+                                "part": {
+                                  "type": "string",
+                                  "description": "The part held.",
+                                  "enum": [
+                                    "head",
+                                    "neck",
+                                    "chest",
+                                    "upper_back",
+                                    "belly",
+                                    "lower_back",
+                                    "hips",
+                                    "left_shoulder",
+                                    "left_upper_arm",
+                                    "left_elbow",
+                                    "left_forearm",
+                                    "left_wrist",
+                                    "right_shoulder",
+                                    "right_upper_arm",
+                                    "right_elbow",
+                                    "right_forearm",
+                                    "right_wrist",
+                                    "left_thigh",
+                                    "left_knee",
+                                    "left_shin",
+                                    "left_ankle",
+                                    "right_thigh",
+                                    "right_knee",
+                                    "right_shin",
+                                    "right_ankle"
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "description": "Holding or standing on the ring.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind",
+                                "part"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "Part of the ring.",
+                                  "enum": [
+                                    "ring"
+                                  ]
+                                },
+                                "part": {
+                                  "type": "string",
+                                  "description": "Which part.",
+                                  "enum": [
+                                    "near_rope",
+                                    "far_rope",
+                                    "left_rope",
+                                    "right_rope",
+                                    "corner_post",
+                                    "top_turnbuckle"
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "knee": {
+                          "description": "Which way the knee points, as a direction. null: forwards, the natural way.",
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "description": "Which way the knee points, as a direction. null: forwards, the natural way.",
+                              "additionalProperties": false,
+                              "required": [
+                                "forward",
+                                "up",
+                                "right"
+                              ],
+                              "properties": {
+                                "forward": {
+                                  "type": "number",
+                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "up": {
+                                  "type": "number",
+                                  "description": "Metres above the mat.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "right": {
+                                  "type": "number",
+                                  "description": "Metres to the attacker's right at the start. Negative is left.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "rightFoot": {
+                      "type": "object",
+                      "description": "A foot.",
+                      "additionalProperties": false,
+                      "required": [
+                        "target",
+                        "knee"
+                      ],
+                      "properties": {
+                        "target": {
+                          "description": "What a hand or foot goes to.",
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "description": "Hanging or standing naturally under the body.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "Natural position.",
+                                  "enum": [
+                                    "relaxed"
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "description": "A fixed place in the ring. A foot with up 0 stands on the mat.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind",
+                                "forward",
+                                "up",
+                                "right"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "A place.",
+                                  "enum": [
+                                    "space"
+                                  ]
+                                },
+                                "forward": {
+                                  "type": "number",
+                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "up": {
+                                  "type": "number",
+                                  "description": "Metres above the mat.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "right": {
+                                  "type": "number",
+                                  "description": "Metres to the attacker's right at the start. Negative is left.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "description": "Holding or touching part of a man. It follows him, whatever his size.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind",
+                                "who",
+                                "part"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "A body part.",
+                                  "enum": [
+                                    "body"
+                                  ]
+                                },
+                                "who": {
+                                  "type": "string",
+                                  "description": "Which man: the one doing the move or the one taking it.",
+                                  "enum": [
+                                    "attacker",
+                                    "defender"
+                                  ]
+                                },
+                                "part": {
+                                  "type": "string",
+                                  "description": "The part held.",
+                                  "enum": [
+                                    "head",
+                                    "neck",
+                                    "chest",
+                                    "upper_back",
+                                    "belly",
+                                    "lower_back",
+                                    "hips",
+                                    "left_shoulder",
+                                    "left_upper_arm",
+                                    "left_elbow",
+                                    "left_forearm",
+                                    "left_wrist",
+                                    "right_shoulder",
+                                    "right_upper_arm",
+                                    "right_elbow",
+                                    "right_forearm",
+                                    "right_wrist",
+                                    "left_thigh",
+                                    "left_knee",
+                                    "left_shin",
+                                    "left_ankle",
+                                    "right_thigh",
+                                    "right_knee",
+                                    "right_shin",
+                                    "right_ankle"
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "description": "Holding or standing on the ring.",
+                              "additionalProperties": false,
+                              "required": [
+                                "kind",
+                                "part"
+                              ],
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "description": "Part of the ring.",
+                                  "enum": [
+                                    "ring"
+                                  ]
+                                },
+                                "part": {
+                                  "type": "string",
+                                  "description": "Which part.",
+                                  "enum": [
+                                    "near_rope",
+                                    "far_rope",
+                                    "left_rope",
+                                    "right_rope",
+                                    "corner_post",
+                                    "top_turnbuckle"
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "knee": {
+                          "description": "Which way the knee points, as a direction. null: forwards, the natural way.",
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "description": "Which way the knee points, as a direction. null: forwards, the natural way.",
+                              "additionalProperties": false,
+                              "required": [
+                                "forward",
+                                "up",
+                                "right"
+                              ],
+                              "properties": {
+                                "forward": {
+                                  "type": "number",
+                                  "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "up": {
+                                  "type": "number",
+                                  "description": "Metres above the mat.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                },
+                                "right": {
+                                  "type": "number",
+                                  "description": "Metres to the attacker's right at the start. Negative is left.",
+                                  "minimum": -8,
+                                  "maximum": 8
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "props": {
+            "type": "array",
+            "description": "Weapons and objects. Usually empty.",
+            "items": {
+              "type": "object",
+              "description": "A weapon or object in use.",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "item",
+                "who",
+                "hand",
+                "fromPose",
+                "toPose"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Name of this use.",
+                  "minLength": 1,
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "item": {
+                  "type": "string",
+                  "description": "Which item, such as chair.",
+                  "minLength": 1,
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "who": {
+                  "type": "string",
+                  "description": "Which man: the one doing the move or the one taking it.",
+                  "enum": [
+                    "attacker",
+                    "defender"
+                  ]
+                },
+                "hand": {
+                  "type": "string",
+                  "description": "Which hand holds it.",
+                  "enum": [
+                    "left",
+                    "right",
+                    "both"
+                  ]
+                },
+                "fromPose": {
+                  "type": "string",
+                  "description": "Appears at this pose.",
+                  "minLength": 1,
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "toPose": {
+                  "type": "string",
+                  "description": "Gone after this pose.",
+                  "minLength": 1,
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "sizeOverrides": {
+      "type": "array",
+      "description": "Changes for particular size pairings. Usually empty.",
+      "items": {
+        "type": "object",
+        "description": "Replaces one man's part of one pose for one pairing of sizes.",
+        "additionalProperties": false,
+        "required": [
+          "result",
+          "pose",
+          "who",
+          "attackerSize",
+          "defenderSize",
+          "man"
+        ],
+        "properties": {
+          "result": {
+            "type": "string",
+            "description": "How the move turned out.",
+            "enum": [
+              "hit",
+              "miss",
+              "blocked"
+            ]
+          },
+          "pose": {
+            "type": "string",
+            "description": "The pose it changes.",
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "who": {
+            "type": "string",
+            "description": "Which man: the one doing the move or the one taking it.",
+            "enum": [
+              "attacker",
+              "defender"
+            ]
+          },
+          "attackerSize": {
+            "type": "string",
+            "description": "Used when the attacker is this size.",
+            "enum": [
+              "small",
+              "medium",
+              "huge"
+            ]
+          },
+          "defenderSize": {
+            "type": "string",
+            "description": "Used when the defender is this size.",
+            "enum": [
+              "small",
+              "medium",
+              "huge"
+            ]
+          },
+          "man": {
+            "type": "object",
+            "description": "One man in one pose. Every field is always stated.",
+            "additionalProperties": false,
+            "required": [
+              "hips",
+              "facing",
+              "pitch",
+              "roll",
+              "chest",
+              "head",
+              "leftHand",
+              "rightHand",
+              "leftFoot",
+              "rightFoot"
+            ],
+            "properties": {
+              "hips": {
+                "type": "object",
+                "description": "A place in the ring.",
+                "additionalProperties": false,
+                "required": [
+                  "forward",
+                  "up",
+                  "right"
+                ],
+                "properties": {
+                  "forward": {
+                    "type": "number",
+                    "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                    "minimum": -8,
+                    "maximum": 8
+                  },
+                  "up": {
+                    "type": "number",
+                    "description": "Metres above the mat.",
+                    "minimum": -8,
+                    "maximum": 8
+                  },
+                  "right": {
+                    "type": "number",
+                    "description": "Metres to the attacker's right at the start. Negative is left.",
+                    "minimum": -8,
+                    "maximum": 8
+                  }
+                }
+              },
+              "facing": {
+                "type": "number",
+                "description": "Which way his front points, turning about the vertical. 0: forward. 180: back. 90: right.",
+                "minimum": -1080,
+                "maximum": 1080
+              },
+              "pitch": {
+                "type": "number",
+                "description": "Tip of the whole body, head towards his own front. 0 upright, 90 face down, 180 upside down, 270 flat on his back.",
+                "minimum": -1080,
+                "maximum": 1080
+              },
+              "roll": {
+                "type": "number",
+                "description": "Tip of the whole body to his own right. 0 none, 90 lying on his right side.",
+                "minimum": -1080,
+                "maximum": 1080
+              },
+              "chest": {
+                "type": "object",
+                "description": "The upper body, measured from the hips.",
+                "additionalProperties": false,
+                "required": [
+                  "bend",
+                  "side",
+                  "twist"
+                ],
+                "properties": {
+                  "bend": {
+                    "type": "number",
+                    "description": "Folding forward at the waist. Negative arches back.",
+                    "minimum": -1080,
+                    "maximum": 1080
+                  },
+                  "side": {
+                    "type": "number",
+                    "description": "Leaning to his right.",
+                    "minimum": -1080,
+                    "maximum": 1080
+                  },
+                  "twist": {
+                    "type": "number",
+                    "description": "Turning the shoulders to his right.",
+                    "minimum": -1080,
+                    "maximum": 1080
+                  }
+                }
+              },
+              "head": {
+                "type": "object",
+                "description": "The head, measured from the chest.",
+                "additionalProperties": false,
+                "required": [
+                  "nod",
+                  "turn"
+                ],
+                "properties": {
+                  "nod": {
+                    "type": "number",
+                    "description": "Chin down. Negative looks up.",
+                    "minimum": -1080,
+                    "maximum": 1080
+                  },
+                  "turn": {
+                    "type": "number",
+                    "description": "Looking to his right.",
+                    "minimum": -1080,
+                    "maximum": 1080
+                  }
+                }
+              },
+              "leftHand": {
+                "type": "object",
+                "description": "A hand.",
+                "additionalProperties": false,
+                "required": [
+                  "shape",
+                  "target",
+                  "elbow"
+                ],
+                "properties": {
+                  "shape": {
+                    "type": "string",
+                    "description": "How the fingers are.",
+                    "enum": [
+                      "open",
+                      "fist",
+                      "grip"
+                    ]
+                  },
+                  "target": {
+                    "description": "What a hand or foot goes to.",
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "description": "Hanging or standing naturally under the body.",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "description": "Natural position.",
+                            "enum": [
+                              "relaxed"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "description": "A fixed place in the ring. A foot with up 0 stands on the mat.",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "forward",
+                          "up",
+                          "right"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "description": "A place.",
+                            "enum": [
+                              "space"
+                            ]
+                          },
+                          "forward": {
+                            "type": "number",
+                            "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                            "minimum": -8,
+                            "maximum": 8
+                          },
+                          "up": {
+                            "type": "number",
+                            "description": "Metres above the mat.",
+                            "minimum": -8,
+                            "maximum": 8
+                          },
+                          "right": {
+                            "type": "number",
+                            "description": "Metres to the attacker's right at the start. Negative is left.",
+                            "minimum": -8,
+                            "maximum": 8
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "description": "Holding or touching part of a man. It follows him, whatever his size.",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "who",
+                          "part"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "description": "A body part.",
+                            "enum": [
+                              "body"
+                            ]
+                          },
+                          "who": {
+                            "type": "string",
+                            "description": "Which man: the one doing the move or the one taking it.",
+                            "enum": [
+                              "attacker",
+                              "defender"
+                            ]
+                          },
+                          "part": {
+                            "type": "string",
+                            "description": "The part held.",
+                            "enum": [
+                              "head",
+                              "neck",
+                              "chest",
+                              "upper_back",
+                              "belly",
+                              "lower_back",
+                              "hips",
+                              "left_shoulder",
+                              "left_upper_arm",
+                              "left_elbow",
+                              "left_forearm",
+                              "left_wrist",
+                              "right_shoulder",
+                              "right_upper_arm",
+                              "right_elbow",
+                              "right_forearm",
+                              "right_wrist",
+                              "left_thigh",
+                              "left_knee",
+                              "left_shin",
+                              "left_ankle",
+                              "right_thigh",
+                              "right_knee",
+                              "right_shin",
+                              "right_ankle"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "description": "Holding or standing on the ring.",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "part"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "description": "Part of the ring.",
+                            "enum": [
+                              "ring"
+                            ]
+                          },
+                          "part": {
+                            "type": "string",
+                            "description": "Which part.",
+                            "enum": [
+                              "near_rope",
+                              "far_rope",
+                              "left_rope",
+                              "right_rope",
+                              "corner_post",
+                              "top_turnbuckle"
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "elbow": {
+                    "description": "Which way the elbow points, as a direction from the hand-to-shoulder line. null: natural.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "description": "Which way the elbow points, as a direction from the hand-to-shoulder line. null: natural.",
+                        "additionalProperties": false,
+                        "required": [
+                          "forward",
+                          "up",
+                          "right"
+                        ],
+                        "properties": {
+                          "forward": {
+                            "type": "number",
+                            "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                            "minimum": -8,
+                            "maximum": 8
+                          },
+                          "up": {
+                            "type": "number",
+                            "description": "Metres above the mat.",
+                            "minimum": -8,
+                            "maximum": 8
+                          },
+                          "right": {
+                            "type": "number",
+                            "description": "Metres to the attacker's right at the start. Negative is left.",
+                            "minimum": -8,
+                            "maximum": 8
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              "rightHand": {
+                "type": "object",
+                "description": "A hand.",
+                "additionalProperties": false,
+                "required": [
+                  "shape",
+                  "target",
+                  "elbow"
+                ],
+                "properties": {
+                  "shape": {
+                    "type": "string",
+                    "description": "How the fingers are.",
+                    "enum": [
+                      "open",
+                      "fist",
+                      "grip"
+                    ]
+                  },
+                  "target": {
+                    "description": "What a hand or foot goes to.",
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "description": "Hanging or standing naturally under the body.",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "description": "Natural position.",
+                            "enum": [
+                              "relaxed"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "description": "A fixed place in the ring. A foot with up 0 stands on the mat.",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "forward",
+                          "up",
+                          "right"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "description": "A place.",
+                            "enum": [
+                              "space"
+                            ]
+                          },
+                          "forward": {
+                            "type": "number",
+                            "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                            "minimum": -8,
+                            "maximum": 8
+                          },
+                          "up": {
+                            "type": "number",
+                            "description": "Metres above the mat.",
+                            "minimum": -8,
+                            "maximum": 8
+                          },
+                          "right": {
+                            "type": "number",
+                            "description": "Metres to the attacker's right at the start. Negative is left.",
+                            "minimum": -8,
+                            "maximum": 8
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "description": "Holding or touching part of a man. It follows him, whatever his size.",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "who",
+                          "part"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "description": "A body part.",
+                            "enum": [
+                              "body"
+                            ]
+                          },
+                          "who": {
+                            "type": "string",
+                            "description": "Which man: the one doing the move or the one taking it.",
+                            "enum": [
+                              "attacker",
+                              "defender"
+                            ]
+                          },
+                          "part": {
+                            "type": "string",
+                            "description": "The part held.",
+                            "enum": [
+                              "head",
+                              "neck",
+                              "chest",
+                              "upper_back",
+                              "belly",
+                              "lower_back",
+                              "hips",
+                              "left_shoulder",
+                              "left_upper_arm",
+                              "left_elbow",
+                              "left_forearm",
+                              "left_wrist",
+                              "right_shoulder",
+                              "right_upper_arm",
+                              "right_elbow",
+                              "right_forearm",
+                              "right_wrist",
+                              "left_thigh",
+                              "left_knee",
+                              "left_shin",
+                              "left_ankle",
+                              "right_thigh",
+                              "right_knee",
+                              "right_shin",
+                              "right_ankle"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "description": "Holding or standing on the ring.",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "part"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "description": "Part of the ring.",
+                            "enum": [
+                              "ring"
+                            ]
+                          },
+                          "part": {
+                            "type": "string",
+                            "description": "Which part.",
+                            "enum": [
+                              "near_rope",
+                              "far_rope",
+                              "left_rope",
+                              "right_rope",
+                              "corner_post",
+                              "top_turnbuckle"
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "elbow": {
+                    "description": "Which way the elbow points, as a direction from the hand-to-shoulder line. null: natural.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "description": "Which way the elbow points, as a direction from the hand-to-shoulder line. null: natural.",
+                        "additionalProperties": false,
+                        "required": [
+                          "forward",
+                          "up",
+                          "right"
+                        ],
+                        "properties": {
+                          "forward": {
+                            "type": "number",
+                            "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                            "minimum": -8,
+                            "maximum": 8
+                          },
+                          "up": {
+                            "type": "number",
+                            "description": "Metres above the mat.",
+                            "minimum": -8,
+                            "maximum": 8
+                          },
+                          "right": {
+                            "type": "number",
+                            "description": "Metres to the attacker's right at the start. Negative is left.",
+                            "minimum": -8,
+                            "maximum": 8
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              "leftFoot": {
+                "type": "object",
+                "description": "A foot.",
+                "additionalProperties": false,
+                "required": [
+                  "target",
+                  "knee"
+                ],
+                "properties": {
+                  "target": {
+                    "description": "What a hand or foot goes to.",
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "description": "Hanging or standing naturally under the body.",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "description": "Natural position.",
+                            "enum": [
+                              "relaxed"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "description": "A fixed place in the ring. A foot with up 0 stands on the mat.",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "forward",
+                          "up",
+                          "right"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "description": "A place.",
+                            "enum": [
+                              "space"
+                            ]
+                          },
+                          "forward": {
+                            "type": "number",
+                            "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                            "minimum": -8,
+                            "maximum": 8
+                          },
+                          "up": {
+                            "type": "number",
+                            "description": "Metres above the mat.",
+                            "minimum": -8,
+                            "maximum": 8
+                          },
+                          "right": {
+                            "type": "number",
+                            "description": "Metres to the attacker's right at the start. Negative is left.",
+                            "minimum": -8,
+                            "maximum": 8
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "description": "Holding or touching part of a man. It follows him, whatever his size.",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "who",
+                          "part"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "description": "A body part.",
+                            "enum": [
+                              "body"
+                            ]
+                          },
+                          "who": {
+                            "type": "string",
+                            "description": "Which man: the one doing the move or the one taking it.",
+                            "enum": [
+                              "attacker",
+                              "defender"
+                            ]
+                          },
+                          "part": {
+                            "type": "string",
+                            "description": "The part held.",
+                            "enum": [
+                              "head",
+                              "neck",
+                              "chest",
+                              "upper_back",
+                              "belly",
+                              "lower_back",
+                              "hips",
+                              "left_shoulder",
+                              "left_upper_arm",
+                              "left_elbow",
+                              "left_forearm",
+                              "left_wrist",
+                              "right_shoulder",
+                              "right_upper_arm",
+                              "right_elbow",
+                              "right_forearm",
+                              "right_wrist",
+                              "left_thigh",
+                              "left_knee",
+                              "left_shin",
+                              "left_ankle",
+                              "right_thigh",
+                              "right_knee",
+                              "right_shin",
+                              "right_ankle"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "description": "Holding or standing on the ring.",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "part"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "description": "Part of the ring.",
+                            "enum": [
+                              "ring"
+                            ]
+                          },
+                          "part": {
+                            "type": "string",
+                            "description": "Which part.",
+                            "enum": [
+                              "near_rope",
+                              "far_rope",
+                              "left_rope",
+                              "right_rope",
+                              "corner_post",
+                              "top_turnbuckle"
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "knee": {
+                    "description": "Which way the knee points, as a direction. null: forwards, the natural way.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "description": "Which way the knee points, as a direction. null: forwards, the natural way.",
+                        "additionalProperties": false,
+                        "required": [
+                          "forward",
+                          "up",
+                          "right"
+                        ],
+                        "properties": {
+                          "forward": {
+                            "type": "number",
+                            "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                            "minimum": -8,
+                            "maximum": 8
+                          },
+                          "up": {
+                            "type": "number",
+                            "description": "Metres above the mat.",
+                            "minimum": -8,
+                            "maximum": 8
+                          },
+                          "right": {
+                            "type": "number",
+                            "description": "Metres to the attacker's right at the start. Negative is left.",
+                            "minimum": -8,
+                            "maximum": 8
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              "rightFoot": {
+                "type": "object",
+                "description": "A foot.",
+                "additionalProperties": false,
+                "required": [
+                  "target",
+                  "knee"
+                ],
+                "properties": {
+                  "target": {
+                    "description": "What a hand or foot goes to.",
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "description": "Hanging or standing naturally under the body.",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "description": "Natural position.",
+                            "enum": [
+                              "relaxed"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "description": "A fixed place in the ring. A foot with up 0 stands on the mat.",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "forward",
+                          "up",
+                          "right"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "description": "A place.",
+                            "enum": [
+                              "space"
+                            ]
+                          },
+                          "forward": {
+                            "type": "number",
+                            "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                            "minimum": -8,
+                            "maximum": 8
+                          },
+                          "up": {
+                            "type": "number",
+                            "description": "Metres above the mat.",
+                            "minimum": -8,
+                            "maximum": 8
+                          },
+                          "right": {
+                            "type": "number",
+                            "description": "Metres to the attacker's right at the start. Negative is left.",
+                            "minimum": -8,
+                            "maximum": 8
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "description": "Holding or touching part of a man. It follows him, whatever his size.",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "who",
+                          "part"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "description": "A body part.",
+                            "enum": [
+                              "body"
+                            ]
+                          },
+                          "who": {
+                            "type": "string",
+                            "description": "Which man: the one doing the move or the one taking it.",
+                            "enum": [
+                              "attacker",
+                              "defender"
+                            ]
+                          },
+                          "part": {
+                            "type": "string",
+                            "description": "The part held.",
+                            "enum": [
+                              "head",
+                              "neck",
+                              "chest",
+                              "upper_back",
+                              "belly",
+                              "lower_back",
+                              "hips",
+                              "left_shoulder",
+                              "left_upper_arm",
+                              "left_elbow",
+                              "left_forearm",
+                              "left_wrist",
+                              "right_shoulder",
+                              "right_upper_arm",
+                              "right_elbow",
+                              "right_forearm",
+                              "right_wrist",
+                              "left_thigh",
+                              "left_knee",
+                              "left_shin",
+                              "left_ankle",
+                              "right_thigh",
+                              "right_knee",
+                              "right_shin",
+                              "right_ankle"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "description": "Holding or standing on the ring.",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "part"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "description": "Part of the ring.",
+                            "enum": [
+                              "ring"
+                            ]
+                          },
+                          "part": {
+                            "type": "string",
+                            "description": "Which part.",
+                            "enum": [
+                              "near_rope",
+                              "far_rope",
+                              "left_rope",
+                              "right_rope",
+                              "corner_post",
+                              "top_turnbuckle"
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "knee": {
+                    "description": "Which way the knee points, as a direction. null: forwards, the natural way.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "description": "Which way the knee points, as a direction. null: forwards, the natural way.",
+                        "additionalProperties": false,
+                        "required": [
+                          "forward",
+                          "up",
+                          "right"
+                        ],
+                        "properties": {
+                          "forward": {
+                            "type": "number",
+                            "description": "Metres towards where the defender stood at the start. Negative is back towards the attacker.",
+                            "minimum": -8,
+                            "maximum": 8
+                          },
+                          "up": {
+                            "type": "number",
+                            "description": "Metres above the mat.",
+                            "minimum": -8,
+                            "maximum": 8
+                          },
+                          "right": {
+                            "type": "number",
+                            "description": "Metres to the attacker's right at the start. Negative is left.",
+                            "minimum": -8,
+                            "maximum": 8
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

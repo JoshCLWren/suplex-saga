@@ -1,6 +1,6 @@
 {
   "name": "suplex-saga",
-  "version": "0.108.3",
+  "version": "0.109.0",
   "private": true,
   "license": "UNLICENSED",
   "description": "16-bit pro-wrestling JRPG built with Phaser",
@@ -20,7 +20,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "format:check": "node scripts/check-format.mjs",
-    "check": "pnpm run typecheck && pnpm run lint && node scripts/check-file-size.mjs && pnpm run test"
+    "check": "pnpm run typecheck && pnpm run lint && node scripts/check-file-size.mjs && pnpm run test",
+    "move:check": "esbuild tools/moves/check.ts --bundle --platform=node --format=esm --log-level=warning --outfile=node_modules/.cache/move-check.mjs && node node_modules/.cache/move-check.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
