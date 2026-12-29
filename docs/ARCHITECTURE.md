@@ -15,8 +15,16 @@ table is in `AGENTS.md`; the intended game is in `game-design.md`.
 Shared types are in `src/types/`, one file to a subject, and imported from `src/types.ts`; what a bout is made of is in `src/scenes/battle/types.ts`. `src/main.ts`
 loads the save, starts Phaser, builds the `UIManager` and runs the title screen.
 
-`systems/` does not import from `scenes/` or `ui/`. Keep it so: it is what lets the tests run rules without a
-game on screen. `data/roster.ts` does import from `systems/`, to dress the wrestlers.
+Keep the rules in `systems/` independent of scene objects and UI so the tests can run them without a game on
+screen. This is the intended boundary, not a claim that the dependency graph is clean today:
+
+- `climbChance.ts`, `damage.ts`, `floorFight.ts` and `moveRules.ts` import shared match figures from
+  `scenes/battle/tuning.ts`.
+- `characterRenderer.ts` imports the Three model-sheet and hand-texture helpers from `scenes/three/`.
+- `wrestlerPortraits.ts` imports the Three model-sheet helper and `ui/wrestlerFaces.ts`.
+
+These are existing exceptions, not a pattern to extend. Keep new rules free of scene and UI dependencies.
+`data/roster.ts` does import from `systems/`, to dress the wrestlers.
 
 ## Scenes
 
@@ -59,11 +67,21 @@ write code to repair, migrate or keep old saves working.
 
 ## Moves
 
-**Changing (#622):** every move will be one typed file, see `plan-move-editor.md`. Today:
+**Current (#618, #622):** the target is one typed file per move (`plan-move-editor.md` and `move-file.md`).
+`moves/<id>.json` carries the rules and posed hit, miss and blocked results; `src/data/moveFile/` owns the typed
+format, schema checking, sampling and catalogue. `scripts/move-bundle.mjs` generates the bundled move list, and
+`loadMatchMoves` in `src/ui/importMoves.ts` loads and validates the files at startup and accepts imports from the
+title screen. Imports override the matching bundled move on this browser; the checker protects the catalogue.
+`data/moves/index.ts` checks `matchFiles` before the old map. For a move with a file, match selection offers it only while
+Ready; a Draft file hides an older move of the same ID. Do not hard-code a new move that has a file or auto-promote drafts.
 
-A move is keyframes plus rules (`data/moves/format.ts`). `data/moves/index.ts` builds the list the game uses:
-the originals in `library.ts`, with the newer keyframes in `real/`, and then the changes saved from the move
-editor (`edits.json`) laid on top. The price and odds of landing a move are in `systems/moveRules.ts`.
+`MoveStage` sends the chosen file result to `ModelMoves` and `pairRenderer`;
+`src/scenes/three/fromFile/matchPlayback.ts` shares the sampler and poser with the editor. The pair renderer draws
+both men and the authored props; the outer match stage handles the arena, ringside actors and presentation.
+
+The old `data/moves/format.ts`, `library.ts`, `real/`, `threeDOnly.ts` and `edits.json` still build a legacy map
+for moves without files and older callers. The price and odds of landing a move are in `systems/moveRules.ts`.
+This is transitional code, not a second place to author a file move.
 
 ## Where new behaviour goes
 
@@ -83,8 +101,8 @@ on an older big file that grows (`scripts/file-size-baseline.json`).
 
 ## What checks what
 
-- `pnpm check`: types, file sizes and the tests. The tests cover rules and saved state, not layout or
-  animation.
-- CI also runs the Blender tools' tests, builds the game and plays it at phone size
-  (`tools/playtest/career.mjs`).
+- `pnpm check`: TypeScript typecheck, Oxlint, file-size limits and the Vitest suite. Tests cover rules, saved
+  state and numeric move/editor behaviour, but do not establish the appearance of the real roster or a viewport.
+- CI also checks changed-file formatting, runs the Blender validator's synthetic unit tests, builds the game and
+  drives its phone-size career path (`tools/playtest/career.mjs`). It does not run Blender on the runner.
 - A change to a screen is looked at by eye at 390x844 and 844x390.

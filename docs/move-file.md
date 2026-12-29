@@ -3,8 +3,10 @@
 Everything you need to write a move is here and in `moves/move.schema.json`. `moves/body_slam.json` is a worked
 example with a hit, a miss and a block.
 
-**Status:** format 1. The game does not play these files yet (#618). You can see a move with `pnpm move:strip`;
-weapons, ropes and the turnbuckle are not drawn yet.
+**Status:** format 1. The game loads `moves/*.json` at launch and plays a validated `ready` move through the file
+poser, including its authored hand-held weapons (#618). Use the game's **Import Move** button to try a Ready file;
+`draft` moves are hidden from matches, even if a baked clip with the same ID exists. The checked-in moves are
+still drafts awaiting polish and approval. A green checker is not visual approval.
 
 To copy a move the game already has, `pnpm move:from-clip <id>` reads its reviewed animation into the file
 (setup in `tools/moves/clips/<id>.json`); add `--compare` to draw the two side by side.
@@ -19,7 +21,11 @@ To copy a move the game already has, `pnpm move:from-clip <id>` reads its review
 ## See your move
 
 `pnpm move:strip <id> [hit|miss|blocked] [attacker] [defender]` draws the move on two roster men and prints the
-picture's path. It needs Chrome and the model packs in `assets/3d/packs/`, so it runs on Josh's machine.
+picture's path. It needs Chrome and the model packs in `assets/3d/packs/`, so it runs on Josh's machine. The strip
+shows the two men and mat grid, not weapons or the ring. For a scene with props, ropes, posts and the active top
+turnbuckle pad, use `pnpm editor` and open `http://127.0.0.1:8001/file-editor`. In a match, the file renderer draws
+the men and authored props; the surrounding ring and turnbuckles belong to the outer match stage. Do not assume a
+strip or editor overlay proves those contacts line up in the actual match.
 
 ### Check clipping without the models
 
