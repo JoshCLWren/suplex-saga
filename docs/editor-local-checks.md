@@ -84,3 +84,6 @@ Palm reach repair `f8965b70` passed four focused reference tests and all 827 tes
 
 
 Game import reload/removal is now repeatably covered by `node tools/playtest/game-import-reload.mjs` against a local game server at 390×844 reference Chromium. Combined `cfed72f2` passed: fresh boot replays stored Ready into actual enabled 1v1 menu; removal restores bundled Draft and hides it, all 828/150 tests green. Actual real-roster Ready move playback remains the separate visual check above, not a reason to duplicate these model-free regressions.
+
+
+Clip-only preview is now independently verified in actual reference desktop and 390×844 browser; combined `d0dd944e` actual `clip-replacement.mjs` passed preview seek/step/cancel/replace/reload without invented timeline keys and actual returned draft integration, plus strict return/queue/retry. 829/150 local checks. This does not certify actual roster visual polish or hosted adapter/publishing; consult the [independent plan audit](https://github.com/JoshCLWren/suplex-saga/issues/622#issuecomment-8201194837) and perform the existing real roster/hosted checks rather than duplicating model-free tests.
