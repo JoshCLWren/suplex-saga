@@ -76,6 +76,8 @@ export function fileControls(current: () => Move | undefined, open: (value: unkn
       if (file) open(JSON.parse(await file.text()));
     } catch (e) {
       report(String(e));
+    } finally {
+      input('file').value = '';
     }
   };
 }
