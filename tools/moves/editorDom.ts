@@ -22,7 +22,9 @@ const selection = selectionGate();
 let opened: string | undefined;
 export function syncMovePicker(doc: Move) {
   const picker = sel('move');
-  if (![...picker.options].some((o) => o.value === doc.id)) addOption(picker, doc.id, doc.name);
+  const option = [...picker.options].find((o) => o.value === doc.id);
+  if (option) option.text = doc.name;
+  else addOption(picker, doc.id, doc.name);
   picker.value = opened = doc.id;
   return selection.start();
 }

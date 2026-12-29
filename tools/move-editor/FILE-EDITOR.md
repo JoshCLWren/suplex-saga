@@ -36,6 +36,8 @@ Unsubmitted contact and prop fields survive other edits to the same move and out
 
 ## New moves and files
 
+Open **Files / steps → Move rules** to edit the existing move display name, category and match rules without changing the stable ID or pose data. Apply saves a Draft; invalid rule combinations can be corrected in the editor but must pass strict validation before Ready.
+
 Use **Files / steps → New move** to start from a copy, pieces of other moves or the pose library, with the rules
 form pre-filled from a similar move. Miss and block drafts can be generated from the hit. Do not confuse a plausible
 draft with a visually verified move.
