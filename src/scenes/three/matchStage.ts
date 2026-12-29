@@ -113,7 +113,8 @@ export class MatchStage {
     const target = this.men.get(targetUid);
     const from = this.states.find((m) => m.uid === attackerUid);
     const to = this.states.find((m) => m.uid === targetUid);
-    if (!attacker || !target || !from || !to || !this.models.clips[`${moveId}_A`] || !this.models.clips[`${moveId}_B`]) return 0;
+    if (!attacker || !target || !from || !to || !this.models.clips[`${moveId}_A`] || !this.models.clips[`${moveId}_B`])
+      return 0;
     const now = performance.now();
     // the built A clip faces right from the left: mirror the pair when the attacker comes from the right
     const turned = from.x > to.x;
@@ -168,7 +169,10 @@ export class MatchStage {
     const ease = Math.min(1, dt * 4);
     this.view.x += (centre - this.view.x) * ease;
     // pull back at once enough to keep everyone in, close in gently
-    this.view.dist = Math.max(need + Math.abs(centre - this.view.x) / across, this.view.dist + (need - this.view.dist) * ease);
+    this.view.dist = Math.max(
+      need + Math.abs(centre - this.view.x) / across,
+      this.view.dist + (need - this.view.dist) * ease
+    );
     this.camera.position.set(this.view.x, 1.65, this.view.dist);
     this.camera.lookAt(this.view.x + STYLE.lookAt[0], STYLE.lookAt[1], STYLE.lookAt[2]);
   }

@@ -76,7 +76,17 @@ export function drawModelPicture(ctx: CanvasRenderingContext2D, model: string, z
     const scale = Math.min(canvas.width / width, canvas.height / height) * zoom;
     const x = (canvas.width - width * scale) / 2;
     const y = zoom > 1 ? -height * 0.06 * scale : (canvas.height - height * scale) / 2;
-    ctx.drawImage(picture, (at % COLS) * width, Math.floor(at / COLS) * height, width, height, x, y, width * scale, height * scale);
+    ctx.drawImage(
+      picture,
+      (at % COLS) * width,
+      Math.floor(at / COLS) * height,
+      width,
+      height,
+      x,
+      y,
+      width * scale,
+      height * scale
+    );
   };
   picture.src = `assets/3d/faces/sheet${Math.floor(cell / (COLS * ROWS))}.webp`;
 }

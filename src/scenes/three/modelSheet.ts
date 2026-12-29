@@ -1,6 +1,14 @@
 // Fills a wrestler's sprite sheet with pictures of his 3D model, so the map shows the man who fights.
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { DOLL_FRAME_COUNT, DOLL_FRAME_H, DOLL_FRAME_W, DOLL_STANDING_PX, POSE, WALK_STEPS, dollFrameOrigin } from '../../systems/paperDoll';
+import {
+  DOLL_FRAME_COUNT,
+  DOLL_FRAME_H,
+  DOLL_FRAME_W,
+  DOLL_STANDING_PX,
+  POSE,
+  WALK_STEPS,
+  dollFrameOrigin,
+} from '../../systems/paperDoll';
 import { STYLE } from './style';
 import { loadModels, type Models } from './models';
 
@@ -17,7 +25,8 @@ export function clipForPose(pose: number): [clip: string, at: number] {
   if (within(POSE.BREATH)) return ['Idle_Loop', (pose - POSE.BREATH) / WALK_STEPS];
   if (pose === POSE.WALK_1) return ['Walk_Loop', 0.25];
   if (pose === POSE.WALK_2) return ['Walk_Loop', 0.75];
-  if (pose === POSE.STRIKE || pose === POSE.KICK || pose === POSE.CLOTHESLINE || pose === POSE.SWING) return ['Punch_Jab', 0.4];
+  if (pose === POSE.STRIKE || pose === POSE.KICK || pose === POSE.CLOTHESLINE || pose === POSE.SWING)
+    return ['Punch_Jab', 0.4];
   if (pose === POSE.HURT) return ['Hit_Chest', 0.4];
   if (pose === POSE.FLAT || pose === POSE.FLAT + 1) return ['Death01', 1];
   if (pose === POSE.SIT || pose === POSE.SIT_PULL || pose === POSE.DRINK) return ['Sitting_Enter', 1];
@@ -47,7 +56,14 @@ function shoot(models: Models, model: any, ctx: CanvasRenderingContext2D, scale:
   scene.add(root);
   const perPixel = MAN_METRES / DOLL_STANDING_PX;
   const half = (DOLL_FRAME_W * perPixel) / 2;
-  const camera = new THREE.OrthographicCamera(-half, half, FEET_Y * perPixel, -(DOLL_FRAME_H - FEET_Y) * perPixel, 0.1, 20);
+  const camera = new THREE.OrthographicCamera(
+    -half,
+    half,
+    FEET_Y * perPixel,
+    -(DOLL_FRAME_H - FEET_Y) * perPixel,
+    0.1,
+    20
+  );
   camera.position.set(0, 0, 6);
   const mixer = new THREE.AnimationMixer(root);
   for (let pose = 0; pose < DOLL_FRAME_COUNT; pose++) {

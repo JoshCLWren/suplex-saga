@@ -4,11 +4,7 @@ import { drawModelPicture } from '../ui/wrestlerFaces';
 import type { WrestlerAppearance } from '../types';
 
 /** Draws one standing wrestler to fill a DOM canvas (draft portrait and look editor). */
-export function renderWrestlerPreviewCanvas(
-  canvas: HTMLCanvasElement,
-  appearance: WrestlerAppearance,
-  pose = 0
-): void {
+export function renderWrestlerPreviewCanvas(canvas: HTMLCanvasElement, appearance: WrestlerAppearance, pose = 0): void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -19,7 +15,11 @@ export function renderWrestlerPreviewCanvas(
 }
 
 /** Draws his head and shoulders to fill a DOM canvas, for when he is talking to the player. */
-export function renderWrestlerFaceCanvas(canvas: HTMLCanvasElement, appearance: WrestlerAppearance, hurt = false): void {
+export function renderWrestlerFaceCanvas(
+  canvas: HTMLCanvasElement,
+  appearance: WrestlerAppearance,
+  hurt = false
+): void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   ctx.clearRect(0, 0, canvas.width, canvas.height);

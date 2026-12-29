@@ -23,7 +23,12 @@ export function loadThree(): Promise<ThreeApi> {
   if (pending) return pending;
   pending = new Promise((resolve, reject) => {
     const ready = () => {
-      const api = { THREE: window.THREE, GLTFLoader: window.GLTFLoader, clone: window.SkeletonUtils?.clone, DRACOLoader: window.DRACOLoader };
+      const api = {
+        THREE: window.THREE,
+        GLTFLoader: window.GLTFLoader,
+        clone: window.SkeletonUtils?.clone,
+        DRACOLoader: window.DRACOLoader,
+      };
       if (!api.THREE || !api.GLTFLoader || !api.clone) {
         reject(new Error('three.js did not load'));
         return;

@@ -73,7 +73,10 @@ export function buildRing(THREE: any, scene: any): void {
 }
 
 export function manShadow(THREE: any): any {
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), decalMaterial(THREE, new THREE.CanvasTexture(shadowCanvas())));
+  const shadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.1, 1.1),
+    decalMaterial(THREE, new THREE.CanvasTexture(shadowCanvas()))
+  );
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.y = 0.02;
   shadow.renderOrder = 1;

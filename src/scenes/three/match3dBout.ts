@@ -48,7 +48,12 @@ export function startMatch3D(bout: BattleScene): void {
       bout.stage.play = (options, retried) => {
         const started = performance.now();
         sync();
-        const clipMs = stage.playMove(options.attacker.uid, options.target.uid, options.move.id, options.outcome === 'land');
+        const clipMs = stage.playMove(
+          options.attacker.uid,
+          options.target.uid,
+          options.move.id,
+          options.outcome === 'land'
+        );
         // let the 3D clip finish even when the 2D move keys are shorter
         return play(options, retried).then(
           () =>
