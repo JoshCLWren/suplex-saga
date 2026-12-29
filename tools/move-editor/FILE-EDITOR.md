@@ -20,8 +20,14 @@ Choose the roster pair and outcome. The editor renders each scrub time through t
   These are estimates using measured body thickness where available, not proof of mesh clearance.
 - Play/Pause and speed (0.5×, 1×, 0.25×) are independent controls. Playback loops; named ticks select or retime
   the keys. Drag a named tick to change its time. In **Files / steps**, use Add step here, Delete step or Set impact.
-  Contact and prop span references are maintained when steps are deleted or move pieces are assembled; general
-  authoring of new contact spans is still in the JSON, not a dedicated editor form.
+  Contact and prop span references are maintained when steps are deleted or move pieces are assembled. Use the
+  contact form described below for additional grip, press or support rules.
+
+## Contact span rules
+
+In **Scene → Contact spans**, choose the outcome in the main editor and select **New contact**, or pick an existing contact by its ID. A contact is an additional grip, press or support _rule_ for one actor/body part against the mat, a body part of either wrestler, or a named ring part. Body/ring offsets are optional adjustments in metres (zero by default). Select the named first and last poses; a span may consist of one pose, but may not run backwards. Use Add/Save contact or Delete contact. Each change is one draft revision and Undo restores the previous version. Different outcomes have independent spans.
+
+A contact rule does not move a hand or foot, infer a new sticky grip, or replace the authored targets. Pose the actual limb separately. Ready still validates the entire move with the normal checker.
 
 ## New moves and files
 
