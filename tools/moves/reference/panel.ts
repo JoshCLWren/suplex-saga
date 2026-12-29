@@ -218,6 +218,39 @@ export function referencePanel(
       'Downloaded the clip, current move and request ID. Share this bundle with your agent; no agent has been contacted.'
     );
   });
+  if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+    const headers = { 'x-suplex-editor': 'clip-job-v1', 'content-type': 'application/json' };
+    btn(actions, 'Queue for local agent', async () => {
+      const move = current(),
+        c = attachment;
+      if (!move || !c || c.moveId !== move.id) throw Error('Attach a clip first.');
+      const r = await store.request(move, c);
+      const res = await fetch('/clip-drafts/queue', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(await packet(r, c)),
+      });
+      if (!res.ok) throw Error('Could not queue locally. Export a draft request instead.');
+      say('Saved to the private local agent inbox: ' + r.requestId + '. Drafting is not instant.');
+    });
+    btn(actions, 'Load local result', async () => {
+      const m = current(),
+        c = attachment;
+      if (!m || !c) return;
+      const r = await store.pending(m.id);
+      if (!r || r.clipId !== c.clipId) throw Error('No matching request for this reference.');
+      const res = await fetch('/clip-drafts/' + encodeURIComponent(r.requestId) + '/result', { headers });
+      if (res.status === 202) {
+        say('No returned draft yet.');
+        return;
+      }
+      if (!res.ok) throw Error('Could not read the local result. Import the returned file instead.');
+      const draft = returnedDraft(await res.json(), r, c);
+      if (current()?.id !== m.id || attachment?.clipId !== c.clipId) throw Error('The active move or clip changed.');
+      apply(draft);
+      say('Loaded the local agent’s draft. Undo is available.');
+    });
+  }
   btn(actions, 'Import agent draft', () => imported.click());
   imported.onchange = run(async () => {
     const f = imported.files?.[0];

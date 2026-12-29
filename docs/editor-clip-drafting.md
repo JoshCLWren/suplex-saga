@@ -28,3 +28,20 @@ node tools/moves/clip-request.mjs pack ./clip-job ./clip-result.json
 ```
 
 Return `clip-result.json` privately, with a note on anything unverified. **Owner:** open the move on the device holding the request, then **Reference clip → Import agent draft**. A stale request, changed clip, wrong move, invalid schema or non-draft is refused. Import is undoable; no automatic Ready or publication occurs.
+
+## Local agent inbox (no manual sharing on the same computer)
+
+When using `pnpm editor` on **localhost**, **Queue for local agent** writes the exact packet privately on that computer. It does not start a paid model or send media to a service. The agent receives its own request ID, not unrestricted web access to an inbox listing. If the owner has a hosted private page instead, use the explicit export/import exchange above until a private hosted store is wired.
+
+Using the request ID displayed by the editor:
+
+```sh
+JOB="$HOME/.local/share/suplex-saga/clip-jobs/<request-id>"
+node tools/moves/clip-request.mjs unpack "$JOB/request.json" "$JOB/work"
+# Follow the frame extraction and posing recipe above; leave the move a draft.
+MOVE=$(node -p "require(process.argv[1]).moveId" "$JOB/work/request.json")
+pnpm move:check "$JOB/work/$MOVE.json"
+node tools/moves/clip-request.mjs pack "$JOB/work" "$JOB/result.json"
+```
+
+The owner chooses **Load local result**. It shows “No returned draft yet” until the agent publishes the result and never replaces the active move on its own.
