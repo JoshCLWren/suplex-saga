@@ -181,5 +181,7 @@
       "from": 0.366,
       "to": 1.234
     }
-  ]
+  ],
+  "impact": "impact",
+  "sound": "slam"
 }

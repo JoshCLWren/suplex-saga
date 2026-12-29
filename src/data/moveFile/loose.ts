@@ -24,16 +24,20 @@ export interface Hang {
   reach: number;
   /** How hard the muscles pull back. Higher is stiffer. */
   firm: number;
+  /** A braced part never trails further than this from where it would rest. */
+  give?: number;
 }
 
 /** One step on. A new weight starts at rest. */
-export function swing(weight: Weight | undefined, { root, rest, reach, firm }: Hang): Weight {
+export function swing(weight: Weight | undefined, { root, rest, reach, firm, give }: Hang): Weight {
   if (!weight) return { at: rest, before: rest };
   const speed = scale(sub(weight.at, weight.before), 1 / STEP);
   // damped a little short of critical, so it overshoots once and settles
   const drag = scale(speed, -1.4 * Math.sqrt(firm));
   const pull = add(add(GRAVITY, scale(sub(rest, weight.at), firm)), drag);
   let at = add(weight.at, add(sub(weight.at, weight.before), scale(pull, STEP * STEP)));
+  const trail = sub(at, rest);
+  if (give !== undefined && length(trail) > give) at = add(rest, scale(unit(trail), give));
   const out = sub(at, root);
   if (length(out) > reach) at = add(root, scale(unit(out), reach));
   if (at[1] < FLOOR) at = [at[0], FLOOR, at[2]];

@@ -247,5 +247,7 @@
       "from": 0.983,
       "to": 3.25
     }
-  ]
+  ],
+  "impact": "impact",
+  "sound": "hit"
 }

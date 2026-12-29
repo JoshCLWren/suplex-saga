@@ -50,5 +50,7 @@
       1
     ]
   ],
-  "holds": []
+  "holds": [],
+  "impact": "impact",
+  "sound": "hit"
 }

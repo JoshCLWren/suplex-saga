@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import type { Man } from '../src/data/moveFile/body';
-import { length, sub, type Vec } from '../src/data/moveFile/vec';
+import { dot, length, sub, unit, type Vec } from '../src/data/moveFile/vec';
 import { readMove } from '../src/data/moveFile/check';
 import { partAt } from '../src/scenes/three/fromFile/parts';
 import { poseMen } from '../src/scenes/three/fromFile/pose';
@@ -78,4 +78,13 @@ test('a standing man holds his head up; an upside-down one does not', () => {
   };
   expect(heads(0).has('attacker.head')).toBe(false);
   expect(heads(180).has('attacker.head')).toBe(true);
+});
+
+test('fingers fold once, however many times the limbs are solved', () => {
+  const man = pose((attacker) => {
+    attacker.rightHand = { shape: 'fist', target: { kind: 'relaxed' }, palm: null, elbow: null };
+  }).attacker;
+  const along = (a: string, b: string) => unit(sub(man.at(b), man.at(a)));
+  const folded = dot(along('hand_r', 'middle_01_r'), along('middle_01_r', 'middle_02_r'));
+  expect((Math.acos(folded) * 180) / Math.PI).toBeCloseTo(82, 0);
 });

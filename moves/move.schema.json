@@ -1272,11 +1272,11 @@
                           ]
                         },
                         "knee": {
-                          "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
+                          "description": "Which way the knee points, in the man's own hip directions. Only the direction matters.",
                           "anyOf": [
                             {
                               "type": "object",
-                              "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
+                              "description": "Which way the knee points, in the man's own hip directions. Only the direction matters.",
                               "additionalProperties": false,
                               "required": [
                                 "forward",
@@ -1569,11 +1569,11 @@
                           ]
                         },
                         "knee": {
-                          "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
+                          "description": "Which way the knee points, in the man's own hip directions. Only the direction matters.",
                           "anyOf": [
                             {
                               "type": "object",
-                              "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
+                              "description": "Which way the knee points, in the man's own hip directions. Only the direction matters.",
                               "additionalProperties": false,
                               "required": [
                                 "forward",
@@ -2647,11 +2647,11 @@
                           ]
                         },
                         "knee": {
-                          "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
+                          "description": "Which way the knee points, in the man's own hip directions. Only the direction matters.",
                           "anyOf": [
                             {
                               "type": "object",
-                              "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
+                              "description": "Which way the knee points, in the man's own hip directions. Only the direction matters.",
                               "additionalProperties": false,
                               "required": [
                                 "forward",
@@ -2944,11 +2944,11 @@
                           ]
                         },
                         "knee": {
-                          "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
+                          "description": "Which way the knee points, in the man's own hip directions. Only the direction matters.",
                           "anyOf": [
                             {
                               "type": "object",
-                              "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
+                              "description": "Which way the knee points, in the man's own hip directions. Only the direction matters.",
                               "additionalProperties": false,
                               "required": [
                                 "forward",
@@ -4482,11 +4482,11 @@
                     ]
                   },
                   "knee": {
-                    "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
+                    "description": "Which way the knee points, in the man's own hip directions. Only the direction matters.",
                     "anyOf": [
                       {
                         "type": "object",
-                        "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
+                        "description": "Which way the knee points, in the man's own hip directions. Only the direction matters.",
                         "additionalProperties": false,
                         "required": [
                           "forward",
@@ -4779,11 +4779,11 @@
                     ]
                   },
                   "knee": {
-                    "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
+                    "description": "Which way the knee points, in the man's own hip directions. Only the direction matters.",
                     "anyOf": [
                       {
                         "type": "object",
-                        "description": "A direction, in the man's own chest directions. Only the direction matters, not the length.",
+                        "description": "Which way the knee points, in the man's own hip directions. Only the direction matters.",
                         "additionalProperties": false,
                         "required": [
                           "forward",

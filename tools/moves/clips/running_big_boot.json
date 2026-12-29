@@ -54,5 +54,7 @@
       1.066667
     ]
   ],
-  "holds": []
+  "holds": [],
+  "impact": "impact",
+  "sound": "hit"
 }

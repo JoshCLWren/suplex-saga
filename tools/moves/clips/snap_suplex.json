@@ -104,5 +104,7 @@
       "from": 0,
       "to": 0.7
     }
-  ]
+  ],
+  "impact": "impact",
+  "sound": "slam"
 }
