@@ -1,3 +1,4 @@
+import { checkSpanRetention } from './span-form-retention.mjs';
 import { checkPropSpans } from './prop-spans.mjs';
 import { checkContactSpans } from './contacts.mjs';
 import { openMenu, checkWorkspace } from './workspace.mjs';
@@ -119,6 +120,7 @@ try {
   await checkBodyDrag(page, download);
   await checkStickyDrop(page, download);
   await checkContactSpans(page, start, download);
+  await checkSpanRetention(page, start, download);
   await checkPropSpans(page, start, download);
   await checkWorkspace(page);
   assert.deepEqual(errors, []);
