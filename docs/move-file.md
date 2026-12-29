@@ -27,6 +27,14 @@ turnbuckle pad, use `pnpm editor` and open `http://127.0.0.1:8001/file-editor`. 
 the men and authored props; the surrounding ring and turnbuckles belong to the outer match stage. Do not assume a
 strip or editor overlay proves those contacts line up in the actual match.
 
+Without the private model packs, use `pnpm move:strip <id> --reference [hit|miss|blocked|all] [attacker-size defender-size]`.
+For example, `pnpm move:strip body_slam --reference all small huge` writes one SVG per authored outcome to
+`node_modules/.cache/`. It uses the game's poser on the same 1.80 m reference skeletons and capsule geometry as
+`move:clips`: every named key (plus intermediate times to fill short strips), fixed-scale side and front views, blue attacker,
+orange defender, floor and scale reference. The sizes select file overrides, not actual small/huge meshes.
+Missing outcomes are reported. No Chrome, model packs or network are needed after installing dependencies.
+These are diagnostic pose pictures, not real wrestler appearance or proof of actual contact; no gear, props or ring.
+
 ### Check clipping without the models
 
 Run `pnpm move:clips moves/body_slam.json` after installing the project's dev dependencies. It uses #617's actual
