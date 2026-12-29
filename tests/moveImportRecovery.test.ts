@@ -21,6 +21,10 @@ describe('recoverable game move imports', () => {
     expect(cat.ready()).toEqual([ready]);
     expect(book.accept(proposal.move).ok).toBe(true);
     expect(cat.ready()).toEqual([]);
+    // Removing the later draft first restores the Ready import it replaced.
+    expect(book.remove(ready.id)?.restored).toEqual(ready);
+    expect(cat.ready()).toEqual([ready]);
+    // A second removal reveals the bundled draft.
     expect(book.remove(ready.id)?.restored).toEqual(draft);
     expect(cat.get(ready.id)).toEqual(draft);
   });

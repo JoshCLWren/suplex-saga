@@ -34,9 +34,9 @@ What he asked the editor to do, and where it stands:
 | Hands stick to a body part and follow it | Integrated: body-relative hand/foot drops and visible target labels, follow when the target moves |
 | Retime, add and delete steps | Works |
 | Drop a GIF in and get a drafted move (#626) | Reference pane, export/import and private local agent inbox integrated; hosted service not wired |
-| Big wrestlers, few buttons | Compact workspace integrated on Dot branch; stage larger, secondary controls disclosed; real roster check still local |
+| Big wrestlers, few buttons | Compact workspace integrated on main; stage larger, secondary controls disclosed; real roster check still local |
 
-**Do next:** four batches are merged into main: editor integration at `b1ad1784` (707 green), game sound/props/import at `20e996eb` (725 green), the four Freebuff editor repairs at `c13806d2` (739 green), and compact workspace/reference clip recovery at `469b0b5c` (739 green). All independently reviewed and CI green. This is source integration, not a hosted release, version bump, dist rebuild or tag; actual roster and actual physical phone validation remain local. The latest retime/save/nearest-key repair has independent review and is now integrated on the Dot branch; Agentastic test audit is independently reviewed and now integrated; game import recovery remains pending. Do not claim a hosted deployment.
+**Do next:** merged into main: editor integration at `b1ad1784` (707 green), game sound/props/import at `20e996eb` (725 green), the four Freebuff editor repairs at `c13806d2` (739 green), compact workspace/reference clip recovery at `469b0b5c` (739 green), the retime/save/nearest-key repair at `4fbf65a2` (739 green) and the Agentastic coverage audit at `6bd337cd` (739 green). All independently reviewed and CI green. Game import replacement history and damaged-storage recovery is repaired on a local branch pending review. This is source integration, not a hosted release, version bump, dist rebuild or tag; actual roster and actual physical phone validation remain local. Do not claim a hosted deployment.
 
 ## Compact editor workspace
 
@@ -118,7 +118,8 @@ free usage until about January 1. Mistral Vibe needs a paid plan; the gemini CLI
 
 - Nobody has played a match on `main` 0.110.0, or looked at a hosted copy.
 - 19 old-animation extractions were audited; 17 integrated with raw poses and authored contact/key names preserved, two parked for incompatible timeline landmarks. See `docs/extraction-integrity-618.md`. Actual model appearance still needs review.
-- Five moves have clip setups but no animation: leg drop, running big boot, sidewalk slam, stomp, superkick.
+- Five moves have clip setups but no extracted clip in `wrestler.glb`: leg drop, running big boot, sidewalk slam,
+  stomp, superkick. Their move files still contain authored pose animation; see `docs/extraction-integrity-618.md`.
 - Freebuff/agy findings acted on through the reviewed lanes below; Agentastic's additional test-only audit remains separate.
 - `career` playtest was flaky once on a slow machine.
 - Other old open pull requests (Blender strikes, faces, match stage) predate the editor work.

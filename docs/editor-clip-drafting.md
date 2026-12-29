@@ -44,4 +44,6 @@ pnpm move:check "$JOB/work/$MOVE.json"
 node tools/moves/clip-request.mjs pack "$JOB/work" "$JOB/result.json"
 ```
 
-Josh chooses **Load local result**. It shows “No returned draft yet” until the agent publishes the result and never replaces the active move on its own.
+Josh chooses **Load local result**. It refuses with “No matching request for this reference.” unless a request is
+pending for the active clip; once one is pending it shows “No returned draft yet.” until the agent publishes the
+result (an empty response is 202), and never replaces the active move on its own.

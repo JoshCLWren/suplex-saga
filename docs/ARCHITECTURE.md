@@ -15,8 +15,10 @@ table is in `AGENTS.md`; the intended game is in `game-design.md`.
 Shared types are in `src/types/`, one file to a subject, and imported from `src/types.ts`; what a bout is made of is in `src/scenes/battle/types.ts`. `src/main.ts`
 loads the save, starts Phaser, builds the `UIManager` and runs the title screen.
 
-`systems/` does not import from `scenes/` or `ui/`. Keep it so: it is what lets the tests run rules without a
-game on screen. `data/roster.ts` does import from `systems/`, to dress the wrestlers.
+`systems/` is meant to stay free of `scenes/` and `ui/` so tests can run rules without a game on screen, but
+it already imports from both: `characterRenderer.ts` (model sheet, hands), `wrestlerPortraits.ts` (model sheet,
+faces), `moveRules.ts`, `climbChance.ts`, `damage.ts` and `floorFight.ts` (battle tuning). `data/roster.ts` does
+import from `systems/`, to dress the wrestlers. Do not add more such imports.
 
 ## Scenes
 
@@ -59,11 +61,16 @@ write code to repair, migrate or keep old saves working.
 
 ## Moves
 
-**Changing (#622):** every move will be one typed file, see `plan-move-editor.md`. Today:
+**Changing (#622):** every move is becoming one typed file, see `plan-move-editor.md`. Today:
 
-A move is keyframes plus rules (`data/moves/format.ts`). `data/moves/index.ts` builds the list the game uses:
-the originals in `library.ts`, with the newer keyframes in `real/`, and then the changes saved from the move
-editor (`edits.json`) laid on top. The price and odds of landing a move are in `systems/moveRules.ts`.
+A move file is keyframes plus rules (`src/data/moveFile/`, `moves/*.json`). `src/main.ts` calls
+`loadMatchMoves()`, which bundles `moves/*.json` into `suplex:move-folder` and loads them into `matchFiles`
+(`src/data/moveFile/catalogue.ts`); `unitRules.ts`, `strikes.ts` and `MoveStage.ts` play the ready files, and
+`data/moves/index.ts` checks `matchFiles` before the old moves.
+
+The older game moves are still built in `data/moves/index.ts`: the originals in `library.ts`, with the newer
+keyframes in `real/`, and then the changes saved from the move editor (`edits.json`) laid on top. The price and
+odds of landing a move are in `systems/moveRules.ts`.
 
 ## Where new behaviour goes
 
@@ -83,8 +90,8 @@ on an older big file that grows (`scripts/file-size-baseline.json`).
 
 ## What checks what
 
-- `pnpm check`: types, file sizes and the tests. The tests cover rules and saved state, not layout or
-  animation.
+- `pnpm check`: types, lint (oxlint), file sizes and the tests. The tests cover rules and saved state, not
+  layout or animation.
 - CI also runs the Blender tools' tests, builds the game and plays it at phone size
   (`tools/playtest/career.mjs`).
 - A change to a screen is looked at by eye at 390x844 and 844x390.

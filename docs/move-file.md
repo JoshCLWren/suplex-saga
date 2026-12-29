@@ -3,8 +3,9 @@
 Everything you need to write a move is here and in `moves/move.schema.json`. `moves/body_slam.json` is a worked
 example with a hit, a miss and a block.
 
-**Status:** format 1. The game does not play these files yet (#618). You can see a move with `pnpm move:strip`;
-weapons, ropes and the turnbuckle are not drawn yet.
+**Status:** format 1. The game loads `moves/*.json` at startup (`loadMatchMoves` into `matchFiles`) and plays
+**ready** file moves in bouts; drafts stay hidden. `pnpm move:strip` draws a move; the file renderer draws props
+and the top turnbuckle, but ropes are not drawn yet.
 
 To copy a move the game already has, `pnpm move:from-clip <id>` reads its reviewed animation into the file
 (setup in `tools/moves/clips/<id>.json`); add `--compare` to draw the two side by side.
