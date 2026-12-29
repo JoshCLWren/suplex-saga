@@ -88,8 +88,8 @@ have one on its hit; a pin such as a roll-up uses it too. `moves/camel_clutch.js
 - `leftHand`, `rightHand`: `shape` (`open`, `fist`, `grip`), a `target`, `palm` and `elbow`.
 - `leftFoot`, `rightFoot`: a `target`, which part `touches` it (`sole`, `toes`, `heel`, `instep`), `slides` and `knee`.
 
-`palm`, `elbow` and `knee` are directions in the man's own chest directions (`forward` his front, `up` his head,
-`right` his right), or `null`. Elbows and knees are worked out for you: state them only when they bend wrongly. For "natural" write `null`, never
+`palm` and `elbow` are directions in the man's own chest directions (`forward` his front, `up` his head,
+`right` his right), and `knee` is the same measured from his hips. Each may be `null`. Elbows and knees are worked out for you: state them only when they bend wrongly. For "natural" write `null`, never
 all zeros.
 
 A `relaxed` hand or foot, and the head of a tipped-over or upside-down man with `nod` and `turn` both 0, is loose: it hangs towards the mat, lags behind fast
