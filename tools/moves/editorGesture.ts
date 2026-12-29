@@ -31,7 +31,7 @@ export function captureGesture(
 ): ActiveDrag {
   const a = sizeOf(men.attacker),
     d = sizeOf(men.defender);
-  const added = dragKeyAt(doc, result, time, [a, d]);
+  const added = dragKeyAt(doc, result, time, [a, d], s.sizes);
   const gesture = beginManipulation(
     added.move,
     { ...s, pose: added.key },

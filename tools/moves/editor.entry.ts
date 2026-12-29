@@ -222,6 +222,7 @@ async function start() {
     seek,
     time: () => time,
     scales: () => (men ? [sizeOf(men.attacker), sizeOf(men.defender)] : [1, 1]),
+    sizes,
   });
   function seek(id: string) {
     stop();
