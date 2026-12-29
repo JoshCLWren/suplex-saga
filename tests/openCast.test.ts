@@ -8,7 +8,7 @@ describe('the 3D cast', () => {
     expect(cast).toHaveLength(Object.keys(WRESTLER_TEMPLATES).length);
     expect(new Set(cast).size).toBe(cast.length);
     applyCast(cast);
-    const names = new Map(OPEN_POOL);
+    const names = new Map(OPEN_POOL.map(([id, name]) => [id, name]));
     const men = Object.values(WRESTLER_TEMPLATES);
     expect(men.map((m) => m.appearance.model)).toEqual(cast);
     expect(men.map((m) => m.name)).toEqual(cast.map((id) => names.get(id)));

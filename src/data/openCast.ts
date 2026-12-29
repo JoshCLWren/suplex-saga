@@ -4,7 +4,7 @@
 import pool from './openPool.json';
 import { WRESTLER_TEMPLATES } from './roster';
 
-export const OPEN_POOL = pool as unknown as ReadonlyArray<readonly [id: string, name: string]>;
+export const OPEN_POOL = pool as unknown as ReadonlyArray<readonly [id: string, name: string, cell: number]>;
 const NAMES = new Map(OPEN_POOL.map(([id, name]) => [id, name]));
 
 /** One character for every wrestler, no two alike. */
