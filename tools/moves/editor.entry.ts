@@ -11,6 +11,10 @@ import { paneWidgets, bindViewportButtons } from './editorPaneWidgets';
 import { timelinePanel } from './editorTimelinePanel';
 import { localVersions } from './editorVersionStore';
 import { clipOverlay } from './editorClipping';
+import { separatedPose } from './editorSeparation';
+import { bodyCapsules, type PartRadii } from '../../src/scenes/three/fromFile/capsules';
+import { rosterMeasurements } from '../../src/scenes/three/fromFile/rosterMeasurements';
+import type { Capsule } from '../../src/data/moveFile/clipping';
 import { detailPanel, type DetailPanelOptions } from './editorDetailPanel';
 import { overlays } from './editorStageOverlay';
 import { sizePanels, fillRoster } from './editorSizePanel';
@@ -87,6 +91,51 @@ async function start() {
       draw();
     }
   );
+  const radiiCache = new WeakMap<Skeleton, PartRadii>();
+  const radiiOf = (sk: Skeleton): PartRadii => {
+    let radii = radiiCache.get(sk);
+    if (!radii) {
+      radii = rosterMeasurements(sk, three).radii;
+      radiiCache.set(sk, radii);
+    }
+    return radii;
+  };
+  // Bodies should touch, not sink: after a commit, nudge the defender at the edited key
+  // sideways until the measured shapes separate. Grips, planted feet and vertical stacks
+  // (carries, a man down) are left exactly as authored by bodySeparation's guards.
+  function separate(next: Move, poseId?: string): Move {
+    if (!men) return next;
+    const toggle = document.getElementById('separate-bodies');
+    if (!(toggle instanceof HTMLInputElement) || !toggle.checked) return next;
+    const resultId = outcome.value;
+    const pose = poseId ?? resultIdOf(next, resultId, time);
+    if (!pose) return next;
+    const [a, d] = sizes();
+    const spread = (sizeOf(men.attacker) + sizeOf(men.defender)) / 2;
+    const capsulesAt = (candidate: Move): readonly Capsule[] => {
+      const r = candidate.results.find((x) => x.id === resultId);
+      const p = r?.poses.find((x) => x.id === pose);
+      if (!r || !p || !men) return [];
+      poseAt(
+        men,
+        (t) => momentAt(candidate, r, t, a, d),
+        p.seconds,
+        candidate.category,
+        r.poses.find((x) => x.id === r.impact?.pose)?.seconds
+      );
+      return [
+        ...bodyCapsules('attacker', men.attacker, radiiOf(men.attacker)),
+        ...bodyCapsules('defender', men.defender, radiiOf(men.defender)),
+      ];
+    };
+    const separated = separatedPose(next, resultId, pose, [a, d], spread, capsulesAt);
+    if (separated !== next) report('Bodies nudged apart at ' + pose + ' so they touch, not sink');
+    return separated;
+  }
+  function resultIdOf(candidate: Move, resultId: string, seconds: number): string | undefined {
+    return candidate.results.find((r) => r.id === resultId)?.poses.find((p) => Math.abs(p.seconds - seconds) < 1e-6)
+      ?.id;
+  }
   const select = (who: Role, handle: Handle): Selection | undefined =>
     result && key.value
       ? {
@@ -176,9 +225,10 @@ async function start() {
           draw();
         },
         commit: (before, next, step) => {
+          const done = separate(next);
           undo.push(before);
-          versionPanel.saved(before, next);
-          doc = next;
+          versionPanel.saved(before, done);
+          doc = done;
           rebuildTimeline();
           seek(step);
         },
@@ -214,9 +264,10 @@ async function start() {
     report,
     commit: (next) => {
       if (!doc || doc === next) return;
-      versionPanel.saved(doc, next);
+      const done = separate(next);
+      versionPanel.saved(doc, done);
       undo.push(doc);
-      doc = next;
+      doc = done;
       rebuildTimeline();
     },
     seek,
@@ -315,7 +366,7 @@ async function start() {
     if (!capture || (pointer !== undefined && capture.pointer !== pointer)) return;
     if (drag) {
       const done = finishBodyDrag(drag, doc, cancel, point, men, views.frameFor(drag.pane));
-      doc = done.move;
+      doc = done.committed ? separate(done.move, done.selected) : done.move;
       if (!done.committed) time = drag.timeBefore;
       else {
         undo.push(drag.before);
@@ -359,9 +410,10 @@ async function start() {
         : undefined,
     commit: (next) => {
       if (doc && doc !== next) {
-        versionPanel.saved(doc, next);
+        const done = separate(next);
+        versionPanel.saved(doc, done);
         undo.push(doc);
-        doc = next;
+        doc = done;
         refresh();
       }
     },
