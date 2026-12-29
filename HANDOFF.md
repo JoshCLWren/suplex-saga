@@ -1,5 +1,22 @@
 # Handoff
 
+## 3D characters released in 0.108.0 (December 28, night; read this first)
+
+The 540 OpenGame wrestlers are in matches and on the map, on the private game page. A page version holds at most
+256 MiB; this one is about 238 MiB, so there is little room for more.
+
+- Models on the page are the shrunk ones: `tools/roster/shrink.py` (from the full ones in
+  `../suplex-saga-art/opengame/comic/` into `assets/3d/men/`, not in git). Shrunk copies: `../suplex-saga-art/opengame/small/`.
+- A version also holds at most 512 files, so the game loads the men four to a file from `assets/3d/packs/`
+  (`tools/roster/pack.py`; rerun it when the pool changes).
+- Page files: `index.html`, `dist/bundle.js`, and `assets/` without `3d/men/`, `sprites/parts/`,
+  `backgrounds/*.png`, `3d/quaternius/`, `3d/match/opengame/`.
+- Owner chose to ship without: the cage (#607), referee, staff and managers (#608), weapons and run-ins on screen.
+- Not looked at: the owner's own phone; map sprites are still soft.
+- A private staging page from the size test can be deleted: https://claude.ai/artifact/Lw8UjLW5KX6gSjNnNaqdbb
+
+The open PRs that paint faces or match the 2D look (#594, #595, #597) are superseded.
+
 ## Coordinator stopped by the owner, December 28, about 3:35 pm Central (read this first)
 
 Released: v0.107.3 (this note; game code as in 0.107.2). Only the coordinating Claude session stopped; Dot, duet and the other agents were told to carry on. No pulse is scheduled.

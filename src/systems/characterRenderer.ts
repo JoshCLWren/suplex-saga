@@ -16,7 +16,6 @@ import type {
   WrestlerAppearance,
 } from '../types';
 import {
-  POSE,
   DOLL_FRAME_COUNT,
   DOLL_FRAME_H,
   DOLL_FRAME_W,
@@ -26,11 +25,11 @@ import {
   DOLL_STANDING_PX,
   FACE_NAMES,
   dollFrameOrigin,
-  drawDoll,
   drawDollSheet,
   faceIndex,
   hasLongTights,
 } from './paperDoll';
+import { paintModelSheet } from '../scenes/three/modelSheet';
 
 // --- Curated Palettes & Part Pools ---
 
@@ -415,15 +414,21 @@ export function ensureWrestlerTexture(
     full.height = SHEET_H;
     ctx = full.getContext('2d')!;
   }
-  drawDollSheet(ctx, appearance, { primary: overridePrimary, hasBelt });
-  for (const body of CUT_SETS.values()) {
+  if (appearance.model) {
+    // a 3D character: his pictures are taken from the model, and arrive a moment later
+    paintModelSheet(appearance.model, sheet, SHEET_SCALE, () => {
+      canvasTex.refresh();
+      canvasTex.setFilter(LINEAR_FILTER);
+    });
+  } else drawDollSheet(ctx, appearance, { primary: overridePrimary, hasBelt });
+  for (const body of appearance.model ? [] : CUT_SETS.values()) {
     const [sx, sy] = dollFrameOrigin(frameOfPose(body.p as BodyPose['p']));
     const cut = cutFrame(ctx.canvas, sx, sy, DOLL_FRAME_W, DOLL_FRAME_H, loopsOf(body));
     cutFrames(body)!.forEach((f, i) => ctx.drawImage(i ? cut.rest : cut.part, ...dollFrameOrigin(f)));
     // a phone counts every canvas until it is collected, so give them back now
     for (const done of [cut.part, cut.rest]) done.width = done.height = 0;
   }
-  if (ctx !== sheet) {
+  if (ctx !== sheet && !appearance.model) {
     sheet.imageSmoothingQuality = 'high';
     sheet.drawImage(ctx.canvas, 0, 0, canvasTex.width, canvasTex.height);
     ctx.canvas.width = ctx.canvas.height = 0;
@@ -442,26 +447,4 @@ export function ensureWrestlerTexture(
   return textureKey;
 }
 
-/** Draws one standing wrestler to fill a DOM canvas (draft portrait and look editor). */
-export function renderWrestlerPreviewCanvas(
-  canvas: HTMLCanvasElement,
-  appearance: WrestlerAppearance,
-  pose = 0
-): void {
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  const scale = Math.min(canvas.height / 690, canvas.width / 470);
-  const y = canvas.height - 16 * scale;
-  drawDoll(ctx, appearance, [{ pose, x: canvas.width / 2 + 5 * scale, y }], scale);
-}
-
-/** Draws his head and shoulders to fill a DOM canvas, for when he is talking to the player. */
-export function renderWrestlerFaceCanvas(canvas: HTMLCanvasElement, appearance: WrestlerAppearance, hurt = false): void {
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  const pose = hurt ? POSE.HURT : POSE.IDLE;
-  const scale = (canvas.height / 690) * 2.05;
-  drawDoll(ctx, appearance, [{ pose, x: canvas.width / 2 - 12 * scale, y: 668 * scale }], scale);
-}
+export { renderWrestlerFaceCanvas, renderWrestlerPreviewCanvas } from './wrestlerPortraits';

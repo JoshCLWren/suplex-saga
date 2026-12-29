@@ -3,6 +3,7 @@ import { isBannedName, randomRingName } from '../../data/ringNames';
 import { deleteState, loadState, registerAutoSave, saveState } from '@pillowfort/web-kit/platform';
 import { GROUND_WEAPON_USES, WEAPON_CATALOG, restoreWrestlerTemplate, WRESTLER_TEMPLATES } from '../../data/roster';
 import type { OverworldRoomId, SaveData, WrestlerAppearance, WrestlerState } from '../../types';
+import { applyCast, castWith } from '../../data/openCast';
 import { createInitialChampionships, syncLegacyTitleFlags } from '../championships';
 import { ensureAll64WrestlersInitialized } from '../worldSimulation';
 import { SAVE_KEY, buildWrestlerState, renameOldStables, createDefaultSave } from './defaults';
@@ -90,6 +91,10 @@ export async function hydrate(gs: SavesState): Promise<boolean> {
   const customAppearances: Record<string, WrestlerAppearance> =
     raw.customAppearances && typeof raw.customAppearances === 'object' ? raw.customAppearances : {};
 
+  // before the hero is put back: he keeps the man the player chose
+  const cast = Array.isArray(raw.cast) ? raw.cast : def.cast;
+  applyCast(cast);
+
   const hero = raw.hero && raw.hero.id && Array.isArray(raw.hero.moves) ? raw.hero : null;
   if (hero) restoreWrestlerTemplate(hero);
 
@@ -116,6 +121,7 @@ export async function hydrate(gs: SavesState): Promise<boolean> {
     ...raw,
     schemaVersion: 4,
     draftCompleted: Boolean(raw.draftCompleted ?? true),
+    cast,
     hero,
     cash: Number.isFinite(raw.cash) ? Math.max(0, raw.cash!) : def.cash,
     wins: Number.isFinite(raw.wins) ? Math.max(0, raw.wins!) : 0,
@@ -230,9 +236,14 @@ export function startAutoSave(gs: SavesState): void {
 }
 
 export async function startDraftedGame(gs: SavesState, starterId: string, stableName: string): Promise<void> {
+  // the man the player just chose, before a new career draws everyone again
+  const chosen = structuredClone(WRESTLER_TEMPLATES[starterId]);
   gs.data = createDefaultSave(starterId, stableName);
+  gs.data.cast = castWith(gs.data.cast, starterId, chosen.appearance.model);
+  applyCast(gs.data.cast);
+  restoreWrestlerTemplate(chosen);
   gs.data.draftCompleted = true;
-  gs.data.hero = structuredClone(WRESTLER_TEMPLATES[starterId]);
+  gs.data.hero = chosen;
   gs.hasExistingSave = true;
   await deleteState(SAVE_KEY);
   await gs.saveNow();
