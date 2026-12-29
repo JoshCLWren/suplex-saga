@@ -5,9 +5,11 @@ import {
   persistImportHistory,
   readImportStorage,
   recoverImportStorage,
+  sameImportHistory,
   type StorageWrite,
 } from '../data/moveFile/importStorage';
 import entries from 'suplex:move-folder';
+import type { Move } from '../data/moveFile/move';
 
 const corruptNotice =
   'Saved move imports are unreadable. Back up the raw data, then reset storage to keep this session’s imports.';
@@ -53,6 +55,27 @@ export function loadMatchMoves(): void {
   const picker: HTMLInputElement = input;
   const notice: Element = status;
   let backedUpRaw: string | undefined;
+  // Last durably observed history, not session-only changes that may have failed to save.
+  const observed = new Map<string, Move[]>();
+  function rememberSaved() {
+    observed.clear();
+    for (const move of book.all()) observed.set(move.id, book.history(move.id));
+  }
+  rememberSaved();
+  function staleNotice() {
+    notice.textContent = 'Saved imports for this move changed in another tab. Reload before importing or removing it.';
+    showImports();
+  }
+  function isStale(id: string) {
+    const current = readImportStorage();
+    return current.kind === 'ok' && !sameImportHistory(current.rows, id, observed.get(id) ?? []);
+  }
+  function save(id: string, next: Move[]) {
+    const result = persistImportHistory(id, observed.get(id) ?? [], next);
+    if (result === 'ok') observed.set(id, next);
+    if (result === 'changed') staleNotice();
+    return result;
+  }
   if (initial.kind === 'corrupt') notice.textContent = corruptNotice;
   else if (initial.kind === 'unavailable') notice.textContent = 'Browser import storage is unavailable.';
 
@@ -89,6 +112,7 @@ export function loadMatchMoves(): void {
       picker.value = '';
       const result = recoverImportStorage(backedUpRaw, book.history());
       backedUpRaw = undefined;
+      if (result === 'ok') rememberSaved();
       notice.textContent =
         result === 'ok' ? 'Import storage reset. Current session imports are saved.' : storageNotice(result).trim();
       showImports();
@@ -116,9 +140,11 @@ export function loadMatchMoves(): void {
       const remove = action(count > 1 ? 'REMOVE / RESTORE' : 'REMOVE', () => {
         reads.cancel();
         picker.value = '';
+        // Persist against the last observed history before mutating the active catalogue.
+        const saved = save(move.id, book.history(move.id).slice(0, -1));
+        if (saved === 'changed') return;
         const result = book.remove(move.id);
         if (!result) return;
-        const saved = persistImportHistory(move.id, book.history(move.id));
         notice.textContent =
           'Removed ' +
           result.removed.name +
@@ -153,6 +179,10 @@ export function loadMatchMoves(): void {
         status.textContent = proposal.problems.join('; ');
         return;
       }
+      if (isStale(proposal.move.id)) {
+        staleNotice();
+        return;
+      }
       const confirmText = proposal.hides
         ? 'Import this Draft instead of the Ready move "' + proposal.hides.name + '"? It will disappear from matches.'
         : proposal.replaces
@@ -167,12 +197,15 @@ export function loadMatchMoves(): void {
           : 'Kept ' + proposal.replaces?.name + '; replacement not imported.';
         return;
       }
+      // Confirmation can outlive another tab's write. Compare again in save before accepting.
+      if (!active()) return;
+      const saved = save(proposal.move.id, [...book.history(proposal.move.id), proposal.move]);
+      if (saved === 'changed') return;
       const result = book.accept(proposal.move);
       if (!result.ok) {
         status.textContent = result.problems.join('; ');
         return;
       }
-      const saved = persistImportHistory(result.move.id, book.history(result.move.id));
       const message =
         result.move.name +
         (result.move.status === 'ready' ? ' is available in matches.' : ' imported as a draft; hidden from matches.');

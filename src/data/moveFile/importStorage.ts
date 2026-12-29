@@ -1,5 +1,6 @@
 import type { Move } from './move';
 import { replaceStored } from './imports';
+import { readMove } from './check';
 
 export const importStorageKey = 'suplex.move-imports.v1';
 type Access = () => Pick<Storage, 'getItem' | 'setItem'>;
@@ -32,9 +33,26 @@ function write(rows: readonly unknown[], access: Access): StorageWrite {
     return e instanceof Error && e.name === 'QuotaExceededError' ? 'quota' : 'unavailable';
   }
 }
-export function persistImportHistory(id: string, history: readonly Move[], access: Access = browser): StorageWrite {
+/** Compare only recognized records for this ID; unrelated and malformed rows are preserved by replaceStored. */
+export function sameImportHistory(rows: readonly unknown[], id: string, expected: readonly Move[]): boolean {
+  const actual: Move[] = [];
+  for (const row of rows) {
+    if (!row || typeof row !== 'object' || !('id' in row) || row.id !== id) continue;
+    const read = readMove(row);
+    if (read.ok) actual.push(read.move);
+  }
+  return JSON.stringify(actual) === JSON.stringify(expected);
+}
+export function persistImportHistory(
+  id: string,
+  expected: readonly Move[],
+  history: readonly Move[],
+  access: Access = browser
+): StorageWrite {
   const before = readImportStorage(access);
-  return before.kind === 'ok' ? write(replaceStored(before.rows, id, history), access) : before.kind;
+  if (before.kind !== 'ok') return before.kind;
+  if (!sameImportHistory(before.rows, id, expected)) return 'changed';
+  return write(replaceStored(before.rows, id, history), access);
 }
 /** Reset only the exact raw value backed up by the owner; never rewrite a newer value. */
 export function recoverImportStorage(raw: string, history: readonly Move[], access: Access = browser): StorageWrite {

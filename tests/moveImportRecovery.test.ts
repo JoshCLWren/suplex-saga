@@ -94,7 +94,7 @@ describe('recoverable game move imports', () => {
       },
     });
     expect(readImportStorage(access)).toEqual({ kind: 'corrupt', raw: '{broken' });
-    expect(persistImportHistory(ready.id, [ready], access)).toBe('corrupt');
+    expect(persistImportHistory(ready.id, [], [ready], access)).toBe('corrupt');
     expect(raw).toBe('{broken');
     expect(recoverImportStorage('different', [ready], access)).toBe('changed');
     expect(raw).toBe('{broken');
@@ -112,14 +112,14 @@ describe('recoverable game move imports', () => {
         throw new DOMException('full', 'QuotaExceededError');
       },
     });
-    expect(persistImportHistory(ready.id, [ready], quota)).toBe('quota');
+    expect(persistImportHistory(ready.id, [], [ready], quota)).toBe('quota');
     const failedWrite = () => ({
       getItem: () => '[]',
       setItem: () => {
         throw Error('denied');
       },
     });
-    expect(persistImportHistory(ready.id, [ready], failedWrite)).toBe('unavailable');
+    expect(persistImportHistory(ready.id, [], [ready], failedWrite)).toBe('unavailable');
   });
   test('persistence keeps every supplied version and unrelated/malformed rows', () => {
     const invalid = { id: ready.id, status: 'ready', results: [] };
@@ -132,6 +132,28 @@ describe('recoverable game move imports', () => {
       ready,
       newer,
     ]);
+  });
+  test('stale per-ID history refuses writes while unrelated imports can still save', () => {
+    const first = { ...ready, name: 'First tab' };
+    const second = { ...ready, name: 'Second tab' };
+    const other = { ...ready, id: 'other_move' };
+    const malformed = { id: ready.id, bad: true };
+    let raw = JSON.stringify([malformed, first]);
+    const access = () => ({
+      getItem: () => raw,
+      setItem: (_key: string, value: string) => {
+        raw = value;
+      },
+    });
+    expect(persistImportHistory(ready.id, [], [second], access)).toBe('changed');
+    expect(JSON.parse(raw)).toEqual([malformed, first]);
+    expect(persistImportHistory(other.id, [], [other], access)).toBe('ok');
+    expect(JSON.parse(raw)).toEqual([malformed, first, other]);
+    expect(persistImportHistory(ready.id, [first], [first, second], access)).toBe('ok');
+    expect(persistImportHistory(ready.id, [first], [], access)).toBe('changed');
+    expect(JSON.parse(raw)).toEqual([malformed, other, first, second]);
+    expect(persistImportHistory(ready.id, [first, second], [first], access)).toBe('ok');
+    expect(JSON.parse(raw)).toEqual([malformed, other, first]);
   });
   test('a late file read cannot replace a newer selection or a removed move', async () => {
     const reads = importReads();
