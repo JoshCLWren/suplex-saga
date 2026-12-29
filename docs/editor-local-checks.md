@@ -81,3 +81,6 @@ Stale editor tab recovery is model-free: combined `ac9d475c` actual `stale-edito
 
 
 Palm reach repair `f8965b70` passed four focused reference tests and all 827 tests / 150 files, merged main `8920f30e` with hosted CI success. [Sol independent stress browser receipt](https://github.com/JoshCLWren/suplex-saga/issues/622#issuecomment-8200976635) passed drag/Undo/save/reload with folded guard small/huge reference rig selection; actual authored palm solve works for near-shoulder target on mismatched sizes, bent bind hand, reachable forearm surface grip, twist/fingers, and loose wrist semantics. Inspect the real wrestlers' hands and arm lengths at authored contact points in both views, starting with the folded guard in European Uppercut and a forearm grip. Verify actual skin/gear, clipping, size mismatch and carried posture; a reference joint solver pass is not visual model acceptance.
+
+
+Game import reload/removal is now repeatably covered by `node tools/playtest/game-import-reload.mjs` against a local game server at 390×844 reference Chromium. Combined `cfed72f2` passed: fresh boot replays stored Ready into actual enabled 1v1 menu; removal restores bundled Draft and hides it, all 828/150 tests green. Actual real-roster Ready move playback remains the separate visual check above, not a reason to duplicate these model-free regressions.
