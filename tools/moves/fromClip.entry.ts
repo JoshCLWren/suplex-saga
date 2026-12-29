@@ -22,6 +22,8 @@ import { partAt, sizeOf } from '../../src/scenes/three/fromFile/parts';
 import { poseAt, type Men } from '../../src/scenes/three/fromFile/pose';
 import { Skeleton } from '../../src/scenes/three/fromFile/skeleton';
 import { drawing } from './drawing.entry';
+import { Envelope, meshMeasure } from './editorBounds';
+import { fitView } from './editorView';
 import { clipPlace, ringTarget, ringSpanAt, hipsOrigin, originX, type RingSpan } from './fromClipCorner';
 import { light } from '../../src/scenes/three/style';
 
@@ -253,9 +255,6 @@ async function compare(request: Request): Promise<string> {
     return s;
   };
   const [left, right] = [scene(clip), scene(file)];
-  const camera = new THREE.OrthographicCamera(-1.6, 1.6, 2.1, -1.1, 0.1, 40);
-  camera.position.set(1.5, 2, 9);
-  camera.lookAt(0, 0.7, 0);
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   const [w, h] = [520, 520];
   renderer.setSize(w, h);
@@ -268,15 +267,31 @@ async function compare(request: Request): Promise<string> {
   const end = result.poses[result.poses.length - 1].seconds;
   const frames: string[] = [];
   const men: Men = { attacker: file.attacker.skeleton, defender: file.defender.skeleton };
-  for (let t = 0; t <= end + 1e-9; t += 1 / 20) {
+  const sample = (t: number) => {
     clip.attacker.at(t);
     clip.defender.at(t);
     // the clip stands the men about its own middle; bring it to the file's
     clip.attacker.skeleton.holder.position.set(-originX(request), 0, 0);
     clip.defender.skeleton.holder.position.set(-originX(request), 0, 0);
+    poseAt(men, (s) => momentAt(request.compare!, result, s, 'medium', 'medium'), t, request.compare!.category, impact);
+  };
+  // Fit both complete performances in the same fixed camera, including skinned vertices and loose limbs.
+  const bounds = new Envelope();
+  const measure = meshMeasure(THREE);
+  const original: Men = { attacker: clip.attacker.skeleton, defender: clip.defender.skeleton };
+  for (let t = 0; t <= end + 1e-9; t += 1 / 20) {
+    sample(t);
+    bounds.include(measure(original));
+    bounds.include(measure(men));
+  }
+  const view = fitView('orbit', Math.atan2(1.5, 9), Math.atan2(1.3, Math.hypot(1.5, 9)), bounds.corners(), w, h);
+  const camera = new THREE.OrthographicCamera(-view.half, view.half, view.half, -view.half, 0.1, 100);
+  camera.position.set(...view.position);
+  camera.lookAt(...view.center);
+  for (let t = 0; t <= end + 1e-9; t += 1 / 20) {
+    sample(t);
     renderer.render(left, camera);
     ctx.drawImage(renderer.domElement, 0, 0);
-    poseAt(men, (s) => momentAt(request.compare!, result, s, 'medium', 'medium'), t, request.compare!.category, impact);
     renderer.render(right, camera);
     ctx.drawImage(renderer.domElement, w, 0);
     ctx.fillStyle = '#fff';

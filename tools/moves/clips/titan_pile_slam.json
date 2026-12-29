@@ -144,42 +144,48 @@
       "limb": "leftHand",
       "part": "right_upper_arm",
       "from": 0.1,
-      "to": 0.233
+      "to": 0.233,
+      "id": "shoulder_l"
     },
     {
       "who": "attacker",
       "limb": "rightHand",
       "part": "left_upper_arm",
       "from": 0.1,
-      "to": 0.233
+      "to": 0.233,
+      "id": "shoulder_r"
     },
     {
       "who": "attacker",
       "limb": "leftHand",
       "part": "belly",
       "from": 0.366,
-      "to": 1.4
+      "to": 1.4,
+      "id": "waist_l"
     },
     {
       "who": "attacker",
       "limb": "rightHand",
       "part": "belly",
       "from": 0.366,
-      "to": 1.4
+      "to": 1.4,
+      "id": "waist_r"
     },
     {
       "who": "defender",
       "limb": "leftHand",
       "part": "right_thigh",
       "from": 0.366,
-      "to": 1.234
+      "to": 1.234,
+      "id": "thigh_l"
     },
     {
       "who": "defender",
       "limb": "rightHand",
       "part": "left_thigh",
       "from": 0.366,
-      "to": 1.234
+      "to": 1.234,
+      "id": "thigh_r"
     }
   ],
   "impact": "impact",
