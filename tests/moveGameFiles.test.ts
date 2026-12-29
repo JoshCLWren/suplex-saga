@@ -48,6 +48,16 @@ describe('moves shipped or imported into a match', () => {
       )
     ).not.toBe(null);
   });
+  it('maps fallen, turned and corner positions from the file to match stances', () => {
+    const file = structuredClone(move);
+    file.rules.foe = ['turned_away', 'down', 'on_top_rope'];
+    file.results.find((r) => r.id === 'hit')!.defenderEnds = 'on_top_rope';
+    const m = matchSpec(file);
+    expect(m.rules.foe).toEqual(['back', 'down', 'top']);
+    expect(m.rules.leaves).toBe('top');
+    const withoutHit = matchSpec({ ...file, results: file.results.filter((r) => r.id !== 'hit') });
+    expect(withoutHit.rules.leaves).toBe('up');
+  });
   for (const outcome of ['land', 'dodge', 'block'] as const)
     it('poses both skeletons from the ' + outcome + ' result at its own times', () => {
       const r = resultOf(move, outcome);
