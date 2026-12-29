@@ -99,7 +99,8 @@ async function bootstrap(): Promise<void> {
   });
 
   window.addEventListener('keydown', (e) => {
-    if (e.target instanceof HTMLElement && e.target.closest('#import-game-move, #game-move-file')) return;
+    if (e.target instanceof HTMLElement && e.target.closest('#import-game-move, #game-move-file, #game-move-imports'))
+      return;
     if (
       gameState.screen === 'title' &&
       assetsReady &&
