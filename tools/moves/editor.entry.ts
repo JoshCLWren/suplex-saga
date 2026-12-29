@@ -1,3 +1,4 @@
+import { referencePanel } from './reference/panel';
 import pool from '../../src/data/openPool.json';
 import { authorPanel } from './editorCreatePanel';
 import { readMove } from '../../src/data/moveFile/check';
@@ -388,11 +389,10 @@ async function start() {
   rosterA.onchange = reload;
   rosterB.onchange = reload;
   new ResizeObserver(() => draw()).observe(stage);
-  authorPanel(
-    () => doc,
-    (move) => open(move, 'record'),
-    report
-  );
+  const current = () => doc;
+  const acceptDraft = (move: Move) => open(move, 'record');
+  referencePanel(current, acceptDraft);
+  authorPanel(current, acceptDraft, report);
   await bindMovePicker(open, stop);
   await loadMen();
 }
