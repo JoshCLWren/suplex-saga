@@ -141,3 +141,48 @@ test('unreadable revisions are preserved but never used instead of a readable ve
   await expect(open(saved.id)).rejects.toThrow(/unreadable history is preserved/);
   expect(rows).toHaveLength(1);
 });
+
+test('unavailable local history still opens the bundled move, and a failed row falls back to an older one', async () => {
+  const read = readMove(JSON.parse(readFileSync('tests/fixtures/body_slam.json', 'utf8')));
+  if (!read.ok) throw Error('Invalid fixture');
+  const example = read.move;
+  const broken: VersionStore = {
+    async save() {
+      throw Error('storage unavailable');
+    },
+    async ids() {
+      throw Error('storage unavailable');
+    },
+    async list() {
+      throw Error('storage unavailable');
+    },
+    async read() {
+      throw Error('storage unavailable');
+    },
+  };
+  const bundled = editorMoveSource(broken, async () => example);
+  const opened = await bundled(example.id);
+  expect(opened.id).toBe(example.id);
+  expect(sourceRevision(opened)).toBeNull();
+
+  const older = { ...example, name: 'Older readable' };
+  const rows: Revision[] = [2, 1].map((revision) => ({ revision, time: revision, status: 'draft' }));
+  const partlyBroken: VersionStore = {
+    async save() {
+      throw Error('Unexpected save');
+    },
+    async ids() {
+      return [example.id];
+    },
+    async list() {
+      return rows;
+    },
+    async read(_, revision) {
+      if (revision === 2) throw Error('Damaged row');
+      return older;
+    },
+  };
+  const fallback = editorMoveSource(partlyBroken, async () => example);
+  expect((await fallback(example.id)).name).toBe('Older readable');
+  expect(sourceRevision(await fallback(example.id))).toBe(2);
+});

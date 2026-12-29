@@ -19,14 +19,25 @@ export function editorMoveSource(store: VersionStore, bundle: (id: string) => Pr
   const originals = new Map<string, Move>();
   return async (id) => {
     if (!/^[a-z][a-z0-9_]*$/.test(id)) throw Error('Invalid move ID: ' + id);
-    const rows = await store.list(id);
+    let rows: Revision[] = [];
+    try {
+      rows = await store.list(id);
+    } catch {
+      // Restricted or broken local storage must not stop the editor opening bundled moves.
+      // Saving still reports its own failure, and no history is claimed to exist.
+    }
     // Editing can leave a draft breaking a rule. Reopen the newest navigable draft
     // even if it has no valid predecessor or bundled original.
     // Keep damaged entries in history; the editor warns when it reopens an older readable version.
     let checked: ReturnType<typeof readEditableMove> | undefined;
     for (const row of rows) {
       if (unavailableRevision(row)) continue;
-      checked = readEditableMove(await store.read(id, row.revision));
+      try {
+        checked = readEditableMove(await store.read(id, row.revision));
+      } catch {
+        // A row that cannot be read must not block a newer/older readable version.
+        continue;
+      }
       if (checked.ok) break;
     }
     if (!checked?.ok) {
