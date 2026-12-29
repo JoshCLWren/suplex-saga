@@ -309,8 +309,9 @@ export function authorPanel(
     await Promise.all([sourceKeys(), similarRules()]);
   });
   nav.append(action('New move', show));
+  const extra = document.getElementById('author-extra') ?? nav;
   for (const outcome of ['miss', 'blocked'] as const)
-    nav.append(
+    extra.append(
       action('Draft ' + outcome, () => {
         try {
           const doc = current();

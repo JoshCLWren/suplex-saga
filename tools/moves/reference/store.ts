@@ -1,5 +1,6 @@
 import { readMove } from '../../../src/data/moveFile/check';
 import type { Move } from '../../../src/data/moveFile/move';
+import { readEditableMove } from '../editorDraftRead';
 
 export const CLIP_LIMIT = 24 * 1024 * 1024;
 export function clipType(name: string, type: string): string {
@@ -61,7 +62,7 @@ function requestOf(x: unknown): DraftRequest | null {
     typeof x.requestedAt !== 'string'
   )
     return null;
-  const start = readMove(x.start);
+  const start = readEditableMove(x.start);
   if (!start.ok || start.move.id !== x.moveId) return null;
   return {
     version: 1,
@@ -114,13 +115,16 @@ export class BrowserClipStore implements ClipStore {
   }
   async request(move: Move, clip: Attachment) {
     if (move.id !== clip.moveId) throw new Error('The clip belongs to a different move.');
+    // Reference work is how an editable draft gets corrected. Do not accept structurally unsafe input.
+    const start = readEditableMove(move);
+    if (!start.ok) throw new Error(start.problems.join('\n'));
     const r: DraftRequest = {
       version: 1,
       moveId: move.id,
       clipId: clip.clipId,
       requestId: crypto.randomUUID(),
       requestedAt: new Date().toISOString(),
-      start: structuredClone(move),
+      start: structuredClone(start.move),
     };
     await this.write('requests', move.id, r);
     return r;

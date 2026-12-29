@@ -4,6 +4,7 @@ import { captureGesture, type ActiveDrag } from './editorGesture';
 import { previewManipulation } from './editorManipulation';
 import { bodyTargets, pointHandle, pickBody, type BodyTarget } from './editorPicking';
 import { playbackControls, fileControls } from './editorTransport';
+import { workspaceControls } from './editorWorkspace';
 import { referencePanel } from './reference/panel';
 import { editorMoveSource } from './editorMoveSource';
 import { authorPanel } from './editorCreatePanel';
@@ -441,10 +442,10 @@ async function start() {
   fillRoster(rosterA, rosterB);
   bindRosterReload(stop, loadMen);
   const source = editorMoveSource(store);
-  const current = () => doc;
   const acceptDraft = (move: Move) => open(move, false, 'record');
-  referencePanel(current, acceptDraft);
-  authorPanel(current, acceptDraft, report, source);
+  referencePanel(() => doc, acceptDraft);
+  authorPanel(() => doc, acceptDraft, report, source);
+  workspaceControls();
   await bindMovePicker((value) => open(value, true), stop, store, source);
   await loadMen();
 }
