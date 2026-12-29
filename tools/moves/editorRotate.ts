@@ -1,5 +1,6 @@
+import { pairGeometry, sizeForScale, type PairSizes } from './editorPairGeometry';
 import { about, add, sub, stance, times, turn as rotateVec, type Vec, type Quat } from '../../src/data/moveFile/vec';
-import { cornerX, worldPoint } from '../../src/scenes/three/fromFile/pose';
+import { worldPoint } from '../../src/scenes/three/fromFile/pose';
 import type { Man } from '../../src/data/moveFile/body';
 import type { Move } from '../../src/data/moveFile/move';
 
@@ -88,6 +89,7 @@ export interface Rotation {
   turn: number;
   later: boolean;
   scales?: readonly [number, number];
+  sizes?: PairSizes;
 }
 
 export function rotateSteps(doc: Move, r: Rotation): Move {
@@ -96,16 +98,13 @@ export function rotateSteps(doc: Move, r: Rotation): Move {
   const from = poses.findIndex((p) => p.id === r.key);
   if (from < 0 || !r.turn) return doc;
   const scales = r.scales ?? [1, 1];
-  const g = {
-    corner: cornerX(doc.category),
-    spread: (scales[0] + scales[1]) / 2,
-    height: scales[r.who === 'attacker' ? 0 : 1],
-  };
+  const current: PairSizes = r.sizes ?? [sizeForScale(scales[0]), sizeForScale(scales[1])];
+  const geometry = (wanted: PairSizes) => pairGeometry(doc.category, r.who, scales, current, wanted);
   const chosen = poses.slice(from, r.later ? poses.length : from + 1);
-  for (const pose of chosen) pose[r.who] = rotateMan(pose[r.who], r.axis, r.turn, g);
+  for (const pose of chosen) pose[r.who] = rotateMan(pose[r.who], r.axis, r.turn, geometry(current));
   for (const o of next.sizeOverrides)
     if (o.result === r.outcome && o.who === r.who && chosen.some((p) => p.id === o.pose))
-      o.man = rotateMan(o.man, r.axis, r.turn, g);
+      o.man = rotateMan(o.man, r.axis, r.turn, geometry([o.attackerSize, o.defenderSize]));
   next.status = 'draft';
   return next;
 }

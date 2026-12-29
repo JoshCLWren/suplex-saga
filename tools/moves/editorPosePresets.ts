@@ -1,12 +1,15 @@
 import type { Man } from '../../src/data/moveFile/body';
-import type { Move, Result } from '../../src/data/moveFile/move';
+import { SIZES, type Move, type Result } from '../../src/data/moveFile/move';
 import type { Role, Size } from '../../src/data/moveFile/sample';
 import { add, scale, stance, sub, turn, unit, type Vec } from '../../src/data/moveFile/vec';
 import { REFERENCE_RADII } from '../../src/scenes/three/fromFile/capsules';
-import { sizeOf } from '../../src/scenes/three/fromFile/parts';
+import { REFERENCE, sizeOf } from '../../src/scenes/three/fromFile/parts';
 import { cornerX, worldPoint, type Men } from '../../src/scenes/three/fromFile/pose';
 import type { Skeleton } from '../../src/scenes/three/fromFile/skeleton';
 import { selectionAt } from './editorEdit';
+import { manFor } from '../../src/data/moveFile/plants';
+import { referencePoseRig } from './referenceBind';
+import { pairScales, type PairSizes } from './editorPairGeometry';
 import { dragKeyAt } from './editorTimeline';
 
 export type Preset = 'Face up' | 'Face down' | 'Standing';
@@ -14,8 +17,14 @@ export const PRESETS: Preset[] = ['Face up', 'Face down', 'Standing'];
 
 /** Calculate in named anatomy / ring space, not raw bone rotations. The preset is
  * explicitly posed (not loose) so straight limbs do not swing into the mat. */
-export function presetMan(original: Man, man: Skeleton, spread: number, category: string, preset: Preset): Man {
-  const height = sizeOf(man);
+export function presetMan(
+  original: Man,
+  man: Pick<Skeleton, 'height' | 'stood' | 'span'>,
+  spread: number,
+  category: string,
+  preset: Preset
+): Man {
+  const height = man.height() / REFERENCE;
   const pitch = preset === 'Standing' ? 0 : preset === 'Face up' ? 270 : 90;
   const facing = original.facing;
   const q = stance(facing, pitch, 0);
@@ -90,7 +99,7 @@ export function applyPreset(
   preset: Preset
 ) {
   const scales = [sizeOf(men.attacker), sizeOf(men.defender)] as const;
-  const added = dragKeyAt(doc, result, seconds, scales);
+  const added = dragKeyAt(doc, result, seconds, scales, sizes);
   const next = structuredClone(added.move);
   const selected = { result: result.id, pose: added.key, who, handle: 'hips' as const, sizes, pairingOnly };
   const { pose, man } = selectionAt(next, selected);
@@ -109,14 +118,32 @@ export function applyPreset(
     );
     next.sizeOverrides.push({ result: result.id, pose: pose.id, who, attackerSize, defenderSize, man: updated });
   } else {
+    // A common edit applies the same desired pose across all nine pairings. The actor's
+    // measured bind geometry is available only for his current class; other classes
+    // use the canonical model-free reference skeleton. Never reuse another actor's anatomy.
+    const source = selectionAt(added.move, selected);
     pose[who] = updated;
-    // A base edit applies to all sizes; preserve unrelated actor overrides and reapply the
-    // same preset using each override’s original anchor/facing rather than erasing them.
-    next.sizeOverrides = next.sizeOverrides.map((o) =>
-      o.result === result.id && o.pose === pose.id && o.who === who
-        ? { ...o, man: presetMan(o.man, men[who], (scales[0] + scales[1]) / 2, doc.category, preset) }
-        : o
+    const actor = who === 'attacker' ? 0 : 1;
+    next.sizeOverrides = next.sizeOverrides.filter(
+      (o) => !(o.result === result.id && o.pose === pose.id && o.who === who)
     );
+    for (const attackerSize of SIZES)
+      for (const defenderSize of SIZES) {
+        const pair: PairSizes = [attackerSize, defenderSize];
+        const original = manFor(added.move, source.result, source.pose, who, attackerSize, defenderSize);
+        const [a, d] = pairScales(scales, sizes, pair);
+        const rig = pair[actor] === sizes[actor] ? men[who] : referencePoseRig(actor === 0 ? a : d);
+        const variant = presetMan(original, rig, (a + d) / 2, doc.category, preset);
+        if (JSON.stringify(variant) !== JSON.stringify(updated))
+          next.sizeOverrides.push({
+            result: result.id,
+            pose: pose.id,
+            who,
+            attackerSize,
+            defenderSize,
+            man: variant,
+          });
+      }
   }
   next.status = 'draft';
   return { move: next, key: added.key, seconds: added.seconds };
