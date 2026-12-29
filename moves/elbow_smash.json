@@ -2102,7 +2102,26 @@
         }
       ],
       "heldPose": null,
-      "contacts": [],
+      "contacts": [
+        {
+          "id": "elbow",
+          "hold": "press",
+          "who": "attacker",
+          "part": "right_forearm",
+          "against": {
+            "kind": "body",
+            "who": "defender",
+            "part": "head",
+            "offset": {
+              "forward": 0.243,
+              "up": -0.0884,
+              "right": -0.0813
+            }
+          },
+          "fromPose": "impact",
+          "toPose": "elbow_end"
+        }
+      ],
       "props": []
     }
   ],

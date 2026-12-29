@@ -46,6 +46,13 @@ try {
     format: 'esm',
     write: false,
   });
+  const metadata = await build({
+    entryPoints: [path.join(import.meta.dirname, 'clipSemantics.ts')],
+    bundle: true,
+    format: 'esm',
+    write: false,
+  });
+  const { retainAuthoredHit } = await import(`data:text/javascript,${encodeURIComponent(metadata.outputFiles[0].text)}`);
   const { readMove } = await import(`data:text/javascript,${encodeURIComponent(checker.outputFiles[0].text)}`);
   const request = {
     id,
@@ -65,18 +72,23 @@ try {
     );
     console.log(dir);
   } else {
-    const hit = move.results.find((r) => r.id === 'hit');
+    const authored = move.results.find((r) => r.id === 'hit');
+    if (!authored) throw new Error('No authored hit result');
+    // Work on a copy: validation errors must not modify the file.
+    const hit = { ...authored };
     hit.poses = out;
     const impact = setup.impact ?? 'impact';
     hit.impact = out.some((p) => p.id === impact) ? { pose: impact, sound: setup.sound ?? 'slam' } : null;
-    const used = new Map();
-    /** A second grip by the same hand gets its own name. */
-    const name = (base) => {
-      used.set(base, (used.get(base) ?? 0) + 1);
-      return used.get(base) === 1 ? base : `${base}_${used.get(base)}`;
+    const occurrences = new Map();
+    const idFor = (h) => {
+      if (h.id) return h.id;
+      const base = `${h.who}_${h.limb === 'leftHand' ? 'left' : 'right'}_hand`;
+      const count = (occurrences.get(base) ?? 0) + 1;
+      occurrences.set(base, count);
+      return count === 1 ? base : `${base}_${count}`;
     };
     hit.contacts = setup.holds.map((h) => ({
-      id: name(`${h.who}_${h.limb === 'leftHand' ? 'left' : 'right'}_hand`),
+      id: idFor(h),
       hold: 'support',
       who: h.who,
       part: h.limb === 'leftHand' ? 'left_hand' : 'right_hand',
@@ -108,6 +120,8 @@ try {
         toPose: last.id,
       });
     }
+    const joined = retainAuthoredHit(authored, hit);
+    move.results = move.results.map((r) => (r === authored ? joined : r));
     const read = readMove(move);
     if (!read.ok) throw new Error(`not written:\n${read.problems.join('\n')}`);
     fs.writeFileSync(file, `${JSON.stringify(move, null, 2)}\n`);

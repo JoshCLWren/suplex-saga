@@ -5144,58 +5144,69 @@
       "heldPose": null,
       "contacts": [
         {
-          "id": "attacker_right_hand",
+          "id": "right_palm_back",
           "hold": "support",
           "who": "attacker",
-          "part": "right_hand",
+          "part": "right_wrist",
           "against": {
             "kind": "body",
             "who": "defender",
             "part": "upper_back",
             "offset": {
-              "forward": 0,
-              "up": 0,
-              "right": 0
+              "forward": -0.1609,
+              "up": -0.1603,
+              "right": -0.0006
             }
           },
           "fromPose": "right_palm_back_start",
           "toPose": "frame_45"
         },
         {
-          "id": "attacker_left_hand",
+          "id": "left_palm_support",
           "hold": "support",
           "who": "attacker",
-          "part": "left_hand",
+          "part": "left_wrist",
           "against": {
             "kind": "body",
             "who": "defender",
             "part": "belly",
             "offset": {
-              "forward": 0,
-              "up": 0,
-              "right": 0
+              "forward": -0.1968,
+              "up": -0.1023,
+              "right": 0.0026
             }
           },
           "fromPose": "right_palm_back_start",
           "toPose": "frame_45"
         },
         {
-          "id": "defender_right_hand",
-          "hold": "support",
+          "id": "draped_arm",
+          "hold": "grip",
           "who": "defender",
-          "part": "right_hand",
+          "part": "right_upper_arm",
           "against": {
             "kind": "body",
             "who": "attacker",
-            "part": "left_shoulder",
+            "part": "upper_back",
             "offset": {
-              "forward": 0,
-              "up": 0,
-              "right": 0
+              "forward": 0.2648,
+              "up": 0.1472,
+              "right": 0.2009
             }
           },
           "fromPose": "right_palm_back_start",
           "toPose": "draped_arm_end"
+        },
+        {
+          "id": "first_landing",
+          "hold": "press",
+          "who": "defender",
+          "part": "upper_back",
+          "against": {
+            "kind": "mat"
+          },
+          "fromPose": "impact",
+          "toPose": "impact"
         }
       ],
       "props": []

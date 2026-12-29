@@ -224,28 +224,32 @@
       "limb": "leftHand",
       "part": "left_upper_arm",
       "from": 0.417,
-      "to": 0.683
+      "to": 0.683,
+      "id": "arm_grip_l"
     },
     {
       "who": "attacker",
       "limb": "leftHand",
       "part": "head",
       "from": 0.983,
-      "to": 3.25
+      "to": 3.25,
+      "id": "chin_clasp_l"
     },
     {
       "who": "attacker",
       "limb": "rightHand",
       "part": "right_upper_arm",
       "from": 0.417,
-      "to": 0.683
+      "to": 0.683,
+      "id": "arm_grip_r"
     },
     {
       "who": "attacker",
       "limb": "rightHand",
       "part": "head",
       "from": 0.983,
-      "to": 3.25
+      "to": 3.25,
+      "id": "chin_clasp_r"
     }
   ],
   "impact": "impact",

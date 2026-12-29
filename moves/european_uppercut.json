@@ -2967,7 +2967,26 @@
         }
       ],
       "heldPose": null,
-      "contacts": [],
+      "contacts": [
+        {
+          "id": "uppercut",
+          "hold": "press",
+          "who": "attacker",
+          "part": "right_forearm",
+          "against": {
+            "kind": "body",
+            "who": "defender",
+            "part": "head",
+            "offset": {
+              "forward": 0.1999,
+              "up": -0.033,
+              "right": 0.0752
+            }
+          },
+          "fromPose": "impact",
+          "toPose": "uppercut_end"
+        }
+      ],
       "props": []
     }
   ],

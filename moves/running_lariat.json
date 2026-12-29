@@ -3832,7 +3832,26 @@
         }
       ],
       "heldPose": null,
-      "contacts": [],
+      "contacts": [
+        {
+          "id": "lariat_chest",
+          "hold": "press",
+          "who": "attacker",
+          "part": "left_upper_arm",
+          "against": {
+            "kind": "body",
+            "who": "defender",
+            "part": "chest",
+            "offset": {
+              "forward": 0.2585,
+              "up": 0.0177,
+              "right": -0.1635
+            }
+          },
+          "fromPose": "impact",
+          "toPose": "lariat_chest_end"
+        }
+      ],
       "props": []
     }
   ],

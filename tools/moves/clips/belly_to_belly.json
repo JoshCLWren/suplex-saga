@@ -128,14 +128,16 @@
       "limb": "leftHand",
       "part": "belly",
       "from": 0.233,
-      "to": 0.633
+      "to": 0.633,
+      "id": "waist_l"
     },
     {
       "who": "attacker",
       "limb": "rightHand",
       "part": "belly",
       "from": 0.233,
-      "to": 0.633
+      "to": 0.633,
+      "id": "waist_r"
     }
   ],
   "impact": "impact",

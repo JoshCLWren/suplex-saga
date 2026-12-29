@@ -88,21 +88,24 @@
       "limb": "leftHand",
       "part": "head",
       "from": 0,
-      "to": 0.72
+      "to": 0.72,
+      "id": "facelock"
     },
     {
       "who": "attacker",
       "limb": "rightHand",
       "part": "belly",
       "from": 0.25,
-      "to": 0.72
+      "to": 0.72,
+      "id": "waist_grip"
     },
     {
       "who": "defender",
       "limb": "leftHand",
       "part": "right_shoulder",
       "from": 0,
-      "to": 0.7
+      "to": 0.7,
+      "id": "draped_arm"
     }
   ],
   "impact": "impact",

@@ -3140,7 +3140,26 @@
         }
       ],
       "heldPose": null,
-      "contacts": [],
+      "contacts": [
+        {
+          "id": "haymaker",
+          "hold": "press",
+          "who": "attacker",
+          "part": "right_wrist",
+          "against": {
+            "kind": "body",
+            "who": "defender",
+            "part": "head",
+            "offset": {
+              "forward": 0.2091,
+              "up": -0.1068,
+              "right": -0.1047
+            }
+          },
+          "fromPose": "impact",
+          "toPose": "impact"
+        }
+      ],
       "props": []
     }
   ],

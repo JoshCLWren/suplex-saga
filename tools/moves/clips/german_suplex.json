@@ -184,28 +184,32 @@
       "limb": "leftHand",
       "part": "belly",
       "from": 0.217,
-      "to": 1.483
+      "to": 1.483,
+      "id": "left_waistlock"
     },
     {
       "who": "attacker",
       "limb": "rightHand",
       "part": "belly",
       "from": 0.217,
-      "to": 1.483
+      "to": 1.483,
+      "id": "right_waistlock"
     },
     {
       "who": "defender",
       "limb": "leftHand",
       "part": "left_forearm",
       "from": 0.317,
-      "to": 0.65
+      "to": 0.65,
+      "id": "b_left_peels"
     },
     {
       "who": "defender",
       "limb": "rightHand",
       "part": "right_forearm",
       "from": 0.317,
-      "to": 0.65
+      "to": 0.65,
+      "id": "b_right_peels"
     }
   ],
   "impact": "impact",

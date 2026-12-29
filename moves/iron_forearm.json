@@ -3140,7 +3140,26 @@
         }
       ],
       "heldPose": null,
-      "contacts": [],
+      "contacts": [
+        {
+          "id": "forearm",
+          "hold": "press",
+          "who": "attacker",
+          "part": "right_forearm",
+          "against": {
+            "kind": "body",
+            "who": "defender",
+            "part": "head",
+            "offset": {
+              "forward": 0.2183,
+              "up": -0.1042,
+              "right": -0.0617
+            }
+          },
+          "fromPose": "impact",
+          "toPose": "forearm_end"
+        }
+      ],
       "props": []
     }
   ],

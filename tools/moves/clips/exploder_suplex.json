@@ -108,21 +108,24 @@
       "limb": "rightHand",
       "part": "upper_back",
       "from": 0.2,
-      "to": 0.7334
+      "to": 0.7334,
+      "id": "wrap"
     },
     {
       "who": "attacker",
       "limb": "leftHand",
       "part": "right_thigh",
       "from": 0.3,
-      "to": 0.7
+      "to": 0.7,
+      "id": "scoop"
     },
     {
       "who": "defender",
       "limb": "leftHand",
       "part": "right_shoulder",
       "from": 0.2,
-      "to": 0.7
+      "to": 0.7,
+      "id": "drape"
     }
   ],
   "impact": "impact",

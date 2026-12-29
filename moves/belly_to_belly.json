@@ -5254,40 +5254,51 @@
       "heldPose": null,
       "contacts": [
         {
-          "id": "attacker_left_hand",
-          "hold": "support",
+          "id": "waist_l",
+          "hold": "grip",
           "who": "attacker",
-          "part": "left_hand",
+          "part": "left_forearm",
           "against": {
             "kind": "body",
             "who": "defender",
             "part": "belly",
             "offset": {
-              "forward": 0,
-              "up": 0,
-              "right": 0
+              "forward": -0.0636,
+              "up": 0.1071,
+              "right": 0.0487
             }
           },
           "fromPose": "waist_l_start",
-          "toPose": "frame_18"
+          "toPose": "waist_l_end"
         },
         {
-          "id": "attacker_right_hand",
-          "hold": "support",
+          "id": "waist_r",
+          "hold": "grip",
           "who": "attacker",
-          "part": "right_hand",
+          "part": "right_wrist",
           "against": {
             "kind": "body",
             "who": "defender",
             "part": "belly",
             "offset": {
-              "forward": 0,
-              "up": 0,
-              "right": 0
+              "forward": -0.1044,
+              "up": 0.0996,
+              "right": -0.1021
             }
           },
           "fromPose": "waist_l_start",
-          "toPose": "frame_18"
+          "toPose": "waist_l_end"
+        },
+        {
+          "id": "first_landing",
+          "hold": "press",
+          "who": "defender",
+          "part": "upper_back",
+          "against": {
+            "kind": "mat"
+          },
+          "fromPose": "impact",
+          "toPose": "impact"
         }
       ],
       "props": []

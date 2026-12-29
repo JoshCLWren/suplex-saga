@@ -2967,7 +2967,26 @@
         }
       ],
       "heldPose": null,
-      "contacts": [],
+      "contacts": [
+        {
+          "id": "sole",
+          "hold": "press",
+          "who": "attacker",
+          "part": "right_ankle",
+          "against": {
+            "kind": "body",
+            "who": "defender",
+            "part": "head",
+            "offset": {
+              "forward": 0.2661,
+              "up": -0.1585,
+              "right": -0.0125
+            }
+          },
+          "fromPose": "impact",
+          "toPose": "impact"
+        }
+      ],
       "props": []
     }
   ],
