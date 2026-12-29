@@ -19,7 +19,7 @@ To copy a move the game already has, `pnpm move:from-clip <id>` reads its review
 ## See your move
 
 `pnpm move:strip <id> [hit|miss|blocked] [attacker] [defender]` draws the move on two roster men and prints the
-picture's path. It needs Chrome and the model packs in `assets/3d/packs/`, so it runs on the owner's machine.
+picture's path. It needs Chrome and the model packs in `assets/3d/packs/`, so it runs on Josh's machine.
 
 ### Check clipping without the models
 

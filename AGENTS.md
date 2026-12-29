@@ -1,12 +1,16 @@
 # AGENTS.md
 
 Suplex Saga is a 16-bit pro-wrestling JRPG: TypeScript, Phaser 4, and an HTML overlay UI. Claude Code writes the
-code here. Pillowfort (Gemini) only paints the art (owner, December 26).
+code here. Pillowfort (Gemini) only paints the art (Josh, December 26).
+
+**Background agents running on this computer** (how to see, stop, change them): `docs/agents/background-agents.md`.
+Call him Josh, never "the owner".
+Never guess the time: run `date` before writing or saying any time or date.
 
 **Agents taking work (dot, duet, Codex, any Claude):** `docs/agents/job-board.md` (lanes, claims, review, merge).
 
 **This week (Dec 27):** Codex does most work, Claude the hard parts: `docs/plan-week-dec-27.md`. Moves are
-changing to files: `docs/plan-move-editor.md` (#622). Owner decisions: `docs/decisions.md` (ask with multiple choice, record
+changing to files: `docs/plan-move-editor.md` (#622). Josh decisions: `docs/decisions.md` (ask with multiple choice, record
 the answer there).
 
 **Start with `HANDOFF.md`:** what is in progress, what is unproven, and what comes next. Update it before you stop.
@@ -86,7 +90,7 @@ How the parts fit together and where new behaviour goes: `docs/ARCHITECTURE.md`.
   keep it as Pillowfort shipped it.
 - Keep imports as `phaser` and `@pillowfort/web-kit/*`; the build resolves those names.
 - The `phaser` version in `package.json` must match the CDN version in `index.html`.
-- Saves live under `suplex_saga_save_v2`. **Never write code to repair, migrate or keep old saves working** (owner,
+- Saves live under `suplex_saga_save_v2`. **Never write code to repair, migrate or keep old saves working** (Josh,
   December 27). A new `SaveData` field only needs a default for a new game.
 - Match builders return `null` when a booking is impossible, with the reason in
   `gameState.lastBookingError`. Handle `null`; never substitute a jailed or duplicate wrestler.
@@ -95,7 +99,7 @@ How the parts fit together and where new behaviour goes: `docs/ARCHITECTURE.md`.
 - The overworld room fills the screen and the camera follows the player. Do not fill spare space with a copy of
   the room or shrink the room to fit between the menus.
 - Moves are moving to one typed file each (`docs/plan-move-editor.md`); add no new hard-coded move. Until #618 lands,
-  tweak a move in `src/data/moves/edits.json` as `{"move_id": {"keys": [...], "rules": {...}}}`. The owner and
+  tweak a move in `src/data/moves/edits.json` as `{"move_id": {"keys": [...], "rules": {...}}}`. Josh and
   other agents edit that file, so check its diff and never overwrite it.
 - Matches have no timing mini-games. A move lands or misses on its price, conditions and situation.
 - Match sides are fixed at the bell. Partners wait on the apron and tag in for their turns

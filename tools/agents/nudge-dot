@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# I asked for this (2026-12-29): prods Dot about the Suplex Saga move editor every 10 to 15 minutes, with a
+# different message each time. Waits for a few seconds' pause,
+# puts I's tab back, and stops itself after 12 hours.
+# Off now: systemctl --user stop nudge-dot.timer
+export DISPLAY=:0
+state=$HOME/.local/state/nudge-dot; mkdir -p "$state"
+[[ -f $state/until ]] || echo $(( $(date +%s) + 12 * 3600 )) >"$state/until"
+if (( $(date +%s) > $(<"$state/until") )); then rm -f "$state/until"; systemctl --user stop nudge-dot.timer; echo "12 hours up, stopped"; exit 0; fi
+# I chose (2026-12-29) to be prodded through: only wait for a short pause so a drag is not cut off
+idle_seconds() {
+python3 -I - <<'P'
+import ctypes, ctypes.util
+x = ctypes.CDLL(ctypes.util.find_library("X11")); s = ctypes.CDLL(ctypes.util.find_library("Xss"))
+class Info(ctypes.Structure):
+    _fields_ = [("window", ctypes.c_ulong), ("state", ctypes.c_int), ("kind", ctypes.c_int),
+                ("til", ctypes.c_ulong), ("idle", ctypes.c_ulong), ("mask", ctypes.c_ulong)]
+x.XOpenDisplay.restype = ctypes.c_void_p
+x.XDefaultRootWindow.argtypes = [ctypes.c_void_p]; x.XDefaultRootWindow.restype = ctypes.c_ulong
+s.XScreenSaverQueryInfo.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_void_p]
+d = x.XOpenDisplay(None); info = Info()
+s.XScreenSaverQueryInfo(d, x.XDefaultRootWindow(d), ctypes.byref(info)); print(info.idle // 1000)
+P
+}
+for _ in $(seq 1 60); do (( $(idle_seconds || echo 0) >= 4 )) && break; sleep 2; done
+(( $(idle_seconds || echo 0) >= 4 )) || { echo "skipped: no pause in two minutes"; exit 0; }
+
+repo=/mnt/extra/josh/code/suplex-saga-opengame
+git -C "$repo" fetch -q origin 2>/dev/null
+now=$(git -C "$repo" for-each-ref --format='%(refname:lstrip=3) %(objectname:short)' 'refs/remotes/origin/dot' | sort)
+new=$(comm -13 <(cat "$state/seen" 2>/dev/null) <(printf '%s\n' "$now") | cut -d' ' -f1 | tail -4 | paste -sd, -)
+
+asks=(
+  "Which of your four slots are idle? Fill them from #622."
+  "Merge whatever is finished into dot/editor-integration and run pnpm check on it."
+  "Put a different subagent on the newest editor work and have it try to break it: drag, undo, save, reload."
+  "Read the plan's editor list line by line and start the first thing nobody has built."
+  "Bring HANDOFF.md and docs/editor-local-checks.md up to date so I can see what is left."
+  "Anything waiting on a decision? Ask me now as multiple choice, and keep the other work moving."
+  "Check the move files load in the game end to end on the integration branch, and fix what fails."
+)
+n=$(cat "$state/n" 2>/dev/null || echo 0)
+if [[ -n $new ]]; then lead="I see new pushes on $new."; else lead="Nothing new pushed since last time."; fi
+
+msg=$(mktemp); trap 'rm -f "$msg"' EXIT
+# Dot forgets between turns, so the standing rules ride along every time
+rules='Standing rules (move editor, Suplex Saga; you are driving, I have little time):
+- I am using dot/Josh-timeline right now: review it and merge it into dot/editor-integration before other editor work.
+- FIRST PRIORITY (Josh chose): dot/Josh-timeline already drags any dot at any moment with no unpin box; do not redo that, or the drag-to-rotate grip (also on dot/Josh-timeline, needs your review). Still needed: drag elbows, knees, head and chest, and front and side views next to each other. See #619.
+- Plan: docs/plan-move-editor.md and issues #617 to #622 and #626. Run at most 4 subagents (not 6) until I say to speed up.
+- Another model reviews all code (never the model that wrote it).
+- Join passed work on dot/editor-integration; merge into main by pull request when checks pass (Josh: release, no extra guardrails).
+- Typed, no casts, src files under 400 lines, pnpm check passing.
+- Keep HANDOFF.md and docs/editor-local-checks.md (checks needing the real wrestlers) current.
+- Report in plain words without PR numbers; ask me only real decisions, as multiple choice.'
+printf '%s %s\n\n%s\n' "$lead" "${asks[n % ${#asks[@]}]}" "$rules" >"$msg"
+prev=$(xdotool getactivewindow 2>/dev/null)
+(
+  flock -w 60 9 || exit 1
+  : >"$state/tab"
+  for w in $(wmctrl -lx | awk '/Navigator.firefox/{print $1}'); do
+    printf '%s\n%s\n' "$w" "$(xdotool getwindowname "$w")" >"$state/tab"
+    xdotool windowactivate --sync "$w"; xdotool mousemove --window "$w" 82 22 click 1; sleep 2
+    [[ $(xdotool getwindowname "$w") == "Dot —"* ]] && exit 0
+  done
+  exit 1
+) 9>/run/user/1000/firefox-hands.lock || { echo "Dot tab not found"; exit 1; }
+"$HOME/.local/bin/ff-tab" '^Dot —' paste 933 1002 "$msg" send || exit 1
+# back to the tab that was showing, found by trying each tab until the title matches
+{ read -r w; read -r title; } <"$state/tab"
+if [[ -n $title && $title != "Dot —"* ]]; then
+  for x in 828 82 355 590 1050 1280 1500; do
+    xdotool windowactivate --sync "$w"; xdotool mousemove --window "$w" "$x" 22 click 1; sleep 0.5
+    [[ $(xdotool getwindowname "$w") == "$title" ]] && break
+  done
+fi
+[[ -n $prev ]] && xdotool windowactivate "$prev"
+echo $(( n + 1 )) >"$state/n"; printf '%s\n' "$now" >"$state/seen"
+echo "sent: $(<"$msg")"

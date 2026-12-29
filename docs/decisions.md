@@ -1,8 +1,8 @@
 | CI checks formatting of new and already-tidy files (owner approved Dec 27) | #351 |
 
-# Owner decisions
+# Josh decisions
 
-Every question put to the owner, newest first. Agents: ask with a multiple-choice questionnaire (the question tool, or
+Every question put to Josh, newest first. Agents: ask with a multiple-choice questionnaire (the question tool, or
 a numbered list of 2-4 options if your tool has none), then record the answer here in the same change.
 
 ## Waiting
@@ -46,11 +46,11 @@ a numbered list of 2-4 options if your tool has none), then record the answer he
 | Dec 28 | Switch to 3D as soon as any match works, even only punches; first priority                                                                                                                                        | #264         |
 | Dec 28 | **Wrestlers are OpenGame Game Character Database 3D characters**, in matches and on the map, under their own names; no mixing with 2D. Replaces painted faces and 2D-likeness work. Keep the old art for now      | #605         |
 | Dec 28 | Each new career draws 64 at random; the player may choose any of the pool. First theme is comic/anime; a choice of style at launch comes later. No gender labelling of characters                                 | #605         |
-| Dec 28 | Pool is comic/anime minus the owner's exclusions, kid-looking and animal-headed characters (540)                                                                                                                  | #605         |
+| Dec 28 | Pool is comic/anime minus Josh's exclusions, kid-looking and animal-headed characters (540)                                                                                                                  | #605         |
 | Dec 28 | The game stays on claude.ai, with no connectors                                                                                                                                                                   | #605         |
 | Dec 28   | Ship the OpenGame wrestlers without a cage, referee, managers or weapons on screen; they come in later updates. Replaces "every match type goes 3D before the release" | #605 |
 | Dec 29 | The match plays as the 2D build did; only the art (3D men) and the moves (3D) change. Stances copy the 2D pictures; own body shapes, same size; smooth motion; bright and sharp; angled like 2D | #605 |
 | Dec 29 | **Women are removed from the game completely.** Grown men and creatures (monsters, robots, animal-headed) wrestle; no kids. Replaces "no gender labelling" and the animal-headed exclusion | #605 |
 | Dec 29 | Managers and other people become 3D models too, later | #608 |
 | Dec 29 | **Move editor:** every move is one fully typed JSON file any LLM can tweak, fix and make; the game loads the moves folder at launch and has an Import button; none hard-coded. Desktop-first web link, roster men, body-size overrides, hit, miss and block, new moves. No new Blender moves. Plan: `docs/plan-move-editor.md` | #622 |
-| Dec 29 | **Move from a clip:** the move editor takes a GIF or video, an agent drafts the move from it, and the clip plays beside the 3D view while the owner polishes (https://github.com/JoshCLWren/suplex-saga/issues/626) |
+| Dec 29 | **Move from a clip:** the move editor takes a GIF or video, an agent drafts the move from it, and the clip plays beside the 3D view while Josh polishes (https://github.com/JoshCLWren/suplex-saga/issues/626) |

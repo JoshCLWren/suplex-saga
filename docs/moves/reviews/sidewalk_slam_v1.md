@@ -1,6 +1,6 @@
 # Sidewalk Slam v1 — builder and independent visual review
 
-This release uses the authored move sheet and the existing slam family with root, leg-support and hand-pose channels. It is a 3D first pass for the owner's move editor rather than a final animation polish pass.
+This release uses the authored move sheet and the existing slam family with root, leg-support and hand-pose channels. It is a 3D first pass for Josh's move editor rather than a final animation polish pass.
 
 **Independent visual score: 7.5/10 (PASS for v1).** A separate Terra reviewer examined all 66 frames of the rendered primary view and all 66 frames from the alternate camera. The step-in, sideways pickup, level cradle, seated drop and standing recovery read as the intended move. Both participants remain distinct at the finish. No material visual clipping or cropping was observed. The reviewer noted an abrupt turn at frames 11–16, a relatively static carry and recovery, and tight primary framing; these can be adjusted in the editor without rebuilding the family.
 

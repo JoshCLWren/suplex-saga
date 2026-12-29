@@ -5,7 +5,7 @@ Moved out of `HANDOFF.md` on December 26. Older facts; the design doc and open i
 
 ## Morning of December 26 (before 0.68.0)
 
-The owner said the moves got worse from December 25 to 26: scattered body parts, men changing size. 0.58.0 to
+Josh said the moves got worse from December 25 to 26: scattered body parts, men changing size. 0.58.0 to
 0.64.0 had swapped 40 moves to two-man paintings, shipped after watching only some. 0.68.0 undid that.
 
 ## 0.67.0 (December 26)
@@ -32,22 +32,22 @@ and releases.
 
 ## December 25 morning
 
-The owner's rulings are in section 13 of `game-design.md`; open items are the open issues.
-Release each finished piece without asking. Never click or type on the owner's desktop while they are at it:
+Josh's rulings are in section 13 of `game-design.md`; open items are the open issues.
+Release each finished piece without asking. Never click or type on Josh's desktop while they are at it:
 put art orders on the clipboard (`docs/guides/*_order.txt`). Collected: ringside floor paintings (in the game since 0.51.0: src/systems/ringside.ts). Waiting on: breathing loops (docs/guides/idle_order.txt). Was: ringside floor paintings
 (`docs/guides/ringside_order.txt`, sent to Gemini December 25).
 
-## Start here: waiting on the owner
+## Start here: waiting on Josh
 
-The owner has ADHD and asked where their recurring asks stand. Keep this table current and answer from it.
+Josh has ADHD and asked where their recurring asks stand. Keep this table current and answer from it.
 
 | Ask | Status |
 |---|---|
-| Moves look weird (all of them) | Not fixed. Only the camel clutch has had the owner's hand on it |
+| Moves look weird (all of them) | Not fixed. Only the camel clutch has had Josh's hand on it |
 | Move editor tools | Done |
 | Editor local, hosted, claude.ai | Runs all three; not put on a web host |
-| Layers per step | Done (0.33.0); the owner has not tried it yet |
-| Pose editor (bend or move limbs) | Removed in 0.40.0 at the owner's request; painted base moves instead, docs/suplex-order.md |
+| Layers per step | Done (0.33.0); Josh has not tried it yet |
+| Pose editor (bend or move limbs) | Removed in 0.40.0 at Josh's request; painted base moves instead, docs/suplex-order.md |
 | Base moves others inherit | Draft list only, `docs/move-tree.md` |
 | Shared animations between moves | Same draft; not built |
 | Agents fixing moves with the editor | Not tried |
@@ -57,32 +57,32 @@ The owner has ADHD and asked where their recurring asks stand. Keep this table c
 
 **0.36.0, vertical suplex:** painted (lock, lift, hang, crash), frames `POSE.VERTICAL*`, `vertical_*.png` (the
 opponent was painted facing left and is mirrored by `build-doll.py`; its colour labels need `VERTICAL_FIXES`). Not
-used since 0.40.0: the owner chose Astra's snap suplex and superplex for every build. Cyclone and fisherman still to do.
+used since 0.40.0: Josh chose Astra's snap suplex and superplex for every build. Cyclone and fisherman still to do.
 
 **0.38.0, Astra's moves and layers:** Astra (`codex exec -m gpt-6.3-astra -c model_reasoning_effort="low"`)
-reanimated 85 moves (0.37.0; the owner judged them better) and then drew the behind-layer loops in `cuts.json` from
-gridded pose pictures (`-i`), for all seven poses that tuck. The owner chose its loops over theirs and Claude's. About
+reanimated 85 moves (0.37.0; Josh judged them better) and then drew the behind-layer loops in `cuts.json` from
+gridded pose pictures (`-i`), for all seven poses that tuck. Josh chose its loops over theirs and Claude's. About
 25k tokens for the loops, 300k for the moves. One loop set serves every build; only average has been looked at.
 
-The owner lets agents drive their Firefox with `xdotool` when they are away (screenshots see the whole screen).
+Josh lets agents drive their Firefox with `xdotool` when they are away (screenshots see the whole screen).
 
 ## Back to 2D (December 24)
 
-The owner tried the 3D trial and chose to stay with the 2D game: the moves were stiff, arms went through bodies of
+Josh tried the 3D trial and chose to stay with the 2D game: the moves were stiff, arms went through bodies of
 other sizes and the faces looked bad. Do not continue it unless asked. It stays on branch `trial/3d`, unmerged.
 Hand-keying 3D moves was the weak point. Bought paired animations and Fire Pro Wrestling World were raised as
-alternatives; the owner picked neither.
+alternatives; Josh picked neither.
 
 **0.33.0:** layers are set per step (`cut` and `tuck` on a body key); `cuts.json` is only the starting loops for a
 pose. Base moves are still only the draft in `docs/move-tree.md`.
 
 **0.32.0:** the editor runs locally (`pnpm editor`), on any static host, and on claude.ai; see
 `tools/move-editor/README.md`. It gained redo, copy and paste, arrow-key nudging, looping, a next-step ghost, motion
-paths, a draggable timeline, zoom, pin, lock, all four body types and "later steps follow". The owner expects agents to
+paths, a draggable timeline, zoom, pin, lock, all four body types and "later steps follow". Josh expects agents to
 fix moves with it: `tools/move-editor/edit.ts` holds the edits as plain functions.
 
 **0.30.0:** the editor has Snap to mat, Same height on every step like this, Grid (drags snap to 0.05) and a ghost of
-the last step or (0.31.0) of all earlier steps. The owner's camel clutch and loops (kneel, reach, sitpull, stand) were copied into the game.
+the last step or (0.31.0) of all earlier steps. Josh's camel clutch and loops (kneel, reach, sitpull, stand) were copied into the game.
 
 **0.29.0, layers:** the move editor's Layers tab: drag a loop round part of a pose and it draws behind the other man on
 the steps marked `tuck`. Loops are per pose (all builds) in `src/data/moves/cuts.json`; the editor saves new ones to
@@ -92,10 +92,10 @@ separate near and far limbs, so loops are drawn by hand.
 
 **0.28.0:** 16 new faces (24 in all). Seen cut out and on the new-game screen's build, not one by one in a match.
 
-**Next:** the owner wants to fix the moves in the move editor (updated December 24, private claude.ai page) and wants
+**Next:** Josh wants to fix the moves in the move editor (updated December 24, private claude.ai page) and wants
 a base-animation tree with class inheritance: see [docs/move-tree.md](./docs/move-tree.md), drafted, not built.
-Read the editor's `moves` collection before republishing it. The owner said **all** the moves look weird.
-Then body types (8 concepts in the owner's Gemini chat "Wrestler Sprite Sheet", not downloaded), then custom poses.
+Read the editor's `moves` collection before republishing it. Josh said **all** the moves look weird.
+Then body types (8 concepts in Josh's Gemini chat "Wrestler Sprite Sheet", not downloaded), then custom poses.
 
 Art tools have free allowances with limits: Pillowfort and the Gemini app. AI Studio's Nano Banana costs money.
 Open Chrome only when needed and close it afterward.
@@ -122,15 +122,15 @@ hurricanrana, flying shoulder block, elbow smash, low blow. Most "passable" move
 
 **0.27.1:** dropkicks jump straight up tucked, then level out (owner saw a strange arc).
 
-**0.27.0:** contact and likeness pass after the owner said the moves float, miss and do not look like their
+**0.27.0:** contact and likeness pass after Josh said the moves float, miss and do not look like their
 namesakes. Fixed: big boot, superkick, running big boot, both lariats and the Irish whip (the victim falls where
 he is hit instead of riding the arm), low blow (kneeling strike, was a flying kick), powerbomb lifts,
 sledgehammer (now swings overhead), forearm to the back, shoulder block and two leg holds. Check moves with
-`node tools/playtest/contact.mjs` and `sheet.mjs`. The owner asked for no subagents.
+`node tools/playtest/contact.mjs` and `sheet.mjs`. Josh asked for no subagents.
 
 **0.26.0:** moves play faster (`MOVE_TEMPO` 1.1, was 0.65; owner found them slow). A key with `fx: 'rope'`
 now holds the man in the side ropes while they stretch and spring back (`ROPE_GIVE_MS` in `MoveStage.ts`), and
-rope positions no longer drift while a move slides to fit. The owner also called the new moves "weird"; which
+rope positions no longer drift while a move slides to fit. Josh also called the new moves "weird"; which
 ones is not yet known.
 
 ## December 23, evening (0.16.0 to 0.21.0)
@@ -140,9 +140,9 @@ men at their counters and watching their fights; doors are walked through; stabl
 (`gameState.inStableGear`); `POSE.STAND` from `parts/stand.png`; shadows sit under the soles (`solesY`);
 moves play at `MOVE_TEMPO` and the near ropes fade while they do.
 
-Next, from the owner's playtests: moves still need work (issue #8 items 20, 21, 107), double teams (24),
+Next, from Josh's playtests: moves still need work (issue #8 items 20, 21, 107), double teams (24),
 painted cage (58), police cap from behind (90), a gripping hand (114).
-The owner wants every open item worked through, not a partial batch.
+Josh wants every open item worked through, not a partial batch.
 
 ## Where things stand
 
@@ -161,9 +161,9 @@ drawn when a cop is seen from behind (checklist 90).
 
 **December 23 playtest (checklist 91-111):** 0.14.1 fixed the jail loop (94, 111 and the wrong spot after a lost
 fight). 0.14.2 fixed 91, 92, 93 and 95.
-Do the rest of that list before the older items below (owner: "all, you decide").
+Do the rest of that list before the older items below (Josh: "all, you decide").
 Rulings: brawls and street fights end by knockout or giving up, with no pins or referee; you leave a place by
-walking through its door and come out in front of that building. The owner's screenshots land in
+walking through its door and come out in front of that building. Josh's screenshots land in
 `/mnt/bigdata/downloads`.
 
 ## Do next, in this order
@@ -189,7 +189,7 @@ All are in issue #8: 61 to 63 (Smelling Salts in tag matches, street referee, do
 - For 61, one idea: offer the salts on a downed man's skipped turn.
 - For 64, and for ordering art or releasing, follow the skills in `.claude/skills/`.
 
-## How the owner wants it
+## How Josh wants it
 
 - Gemini paints; code never draws characters. All wrestlers are male. No real wrestlers' names or likenesses.
 - Show, don't tell. Every choice in a match needs an obvious animation of its own.
