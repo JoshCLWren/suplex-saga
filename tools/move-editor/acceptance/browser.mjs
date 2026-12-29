@@ -1,3 +1,4 @@
+import { checkStickyDrop } from './sticky-drop.mjs';
 import { checkRotationGesture } from './rotation.mjs';
 import { checkImportRecovery } from './import-recovery.mjs';
 import { checkHistoryOutcomes } from './history-outcomes.mjs';
@@ -106,6 +107,7 @@ try {
   await checkViewports(page);
   await checkImportRecovery(page, start, folder);
   await checkBodyDrag(page, download);
+  await checkStickyDrop(page, download);
   assert.deepEqual(errors, []);
   console.log('PASS editor browser polish, history/reload, create, Ready, export, reimport at 1280×800.');
 } finally {

@@ -1,4 +1,5 @@
 import { presetPanel, scrubControls } from './editorPresetPanel';
+import { finishBodyDrag } from './editorSticky';
 import { captureGesture, type ActiveDrag } from './editorGesture';
 import { previewManipulation } from './editorManipulation';
 import { bodyTargets, pointHandle, pickBody, type BodyTarget } from './editorPicking';
@@ -307,31 +308,29 @@ async function start() {
       draw();
     }
   });
-  const finish = (cancel: boolean, pointer?: number) => {
+  const finish = (cancel: boolean, pointer?: number, point?: PointerEvent) => {
     const capture = drag ?? orbit;
     if (!capture || (pointer !== undefined && capture.pointer !== pointer)) return;
     if (drag) {
-      const inserted = drag.before !== drag.gesture.original;
-      const committed = !cancel && doc && doc !== drag.gesture.original && doc !== drag.before;
-      const selected = drag.gesture.selected.pose;
-      if (!committed) {
-        doc = drag.before;
-        time = drag.timeBefore;
-      } else if (doc) {
+      const done = finishBodyDrag(drag, doc, cancel, point, men, views.frameFor(drag.pane));
+      doc = done.move;
+      if (!done.committed) time = drag.timeBefore;
+      else {
         undo.push(drag.before);
         versionPanel.saved(drag.before, doc);
       }
       drag = undefined;
-      if (inserted && committed) {
+      if (done.inserted && done.committed) {
         rebuildTimeline();
-        seek(selected);
+        seek(done.selected);
       } else refresh();
+      if (done.message) report(done.message);
     }
     orbit = undefined;
     if (capture.pane.element.hasPointerCapture(capture.pointer))
       capture.pane.element.releasePointerCapture(capture.pointer);
   };
-  stage.addEventListener('pointerup', (e) => finish(false, e.pointerId));
+  stage.addEventListener('pointerup', (e) => finish(false, e.pointerId, e));
   stage.addEventListener('pointercancel', (e) => finish(true, e.pointerId));
   stage.addEventListener('lostpointercapture', (e) => finish(true, e.pointerId));
   document.addEventListener('keydown', (e) => {
