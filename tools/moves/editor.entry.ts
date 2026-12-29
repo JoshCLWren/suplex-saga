@@ -10,7 +10,7 @@ import { light } from '../../src/scenes/three/style';
 import { drawing } from './drawing.entry';
 import { dragPoint, exportMove, HANDLES, locked, selectionAt, type Handle, type Selection } from './editorEdit';
 import { cameraAxes, dragWorld, fitView, project, separateDots, type View } from './editorView';
-import { posedBounds, resultBounds } from './editorBounds';
+import { Envelope, meshMeasure, resultBounds } from './editorBounds';
 
 function element<T extends HTMLElement>(id: string, kind: { new (): T }): T {
   const node = document.getElementById(id);
@@ -48,14 +48,21 @@ async function start() {
   let playbackFrame = 0;
   let playing = false,
     lastTick: number | undefined;
-  let points: Vec[] = [];
+  const measure = meshMeasure(three);
+  let envelope = new Envelope();
+  let speed = 0.5;
   const play = button('play');
+  const speedButton = button('speed');
+  speedButton.onclick = () => {
+    speed = speed === 0.5 ? 1 : speed === 1 ? 0.25 : 0.5;
+    speedButton.textContent = speed + '×';
+  };
   const ticks = element('ticks', HTMLDivElement);
   const stop = () => {
     playing = false;
     cancelAnimationFrame(playbackFrame);
     lastTick = undefined;
-    play.textContent = 'Play ½×';
+    play.textContent = 'Play';
   };
   function tick(now: number) {
     if (!playing) return;
@@ -64,7 +71,7 @@ async function start() {
       stop();
       return;
     }
-    const delta = lastTick === undefined ? 0 : (now - lastTick) / 2000;
+    const delta = lastTick === undefined ? 0 : ((now - lastTick) / 1000) * speed;
     lastTick = now;
     time = (time + Math.min(0.12, delta)) % duration;
     timeline.value = String(time);
@@ -82,8 +89,9 @@ async function start() {
       playbackFrame = requestAnimationFrame(tick);
     }
   };
-  function reframe() {
-    points = men && doc && result ? resultBounds(men, doc, result, sizes()) : [];
+  function reframe(reset = false) {
+    if (reset) envelope = new Envelope();
+    if (men && doc && result) envelope.include(resultBounds(men, doc, result, sizes(), measure));
   }
   let loadSequence = 0;
   let drag:
@@ -131,14 +139,15 @@ async function start() {
     const w = Math.max(1, stage.clientWidth),
       h = Math.max(1, stage.clientHeight);
     renderer.setSize(w, h);
-    const axes = drag?.axes ?? fitView(view, yaw, pitch, playing ? points : posedBounds(men), w, h);
+    envelope.include(measure(men));
+    const axes = fitView(view, yaw, pitch, envelope.corners(), w, h);
     const camera = new three.OrthographicCamera(
       (-axes.half * w) / h,
       (axes.half * w) / h,
       axes.half,
       -axes.half,
       0.1,
-      40
+      100
     );
     camera.position.set(...axes.position);
     camera.lookAt(...axes.center);
@@ -214,7 +223,7 @@ async function start() {
     scene.add(men.attacker.holder);
     scene.add(men.defender.holder);
     scene.add(new three.GridHelper(6, 12));
-    reframe();
+    reframe(true);
     report('Ready; select a key to drag.');
     draw();
   }
@@ -241,7 +250,7 @@ async function start() {
       };
       ticks.append(tick);
     }
-    reframe();
+    reframe(true);
     draw();
   }
   function open(value: unknown) {

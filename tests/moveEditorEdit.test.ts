@@ -5,6 +5,7 @@ import { momentAt } from '../src/data/moveFile/sample';
 import { poseAt } from '../src/scenes/three/fromFile/pose';
 import { dragPoint, exportMove, selectionAt, type Selection } from '../tools/moves/editorEdit';
 import { cameraAxes, dragWorld, fitView, project, separateDots } from '../tools/moves/editorView';
+import { Envelope } from '../tools/moves/editorBounds';
 import { rig } from './support/rig';
 
 const load = () => {
@@ -85,4 +86,39 @@ test('camera fit keeps projected rig visible and spreads coincident handles', ()
   expect(
     placed.every((p, i) => placed.slice(0, i).every((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) >= 19 - 1e-8))
   ).toBe(true);
+});
+
+test('full model envelope fits elevated head and long lift in every view and aspect', () => {
+  const envelope = new Envelope();
+  envelope.include([
+    [-1, 0.04, -0.4],
+    [1, 2.3, 0.4],
+  ]);
+  envelope.include([
+    [-0.8, 3.7, -0.5],
+    [0.9, 5.4, 0.5],
+  ]);
+  const before = envelope.corners();
+  envelope.include([
+    [0, 0.5, 0],
+    [0, 4, 0],
+  ]);
+  expect(envelope.corners()).toEqual(before);
+  for (const view of ['side', 'front', 'top', 'behind', 'orbit'] as const)
+    for (const [w, h] of [
+      [1280, 550],
+      [800, 600],
+      [390, 450],
+    ]) {
+      const axes = fitView(view, 0.5, 0.22, before, w, h);
+      for (const p of before) {
+        const [x, y] = project(p, axes, w, h);
+        expect(x).toBeGreaterThan(0);
+        expect(x).toBeLessThan(w);
+        expect(y).toBeGreaterThan(0);
+        expect(y).toBeLessThan(h);
+      }
+    }
+  envelope.include([[1.2, 6, 0]]);
+  expect(envelope.corners().some((p) => p[1] === 6)).toBe(true);
 });

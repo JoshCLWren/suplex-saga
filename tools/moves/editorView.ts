@@ -19,7 +19,7 @@ export function cameraAxes(view: View, yaw: number, pitch: number, center: Vec =
   return {
     right,
     up,
-    position: add(center, scale(normal, 9)),
+    position: add(center, scale(normal, 40)),
     center,
     half,
   };
@@ -49,8 +49,14 @@ export function fitView(view: View, yaw: number, pitch: number, points: readonly
   const bounds = (values: number[]) => [Math.min(...values), Math.max(...values)];
   const [xmin, xmax] = bounds(x),
     [ymin, ymax] = bounds(y);
-  const center = add(scale(axes.right, (xmin + xmax) / 2), scale(axes.up, (ymin + ymax) / 2));
-  const half = Math.max(0.4, ((ymax - ymin) / 2 + 0.2) * 1.08, ((((xmax - xmin) / 2 + 0.2) * height) / width) * 1.08);
+  const normal = cross(axes.right, axes.up);
+  const depths = points.map((p) => dot(p, normal));
+  const [zmin, zmax] = bounds(depths);
+  const center = add(
+    add(scale(axes.right, (xmin + xmax) / 2), scale(axes.up, (ymin + ymax) / 2)),
+    scale(normal, (zmin + zmax) / 2)
+  );
+  const half = Math.max(0.4, ((ymax - ymin) / 2 + 0.15) * 1.12, ((((xmax - xmin) / 2 + 0.15) * height) / width) * 1.12);
   return cameraAxes(view, yaw, pitch, center, half);
 }
 
