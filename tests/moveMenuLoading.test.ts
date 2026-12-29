@@ -161,6 +161,44 @@ test('a stored Ready import stays selectable after reload and removing it restor
   }
 });
 
+test('a reloaded multi-version import history applies the newest version and Remove walks back through imports', () => {
+  const unit = {
+    moves: [{ name: 'Body Slam' }],
+    signatureName: 'Quick Jabs',
+    templateId: Object.keys(WRESTLER_TEMPLATES)[0],
+  };
+  const bundled: Move = { ...example(), id: 'body_slam', name: 'Body Slam', status: 'draft' };
+  // An earlier session imported a Draft, then imported a Ready promotion of the same move.
+  const earlier: Move = { ...bundled, rules: { ...bundled.rules, power: 4 } };
+  const newest: Move = { ...bundled, status: 'ready', rules: { ...bundled.rules, power: 6 } };
+  let raw: string | null = null;
+  const access = () => ({
+    getItem: () => raw,
+    setItem: (_key: string, value: string) => {
+      raw = value;
+    },
+  });
+  try {
+    expect(persistImportHistory(bundled.id, [], [earlier, newest], access)).toBe('ok');
+    const reloaded = new MoveImports(matchFiles);
+    expect(reloaded.bundle('body_slam.json', bundled).ok).toBe(true);
+    const stored = readImportStorage(access);
+    expect(stored.kind).toBe('ok');
+    if (stored.kind === 'ok') for (const row of stored.rows) reloaded.accept(row);
+    // The newest stored version, not the oldest, is what the match menu offers after reload.
+    expect(knownMoves(unit).filter((m) => m.id === 'body_slam')).toEqual([matchSpec(newest)]);
+    // Remove restores the earlier imported Draft (still hidden), then the bundled Draft.
+    expect(reloaded.remove('body_slam')?.restored).toEqual(earlier);
+    expect(knownMoves(unit).some((m) => m.id === 'body_slam')).toBe(false);
+    expect(matchFiles.get('body_slam')).toEqual(earlier);
+    expect(reloaded.remove('body_slam')?.restored).toEqual(bundled);
+    expect(matchFiles.get('body_slam')).toEqual(bundled);
+    expect(reloaded.remove('body_slam')).toBeUndefined();
+  } finally {
+    matchFiles.remove('body_slam');
+  }
+});
+
 test('bundled comparison ignores member order at every depth but array order stays meaningful', async () => {
   const saved = { ...example(), id: 'bundle_order_probe' };
   registerBundled(saved.id);
