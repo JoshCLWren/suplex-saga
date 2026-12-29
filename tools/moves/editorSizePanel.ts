@@ -11,7 +11,12 @@ function sizePanel(roster: HTMLSelectElement, changed: () => void, cache: Map<st
   picker.setAttribute('aria-label', roster.id + ' size correction');
   picker.add(new Option('Auto size', ''));
   for (const size of SIZES) picker.add(new Option(size, size));
-  roster.closest('label')?.after(picker);
+  const sizes = document.getElementById('size-controls');
+  if (sizes) {
+    const label = document.createElement('label');
+    label.append(roster.id === 'attacker' ? 'Attacker size' : 'Defender size', picker);
+    sizes.append(label);
+  } else roster.closest('label')?.after(picker);
   const key = () => 'suplex-editor.size.' + roster.value;
   const read = (): Size | undefined => {
     try {
@@ -53,10 +58,19 @@ export function sizePanels(
   const cache = new Map<string, Size | null>();
   const sizeA = sizePanel(a, changed, cache),
     sizeD = sizePanel(d, changed, cache);
-  return (): [Size, Size] => {
+  const pairing = document.getElementById('pairing');
+  const label = document.getElementById('pairing-indicator');
+  const current = (): [Size, Size] => {
     const men = getMen();
-    return men ? [sizeA(men.attacker), sizeD(men.defender)] : ['medium', 'medium'];
+    const sizes: [Size, Size] = men ? [sizeA(men.attacker), sizeD(men.defender)] : ['medium', 'medium'];
+    if (label && pairing instanceof HTMLInputElement) {
+      label.textContent = pairing.checked ? '(' + sizes.join('/') + ')' : '';
+      label.title = 'Selected size pair: ' + sizes.join(' / ');
+    }
+    return sizes;
   };
+  pairing?.addEventListener('change', current);
+  return current;
 }
 
 export function fillRoster(a: HTMLSelectElement, d: HTMLSelectElement) {

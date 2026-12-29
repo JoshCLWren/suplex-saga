@@ -21,3 +21,5 @@ CHROMIUM_PATH=/path/to/chromium node tools/move-editor/acceptance/props-browser.
 ```
 
 The test imports two validated Ready move files through the match catalogue and renders the actual match pair canvas using the same reference rigs. Only the authored prop differs. Pixel comparisons cover hit/miss/block, before/during/after each named prop span and rewind. The shared low-poly shapes are unchanged from the editor. This checks render plumbing, not real roster animation quality.
+
+The compact workspace regression runs at the end of `browser.mjs`. It requires the move, roster, key, drag mode, quick poses, undo and timeline controls to remain visible at 1280×800 and 390×844 with no page scroll. Views, Fine pose, Scene and Files / steps open as native disclosures; Tab reaches their controls and Escape closes them without resizing the two viewports. Fine pose shows when blend is active; Scene indicates clipping count/off, G for ghosts and R for hidden ring. History, manual impact/delete, drafts and import are in Files / steps. Ready, New move and Export stay on the main toolbar.

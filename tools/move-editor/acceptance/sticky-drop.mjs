@@ -1,3 +1,4 @@
+import { openMenu, closeMenu } from './workspace.mjs';
 import assert from 'node:assert/strict';
 const at = (doc, id) => doc.results.find((r) => r.id === 'hit').poses.find((p) => p.id === id);
 const bodyPoint = (locator) =>
@@ -22,7 +23,9 @@ export async function checkStickyDrop(page, download) {
   for (const pane of ['view-first', 'view-second']) {
     const view = page.locator('#' + pane);
     await view.locator('.view-label').click();
+    await openMenu(page, 'views');
     await page.getByRole('button', { name: 'Side', exact: true }).click();
+    await closeMenu(page, 'views');
     const key = await page.locator('#key').inputValue(),
       before = await download('sticky-before-' + pane + '.json');
     const hand = view.locator('[aria-label="attacker leftHand"]');

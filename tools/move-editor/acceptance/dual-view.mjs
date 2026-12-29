@@ -1,3 +1,4 @@
+import { openMenu, closeMenu } from './workspace.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -29,10 +30,12 @@ export async function checkDualView(page, folder) {
   assert.equal(await page.locator('#view-first').getAttribute('data-view'), 'front');
   assert.equal(await page.locator('#view-second').getAttribute('data-view'), 'side');
   await page.locator('#view-first .view-label').click();
+  await openMenu(page, 'views');
   await button(page, 'Top').click();
   assert.equal(await page.locator('#view-first').getAttribute('data-view'), 'top');
   assert.equal(await page.locator('#view-second').getAttribute('data-view'), 'side');
   await button(page, 'Front').click();
+  await closeMenu(page, 'views');
 
   const before = await snapshot(page);
   const key = await page.locator('#key').inputValue();
@@ -82,7 +85,9 @@ export async function checkDualView(page, folder) {
   assert.deepEqual((await snapshot(page)).results, before.results);
 
   assert.equal(await page.locator('.view-pane .clip-overlay').count(), 2);
+  await openMenu(page, 'scene');
   await page.uncheck('#clip-show');
+  await closeMenu(page, 'scene');
   await page.waitForFunction(() => document.querySelector('#clip-summary').textContent === 'Clipping hidden');
   const pixels = await page.locator('.clip-overlay').evaluateAll((cs) =>
     cs.map((c) => {
@@ -99,7 +104,9 @@ export async function checkDualView(page, folder) {
     pixels.every((p) => p.alpha === 0),
     JSON.stringify(pixels)
   );
+  await openMenu(page, 'scene');
   await page.check('#clip-show');
+  await closeMenu(page, 'scene');
   for (const [width, height] of [
     [1280, 800],
     [390, 844],
