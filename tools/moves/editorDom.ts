@@ -1,6 +1,7 @@
 import type { MoveSource } from './editorMoveSource';
 import { selectionGate } from './editorSelection';
-import type { Move } from '../../src/data/moveFile/move';
+import { lengthOf } from '../../src/data/moveFile/sample';
+import type { Move, Result } from '../../src/data/moveFile/move';
 import { registerBundled } from './editorBundledChoice';
 import type { VersionStore } from './editorVersionStore';
 export function element<T extends HTMLElement>(id: string, kind: { new (): T }): T {
@@ -51,11 +52,12 @@ export async function bindMovePicker(
   }
   if ([...moves.options].some((o) => o.value === 'body_slam')) moves.value = 'body_slam';
   const loadMove = async () => {
-    const id = moves.value, active = selection.start();
+    const id = moves.value,
+      active = selection.start();
     try {
       const value = await source(id);
       if (active() && moves.value === id) open(value);
-    } catch(e) {
+    } catch (e) {
       if (!active() || moves.value !== id) return;
       if (opened !== undefined) moves.value = opened;
       report(String(e));
@@ -79,7 +81,38 @@ export function reconcileOutcomes(doc: Move | undefined) {
   const previous = outcome.value;
   outcome.replaceChildren();
   for (const r of doc?.results ?? []) addOption(outcome, r.id);
-  const chosen = doc?.results.find((r) => r.id === previous) ?? doc?.results.find((r) => r.id === 'hit') ?? doc?.results[0];
+  const chosen =
+    doc?.results.find((r) => r.id === previous) ?? doc?.results.find((r) => r.id === 'hit') ?? doc?.results[0];
   outcome.value = chosen?.id ?? '';
   return chosen;
+}
+
+export function resetTimeline(
+  result: Result | undefined,
+  bindTick: (b: HTMLButtonElement, track: HTMLElement, result: Result, id: string, seconds: number) => void
+) {
+  key.replaceChildren();
+  const ticks = element('ticks', HTMLDivElement);
+  timeline.max = String(result ? lengthOf(result) : 0);
+  timeline.value = '0';
+  ticks.replaceChildren();
+  if (!result) return;
+  for (const p of result.poses) addOption(key, p.id, p.id + ' (' + p.seconds + 's)');
+  for (const p of result.poses) {
+    const tick = document.createElement('button');
+    tick.textContent = p.id;
+    tick.title = p.id + ' (' + p.seconds + 's)';
+    tick.style.left = (lengthOf(result) ? (p.seconds / lengthOf(result)) * 100 : 0) + '%';
+    bindTick(tick, ticks, result, p.id, p.seconds);
+    ticks.append(tick);
+  }
+}
+
+export function bindRosterReload(stop: () => void, loadMen: () => Promise<void>) {
+  const reload = () => {
+    stop();
+    void loadMen().catch((e) => report(String(e)));
+  };
+  rosterA.onchange = reload;
+  rosterB.onchange = reload;
 }

@@ -23,7 +23,24 @@ import { cameraAxes, dragWorld, fitView, project, separateDots, type View } from
 import { Envelope, meshMeasure, resultBounds } from './editorBounds';
 import { blendPointEdit, type BlendRange } from './editorBlend';
 import { blendNotice, blendRange, turnPanel } from './editorTurnPanel';
-import { element, input, button, stage, handles, report, addOption, bindMovePicker, syncMovePicker, reconcileOutcomes, outcome, key, timeline, rosterA, rosterB } from './editorDom';
+import {
+  element,
+  input,
+  button,
+  stage,
+  handles,
+  report,
+  bindMovePicker,
+  syncMovePicker,
+  reconcileOutcomes,
+  bindRosterReload,
+  resetTimeline,
+  outcome,
+  key,
+  timeline,
+  rosterA,
+  rosterB,
+} from './editorDom';
 async function start() {
   const { models, three, clone } = await drawing();
   const renderer = new three.WebGLRenderer({ antialias: true });
@@ -41,7 +58,6 @@ async function start() {
   const undo: Move[] = [];
   const measure = meshMeasure(three);
   let envelope = new Envelope();
-  const ticks = element('ticks', HTMLDivElement);
   const { stop, isPlaying } = playbackControls(
     () => (result ? lengthOf(result) : 0),
     () => time,
@@ -101,7 +117,7 @@ async function start() {
       clearPreview(renderer, clipping, refreshDetail);
       return;
     }
-    renderer.domElement.style.visibility = "visible";
+    renderer.domElement.style.visibility = 'visible';
     const [a, d] = sizes();
     poseAt(
       men,
@@ -238,20 +254,8 @@ async function start() {
   function chooseResult() {
     stop();
     result = reconcileOutcomes(doc);
-    key.replaceChildren();
-    for (const p of result?.poses ?? []) addOption(key, p.id, p.id + ' (' + p.seconds + 's)');
-    timeline.max = String(result ? lengthOf(result) : 0);
     time = 0;
-    timeline.value = '0';
-    ticks.replaceChildren();
-    for (const p of result?.poses ?? []) {
-      const tick = document.createElement('button');
-      tick.textContent = p.id;
-      tick.title = p.id + ' (' + p.seconds + 's)';
-      tick.style.left = (lengthOf(result!) ? (p.seconds / lengthOf(result!)) * 100 : 0) + '%';
-      versionPanel.tick(tick, ticks, result!, p.id, p.seconds);
-      ticks.append(tick);
-    }
+    resetTimeline(result, versionPanel.tick);
     reframe(true);
     draw();
   }
@@ -379,12 +383,7 @@ async function start() {
       draw();
     };
   fillRoster(rosterA, rosterB);
-  const reload = () => {
-    stop();
-    void loadMen().catch((e) => report(String(e)));
-  };
-  rosterA.onchange = reload;
-  rosterB.onchange = reload;
+  bindRosterReload(stop, loadMen);
   new ResizeObserver(() => draw()).observe(stage);
   const source = editorMoveSource(store);
   const current = () => doc;

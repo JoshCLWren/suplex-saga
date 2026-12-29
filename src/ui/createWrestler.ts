@@ -24,12 +24,19 @@ const NAME_MAX = 22;
 
 /** Names end up inside menus and headlines, so anything that could be markup is dropped. */
 export function cleanName(raw: string, fallback: string): string {
-  const name = raw.replace(/<[^>]*>?|[>&"`]/g, '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX);
+  const name = raw
+    .replace(/<[^>]*>?|[>&"`]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, NAME_MAX);
   return name || fallback;
 }
 
 /** The new-game screen: the player picks which man to be, renames him and gives him a type. */
-export function openCreateWrestler(root: HTMLElement, onStart: (hero: WrestlerTemplate, stableName: string) => void): void {
+export function openCreateWrestler(
+  root: HTMLElement,
+  onStart: (hero: WrestlerTemplate, stableName: string) => void
+): void {
   const id = ALL_WRESTLER_LIST[0].id;
   let hero = shuffleWrestlerTemplate(id, 'All-Rounder');
   let stable = generateRandomStableName();
@@ -76,7 +83,9 @@ export function openCreateWrestler(root: HTMLElement, onStart: (hero: WrestlerTe
 
   const draw = () => {
     paintFace(get('face'), OPEN_POOL.find(([id]) => id === hero.appearance.model)![2]);
-    root.querySelectorAll<HTMLElement>('[data-type]').forEach((b) => b.classList.toggle('primary', b.dataset.type === hero.archetype));
+    root
+      .querySelectorAll<HTMLElement>('[data-type]')
+      .forEach((b) => b.classList.toggle('primary', b.dataset.type === hero.archetype));
     const { strong, weak } = getMatchups(hero.styles);
     const s = hero.baseStats;
     get('vitals').innerHTML = bar('Health', s.maxHp, 195) + bar('Stamina', s.maxSta, 105);
@@ -104,11 +113,12 @@ export function openCreateWrestler(root: HTMLElement, onStart: (hero: WrestlerTe
     hero.accentColor = look.primaryColor;
     draw();
   };
-  const on = (key: string, fn: () => void) => get(key).addEventListener('click', (e) => {
-    e.preventDefault();
-    sound.playSfx('sfx_menu_move');
-    fn();
-  });
+  const on = (key: string, fn: () => void) =>
+    get(key).addEventListener('click', (e) => {
+      e.preventDefault();
+      sound.playSfx('sfx_menu_move');
+      fn();
+    });
   const pick = (model: string) => {
     become(model);
     nameEl.value = hero.name;

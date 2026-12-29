@@ -10,7 +10,15 @@ const root = path.resolve(import.meta.dirname, '../..');
 const shots = path.join(import.meta.dirname, 'shots');
 fs.mkdirSync(shots, { recursive: true });
 
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webp': 'image/webp', '.ttf': 'font/ttf', '.wav': 'audio/wav', '.mp3': 'audio/mpeg' };
+const TYPES = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.ttf': 'font/ttf',
+  '.wav': 'audio/wav',
+  '.mp3': 'audio/mpeg',
+};
 const server = http.createServer((req, res) => {
   const file = path.join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname));
   fs.readFile(file, (err, body) => {
@@ -20,7 +28,8 @@ const server = http.createServer((req, res) => {
       return;
     }
     // the test needs the game object, to read the match and to play it faster
-    if (file.endsWith('bundle.js')) body = Buffer.from(body.toString().replace('window.game = {', 'window.__g=game;window.game = {'));
+    if (file.endsWith('bundle.js'))
+      body = Buffer.from(body.toString().replace('window.game = {', 'window.__g=game;window.game = {'));
     res.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream' });
     res.end(body);
   });
@@ -38,7 +47,11 @@ page.on('pageerror', (e) => errors.push(String(e.stack ?? e).slice(0, 800)));
 const phaser = path.join(root, 'node_modules/phaser');
 const { version } = JSON.parse(fs.readFileSync(path.join(phaser, 'package.json'), 'utf8'));
 await page.route(`https://cdn.jsdelivr.net/npm/phaser@${version}/dist/phaser.min.js`, (route) =>
-  route.fulfill({ path: path.join(phaser, 'dist/phaser.min.js'), contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } })
+  route.fulfill({
+    path: path.join(phaser, 'dist/phaser.min.js'),
+    contentType: 'text/javascript',
+    headers: { 'access-control-allow-origin': '*' },
+  })
 );
 
 /** Buttons the player cannot get to. Inside a box that scrolls, the box has to be on screen instead. */
@@ -68,7 +81,8 @@ const offScreen = () =>
 
 let step = 'loading';
 let shot = 0;
-const picture = (name) => page.screenshot({ path: path.join(shots, `career_${String(shot++).padStart(2, '0')}_${name}.png`) });
+const picture = (name) =>
+  page.screenshot({ path: path.join(shots, `career_${String(shot++).padStart(2, '0')}_${name}.png`) });
 
 async function check(name, keep = true) {
   step = name;
@@ -91,12 +105,19 @@ const choose = () =>
   page.evaluate(() => {
     const battle = window.__g.scene.getScene('BattleScene');
     if (battle.phase !== 'player_menu') return null;
-    const open = battle.getMenu(battle.aimedAt).filter((e) => !e.locked && e.key !== 'flee' && e.key !== 'escape:tap' && e.tone !== 'dirty');
+    const open = battle
+      .getMenu(battle.aimedAt)
+      .filter((e) => !e.locked && e.key !== 'flee' && e.key !== 'escape:tap' && e.tone !== 'dirty');
     const moves = open.filter((e) => e.key.startsWith('move:'));
     const first = (key) => open.find((e) => e.key === key);
     const pick =
-      first('pin') ?? first('escape:break') ?? first('cage') ?? first('get_in') ??
-      moves[Math.floor(Math.random() * moves.length)] ?? first('rest') ?? open[0];
+      first('pin') ??
+      first('escape:break') ??
+      first('cage') ??
+      first('get_in') ??
+      moves[Math.floor(Math.random() * moves.length)] ??
+      first('rest') ??
+      open[0];
     return pick?.key ?? null;
   });
 
@@ -108,7 +129,8 @@ const press = (button) =>
   button.evaluate((el) => {
     const box = el.getBoundingClientRect();
     const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
-    if (el.disabled || !el.contains(top)) throw new Error(`cannot be pressed: ${top?.outerHTML.slice(0, 120)} is in the way`);
+    if (el.disabled || !el.contains(top))
+      throw new Error(`cannot be pressed: ${top?.outerHTML.slice(0, 120)} is in the way`);
     el.click();
   });
 
@@ -165,14 +187,18 @@ try {
   const visibleVitals = await page.evaluate(() => {
     const vitals = document.querySelector('.create-vitals');
     const start = document.querySelector('.create-start');
-    if (!vitals || !start || !vitals.textContent.includes('Health') || !vitals.textContent.includes('Stamina')) return false;
+    if (!vitals || !start || !vitals.textContent.includes('Health') || !vitals.textContent.includes('Stamina'))
+      return false;
     const box = vitals.getBoundingClientRect();
-    return box.top >= 0 && box.bottom <= start.getBoundingClientRect().top &&
+    return (
+      box.top >= 0 &&
+      box.bottom <= start.getBoundingClientRect().top &&
       [...vitals.children].every((row) => {
         const r = row.getBoundingClientRect();
         const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
         return row.contains(top);
-      });
+      })
+    );
   });
   if (!visibleVitals) throw new Error('Health and Stamina must be visible above Start My Career');
   await page.click('[data-c=start]');

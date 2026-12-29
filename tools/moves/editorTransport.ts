@@ -80,8 +80,12 @@ export function fileControls(current: () => Move | undefined, open: (value: unkn
   };
 }
 
-export function clearPreview(renderer: { domElement: HTMLCanvasElement }, clipping: { clear(): void }, refresh: () => void) {
-  renderer.domElement.style.visibility = "hidden";
+export function clearPreview(
+  renderer: { domElement: HTMLCanvasElement },
+  clipping: { clear(): void },
+  refresh: () => void
+) {
+  renderer.domElement.style.visibility = 'hidden';
   clipping.clear();
   handles.replaceChildren();
   element('clock', HTMLSpanElement).textContent = '0.00s / 0.00s';

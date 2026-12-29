@@ -24,7 +24,9 @@ describe('re-extraction of named move metadata', () => {
   });
   it('keeps a newly measured named contact without duplicating previously preserved ones', () => {
     const added = { ...hit.contacts[0], id: 'other_support' };
-    expect(retainAuthoredHit(hit, { ...hit, contacts: [...hit.contacts, added] }).contacts)
-      .toEqual([...hit.contacts, added]);
+    expect(retainAuthoredHit(hit, { ...hit, contacts: [...hit.contacts, added] }).contacts).toEqual([
+      ...hit.contacts,
+      added,
+    ]);
   });
 });

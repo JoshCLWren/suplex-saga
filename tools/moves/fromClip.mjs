@@ -52,7 +52,9 @@ try {
     format: 'esm',
     write: false,
   });
-  const { retainAuthoredHit } = await import(`data:text/javascript,${encodeURIComponent(metadata.outputFiles[0].text)}`);
+  const { retainAuthoredHit } = await import(
+    `data:text/javascript,${encodeURIComponent(metadata.outputFiles[0].text)}`
+  );
   const { readMove } = await import(`data:text/javascript,${encodeURIComponent(checker.outputFiles[0].text)}`);
   const request = {
     id,

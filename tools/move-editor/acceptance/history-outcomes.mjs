@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 
 export async function checkHistoryOutcomes(page, bodySlam) {
-  const hitOnly = { ...bodySlam, id: 'acceptance_history', name: 'Acceptance History', status: 'draft', results: bodySlam.results.filter((r) => r.id === 'hit') };
+  const hitOnly = {
+    ...bodySlam,
+    id: 'acceptance_history',
+    name: 'Acceptance History',
+    status: 'draft',
+    results: bodySlam.results.filter((r) => r.id === 'hit'),
+  };
   await page.locator('#file').setInputFiles({
     name: 'acceptance_history.json',
     mimeType: 'application/json',
@@ -15,7 +21,9 @@ export async function checkHistoryOutcomes(page, bodySlam) {
   const [latest, oldest] = await history.locator('option').evaluateAll((opts) => [opts[0].value, opts.at(-1).value]);
   await history.selectOption(oldest);
   await page.getByRole('button', { name: 'Restore version', exact: true }).click();
-  await page.waitForFunction(() => document.querySelector('#outcome').options.length === 1, undefined, { timeout: 4000 });
+  await page.waitForFunction(() => document.querySelector('#outcome').options.length === 1, undefined, {
+    timeout: 4000,
+  });
   assert.equal(await page.locator('#outcome').inputValue(), 'hit');
   assert.ok(await page.locator('#key option').count());
   await page.waitForFunction(() => document.querySelector('[aria-label="Saved versions"]').options.length >= 3);
