@@ -1,5 +1,8 @@
 # Plan: week of December 27
 
+> **Moves and the look here are out of date.** Moves are now move files (`plan-move-editor.md`, #622), the game is
+> 3D only, and no Blender or paint-over move work is started.
+
 The owner has used half the week's Claude allowance with 5 days left, and gets a fresh OpenAI allowance every day.
 So most work moves to Codex; Claude does only what is hard. Decisions are in `docs/decisions.md`.
 

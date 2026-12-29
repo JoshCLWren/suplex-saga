@@ -1,5 +1,8 @@
 # Build a Blender move (runbook for any agent)
 
+> **Stopped (owner, December 29).** Do not start a new Blender move. Moves are becoming typed move files
+> (`docs/plan-move-editor.md`, #622); finished Blender moves are converted by #618. This runbook is for reference.
+
 For Codex, Claude or any other agent picking up a `blender-move` issue. Read `AGENTS.md` first, then
 `tools/blender/README.md` (commands, families, spec format). Do one move per issue and one pull request per move.
 

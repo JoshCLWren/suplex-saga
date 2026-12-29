@@ -1,9 +1,10 @@
 # Handoff
 
-## Move editor (December 29, newest ask)
+## Move editor (December 29, the current priority; read first)
 
-Ten rounds of questions answered. The plan is `docs/plan-move-editor.md`: **the owner said yes.** Their added rule: any LLM given the spec can tweak, fix and make
-moves. Now: merging pull request #601 (no new copy for them), then piece 1, the format. Nothing goes to the owner until the whole plan is done.
+Owner approved `docs/plan-move-editor.md` after ten rounds of questions. Parent issue #622, pieces #616 to #621.
+**Next: #616, the move file format.** Nothing goes to the owner until all of it is done. Older sections below that
+say otherwise about moves or the editor are history.
 
 ## Restoring the 2D game with 3D men (December 29; read this first, and update it every turn)
 
@@ -166,6 +167,13 @@ the only merger**: batch ready PRs on a `release/` branch, `pnpm check` + build 
 3. **Game page**: slug `4e84d488-1d1b-445f-9c16-43d39164eae4`, at 0.101.0 (read its live version with `get_artifact`). After each
    release: `sed '/^\/\/# sourceMappingURL=/d' dist/bundle.js > dist/page-bundle.js`, `publish_files` it as
    `dist/bundle.js` (the path must be inside the repo), label = version, then delete the temp file.
+
+## Move editor (#598, PR #601, December 29)
+
+- Hosted builds refuse unmanaged folders. Use an empty folder for the first build.
+- Run `node tools/move-editor/check-hosted.mjs <local-site-url>` against the served hosted copy in Chrome.
+  It checks pause, the inverted foot at snap suplex frame 20, body edits, timing, borrowing and downloads.
+  Permission failures are simulated. Physical phones and the live host remain unverified.
 
 ## State (v0.104.1, December 28, morning)
 

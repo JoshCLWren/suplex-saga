@@ -1,0 +1,90 @@
+{
+ "move": "leg_drop",
+ "comment": "Strict non-grapple contact windows corresponding to the leg_drop sheet; only designated thigh/chest pair may have the inherited 4 cm visual tolerance. No lockup, no generic clipping exemptions.",
+ "airborne": [
+  {
+   "actor": "A",
+   "from_ms": 550,
+   "to_ms": 1017
+  }
+ ],
+ "support": [
+  {
+   "actor": "A",
+   "from_ms": 0,
+   "to_ms": 483,
+   "min_feet": 2
+  },
+  {
+   "actor": "A",
+   "from_ms": 2150,
+   "to_ms": 2283,
+   "min_feet": 2
+  },
+  {
+   "actor": "A",
+   "from_ms": 1517,
+   "to_ms": 2117,
+   "min_feet": 1
+  }
+ ],
+ "planted": [
+  {
+   "actor": "A",
+   "foot": "foot_l",
+   "from_ms": 0,
+   "to_ms": 467
+  },
+  {
+   "actor": "A",
+   "foot": "foot_r",
+   "from_ms": 0,
+   "to_ms": 467
+  }
+ ],
+ "contacts": [
+  {
+   "id": "thigh",
+   "a": "A.thigh_r",
+   "b": "B.chest|B.torso_upper",
+   "from_ms": 1050,
+   "to_ms": 1083
+  }
+ ],
+ "allowed_overlap": [
+  {
+   "a": "A.thigh_r",
+   "b": "B.chest",
+   "from_ms": 1050,
+   "to_ms": 1117,
+   "max_depth": 0.04
+  },
+  {
+   "a": "A.thigh_r",
+   "b": "B.torso_upper",
+   "from_ms": 1050,
+   "to_ms": 1117,
+   "max_depth": 0.04
+  }
+ ],
+ "first_impact": {
+  "actor": "A",
+  "after_ms": 917,
+  "expected": [
+   "torso_lower",
+   "thigh_l"
+  ],
+  "forbidden": [
+   "head",
+   "forearm_r",
+   "upperarm_r"
+  ],
+  "required": true
+ },
+ "allow_pops": [
+  {
+   "from_ms": 1017,
+   "to_ms": 1150
+  }
+ ]
+}

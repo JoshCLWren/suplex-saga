@@ -1,5 +1,7 @@
 # Move editor plan (December 29, approved)
 
+Parent issue: #622. Pieces: #616 to #621. **This plan wins over any older doc or issue.**
+
 **Done when:** the owner polishes one existing move and builds one new one, and both play in a match. Nothing is
 handed over before then.
 
@@ -36,7 +38,7 @@ Owner: any LLM handed the spec must be able to tweak, fix and make moves, becaus
 - Head direction; open hand, fist or grip.
 - Timeline: drag key poses to change speed, set the impact moment.
 - In-game camera, ring and ropes, ghost poses, before and after, red highlight where bodies pass through.
-- New moves from pieces of other moves (the chain page is merged in, joins blended), a copy of a move, or a pose
+- New moves from pieces of other moves (the separate move builder page is merged in, joins blended), a copy of a move, or a pose
   library. A rules form pre-filled from a similar move. Miss and block versions start as drafts.
 - Autosaves drafts, keeps every version. "Ready" sends the move to Claude to put in the folder and release.
 
