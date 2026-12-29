@@ -1,14 +1,14 @@
 import type { PairSizes } from './editorPairGeometry';
 import type { Move, Result } from '../../src/data/moveFile/move';
 import { handoffReady } from './editorReadyHandoff';
-import { saveRecovery } from './editorSaveRecovery';
+import { versionWriter } from './editorVersionWriter';
 import { keyMetadataPanel } from './editorKeyMetadataPanel';
 import { outcomePanel } from './editorOutcomePanel';
 import { resetTimeline, sel } from './editorDom';
 import { differentBundled } from './editorBundledChoice';
 import { addKey, markImpact, markReady, removeKey, retime } from './editorTimeline';
 import { readEditableMove, editableOrThrow } from './editorDraftRead';
-import { unavailableRevision } from './editorMoveSource';
+import { sourceRevision, unavailableRevision } from './editorMoveSource';
 import type { Revision, VersionStore } from './editorVersionStore';
 interface Actions {
   current(): Move | undefined;
@@ -52,11 +52,9 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
   bundled.textContent = 'Open bundled version';
   bundled.hidden = true;
   historyMount.append(bundled);
-  let pending = Promise.resolve();
-  let lastWrite: { doc: Move; result: Promise<boolean> } | undefined;
   let readyTicket = 0;
   let readyDoc: Move | undefined;
-  const recovery = saveRecovery(saveMount, a.current, write);
+
   let stamp = 0;
   async function show(id: string) {
     const ticket = ++stamp,
@@ -86,6 +84,7 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
       })
       .join('');
 
+  const writer = versionWriter(store, saveMount, state, a.current, show, unavailableNotice);
   function saved(before: Move | undefined, next: Move) {
     if (before === next) return;
     bundled.hidden = true;
@@ -101,41 +100,7 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
       handoff.textContent = ' · Current draft not queued; earlier Ready snapshots unchanged.';
       handoff.title = '';
     }
-    return write(before ?? next, next);
-  }
-  function write(before: Move, next: Move) {
-    state.textContent = 'Saving…';
-    const ticket = recovery.started(next);
-    let persisted = false;
-    pending = pending
-      .then(async () => {
-        try {
-          await store.save(before, next);
-          persisted = true;
-          recovery.saved(before, next);
-        } catch (e) {
-          recovery.failed(before, next, ticket, e);
-          throw e;
-        } finally {
-          recovery.settled();
-        }
-        if (!recovery.writes() && a.current()?.id === next.id) {
-          const count = await show(next.id);
-          if (!recovery.writes() && a.current()?.id === next.id)
-            state.textContent =
-              (next.status === 'ready' ? 'Ready version saved' : 'Draft saved') + unavailableNotice(count);
-        } else if (!recovery.writes() && state.textContent === 'Saving…') {
-          state.textContent = 'Saved ' + next.name;
-        }
-      })
-      .catch((e: unknown) => {
-        state.textContent = persisted
-          ? 'Saved ' + next.name + '; history unavailable: ' + String(e)
-          : (recovery.writes() ? 'Saving…; earlier save failed: ' : 'Not saved: ') + String(e);
-      });
-    const result = pending.then(() => persisted);
-    lastWrite = { doc: next, result };
-    return result;
+    return writer.write(before ?? next, next);
   }
   const refreshKey = keyMetadataPanel(stepMount, a);
   action(
@@ -179,6 +144,16 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
         handoff.title = title;
       }
     };
+    notice('Checking latest saved version…');
+    try {
+      await writer.pending();
+      if (ticket !== readyTicket || a.current() !== doc) return;
+      await writer.fresh(doc);
+      if (ticket !== readyTicket || a.current() !== doc) return;
+    } catch (e) {
+      notice('Not queued: ' + String(e));
+      throw e;
+    }
     let next: Move;
     try {
       next = markReady(doc);
@@ -187,10 +162,10 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
       throw e;
     }
     target = readyDoc = next;
-    let write = lastWrite?.doc === next ? lastWrite.result : undefined;
+    let write = writer.last(next);
     if (next !== doc) {
       a.commit(next);
-      write = lastWrite?.doc === next ? lastWrite.result : undefined;
+      write = writer.last(next);
     } else if (!write || !(await write)) {
       // A loaded Ready or a previous failed write needs a local snapshot before queueing.
       if (ticket !== readyTicket || a.current() !== next) return;
@@ -198,10 +173,11 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
     }
     notice('Preparing ' + next.id + '…');
     if (!write || !(await write)) {
-      notice('Not queued: save failed. Retry Ready or export.');
+      notice('Not queued: save failed. See Recover or reopen the move.');
       return;
     }
     try {
+      await writer.fresh(next);
       const result = await handoffReady(next);
       if (result.kind === 'manual') {
         notice('Not sent. Export Ready JSON for release.');
@@ -253,16 +229,17 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
     },
     saved,
     async opened(doc: Move, catalog: boolean, restore: (m: Move) => void, active = () => true) {
+      if (catalog) writer.observe(doc, sourceRevision(doc));
       bundled.hidden = true;
       ++readyTicket;
       readyDoc = undefined;
       handoff.textContent = '';
       handoff.title = '';
-      state.textContent = recovery.writes() ? 'Saving…' : '';
+      state.textContent = writer.writes() ? 'Saving…' : '';
       history.replaceChildren();
       try {
-        await pending;
-        if (active() && a.current() === doc && !recovery.writes() && state.textContent === 'Saving…')
+        await writer.pending();
+        if (active() && a.current() === doc && !writer.writes() && state.textContent === 'Saving…')
           state.textContent = '';
         const listed = await show(doc.id);
         if (!active() || a.current() !== doc) return;
@@ -284,6 +261,7 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
           }
         if (!active() || a.current() !== doc) return;
         if (restored && latest) {
+          writer.observe(restored, rows[0]?.revision ?? null);
           restore(restored);
           state.textContent = 'Reopened local version #' + latest.revision;
           try {
