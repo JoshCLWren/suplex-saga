@@ -1,7 +1,7 @@
 import { action, choice, input, label, options, rulesForm, tag } from './editorRulesForm';
 import { libraryPicker } from './editorPoseLibrary';
 import type { MoveSource } from './editorMoveSource';
-import { CATEGORIES, STANCES, type Move } from '../../src/data/moveFile/move';
+import { CATEGORIES, IMPACT_SOUNDS, STANCES, type Move } from '../../src/data/moveFile/move';
 import {
   assembleDraft,
   copyDraft,
@@ -59,7 +59,7 @@ export function authorPanel(
     held = tag('select');
   const aEnd = choice(STANCES),
     dEnd = choice(STANCES),
-    sound = choice(['hit', 'slam', 'rope', 'whoosh']);
+    sound = choice(IMPACT_SOUNDS);
   async function load(key: string) {
     if (key === '@current') {
       const doc = current();
