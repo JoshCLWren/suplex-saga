@@ -1,4 +1,5 @@
 import pool from '../../src/data/openPool.json';
+import { authorPanel } from './editorCreatePanel';
 import { readMove } from '../../src/data/moveFile/check';
 import type { Move, Result } from '../../src/data/moveFile/move';
 import { lengthOf, momentAt, type Role, type Size } from '../../src/data/moveFile/sample';
@@ -250,11 +251,12 @@ async function start() {
     reframe(true);
     draw();
   }
-  function open(value: unknown) {
+  function open(value: unknown, history: 'clear' | 'record' | 'keep' = 'clear') {
     const checked = readMove(value);
     if (!checked.ok) throw new Error(checked.problems.join('\n'));
+    if (history === 'clear') undo.length = 0;
+    if (history === 'record' && doc) undo.push(doc);
     doc = checked.move;
-    undo.length = 0;
     outcome.replaceChildren();
     for (const r of doc.results) addOption(outcome, r.id);
     chooseResult();
@@ -310,8 +312,11 @@ async function start() {
     const before = undo.pop();
     if (before) {
       stop();
-      doc = before;
-      refresh();
+      if (before.id !== doc?.id || before.results.length !== doc.results.length) open(before, 'keep');
+      else {
+        doc = before;
+        refresh();
+      }
     }
   };
   turnPanel({
@@ -383,6 +388,11 @@ async function start() {
   rosterA.onchange = reload;
   rosterB.onchange = reload;
   new ResizeObserver(() => draw()).observe(stage);
+  authorPanel(
+    () => doc,
+    (move) => open(move, 'record'),
+    report
+  );
   await bindMovePicker(open, stop);
   await loadMen();
 }
