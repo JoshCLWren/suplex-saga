@@ -83,6 +83,10 @@
     "vertical_suplex": {
       "version": 3,
       "clip": "docs/evidence/blender/vertical_suplex_v3.gif"
+    },
+    "superkick": {
+      "version": 1,
+      "clip": "docs/evidence/blender/superkick_v1.gif"
     }
   },
   "positions": {
@@ -772,6 +776,16 @@
       "frames": [
         24,
         32
+      ]
+    },
+    {
+      "id": "superkick_hit",
+      "move": "superkick",
+      "from": "standing_facing",
+      "to": "face_up_flat",
+      "frames": [
+        0,
+        38
       ]
     }
   ]
