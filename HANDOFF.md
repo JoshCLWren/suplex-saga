@@ -1,5 +1,9 @@
 # Handoff
 
+## Move editor integration #621 (current on this branch)
+
+`dot/editor-integration` is the sole integration lane. Timeline/store at `4a309479`, owner playtest fix at `d917f049`, combined merge `450fa282`. Creation and outcomes merged at `c978ed58` from `6fdd1f31`, including saved local copy IDs that survive reload. Clipping controls merged at `d30235f5` from `f060e775`; all head/hand edits use the same version commit adapter. Remaining lanes are pending independent reviews before further serial integration. Stage local three-way merge was staged but unpublished. See [local acceptance checks](docs/editor-local-checks.md). No release. Actual models and hosted store are not available here. Timeline source tests and reference-rig browser smoke passed, including 6 version entries. Creation browser test continued through copy creation and reload and reopened persisted copy; subsequent attempt to seed a duplicate outcome intentionally refused (test fixture must instead omit that outcome). Combined TypeScript passed. Focused 19/20 tests passed; model-free clipping replay timed out at default 5 seconds during concurrent work, longer-timeout repeat pending. Full `pnpm check` initially refused the prior symlinked dependency directory (safety guard); recreated independent local links without changing other dependency stores. Await combined suite and independent reviews before opening the one integration PR.
+
 ## Move editor (December 29, the current priority; read first)
 
 **Now (Dec 29 morning):** `feat/pose-from-file` (#625) has posing and loose limbs; `feat/clip-to-file` on top has

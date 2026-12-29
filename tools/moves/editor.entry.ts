@@ -1,6 +1,11 @@
 import { referencePanel } from './reference/panel';
-import pool from '../../src/data/openPool.json';
+import { editorMoveSource } from './editorMoveSource';
 import { authorPanel } from './editorCreatePanel';
+import { timelinePanel } from './editorTimelinePanel';
+import { localVersions } from './editorVersionStore';
+import { clipOverlay } from './editorClipping';
+import { detailPanel, type DetailPanelOptions } from './editorDetailPanel';
+import pool from '../../src/data/openPool.json';
 import { readMove } from '../../src/data/moveFile/check';
 import type { Move, Result } from '../../src/data/moveFile/move';
 import { lengthOf, momentAt, type Role, type Size } from '../../src/data/moveFile/sample';
@@ -29,6 +34,7 @@ async function start() {
   const renderer = new three.WebGLRenderer({ antialias: true });
   renderer.setClearColor(0x334455);
   stage.prepend(renderer.domElement);
+  const clipping = clipOverlay(stage);
   let scene = new three.Scene(),
     men: Men | undefined;
   let doc: Move | undefined, result: Result | undefined;
@@ -150,6 +156,8 @@ async function start() {
     camera.position.set(...axes.position);
     camera.lookAt(...axes.center);
     renderer.render(scene, camera);
+    clipping.draw(men, result.poses.find((p) => p.seconds === time)?.id ?? time.toFixed(2) + 's', axes, w, h);
+    if (!playing && !drag) refreshDetail();
     handles.replaceChildren();
     const clock = element('clock', HTMLSpanElement);
     clock.textContent = time.toFixed(2) + 's / ' + lengthOf(result).toFixed(2) + 's';
@@ -217,6 +225,7 @@ async function start() {
       attacker: new Skeleton(three, clone(a)),
       defender: new Skeleton(three, clone(d)),
     };
+    clipping.bind(men, three);
     scene = new three.Scene();
     light(three, scene);
     scene.add(men.attacker.holder);
@@ -225,6 +234,33 @@ async function start() {
     reframe(true);
     report('Ready; select a key to drag.');
     draw();
+  }
+  const store = localVersions();
+  const versionPanel = timelinePanel(store, button('export').parentElement!, {
+    current: () => doc,
+    selected: () => ({ result: outcome.value, key: key.value }),
+    stop,
+    report,
+    commit: (next) => {
+      if (!doc || doc === next) return;
+      versionPanel.saved(doc, next);
+      undo.push(doc);
+      doc = next;
+      rebuildTimeline();
+    },
+    seek,
+  });
+  function seek(id: string) {
+    stop();
+    key.value = id;
+    time = result?.poses.find((p) => p.id === id)?.seconds ?? 0;
+    timeline.value = String(time);
+    draw();
+  }
+  function rebuildTimeline() {
+    const priorKey = key.value;
+    chooseResult();
+    if (result?.poses.some((p) => p.id === priorKey)) seek(priorKey);
   }
   function chooseResult() {
     stop();
@@ -240,28 +276,37 @@ async function start() {
       tick.textContent = p.id;
       tick.title = p.id + ' (' + p.seconds + 's)';
       tick.style.left = (lengthOf(result!) ? (p.seconds / lengthOf(result!)) * 100 : 0) + '%';
-      tick.onclick = () => {
-        stop();
-        time = p.seconds;
-        timeline.value = String(time);
-        key.value = p.id;
-        draw();
-      };
+      versionPanel.tick(tick, ticks, result!, p.id, p.seconds);
       ticks.append(tick);
     }
     reframe(true);
     draw();
   }
-  function open(value: unknown, history: 'clear' | 'record' | 'keep' = 'clear') {
+  function open(value: unknown, catalog = false, history: 'clear' | 'record' | 'keep' = 'clear') {
     const checked = readMove(value);
     if (!checked.ok) throw new Error(checked.problems.join('\n'));
     if (history === 'clear') undo.length = 0;
-    if (history === 'record' && doc) undo.push(doc);
+    if (history === 'record' && doc) {
+      undo.push(doc);
+      versionPanel.saved(doc, checked.move);
+    }
     doc = checked.move;
+    if (history === 'record') {
+      const picker = sel('move');
+      if (![...picker.options].some((o) => o.value === doc?.id)) addOption(picker, doc.id, doc.name);
+      picker.value = doc.id;
+    }
     outcome.replaceChildren();
     for (const r of doc.results) addOption(outcome, r.id);
     chooseResult();
-    report(doc.name + ' · draft edits export as JSON');
+    if (history !== 'record')
+      void versionPanel.opened(doc, catalog, (restored) => {
+        doc = restored;
+        outcome.replaceChildren();
+        for (const r of doc.results) addOption(outcome, r.id);
+        chooseResult();
+      });
+    report(doc.name);
   }
   stage.addEventListener('pointerdown', (e) => {
     if (view !== 'orbit' || e.target !== renderer.domElement) return;
@@ -297,7 +342,10 @@ async function start() {
     if (drag) {
       if (cancel) {
         doc = drag.original;
-      } else if (doc !== drag.original) undo.push(drag.original);
+      } else if (doc && doc !== drag.original) {
+        undo.push(drag.original);
+        versionPanel.saved(drag.original, doc);
+      }
       drag = undefined;
       input('release').checked = false;
       refresh();
@@ -313,14 +361,15 @@ async function start() {
     const before = undo.pop();
     if (before) {
       stop();
-      if (before.id !== doc?.id || before.results.length !== doc.results.length) open(before, 'keep');
+      if (doc && doc.id === before.id) versionPanel.saved(doc, before);
+      if (before.id !== doc?.id || before.results.length !== doc.results.length) open(before, false, 'keep');
       else {
         doc = before;
-        refresh();
+        rebuildTimeline();
       }
     }
   };
-  turnPanel({
+  const panel: DetailPanelOptions = {
     current: () => doc,
     select: (who) =>
       !playing && !drag && result?.poses.find((p) => p.id === key.value)?.seconds === time
@@ -328,17 +377,24 @@ async function start() {
         : undefined,
     commit: (next) => {
       if (doc && doc !== next) {
+        versionPanel.saved(doc, next);
         undo.push(doc);
         doc = next;
         refresh();
       }
     },
     report,
-  });
+  };
+  turnPanel(panel);
+  const refreshDetail = detailPanel(panel);
+  clipping.onToggle(draw);
   button('export').onclick = () => {
     try {
       if (!doc) return;
-      const blob = new Blob([exportMove(doc)], { type: 'application/json' });
+      const checked = exportMove(doc);
+      const blob = new Blob([doc.status === 'ready' ? JSON.stringify(doc, null, 2) + '\n' : checked], {
+        type: 'application/json',
+      });
       const href = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = href;
@@ -389,11 +445,12 @@ async function start() {
   rosterA.onchange = reload;
   rosterB.onchange = reload;
   new ResizeObserver(() => draw()).observe(stage);
+  const source = editorMoveSource(store);
   const current = () => doc;
-  const acceptDraft = (move: Move) => open(move, 'record');
+  const acceptDraft = (move: Move) => open(move, false, 'record');
   referencePanel(current, acceptDraft);
-  authorPanel(current, acceptDraft, report);
-  await bindMovePicker(open, stop);
+  authorPanel(current, acceptDraft, report, source);
+  await bindMovePicker((value) => open(value, true), stop, store, source);
   await loadMen();
 }
 void start().catch((e) => report(String(e)));

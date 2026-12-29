@@ -115,13 +115,46 @@ function webm(v: DataView) {
     }
     return { value: unknown ? Infinity : value, len: k };
   };
+  // Unknown-sized live Clusters finish when the next Segment-level element begins.
+  // Walk EBML child headers; never search for the Cluster byte sequence inside compressed frame payloads.
+  const cluster = 0x1f43b675,
+    segment = 0x18538067;
+  const siblings = new Set([
+    cluster,
+    0x114d9b74,
+    0x1549a966,
+    0x1654ae6b,
+    0x1c53bb6b,
+    0x1941a469,
+    0x1043a770,
+    0x1254c367,
+  ]);
+  const clusterEnd = (start: number, limit: number) => {
+    let p = start;
+    while (p < limit) {
+      const key = vint(p, true);
+      if (siblings.has(key.value)) return p;
+      const n = vint(p + key.len),
+        end = p + key.len + n.len + n.value;
+      if (!Number.isSafeInteger(end) || end > limit) throw bad();
+      p = end;
+    }
+    return limit;
+  };
   const elements = (a: number, b: number): { id: number; a: number; b: number }[] => {
     const out = [];
     while (a < b) {
       const key = vint(a, true),
         size = vint(a + key.len),
         start = a + key.len + size.len,
-        end = size.value === Infinity ? b : start + size.value;
+        end =
+          size.value !== Infinity
+            ? start + size.value
+            : key.value === cluster
+              ? clusterEnd(start, b)
+              : key.value === segment
+                ? b
+                : NaN;
       if (end > b || !Number.isSafeInteger(end) || end <= a) throw bad();
       out.push({ id: key.value, a: start, b: end });
       a = end;

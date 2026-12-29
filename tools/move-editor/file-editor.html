@@ -58,6 +58,28 @@
       <label>By ° <input id="turn-degrees" type="number" step="1" value="15" /></label>
       <button id="turn-apply">Apply turn</button>
     </nav>
+    <nav aria-label="Key pose details">
+      <label
+        >Hand
+        <select id="detail-hand">
+          <option value="leftHand">Left</option>
+          <option value="rightHand">Right</option>
+        </select></label
+      >
+      <select id="detail-shape" aria-label="Finger shape">
+        <option>open</option>
+        <option>grip</option>
+        <option>fist</option></select
+      ><button id="detail-set-hand">Set fingers</button>
+      <label>Look right ° <input id="detail-turn" type="number" step="any" /></label
+      ><label>Chin down ° <input id="detail-nod" type="number" step="any" /></label
+      ><button id="detail-set-head">Set gaze</button>
+      <label><input id="clip-show" type="checkbox" checked /> Show clipping</label>
+    </nav>
+    <details id="clip-info">
+      <summary id="clip-summary">Checking clipping…</summary>
+      <pre id="clip-detail"></pre>
+    </details>
     <div id="stage"><div id="handles"></div></div>
     <div class="transport">
       <button id="play">Play</button><button id="speed" title="Playback speed">0.5×</button><span id="clock"></span>

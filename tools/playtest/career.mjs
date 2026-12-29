@@ -100,6 +100,18 @@ const choose = () =>
     return pick?.key ?? null;
   });
 
+/**
+ * Presses a match button the way a finger could: enabled, and nothing on top of it. A pointer click waits on
+ * drawn frames, which software rendering can hold up for seconds, so this asks the page instead.
+ */
+const press = (button) =>
+  button.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+    if (el.disabled || !el.contains(top)) throw new Error(`cannot be pressed: ${top?.outerHTML.slice(0, 120)} is in the way`);
+    el.click();
+  });
+
 async function playMatch() {
   step = 'match';
   await page.evaluate((speed) => {
@@ -128,10 +140,10 @@ async function playMatch() {
     // and looking before the menu is drawn would miss that there are more pages
     await page.locator('[data-menu]').first().waitFor();
     for (let pages = 0; pages < 5 && !(await button.isVisible()) && (await page.isVisible('[data-more]')); pages++) {
-      await page.click('[data-more]');
+      await press(page.locator('[data-more]'));
       await check('match menu, next page', false);
     }
-    await button.click({ timeout: 5000 });
+    await press(button);
     turns++;
   }
   console.log('ok match played,', turns, 'turns');

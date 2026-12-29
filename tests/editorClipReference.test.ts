@@ -67,3 +67,34 @@ test('returned file must be a valid draft for the active move, clip and request'
   expect(clipType('my.gif', '')).toBe('image/gif');
   expect(() => clipType('file.html', 'text/html')).toThrow();
 });
+
+test('streaming WebM: an unknown-sized Cluster ends at its Segment sibling, not at end of file', () => {
+  const element = (id: number[], payload: number[], unknown = false) => [
+    ...id,
+    unknown ? 0xff : 0x80 + payload.length,
+    ...payload,
+  ];
+  const clusterId = [0x1f, 0x43, 0xb6, 0x75],
+    segment = [0x18, 0x53, 0x80, 0x67];
+  const tracks = element([0x16, 0x54, 0xae, 0x6b], element([0xae], [...element([0x83], [1]), ...element([0xd7], [1])]));
+  const cluster = (at: number, delta: number, unknown: boolean) =>
+    element(
+      clusterId,
+      [
+        ...element([0xe7], [at]),
+        // A Cluster-looking pattern in the compressed payload must not end the outer Cluster.
+        ...element([0xa3], [0x81, 0, delta, 0x80, ...clusterId]),
+      ],
+      unknown
+    );
+  const cues = element([0x1c, 0x53, 0xbb, 0x6b], []);
+  const file = buffer(
+    element(
+      segment,
+      [...tracks, ...cluster(0, 1, true), ...cluster(50, 2, false), ...cues, ...cluster(100, 3, true)],
+      true
+    )
+  );
+  expect(videoTimes(file, 'video/webm')).toEqual([0.001, 0.052, 0.103]);
+  expect(frameAt(videoTimes(file, 'video/webm'), 0.104)).toBe(2);
+});
