@@ -17,6 +17,35 @@ export function retime(doc: Move, outcome: string, key: string, requested: numbe
   return replace(doc, r, { ...r, poses: r.poses.map((p, n) => (n < i ? p : { ...p, seconds: shift(p.seconds) })) });
 }
 
+/** Removes one moment. Grips and props that started or ended on it shrink to the moment beside it. */
+export function removeKey(doc: Move, outcome: string, key: string): Move {
+  const r = doc.results.find((v) => v.id === outcome);
+  const i = r?.poses.findIndex((p) => p.id === key) ?? -1;
+  if (!r || i < 0) throw new Error('Select a step first');
+  if (i === 0) throw new Error('The first step is where the move starts, so it stays');
+  if (r.impact?.pose === key) throw new Error('This step is the impact. Set impact on another step first');
+  if (r.heldPose === key) throw new Error('The hold or pin stays on this step, so it cannot be deleted');
+  const poses = r.poses.filter((p) => p.id !== key);
+  const at = new Map(poses.map((p, n) => [p.id, n]));
+  const shrink = <T extends { fromPose: string; toPose: string }>(span: T): T[] => {
+    if (span.fromPose === key && span.toPose === key) return [];
+    const fromPose = span.fromPose === key ? (poses[i]?.id ?? '') : span.fromPose;
+    const toPose = span.toPose === key ? poses[i - 1].id : span.toPose;
+    return (at.get(fromPose) ?? Infinity) <= (at.get(toPose) ?? -1) ? [{ ...span, fromPose, toPose }] : [];
+  };
+  const next = replace(doc, r, {
+    ...r,
+    poses,
+    contacts: r.contacts.flatMap(shrink),
+    props: r.props.flatMap(shrink).map((p) => ({ ...p, angles: p.angles.filter((a) => a.id !== key) })),
+  });
+  const cut = { ...next, sizeOverrides: next.sizeOverrides.filter((o) => o.result !== outcome || o.pose !== key) };
+  const checked = readMove(cut);
+  // A draft that already has problems can still lose a step; a sound one must stay sound.
+  if (!checked.ok && readMove(doc).ok) throw new Error('Cannot delete this step: ' + checked.problems.join('; '));
+  return cut;
+}
+
 function replace(doc: Move, old: Result, next: Result): Move {
   return { ...doc, status: 'draft', results: doc.results.map((r) => (r === old ? next : r)) };
 }

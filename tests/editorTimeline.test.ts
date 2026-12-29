@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { readMove } from '../src/data/moveFile/check';
-import { markImpact, markReady, retime } from '../tools/moves/editorTimeline';
+import { markImpact, markReady, removeKey, retime } from '../tools/moves/editorTimeline';
 
 function fixture() {
   const parsed = readMove(JSON.parse(readFileSync('tests/fixtures/body_slam.json', 'utf8')));
@@ -52,4 +52,16 @@ test('Ready uses the game reader and a later edit becomes a draft', () => {
   const r = ready.results[0];
   expect(retime(ready, r.id, r.poses[1].id, 0.02).status).toBe('draft');
   expect(ready.status).toBe('ready');
+});
+
+test('a step can be deleted from the body slam, but not the start or the impact', () => {
+  const read = readMove(JSON.parse(readFileSync('moves/body_slam.json', 'utf8')));
+  if (!read.ok) throw new Error(read.problems.join('\n'));
+  const m = read.move,
+    r = m.results[0];
+  expect(() => removeKey(m, r.id, r.poses[0].id)).toThrow(/starts/);
+  expect(() => removeKey(m, r.id, r.impact?.pose ?? '')).toThrow(/impact/);
+  const next = removeKey(m, r.id, 'turn');
+  expect(next.results[0].poses.map((p) => p.id)).toEqual(r.poses.filter((p) => p.id !== 'turn').map((p) => p.id));
+  expect(readMove(next).ok).toBe(true);
 });

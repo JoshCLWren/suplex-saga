@@ -1,6 +1,6 @@
 import type { Move, Result } from '../../src/data/moveFile/move';
 import { differentBundled } from './editorBundledChoice';
-import { markImpact, markReady, retime } from './editorTimeline';
+import { markImpact, markReady, removeKey, retime } from './editorTimeline';
 import type { VersionStore } from './editorVersionStore';
 
 interface Actions {
@@ -74,6 +74,17 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
       s = a.selected();
     if (doc) a.commit(markImpact(doc, s.result, s.key));
   });
+  function remove() {
+    const doc = a.current(),
+      s = a.selected();
+    const poses = doc?.results.find((r) => r.id === s.result)?.poses ?? [];
+    if (!doc) return;
+    const previous = poses[poses.findIndex((p) => p.id === s.key) - 1]?.id;
+    a.commit(removeKey(doc, s.result, s.key));
+    if (previous) a.seek(previous);
+    a.report('Deleted ' + s.key + '. Undo brings it back.');
+  }
+  action('Delete step', remove);
   action('Ready', () => {
     const doc = a.current();
     if (doc) a.commit(markReady(doc));
@@ -184,6 +195,16 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
       b.onkeydown = (e) => {
         if (e.key === 'Escape') {
           release();
+          return;
+        }
+        if (e.key === 'Delete') {
+          e.preventDefault();
+          a.seek(id);
+          try {
+            remove();
+          } catch (error) {
+            a.report(String(error));
+          }
           return;
         }
         if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
