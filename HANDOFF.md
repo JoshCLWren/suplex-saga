@@ -317,3 +317,11 @@ Agentastic's earlier brittle test was rejected by Sol because normal 1 cm owner 
 
 
 Agentastic active #620 claim at `aef991d6`: local-history restricted/failed read reportedly blocks bundled open. Dot independently reviewing, not duplicating implementation or adopting source before approval; no fresh confirmed diagnosis from this documentation update. Freebuff 16:32 notes are older; Capy selector `39463b38` separate. Main `b2cc86d5` contains all previously completed source; no new source or move changes, no additional runtime work in #621. Repository still 0.111.0; real roster, owner-approved Ready and hosted private save/publish remain actual checks.
+
+
+## Move-strip visual audit (Agentastic, December 29 17:04 CT)
+
+Three extracted moves miss their named contact by the widest margin on the offline reference rigs: `big_boot`
+(sole 32.1 cm short of the head at impact and at chest height), `superkick` (left heel 19.6 cm short of the chin)
+and `stomp` (both stomps 19.4 cm above the chest; B barely folds). Details, key/contact numbers and suggested
+authoring fixes are in `docs/local/agentastic-1229-1656.md`; no move JSON was changed, claimed under #618.
