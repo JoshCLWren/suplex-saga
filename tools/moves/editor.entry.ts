@@ -3,8 +3,9 @@ import { playbackControls, fileControls, clearPreview } from './editorTransport'
 import { referencePanel } from './reference/panel';
 import { editorMoveSource } from './editorMoveSource';
 import { authorPanel } from './editorCreatePanel';
-import { dragMarker, dragTargetWorld } from './editorDragTarget';
-import { dragKeyAt } from './editorTimeline';
+import { dragMarker } from './editorDragTarget';
+import { beginPointGesture, type PointGesture } from './editorPointGesture';
+import { rotationGrips } from './editorRotateGrip';
 import { timelinePanel } from './editorTimelinePanel';
 import { localVersions } from './editorVersionStore';
 import { clipOverlay } from './editorClipping';
@@ -14,16 +15,16 @@ import { sizePanels, fillRoster } from './editorSizePanel';
 import { readMove } from '../../src/data/moveFile/check';
 import type { Move, Result } from '../../src/data/moveFile/move';
 import { lengthOf, momentAt, type Role } from '../../src/data/moveFile/sample';
-import { add, sub, type Vec } from '../../src/data/moveFile/vec';
+import { add, sub } from '../../src/data/moveFile/vec';
 import { poseAt, type Men } from '../../src/scenes/three/fromFile/pose';
 import { Skeleton } from '../../src/scenes/three/fromFile/skeleton';
 import { partAt, sizeOf } from '../../src/scenes/three/fromFile/parts';
 import { light } from '../../src/scenes/three/style';
 import { drawing } from './drawing.entry';
 import { dragPoint, HANDLES, locked, selectionAt, type Handle, type Selection } from './editorEdit';
-import { cameraAxes, dragWorld, fitView, project, separateDots, type View } from './editorView';
+import { dragWorld, fitView, project, separateDots, type View } from './editorView';
 import { Envelope, meshMeasure, resultBounds } from './editorBounds';
-import { blendPointEdit, type BlendRange } from './editorBlend';
+import { blendPointEdit } from './editorBlend';
 import { blendNotice, blendRange, turnPanel } from './editorTurnPanel';
 import {
   element,
@@ -79,21 +80,7 @@ async function start() {
     draw();
   }
   let loadSequence = 0;
-  let drag:
-    | {
-        original: Move;
-        before: Move;
-        timeBefore: number;
-        selected: Selection;
-        world: Vec;
-        targetWorld: Vec;
-        x: number;
-        y: number;
-        release: boolean;
-        blend: BlendRange;
-        axes: ReturnType<typeof cameraAxes>;
-      }
-    | undefined;
+  let drag: PointGesture | undefined;
   let orbit: { x: number; y: number; yaw: number; pitch: number } | undefined;
   const sizes = sizePanels(
     rosterA,
@@ -166,34 +153,43 @@ async function start() {
         if (!doc || !result) return;
         e.preventDefault();
         e.stopPropagation();
-        // Grabbing a dot between two steps makes a step there first.
-        const before = doc,
-          timeBefore = time;
-        const added = dragKeyAt(doc, result, time, [sizeOf(men!.attacker), sizeOf(men!.defender)]);
-        doc = added.move;
-        time = added.seconds;
-        const at = { ...s, pose: added.key };
-        const man = selectionAt(doc, at).man;
-        const release = locked(man, handle);
-        const a = sizeOf(men!.attacker),
-          d = sizeOf(men!.defender);
-        drag = {
-          original: doc,
-          before,
-          timeBefore,
-          selected: at,
+        const pending = beginPointGesture(
+          doc,
+          result,
+          time,
+          s,
           world,
-          targetWorld: dragTargetWorld(doc, man, handle, (a + d) / 2, who === 'attacker' ? a : d, world),
-          x: e.clientX,
-          y: e.clientY,
-          release,
-          blend: blendRange(),
+          e,
           axes,
-        };
+          [sizeOf(men!.attacker), sizeOf(men!.defender)],
+          blendRange()
+        );
+        drag = pending.gesture;
+        doc = drag.original;
+        time = pending.seconds;
         stage.setPointerCapture(e.pointerId);
       });
       handles.append(marker);
     }
+    rotationGrips(handles, men, axes, w, h, {
+      current: () =>
+        doc && result && men ? { doc, result, time, scales: [sizeOf(men.attacker), sizeOf(men.defender)] } : undefined,
+      stop,
+      report,
+      preview: (next, seconds) => {
+        doc = next;
+        result = doc.results.find((r) => r.id === outcome.value);
+        time = seconds;
+        draw();
+      },
+      commit: (before, next, step) => {
+        undo.push(before);
+        versionPanel.saved(before, next);
+        doc = next;
+        rebuildTimeline();
+        seek(step);
+      },
+    });
   }
   async function loadMen() {
     const seq = ++loadSequence;
