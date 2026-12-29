@@ -109,3 +109,27 @@ test('starting places and held poses must make sense', () => {
   file.results[0].heldPose = 'recover';
   expect(problems(file).join('\n')).toContain('release poses after');
 });
+
+test('a size override cannot take a diver off the turnbuckle, or lift anyone else onto it', () => {
+  const read = readMove(load('top_rope_splash.json'));
+  if (!read.ok) throw new Error('example is broken');
+  const dive = structuredClone(read.move);
+  const [hit] = dive.results;
+  const man = structuredClone(hit.poses[0].attacker);
+  man.hips = { from: 'start', forward: -0.4, up: 0.95, right: 0 };
+  const where = {
+    result: hit.id,
+    pose: hit.poses[0].id,
+    who: 'attacker',
+    attackerSize: 'small',
+    defenderSize: 'huge',
+  } as const;
+  dive.sizeOverrides.push({ ...where, man });
+  expect(problems(dive).join('\n')).toContain('starts with the attacker on the turnbuckle');
+
+  const slam = example();
+  const high = structuredClone(slam.results[0].poses[0].attacker);
+  high.hips.up = 2;
+  slam.sizeOverrides.push({ ...where, pose: slam.results[0].poses[0].id, man: high });
+  expect(problems(slam).join('\n')).toContain('only a diving move');
+});

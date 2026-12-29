@@ -3,7 +3,7 @@
  * and for every pairing of sizes, because an override changes the path.
  */
 import type { Man } from './body';
-import { type Move, type Result, SIZES } from './move';
+import { type Move, type Pose, type Result, SIZES } from './move';
 
 const FEET = ['leftFoot', 'rightFoot'] as const;
 const ROLES = ['attacker', 'defender'] as const;
@@ -48,22 +48,37 @@ function slides(poses: readonly { id: string; man: Man }[], name: (typeof FEET)[
   return out;
 }
 
+type Size = (typeof SIZES)[number];
+
+/** A man as he is actually posed for one pairing of sizes: the override if there is one, else the pose. */
+export function manFor(
+  file: Move,
+  result: Result,
+  pose: Pose,
+  who: (typeof ROLES)[number],
+  attackerSize: Size,
+  defenderSize: Size
+): Man {
+  const swap = file.sizeOverrides.find(
+    (o) =>
+      o.result === result.id &&
+      o.pose === pose.id &&
+      o.who === who &&
+      o.attackerSize === attackerSize &&
+      o.defenderSize === defenderSize
+  );
+  return swap?.man ?? pose[who];
+}
+
 function resultSlides(file: Move, result: Result): string[] {
   const found = new Set<string>();
   for (const attackerSize of SIZES) {
     for (const defenderSize of SIZES) {
       for (const who of ROLES) {
-        const poses = result.poses.map((pose) => {
-          const swap = file.sizeOverrides.find(
-            (o) =>
-              o.result === result.id &&
-              o.pose === pose.id &&
-              o.who === who &&
-              o.attackerSize === attackerSize &&
-              o.defenderSize === defenderSize
-          );
-          return { id: pose.id, man: swap?.man ?? pose[who] };
-        });
+        const poses = result.poses.map((pose) => ({
+          id: pose.id,
+          man: manFor(file, result, pose, who, attackerSize, defenderSize),
+        }));
         for (const name of FEET) for (const line of slides(poses, name, who)) found.add(line);
       }
     }

@@ -1,7 +1,7 @@
 /** Reads a move file: first its shape, then whether it makes sense. Every problem is a sentence. */
 import type { Man } from './body';
-import { move, type Move, OUTCOMES, type Result } from './move';
-import { plantProblems } from './plants';
+import { move, type Move, OUTCOMES, type Result, SIZES } from './move';
+import { manFor, plantProblems } from './plants';
 import { matches, problemsIn } from './schema';
 
 const repeated = (values: readonly string[]) => [...new Set(values.filter((v, i) => values.indexOf(v) !== i))];
@@ -73,13 +73,19 @@ function startProblems(file: Move): string[] {
     const first = result.poses[0];
     if (!first) continue;
     const at = `result "${result.id}", pose "${first.id}"`;
-    const perched = first.attacker.hips.from === 'corner' && first.attacker.hips.up >= PERCHED;
-    if (file.category === 'diving' && !perched) {
+    // Every pairing of sizes: an override may move him at the start.
+    const perched = SIZES.flatMap((a) =>
+      SIZES.map((d) => {
+        const { hips } = manFor(file, result, first, 'attacker', a, d);
+        return { high: hips.up >= PERCHED, onCorner: hips.from === 'corner' };
+      })
+    );
+    if (file.category === 'diving' && perched.some((p) => !p.high || !p.onCorner)) {
       out.push(
         `${at}: a diving move starts with the attacker on the turnbuckle: hips from "corner", up ${PERCHED} or more.`
       );
     }
-    if (file.category !== 'diving' && first.attacker.hips.up >= PERCHED) {
+    if (file.category !== 'diving' && perched.some((p) => p.high)) {
       out.push(`${at}: the attacker starts up high, which only a diving move does.`);
     }
     if (result.id === 'hit' && file.category === 'hold' && result.heldPose === null) {
