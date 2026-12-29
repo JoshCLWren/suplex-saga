@@ -34,7 +34,7 @@ How a move is made:
 | `pose_dump.py`, `tests/equivalence.sh`                 | Every bone, every frame; each move must match its stored baseline in `tests/baselines/` within 0.1 mm          |
 | `cap_overlaps.py` | Caps grapple overlaps at the approved pose inside the rules' `lockup` window (#246); deeper, or outside it, still fails |
 | `wrap_paint.py` | Renders the four-view grey head/body patterns and wraps flat four-view paintings (head, hair, body) onto the body as a textured GLB with a check render |
-| `bake_faces.py`, `bake_faces.sh` | Bakes each 2D face cell of `assets/sprites/doll/faces.webp` onto the 3D head by three-quarter projection, mirroring the hidden side and filling with sampled skin (#593) |
+| `bake_faces.py`, `bake_faces.sh` | Bakes the doll face landmarks onto the modular Face and Eyes UVs (#593) |
 | `build_match_wrestlers.py` | Builds the two painted match wrestlers (`assets/3d/match/painted_a.glb` with mohawk hair, `painted_b.glb` bald) from the approved paintings |
 | `check_clipping.py` | Measures arm/chest mesh clipping in the painted match wrestler across `Idle_Loop`, `quick_jabs_A` and `quick_jabs_B` |
 | `tests/builder_replay.sh` | Each family builder is run again: the committed spec must be what it writes now, and the replay from JSON must pose every bone as the builder did |
@@ -86,12 +86,12 @@ they frame the whole body (`--check-frame` overrides).
 
 ## Baking faces from the 2D sheet (`bake_faces.py`)
 
-`bake_faces.py` turns the 24 face cells of `assets/sprites/doll/faces.webp` into textured 3D heads
-without a painter. Each cell is a three-quarter view turned to the right, so the script matches the
-camera to that angle (`--yaw`, default -35 degrees), projects the cell onto the head's UVs, mirrors
-the visible side across the sagittal plane for the hidden side (blended over the horizon so there is
-no hard seam), and fills the rest (back, scalp, neck) with skin sampled from the cell. The drawn
-outline is trimmed and the transparent margin is dilated so the edges do not bleed.
+The 24 cells of `assets/sprites/doll/faces.webp` show only one clear eye. The anchors in
+`face_patches.py` map that eye and brow to both sockets. The centre line and width vary from
+brow to nose to mouth. The cheeks fade into sampled skin before the temples, with a separate
+ear patch on each side. The scalp, back and neck use the same skin colour. This deliberately
+mirrors asymmetric details such as scars. The anchors assume the original sheet order and
+Quaternius male rest pose. The previous projection is available at commit `dd79ddb`.
 
 ```sh
 tools/blender/bake_faces.sh --faces 0,1,2,3 --out /tmp/bake_faces \
@@ -99,12 +99,14 @@ tools/blender/bake_faces.sh --faces 0,1,2,3 --out /tmp/bake_faces \
 tools/blender/bake_faces.sh --faces all --out /tmp/bake_faces --sheet /path/to/bake_all.png
 ```
 
-Each face writes `face_XX.glb` (head + neck + eyes, unlit baked texture, same rig as the body).
-`--compare` renders front, three-quarter and side next to the 2D cell and, for the same face, next
-to a `wrap_paint.py` wrap of `head_face_XX.png` from `--art`. `--sheet` renders a contact sheet of
-all selected faces. The wrapper runs Blender under `timeout 600`. Front and side views are warped
-from a three-quarter source (the far eye is only a sliver in the 2D art); the matched three-quarter
-view is the faithful one.
+The default outputs are `face_XX.png` (512 square) and `eyes_XX.png` (256 square) for
+`Face_paint` and `Eyes_paint` on the #595 rig. The baker writes no GLBs and leaves hair and
+gear alone. It does not install the textures or change the match loader. Use a separate output
+directory to preserve the painted originals.
+
+Both proof sheets show front, three-quarter, left and right views. Only the preview angle
+changes with `--yaw`. Use `--compare` for cells 0–3 with the matching `head_face_XX.png`
+paintings. Without either sheet option the script skips rendering.
 
 ## Painted match wrestlers
 

@@ -1,11 +1,6 @@
 """Bake the 2D doll face cells onto our 3D head.
 
-Each cell of assets/sprites/doll/faces.webp is a three-quarter view of a face.
-This projects that cell onto the Quaternius head with the camera turned to the
-same three-quarter angle (it is not a flat card), mirrors the visible side for
-the hidden side, and fills the rest (neck, back, scalp) with skin sampled from
-the face. One textured head GLB and texture per face, plus optional comparison
-and contact sheets.
+Write separate Face and Eyes textures for the modular match rig.
 
   tools/blender/bake_faces.sh --faces 0,1,2,3 --out /tmp/bake_faces \\
       --compare /path/bake_compare.png --art /path/suplex-saga-art
@@ -19,6 +14,7 @@ import os
 import sys
 import tempfile
 
+import bmesh
 import bpy
 import numpy as np
 from mathutils import Vector
@@ -27,6 +23,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import wrap_paint as wp  # noqa: E402
+
+from face_patches import sample_patches  # noqa: E402
 
 FACE_SHEET = os.path.join(ROOT, 'assets', 'sprites', 'doll', 'faces.webp')
 DEFAULT_ART = os.path.join(os.path.dirname(ROOT), 'suplex-saga-art')
@@ -38,7 +36,7 @@ CHECK_BG = np.array([0.93, 0.93, 0.93], dtype=np.float32)
 
 
 def view_angles(yaw=YAW):
-    return (('front', 0.0), ('three-quarter', yaw), ('side', -90.0 if yaw < 0 else 90.0))
+    return (('front', 0.0), ('three-quarter', yaw), ('left', -90.0), ('right', 90.0))
 
 FONT = {
     '0': ('111', '101', '101', '101', '111'),
@@ -96,32 +94,6 @@ def load_face_cells(path=FACE_SHEET):
     return cells
 
 
-def erode(mask, passes=3):
-    out = mask.copy()
-    for _ in range(passes):
-        shrunk = out.copy()
-        shrunk[1:, :] &= out[:-1, :]
-        shrunk[:-1, :] &= out[1:, :]
-        shrunk[:, 1:] &= out[:, :-1]
-        shrunk[:, :-1] &= out[:, 1:]
-        out = shrunk
-    return out
-
-
-def prepare_face_cell(rgba):
-    """Fill the transparent margin with face colour and trim the drawn outline."""
-    solid = rgba[..., 3] > 0.5
-    rgb = wp.dilate(rgba[..., :3], solid, passes=10)
-    mask = erode(solid, 4).astype(np.float32)
-    return {'rgb': rgb, 'mask': mask, 'solid': solid}
-
-
-def face_bbox(rgba):
-    """Pixel box (x0, x1, y0, y1) of the painted head, bottom-up."""
-    ys, xs = np.nonzero(rgba[..., 3] > 0.5)
-    return np.array([xs.min(), xs.max() + 1, ys.min(), ys.max() + 1], dtype=np.float32)
-
-
 def skin_colour(rgba):
     """Median skin tone of the cell, ignoring dark linework."""
     rgb, alpha = rgba[..., :3], rgba[..., 3]
@@ -134,90 +106,26 @@ def skin_colour(rgba):
     return np.median(rgb[skin], axis=0).astype(np.float32)
 
 
-def axis_dir(angle):
-    r = math.radians(angle)
-    return np.array([math.sin(r), -math.cos(r), 0.0], dtype=np.float32)
+def isolate_head(body):
+    """Keep the same polygons and UVs as the modular match Face (#595)."""
+    weights = wp.head_weights(body)
+    bm = bmesh.new()
+    bm.from_mesh(body.data)
+    drop = [f for f in bm.faces if sum(weights[v.index] for v in f.verts) <= .5 * len(f.verts)]
+    bmesh.ops.delete(bm, geom=drop, context='FACES')
+    bm.to_mesh(body.data)
+    bm.free()
+    body.name = 'Face'
 
 
-def axis_right(angle):
-    r = math.radians(angle)
-    return np.array([math.cos(r), math.sin(r), 0.0], dtype=np.float32)
-
-
-def head_bbox(meshes, frame, yaw):
-    """Projected screen box of the head (not the neck) at the three-quarter camera."""
-    ctr, ortho = frame
-    ctr_v = np.array([ctr.x, ctr.y, ctr.z], dtype=np.float32)
-    right = axis_right(yaw)
-    up = np.array([0.0, 0.0, 1.0], dtype=np.float32)
-    pts = []
-    for o in meshes:
-        weights = wp.head_weights(o)
-        mw = o.matrix_world
-        pts += [tuple(mw @ v.co) for v, w in zip(o.data.vertices, weights) if w > 0.95]
-    pts = np.array(pts, dtype=np.float32)
-    proj = (pts - ctr_v) / ortho
-    u = 0.5 + proj @ right
-    v = 0.5 + proj @ up
-    return np.array([u.min(), u.max(), v.min(), v.max()], dtype=np.float32)
-
-
-def fit_face(cell, bbox3d, yaw):
-    """Map the cell's head box onto the projected 3D head box."""
-    bbox_px = face_bbox(cell)
-    bbox2d = np.array([
-        bbox_px[0] / cell.shape[1], bbox_px[1] / cell.shape[1],
-        bbox_px[2] / cell.shape[0], bbox_px[3] / cell.shape[0],
-    ], dtype=np.float32)
-    return bbox2d, skin_colour(cell)
-
-
-def sample_face(cell, skin, bbox2d, bbox3d, P, N, frame, yaw):
-    ctr, ortho = frame
-    ctr_v = np.array([ctr.x, ctr.y, ctr.z], dtype=np.float32)
-    right = axis_right(yaw)
-    up = np.array([0.0, 0.0, 1.0], dtype=np.float32)
-    d = axis_dir(yaw)
-    h, w = cell['rgb'].shape[:2]
-
-    def sample(Q):
-        proj = (Q - ctr_v) / ortho
-        u3 = 0.5 + proj @ right
-        v3 = 0.5 + proj @ up
-        u2 = bbox2d[0] + (u3 - bbox3d[0]) / max(bbox3d[1] - bbox3d[0], 1e-6) * (bbox2d[1] - bbox2d[0])
-        v2 = bbox2d[2] + (v3 - bbox3d[2]) / max(bbox3d[3] - bbox3d[2], 1e-6) * (bbox2d[3] - bbox2d[2])
-        x = u2 * w - 0.5
-        y = v2 * h - 0.5
-        inside = (x >= 0) & (x <= w - 1) & (y >= 0) & (y <= h - 1)
-        mask = wp.sample_bilinear(cell['mask'], x, y)
-        rgb = wp.sample_bilinear(cell['rgb'], x, y)
-        use = inside & (mask > 0.5)
-        out = np.empty_like(rgb)
-        out[:] = skin
-        out[use] = rgb[use]
-        return out
-
-    # Mirror across the head's sagittal plane (X): the hidden side samples the
-    # visible side of the same face. Blend over the horizon so the seam is soft.
-    mirrored = P.copy()
-    mirrored[:, 0] *= -1.0
-    visible = sample(P)
-    hidden = sample(mirrored)
-    facing = wp.smoothstep(-0.15, 0.15, N @ d)
-    return visible * facing[:, None] + hidden * (1.0 - facing[:, None])
-
-
-def bake_mesh_face(o, cell, skin, bbox2d, bbox3d, frame, yaw, size):
-    """Rasterise the mesh in UV space and sample the projected 2D face."""
+def bake_mesh_face(o, cell, index, skin, size):
     me = o.data
     mw = o.matrix_world
-    nmat = mw.to_3x3().inverted_safe().transposed()
     vp = np.array([tuple(mw @ v.co) for v in me.vertices], dtype=np.float32)
-    vn = np.array([tuple((nmat @ v.normal).normalized()) for v in me.vertices], dtype=np.float32)
     uv_layer = me.uv_layers.active or me.uv_layers[0]
     me.calc_loop_triangles()
 
-    ps, ns, idxs = [], [], []
+    ps, idxs = [], []
     for tri in me.loop_triangles:
         loops = tri.loops
         verts = tri.vertices
@@ -252,23 +160,19 @@ def bake_mesh_face(o, cell, skin, bbox2d, bbox3d, frame, yaw, size):
         c = w2[inside][:, None]
         vids = [int(i) for i in verts]
         ps.append(a * vp[vids[0]] + b * vp[vids[1]] + c * vp[vids[2]])
-        nrm = a * vn[vids[0]] + b * vn[vids[1]] + c * vn[vids[2]]
-        nrm /= np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-8)
-        ns.append(nrm.astype(np.float32))
         idxs.append((iy * size + ix).astype(np.int64))
     if not ps:
         return np.full((size, size, 3), skin, dtype=np.float32)
 
     P = np.concatenate(ps)
-    N = np.concatenate(ns)
     idx = np.concatenate(idxs)
     colors = np.empty((len(P), 3), dtype=np.float32)
     step = 120000
     for s in range(0, len(P), step):
         e = min(s + step, len(P))
-        colors[s:e] = sample_face(cell, skin, bbox2d, bbox3d, P[s:e], N[s:e], frame, yaw)
+        colors[s:e] = sample_patches(cell, index, P[s:e], skin)
 
-    canvas = np.empty((size, size, 4), dtype=np.float32)
+    canvas = np.zeros((size, size, 4), dtype=np.float32)
     flat = canvas.reshape(-1, 4)
     flat[idx] = np.concatenate([np.clip(colors, 0, 1), np.ones((len(colors), 1), np.float32)], axis=1)
     known = flat[:, 3] > 0
@@ -282,12 +186,9 @@ def setup_check_camera():
     co = bpy.data.objects.new('BakeCheckCam', cam)
     sc.collection.objects.link(co)
     sc.camera = co
-    sc.render.engine = 'BLENDER_WORKBENCH'
-    sc.display.shading.light = 'FLAT'
-    sc.display.shading.color_type = 'TEXTURE'
-    sc.display.shading.show_shadows = False
-    sc.display.shading.show_cavity = False
-    sc.display.shading.show_specular_highlight = False
+    sc.render.engine = 'CYCLES'
+    sc.cycles.samples = 2
+    sc.cycles.use_denoising = False
     sc.render.film_transparent = True
     sc.view_settings.view_transform = 'Standard'
     return sc, co
@@ -310,33 +211,16 @@ def render_views(sc, co, frame, res, tmp, tag, views):
     return out
 
 
-def assign_textures(meshes, rgbs, prefix, tmp):
+def assign_textures(meshes, rgbs, tag, folder):
     for o, rgb in zip(meshes, rgbs):
-        name = f'{prefix}_{o.name}'.replace('.', '_')
-        path = os.path.join(tmp, name + '.png')
+        name = f'{o.name.lower()}_{tag}'
+        path = os.path.join(folder, name + '.png')
         wp.write_png(path, rgb, name)
-        mat = wp.make_material(name, path)
+        mat = wp.make_material(f'{o.name}_paint', path)
         o.data.materials.clear()
         o.data.materials.append(mat)
         for p in o.data.polygons:
             p.material_index = 0
-
-
-def export_head(arm, meshes, glb_path):
-    bpy.ops.object.select_all(action='DESELECT')
-    for o in meshes:
-        o.select_set(True)
-    arm.select_set(True)
-    bpy.context.view_layer.objects.active = arm
-    bpy.ops.export_scene.gltf(
-        filepath=glb_path,
-        export_format='GLB',
-        use_selection=True,
-        export_yup=True,
-        export_apply=False,
-        export_animations=False,
-    )
-    print('WROTE', glb_path)
 
 
 def flatten(rgba, size, bg=CHECK_BG):
@@ -367,7 +251,8 @@ def draw_text(canvas, xy, text, scale=2, colour=(0.1, 0.1, 0.1)):
 
 def compose_compare(rows, tile, views):
     pad, header = 6, 28
-    labels = ('2D', 'BAKED FRONT', 'BAKED 3Q', 'BAKED SIDE', 'PAINTED FRONT', 'PAINTED 3Q', 'PAINTED SIDE')
+    labels = ['2D'] + [f'{kind} {view}' for kind in ('BAKED', 'PAINTED')
+                       for view in ('FRONT', '3Q', 'LEFT', 'RIGHT')]
     width = len(labels) * (tile + pad) + pad
     height = header + len(rows) * (tile + pad) + pad
     canvas = np.full((height, width, 3), 0.97, dtype=np.float32)
@@ -380,7 +265,7 @@ def compose_compare(rows, tile, views):
         for i, (view, _) in enumerate(views):
             x = pad + (i + 1) * (tile + pad)
             canvas[y:y + tile, x:x + tile] = flatten(row['baked'][view], tile)
-            x = pad + (i + 4) * (tile + pad)
+            x = pad + (i + 1 + len(views)) * (tile + pad)
             canvas[y:y + tile, x:x + tile] = flatten(row['painted'][view], tile)
     return canvas
 
@@ -413,12 +298,12 @@ def main():
     argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--faces', default='all', help='comma list of face cells, or "all"')
-    ap.add_argument('--out', default=DEFAULT_OUT, help='folder for the head GLBs and textures')
+    ap.add_argument('--out', default=DEFAULT_OUT, help='folder for the Face and Eyes textures')
     ap.add_argument('--compare', help='write a 2D / baked / painted comparison sheet here (selected faces)')
     ap.add_argument('--sheet', help='write a contact sheet of the selected faces here')
     ap.add_argument('--art', default=DEFAULT_ART, help='folder with the painted head_face_XX.png files')
     ap.add_argument('--yaw', type=float, default=YAW, help='three-quarter camera angle of the face cells')
-    ap.add_argument('--tex', type=int, default=1024, help='texture size for the head')
+    ap.add_argument('--tex', type=int, default=512, help='texture size for the head')
     ap.add_argument('--render', type=int, default=512, help='render size for the comparison tiles')
     ap.add_argument('--sheet-tile', type=int, default=256, help='render size for the contact sheet tiles')
     ap.add_argument('--model', default=wp.MODEL, help='head body glTF')
@@ -428,13 +313,13 @@ def main():
     cells = load_face_cells()
 
     wp.reset()
-    arm, meshes = wp.import_model(args.model)
+    _, meshes = wp.import_model(args.model)
     frames = {'head': wp.view_frames('head', meshes), 'body': wp.view_frames('body', meshes)}
-    bbox3d = head_bbox(meshes, frames['head'], args.yaw)
     meshes = wp.remove_eyebrows(meshes)
-    wp.keep_head_meshes(meshes)
-    meshes = [o for o in meshes if len(o.data.vertices)]
-    frames = {'head': wp.view_frames('head', meshes), 'body': frames['body']}
+    eyes = next(o for o in meshes if o.name == 'Eyes')
+    body = max(meshes, key=lambda o: len(o.data.vertices))
+    isolate_head(body)
+    meshes = [body, eyes]
 
     os.makedirs(args.out, exist_ok=True)
     sc, co = setup_check_camera()
@@ -444,12 +329,12 @@ def main():
     try:
         for i in face_ids:
             cell = cells[i]
-            bbox2d, skin = fit_face(cell, bbox3d, args.yaw)
-            face = prepare_face_cell(cell)
-            rgbs = [bake_mesh_face(o, face, skin, bbox2d, bbox3d, frames['head'], args.yaw, args.tex)
-                    for o in meshes]
-            assign_textures(meshes, rgbs, f'face_{i:02d}', tmp)
-            export_head(arm, meshes, os.path.join(args.out, f'face_{i:02d}.glb'))
+            skin = skin_colour(cell)
+            rgbs = [bake_mesh_face(o, cell, i, skin, size)
+                    for o, size in zip(meshes, (args.tex, args.tex // 2))]
+            assign_textures(meshes, rgbs, f'{i:02d}', args.out)
+            if not (args.compare or args.sheet):
+                continue
             baked = render_views(sc, co, frames['head'], args.render, tmp, f'bake_{i:02d}', views)
             row = {'face': i, 'original': cell, 'baked': baked}
             if args.compare:
