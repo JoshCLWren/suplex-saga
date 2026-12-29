@@ -1,5 +1,6 @@
 import type { Man } from '../../src/data/moveFile/body';
 import type { Move, Result } from '../../src/data/moveFile/move';
+import { manFor } from '../../src/data/moveFile/plants';
 import type { Role, Size } from '../../src/data/moveFile/sample';
 import { add, scale, stance, sub, turn, unit, type Vec } from '../../src/data/moveFile/vec';
 import { REFERENCE_RADII } from '../../src/scenes/three/fromFile/capsules';
@@ -11,71 +12,160 @@ import { dragKeyAt } from './editorTimeline';
 
 export type Preset = 'Face up' | 'Face down' | 'Standing';
 export const PRESETS: Preset[] = ['Face up', 'Face down', 'Standing'];
+type SpaceTarget = Extract<Man['leftFoot']['target'], { kind: 'space' }>;
+
+const planted = (target: Man['leftFoot']['target'] | undefined): target is SpaceTarget =>
+  target?.kind === 'space' && target.up <= 0;
 
 /** Calculate in named anatomy / ring space, not raw bone rotations. The preset is
  * explicitly posed (not loose) so straight limbs do not swing into the mat. */
-export function presetMan(original: Man, man: Skeleton, spread: number, category: string, preset: Preset): Man {
+export function presetMan(
+  original: Man,
+  man: Skeleton,
+  spread: number,
+  category: string,
+  preset: Preset,
+  next?: Man
+): Man {
   const height = sizeOf(man);
   const pitch = preset === 'Standing' ? 0 : preset === 'Face up' ? 270 : 90;
   const facing = original.facing;
   const q = stance(facing, pitch, 0);
   const pelvis = man.stood('pelvis');
   const rel = (bone: string) => turn(q, sub(man.stood(bone), pelvis));
-  const old = worldPoint(original.hips, cornerX(category), spread, height);
+  const corner = cornerX(category);
+  const old = worldPoint(original.hips, corner, spread, height);
   const upright = pitch === 0;
-  // Reference capsule clearance is intentionally an estimate, not an actual mesh floor test.
-  const lowest = Math.min(
-    rel('spine_03')[1] - REFERENCE_RADII.chest * height,
-    rel('spine_02')[1] - REFERENCE_RADII.belly * height,
-    rel('Head')[1] - REFERENCE_RADII.head * height,
-    rel('thigh_l')[1] - REFERENCE_RADII.left_thigh * height,
-    rel('thigh_r')[1] - REFERENCE_RADII.right_thigh * height,
-    rel('upperarm_l')[1] - REFERENCE_RADII.left_upper_arm * height,
-    rel('upperarm_r')[1] - REFERENCE_RADII.right_upper_arm * height
-  );
-  const hips: Vec = [old[0], upright ? pelvis[1] : Math.max(0.04 * height, -lowest), old[2]];
   const point = (v: Vec): Man['hips'] => ({
     from: 'start',
     forward: v[0] / spread,
     up: Math.max(0, v[1] / height),
     right: v[2] / spread,
   });
-  const next: Man = {
+  const spacePoint = (v: Vec): SpaceTarget => ({ kind: 'space', ...point(v) });
+  const nextMan: Man = {
     ...structuredClone(original),
-    hips: point(hips),
     pitch,
     roll: 0,
     chest: { bend: 0, side: 0, twist: 0 },
     head: { nod: 0, turn: 0 },
   };
-  for (const [side, hand, foot, lateral] of [
-    ['l', 'leftHand', 'leftFoot', -1],
-    ['r', 'rightHand', 'rightFoot', 1],
-  ] as const) {
+  const sides = [
+    { side: 'l', hand: 'leftHand', foot: 'leftFoot', lateral: -1 },
+    { side: 'r', hand: 'rightHand', foot: 'rightFoot', lateral: 1 },
+  ] as const;
+  const restFoot = { l: rel('foot_l'), r: rel('foot_r') };
+  const restThigh = { l: rel('thigh_l'), r: rel('thigh_r') };
+  const ankleHeight = { l: man.stood('foot_l')[1], r: man.stood('foot_r')[1] };
+  const legLength = {
+    l: man.span('thigh_l', 'calf_l') + man.span('calf_l', 'foot_l'),
+    r: man.span('thigh_r', 'calf_r') + man.span('calf_r', 'foot_r'),
+  };
+  const placed = new Map<string, { target: SpaceTarget; slides: 'no' | 'yes' }>();
+  let hips: Vec;
+
+  /** Put the hip midpoint over the ankle midpoint and solve the height for straight legs. */
+  const straightHips = (footL: Vec, footR: Vec): Vec => {
+    const ankle = {
+      l: [footL[0], ankleHeight.l, footL[2]] as Vec,
+      r: [footR[0], ankleHeight.r, footR[2]] as Vec,
+    };
+    const ankleMid: Vec = [(ankle.l[0] + ankle.r[0]) / 2, 0, (ankle.l[2] + ankle.r[2]) / 2];
+    const thighMid: Vec = [(restThigh.l[0] + restThigh.r[0]) / 2, 0, (restThigh.l[2] + restThigh.r[2]) / 2];
+    const rise = (side: 'l' | 'r') => {
+      const a: Vec = [ankle[side][0] - ankleMid[0], 0, ankle[side][2] - ankleMid[2]];
+      const d: Vec = [restThigh[side][0] - thighMid[0], 0, restThigh[side][2] - thighMid[2]];
+      const flat = Math.hypot(a[0] - d[0], a[2] - d[2]);
+      return Math.sqrt(Math.max(0, legLength[side] ** 2 - flat ** 2));
+    };
+    const y = (ankle.l[1] + rise('l') - restThigh.l[1] + ankle.r[1] + rise('r') - restThigh.r[1]) / 2;
+    return [ankleMid[0] - thighMid[0], y, ankleMid[2] - thighMid[2]];
+  };
+
+  if (upright) {
+    const own = { l: original.leftFoot.target, r: original.rightFoot.target };
+    const after = { l: next?.leftFoot.target, r: next?.rightFoot.target };
+    const fixed = {
+      l: planted(own.l)
+        ? { target: { ...own.l }, slides: original.leftFoot.slides }
+        : planted(after.l)
+          ? { target: { ...after.l }, slides: 'yes' as const }
+          : null,
+      r: planted(own.r)
+        ? { target: { ...own.r }, slides: original.rightFoot.slides }
+        : planted(after.r)
+          ? { target: { ...after.r }, slides: 'yes' as const }
+          : null,
+    };
+    if (!fixed.l && !fixed.r) {
+      hips = [old[0], pelvis[1], old[2]];
+      for (const { side, foot } of sides) {
+        placed.set(foot, {
+          target: spacePoint([hips[0] + restFoot[side][0], 0, hips[2] + restFoot[side][2]]),
+          slides: 'yes',
+        });
+      }
+    } else {
+      const world: Record<'l' | 'r', Vec> = {
+        l: fixed.l ? worldPoint(fixed.l.target, corner, spread, height) : [0, 0, 0],
+        r: fixed.r ? worldPoint(fixed.r.target, corner, spread, height) : [0, 0, 0],
+      };
+      if (!fixed.l) {
+        world.l = [world.r[0] + restFoot.l[0] - restFoot.r[0], 0, world.r[2] + restFoot.l[2] - restFoot.r[2]];
+        fixed.l = { target: spacePoint(world.l), slides: 'yes' };
+      }
+      if (!fixed.r) {
+        world.r = [world.l[0] + restFoot.r[0] - restFoot.l[0], 0, world.l[2] + restFoot.r[2] - restFoot.l[2]];
+        fixed.r = { target: spacePoint(world.r), slides: 'yes' };
+      }
+      hips = straightHips(world.l, world.r);
+      placed.set('leftFoot', { target: fixed.l.target, slides: fixed.l.slides });
+      placed.set('rightFoot', { target: fixed.r.target, slides: fixed.r.slides });
+    }
+  } else {
+    // Reference capsule clearance is intentionally an estimate, not an actual mesh floor test.
+    const lowest = Math.min(
+      rel('spine_03')[1] - REFERENCE_RADII.chest * height,
+      rel('spine_02')[1] - REFERENCE_RADII.belly * height,
+      rel('Head')[1] - REFERENCE_RADII.head * height,
+      rel('thigh_l')[1] - REFERENCE_RADII.left_thigh * height,
+      rel('thigh_r')[1] - REFERENCE_RADII.right_thigh * height,
+      rel('upperarm_l')[1] - REFERENCE_RADII.left_upper_arm * height,
+      rel('upperarm_r')[1] - REFERENCE_RADII.right_upper_arm * height
+    );
+    hips = [old[0], Math.max(0.04 * height, -lowest), old[2]];
+  }
+
+  for (const { side, hand, foot, lateral } of sides) {
     const arm = man.span('upperarm_' + side, 'lowerarm_' + side) + man.span('lowerarm_' + side, 'hand_' + side);
-    const leg = man.span('thigh_' + side, 'calf_' + side) + man.span('calf_' + side, 'foot_' + side);
     const along = (out: number) => turn(q, unit([0, -1, lateral * out]));
     const armGoal = add(
       add(hips, rel('upperarm_' + side)),
-      scale(along(0.16), arm + 0.6 * man.span('hand_' + side, 'middle_01_' + side))
+      scale(along(0.35), arm + 0.6 * man.span('hand_' + side, 'middle_01_' + side))
     );
-    const legGoal = upright
-      ? add(hips, rel('foot_' + side))
-      : add(add(hips, rel('thigh_' + side)), scale(along(0.04), leg));
-    next[hand] = {
-      target: { kind: 'space', ...point(armGoal) },
+    nextMan[hand] = {
+      target: spacePoint(armGoal),
       shape: 'open',
       palm: { forward: 0, up: 0, right: -lateral },
       elbow: { forward: 0, up: 0, right: lateral },
     };
-    next[foot] = {
-      target: { kind: 'space', ...point([legGoal[0], upright ? 0 : Math.max(0.04 * height, legGoal[1]), legGoal[2]]) },
+    let footPlace = placed.get(foot);
+    if (!footPlace) {
+      const legGoal = add(add(hips, rel('thigh_' + side)), scale(along(0.04), legLength[side]));
+      footPlace = {
+        target: spacePoint([legGoal[0], Math.max(0.04 * height, legGoal[1]), legGoal[2]]),
+        slides: 'yes',
+      };
+    }
+    nextMan[foot] = {
+      target: footPlace.target,
       touches: 'sole',
-      slides: upright ? 'no' : 'yes',
+      slides: footPlace.slides,
       knee: { forward: 1, up: 0, right: 0 },
     };
   }
-  return next;
+  nextMan.hips = point(hips);
+  return nextMan;
 }
 
 /** Add a step if necessary and apply only the selected actor in one immutable edit. */
@@ -93,8 +183,11 @@ export function applyPreset(
   const added = dragKeyAt(doc, result, seconds, scales);
   const next = structuredClone(added.move);
   const selected = { result: result.id, pose: added.key, who, handle: 'hips' as const, sizes, pairingOnly };
-  const { pose, man } = selectionAt(next, selected);
-  const updated = presetMan(man, men[who], (scales[0] + scales[1]) / 2, doc.category, preset);
+  const { result: edited, pose, man } = selectionAt(next, selected);
+  const at = edited.poses.findIndex((p) => p.id === pose.id);
+  const after = edited.poses[at + 1];
+  const nextOf = (sizes: [Size, Size]) => (after ? manFor(next, edited, after, who, sizes[0], sizes[1]) : undefined);
+  const updated = presetMan(man, men[who], (scales[0] + scales[1]) / 2, doc.category, preset, nextOf(sizes));
   if (pairingOnly) {
     const [attackerSize, defenderSize] = sizes;
     next.sizeOverrides = next.sizeOverrides.filter(
@@ -111,10 +204,20 @@ export function applyPreset(
   } else {
     pose[who] = updated;
     // A base edit applies to all sizes; preserve unrelated actor overrides and reapply the
-    // same preset using each override’s original anchor/facing rather than erasing them.
+    // same preset using each override's original anchor/facing rather than erasing them.
     next.sizeOverrides = next.sizeOverrides.map((o) =>
       o.result === result.id && o.pose === pose.id && o.who === who
-        ? { ...o, man: presetMan(o.man, men[who], (scales[0] + scales[1]) / 2, doc.category, preset) }
+        ? {
+            ...o,
+            man: presetMan(
+              o.man,
+              men[who],
+              (scales[0] + scales[1]) / 2,
+              doc.category,
+              preset,
+              nextOf([o.attackerSize, o.defenderSize])
+            ),
+          }
         : o
     );
   }

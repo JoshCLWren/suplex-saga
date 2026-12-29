@@ -24,19 +24,19 @@ Plan and his rulings: `docs/plan-move-editor.md`, `docs/decisions.md`, issues #6
 
 What he asked the editor to do, and where it stands:
 
-| Ask | State on the integration branch (main still 0.110.0) |
+| Ask | State on `main` (0.110.1) |
 |---|---|
 | Stop anywhere on the timeline and drag a wrestler | Works: hands, feet, hips; a step is made if needed |
 | Rotate a wrestler without typing degrees | Works: the round arrow grip; "also turns later steps" box |
-| Drag elbows, knees, head, chest | Integrated and synthetic browser-tested |
-| Face up / Face down / Standing buttons | Integrated for either wrestler, undoable and autosaved |
-| Front and side views together | Integrated, both draggable |
-| Hands stick to a body part and follow it | Integrated: body-relative hand/foot drops and visible target labels, follow when the target moves |
+| Drag elbows, knees, head, chest | Works on `main` (0.110.1): grab the elbow, knee, head or chest dot in either view |
+| Face up / Face down / Standing buttons | Works on `main` (0.110.1): a button for each wrestler at the current step; Standing keeps planted feet put (0.110.1 fixes foot-slide validation and arm self-overlap) |
+| Front and side views together | Works on `main` (0.110.1), both draggable |
+| Hands stick to a body part and follow it | Works on `main` (0.110.1): body-relative hand/foot drops and visible target labels, follow when the target moves |
 | Retime, add and delete steps | Works |
 | Drop a GIF in and get a drafted move (#626) | Reference pane, export/import and private local agent inbox integrated; hosted service not wired |
 | Big wrestlers, few buttons | Not done; the screen is still crowded |
 
-**Do next:** the single [integration pull request](https://github.com/JoshCLWren/suplex-saga/pull/631) targets main; merge when its current checks pass, as Josh directed. Capy's branch may be compared separately; don't duplicate working controls. Actual model posing checks in `docs/editor-local-checks.md` are still unverified, not an extra gate.
+**Do next:** `dot/editor-integration` (#631) is merged in 0.110.1. Capy posed the body slam `impact` in real Chrome at 1280×800 with the real roster models on the dual-view editor: Standing + Face up, dragged both elbows, knees, head and chest, Face down and Undo, Export JSON validated, no page errors; `tools/move-editor/acceptance/quick-presets.mjs` passes. Actual-model checks in `docs/editor-local-checks.md` are still partly unverified (only this body slam pose was checked at 1280×800; the controls overflow at 390×844).
 
 ## Dot integration evidence
 
