@@ -21,7 +21,7 @@ test('retiming changes only seconds, not named grips, held poses, size overrides
   expect(next.results.slice(1)).toEqual(m.results.slice(1));
   expect(readMove(next).ok).toBe(true);
 });
-test('the zero key is fixed, interior keys cannot cross and the final duration can change', () => {
+test('the zero key is fixed, and a key takes every later key with it', () => {
   const m = fixture(),
     r = m.results[0],
     p = r.poses[1],
@@ -29,7 +29,9 @@ test('the zero key is fixed, interior keys cannot cross and the final duration c
   expect(retime(m, r.id, r.poses[0].id, 0.5)).toBe(m);
   expect(retime(m, r.id, p.id, NaN)).toBe(m);
   expect(retime(m, r.id, p.id, -10).results[0].poses[1].seconds).toBeGreaterThan(0);
-  expect(retime(m, r.id, p.id, 90).results[0].poses[1].seconds).toBeLessThan(r.poses[2].seconds);
+  const longer = retime(m, r.id, p.id, p.seconds + 1).results[0].poses;
+  longer.forEach((k, n) => expect(k.seconds).toBeCloseTo(r.poses[n].seconds + (n ? 1 : 0), 3));
+  expect(retime(m, r.id, p.id, 90).results[0].poses.at(-1)?.seconds).toBe(30);
   expect(retime(m, r.id, last.id, 90).results[0].poses.at(-1)?.seconds).toBe(30);
 });
 test('selecting an impact retains the sound and is independent of timing', () => {

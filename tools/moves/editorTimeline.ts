@@ -1,21 +1,20 @@
 import { readMove } from '../../src/data/moveFile/check';
 import type { Move, Result } from '../../src/data/moveFile/move';
 
+/** Changes the pause before `key`. Every later key moves with it, so their own pauses stay as they were. */
 export function retime(doc: Move, outcome: string, key: string, requested: number): Move {
   const r = doc.results.find((v) => v.id === outcome);
   const i = r?.poses.findIndex((p) => p.id === key) ?? -1;
   if (!r || i <= 0 || !Number.isFinite(requested)) return doc;
-  const before = r.poses[i - 1].seconds,
-    after = r.poses[i + 1]?.seconds;
-  // Compare in seconds after rounding to the closest integer tick: 2.007 * 1000 is not exactly 2007.
-  const lower = Math.round(before * 1000);
-  const lo = lower / 1000 > before ? lower : lower + 1;
-  const upper = Math.round((after ?? 30) * 1000);
-  const hi = after === undefined || upper / 1000 < after ? upper : upper - 1;
+  const from = r.poses[i].seconds,
+    last = r.poses[r.poses.length - 1].seconds;
+  const lo = (Math.floor(r.poses[i - 1].seconds * 1000) + 1) / 1000;
+  const hi = Math.floor((30 - (last - from)) * 1000) / 1000;
   if (lo > hi) return doc;
-  const seconds = Math.max(lo, Math.min(hi, Math.round(requested * 1000))) / 1000;
-  if (seconds === r.poses[i].seconds) return doc;
-  return replace(doc, r, { ...r, poses: r.poses.map((p, n) => (n === i ? { ...p, seconds } : p)) });
+  const delta = Math.max(lo, Math.min(hi, Math.round(requested * 1000) / 1000)) - from;
+  if (Math.abs(delta) < 0.0005) return doc;
+  const shift = (seconds: number) => Math.round((seconds + delta) * 1000) / 1000;
+  return replace(doc, r, { ...r, poses: r.poses.map((p, n) => (n < i ? p : { ...p, seconds: shift(p.seconds) })) });
 }
 
 function replace(doc: Move, old: Result, next: Result): Move {
