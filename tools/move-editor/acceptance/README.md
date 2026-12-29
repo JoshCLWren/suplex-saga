@@ -21,3 +21,11 @@ CHROMIUM_PATH=/path/to/chromium node tools/move-editor/acceptance/props-browser.
 ```
 
 The test imports two validated Ready move files through the match catalogue and renders the actual match pair canvas using the same reference rigs. Only the authored prop differs. Pixel comparisons cover hit/miss/block, before/during/after each named prop span and rewind. The shared low-poly shapes are unchanged from the editor. This checks render plumbing, not real roster animation quality.
+
+With the editor server running, verify clip/request replacement safeguards with synthetic local GIFs:
+
+```sh
+CHROMIUM_PATH=/path/to/chromium node tools/move-editor/acceptance/clip-replacement.mjs
+```
+
+The test uses isolated browser storage and intercepts the local queue POST. It verifies canceled replacements preserve clip bytes and the active return ID; confirmed changes reject the older result, while the latest draft can be imported and survives reload. No agent or external service receives a clip.
