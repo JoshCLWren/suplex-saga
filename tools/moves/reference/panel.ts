@@ -64,6 +64,20 @@ export function referencePanel(
       say(String(e));
     }
   };
+  // Serialize reference changes so a second click cannot supersede an unresolved confirmation.
+  let changing = false;
+  const exclusive = (fn: () => Promise<void>) => async () => {
+    if (changing) {
+      say('Reference operation in progress. Try again when it finishes.');
+      return;
+    }
+    changing = true;
+    try {
+      await fn();
+    } finally {
+      changing = false;
+    }
+  };
   const btn = (parent: HTMLElement, name: string, fn: () => void | Promise<void>) => {
     const b = el('button', name);
     b.type = 'button';
@@ -82,6 +96,29 @@ export function referencePanel(
   imported.hidden = true;
   imported.setAttribute('aria-label', 'Returned reference draft');
   side.append(file, imported);
+  // Use an in-page dialog: the editor also runs in a hosted iframe where window.confirm may be unavailable.
+  const confirmDialog = el('dialog');
+  confirmDialog.setAttribute('aria-label', 'Confirm reference change');
+  confirmDialog.style.cssText =
+    'max-width:min(30rem,85vw);color:inherit;background:#172437;padding:1rem;border:1px solid #8497af';
+  const confirmationText = el('p');
+  const cancel = el('button', 'Keep existing');
+  cancel.type = 'button';
+  cancel.onclick = () => confirmDialog.close('keep');
+  const proceed = el('button', 'Replace');
+  proceed.type = 'button';
+  proceed.onclick = () => confirmDialog.close('replace');
+  confirmDialog.append(confirmationText, cancel, proceed);
+  document.body.append(confirmDialog);
+  const confirmChange = (message: string, acceptLabel = 'Replace clip') =>
+    new Promise<boolean>((resolve) => {
+      confirmationText.textContent = message;
+      proceed.textContent = acceptLabel;
+      confirmDialog.returnValue = '';
+      confirmDialog.addEventListener('close', () => resolve(confirmDialog.returnValue === 'replace'), { once: true });
+      confirmDialog.showModal();
+      cancel.focus();
+    });
   let activeId: string | undefined,
     revision = 0,
     attachment: Attachment | null = null,
@@ -147,6 +184,17 @@ export function referencePanel(
     const id = current()?.id;
     if (!id) throw new Error('Open or create the move first.');
     if (!f.size || f.size > CLIP_LIMIT) throw new Error('Use a non-empty reference up to 24 MiB.');
+    const prior = await store.get(id);
+    if (id !== current()?.id) return;
+    if (
+      prior &&
+      !(await confirmChange(
+        'Replace the reference clip "' + prior.name + '"? Returns for the old clip will no longer import.'
+      ))
+    ) {
+      say('Reference kept. The previous clip and draft request are unchanged.');
+      return;
+    }
     const c: Attachment = {
       moveId: id,
       clipId: crypto.randomUUID(),
@@ -180,17 +228,17 @@ export function referencePanel(
     say(f.name + ' · saved on this device');
     sync();
   }
-  file.onchange = run(async () => {
+  file.onchange = run(() => {
     const picked = file.files?.[0];
     file.value = '';
-    if (picked) await attach(picked);
+    if (picked) return exclusive(() => attach(picked))();
   });
   btn(actions, 'Attach clip', () => file.click());
   side.ondragover = (e) => e.preventDefault();
   side.ondrop = (e) => {
     e.preventDefault();
     const f = e.dataTransfer?.files[0];
-    if (f) void attach(f).catch((e) => say(String(e)));
+    if (f) void exclusive(() => attach(f))().catch((e) => say(String(e)));
   };
   function step(dir: number) {
     if (!media) return;
@@ -207,64 +255,96 @@ export function referencePanel(
   }
   btn(actions, 'Previous clip frame', () => step(-1));
   btn(actions, 'Next clip frame', () => step(1));
-  btn(actions, 'Export draft request', async () => {
-    const move = current(),
-      c = attachment;
-    if (!move || !c || c.moveId !== move.id) throw new Error('Attach a reference to this move first.');
-    const r = await store.request(move, c);
-    const bundle = await packet(r, c);
-    download(move.id + '.clip-request.json', bundle);
-    say(
-      'Downloaded the clip, current move and request ID. Share this bundle with your agent; no agent has been contacted.'
-    );
-  });
-  if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
-    const headers = { 'x-suplex-editor': 'clip-job-v1', 'content-type': 'application/json' };
-    btn(actions, 'Queue for local agent', async () => {
+  async function requestDraft(move: Move, c: Attachment) {
+    const previous = await store.pending(move.id);
+    if (current()?.id !== move.id || attachment?.clipId !== c.clipId)
+      throw new Error('The active move or clip changed.');
+    if (
+      previous?.clipId === c.clipId &&
+      !(await confirmChange(
+        'Create a new draft request? This will supersede the previous request. Older returned drafts will no longer import.',
+        'Replace request'
+      ))
+    ) {
+      say('Draft request kept. The previous return still matches.');
+      return null;
+    }
+    return store.request(move, c);
+  }
+  btn(
+    actions,
+    'Export draft request',
+    exclusive(async () => {
       const move = current(),
         c = attachment;
-      if (!move || !c || c.moveId !== move.id) throw Error('Attach a clip first.');
-      const r = await store.request(move, c);
-      const res = await fetch('/clip-drafts/queue', {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(await packet(r, c)),
-      });
-      if (!res.ok) throw Error('Could not queue locally. Export a draft request instead.');
-      say('Saved to the private local agent inbox: ' + r.requestId + '. Drafting is not instant.');
-    });
-    btn(actions, 'Load local result', async () => {
-      const m = current(),
-        c = attachment;
-      if (!m || !c) return;
-      const r = await store.pending(m.id);
-      if (!r || r.clipId !== c.clipId) throw Error('No matching request for this reference.');
-      const res = await fetch('/clip-drafts/' + encodeURIComponent(r.requestId) + '/result', { headers });
-      if (res.status === 202) {
-        say('No returned draft yet.');
-        return;
-      }
-      if (!res.ok) throw Error('Could not read the local result. Import the returned file instead.');
-      const draft = returnedDraft(await res.json(), r, c);
-      if (current()?.id !== m.id || attachment?.clipId !== c.clipId) throw Error('The active move or clip changed.');
-      apply(draft);
-      say('Loaded the local agent’s draft. Undo is available.');
-    });
+      if (!move || !c || c.moveId !== move.id) throw new Error('Attach a reference to this move first.');
+      const r = await requestDraft(move, c);
+      if (!r) return;
+      const bundle = await packet(r, c);
+      download(move.id + '.clip-request.json', bundle);
+      say(
+        'Downloaded the clip, current move and request ID. Share this bundle with your agent; no agent has been contacted.'
+      );
+    })
+  );
+  if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+    const headers = { 'x-suplex-editor': 'clip-job-v1', 'content-type': 'application/json' };
+    btn(
+      actions,
+      'Queue for local agent',
+      exclusive(async () => {
+        const move = current(),
+          c = attachment;
+        if (!move || !c || c.moveId !== move.id) throw Error('Attach a clip first.');
+        const r = await requestDraft(move, c);
+        if (!r) return;
+        const res = await fetch('/clip-drafts/queue', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(await packet(r, c)),
+        });
+        if (!res.ok) throw Error('Could not queue locally. Export a draft request instead.');
+        say('Saved to the private local agent inbox: ' + r.requestId + '. Drafting is not instant.');
+      })
+    );
+    btn(
+      actions,
+      'Load local result',
+      exclusive(async () => {
+        const m = current(),
+          c = attachment;
+        if (!m || !c) return;
+        const r = await store.pending(m.id);
+        if (!r || r.clipId !== c.clipId) throw Error('No matching request for this reference.');
+        const res = await fetch('/clip-drafts/' + encodeURIComponent(r.requestId) + '/result', { headers });
+        if (res.status === 202) {
+          say('No returned draft yet.');
+          return;
+        }
+        if (!res.ok) throw Error('Could not read the local result. Import the returned file instead.');
+        const draft = returnedDraft(await res.json(), r, c);
+        if (current()?.id !== m.id || attachment?.clipId !== c.clipId) throw Error('The active move or clip changed.');
+        apply(draft);
+        say('Loaded the local agent’s draft. Undo is available.');
+      })
+    );
   }
   btn(actions, 'Import agent draft', () => imported.click());
-  imported.onchange = run(async () => {
+  imported.onchange = run(() => {
     const f = imported.files?.[0];
     imported.value = '';
-    const c = attachment,
-      m = current();
-    if (!f || !c || m?.id !== c.moveId) return;
-    const req = await store.pending(m.id);
-    if (!req) throw new Error('No matching draft request on this device.');
-    const next = returnedDraft(JSON.parse(await f.text()), req, c);
-    if (current()?.id !== m.id || attachment?.clipId !== c.clipId)
-      throw new Error('The active move or reference has changed.');
-    apply(next);
-    say('Imported the returned move as a draft. Undo is available.');
+    return exclusive(async () => {
+      const c = attachment,
+        m = current();
+      if (!f || !c || m?.id !== c.moveId) return;
+      const req = await store.pending(m.id);
+      if (!req) throw new Error('No matching draft request on this device.');
+      const next = returnedDraft(JSON.parse(await f.text()), req, c);
+      if (current()?.id !== m.id || attachment?.clipId !== c.clipId)
+        throw new Error('The active move or reference has changed.');
+      apply(next);
+      say('Imported the returned move as a draft. Undo is available.');
+    })();
   });
   return { visibility };
 }
