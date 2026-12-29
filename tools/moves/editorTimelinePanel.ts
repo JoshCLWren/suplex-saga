@@ -2,6 +2,8 @@ import type { PairSizes } from './editorPairGeometry';
 import type { Move, Result } from '../../src/data/moveFile/move';
 import { handoffReady } from './editorReadyHandoff';
 import { saveRecovery } from './editorSaveRecovery';
+import { keyMetadataPanel } from './editorKeyMetadataPanel';
+import { resetTimeline, sel } from './editorDom';
 import { differentBundled } from './editorBundledChoice';
 import { addKey, markImpact, markReady, removeKey, retime } from './editorTimeline';
 import { readEditableMove, editableOrThrow } from './editorDraftRead';
@@ -137,6 +139,7 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
     return result;
   }
 
+  const refreshKey = keyMetadataPanel(stepMount, a);
   action(
     'Set impact',
     () => {
@@ -240,6 +243,14 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
     if (near) a.seek(near.id);
   });
   return {
+    reset(r: Result | undefined) {
+      resetTimeline(r, this.tick);
+      queueMicrotask(refreshKey);
+    },
+    selectKey(id: string) {
+      sel('key').value = id;
+      refreshKey();
+    },
     saved,
     async opened(doc: Move, catalog: boolean, restore: (m: Move) => void, active = () => true) {
       bundled.hidden = true;

@@ -37,3 +37,6 @@ Run `CHROMIUM_PATH=/path/to/chromium node tools/move-editor/acceptance/retime-sa
 
 
 Run `CHROMIUM_PATH=/path/to/chromium node tools/move-editor/acceptance/save-failure.mjs /tmp/editor-save-failure` with the editor server running. It injects real local version-store write failures in disposable browser storage: an unsaved snapshot remains recoverable after switching moves, even after successful other saves, reload prompts until retry/discard, and a successful later baseline clears the recovered failure. Older uncovered versions remain downloadable, without replacing newer edits. The test confirms explicit discard rather than silently deleting a version.
+
+
+Run `CHROMIUM_PATH=/path/to/chromium node tools/move-editor/acceptance/key-metadata.mjs /tmp/key-metadata-proof` with the editor server running. This verifies referenced step rename and incoming easing, invalid duplicate refusal, one saved revision and Undo, exact reload, mobile controls and unsent same-key fields surviving retime.
