@@ -62,7 +62,7 @@ pick up from handoff.md let's get the pose editor working
 - _mcp__claude-artifacts__list_files: _
 - _Bash: _
 
-**Claude:** The owner's saved move and loops are already in the repo, so republishing the phone editor loses nothing.
+**Claude:** Josh's saved move and loops are already in the repo, so republishing the phone editor loses nothing.
 
 - _mcp__claude-artifacts__publish_files: _
 - _Bash: _
@@ -2977,16 +2977,16 @@ Is there a way for you to review your process and thinking with an opus 5.6 agen
   - **Do:** render every painted frame on all four builds with loud, contrasting gear. Zoom in on hands, boots and head edges. Never change anything after the last look.
   
   **2. It overrode "Astra's always."**
-  - The owner chose that on Dec 24 for snap suplex and superplex (line 3669). About eight hours later, 0.44.0 put a painted snap suplex back over Astra's for average-build pairs.
-  - The owner had approved ordering the art. The agent disclosed the replacement afterward and offered to undo it, but never asked first.
-  - So the owner's "moves are different" is right. 88 of 89 `edits.json` entries are Astra's, but `MoveStage.ts` lets `painted.ts` win silently:
+  - Josh chose that on Dec 24 for snap suplex and superplex (line 3669). About eight hours later, 0.44.0 put a painted snap suplex back over Astra's for average-build pairs.
+  - Josh had approved ordering the art. The agent disclosed the replacement afterward and offered to undo it, but never asked first.
+  - So Josh's "moves are different" is right. 88 of 89 `edits.json` entries are Astra's, but `MoveStage.ts` lets `painted.ts` win silently:
     - DDT: everyone in wrestling gear
     - Snap and German suplex: average vs average only
-  - As of my read, the owner had no chat reply, only a #8 note that omits the DDT. #122 still says the painted suplex is unused.
-  - **Do:** answer now. Restore Astra's snap suplex until the owner picks from a side-by side. Record the ruling in `game-design.md`, which never mentions Astra. Keep one visible list of which source each move uses.
+  - As of my read, Josh had no chat reply, only a #8 note that omits the DDT. #122 still says the painted suplex is unused.
+  - **Do:** answer now. Restore Astra's snap suplex until Josh picks from a side-by side. Record the ruling in `game-design.md`, which never mentions Astra. Keep one visible list of which source each move uses.
   
   **3. It builds before judging the look.**
-  - The Bend tab ("not good enough. wtf") and the 64-part puppet page ("that's awful right?") were the same jointed-limb idea, built twice. The agent admitted it released the second "without judging the look." The owner did ask for the body parts, but one mock-up would have exposed the problem.
+  - The Bend tab ("not good enough. wtf") and the 64-part puppet page ("that's awful right?") were the same jointed-limb idea, built twice. The agent admitted it released the second "without judging the look." Josh did ask for the body parts, but one mock-up would have exposed the problem.
   - **Do:** show one still beside the best existing art before building tools or ordering sheets.
   
   **4. It fixes the instance, not the complaint.**
@@ -2994,7 +2994,7 @@ Is there a way for you to review your process and thinking with an opus 5.6 agen
   - **Do:** measure first, and rerun that measurement before saying fixed.
   
   **5. Risky habits.**
-  - It typed into Firefox while the owner was at the machine, possibly spilling text into their terminal (line 7522). The owner had approved driving it. It apologized and changed the rule; keep that.
+  - It typed into Firefox while Josh was at the machine, possibly spilling text into their terminal (line 7522). Josh had approved driving it. It apologized and changed the rule; keep that.
   - Edit, merge and publish run as one command with output hidden. Recent PRs show no CI checks, so its own look is the only gate. Split those steps.
   - `HANDOFF.md` is dated December 24 and contradicts itself on the vertical suplex. Rewrite it; don't append.
   
@@ -3004,8 +3004,8 @@ Is there a way for you to review your process and thinking with an opus 5.6 agen
   
   1. Fix coloring first: use painted region maps (#118b) instead of color guessing. That targets the green arm and blue boot.
   2. Paint one complete wrestler to manager standard: head attached, real gear, expressions for effort, pain and taunting. Cover idle, walk, lock-up, hit, down and one suplex.
-  3. Show him in the ring beside a manager and the current wrestler. Let the owner choose.
-  4. If he wins, paint a small star roster whole and keep the modular system for created and filler wrestlers. The cost is art per wrestler and less customization, so the owner must decide.
+  3. Show him in the ring beside a manager and the current wrestler. Let Josh choose.
+  4. If he wins, paint a small star roster whole and keep the modular system for created and filler wrestlers. The cost is art per wrestler and less customization, so Josh must decide.
   
   **Credit:** the December 25 requests I spot-checked were mostly persisted in #8 and the design doc, and pose guides clearly improved two-man contact. The "wish wrestlers looked as good" comment is not in #8. Add it.
   
@@ -4804,7 +4804,7 @@ Send back any changes you'd make to this plan.
   - `/mnt/bigdata` (217G): `rust-build-cache` 74G (`comic-pile` 73G), `comics` 43G, `downloads` 29G, `josh-worktrees` 24G (`oc` 8.6G, `comic-pile` 3.3G), `josh` 22G (`.system_offload` 6.1G, `code` 5.6G, `.pnpm-store` 5.1G), `josh-cache` 5.4G, `tmp-opencode-archive-2026-12-23` 13G, `roms` 4.1G.
   - `/mnt/extra/josh` (61G): `code` 24G (`comic-pile` 6.4G, `comic_pricer` 4.2G, `comic-web-scrapers` 1.9G, `forge` 1.7G), `cache` 24G (`.local/share` 12G, `.cache` 8.6G, `npm` 3.2G, `pnpm` 1.9G), `.cache/uv` 7.2G, `local-factory` 1.8G, `.system_offload` 2.6G.
   
-  Blocker and options for the owner:
+  Blocker and options for Josh:
   1. Wait for the running cargo build to finish, then rerun `disk-gc.sh`. This is the safe default.
   2. Run `disk-gc.sh --force` now. This may break the active build, so it needs your go-ahead.
   3. Point new Rust builds at `/mnt/extra`, e.g. `CARGO_TARGET_DIR=/mnt/extra/josh/cargo-cache/comic-pile`.
@@ -5081,7 +5081,7 @@ wtf dude. Pause and reflect on work being prepared and worked on and don't abide
 - _Bash: Inventory open work and who holds it_
 - _Bash: Assign one owner per job and close duplicates_
 
-**Claude:** Done. Each job now has one owner:
+**Claude:** Done. Each job now has one Josh:
 
 | Work | Owner |
 |---|---|

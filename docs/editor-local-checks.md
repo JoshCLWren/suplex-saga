@@ -4,7 +4,7 @@ Integration branch: `dot/editor-integration`. No release from this branch. Sourc
 
 ## Actual roster, camera and game playback
 
-On the owner machine, use a separate checkout with the ignored/private model packs copied from the working game setup (not committed). Node 22+, pnpm 10.15.0, Chrome, network to the game CDN. Verify assets/3d/packs and assets/3d/match/wrestler.glb actually exist. Don't overwrite any local work.
+On Josh machine, use a separate checkout with the ignored/private model packs copied from the working game setup (not committed). Node 22+, pnpm 10.15.0, Chrome, network to the game CDN. Verify assets/3d/packs and assets/3d/match/wrestler.glb actually exist. Don't overwrite any local work.
 
 ```sh
 git fetch origin
@@ -18,7 +18,7 @@ Open http://127.0.0.1:8001/file-editor. At 1280x800, then phone width, test two 
 
 ## Extract / compare real clips
 
-Use the [actual extraction audit](extraction-integrity-618.md) before re-extracting. Seventeen real sampled clips are integrated with authored names restored; no need to re-extract them blindly. Five clips are absent from the supplied real GLB: leg_drop, running_big_boot, sidewalk_slam, stomp, superkick. Export both A/B clips from the reviewed Blender moves first. Do not replace camel_clutch or top_rope_splash until the owner has mapped their old named landmarks to the substantially different new timelines; visual verification, not elapsed-time scaling, decides the correct correspondences. Preserve the owner's intentional 4.30-second body slam. In German Suplex, inspect actual shoulder-to-mat contact and timing at 1.1–1.233s and reported ankle twist. The new comparison camera fits both complete sequences; verify it with real skinned models.
+Use the [actual extraction audit](extraction-integrity-618.md) before re-extracting. Seventeen real sampled clips are integrated with authored names restored; no need to re-extract them blindly. Five clips are absent from the supplied real GLB: leg_drop, running_big_boot, sidewalk_slam, stomp, superkick. Export both A/B clips from the reviewed Blender moves first. Do not replace camel_clutch or top_rope_splash until Josh has mapped their old named landmarks to the substantially different new timelines; visual verification, not elapsed-time scaling, decides the correct correspondences. Preserve Josh's intentional 4.30-second body slam. In German Suplex, inspect actual shoulder-to-mat contact and timing at 1.1–1.233s and reported ankle twist. The new comparison camera fits both complete sequences; verify it with real skinned models.
 
 ```sh
 pnpm move:from-clip body_slam --compare

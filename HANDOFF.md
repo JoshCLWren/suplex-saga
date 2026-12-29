@@ -36,28 +36,28 @@ Combined extraction, phone and viewport repairs passed `pnpm check` (117 files, 
 ## Move editor (December 29, the current priority; read first)
 
 **Now (Dec 29 morning):** `feat/pose-from-file` (#625) has posing and loose limbs; `feat/clip-to-file` on top has
-extraction from the old animations and a body slam posed from the owner's reference GIF. The owner will polish that
+extraction from the old animations and a body slam posed from Josh's reference GIF. Josh will polish that
 slam later ("I'll fix it later"): in the old animations he saw no body slam, so copying them is only a starting
-point. Dot reviews both and starts the editor (#619). Renders for the owner: from behind the lifter, as MP4 (a GIF
+point. Dot reviews both and starts the editor (#619). Renders for Josh: from behind the lifter, as MP4 (a GIF
 did not load on his device). New: drop a clip in the editor, get a drafted move (#626).
 
 Owner approved `docs/plan-move-editor.md` after ten rounds of questions. Parent issue #622, pieces #616 to #621.
 #616 (format) is merged. #617: `feat/pose-from-file` poses roster men from a file and draws a picture strip
-(`pnpm move:strip`); still missing clipping warnings, size classes from the model, weapons and palm direction. Nothing goes to the owner until all of it is done. Older sections below that
+(`pnpm move:strip`); still missing clipping warnings, size classes from the model, weapons and palm direction. Nothing goes to Josh until all of it is done. Older sections below that
 say otherwise about moves or the editor are history.
 
 ## Restoring the 2D game with 3D men (December 29; read this first, and update it every turn)
 
-The owner: "KEEP TRACK OF THIS AS IF YOU ARE GETTING REPLACED EVERY TURN". Update this section after every step.
+Josh: "KEEP TRACK OF THIS AS IF YOU ARE GETTING REPLACED EVERY TURN". Update this section after every step.
 
 **Where:** this computer, `/mnt/extra/josh/code/suplex-saga-opengame`, branch `feat/opengame-wrestlers`.
 
 **The ask:** keep the 3D art and 3D moves; everything else works the way it did in the 2D build (`v0.106.2`). How
-that played: `docs/how-it-played-2d.md` (owner's copy: https://claude.ai/artifact/HoyoYmXbU9XtMG8aJatj3K).
-Release 0.108.0 broke it by drawing a 3D layer over the whole game. The owner plays from a phone. Nobody else
+that played: `docs/how-it-played-2d.md` (Josh's copy: https://claude.ai/artifact/HoyoYmXbU9XtMG8aJatj3K).
+Release 0.108.0 broke it by drawing a 3D layer over the whole game. Josh plays from a phone. Nobody else
 plays the game, so a release is only a commit. Ask with multiple choice when unsure; do not guess what they mean.
 
-**The owner's answers (ten rounds of questions, all binding):**
+**Josh's answers (ten rounds of questions, all binding):**
 
 1. Stance was what looked un-wrestler: copy the 2D painted pictures pose for pose (wide feet, bent knees, chest to
    the viewer, elbows out, hands up). One stance set for every man, as in 2D. Every picture must look right.
@@ -70,7 +70,7 @@ plays the game, so a release is only a commit. Ask with multiple choice when uns
    animal-headed) wrestle; no kids. Managers and other people become 3D later.
 8. Check in at each step with 2D and 3D side by side: stance first, then moves, then portraits. Wait for a yes.
 
-**Done, not yet approved by the owner:**
+**Done, not yet approved by Josh:**
 
 - The 3D overlay is deleted; the 2D engine draws the match again (referee, managers, apron, tags, ropes, text).
 - `src/scenes/three/poses.ts` and `poser.ts`: a bent-skeleton pose for every 2D sheet picture. Models face +X.
@@ -79,12 +79,12 @@ plays the game, so a release is only a commit. Ask with multiple choice when uns
 - `assets/3d/faces/` was re-rendered from the models with the facing wrong (side-on): redo at the portrait step.
 - `tools/roster/faces.mjs` renders portraits; `_stance.mjs` is a temporary comparison harness.
 
-**Step 1 (stance): owner said yes** ("Yes, do all poses").
+**Step 1 (stance): Josh said yes** ("Yes, do all poses").
 
 **Now:** step 2, match every other sheet picture (walk, hurt, pin, tag, ...) against the 2D one, send side by side,
 wait for yes. 2D sheets for reference: a `v0.106.2` worktree (scratchpad `v2d`), `tools/playtest/_sheet.mjs` there.
 
-**Owner, December 28: "I'm not going to click through a questionnaire all night. Just get it to feature parity with
+**Josh, December 28: "I'm not going to click through a questionnaire all night. Just get it to feature parity with
 what 2d had (aside from moves)".** This replaces the yes-at-each-step check-ins: stop asking, finish, then show.
 Still pictures are done (`three/stills.ts`), open hands in the ready stance.
 
@@ -100,10 +100,10 @@ stage (`src/scenes/stage/settle.ts`), no clips changed: men the rules drop are s
 running moves), a thrown man no longer stands for a moment before lying, and an attacker rises through a sit.
 Still awkward and not touched: the walk-in before a move, and the step between a clip and the painted stills.
 
-**December 29:** the game page now serves this branch (owner asked to play it on the phone). It is **not merged to
+**December 29:** the game page now serves this branch (Josh asked to play it on the phone). It is **not merged to
 `main`**. Main got five reviewed moves as 0.108.1 (held back from matches, no match clips). 12 pull requests stay
 open: four moves repaired and waiting for re-review; the ones built on the removed 3D match layer are probably
-obsolete (ask the owner before closing).
+obsolete (ask Josh before closing).
 
 
 
@@ -124,13 +124,13 @@ The 540 OpenGame wrestlers are in matches and on the map, on the private game pa
   (`tools/roster/pack.py`; rerun it when the pool changes).
 - Page files: `index.html`, `dist/bundle.js`, and `assets/` without `3d/men/`, `sprites/parts/`,
   `backgrounds/*.png`, `3d/quaternius/`, `3d/match/opengame/`.
-- Owner chose to ship without: the cage (#607), referee, staff and managers (#608), weapons and run-ins on screen.
-- Not looked at: the owner's own phone; map sprites are still soft.
+- Josh chose to ship without: the cage (#607), referee, staff and managers (#608), weapons and run-ins on screen.
+- Not looked at: Josh's own phone; map sprites are still soft.
 - A private staging page from the size test can be deleted: https://claude.ai/artifact/Lw8UjLW5KX6gSjNnNaqdbb
 
 The open PRs that paint faces or match the 2D look (#594, #595, #597) are superseded.
 
-## Coordinator stopped by the owner, December 28, about 3:35 pm Central (read this first)
+## Coordinator stopped by Josh, December 28, about 3:35 pm Central (read this first)
 
 Released: v0.107.3 (this note; game code as in 0.107.2). Only the coordinating Claude session stopped; Dot, duet and the other agents were told to carry on. No pulse is scheduled.
 
@@ -139,7 +139,7 @@ at the screen edges striking air, ropes across them, and pins, referee, managers
 under the 3D layer (#596, #590). It was released without being played at phone size. Turning the old 2D matches back
 on was offered and not chosen. Before any release: tap through a whole match at 390x844 and watch it move.
 
-**Owner's words:** the game is 3D only; men must look like their 2D selves; build art by script rather than ordering
+**Josh's words:** the game is 3D only; men must look like their 2D selves; build art by script rather than ordering
 paintings; everything modular. The Move editor's pause did nothing on their phone.
 
 | Work                               | Where                                             | State                                                               |
@@ -155,7 +155,7 @@ paintings; everything modular. The Move editor's pause did nothing on their phon
 
 - Move editor on the phone: https://claude.ai/artifact/QeaX7EkQyTyLxfu9RzYUA7. Its files were patched by hand
   (pause, library addresses, Save as download); those fixes are not in the repo until #598 lands. Pause fix is
-  unconfirmed by the owner.
+  unconfirmed by Josh.
 - Game on the phone: https://claude.ai/artifact/AhMpdCVY29TrhKKsviBj23 (0.107.2).
 - Pillowfort: faces 00-04 and mohawk hair collected; faces 05-08 ordered, not downloaded.
 - Older unpushed or uncommitted work from other agents: worktrees `../suplex-saga-508`, `-cx261`, `-cx281`.
@@ -177,11 +177,11 @@ paintings; everything modular. The Move editor's pause did nothing on their phon
   replace the two GLBs to drop them in, then rerun the check.
 - The 3D stage draws the venue's painted arena and crowd backdrop (`ring_<venue>_bare.webp`) behind its transparent
   canvas and uses a closer fixed camera so both men are larger at 390x844, 844x390 and 1280x800 (`freebuff/match-arena`).
-- Unproven: the owner's real browser (headless Chrome with SwiftShader cannot screenshot two WebGL canvases together, so
+- Unproven: Josh's real browser (headless Chrome with SwiftShader cannot screenshot two WebGL canvases together, so
   the check copied the 3D canvas to 2D). A proper get-up transition and syncing a downed man to his ring position
   between turns are not built yet.
 
-December 27, 2026, about 12:05 pm Central. The owner is traveling and asked for a **fresh Opus session** (token
+December 27, 2026, about 12:05 pm Central. Josh is traveling and asked for a **fresh Opus session** (token
 review: rereading a long session was three-quarters of Opus cost). `AGENTS.md` has the commands, layout and rules.
 
 ## State (v0.106.0, December 28)
@@ -219,7 +219,7 @@ the only merger**: batch ready PRs on a `release/` branch, `pnpm check` + build 
 
 - Released: Irish whip heads stay apart, superplex lands mid-ring (#505, #506), issue sweep notes (#507).
 - Owner (Dec 28): release and merge reviewed green work without asking; no model reviews code it wrote; no PR or
-  issue numbers when talking to the owner.
+  issue numbers when talking to Josh.
 - In flight: size jumps #508 (Vibe, #509), move builder from pieces #510 (Agentastic, #514: all six steps in
   `tools/move-editor`, old 2D editor retired, draft PR #531), bug hunt (Capy), lariat #495 (Dot, daily cap).
   One test failed once under load and is being hunted.
@@ -234,20 +234,20 @@ the only merger**: batch ready PRs on a `release/` branch, `pnpm check` + build 
   mostly `needs-art`, `needs-owner`, ideas, the Blender move queue, and #199 / #214 / #239.
 - Released through **v0.103.0** (move chain editor #494). Game page at 0.101.10 (bundle unchanged since); progress page
   at 18 moves (slug `41453f63-4498-4e1d-814e-6adbca83510c`; update it whenever a 3D move ships).
-- **Roles (owner, Dec 27):** Opus main only releases and solves what the agents can't; it writes no code. Dot (Astra 6.2,
+- **Roles (Josh, Dec 27):** Opus main only releases and solves what the agents can't; it writes no code. Dot (Astra 6.2,
   with subagents) builds moves and tools; duet (Sonnet) reviews and builds `sonnet` issues. **The local Codex CLI is
-  off** ("Kill codex work"): start no Codex runs until the owner says so. Unfinished, unpushed Codex work sits in
+  off** ("Kill codex work"): start no Codex runs until Josh says so. Unfinished, unpushed Codex work sits in
   worktrees `suplex-saga-cx281` (#281 weapons in hand) and `suplex-saga-cx261` (#261 elbow drop landing).
-- **Antseed free models** (owner asked to try): via `~/.npm-global/bin/antseed opencode --model <id> run ...`, buyer
+- **Antseed free models** (Josh asked to try): via `~/.npm-global/bin/antseed opencode --model <id> run ...`, buyer
   balance 0, so only free ones answer (deepseek-v4.1-flash, glm-5.3-flash). A read-only triage trial on glm-5.3-flash
   timed out after 25 minutes; not good enough for real work yet.
-- **Running lariat (#495):** the owner rejected v3 ("embarrassing") and v4 (PR #501: the run and the arms; arms flap
-  like chicken wings). Dot is building v5 from the brief on #495. Before showing the owner any move, check every frame
-  for the whole body, arms included. An arm/pose check in the validator would be a new gate: only if the owner asks.
+- **Running lariat (#495):** Josh rejected v3 ("embarrassing") and v4 (PR #501: the run and the arms; arms flap
+  like chicken wings). Dot is building v5 from the brief on #495. Before showing Josh any move, check every frame
+  for the whole body, arms included. An arm/pose check in the validator would be a new gate: only if Josh asks.
 - **Dot's queue:** #495 lariat v5 first; #486 Anvil Press Slam and #496 Titan Pile Slam (review changes); #492 pose
   tweaking in the chain editor (follow-up to #490); the body slam #285 (v5 became the kneeling side slam, #478).
 - **duet:** #499 real names for every made-up move (#498; display names only, ids stay).
-- Owner decisions today: `docs/decisions.md` (oxlint gate #385; #219; #229); plus Codex on/off as above.
+- Josh decisions today: `docs/decisions.md` (oxlint gate #385; #219; #229); plus Codex on/off as above.
 - The old notes below (3D into matches, overnight Blender) are history; #273/#275 are Dot's (branch `dot/blender-275`).
 
 ## December 27, shared Blender channels (#250)
@@ -260,22 +260,22 @@ remains with #285. The new channels leave the default family fits in place, incl
 
 ## December 27, overnight: Blender moves (#244, #246, #250)
 
-The owner went to sleep around 1 am asking for no surprises. Read `docs/overnight-2026-12-27.md` first: what was done
+Josh went to sleep around 1 am asking for no surprises. Read `docs/overnight-2026-12-27.md` first: what was done
 overnight, in one page. Standing setup:
 
-- Moves are made in Blender 5.3 (`blender`) on Quaternius CC0 bodies in our palette, written by script; the owner only
+- Moves are made in Blender 5.3 (`blender`) on Quaternius CC0 bodies in our palette, written by script; Josh only
   judges GIFs. `tools/blender/README.md` has the commands and a table of moves and their state.
-- Astra (the owner's anatomy assistant) writes each move's sheet through the Codex CLI at low effort, read-only
+- Astra (Josh's anatomy assistant) writes each move's sheet through the Codex CLI at low effort, read-only
   (`codex exec -c model_reasoning_effort=low --sandbox read-only`). Its sheets are in `docs/moves/`: the suplexes plus
-  the base move of every other family. The owner's plan: Astra defines the moves, Claude builds them.
+  the base move of every other family. Josh's plan: Astra defines the moves, Claude builds them.
 - Pipeline: sheet (Astra's numbers, `moves/<move>.sheet.json`) -> family builder (`families/suplex.py`, only family
   so far) -> move spec (`moves/<move>.json`) -> `render.sh --move` builds, renders and validates in one Blender run.
 - Validator: errors are physical, warnings artistic; every rule has a broken and a legitimate fixture
   (`tests/run.sh`, 9/9) and rules tests run in CI (25). `tests/equivalence.sh` holds each move to its stored pose.
-- Not in the game yet. Owner decisions (Dec 27 morning, #264): 3D men in matches with only the built moves, painted
+- Not in the game yet. Josh decisions (Dec 27 morning, #264): 3D men in matches with only the built moves, painted
   heads on top, camera turned ~15 degrees; grapple overlaps capped at the approved depth (#246, `cap_overlaps.py`).
   Character art orders stay on hold.
-- With the owner at the computer, ask before clicking or typing in their Firefox (memory).
+- With Josh at the computer, ask before clicking or typing in their Firefox (memory).
 
 ## Basic Blender movements (#271, refs #264)
 
@@ -290,7 +290,7 @@ overnight, in one page. Standing setup:
 
 ## Start here: next round
 
-The owner's own words on where the game stands: "the game is fun just randomly doing GTA-like stuff but there's no
+Josh's own words on where the game stands: "the game is fun just randomly doing GTA-like stuff but there's no
 rails". Two things matter most, in this order:
 
 1. **#226, the player's man is out-damaged.** In 5 of 6 logged matches rivals hit harder (5 vs 18.5 per hit against
@@ -317,8 +317,8 @@ Never played through yet: tag matches, the jail and guard desk, training, slippi
 
 **How the play session worked (do it again).** `node tools/playtest/session.mjs <log>` serves the game on port
 8000, rebuilds on every page load, and writes everything that happens to the log (screens, money, each turn's health
-and stamina, menus, choices, commentary, errors). The owner plays and reports; Claude reads the log, fixes between
-matches, and tells the owner to reload. Stop the server when done. The owner's screenshots land in `~/Pictures`.
+and stamina, menus, choices, commentary, errors). Josh plays and reports; Claude reads the log, fixes between
+matches, and tells Josh to reload. Stop the server when done. Josh's screenshots land in `~/Pictures`.
 
 ## December 26, late: refactor, engineering, bones spike
 
@@ -327,16 +327,16 @@ matches, and tells the owner to reload. Stop the server when done. The owner's s
   `src/scenes/dojo/`. Behaviour unchanged (20,000 random menu states and 86 UI views compared with the old code; watched
   at three sizes). Follow-ups: #239 (narrow interfaces), #240 (playtest scripts), #241 (squat spotter line), #242.
 - **Guardrails (#235):** project `.prettierrc.json`; no source file over 800 lines (`tests/fileSize.test.ts`); CI plays a
-  phone career. Next: ESLint, then `docs/ARCHITECTURE.md`. Owner: "Make this a real project as you go."
+  phone career. Next: ESLint, then `docs/ARCHITECTURE.md`. Josh: "Make this a real project as you go."
 - **Bones spike (#234):** bone math in `src/systems/bones.ts`. Bending a painting: rejected (stretches the chest or tears
-  the shoulder). Posing the December 24 parts by script: front view promising, side view bad; owner: "I don't think you
+  the shoulder). Posing the December 24 parts by script: front view promising, side view bad; Josh: "I don't think you
   have the art you need and I don't think you're posing them well." A new parts sheet was ordered in Pillowfort
   (`docs/guides/bones_parts_order.txt`, `rig_average.png`); collect it, check proportions against `body_average.png`,
   then pose by dragging limbs in the move editor, never by typed numbers. Stills in `docs/evidence/bones-234/`.
 
-## 0.71.0: from the owner's play session (December 26)
+## 0.71.0: from Josh's play session (December 26)
 
-The owner played a new game on `tools/playtest/session.mjs` while Claude read the log. Fixed in 0.71.0:
+Josh played a new game on `tools/playtest/session.mjs` while Claude read the log. Fixed in 0.71.0:
 
 - Standing men stand still and shift now and then; tired and hurt men breathe harder and more often.
 - A broken hold no longer leaves the escapee stuck in the hold's pose (camel clutch arch).
@@ -345,13 +345,13 @@ The owner played a new game on `tools/playtest/session.mjs` while Claude read th
 - No crowd bar in brawls. Floor props start against the wall (one stood on a trash can).
 - Supermarket brawls: food only (chair, plank and lid gone); men slip more the more food is on the floor.
 - Bank: no fighting and no floor weapons. Supermarket map: no floor weapons.
-- The rob-or-spare choice ignores taps for 0.8 s (a punch landed on Rob and put the owner in jail).
+- The rob-or-spare choice ignores taps for 0.8 s (a punch landed on Rob and put Josh in jail).
 - Stable names come from a list of normal names; old saves' rival stables are renamed on load.
 - Ground weapons last 3 uses, not 1 (saved ones are topped up). Durability was never removed.
 - Supernatural men: a skull rises off their hits, purple mist at their feet, now and then a grim line.
 - The battle menu lists only what he can do now; no button starts yellow and special actions lost their gold glow.
 
-Filed from the session: #213 to #227. The big ones: #223 (a manager-led story; owner's idea, open questions),
+Filed from the session: #213 to #227. The big ones: #223 (a manager-led story; Josh's idea, open questions),
 #222 (hospital), #220 (bank), #221 (supermarket clerk with a mop), #216 to #218 (fighting on the floor), #219
 (first matches against a bad style matchup), #226 (the player out-damaged), #225 (tap things on screen), #224
 (dives and apron moves), #227 (painted reaper), #229 (resting is never worth it; now offered only when tired).
@@ -359,11 +359,11 @@ Filed from the session: #213 to #227. The big ones: #223 (a manager-led story; o
 ## Plan for the moves (owner pick, December 26)
 
 Painted two-man moves are parked (#206). Instead: impact first, then the move tree (#210, `docs/move-tree.md`):
-one base move per family, the owner judges each base on all four bodies, and the family follows it.
+one base move per family, Josh judges each base on all four bodies, and the family follows it.
 
 **0.69.0, impact (#209):** the pause on contact, camera shake and sparks scale with the move's power
 (`src/systems/impact.ts`): jabs stay quick, finishers land with a big pause. Watched: jabs, body slam and meteor
-powerbomb at three sizes. Shake and pause are hard to see in stills; the owner has not felt it yet.
+powerbomb at three sizes. Shake and pause are hard to see in stills; Josh has not felt it yet.
 
 ## 0.68.0: the moves are back to v0.57.0's
 
@@ -377,14 +377,14 @@ Watched in matches against a v0.57.0 copy: snap suplex, body slam, cyclone suple
 animation in both. Camel clutch at all three sizes, anchor armbar and a throw-out on desktop. Not watched: every
 other move one by one, and tag matches.
 
-**Next:** #206, bringing back the paintings worth keeping, one move at a time and only with the owner's pick. The
+**Next:** #206, bringing back the paintings worth keeping, one move at a time and only with Josh's pick. The
 audits name the candidates. Also #198 and #199. `release/restore-moves` and `release/heads` are superseded.
 
-## What the owner has said about this (all current)
+## What Josh has said about this (all current)
 
 - **Best wins, not newest.** A new painting or animation replaces an old one only if it looks better in the game.
 - **Quality before features.** Show the change on every body type before shipping it.
-- Questions to the owner: short, multiple choice, a few big answers. They have ADHD and are often on a phone. Do not
+- Questions to Josh: short, multiple choice, a few big answers. They have ADHD and are often on a phone. Do not
   ask them to choose what to work on. Too much UI is a defect.
 - Release verified work without asking. The career has no end: manager stories are chapters.
 - Art is painted (Gemini in Pillowfort, which only paints), never drawn in code. Men and women never fight each other.
@@ -399,7 +399,7 @@ audits name the candidates. Also #198 and #199. `release/restore-moves` and `rel
 - Scattered body parts and things moving across the screen: gone with the paintings in 0.68.0 (not seen since in
   the filmed matches). The move-vote page that showed them is removed (0.70.0).
 
-## Move votes (removed in 0.70.0, owner's request)
+## Move votes (removed in 0.70.0, Josh's request)
 
 The votes that came in: snap suplex, fisherman buster and cyclone suplex, "both bad" on all four bodies. The suplex
 family is first in line for the move tree (#210). The move tree page replaces the vote page.
@@ -412,10 +412,10 @@ family is first in line for the move tree (#210). The move tree page replaces th
 - Work is one issue per item; [#8](https://github.com/JoshCLWren/suplex-saga/issues/8) is the index.
 - **Pull requests open:** duet's #193 (title-shot path), #195 (injuries carry over), #200 (phone test), #202 (Round
   text), and the parked art PRs #190 and #192 (#206). Judge each on quality and fit with the design, not its author
-  (owner, December 26).
+  (Josh, December 26).
 - **Branches:** `art/two-man-suplex-test` (all painted source art), `release/heads` and `release/restore-moves`
-  (superseded), `archive/*`. The 3D trial is closed: tag `archive/trial-3d` only (owner, December 26: "a failure").
-- **Art orders:** Pillowfort project "Suplex Saga", from the owner's Firefox (share it with `~/.local/bin/ff-tab`).
+  (superseded), `archive/*`. The 3D trial is closed: tag `archive/trial-3d` only (Josh, December 26: "a failure").
+- **Art orders:** Pillowfort project "Suplex Saga", from Josh's Firefox (share it with `~/.local/bin/ff-tab`).
   Orders are in `docs/guides/*_order.txt`. **Never press Publish, Update or Unpublish** there.
 
 ## #280 shared Blender prerequisite (December 27)

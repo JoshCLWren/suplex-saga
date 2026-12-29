@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Josh's control panel for the background agents. suplex [status|stop|start|log <name>|help]
+units=(nudge-dot.timer agent-loop-agentastic agent-loop-freebuff move-editor)
+declare -A what=([nudge-dot.timer]="prods Dot" [agent-loop-agentastic]="Agentastic: fixes and tests"
+  [agent-loop-freebuff]="Freebuff: reviews" [move-editor]="your editor, http://127.0.0.1:8010/file-editor")
+game=/mnt/extra/josh/code/suplex-saga-opengame
+editor=/mnt/extra/josh/code/suplex-saga-editor-live
+env_=(--setenv=PATH="$PATH" --setenv=SSH_AUTH_SOCK="${SSH_AUTH_SOCK:-}" --setenv=DISPLAY=:0)
+help() {
+  cat <<'H'
+suplex            what is running, and what is waiting to be merged
+suplex stop       stop the agents and the Dot prods (your editor stays up)
+suplex stop all   stop the editor too
+suplex start      start whatever is stopped
+suplex log dot    last messages from: dot, agentastic or freebuff
+
+Everything else (scripts, agents, how to change them): docs/agents/background-agents.md
+H
+}
+status() {
+  echo "RUNNING"
+  for u in "${units[@]}"; do printf '  %-4s %s\n' "$([[ $(systemctl --user is-active $u) == active ]] && echo on || echo OFF)" "${what[$u]}"; done
+  git -C "$game" fetch -q origin 2>/dev/null
+  echo; echo "NOT YET IN THE GAME (changes on each branch, newest first)"
+  git -C "$game" for-each-ref --sort=-committerdate --format='%(refname:short)' refs/remotes/origin/dot | while read -r b; do
+    n=$(git -C "$game" rev-list --no-merges --count origin/feat/opengame-wrestlers.."$b")
+    (( n > 0 )) && printf '  %-48s %3s changes, last %s\n' "${b#origin/}" "$n" "$(git -C "$game" log -1 --format=%cr "$b")"
+  done | head -8
+  echo; echo "suplex help  for the controls and how to merge"
+}
+case "${1:-status}" in
+  status) status;;
+  stop) systemctl --user stop nudge-dot.timer agent-loop-agentastic agent-loop-freebuff
+        [[ ${2:-} == all ]] && systemctl --user stop move-editor; status;;
+  start)
+    systemctl --user reset-failed 2>/dev/null
+    systemctl --user is-active -q nudge-dot.timer || { rm -f ~/.local/state/nudge-dot/until
+      systemd-run --user --unit=nudge-dot --on-active=1min --on-unit-active=10min --timer-property=RandomizedDelaySec=5min "$HOME/.local/bin/nudge-dot"; }
+    for a in agentastic freebuff; do systemctl --user is-active -q agent-loop-$a || systemd-run --user --unit=agent-loop-$a "${env_[@]}" "$HOME/.local/bin/agent-loop" $a; done
+    systemctl --user is-active -q move-editor || systemd-run --user --unit=move-editor --working-directory="$editor" --setenv=PATH="$PATH" --setenv=PORT=8010 "$(command -v node)" tools/move-editor/serve.mjs
+    status;;
+  log) case "${2:-dot}" in dot) journalctl --user -u nudge-dot.service -n 20 --no-pager;; *) journalctl --user -u agent-loop-"$2" -n 20 --no-pager;; esac;;
+  *) help;;
+esac

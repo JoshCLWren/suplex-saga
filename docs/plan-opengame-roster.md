@@ -1,6 +1,6 @@
 # Plan: random rosters from the OpenGame character library
 
-December 28. The owner's plans, in one place. Issues #605 (roster) and #606 (props).
+December 28. Josh's plans, in one place. Issues #605 (roster) and #606 (props).
 
 ## The vision (owner; do not change it)
 
@@ -10,7 +10,7 @@ one theme is fine.
 - At the start of a game the player chooses a style (theme). The game picks 64 random characters and they are in the
   game.
 - The player can choose any of the hundreds of characters, not only those 64.
-- All the styles eventually; the owner decides which are best by playing.
+- All the styles eventually; Josh decides which are best by playing.
 - The characters replace our wrestlers, in the ring and walking the city map. The same man in both places. No mixing,
   and no getting hung up on 2D against 3D.
 - Characters keep their OpenGame names.
@@ -21,10 +21,10 @@ one theme is fine.
 - The 3D props the game needs (chairs, trash cans and so on) should be 3D too, from free tools. The OpenGame maker's
   other free tools and repos are worth using.
 - Delete nothing of ours yet, so we can come back to it.
-- The owner sees it before it is released to the game.
+- Josh sees it before it is released to the game.
 
 "Random with no labelling" means women are in the draw and will wrestle men. This replaces the earlier rule that men
-and women never fight, for this roster; the owner was told.
+and women never fight, for this roster; Josh was told.
 
 ## Facts checked today
 

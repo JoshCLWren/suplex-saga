@@ -3,7 +3,7 @@
 > **Moves and the look here are out of date.** Moves are now move files (`plan-move-editor.md`, #622), the game is
 > 3D only, and no Blender or paint-over move work is started.
 
-The owner has used half the week's Claude allowance with 5 days left, and gets a fresh OpenAI allowance every day.
+Josh has used half the week's Claude allowance with 5 days left, and gets a fresh OpenAI allowance every day.
 So most work moves to Codex; Claude does only what is hard. Decisions are in `docs/decisions.md`.
 
 ## Who does what
@@ -12,7 +12,7 @@ So most work moves to Codex; Claude does only what is hard. Decisions are in `do
 | ------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | -------------------- |
 | Astra        | `gpt-6.3-astra`, low effort, read-only                    | move sheets and reviews of frame sheets, asked in Dot; `tools/agents/astra.sh` for very hard 3D problems                                | label `astra`        |
 | Implementers | `gpt-6.2-sol` (owner pick; switch if it cannot pass the gate) | one move per issue in an existing family, basics, sheets into numbers; must pass `check_move.sh` | label `blender-move` |
-| Local Codex  | `gpt-6.3-astra`, low, `codex exec` started by main          | shared code, new family builders, validator, hard 3D (owner, Dec 27: not Claude, not Dot) | label `lane:shared`  |
+| Local Codex  | `gpt-6.3-astra`, low, `codex exec` started by main          | shared code, new family builders, validator, hard 3D (Josh, Dec 27: not Claude, not Dot) | label `lane:shared`  |
 
 Start a Codex worker on one issue:
 
@@ -21,7 +21,7 @@ codex exec -m gpt-6.2-sol -c model_reasoning_effort=medium --sandbox workspace-w
   "Read AGENTS.md and docs/agents/build-a-move.md, then do issue #<n> (gh issue view <n>). Stop and comment on the issue if it needs shared code."
 ```
 
-## The look: paint over 3D (owner, Dec 27)
+## The look: paint over 3D (Josh, Dec 27)
 
 3D Blender poses each move and the validator proves it physically right; OpenAI image generation (Codex,
 `image_generation`) repaints each key pose in the game's 2D style; the game plays the painted poses the way it plays
@@ -66,10 +66,10 @@ DDT/neckbreaker, powerbomb, spinebuster); that list is filed per family as the b
 
 ## Progress page
 
-When a move ships, add it to the owner's progress page (`tools/progress-page/README.md`).
+When a move ships, add it to Josh's progress page (`tools/progress-page/README.md`).
 
 ## Guardrails for cheaper models
 
 - `tools/blender/check_move.sh` is the gate; a PR without `GATE PASS` in its body is not merged.
 - Shared code is off limits to implementers (see the runbook); `equivalence.sh` catches changes to other moves.
-- The owner judges every GIF; decisions go in `docs/decisions.md`.
+- Josh judges every GIF; decisions go in `docs/decisions.md`.

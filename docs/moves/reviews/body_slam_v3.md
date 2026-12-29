@@ -1,6 +1,6 @@
 ## 1. Score — 6/10
 
-**The owner is right. It reads as a tilt-a-whirl slam.** My original sheet encourages this by combining A’s turn with B’s continuous forward rotation. A body slam needs three distinct beats — scoop, shoulder carry, downward throw.
+**Josh is right. It reads as a tilt-a-whirl slam.** My original sheet encourages this by combining A’s turn with B’s continuous forward rotation. A body slam needs three distinct beats — scoop, shoulder carry, downward throw.
 
 ## 2. What is working
 
