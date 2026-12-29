@@ -33,8 +33,10 @@ plays the game, so a release is only a commit. Ask with multiple choice when uns
 - `assets/3d/faces/` was re-rendered from the models with the facing wrong (side-on): redo at the portrait step.
 - `tools/roster/faces.mjs` renders portraits; `_stance.mjs` is a temporary comparison harness.
 
-**Now:** step 1 sent to the owner (two 3D men beside the 2D men; bright lights in `three/style.ts`, chest turned 62
-degrees in `three/poser.ts`). **Waiting for their yes. Change nothing else until then.**
+**Step 1 (stance): owner said yes** ("Yes, do all poses").
+
+**Now:** step 2, match every other sheet picture (walk, hurt, pin, tag, ...) against the 2D one, send side by side,
+wait for yes. 2D sheets for reference: a `v0.106.2` worktree (scratchpad `v2d`), `tools/playtest/_sheet.mjs` there.
 
 **Next:** every other pose against its 2D picture; full-size sharp sheets and brighter light; moves (side by side);
 remove women from the pool (`src/data/openPool.json`; portraits of all 720 numbered by
