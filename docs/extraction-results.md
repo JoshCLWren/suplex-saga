@@ -14,33 +14,37 @@ For each move whose `_A`/`_B` animations exist in `wrestler.glb`:
 Only moves passing the checker were kept. Non-hit outcomes, rules and named pose keys were unchanged by
 the extractor (verified by comparing everything except `hit` poses/impact/contacts against `HEAD`).
 
-## Extracted and kept (19)
+## Extracted and validated (19; 17 integrated)
 
-All 19 passed `pnpm move:check`, with the animation length, pose count and hold count matching
+All 19 raw extractions passed `pnpm move:check`, with the animation length, pose count and hold count matching
 `docs/clip-setup-inventory-618.md`. Each side-by-side comparison matched the source clip on impact,
 grips/contacts, body trajectory and ending.
 
+This branch integrates 17 of them. `camel_clutch` and `top_rope_splash` remain the pre-extraction placeholders
+because their old named landmarks still need mapping to the new timelines (`docs/extraction-integrity-618.md` has
+the raw candidates). The table shows the pose counts, end times and contact counts in the current move files.
+
 | ID | Poses | End s | Contacts | Compare notes |
 |---|---:|---:|---:|---|
-| anvil_press_slam | 29 | 2.3333 | 3 | press, lift, slam, stand-over end match |
-| belly_to_belly | 30 | 2.1333 | 2 | belly-to-belly lift and ending match |
-| big_boot | 17 | 1.4667 | 0 | kick contact and defender fall match |
-| blaze_chop | 12 | 1.0000 | 0 | chop contact and recoil match |
-| camel_clutch | 54 | 4.4000 | 4 | seated hold, chin clasp and release match |
-| elbow_smash | 12 | 1.0000 | 0 | elbow contact and head snap match |
-| european_uppercut | 17 | 1.4667 | 0 | uppercut contact and head snap match |
-| exploder_suplex | 25 | 1.9333 | 3 | wrap, lift, release and landing match |
-| german_suplex | 44 | 2.6000 | 4 | bridge hold (`bridge`, `bridge_last`) preserved; landing matches |
-| haymaker | 18 | 1.4667 | 0 | wind-up and contact match |
-| iron_forearm | 18 | 1.6000 | 0 | forearm contact and recoil match |
-| kneeling_side_slam | 29 | 2.0000 | 3 | scoop, lift, slam and standing end match |
-| knife_edge_chop | 16 | 1.2667 | 0 | chop contact and recoil match |
-| quick_jabs | 11 | 0.8000 | 0 | double jab matches |
-| running_lariat | 22 | 1.6000 | 0 | run-in, clothesline and fall match |
-| snap_suplex | 20 | 1.5000 | 3 | facelock, snap and landing match |
-| titan_pile_slam | 34 | 2.5000 | 6 | shoulder/waist grips, lift, pile-driver landing and end match |
-| top_rope_splash | 38 | 3.2667 | 6 | corner setup, rope/pad contacts and splash landing match; attacker ends standing |
-| vertical_suplex | 54 | 4.8000 | 3 | facelock, waist grip, lift, drop and both-down ending match |
+| anvil_press_slam | 29 | 2.3333 | 4 | press, lift, slam, stand-over end match |
+| belly_to_belly | 30 | 2.1333 | 3 | belly-to-belly lift and ending match |
+| big_boot | 17 | 1.4667 | 1 | kick contact and defender fall match |
+| blaze_chop | 12 | 1.0000 | 1 | chop contact and recoil match |
+| camel_clutch | 5 | 1.9400 | 1 | parked pre-extraction placeholder; raw 54-pose candidate not integrated |
+| elbow_smash | 12 | 1.0000 | 1 | elbow contact and head snap match |
+| european_uppercut | 17 | 1.4667 | 1 | uppercut contact and head snap match |
+| exploder_suplex | 25 | 1.9333 | 4 | wrap, lift, release and landing match |
+| german_suplex | 44 | 2.6000 | 6 | bridge hold (`bridge`, `bridge_last`) preserved; landing matches |
+| haymaker | 18 | 1.4667 | 1 | wind-up and contact match |
+| iron_forearm | 18 | 1.6000 | 1 | forearm contact and recoil match |
+| kneeling_side_slam | 29 | 2.0000 | 4 | scoop, lift, slam and standing end match |
+| knife_edge_chop | 16 | 1.2667 | 1 | chop contact and recoil match |
+| quick_jabs | 11 | 0.8000 | 1 | single authored jab matches |
+| running_lariat | 22 | 1.6000 | 1 | run-in, clothesline and fall match |
+| snap_suplex | 20 | 1.5000 | 4 | facelock, snap and landing match |
+| titan_pile_slam | 34 | 2.5000 | 7 | shoulder/waist grips, lift, pile-driver landing and end match |
+| top_rope_splash | 7 | 1.6600 | 1 | parked pre-extraction placeholder; raw 38-pose candidate not integrated |
+| vertical_suplex | 54 | 4.8000 | 4 | facelock, waist grip, lift, drop and both-down ending match |
 
 ## Not extracted
 

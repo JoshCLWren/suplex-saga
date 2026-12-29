@@ -119,7 +119,7 @@ turnbuckle, never just "on top of" the other man).
 Set the result's `heldPose` to the pose where it is fully locked in. The game plays up to it and stays there until the
 match says he escapes or gives up, then plays the poses after it: the release. So a hold always has at least one pose
 after `heldPose`. Contacts that should last while held run from or before that pose to it or after. A `hold` move must
-have one on its hit; a pin such as a roll-up uses it too. `moves/camel_clutch.json` is the worked example.
+have one on its hit. `moves/camel_clutch.json` is the worked example.
 
 ## A man in a pose
 
@@ -190,7 +190,7 @@ a forearm under a thigh, a chest on a chest, shoulders on the mat, weight on a t
 ## Weapons
 
 A `props` entry says who holds which item, with which hand, from which pose to which, and `angles`: which way the item
-points at chosen poses (a chair raised behind the head, then swung down). In the move editor, use **Scene → Held props** to add or edit these spans and their named direction angles, or delete a span. No hand-written JSON is required. The direction components use the holding wrestler’s chest axes; the form changes the prop metadata, not the hand pose. Inspect the held item on the actual model, and keep pose targets/contact rules aligned.
+points at chosen poses (a chair raised behind the head, then swung down). In the move editor, use **Scene → Held prop spans** to add or edit these spans and their named direction angles, or delete a span. No hand-written JSON is required. The direction components use the holding wrestler’s chest axes; the form changes the prop metadata, not the hand pose. Inspect the held item on the actual model, and keep pose targets/contact rules aligned.
 
 ## Outcomes
 
@@ -203,8 +203,8 @@ outcome sound.
 ## What the checker does and does not catch
 
 It checks that every field exists and is in range, names and time order make sense, nothing is below the mat and feet
-do not slide by accident. It does **not** yet see bodies passing through each other or hands that cannot reach; that
-comes with posing (#617).
+do not slide by accident. It does **not** fail on bodies passing through each other or hands that cannot reach;
+the separate clipping checks (`pnpm move:clips` and the editor's clipping warnings) report overlaps and contacts.
 
 ## Time
 
