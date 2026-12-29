@@ -36,7 +36,7 @@ asks=(
   "Put a different subagent on the newest editor work and have it try to break it: drag, undo, save, reload."
   "Read the plan's editor list line by line and start the first thing nobody has built."
   "Bring HANDOFF.md and docs/editor-local-checks.md up to date so I can see what is left."
-  "Anything waiting on a decision? Ask me now as multiple choice, and keep the other work moving."
+  "Review the newest unreviewed branch, pick one concrete implementation or test that is not already merged, and keep moving. Ask Josh only if a real design choice blocks progress."
   "Check the move files load in the game end to end on the integration branch, and fix what fails."
 )
 n=$(cat "$state/n" 2>/dev/null || echo 0)
@@ -44,15 +44,7 @@ if [[ -n $new ]]; then lead="I see new pushes on $new."; else lead="Nothing new 
 
 msg=$(mktemp); trap 'rm -f "$msg"' EXIT
 # Dot forgets between turns, so the standing rules ride along every time
-rules='Standing rules (move editor, Suplex Saga; you are driving, I have little time):
-- Current priority: make the existing editor useful and deliver visually good, playable 3D wrestling. Check current main and active claims before assigning work; do not repeat already merged features.
-- Full-quality visual proof uses Kojiro Sakamoto and Tane Whakatau, Darius Mistry referee, flexible manager casting (#646). Preserve source texture/material detail. Move quality is not approved: author against docs/move-file.md and reference clips, inspect actual models, not just checker success. Loading/readiness #644 is claimed by Capy; selector #645 is separate. Report your four slot assignments and blockers.
-- Plan: docs/plan-move-editor.md and issues #617 to #622 and #626. Run at most 4 subagents (not 6) until I say to speed up.
-- Another model reviews all code (never the model that wrote it).
-- Join passed work on dot/editor-integration; merge into main by pull request when checks pass (Josh: release, no extra guardrails).
-- Typed, no casts, src files under 400 lines, pnpm check passing.
-- Keep HANDOFF.md and docs/editor-local-checks.md (checks needing the real wrestlers) current.
-- Report in plain words without PR numbers; ask me only real decisions, as multiple choice.'
+rules='Use GitHub issues as the job board: claim the relevant issue before work, update it with evidence and the branch/PR, and do not wait on Josh unless it is needs-owner. Do not repeat merged work; use at most 4 subagents; preserve source-quality 3D models; #644 is Capy and #645 is separate; another model reviews code; keep HANDOFF.md/docs/editor-local-checks.md current.'
 printf '%s %s\n\n%s\n' "$lead" "${asks[n % ${#asks[@]}]}" "$rules" >"$msg"
 prev=$(xdotool getactivewindow 2>/dev/null)
 (
