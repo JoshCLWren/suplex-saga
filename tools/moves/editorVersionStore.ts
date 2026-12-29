@@ -1,3 +1,4 @@
+import { historySafe } from './editorDraftRead';
 import { matches } from '../../src/data/moveFile/schema';
 import { move, type Move } from '../../src/data/moveFile/move';
 
@@ -6,7 +7,7 @@ import { move, type Move } from '../../src/data/moveFile/move';
 export interface Revision {
   revision: number;
   time: number;
-  status: Move['status'] | 'unreadable';
+  status: Move['status'] | 'unreadable' | 'unsafe';
 }
 export interface VersionStore {
   save(before: Move, after: Move): Promise<void>;
@@ -117,7 +118,11 @@ export function localVersions(): VersionStore {
           if (typeof c.primaryKey !== 'number') throw new Error('Invalid revision');
           try {
             const record = item(c.value);
-            rows.push({ revision: c.primaryKey, time: record.time, status: record.doc.status });
+            rows.push({
+              revision: c.primaryKey,
+              time: record.time,
+              status: historySafe(record.doc) ? record.doc.status : 'unsafe',
+            });
           } catch {
             rows.push({ revision: c.primaryKey, time: NaN, status: 'unreadable' });
           }

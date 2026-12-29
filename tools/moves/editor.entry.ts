@@ -14,7 +14,7 @@ import { clipOverlay } from './editorClipping';
 import { detailPanel, type DetailPanelOptions } from './editorDetailPanel';
 import { overlays } from './editorStageOverlay';
 import { sizePanels, fillRoster } from './editorSizePanel';
-import { readMove } from '../../src/data/moveFile/check';
+import { editableOrThrow } from './editorDraftRead';
 import type { Move, Result } from '../../src/data/moveFile/move';
 import { lengthOf, momentAt, type Role } from '../../src/data/moveFile/sample';
 import { poseAt, type Men } from '../../src/scenes/three/fromFile/pose';
@@ -245,8 +245,7 @@ async function start() {
     draw();
   }
   function open(value: unknown, catalog = false, history: 'clear' | 'record' | 'keep' = 'clear') {
-    const checked = readMove(value);
-    if (!checked.ok) throw new Error(checked.problems.join('\n'));
+    const checked = editableOrThrow(value);
     if (history === 'clear') undo.length = 0;
     if (history === 'record' && doc) undo.push(doc);
     if (history === 'record') versionPanel.saved(doc, checked.move);
@@ -259,12 +258,14 @@ async function start() {
         catalog,
         (restored) => {
           if (!active()) return;
-          doc = restored;
+          const next = editableOrThrow(restored);
+          doc = next.move;
           chooseResult();
+          report(next.move.name + (next.warnings.length ? ': ' + next.warnings.join('; ') : ''));
         },
         active
       );
-    report(doc.name);
+    report(doc.name + (checked.warnings.length ? ': ' + checked.warnings.join('; ') : ''));
   }
   stage.addEventListener('pointerdown', (e) => {
     const pane = views.paneFor(e.target);

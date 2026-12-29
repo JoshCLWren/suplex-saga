@@ -2,7 +2,9 @@ import type { PairSizes } from './editorPairGeometry';
 import type { Move, Result } from '../../src/data/moveFile/move';
 import { differentBundled } from './editorBundledChoice';
 import { addKey, markImpact, markReady, removeKey, retime } from './editorTimeline';
-import type { VersionStore } from './editorVersionStore';
+import { readEditableMove, editableOrThrow } from './editorDraftRead';
+import { unavailableRevision } from './editorMoveSource';
+import type { Revision, VersionStore } from './editorVersionStore';
 
 interface Actions {
   current(): Move | undefined;
@@ -48,22 +50,28 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
     if (ticket !== stamp || a.current()?.id !== id) return;
     history.replaceChildren();
     for (const v of rows) {
-      const unavailable = v.status === 'unreadable';
+      const unavailable = unavailableRevision(v);
       const option = new Option(
         '#' +
           v.revision +
           ' ' +
-          (unavailable ? 'unreadable (preserved)' : v.status + ' · ' + new Date(v.time).toLocaleTimeString()),
+          (unavailable ? v.status + ' (preserved)' : v.status + ' · ' + new Date(v.time).toLocaleTimeString()),
         String(v.revision)
       );
       option.disabled = unavailable;
       history.add(option);
     }
     history.disabled = !rows.length;
-    return rows.filter((row) => row.status === 'unreadable').length;
+    return rows;
   }
-  const unreadableNotice = (count: number | undefined) =>
-    count ? '; ' + count + ' unreadable saved version(s) preserved.' : '';
+  const unavailableNotice = (rows: readonly Revision[] | undefined) =>
+    (['unreadable', 'unsafe'] as const)
+      .map((status) => {
+        const count = rows?.filter((row) => row.status === status).length ?? 0;
+        return count ? '; ' + count + ' ' + status + ' saved version(s) preserved.' : '';
+      })
+      .join('');
+
   function saved(before: Move | undefined, next: Move) {
     if (before === next) return;
     bundled.hidden = true;
@@ -75,7 +83,7 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
           const count = await show(next.id);
           if (a.current()?.id === next.id)
             state.textContent =
-              (next.status === 'ready' ? 'Ready version saved' : 'Draft saved') + unreadableNotice(count);
+              (next.status === 'ready' ? 'Ready version saved' : 'Draft saved') + unavailableNotice(count);
         }
       })
       .catch((e: unknown) => {
@@ -117,7 +125,7 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
     const doc = a.current(),
       revision = Number(history.value);
     if (!doc || !revision) return;
-    const restored = await store.read(doc.id, revision);
+    const restored = editableOrThrow(await store.read(doc.id, revision)).move;
     if (a.current() === doc) a.commit({ ...restored, status: 'draft' });
   });
   controls.append(state);
@@ -136,10 +144,26 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
       history.replaceChildren();
       try {
         await pending;
-        const latest = catalog ? (await store.list(doc.id)).find((row) => row.status !== 'unreadable') : undefined;
-        const restored = latest && (await store.read(doc.id, latest.revision));
+        const listed = await show(doc.id);
         if (!active() || a.current() !== doc) return;
-        if (restored) {
+        const rows = listed ?? [];
+        let latest: Revision | undefined, restored: Move | undefined;
+        if (catalog)
+          for (const row of rows) {
+            if (unavailableRevision(row)) continue;
+            try {
+              const checked = readEditableMove(await store.read(doc.id, row.revision));
+              if (checked.ok) {
+                latest = row;
+                restored = checked.move;
+                break;
+              }
+            } catch {
+              /* A bad row does not block older versions. */
+            }
+          }
+        if (!active() || a.current() !== doc) return;
+        if (restored && latest) {
           restore(restored);
           state.textContent = 'Reopened local version #' + latest.revision;
           try {
@@ -153,9 +177,7 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
                 a.stop();
                 restore(other);
                 bundled.hidden = true;
-                state.textContent =
-                  'Showing bundled version; saved history unchanged.' +
-                  unreadableNotice([...history.options].filter((o) => o.disabled).length);
+                state.textContent = 'Showing bundled version; saved history unchanged.' + unavailableNotice(rows);
               };
             }
           } catch (e) {
@@ -163,9 +185,8 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
             state.textContent += '; cannot compare bundled version: ' + String(e);
           }
         }
-        const count = await show(doc.id);
-        if (active() && a.current()?.id === doc.id && count)
-          state.textContent = (state.textContent || 'Showing available file') + unreadableNotice(count);
+        if (active() && a.current()?.id === doc.id && rows.some(unavailableRevision))
+          state.textContent = (state.textContent || 'Showing available file') + unavailableNotice(rows);
       } catch (e) {
         if (active() && a.current() === doc) state.textContent = 'Local history unavailable: ' + String(e);
       }
