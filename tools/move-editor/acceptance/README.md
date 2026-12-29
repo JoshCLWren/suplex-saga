@@ -31,3 +31,6 @@ CHROMIUM_PATH=/path/to/chromium node tools/move-editor/acceptance/clip-replaceme
 ```
 
 The test uses isolated browser storage and intercepts the local queue POST. It verifies canceled replacements preserve clip bytes and the active return ID; confirmed changes reject the older result, while the latest draft can be imported and survives reload. No agent or external service receives a clip.
+
+
+Run `CHROMIUM_PATH=/path/to/chromium node tools/move-editor/acceptance/retime-save.mjs /tmp/editor-retime-save` with the editor server running to verify discrete keyboard retiming, dense timeline nearest-key snap, preserved revisions and actual pending-write beforeunload confirmation. The test uses isolated storage, temporarily holds an IndexedDB write transaction, and dismisses the real browser reload prompt before releasing the write. It never deletes a saved revision.
