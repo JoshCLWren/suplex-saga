@@ -199,6 +199,44 @@ test('a reloaded multi-version import history applies the newest version and Rem
   }
 });
 
+test('removing a stored Draft import restores the earlier imported Ready to the match menu', () => {
+  const unit = {
+    moves: [{ name: 'Body Slam' }],
+    signatureName: 'Quick Jabs',
+    templateId: Object.keys(WRESTLER_TEMPLATES)[0],
+  };
+  const bundled: Move = { ...example(), id: 'body_slam', name: 'Body Slam', status: 'draft' };
+  // A Ready export from the editor, then a later work-in-progress Draft that hides it in matches.
+  const ready: Move = { ...bundled, status: 'ready', rules: { ...bundled.rules, power: 6 } };
+  const wip: Move = { ...bundled, name: 'Body Slam WIP', rules: { ...bundled.rules, power: 4 } };
+  let raw: string | null = null;
+  const access = () => ({
+    getItem: () => raw,
+    setItem: (_key: string, value: string) => {
+      raw = value;
+    },
+  });
+  try {
+    expect(persistImportHistory(ready.id, [], [ready, wip], access)).toBe('ok');
+    const reloaded = new MoveImports(matchFiles);
+    expect(reloaded.bundle('body_slam.json', bundled).ok).toBe(true);
+    const stored = readImportStorage(access);
+    expect(stored.kind).toBe('ok');
+    if (stored.kind === 'ok') for (const row of stored.rows) reloaded.accept(row);
+    // The newest stored version is a Draft, so the menu hides the move.
+    expect(knownMoves(unit).some((m) => m.id === ready.id)).toBe(false);
+    // Removing the Draft restores the earlier Ready import and it must be offered again.
+    expect(reloaded.remove(ready.id)?.restored).toEqual(ready);
+    expect(matchFiles.get(ready.id)).toEqual(ready);
+    expect(knownMoves(unit).filter((m) => m.id === ready.id)).toEqual([matchSpec(ready)]);
+    // Removing the last import falls back to the bundled Draft, hidden from matches.
+    expect(reloaded.remove(ready.id)?.restored).toEqual(bundled);
+    expect(knownMoves(unit).some((m) => m.id === ready.id)).toBe(false);
+  } finally {
+    matchFiles.remove('body_slam');
+  }
+});
+
 test('a reloaded Ready import for a move created in the editor is selectable and fully removed', () => {
   const unit = {
     moves: [{ name: 'Body Slam' }],
