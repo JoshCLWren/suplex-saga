@@ -12,7 +12,7 @@ const size = (s: string | undefined): Size => {
   return found;
 };
 
-export function writeReferenceStrips(root: string, args: string[]) {
+export function writeReferenceStrips(root: string, args: string[], scaled = false) {
   const [id, outcome = 'hit', attacker, defender, ...extra] = args;
   if (
     !id ||
@@ -20,7 +20,9 @@ export function writeReferenceStrips(root: string, args: string[]) {
     extra.length ||
     !(outcome === 'all' || OUTCOMES.some((o) => o === outcome))
   )
-    throw Error('Usage: pnpm move:strip <id> --reference [hit|miss|blocked|all] [attacker-size defender-size]');
+    throw Error(
+      'Usage: pnpm move:strip <id> [--reference|--scaled-reference] [hit|miss|blocked|all] [attacker-size defender-size]'
+    );
   const read = readMove(JSON.parse(readFileSync(path.join(root, 'moves', id + '.json'), 'utf8')));
   if (!read.ok) throw Error(read.problems.join('\n'));
   if (read.move.id !== id) throw Error('Move ID must match its file name.');
@@ -31,8 +33,8 @@ export function writeReferenceStrips(root: string, args: string[]) {
   const folder = path.join(root, 'node_modules/.cache');
   mkdirSync(folder, { recursive: true });
   const outputs = results.map((r) => {
-    const file = path.join(folder, `${id}-${r.id}-reference-${a}-${d}.svg`);
-    writeFileSync(file, referenceStrip(read.move, r, a, d));
+    const file = path.join(folder, `${id}-${r.id}-${scaled ? 'scaled-reference' : 'reference'}-${a}-${d}.svg`);
+    writeFileSync(file, referenceStrip(read.move, r, a, d, scaled));
     return file;
   });
   // 'all' lists the authored outcomes only; an omitted outcome is not a silent pass.

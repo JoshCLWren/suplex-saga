@@ -6,7 +6,7 @@ import type { Vec } from '../../src/data/moveFile/vec';
 import { bodyCapsules } from '../../src/scenes/three/fromFile/capsules';
 import { setSurfaceProfile } from '../../src/scenes/three/fromFile/modelFit';
 import { poseSequence, type Men } from '../../src/scenes/three/fromFile/pose';
-import { referenceSkeleton } from './referenceRig';
+import { referenceSkeleton, REFERENCE_HEIGHTS } from './referenceRig';
 
 interface Moment {
   at: number;
@@ -30,8 +30,11 @@ export function stripMoments(result: Result, count = 12): Moment[] {
   return times;
 }
 
-export function referenceFrames(move: Move, result: Result, a: Size, d: Size): StripFrame[] {
-  const men: Men = { attacker: referenceSkeleton(), defender: referenceSkeleton() };
+export function referenceFrames(move: Move, result: Result, a: Size, d: Size, scaled = false): StripFrame[] {
+  const men: Men = {
+    attacker: referenceSkeleton(scaled ? a : 'medium'),
+    defender: referenceSkeleton(scaled ? d : 'medium'),
+  };
   setSurfaceProfile(men.attacker, {});
   setSurfaceProfile(men.defender, {});
   const draw = poseSequence(
@@ -115,8 +118,11 @@ function view(frame: StripFrame, axis: 0 | 2, p: ReturnType<typeof projection>, 
   return `<g transform="translate(${x} ${y})"><rect width="${VIEW.w}" height="${VIEW.h}" fill="#263345" stroke="#49576a"/><line x1="0" x2="${VIEW.w}" y1="${mat}" y2="${mat}" stroke="#7890a6" stroke-dasharray="4 3"/>${body.join('')}<line x1="8" x2="${number(8 + measure)}" y1="${rulerY}" y2="${rulerY}" stroke="#e2e8f0" stroke-width="2"/>${label(8, rulerY - 5, '0.5 m', '#e2e8f0', 10)}</g>`;
 }
 
-export function referenceStrip(move: Move, result: Result, a: Size = 'medium', d: Size = 'medium') {
-  const frames = referenceFrames(move, result, a, d);
+export function referenceStrip(move: Move, result: Result, a: Size = 'medium', d: Size = 'medium', scaled = false) {
+  const frames = referenceFrames(move, result, a, d, scaled);
+  const rigLabel = scaled
+    ? `scaled reference rigs: ${REFERENCE_HEIGHTS[a].toFixed(2)} m / ${REFERENCE_HEIGHTS[d].toFixed(2)} m`
+    : '1.80 m reference rigs';
   if (!frames.length) throw Error(`${move.id} has no authored ${result.id} poses`);
   const p = projection(frames);
   const columns = Math.min(3, frames.length);
@@ -129,5 +135,5 @@ export function referenceStrip(move: Move, result: Result, a: Size = 'medium', d
     const event = frame.name && frame.name === result.impact?.pose ? ' • IMPACT' : '';
     return `<g transform="translate(${x} ${y})">${label(8, 18, timing + event, '#ffffff', 15)}${label(8, 36, 'SIDE: +X horizontal')}${label(VIEW.w + 8, 36, 'FRONT: +Z horizontal')}${view(frame, 0, p, 0, 42)}${view(frame, 2, p, VIEW.w, 42)}</g>`;
   });
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><title>${xml(move.name + ' — ' + result.id + ' reference pose strip')}</title><rect width="100%" height="100%" fill="#16202e"/><g font-family="sans-serif">${label(8, 22, `${move.name} • ${result.id} • REFERENCE ONLY`, '#ffffff', 18)}${label(8, 43, 'Blue: attacker  /  Orange: defender  |  1.80 m reference rigs  |  size overrides: ' + a + '/' + d)}${cells.join('')}</g></svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><title>${xml(move.name + ' — ' + result.id + ' reference pose strip')}</title><rect width="100%" height="100%" fill="#16202e"/><g font-family="sans-serif">${label(8, 22, `${move.name} • ${result.id} • REFERENCE ONLY`, '#ffffff', 18)}${label(8, 43, 'Blue: attacker  /  Orange: defender  |  ' + rigLabel + '  |  size overrides: ' + a + '/' + d)}${cells.join('')}</g></svg>\n`;
 }
