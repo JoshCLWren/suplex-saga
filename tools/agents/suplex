@@ -26,6 +26,8 @@ board_start() {
 }
 live() {
   echo "LIVE AGENT BOARD — $(date)"
+  printf '%-10s | %-7s | %-18s | %-15s | %s\n' 'Agent' 'State' 'Last activity' 'Next' 'Current task'
+  printf '%-10s-+-%-7s-+-%-18s-+-%-15s-+-%s\n' '----------' '-------' '------------------' '---------------' '-----------------------------------'
   for u in agent-loop-agentastic agent-loop-freebuff capy nudge-dot.timer; do
     state=$(systemctl --user is-active "$u" 2>/dev/null || echo unknown)
     case "$u" in
@@ -36,7 +38,7 @@ live() {
     esac
     last_epoch=$(journalctl --user -u "$u" -n 1 --no-pager -o short-unix 2>/dev/null | awk 'NR==1 {print int($1)}')
     if [[ -n "$last_epoch" ]]; then
-      last_time=$(date -d "@$last_epoch" '+%a %b %-d %-I:%M:%S %p %Z')
+      last_time=$(date -d "@$last_epoch" '+%a %-I:%M %p')
       age=$(( $(date +%s) - last_epoch )); (( age < 0 )) && age=0
       if (( age < 60 )); then ago="${age}s ago"; elif (( age < 3600 )); then ago="$((age / 60))m ago"; else ago="$((age / 3600))h $(((age % 3600) / 60))m ago"; fi
     else last_time="unknown"; ago="unknown"; fi
@@ -47,14 +49,14 @@ live() {
         if [[ -f "$sf" ]]; then
           status=$(sed -n 's/^status=//p' "$sf" | head -1)
           next_epoch=$(sed -n 's/^next_epoch=//p' "$sf" | head -1)
-          if [[ ${status:-} == resting && -n ${next_epoch:-} ]]; then next="next round $(date -d "@$next_epoch" '+%a %-I:%M:%S %p %Z')"; else next="working now"; fi
+          if [[ ${status:-} == resting && -n ${next_epoch:-} ]]; then next="$(date -d "@$next_epoch" '+%-I:%M %p')"; else next="working now"; fi
         else next="loop state not written yet"; fi;;
-      nudge-dot.timer) next_raw=$(systemctl --user list-timers nudge-dot.timer --no-legend --no-pager 2>/dev/null | awk 'NR==1 {print $1" "$2" "$3" "$4}'); next="next prod ${next_raw:-unknown}";;
+      nudge-dot.timer) next_raw=$(systemctl --user list-timers nudge-dot.timer --no-legend --no-pager 2>/dev/null | awk 'NR==1 {print $1" "$2" "$3" "$4}'); next=$(date -d "$next_raw" '+%-I:%M %p' 2>/dev/null || echo unknown);;
       capy)
         sf="$HOME/.local/state/agent-loop/capy.status"
         if [[ -f "$sf" ]]; then
           status=$(sed -n 's/^status=//p' "$sf" | head -1)
-          next="working now; next task after current";
+          next="after current";
         else next="manual task / no timer"; fi;;
     esac
     if [[ -n "$sf" && -f "$sf" ]]; then
@@ -62,9 +64,14 @@ live() {
     else
       task=$(journalctl --user -u "$u" -n 1 --no-pager -o cat 2>/dev/null | tr '\n' ' ' | sed 's/[[:space:]]\+/ /g' | cut -c1-150)
     fi
-    printf '%-10s %-8s last %s (%s) | %s\n' "$name" "$state" "$last_time" "$ago" "$next"
-    printf '  task: %s\n' "${task:-no recent activity}"
+    last_col="$last_time ($ago)"
+    printf '%-10.10s | %-7.7s | %-18.18s | %-15.15s | %.35s\n' "$name" "$state" "$last_col" "$next" "${task:-no recent activity}"
   done
+  echo
+  echo "Recent events (last 30 minutes):"
+  journalctl --user -u agent-loop-agentastic -u agent-loop-freebuff -u nudge-dot.service --since '30 minutes ago' --no-pager -o short-iso 2>/dev/null \
+    | rg 'round [0-9]+:|Started|Finished|failed|pushed|completed' | tail -8 \
+    | sed -E 's/^([^ ]+ [^ ]+)[^:]*: /\1 /' | cut -c1-150
   echo
   echo "Recent agent branches:"
   git -C "$game" fetch -q origin 2>/dev/null || true
