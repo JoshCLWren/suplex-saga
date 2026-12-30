@@ -19,6 +19,21 @@ test('closest points on facing segments meet in the middle', () => {
   expect(points.a[1]).toBeCloseTo(points.b[1]);
 });
 
+test('a point defender capsule still separates from a segment attacker without NaN', () => {
+  const attackerChest: Capsule = {
+    who: 'attacker',
+    part: 'chest',
+    start: [0, 1.2, 0],
+    end: [0, 1.6, 0],
+    radius: 0.2,
+  };
+  const sunk = bodySeparation([attackerChest, capsule('defender', 'chest', [0.3, 1.4, 0])]);
+  expect(sunk?.depthMetres).toBeCloseTo(0.1);
+  expect(sunk?.delta[0]).toBeCloseTo(0.1);
+  expect(sunk?.delta[1]).toBe(0);
+  expect(sunk?.delta[2]).toBe(0);
+});
+
 test('sideways torso sink yields a sideways nudge; stacks and grips are left alone', () => {
   const attackerChest = capsule('attacker', 'chest', [0, 1.4, 0]);
   // Defender chest 0.30 m away with 0.20 m radii: 0.10 m of sink, running sideways.

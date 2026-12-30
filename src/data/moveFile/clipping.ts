@@ -40,6 +40,9 @@ export function segmentClosestPoints(a: Vec, b: Vec, c: Vec, d: Vec): { a: Vec; 
     // both are points
   } else if (a1 <= Number.EPSILON) {
     t = clamp(f / e2);
+  } else if (e2 <= Number.EPSILON) {
+    t = 0;
+    s = clamp(-dot(d1, r) / a1);
   } else {
     const c1 = dot(d1, r),
       b1 = dot(d1, d2),
