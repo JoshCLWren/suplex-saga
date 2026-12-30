@@ -27,16 +27,29 @@ describe('moves shipped or imported into a match', () => {
     expect(catalogue.get('moonsault')?.results).toEqual([]);
     expect(catalogue.ready().some((m) => m.id === 'moonsault')).toBe(false);
     expect(catalogue.ready()).toHaveLength(6);
+    for (const ready of catalogue.ready())
+      for (const outcome of ['land', 'dodge', 'block'] as const)
+        expect(resultOf(ready, outcome)?.poses.length, ready.id + ' ' + outcome).toBeGreaterThan(0);
   });
   it('imports ready moves by id, replaces them with drafts and keeps prior state if invalid', () => {
     const c = new MoveCatalogue();
     expect(c.put(move).ok).toBe(true);
     expect(c.ready().map((m) => m.name)).toEqual(['Owner Slam']);
     expect(c.put({ ...move, rules: { ...move.rules, foe: [] } }).ok).toBe(false);
+    expect(c.put({ ...move, results: [], sizeOverrides: [] }).ok).toBe(false);
     expect(c.put(move, 'different.json').ok).toBe(false);
     expect(c.ready()).toEqual([move]);
     expect(c.put({ ...move, status: 'draft' }).ok).toBe(true);
     expect(c.ready()).toHaveLength(0);
+  });
+  it.each(['anchor_armbar', 'quick_jabs'])('rejects an incomplete Ready import for %s, not its Draft', (id) => {
+    const c = new MoveCatalogue();
+    const read = c.put(JSON.parse(readFileSync('moves/' + id + '.json', 'utf8')));
+    if (!read.ok) throw Error(read.problems.join('; '));
+    expect(read.move.status).toBe('draft');
+    expect(c.put({ ...read.move, status: 'ready' }).ok).toBe(false);
+    expect(c.get(id)).toEqual(read.move);
+    expect(c.ready()).toEqual([]);
   });
   it('takes name, price, conditions, category, power and ending from the file', () => {
     const m = matchSpec(move);
