@@ -1,0 +1,106 @@
+{
+ "move": "fist_drop",
+ "comment": "At 30 fps, 65 output frames preserve the authored hop, grounded receiver, asymmetric landing and staged hand contact window. All general collision and ground rules remain in force. First-impact inspection begins at the authored knee arrival, frame 31, after the explicitly earlier left-boot landing at frame 28; the validator excludes feet/calves but includes toe proxies.",
+ "airborne": [
+  {
+   "actor": "A",
+   "from_ms": 550,
+   "to_ms": 917
+  }
+ ],
+ "support": [
+  {
+   "actor": "A",
+   "from_ms": 0,
+   "to_ms": 483,
+   "min_feet": 2
+  },
+  {
+   "actor": "A",
+   "from_ms": 933,
+   "to_ms": 1783,
+   "min_feet": 1
+  },
+  {
+   "actor": "A",
+   "from_ms": 1800,
+   "to_ms": 2133,
+   "min_feet": 2
+  }
+ ],
+ "planted": [
+  {
+   "actor": "A",
+   "foot": "foot_l",
+   "from_ms": 0,
+   "to_ms": 467
+  },
+  {
+   "actor": "A",
+   "foot": "foot_r",
+   "from_ms": 0,
+   "to_ms": 467
+  },
+  {
+   "actor": "A",
+   "foot": "foot_l",
+   "from_ms": 933,
+   "to_ms": 2133
+  },
+  {
+   "actor": "A",
+   "foot": "calf_r",
+   "from_ms": 1033,
+   "to_ms": 1567
+  },
+  {
+   "actor": "A",
+   "foot": "foot_r",
+   "from_ms": 1800,
+   "to_ms": 2133
+  },
+  {
+   "actor": "B",
+   "foot": "torso_lower",
+   "from_ms": 0,
+   "to_ms": 2133
+  }
+ ],
+ "contacts": [
+  {
+   "id": "fist_visual_contact",
+   "a": "A.hand_r",
+   "b": "B.head",
+   "from_ms": 1033,
+   "to_ms": 1067,
+   "max_depth": 0.03
+  }
+ ],
+ "allowed_overlap": [
+  {
+   "a": "A.hand_r",
+   "b": "B.head",
+   "from_ms": 1033,
+   "to_ms": 1067,
+   "max_depth": 0.03
+  }
+ ],
+ "first_impact": {
+  "actor": "A",
+  "after_ms": 1033,
+  "expected": [
+   "thigh_r"
+  ],
+  "forbidden": [
+   "head",
+   "torso_upper",
+   "torso_lower",
+   "hand_l",
+   "hand_r",
+   "upperarm_r",
+   "forearm_r"
+  ],
+  "required": true
+ },
+ "allow_pops": []
+}

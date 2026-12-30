@@ -55,6 +55,20 @@
     },
     "version": 2
   },
+  "body_kick": {
+    "clip": "docs/evidence/blender/body_kick_v1.gif",
+    "start": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "facing"
+    },
+    "end": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "facing"
+    },
+    "version": 1
+  },
   "body_slam": {
     "clip": "docs/evidence/blender/body_slam_v3.gif",
     "end": {
@@ -137,6 +151,48 @@
       "relation": "facing"
     },
     "version": 1
+  },
+  "fist_drop": {
+    "clip": "docs/evidence/blender/fist_drop_v1.gif",
+    "end": {
+      "A": "standing",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "start": {
+      "A": "standing",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "version": 1
+  },
+  "forearm_to_the_back": {
+    "clip": "docs/evidence/blender/forearm_to_the_back_v2.gif",
+    "end": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "behind"
+    },
+    "start": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "behind"
+    },
+    "version": 2
+  },
+  "frog_splash": {
+    "clip": "docs/evidence/blender/frog_splash_v2.gif",
+    "end": {
+      "A": "standing",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "start": {
+      "A": "top-rope",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "version": 2
   },
   "german_suplex": {
     "clip": "docs/evidence/blender/german_suplex_v3.gif",
@@ -305,6 +361,20 @@
     },
     "version": 6
   },
+  "stomp": {
+    "clip": "docs/evidence/blender/stomp_v1.gif",
+    "end": {
+      "A": "standing",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "start": {
+      "A": "standing",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "version": 1
+  },
   "superkick": {
     "clip": "docs/evidence/blender/superkick_v1.gif",
     "end": {
@@ -360,19 +430,5 @@
       "relation": "facing"
     },
     "version": 3
-  },
-  "stomp": {
-    "clip": "docs/evidence/blender/stomp_v1.gif",
-    "end": {
-      "A": "standing",
-      "B": "face-up",
-      "relation": "near"
-    },
-    "start": {
-      "A": "standing",
-      "B": "face-up",
-      "relation": "near"
-    },
-    "version": 1
   }
 }
