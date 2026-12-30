@@ -15,6 +15,7 @@ import { applyOverworldDamageToEntity } from './mapFight';
 import { updateEntityHpBar } from './hpBar';
 import { showOverworldFloat } from './floatText';
 import { countScuffleBlow } from './scuffle';
+import { playerHittable, roverBodyReady, roverCombatReady, roverHittable } from './combatReady';
 import { pickRovingWaypoint } from './crowd';
 import { say, talkTo, triggerWrestlerAltercation } from './encounters';
 import type { DojoScene } from '../DojoScene';
@@ -32,6 +33,7 @@ export type RoversDojo = Pick<DojoScene, 'pace' | 'playerHp' | 'playerMaxHp'> &
 
 /** One man's frame. True when it opened something that ends the frame for everybody. */
 export function updateRover(dojo: RoversDojo, r: RovingWrestlerEntity, idx: number, dt: number): boolean {
+  if (r.ready === false) return false;
   if (r.knockedOut) {
     tickKnockedOut(dojo, r, dt);
     return false;
@@ -128,24 +130,30 @@ export function chooseHeading(dojo: RoversDojo, r: RovingWrestlerEntity, idx: nu
   let playerIsFoe = false;
 
   if (r.hostileTo === 'player') {
-    desiredX = dojo.player.x;
-    desiredY = dojo.player.y;
-    moveSpeed = Math.max(115, r.speed * 1.45);
-    playerIsFoe = true;
+    if (roverCombatReady(r) && playerHittable(dojo)) {
+      desiredX = dojo.player.x;
+      desiredY = dojo.player.y;
+      moveSpeed = Math.max(115, r.speed * 1.45);
+      playerIsFoe = true;
+    }
   } else if (r.hostileTo) {
     const foe = dojo.rovingWrestlers.find((u) => u.wrestlerId === r.hostileTo && !u.knockedOut);
     if (foe) {
-      desiredX = foe.sprite.x;
-      desiredY = foe.sprite.y;
-      moveSpeed = Math.max(115, r.speed * 1.35);
-      foeEntity = foe;
+      if (roverCombatReady(r) && roverHittable(foe)) {
+        desiredX = foe.sprite.x;
+        desiredY = foe.sprite.y;
+        moveSpeed = Math.max(115, r.speed * 1.35);
+        foeEntity = foe;
+      }
     } else {
       r.hostileTo = null;
     }
   } else if (r.isAlly) {
     // Check if anyone is attacking the player -> rush to defend!
-    const attacker = dojo.rovingWrestlers.find((u) => !u.isAlly && !u.knockedOut && u.hostileTo === 'player');
-    if (attacker) {
+    const attacker = dojo.rovingWrestlers.find(
+      (u) => !u.isAlly && !u.knockedOut && u.hostileTo === 'player' && roverBodyReady(u)
+    );
+    if (attacker && roverCombatReady(r) && roverHittable(attacker)) {
       r.hostileTo = attacker.wrestlerId;
       desiredX = attacker.sprite.x;
       desiredY = attacker.sprite.y;
@@ -163,6 +171,7 @@ export function chooseHeading(dojo: RoversDojo, r: RovingWrestlerEntity, idx: nu
 
 /** A man after the player takes his swing. True when it broke the scuffle up. */
 export function tradeBlowsWithPlayer(dojo: RoversDojo, r: RovingWrestlerEntity): boolean {
+  if (!roverCombatReady(r) || !playerHittable(dojo)) return false;
   const dPlayer = Phaser.Math.Distance.Between(r.sprite.x, r.sprite.y, dojo.player.x, dojo.player.y);
   if (dPlayer <= 66 * dojo.fit && r.attackCooldown <= 0) {
     r.attackCooldown = 1.15;
@@ -212,6 +221,7 @@ export function tradeBlowsWithPlayer(dojo: RoversDojo, r: RovingWrestlerEntity):
 
 /** Two men on the map going at each other. */
 export function tradeBlows(dojo: RoversDojo, r: RovingWrestlerEntity, foe: RovingWrestlerEntity): void {
+  if (!roverCombatReady(r) || !roverHittable(foe)) return;
   const dFoe = Phaser.Math.Distance.Between(r.sprite.x, r.sprite.y, foe.sprite.x, foe.sprite.y);
   if (dFoe <= 64 && r.attackCooldown <= 0) {
     r.attackCooldown = 1.05;

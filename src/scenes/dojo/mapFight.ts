@@ -14,6 +14,7 @@ import { evaluateNpcDecision } from '../../systems/worldSimulation';
 import { type RovingWrestlerEntity, WORLD_W } from './types';
 import { pickupGroundWeaponEntity, type PickupDojo } from './mapWeapons';
 import { countScuffleBlow } from './scuffle';
+import { playerCombatReady, roverHittable } from './combatReady';
 import { showOverworldFloat, type FloatTextDojo } from './floatText';
 import { updateEntityHpBar, type HpBarDojo } from './hpBar';
 import { say, type SayDojo } from './encounters';
@@ -31,6 +32,7 @@ export type MapFightDojo = Pick<
   | 'modalOpen'
   | 'people'
   | 'player'
+  | 'playerReady'
   | 'playerAttackAnimTimer'
   | 'playerAttackCooldown'
   | 'playerSwing'
@@ -48,6 +50,7 @@ export type MapFightDojo = Pick<
 export function performOverworldAttack(dojo: MapFightDojo, mode: 'punch' | 'kick' | 'weapon'): void {
   if (!fightsAllowed(dojo.currentRoom)) return;
   if (dojo.modalOpen || gameState.screen !== 'playing' || !dojo.player) return;
+  if (!playerCombatReady(dojo)) return;
   if (dojo.playerAttackCooldown > 0) return;
 
   // If pressing Weapon (L) near a ground weapon while unarmed, pick it up!
@@ -86,7 +89,7 @@ export function performOverworldAttack(dojo: MapFightDojo, mode: 'punch' | 'kick
   let bestTarget: RovingWrestlerEntity | null = null;
   let bestDist = Infinity;
   for (const r of dojo.rovingWrestlers) {
-    if (r.isJailed || r.knockedOut) continue;
+    if (r.isJailed || r.knockedOut || !roverHittable(r)) continue;
     const d = Phaser.Math.Distance.Between(dojo.player.x, dojo.player.y, r.sprite.x, r.sprite.y);
     if (d > reach) continue;
     // Your own men are only hit when nobody else is in reach

@@ -1,0 +1,7 @@
+[Unit]
+Description=Watch Suplex Saga background agents
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/watch-agents
+WorkingDirectory=/mnt/extra/josh/code/suplex-saga

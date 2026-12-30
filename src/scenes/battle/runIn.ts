@@ -1,7 +1,7 @@
 // Somebody running in from the back: a rival stable's ambush, or a friend on your side.
 import { WRESTLER_TEMPLATES } from '../../data/roster';
 import { sound } from '../../systems/audio';
-import { ensureWrestlerTexture } from '../../systems/characterRenderer';
+import { ensureWrestlerTexture, waitForWrestlerFrames, waitForWrestlerTexture } from '../../systems/characterRenderer';
 import { POSE } from '../../systems/paperDoll';
 import { gameState } from '../../systems/gameState';
 import type { AmbushCandidate } from '../../systems/worldSimulation';
@@ -21,7 +21,7 @@ import type { BattleScene } from '../BattleScene';
 import { RUN_IN_DAMAGE, HYPE } from './tuning';
 
 /** All this module may touch of the scene. */
-export type RunInBout = Pick<BattleScene, 'emitSnapshot' | 'phase' | 'scale' | 'startTurns'> &
+export type RunInBout = Pick<BattleScene, 'emitSnapshot' | 'match' | 'matchToken' | 'phase' | 'scale' | 'startTurns'> &
   EffectsBout &
   FallsBout &
   TimingBout;
@@ -86,7 +86,24 @@ export function triggerFriendlyRunIn(bout: RunInBout, friend: Friend): boolean {
 
 /** Runs in, says why, lays the man out, and leaves through the ropes. */
 export async function runIn(bout: RunInBout, told: Told, who: WrestlerTemplate, victim: CombatUnit): Promise<void> {
+  const match = bout.match;
+  const token = bout.matchToken;
+  const stillHere = () => {
+    if (bout.match !== match) return false;
+    if (token !== undefined && bout.matchToken !== token) return false;
+    if (bout.phaserScene && !bout.phaserScene.scene.isActive()) return false;
+    if (victim.sprite && victim.sprite.active === false) return false;
+    return true;
+  };
   ensureWrestlerTexture(bout.phaserScene, who.spriteKey, who.appearance);
+  await waitForWrestlerTexture(who.spriteKey);
+  if (!stillHere()) return;
+  await waitForWrestlerFrames(who.spriteKey, [POSE.WALK_1, POSE.IDLE, POSE.WIND_UP, POSE.CLOTHESLINE]);
+  if (!stillHere()) return;
+  if (victim.spriteKey) {
+    await waitForWrestlerFrames(victim.spriteKey, [POSE.HURT]);
+    if (!stillHere()) return;
+  }
   const h = victim.visibleHeight;
   const spr = bout.add
     .sprite(bout.scale.width + h, victim.homeY, who.spriteKey, POSE.WALK_1)
@@ -94,15 +111,22 @@ export async function runIn(bout: RunInBout, told: Told, who: WrestlerTemplate, 
     .setScale(Math.abs(victim.sprite?.scaleY ?? 1))
     .setFlipX(true)
     .setDepth(26 + Math.round(victim.homeY));
+  const drop = () => {
+    if (spr.active !== false) spr.destroy();
+  };
   const body = { sprite: spr, visibleHeight: h };
   await walk(bout, body, victim.homeX + h * 1.15, victim.homeY, 900, true);
+  if (!stillHere()) return drop();
   spr.setFrame(POSE.IDLE);
   bout.stage.focus({ x: victim.homeX + h * 0.5, y: victim.homeY - h * 0.5, spread: h * 1.2 });
   await say(bout, body, told.words, 1900);
+  if (!stillHere()) return drop();
 
   spr.setFrame(POSE.WIND_UP);
   await wait(bout, 180);
+  if (!stillHere()) return drop();
   await tween(bout, { targets: spr, x: victim.homeX + h * 0.5, duration: 130 });
+  if (!stillHere()) return drop();
   spr.setFrame(POSE.CLOTHESLINE);
   const dmg = Math.max(RUN_IN_DAMAGE.floor, Math.round(victim.maxHp * RUN_IN_DAMAGE.hpShare));
   victim.hp = Math.max(1, victim.hp - dmg);
@@ -118,8 +142,10 @@ export async function runIn(bout: RunInBout, told: Told, who: WrestlerTemplate, 
   bout.logText = told.log;
   bout.emitSnapshot();
   await wait(bout, 900);
+  if (!stillHere()) return drop();
   bout.stage.focus(null);
   await walk(bout, body, bout.scale.width + h, victim.homeY, 800, true);
+  if (!stillHere()) return drop();
   spr.destroy();
   setIdleExpression(victim);
   bout.startTurns();
