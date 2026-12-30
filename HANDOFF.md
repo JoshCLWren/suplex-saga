@@ -28,6 +28,28 @@ Update this file before you stop. Older notes: `docs/history/handoff-before-dec-
 - Actual roster checks in `docs/editor-local-checks.md` remain only partly verified (this body slam pose at 1280×800; not a full match, not every move).
 
 
+## Selector tile theme and loading state (Capy, Dec 29, 4:34 pm)
+
+Historical branch `capy/selector-645` implemented the selector changes without asset, version or dist edits; subsequently merged via the 0.112.0 release branch. Builds on Dot's merged paged
+and accessible selector. Local real-roster check at 390×844 and 1280×800 found the tile grid still showed the flat grey
+placeholder color (`#777`) behind transparent character art after loading, and showed blank grey boxes with no loading
+affordance while face sheets loaded.
+
+Tiles now use the same dark blue radial theme as the create preview; while a sheet image loads, its picture shows an
+animated shimmer; `paintFace` marks the picture painted once the sheet image has loaded (cached per sheet, no duplicate
+sheet requests). Verified in headless Chrome with the real 3D packs at 390×844, 1280×800 and 844×390: 48 tiles per
+page, 3/10/6 columns, 9/30/12 visible tiles painted after a frame, 0 duplicate sheet requests, 1.2 s delayed sheets
+showed the shimmer then the characters, no page/console errors; search resets scroll, no-results message, Escape/Back
+and pick identity still pass. Selecting Akira Hayashi through the preview and starting career kept model
+`akira-hayashi`, player name AKIRA HAYASHI and requested 9 model packs. Historical Capy branch receipt: `pnpm check` 151 files, 834 tests; format,
+file-size and move checks pass. Not an exact released-tree count.
+
+Remaining blocker: selector preview art is 180×300 per character from the existing face sheets; at 1280×800 the create
+preview displays it at 365×609, so it is upscaled and softer than the tiles. A sharper desktop preview needs
+higher-resolution selector art or runtime 3D rendering; no assets were replaced or downscaled. Actual phone hardware
+and cold network loading remain unverified.
+
+
 ## What he wants now
 
 The **move editor**, so he can polish moves himself. Then the 3D game. Only 3D work.
@@ -35,7 +57,7 @@ Plan and his rulings: `docs/plan-move-editor.md`, `docs/decisions.md`, issues #6
 
 What he asked the editor to do, and where it stands:
 
-| Ask | State in the merged editor on main (0.111.0) |
+| Ask | State in the merged editor on main (0.112.0) |
 |---|---|
 | Stop anywhere on the timeline and drag a wrestler | Works: hands, feet, hips; a step is made if needed |
 | Rotate a wrestler without typing degrees | Works: the round arrow grip; "also turns later steps" box |
@@ -383,3 +405,8 @@ Current main `b37d7f16` contains all completed source; integration docs-only ahe
 Capy #653 now exact `564cb79c` CI green but [Sol changes requested](https://github.com/JoshCLWren/suplex-saga/issues/644#issuecomment-8205257298): CPU-painted frame notification precedes GPU texture `refresh()` publication, and combat readiness must also require possible KO FLAT. Prior three source findings addressed; actual mid-match run-ins not independently exercised. Capy retains repair; no duplicate implementation. Agentastic #620 `04196725` [Sol changes requested](https://github.com/JoshCLWren/suplex-saga/issues/620#issuecomment-8205473022): initial warning now immediate/persistent normally, stale successful async read (never adopted) can erase warning or failed list clears known failures. Only clear when current verified read is adopted, maintain raw CAS/history; no deletion or CAS bypass, source-only review. Agentastic newly claimed follow-up `dot/local-agentastic-1229-1856`, do not duplicate or integrate before approval.
 
 Separate [Top Rope Shooting Star Press #673 independent review](https://github.com/JoshCLWren/suplex-saga/issues/621#issuecomment-8205209410) exact `1a172d62` changes requested: strict all three outcomes and appealing medium hit; mixed size launch pad miss 11.5–12.4 cm, small drop/huge abrupt rise during release, miss/block floor envelope (up to 32.6/20 cm), mixed hit/block contact gaps/overlap. Scoped move-local correction, preserve medium hit and original timing; actual painted/real roster and mirrored match pending. No Codex branch edits or production move changes. Main 842 hosted; no new hosted release.
+
+
+## Repository release 0.112.0 reconciled
+
+Main advanced from `b37d7f16` to `ed7b643f` through release #677 exact head `4828c8d5`, whose hosted `check` completed success. Repository package version now 0.112.0 and `dist/bundle.js` exact released blob `7967d082`; selector theme and loading shimmer merged, with face-paint regression tests. Integration merges exact main selector source/index/package/dist without editing them; preserves the latest Dot handoff/local evidence. Fresh combined isolated `pnpm check` 845 tests /154 files green and selector TS/test formatting passed. This is a repository release and current source check, not a new hosted deployment claim. Capy's actual real-pack selector receipt above includes dimensions and delayed shimmer, but physical phone, cold-network preview and sharper desktop art remain unverified; separate readiness #653 and Agentastic #620 review remain active. All Draft originals/Ready status unchanged; historical 0.111.0 and prior evidence above retained.
