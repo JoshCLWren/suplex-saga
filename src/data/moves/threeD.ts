@@ -25,6 +25,7 @@ export const THREE_D_MOVE_IDS = [
 
 // Built and editor-ready but not offered in matches: no match clips exported, or (the splash) bad framing.
 export const HELD_BACK_MOVE_IDS: readonly string[] = [
+  'fist_drop',
   'forearm_to_the_back',
   'body_kick',
   'frog_splash',
