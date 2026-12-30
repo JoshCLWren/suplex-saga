@@ -123,3 +123,6 @@ Latest separate #617 Drafts, claim released: Big Boot `94532e3a` impact gap 32.0
 
 
 Fresh integration `cb8507b7` 836/152 green (typecheck/lint/file-size), main `7731a44f` program equivalent, #621 released. Agentastic #620 `a68dde75` normal fallback fixed on branch; [Sol follow-up](https://github.com/JoshCLWren/suplex-saga/issues/620#issuecomment-8204030246) requires synchronous known unavailable history warning before async re-read/Ready, no deletion/CAS bypass. Claim active, not integrated. Real source roster, owner-polished moves/actual Ready/phone and hosted private acceptance unchanged; all separate Drafts remain unpromoted.
+
+
+Agentastic #620 `a68dde75` remains under changes requested: [Terra source-only follow-up](https://github.com/JoshCLWren/suplex-saga/issues/620#issuecomment-8204276360) confirms both initial synchronous warning and persistence across edit/Undo/save/Ready/list refresh needed for known failed reads; no deletion/CAS bypass. Candidate browser unavailable, no denied-staging retry, active claim retained. Freebuff 17:54 `2c5fa940` docs-only no additional main defect. #621 released after review, integrated runtime previously actual reference stress passed; 836 hosted green main. Capy selector separate, no code changes; actual local roster/Ready/hosted checks unchanged.
