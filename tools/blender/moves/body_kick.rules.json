@@ -1,0 +1,44 @@
+{
+  "move": "body_kick",
+  "support": [
+    {
+      "actor": "A",
+      "min_feet": 1
+    },
+    {
+      "actor": "B",
+      "min_feet": 1
+    }
+  ],
+  "planted": [
+    {
+      "actor": "A",
+      "foot": "toes_l",
+      "from_ms": 133,
+      "to_ms": 667
+    },
+    {
+      "actor": "B",
+      "foot": "foot_l",
+      "from_ms": 0,
+      "to_ms": 433
+    },
+    {
+      "actor": "B",
+      "foot": "foot_r",
+      "from_ms": 833,
+      "to_ms": 1000
+    }
+  ],
+  "contacts": [
+    {
+      "id": "camera_side_shin",
+      "a": "A.calf_r",
+      "b": "B.chest",
+      "from_ms": 330,
+      "to_ms": 370,
+      "max_depth": 0.035,
+      "max_gap": 0.012
+    }
+  ]
+}
