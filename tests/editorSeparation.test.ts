@@ -4,6 +4,9 @@ import { readMove } from '../src/data/moveFile/check';
 import { bodySeparation, segmentClosestPoints, type Capsule } from '../src/data/moveFile/clipping';
 import { commitWithSeparation, separatedPose } from '../tools/moves/editorSeparation';
 import { markReady } from '../tools/moves/editorTimeline';
+import { editExistingRules } from '../tools/moves/editorExistingRules';
+import { newContact, saveContact } from '../tools/moves/editorContacts';
+import { metadataPanelCommit } from '../tools/moves/editorPanelCommits';
 
 const capsule = (who: Capsule['who'], part: Capsule['part'], start: Capsule['start'], radius = 0.2): Capsule => ({
   who,
@@ -134,4 +137,59 @@ test('timeline and metadata commits keep the authored pose; only pose edits nudg
   const nudged = commitWithSeparation(move, 'pose', separate);
   expect(nudged).not.toBe(move);
   expect(nudged.results[0].poses[0].defender.hips.forward).toBeCloseTo(0.4);
+});
+
+test('rules and contact metadata edits never nudge the authored pose through the metadata commit', () => {
+  const checked = readMove(raw);
+  if (!checked.ok) throw new Error(checked.problems.join(','));
+  const move = checked.move;
+  const result = move.results[0];
+  const pose = result.poses[0];
+  pose.defender.hips.forward = 0.3;
+  const capsulesAt = (candidate: typeof move): Capsule[] => {
+    const defender = candidate.results[0].poses[0].defender;
+    return [
+      capsule('attacker', 'chest', [0, 1.4, 0]),
+      capsule('defender', 'chest', [defender.hips.forward, 1.4, defender.hips.right]),
+    ];
+  };
+  const separate = (candidate: typeof move) =>
+    separatedPose(candidate, result.id, pose.id, ['medium', 'medium'], 1, capsulesAt);
+  const meta = (next: typeof move) => commitWithSeparation(next, 'timeline', separate);
+
+  // A real rules edit (name/rules) and a real contact span edit both yield a new document whose
+  // only difference is metadata; the commit must return it untouched rather than nudge the hips.
+  const rules = editExistingRules(move, {
+    name: 'Body Slam (renamed)',
+    category: move.category,
+    rules: { ...move.rules, power: move.rules.power + 1 },
+  }).move;
+  expect(rules).not.toBe(move);
+  const committedRules = meta(rules);
+  expect(committedRules).toBe(rules);
+  expect(committedRules.results[0].poses[0].defender.hips.forward).toBeCloseTo(0.3);
+
+  const contact = saveContact(move, result.id, undefined, {
+    ...newContact(result, pose.id),
+    toPose: result.poses[1]?.id ?? pose.id,
+  });
+  expect(contact).not.toBe(move);
+  const committedContact = meta(contact);
+  expect(committedContact).toBe(contact);
+  expect(committedContact.results[0].poses[0].defender.hips.forward).toBeCloseTo(0.3);
+
+  // The same sinking pose is still nudged by an actual pose edit (the pose commit path).
+  const nudged = commitWithSeparation(contact, 'pose', separate);
+  expect(nudged.results[0].poses[0].defender.hips.forward).toBeCloseTo(0.4);
+
+  // The panel actions route metadata edits (rules/contacts/props) to the non-separating commit.
+  const calls: string[] = [];
+  const wired = metadataPanelCommit({
+    current: () => move,
+    commit: () => calls.push('pose'),
+    commitMetadata: (next) => calls.push('metadata:' + next.name),
+    report: () => {},
+  });
+  wired.commit(rules);
+  expect(calls).toEqual(['metadata:' + rules.name]);
 });

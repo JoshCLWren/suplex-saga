@@ -404,21 +404,22 @@ async function start() {
       }
     }
   };
+  const commitPanel = (next: Move, kind: 'pose' | 'timeline') => {
+    if (!doc || doc === next) return;
+    const done = commitWithSeparation(next, kind, separate);
+    versionPanel.saved(doc, done);
+    undo.push(doc);
+    doc = done;
+    refresh();
+  };
   const panel: DetailPanelOptions = {
     current: () => doc,
     select: (who) =>
       !isPlaying() && !drag && result?.poses.find((p) => p.id === key.value)?.seconds === time
         ? select(who, 'hips')
         : undefined,
-    commit: (next) => {
-      if (doc && doc !== next) {
-        const done = commitWithSeparation(next, 'pose', separate);
-        versionPanel.saved(doc, done);
-        undo.push(doc);
-        doc = done;
-        refresh();
-      }
-    },
+    commit: (next) => commitPanel(next, 'pose'),
+    commitMetadata: (next) => commitPanel(next, 'timeline'),
     report,
   };
   presetPanel(
