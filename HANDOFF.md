@@ -3,6 +3,17 @@
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
+## Real training ring checkpoint — review pending
+
+The actual old green canvas is replaced in the ring candidate by authored Three.js gym geometry
+(platform, posts, three ropes per side, pads, light canvas and apron), compiled into three
+transparent/opaque aligned static layers. Actual source Kojiro/Tane/Darius standing and counted
+cover checked at 390×844 and 1280×800; three-count victory in both, all bodies visible, no missing
+assets, page errors or old ring art requests. Near ropes fade without changing pin/camera or
+match coordinates. See [before/after actual game evidence](docs/evidence/real-ring-590.md) and
+40 focused tests. Independent review/CI pending; full live mesh staging, managers, wider venue
+visuals and natural-move/idle polish are separate.
+
 ## First-gym checkpoint — December 30 (historical starter-pair proof)
 
 Josh has narrowed the first playable release to one good gym/arena and a few credible adult wrestlers.
