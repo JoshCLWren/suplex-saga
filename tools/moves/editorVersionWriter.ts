@@ -96,6 +96,8 @@ export function versionWriter(
       const headRevision = await head(doc.id);
       if (session.revision === undefined) {
         if (!session.unseenImport || headRevision !== null) conflict(session);
+        session.revision = headRevision;
+        session.unseenImport = false;
         return;
       }
       // Cached Ready writes must not bypass the same check. The receipt remains for the exact

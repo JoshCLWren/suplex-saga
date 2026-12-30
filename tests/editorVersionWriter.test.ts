@@ -2,7 +2,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { readMove } from '../src/data/moveFile/check';
 import { versionWriter } from '../tools/moves/editorVersionWriter';
-import type { Revision, VersionStore } from '../tools/moves/editorVersionStore';
+import { StaleVersionError, type Revision, type VersionStore } from '../tools/moves/editorVersionStore';
 import type { Move } from '../src/data/moveFile/move';
 
 class FakeElement {
@@ -140,4 +140,38 @@ test('a fresh check still rejects when another tab advanced the saved revision',
   await expect(writer.write(before, next)).resolves.toBe(true);
   stored = revision(2);
   await expect(writer.fresh(next)).rejects.toThrow(/Another tab changed this move/);
+});
+
+test('a passed Ready check for a new import does not adopt a save that arrives before the write', async () => {
+  const { mount, state } = fakeDom();
+  const before = moveCopy('Before');
+  const next = moveCopy('After');
+  const revision = (n: number): Revision => ({ status: 'draft', time: 0, revision: n });
+  let stored: Revision | null = null;
+  const saved: Array<number | null> = [];
+  const store = storeWith({
+    async list() {
+      return stored ? [stored] : [];
+    },
+    async save(expected) {
+      saved.push(expected);
+      if (expected !== (stored?.revision ?? null)) throw new StaleVersionError();
+      stored = revision(expected === null ? 1 : expected + 1);
+      return stored.revision;
+    },
+  });
+  const writer = versionWriter(
+    store,
+    mount,
+    state,
+    () => next,
+    async () => [],
+    () => ''
+  );
+
+  await expect(writer.fresh(next)).resolves.toBeUndefined();
+  stored = revision(1);
+  await expect(writer.write(before, next)).resolves.toBe(false);
+  expect(saved).toEqual([null]);
+  expect(stored.revision).toBe(1);
 });
