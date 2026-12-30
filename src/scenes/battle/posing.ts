@@ -73,7 +73,7 @@ export function restingSpot(bout: PosingBout, u: CombatUnit): { x: number; y: nu
 export function setIdleExpression(u: CombatUnit): void {
   if (!u.sprite || u.ko) return;
   if (u.stance === 'down') {
-    u.sprite.setAngle(0).setFrame(u.lieFace === 'down' ? POSE.FLAT + 1 : POSE.FLAT);
+    u.sprite.setAngle(0).setFrame(u.lieFace === 'down' ? POSE.FACE_DOWN : POSE.FLAT);
     return;
   }
   if (u.stance === 'top') {
@@ -85,7 +85,9 @@ export function setIdleExpression(u: CombatUnit): void {
     return;
   }
   // Frame 6 = exhausted (panting/sweating) when low stamina; Frame 0 = normal determined idle
-  u.sprite.setAngle(0).setFrame(u.onApron ? POSE.STAND : u.sta / Math.max(1, u.maxSta) <= BLOWN_LOOK_SHARE ? 6 : 0);
+  u.sprite
+    .setAngle(0)
+    .setFrame(u.onApron ? POSE.STAND : u.sta / Math.max(1, u.maxSta) <= BLOWN_LOOK_SHARE ? POSE.EXHAUSTED : POSE.IDLE);
 }
 
 export function standUp(bout: PosingBout, u: CombatUnit): void {

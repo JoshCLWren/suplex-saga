@@ -2,7 +2,6 @@ import { ROOM_FLOORS } from '../data/rooms';
 import Phaser from 'phaser';
 import { DOLL_ASSETS, registerDollImage } from '../systems/paperDoll';
 import { loadImage } from '../systems/loadImage';
-import { MANAGER_CELL } from './Ringside';
 import { WEAPON_ART, WEAPON_CELL } from '../systems/weaponArt';
 
 export class BootScene extends Phaser.Scene {
@@ -17,10 +16,6 @@ export class BootScene extends Phaser.Scene {
     }
     this.load.on('progress', (done: number) => this.game.events.emit('assets-progress', done * 0.6));
     this.load.spritesheet('weapons', WEAPON_ART[1], { frameWidth: WEAPON_CELL, frameHeight: WEAPON_CELL });
-    this.load.spritesheet('manager_moves', 'assets/sprites/doll/manager_moves.webp', {
-      frameWidth: MANAGER_CELL,
-      frameHeight: MANAGER_CELL,
-    });
 
     // Dojo props & icons
     this.load.image('prop_ring', 'assets/sprites/prop_ring.png');

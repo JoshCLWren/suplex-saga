@@ -32,7 +32,9 @@ export async function say(
   const zoom = bout.stage.zoom;
   const cam = bout.cameras.main;
   const { x: sx, y: sy } = u.sprite;
-  const lying = Math.abs(u.sprite.angle) > 45 || [POSE.FLAT, POSE.COVER].includes(Number(u.sprite.frame.name) as never);
+  const frame = Number(u.sprite.frame.name);
+  const lying =
+    Math.abs(u.sprite.angle) > 45 || frame === POSE.FLAT || frame === POSE.FACE_DOWN || frame === POSE.COVER;
   const headY = sy - u.visibleHeight * (lying ? 0.4 : 1.04);
   const made = makeBalloon(bout.phaserScene, words, zoom, (w, h) => {
     const half = w / 2 / zoom + 4;
