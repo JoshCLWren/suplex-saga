@@ -28,7 +28,7 @@ A reboot removes them all; `suplex start` brings back all but Capy.
 | `capy` | The Capy app, debug port 9222; thread "Bug hunt Suplex Saga" | `capy.cjs` | closing the app |
 
 The scripts run from `~/.local/bin/`. Copies are in `tools/agents/`: after editing one, run
-`cp tools/agents/{suplex,agent-loop,nudge-dot} ~/.local/bin/`.
+`cp tools/agents/{suplex,agent-loop,nudge-dot,watch-agents} ~/.local/bin/`.
 
 ## Changing what they do
 
@@ -57,3 +57,11 @@ The scripts run from `~/.local/bin/`. Copies are in `tools/agents/`: after editi
 
 Open a pull request into `main`, merge when checks pass, bump `version`, tag it. Agent work waits on
 `dot/*` and `capy/*` branches until someone does that.
+
+Use `suplex live` for one update or `suplex board` for the refreshing tmux board.
+
+The watcher checks the local agent services and remote branch heads every
+15 minutes. To install it, copy `tools/agents/suplex-agent-watch.service` and
+`tools/agents/suplex-agent-watch.timer` into `~/.config/systemd/user/`, then run
+`systemctl --user daemon-reload` and
+`systemctl --user enable --now suplex-agent-watch.timer`.

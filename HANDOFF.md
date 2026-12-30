@@ -3,6 +3,16 @@
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
+## Standing Spanish Fly (#670)
+
+`codex/standing-spanish-fly` adds `moves/standing_spanish_fly.json` as a draft. The left hands hook the
+opposite upper backs from hook through open. Watch the release into brace, the shoulder bump and the
+staggered leg recoil. Miss ducks out before launch. Block keeps the defender planted through the drive.
+Codex rendered both painted match GLBs with momentAt and poseSequence from two angles. The move
+checker passed and all nine reference size selections returned zero overlap intervals. These use one
+reference build. An independent reviewer should check the release and boot plants on private roster
+packs, especially mismatched sizes. Keep draft until visually approved. See the issue for CI status.
+
 ## How to work with Josh
 
 - Call him Josh. Never "the owner".
