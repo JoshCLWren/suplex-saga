@@ -7,6 +7,7 @@ import { readMove } from '../src/data/moveFile/check';
 import { matchFiles, matchSpec } from '../src/data/moveFile/catalogue';
 import { MoveImports } from '../src/data/moveFile/imports';
 import { THREE_D_MOVE_IDS } from '../src/data/moves/threeD';
+import { getMove } from '../src/data/moves';
 import { WRESTLER_TEMPLATES } from '../src/data/roster';
 import {
   importStorageKey,
@@ -229,6 +230,49 @@ test('a reloaded Ready import for a move created in the editor is selectable and
     expect(readImportStorage(access)).toEqual({ kind: 'ok', rows: [] });
   } finally {
     matchFiles.remove(created.id);
+  }
+});
+
+test('a reloaded Ready import overrides a built-in 3D move and Remove restores the built-in', () => {
+  const unit = {
+    moves: [{ name: 'Quick Jabs' }],
+    signatureName: 'Body Slam',
+    templateId: Object.keys(WRESTLER_TEMPLATES)[0],
+  };
+  const builtIn = knownMoves(unit).find((m) => m.id === 'quick_jabs');
+  expect(builtIn).toBeDefined();
+  // A built-in 3D move with no file in moves/: only a stored import can supply a winning Ready spec.
+  const imported: Move = {
+    ...example(),
+    id: 'quick_jabs',
+    name: 'Quick Jabs',
+    status: 'ready',
+    rules: { ...example().rules, power: 9 },
+  };
+  let raw: string | null = null;
+  const access = () => ({
+    getItem: () => raw,
+    setItem: (_key: string, value: string) => {
+      raw = value;
+    },
+  });
+  try {
+    expect(persistImportHistory(imported.id, [], [imported], access)).toBe('ok');
+    const reloaded = new MoveImports(matchFiles);
+    const stored = readImportStorage(access);
+    expect(stored.kind).toBe('ok');
+    if (stored.kind === 'ok') for (const row of stored.rows) reloaded.accept(row);
+    // The imported file wins over the built-in for the match menu and name lookup.
+    expect(matchFiles.get('quick_jabs')).toEqual(imported);
+    expect(knownMoves(unit).filter((m) => m.id === 'quick_jabs')).toEqual([matchSpec(imported)]);
+    expect(getMove('Quick Jabs')).toEqual(matchSpec(imported));
+    // There is no bundled file to restore; removing it must fall back to the built-in move.
+    expect(reloaded.remove('quick_jabs')).toEqual({ removed: imported });
+    expect(matchFiles.get('quick_jabs')).toBeUndefined();
+    expect(knownMoves(unit).filter((m) => m.id === 'quick_jabs')).toEqual([builtIn]);
+    expect(getMove('Quick Jabs')).toEqual(builtIn);
+  } finally {
+    matchFiles.remove('quick_jabs');
   }
 });
 
