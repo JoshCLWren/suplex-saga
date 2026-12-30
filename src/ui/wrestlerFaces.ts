@@ -5,12 +5,33 @@ import { OPEN_POOL } from '../data/openPool';
 const COLS = 8;
 const ROWS = 6;
 
+const loadedSheets = new Map<string, Promise<void>>();
+
+function loadSheet(src: string): Promise<void> {
+  let loaded = loadedSheets.get(src);
+  if (!loaded) {
+    loaded = new Promise((resolve) => {
+      const image = new Image();
+      image.onload = () => resolve();
+      image.onerror = () => resolve();
+      image.src = src;
+    });
+    loadedSheets.set(src, loaded);
+  }
+  return loaded;
+}
+
 /** Shows this character in a box shaped 3:5. */
 export function paintFace(box: HTMLElement, cell: number): void {
   const at = cell % (COLS * ROWS);
-  box.style.backgroundImage = `url(assets/3d/faces/sheet${Math.floor(cell / (COLS * ROWS))}.webp)`;
+  const src = `assets/3d/faces/sheet${Math.floor(cell / (COLS * ROWS))}.webp`;
+  box.style.backgroundImage = `url(${src})`;
   box.style.backgroundSize = `${COLS * 100}% ${ROWS * 100}%`;
   box.style.backgroundPosition = `${((at % COLS) / (COLS - 1)) * 100}% ${(Math.floor(at / COLS) / (ROWS - 1)) * 100}%`;
+  box.classList.remove('painted');
+  void loadSheet(src).then(() => {
+    if (box.style.backgroundImage.includes(src)) box.classList.add('painted');
+  });
 }
 
 /** Everyone remains browseable and searchable; only the current page mounts picture tiles. */

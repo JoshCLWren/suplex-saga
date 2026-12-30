@@ -1122,10 +1122,13 @@
     .face-pages { display: flex; gap: 6px; }
     .face-pages button { min-height: 34px; padding: 4px 10px; font-size: 14px; }
     .face-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; padding: 0 10px 10px; align-content: start; grid-auto-rows: max-content; }
-    .face-tile { display: flex; flex-direction: column; padding: 0; border: 2px solid #35498a; border-radius: 6px; overflow: hidden; background: #777; color: #fff; font: 700 14px var(--font-ui); cursor: pointer; }
+    .face-tile { display: flex; flex-direction: column; padding: 0; border: 2px solid #35498a; border-radius: 6px; overflow: hidden; background: radial-gradient(circle at 50% 35%, #2b3f7a 0%, #101a3f 78%); color: #fff; font: 700 14px var(--font-ui); cursor: pointer; }
     .face-picker :focus-visible, .create-figure .face:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
     .face-tile[hidden] { display: none; }
-    .face-tile .face { width: 100%; aspect-ratio: 3 / 5; }
+    .face-tile .face { position: relative; width: 100%; aspect-ratio: 3 / 5; }
+    .face-tile .face:not(.painted)::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.1) 50%, transparent 70%); background-size: 220% 100%; animation: face-loading 1.2s linear infinite; }
+    @keyframes face-loading { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+    @media (prefers-reduced-motion: reduce) { .face-tile .face:not(.painted)::after { animation: none; } }
     .face-tile span:last-child { padding: 4px; background: #0b1436; flex: 1; width: 100%; overflow-wrap: anywhere; }
     .create-stage-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px; }
     .create-side { display: flex; flex-direction: column; gap: 10px; min-height: 0; padding: 14px; }

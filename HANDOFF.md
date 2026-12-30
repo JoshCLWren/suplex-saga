@@ -27,6 +27,27 @@ Update this file before you stop. Older notes: `docs/history/handoff-before-dec-
   batch `bb39a814` has its own 787-test hosted receipt, recorded below.
 - Actual roster checks in `docs/editor-local-checks.md` remain only partly verified (this body slam pose at 1280×800; not a full match, not every move).
 
+## Selector tile theme and loading state (Capy, Dec 29, 4:34 pm)
+
+Branch `capy/selector-645`, pending independent review; no asset, version or dist changes. Builds on Dot's merged paged
+and accessible selector. Local real-roster check at 390×844 and 1280×800 found the tile grid still showed the flat grey
+placeholder color (`#777`) behind transparent character art after loading, and showed blank grey boxes with no loading
+affordance while face sheets loaded.
+
+Tiles now use the same dark blue radial theme as the create preview; while a sheet image loads, its picture shows an
+animated shimmer; `paintFace` marks the picture painted once the sheet image has loaded (cached per sheet, no duplicate
+sheet requests). Verified in headless Chrome with the real 3D packs at 390×844, 1280×800 and 844×390: 48 tiles per
+page, 3/10/6 columns, 9/30/12 visible tiles painted after a frame, 0 duplicate sheet requests, 1.2 s delayed sheets
+showed the shimmer then the characters, no page/console errors; search resets scroll, no-results message, Escape/Back
+and pick identity still pass. Selecting Akira Hayashi through the preview and starting career kept model
+`akira-hayashi`, player name AKIRA HAYASHI and requested 9 model packs. `pnpm check`: 151 files, 834 tests; format,
+file-size and move checks pass.
+
+Remaining blocker: selector preview art is 180×300 per character from the existing face sheets; at 1280×800 the create
+preview displays it at 365×609, so it is upscaled and softer than the tiles. A sharper desktop preview needs
+higher-resolution selector art or runtime 3D rendering; no assets were replaced or downscaled. Actual phone hardware
+and cold network loading remain unverified.
+
 
 ## What he wants now
 
