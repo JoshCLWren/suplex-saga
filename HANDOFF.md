@@ -3,7 +3,7 @@
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
-## Current handoff — December 30, 7:23 am Central
+## Current handoff — December 30, 9:05 am Central
 
 **Josh's rulings:** ship approved moves once they load, appear in the match menu under
 their authored conditions, and work through a match; defer ordinary animation, contact
@@ -19,7 +19,10 @@ he wants fewer open PRs, and wants them presented one at a time with changes, ri
 - `0.115.1` four typed editable Drafts from the old Blender previews (Frog Splash, Body Kick, Forearm to the Back, Fist Drop); GLB and match list unchanged.
 - `0.116.0` Top Rope Shooting Star Press Ready (main `1c897652`, release PR #690, closed #672). Standing Shooting Star Press removed per Josh ("only keep the latest"; keep Top Rope, drop Standing). Verified at 390×844, 844×390 and 1280×800: unlocked when on top, foe down, 30 stamina + 35 momentum, plays through to a hit with damage, zero page errors. `pnpm move:check`, `pnpm check` (879 tests), `pnpm format:check`, reproducible build and hosted check passed.
 - `0.116.1` fixes `tools/playtest/session.mjs` (main `8c17ee9c`, PR #691): added the missing `moveBundle` esbuild plugin so `suplex:move-folder` resolves and the logged play server builds and serves the game. Josh hit this error immediately on `node tools/playtest/session.mjs /tmp/opencode/playtest.log`; my earlier game checks served `dist/bundle.js` and never ran that server. Lesson: run the exact command before recommending it.
-- `0.116.2` move-system repair (uncommitted): promoted all 92 draft move files to `ready` so the match menu is populated; added a 2D painted fallback in `src/scenes/MoveStage.ts` so matches never crash when a ready 3D move can't play; relaxed `src/data/moveFile/check.ts` so empty/shell move files load in the editor instead of being rejected; consolidated the move editor to a single URL at `http://127.0.0.1:8001/` (was split between `/` and `/file-editor`). 32 moves have full hit/miss/blocked animation data; 63 are empty shells ready to be built in the editor. `pnpm move:check`, `pnpm check` (879 tests), `pnpm build` all green.
+- `0.116.2` move-system repair (uncommitted): promoted all 92 draft move files to `ready` so the match menu is populated; removed the 2D painted fallback in `src/scenes/MoveStage.ts` so matches throw a clear error instead of showing 2D art when a ready 3D move has no animation data; relaxed `src/data/moveFile/check.ts` so empty/shell move files load in the editor instead of being rejected; consolidated the move editor to a single URL at `http://127.0.0.1:8001/` (was split between `/` and `/file-editor`). All 95 moves are ready; 6 have full hit/miss/blocked animation data, 89 are empty shells to build in the editor. `pnpm move:check`, `pnpm check` (879 tests), `pnpm build` all green.
+- Consistency: removed every 2D fallback so all wrestlers use their OpenGame 3D model everywhere — overworld player, rovers, fans, staff, cops, match units, portraits, contest pictures. Removed the `painted_a.glb` stand-in from `src/scenes/three/models.ts` (missing model = hard error, never a zombie stand-in). Removed `outfit` gating from `wrestlerSheets.ts`, `wrestlerPortraits.ts`, `contestPicture.ts`, `MoveStage.ts`, `units.ts`. `model` is now required on `WrestlerAppearance` (`src/types/appearance.ts`).
+- Ring: built `src/scenes/three/ring3d.ts` — a real 3D ring with canvas mat, corner posts, three ropes per side, turnbuckle pads. Replaced the painted "green box" ring background in `BattleScene.create()`; hid all 2D ring part images (ropes, posts, front/back ropes).
+- `assets/3d/packs` symlinked to `/mnt/extra/josh/code/suplex-saga-opengame/assets/3d/packs` (gitignored, not committed) — the OpenGame model packs must be present for 3D characters to load.
 - Closed shipped issues #670 (Standing Spanish Fly), #676 (Senton Bomb) and #681 (agent board consolidation).
 
 ### Local checkout

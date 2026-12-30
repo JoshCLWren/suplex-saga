@@ -1,21 +1,11 @@
 // The painted contests with the loud fan: your man and him at the table, or just after the punch.
 import type { ContestId } from '../systems/fanContest';
 import {
-  BODY_SKIN_REF,
   BUILD_SCALE,
-  FLOOR_Y,
   FRAME_SCALE,
-  HEAD_NECK_X,
-  HEAD_NECK_Y,
-  HEAD_SCALE,
-  OUTFIT_SKIN_REF,
   POSE,
   dollImage,
   dollReady,
-  drawDoll,
-  paintHead,
-  readCell,
-  tintByRegion,
 } from '../systems/paperDoll';
 import { drawModelPose } from '../scenes/three/modelSheet';
 import type { WrestlerAppearance } from '../types';
@@ -79,43 +69,6 @@ const SHEET_CELL = 384;
 /** The rocking table: column 1 of the row under the fan's two. */
 const TABLE = { column: 1, row: 6, bottom: 722 };
 
-/** One body and head from the contest sheet, its feet at x. The fan faces back the other way. */
-function paintMan(
-  ctx: CanvasRenderingContext2D,
-  a: WrestlerAppearance,
-  cell: number,
-  x: number,
-  k: number,
-  mirrored: boolean
-): void {
-  const body = document.createElement('canvas');
-  body.width = body.height = SHEET_CELL;
-  const layer = body.getContext('2d')!;
-  const art = readCell('doll_contest', cell, 4, SHEET_CELL);
-  const out = layer.createImageData(SHEET_CELL, SHEET_CELL);
-  out.data.set(art.data);
-  const mask = readCell('doll_mask_contest', cell, 4, SHEET_CELL).data;
-  tintByRegion(out.data, mask, a, a.primaryColor, a.outfit ? OUTFIT_SKIN_REF[a.outfit] : BODY_SKIN_REF);
-  layer.putImageData(out, 0, 0);
-
-  const s = k * BUILD_SCALE[a.build];
-  const left = x * k - 384 * s;
-  const top = FLOOR * k - FLOOR_Y[a.build] * s;
-  const h = HEAD_SCALE * s;
-  ctx.save();
-  if (mirrored) {
-    ctx.translate(2 * x * k, 0);
-    ctx.scale(-1, 1);
-  }
-  ctx.drawImage(body, left, top, 768 * s, 768 * s);
-  const [nx, ny, angle] = CONTEST_NECKS[cell]!;
-  ctx.translate(left + nx * s, top + ny * s);
-  ctx.rotate((angle * Math.PI) / 180);
-  ctx.drawImage(paintHead(a, a.primaryColor), -HEAD_NECK_X * h, -HEAD_NECK_Y * h, 768 * h, 768 * h);
-  ctx.restore();
-  body.width = body.height = 0;
-}
-
 export function drawContest(
   canvas: HTMLCanvasElement,
   man: WrestlerAppearance,
@@ -127,21 +80,18 @@ export function drawContest(
   const k = canvas.width / VIEW_W;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.imageSmoothingQuality = 'high';
-  // a 3D man is his own pictures; the fan, in street clothes, is painted
-  const model = man.outfit ? undefined : man.model;
-  const solid = (pose: number, x: number) => drawModelPose(ctx, model!, pose, x * k, FLOOR * k, k / FRAME_SCALE);
+  // Every wrestler and fan is an OpenGame 3D character, painted from his model.
+  const solid = (pose: number, x: number) => drawModelPose(ctx, man.model, pose, x * k, FLOOR * k, k / FRAME_SCALE);
+  const fanSolid = (pose: number, x: number) => drawModelPose(ctx, fan.model, pose, x * k, FLOOR * k, k / FRAME_SCALE);
 
   if (shot.man === 'down') {
-    if (model) solid(POSE.FLAT, MID - 90);
-    else drawDoll(ctx, man, [{ pose: POSE.FLAT, x: (MID - 90) * k, y: FLOOR * k }], k);
-    paintMan(ctx, fan, shot.fan, MID + 270, k, true);
+    solid(POSE.FLAT, MID - 90);
+    fanSolid(POSE.IDLE, MID + 270);
     return;
   }
-  const cell = manCell(man.build, shot.man);
   if (!shot.table) {
-    if (model) solid(POSE.STRIKE, MID - 165);
-    else paintMan(ctx, man, cell, MID - 165, k, false);
-    paintMan(ctx, fan, shot.fan, MID + 165, k, true);
+    solid(POSE.STRIKE, MID - 165);
+    fanSolid(POSE.IDLE, MID + 165);
     return;
   }
   // the table goes down first: in front, it would hide the hands
@@ -157,7 +107,6 @@ export function drawContest(
     768 * k
   );
   // a 3D man reaches about this far in front of his feet, in painted units, to meet the fan's fist
-  if (model) solid(POSE.SPOT, MID - 170);
-  else paintMan(ctx, man, cell, MID - (CONTEST_HANDS[cell]![0] - 384) * BUILD_SCALE[man.build], k, false);
-  paintMan(ctx, fan, shot.fan, MID + (CONTEST_HANDS[shot.fan]![0] - 384) * BUILD_SCALE[fan.build], k, true);
+  solid(POSE.SPOT, MID - 170);
+  fanSolid(POSE.IDLE, MID + (CONTEST_HANDS[shot.fan]![0] - 384) * BUILD_SCALE[fan.build]);
 }

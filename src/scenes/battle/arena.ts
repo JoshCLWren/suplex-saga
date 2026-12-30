@@ -172,7 +172,7 @@ export function layoutArena(bout: ArenaBout): void {
   const floorView = bout.outside.size > 0;
   const inside = ARENA_RING_BOUNDS[bout.match.bgKey] ?? ARENA_RING_BOUNDS.arena_indie;
   const bounds = floorView ? { ...inside, ...RINGSIDE_BOUNDS } : inside;
-  if (bout.bgImage && !bout.match.areaMatchType) {
+  if (bout.bgImage && !bout.match.areaMatchType && bout.bgImage.texture.key !== 'ring_3d') {
     const art = floorView ? bout.match.bgKey.replace('arena_', 'ringside_') : bout.match.bgKey;
     if (bout.bgImage.texture.key !== art) bout.bgImage.setTexture(art);
     for (const part of [bout.backRopes, bout.nearPosts, bout.ropesImage, bout.frontRopes]) part?.setVisible(!floorView);

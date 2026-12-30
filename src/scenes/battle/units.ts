@@ -80,7 +80,7 @@ export function buildRivalUnits(scene: Phaser.Scene, match: MatchDef): CombatUni
     const tpl = WRESTLER_TEMPLATES[r.id];
     const own = r.appearance ?? tpl?.appearance ?? WRESTLER_TEMPLATES.rocco.appearance;
     // Men in street clothes or uniform wear those, whatever their stable
-    const app = own.outfit ? own : gameState.inStableGear(r.id, own);
+    const app = gameState.inStableGear(r.id, own);
     const maxHp = match.isGauntlet ? r.maxHp : Math.round(r.maxHp * edge.hp);
     const texKey = r.spriteKey || `wrestler_tex_${r.id}`;
     const hasBelt = gameState.isWrestlerChampion(r.id);

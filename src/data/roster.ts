@@ -230,6 +230,7 @@ const HANDCRAFTED_FOUR: Array<Omit<WrestlerTemplate, 'name'>> = [
     heightLabel: `6'1"`,
     accentColor: '#ff5252',
     appearance: {
+      model: 'mateo-silva',
       build: 'average',
       skinTone: '#dfa478',
       hairStyle: 'spiky',
@@ -295,6 +296,7 @@ const HANDCRAFTED_FOUR: Array<Omit<WrestlerTemplate, 'name'>> = [
     heightLabel: `6'7"`,
     accentColor: '#4da6ff',
     appearance: {
+      model: 'bastian-engler',
       build: 'heavyweight',
       skinTone: '#8d552c',
       hairStyle: 'mohawk',
@@ -360,6 +362,7 @@ const HANDCRAFTED_FOUR: Array<Omit<WrestlerTemplate, 'name'>> = [
     heightLabel: `5'9"`,
     accentColor: '#2ed573',
     appearance: {
+      model: 'daiki-morimoto',
       build: 'lean',
       skinTone: '#eec09b',
       hairStyle: 'spiky',
@@ -425,6 +428,7 @@ const HANDCRAFTED_FOUR: Array<Omit<WrestlerTemplate, 'name'>> = [
     heightLabel: `6'4"`,
     accentColor: '#b36bff',
     appearance: {
+      model: 'akira-hayashi',
       build: 'heavyweight',
       skinTone: '#f6d5b8',
       hairStyle: 'slickback',
@@ -781,7 +785,7 @@ export const ALL_WRESTLER_LIST: WrestlerTemplate[] = Object.values(WRESTLER_TEMP
 /** A man with a job: built like a roster man, dressed for work and called by his own name. */
 function staffMan(base: WrestlerTemplate, id: string, name: string, dress: (a: WrestlerAppearance) => WrestlerAppearance): WrestlerTemplate {
   const appearance = dress(base.appearance);
-  return { ...base, id, name, nickname: name, spriteKey: `${id}_${appearance.outfit}`, appearance };
+  return { ...base, id, name, nickname: name, spriteKey: `${id}_${appearance.outfit ?? 'plain'}`, appearance };
 }
 
 const inBlue = (a: WrestlerAppearance) => dressedAsCop({ ...a, primaryColor: '#1d4ed8', secondaryColor: '#0f172a' });

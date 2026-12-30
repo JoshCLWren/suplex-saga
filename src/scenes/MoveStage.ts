@@ -1,14 +1,11 @@
 import { matchFiles } from '../data/moveFile/catalogue';
 import type Phaser from 'phaser';
-import { PAINTED_FOR_ALL, PAINTED_KEYS } from '../data/moves/painted';
-import { PAINTED_WINS } from '../data/moves/pairs/winners';
-import { pairArtReady, PAIR_MOVES, pairKeys } from '../systems/pairArt';
 import type { CombatUnit } from './BattleScene';
 import { StageCamera } from './stage/camera';
 import { BodyLayers } from './stage/layers';
 import { ModelMoves } from './stage/modelMove';
 import { PairPictures } from './stage/pairPictures';
-import { HELD_PICTURE, planMove } from './stage/plan';
+import { HELD_PICTURE } from './stage/plan';
 import { Referee, REF } from './stage/referee';
 import { stepMove } from './stage/step';
 import type { Held, Playing, PlayOptions, RingGeometry } from './stage/types';
@@ -20,9 +17,6 @@ export type { Outcome, PlayOptions, RingGeometry } from './stage/types';
 
 /** A quarter of how long a strain lasts. */
 const STRAIN_MS = 260;
-/** In trunks: clothed staff have none of the painted moves. */
-const bare = (u: CombatUnit) => !u.appearance.outfit;
-const plain = (u: CombatUnit) => u.appearance.build === 'average' && bare(u);
 
 /**
  * Everything that performs in the ring: plays move data on two wrestlers, puts weapons in hands, runs the
@@ -95,50 +89,16 @@ export class MoveStage {
       if (file.status !== 'ready') throw new Error(file.name + ' is not ready for matches.');
       return this.models.play(o, this.ring).then((played) => {
         if (played) return undefined;
-        // authored file exists but could not play in 3D (missing poses, failed model load, etc.)
-        // fall back to the painted 2D version so the match never stops on a move
-        return this.play2D(o);
+        throw new Error(file.name + ' has no 3D animation data. Build it in the move editor.');
       });
     }
     if (!retried && this.models.takes(o)) {
-      // a clip or a man that will not load leaves the move to the old stage
-      return this.models.play(o, this.ring).then((played) => (played ? undefined : this.play2D(o)));
+      return this.models.play(o, this.ring).then((played) => {
+        if (played) return undefined;
+        throw new Error(o.move.name + ' has no 3D animation data. Build it in the move editor.');
+      });
     }
-    return this.play2D(o);
-  }
-
-  /** Painted 2D fallback for a move the 3D stage cannot play. */
-  private play2D(o: PlayOptions): Promise<void> {
-    const atk = o.attacker.sprite;
-    const tgt = o.target.sprite;
-    const fits = PAINTED_FOR_ALL.has(o.move.id) ? bare : plain;
-    // civilians have no painted pair; wrestlers' moves come only from the paintings, fetched when first used
-    const lands = o.outcome === 'land';
-    let paired =
-      PAINTED_WINS.has(o.move.id) &&
-      o.move.id in PAIR_MOVES &&
-      !o.attacker.appearance.outfit &&
-      !o.target.appearance.outfit;
-    const builds = [o.attacker.appearance.build, o.target.appearance.build] as const;
-    if (paired && pairArtReady(o.move.id, ...builds)) {
-      this.pictures.pair = this.pictures.paint(o.move.id, o.attacker, o.target);
-    } else {
-      paired = false;
-      this.pictures.pair = null;
-    }
-    const painted = paired
-      ? pairKeys(o.move.id, o.move.keys, lands)
-      : fits(o.attacker) && fits(o.target)
-        ? PAINTED_KEYS[o.move.id]
-        : undefined;
-    if (painted) o = { ...o, move: { ...o.move, keys: painted } };
-    const keys = o.move.keys;
-    if (!atk || !tgt || keys.length === 0) return Promise.resolve();
-    return new Promise((resolve) => {
-      this.now = planMove(o, this.ring, this.pictures.pair !== null, resolve);
-      atk.setVisible(true);
-      tgt.setVisible(true);
-    });
+    throw new Error(o.move.name + ' is not a 3D move.');
   }
 
   /** Between moves a man keeps hold of the weapon he last swung. */

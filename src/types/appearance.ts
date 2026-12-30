@@ -50,10 +50,10 @@ export interface WrestlerAppearance {
   bootColor: string;
   /** Painted face 0-7. Missing on older saves, which fall back to eyeStyle. */
   face?: number;
-  /** Street clothes or a uniform, for the men who are not wrestling. Set by `dressedAsFan`/`dressedAsCop`. */
+  /** Street clothes or a uniform, for non-wrestling staff. Ignored for rendering. */
   outfit?: Outfit;
-  /** The 3D character he is, by catalogue id. */
-  model?: string;
+  /** The 3D character he is, by OpenGame catalogue id. Every wrestler has one. */
+  model: string;
 }
 
 export type Outfit = 'fan' | 'cop' | 'banker' | 'grocer';

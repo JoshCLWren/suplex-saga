@@ -91,8 +91,8 @@ export class ModelMoves {
     const scene = await pairScene(
       this.canvas,
       o.move.id,
-      o.attacker.appearance.model ?? '',
-      solo ? null : (o.target.appearance.model ?? ''),
+      o.attacker.appearance.model,
+      solo ? null : o.target.appearance.model,
       file && result
         ? {
             move: file,

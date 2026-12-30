@@ -2,8 +2,10 @@ import { POSE_NAMES } from '../data/moves/format';
 import type { FacialHairStyle, HairStyle, HeadgearStyle, WrestlerAppearance, Outfit } from '../types';
 
 /**
- * Paper-doll wrestler renderer. Painted layers from assets/sprites/doll (cut by scripts/build-doll.py)
+ * Paper-doll renderer. Painted layers from assets/sprites/doll (cut by scripts/build-doll.py)
  * are tinted per wrestler and stacked: neck-anchored head behind a body pose.
+ * Retained for non-wrestling staff (cops, bankers, grocers, fans) who still use painted dolls.
+ * Wrestlers themselves are always 3D OpenGame models.
  */
 
 const CELL = 384; // source cell; painted at 768, so anchors below are in 768 units
@@ -203,14 +205,6 @@ for (const build of Object.keys(WALK_NECKS) as Build[]) {
     (NECKS[build] as Neck[])[WALK_CELL[build] + i] = neck;
   });
 }
-/** Clothed staff have their walk and run after their other cells: neck stumps, walk then run. */
-const OUTFIT_WALK_CELL = 33;
-const OUTFIT_WALK_NECKS: Record<Outfit, readonly Neck[]> = {
-  fan: [[379, 233, 0], [379, 205, 0], [379, 232, 0], [379, 230, 0], [379, 222, 0], [379, 219, 0], [379, 228, 0], [379, 219, 0]],
-  cop: [[378, 225, 0], [378, 195, 0], [378, 226, 0], [378, 215, 0], [378, 237, 0], [378, 209, 0], [378, 242, 0], [378, 233, 0]],
-  banker: [[377, 233, 0], [377, 205, 0], [377, 232, 0], [377, 230, 0], [377, 226, 0], [377, 221, 0], [377, 229, 0], [377, 223, 0]],
-  grocer: [[378, 225, 0], [378, 197, 0], [378, 225, 0], [378, 216, 0], [378, 236, 0], [378, 209, 0], [378, 242, 0], [378, 234, 0]],
-};
 export const FLOOR_Y: Record<Build, number> = { lean: 720, average: 720, heavyweight: 720, giant: 738 };
 /** Giants are painted taller; frames are normalised and the scenes apply each wrestler's height. */
 export const BUILD_SCALE: Record<Build, number> = { lean: 1, average: 1, heavyweight: 1, giant: 0.88 };
@@ -266,12 +260,6 @@ type Rgb = readonly [number, number, number];
 // divided out, so a face and the body under it come to the same tone.
 export const BODY_SKIN_REF: Rgb = [238, 163, 115];
 const BACK_SKIN_REF: Rgb = [249, 176, 120];
-export const OUTFIT_SKIN_REF: Record<Outfit, Rgb> = {
-  fan: [235, 157, 111],
-  cop: [229, 150, 104],
-  banker: [214, 130, 96],
-  grocer: [228, 144, 101],
-};
 // A little under each face's measured tone, which brings it up to the lit chest below it.
 const FACE_SKIN_REF: readonly Rgb[] = [
   [233, 162, 114], [226, 147, 104], [235, 161, 113], [220, 138, 98],
@@ -380,14 +368,14 @@ function paintBody(
   primary: string,
   hasBelt: boolean
 ): HTMLCanvasElement {
-  const body = a.outfit ?? a.build;
+  const body = a.build;
   const art = readCell(`doll_body_${body}`, cell, 8, size);
   const mask = readCell(`doll_mask_${body}`, cell, 8, size).data;
   const [canvas, ctx] = makeCanvas(size);
   const out = ctx.createImageData(size, size);
   out.data.set(art.data);
   const d = out.data;
-  tintByRegion(d, mask, a, primary, a.outfit ? OUTFIT_SKIN_REF[a.outfit] : BODY_SKIN_REF);
+  tintByRegion(d, mask, a, primary, BODY_SKIN_REF);
   if (hasBelt) {
     const depth = Math.max(4, Math.round(size * 0.036));
     for (let x = 0; x < size; x++) {
@@ -484,15 +472,11 @@ export function drawDoll(
   for (const { pose, x, y, clip } of poses) {
     // only the plain average sheet has the poses painted after STAND; the others stand
     const step = pose - POSE.CYCLE;
-    // clothed staff have no breathing painted: they just stand
-    const walking = step >= 0 && !(appearance.outfit && pose >= POSE.BREATH);
-    // only the plain average sheet has the poses painted after STAND; the others stand
-    const has = pose <= POSE.STAND || (build === 'average' && !appearance.outfit);
-    const { outfit } = appearance;
-    const walkCell = outfit ? OUTFIT_WALK_CELL : WALK_CELL[build];
+    const walking = step >= 0 && pose >= POSE.BREATH;
+    const has = pose <= POSE.STAND || build === 'average';
+    const walkCell = WALK_CELL[build];
     const cell = walking ? walkCell + step : (POSE_TO_CELL[pose >= POSE.TAP ? POSE.FLAT + 1 : pose >= POSE.BREATH ? POSE.IDLE : has ? pose : POSE.STAND] ?? 0);
-    // the cells past the end of NECKS are lone arms, which have no head
-    const neck = walking && outfit ? OUTFIT_WALK_NECKS[outfit][step] : NECKS[build][cell];
+    const neck = NECKS[build][cell];
     const [nx, ny, angle] = neck ?? [0, 0, 0];
     const late = !walking && cell >= GIANT_AS_AVERAGE_FROM;
     const s = late ? scale : headScale;

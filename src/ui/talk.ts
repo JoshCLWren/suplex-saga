@@ -53,7 +53,7 @@ export function startTalking(root: HTMLElement): void {
   }
   root.querySelectorAll<HTMLCanvasElement>('canvas[data-face]').forEach((c) => {
     const look = faces[Number(c.dataset.face)];
-    if (look) renderWrestlerFaceCanvas(c, look, c.dataset.mood === 'hurt');
+    if (look) renderWrestlerFaceCanvas(c, look);
   });
 
   const text = line.textContent ?? '';

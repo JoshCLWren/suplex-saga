@@ -10,7 +10,7 @@ import { MANAGER_CELL, Ringside } from './Ringside';
 import { RoyalBrawl } from './RoyalBrawl';
 import type { MatchDef } from '../types';
 import { type MenuEntry, type CombatUnit, type BattleUISnapshot, getInjuryLabel } from './battle/types';
-import { APRON_DEPTH, FRONT_ROPES_DEPTH, MANAGER_DEPTH, BRAWL_ART } from './battle/tuning';
+import { MANAGER_DEPTH, BRAWL_ART } from './battle/tuning';
 import { firePyro, mist } from './battle/effects';
 import { spawnAllUnitSprites, trackShadows } from './battle/posing';
 import { layoutArena, layFloorProps, clearTheRopes } from './battle/arena';
@@ -24,6 +24,7 @@ import { doMenu, takeTurnWith } from './battle/actions';
 import { startTurns, advanceTurn, finishTurn } from './battle/turns';
 import { performMove } from './battle/strikes';
 import { checkBattleEnd } from './battle/finish';
+import { createRingTexture } from './three/ring3d';
 
 export { getInjuryLabel } from './battle/types';
 export type { BattleUISnapshot, CombatUnit, MenuEntry } from './battle/types';
@@ -207,22 +208,14 @@ export class BattleScene extends Phaser.Scene {
     // A dim copy fills the screen behind the ring, so the whole ring can be shown at any shape of screen
     const artKey = this.match.areaMatchType ? BRAWL_ART[this.match.areaMatchType].key : this.match.bgKey;
     this.backArt = this.add.image(0, 0, artKey).setDepth(-1).setTint(0x6a7298);
-    this.bgImage = this.add.image(0, 0, artKey).setOrigin(0.5, 0.5).setDepth(0);
-    // The side ropes again, in front of the men on the apron and behind everyone in the ring
-    this.ropesImage = !this.match.areaMatchType
-      ? this.add.image(0, 0, `${this.match.bgKey}_ropes`).setDepth(APRON_DEPTH + 4)
-      : undefined;
-    // The far ropes and the near posts are their own paintings too: the ring underneath has none
-    const layer = (name: string, depth: number) =>
-      !this.match.areaMatchType ? this.add.image(0, 0, `${this.match.bgKey}_${name}`).setDepth(depth) : undefined;
-    this.backRopes = layer('back', 0.5);
-    this.nearPosts = layer('posts', APRON_DEPTH + 3);
-    // The near ropes pass in front of everybody in the ring. The indie ring is painted from inside them.
-    const front = `${this.match.bgKey}_front`;
-    this.frontRopes =
-      !this.match.areaMatchType && this.textures.exists(front)
-        ? this.add.image(0, 0, front).setDepth(FRONT_ROPES_DEPTH)
-        : undefined;
+    const ringCanvas = createRingTexture();
+    const ringTex = this.textures.addCanvas('ring_3d', ringCanvas)!;
+    this.bgImage = this.add.image(0, 0, ringTex).setOrigin(0.5, 0.5).setDepth(0);
+    // 2D ring part images are hidden: the 3D ring has posts and ropes built in
+    this.ropesImage = undefined;
+    this.backRopes = undefined;
+    this.nearPosts = undefined;
+    this.frontRopes = undefined;
 
     this.stage.showReferee(!isBrawl(this.match));
 

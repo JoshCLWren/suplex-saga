@@ -3,9 +3,6 @@
 import { manBytes } from './menPacks';
 import { loadThree, type ThreeApi } from './threeLoader';
 
-/** A man whose own model will not load still has a body. */
-const STAND_IN = 'assets/3d/match/painted_a.glb';
-
 export interface Models {
   api: ThreeApi;
   clips: Record<string, any>;
@@ -24,12 +21,10 @@ export function loadMen(): Promise<Models> {
     }
     const cache = new Map<string, Promise<any>>();
     const model = (id: string) => {
+      if (!id) throw new Error('no model id');
       let found = cache.get(id);
       if (!found) {
-        const own = id
-          ? manBytes(id).then((bytes) => loader.parseAsync(bytes, ''))
-          : Promise.reject(new Error('no model'));
-        found = own.catch(() => loader.loadAsync(STAND_IN)).then((gltf: any) => gltf.scene);
+        found = manBytes(id).then((bytes) => loader.parseAsync(bytes, ''));
         cache.set(id, found!);
       }
       return found!;

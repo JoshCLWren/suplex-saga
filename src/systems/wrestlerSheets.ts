@@ -1,7 +1,6 @@
 // Builds each wrestler's pose sheet: painted art at once, 3D models as their pictures arrive.
 import type { Loop } from '../data/moves/format';
-import { cutId, loopsOf, MOVES, type BodyPose } from '../data/moves';
-import { cutFrame } from './poseCut';
+import { cutId, loopsOf, MOVES } from '../data/moves';
 import type Phaser from 'phaser';
 import type { WrestlerAppearance } from '../types';
 import {
@@ -9,11 +8,9 @@ import {
   DOLL_FRAME_H,
   DOLL_FRAME_W,
   DOLL_SHEET_H,
-  frameOfPose,
   DOLL_SHEET_W,
   DOLL_STANDING_PX,
   dollFrameOrigin,
-  drawDollSheet,
 } from './paperDoll';
 import { paintModelSheet } from '../scenes/three/modelSheet';
 import { noteModelTexture } from '../scenes/three/hands';
@@ -214,41 +211,6 @@ export const cutFrames = (body: { p: string; cut?: Loop[] }): [part: number, res
 const SHEET_FRAMES = DOLL_FRAME_COUNT + CUT_IDS.length * 2;
 const SHEET_H = Math.max(DOLL_SHEET_H, dollFrameOrigin(SHEET_FRAMES - 1)[1] + DOLL_FRAME_H);
 
-function drawDollToSheet(
-  sheet: CanvasRenderingContext2D,
-  canvasTex: Phaser.Textures.CanvasTexture,
-  appearance: WrestlerAppearance,
-  overridePrimary: string | undefined,
-  hasBelt: boolean
-): void {
-  // painted at full size, then shrunk into the sheet where the screen is small
-  let ctx = sheet;
-  if (SHEET_SCALE !== 1) {
-    const full = document.createElement('canvas');
-    full.width = DOLL_SHEET_W;
-    full.height = SHEET_H;
-    ctx = full.getContext('2d')!;
-  }
-  sheet.clearRect(0, 0, canvasTex.width, canvasTex.height);
-  drawDollSheet(ctx, appearance, { primary: overridePrimary, hasBelt });
-  for (const body of CUT_SETS.values()) {
-    const [sx, sy] = dollFrameOrigin(frameOfPose(body.p as BodyPose['p']));
-    const cut = cutFrame(ctx.canvas, sx, sy, DOLL_FRAME_W, DOLL_FRAME_H, loopsOf(body));
-    cutFrames(body)!.forEach((f, i) => ctx.drawImage(i ? cut.rest : cut.part, ...dollFrameOrigin(f)));
-    // a phone counts every canvas until it is collected, so give them back now
-    for (const done of [cut.part, cut.rest]) done.width = done.height = 0;
-  }
-  if (ctx !== sheet) {
-    sheet.imageSmoothingQuality = 'high';
-    sheet.drawImage(ctx.canvas, 0, 0, canvasTex.width, canvasTex.height);
-    ctx.canvas.width = ctx.canvas.height = 0;
-  }
-  canvasTex.refresh();
-  // Painted art is drawn smaller than its source; nearest-neighbour would shred the faces. After the
-  // refresh, which puts the filter back to nearest.
-  canvasTex.setFilter(LINEAR_FILTER);
-}
-
 /** Builds (or refreshes) a wrestler's pose sheet. Unchanged looks are not repainted. */
 export function ensureWrestlerTexture(
   scene: Phaser.Scene,
@@ -282,63 +244,56 @@ export function ensureWrestlerTexture(
     }
   }
 
-  // street clothes and uniforms are still the painted ones
-  const model = appearance.outfit ? undefined : appearance.model;
-  noteModelTexture(textureKey, Boolean(model));
+  // Every wrestler is an OpenGame 3D character, painted from his model. No painted dolls, no stand-ins.
+  const model = appearance.model;
+  noteModelTexture(textureKey, true);
 
-  if (model) {
-    state.complete = false;
-    state.painted.clear();
-    state.published.clear();
-    // A ready sheet being rebuilt keeps its old pictures on a staging canvas until the new ones are ready.
-    const staging = exists && state.ready ? document.createElement('canvas') : null;
-    if (staging) {
-      staging.width = canvasTex.width;
-      staging.height = canvasTex.height;
-      staging.getContext('2d')!.drawImage(sheet.canvas, 0, 0);
-    }
-    const target = staging ? staging.getContext('2d')! : sheet;
-    const publish = () => {
-      if (!live()) return;
-      if (staging) {
-        sheet.clearRect(0, 0, canvasTex.width, canvasTex.height);
-        sheet.drawImage(staging, 0, 0);
-      }
-      canvasTex.refresh();
-      canvasTex.setFilter(LINEAR_FILTER);
-    };
-    state.cancel = paintModelSheet(model, target, {
-      scale: SHEET_SCALE,
-      hasBelt,
-      isValid: live,
-      onPose: (pose) => {
-        if (live()) notePose(state, pose);
-      },
-      onReady: () => {
-        publish();
-        if (!live()) return;
-        publishPoses(state);
-        markReady(state);
-      },
-      onDone: () => {
-        publish();
-        if (!live()) return;
-        publishPoses(state);
-        markComplete(state);
-      },
-      onFail: () => {
-        if (!live()) return;
-        // No 3D picture: fall back to the painted doll rather than leaving an invisible man.
-        noteModelTexture(textureKey, false);
-        drawDollToSheet(sheet, canvasTex, appearance, overridePrimary, hasBelt);
-        canvasTex.refresh();
-        markComplete(state);
-      },
-    });
-  } else {
-    drawDollToSheet(sheet, canvasTex, appearance, overridePrimary, hasBelt);
-    markComplete(state);
+  state.complete = false;
+  state.painted.clear();
+  state.published.clear();
+  // A ready sheet being rebuilt keeps its old pictures on a staging canvas until the new ones are ready.
+  const staging = exists && state.ready ? document.createElement('canvas') : null;
+  if (staging) {
+    staging.width = canvasTex.width;
+    staging.height = canvasTex.height;
+    staging.getContext('2d')!.drawImage(sheet.canvas, 0, 0);
   }
+  const target = staging ? staging.getContext('2d')! : sheet;
+  const publish = () => {
+    if (!live()) return;
+    if (staging) {
+      sheet.clearRect(0, 0, canvasTex.width, canvasTex.height);
+      sheet.drawImage(staging, 0, 0);
+    }
+    canvasTex.refresh();
+    canvasTex.setFilter(LINEAR_FILTER);
+  };
+  state.cancel = paintModelSheet(model, target, {
+    scale: SHEET_SCALE,
+    hasBelt,
+    isValid: live,
+    onPose: (pose) => {
+      if (live()) notePose(state, pose);
+    },
+    onReady: () => {
+      publish();
+      if (!live()) return;
+      publishPoses(state);
+      markReady(state);
+    },
+    onDone: () => {
+      publish();
+      if (!live()) return;
+      publishPoses(state);
+      markComplete(state);
+    },
+    onFail: () => {
+      if (!live()) return;
+      // A missing model is a hard failure: paint nothing, leave the old sheet if there was one.
+      canvasTex.refresh();
+      markComplete(state);
+    },
+  });
   builtLooks.set(canvasTex, look);
   return textureKey;
 }
