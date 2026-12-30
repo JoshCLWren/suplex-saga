@@ -3,7 +3,7 @@
   "id": "iron_forearm",
   "name": "Forearm Smash",
   "category": "strike",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 6,
     "momentum": 0,
