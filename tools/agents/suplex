@@ -20,12 +20,12 @@ suplex log dot    last messages from: dot, agentastic or freebuff
 Everything else (scripts, agents, how to change them): docs/agents/background-agents.md
 H
 }
+state_dir=${XDG_STATE_HOME:-$HOME/.local/state}/agent-loop
 board_start() {
   tmux kill-session -t suplex-agent-board 2>/dev/null || true
   tmux new-session -d -s suplex-agent-board "while true; do clear; suplex live; echo; echo 'Refreshing every 15 seconds — Ctrl+b d leaves it running'; sleep 15; done"
 }
 live() {
-  local state_dir=${XDG_STATE_HOME:-$HOME/.local/state}/agent-loop
   echo "LIVE AGENT BOARD — $(date)"
   printf '%-10s | %-7s | %-18s | %-15s | %s\n' 'Agent' 'State' 'Last activity' 'Next' 'Current task'
   printf '%-10s-+-%-7s-+-%-18s-+-%-15s-+-%s\n' '----------' '-------' '------------------' '---------------' '-----------------------------------'
@@ -85,10 +85,23 @@ live() {
   git -C "$game" fetch -q origin 2>/dev/null || true
   git -C "$game" for-each-ref --sort=-committerdate --format='  %(refname:short) %(objectname:short) %(subject)' refs/remotes/origin/dot refs/remotes/origin/capy 2>/dev/null | head -8
   echo
+  local cache="$state_dir/board-github"
+  local cached_at
+  cached_at=$(stat -c %Y "$cache" 2>/dev/null) || cached_at=0
+  if (( $(date +%s) - cached_at >= 120 )); then
+    mkdir -p "$state_dir"
+    local refresh
+    refresh=$(mktemp "$state_dir/board-github.XXXXXX") || return
+    github_board >"$refresh"
+    mv "$refresh" "$cache"
+  fi
+  cat "$cache"
+}
+github_board() {
   since=$(date -u -d '2 hours ago' '+%Y-%m-%dT%H:%M:%SZ')
   merges=$(git -C "$game" log origin/main --first-parent --since='2 hours ago' --merges --format='%H' 2>/dev/null | wc -l | tr -d ' ')
-  open_prs=$(gh pr list --repo JoshCLWren/suplex-saga --state open --base main --json number --jq 'length' 2>/dev/null || echo unknown)
-  green_reviewed=$(gh pr list --repo JoshCLWren/suplex-saga --state open --base main --json labels,statusCheckRollup --jq '[.[] | select(([.labels[].name] | index("reviewed")) != null) | select((.statusCheckRollup|length) > 0) | select(all(.statusCheckRollup[]; (.status == "COMPLETED" and .conclusion == "SUCCESS") or .state == "SUCCESS"))] | length' 2>/dev/null || echo unknown)
+  open_prs=$(gh pr list --repo JoshCLWren/suplex-saga --state open --base main --limit 100 --json number --jq 'length' 2>/dev/null || echo unknown)
+  green_reviewed=$(gh pr list --repo JoshCLWren/suplex-saga --state open --base main --limit 100 --json labels,statusCheckRollup --jq '[.[] | select(([.labels[].name] | index("reviewed")) != null) | select((.statusCheckRollup|length) > 0) | select(all(.statusCheckRollup[]; (.status == "COMPLETED" and .conclusion == "SUCCESS") or .state == "SUCCESS"))] | length' 2>/dev/null || echo unknown)
   issue_updates=$(gh issue list --repo JoshCLWren/suplex-saga --state open --limit 100 --json updatedAt --jq "[.[] | select(.updatedAt >= \"$since\")] | length" 2>/dev/null || echo unknown)
   needs_owner=$(gh issue list --repo JoshCLWren/suplex-saga --state open --label needs-owner --limit 100 --json number --jq 'length' 2>/dev/null || echo unknown)
   echo "SUCCESS METRICS (last 2h; activity alone does not count):"

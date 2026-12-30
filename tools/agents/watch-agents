@@ -25,18 +25,3 @@ elif [[ "$new" != "$old" ]]; then
     mv "$snapshot" "$state/snapshot"
   fi
 fi
-
-# Capy has no systemd work-loop of its own. If its last response goes stale,
-# remind it directly once per 20 minutes instead of trusting service liveness.
-capy_file="${XDG_STATE_HOME:-$HOME/.local/state}/agent-loop/capy.status"
-if [[ -f "$capy_file" ]]; then
-  capy_last=$(sed -n 's/^last_epoch=//p' "$capy_file" | head -1)
-  capy_reminder=$(sed -n 's/^reminder_epoch=//p' "$capy_file" | head -1)
-  now=$(date +%s)
-  stale=0
-  [[ "$capy_last" =~ ^[0-9]+$ ]] && (( now - capy_last > 1200 )) && stale=1
-  if (( stale )) && { ! [[ "$capy_reminder" =~ ^[0-9]+$ ]] || (( now - capy_reminder > 1200 )); }; then
-    node "$repo/tools/agents/capy.cjs" "Bug hunt Suplex Saga" "Automatic reminder: your last Capy response is stale. Continue your current task (it is in this thread). If that lane is merged or closed and you have no new work, reply exactly IDLE-LANE-CLOSED and take no further action. Otherwise produce evidence, a focused PR, or a concrete blocker; do not wait on Josh." >/dev/null 2>&1 || true
-    printf 'reminder_epoch=%s\n' "$now" >>"$capy_file"
-  fi
-fi
