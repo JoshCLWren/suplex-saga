@@ -57,12 +57,12 @@
   },
   "body_kick": {
     "clip": "docs/evidence/blender/body_kick_v1.gif",
-    "end": {
+    "start": {
       "A": "standing",
       "B": "standing",
       "relation": "facing"
     },
-    "start": {
+    "end": {
       "A": "standing",
       "B": "standing",
       "relation": "facing"
@@ -151,6 +151,34 @@
       "relation": "facing"
     },
     "version": 1
+  },
+  "fist_drop": {
+    "clip": "docs/evidence/blender/fist_drop_v1.gif",
+    "end": {
+      "A": "standing",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "start": {
+      "A": "standing",
+      "B": "face-up",
+      "relation": "near"
+    },
+    "version": 1
+  },
+  "forearm_to_the_back": {
+    "clip": "docs/evidence/blender/forearm_to_the_back_v2.gif",
+    "end": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "behind"
+    },
+    "start": {
+      "A": "standing",
+      "B": "standing",
+      "relation": "behind"
+    },
+    "version": 2
   },
   "frog_splash": {
     "clip": "docs/evidence/blender/frog_splash_v2.gif",
