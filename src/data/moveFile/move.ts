@@ -4,6 +4,7 @@ import { type Infer, list, nullable, number, object, oneOf, text, union } from '
 
 export const OUTCOMES = ['hit', 'miss', 'blocked'] as const;
 export const SIZES = ['small', 'medium', 'huge'] as const;
+export const IMPACT_SOUNDS = ['hit', 'slam', 'rope', 'whoosh'] as const;
 export const STANCES = ['standing', 'turned_away', 'down', 'on_top_rope'] as const;
 export const CATEGORIES = [
   'strike',
@@ -74,7 +75,7 @@ export const result = object('What plays for one outcome.', {
   impact: nullable(
     object('The moment the blow connects or the man hits the mat. Damage happens here on a hit only.', {
       pose: id('The pose.'),
-      sound: oneOf('What is heard.', ['hit', 'slam', 'rope', 'whoosh']),
+      sound: oneOf('What is heard.', IMPACT_SOUNDS),
     })
   ),
   attackerEnds: ends,

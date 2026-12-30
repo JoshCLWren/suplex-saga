@@ -44,6 +44,32 @@ test('selecting an impact retains the sound and is independent of timing', () =>
   expect(markImpact(n, r.id, key)).toBe(n);
   expect(markImpact(n, r.id, 'missing')).toBe(n);
 });
+test('without an existing impact, a miss gets a whoosh and a block gets a hit; a full timeline refuses another step', () => {
+  const m = fixture(),
+    miss = m.results.find((r) => r.id === 'miss'),
+    blocked = m.results.find((r) => r.id === 'blocked');
+  if (!miss || !blocked) throw new Error('fixture needs miss and blocked');
+  expect(markImpact(m, 'miss', miss.poses[1].id).results.find((r) => r.id === 'miss')?.impact).toEqual({
+    pose: miss.poses[1].id,
+    sound: 'whoosh',
+  });
+  const guarded = structuredClone(m);
+  const block = guarded.results.find((r) => r.id === 'blocked');
+  if (!block) throw new Error('fixture needs blocked');
+  block.impact = null;
+  expect(markImpact(guarded, 'blocked', block.poses[1].id).results.find((r) => r.id === 'blocked')?.impact).toEqual({
+    pose: block.poses[1].id,
+    sound: 'hit',
+  });
+
+  const full = fixture();
+  const hit = full.results[0];
+  hit.poses[hit.poses.length - 1].seconds = 30;
+  expect(() => addKey(full, hit.id, 30)).toThrow(/No room/);
+  const ready = markReady(m);
+  expect(markReady(ready)).toBe(ready);
+});
+
 test('Ready uses the game reader and a later edit becomes a draft', () => {
   const m = fixture();
   expect(() => markReady({ ...m, results: [] })).toThrow(/ready move needs/);

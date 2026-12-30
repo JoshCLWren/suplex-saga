@@ -30,6 +30,8 @@ export interface RovingWrestlerEntity {
   isAlly?: boolean;
   isFan?: boolean;
   isJailed?: boolean;
+  /** False while his 3D pictures are still being painted: he must not move, show or take taps yet. */
+  ready: boolean;
   sprite: Phaser.GameObjects.Sprite;
   shadow: Phaser.GameObjects.Image;
   label: Phaser.GameObjects.Text;

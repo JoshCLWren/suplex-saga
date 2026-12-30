@@ -21,7 +21,9 @@ export function tapToTalk(scene: Phaser.Scene, who: Phaser.GameObjects.Sprite, w
       const at = dojo.cameras.main.getWorldPoint(pointer.x, pointer.y);
       const rover = dojo.rovingWrestlers.some(
         (r) =>
-          !r.knockedOut && Phaser.Math.Distance.Between(at.x, at.y, r.sprite.x, r.sprite.y - 44 * dojo.people) <= 48
+          r.ready !== false &&
+          !r.knockedOut &&
+          Phaser.Math.Distance.Between(at.x, at.y, r.sprite.x, r.sprite.y - 44 * dojo.people) <= 48
       );
       if (rover) return;
       // otherwise you stay where you are and hear him out

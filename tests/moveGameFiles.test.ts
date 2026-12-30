@@ -4,6 +4,8 @@ import { MoveCatalogue, matchSpec, resultOf } from '../src/data/moveFile/catalog
 import { filePlayback, fileCombatContext, willKnockOutAtImpact } from '../src/scenes/three/fromFile/matchPlayback';
 import { length, sub } from '../src/data/moveFile/vec';
 import { rig } from './support/rig';
+import { poseMen } from '../src/scenes/three/fromFile/pose';
+import { momentAt } from '../src/data/moveFile/sample';
 import { readMove } from '../src/data/moveFile/check';
 import { restoreFileEnds } from '../src/scenes/stage/fileEnds';
 import { POSE } from '../src/systems/paperDoll';
@@ -141,4 +143,52 @@ test('game dispatch stays identical before actual knockout and folds only its un
   knockout.draw(300);
   normal.draw(300);
   expect(cold.defender.at('Head')).toEqual(alive.defender.at('Head'));
+});
+
+test('conscious loose wrists stay braced at intermediate render times, without changing true KO or scrub determinism', () => {
+  const hit = resultOf(move, 'land');
+  if (!hit) throw Error('Missing hit');
+  const outcome = structuredClone(hit);
+  const p = structuredClone(outcome.poses[0]);
+  p.defender.hips.up = 1.45;
+  p.defender.chest = { bend: 0, side: 0, twist: 0 };
+  p.defender.head = { nod: 0, turn: 0 };
+  for (const limb of ['leftHand', 'rightHand', 'leftFoot', 'rightFoot'] as const)
+    p.defender[limb].target = { kind: 'relaxed' };
+  const end = structuredClone(p);
+  end.defender.hips.forward += 0.55;
+  end.defender.facing += 30;
+  outcome.poses = [
+    { ...p, id: 'start', seconds: 0 },
+    { ...end, id: 'impact', seconds: 0.15 },
+    { ...structuredClone(end), id: 'end', seconds: 0.8 },
+  ];
+  outcome.impact = { pose: 'impact', sound: 'hit' };
+  const make = () => ({ attacker: rig(), defender: rig() });
+  const awake = make(),
+    cold = make(),
+    rest = make();
+  const normal = filePlayback(awake, move, outcome);
+  const dead = filePlayback(cold, move, outcome, { defenderOutCold: true });
+  let longestCold = 0;
+  for (let n = 0; n <= 96; n++) {
+    const t = n / 120;
+    poseMen(rest, momentAt(move, outcome, t, 'medium', 'medium'), move.category);
+    normal.draw(t * 1000);
+    dead.draw(t * 1000);
+    const departure = length(sub(awake.defender.at('hand_l'), rest.defender.at('hand_l')));
+    expect(departure, 'seconds ' + t).toBeLessThanOrEqual(0.100001);
+    longestCold = Math.max(longestCold, length(sub(cold.defender.at('hand_l'), rest.defender.at('hand_l'))));
+  }
+  expect(longestCold).toBeGreaterThan(0.2);
+  for (const t of [50, 75, 83.33333333333333, 120, 740]) {
+    normal.draw(t);
+    const expected = awake.defender.at('hand_l');
+    normal.draw(800);
+    normal.draw(t);
+    expect(awake.defender.at('hand_l')).toEqual(expected);
+    const fresh = make();
+    filePlayback(fresh, move, outcome).draw(t);
+    expect(fresh.defender.at('hand_l')).toEqual(expected);
+  }
 });

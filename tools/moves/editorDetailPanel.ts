@@ -1,6 +1,9 @@
 import type { Move } from '../../src/data/moveFile/move';
 import type { Role } from '../../src/data/moveFile/sample';
-import { button, input, sel } from './editorDom';
+import { rulesPanel } from './editorRulesPanel';
+import { propPanel } from './editorPropPanel';
+import { contactPanel } from './editorContactPanel';
+import { button, element, input, sel } from './editorDom';
 import { applyDetail, type PoseDetail } from './editorHandPose';
 import { selectionAt, type Selection } from './editorEdit';
 
@@ -11,13 +14,26 @@ export interface DetailPanelOptions {
   report: (s: string) => void;
 }
 export function detailPanel(o: DetailPanelOptions) {
+  rulesPanel(element('author-extra', HTMLSpanElement), o);
   const actor = sel('turn-who'),
     hand = sel('detail-hand'),
     shape = sel('detail-shape'),
     nod = input('detail-nod'),
     turn = input('detail-turn');
+  const refreshContacts = contactPanel(element('scene-extra', HTMLDivElement), {
+    ...o,
+    outcome: () => sel('outcome').value,
+    key: () => sel('key').value,
+  });
+  const refreshProps = propPanel(element('scene-extra', HTMLDivElement), {
+    ...o,
+    outcome: () => sel('outcome').value,
+    key: () => sel('key').value,
+  });
   const scope = () => o.select(actor.value === 'defender' ? 'defender' : 'attacker');
   const refresh = () => {
+    refreshContacts();
+    refreshProps();
     const move = o.current(),
       s = scope();
     button('detail-set-head').disabled = button('detail-set-hand').disabled = !move || !s;

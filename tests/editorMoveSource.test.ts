@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { readMove } from '../src/data/moveFile/check';
-import { editorMoveSource } from '../tools/moves/editorMoveSource';
+import { editorMoveSource, sourceRevision } from '../tools/moves/editorMoveSource';
 import type { VersionStore, Revision } from '../tools/moves/editorVersionStore';
 import type { Move } from '../src/data/moveFile/move';
 
@@ -12,11 +12,13 @@ test('bundle cache never shadows a saved edit, new move or later revision', asyn
   let requests = 0;
   const saved = new Map<string, { revision: Revision; move: Move }>();
   const store: VersionStore = {
-    async save(_, m) {
+    async save(_, m, expected) {
+      expect(saved.get(m.id)?.revision.revision ?? null).toBe(expected);
       saved.set(m.id, {
         move: structuredClone(m),
         revision: { status: m.status, time: 0, revision: (saved.get(m.id)?.revision.revision ?? 0) + 1 },
       });
+      return saved.get(m.id)!.revision.revision;
     },
     async ids() {
       return [...saved.keys()];
@@ -38,15 +40,20 @@ test('bundle cache never shadows a saved edit, new move or later revision', asyn
       return example;
     });
   const resolve = source();
-  expect((await resolve(example.id)).name).toBe(example.name);
+  const initial = await resolve(example.id);
+  expect(initial.name).toBe(example.name);
+  expect(sourceRevision(initial)).toBeNull();
   const edit = { ...example, name: 'My changed bundled move' };
-  await store.save(example, edit);
-  expect((await resolve(example.id)).name).toBe(edit.name);
+  await store.save(example, edit, null);
+  const savedEdit = await resolve(example.id);
+  expect(savedEdit.name).toBe(edit.name);
+  expect(sourceRevision(savedEdit)).toBe(1);
+  expect(sourceRevision(initial)).toBeNull();
   const local = { ...example, id: 'new_local_move', name: 'New local move' };
-  await store.save(local, local);
+  await store.save(local, local, null);
   const reloaded = source();
   expect((await reloaded(local.id)).id).toBe(local.id);
-  await store.save(local, { ...local, name: 'Later revision' });
+  await store.save(local, { ...local, name: 'Later revision' }, 1);
   expect((await reloaded(local.id)).name).toBe('Later revision');
   expect(requests).toBe(1);
 });
@@ -58,7 +65,9 @@ test('a latest draft that breaks a rule opens from the newest sound version inst
   const broken = { ...read.move, name: 'Broken edit', results: [], status: 'ready' as const };
   const docs = [sound, broken];
   const store: VersionStore = {
-    async save() {},
+    async save() {
+      throw Error('Unexpected save');
+    },
     async ids() {
       return [sound.id];
     },
@@ -73,6 +82,32 @@ test('a latest draft that breaks a rule opens from the newest sound version inst
   expect((await open(sound.id)).name).toBe('Sound edit');
 });
 
+test('a missing bundle with no local history reports the bundle failure; a wrong-ID bundle is refused', async () => {
+  const read = readMove(JSON.parse(readFileSync('tests/fixtures/body_slam.json', 'utf8')));
+  if (!read.ok) throw Error('Invalid fixture');
+  const example = read.move;
+  const empty: VersionStore = {
+    async save() {
+      throw Error('Unexpected save');
+    },
+    async ids() {
+      return [];
+    },
+    async list() {
+      return [];
+    },
+    async read() {
+      throw Error('No local revision expected');
+    },
+  };
+  const missing = editorMoveSource(empty, async () => {
+    throw Error('Move unavailable: ' + example.id);
+  });
+  await expect(missing(example.id)).rejects.toThrow(/Move unavailable/);
+  const wrong = editorMoveSource(empty, async () => ({ ...example, id: 'other_move' }));
+  await expect(wrong(example.id)).rejects.toThrow(/Wrong move returned/);
+});
+
 test('unreadable revisions are preserved but never used instead of a readable version', async () => {
   const read = readMove(JSON.parse(readFileSync('tests/fixtures/body_slam.json', 'utf8')));
   if (!read.ok) throw Error('Invalid fixture');
@@ -82,7 +117,9 @@ test('unreadable revisions are preserved but never used instead of a readable ve
     { revision: 2, time: 1, status: 'draft' },
   ];
   const store: VersionStore = {
-    async save() {},
+    async save() {
+      throw Error('Unexpected save');
+    },
     async ids() {
       return [saved.id];
     },
@@ -97,7 +134,9 @@ test('unreadable revisions are preserved but never used instead of a readable ve
   const open = editorMoveSource(store, async () => {
     throw Error('No bundle');
   });
-  expect((await open(saved.id)).name).toBe(saved.name);
+  const recovered = await open(saved.id);
+  expect(recovered.name).toBe(saved.name);
+  expect(sourceRevision(recovered)).toBe(3);
   rows.pop();
   await expect(open(saved.id)).rejects.toThrow(/unreadable history is preserved/);
   expect(rows).toHaveLength(1);

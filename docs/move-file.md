@@ -3,8 +3,10 @@
 Everything you need to write a move is here and in `moves/move.schema.json`. `moves/body_slam.json` is a worked
 example with a hit, a miss and a block.
 
-**Status:** format 1. The game does not play these files yet (#618). You can see a move with `pnpm move:strip`;
-weapons, ropes and the turnbuckle are not drawn yet.
+**Status:** format 1. The game loads `moves/*.json` at launch and plays a validated `ready` move through the file
+poser, including its authored hand-held weapons (#618). Use the game's **Import Move** button to try a Ready file;
+`draft` moves are hidden from matches, even if a baked clip with the same ID exists. At the December 29 snapshot the checked-in moves were
+Drafts awaiting polish and approval; this is not a requirement that they stay Drafts. A green checker is not visual approval.
 
 To copy a move the game already has, `pnpm move:from-clip <id>` reads its reviewed animation into the file
 (setup in `tools/moves/clips/<id>.json`); add `--compare` to draw the two side by side.
@@ -19,7 +21,23 @@ To copy a move the game already has, `pnpm move:from-clip <id>` reads its review
 ## See your move
 
 `pnpm move:strip <id> [hit|miss|blocked] [attacker] [defender]` draws the move on two roster men and prints the
-picture's path. It needs Chrome and the model packs in `assets/3d/packs/`, so it runs on Josh's machine.
+picture's path. It needs Chrome and the model packs in `assets/3d/packs/`, so it runs on Josh's machine. The strip
+shows the two men and mat grid, not weapons or the ring. For a scene with props, ropes, posts and the active top
+turnbuckle pad, use `pnpm editor` and open `http://127.0.0.1:8001/file-editor`. In a match, the file renderer draws
+the men and authored props; the surrounding ring and turnbuckles belong to the outer match stage. Do not assume a
+strip or editor overlay proves those contacts line up in the actual match.
+
+Without the private model packs, use `pnpm move:strip <id> --reference [hit|miss|blocked|all] [attacker-size defender-size]`.
+For example, `pnpm move:strip body_slam --reference all small huge` writes one SVG per authored outcome to
+`node_modules/.cache/`. It uses the game's poser on the same 1.80 m reference skeletons and capsule geometry as
+`move:clips`: every named key (plus intermediate times to fill short strips), fixed-scale side and front views, blue attacker,
+orange defender, floor and scale reference. The sizes select file overrides, not actual small/huge meshes. To inspect genuine *reference* height mismatch, use
+`pnpm move:strip body_slam --scaled-reference all small huge`. This opt-in mode builds the same bone hierarchy at
+representative measured heights of 1.55 m (small), 1.80 m (medium) or 2.15 m (huge), scales default capsule radii,
+and selects the matching size-pair override. The output name contains `scaled-reference` and the strip labels both
+heights; it does not replace the original 1.80 m reference strip. These are still not the roster's actual proportions.
+Missing outcomes are reported. No Chrome, model packs or network are needed after installing dependencies.
+These are diagnostic pose pictures, not real wrestler appearance or proof of actual contact; no gear, props or ring.
 
 ### Check clipping without the models
 
@@ -27,7 +45,9 @@ Run `pnpm move:clips moves/body_slam.json` after installing the project's dev de
 poser and two joint-only 1.80 m reference skeletons. No model packs, WebGL, Chrome or network are needed to run it.
 It checks each result, all its named keys, and intermediate samples at most 1/30 second apart. An empty draft has no
 samples, not proof of clearance. Optional size arguments, e.g. `small huge`, select file overrides; they do not
-pretend that the reference rigs are actual small/huge roster meshes.
+pretend that the reference rigs are actual small/huge roster meshes. Opt in to differing physical reference heights with
+`pnpm move:clips moves/body_slam.json small huge --scaled-reference`; the same three measured heights and size-pair
+overrides as the scaled strip are used, not just the override class names.
 
 For each uninterrupted overlap over 2 cm between the men or between non-neighbouring parts of one man, it prints the outcome, worst sampled pose
 (or the neighbouring keys and time), parts and approximate depth in centimetres. Depth is the sum of the two capsule
@@ -40,11 +60,19 @@ diameters), independently for each wrestler, for example
 `{"attacker":{"chest":0.18},"defender":{"chest":0.12,"left_forearm":0.04}}`.
 Omitted parts use their reference radius. Allowed parts are head, neck, chest, belly,
 hips, and left/right upper_arm, forearm, hand, thigh, shin and foot (e.g. left_hand).
-The size options select file data; they do not silently resize either reference rig.
+Without `--scaled-reference`, sizes select only file data; neither rig is resized. In scaled mode omitted radii scale
+with measured reference height, while the supplied `--radii` values remain absolute metres.
 
-These are advisory estimates for an average build, not mesh tests. They cover head, neck, trunk, hips, arms, legs,
-hands and feet, not fingers, hair, gear, props, mat or ropes. Motion between samples can be missed. No warning does
-not certify a move; warnings do not make `move:check` fail. Invalid files/arguments do exit nonzero. 
+In `--scaled-reference` mode the scanner also reports the deepest excessive capsule envelope below the global mat
+plane (y = 0), at most one peak per outcome and wrestler. It reports the sampled time, part, raw depth and allowance.
+The allowance is 3 cm, plus that foot's ordinary rounded bind-capsule padding where relevant. A raised or corner-perched
+pose is not a floor fault merely because it is airborne; this metric does not check ropes, actual mats or turnbuckle
+contact. A capsule warning remains advisory, not proof of mesh penetration, and never changes readiness.
+
+These are advisory estimates for reference builds, not mesh tests. They cover head, neck, trunk, hips, arms, legs,
+hands and feet, not fingers, hair, gear or props; they do not test the actual ring or ropes. Motion between samples can
+be missed. No warning does not certify a move; warnings do not make `move:check` fail. Invalid files/arguments do exit
+nonzero.
 
 ### Model-aware clipping for the editor
 
@@ -113,7 +141,8 @@ turnbuckle, never just "on top of" the other man).
 Set the result's `heldPose` to the pose where it is fully locked in. The game plays up to it and stays there until the
 match says he escapes or gives up, then plays the poses after it: the release. So a hold always has at least one pose
 after `heldPose`. Contacts that should last while held run from or before that pose to it or after. A `hold` move must
-have one on its hit; a pin such as a roll-up uses it too. `moves/camel_clutch.json` is the worked example.
+have one on its hit. An authored pin can use a held pose too; `moves/roll_up.json` is currently an unposed Draft,
+not an example. `moves/camel_clutch.json` is the worked example.
 
 ## A man in a pose
 
@@ -184,7 +213,7 @@ a forearm under a thigh, a chest on a chest, shoulders on the mat, weight on a t
 ## Weapons
 
 A `props` entry says who holds which item, with which hand, from which pose to which, and `angles`: which way the item
-points at chosen poses (a chair raised behind the head, then swung down).
+points at chosen poses (a chair raised behind the head, then swung down). In the move editor, use **Scene → Held prop spans** to add or edit these spans and their named direction angles, or delete a span. No hand-written JSON is required. The direction components use the holding wrestler’s chest axes; the form changes the prop metadata, not the hand pose. Inspect the held item on the actual model, and keep pose targets/contact rules aligned.
 
 ## Outcomes
 
@@ -197,8 +226,9 @@ outcome sound.
 ## What the checker does and does not catch
 
 It checks that every field exists and is in range, names and time order make sense, nothing is below the mat and feet
-do not slide by accident. It does **not** yet see bodies passing through each other or hands that cannot reach; that
-comes with posing (#617).
+do not slide by accident. It does **not** fail on bodies passing through each other or hands that cannot reach.
+The separate `pnpm move:clips` and editor clipping warnings estimate body capsule overlaps, but do not prove that
+hands can reach, contacts line up or the real meshes clear. Inspect both men throughout the move.
 
 ## Time
 

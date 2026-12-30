@@ -1,6 +1,7 @@
 // Serves the Move editor: `pnpm editor`, then http://127.0.0.1:8001.
 // HOST=0.0.0.0 opens it to the network; PORT changes the port.
 import { clipInbox } from './clip-inbox.mjs';
+import { readyInbox } from './ready-inbox.mjs';
 import { createServer } from 'node:http';
 import { build } from 'esbuild';
 import { access, readFile, readdir, writeFile } from 'node:fs/promises';
@@ -54,6 +55,7 @@ createServer(async (request, response) => {
   try {
     const url = decodeURIComponent(new URL(request.url, 'http://x').pathname);
     if (await clipInbox(request, response, url)) return;
+    if (await readyInbox(request, response, url)) return;
     if (url === '/favicon.ico') {
       return send(
         200,

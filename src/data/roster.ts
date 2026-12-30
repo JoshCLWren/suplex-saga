@@ -26,7 +26,6 @@ import type {
   TeamOutfitDef,
   TitleTier,
   VenueId,
-  WeaponDef,
   WrestlerTemplate,
 } from '../types';
 
@@ -159,140 +158,8 @@ export const ITEMS: Record<ItemDef['id'], ItemDef> = {
   },
 };
 
-// --- Hardcore Wrestling Weapons (Ground Pickups + Signature Shop Weapons) ---
-
-/** Uses a weapon picked up off the ground lasts (owner, December 26: one use was too few). */
-export const GROUND_WEAPON_USES = 3;
-
-export const GROUND_WEAPONS: WeaponDef[] = [
-  {
-    id: 'folding_chair',
-    name: 'Folding Chair',
-    category: 'pickup',
-    cost: 0,
-    brutality: 5,
-    shockValue: 5,
-    maxDurability: GROUND_WEAPON_USES,
-    color: 0x94a3b8,
-    accentHex: '#cbd5e1',
-    description: 'Classic ringside steel folder. One-time-use ground pickup.',
-  },
-  {
-    id: 'trash_lid',
-    name: 'Trash Can Lid',
-    category: 'pickup',
-    cost: 0,
-    brutality: 4,
-    shockValue: 6,
-    maxDurability: GROUND_WEAPON_USES,
-    color: 0x64748b,
-    accentHex: '#94a3b8',
-    description: 'Loud metallic crunch that pops the crowd! One-time-use pickup.',
-  },
-  {
-    id: 'bamboo_cane',
-    name: 'Bamboo Cane',
-    category: 'pickup',
-    cost: 0,
-    brutality: 5,
-    shockValue: 4,
-    maxDurability: GROUND_WEAPON_USES,
-    color: 0xd9a05b,
-    accentHex: '#f5cb86',
-    description: 'Snappy street cane for fast stinging strikes. One-time-use pickup.',
-  },
-  {
-    id: 'wooden_plank',
-    name: '2x4 Plank',
-    category: 'pickup',
-    cost: 0,
-    brutality: 6,
-    shockValue: 4,
-    maxDurability: GROUND_WEAPON_USES,
-    color: 0xb45309,
-    accentHex: '#f59e0b',
-    description: 'Splintering lumber found in alleys & warehouses. One-time-use pickup.',
-  },
-  {
-    id: 'metal_pipe',
-    name: 'Lead Pipe',
-    category: 'pickup',
-    cost: 0,
-    brutality: 7,
-    shockValue: 5,
-    maxDurability: GROUND_WEAPON_USES,
-    color: 0x475569,
-    accentHex: '#a8b5c8',
-    description: 'Heavy iron pipe with bone-rattling brutality. One-time-use pickup.',
-  },
-];
-
-export const SHOP_WEAPONS: WeaponDef[] = [
-  {
-    id: 'kendo_stick',
-    name: 'Master Kendo Stick',
-    category: 'shop',
-    cost: 75,
-    brutality: 6,
-    shockValue: 8,
-    maxDurability: 5,
-    color: 0xeab308,
-    accentHex: '#fde047',
-    description: 'Pro-grade bamboo shinai! High shock value and 5 durable swings.',
-  },
-  {
-    id: 'steel_chair_pro',
-    name: 'Reinforced Steel Chair',
-    category: 'shop',
-    cost: 85,
-    brutality: 7,
-    shockValue: 7,
-    maxDurability: 4,
-    color: 0x38bdf8,
-    accentHex: '#7dd3fc',
-    description: 'Heavy-gauge championship folding chair built for 4 brutal impacts.',
-  },
-  {
-    id: 'trash_can_heavy',
-    name: 'Heavy Trash Can',
-    category: 'shop',
-    cost: 95,
-    brutality: 8,
-    shockValue: 8,
-    maxDurability: 4,
-    color: 0x94a3b8,
-    accentHex: '#e2e8f0',
-    description: 'Galvanized steel can that echoes through the whole arena (4 uses).',
-  },
-  {
-    id: 'sledgehammer',
-    name: 'Foundry Sledgehammer',
-    category: 'shop',
-    cost: 130,
-    brutality: 9,
-    shockValue: 9,
-    maxDurability: 3,
-    color: 0xf97316,
-    accentHex: '#fb923c',
-    description: 'Devastating iron hammer with massive injury chance (3 uses).',
-  },
-  {
-    id: 'barbed_bat',
-    name: 'Barbed Wire Bat',
-    category: 'shop',
-    cost: 150,
-    brutality: 10,
-    shockValue: 10,
-    maxDurability: 3,
-    color: 0xef4444,
-    accentHex: '#f87171',
-    description: 'Signature hardcore legend! Max Brutality 10 & Shock Value 10 (3 uses).',
-  },
-];
-
-export const WEAPON_CATALOG: Record<string, WeaponDef> = Object.fromEntries(
-  [...GROUND_WEAPONS, ...SHOP_WEAPONS].map((w) => [w.id, w])
-);
+// Existing gameplay and editor consumers share the same item catalogue.
+export { GROUND_WEAPON_USES, GROUND_WEAPONS, SHOP_WEAPONS, WEAPON_CATALOG } from './weapons';
 
 // --- Stable names: whole names that sound like a real wrestling group (owner, December 26: the old
 // adjective-plus-noun mix gave "OBSIDIAN UNION" and "VOLT CREW") ---

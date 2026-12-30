@@ -5,6 +5,10 @@ import type { VersionStore, Revision } from './editorVersionStore';
 /** Resolve a move again on each selection. A saved override, including a newly created ID, outranks bundled content. */
 export const unavailableRevision = (r: Revision) => r.status === 'unreadable' || r.status === 'unsafe';
 
+const observed = new WeakMap<Move, number | null>();
+/** The raw history head seen at the moment this exact source snapshot was resolved. */
+export const sourceRevision = (doc: Move) => observed.get(doc);
+
 export type MoveSource = (id: string) => Promise<Move>;
 async function bundled(id: string): Promise<unknown> {
   const response = await fetch('/moves/' + encodeURIComponent(id) + '.json');
@@ -46,6 +50,8 @@ export function editorMoveSource(store: VersionStore, bundle: (id: string) => Pr
     }
     if (!checked.ok) throw Error(checked.problems.join('\n'));
     if (checked.move.id !== id) throw Error('Wrong move returned for ' + id);
-    return structuredClone(checked.move);
+    const snapshot = structuredClone(checked.move);
+    observed.set(snapshot, rows[0]?.revision ?? null);
+    return snapshot;
   };
 }
