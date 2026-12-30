@@ -3,7 +3,7 @@
   "id": "top_rope_shooting_star_press",
   "name": "Top Rope Shooting Star Press",
   "category": "diving",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 30,
     "momentum": 35,
