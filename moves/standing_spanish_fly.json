@@ -3,7 +3,7 @@
   "id": "standing_spanish_fly",
   "name": "Standing Spanish Fly",
   "category": "grapple",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 24,
     "momentum": 20,
