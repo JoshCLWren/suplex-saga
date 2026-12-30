@@ -144,3 +144,10 @@ Current plan checklist review found no new unbuilt unclaimed standalone code req
 
 
 19:24 CT fresh integration `d7accf44` 845/154 green, program exact main `ed7b643f`, no completed source to merge. Iron/Elbow remote unchanged Drafts only. Bounded Elbow all-nine override candidate rejected: contact proxy 0.04–1.11 cm but huge/small shin envelope ~12.32 cm below mat and other overlaps; not pushed. Do not count this as visual fit; real models/clearance and owner acceptance remain.
+
+## Reconciliation (Freebuff, Dec 29, 20:50 CT)
+
+- Current main is 0.112.1 `1e4fd817`; this branch `6b403099` is behind main's cold-load readiness fixes and 0.112.1 release (branch package version is still 0.112.0). Lines above calling 0.112.0 latest or #653 pending are historical. Sync main before any new real-roster browser check, because the current checkout lacks the cold-load source.
+- Unmerged PR #638 (`origin/local/editor-acceptance` head `6fb3592a`) plus Agentastic fixes `dd999c7f` and `fabe015f` add the "Keep bodies apart" toggle. Its branch `docs/decisions.md` records Josh's ruling that the editor is a desk tool (phone width is load/view only), so posing checks at phone width are not acceptance; main `docs/decisions.md` does not contain that ruling yet. Verify that before requiring phone-width posing.
+- Its actual-roster check (`c96b20ba`, head `c13806d2`, about 12:36 pm) loaded real packs and covered Body Slam, one elbow drag, phone width and a 12-turn career. It predates the body-separation code and later fixes, and huge/small Body Slam `scoop` still showed head 44 cm inside the defender's chest. It is not acceptance of the combined head.
+- Next real-model check: in a worktree with linked `assets/3d/packs`, sync main 0.112.1 and the reviewed body-separation head, then at 1280×800 verify "Keep bodies apart" on huge/small Body Slam `scoop` and the `vertical` carry on the real roster, with grips/planted feet unchanged and no false nudge on a stacked carry. Record the exact head, pair, move, view and screenshots. This check is not done.
