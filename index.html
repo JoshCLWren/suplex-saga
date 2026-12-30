@@ -1109,6 +1109,18 @@
     /* Create your wrestler */
     .create { position: fixed; inset: 0; z-index: 40; pointer-events: auto; background: #070b1c; box-shadow: 0 0 0 100vmax #070b1c; display: grid; grid-template-columns: minmax(220px, 34%) minmax(0, 1fr); gap: 14px; padding: 14px; max-width: 1120px; margin: auto; }
     .create-stage { position: relative; display: flex; flex-direction: column; min-height: 0; border-radius: 10px; border: 3px solid var(--gold); overflow: hidden; background: radial-gradient(circle at 50% 45%, #24356e 0%, #080e26 78%); }
+    .gym-lobby { align-items: center; }
+    .gym-panel { width: min(540px, 100%); max-height: 96dvh; overflow-y: auto; text-align: center; }
+    .gym-panel h1, .gym-panel h2, .gym-panel p { margin: 0; }
+    .gym-intro, .gym-news { color: #dce7ff; padding: 8px 0; }
+    .gym-hero { display: flex; justify-content: center; align-items: center; gap: 16px; background: #111a30; padding: 8px; border-radius: 8px; }
+    .gym-hero .face { width: 90px; aspect-ratio: 3 / 5; flex: none; }
+    .gym-hero h2 { color: var(--gold); font-size: 19px; }
+    .gym-rivals { display: grid; gap: 8px; }
+    .gym-rival { display: flex; align-items: center; text-align: left; gap: 12px; padding: 6px 12px; width: 100%; }
+    .gym-rival .face { width: 48px; flex: none; aspect-ratio: 3 / 5; }
+    .gym-rival span:last-child { font-size: 16px; }
+    .gym-news { min-height: 36px; font-size: 14px; }
     .create-figure { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; container-type: size; }
     .create-figure .face { width: min(100cqw, 60cqh); aspect-ratio: 3 / 5; cursor: pointer; border: 0; padding: 0; background-color: transparent; }
     .face { display: block; background-repeat: no-repeat; }

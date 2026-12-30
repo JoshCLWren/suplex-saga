@@ -1,7 +1,7 @@
 // Where each man stands, and how big, once the floor has been fitted to the screen.
 import Phaser from 'phaser';
 import { solesY } from '../shadow';
-import { wrestlerTextureReady, WRESTLER_SPRITE_UNIT } from '../../systems/characterRenderer';
+import { wrestlerTextureReady, wrestlerSpriteUnit } from '../../systems/characterRenderer';
 import type { CombatUnit } from './types';
 import { APRON_DEPTH } from './tuning';
 import { OPAQUE_WRESTLER_PX, RINGSIDE_BOUNDS, type RingBounds } from './ringGeometry';
@@ -134,7 +134,7 @@ export function placeTeam(bout: PlacementBout, floor: Floor, units: CombatUnit[]
       u.sprite
         .setVisible(ready)
         .setAlpha(1)
-        .setScale(unitScale * WRESTLER_SPRITE_UNIT);
+        .setScale(unitScale * wrestlerSpriteUnit(u.spriteKey));
       // The painted apron spot is where a waiting man's soles go, not the empty foot of his picture
       if (u.onApron) u.homeY = yPos + (yPos - solesY(u.sprite, yPos));
       if (bout.phase !== 'animating') {
@@ -170,7 +170,7 @@ export function placeBrawlers(bout: PlacementBout, men: CombatUnit[]): void {
   for (const m of men) {
     m.unitScale = typical * (m.heightScale / (bout.players[0]?.heightScale || 1));
     m.visibleHeight = m.unitScale * OPAQUE_WRESTLER_PX;
-    m.sprite?.setScale(m.unitScale * WRESTLER_SPRITE_UNIT);
+    m.sprite?.setScale(m.unitScale * wrestlerSpriteUnit(m.spriteKey));
     m.shadow?.setScale(m.unitScale * 0.55);
   }
   bout.brawl?.arrange(men, bout.ringBox);

@@ -2,7 +2,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { MATCH_STAGE_TURN } from './matchAngle';
 import { filePlayback, type FileCombatState } from './fromFile/matchPlayback';
-import { rosterMeasurements } from './fromFile/rosterMeasurements';
+import { bindMatchProfile } from './fromFile/matchProfileCache';
+import { releaseClonedSkins } from './cloneResources';
 import { propLayer } from './fromFile/propLayer';
 import { Skeleton } from './fromFile/skeleton';
 import type { Move, Result } from '../../data/moveFile/move';
@@ -26,6 +27,8 @@ interface Man {
 export interface PairScene {
   /** How long the clips run, in ms. */
   length: number;
+  /** Authored named pose times in milliseconds, for late-frame sampling. */
+  keys?: readonly number[];
   file?: Pick<ReturnType<typeof filePlayback>, 'impact' | 'held' | 'sound' | 'attackerEnds' | 'defenderEnds'>;
   /** Draws that moment onto `canvas` and says where each man's hips are, in metres: along the ring, and up. */
   draw(
@@ -74,8 +77,9 @@ export async function pairScene(
     camera.position.set(-Math.sin(MATCH_STAGE_TURN) * 10, 0, Math.cos(MATCH_STAGE_TURN) * 10);
     camera.lookAt(0, 0, 0);
     const load = async (id: string) => {
-      const man = new Skeleton(THREE, clone(await models.model(id)));
-      rosterMeasurements(man, THREE);
+      const source = await models.model(id);
+      const man = new Skeleton(THREE, clone(source));
+      bindMatchProfile(source, man, THREE);
       return man;
     };
     const [a, b] = await Promise.all([load(attacker), load(defender)]);
@@ -87,6 +91,7 @@ export async function pairScene(
     const props = authored.result.props.length ? propLayer(THREE, stage) : undefined;
     return {
       length: motion.length,
+      keys: authored.result.poses.map((pose) => pose.seconds * 1000),
       file: motion,
       draw(ms, attackerOffset = [0, 0], cameraX = 0) {
         placement.position.set(0, 0, 0);
@@ -108,7 +113,10 @@ export async function pairScene(
       },
       dispose() {
         props?.dispose();
+        releaseClonedSkins(a.holder);
+        releaseClonedSkins(b.holder);
         stage.remove(placement, b.holder);
+        renderer.renderLists.dispose();
       },
     };
   }
@@ -149,7 +157,11 @@ export async function pairScene(
       return { a: wa.x, b: wb.x, up: { a: wa.y, b: wb.y } };
     },
     dispose() {
-      for (const m of men) m.mixer.stopAllAction();
+      for (const m of men) {
+        m.mixer.stopAllAction();
+        releaseClonedSkins(m.root);
+      }
+      renderer.renderLists.dispose();
     },
   };
 }

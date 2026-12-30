@@ -21,6 +21,7 @@ import {
   ensureWrestlerTexture,
   waitForWrestlerFrames,
   whenWrestlerFramesReady,
+  whenWrestlerTexturesReady,
   wrestlerFramesReady,
   wrestlerSheetComplete,
   wrestlerTextureReady,
@@ -52,6 +53,23 @@ beforeEach(() => {
 });
 
 describe('frame readiness waits for the GPU-published picture', () => {
+  it('never marks a failed model as a ready blank sheet; the match receives the failed actor', () => {
+    const key = `tex_failure_${++keySeq}`;
+    const { scene } = textureScene();
+    ensureWrestlerTexture(scene, key, { model: 'kojiro-sakamoto' } as never);
+    const ready = vi.fn();
+    const failure = vi.fn();
+    whenWrestlerTexturesReady([key], ready, failure);
+    captured.options!.onFail(new Error('missing model'));
+    expect(wrestlerTextureReady(key)).toBe(false);
+    expect(wrestlerSheetComplete(key)).toBe(false);
+    expect(ready).not.toHaveBeenCalled();
+    expect(failure).toHaveBeenCalledWith(key);
+    const late = vi.fn();
+    whenWrestlerTexturesReady([key], ready, late);
+    expect(late).toHaveBeenCalledWith(key);
+  });
+
   it('keeps a CPU-drawn later pose unready until onDone refreshes and publishes it', async () => {
     const key = `tex_publish_${++keySeq}`;
     const { scene, refresh } = textureScene();

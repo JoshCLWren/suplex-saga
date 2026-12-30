@@ -1,6 +1,7 @@
 // Rings the bell only after this match's unit sheets are ready, and never for a match that has ended.
 import { whenWrestlerTexturesReady } from '../../systems/characterRenderer';
 import { sound } from '../../systems/audio';
+import { gameState } from '../../systems/gameState';
 import type { BattleUISnapshot } from './types';
 
 export interface BellBout {
@@ -10,11 +11,14 @@ export interface BellBout {
   scene: { isActive(): boolean };
   time: { delayedCall(ms: number, callback: () => void): unknown };
   watcher?: { texture: { key: string } };
-  players: Array<{ spriteKey: string }>;
-  rivals: Array<{ spriteKey: string }>;
+  players: Array<{ spriteKey: string; name?: string }>;
+  rivals: Array<{ spriteKey: string; name?: string }>;
   emitSnapshot(): void;
   startTurns(): void;
   cancelBellWait?: () => void;
+  loadingFighters?: boolean;
+  logText?: string;
+  returnToDojo?: () => void;
 }
 
 export function matchStillCurrent(
@@ -33,13 +37,28 @@ export function ringBellWhenReady(bout: BellBout): void {
   const keys = [...bout.players, ...bout.rivals].map((u) => u.spriteKey);
   if (bout.watcher) keys.push(bout.watcher.texture.key);
   bout.cancelBellWait?.();
-  bout.cancelBellWait = whenWrestlerTexturesReady(keys, () => {
-    if (!matchStillCurrent(bout, match, token) || bout.phase !== 'animating') return;
-    sound.playSfx('sfx_bell');
+  if (gameState.data.gym && bout.loadingFighters !== undefined) {
+    bout.loadingFighters = true;
+    bout.logText = 'Preparing the two 3D fighters…';
     bout.emitSnapshot();
-    bout.time.delayedCall(350, () => {
-      if (!matchStillCurrent(bout, match, token)) return;
-      bout.startTurns();
-    });
-  });
+  }
+  bout.cancelBellWait = whenWrestlerTexturesReady(
+    keys,
+    () => {
+      if (!matchStillCurrent(bout, match, token) || bout.phase !== 'animating') return;
+      if (bout.loadingFighters !== undefined) bout.loadingFighters = false;
+      sound.playSfx('sfx_bell');
+      bout.emitSnapshot();
+      bout.time.delayedCall(350, () => {
+        if (!matchStillCurrent(bout, match, token)) return;
+        bout.startTurns();
+      });
+    },
+    (key) => {
+      if (!matchStillCurrent(bout, match, token) || bout.phase !== 'animating') return;
+      const name = [...bout.players, ...bout.rivals].find((u) => u.spriteKey === key)?.name ?? 'wrestler';
+      gameState.pushNews('Could not load ' + name + '. Book another match or retry.');
+      bout.returnToDojo?.();
+    }
+  );
 }

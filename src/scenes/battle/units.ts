@@ -22,7 +22,15 @@ export function buildPlayerUnits(scene: Phaser.Scene, match: MatchDef): CombatUn
   return matchPlayers.map((w, idx): CombatUnit => {
     const tpl = WRESTLER_TEMPLATES[w.id] ?? WRESTLER_TEMPLATES.rocco;
     const hasBelt = gameState.isWrestlerChampion(w.id);
-    ensureWrestlerTexture(scene, tpl.spriteKey, gameState.inStableGear(w.id, tpl.appearance), undefined, true, hasBelt);
+    ensureWrestlerTexture(
+      scene,
+      tpl.spriteKey,
+      gameState.inStableGear(w.id, tpl.appearance),
+      undefined,
+      true,
+      hasBelt,
+      Boolean(gameState.data.gym)
+    );
     const neckPenaltyAtk = w.neckInjury ? NECK_INJURY.attack : 1.0;
     const neckPenaltySta = w.neckInjury ? NECK_INJURY.stamina : 1.0;
     const maxSta = Math.max(MIN_MAX_STAMINA, Math.round(w.maxSta * neckPenaltySta * coachKowalPenalty));
@@ -84,7 +92,7 @@ export function buildRivalUnits(scene: Phaser.Scene, match: MatchDef): CombatUni
     const maxHp = match.isGauntlet ? r.maxHp : Math.round(r.maxHp * edge.hp);
     const texKey = r.spriteKey || `wrestler_tex_${r.id}`;
     const hasBelt = gameState.isWrestlerChampion(r.id);
-    ensureWrestlerTexture(scene, texKey, app, undefined, true, hasBelt);
+    ensureWrestlerTexture(scene, texKey, app, undefined, true, hasBelt, Boolean(gameState.data.gym));
     return {
       uid: `r_${r.id}_${idx}`,
       team: 'rival',

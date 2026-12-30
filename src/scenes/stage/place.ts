@@ -1,7 +1,7 @@
 // Where a man stands and which frame he shows.
 import { POSE_NAMES, type BodyPose } from '../../data/moves';
 import { frameOfPose } from '../../systems/paperDoll';
-import { WRESTLER_SPRITE_UNIT } from '../../systems/characterRenderer';
+import { wrestlerSpriteUnit } from '../../systems/characterRenderer';
 import type { CombatUnit } from '../BattleScene';
 import type { Playing } from './types';
 
@@ -22,7 +22,7 @@ export function put(u: CombatUnit, x: number, y: number, r: number, frame: numbe
   const half = u.visibleHeight / 2;
   const rad = (r * Math.PI) / 180;
   u.sprite!.setOrigin(0.5, FEET_ORIGIN)
-    .setScale(u.unitScale * WRESTLER_SPRITE_UNIT)
+    .setScale(u.unitScale * wrestlerSpriteUnit(u.spriteKey))
     .setFrame(frame)
     .setFlipX(flip)
     .setAngle(r)

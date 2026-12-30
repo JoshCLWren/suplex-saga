@@ -10,6 +10,8 @@ import type { WrestlerState, WrestlerTemplate } from './wrestler';
 
 export interface SaveData {
   schemaVersion: number;
+  /** The first playable gym/arena career, stored apart from the unfinished wider world. */
+  gym?: boolean;
   draftCompleted: boolean;
   stableName: string;
   /** The 3D character each wrestler is, in roster order. */

@@ -5,6 +5,8 @@ import {
   DOLL_FRAME_H,
   DOLL_FRAME_W,
   DOLL_STANDING_PX,
+  DOLL_SHEET_W,
+  DOLL_SHEET_H,
   POSE,
   WALK_STEPS,
   dollFrameOrigin,
@@ -14,6 +16,10 @@ import { light } from './style';
 import { loadMen, type Models } from './models';
 import { Poser } from './poser';
 import { poseFor } from './poses';
+import { GYM_SHEET_FRAMES } from './gymSheetFrames';
+import { sourceQualityModel } from '../../data/sourceQualityModels';
+import { loadImage } from '../../systems/loadImage';
+import { releaseClonedSkins } from './cloneResources';
 
 /** Crown to sole of the shared skeleton, in metres. */
 const MAN_METRES = 1.85;
@@ -69,13 +75,18 @@ async function shoot(
   );
   camera.position.set(0, 0, 6);
   let painted = 0;
-  for (const pose of poses) {
-    if (valid && !valid()) return;
-    poser.apply(poseFor(pose));
-    renderer.render(scene, camera);
-    take(pose, poser);
-    // Keep the game responsive between pictures; the shared renderer stays serialized in this one loop.
-    if (++painted % 2 === 0) await new Promise<void>((turn) => setTimeout(turn));
+  try {
+    for (const pose of poses) {
+      if (valid && !valid()) return;
+      poser.apply(poseFor(pose));
+      renderer.render(scene, camera);
+      take(pose, poser);
+      // Keep the game responsive between pictures; the shared renderer stays serialized in this one loop.
+      if (++painted % 2 === 0) await new Promise<void>((turn) => setTimeout(turn));
+    }
+  } finally {
+    releaseClonedSkins(root);
+    renderer.renderLists.dispose();
   }
 }
 
@@ -197,6 +208,8 @@ function inTurn(list: Job[], job: Job): void {
 
 export interface SheetPaintOptions {
   scale: number;
+  /** Only render normal singles support poses, rather than the legacy world sheet. */
+  gym?: boolean;
   hasBelt?: boolean;
   /** Runs after each pose has been drawn into the sheet. */
   onPose?: (pose: number) => void;
@@ -214,7 +227,7 @@ export interface SheetPaintOptions {
  * can stand and walk; `onDone` once every pose is painted. Returns a cancel that stops queued and running poses.
  */
 export function paintModelSheet(id: string, ctx: CanvasRenderingContext2D, options: SheetPaintOptions): () => void {
-  const { scale, hasBelt = false, onPose, onReady, onDone, onFail, isValid } = options;
+  const { scale, gym = false, hasBelt = false, onPose, onReady, onDone, onFail, isValid } = options;
   let cancelled = false;
   let failed = false;
   const valid = () => !cancelled && !failed && (!isValid || isValid());
@@ -241,6 +254,41 @@ export function paintModelSheet(id: string, ctx: CanvasRenderingContext2D, optio
       valid
     );
   };
+  if (gym) {
+    const source = sourceQualityModel(id);
+    if (source && !hasBelt) {
+      // The compiled pose cache is drawn by this same production renderer at full sheet scale.
+      // The real model still loads before the bell: file-move animation never uses the cache.
+      void Promise.all([loadImage(source.gymSheet), loadMen().then((models) => models.model(id))])
+        .then(([cache]) => {
+          if (!valid()) return;
+          if (cache.naturalWidth !== DOLL_SHEET_W || cache.naturalHeight !== DOLL_SHEET_H)
+            throw Error('Invalid gym pose cache: ' + id);
+          for (const pose of GYM_SHEET_FRAMES) {
+            const [x, y] = dollFrameOrigin(pose);
+            const [w, h] = [DOLL_FRAME_W, DOLL_FRAME_H];
+            ctx.clearRect(x * scale, y * scale, w * scale, h * scale);
+            ctx.drawImage(cache, x, y, w, h, x * scale, y * scale, w * scale, h * scale);
+            onPose?.(pose);
+          }
+          onReady();
+        })
+        .catch(fail);
+    } else {
+      inTurn(urgent, {
+        id,
+        valid,
+        fail,
+        run: async (models, model) => {
+          await paint(models, model, [...GYM_SHEET_FRAMES]);
+          if (valid()) onReady();
+        },
+      });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }
   const rest = Array.from({ length: DOLL_FRAME_COUNT }, (_, n) => n).filter((n) => !FIRST.includes(n));
   inTurn(urgent, {
     id,
@@ -265,6 +313,21 @@ export function paintModelSheet(id: string, ctx: CanvasRenderingContext2D, optio
   return () => {
     cancelled = true;
   };
+}
+
+/** Build the lossless gym cache from the actual game poser at the original full sheet resolution. */
+export async function renderGymSheet(id: string): Promise<string> {
+  if (!sourceQualityModel(id)) throw Error('Not a source-quality model: ' + id);
+  const models = await loadMen();
+  const out = document.createElement('canvas');
+  out.width = DOLL_SHEET_W;
+  out.height = DOLL_SHEET_H;
+  const ctx = out.getContext('2d')!;
+  await shoot(models, await models.model(id), GYM_SHEET_FRAMES, (pose) => {
+    const [x, y] = dollFrameOrigin(pose);
+    ctx.drawImage(renderer.domElement, x, y, DOLL_FRAME_W, DOLL_FRAME_H);
+  });
+  return out.toDataURL('image/png');
 }
 
 const singles = new Map<string, HTMLCanvasElement | null>();

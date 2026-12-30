@@ -6,7 +6,7 @@ import {
 } from '../data/roster';
 import { getMatchups } from '../data/styles';
 import { sound } from '../systems/audio';
-import { OPEN_POOL } from '../data/openCast';
+import { OPEN_POOL, PACKED_POOL, type PoolRow } from '../data/openPool';
 import { openFacePicker, paintFace } from './wrestlerFaces';
 import type { Archetype, WrestlerTemplate } from '../types';
 
@@ -35,19 +35,20 @@ export function cleanName(raw: string, fallback: string): string {
 /** The new-game screen: the player picks which man to be, renames him and gives him a type. */
 export function openCreateWrestler(
   root: HTMLElement,
-  onStart: (hero: WrestlerTemplate, stableName: string) => void
+  onStart: (hero: WrestlerTemplate, stableName: string) => void,
+  choices: readonly PoolRow[] = PACKED_POOL
 ): void {
   const id = ALL_WRESTLER_LIST[0].id;
   let hero = shuffleWrestlerTemplate(id, 'All-Rounder');
   let stable = generateRandomStableName();
-  const randomMan = () => OPEN_POOL[Math.floor(Math.random() * OPEN_POOL.length)][0];
+  const randomMan = () => choices[Math.floor(Math.random() * choices.length)][0];
   /** Makes the hero this character, under his name. */
   const become = (model: string) => {
     const [, name] = OPEN_POOL.find(([id]) => id === model)!;
     hero.name = name;
     hero.appearance = { ...hero.appearance, model };
   };
-  become(randomMan());
+  become(choices.length === 2 ? choices[0][0] : randomMan());
 
   root.innerHTML = `
     <div class="create" role="dialog" aria-label="Create your wrestler">
@@ -126,8 +127,8 @@ export function openCreateWrestler(
     nameEl.value = hero.name;
     draw();
   };
-  on('choose', () => openFacePicker(root, pick, get('choose')));
-  on('face', () => openFacePicker(root, pick, get('face')));
+  on('choose', () => openFacePicker(root, pick, get('choose'), choices === PACKED_POOL ? OPEN_POOL : choices));
+  on('face', () => openFacePicker(root, pick, get('face'), choices === PACKED_POOL ? OPEN_POOL : choices));
   on('look', () => pick(randomMan()));
   on('reroll', () => pick(randomMan()));
   on('restable', () => {
