@@ -150,7 +150,7 @@ test('pair-only separation writes an override for the chosen pairing and leaves 
   expect(manFor(separated, result, separatedPoseResult, 'defender', 'huge', 'small').hips.forward).toBeCloseTo(0.4);
 });
 
-test('unchecked separation clears a stale defender override for the chosen pairing', () => {
+test('unchecked separation nudges a stale defender override so the chosen pairing separates', () => {
   const checked = readMove(raw);
   if (!checked.ok) throw new Error(checked.problems.join(','));
   const move = checked.move;
@@ -176,9 +176,12 @@ test('unchecked separation clears a stale defender override for the chosen pairi
   };
   const separated = separatedPose(move, result.id, pose.id, ['huge', 'small'], 1, capsulesAt, false);
   const after = separated.results[0].poses[0];
-  // Unchecked separation writes the shared base pose and drops the actor's overrides, as
-  // applyPreset does; the stale override must not keep shadowing the chosen pairing.
-  expect(separated.sizeOverrides.filter((o) => o.pose === pose.id && o.who === 'defender')).toHaveLength(0);
+  // Unchecked separation nudges the shared base and the chosen pairing's override together,
+  // so the stale override no longer keeps the chosen pairing sunk.
+  expect(after.defender.hips.forward).toBeCloseTo(0.1);
+  const defenderOverrides = separated.sizeOverrides.filter((o) => o.pose === pose.id && o.who === 'defender');
+  expect(defenderOverrides).toHaveLength(1);
+  expect(defenderOverrides[0].man.hips.forward).toBeCloseTo(0.4);
   expect(manFor(separated, result, after, 'defender', 'huge', 'small').hips.forward).toBeCloseTo(0.4);
   expect(bodySeparation(capsulesAt(separated))).toBeNull();
 });
@@ -305,4 +308,51 @@ test('a quick pose preset at a scrubbed non-key time separates the newly inserte
   const after = separated.results[0].poses.find((p) => p.id === applied.key);
   expect(after?.attacker).toEqual(before?.attacker);
   expect(after?.defender.hips).not.toEqual(before?.defender.hips);
+});
+
+test('unchecked separation keeps the preset defender overrides for the other pairings and nudges them too', () => {
+  const checked = readMove(raw);
+  if (!checked.ok) throw new Error(checked.problems.join(','));
+  const move = checked.move;
+  const result = move.results[0];
+  const men = { attacker: rig(0.85), defender: rig(1.15) };
+  const scrubbed = 0.656742;
+  const sizes: [Size, Size] = ['medium', 'medium'];
+  const applied = applyPreset(move, result, scrubbed, men, sizes, false, 'defender', 'Standing');
+  const key = applied.key;
+  const defenderOverrides = (doc: typeof move) =>
+    doc.sizeOverrides.filter((o) => o.result === result.id && o.pose === key && o.who === 'defender');
+  const before = defenderOverrides(applied.move);
+  // The unchecked preset writes rig-adapted overrides for the other size pairings.
+  expect(before.length).toBe(8);
+
+  const spread = (sizeOf(men.attacker) + sizeOf(men.defender)) / 2;
+  const capsulesAt = (candidate: typeof move): Capsule[] => {
+    const r = candidate.results.find((x) => x.id === result.id);
+    const p = r?.poses.find((x) => x.id === key);
+    if (!r || !p) return [];
+    poseAt(
+      men,
+      (t) => momentAt(candidate, r, t, sizes[0], sizes[1]),
+      p.seconds,
+      candidate.category,
+      r.poses.find((x) => x.id === r.impact?.pose)?.seconds
+    );
+    return [...bodyCapsules('attacker', men.attacker), ...bodyCapsules('defender', men.defender)];
+  };
+  expect(bodySeparation(capsulesAt(applied.move))).not.toBeNull();
+  const separated = separatedPose(applied.move, result.id, key, sizes, spread, capsulesAt);
+  expect(bodySeparation(capsulesAt(separated))).toBeNull();
+
+  const after = defenderOverrides(separated);
+  expect(after).toHaveLength(before.length);
+  const baseBefore = applied.move.results[0].poses.find((p) => p.id === key)?.defender;
+  const baseAfter = separated.results[0].poses.find((p) => p.id === key)?.defender;
+  const deltaForward = (baseAfter?.hips.forward ?? NaN) - (baseBefore?.hips.forward ?? NaN);
+  expect(Math.abs(deltaForward)).toBeGreaterThan(1e-6);
+  for (const entry of after) {
+    const prior = before.find((o) => o.attackerSize === entry.attackerSize && o.defenderSize === entry.defenderSize);
+    expect(prior).toBeDefined();
+    expect(entry.man.hips.forward - (prior?.man.hips.forward ?? NaN)).toBeCloseTo(deltaForward);
+  }
 });

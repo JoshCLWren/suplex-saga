@@ -67,12 +67,14 @@ export function separatedPose(
     const result = next.results.find((r) => r.id === resultId);
     const pose = result?.poses.find((p) => p.id === poseId);
     if (!result || !pose) return current;
-    const base = defenderMan(next, result.id, pose.id, sizes);
-    if (!base) return current;
-    const man = structuredClone(base);
-    man.hips.forward += separation.delta[0] / spread;
-    man.hips.right += separation.delta[2] / spread;
+    const forward = separation.delta[0] / spread;
+    const right = separation.delta[2] / spread;
     if (pairingOnly) {
+      const base = defenderMan(next, result.id, pose.id, sizes);
+      if (!base) return current;
+      const man = structuredClone(base);
+      man.hips.forward += forward;
+      man.hips.right += right;
       const [attackerSize, defenderSize] = sizes;
       const entry = {
         result: result.id,
@@ -93,10 +95,15 @@ export function separatedPose(
       if (index < 0) next.sizeOverrides.push(entry);
       else next.sizeOverrides[index] = entry;
     } else {
-      pose.defender = man;
-      next.sizeOverrides = next.sizeOverrides.filter(
-        (o) => !(o.result === result.id && o.pose === pose.id && o.who === 'defender')
-      );
+      // An unchecked nudge applies to every pairing: keep the rig-adapted overrides and move
+      // them by the same hips delta as the shared base, instead of dropping them.
+      pose.defender.hips.forward += forward;
+      pose.defender.hips.right += right;
+      for (const o of next.sizeOverrides)
+        if (o.result === result.id && o.pose === pose.id && o.who === 'defender') {
+          o.man.hips.forward += forward;
+          o.man.hips.right += right;
+        }
     }
     current = next;
   }
