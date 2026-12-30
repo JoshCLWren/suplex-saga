@@ -1,7 +1,8 @@
-// Stage only the built browser game; rebuild dist via pnpm build first.
+// Stage the built browser game and current move-file editor; rebuild dist via pnpm build first.
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stageFileEditor } from './stage-file-editor.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const output = join(root, 'vercel-output');
@@ -27,5 +28,8 @@ cpSync(assets, join(output, 'assets'), {
     return !authoring.some((directory) => source === directory || source.startsWith(directory + sep));
   },
 });
+await stageFileEditor(root, output);
 const packed = readdirSync(join(output, 'assets', '3d', 'packs')).filter((name) => /^men\d+\.bin$/.test(name));
-console.log(`Staged browser game with ${packed.length} wrestler packs (${Math.ceil(pool.length / 4)} required)`);
+console.log(
+  `Staged browser game and editor with ${packed.length} wrestler packs (${Math.ceil(pool.length / 4)} required)`
+);
