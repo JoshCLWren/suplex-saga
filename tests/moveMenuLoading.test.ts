@@ -199,6 +199,53 @@ test('a reloaded multi-version import history applies the newest version and Rem
   }
 });
 
+test('a reloaded Draft and Ready promotion over a bundled Ready walks back through the Draft to the bundle', () => {
+  const unit = {
+    moves: [{ name: 'Body Slam' }],
+    signatureName: 'Quick Jabs',
+    templateId: Object.keys(WRESTLER_TEMPLATES)[0],
+  };
+  const bundled: Move = { ...example(), id: 'body_slam', name: 'Body Slam', status: 'ready' };
+  // Shipped Ready -> owner imports a Draft to polish it -> marks the polished version Ready.
+  const draft: Move = {
+    ...bundled,
+    name: 'Polished Slam',
+    status: 'draft',
+    rules: { ...bundled.rules, power: 6 },
+  };
+  const promoted: Move = { ...draft, status: 'ready' };
+  let raw: string | null = null;
+  const access = () => ({
+    getItem: () => raw,
+    setItem: (_key: string, value: string) => {
+      raw = value;
+    },
+  });
+  try {
+    expect(persistImportHistory(bundled.id, [], [draft, promoted], access)).toBe('ok');
+    const reloaded = new MoveImports(matchFiles);
+    expect(reloaded.bundle('body_slam.json', bundled).ok).toBe(true);
+    const stored = readImportStorage(access);
+    expect(stored.kind).toBe('ok');
+    if (stored.kind === 'ok') for (const row of stored.rows) reloaded.accept(row);
+    expect(matchFiles.get(bundled.id)).toEqual(promoted);
+    expect(knownMoves(unit).filter((m) => m.id === bundled.id)).toEqual([matchSpec(promoted)]);
+
+    // Removing the promotion reveals the older imported Draft, which is hidden from matches.
+    expect(reloaded.remove(bundled.id)).toEqual({ removed: promoted, restored: draft, source: 'import' });
+    expect(matchFiles.get(bundled.id)).toEqual(draft);
+    expect(knownMoves(unit).some((m) => m.id === bundled.id)).toBe(false);
+
+    // Removing that Draft reveals the shipped Ready move again.
+    expect(reloaded.remove(bundled.id)).toEqual({ removed: draft, restored: bundled, source: 'bundle' });
+    expect(matchFiles.get(bundled.id)).toEqual(bundled);
+    expect(knownMoves(unit).filter((m) => m.id === bundled.id)).toEqual([matchSpec(bundled)]);
+    expect(reloaded.remove(bundled.id)).toBeUndefined();
+  } finally {
+    matchFiles.remove(bundled.id);
+  }
+});
+
 test('a reloaded Ready import for a move created in the editor is selectable and fully removed', () => {
   const unit = {
     moves: [{ name: 'Body Slam' }],
