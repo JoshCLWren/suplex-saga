@@ -13,6 +13,7 @@ import {
 import { arenaArtFiles, arenaArtReady, preloadArenaArt, createArenaArt } from '../src/scenes/battle/arenaArt';
 import { ARENA_RING_BOUNDS } from '../src/scenes/battle/ringGeometry';
 import { FRONT_ROPES_DEPTH } from '../src/scenes/battle/tuning';
+import { GOLD_TRIM, ROPE_COLOURS, STEEL, ropeColour, ropeTies, wovenCanvasPixels } from '../tools/ring/materials';
 
 const indie = ARENA_RING_BOUNDS.arena_indie;
 describe('the actual training ring geometry', () => {
@@ -134,5 +135,49 @@ describe('actual stage layer lifecycle', () => {
     Reflect.apply(createArenaArt, undefined, [scene]);
     expect(layers.at(-1)?.key).toBe('arena_street');
     expect(Reflect.get(scene, 'frontRopes')).toBeUndefined();
+  });
+});
+
+describe('ported ring materials', () => {
+  it('colours the ropes blue, white and red from the bottom up on every side', () => {
+    expect(ROPE_COLOURS).toEqual([0x2456a6, 0xf2ead8, 0xb3202c]);
+    for (const rope of ringRopes()) {
+      const level = RING_MODEL.ropeHeights.findIndex((h) => h === rope.height);
+      expect(ropeColour(rope.height)).toBe(ROPE_COLOURS[level]);
+    }
+    expect(() => ropeColour(0.75)).toThrow();
+  });
+
+  it('ties each side at three points spanning the rope stack, near ties on the front layer', () => {
+    const ties = ropeTies();
+    expect(ties).toHaveLength(12);
+    expect(ties.filter((t) => t.layer === 'front')).toHaveLength(3);
+    expect(ties.filter((t) => t.layer === 'base')).toHaveLength(9);
+    for (const tie of ties) {
+      expect(tie.at[1] - tie.size[1] / 2).toBeCloseTo(RING_MODEL.ropeHeights[0]);
+      expect(tie.at[1] + tie.size[1] / 2).toBeCloseTo(RING_MODEL.ropeHeights[2]);
+      expect(Math.abs(tie.at[0])).toBeLessThanOrEqual(RING_MODEL.postX);
+      expect(Math.abs(tie.at[2])).toBeLessThanOrEqual(RING_MODEL.postZ);
+    }
+    // Near ties sit on the near rope plane, far ties on the far plane.
+    expect(ties.filter((t) => t.layer === 'front').every((t) => t.at[2] === RING_MODEL.postZ)).toBe(true);
+  });
+
+  it('generates the same woven canvas every time, with visible weave variation', () => {
+    const a = wovenCanvasPixels(64);
+    const b = wovenCanvasPixels(64);
+    expect(a).toEqual(b);
+    const reds = new Set<number>();
+    for (let i = 0; i < a.length; i += 4) {
+      reds.add(a[i]);
+      expect(a[i + 3]).toBe(255);
+    }
+    expect(reds.size).toBeGreaterThan(4);
+  });
+
+  it('keeps the gold trim and dark metal post materials', () => {
+    expect(GOLD_TRIM.colour).toBe(0xc9a227);
+    expect(GOLD_TRIM.metalness).toBeGreaterThan(0);
+    expect(STEEL).toEqual({ colour: 0x3d434e, roughness: 0.35, metalness: 0.85 });
   });
 });
