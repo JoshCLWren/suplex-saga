@@ -6,11 +6,23 @@ import type { VersionStore, Revision } from './editorVersionStore';
 export const unavailableRevision = (r: Revision) => r.status === 'unreadable' || r.status === 'unsafe';
 
 const observed = new WeakMap<Move, number | null>();
-const unread = new WeakMap<Move, readonly number[]>();
+const unread = new Map<string, Set<number>>();
 /** The raw history head seen at the moment this exact source snapshot was resolved. */
 export const sourceRevision = (doc: Move) => observed.get(doc);
-/** Listed revisions that threw when the editor tried to read them. */
-export const unreadableReads = (doc: Move): readonly number[] => unread.get(doc) ?? [];
+/** Listed revisions that threw when the editor tried to read them. Keyed by move so a derived edit keeps them. */
+export const unreadableReads = (doc: Move): readonly number[] => [...(unread.get(doc.id) ?? [])];
+/** Keep a failed read visible through later edits of the same move until a new verified read succeeds. */
+export const recordUnreadableRead = (doc: Move, revision: number) => {
+  const set = unread.get(doc.id) ?? new Set<number>();
+  set.add(revision);
+  unread.set(doc.id, set);
+};
+export const resolvedUnreadableRead = (doc: Move, revision: number) => {
+  const set = unread.get(doc.id);
+  if (!set) return;
+  set.delete(revision);
+  if (!set.size) unread.delete(doc.id);
+};
 
 export type MoveSource = (id: string) => Promise<Move>;
 async function bundled(id: string): Promise<unknown> {
@@ -72,7 +84,8 @@ export function editorMoveSource(store: VersionStore, bundle: (id: string) => Pr
     if (checked.move.id !== id) throw Error('Wrong move returned for ' + id);
     const snapshot = structuredClone(checked.move);
     observed.set(snapshot, rows[0]?.revision ?? null);
-    if (failed.length) unread.set(snapshot, failed);
+    if (failed.length) unread.set(id, new Set(failed));
+    else unread.delete(id);
     return snapshot;
   };
 }

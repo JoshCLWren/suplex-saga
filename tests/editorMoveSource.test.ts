@@ -258,3 +258,38 @@ test('the history notice names preserved and unreadable saved versions', () => {
     '; 1 unreadable saved version(s) preserved.; 1 unsafe saved version(s) preserved.; 2 saved version(s) could not be read (#5, #2).'
   );
 });
+
+test('an unreadable saved revision stays reported after an edit derives a new snapshot', async () => {
+  const read = readMove(JSON.parse(readFileSync('tests/fixtures/body_slam.json', 'utf8')));
+  if (!read.ok) throw Error('Invalid fixture');
+  const example = read.move;
+  const older = { ...example, name: 'Readable prior version' };
+  const rows: Revision[] = [2, 1].map((revision) => ({ revision, time: revision, status: 'draft' }));
+  let revisionTwoReadable = false;
+  const store: VersionStore = {
+    async save() {
+      throw Error('Unexpected save');
+    },
+    async ids() {
+      return [example.id];
+    },
+    async list() {
+      return rows;
+    },
+    async read(_, revision) {
+      if (revision === 2 && !revisionTwoReadable) throw Error('Damaged row');
+      return older;
+    },
+  };
+  const open = editorMoveSource(store, async () => example);
+  const opened = await open(example.id);
+  expect(unreadableReads(opened)).toEqual([2]);
+  // Editing derives a fresh snapshot for the same move; the failed read must not silently disappear.
+  const edited = { ...opened, name: 'Edited while #2 is unreadable' };
+  expect(unreadableReads(edited)).toEqual([2]);
+  expect(unavailableNotice(rows, unreadableReads(edited))).toContain('#2');
+  // A fresh source resolution that reads #2 successfully supersedes the earlier failure.
+  revisionTwoReadable = true;
+  const fresh = await open(example.id);
+  expect(unreadableReads(fresh)).toEqual([]);
+});

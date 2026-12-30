@@ -8,7 +8,13 @@ import { resetTimeline, sel } from './editorDom';
 import { differentBundled } from './editorBundledChoice';
 import { addKey, markImpact, markReady, removeKey, retime } from './editorTimeline';
 import { readEditableMove, editableOrThrow } from './editorDraftRead';
-import { sourceRevision, unavailableRevision, unreadableReads } from './editorMoveSource';
+import {
+  recordUnreadableRead,
+  resolvedUnreadableRead,
+  sourceRevision,
+  unavailableRevision,
+  unreadableReads,
+} from './editorMoveSource';
 import { unavailableNotice } from './editorHistoryNotice';
 import type { Revision, VersionStore } from './editorVersionStore';
 interface Actions {
@@ -77,7 +83,10 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
     history.disabled = !rows.length;
     return rows;
   }
-  const writer = versionWriter(store, saveMount, state, a.current, show, unavailableNotice);
+  const writer = versionWriter(store, saveMount, state, a.current, show, (rows) => {
+    const doc = a.current();
+    return unavailableNotice(rows, doc ? unreadableReads(doc) : []);
+  });
   function saved(before: Move | undefined, next: Move) {
     if (before === next) return;
     bundled.hidden = true;
@@ -228,7 +237,12 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
       readyDoc = undefined;
       handoff.textContent = '';
       handoff.title = '';
-      state.textContent = writer.writes() ? 'Saving…' : '';
+      const knownUnread = unreadableReads(doc);
+      state.textContent = writer.writes()
+        ? 'Saving…'
+        : knownUnread.length
+          ? unavailableNotice(undefined, knownUnread)
+          : '';
       history.replaceChildren();
       try {
         await writer.pending();
@@ -244,7 +258,9 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
           for (const row of rows) {
             if (unavailableRevision(row)) continue;
             try {
-              const checked = readEditableMove(await store.read(doc.id, row.revision));
+              const raw = await store.read(doc.id, row.revision);
+              resolvedUnreadableRead(doc, row.revision);
+              const checked = readEditableMove(raw);
               if (checked.ok) {
                 latest = row;
                 restored = checked.move;
@@ -252,6 +268,7 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
               }
             } catch {
               /* A bad row does not block older versions; it is reported below. */
+              recordUnreadableRead(doc, row.revision);
               failed.add(row.revision);
             }
           }
