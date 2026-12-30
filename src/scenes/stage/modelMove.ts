@@ -246,13 +246,17 @@ export class ModelMoves {
     if (!m) return { done: false, kept: false };
     if (m.settle) return this.settling(m, dt);
     if (this.approach(m, dt, camera)) return { done: false, kept: false };
-    const mid = m.dive ? camera.view.width / 2 : m.origin;
-    camera.focus({
-      x: m.dive ? mid : m.origin,
-      y: m.floor - m.metre,
-      spread: m.dive ? 2 * Math.max(Math.abs(m.dive.postX - mid), Math.abs(m.target.from - mid)) : m.metre * 0.8,
-      minZoom: m.dive ? 0.65 : 1,
-    });
+    if (m.dive) {
+      const mid = camera.view.width / 2;
+      const top = Math.min(m.dive.postY - m.o.attacker.visibleHeight, m.floor - m.metre * 3.6);
+      camera.focus({
+        x: mid,
+        y: (top + m.floor) / 2,
+        spread: 2 * Math.max(Math.abs(m.dive.postX - mid), Math.abs(m.target.from - mid)),
+        height: m.floor - top,
+        minZoom: 0.5,
+      });
+    } else camera.focus({ x: m.origin, y: m.floor - m.metre, spread: m.metre * 0.8 });
     if (m.freeze > 0) {
       m.freeze -= dt;
       return { done: false, kept: false };

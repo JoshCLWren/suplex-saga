@@ -27,6 +27,7 @@ export function divePlacement(
   return {
     origin,
     postX,
+    postY: ring.postY,
     cameraX: localX / 2,
     at(ms: number): readonly [number, number] {
       const duration = Math.max(0.001, impact - release);
