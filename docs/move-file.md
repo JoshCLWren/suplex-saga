@@ -86,6 +86,51 @@ height-scaled reference defaults. Each row exposes its source and sample coverag
 `clippingParts` returns unique role/id/depth entries for red highlighting. Capsule estimates
 are not mesh intersections.
 
+### Inspect contact on the actual posed skin (optional authoring diagnostic)
+
+A capsule can appear to overlap at the named impact while the actual strike arm is still visibly short.
+For example, the old Running Lariat reported approximately 3.3 cm of capsule overlap at 0.770 s,
+but its sampled forearm-to-upper-chest/neck vertices on Kojiro and Tane were 8.09 cm apart.
+Use `tools/moves/skinProximity.ts` in a temporary actual-model pose/render script to check this.
+It is not loaded by the game or required by `move:check`. No browser or WebGL is needed for the
+measurement itself.
+
+After loading/cloning the real skinned models, preparing the normal `Skeleton` objects and running
+`rosterMeasurements`, sample the same result/time using the existing `filePlayback` workflow.
+For instance, in a script under `tools/moves/` with the loaded `men`, validated `move` and `hit`,
+and the corresponding actual Three body meshes `attackerMeshes` and `defenderMeshes`:
+
+```ts
+import { filePlayback } from '../../src/scenes/three/fromFile/matchPlayback';
+import { samplePosedRegion, skinProximity } from './skinProximity';
+
+const player = filePlayback(men, move, hit);
+player.draw(770); // milliseconds; both posed meshes must share the same world-metre coordinates
+const first = samplePosedRegion(
+  { role: 'attacker', model: 'Kojiro Sakamoto', part: 'right forearm', bones: ['lowerarm_r'] },
+  attackerMeshes
+);
+const second = samplePosedRegion(
+  { role: 'defender', model: 'Tane Whakatau', part: 'upper chest/neck', bones: ['spine_02', 'spine_03', 'neck_01'] },
+  defenderMeshes
+);
+console.log(skinProximity({ move: move.id, outcome: hit.id, pose: 'impact', seconds: 0.77 }, first, second));
+```
+
+Collect only the relevant visible `SkinnedMesh` objects from the actual loaded/mapped models; update their
+world matrices after posing, and exclude gear, hair, props and other irrelevant geometry where possible.
+Use the actual model identifiers and named bone groups (for a different strike, change the region and time).
+The utility uses a strict combined skin influence above 0.55, deduplicates exact seam positions,
+requires at least eight distinct vertices per region, and reports the nearest **discrete vertex pair** in
+world metres with both positions, model/role/body-region/bones, coverage and the sampled moment.
+Missing or low-coverage regions are `unknown`, not zero distance or a reference fallback.
+
+The nearest sampled distance is unsigned. It is not exact closest triangle distance, contact normal,
+signed penetration depth, or evidence that the skin is not intersecting. Vertex density, rig weights,
+occlusion, pose and mesh choice all matter, and model clothing can bias the result. Always compare the
+actual visible impact and nearby frames from both angles. Run only for selected authoring moments,
+not every game frame, and never auto-promote a move on this number alone.
+
 ## What is in a file
 
 | Field           | What it is                                                                       |
