@@ -1,4 +1,5 @@
 import type { Move } from '../../../src/data/moveFile/move';
+import { hasLocalInbox } from '../editorLocalInbox';
 import { type ReferenceMedia } from './gifFrames';
 import { mediaFor } from './media';
 import { referenceIndex } from './movieFrames';
@@ -308,7 +309,7 @@ export function referencePanel(
       );
     })
   );
-  if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+  if (hasLocalInbox()) {
     const headers = {
       'x-suplex-editor': 'clip-job-v1',
       'content-type': 'application/json',

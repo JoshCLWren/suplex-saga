@@ -1,4 +1,5 @@
 import type { Move } from '../../src/data/moveFile/move';
+import { hasLocalInbox } from './editorLocalInbox';
 
 interface Receipt {
   id: string;
@@ -21,11 +22,7 @@ function isReceipt(value: unknown): value is Receipt {
 }
 /** Only the local editor has a private queue, never the hosted page or a LAN host. */
 export async function handoffReady(move: Move): Promise<ReadyHandoff> {
-  if (
-    !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) ||
-    !['http:', 'https:'].includes(location.protocol)
-  )
-    return { kind: 'manual' };
+  if (!hasLocalInbox()) return { kind: 'manual' };
   const response = await fetch('/ready-moves/queue', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-suplex-editor': 'ready-move-v1' },

@@ -15,6 +15,8 @@ test('hosted and LAN editors never send the Ready file without a private local a
     vi.stubGlobal('location', { hostname, protocol: 'https:' });
     expect(await handoffReady(move)).toEqual({ kind: 'manual' });
   }
+  vi.stubGlobal('location', { hostname: '127.0.0.1', protocol: 'http:', pathname: '/editor/' });
+  expect(await handoffReady(move)).toEqual({ kind: 'manual' });
   expect(send).not.toHaveBeenCalled();
 });
 

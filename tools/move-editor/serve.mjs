@@ -2,6 +2,7 @@
 // HOST=0.0.0.0 opens it to the network; PORT changes the port.
 import { clipInbox } from './clip-inbox.mjs';
 import { readyInbox } from './ready-inbox.mjs';
+import { fileEditorPage, fileMoveIds } from './file-page.mjs';
 import { createServer } from 'node:http';
 import { build } from 'esbuild';
 import { access, readFile, readdir, writeFile } from 'node:fs/promises';
@@ -66,26 +67,11 @@ createServer(async (request, response) => {
     if (url === '/file-editor' || url === '/') {
       const page = await readFile(path.join(editor, 'file-editor.html'), 'utf8');
       const game = await readFile(path.join(root, 'index.html'), 'utf8');
-      const loader = game.match(/<script type="(importmap|module)">[\s\S]*?<\/script>/g);
-      if (!loader?.length) throw new Error('The game model loader was not found');
-      return send(
-        200,
-        types['.html'],
-        page.replace('<!-- Loader from the game itself is inserted here by serve.mjs. -->', loader.join(''))
-      );
+      return send(200, types['.html'], fileEditorPage(page, game));
     }
     if (url === '/file-moves.json') {
       const files = await readdir(path.join(root, 'moves'));
-      return send(
-        200,
-        types['.json'],
-        JSON.stringify(
-          files
-            .filter((file) => /^[a-z][a-z0-9_]*\.json$/.test(file))
-            .map((file) => file.slice(0, -5))
-            .sort()
-        )
-      );
+      return send(200, types['.json'], JSON.stringify(fileMoveIds(files)));
     }
     if (url === '/file-editor.js') {
       const code = await build({

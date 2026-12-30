@@ -1,7 +1,6 @@
 # Move file editor
 
-Run `pnpm editor` and open `http://127.0.0.1:8001/file-editor`. This is separate from the old Blender-sheet root
-route. Choose a move from the list discovered in `moves/*.json` (schema excluded), or **Files / steps → Open JSON**.
+Run `pnpm editor` and open `http://127.0.0.1:8001/`, or use the deployed editor at [suplex-saga.vercel.app/editor/](https://suplex-saga.vercel.app/editor/). The deployed editor uses the same typed move files and roster assets as the game. Drafts and version history are saved in this browser, not synchronized between devices. Ready saves locally; export JSON and give it to your agent for release. Reference clips stay local; use Export draft request and import the returned JSON. Private loopback inbox queues are only available in the local editor server. Choose a move from the list discovered in `moves/*.json` (schema excluded), or **Files / steps → Open JSON**.
 Choose the roster pair and outcome. The editor renders each scrub time through the game's file poser.
 
 ## Pose and review
