@@ -272,3 +272,15 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+-----------
+OpenGame Game Character Database (https://opengame.io/gcd), including the
+Kojiro Sakamoto and Tane Whakatau game-use model files and derived portraits:
+https://opengame.io/gcd/kojiro-sakamoto
+https://opengame.io/gcd/tane-whakatau
+
+These assets are subject to the OpenGame character asset licence:
+https://github.com/opengamehq/game-character-database/blob/main/LICENSE.md
+
+Use in Suplex Saga is permitted by that asset licence. The models are not
+licensed as a standalone asset collection or for standalone redistribution.

@@ -6,7 +6,7 @@ import {
 } from '../data/roster';
 import { getMatchups } from '../data/styles';
 import { sound } from '../systems/audio';
-import { OPEN_POOL } from '../data/openCast';
+import { OPEN_POOL, PACKED_POOL } from '../data/openPool';
 import { openFacePicker, paintFace } from './wrestlerFaces';
 import type { Archetype, WrestlerTemplate } from '../types';
 
@@ -40,7 +40,7 @@ export function openCreateWrestler(
   const id = ALL_WRESTLER_LIST[0].id;
   let hero = shuffleWrestlerTemplate(id, 'All-Rounder');
   let stable = generateRandomStableName();
-  const randomMan = () => OPEN_POOL[Math.floor(Math.random() * OPEN_POOL.length)][0];
+  const randomMan = () => PACKED_POOL[Math.floor(Math.random() * PACKED_POOL.length)][0];
   /** Makes the hero this character, under his name. */
   const become = (model: string) => {
     const [, name] = OPEN_POOL.find(([id]) => id === model)!;

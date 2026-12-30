@@ -16,9 +16,21 @@ describe('the 3D cast', () => {
 
   it('leaves out everyone the owner excluded', () => {
     const ids = new Set(OPEN_POOL.map(([id]) => id));
-    expect(OPEN_POOL).toHaveLength(421);
+    expect(OPEN_POOL).toHaveLength(423);
+    expect(ids.size).toBe(OPEN_POOL.length);
+    expect(ids.has('kojiro-sakamoto')).toBe(true);
+    expect(ids.has('tane-whakatau')).toBe(true);
     expect(ids.has('florian-steinhauer')).toBe(false);
     expect(ids.has('origami-hero-daiki')).toBe(false);
+  });
+
+  it('keeps the heavy proof models opt-in instead of introducing them into the random career', () => {
+    const cast = drawCast(() => 0.999);
+    expect(cast).not.toContain('kojiro-sakamoto');
+    expect(cast).not.toContain('tane-whakatau');
+    const chosen = castWith(cast, 'rocco', 'kojiro-sakamoto');
+    expect(chosen).toContain('kojiro-sakamoto');
+    expect(new Set(chosen).size).toBe(cast.length);
   });
 
   it('puts the chosen man in the player slot without doubling him', () => {

@@ -1,6 +1,7 @@
 // The wrestlers' models, four to a file: a claude.ai page version holds at most 512 files. tools/roster/pack.py
 // writes the packs, in the order of the pool.
-import { OPEN_POOL } from '../../data/openPool';
+import { PACKED_POOL } from '../../data/openPool';
+import { sourceQualityModel } from '../../data/sourceQualityModels';
 
 export const MEN_PER_PACK = 4;
 const asked = new Map<number, Promise<ArrayBuffer>>();
@@ -15,7 +16,14 @@ async function fetchPack(pack: number): Promise<ArrayBuffer> {
 
 /** The .glb of one man, cut out of his pack. */
 export async function manBytes(model: string): Promise<ArrayBuffer> {
-  const at = OPEN_POOL.findIndex(([id]) => id === model);
+  const full = sourceQualityModel(model);
+  if (full) {
+    // loadMen caches the parsed model; do not also retain a second copy of these large raw files.
+    const response = await fetch(full.model);
+    if (!response.ok) throw new Error(`${response.status} ${full.model}`);
+    return response.arrayBuffer();
+  }
+  const at = PACKED_POOL.findIndex(([id]) => id === model);
   if (at < 0) throw new Error(`${model} is not in the pool`);
   const pack = Math.floor(at / MEN_PER_PACK);
   let waiting = asked.get(pack);

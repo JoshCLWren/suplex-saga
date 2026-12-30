@@ -8,6 +8,8 @@ import path from 'path';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const pool = JSON.parse(fs.readFileSync(path.join(root, 'src/data/openPool.json'), 'utf8'));
+const full = JSON.parse(fs.readFileSync(path.join(root, 'src/data/sourceQualityModels.json'), 'utf8'));
+const sourceOnly = process.argv.includes('--source-only');
 const sheets = [...new Set(pool.map(([, , cell]) => Math.floor(cell / 48)))].sort((a, b) => a - b);
 const code = (
   await build({ entryPoints: [path.join(import.meta.dirname, 'faces.entry.ts')], bundle: true, write: false })
@@ -28,17 +30,22 @@ const server = http.createServer((q, r) => {
 });
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
 const browser = await chromium.launch({
-  channel: 'chrome',
+  ...(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN } : { channel: 'chrome' }),
   args: ['--use-gl=angle', '--use-angle=gl', '--ignore-gpu-blocklist'],
 });
 const tab = await browser.newPage();
 tab.on('pageerror', (e) => console.log('ERR', e.message));
 await tab.goto(`http://127.0.0.1:${server.address().port}/`);
 await tab.addScriptTag({ content: code });
-for (const n of sheets) {
+for (const n of sourceOnly ? [] : sheets) {
   const url = await tab.evaluate((n) => window.faceSheet(n), n);
   fs.writeFileSync(path.join(root, `assets/3d/faces/sheet${n}.webp`), Buffer.from(url.split(',')[1], 'base64'));
   console.log('sheet', n);
+}
+for (const { id, portrait } of full) {
+  const url = await tab.evaluate((id) => window.sourcePortrait(id), id);
+  fs.writeFileSync(path.join(root, portrait), Buffer.from(url.split(',')[1], 'base64'));
+  console.log('portrait', id);
 }
 await browser.close();
 server.close();
