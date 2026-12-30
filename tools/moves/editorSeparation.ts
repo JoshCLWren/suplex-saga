@@ -11,6 +11,22 @@ export function commitWithSeparation(next: Move, kind: CommitKind, separate: (mo
   return kind === 'pose' ? separate(next) : next;
 }
 
+/**
+ * The key a pose commit should separate: the key the edit just inserted or changed (e.g. a quick
+ * pose preset at a scrubbed time, rounded to milliseconds), otherwise the key at the playhead.
+ */
+export function separationTarget(
+  move: Move,
+  resultId: string,
+  editedPoseId: string | undefined,
+  playheadSeconds: number
+): string | undefined {
+  const result = move.results.find((r) => r.id === resultId);
+  if (!result) return undefined;
+  if (editedPoseId !== undefined) return result.poses.find((p) => p.id === editedPoseId)?.id;
+  return result.poses.find((p) => Math.abs(p.seconds - playheadSeconds) < 1e-6)?.id;
+}
+
 function defenderMan(move: Move, resultId: string, poseId: string, sizes: readonly [Size, Size]): Man | undefined {
   const result = move.results.find((r) => r.id === resultId);
   const pose = result?.poses.find((p) => p.id === poseId);

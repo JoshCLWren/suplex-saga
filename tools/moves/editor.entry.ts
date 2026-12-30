@@ -12,7 +12,7 @@ import { paneWidgets, bindViewportButtons } from './editorPaneWidgets';
 import { timelinePanel } from './editorTimelinePanel';
 import { localVersions } from './editorVersionStore';
 import { clipOverlay } from './editorClipping';
-import { commitWithSeparation, separatedPose } from './editorSeparation';
+import { commitWithSeparation, separatedPose, separationTarget } from './editorSeparation';
 import { bodyCapsules, type PartRadii } from '../../src/scenes/three/fromFile/capsules';
 import { rosterMeasurements } from '../../src/scenes/three/fromFile/rosterMeasurements';
 import type { Capsule } from '../../src/data/moveFile/clipping';
@@ -108,7 +108,7 @@ async function start() {
     const toggle = document.getElementById('separate-bodies');
     if (!(toggle instanceof HTMLInputElement) || !toggle.checked) return next;
     const resultId = outcome.value;
-    const pose = poseId ?? resultIdOf(next, resultId, time);
+    const pose = separationTarget(next, resultId, poseId, time);
     if (!pose) return next;
     const [a, d] = sizes();
     const spread = (sizeOf(men.attacker) + sizeOf(men.defender)) / 2;
@@ -131,10 +131,6 @@ async function start() {
     const separated = separatedPose(next, resultId, pose, [a, d], spread, capsulesAt, input('pairing').checked);
     if (separated !== next) report('Bodies nudged apart at ' + pose + ' so they touch, not sink');
     return separated;
-  }
-  function resultIdOf(candidate: Move, resultId: string, seconds: number): string | undefined {
-    return candidate.results.find((r) => r.id === resultId)?.poses.find((p) => Math.abs(p.seconds - seconds) < 1e-6)
-      ?.id;
   }
   const select = (who: Role, handle: Handle): Selection | undefined =>
     result && key.value
@@ -404,9 +400,9 @@ async function start() {
       }
     }
   };
-  const commitPanel = (next: Move, kind: 'pose' | 'timeline') => {
+  const commitPanel = (next: Move, kind: 'pose' | 'timeline', poseId?: string) => {
     if (!doc || doc === next) return;
-    const done = commitWithSeparation(next, kind, separate);
+    const done = commitWithSeparation(next, kind, (move) => separate(move, poseId));
     versionPanel.saved(doc, done);
     undo.push(doc);
     doc = done;
@@ -426,7 +422,7 @@ async function start() {
     () => (!doc || !result || !men || drag ? undefined : { doc, result, men, time, sizes: sizes() }),
     (next) => {
       stop();
-      panel.commit(next.move);
+      commitPanel(next.move, 'pose', next.key);
       rebuildTimeline();
       seek(next.key);
     }

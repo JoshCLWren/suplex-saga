@@ -2,8 +2,15 @@ import { expect, test } from 'vitest';
 import raw from '../moves/body_slam.json';
 import { readMove } from '../src/data/moveFile/check';
 import { bodySeparation, segmentClosestPoints, type Capsule } from '../src/data/moveFile/clipping';
-import { commitWithSeparation, separatedPose } from '../tools/moves/editorSeparation';
+import { commitWithSeparation, separatedPose, separationTarget } from '../tools/moves/editorSeparation';
 import { manFor } from '../src/data/moveFile/plants';
+import type { Size } from '../src/data/moveFile/sample';
+import { momentAt } from '../src/data/moveFile/sample';
+import { bodyCapsules } from '../src/scenes/three/fromFile/capsules';
+import { sizeOf } from '../src/scenes/three/fromFile/parts';
+import { poseAt } from '../src/scenes/three/fromFile/pose';
+import { applyPreset } from '../tools/moves/editorPosePresets';
+import { rig } from './support/rig';
 import { markReady } from '../tools/moves/editorTimeline';
 import { editExistingRules } from '../tools/moves/editorExistingRules';
 import { newContact, saveContact } from '../tools/moves/editorContacts';
@@ -223,4 +230,46 @@ test('rules and contact metadata edits never nudge the authored pose through the
   });
   wired.commit(rules);
   expect(calls).toEqual(['metadata:' + rules.name]);
+});
+
+test('a quick pose preset at a scrubbed non-key time separates the newly inserted key', () => {
+  const checked = readMove(raw);
+  if (!checked.ok) throw new Error(checked.problems.join(','));
+  const move = checked.move;
+  const result = move.results[0];
+  const men = { attacker: rig(0.85), defender: rig(1.15) };
+  const scrubbed = 0.656742;
+  const sizes: [Size, Size] = ['medium', 'medium'];
+  const applied = applyPreset(move, result, scrubbed, men, sizes, false, 'defender', 'Standing');
+  expect(applied.key).toBe('step_1');
+  expect(applied.seconds).toBe(0.657);
+
+  // The playhead stays at the scrubbed time, so an old playhead-only lookup misses the rounded new key.
+  expect(separationTarget(applied.move, result.id, undefined, scrubbed)).toBeUndefined();
+  // The preset commit passes the key it actually inserted.
+  const target = separationTarget(applied.move, result.id, applied.key, scrubbed);
+  expect(target).toBe(applied.key);
+
+  const spread = (sizeOf(men.attacker) + sizeOf(men.defender)) / 2;
+  const capsulesAt = (candidate: typeof move): Capsule[] => {
+    const r = candidate.results.find((x) => x.id === result.id);
+    const p = r?.poses.find((x) => x.id === applied.key);
+    if (!r || !p) return [];
+    poseAt(
+      men,
+      (t) => momentAt(candidate, r, t, sizes[0], sizes[1]),
+      p.seconds,
+      candidate.category,
+      r.poses.find((x) => x.id === r.impact?.pose)?.seconds
+    );
+    return [...bodyCapsules('attacker', men.attacker), ...bodyCapsules('defender', men.defender)];
+  };
+  expect(bodySeparation(capsulesAt(applied.move))).not.toBeNull();
+  if (!target) throw new Error('no separation target');
+  const separated = separatedPose(applied.move, result.id, target, sizes, spread, capsulesAt);
+  expect(bodySeparation(capsulesAt(separated))).toBeNull();
+  const before = applied.move.results[0].poses.find((p) => p.id === applied.key);
+  const after = separated.results[0].poses.find((p) => p.id === applied.key);
+  expect(after?.attacker).toEqual(before?.attacker);
+  expect(after?.defender.hips).not.toEqual(before?.defender.hips);
 });
