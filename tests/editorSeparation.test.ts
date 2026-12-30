@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import raw from '../moves/body_slam.json';
 import { readMove } from '../src/data/moveFile/check';
 import { bodySeparation, segmentClosestPoints, type Capsule } from '../src/data/moveFile/clipping';
+import type { Selection } from '../tools/moves/editorEdit';
 import { separatedPose } from '../tools/moves/editorSeparation';
 
 const capsule = (who: Capsule['who'], part: Capsule['part'], start: Capsule['start'], radius = 0.2): Capsule => ({
@@ -48,12 +49,31 @@ test('separatedPose moves only the defender hips of the edited key, grips and fe
       capsule('defender', 'chest', [defender.hips.forward, 1.4, defender.hips.right]),
     ];
   };
-  const separated = separatedPose(move, move.results[0].id, pose.id, ['medium', 'medium'], 1, capsulesAt);
+  const selection: Selection = {
+    result: move.results[0].id,
+    pose: pose.id,
+    sizes: ['medium', 'medium'],
+    pairingOnly: false,
+    who: 'attacker',
+    handle: 'hips',
+  };
+  const separated = separatedPose(move, selection, 1, capsulesAt);
   const after = separated.results[0].poses[0];
   expect(after.defender.hips.forward).toBeCloseTo(0.4);
   expect(after.defender.leftHand).toEqual(beforeDefender.leftHand);
   expect(after.defender.rightFoot).toEqual(beforeDefender.rightFoot);
   expect(after.attacker).toEqual(move.results[0].poses[0].attacker);
+  const paired = separatedPose(move, { ...selection, pairingOnly: true }, 1, capsulesAt);
+  expect(paired.results).toEqual(move.results);
+  expect(paired.sizeOverrides.at(-1)?.man.hips.forward).toBeCloseTo(0.4);
+  const ready = { ...move, status: 'ready' as const };
+  expect(separatedPose(ready, selection, 1, capsulesAt)).toBe(ready);
+  const lifted = (candidate: typeof move) => [
+    ...capsulesAt(candidate),
+    capsule('attacker', 'hips', [0, 0.7, 0]),
+    capsule('defender', 'hips', [0.3, 1.1, 0]),
+  ];
+  expect(separatedPose(move, selection, 1, lifted)).toBe(move);
   // Already apart: the same move comes back, no gratuitous copies or churn.
-  expect(separatedPose(separated, move.results[0].id, pose.id, ['medium', 'medium'], 1, capsulesAt)).toBe(separated);
+  expect(separatedPose(separated, selection, 1, capsulesAt)).toBe(separated);
 });

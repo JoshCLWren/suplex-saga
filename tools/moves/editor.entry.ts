@@ -103,14 +103,12 @@ async function start() {
   // Bodies should touch, not sink: after a commit, nudge the defender at the edited key
   // sideways until the measured shapes separate. Grips, planted feet and vertical stacks
   // (carries, a man down) are left exactly as authored by bodySeparation's guards.
-  function separate(next: Move, poseId?: string): Move {
+  function separate(next: Move, selection: Selection): Move {
     if (!men) return next;
     const toggle = document.getElementById('separate-bodies');
     if (!(toggle instanceof HTMLInputElement) || !toggle.checked) return next;
-    const resultId = outcome.value;
-    const pose = poseId ?? resultIdOf(next, resultId, time);
-    if (!pose) return next;
-    const [a, d] = sizes();
+    const { result: resultId, pose } = selection;
+    const [a, d] = selection.sizes;
     const spread = (sizeOf(men.attacker) + sizeOf(men.defender)) / 2;
     const capsulesAt = (candidate: Move): readonly Capsule[] => {
       const r = candidate.results.find((x) => x.id === resultId);
@@ -128,13 +126,7 @@ async function start() {
         ...bodyCapsules('defender', men.defender, radiiOf(men.defender)),
       ];
     };
-    const separated = separatedPose(next, resultId, pose, [a, d], spread, capsulesAt);
-    if (separated !== next) report('Bodies nudged apart at ' + pose + ' so they touch, not sink');
-    return separated;
-  }
-  function resultIdOf(candidate: Move, resultId: string, seconds: number): string | undefined {
-    return candidate.results.find((r) => r.id === resultId)?.poses.find((p) => Math.abs(p.seconds - seconds) < 1e-6)
-      ?.id;
+    return separatedPose(next, selection, spread, capsulesAt);
   }
   const select = (who: Role, handle: Handle): Selection | undefined =>
     result && key.value
@@ -225,10 +217,9 @@ async function start() {
           draw();
         },
         commit: (before, next, step) => {
-          const done = separate(next);
           undo.push(before);
-          versionPanel.saved(before, done);
-          doc = done;
+          versionPanel.saved(before, next);
+          doc = next;
           rebuildTimeline();
           seek(step);
         },
@@ -264,10 +255,9 @@ async function start() {
     report,
     commit: (next) => {
       if (!doc || doc === next) return;
-      const done = separate(next);
-      versionPanel.saved(doc, done);
+      versionPanel.saved(doc, next);
       undo.push(doc);
-      doc = done;
+      doc = next;
       rebuildTimeline();
     },
     seek,
@@ -366,7 +356,9 @@ async function start() {
     if (!capture || (pointer !== undefined && capture.pointer !== pointer)) return;
     if (drag) {
       const done = finishBodyDrag(drag, doc, cancel, point, men, views.frameFor(drag.pane));
-      doc = done.committed ? separate(done.move, done.selected) : done.move;
+      const selection = { ...drag.gesture.selected, pose: done.selected };
+      doc = done.committed && selectedBody?.part === 'hips' ? separate(done.move, selection) : done.move;
+      const nudged = doc !== done.move;
       if (!done.committed) time = drag.timeBefore;
       else {
         undo.push(drag.before);
@@ -377,7 +369,8 @@ async function start() {
         rebuildTimeline();
         seek(done.selected);
       } else refresh();
-      if (done.message) report(done.message);
+      if (nudged) report('Defender’s hips nudged to reduce body overlap');
+      else if (done.message) report(done.message);
     }
     orbit = undefined;
     if (capture.pane.element.hasPointerCapture(capture.pointer))
@@ -410,10 +403,9 @@ async function start() {
         : undefined,
     commit: (next) => {
       if (doc && doc !== next) {
-        const done = separate(next);
-        versionPanel.saved(doc, done);
+        versionPanel.saved(doc, next);
         undo.push(doc);
-        doc = done;
+        doc = next;
         refresh();
       }
     },

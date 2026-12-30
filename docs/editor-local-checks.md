@@ -147,6 +147,10 @@ Tested head `c13806d2` (origin/main) in a separate worktree (`local/editor-accep
 
 Not covered here: a physical phone, Josh's own polished moves, dragging every joint (chest, knees, head) and sticky drops on the real model (the elbow drag path was exercised), and judging hit/miss/block sound by ear. Do not read this as a release claim.
 
-## Body-aware posing (same day, after Josh's ruling)
+## Body-aware posing
 
-Josh asked that moves know where the bodies touch, so they cannot fall into each other, and chose "nudge apart while posing" over warnings-only. The editor now has a "Keep bodies apart" toggle (on by default, next to Show clipping): after a drag, turn, preset or timeline edit at a key, it measures the real capsule shapes and nudges the defender's hips sideways until torso/head parts touch without sinking — grips, planted feet, the attacker's pose and vertically stacked carries are left as authored. Verified on the real roster: at the huge/small Body Slam `scoop`, the "attacker's head 44 cm inside defender's chest" warning is gone after one small defender drag (worst remaining overlap is a gripping forearm, by design), and at `vertical` the overhead man still reads as held, not shoved away. Unit tests cover the sideways/stack/grip cases (`tests/editorSeparation.test.ts`); the full suite passes at 742 tests. Interpenetration between keys (interpolated frames) is not chased — keys are what Josh polishes.
+The Keep bodies apart toggle runs on a direct hip drag and adjusts the defender
+in the edit's size scope. Ready, Restore and metadata edits leave poses alone.
+Check this on the real roster at a grounded overlap and through a carry, with
+the toggle on and off. Confirm that an undo restores both the drag and any
+nudge together, and that Ready still queues the selected revision.
