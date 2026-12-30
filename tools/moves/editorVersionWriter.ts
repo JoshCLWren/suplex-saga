@@ -50,7 +50,6 @@ export function versionWriter(
         try {
           if (session.stale) conflict(session);
           if (session.revision === undefined) {
-            if (!session.unseenImport) conflict(session);
             session.revision = await head(next.id);
             session.unseenImport = false;
           }
@@ -92,7 +91,14 @@ export function versionWriter(
     },
     async fresh(doc: Move) {
       const session = attempts.get(doc) ?? sessionFor(doc.id);
-      if (session.stale || session.revision === undefined) conflict(session);
+      if (session.stale) conflict(session);
+      if (session.revision === undefined) {
+        const recovered = await head(doc.id);
+        if (session.unseenImport && recovered !== null) conflict(session);
+        session.revision = recovered;
+        session.unseenImport = false;
+        return;
+      }
       // Cached Ready writes must not bypass the same check. The receipt remains for the exact
       // clicked snapshot; edits occurring after this check do not revoke that receipt.
       if ((await head(doc.id)) !== session.revision) conflict(session);
