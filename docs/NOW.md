@@ -12,7 +12,8 @@ The move editor supports that goal; December 29 editor-first priority is superse
 or [editor plan](plan-move-editor.md). No new Blender moves, paint-over or hard-coded animations. Use typed
 `moves/*.json` files, preserve existing owner-edited moves, and offer only complete, reviewed playable moves
 (#618, #129). Do not mass-promote Drafts. Actual-model visual proof and a full 390×844 match matter.
-The game is 3D only; the phone is for play, the editor is desktop-first.
+The game is 3D only and phone-first. Fine posing in the editor is desktop-first; preserve phone-width loading,
+viewing, scrubbing, export and local history support, without requiring comfortable phone posing.
 
 [Game](https://suplex-saga.vercel.app/) · [Editor](https://suplex-saga.vercel.app/editor/).
 Keep one static Vercel Hobby deployment project, no ComicPile impact or unnecessary preview deploys (#698).

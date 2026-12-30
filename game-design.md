@@ -252,8 +252,8 @@ You leave a place through its door and come out in front of the building. Men ar
   arms and legs; both men react to contact.
 - A suplex shows grip, planted feet, lift, rotation together, impact and release. No sliding, no loops, no pins hidden
   behind the command panel.
-- Game: portrait, landscape and desktop; prove a full real-model phone match. Editor: desktop-first, phone viewing
-  only. Reserve real 3D ring space before placing controls. Every hover detail has a tap
+- Game: portrait, landscape and desktop; prove a full real-model phone match. Editor: fine posing desktop-first,
+  preserving phone-width loading, viewing, scrubbing, export and local history; no requirement for comfortable fine posing on phone. Reserve real 3D ring space before placing controls. Every hover detail has a tap
   equivalent; tapping a thing on screen should use it (#225). Encounters pause while a menu is open, and no one steals
   a pending choice.
 
