@@ -29,7 +29,7 @@ export class StageCamera {
   }
 
   /** Pushes in on a spot, or on nothing to show the whole ring again. */
-  focus(at: { x: number; y: number; spread?: number } | null): void {
+  focus(at: { x: number; y: number; spread?: number; minZoom?: number } | null): void {
     if (!at) {
       this.camGoal = null;
       return;
@@ -37,7 +37,7 @@ export class StageCamera {
     const { top, bottom, width } = this.view;
     const close = clamp((0.56 * (bottom - top)) / this.manHeight(), 1.1, 2.3);
     const wide = (width * 0.94) / Math.max(1, (at.spread ?? 0) + this.manHeight() * 2);
-    this.camGoal = { x: at.x, y: at.y, z: clamp(wide, 1, close) };
+    this.camGoal = { x: at.x, y: at.y, z: clamp(wide, at.minZoom ?? 1, close) };
   }
 
   follow(m: Playing): void {
@@ -56,8 +56,8 @@ export class StageCamera {
     c.z += (goal.z - c.z) * k;
     c.x += (goal.x - c.x) * k;
     c.y += (goal.y - c.y) * k;
-    if (!this.camGoal && c.z < 1.004) Object.assign(c, { z: 1, x: sx, y: sy });
-    const x = clamp(c.x, width / 2 / c.z, width - width / 2 / c.z);
+    if (!this.camGoal && Math.abs(c.z - 1) < 0.004) Object.assign(c, { z: 1, x: sx, y: sy });
+    const x = c.z < 1 ? sx : clamp(c.x, width / 2 / c.z, width - width / 2 / c.z);
     const y = Math.min(c.y, bottom - (bottom - sy) / c.z);
     const main = this.scene.cameras.main;
     main.setZoom(c.z);
