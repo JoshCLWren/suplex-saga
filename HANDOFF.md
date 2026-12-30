@@ -425,3 +425,13 @@ Re-read approved `docs/plan-move-editor.md` and #616–#621/#626 current checkli
 ## Fresh check, 19:24 CT
 
 Josh requested merge finished work and fresh `pnpm check`. Verified main `ed7b643f`, integration `d7accf44` only two documentation files ahead, all finished source already merged in release 0.112.0. Fresh check passed 845 tests /154 files, typecheck/lint/file size. Agentastic #620 remote still `7d85a030` changes requested, separate active claim; no new reviewed source to merge. Iron Forearm `1e78e900` and Elbow Smash `b77598b1` remote unchanged, editable Draft-only independent review is not production visual approval. A bounded unpublished Elbow Smash all-nine override experiment achieved mixed contact gaps 0.04–1.11 cm in reference geometry but huge/small shin capsule penetrated about 12.32 cm and other overlays remained. Rejected, not pushed; original separate draft preserved. Do not sacrifice grounding/clearance for contact proxy. Actual painted and private roster/Ready/phone/hosted acceptance remain as above; no duplicate PR or production move merge.
+
+
+## Move-strip name audit, 03:46 CT (Agentastic)
+
+Claimed #618 as `dot/local-agentastic-1230-0346` and inspected the 17 integrated real-clip extracted moves
+with `pnpm move:strip --reference hit` and linked real-roster strips (no move data, `dist/` or `assets/`
+changed). Three read least like their names: `big_boot` (boot misses the face by ~30 cm at impact),
+`kneeling_side_slam` (A never kneels; the reference sheet itself says A stays standing), and
+`titan_pile_slam` (B lands flat ~0.83 m ahead of A instead of folded at A's knees). Full measurements and
+suggested pose-key fixes: `docs/local/agentastic-1230-0346.md`.
