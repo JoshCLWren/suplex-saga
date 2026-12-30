@@ -246,7 +246,7 @@ export class ModelMoves {
     if (!m) return { done: false, kept: false };
     if (m.settle) return this.settling(m, dt);
     if (this.approach(m, dt, camera)) return { done: false, kept: false };
-    const mid = camera.view.width / 2;
+    const mid = m.dive ? camera.view.width / 2 : m.origin;
     camera.focus({
       x: m.dive ? mid : m.origin,
       y: m.floor - m.metre,
