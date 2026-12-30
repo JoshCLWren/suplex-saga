@@ -60,3 +60,5 @@ Josh selected Kojiro Sakamoto and Tane Whakatau as good OpenGame examples for th
 Josh suggested OpenGame `darius-mistry` as a referee candidate. Managers may use any otherwise eligible character; no manager-specific asset or catalogue role is required. Include this casting flexibility in the visual proof (#646); Darius is a candidate, not a finalized replacement.
 
 Josh suggested `marcia-dunkley` as a cop visual candidate (#646). Targetable chase/combat assignment remains unresolved under existing eligibility rules; no gameplay exception is inferred.
+| Dec 29 | **The move editor is a desk tool, not a phone tool.** Posing on a phone is not realistic; the phone is for playing the game (and viewing moves). Editor checks at phone width only need it to load and show a move, not to pose comfortably |              |
+| Dec 29 | **Moves should know where the bodies touch.** While posing in the editor, bodies nudge apart to touching-but-not-sinking (a "Keep bodies apart" toggle, on by default); grips and planted feet are never moved |              |

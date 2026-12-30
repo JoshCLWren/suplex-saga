@@ -1,0 +1,51 @@
+import { bodySeparation, type Capsule } from '../../src/data/moveFile/clipping';
+import type { Man } from '../../src/data/moveFile/body';
+import type { Move } from '../../src/data/moveFile/move';
+import type { Size } from '../../src/data/moveFile/sample';
+
+export type CapsulesAt = (candidate: Move) => readonly Capsule[];
+
+function defenderMan(move: Move, resultId: string, poseId: string, sizes: readonly [Size, Size]): Man | undefined {
+  const result = move.results.find((r) => r.id === resultId);
+  const pose = result?.poses.find((p) => p.id === poseId);
+  if (!pose) return undefined;
+  const override = move.sizeOverrides.find(
+    (o) =>
+      o.result === resultId &&
+      o.pose === poseId &&
+      o.who === 'defender' &&
+      o.attackerSize === sizes[0] &&
+      o.defenderSize === sizes[1]
+  );
+  return override?.man ?? pose.defender;
+}
+
+/**
+ * Nudge the defender's hips sideways at one key until the solid parts touch without sinking.
+ * Authored hips are in spread units (world metres / spread), so the world delta is divided back.
+ * Hands, feet and the attacker's authored pose are never touched: grips keep holding, planted
+ * feet stay planted, and only whole-body sinking is undone. Returns the same move when the key
+ * already separates cleanly.
+ */
+export function separatedPose(
+  move: Move,
+  resultId: string,
+  poseId: string,
+  sizes: readonly [Size, Size],
+  spread: number,
+  capsulesAt: CapsulesAt
+): Move {
+  if (!Number.isFinite(spread) || spread <= 0) return move;
+  let current = move;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const separation = bodySeparation(capsulesAt(current));
+    if (!separation) return current;
+    const next = structuredClone(current);
+    const man = defenderMan(next, resultId, poseId, sizes);
+    if (!man) return current;
+    man.hips.forward += separation.delta[0] / spread;
+    man.hips.right += separation.delta[2] / spread;
+    current = next;
+  }
+  return current;
+}
