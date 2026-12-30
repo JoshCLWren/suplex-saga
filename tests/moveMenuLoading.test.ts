@@ -5,6 +5,7 @@ vi.mock('phaser', () => ({ default: {} }));
 
 import { readMove } from '../src/data/moveFile/check';
 import { matchFiles, matchSpec } from '../src/data/moveFile/catalogue';
+import { whyNot } from '../src/systems/moveRules';
 import { MoveImports } from '../src/data/moveFile/imports';
 import { THREE_D_MOVE_IDS } from '../src/data/moves/threeD';
 import { WRESTLER_TEMPLATES } from '../src/data/roster';
@@ -282,4 +283,32 @@ test('unavailable import storage is reported and never overwritten or reset blin
   expect(persistImportHistory(ready.id, [], [ready], access)).toBe('unavailable');
   expect(recoverImportStorage('raw', [ready], access)).toBe('unavailable');
   expect(writes).toBe(0);
+});
+
+test('a reloaded Ready import passes the match rules gate and Remove blocks the restored Draft', () => {
+  const bundled: Move = { ...example(), id: 'body_slam', name: 'Body Slam', status: 'draft' };
+  const imported: Move = { ...bundled, status: 'ready', rules: { ...bundled.rules, power: 6 } };
+  let raw: string | null = null;
+  const access = () => ({
+    getItem: () => raw,
+    setItem: (_key: string, value: string) => {
+      raw = value;
+    },
+  });
+  const me = { sta: 100, maxSta: 100, momentum: 100, onTop: false, injury: null };
+  const foe = { stance: 'up' as const, hpRatio: 0.5, staRatio: 0.5 };
+  try {
+    expect(persistImportHistory(imported.id, [], [imported], access)).toBe('ok');
+    const reloaded = new MoveImports(matchFiles);
+    expect(reloaded.bundle('body_slam.json', bundled).ok).toBe(true);
+    const stored = readImportStorage(access);
+    expect(stored.kind).toBe('ok');
+    if (stored.kind === 'ok') for (const row of stored.rows) reloaded.accept(row);
+    expect(whyNot(matchSpec(imported), me, foe)).toBeNull();
+    expect(reloaded.remove('body_slam')?.restored).toEqual(bundled);
+    expect(whyNot(matchSpec(imported), me, foe)).toBe('Not ready for matches');
+    expect(whyNot(matchSpec(bundled), me, foe)).toBe('Not ready for matches');
+  } finally {
+    matchFiles.remove('body_slam');
+  }
 });
