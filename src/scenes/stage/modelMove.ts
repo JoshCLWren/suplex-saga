@@ -1,5 +1,3 @@
-// A 3D move played in the 2D ring: he walks in (off the ropes first for a running move), the two
-// clips play as one picture, it lands, and both men are left where the clips put them.
 import type Phaser from 'phaser';
 import { matchFiles, resultOf } from '../../data/moveFile/catalogue';
 import { is3DMove } from '../../data/moves/threeD';
