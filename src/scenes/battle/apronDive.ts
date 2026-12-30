@@ -97,7 +97,7 @@ async function leap(bout: ApronDiveBout, u: CombatUnit, target: CombatUnit, land
   s.setDepth(t.depth + 1).setFrame(POSE.AIRBORNE);
   await tween(bout, { targets: s, y: s.y - tall * 0.5, duration: 220, ease: 'Quad.easeOut' });
   await tween(bout, { targets: s, x: t.x + aside, y: target.homeY, duration: 300, ease: 'Quad.easeIn' });
-  s.setFrame(lands ? POSE.FLAT : POSE.FLAT + 1);
+  s.setFrame(lands ? POSE.FLAT : POSE.FACE_DOWN);
   sound.playSfx('sfx_slam');
   bout.cameras.main.shake(220, 0.012);
   if (lands) {
