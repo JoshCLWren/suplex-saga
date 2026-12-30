@@ -6,6 +6,7 @@ import * as esbuild from 'esbuild';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { moveBundle } from '../../scripts/move-bundle.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const logFile = path.resolve(process.argv[2] ?? path.join(import.meta.dirname, 'shots', 'session.log'));
@@ -42,7 +43,7 @@ const ctx = await esbuild.context({
   bundle: true,
   format: 'iife',
   sourcemap: 'inline',
-  plugins: [phaserGlobal],
+  plugins: [phaserGlobal, moveBundle],
   write: false,
   logLevel: 'warning',
 });
