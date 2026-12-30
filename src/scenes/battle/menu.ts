@@ -4,7 +4,7 @@ import { canShoulderIn } from './apronShoulder';
 import { HOLD_COST } from '../../systems/holds';
 import { isNoDqMatch, isBrawl } from '../../systems/matchRules';
 import { countLimit } from '../../systems/ringside';
-import { CLIMB_POST_STAMINA, REST_STAMINA, TAUNT_MOMENTUM } from '../../systems/moveRules';
+import { CLIMB_POST_STAMINA, postAction, REST_STAMINA, TAUNT_MOMENTUM } from '../../systems/moveRules';
 import { playableSpecial } from './playableSpecial';
 import { findMove } from '../../data/moves';
 import { WEAPON_CATALOG } from '../../data/roster';
@@ -34,7 +34,7 @@ import {
   whyNotKnux,
   whyNotMove,
 } from './boutRules';
-import { knownMoves } from './unitRules';
+import { exchangeBeforeTurn, knownMoves, moverOf, victimOf } from './unitRules';
 import { canGrabChair } from './ringsideChair';
 import { canReachUnder, underOptions } from './underTheRing';
 import type { BoutRulesBout } from './boutRules';
@@ -43,7 +43,15 @@ import type { BattleScene } from '../BattleScene';
 /** All this module may touch of the scene. */
 export type MenuBout = Pick<
   BattleScene,
-  'activeUnitUid' | 'blind' | 'canFleeMatch' | 'getUnit' | 'hold' | 'isWeaponLegalInMatch' | 'knuckles' | 'phase'
+  | 'activeUnitUid'
+  | 'blind'
+  | 'canFleeMatch'
+  | 'getUnit'
+  | 'hold'
+  | 'isWeaponLegalInMatch'
+  | 'knuckles'
+  | 'phase'
+  | 'turnQueue'
 > &
   BoutRulesBout;
 
@@ -240,17 +248,9 @@ function addAttacks(turn: Turn): void {
 function addPositionChoices(turn: Turn): void {
   const { bout, u, target, add } = turn;
   if (bout.hasRopes() && !u.climbing) {
-    if (u.stance === 'top') add('down', 'Climb back down', 'Free');
-    else {
-      // No use climbing when nothing he does up there works on the man as he is now
-      const canLand = knownMoves(u).some((m) => m.group === 'diving' && m.rules.foe.includes(target.stance));
-      add(
-        'post',
-        'Climb the turnbuckle',
-        `${price(CLIMB_POST_STAMINA)}, then dive`,
-        canLand ? needs(u, CLIMB_POST_STAMINA) : 'Knock him down first'
-      );
-    }
+    const post = postAction(knownMoves(u), moverOf(u), victimOf(target), exchangeBeforeTurn(bout.turnQueue, u));
+    if (post.key === 'down') add('down', 'Climb back down', 'Free');
+    else add('post', 'Climb the turnbuckle', `${price(CLIMB_POST_STAMINA)}, then dive`, post.locked);
   }
   if (bout.match.isSteelCage) {
     add(

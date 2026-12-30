@@ -24,6 +24,11 @@ export function victimOf(u: CombatUnit): Victim {
   return { stance: u.stance, hpRatio: u.hp / u.maxHp, staRatio: u.sta / u.maxSta };
 }
 
+/** A wrestler with no remaining individual or team slot recovers at the exchange boundary before acting again. */
+export function exchangeBeforeTurn(queue: readonly string[], u: Pick<CombatUnit, 'uid' | 'team'>): boolean {
+  return !queue.includes(u.uid) && !queue.includes(`side:${u.team}`);
+}
+
 /** His own moves first, then the strikes of his type, then what every wrestler knows, then every built 3D move. */
 export function knownMoves(
   u: Pick<CombatUnit, 'templateId' | 'signatureName'> & { moves: readonly Pick<CombatUnit['moves'][number], 'name'>[] }

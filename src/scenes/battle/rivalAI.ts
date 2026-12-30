@@ -3,7 +3,7 @@ import { apronDive, rivalDives } from './apronDive';
 import { apronShoulder, rivalShoulders } from './apronShoulder';
 import { isBrawl, rivalCheatChance } from '../../systems/matchRules';
 import { countLimit } from '../../systems/ringside';
-import { CLIMB_POST_STAMINA, landChance, type Mover, whyNot } from '../../systems/moveRules';
+import { landChance, postAction } from '../../systems/moveRules';
 import { getMove, type MoveSpec } from '../../data/moves';
 import { gameState } from '../../systems/gameState';
 import { followChance } from '../../systems/floorFight';
@@ -18,7 +18,7 @@ import { climbPost, rest, taunt } from './basicTurns';
 import { executeClimb, pullDownClimber } from './cage';
 import { executePin } from './pins';
 import { executeThrowOut } from './overTheTop';
-import { foesOf, knownMoves, moverOf, victimOf } from './unitRules';
+import { exchangeBeforeTurn, foesOf, knownMoves, moverOf, victimOf } from './unitRules';
 import { getInTheRing, goOutAfter, throwOutside } from './ringside';
 import { playableSpecial } from './playableSpecial';
 import { lowBlow } from './cheating';
@@ -37,9 +37,11 @@ import type { PinsBout } from './pins';
 import type { RingsideBout } from './ringside';
 import type { SubmissionsBout } from './submissions';
 import type { UnitRulesBout } from './unitRules';
+import type { BattleScene } from '../BattleScene';
 
 /** All this module may touch of the scene. */
-export type RivalAIBout = AreaMovesBout &
+export type RivalAIBout = Pick<BattleScene, 'turnQueue'> &
+  AreaMovesBout &
   BasicTurnsBout &
   BoutRulesBout &
   CageBout &
@@ -168,10 +170,14 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
 /** Worth climbing only when he has a dive he can pay for that works on the man as he is now. */
 export function wantsToFly(bout: RivalAIBout, rival: CombatUnit, target: CombatUnit): boolean {
   if (!bout.hasRopes() || bout.totalTurns === 0) return false;
-  const up: Mover = { ...moverOf(rival), sta: rival.sta - CLIMB_POST_STAMINA, onTop: true };
-  const canDive = knownMoves(rival).some((m) => m.group === 'diving' && !whyNot(m, up, victimOf(target)));
+  const post = postAction(
+    knownMoves(rival),
+    moverOf(rival),
+    victimOf(target),
+    exchangeBeforeTurn(bout.turnQueue, rival)
+  );
   const kind = climbKind(WRESTLER_TEMPLATES[rival.templateId]?.archetype, rival.styles);
-  return canDive && Math.random() < climbChance(kind, target.stance);
+  return post.key === 'post' && post.locked === null && Math.random() < climbChance(kind, target.stance);
 }
 
 export function pickRivalMove(bout: RivalAIBout, rival: CombatUnit, target: CombatUnit): MoveSpec | null {
