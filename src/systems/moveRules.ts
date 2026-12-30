@@ -1,7 +1,7 @@
 import { matchFiles } from '../data/moveFile/catalogue';
 import type { InjuryKind } from '../types';
 import type { MoveGroup, MoveSpec, Stance } from '../data/moves';
-import { KNOCK_OFF } from '../scenes/battle/tuning';
+import { KNOCK_OFF, SECOND_WIND } from '../scenes/battle/tuning';
 import { isKnockOff } from './knockOff';
 
 /**
@@ -61,6 +61,36 @@ export function whyNot(move: MoveSpec, me: Mover, foe: Victim, ropes = true): st
   if ((me.sta / me.maxSta) * 100 < r.myStaminaMin) return `Needs your stamina over ${r.myStaminaMin}%`;
   if (me.momentum < r.momentum) return `Needs ${r.momentum} momentum`;
   return null;
+}
+
+/** A climb spends this turn; the next own turn always restores TURN_BREATHER, capped at max stamina.
+ * The exchange-end second wind also occurs before the next action if that wrestler has no slot left this exchange.
+ * A legal dive may still be interrupted by the opponent. Do not lock out a dive the ordinary turn recovery can fund,
+ * or offer a climb that cannot pay any known dive against the current stance even with that breath. */
+export function postAction(
+  moves: readonly MoveSpec[],
+  me: Mover,
+  foe: Victim,
+  nextExchange = false
+): { key: 'post' | 'down'; locked: string | null } {
+  if (me.onTop) return { key: 'down', locked: null };
+  if (me.sta < CLIMB_POST_STAMINA) return { key: 'post', locked: `Needs ${CLIMB_POST_STAMINA} stamina` };
+  const dives = moves.filter((move) => move.group === 'diving' && move.rules.foe.includes(foe.stance));
+  const afterClimb = me.sta - CLIMB_POST_STAMINA;
+  const wind = nextExchange && afterClimb <= SECOND_WIND.atOrUnder ? SECOND_WIND.gain : 0;
+  const perched = { ...me, onTop: true, sta: Math.min(me.maxSta, afterClimb + wind + TURN_BREATHER) };
+  const reasons = dives.map((move) => {
+    const reason = whyNot(move, perched, foe);
+    if (!reason || !reason.includes('stamina')) return reason;
+    const need = Math.max(move.rules.stamina, Math.ceil((me.maxSta * move.rules.myStaminaMin) / 100));
+    if (need > me.maxSta) return reason;
+    if (nextExchange) return `Needs ${need} stamina on the turnbuckle`;
+    return `Needs ${Math.max(CLIMB_POST_STAMINA, need + CLIMB_POST_STAMINA - TURN_BREATHER)} stamina before climbing`;
+  });
+  return {
+    key: 'post',
+    locked: reasons.some((reason) => reason === null) ? null : (reasons[0] ?? 'Knock him down first'),
+  };
 }
 
 const BASE_ODDS: Record<MoveGroup, number> = {
