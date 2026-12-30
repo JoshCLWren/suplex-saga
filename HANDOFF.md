@@ -13,8 +13,11 @@ the natural Camel Clutch menu traced to pre-existing arena relayout revealing
 the individual sprites under the retained native pair canvas. Narrow ownership
 fix prevents relayout and static hold update from re-showing them; preserves
 rest pose/shadow/solo-miss/release semantics, no move or rules changes.
-43 focused tests and typecheck passed; actual targeted hold visual recheck
-and independent review pending. See [real audit](docs/evidence/natural-support-596.md).
+43 focused tests and typecheck passed. Targeted actual native hold fixture
+at 390×844 passed: one live pair, both support sprites hidden before/after
+layout, stable shadows, no duplicate bodies; unlock showed frame 85 down
+and frame 0 guard, no errors/missing/manager atlas requests. Independent
+review pending. See [real audit](docs/evidence/natural-support-596.md).
 
 ## Natural shared support-pose checkpoint — review pending
 

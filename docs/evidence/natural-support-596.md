@@ -102,6 +102,19 @@ received visible=true. The same path on the fix passes; 43 focused tests in
 eight files verified static held relayout, zero-strain no-redraw, active
 typed/solo old outcomes, independent units/shadow positions, unlocking,
 cancellation, impact progression, feet/royal placement, natural-support,
-manager loader, and ring tests. Combined full game mechanics proof above is
-real, but actual targeted native held visual recheck of this fix is still
-pending. Do not claim duplicate-body visual acceptance until that is observed.
+manager loader, and ring tests. Combined full game mechanics proof above is real. The targeted actual native
+held presentation test also passed on `18582c00`: 390×844 normal title, selected
+Kojiro, booked Tane, match bell 3.953s. In this controlled visual fixture (not
+a second natural bout), the game stage played the actual Ready Camel Clutch
+land/keep pose using the exact native source GLBs, then switched to the held
+menu and triggered real arena/HUD layout. At static strain 0 before and after,
+pair canvas visible, both individual support sprites hidden, both shadows
+identical, impact count one, referee visible. I inspected the screenshot:
+duplicate bodies gone. Unlock restored both individuals, Tane frame 0 and
+Kojiro face-down frame 85, pair hidden, held absent, shadows transferred.
+Zero page errors, missing resources, or manager atlas requests; browser
+exited 0. This validates duplicate-body ownership, not the anatomical
+quality of every authored hold or every new move.
+
+![After actual native held relayout](gym-hold-single-pair-after.png)
+![After unlocking, individual poses restored](gym-hold-unlock-after.png)
