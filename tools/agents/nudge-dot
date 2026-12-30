@@ -36,7 +36,7 @@ asks=(
   "Put a different subagent on the newest editor work and have it try to break it: drag, undo, save, reload."
   "Read the plan's editor list line by line and start the first thing nobody has built."
   "Bring HANDOFF.md and docs/editor-local-checks.md up to date so I can see what is left."
-  "Anything waiting on a decision? Ask me now as multiple choice, and keep the other work moving."
+  "Review the newest unreviewed branch, pick one concrete implementation or test that is not already merged, and keep moving. Ask Josh only if a real design choice blocks progress."
   "Check the move files load in the game end to end on the integration branch, and fix what fails."
 )
 n=$(cat "$state/n" 2>/dev/null || echo 0)
@@ -44,7 +44,7 @@ if [[ -n $new ]]; then lead="I see new pushes on $new."; else lead="Nothing new 
 
 msg=$(mktemp); trap 'rm -f "$msg"' EXIT
 # Dot forgets between turns, so the standing rules ride along every time
-rules='Short standing constraints: do not repeat merged work; use at most 4 subagents; preserve source-quality 3D models; #644 is Capy and #645 is separate; another model reviews code; report current assignments, output and blockers. Keep HANDOFF.md/docs/editor-local-checks.md current.'
+rules='Use GitHub issues as the job board: claim the relevant issue before work, update it with evidence and the branch/PR, and do not wait on Josh unless it is needs-owner. Do not repeat merged work; use at most 4 subagents; preserve source-quality 3D models; #644 is Capy and #645 is separate; another model reviews code; keep HANDOFF.md/docs/editor-local-checks.md current.'
 printf '%s %s\n\n%s\n' "$lead" "${asks[n % ${#asks[@]}]}" "$rules" >"$msg"
 prev=$(xdotool getactivewindow 2>/dev/null)
 (

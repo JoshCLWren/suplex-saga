@@ -37,6 +37,10 @@ live() {
       nudge-dot.timer) name=Dot;;
     esac
     last_epoch=$(journalctl --user -u "$u" -n 1 --no-pager -o short-unix 2>/dev/null | awk 'NR==1 {print int($1)}')
+    if [[ "$u" == capy && -f "$HOME/.local/state/agent-loop/capy.status" ]]; then
+      state_epoch=$(sed -n 's/^started_epoch=//p' "$HOME/.local/state/agent-loop/capy.status" | head -1)
+      [[ -n "$state_epoch" ]] && last_epoch="$state_epoch"
+    fi
     if [[ -n "$last_epoch" ]]; then
       last_time=$(date -d "@$last_epoch" '+%a %-I:%M %p')
       age=$(( $(date +%s) - last_epoch )); (( age < 0 )) && age=0
@@ -76,6 +80,21 @@ live() {
   echo "Recent agent branches:"
   git -C "$game" fetch -q origin 2>/dev/null || true
   git -C "$game" for-each-ref --sort=-committerdate --format='  %(refname:short) %(objectname:short) %(subject)' refs/remotes/origin/dot refs/remotes/origin/capy 2>/dev/null | head -8
+  echo
+  since=$(date -u -d '2 hours ago' '+%Y-%m-%dT%H:%M:%SZ')
+  merges=$(git -C "$game" log origin/main --since='2 hours ago' --merges --format='%H' 2>/dev/null | wc -l | tr -d ' ')
+  open_prs=$(gh pr list --state open --base main --json number --jq 'length' 2>/dev/null || echo 0)
+  reviewed_prs=$(gh pr list --state open --base main --label reviewed --json number --jq 'length' 2>/dev/null || echo 0)
+  green_reviewed=$(gh pr list --state open --base main --json labels,statusCheckRollup --jq '[.[] | select(([.labels[].name] | index("reviewed")) != null) | select((.statusCheckRollup|length) > 0) | select(([.statusCheckRollup[]?.conclusion] | unique | index("FAILURE")) == null and ([.statusCheckRollup[]?.conclusion] | unique | index("PENDING")) == null)] | length' 2>/dev/null || echo 0)
+  issue_updates=$(gh issue list --state open --limit 100 --json updatedAt --jq "[.[] | select(.updatedAt >= \"$since\")] | length" 2>/dev/null || echo 0)
+  needs_owner=$(gh issue list --state open --label needs-owner --limit 100 --json number --jq 'length' 2>/dev/null || echo 0)
+  echo "SUCCESS METRICS (last 2h; activity alone does not count):"
+  printf '  main merges: %s | green reviewed PRs: %s | open PRs: %s | issue updates: %s | needs Josh: %s\n' "$merges" "$green_reviewed" "$open_prs" "$issue_updates" "$needs_owner"
+  if (( merges > 0 || green_reviewed > 0 )); then echo '  result: delivery is moving'; else echo '  result: no delivery evidence yet; agents are only activity until a reviewed PR lands'; fi
+  if (( needs_owner > 0 )); then echo '  gate: Josh decision needed'; else echo '  gate: no Josh decision currently flagged'; fi
+  echo
+  echo "Job board (open priorities):"
+  gh issue list --state open --limit 20 --json number,title,assignees --jq '.[] | select(.number == 644 or .number == 645 or .number == 646 or .number == 617 or .number == 618 or .number == 619 or .number == 620 or .number == 621 or .number == 622) | "  #\(.number) [\(([.assignees[].login] | join(",")) // "unclaimed")] \(.title)"' 2>/dev/null || true
   echo
   echo "Josh action:"
   prs=$(gh pr list --state open --limit 30 --json number,title,labels --jq '[.[] | select(([.labels[].name] | index("needs-owner")) != null) | "  PR #\(.number): \(.title)"] | .[]' 2>/dev/null || true)

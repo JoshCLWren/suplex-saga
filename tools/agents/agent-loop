@@ -36,7 +36,7 @@ while (( $(date +%s) < until )); do
   branch=dot/local-$who-$(date +%m%d-%H%M)
   git checkout -q -B "$branch" origin/dot/editor-integration || { echo "cannot switch branch"; exit 1; }
   pnpm install --frozen-lockfile >/dev/null 2>&1
-  brief="You work on the Suplex Saga move editor in the folder $dir (branch $branch, real wrestler models linked). Job: ${jobs[n % ${#jobs[@]}]} Rules: never merge, never push another branch, never commit dist/ or assets/, never change moves/body_slam.json, stop any server you start. Write what you did and found to docs/local/$who-$(date +%m%d-%H%M).md, commit, then: git push --no-verify -u origin $branch"
+  brief="You work on Suplex Saga in $dir (branch $branch, real wrestler models linked). Job: ${jobs[n % ${#jobs[@]}]} First use the GitHub issues as the job board: inspect the relevant open issue, claim it with a comment before work, and update that issue with evidence and the PR/branch when finished. Do not wait on Josh unless the issue is genuinely needs-owner. Rules: never merge, never push another branch, never commit dist/ or assets/, never change moves/body_slam.json, stop any server you start. Write what you did and found to docs/local/$who-$(date +%m%d-%H%M).md, commit, then: git push --no-verify -u origin $branch"
   task="${jobs[n % ${#jobs[@]}]}"
   printf 'status=working\nround=%s\nstarted_epoch=%s\ntask=%s\n' "$n" "$start" "$task" >"$state_dir/$who.status"
   echo "round $n: $task"
