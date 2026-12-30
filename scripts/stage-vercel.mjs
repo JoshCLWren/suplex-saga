@@ -3,6 +3,7 @@ import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from '
 import { join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stageFileEditor } from './stage-file-editor.mjs';
+import { verifyImmutableAssets } from './verify-vercel-cache.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const output = join(root, 'vercel-output');
@@ -37,6 +38,7 @@ cpSync(assets, join(output, 'assets'), {
   },
 });
 await stageFileEditor(root, output);
+verifyImmutableAssets(output, JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8')));
 const packed = readdirSync(join(output, 'assets', '3d', 'packs')).filter((name) => /^men\d+\.bin$/.test(name));
 console.log(
   `Staged browser game and editor with ${packed.length} wrestler packs (${Math.ceil(pool.length / 4)} required)`
