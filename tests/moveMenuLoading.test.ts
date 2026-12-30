@@ -283,3 +283,40 @@ test('unavailable import storage is reported and never overwritten or reset blin
   expect(recoverImportStorage('raw', [ready], access)).toBe('unavailable');
   expect(writes).toBe(0);
 });
+
+test('a damaged stored import does not replace the shipped move at boot and stays beside a later valid import', () => {
+  const unit = {
+    moves: [{ name: 'Body Slam' }],
+    signatureName: 'Quick Jabs',
+    templateId: Object.keys(WRESTLER_TEMPLATES)[0],
+  };
+  const shipped: Move = { ...example(), id: 'body_slam', name: 'Body Slam', status: 'ready' };
+  const damaged = { ...shipped, results: [] };
+  let raw: string | null = JSON.stringify([damaged, null]);
+  const access = () => ({
+    getItem: () => raw,
+    setItem: (_key: string, value: string) => {
+      raw = value;
+    },
+  });
+  try {
+    // Boot replay: the damaged row for the shipped id is skipped, not applied over the bundle.
+    const book = new MoveImports(matchFiles);
+    expect(book.bundle('body_slam.json', shipped).ok).toBe(true);
+    const stored = readImportStorage(access);
+    expect(stored.kind).toBe('ok');
+    if (stored.kind === 'ok') for (const row of stored.rows) expect(book.accept(row).ok).toBe(false);
+    expect(matchFiles.get('body_slam')).toEqual(shipped);
+    expect(knownMoves(unit).filter((m) => m.id === 'body_slam')).toEqual([matchSpec(shipped)]);
+    expect(book.all()).toEqual([]);
+
+    // A later valid editor import saves beside the damaged row, which stays untouched for recovery.
+    const repaired: Move = { ...shipped, name: 'Repaired Slam', rules: { ...shipped.rules, power: 7 } };
+    expect(persistImportHistory(repaired.id, book.history(repaired.id), [repaired], access)).toBe('ok');
+    expect(JSON.parse(raw!)).toEqual([damaged, null, repaired]);
+    expect(book.accept(repaired).ok).toBe(true);
+    expect(knownMoves(unit).filter((m) => m.id === 'body_slam')).toEqual([matchSpec(repaired)]);
+  } finally {
+    matchFiles.remove('body_slam');
+  }
+});
