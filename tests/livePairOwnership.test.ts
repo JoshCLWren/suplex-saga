@@ -18,6 +18,10 @@ import shootingStar from '../moves/top_rope_shooting_star_press.json';
 import camelClutch from '../moves/camel_clutch.json';
 import { placeTeam, type Floor } from '../src/scenes/battle/placement';
 import { ARENA_RING_BOUNDS } from '../src/scenes/battle/ringGeometry';
+import { MoveStage } from '../src/scenes/MoveStage';
+import { filePlayback } from '../src/scenes/three/fromFile/matchPlayback';
+import { rig } from './support/rig';
+import { readMove } from '../src/data/moveFile/check';
 import { ModelMoves } from '../src/scenes/stage/modelMove';
 import { POSE } from '../src/systems/paperDoll';
 
@@ -106,7 +110,9 @@ function wrestler(uid: string, team: 'player' | 'rival', stance: 'up' | 'down' =
 function fixture() {
   const canvas = { width: 0, height: 0 };
   vi.stubGlobal('document', { createElement: () => canvas });
-  const stage = Reflect.construct(ModelMoves, [{ textures: { exists: () => false } }]);
+  const stage = Reflect.construct(ModelMoves, [
+    { textures: { exists: () => false, addCanvas: vi.fn(), get: () => ({ refresh: vi.fn() }) } },
+  ]);
   const attacker = wrestler('a', 'rival');
   const target = wrestler('b', 'player', 'down');
   const other = wrestler('third', 'player');
@@ -119,7 +125,8 @@ function fixture() {
   const run = {
     o: { attacker, target, outcome: 'land' },
     strain: 0,
-    scene,
+    clip: 0,
+    scene: { ...scene, length: 0 },
     origin: 195,
     metre: 65,
     dir: 1,
@@ -282,5 +289,108 @@ describe('one visible body per wrestler while the native pair canvas owns them',
     expect(attacker.sprite.visible).toBe(false);
     expect(target.sprite.visible).toBe(false);
     expect(target.lieFace).toBe('up');
+  });
+});
+
+function nativeTail() {
+  const f = fixture();
+  const loaded = readMove(camelClutch);
+  if (!loaded.ok) throw Error(loaded.problems.join('; '));
+  const hit = loaded.move.results.find((r) => r.id === 'hit')!;
+  const motion = filePlayback({ attacker: rig(), defender: rig() }, loaded.move, hit);
+  const draw = vi.fn((ms: number) => {
+    const { a, b } = motion.draw(ms);
+    return { a: a[0], b: b[0], up: { a: a[1], b: b[1] } };
+  });
+  const originalResolve = vi.fn();
+  const onImpact = vi.fn();
+  const held = {
+    ...f.run,
+    o: { ...f.run.o, move: matchSpec(loaded.move), keep: true, onImpact },
+    clip: motion.held!,
+    ms: 0,
+    floor: 450,
+    impact: motion.impact!,
+    resolve: originalResolve,
+    scene: { ...f.scene, file: motion, length: motion.length, draw, keys: hit.poses.map((p) => p.seconds * 1000) },
+    hips: draw(motion.held!),
+  };
+  draw.mockClear();
+  Reflect.set(f.stage, 'held', held);
+  const advance = (dt: number) => Reflect.apply(f.stage.update, f.stage, [dt, { focus: vi.fn() }]);
+  return { ...f, motion, draw, originalResolve, onImpact, advance };
+}
+
+describe('resume only the authored native hold release tail', () => {
+  it('joins repeated unlock, plays named release keys once, keeps pair ownership, and resolves only after the end', async () => {
+    const f = nativeTail();
+    expect(f.motion.held).toBe(1480);
+    expect(f.motion.length).toBe(1940);
+    const pending = f.stage.unlock();
+    expect(pending).toBeInstanceOf(Promise);
+    expect(f.stage.unlock()).toBe(pending);
+    expect(f.stage.playing).toBe(true);
+    expect(f.owns(f.target)).toBe(true);
+    const done = vi.fn();
+    void pending?.then(done);
+    f.advance(100);
+    f.relayout(f.target);
+    expect(f.target.sprite.visible).toBe(false);
+    expect(f.scene.dispose).not.toHaveBeenCalled();
+    expect(done).not.toHaveBeenCalled();
+    f.advance(250);
+    f.advance(250);
+    f.advance(250);
+    await pending;
+    expect(f.draw.mock.calls.map(([ms]) => ms)).toEqual([1580, 1830, 1940]);
+    expect(f.originalResolve).not.toHaveBeenCalled();
+    expect(f.onImpact).not.toHaveBeenCalled();
+    expect(done).toHaveBeenCalledTimes(1);
+    expect(f.scene.dispose).toHaveBeenCalledTimes(1);
+    expect(f.stage.playing).toBe(false);
+    expect(f.target.lieFace).toBe('down');
+    expect(f.target.sprite.frame).toBe(POSE.FACE_DOWN);
+    expect(f.target.sprite.visible).toBe(true);
+    expect(f.stage.unlock()).toBeUndefined();
+  });
+
+  it('fast unlock finishes once; canceled scene abandons pending next action without another frame', async () => {
+    const f = nativeTail();
+    const pending = f.stage.unlock();
+    expect(f.stage.unlock(true)).toBe(pending);
+    await pending;
+    expect(f.draw).not.toHaveBeenCalled();
+    expect(f.scene.dispose).toHaveBeenCalledTimes(1);
+    expect(f.stage.playing).toBe(false);
+    const canceled = nativeTail();
+    const continuation = vi.fn();
+    void canceled.stage.unlock()?.then(continuation);
+    canceled.advance(100);
+    canceled.stage.dispose();
+    canceled.stage.dispose();
+    canceled.advance(250);
+    await Promise.resolve();
+    expect(canceled.draw).toHaveBeenCalledTimes(1);
+    expect(canceled.scene.dispose).toHaveBeenCalledTimes(1);
+    expect(continuation).not.toHaveBeenCalled();
+    expect(canceled.owns(canceled.target)).toBe(false);
+  });
+
+  it('the next MoveStage.play waits for the single native release before allocating another pair', async () => {
+    const f = nativeTail();
+    const play = vi.fn(async () => true);
+    const next = Reflect.apply(
+      MoveStage.prototype.play,
+      { unlock: () => f.stage.unlock(), models: { takes: () => true, play } },
+      [{ move: { id: 'legacy-next' } }]
+    );
+    expect(play).not.toHaveBeenCalled();
+    f.advance(250);
+    expect(play).not.toHaveBeenCalled();
+    f.advance(250);
+    await next;
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(f.onImpact).not.toHaveBeenCalled();
+    expect(f.originalResolve).not.toHaveBeenCalled();
   });
 });

@@ -160,7 +160,7 @@ export async function performMove(
   const beaten = move.group === 'hold' && !bout.match.isGauntlet && target.down;
   // anything that lands on either of them tears the old hold loose
   if (bout.hold && (locks || [bout.hold.by, bout.hold.on].some((u) => u === target || u === attacker)))
-    releaseHold(bout);
+    await releaseHold(bout);
   if (move.group === 'hold')
     void bout.stage.refereeTo(
       target.homeX +

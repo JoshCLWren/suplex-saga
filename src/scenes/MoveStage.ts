@@ -77,10 +77,10 @@ export class MoveStage {
   // --- Moves ---
 
   /** Ends a locked hold: the two are themselves again. */
-  unlock(): void {
-    this.models.unlock();
+  unlock(fast = false): Promise<void> | undefined {
+    const pending = this.models.unlock(fast);
     const held = this.held;
-    if (!held) return;
+    if (!held) return pending;
     this.held = null;
     this.layers.unwrap(held.attacker);
     this.layers.untuck(held.attacker);
@@ -88,6 +88,7 @@ export class MoveStage {
     this.pictures.sprite?.setVisible(false);
     held.attacker.sprite?.setVisible(true);
     held.target.sprite?.setVisible(true);
+    return pending;
   }
 
   /** Makes him strain against the hold, for a turn spent in it. */
@@ -96,8 +97,9 @@ export class MoveStage {
     if (this.held) this.held.ms = STRAIN_MS * 4;
   }
 
-  play(o: PlayOptions, retried = false): Promise<void> {
-    this.unlock();
+  async play(o: PlayOptions, retried = false): Promise<void> {
+    const pending = this.unlock();
+    if (pending) await pending;
     const file = matchFiles.get(o.move.id);
     if (file) {
       if (file.status !== 'ready') throw new Error(file.name + ' is not ready for matches.');

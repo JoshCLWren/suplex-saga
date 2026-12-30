@@ -61,9 +61,9 @@ const MANOEUVRES: Record<string, Action> = {
   letgo: (bout) => letGo(bout),
   switch: (bout, _u, _target, id) => switchHold(bout, getMove(id)),
   breakup: (bout, u) => {
-    releaseHold(bout, `${u.name} BREAKS UP the hold!`);
+    const released = releaseHold(bout, `${u.name} BREAKS UP the hold!`);
     bout.emitSnapshot();
-    bout.time.delayedCall(800, () => bout.advanceTurn());
+    void released.then(() => bout.time.delayedCall(800, () => bout.advanceTurn()));
   },
   flee: (bout, u) => flee(bout, u),
   rest: (bout, u) => rest(bout, u),
@@ -126,14 +126,16 @@ export function doMenu(bout: ActionsBout, key: string, targetUid: string): void 
     return;
   }
   bout.phase = 'animating';
-  // a partner stepping in on the man in his side's hold ends it
+  const run = () => {
+    const manoeuvre = MANOEUVRES[kind];
+    if (manoeuvre) return manoeuvre(bout, u, target, id);
+    bout.totalOffensiveMoves += 1;
+    ATTACKS[kind]?.(bout, u, target, id);
+  };
+  // a partner stepping in on the man in his side's hold ends it before the next action
   if (bout.hold && u !== bout.hold.by && u.team === bout.hold.by.team && !['rest', 'taunt', 'post'].includes(kind))
-    releaseHold(bout);
-
-  const manoeuvre = MANOEUVRES[kind];
-  if (manoeuvre) return manoeuvre(bout, u, target, id);
-  bout.totalOffensiveMoves += 1;
-  ATTACKS[kind]?.(bout, u, target, id);
+    void releaseHold(bout).then(run);
+  else run();
 }
 
 export async function takeTurnWith(

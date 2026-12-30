@@ -59,7 +59,7 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
     bout.checkBattleEnd();
     return;
   }
-  if (rivalHoldTurn(bout, rival)) return;
+  if (rivalHoldTurn(bout, rival, () => executeRivalTurn(bout, rival))) return;
   if (rival.climbing) return executeClimb(bout, rival);
   const out = bout.outside.has(rival.uid);
   const limit = countLimit(bout.match);
