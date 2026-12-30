@@ -199,6 +199,40 @@ test('a reloaded multi-version import history applies the newest version and Rem
   }
 });
 
+test('a stored Draft import hides a bundled Ready file from matches and Remove restores it', () => {
+  const unit = {
+    moves: [{ name: 'Body Slam' }],
+    signatureName: 'Quick Jabs',
+    templateId: Object.keys(WRESTLER_TEMPLATES)[0],
+  };
+  // Once a shipped move is promoted to Ready, a later work-in-progress Draft import shadows it.
+  const bundled: Move = { ...example(), id: 'body_slam', name: 'Body Slam', status: 'ready' };
+  const draft: Move = { ...bundled, name: 'Body Slam WIP', status: 'draft' };
+  let raw: string | null = null;
+  const access = () => ({
+    getItem: () => raw,
+    setItem: (_key: string, value: string) => {
+      raw = value;
+    },
+  });
+  try {
+    expect(persistImportHistory(draft.id, [], [draft], access)).toBe('ok');
+    const reloaded = new MoveImports(matchFiles);
+    expect(reloaded.bundle('body_slam.json', bundled).ok).toBe(true);
+    const stored = readImportStorage(access);
+    expect(stored.kind).toBe('ok');
+    if (stored.kind === 'ok') for (const row of stored.rows) reloaded.accept(row);
+    // The newest stored version is a Draft, so the shipped Ready is hidden from matches.
+    expect(knownMoves(unit).some((m) => m.id === 'body_slam')).toBe(false);
+    // Removing the Draft restores the bundled Ready and it is offered again.
+    expect(reloaded.remove('body_slam')).toEqual({ removed: draft, restored: bundled, source: 'bundle' });
+    expect(knownMoves(unit).filter((m) => m.id === 'body_slam')).toEqual([matchSpec(bundled)]);
+    expect(reloaded.remove('body_slam')).toBeUndefined();
+  } finally {
+    matchFiles.remove('body_slam');
+  }
+});
+
 test('a reloaded Ready import for a move created in the editor is selectable and fully removed', () => {
   const unit = {
     moves: [{ name: 'Body Slam' }],
