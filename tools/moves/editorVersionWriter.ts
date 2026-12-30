@@ -92,10 +92,15 @@ export function versionWriter(
     },
     async fresh(doc: Move) {
       const session = attempts.get(doc) ?? sessionFor(doc.id);
-      if (session.stale || session.revision === undefined) conflict(session);
+      if (session.stale) conflict(session);
+      const headRevision = await head(doc.id);
+      if (session.revision === undefined) {
+        if (!session.unseenImport || headRevision !== null) conflict(session);
+        return;
+      }
       // Cached Ready writes must not bypass the same check. The receipt remains for the exact
       // clicked snapshot; edits occurring after this check do not revoke that receipt.
-      if ((await head(doc.id)) !== session.revision) conflict(session);
+      if (headRevision !== session.revision) conflict(session);
     },
   };
 }
