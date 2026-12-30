@@ -84,6 +84,15 @@ export class ModelMoves {
     return this.now !== null;
   }
 
+  /** A visible pair canvas owns its actors even during a held menu or HUD relayout. */
+  representsUnit(unit: CombatUnit): boolean {
+    const m = this.now ?? this.held;
+    if (!m || !this.sprite?.visible) return false;
+    // The old solo dodge clip contains only the attacker.
+    const solo = !m.scene.file && m.o.outcome === 'dodge';
+    return m.o.attacker === unit || (!solo && m.o.target === unit);
+  }
+
   async play(o: PlayOptions, ring: RingGeometry): Promise<boolean> {
     const a = o.attacker.sprite;
     const t = o.target.sprite;
@@ -267,9 +276,14 @@ export class ModelMoves {
   update(dt: number, camera: StageCamera): { done: boolean; kept: boolean } {
     const h = this.held;
     // The existing held picture is unchanged until a real strain; do not redraw a static 3D frame.
-    if (h && !this.now && h.strain > 0) {
-      h.strain = Math.max(0, h.strain - dt);
-      this.show(h, h.strain > 0 ? Math.sin(h.strain / 30) * h.metre * 0.04 : 0);
+    if (h && !this.now) {
+      if (h.strain > 0) {
+        h.strain = Math.max(0, h.strain - dt);
+        this.show(h, h.strain > 0 ? Math.sin(h.strain / 30) * h.metre * 0.04 : 0);
+      } else if (this.sprite?.visible) {
+        h.o.attacker.sprite?.setVisible(false);
+        h.o.target.sprite?.setVisible(false);
+      }
     }
     const m = this.now;
     if (!m) return { done: false, kept: false };

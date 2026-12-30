@@ -35,5 +35,5 @@ export function staysDown(leaves: MoveSpec['rules']['leaves'], outcome: Outcome,
 /** His picture part of the way through. A man who crashes goes on his face. */
 export function settleFrame(kind: 'fall' | 'rise', share: number, faceDown: boolean): number {
   if (kind === 'rise') return share < 0.7 ? POSE.SIT : POSE.STAND;
-  return share < 0.45 ? POSE.HURT : faceDown ? POSE.FLAT + 1 : POSE.FLAT;
+  return share < 0.45 ? POSE.HURT : faceDown ? POSE.FACE_DOWN : POSE.FLAT;
 }
