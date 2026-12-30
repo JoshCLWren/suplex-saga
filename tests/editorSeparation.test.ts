@@ -34,6 +34,41 @@ test('a point defender capsule still separates from a segment attacker without N
   expect(sunk?.delta[2]).toBe(0);
 });
 
+test('crossing solid capsules still nudge the defender instead of being skipped', () => {
+  const attacker: Capsule = {
+    who: 'attacker',
+    part: 'chest',
+    start: [0, 1.4, -0.2],
+    end: [0, 1.4, 0.2],
+    radius: 0.15,
+  };
+  const defender: Capsule = {
+    who: 'defender',
+    part: 'chest',
+    start: [-0.2, 1.4, 0],
+    end: [0.2, 1.4, 0],
+    radius: 0.15,
+  };
+  const sunk = bodySeparation([attacker, defender]);
+  expect(sunk?.depthMetres).toBeCloseTo(0.3);
+  expect(sunk?.delta[1]).toBe(0);
+  expect(Math.hypot(sunk?.delta[0] ?? 0, sunk?.delta[2] ?? 0)).toBeGreaterThan(0);
+
+  const checked = readMove(structuredClone(raw));
+  if (!checked.ok) throw new Error(checked.problems.join(','));
+  const move = checked.move;
+  const pose = move.results[0].poses[0];
+  const capsulesAt = (candidate: typeof move): Capsule[] => {
+    const { hips } = candidate.results[0].poses[0].defender;
+    return [
+      attacker,
+      { ...defender, start: [hips.forward - 0.2, 1.4, hips.right], end: [hips.forward + 0.2, 1.4, hips.right] },
+    ];
+  };
+  const separated = separatedPose(move, move.results[0].id, pose.id, ['medium', 'medium'], 1, capsulesAt);
+  expect(bodySeparation(capsulesAt(separated))).toBeNull();
+});
+
 test('sideways torso sink yields a sideways nudge; stacks and grips are left alone', () => {
   const attackerChest = capsule('attacker', 'chest', [0, 1.4, 0]);
   // Defender chest 0.30 m away with 0.20 m radii: 0.10 m of sink, running sideways.

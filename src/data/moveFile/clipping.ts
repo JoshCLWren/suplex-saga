@@ -144,6 +144,15 @@ export function clippingWarnings(
 }
 
 const SOLID_PARTS: ReadonlySet<Part> = new Set(['head', 'neck', 'chest', 'upper_back', 'belly', 'lower_back', 'hips']);
+const COINCIDENT = 1e-9;
+
+/** A horizontal direction across a capsule, so crossed bodies can be nudged apart. */
+function horizontalNormal(start: Vec, end: Vec): Vec | undefined {
+  const dx = end[0] - start[0],
+    dz = end[2] - start[2],
+    span = Math.hypot(dx, dz);
+  return span > COINCIDENT ? [dz / span, 0, -dx / span] : undefined;
+}
 
 export interface BodySeparation {
   /** Horizontal world translation to add to the defender so the bodies touch without sinking. */
@@ -167,16 +176,27 @@ export function bodySeparation(shapes: readonly Capsule[], toleranceMetres = 0.0
     for (const b of shapes) {
       if (b.who !== 'defender' || !SOLID_PARTS.has(b.part)) continue;
       const points = segmentClosestPoints(a.start, a.end, b.start, b.end);
-      const dir = sub(points.b, points.a);
+      let dir = sub(points.b, points.a);
       const dist = length(dir);
       const depth = a.radius + b.radius - dist;
-      if (depth <= toleranceMetres || dist <= 1e-9) continue;
-      const horizontal = Math.hypot(dir[0], dir[2]);
-      if (horizontal < 0.5 * dist) continue;
-      const magnitude = Math.min(0.4, (depth * dist) / horizontal);
+      if (depth <= toleranceMetres) continue;
+      let magnitude: number;
+      if (dist <= COINCIDENT) {
+        // Crossing or coincident capsules have no direction from their closest points. Leave a
+        // vertical stack (one man above the other) alone; otherwise push across the defender axis.
+        const mids = sub(add(b.start, b.end), add(a.start, a.end));
+        if (Math.abs(mids[1]) > Math.hypot(mids[0], mids[2]) + COINCIDENT) continue;
+        dir = horizontalNormal(b.start, b.end) ?? horizontalNormal(a.start, a.end) ?? [1, 0, 0];
+        magnitude = Math.min(0.4, depth);
+      } else {
+        const horizontal = Math.hypot(dir[0], dir[2]);
+        if (horizontal < 0.5 * dist) continue;
+        dir = [dir[0] / horizontal, 0, dir[2] / horizontal];
+        magnitude = Math.min(0.4, (depth * dist) / horizontal);
+      }
       if (!best || depth > best.depthMetres)
         best = {
-          delta: [(dir[0] / horizontal) * magnitude, 0, (dir[2] / horizontal) * magnitude],
+          delta: [dir[0] * magnitude, 0, dir[2] * magnitude],
           depthMetres: depth,
           attackerPart: a.part,
           defenderPart: b.part,
