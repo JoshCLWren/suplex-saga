@@ -15,10 +15,12 @@ case $who in
     "Check the editor at 1280x800 and 390x844 with a small and a huge wrestler. Report cropped, overlapping or unreadable things, with screenshots."
     "Play whole matches at 390x844 using moves from moves/. Report poses that look wrong, with the move, time and screenshot.");;
   agentastic) jobs=(
+    "Inspect open PRs and newest origin/dot branches. Pick the newest unreviewed code path, reproduce one real failure or missing regression, add the smallest focused test, and run pnpm check. Do not duplicate existing coverage."
     "Review the newest origin/dot/local-* branch and current main for an untested editor or move-loading fault. Reproduce it first, add a focused regression test, and run pnpm check. Do not duplicate existing Agentastic coverage."
     "Inspect three extracted moves in moves/ that look least like their names using pnpm move:strip and the reference material. Report concrete visual mismatches and suggested authoring fixes in docs/local; do not change move data."
     "Audit the editor-to-game Ready/import path for a real failure mode not already covered by tests. Add the smallest regression test, run pnpm check and pnpm format:check, and document the evidence.");;
   freebuff) jobs=(
+    "Review the oldest open PR with green checks that lacks an independent review. Inspect the exact head, run the relevant checks, reproduce claims where possible, and report a pass or concrete blocker. Never merge."
     "Review the newest origin/dot/editor-integration and origin/dot/local-* changes for real bugs: wrong maths, lost edits, unchecked input, casts, and src files over 400 lines. Reproduce before reporting."
     "Review saving, versions, import and Ready handoff for ways a person could lose work. Check the current main implementation and latest local branches, and report only actionable findings with evidence."
     "Reconcile HANDOFF.md and editor documentation with current main and incoming branches. Flag claims that are stale or unproven, and identify the next concrete 3D validation needed; do not invent acceptance.");;
