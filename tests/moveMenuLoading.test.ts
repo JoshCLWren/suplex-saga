@@ -7,6 +7,7 @@ import { readMove } from '../src/data/moveFile/check';
 import { matchFiles, matchSpec } from '../src/data/moveFile/catalogue';
 import { MoveImports } from '../src/data/moveFile/imports';
 import { THREE_D_MOVE_IDS } from '../src/data/moves/threeD';
+import { getMove } from '../src/data/moves';
 import { WRESTLER_TEMPLATES } from '../src/data/roster';
 import {
   importStorageKey,
@@ -194,6 +195,53 @@ test('a reloaded multi-version import history applies the newest version and Rem
     expect(reloaded.remove('body_slam')?.restored).toEqual(bundled);
     expect(matchFiles.get('body_slam')).toEqual(bundled);
     expect(reloaded.remove('body_slam')).toBeUndefined();
+  } finally {
+    matchFiles.remove('body_slam');
+  }
+});
+
+test('a reloaded Ready import overrides a bundled Ready file and Remove restores the shipped Ready', () => {
+  const unit = {
+    moves: [{ name: 'Body Slam' }],
+    signatureName: 'Quick Jabs',
+    templateId: Object.keys(WRESTLER_TEMPLATES)[0],
+  };
+  const bundled: Move = {
+    ...example(),
+    id: 'body_slam',
+    name: 'Shipped Slam',
+    status: 'ready',
+    rules: { ...example().rules, power: 5 },
+  };
+  const imported: Move = {
+    ...bundled,
+    name: 'Owner Slam',
+    rules: { ...bundled.rules, power: 7 },
+  };
+  let raw: string | null = null;
+  const access = () => ({
+    getItem: () => raw,
+    setItem: (_key: string, value: string) => {
+      raw = value;
+    },
+  });
+  try {
+    expect(persistImportHistory(imported.id, [], [imported], access)).toBe('ok');
+    const reloaded = new MoveImports(matchFiles);
+    // Boot order is bundled files first, then the stored import rows.
+    expect(reloaded.bundle('body_slam.json', bundled).ok).toBe(true);
+    const stored = readImportStorage(access);
+    expect(stored.kind).toBe('ok');
+    if (stored.kind === 'ok') for (const row of stored.rows) reloaded.accept(row);
+    // The imported Ready must beat the shipped Ready, not be reverted to it by the bundle.
+    expect(matchFiles.get('body_slam')).toEqual(imported);
+    expect(knownMoves(unit).filter((m) => m.id === 'body_slam')).toEqual([matchSpec(imported)]);
+    expect(getMove('Body Slam')).toEqual(matchSpec(imported));
+    // Remove restores the shipped Ready and it stays selectable.
+    expect(reloaded.remove('body_slam')).toEqual({ removed: imported, restored: bundled, source: 'bundle' });
+    expect(matchFiles.get('body_slam')).toEqual(bundled);
+    expect(knownMoves(unit).filter((m) => m.id === 'body_slam')).toEqual([matchSpec(bundled)]);
+    expect(getMove('Body Slam')).toEqual(matchSpec(bundled));
   } finally {
     matchFiles.remove('body_slam');
   }
