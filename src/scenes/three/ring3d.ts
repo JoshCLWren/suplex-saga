@@ -82,9 +82,9 @@ export function ringCorners() {
 
 /** Three independently projected layers, all rendered from the same geometry and camera. */
 export const RING_ART = {
-  base: { key: 'ring_3d', file: 'assets/3d/ring/gym-ring-base-7bb35f59.png' },
-  front: { key: 'ring_3d_front', file: 'assets/3d/ring/gym-ring-front-fccc723b.png' },
-  posts: { key: 'ring_3d_posts', file: 'assets/3d/ring/gym-ring-posts-e38f4c09.png' },
+  base: { key: 'ring_3d', file: 'assets/3d/ring/gym-ring-base-39c60910.png' },
+  front: { key: 'ring_3d_front', file: 'assets/3d/ring/gym-ring-front-05255aa0.png' },
+  posts: { key: 'ring_3d_posts', file: 'assets/3d/ring/gym-ring-posts-2c146988.png' },
 } as const;
 
 /** Near ropes convey enclosure without hiding fighters, live impact or a counted cover. */

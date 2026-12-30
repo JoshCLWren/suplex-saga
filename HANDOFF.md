@@ -3,6 +3,18 @@
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
+## Ring materials follow-up — review pending
+
+PR #714's duplicate ring is superseded: only its materials (woven canvas,
+blue/white/red ropes with ties, gold apron trim, pad trim, dark metal posts)
+were ported into the merged real ring's render pipeline
+(`tools/ring/materials.ts` + `render.entry.ts`), layers regenerated, projection,
+mat bounds, layers and gym backdrop untouched. Kojiro/Tane/Darius standing,
+Quick Jab and counted pin checked at 390×844 before/after with identical
+ring-box and feet/referee/pin coordinates. See
+[ring-materials-590.md](docs/evidence/ring-materials-590.md). Independent
+review/CI pending; no merge.
+
 ## Real training ring checkpoint — review pending
 
 The actual old green canvas is replaced in the ring candidate by authored Three.js gym geometry

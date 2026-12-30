@@ -11,19 +11,43 @@ import {
   ringRopes,
   type RingLayer,
 } from '../../src/scenes/three/ring3d';
+import {
+  FASTENER,
+  GOLD_TRIM,
+  PAD_TRIM,
+  ROPE_ROUGHNESS,
+  ROPE_TIE,
+  STEEL,
+  ropeColour,
+  ropeTies,
+  wovenCanvasPixels,
+} from './materials';
 
 const material = (colour: number, roughness = 0.72, metalness = 0) =>
   new THREE.MeshStandardMaterial({ color: colour, roughness, metalness });
+
+/** Woven canvas texture for the mat top, generated from the ported material. */
+function canvasMaterial() {
+  const size = 256;
+  const texture = new THREE.DataTexture(wovenCanvasPixels(size), size, size);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(2, 2);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.needsUpdate = true;
+  return new THREE.MeshStandardMaterial({ map: texture, roughness: 0.95 });
+}
 const mats = {
-  canvas: material(0xb8cbdc, 0.93),
+  canvas: canvasMaterial(),
   border: material(0x3c6386, 0.88),
   apron: material(0x182b46, 0.84),
   edge: material(0x587997, 0.82),
-  steel: material(0x7a8699, 0.3, 0.65),
+  goldTrim: material(GOLD_TRIM.colour, GOLD_TRIM.roughness, GOLD_TRIM.metalness),
+  padTrim: material(PAD_TRIM.colour, PAD_TRIM.roughness),
+  steel: material(STEEL.colour, STEEL.roughness, STEEL.metalness),
   padRed: material(0x932d42, 0.66),
   padBlue: material(0x244f87, 0.66),
-  rope: material(0xe7e5da, 0.56),
-  fastener: material(0x2c3546, 0.52, 0.55),
+  ropeTie: material(ROPE_TIE.colour, ROPE_TIE.roughness),
+  fastener: material(FASTENER.colour, FASTENER.roughness, FASTENER.metalness),
   floor: material(0x26313c, 0.92),
   wall: material(0x202d3e, 0.94),
   panelling: material(0x30405a, 0.88),
@@ -113,6 +137,8 @@ function platform(parent: THREE.Group) {
   const { platformWidth: w, platformDepth: d, platformHeight: h } = RING_MODEL;
   box(parent, w, h, d, mats.apron, 0, -h / 2, 0, 0.045);
   box(parent, w + 0.025, 0.06, d + 0.025, mats.border, 0, -0.02, 0, 0.035);
+  // Gold trim line around the apron, just under the canvas border.
+  box(parent, w + 0.04, 0.03, d + 0.04, mats.goldTrim, 0, -0.07, 0, 0.012);
   box(parent, w - 0.13, 0.018, d - 0.13, mats.canvas, 0, 0.01, 0, 0.015);
   // Geometric stitching and a reinforced apron hem; not an illustration pasted onto the ring.
   box(parent, w - 0.12, 0.025, 0.018, mats.edge, 0, -h + 0.034, d / 2 + 0.007);
@@ -127,7 +153,15 @@ export function buildRingScene() {
   scene.add(...Object.values(layers));
   gym(layers.base);
   platform(layers.base);
-  for (const rope of ringRopes()) tube(layers[rope.layer], rope.from, rope.to, RING_MODEL.ropeRadius, mats.rope);
+  for (const rope of ringRopes())
+    tube(
+      layers[rope.layer],
+      rope.from,
+      rope.to,
+      RING_MODEL.ropeRadius,
+      material(ropeColour(rope.height), ROPE_ROUGHNESS)
+    );
+  for (const tie of ropeTies()) box(layers[tie.layer], ...tie.size, mats.ropeTie, ...tie.at);
   for (const corner of ringCorners()) {
     const { x, z } = corner,
       parent = layers[corner.layer];
@@ -150,6 +184,8 @@ export function buildRingScene() {
         0.052
       );
       pad.rotation.y = Math.atan2(inX, inZ);
+      const trim = box(parent, 0.27, 0.035, 0.19, mats.padTrim, x + inX, y + 0.125, z + inZ, 0.015);
+      trim.rotation.y = pad.rotation.y;
     }
   }
   scene.add(new THREE.HemisphereLight(0xe8f3ff, 0x737989, 2.0));
