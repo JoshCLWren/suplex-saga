@@ -15,6 +15,7 @@ import {
 } from '../../data/roster';
 import type { AreaMatchType, MatchDef, MatchFormat, RivalStable, RivalUnitDef, TitleTier } from '../../types';
 import { inHospital } from '../hospital';
+import { isGymBookableModel } from '../../data/firstGym';
 import { injuryStrength } from '../injuries';
 import type { GameStateManager } from '../gameState';
 
@@ -306,6 +307,10 @@ export function createMatchAgainstWrestler(
   opts: { recruitOnWin?: boolean; forcedFormat?: MatchFormat } = {}
 ): MatchDef | null {
   gs.lastBookingError = null;
+  if (gs.data.gym && !isGymBookableModel(WRESTLER_TEMPLATES[wrestlerId]?.appearance.model ?? '')) {
+    gs.lastBookingError = 'Booking declined: this fighter is not yet ready for gym bouts.';
+    return null;
+  }
   if (gs.isWrestlerJailed(wrestlerId)) {
     const name = WRESTLER_TEMPLATES[wrestlerId]?.name ?? wrestlerId;
     gs.lastBookingError = `Booking declined: ${name} is currently in County Jail and cannot compete!`;

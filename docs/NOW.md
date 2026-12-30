@@ -11,7 +11,8 @@ Outfit controls must have actual visible effects or be unavailable until support
 Josh's December 30 10:49 Central ruling narrows the first playable release to one good gym/arena
 and a few credible adult fighters. The wider city, teams and catalogue stay backlog, not a requirement
 for the first match. The small gym branch uses a new save, ordinary singles booking and real match
-outcomes, with Kojiro/Tane as source-quality starters and two explicit reserve fighters. Do not treat
+outcomes, with Kojiro/Tane as source-quality starters and Lazaro as the active reserve. Esteban remains a
+held source-quality record until his measured slow cold readiness is resolved. Do not treat
 a draft, fast booking or a software-rendered partial bout as full match acceptance; keep the required
 real source model/phone checks and separate ring/referee/manager visual work.
 

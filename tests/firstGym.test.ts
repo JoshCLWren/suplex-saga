@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FIRST_GYM_POOL } from '../src/data/firstGym';
+import { FIRST_GYM_POOL, FIRST_GYM_ACTIVE, isGymBookableModel } from '../src/data/firstGym';
 import { WRESTLER_TEMPLATES } from '../src/data/roster';
 import { makeGymCareer, restoreGymCareer } from '../src/systems/state/firstGym';
 
@@ -22,6 +22,13 @@ describe('the first playable gym', () => {
     expect(data.championships.singles.holderIds).toEqual([]);
     expect(restoreGymCareer(data)).toBe(true);
     expect(WRESTLER_TEMPLATES.rocco.appearance.model).toBe(model);
+  });
+
+  it('retains all four source identities but holds slow Esteban from the initial active bookings', () => {
+    expect(FIRST_GYM_ACTIVE.map(([id]) => id)).toEqual(['kojiro-sakamoto', 'tane-whakatau', 'lazaro-echevarria']);
+    expect(FIRST_GYM_POOL).toHaveLength(4);
+    expect(isGymBookableModel('esteban-cienfuegos')).toBe(false);
+    expect(isGymBookableModel('unknown-npc')).toBe(false);
   });
 
   it('does not accept an old or duplicate-model cast as a gym career', () => {

@@ -275,10 +275,13 @@ SOFTWARE.
 
 -----------
 OpenGame Game Character Database (https://opengame.io/gcd), including the
-Kojiro Sakamoto, Tane Whakatau and Darius Mistry game-use model files and derived projections:
+Kojiro Sakamoto, Tane Whakatau, Esteban Cienfuegos, Lazaro Echevarria and Darius Mistry
+game-use model files and derived projections:
 https://opengame.io/gcd/kojiro-sakamoto
 https://opengame.io/gcd/tane-whakatau
 https://opengame.io/gcd/darius-mistry
+https://opengame.io/gcd/esteban-cienfuegos
+https://opengame.io/gcd/lazaro-echevarria
 
 These assets are subject to the OpenGame character asset licence:
 https://github.com/opengamehq/game-character-database/blob/main/LICENSE.md

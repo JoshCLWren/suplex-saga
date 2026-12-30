@@ -14,5 +14,21 @@
     "model": "assets/3d/source-quality/tane-whakatau.bacdcb5b.glb",
     "portrait": "assets/3d/source-quality/tane-whakatau.bacdcb5b.webp",
     "gymSheet": "assets/3d/source-quality/tane-whakatau.bacdcb5b.gym-b690e439.png"
+  },
+  {
+    "id": "esteban-cienfuegos",
+    "name": "Esteban Cienfuegos",
+    "cell": 96,
+    "model": "assets/3d/source-quality/esteban-cienfuegos.3a55ed84.glb",
+    "portrait": "assets/3d/source-quality/esteban-cienfuegos.3a55ed84.webp",
+    "gymSheet": "assets/3d/source-quality/esteban-cienfuegos.3a55ed84.gym-b342b68d.png"
+  },
+  {
+    "id": "lazaro-echevarria",
+    "name": "Lazaro Echevarria",
+    "cell": 252,
+    "model": "assets/3d/source-quality/lazaro-echevarria.096a1062.glb",
+    "portrait": "assets/3d/source-quality/lazaro-echevarria.096a1062.webp",
+    "gymSheet": "assets/3d/source-quality/lazaro-echevarria.096a1062.gym-7be959d2.png"
   }
 ]
