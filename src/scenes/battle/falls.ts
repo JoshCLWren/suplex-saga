@@ -66,7 +66,7 @@ export function recordFall(
   kind: 'pin' | 'tap' | 'dq' | 'throw' | 'ko' | 'quit' | 'countout',
   by?: CombatUnit
 ): void {
-  if (bout.hold && (bout.hold.by === loser || bout.hold.on === loser)) releaseHold(bout);
+  if (bout.hold && (bout.hold.by === loser || bout.hold.on === loser)) void releaseHold(bout, undefined, true);
   loser.hp = 0;
   loser.down = false;
   loser.climbing = false;
