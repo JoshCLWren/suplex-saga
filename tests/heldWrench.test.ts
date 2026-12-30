@@ -11,13 +11,21 @@ import { readEditableMove } from '../tools/moves/editorDraftRead';
 import camelClutch from '../moves/camel_clutch.json';
 import { rig } from './support/rig';
 
-function authored() {
+function legacy() {
   const loaded = readMove(camelClutch);
   if (!loaded.ok) throw Error(loaded.problems.join('; '));
   const doc = structuredClone(loaded.move);
   const hit = doc.results.find((r) => r.id === 'hit');
-  const held = hit?.poses.find((p) => p.id === hit.heldPose);
-  if (!held || !hit) throw Error('fixture needs the held key');
+  if (!hit) throw Error('fixture needs the hit outcome');
+  delete hit.heldLoopFrom;
+  hit.poses = hit.poses.filter((p) => p.id !== 'wrench_relaxed');
+  return { doc, hit };
+}
+
+function authored() {
+  const { doc, hit } = legacy();
+  const held = hit.poses.find((p) => p.id === hit.heldPose);
+  if (!held) throw Error('fixture needs the held key');
   const relax = structuredClone(held);
   relax.id = 'relax';
   relax.seconds = 1.1;
@@ -29,7 +37,7 @@ function authored() {
 }
 
 test('legacy files without the optional field remain valid; a named wrench interval must be inside the locked hit', () => {
-  expect(readMove(camelClutch).ok).toBe(true);
+  expect(readMove(legacy().doc).ok).toBe(true);
   const { doc, hit } = authored();
   expect(heldLoopChoices(doc, hit)).toEqual(['relax']);
   hit.heldLoopFrom = 'relax';
@@ -49,6 +57,21 @@ test('legacy files without the optional field remain valid; a named wrench inter
   delete miss.heldLoopFrom;
   doc.category = 'ground';
   expect(readMove(doc).ok).toBe(false);
+});
+
+test('shipped Ready Camel Clutch contains the tested locked wrench interval', () => {
+  const loaded = readMove(camelClutch);
+  if (!loaded.ok) throw Error(loaded.problems.join('; '));
+  const { move } = loaded;
+  const hit = move.results.find((r) => r.id === 'hit');
+  if (!hit) throw Error('fixture needs the hit outcome');
+  expect(move.status).toBe('ready');
+  expect(hit.heldLoopFrom).toBe('wrench_relaxed');
+  expect(heldLoopChoices(move, hit)).toEqual(['wrench_relaxed']);
+  const motion = filePlayback({ attacker: rig(), defender: rig() }, move, hit);
+  expect(motion.heldLoopFrom).toBe(1100);
+  expect(motion.held).toBe(1480);
+  expect(motion.length).toBe(1940);
 });
 
 test('editor only accepts eligible keys, retains optional data on rename and protects against deleting or moving bounds', () => {
