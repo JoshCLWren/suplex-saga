@@ -19,14 +19,23 @@ const move = checked.move;
 describe('moves shipped or imported into a match', () => {
   it('loads the actual folder by id, including hidden legacy drafts, not the schema', () => {
     const catalogue = new MoveCatalogue();
+    const expectedReady: string[] = [];
     for (const f of readdirSync('moves').filter((f) => f.endsWith('.json') && f !== 'move.schema.json')) {
       const read = catalogue.put(JSON.parse(readFileSync('moves/' + f, 'utf8')), f);
-      expect(read.ok ? [] : read.problems, f).toEqual([]);
+      if (!read.ok) throw Error(f + ': ' + read.problems.join('; '));
+      if (read.move.status === 'ready') expectedReady.push(read.move.id);
+      else
+        expect(
+          catalogue.ready().some((m) => m.id === read.move.id),
+          f
+        ).toBe(false);
     }
-    expect(catalogue.get('two_by_four_plank')?.status).toBe('draft');
-    expect(catalogue.get('moonsault')?.results).toEqual([]);
-    expect(catalogue.ready().some((m) => m.id === 'moonsault')).toBe(false);
-    expect(catalogue.ready()).toHaveLength(6);
+    expect(
+      catalogue
+        .ready()
+        .map((m) => m.id)
+        .sort()
+    ).toEqual(expectedReady.sort());
     for (const ready of catalogue.ready())
       for (const outcome of ['land', 'dodge', 'block'] as const)
         expect(resultOf(ready, outcome)?.poses.length, ready.id + ' ' + outcome).toBeGreaterThan(0);
@@ -42,13 +51,19 @@ describe('moves shipped or imported into a match', () => {
     expect(c.put({ ...move, status: 'draft' }).ok).toBe(true);
     expect(c.ready()).toHaveLength(0);
   });
-  it.each(['anchor_armbar', 'quick_jabs'])('rejects an incomplete Ready import for %s, not its Draft', (id) => {
+  it.each(['empty', 'hit-only'])('rejects an incomplete Ready import for a %s move, not its Draft', (kind) => {
     const c = new MoveCatalogue();
-    const read = c.put(JSON.parse(readFileSync('moves/' + id + '.json', 'utf8')));
+    const draft = {
+      ...move,
+      status: 'draft',
+      results: kind === 'empty' ? [] : move.results.filter((r) => r.id === 'hit'),
+      sizeOverrides: kind === 'empty' ? [] : move.sizeOverrides.filter((o) => o.result === 'hit'),
+    };
+    const read = c.put(draft);
     if (!read.ok) throw Error(read.problems.join('; '));
     expect(read.move.status).toBe('draft');
     expect(c.put({ ...read.move, status: 'ready' }).ok).toBe(false);
-    expect(c.get(id)).toEqual(read.move);
+    expect(c.get(read.move.id)).toEqual(read.move);
     expect(c.ready()).toEqual([]);
   });
   it('takes name, price, conditions, category, power and ending from the file', () => {

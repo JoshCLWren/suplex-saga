@@ -80,8 +80,14 @@ test('Ready uses the game reader and a later edit becomes a draft', () => {
   expect(ready.status).toBe('ready');
 });
 
-test.each(['anchor_armbar', 'quick_jabs'])('Ready refuses the incomplete bundled Draft %s', (id) => {
-  const read = readMove(JSON.parse(readFileSync('moves/' + id + '.json', 'utf8')));
+test.each(['empty', 'hit-only'])('Ready refuses an incomplete %s Draft', (kind) => {
+  const m = fixture();
+  const read = readMove({
+    ...m,
+    status: 'draft',
+    results: kind === 'empty' ? [] : m.results.filter((r) => r.id === 'hit'),
+    sizeOverrides: kind === 'empty' ? [] : m.sizeOverrides.filter((o) => o.result === 'hit'),
+  });
   if (!read.ok) throw Error(read.problems.join('\n'));
   expect(read.move.status).toBe('draft');
   expect(() => markReady(read.move)).toThrow(/a ready move needs/);
