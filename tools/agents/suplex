@@ -13,10 +13,16 @@ suplex stop       stop the agents and the Dot prods (your editor stays up)
 suplex stop all   stop the editor too
 suplex start      start whatever is stopped
 suplex watch freebuff     live view in tmux (also: agentastic); leave with Ctrl+b then d
+suplex board              attach to the continuously refreshing agent board
+suplex board-start        start or restart the board tmux session
 suplex log dot    last messages from: dot, agentastic or freebuff
 
 Everything else (scripts, agents, how to change them): docs/agents/background-agents.md
 H
+}
+board_start() {
+  tmux kill-session -t suplex-agent-board 2>/dev/null || true
+  tmux new-session -d -s suplex-agent-board "while true; do clear; suplex live; echo; echo 'Refreshing every 15 seconds — Ctrl+b d leaves it running'; sleep 15; done"
 }
 live() {
   echo "LIVE AGENT BOARD — $(date)"
@@ -71,6 +77,8 @@ case "${1:-status}" in
            agentastic) exec tmux new -A -s agentastic-watch "tail -n 100 -F $log";;
            *) echo "suplex watch freebuff | agentastic   (leave with Ctrl+b then d)";;
          esac;;
+  board-start) board_start; echo "started suplex-agent-board";;
+  board) tmux has-session -t suplex-agent-board 2>/dev/null || board_start; exec tmux attach -t suplex-agent-board;;
   log) case "${2:-dot}" in dot) journalctl --user -u nudge-dot.service -n 20 --no-pager;; *) journalctl --user -u agent-loop-"$2" -n 20 --no-pager;; esac;;
   *) help;;
 esac
