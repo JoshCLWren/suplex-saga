@@ -3,6 +3,7 @@ import type { Role } from '../../src/data/moveFile/sample';
 import { rulesPanel } from './editorRulesPanel';
 import { propPanel } from './editorPropPanel';
 import { contactPanel } from './editorContactPanel';
+import { metadataPanelCommit } from './editorPanelCommits';
 import { button, element, input, sel } from './editorDom';
 import { applyDetail, type PoseDetail } from './editorHandPose';
 import { selectionAt, type Selection } from './editorEdit';
@@ -10,23 +11,27 @@ import { selectionAt, type Selection } from './editorEdit';
 export interface DetailPanelOptions {
   current: () => Move | undefined;
   select: (who: Role) => Selection | undefined;
+  /** Pose edits (head, hands, body drag, turn) may separate bodies. */
   commit: (next: Move) => void;
+  /** Rules, contact spans and held-prop spans are metadata: never nudge an authored pose. */
+  commitMetadata: (next: Move) => void;
   report: (s: string) => void;
 }
 export function detailPanel(o: DetailPanelOptions) {
-  rulesPanel(element('author-extra', HTMLSpanElement), o);
+  const metadata = metadataPanelCommit(o);
+  rulesPanel(element('author-extra', HTMLSpanElement), metadata);
   const actor = sel('turn-who'),
     hand = sel('detail-hand'),
     shape = sel('detail-shape'),
     nod = input('detail-nod'),
     turn = input('detail-turn');
   const refreshContacts = contactPanel(element('scene-extra', HTMLDivElement), {
-    ...o,
+    ...metadata,
     outcome: () => sel('outcome').value,
     key: () => sel('key').value,
   });
   const refreshProps = propPanel(element('scene-extra', HTMLDivElement), {
-    ...o,
+    ...metadata,
     outcome: () => sel('outcome').value,
     key: () => sel('key').value,
   });

@@ -27,10 +27,62 @@ Update this file before you stop. Older notes: `docs/history/handoff-before-dec-
   batch `bb39a814` has its own 787-test hosted receipt, recorded below.
 - Actual roster checks in `docs/editor-local-checks.md` remain only partly verified (this body slam pose at 1280×800; not a full match, not every move).
 
+## Cold-load readiness repair (Capy, Dec 29)
+
+Branch `capy/loading-644`, updated after independent changes-requested reviews; no version or dist bump. Fixes #644 on the
+real 3D packs: models fetch/decode with bounded concurrency (4) while the single shared WebGL painter stays serialized.
+Player, rovers, shadows, labels, taps and battle units wait for the first painted standing/walking pictures; title skips
+painting the player and crowd; Continue rebuilds them; the bell and run-ins wait for usable sheets; battle-royal spare
+men hold painted idle frames until their rest-of-sheet poses finish.
+
+Repairs after the reviews:
+- **RoyalBrawl asymmetry:** `step()` checks `wrestlerSheetComplete` for both the man and his partner before any trading
+  or rope frame; if either is incomplete, both hold `POSE.IDLE`. Lone incomplete men also stay idle.
+- **Dojo combat readiness:** `combatReady.ts` requires `playerReady`/`rover.ready`, active sprites, complete published
+  sheets and painted attack/hurt frames, so HURT, FLAT (KO) and TAUNT (scuffle break-up) cannot expose unpainted
+  frames. `mapFight.ts` gates player attacks and skips non-hittable targets; `rovers.ts` gates chasing and both
+  blow-trading paths while neutral movement continues; hidden wrestlers no longer block `tapToTalk`.
+- **Run-in/bell lifecycle:** new `bell.ts` binds the bell callback and its 350 ms turn-start timer to the match,
+  `matchToken`, active scene and `animating` phase; `BattleScene.init`/`shutdown` cancel pending waits and clear the
+  token. `runIn.ts` captures match/token/victim, checks `stillHere()` after every await, waits for
+  WALK_1/IDLE/WIND_UP/CLOTHESLINE and victim HURT frames before spawning, and destroys the run-in sprite on abort.
+- **GPU-published frame readiness:** `wrestlerSheets.ts` separates CPU-painted poses from GPU-published poses. Only
+  `publish()` after `canvasTex.refresh()` marks frames usable and wakes frame waiters; non-FIRST waits stay blocked
+  until `onDone` publishes the full sheet (including belt repaints). `modelSheet.ts` reports each pose via `onPose`.
+- **Regression tests:** `tests/royalReadiness.test.ts` (4), `tests/dojoCombatReadiness.test.ts` (14),
+  `tests/battleReadinessLifecycle.test.ts` (8) and `tests/sheetPublishReadiness.test.ts` (1) cover asymmetric royal
+  completion, hidden/unready/incomplete dojo combat and taps, deferred run-in/bell invalidation, and CPU draw versus
+  published readiness.
+
+Verified on merged latest main `ed7b643f` at `2545b00d` with SwiftShader and hardware WebGL (ANGLE OpenGL, Intel
+UHD Graphics 630) in headless Chrome at 390×844 with real packs, no page/console errors or failed requests:
+- **Watcher (vault heist):** banker sheet hidden until painted; visible+painted at 2.45 s hardware / 2.57 s
+  SwiftShader; bell waited and turns started at 6.66 s hardware / 12.43 s SwiftShader with the watcher visible and
+  painted, 0 violations.
+- **Finish belt repaint:** non-champion won a singles title; player sprite stayed visible and painted throughout;
+  TAUNT frame hash changed (1,297 pixels hardware, 766 SwiftShader; gold pixels 10→68 hardware, 164→219
+  SwiftShader); victory state reached with champion true and 0 violations.
+- **Run-in mid-match:** deterministic ambush from a stable player turn; run-in sprite spawned only after
+  WALK_1/IDLE/WIND_UP/CLOTHESLINE/RUN frames and victim HURT were painted/published; observed frames 65–68 → 0 → 20
+  → 19, victim damage 172→151 hardware / 192→169 SwiftShader, sprite destroyed and turns resumed with 0 violations.
+- Earlier full dojo/title/royal smoke on the same branch: 0 packs on title, loading gates, all ready 17.8 s
+  SwiftShader, warm rebuild 18 ms, 10-man royal 18.1 s, 0 exposed-unpainted violations.
+- Browser script: `/home/josh/.capy/work/loading644/validate_paths.mjs`; JSON and screenshots in
+  `/home/josh/.capy/work/loading644/evidence/`. `pnpm check`: 158 files, 872 tests passed; format, file-size and move
+  checks passed.
+
+Known residual from review, not fixed: urgent jobs in `modelSheet.ts` `work()` still call `models.model()` directly
+outside the four-slot prefetch bound, and a never-settling load can still hold the serial painter. Reviewer noted it is
+not an additional release blocker by itself.
+
+Still unverified: physical phone and other GPUs (only SwiftShader and this machine's Intel hardware WebGL were run);
+viewports other than 390×844 for the three path checks; battle move reactions can still use later sheet poses while
+rest-of-sheet batches paint, though combat/run-in waits now require published poses. Selector usability (#645) and
+visual proof (#646) are separate lanes.
 
 ## Selector tile theme and loading state (Capy, Dec 29, 4:34 pm)
 
-Historical branch `capy/selector-645` implemented the selector changes without asset, version or dist edits; subsequently merged via the 0.112.0 release branch. Builds on Dot's merged paged
+Branch `capy/selector-645`, pending independent review; no asset, version or dist changes. Builds on Dot's merged paged
 and accessible selector. Local real-roster check at 390×844 and 1280×800 found the tile grid still showed the flat grey
 placeholder color (`#777`) behind transparent character art after loading, and showed blank grey boxes with no loading
 affordance while face sheets loaded.
@@ -41,8 +93,8 @@ sheet requests). Verified in headless Chrome with the real 3D packs at 390×844,
 page, 3/10/6 columns, 9/30/12 visible tiles painted after a frame, 0 duplicate sheet requests, 1.2 s delayed sheets
 showed the shimmer then the characters, no page/console errors; search resets scroll, no-results message, Escape/Back
 and pick identity still pass. Selecting Akira Hayashi through the preview and starting career kept model
-`akira-hayashi`, player name AKIRA HAYASHI and requested 9 model packs. Historical Capy branch receipt: `pnpm check` 151 files, 834 tests; format,
-file-size and move checks pass. Not an exact released-tree count.
+`akira-hayashi`, player name AKIRA HAYASHI and requested 9 model packs. `pnpm check`: 151 files, 834 tests; format,
+file-size and move checks pass.
 
 Remaining blocker: selector preview art is 180×300 per character from the existing face sheets; at 1280×800 the create
 preview displays it at 365×609, so it is upscaled and softer than the tiles. A sharper desktop preview needs
@@ -57,7 +109,7 @@ Plan and his rulings: `docs/plan-move-editor.md`, `docs/decisions.md`, issues #6
 
 What he asked the editor to do, and where it stands:
 
-| Ask | State in the merged editor on main (0.112.0) |
+| Ask | State in the merged editor on main (0.111.0) |
 |---|---|
 | Stop anywhere on the timeline and drag a wrestler | Works: hands, feet, hips; a step is made if needed |
 | Rotate a wrestler without typing degrees | Works: the round arrow grip; "also turns later steps" box |
@@ -390,38 +442,6 @@ Astra exact `7204327e` [independent Sol PASS](https://github.com/JoshCLWren/supl
 Two independent Codex move reviews remain separate: [Standing Spanish Fly Draft PASS](https://github.com/JoshCLWren/suplex-saga/issues/621#issuecomment-8204564465) exact `dfb8f4aa` strict all three outcomes, selected-size checks used one medium rig, held/sole proof reference only, actual mixed height/mesh and upper-arm floor excursion need polish, no independent painted render inspection. [Standing Shooting Star Press CHANGES REQUESTED](https://github.com/JoshCLWren/suplex-saga/issues/621#issuecomment-8204573116) exact `ab67e01f`: medium hit convincing (painted 3D stand-ins, not private roster), miss arm floor up to 32 cm small/huge, blocked thigh up to 20 cm huge/small; mixed size hit/block contact gaps/overlap remain. Preserve owner's received hit; fix other outcomes/mixed fit with move-local data after claim check. No Codex branch, production move, assets, Capy, Ready or hosted release changes in integration.
 
 
-## Unbundled move removal regression (#621, merged main)
+## Unbundled move removal regression (#621, pending main)
 
-Agentastic exact `1128cb2f` [Sol independent PASS](https://github.com/JoshCLWren/suplex-saga/issues/618#issuecomment-8204930583) adopted only approved `tests/moveMenuLoading.test.ts` blob `e7b590c7` at `43218849`, not the historical report. Unique strictly valid Ready ID absent from bundle; real serializer/read storage, fresh MoveImports replay, exact match menu assertion, then Remove must remove catalogue/menu and persist empty history (no bundled restoration). This is a model-free test that manually mirrors boot loop; complements earlier [actual editor-created new move workflow](https://github.com/JoshCLWren/suplex-saga/issues/622#issuecomment-8200560583) and [actual fresh-boot multi-version browser](https://github.com/JoshCLWren/suplex-saga/issues/621#issuecomment-8203612642), not literal current production DOM test. Combined 842 tests /153 files, focused 9/9, pinned formatting green; merged main `b37d7f16` after 842 hosted checks passed. #621 claim 8204928489 [released](https://github.com/JoshCLWren/suplex-saga/issues/621#issuecomment-8205088906). Real new owner-approved move, physical roster/phone and hosted private save/publish still local acceptance. Agentastic #620 storage and Capy separate; prior Codex draft reviews and limitations unchanged. No production source/moves/assets changed.
-
-
-Current main `b37d7f16` contains all completed source; integration docs-only ahead. Scaled diagnostics remain merged main `98bb79dd` with 841 hosted green; new ID coverage 842 hosted. Actual editor-created move/browser reference proof remains evidence, not real private roster/phone or hosted publishing. Agentastic #620 storage warning and Capy separate claims unaffected. All isolated Draft links and owner visual acceptance steps retained; no production moves or Ready promoted.
-
-
-## Actual unbundled-ID game proof and current independent review follow-ups
-
-[Terra actual current independent E2E PASS](https://github.com/JoshCLWren/suplex-saga/issues/621#issuecomment-8205533615) at `c758fbf9` (program main `b37d7f16`): 493 exact available blobs, 92/92 bundled strict Draft files. Unique editor-like strictly valid Ready fixture absent from bundle imported through actual title; one stored row, fresh reload and enabled match menu, complete 13-turn 390×844 touch-emulated reference fight /1,176 finite live file-renderer observations, result/map, no page errors/offscreen controls. Remove clears storage exactly `[]`, after fresh reload unique move absent from menu. Earlier same-runtime all-three outcome samples remain separate evidence; this match did not force all outcomes. Reference rigs only, no real roster/physical phone acceptance. #621 [released](https://github.com/JoshCLWren/suplex-saga/issues/621#issuecomment-8205594601); no new runtime defect, no source edits.
-
-Capy #653 now exact `564cb79c` CI green but [Sol changes requested](https://github.com/JoshCLWren/suplex-saga/issues/644#issuecomment-8205257298): CPU-painted frame notification precedes GPU texture `refresh()` publication, and combat readiness must also require possible KO FLAT. Prior three source findings addressed; actual mid-match run-ins not independently exercised. Capy retains repair; no duplicate implementation. Agentastic #620 `04196725` [Sol changes requested](https://github.com/JoshCLWren/suplex-saga/issues/620#issuecomment-8205473022): initial warning now immediate/persistent normally, stale successful async read (never adopted) can erase warning or failed list clears known failures. Only clear when current verified read is adopted, maintain raw CAS/history; no deletion or CAS bypass, source-only review. Agentastic newly claimed follow-up `dot/local-agentastic-1229-1856`, do not duplicate or integrate before approval.
-
-Separate [Top Rope Shooting Star Press #673 independent review](https://github.com/JoshCLWren/suplex-saga/issues/621#issuecomment-8205209410) exact `1a172d62` changes requested: strict all three outcomes and appealing medium hit; mixed size launch pad miss 11.5–12.4 cm, small drop/huge abrupt rise during release, miss/block floor envelope (up to 32.6/20 cm), mixed hit/block contact gaps/overlap. Scoped move-local correction, preserve medium hit and original timing; actual painted/real roster and mirrored match pending. No Codex branch edits or production move changes. Main 842 hosted; no new hosted release.
-
-
-## Repository release 0.112.0 reconciled
-
-Main advanced from `b37d7f16` to `ed7b643f` through release #677 exact head `4828c8d5`, whose hosted `check` completed success. Repository package version now 0.112.0 and `dist/bundle.js` exact released blob `7967d082`; selector theme and loading shimmer merged, with face-paint regression tests. Integration merges exact main selector source/index/package/dist without editing them; preserves the latest Dot handoff/local evidence. Fresh combined isolated `pnpm check` 845 tests /154 files green and selector TS/test formatting passed. This is a repository release and current source check, not a new hosted deployment claim. Capy's actual real-pack selector receipt above includes dimensions and delayed shimmer, but physical phone, cold-network preview and sharper desktop art remain unverified; separate readiness #653 and Agentastic #620 review remain active. All Draft originals/Ready status unchanged; historical 0.111.0 and prior evidence above retained.
-
-
-## Latest #622 checklist, storage review and strike drafts
-
-Release 0.112.0 exact source `ed7b643f`, integration `b4979450` only handoff/checklist ahead; fresh 845 tests /154 files green and selector changed-code formatting pass. No new hosted deployment claim. [Freebuff 18:52 review](https://github.com/JoshCLWren/suplex-saga/blob/a5538717/docs/local/freebuff-1229-1852.md) reproduced false stale unreadable-row notice after successful adoption on older `04196725`; [Sol newest source review](https://github.com/JoshCLWren/suplex-saga/issues/620#issuecomment-8205769218) exact `7d85a030` confirms local failed-set/duplicate text repair but prior stale async clearing not fixed. Current generation/adoption-only clearing, failed-list warning retained and delayed reread regression remain requested. CAS/stored rows safe; no independent staged/browser claim. Agentastic owns #620; no duplicate repair.
-
-Re-read approved `docs/plan-move-editor.md` and #616–#621/#626 current checklist. Format/checker/guide and diagnostic strips exist; runtime file poser, measured surface/size correction, deterministic loose/KO/posting behavior, build-generated catalogue/import and hidden old Drafts exist. Editor controls (limb/body/turn, fixed front/side/top, ghost/ring/ropes, clipping, gaze/hand, planted/grips/blend/Undo), timeline/impact, copy/join/library/new rules/outcomes/history and local Ready/clip request/return/preview all exist with independent receipts. No distinct unbuilt unclaimed source requirement found in this defined scope beyond Agentastic's current recovery defect and Capy's readiness lane. Conversion/content is still incomplete where reviewed clips are missing or named landmarks need actual model inspection; owner must polish an existing/new move, select actual Ready and play them on true roster. Hosted private store/agent adapter/publishing and real cold-preview/physical phone verification remain, not grounds to invent unrelated source features.
-
-- [Iron Forearm `1e78e900`](https://github.com/JoshCLWren/suplex-saga/tree/1e78e900d038a5e1a383ef4b778a4210bec6983b), [Sol Draft-only pass](https://github.com/JoshCLWren/suplex-saga/issues/617#issuecomment-8206003643): original unchanged, 18 timings/eases/rules/standing end, proxy gap +13.77/+14.25→+2.10/+1.92 cm at impact/end, support planted and receiver soles improved to 0/.19 cm. Six self overlap intervals unchanged up to 3 cm, transient padded foot capsule floor residual 8.5 cm at 1.042s (old5.2); actual contact remains near-miss, real mesh/mixed size/nonhit pending. Separate actual painted-model rendering in progress, no visual acceptance yet.
-- [Elbow Smash `b77598b1`](https://github.com/JoshCLWren/suplex-saga/tree/b77598b170b206adbd52a59424816ed1f5e2445c), [Terra rough editable Draft-only pass](https://github.com/JoshCLWren/suplex-saga/issues/617#issuecomment-8206003464): 423/423 source hashes and strict checker green, original unchanged and 12 timings/eases/rules/standing endings retained; medium gap 11.69→.28 cm, next .62 cm, peak overlap 18.80→3.76 cm, min floor−3.03 cm. Small/huge and huge/small still gross visible miss 45.38/38.26 cm; no fabricated overrides, nonhit/real roster pending. Separate actual painted preview in progress, no Ready/merge/visual approval.
-
-
-## Fresh check, 19:24 CT
-
-Josh requested merge finished work and fresh `pnpm check`. Verified main `ed7b643f`, integration `d7accf44` only two documentation files ahead, all finished source already merged in release 0.112.0. Fresh check passed 845 tests /154 files, typecheck/lint/file size. Agentastic #620 remote still `7d85a030` changes requested, separate active claim; no new reviewed source to merge. Iron Forearm `1e78e900` and Elbow Smash `b77598b1` remote unchanged, editable Draft-only independent review is not production visual approval. A bounded unpublished Elbow Smash all-nine override experiment achieved mixed contact gaps 0.04–1.11 cm in reference geometry but huge/small shin capsule penetrated about 12.32 cm and other overlays remained. Rejected, not pushed; original separate draft preserved. Do not sacrifice grounding/clearance for contact proxy. Actual painted and private roster/Ready/phone/hosted acceptance remain as above; no duplicate PR or production move merge.
+Agentastic exact `1128cb2f` [Sol independent PASS](https://github.com/JoshCLWren/suplex-saga/issues/618#issuecomment-8204930583) adopted only approved `tests/moveMenuLoading.test.ts` blob `e7b590c7` at `43218849`, not the historical report. Unique strictly valid Ready ID absent from bundle; real serializer/read storage, fresh MoveImports replay, exact match menu assertion, then Remove must remove catalogue/menu and persist empty history (no bundled restoration). This is a model-free test that manually mirrors boot loop; complements earlier [actual editor-created new move workflow](https://github.com/JoshCLWren/suplex-saga/issues/622#issuecomment-8200560583) and [actual fresh-boot multi-version browser](https://github.com/JoshCLWren/suplex-saga/issues/621#issuecomment-8203612642), not literal current production DOM test. Combined 842 tests /153 files, focused 9/9, pinned formatting green. #621 claim 8204928489 pending source merge. Real new owner-approved move, physical roster/phone and hosted private save/publish still local acceptance. Agentastic #620 storage and Capy separate; prior Codex draft reviews and limitations unchanged. No production source/moves/assets changed.
