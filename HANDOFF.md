@@ -3,6 +3,21 @@
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
+## Draft first-gym checkpoint — December 30
+
+Josh has narrowed the first playable release to one good gym/arena and a few credible adult wrestlers.
+On `dot/source-models-646` the ordinary title/creation/booking flow has four curated fighters
+(Kojiro, Tane and two reserve opponents), not a random map/64 actors. The two full-source models
+are preserved without texture/mesh reduction. A cold actual 390×844 source-pair booking reached
+the move menu in about five seconds using a lossless cache of the same 29 required procedural
+3D support frames; live typed moves still render the actual source meshes. Quick Jab and Body Kick
+both completed in the last bounded retest, followed by Body Slam and Camel Clutch. Kojiro won
+a natural eight-turn match against Tane and returned to gym booking with one win, no losses,
+no browser errors or missing requests. The earlier turn-four software renderer crash did not
+recur after measured profile caching and clone resource disposal. See [first-gym-596.md](docs/evidence/first-gym-596.md)
+for screenshots, measurements and blockers. This is a draft, not a deployed or approved release.
+The actual 3D ring/referee/managers and wider world are separate work.
+
 ## Current handoff — December 30 product reset (governing)
 
 Josh's latest direction (10:18 Central): playable, good-looking 3D wrestling that makes sense, not editor-first or factory-first. [#8](https://github.com/JoshCLWren/suplex-saga/issues/8) is the current charter; [#618](https://github.com/JoshCLWren/suplex-saga/issues/618) and [#129](https://github.com/JoshCLWren/suplex-saga/issues/129) define the move foundation. The approximately 15-move first foundation is a proposed target, not an approval of every draft. Preserve typed JSON and existing owner-edited moves. Keep the hosted editor usable at phone width for loading, viewing, scrubbing, exporting and local history, as supported today; fine posing remains desktop-first (Dec 29 desk-tool ruling clarifies the earlier Dec 28 phone-usability request). Curate believable adult OpenGame pro-wrestler/fighter placeholders at source quality. Real 3D referee and managers, ring/ropes/venue depth, coherent NPC attack eligibility and match consequences, meaningful visible outfits (disable unsupported controls) are the game priorities. Do not assume an outright scuffle ban or design a new outfit system without evidence.

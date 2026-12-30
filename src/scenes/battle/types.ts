@@ -71,6 +71,7 @@ export interface CombatUnit {
 export interface BattleUISnapshot {
   match: MatchDef;
   phase: 'intro' | 'player_menu' | 'animating' | 'ending' | 'victory' | 'defeat';
+  loadingFighters?: boolean;
   exchange: number;
   activeUnitUid: string | null;
   players: CombatUnit[];

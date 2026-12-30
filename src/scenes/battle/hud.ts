@@ -19,6 +19,7 @@ export type HudBout = Pick<
   | 'game'
   | 'getUnit'
   | 'logText'
+  | 'loadingFighters'
   | 'phase'
   | 'ringCount'
   | 'targetArrow'
@@ -42,6 +43,7 @@ export function emitSnapshot(bout: HudBout, result?: BattleUISnapshot['result'])
   const snap: BattleUISnapshot = {
     match: bout.match,
     phase: bout.phase,
+    loadingFighters: bout.loadingFighters,
     finishCall: bout.finishCall,
     exchange: bout.exchange,
     activeUnitUid: bout.activeUnitUid,

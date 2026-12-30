@@ -1,5 +1,5 @@
 // The saves methods of `gameState`. Each hands over to `state/saves.ts`.
-import { hydrate, startAutoSave, startDraftedGame, resetNewGame, saveNow } from '../saves';
+import { hydrate, hydrateGym, startAutoSave, startDraftedGame, startGymCareer, resetNewGame, saveNow } from '../saves';
 import type { GameStateManager } from '../../gameState';
 
 export const savesApi = {
@@ -7,6 +7,12 @@ export const savesApi = {
     return hydrate(this);
   },
 
+  hydrateGym(this: GameStateManager): Promise<boolean> {
+    return hydrateGym(this);
+  },
+  startGymCareer(this: GameStateManager, starterId: string, stableName: string): Promise<void> {
+    return startGymCareer(this, starterId, stableName);
+  },
   startAutoSave(this: GameStateManager): void {
     startAutoSave(this);
   },

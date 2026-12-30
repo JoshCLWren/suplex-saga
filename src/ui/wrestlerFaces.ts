@@ -1,5 +1,5 @@
 // Pictures of the 3D characters, and the grid the player picks theirs from.
-import { OPEN_POOL } from '../data/openPool';
+import { OPEN_POOL, type PoolRow } from '../data/openPool';
 import { sourceQualityPortrait } from '../data/sourceQualityModels';
 
 // the sheets hold the whole catalogue set, 8 across and 6 down
@@ -40,7 +40,12 @@ export function paintFace(box: HTMLElement, cell: number): void {
 
 /** Everyone remains browseable and searchable; only the current page mounts picture tiles. */
 const PAGE_SIZE = 48;
-export function openFacePicker(root: HTMLElement, onPick: (id: string) => void, trigger?: HTMLElement): void {
+export function openFacePicker(
+  root: HTMLElement,
+  onPick: (id: string) => void,
+  trigger?: HTMLElement,
+  choices: readonly PoolRow[] = OPEN_POOL
+): void {
   if (root.querySelector('.face-picker')) return;
   const returnFocus = trigger ?? document.activeElement;
   const sheet = document.createElement('dialog');
@@ -80,7 +85,7 @@ export function openFacePicker(root: HTMLElement, onPick: (id: string) => void, 
   let page = 0;
   function draw() {
     const wanted = search.value.trim().toLowerCase();
-    const matches = OPEN_POOL.filter(([, name]) => name.toLowerCase().includes(wanted));
+    const matches = choices.filter(([, name]) => name.toLowerCase().includes(wanted));
     const pages = Math.ceil(matches.length / PAGE_SIZE);
     page = Math.min(page, Math.max(0, pages - 1));
     const from = page * PAGE_SIZE;

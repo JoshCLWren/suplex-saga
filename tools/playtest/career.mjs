@@ -1,4 +1,4 @@
-// The career path on a phone: new game, new wrestler, book a match, finish it, back to the map.
+// The first gym career on a phone: choose a real wrestler, book and finish a singles match, return.
 // Exits 1 on a page error, a button off the screen, or a step that never comes.
 // Run `pnpm build` first. Needs Google Chrome. Phaser comes from node_modules, not the network.
 import { chromium } from 'playwright-core';
@@ -118,6 +118,9 @@ const choose = () =>
       first('cage') ??
       first('get_in') ??
       (!window.__careerFileFrames ? first('move:' + fixture) : undefined) ??
+      first('move:body_slam') ??
+      first('move:body_kick') ??
+      first('move:quick_jabs') ??
       moves[Math.floor(Math.random() * moves.length)] ??
       first('rest') ??
       open[0];
@@ -207,10 +210,6 @@ async function playMatch() {
         }
         return tick(delta, camera);
       };
-      const update = battle.stage.update.bind(battle.stage);
-      battle.stage.update = (delta) => {
-        for (let i = 0; i < speed; i++) update(delta);
-      };
     },
     { speed: 4, fixture: fixtureId }
   );
@@ -281,13 +280,9 @@ try {
   if (!visibleVitals) throw new Error('Health and Stamina must be visible above Start My Career');
   await page.click('[data-c=start]');
 
-  await page.waitForSelector('#btn-open-matches');
-  await check('map');
-  await page.click('#btn-open-matches');
-
-  await page.waitForSelector('[data-quick-fight="1v1"]');
-  await check('booking');
-  await page.click('[data-quick-fight="1v1"]');
+  await page.waitForSelector('.gym-panel');
+  await check('gym-booking');
+  await page.getByRole('button', { name: 'Tane Whakatau · Singles', exact: true }).click();
 
   await page.waitForSelector('#btn-ring-bell');
   await check('match-card');
@@ -298,11 +293,11 @@ try {
   await check('result');
   await page.click('#btn-return-dojo');
 
-  step = 'back to the map';
-  await page.waitForSelector('#btn-open-matches');
+  step = 'back to the gym';
+  await page.waitForSelector('.gym-panel');
   await page.waitForTimeout(1000);
-  if (!(await scene('DojoScene')) || (await scene('BattleScene'))) throw new Error('the map did not come back');
-  await check('map-again');
+  if ((await scene('DojoScene')) || (await scene('BattleScene'))) throw new Error('the booking area did not come back');
+  await check('gym-again');
 } catch (e) {
   failed = true;
   console.log('FAIL at', step, '-', String(e.message ?? e).slice(0, 1500));

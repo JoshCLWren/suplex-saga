@@ -310,6 +310,7 @@ export function randomizeLook(app: WrestlerAppearance, archetype: Archetype): Wr
 }
 
 export {
+  cancelWrestlerTexture,
   cutFrames,
   ensureWrestlerTexture,
   LINEAR_FILTER,
@@ -324,6 +325,7 @@ export {
   whenWrestlerTexturesReady,
   wrestlerFramesReady,
   wrestlerSheetComplete,
+  wrestlerSpriteUnit,
   wrestlerTextureReady,
   WRESTLER_SPRITE_UNIT,
 } from './wrestlerSheets';

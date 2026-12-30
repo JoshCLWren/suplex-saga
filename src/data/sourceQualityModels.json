@@ -4,13 +4,15 @@
     "name": "Kojiro Sakamoto",
     "cell": -1,
     "model": "assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
-    "portrait": "assets/3d/source-quality/kojiro-sakamoto.9991fdf3.webp"
+    "portrait": "assets/3d/source-quality/kojiro-sakamoto.9991fdf3.webp",
+    "gymSheet": "assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-564596c7.png"
   },
   {
     "id": "tane-whakatau",
     "name": "Tane Whakatau",
     "cell": -2,
     "model": "assets/3d/source-quality/tane-whakatau.bacdcb5b.glb",
-    "portrait": "assets/3d/source-quality/tane-whakatau.bacdcb5b.webp"
+    "portrait": "assets/3d/source-quality/tane-whakatau.bacdcb5b.webp",
+    "gymSheet": "assets/3d/source-quality/tane-whakatau.bacdcb5b.gym-b690e439.png"
   }
 ]

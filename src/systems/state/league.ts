@@ -87,6 +87,7 @@ export function bookTitleShot(gs: LeagueState, tier: TitleTier, route: TitleShot
 }
 
 export function checkPopularityTitleShots(gs: LeagueState): TitleTier[] {
+  if (gs.data.gym) return [];
   const unlocked: TitleTier[] = [];
   (['singles', 'tag', 'trios'] as TitleTier[]).forEach((tier) => {
     if (!gs.data.titles[tier] && !gs.data.titleShots[tier] && gs.data.popularity >= TITLE_POPULARITY_REQ[tier]) {

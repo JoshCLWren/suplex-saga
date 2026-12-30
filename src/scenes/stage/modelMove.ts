@@ -5,6 +5,7 @@ import { matchFiles, resultOf } from '../../data/moveFile/catalogue';
 import { is3DMove } from '../../data/moves/threeD';
 import { HELD_MS, IMPACT_MS } from '../../data/moves/threeDImpact';
 import { fireImpact } from './impactCue';
+import { nextFileClipTime } from './frameClock';
 import { impactOf } from '../../systems/impact';
 import { POSE, runFrame, walkFrame } from '../../systems/paperDoll';
 import type { CombatUnit } from '../BattleScene';
@@ -238,7 +239,8 @@ export class ModelMoves {
 
   update(dt: number, camera: StageCamera): { done: boolean; kept: boolean } {
     const h = this.held;
-    if (h && !this.now) {
+    // The existing held picture is unchanged until a real strain; do not redraw a static 3D frame.
+    if (h && !this.now && h.strain > 0) {
       h.strain = Math.max(0, h.strain - dt);
       this.show(h, h.strain > 0 ? Math.sin(h.strain / 30) * h.metre * 0.04 : 0);
     }
@@ -264,7 +266,9 @@ export class ModelMoves {
     if (m.blocked > 0) return this.blocked(m, dt);
     const keep = (!m.scene.file || m.scene.file.held !== undefined) && m.o.keep && m.o.outcome === 'land';
     const end = keep ? (m.scene.file?.held ?? HELD_MS[m.o.move.id] ?? m.impact) : m.scene.length;
-    m.clip = Math.min(end, m.clip + dt);
+    m.clip = m.scene.file
+      ? nextFileClipTime(m.clip, end, dt, m.scene.keys ?? [], m.impact, m.landed)
+      : Math.min(end, m.clip + dt);
     this.show(m);
     // a grapple is stopped before he has the man off his feet
     if (!m.scene.file && m.o.outcome === 'block' && m.clip >= Math.min(m.impact * 0.5, 450)) {

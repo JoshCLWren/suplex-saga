@@ -7,6 +7,7 @@ import { Poser } from '../../src/scenes/three/poser';
 import { poseFor } from '../../src/scenes/three/poses';
 import { light } from '../../src/scenes/three/style';
 import { POSE } from '../../src/systems/paperDoll';
+import { renderGymSheet } from '../../src/scenes/three/modelSheet';
 
 const [W, H, COLS, ROWS] = [180, 300, 8, 6];
 const PX_PER_METRE = 148;
@@ -80,3 +81,5 @@ async function sourcePortrait(id: string): Promise<string> {
   return url;
 }
 (window as any).sourcePortrait = sourcePortrait;
+
+(window as any).sourceGymSheet = renderGymSheet;

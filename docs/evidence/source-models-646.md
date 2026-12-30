@@ -1,5 +1,7 @@
 # Two source-quality fighters, integrated proof (issue 646)
 
+The subsequent small-gym and readiness work is recorded in [first-gym-596.md](./first-gym-596.md).
+
 The source-only adapter proof is in [source-quality-proof-646.md](./source-quality-proof-646.md).
 This branch keeps its independently reviewed commit ancestry, then registers the two exact
 adapted OpenGame model-only files as game assets, not a standalone asset collection.

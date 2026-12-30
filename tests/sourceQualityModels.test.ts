@@ -19,7 +19,7 @@ describe('source-quality game assets', () => {
   });
 
   it('ships the actual embedded game-use files at content-versioned paths', () => {
-    for (const { model, portrait } of SOURCE_QUALITY_MODELS) {
+    for (const { model, portrait, gymSheet } of SOURCE_QUALITY_MODELS) {
       const bytes = readFileSync(model);
       const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 8);
       expect(model).toContain('.' + hash + '.glb');
@@ -32,6 +32,11 @@ describe('source-quality game assets', () => {
       });
       const face = readFileSync(portrait);
       expect(face.subarray(8, 12).toString()).toBe('WEBP');
+      const sheet = readFileSync(gymSheet);
+      expect(sheet.subarray(1, 4).toString()).toBe('PNG');
+      expect(sheet.readUInt32BE(16)).toBe(2048);
+      expect(sheet.readUInt32BE(20)).toBe(2464);
+      expect(gymSheet).toContain('.gym-' + createHash('sha256').update(sheet).digest('hex').slice(0, 8) + '.png');
     }
   });
 

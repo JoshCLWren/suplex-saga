@@ -4,6 +4,7 @@ import type { CombatUnit } from './BattleScene';
 import { StageCamera, type StageFocus } from './stage/camera';
 import { BodyLayers } from './stage/layers';
 import { ModelMoves } from './stage/modelMove';
+import { modelFrameDelta } from './stage/frameClock';
 import { PairPictures } from './stage/pairPictures';
 import { HELD_PICTURE } from './stage/plan';
 import { Referee, REF } from './stage/referee';
@@ -173,11 +174,12 @@ export class MoveStage {
     m.resolve();
   }
 
-  update(deltaMs: number): void {
+  update(deltaMs: number, rawModelDeltaMs?: number): void {
     const dt = Math.min(deltaMs, 50);
     if (this.now) this.step(this.now, dt);
     else if (this.held) this.holdStill(dt);
-    this.models.update(dt, this.camera);
+    const modelDelta = rawModelDeltaMs === undefined ? dt : modelFrameDelta(deltaMs, rawModelDeltaMs);
+    this.models.update(modelDelta, this.camera);
     this.camera.update(dt);
   }
 }

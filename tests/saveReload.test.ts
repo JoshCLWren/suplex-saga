@@ -210,3 +210,32 @@ describe('an old save without the newer fields', () => {
     }
   });
 });
+
+describe('the new gym-only career', () => {
+  beforeEach(() => store.clear());
+
+  it('keeps the old world save untouched and reloads only the four curated identities and earned progress', async () => {
+    store.set(SAVE_KEY, '{"oldWorld":"untouched"}');
+    const first = await loadGame();
+    expect(await first.gameState.hydrateGym()).toBe(false);
+    const hero = first.roster.WRESTLER_TEMPLATES.rocco;
+    hero.name = 'Gym Hero';
+    hero.appearance.model = 'kojiro-sakamoto';
+    await first.gameState.startGymCareer(hero.id, 'Gym Test');
+    first.gameState.data.wins = 2;
+    first.gameState.data.cash = 360;
+    await first.gameState.saveNow();
+    expect(store.get(SAVE_KEY)).toBe('{"oldWorld":"untouched"}');
+    const second = await loadGame();
+    expect(await second.gameState.hydrateGym()).toBe(true);
+    expect(second.gameState.data.cast).toEqual([
+      'kojiro-sakamoto', 'tane-whakatau', 'esteban-cienfuegos', 'lazaro-echevarria',
+    ]);
+    expect(second.gameState.data.wins).toBe(2);
+    expect(second.gameState.data.cash).toBe(360);
+    expect(Object.keys(second.gameState.data.wrestlers)).toHaveLength(4);
+    expect(second.roster.WRESTLER_TEMPLATES.rocco.appearance.model).toBe('kojiro-sakamoto');
+    expect(second.roster.WRESTLER_TEMPLATES.rocco.name).toBe('Gym Hero');
+    expect(store.get(SAVE_KEY)).toBe('{"oldWorld":"untouched"}');
+  });
+});

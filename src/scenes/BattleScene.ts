@@ -1,3 +1,4 @@
+import { cancelWrestlerTexture } from '../systems/characterRenderer';
 import { breathe, condition } from '../systems/breathing';
 import Phaser from 'phaser';
 import { isBrawl, type Side } from '../systems/matchRules';
@@ -52,6 +53,7 @@ export class BattleScene extends Phaser.Scene {
   /** New for every bout, so pending readiness callbacks from an old match cannot ring or act. */
   matchToken: object = {};
   cancelBellWait?: () => void;
+  loadingFighters = false;
   exchange = 1;
   turnsThisExchange = 0;
   totalTurns = 0;
@@ -118,7 +120,10 @@ export class BattleScene extends Phaser.Scene {
       gameState.createRandomMatchForStable(gameState.data.rivalStables[0]?.id ?? '');
     if (!resolved || resolved.rivals.length === 0) {
       gameState.screen = 'playing';
-      this.scene.start('DojoScene');
+      if (gameState.data.gym) {
+        this.scene.stop();
+        this.game.events.emit('battle-ended');
+      } else this.scene.start('DojoScene');
       return;
     }
     this.match = resolved;
@@ -128,6 +133,7 @@ export class BattleScene extends Phaser.Scene {
     this.turnQueue = [];
     this.activeUnitUid = null;
     this.phase = 'intro';
+    this.loadingFighters = false;
     this.exchange = 1;
     this.splats = [];
     this.mistAt.clear();
@@ -246,6 +252,8 @@ export class BattleScene extends Phaser.Scene {
     this.events.once('shutdown', () => {
       this.cancelBellWait?.();
       this.cancelBellWait = undefined;
+      if (gameState.data.gym)
+        for (const u of [...this.players, ...this.rivals]) cancelWrestlerTexture(this, u.spriteKey);
       this.matchToken = {};
       this.brawl?.stop();
       if (this.resizeHandler) {
@@ -292,7 +300,8 @@ export class BattleScene extends Phaser.Scene {
     gameState.activeMatchId = null;
     gameState.pendingMatch = null;
     gameState.screen = 'playing';
-    this.scene.start('DojoScene');
+    if (gameState.data.gym) this.scene.stop();
+    else this.scene.start('DojoScene');
     sound.playBgm('bgm_dojo');
     this.game.events.emit('battle-ended');
   }
@@ -364,7 +373,7 @@ export class BattleScene extends Phaser.Scene {
 
   update(_time: number, delta: number): void {
     if (!this.hasValidMatch || !this.match) return;
-    this.stage.update(delta);
+    this.stage.update(delta, gameState.data.gym ? this.game.loop.rawDelta : undefined);
     if (this.phase !== 'animating') {
       [...this.players, ...this.rivals].forEach((u, i) => {
         if (u.sprite && !u.ko && u.stance === 'up' && !u.climbing && !this.tweens.isTweening(u.sprite))

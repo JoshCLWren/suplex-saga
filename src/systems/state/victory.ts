@@ -137,7 +137,7 @@ export function applyMatchVictory(
     gs.data.battleRoyalAvailable = false;
     if (!gs.data.titleShots.singles) gs.bookTitleShot('singles', 'gauntlet');
     gs.pushNews(`${gs.data.stableName} WON THE 20-MAN GAUNTLET! Free Title Shot earned!`);
-  } else if (!gs.data.battleRoyalAvailable && Math.random() < 0.28) {
+  } else if (!gs.data.gym && !gs.data.battleRoyalAvailable && Math.random() < 0.28) {
     gs.data.battleRoyalAvailable = true;
     gs.pushNews(`SPECIAL EVENT! A 20-Man Gauntlet just opened at the Ring!`);
   }

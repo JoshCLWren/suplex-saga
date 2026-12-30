@@ -8,6 +8,13 @@ career/match loop. Do not confuse a green checker, a Draft or a successful deplo
 Fix city encounters that contradict match eligibility or consequences; preserve purposeful scuffles and feuds.
 Outfit controls must have actual visible effects or be unavailable until supported.
 
+Josh's December 30 10:49 Central ruling narrows the first playable release to one good gym/arena
+and a few credible adult fighters. The wider city, teams and catalogue stay backlog, not a requirement
+for the first match. The small gym branch uses a new save, ordinary singles booking and real match
+outcomes, with Kojiro/Tane as source-quality starters and two explicit reserve fighters. Do not treat
+a draft, fast booking or a software-rendered partial bout as full match acceptance; keep the required
+real source model/phone checks and separate ring/referee/manager visual work.
+
 The move editor supports that goal; December 29 editor-first priority is superseded, not the typed-move format
 or [editor plan](plan-move-editor.md). No new Blender moves, paint-over or hard-coded animations. Use typed
 `moves/*.json` files, preserve existing owner-edited moves, and offer only complete, reviewed playable moves
