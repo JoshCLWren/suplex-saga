@@ -39,7 +39,8 @@ export function separatedPose(
   poseId: string,
   sizes: readonly [Size, Size],
   spread: number,
-  capsulesAt: CapsulesAt
+  capsulesAt: CapsulesAt,
+  pairingOnly = false
 ): Move {
   if (!Number.isFinite(spread) || spread <= 0) return move;
   let current = move;
@@ -47,10 +48,37 @@ export function separatedPose(
     const separation = bodySeparation(capsulesAt(current));
     if (!separation) return current;
     const next = structuredClone(current);
-    const man = defenderMan(next, resultId, poseId, sizes);
-    if (!man) return current;
+    const result = next.results.find((r) => r.id === resultId);
+    const pose = result?.poses.find((p) => p.id === poseId);
+    if (!result || !pose) return current;
+    const base = defenderMan(next, result.id, pose.id, sizes);
+    if (!base) return current;
+    const man = structuredClone(base);
     man.hips.forward += separation.delta[0] / spread;
     man.hips.right += separation.delta[2] / spread;
+    if (pairingOnly) {
+      const [attackerSize, defenderSize] = sizes;
+      const entry = {
+        result: result.id,
+        pose: pose.id,
+        who: 'defender' as const,
+        attackerSize,
+        defenderSize,
+        man,
+      };
+      const index = next.sizeOverrides.findIndex(
+        (o) =>
+          o.result === result.id &&
+          o.pose === pose.id &&
+          o.who === 'defender' &&
+          o.attackerSize === attackerSize &&
+          o.defenderSize === defenderSize
+      );
+      if (index < 0) next.sizeOverrides.push(entry);
+      else next.sizeOverrides[index] = entry;
+    } else {
+      pose.defender = man;
+    }
     current = next;
   }
   return current;

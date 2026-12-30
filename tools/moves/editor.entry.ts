@@ -128,7 +128,7 @@ async function start() {
         ...bodyCapsules('defender', men.defender, radiiOf(men.defender)),
       ];
     };
-    const separated = separatedPose(next, resultId, pose, [a, d], spread, capsulesAt);
+    const separated = separatedPose(next, resultId, pose, [a, d], spread, capsulesAt, input('pairing').checked);
     if (separated !== next) report('Bodies nudged apart at ' + pose + ' so they touch, not sink');
     return separated;
   }

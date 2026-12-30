@@ -3,6 +3,7 @@ import raw from '../moves/body_slam.json';
 import { readMove } from '../src/data/moveFile/check';
 import { bodySeparation, segmentClosestPoints, type Capsule } from '../src/data/moveFile/clipping';
 import { commitWithSeparation, separatedPose } from '../tools/moves/editorSeparation';
+import { manFor } from '../src/data/moveFile/plants';
 import { markReady } from '../tools/moves/editorTimeline';
 import { editExistingRules } from '../tools/moves/editorExistingRules';
 import { newContact, saveContact } from '../tools/moves/editorContacts';
@@ -110,6 +111,36 @@ test('separatedPose moves only the defender hips of the edited key, grips and fe
   expect(after.attacker).toEqual(move.results[0].poses[0].attacker);
   // Already apart: the same move comes back, no gratuitous copies or churn.
   expect(separatedPose(separated, move.results[0].id, pose.id, ['medium', 'medium'], 1, capsulesAt)).toBe(separated);
+});
+
+test('pair-only separation writes an override for the chosen pairing and leaves other pairings untouched', () => {
+  const checked = readMove(raw);
+  if (!checked.ok) throw new Error(checked.problems.join(','));
+  const move = checked.move;
+  const result = move.results[0];
+  const pose = result.poses[0];
+  pose.defender.hips.forward = 0.3;
+  const capsulesAt = (candidate: typeof move): Capsule[] => {
+    const defender = manFor(candidate, result, pose, 'defender', 'huge', 'small');
+    return [
+      capsule('attacker', 'chest', [0, 1.4, 0]),
+      capsule('defender', 'chest', [defender.hips.forward, 1.4, defender.hips.right]),
+    ];
+  };
+  const separated = separatedPose(move, result.id, pose.id, ['huge', 'small'], 1, capsulesAt, true);
+  const separatedPoseResult = separated.results[0].poses[0];
+  // The shared base pose must stay untouched so the other size pairings do not move.
+  expect(separatedPoseResult.defender.hips.forward).toBeCloseTo(0.3);
+  expect(manFor(separated, result, separatedPoseResult, 'defender', 'medium', 'medium').hips.forward).toBeCloseTo(0.3);
+  expect(separated.sizeOverrides).toHaveLength(1);
+  expect(separated.sizeOverrides[0]).toMatchObject({
+    result: result.id,
+    pose: pose.id,
+    who: 'defender',
+    attackerSize: 'huge',
+    defenderSize: 'small',
+  });
+  expect(manFor(separated, result, separatedPoseResult, 'defender', 'huge', 'small').hips.forward).toBeCloseTo(0.4);
 });
 
 test('timeline and metadata commits keep the authored pose; only pose edits nudge it', () => {
