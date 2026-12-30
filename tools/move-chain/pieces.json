@@ -16,6 +16,7 @@
       "version": 2,
       "clip": "docs/evidence/blender/blaze_chop_v2.gif"
     },
+    "body_kick": null,
     "body_slam": {
       "version": 3,
       "clip": "docs/evidence/blender/body_slam_v3.gif"
