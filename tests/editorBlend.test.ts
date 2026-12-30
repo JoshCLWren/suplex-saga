@@ -178,6 +178,37 @@ test('falls off before a nearer barrier and leaves a selected impact as a single
   expect([...blendWeights(old, atImpact, { before: 2, after: 2 })]).toEqual([['right_edge', 1]]);
 });
 
+test('turn edits refuse non-finite or beyond-range turns and replace the same size override', () => {
+  const old = fixture();
+  expect(() => turnEdit(old, scope, 'pitch', NaN, range)).toThrow(/Invalid turn/);
+  expect(() => turnEdit(old, scope, 'pitch', 2000, range)).toThrow(/between -1080/);
+  const isolated: PointSelection = { ...scope, pairingOnly: true, sizes: ['small', 'huge'] };
+  const once = turnEdit(old, isolated, 'roll', 20, range);
+  const twice = turnEdit(once, isolated, 'roll', 10, range);
+  expect(twice.sizeOverrides).toHaveLength(once.sizeOverrides.length);
+  expect(manFor(twice, hit(twice), key(twice, 'edit'), 'attacker', 'small', 'huge').roll).toBeCloseTo(
+    key(old, 'edit').attacker.roll + 30
+  );
+});
+
+test('a size override on the selected step blocks a base edit from softening its neighbours', () => {
+  const old = fixture();
+  old.sizeOverrides.push({
+    result: 'hit',
+    pose: 'edit',
+    who: 'attacker',
+    attackerSize: 'medium',
+    defenderSize: 'medium',
+    man: structuredClone(key(old, 'edit').attacker),
+  });
+  const one = structuredClone(old);
+  const target = key(one, 'edit').attacker.leftHand.target;
+  if (target.kind !== 'space') throw new Error('Expected spatial target.');
+  target.forward += 0.08;
+  expect(blendWeights(old, scope, range).size).toBe(1);
+  expect(blendPointEdit(old, one, scope, range)).toEqual(one);
+});
+
 test('a deliberate release is never softened into neighbouring locked poses', () => {
   const old = fixture();
   const direct = structuredClone(old);

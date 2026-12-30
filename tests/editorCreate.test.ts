@@ -113,6 +113,25 @@ describe('game-format draft authoring', () => {
       hitOf(m).poses.find((p) => p.id === entries[0].from)?.attacker
     );
   });
+  test('an outcome seed releases a hand that was gripping the other man without changing planted feet', () => {
+    const m = fixture(),
+      h = hitOf(m);
+    m.results = [h];
+    h.poses[0].attacker.leftHand.target = {
+      kind: 'body',
+      who: 'defender',
+      part: 'chest',
+      offset: { forward: 0.1, up: 0.1, right: 0 },
+    };
+    h.poses[0].attacker.leftHand.shape = 'grip';
+    const foot = structuredClone(h.poses[0].attacker.leftFoot);
+    expect(readMove(m).ok).toBe(true);
+    const seeded = seedOutcome(m, 'miss'),
+      key = seeded.results.find((r) => r.id === 'miss')?.poses[1];
+    if (!key) throw new Error('no seeded miss');
+    expect(key.attacker.leftHand).toMatchObject({ shape: 'open', target: { kind: 'relaxed' } });
+    expect(key.attacker.leftFoot).toEqual(foot);
+  });
   test('miss and block are distinct editable, non-damaging drafts with the same starting formation and size variant', () => {
     const m = fixture(),
       h = hitOf(m);

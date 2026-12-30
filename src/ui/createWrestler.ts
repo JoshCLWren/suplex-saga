@@ -52,7 +52,7 @@ export function openCreateWrestler(
   root.innerHTML = `
     <div class="create" role="dialog" aria-label="Create your wrestler">
       <div class="create-stage">
-        <div class="create-figure"><div class="face" data-c="face" role="button" aria-label="Choose wrestler"></div></div>
+        <div class="create-figure"><button type="button" class="face" data-c="face" aria-label="Choose wrestler from preview"></button></div>
         <div class="create-stage-btns">
           <button class="btn-retro hud-btn-sm primary" data-c="choose">CHOOSE WRESTLER</button>
           <button class="btn-retro hud-btn-sm" data-c="look">RANDOM ONE</button>
@@ -74,6 +74,8 @@ export function openCreateWrestler(
       </div>
     </div>
   `;
+  // The title-screen global keyboard shortcut must not swallow native form/button keys here.
+  root.querySelector('.create')?.addEventListener('keydown', (e) => e.stopPropagation());
   const get = <T extends HTMLElement>(key: string) => root.querySelector<T>(`[data-c="${key}"]`)!;
   const nameEl = get<HTMLInputElement>('name');
   const stableEl = get<HTMLInputElement>('stable');
@@ -124,9 +126,8 @@ export function openCreateWrestler(
     nameEl.value = hero.name;
     draw();
   };
-  const choose = () => openFacePicker(root, pick);
-  on('choose', choose);
-  on('face', choose);
+  on('choose', () => openFacePicker(root, pick, get('choose')));
+  on('face', () => openFacePicker(root, pick, get('face')));
   on('look', () => pick(randomMan()));
   on('reroll', () => pick(randomMan()));
   on('restable', () => {

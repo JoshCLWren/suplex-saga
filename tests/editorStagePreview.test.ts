@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import * as THREE from 'three';
 import { expect, test } from 'vitest';
 import { readMove } from '../src/data/moveFile/check';
 import { momentAt } from '../src/data/moveFile/sample';
@@ -10,6 +11,8 @@ import { dot, sub, unit, length, mix } from '../src/data/moveFile/vec';
 import type { Result } from '../src/data/moveFile/move';
 import { rig } from './support/rig';
 import { activeCorner, neighbours, previousResult, propAt, ringLayout } from '../tools/moves/editorStageData';
+import { ring } from '../tools/moves/editorStageObjects';
+import { propThree } from '../src/scenes/three/fromFile/propArt';
 import { cameraAxes } from '../tools/moves/editorView';
 const move = () => {
   const read = readMove(JSON.parse(readFileSync('moves/body_slam.json', 'utf8')));
@@ -66,6 +69,33 @@ test('held prop exists only inside its named span, follows posed hands and turns
   expect(dot(first.points, last.points)).toBeCloseTo(-1);
   expect(dot(first.points, half.points)).toBeCloseTo(0);
   expect(length(half.points)).toBeCloseTo(1);
+});
+
+test('the three-dimensional arena places and shows its active corner post and pad only for raised moves', () => {
+  const arena = ring(propThree(THREE));
+  let post: THREE.Mesh | undefined, pad: THREE.Mesh | undefined;
+  arena.root.traverse((node) => {
+    if (!(node instanceof THREE.Mesh)) return;
+    if (node.name === 'active corner post') post = node;
+    if (node.name === 'active top turnbuckle') pad = node;
+  });
+  if (!post || !pad) throw new Error('missing active corner');
+  for (const [category, x] of [
+    ['diving', -1.5],
+    ['toprope', 1.5],
+  ] as const) {
+    arena.setCorner(category);
+    expect(post.visible).toBe(true);
+    expect(pad.visible).toBe(true);
+    expect(post.position.toArray()).toEqual([x, 0.7, 0]);
+    expect(pad.position.toArray()).toEqual([x, 1.23, 0]);
+    expect(new THREE.Box3().setFromObject(post).max.y).toBeCloseTo(ringAt('corner_post', cornerX(category))[1]);
+    expect(new THREE.Box3().setFromObject(pad).max.y).toBeCloseTo(ringAt('top_turnbuckle', cornerX(category))[1]);
+  }
+  arena.setCorner('strike');
+  expect(post.visible).toBe(false);
+  expect(pad.visible).toBe(false);
+  arena.dispose();
 });
 
 test('the active pad and post coincide with the poser targets in both raised categories', () => {

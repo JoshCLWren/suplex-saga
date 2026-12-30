@@ -222,3 +222,16 @@ export function frameAt(starts: readonly number[], seconds: number): number {
   }
   return Math.max(0, lo - 1);
 }
+
+/** Until a move has a duration, its attached clip has an independent preview frame.
+ * Once there is a real timeline, the normalized move clock is authoritative again. */
+export function referenceIndex(
+  starts: readonly number[],
+  clipDuration: number,
+  moveSeconds: number,
+  moveDuration: number,
+  preview: number
+): number {
+  if (moveDuration > 0) return frameAt(starts, (moveSeconds / moveDuration) * clipDuration);
+  return Math.max(0, Math.min(starts.length - 1, preview));
+}

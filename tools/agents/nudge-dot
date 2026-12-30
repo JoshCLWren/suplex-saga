@@ -45,8 +45,8 @@ if [[ -n $new ]]; then lead="I see new pushes on $new."; else lead="Nothing new 
 msg=$(mktemp); trap 'rm -f "$msg"' EXIT
 # Dot forgets between turns, so the standing rules ride along every time
 rules='Standing rules (move editor, Suplex Saga; you are driving, I have little time):
-- I am using dot/Josh-timeline right now: review it and merge it into dot/editor-integration before other editor work.
-- FIRST PRIORITY (Josh chose): dot/Josh-timeline already drags any dot at any moment with no unpin box; do not redo that, or the drag-to-rotate grip (also on dot/Josh-timeline, needs your review). Still needed: drag elbows, knees, head and chest, and front and side views next to each other. See #619.
+- Current priority: make the existing editor useful and deliver visually good, playable 3D wrestling. Check current main and active claims before assigning work; do not repeat already merged features.
+- Full-quality visual proof uses Kojiro Sakamoto and Tane Whakatau, Darius Mistry referee, flexible manager casting (#646). Preserve source texture/material detail. Move quality is not approved: author against docs/move-file.md and reference clips, inspect actual models, not just checker success. Loading/readiness #644 is claimed by Capy; selector #645 is separate. Report your four slot assignments and blockers.
 - Plan: docs/plan-move-editor.md and issues #617 to #622 and #626. Run at most 4 subagents (not 6) until I say to speed up.
 - Another model reviews all code (never the model that wrote it).
 - Join passed work on dot/editor-integration; merge into main by pull request when checks pass (Josh: release, no extra guardrails).

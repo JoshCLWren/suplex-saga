@@ -37,3 +37,25 @@ Run `CHROMIUM_PATH=/path/to/chromium node tools/move-editor/acceptance/retime-sa
 
 
 Run `CHROMIUM_PATH=/path/to/chromium node tools/move-editor/acceptance/save-failure.mjs /tmp/editor-save-failure` with the editor server running. It injects real local version-store write failures in disposable browser storage: an unsaved snapshot remains recoverable after switching moves, even after successful other saves, reload prompts until retry/discard, and a successful later baseline clears the recovered failure. Older uncovered versions remain downloadable, without replacing newer edits. The test confirms explicit discard rather than silently deleting a version.
+
+
+Run `CHROMIUM_PATH=/path/to/chromium node tools/move-editor/acceptance/key-metadata.mjs /tmp/key-metadata-proof` with the editor server running. This verifies referenced step rename and incoming easing, invalid duplicate refusal, one saved revision and Undo, exact reload, mobile controls and unsent same-key fields surviving retime.
+
+With the editor server running, check an existing unposed draft using
+`CHROMIUM_PATH=/path/to/chromium node tools/move-editor/acceptance/start-empty-hit.mjs`.
+The reference-browser regression chooses an empty bundled ID when available, starts it from one source pose,
+checks cancellation and Undo, then reloads the saved pose on a phone-size viewport, adds a step and impact,
+and verifies strict Draft export and Ready refusal. It does not publish the move or assume catalogue entries
+must remain empty forever.
+
+With the editor server running, `CHROMIUM_PATH=/path/to/chromium node tools/move-editor/acceptance/open-json-backup.mjs`
+verifies actual delayed Open JSON races, stale errors, same-file retry, a saved invalid Draft reopened after reload,
+strict Export and Ready refusal, and exact backup download/reopen without a history write. The browser uses disposable local storage.
+
+Run `CHROMIUM_PATH=/path/to/chromium node tools/move-editor/acceptance/stale-editor-tabs.mjs /tmp/editor-stale-tabs` with the editor running. Two tabs share disposable IndexedDB; the test confirms atomic revision conflicts, exact recovery download, fresh reopen, cached stale Ready refusal, distinct move independence, simultaneous same-ID writers and recovery from an unreadable raw head. Ready requests are intercepted, not sent to a real release inbox.
+
+Run `CHROMIUM_PATH=/path/to/chromium node tools/move-editor/acceptance/model-size-correction.mjs` with the editor
+server running. It uses two differently scaled reference rigs and checks that Auto detects their sizes, correction
+follows a roster ID between slots (including both slots using the same model), survives reload, and resets durably.
+Actual roster model packs and the visual surface/contact result still need the local check in
+`docs/editor-local-checks.md`.

@@ -1,3 +1,4 @@
+import { StaleVersionError } from './editorVersionStore';
 import type { Move } from '../../src/data/moveFile/move';
 
 interface FailedSave {
@@ -5,6 +6,7 @@ interface FailedSave {
   after: Move;
   ticket: number;
   error: string;
+  stale: boolean;
 }
 
 /** Keep only failed, not already durable, snapshots in memory. No recovery action queues Ready. */
@@ -85,7 +87,12 @@ export function saveRecovery(
   function canRetry(row: FailedSave) {
     const doc = current();
     // A retry must not append an older failed snapshot after a newer edit of that move.
-    return !writes && latest.get(row.after.id) === row.ticket && (doc?.id !== row.after.id || doc === row.after);
+    return (
+      !row.stale &&
+      !writes &&
+      latest.get(row.after.id) === row.ticket &&
+      (doc?.id !== row.after.id || doc === row.after)
+    );
   }
   function details() {
     const row = selected();
@@ -135,7 +142,8 @@ export function saveRecovery(
       if (existing) {
         existing.ticket = ticket;
         existing.error = String(error);
-      } else failed.push({ before, after, ticket, error: String(error) });
+        existing.stale = error instanceof StaleVersionError;
+      } else failed.push({ before, after, ticket, error: String(error), stale: error instanceof StaleVersionError });
       refresh();
     },
     saved(before: Move, after: Move) {

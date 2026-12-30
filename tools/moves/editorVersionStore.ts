@@ -10,10 +10,18 @@ export interface Revision {
   status: Move['status'] | 'unreadable' | 'unsafe';
 }
 export interface VersionStore {
-  save(before: Move, after: Move): Promise<void>;
+  /** Atomically compare the newest raw revision (including damaged rows), then append and return the new revision. */
+  save(before: Move, after: Move, expected: number | null): Promise<number>;
   ids(): Promise<string[]>;
+  /** Newest raw revision first, including unsafe and unreadable rows. */
   list(id: string): Promise<Revision[]>;
   read(id: string, revision: number): Promise<Move>;
+}
+
+export class StaleVersionError extends Error {
+  constructor() {
+    super('Another tab changed this move. Reopen it to use the latest saved version.');
+  }
 }
 
 function done(tx: IDBTransaction): Promise<void> {
@@ -64,13 +72,24 @@ export function localVersions(): VersionStore {
     }));
   }
   return {
-    async save(before, after) {
+    async save(before, after, expected) {
       const tx = (await db()).transaction('versions', 'readwrite'),
         table = tx.objectStore('versions');
       const latest = table.index('move').openCursor(after.id, 'prev');
+      let compared = false,
+        stale = false,
+        added: IDBRequest<IDBValidKey> | undefined;
       latest.onsuccess = () => {
         // Even first edits or explicit imports of a different baseline remain recoverable.
         try {
+          if (!compared) {
+            compared = true;
+            if ((latest.result?.primaryKey ?? null) !== expected) {
+              stale = true;
+              tx.abort();
+              return;
+            }
+          }
           let prior: Move | undefined;
           if (latest.result) {
             try {
@@ -87,12 +106,19 @@ export function localVersions(): VersionStore {
             JSON.stringify(before) !== JSON.stringify(prior)
           )
             table.add({ time: Date.now(), doc: before });
-          table.add({ time: Date.now(), doc: after });
+          added = table.add({ time: Date.now(), doc: after });
         } catch {
           tx.abort();
         }
       };
-      return done(tx);
+      try {
+        await done(tx);
+      } catch (e) {
+        if (stale) throw new StaleVersionError();
+        throw e;
+      }
+      if (typeof added?.result !== 'number') throw Error('Missing saved revision');
+      return added.result;
     },
     async ids() {
       const tx = (await db()).transaction('versions');

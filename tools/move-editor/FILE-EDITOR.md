@@ -21,7 +21,10 @@ Choose the roster pair and outcome. The editor renders each scrub time through t
 - Play/Pause and speed (0.5×, 1×, 0.25×) are independent controls. Playback loops; named ticks select or retime
   the keys. Drag a named tick to change its time. In **Files / steps**, use Add step here, Delete step or Set impact.
   Contact and prop span references are maintained when steps are deleted or move pieces are assembled. Use the
-  contact form described below for additional grip, press or support rules.
+  contact form described below for additional grip, press or support rules. In **Files / steps → Step name and easing**,
+  rename the selected step or choose how the wrestlers travel into it (the first step has no incoming motion). Apply
+  commits both fields as one edit and updates all named references in that outcome; other outcomes, timing and body
+  poses stay unchanged.
 
 ## Contact span rules
 
@@ -31,18 +34,30 @@ A contact rule does not move a hand or foot, infer a new sticky grip, or replace
 
 Unsubmitted contact and prop fields survive other edits to the same move and outcome, including timeline changes. They are not saved until you choose Add/Save. If a referenced key disappears, choose another; if the underlying saved span changes, Reset form is required before saving or deleting it. Switching the selected span asks before discarding pending fields; switching moves or outcomes discards them with a warning.
 
+## Outcome metadata
+
+In **Files / steps → Outcome metadata**, choose the result’s held pose (or play straight through), impact pose and sound, and each wrestler’s end position. Changes are separate undoable draft edits; a held pose must have release steps after it. Clearing the held pose allows deleting that step, but a hold move still needs a held pose before Ready or export. Only miss and blocked results can clear impact; a hit must have one. These fields describe timing and match state, not the actual body pose.
+
 ## New moves and files
+
+Open **Files / steps → Move rules** to edit the existing move display name, category and match rules without changing the stable ID or pose data. Apply saves a Draft; invalid rule combinations can be corrected in the editor but must pass strict validation before Ready.
+
+For an existing named Draft without a hit (for example an unposed catalogue entry), select it and choose **Start hit**.
+Choose a source move and a single pose. This copies only the selected starting pose and its size corrections;
+the original ID, name, category and rules stay in place. Add steps, pose the motion, set its impact and actual
+endings, and add any holds, contacts or props yourself. The seed is deliberately incomplete; export and Ready
+still use strict checking. Cancel leaves the move alone, and Undo brings back its previous empty state.
 
 Use **Files / steps → New move** to start from a copy, pieces of other moves or the pose library, with the rules
 form pre-filled from a similar move. Miss and block drafts can be generated from the hit. Do not confuse a plausible
 draft with a visually verified move.
 
-Edits autosave locally as drafts; the browser's IndexedDB version store keeps saved history without pruning. Wait
+Edits autosave locally as drafts; the browser's IndexedDB version store keeps saved history without pruning. Each tab saves against the exact latest revision it opened or saved. If another tab saved the same move, your stale edit cannot replace it or queue Ready. Use Recover to download the unsaved snapshot, then reselect the move and apply changes to its latest saved version. Other move IDs remain independent. Wait
 for the save receipt before closing. If a save fails, use **Recover** to retry or download the exact unsaved snapshot. Recovery survives switching moves while the page is open; leaving warns before memory-only work can be lost. A rule-broken but structurally editable Draft can reopen with warnings; unsafe
 or unreadable saved revisions are preserved and not restored. When a local saved move differs from its bundled
 file, the editor reopens the local revision and offers **Open bundled version** without erasing history. Use Restore
-version to reopen an older usable revision as a draft. Export validates the move file and preserves its current
-status. **Ready** explicitly marks and saves the validated version locally, then the loopback editor queues the exact saved snapshot for local release review. The receipt does not mean the move was published, approved or released. The hosted/LAN editor saves only and offers manual export. See [Ready handoff](../../docs/editor-ready-handoff.md), then export Ready JSON and use the game's Import Move button to test it.
+version to reopen an older usable revision as a draft. If a slow Open JSON read is superseded by a newer file or move selection, its result is discarded without opening or saving it. Export validates the move file and preserves its current
+status. **Files / steps → Download draft backup** saves an exact, structurally editable Draft (including failed move rules) as `.draft-backup.json` for reopening with Open JSON. It is not game-ready and does not alter the saved history, skip Export checks, or queue a release; check the browser download before clearing local storage. **Ready** explicitly marks and saves the validated version locally, then the loopback editor queues the exact saved snapshot for local release review. The receipt does not mean the move was published, approved or released. The hosted/LAN editor saves only and offers manual export. See [Ready handoff](../../docs/editor-ready-handoff.md), then export Ready JSON and use the game's Import Move button to test it.
 
 **Scene → Reference clip** opens the GIF/video reference pane and local draft request controls; see
 [Draft a move from a reference clip](../../docs/editor-clip-drafting.md). No external inference service is invoked.
