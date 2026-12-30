@@ -11,6 +11,7 @@ import { readEditableMove, editableOrThrow } from './editorDraftRead';
 import {
   adoptSourceHistory,
   historyUnavailable,
+  listHistory,
   recordUnreadableRead,
   resolvedUnreadableRead,
   sourceRevision,
@@ -67,7 +68,7 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
   let stamp = 0;
   async function show(id: string) {
     const ticket = ++stamp,
-      rows = await store.list(id);
+      rows = await listHistory(store, id);
     if (ticket !== stamp || a.current()?.id !== id) return;
     history.replaceChildren();
     for (const v of rows) {
@@ -299,7 +300,11 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
             if (!active() || a.current() !== restored) return;
             state.textContent += '; cannot compare bundled version: ' + String(e);
           }
-        } else if (active() && a.current()?.id === doc.id && notice()) {
+        } else if (
+          active() &&
+          a.current()?.id === doc.id &&
+          (notice() || (!writer.writes() && state.textContent === initial && initial))
+        ) {
           state.textContent = withHistoryNotice(state.textContent, initial, notice());
         }
       } catch (e) {

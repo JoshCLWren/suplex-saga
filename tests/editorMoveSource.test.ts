@@ -4,7 +4,9 @@ import { readMove } from '../src/data/moveFile/check';
 import {
   adoptSourceHistory,
   editorMoveSource,
+  historyListed,
   historyUnavailable,
+  listHistory,
   recordUnreadableRead,
   resolvedUnreadableRead,
   sourceRevision,
@@ -245,6 +247,47 @@ test('a failed source resolution never overwrites an adopted history warning for
   // Adoption of the fresh resolution clears it.
   adoptSourceHistory(stale);
   expect(unreadableReads(opened)).toEqual([]);
+});
+
+test('a successful history list clears the stale unavailable warning and notice', async () => {
+  const read = readMove(JSON.parse(readFileSync('tests/fixtures/body_slam.json', 'utf8')));
+  if (!read.ok) throw Error('Invalid fixture');
+  const example = read.move;
+  let offline = true;
+  const store: VersionStore = {
+    async save() {
+      throw Error('Unexpected save');
+    },
+    async ids() {
+      return [];
+    },
+    async list() {
+      if (offline) throw Error('IndexedDB read failed');
+      return [];
+    },
+    async read() {
+      throw Error('No local revision expected');
+    },
+  };
+  const opened = await editorMoveSource(store, async () => example)(example.id);
+  adoptSourceHistory(opened);
+  expect(historyUnavailable(opened)).toBe(true);
+  offline = false;
+  const rows = await listHistory(store, example.id);
+  expect(historyUnavailable(opened)).toBe(false);
+  expect(unavailableNotice(rows, unreadableReads(opened), historyUnavailable(opened))).toBe('');
+});
+
+test('a successful list drops unreadable warnings for revisions no longer saved', () => {
+  const read = readMove(JSON.parse(readFileSync('tests/fixtures/body_slam.json', 'utf8')));
+  if (!read.ok) throw Error('Invalid fixture');
+  const example = read.move;
+  recordUnreadableRead(example, 4);
+  recordUnreadableRead(example, 2);
+  historyListed(example.id, [{ revision: 2, time: 0, status: 'draft' }]);
+  expect(unreadableReads(example)).toEqual([2]);
+  historyListed(example.id, []);
+  expect(unreadableReads(example)).toEqual([]);
 });
 
 test('recording a failed re-read keeps the warning for later derived docs', () => {

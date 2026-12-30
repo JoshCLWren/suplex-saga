@@ -39,6 +39,21 @@ export function resolvedUnreadableRead(doc: Move, revision: number) {
   set.delete(revision);
   if (!set.size) unread.delete(doc.id);
 }
+/** A successful history list clears an earlier failure and drops warnings for revisions no longer saved. */
+export function historyListed(id: string, rows?: readonly Revision[]) {
+  listUnavailable.delete(id);
+  const set = unread.get(id);
+  if (!set || !rows) return;
+  const listed = new Set(rows.map((row) => row.revision));
+  for (const revision of set) if (!listed.has(revision)) set.delete(revision);
+  if (!set.size) unread.delete(id);
+}
+/** List a move's saved versions, clearing stale history warnings once storage responds. */
+export async function listHistory(store: VersionStore, id: string): Promise<Revision[]> {
+  const rows = await store.list(id);
+  historyListed(id, rows);
+  return rows;
+}
 
 export type MoveSource = (id: string) => Promise<Move>;
 async function bundled(id: string): Promise<unknown> {

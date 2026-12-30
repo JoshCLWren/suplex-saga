@@ -6,8 +6,11 @@ import {
   adoptSourceHistory,
   editorMoveSource,
   historyUnavailable,
+  listHistory,
   sourceRevision,
+  unreadableReads,
 } from '../tools/moves/editorMoveSource';
+import { unavailableNotice } from '../tools/moves/editorHistoryNotice';
 import { StaleVersionError, type Revision, type VersionStore } from '../tools/moves/editorVersionStore';
 import type { Move } from '../src/data/moveFile/move';
 
@@ -222,4 +225,43 @@ test('a recovered history list after an unavailable open saves with the actual h
   offline = false;
   await expect(writer.write(opened, next)).resolves.toBe(true);
   expect(stored.revision).toBe(2);
+});
+
+test('a non-catalog import after an unavailable open clears the notice once the save list succeeds', async () => {
+  const { mount, state } = fakeDom();
+  const before = moveCopy('Before');
+  const next = moveCopy('After');
+  let offline = true;
+  let stored: Revision | null = null;
+  const store: VersionStore = {
+    async list() {
+      if (offline) throw Error('IndexedDB read failed');
+      return stored ? [stored] : [];
+    },
+    async save(_before, _after, expected) {
+      if (expected !== (stored?.revision ?? null)) throw new StaleVersionError();
+      stored = { status: 'draft', time: 1, revision: (expected ?? 0) + 1 };
+      return stored.revision;
+    },
+    async ids() {
+      return [];
+    },
+    async read() {
+      throw Error('Not needed');
+    },
+  };
+  const opened = await editorMoveSource(store, async () => before)(before.id);
+  adoptSourceHistory(opened);
+  expect(historyUnavailable(opened)).toBe(true);
+  const writer = versionWriter(
+    store,
+    mount,
+    state,
+    () => opened,
+    async (id) => listHistory(store, id),
+    (rows) => unavailableNotice(rows, unreadableReads(opened), historyUnavailable(opened))
+  );
+  offline = false;
+  await expect(writer.write(opened, next)).resolves.toBe(true);
+  expect(state.textContent).toBe('Draft saved');
 });
