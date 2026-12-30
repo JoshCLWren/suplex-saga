@@ -94,6 +94,9 @@ export function separatedPose(
       else next.sizeOverrides[index] = entry;
     } else {
       pose.defender = man;
+      next.sizeOverrides = next.sizeOverrides.filter(
+        (o) => !(o.result === result.id && o.pose === pose.id && o.who === 'defender')
+      );
     }
     current = next;
   }

@@ -150,6 +150,39 @@ test('pair-only separation writes an override for the chosen pairing and leaves 
   expect(manFor(separated, result, separatedPoseResult, 'defender', 'huge', 'small').hips.forward).toBeCloseTo(0.4);
 });
 
+test('unchecked separation clears a stale defender override for the chosen pairing', () => {
+  const checked = readMove(raw);
+  if (!checked.ok) throw new Error(checked.problems.join(','));
+  const move = checked.move;
+  const result = move.results[0];
+  const pose = result.poses[0];
+  pose.defender.hips.forward = 0;
+  // A previous Pair-only edit left this pairing 0.10 m inside the attacker's chest.
+  move.sizeOverrides.push({
+    result: result.id,
+    pose: pose.id,
+    who: 'defender',
+    attackerSize: 'huge',
+    defenderSize: 'small',
+    man: { ...structuredClone(pose.defender), hips: { ...pose.defender.hips, forward: 0.3 } },
+  });
+  const capsulesAt = (candidate: typeof move): Capsule[] => {
+    const current = candidate.results[0].poses[0];
+    const defender = manFor(candidate, result, current, 'defender', 'huge', 'small');
+    return [
+      capsule('attacker', 'chest', [0, 1.4, 0]),
+      capsule('defender', 'chest', [defender.hips.forward, 1.4, defender.hips.right]),
+    ];
+  };
+  const separated = separatedPose(move, result.id, pose.id, ['huge', 'small'], 1, capsulesAt, false);
+  const after = separated.results[0].poses[0];
+  // Unchecked separation writes the shared base pose and drops the actor's overrides, as
+  // applyPreset does; the stale override must not keep shadowing the chosen pairing.
+  expect(separated.sizeOverrides.filter((o) => o.pose === pose.id && o.who === 'defender')).toHaveLength(0);
+  expect(manFor(separated, result, after, 'defender', 'huge', 'small').hips.forward).toBeCloseTo(0.4);
+  expect(bodySeparation(capsulesAt(separated))).toBeNull();
+});
+
 test('timeline and metadata commits keep the authored pose; only pose edits nudge it', () => {
   const checked = readMove(raw);
   if (!checked.ok) throw new Error(checked.problems.join(','));
