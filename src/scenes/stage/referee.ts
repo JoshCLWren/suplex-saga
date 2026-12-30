@@ -1,12 +1,10 @@
 // The referee: where he stands and what he shows.
 import type Phaser from 'phaser';
 import type { RingGeometry } from './types';
+import { REF, REFEREE_ASSET, REFEREE_TEXTURE, type RefereeFrame } from '../../data/refereeAsset';
+import { LINEAR_FILTER } from '../../systems/characterRenderer';
 
-/** Painted referee, one 384px cell per pose. */
-export const REF = { STAND: 0, WALK: 1, CROUCH: 2, HAND_UP: 3, SLAP: 4, POINT: 5, WAVE: 6, RAISE: 7 } as const;
-
-const REF_FEET = 362 / 384;
-const REF_STANDING_PX = 299;
+export { REF };
 
 export class Referee {
   private referee: Phaser.GameObjects.Sprite;
@@ -14,7 +12,8 @@ export class Referee {
   unit = 80;
 
   constructor(private scene: Phaser.Scene) {
-    this.referee = scene.add.sprite(0, 0, 'referee', REF.STAND).setOrigin(0.5, REF_FEET).setDepth(22);
+    scene.textures.get(REFEREE_TEXTURE).setFilter(LINEAR_FILTER);
+    this.referee = scene.add.sprite(0, 0, REFEREE_TEXTURE, REF.STAND).setOrigin(0.5, REFEREE_ASSET.feet).setDepth(22);
   }
 
   /** He works matches in a ring. Outside one he is not there at all. */
@@ -24,14 +23,14 @@ export class Referee {
 
   layout(unit: number): void {
     this.unit = unit;
-    this.referee.setScale((unit * 0.97) / REF_STANDING_PX);
+    this.referee.setScale((unit * 0.97) / REFEREE_ASSET.standingPx);
   }
 
   home(g: RingGeometry, ms = 320): void {
     this.to((g.left + g.right) / 2, g.top + (g.bottom - g.top) * 0.06, REF.STAND, ms);
   }
 
-  to(x: number, y: number, frame: number, ms = 320, faceLeft = false): Promise<void> {
+  to(x: number, y: number, frame: RefereeFrame, ms = 320, faceLeft = false): Promise<void> {
     const r = this.referee;
     this.scene.tweens.killTweensOf(r);
     r.setDepth(25 + Math.round(y));
@@ -54,7 +53,7 @@ export class Referee {
     });
   }
 
-  shows(frame: number, faceLeft?: boolean, depth?: number): void {
+  shows(frame: RefereeFrame, faceLeft?: boolean, depth?: number): void {
     this.referee.setFrame(frame);
     if (faceLeft !== undefined) this.referee.setFlipX(faceLeft);
     if (depth !== undefined) this.referee.setDepth(depth);

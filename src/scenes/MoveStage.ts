@@ -8,6 +8,7 @@ import { modelFrameDelta } from './stage/frameClock';
 import { PairPictures } from './stage/pairPictures';
 import { HELD_PICTURE } from './stage/plan';
 import { Referee, REF } from './stage/referee';
+import type { RefereeFrame } from '../data/refereeAsset';
 import { stepMove } from './stage/step';
 import type { Held, Playing, PlayOptions, RingGeometry } from './stage/types';
 import { HeldWeapons } from './stage/weapons';
@@ -153,11 +154,11 @@ export class MoveStage {
     this.referee.home(this.ring, ms);
   }
 
-  refereeTo(x: number, y: number, frame: number, ms = 320, faceLeft = false): Promise<void> {
+  refereeTo(x: number, y: number, frame: RefereeFrame, ms = 320, faceLeft = false): Promise<void> {
     return this.referee.to(x, y, frame, ms, faceLeft);
   }
 
-  refereeShows(frame: number, faceLeft?: boolean, depth?: number): void {
+  refereeShows(frame: RefereeFrame, faceLeft?: boolean, depth?: number): void {
     this.referee.shows(frame, faceLeft, depth);
   }
 

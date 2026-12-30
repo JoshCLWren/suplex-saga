@@ -1,3 +1,4 @@
+import { preloadReferee, refereeReady } from './battle/refereeAsset';
 import { cancelWrestlerTexture } from '../systems/characterRenderer';
 import { breathe, condition } from '../systems/breathing';
 import Phaser from 'phaser';
@@ -177,7 +178,8 @@ export class BattleScene extends Phaser.Scene {
       if (!this.textures.exists(key))
         this.load.spritesheet(key, `assets/sprites/doll/${key}.webp`, { frameWidth: size, frameHeight: size });
     };
-    ['referee', 'clerk_mop', 'reaper'].forEach((key) => sheet(key, 384));
+    preloadReferee(this);
+    ['clerk_mop', 'reaper'].forEach((key) => sheet(key, 384));
     sheet('manager_moves_alt', MANAGER_CELL); // only a ring needs the second manager colours
     sheet('food', 192);
     const brawl = this.match.areaMatchType ? BRAWL_ART[this.match.areaMatchType].key : undefined;
@@ -206,6 +208,12 @@ export class BattleScene extends Phaser.Scene {
 
   create(): void {
     if (!this.hasValidMatch || !this.match) {
+      return;
+    }
+    if (!refereeReady(this.textures)) {
+      this.hasValidMatch = false;
+      gameState.pushNews('Could not load Darius Mistry. Book another match to retry.');
+      this.returnToDojo();
       return;
     }
     this.cameras.main.setBackgroundColor('#090b16');
