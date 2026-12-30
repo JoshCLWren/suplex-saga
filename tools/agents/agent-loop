@@ -9,6 +9,9 @@ who=$1
 dir=/mnt/extra/josh/code/suplex-saga-$([[ $who == agy ]] && echo checks || { [[ $who == agentastic ]] && echo extract-agentastic || echo review-freebuff; })
 until=$(( $(date +%s) + 12 * 3600 )); n=0; fails=0
 state_dir=${XDG_STATE_HOME:-$HOME/.local/state}/agent-loop; mkdir -p "$state_dir"
+trap 'rm -f "$state_dir/$who.status"' EXIT
+trap 'exit 143' TERM
+trap 'exit 130' INT
 case $who in
   agy) jobs=(
     "Follow docs/editor-local-checks.md on the real wrestlers with playwright-core and Chrome, with screenshots."
@@ -36,7 +39,7 @@ while (( $(date +%s) < until )); do
   branch=dot/local-$who-$(date +%m%d-%H%M)
   git checkout -q -B "$branch" origin/dot/editor-integration || { echo "cannot switch branch"; exit 1; }
   pnpm install --frozen-lockfile >/dev/null 2>&1
-  brief="You work on Suplex Saga in $dir (branch $branch, real wrestler models linked). Job: ${jobs[n % ${#jobs[@]}]} First use the GitHub issues as the job board: inspect the relevant open issue, claim it with a comment before work, and update that issue with evidence and the PR/branch when finished. Do not wait on Josh unless the issue is genuinely needs-owner. Rules: never merge, never push another branch, never commit dist/ or assets/, never change moves/body_slam.json, stop any server you start. Write what you did and found to docs/local/$who-$(date +%m%d-%H%M).md, commit, then: git push --no-verify -u origin $branch"
+  brief="You work on Suplex Saga in $dir (branch $branch, real wrestler models linked). Job: ${jobs[n % ${#jobs[@]}]} First use the GitHub issues as the job board: inspect the relevant open issue, skip live claims younger than 24 hours, on-hold and needs-owner issues, and 2D work; claim eligible work with a comment before starting, and update that issue with evidence and the PR/branch when finished. Do not wait on Josh unless the issue is genuinely needs-owner. Rules: never merge, never push another branch, never commit dist/ or assets/, never change moves/body_slam.json, stop any server you start. Write what you did and found to docs/local/$who-$(date +%m%d-%H%M).md, commit, then: git push --no-verify -u origin $branch"
   task="${jobs[n % ${#jobs[@]}]}"
   printf 'status=working\nround=%s\nstarted_epoch=%s\ntask=%s\n' "$n" "$start" "$task" >"$state_dir/$who.status"
   echo "round $n: $task"

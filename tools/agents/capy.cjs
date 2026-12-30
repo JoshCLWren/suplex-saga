@@ -7,13 +7,16 @@ const { chromium } = require('playwright-core');
   const page = browser.contexts()[0].pages().find((x) => x.url().startsWith('capy://'));
   await page.getByText(thread).first().click();
   if (message) {
-    const fs = require('fs');
-    const stateDir = `${process.env.HOME}/.local/state/agent-loop`;
-    fs.mkdirSync(stateDir, { recursive: true });
-    fs.writeFileSync(`${stateDir}/capy.status`, `status=working\nstarted_epoch=${Math.floor(Date.now() / 1000)}\ntask=${message.replace(/\n/g, ' ')}\n`);
     await page.locator('[contenteditable="true"], textarea').last().click();
     await page.keyboard.type(message);
     await page.keyboard.press('Enter');
+    const fs = require('fs');
+    const stateDir = `${process.env.XDG_STATE_HOME || process.env.HOME + '/.local/state'}/agent-loop`;
+    fs.mkdirSync(stateDir, { recursive: true });
+    fs.writeFileSync(
+      `${stateDir}/capy.status`,
+      `status=sent\nlast_epoch=${Math.floor(Date.now() / 1000)}\ntask=${message.replace(/\n/g, ' ')}\n`
+    );
   }
   await page.waitForTimeout(5000);
   console.log((await page.evaluate(() => document.body.innerText)).slice(-2000));

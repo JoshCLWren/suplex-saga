@@ -25,6 +25,7 @@ board_start() {
   tmux new-session -d -s suplex-agent-board "while true; do clear; suplex live; echo; echo 'Refreshing every 15 seconds — Ctrl+b d leaves it running'; sleep 15; done"
 }
 live() {
+  local state_dir=${XDG_STATE_HOME:-$HOME/.local/state}/agent-loop
   echo "LIVE AGENT BOARD — $(date)"
   printf '%-10s | %-7s | %-18s | %-15s | %s\n' 'Agent' 'State' 'Last activity' 'Next' 'Current task'
   printf '%-10s-+-%-7s-+-%-18s-+-%-15s-+-%s\n' '----------' '-------' '------------------' '---------------' '-----------------------------------'
@@ -36,9 +37,11 @@ live() {
       capy) name=Capy;;
       nudge-dot.timer) name=Dot;;
     esac
-    last_epoch=$(journalctl --user -u "$u" -n 1 --no-pager -o short-unix 2>/dev/null | awk 'NR==1 {print int($1)}')
-    if [[ "$u" == capy && -f "$HOME/.local/state/agent-loop/capy.status" ]]; then
-      state_epoch=$(sed -n 's/^started_epoch=//p' "$HOME/.local/state/agent-loop/capy.status" | head -1)
+    unit_log=$u
+    [[ "$u" == nudge-dot.timer ]] && unit_log=nudge-dot.service
+    last_epoch=$(journalctl --user -u "$unit_log" -n 1 --no-pager -o short-unix 2>/dev/null | awk 'NR==1 {print int($1)}')
+    if [[ "$u" == capy && -f "$state_dir/capy.status" ]]; then
+      state_epoch=$(awk -F= '$1 == "last_epoch" {last=$2} $1 == "started_epoch" {start=$2} END {print last ? last : start}' "$state_dir/capy.status")
       [[ -n "$state_epoch" ]] && last_epoch="$state_epoch"
     fi
     if [[ -n "$last_epoch" ]]; then
@@ -49,24 +52,25 @@ live() {
     next=""; sf=""
     case "$u" in
       agent-loop-agentastic|agent-loop-freebuff)
-        sf="$HOME/.local/state/agent-loop/${u#agent-loop-}.status"
-        if [[ -f "$sf" ]]; then
+        sf="$state_dir/${u#agent-loop-}.status"
+        if [[ "$state" != active ]]; then
+          next="not running"
+        elif [[ -f "$sf" ]]; then
           status=$(sed -n 's/^status=//p' "$sf" | head -1)
           next_epoch=$(sed -n 's/^next_epoch=//p' "$sf" | head -1)
           if [[ ${status:-} == resting && -n ${next_epoch:-} ]]; then next="$(date -d "@$next_epoch" '+%-I:%M %p')"; else next="working now"; fi
         else next="loop state not written yet"; fi;;
-      nudge-dot.timer) next_raw=$(systemctl --user list-timers nudge-dot.timer --no-legend --no-pager 2>/dev/null | awk 'NR==1 {print $1" "$2" "$3" "$4}'); next=$(date -d "$next_raw" '+%-I:%M %p' 2>/dev/null || echo unknown);;
+      nudge-dot.timer) next_raw=$(systemctl --user list-timers nudge-dot.timer --no-legend --no-pager 2>/dev/null | awk 'NR==1 {print $1" "$2" "$3" "$4}'); next=$(if [[ -n "$next_raw" ]]; then date -d "$next_raw" '+%-I:%M %p' 2>/dev/null || echo unknown; else echo unknown; fi);;
       capy)
-        sf="$HOME/.local/state/agent-loop/capy.status"
+        sf="$state_dir/capy.status"
         if [[ -f "$sf" ]]; then
-          status=$(sed -n 's/^status=//p' "$sf" | head -1)
-          next="after current";
+          next="manual task";
         else next="manual task / no timer"; fi;;
     esac
     if [[ -n "$sf" && -f "$sf" ]]; then
       task=$(sed -n 's/^task=//p' "$sf" | head -1 | cut -c1-150)
     else
-      task=$(journalctl --user -u "$u" -n 1 --no-pager -o cat 2>/dev/null | tr '\n' ' ' | sed 's/[[:space:]]\+/ /g' | cut -c1-150)
+      task=$(journalctl --user -u "$unit_log" -n 1 --no-pager -o cat 2>/dev/null | tr '\n' ' ' | sed 's/[[:space:]]\+/ /g' | cut -c1-150)
     fi
     last_col="$last_time ($ago)"
     printf '%-10.10s | %-7.7s | %-18.18s | %-15.15s | %.35s\n' "$name" "$state" "$last_col" "$next" "${task:-no recent activity}"
@@ -82,23 +86,26 @@ live() {
   git -C "$game" for-each-ref --sort=-committerdate --format='  %(refname:short) %(objectname:short) %(subject)' refs/remotes/origin/dot refs/remotes/origin/capy 2>/dev/null | head -8
   echo
   since=$(date -u -d '2 hours ago' '+%Y-%m-%dT%H:%M:%SZ')
-  merges=$(git -C "$game" log origin/main --since='2 hours ago' --merges --format='%H' 2>/dev/null | wc -l | tr -d ' ')
-  open_prs=$(gh pr list --repo JoshCLWren/suplex-saga --state open --base main --json number --jq 'length' 2>/dev/null || echo 0)
-  reviewed_prs=$(gh pr list --repo JoshCLWren/suplex-saga --state open --base main --label reviewed --json number --jq 'length' 2>/dev/null || echo 0)
-  green_reviewed=$(gh pr list --repo JoshCLWren/suplex-saga --state open --base main --json labels,statusCheckRollup --jq '[.[] | select(([.labels[].name] | index("reviewed")) != null) | select((.statusCheckRollup|length) > 0) | select(all(.statusCheckRollup[]; (.status == "COMPLETED" and .conclusion == "SUCCESS") or .state == "SUCCESS"))] | length' 2>/dev/null || echo 0)
-  issue_updates=$(gh issue list --repo JoshCLWren/suplex-saga --state open --limit 100 --json updatedAt --jq "[.[] | select(.updatedAt >= \"$since\")] | length" 2>/dev/null || echo 0)
-  needs_owner=$(gh issue list --repo JoshCLWren/suplex-saga --state open --label needs-owner --limit 100 --json number --jq 'length' 2>/dev/null || echo 0)
+  merges=$(git -C "$game" log origin/main --first-parent --since='2 hours ago' --merges --format='%H' 2>/dev/null | wc -l | tr -d ' ')
+  open_prs=$(gh pr list --repo JoshCLWren/suplex-saga --state open --base main --json number --jq 'length' 2>/dev/null || echo unknown)
+  green_reviewed=$(gh pr list --repo JoshCLWren/suplex-saga --state open --base main --json labels,statusCheckRollup --jq '[.[] | select(([.labels[].name] | index("reviewed")) != null) | select((.statusCheckRollup|length) > 0) | select(all(.statusCheckRollup[]; (.status == "COMPLETED" and .conclusion == "SUCCESS") or .state == "SUCCESS"))] | length' 2>/dev/null || echo unknown)
+  issue_updates=$(gh issue list --repo JoshCLWren/suplex-saga --state open --limit 100 --json updatedAt --jq "[.[] | select(.updatedAt >= \"$since\")] | length" 2>/dev/null || echo unknown)
+  needs_owner=$(gh issue list --repo JoshCLWren/suplex-saga --state open --label needs-owner --limit 100 --json number --jq 'length' 2>/dev/null || echo unknown)
   echo "SUCCESS METRICS (last 2h; activity alone does not count):"
   printf '  main merges: %s | green reviewed PRs: %s | open PRs: %s | issue updates: %s | needs Josh: %s\n' "$merges" "$green_reviewed" "$open_prs" "$issue_updates" "$needs_owner"
-  if (( merges > 0 || green_reviewed > 0 )); then echo '  result: delivery is moving'; else echo '  result: no delivery evidence yet; agents are only activity until a reviewed PR lands'; fi
-  if (( needs_owner > 0 )); then echo '  gate: Josh decision needed'; else echo '  gate: no Josh decision currently flagged'; fi
+  if [[ "$merges" =~ ^[1-9][0-9]*$ || "$green_reviewed" =~ ^[1-9][0-9]*$ ]]; then echo '  result: delivery is moving'; else echo '  result: no delivery evidence yet; agents are only activity until a reviewed PR lands'; fi
   echo
   echo "Job board (open priorities):"
-  gh issue list --repo JoshCLWren/suplex-saga --state open --limit 20 --json number,title,assignees --jq '.[] | select(.number == 644 or .number == 645 or .number == 646 or .number == 617 or .number == 618 or .number == 619 or .number == 620 or .number == 621 or .number == 622) | "  #\(.number) [\(([.assignees[].login] | join(",")) // "unclaimed")] \(.title)"' 2>/dev/null || true
+  for issue in 617 618 619 620 621 622 644 645 646; do
+    gh issue view "$issue" --repo JoshCLWren/suplex-saga --json state,number,title,assignees \
+      --jq 'select(.state == "OPEN") | "  #\(.number) [\(if (.assignees | length) == 0 then "unassigned" else ([.assignees[].login] | join(",")) end)] \(.title)"' 2>/dev/null || printf '  #%s unavailable\n' "$issue"
+  done
   echo
   echo "Josh action:"
-  prs=$(gh pr list --repo JoshCLWren/suplex-saga --state open --limit 30 --json number,title,labels --jq '[.[] | select(([.labels[].name] | index("needs-owner")) != null) | "  PR #\(.number): \(.title)"] | .[]' 2>/dev/null || true)
-  if [[ -n "$prs" ]]; then printf '%s\n' "$prs"; else echo "  none flagged; agents are working or reviewing."; fi
+  gh issue list --repo JoshCLWren/suplex-saga --state open --label needs-owner --limit 100 \
+    --json number,title --jq '.[] | "  Issue #\(.number): \(.title)"' 2>/dev/null || echo '  Issues unavailable'
+  gh pr list --repo JoshCLWren/suplex-saga --state open --label needs-owner --limit 100 \
+    --json number,title --jq '.[] | "  PR #\(.number): \(.title)"' 2>/dev/null || echo '  PRs unavailable'
   failed=$(gh pr list --repo JoshCLWren/suplex-saga --state open --limit 30 --json number,title,statusCheckRollup --jq '[.[] | select(([.statusCheckRollup[]?.conclusion] | index("FAILURE")) != null) | "  PR #\(.number): \(.title)"] | .[]' 2>/dev/null || true)
   if [[ -n "$failed" ]]; then echo; echo "Agent action (failed checks):"; printf '%s\n' "$failed"; fi
 }
@@ -125,7 +132,7 @@ case "${1:-status}" in
     for a in agentastic freebuff; do systemctl --user is-active -q agent-loop-$a || systemd-run --user --unit=agent-loop-$a "${env_[@]}" "$HOME/.local/bin/agent-loop" $a; done
     systemctl --user is-active -q move-editor || systemd-run --user --unit=move-editor --working-directory="$editor" --setenv=PATH="$PATH" --setenv=PORT=8010 "$(command -v node)" tools/move-editor/serve.mjs
     status;;
-  watch) log=$HOME/.local/state/agent-loop/agentastic.log
+  watch) log=$state_dir/agentastic.log
          case "${2:-}" in
            freebuff) exec tmux attach -r -t freebuff-loop;;
            agentastic) exec tmux new -A -s agentastic-watch "tail -n 100 -F $log";;

@@ -44,7 +44,7 @@ if [[ -n $new ]]; then lead="I see new pushes on $new."; else lead="Nothing new 
 
 msg=$(mktemp); trap 'rm -f "$msg"' EXIT
 # Dot forgets between turns, so the standing rules ride along every time
-rules='Use GitHub issues as the job board: claim the relevant issue before work, update it with evidence and the branch/PR, and do not wait on Josh unless it is needs-owner. Do not repeat merged work; use at most 4 subagents; preserve source-quality 3D models; #644 is Capy and #645 is separate; another model reviews code; keep HANDOFF.md/docs/editor-local-checks.md current.'
+rules='Use GitHub issues as the job board: claim the relevant issue before work, update it with evidence and the branch/PR, and do not wait on Josh unless it is needs-owner. Do not repeat merged work; use at most 4 subagents; preserve source-quality 3D models; #644 is Capy and #645 is separate; another model reviews code; join reviewed work on dot/editor-integration; keep files within size limits and pnpm check green; verify motion on actual 3D wrestlers; keep HANDOFF.md/docs/editor-local-checks.md current. Use plain words, omit PR numbers when talking to Josh, and ask necessary design questions as multiple choice.'
 printf '%s %s\n\n%s\n' "$lead" "${asks[n % ${#asks[@]}]}" "$rules" >"$msg"
 prev=$(xdotool getactivewindow 2>/dev/null)
 (
