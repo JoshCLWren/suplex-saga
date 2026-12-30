@@ -3002,6 +3002,12 @@
               }
             ]
           },
+          "heldLoopFrom": {
+            "type": "string",
+            "description": "For a locked submission hit only: during a strain action, play backward from heldPose to this already-locked pose and forward again. Choose a pose after impact and before heldPose. Omit for a static hold.",
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
           "contacts": {
             "type": "array",
             "description": "Holds, supports and touches, on top of the hand and foot targets.",

@@ -32,7 +32,7 @@ export interface PairScene {
   file?: Pick<
     ReturnType<typeof filePlayback>,
     'impact' | 'held' | 'sound' | 'attackerEnds' | 'defenderEnds' | 'lieFaces'
-  >;
+  > & { heldLoopFrom?: number };
   /** Draws that moment onto `canvas` and says where each man's hips are, in metres: along the ring, and up. */
   draw(
     ms: number,

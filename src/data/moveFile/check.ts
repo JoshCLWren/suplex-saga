@@ -18,7 +18,7 @@ function manProblems(man: Man, at: string): string[] {
   return man.hips.up < 0 ? [...under, `${at}.hips are below the mat.`] : under;
 }
 
-function resultProblems(result: Result): string[] {
+function resultProblems(result: Result, category: Move['category']): string[] {
   const at = `result "${result.id}"`;
   const ids = result.poses.map((p) => p.id);
   const order = (id: string) => ids.indexOf(id);
@@ -37,6 +37,21 @@ function resultProblems(result: Result): string[] {
   if (result.heldPose !== null) {
     if (!ids.includes(result.heldPose)) out.push(`${at}: there is no pose called "${result.heldPose}".`);
     else if (order(result.heldPose) === ids.length - 1) out.push(`${at}: add the release poses after the held pose.`);
+  }
+  if (result.heldLoopFrom !== undefined) {
+    const loop = order(result.heldLoopFrom);
+    if (
+      category !== 'hold' ||
+      result.id !== 'hit' ||
+      !result.impact ||
+      !result.heldPose ||
+      loop <= order(result.impact.pose) ||
+      loop < 0 ||
+      loop >= order(result.heldPose)
+    )
+      out.push(
+        `${at}: heldLoopFrom must name an already-locked pose strictly after impact and before heldPose of a submission hit.`
+      );
   }
   const spans = [...result.props, ...result.contacts];
   const named = [...(result.impact ? [result.impact.pose] : []), ...spans.flatMap((s) => [s.fromPose, s.toPose])];
@@ -107,7 +122,7 @@ function senseProblems(file: Move): string[] {
       : []),
     ...(file.rules.foe.length ? [] : ['rules.foe: name at least one position.']),
     ...repeated(file.rules.foe).map((stance) => `rules.foe: "${stance}" appears twice.`),
-    ...file.results.flatMap(resultProblems),
+    ...file.results.flatMap((result) => resultProblems(result, file.category)),
     ...startProblems(file),
     ...plantProblems(file),
     ...repeated(overrides).map((key) => `sizeOverrides: ${key} appears twice.`),

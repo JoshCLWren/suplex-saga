@@ -11,6 +11,7 @@ export type Spec = { description: string } & (
   | { kind: 'object'; fields: Readonly<Record<string, Spec>> }
   | { kind: 'union'; variants: readonly Spec[] }
   | { kind: 'nullable'; of: Spec }
+  | { kind: 'optional'; of: Spec }
 );
 
 /** `type` is never set: it only carries T for Infer. */
@@ -32,10 +33,15 @@ export const oneOf = <const V extends readonly string[]>(description: string, va
 export const list = <T>(description: string, of: Schema<T>): Schema<T[]> => ({
   spec: { kind: 'list', description, of: of.spec },
 });
+type ObjectFields<F extends Record<string, Schema<unknown>>> = {
+  [K in keyof F as undefined extends Infer<F[K]> ? never : K]: Infer<F[K]>;
+} & {
+  [K in keyof F as undefined extends Infer<F[K]> ? K : never]?: Exclude<Infer<F[K]>, undefined>;
+};
 export const object = <F extends Record<string, Schema<unknown>>>(
   description: string,
   fields: F
-): Schema<{ [K in keyof F]: Infer<F[K]> }> => ({
+): Schema<ObjectFields<F>> => ({
   spec: {
     kind: 'object',
     description,
@@ -51,6 +57,11 @@ export const union = <V extends readonly Schema<{ kind: string }>[]>(
 });
 export const nullable = <T>(of: Schema<T>): Schema<T | null> => ({
   spec: { kind: 'nullable', description: of.spec.description, of: of.spec },
+});
+
+/** Optional object fields are omitted from both the generated required list and the inferred object type. */
+export const optional = <T>(of: Schema<T>): Schema<T | undefined> => ({
+  spec: { kind: 'optional', description: of.spec.description, of: of.spec },
 });
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -102,6 +113,8 @@ export function problemsIn(spec: Spec, value: unknown, at = 'move'): string[] {
     }
     case 'nullable':
       return value === null ? [] : problemsIn(spec.of, value, at);
+    case 'optional':
+      return value === undefined ? [] : problemsIn(spec.of, value, at);
   }
 }
 
@@ -125,12 +138,16 @@ export function toJsonSchema(spec: Spec): object {
         type: 'object',
         description,
         additionalProperties: false,
-        required: Object.keys(spec.fields),
+        required: Object.entries(spec.fields)
+          .filter(([, field]) => field.kind !== 'optional')
+          .map(([key]) => key),
         properties: Object.fromEntries(Object.entries(spec.fields).map(([k, f]) => [k, toJsonSchema(f)])),
       };
     case 'union':
       return { description, oneOf: spec.variants.map(toJsonSchema) };
     case 'nullable':
       return { description, anyOf: [toJsonSchema(spec.of), { type: 'null' }] };
+    case 'optional':
+      return toJsonSchema(spec.of);
   }
 }

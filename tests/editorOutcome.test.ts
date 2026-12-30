@@ -42,7 +42,24 @@ test('a held key may be cleared to allow deletion, but not set at the final or m
   expect(removeKey(cleared, 'hit', pose).results[0].poses).toHaveLength(hit.poses.length - 1);
   expect(() => editOutcome(file, 'hit', { kind: 'held', pose: hit.poses.at(-1)!.id })).toThrow(/release poses/);
   expect(() => editOutcome(file, 'hit', { kind: 'held', pose: 'missing' })).toThrow(/named pose/);
-  const incomplete = editOutcome(move('camel_clutch'), 'hit', { kind: 'held', pose: null });
+  const legacy = move('camel_clutch');
+  const legacyHit = legacy.results[0];
+  delete legacyHit.heldLoopFrom;
+  legacyHit.poses = legacyHit.poses.filter((p) => p.id !== 'wrench_relaxed');
+  expect(readMove(legacy).ok).toBe(true);
+  const incomplete = editOutcome(legacy, 'hit', { kind: 'held', pose: null });
+  expect(readMove(incomplete).ok).toBe(false);
+  expect(() => markReady(incomplete)).toThrow(/heldPose/);
+});
+test('the shipped wrench loop must be cleared before clearing the held pose', () => {
+  const file = move('camel_clutch');
+  expect(file.results[0].heldLoopFrom).toBe('wrench_relaxed');
+  expect(() => editOutcome(file, 'hit', { kind: 'held', pose: null })).toThrow(/Clear or change/);
+  const noLoop = editOutcome(file, 'hit', { kind: 'heldLoopFrom', pose: null });
+  expect(noLoop.results[0].heldLoopFrom).toBeUndefined();
+  expect(readMove(noLoop).ok).toBe(true);
+  const incomplete = editOutcome(noLoop, 'hit', { kind: 'held', pose: null });
+  expect(incomplete.results[0].heldPose).toBeNull();
   expect(readMove(incomplete).ok).toBe(false);
   expect(() => markReady(incomplete)).toThrow(/heldPose/);
 });

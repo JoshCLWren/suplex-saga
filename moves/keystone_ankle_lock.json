@@ -22,6 +22,7 @@
       "attackerEnds": "standing",
       "defenderEnds": "down",
       "heldPose": "hold",
+      "heldLoopFrom": "ease",
       "poses": [
         {
           "id": "start",

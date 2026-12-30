@@ -7,9 +7,7 @@
   "rules": {
     "stamina": 10,
     "momentum": 5,
-    "foe": [
-      "down"
-    ],
+    "foe": ["down"],
     "foeHealthMax": 100,
     "myStaminaMin": 10,
     "power": 1
@@ -384,6 +382,137 @@
           }
         },
         {
+          "id": "wrench_relaxed",
+          "seconds": 1.1,
+          "ease": "smooth",
+          "attacker": {
+            "hips": {
+              "from": "start",
+              "forward": -0.12,
+              "up": 0.47,
+              "right": 0
+            },
+            "facing": 0,
+            "pitch": 0,
+            "roll": 0,
+            "chest": {
+              "bend": 20,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 0,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "body",
+                "who": "defender",
+                "part": "left_shoulder",
+                "offset": {
+                  "forward": 0,
+                  "up": 0,
+                  "right": 0
+                }
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "body",
+                "who": "defender",
+                "part": "right_shoulder",
+                "offset": {
+                  "forward": 0,
+                  "up": 0,
+                  "right": 0
+                }
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.15,
+                "up": 0,
+                "right": -0.34
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.15,
+                "up": 0,
+                "right": 0.34
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "start",
+              "forward": 0.12,
+              "up": 0.16,
+              "right": 0
+            },
+            "facing": 0,
+            "pitch": 90,
+            "roll": 0,
+            "chest": {
+              "bend": -10,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 0,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "relaxed"
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "relaxed"
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "relaxed"
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "relaxed"
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
           "id": "hold",
           "seconds": 1.48,
           "ease": "smooth",
@@ -659,7 +788,8 @@
         }
       ],
       "props": [],
-      "heldPose": "hold"
+      "heldPose": "hold",
+      "heldLoopFrom": "wrench_relaxed"
     },
     {
       "id": "miss",

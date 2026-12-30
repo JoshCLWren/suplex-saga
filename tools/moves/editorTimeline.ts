@@ -1,4 +1,5 @@
 import { manBetween } from './editorMix';
+import { editOutcome } from './editorOutcome';
 import { readMove } from '../../src/data/moveFile/check';
 import { SIZES, type Move, type Result } from '../../src/data/moveFile/move';
 import { pairGeometry, sizeForScale, type PairSizes } from './editorPairGeometry';
@@ -33,6 +34,7 @@ export function removeKey(doc: Move, outcome: string, key: string): Move {
   if (i === 0) throw new Error('The first step is where the move starts, so it stays');
   if (r.impact?.pose === key) throw new Error('This step is the impact. Set impact on another step first');
   if (r.heldPose === key) throw new Error('The hold or pin stays on this step, so it cannot be deleted');
+  if (r.heldLoopFrom === key) throw new Error('Clear or change the wrench-loop start before deleting this step');
   const poses = r.poses.filter((p) => p.id !== key);
   const at = new Map(poses.map((p, n) => [p.id, n]));
   const shrink = <T extends { fromPose: string; toPose: string }>(span: T): T[] => {
@@ -108,10 +110,7 @@ function replace(doc: Move, old: Result, next: Result): Move {
 export function markImpact(doc: Move, outcome: string, key: string): Move {
   const r = doc.results.find((v) => v.id === outcome);
   if (!r || !r.poses.some((p) => p.id === key) || r.impact?.pose === key) return doc;
-  return replace(doc, r, {
-    ...r,
-    impact: { pose: key, sound: r.impact?.sound ?? (r.id === 'miss' ? 'whoosh' : 'hit') },
-  });
+  return editOutcome(doc, outcome, { kind: 'impact', pose: key });
 }
 
 export function markReady(doc: Move): Move {

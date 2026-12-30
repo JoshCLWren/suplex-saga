@@ -2359,7 +2359,8 @@
         }
       ],
       "props": [],
-      "heldPose": "held"
+      "heldPose": "held",
+      "heldLoopFrom": "struggle"
     },
     {
       "id": "miss",

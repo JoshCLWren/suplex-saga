@@ -102,9 +102,14 @@ export function blendWeights(original: Move, s: EditScope, range: BlendRange): M
     ]);
   const sig = signature(centre, i);
   const barrier = (p: Pose, index: number) =>
-    p.id === result.heldPose || p.id === result.impact?.pose || masked(original, p, s) || signature(p, index) !== sig;
+    p.id === result.heldPose ||
+    p.id === result.heldLoopFrom ||
+    p.id === result.impact?.pose ||
+    masked(original, p, s) ||
+    signature(p, index) !== sig;
   // An edit at a named boundary belongs to that key, not both sides of it.
-  if (centre.id === result.heldPose || centre.id === result.impact?.pose) return weights;
+  if (centre.id === result.heldPose || centre.id === result.heldLoopFrom || centre.id === result.impact?.pose)
+    return weights;
   for (const dir of [-1, 1]) {
     const span = dir < 0 ? range.before : range.after;
     if (span <= 0) continue;

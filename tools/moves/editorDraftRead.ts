@@ -19,6 +19,7 @@ export function navigable(doc: Move): boolean {
     const spans = [...r.contacts, ...r.props];
     if (r.impact && !ids.includes(r.impact.pose)) return false;
     if (r.heldPose && !ids.includes(r.heldPose)) return false;
+    if (r.heldLoopFrom && !ids.includes(r.heldLoopFrom)) return false;
     if (
       spans.some(
         (s) => !ids.includes(s.fromPose) || !ids.includes(s.toPose) || ids.indexOf(s.fromPose) > ids.indexOf(s.toPose)

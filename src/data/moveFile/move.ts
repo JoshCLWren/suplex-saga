@@ -1,6 +1,6 @@
 /** A move file. See docs/move-file.md, which explains it to whoever writes one. */
 import { bodyPlace, direction, man, ringPlace, role } from './body';
-import { type Infer, list, nullable, number, object, oneOf, text, union } from './schema';
+import { type Infer, list, nullable, number, object, oneOf, optional, text, union } from './schema';
 
 export const OUTCOMES = ['hit', 'miss', 'blocked'] as const;
 export const SIZES = ['small', 'medium', 'huge'] as const;
@@ -85,6 +85,11 @@ export const result = object('What plays for one outcome.', {
     id(
       'For a hold or pin that stays on: play up to this pose and stay on it until the match says he escapes or gives ' +
         'up. The poses after it are the release. null: play straight through.'
+    )
+  ),
+  heldLoopFrom: optional(
+    id(
+      'For a locked submission hit only: during a strain action, play backward from heldPose to this already-locked pose and forward again. Choose a pose after impact and before heldPose. Omit for a static hold.'
     )
   ),
   contacts: list('Holds, supports and touches, on top of the hand and foot targets.', contact),
