@@ -26,7 +26,7 @@ import { doMenu, takeTurnWith } from './battle/actions';
 import { startTurns, advanceTurn, finishTurn } from './battle/turns';
 import { performMove } from './battle/strikes';
 import { checkBattleEnd } from './battle/finish';
-import { createRingTexture } from './three/ring3d';
+import { showVenue } from './battle/venue';
 
 export { getInjuryLabel } from './battle/types';
 export type { BattleUISnapshot, CombatUnit, MenuEntry } from './battle/types';
@@ -222,14 +222,10 @@ export class BattleScene extends Phaser.Scene {
     // A dim copy fills the screen behind the ring, so the whole ring can be shown at any shape of screen
     const artKey = this.match.areaMatchType ? BRAWL_ART[this.match.areaMatchType].key : this.match.bgKey;
     this.backArt = this.add.image(0, 0, artKey).setDepth(-1).setTint(0x6a7298);
-    // The ring canvas is immutable and shared. Phaser textures outlive individual scenes.
-    if (!this.textures.exists('ring_3d')) this.textures.addCanvas('ring_3d', createRingTexture());
-    this.bgImage = this.add.image(0, 0, 'ring_3d').setOrigin(0.5, 0.5).setDepth(0);
-    // 2D ring part images are hidden: the 3D ring has posts and ropes built in
     this.ropesImage = undefined;
     this.backRopes = undefined;
     this.nearPosts = undefined;
-    this.frontRopes = undefined;
+    showVenue(this, artKey);
 
     this.stage.showReferee(!isBrawl(this.match));
 

@@ -22,6 +22,10 @@ and a live Quick Jab completed using the new canvas. No errors or missing resour
 for screenshots, measurements and blockers. The source-quality gym and repeat-bout repair merged on December 30. Later Darius officiating also merged.
 The actual 3D ring/referee/managers and wider world are separate work.
 
+## Ring 3D (#590, muse, Dec 30)
+
+`ring3d.ts` is now actual Three.js geometry rendered to back/front Phaser layers: raised platform, apron, canvas mat, four posts, padded turnbuckles, three taut ropes per side, rope ties, shadows. Near ropes/posts draw in front and fade during moves; brawls keep venue art with no ring. Evidence in `docs/evidence/ring-590-*.png` (Kojiro vs Tane standing, body slam, pin at 390x844; standing at 1280x800). PR open, not merged. Rope flex in motion and cage geometry remain separate #590/#607 scope.
+
 ## Active source-quality gym reserve checkpoint — review pending
 
 The new reserve lane retains four exact saved source-quality identities, but enables only Kojiro,
