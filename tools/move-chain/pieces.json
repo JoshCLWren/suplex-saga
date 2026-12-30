@@ -99,7 +99,8 @@
     "sidewalk_slam": {
       "version": 1,
       "clip": "docs/evidence/blender/sidewalk_slam_v1.gif"
-    }
+    },
+    "frog_splash": null
   },
   "positions": {
     "standing_facing": {
