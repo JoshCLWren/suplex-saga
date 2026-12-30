@@ -3,7 +3,7 @@
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
-## Draft first-gym checkpoint — December 30
+## First-gym checkpoint — December 30 (historical starter-pair proof)
 
 Josh has narrowed the first playable release to one good gym/arena and a few credible adult wrestlers.
 On `dot/source-models-646` the ordinary title/creation/booking flow has four curated fighters
@@ -19,8 +19,19 @@ then found repeated-battle ring/pair texture ownership and off-screen rival simu
 The repair was validated with a second normal ten-turn victory and same-browser rematch: all
 three rivals stayed bookable, the ring texture survived, the old pair canvas was removed,
 and a live Quick Jab completed using the new canvas. No errors or missing resources. See [first-gym-596.md](docs/evidence/first-gym-596.md)
-for screenshots, measurements and blockers. This is a draft, not a deployed or approved release.
+for screenshots, measurements and blockers. The source-quality gym and repeat-bout repair merged on December 30. Later Darius officiating also merged.
 The actual 3D ring/referee/managers and wider world are separate work.
+
+## Active source-quality gym reserve checkpoint — review pending
+
+The new reserve lane retains four exact saved source-quality identities, but enables only Kojiro,
+Tane and Lazaro for ordinary bouts. The actual Lazaro phone-viewport menu took 11.314s cold and a
+real live Quick Jab turn completed. Esteban also rendered correctly, but cold readiness measured
+62.026s and 45.107s; a bounded trace showed native parse and atlas decode/copy were not the whole
+remaining delay. Esteban is held from gym booking and background fetching while preserving his
+source model in the editor and saved record. No quality downgrade or timer bypass. See
+[reserve proof](docs/evidence/gym-reserve-source-quality-613.md) for actual screenshots, exact
+model/cache hashes and 61 focused tests. Independent review/CI pending.
 
 ## Current handoff — December 30 product reset (governing)
 

@@ -1,6 +1,7 @@
 // The existing gym's booking area is the first playable career location, not the unfinished city.
 import { WRESTLER_TEMPLATES } from '../../data/roster';
 import { OPEN_POOL } from '../../data/openPool';
+import { isGymBookableModel } from '../../data/firstGym';
 import { gameState } from '../../systems/gameState';
 import { inHospital, recordHospitalStays } from '../../systems/hospital';
 import { sound } from '../../systems/audio';
@@ -12,7 +13,9 @@ type GymUI = Pick<UIManager, 'root' | 'startCustomMatch' | 'renderOverworldHUD'>
 export function renderGym(ui: GymUI): void {
   const data = gameState.data;
   const hero = WRESTLER_TEMPLATES[data.rosterIds[0]];
-  const rivals = data.rivalStables.flatMap((stable) => stable.memberIds.map((id) => ({ id, stable: stable.id })));
+  const rivals = data.rivalStables
+    .flatMap((stable) => stable.memberIds.map((id) => ({ id, stable: stable.id })))
+    .filter(({ id }) => isGymBookableModel(WRESTLER_TEMPLATES[id]?.appearance.model ?? ''));
   const ready = (id: string) => !gameState.isWrestlerJailed(id) && !inHospital(data, id);
   ui.root.innerHTML = `
     <div class="modal-backdrop gym-lobby">
@@ -55,7 +58,7 @@ export function renderGym(ui: GymUI): void {
     };
     list.append(row);
   }
-  // In a four-man first slice, if all three rivals are recovering there are no bouts to
+  // In this small first slice, if all bookable rivals are recovering there are no bouts to
   // advance their existing recovery counters. A rest day is then the only available action.
   if (rivals.length && rivals.every(({ id }) => inHospital(data, id))) {
     const rest = document.createElement('button');

@@ -9,9 +9,14 @@ import path from 'path';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const pool = JSON.parse(fs.readFileSync(path.join(root, 'src/data/openPool.json'), 'utf8'));
-const full = JSON.parse(fs.readFileSync(path.join(root, 'src/data/sourceQualityModels.json'), 'utf8'));
+const allFull = JSON.parse(fs.readFileSync(path.join(root, 'src/data/sourceQualityModels.json'), 'utf8'));
 const sourceOnly = process.argv.includes('--source-only');
 const gymOnly = process.argv.includes('--gym-only');
+const selected = process.argv.filter((arg) => arg.startsWith('--model=')).map((arg) => arg.slice(8));
+if (selected.length && !sourceOnly && !gymOnly) throw Error('Choose --source-only or --gym-only with --model');
+for (const id of selected)
+  if (!allFull.some((entry) => entry.id === id)) throw Error('Unknown source-quality model: ' + id);
+const full = selected.length ? allFull.filter((entry) => selected.includes(entry.id)) : allFull;
 const sheets = [...new Set(pool.map(([, , cell]) => Math.floor(cell / 48)))].sort((a, b) => a - b);
 const code = (
   await build({ entryPoints: [path.join(import.meta.dirname, 'faces.entry.ts')], bundle: true, write: false })

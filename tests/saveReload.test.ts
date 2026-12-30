@@ -236,7 +236,7 @@ describe('an old save without the newer fields', () => {
 describe('the new gym-only career', () => {
   beforeEach(() => store.clear());
 
-  it('records repeated real results and keeps every curated opponent bookable after reload', async () => {
+  it('records repeated results and keeps every active gym opponent bookable while preserving held Esteban', async () => {
     const { gameState, roster } = await loadGame();
     const hero = roster.WRESTLER_TEMPLATES.rocco;
     hero.appearance.model = 'kojiro-sakamoto';
@@ -244,6 +244,11 @@ describe('the new gym-only career', () => {
     const rival = gameState.data.rivalStables[0];
     const id = rival.memberIds[0];
     const initialRivals = structuredClone(gameState.data.rivalStables.map((s) => s.memberIds));
+    const heldId = initialRivals
+      .flat()
+      .find((id) => roster.WRESTLER_TEMPLATES[id].appearance.model === 'esteban-cienfuegos');
+    if (!heldId) throw Error('Missing held opponent record');
+    gameState.data.wrestlers[heldId].wins = 7;
     const initialCash = gameState.data.cash;
     const book = () => {
       const match = gameState.createMatchAgainstWrestler(id, rival.id, { forcedFormat: '1v1' });
@@ -272,12 +277,15 @@ describe('the new gym-only career', () => {
     expect(next.gameState.data.wins).toBe(1);
     expect(next.gameState.data.losses).toBe(1);
     expect(next.gameState.data.rivalStables.map((s) => s.memberIds)).toEqual(initialRivals);
+    expect(next.gameState.data.wrestlers[heldId].wins).toBe(7);
     for (const stable of next.gameState.data.rivalStables) {
       const opponent = stable.memberIds[0];
       expect(next.gameState.isWrestlerJailed(opponent)).toBe(false);
-      expect(
-        next.gameState.createMatchAgainstWrestler(opponent, stable.id, { forcedFormat: '1v1' })?.rivals[0].id
-      ).toBe(opponent);
+      const booking = next.gameState.createMatchAgainstWrestler(opponent, stable.id, { forcedFormat: '1v1' });
+      if (opponent === heldId) {
+        expect(booking).toBeNull();
+        expect(next.gameState.lastBookingError).toContain('not yet ready');
+      } else expect(booking?.rivals[0].id).toBe(opponent);
     }
   });
 
