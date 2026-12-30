@@ -118,10 +118,7 @@ export async function playFinish(bout: FinishBout, winner: Side): Promise<void> 
     bout.stage.focus({ x, y: fall.loser.homeY - fall.loser.visibleHeight * 0.4, spread: fall.loser.visibleHeight });
     bout.stage.refereeShows(REF.WAVE);
     // the man on top has let go: he drops out of the hold, onto his face
-    fall.loser.sprite
-      ?.setAngle(0)
-      .setFrame(POSE.FLAT + 1)
-      .setPosition(x, fall.loser.homeY);
+    fall.loser.sprite?.setAngle(0).setFrame(POSE.FACE_DOWN).setPosition(x, fall.loser.homeY);
     const tapper = fall.loser.sprite;
     for (let i = 0; i < TAPS; i++) {
       // hand up, on its way down, then flat on the mat: the noise comes with the slap

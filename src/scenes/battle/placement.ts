@@ -130,14 +130,15 @@ export function placeTeam(bout: PlacementBout, floor: Floor, units: CombatUnit[]
 
     if (u.sprite && u.shadow) {
       const ready = wrestlerTextureReady(u.spriteKey);
+      const represented = bout.stage.representsUnit(u);
       applyUnitFacing(u);
       u.sprite
-        .setVisible(ready)
+        .setVisible(ready && !represented)
         .setAlpha(1)
         .setScale(unitScale * wrestlerSpriteUnit(u.spriteKey));
       // The painted apron spot is where a waiting man's soles go, not the empty foot of his picture
       if (u.onApron) u.homeY = yPos + (yPos - solesY(u.sprite, yPos));
-      if (bout.phase !== 'animating') {
+      if (bout.phase !== 'animating' && !represented) {
         setIdleExpression(u);
         const rest = restingSpot(bout, u);
         u.sprite.setPosition(rest.x, rest.y).setAngle(0);

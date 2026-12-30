@@ -69,6 +69,11 @@ export class MoveStage {
     return this.now !== null || this.models.playing;
   }
 
+  /** A live source-model picture currently replaces this man's individual support sprite. */
+  representsUnit(unit: CombatUnit): boolean {
+    return this.models.representsUnit(unit);
+  }
+
   // --- Moves ---
 
   /** Ends a locked hold: the two are themselves again. */

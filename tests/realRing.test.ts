@@ -142,7 +142,7 @@ describe('ported ring materials', () => {
   it('colours the ropes blue, white and red from the bottom up on every side', () => {
     expect(ROPE_COLOURS).toEqual([0x2456a6, 0xf2ead8, 0xb3202c]);
     for (const rope of ringRopes()) {
-      const level = RING_MODEL.ropeHeights.indexOf(rope.height as (typeof RING_MODEL.ropeHeights)[number]);
+      const level = RING_MODEL.ropeHeights.findIndex((h) => h === rope.height);
       expect(ropeColour(rope.height)).toBe(ROPE_COLOURS[level]);
     }
     expect(() => ropeColour(0.75)).toThrow();

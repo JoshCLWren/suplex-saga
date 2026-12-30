@@ -19,5 +19,5 @@ export const GYM_SHEET_FRAMES: readonly number[] = [
   POSE.KICK,
   POSE.FLAT,
   POSE.COVER,
-  POSE.FLAT + 1,
+  POSE.FACE_DOWN,
 ];

@@ -8,7 +8,8 @@ import { sound } from '../systems/audio';
 import { gameState } from '../systems/gameState';
 import { buildPlayerUnits, buildRivalUnits } from './battle/units';
 import { MoveStage } from './MoveStage';
-import { MANAGER_CELL, Ringside } from './Ringside';
+import { Ringside } from './Ringside';
+import { preloadRingsideManagerArt, ringsideCast } from './managerArt';
 import { RoyalBrawl } from './RoyalBrawl';
 import type { MatchDef } from '../types';
 import { type MenuEntry, type CombatUnit, type BattleUISnapshot, getInjuryLabel } from './battle/types';
@@ -177,7 +178,7 @@ export class BattleScene extends Phaser.Scene {
     };
     preloadReferee(this);
     ['clerk_mop', 'reaper'].forEach((key) => sheet(key, 384));
-    sheet('manager_moves_alt', MANAGER_CELL); // only a ring needs the second manager colours
+    preloadRingsideManagerArt(this, ringsideCast(gameState.data, this.match));
     sheet('food', 192);
     preloadArenaArt(this, this.match);
     if (this.load.list.size) {
@@ -219,11 +220,9 @@ export class BattleScene extends Phaser.Scene {
     this.knuckles.clear();
     this.brawl = this.match.isRoyal ? new RoyalBrawl(this) : undefined;
     this.brawledFor = 1;
-    if (!this.match.areaMatchType) {
-      const theirs = gameState.data.rivalStables.find((r) => r.id === this.match.rivalStableId)?.managerId;
-      this.ringside.add('player', gameState.data.activeManagerId, MANAGER_DEPTH);
-      this.ringside.add('rival', theirs, MANAGER_DEPTH);
-    }
+    const managers = ringsideCast(gameState.data, this.match);
+    this.ringside.add('player', managers.player, MANAGER_DEPTH);
+    this.ringside.add('rival', managers.rival, MANAGER_DEPTH);
 
     this.players = buildPlayerUnits(this, this.match);
     this.rivals = buildRivalUnits(this, this.match);

@@ -18,7 +18,7 @@ export const STEEL = { colour: 0x3d434e, roughness: 0.35, metalness: 0.85 } as c
 export const FASTENER = { colour: 0x555b66, roughness: 0.45, metalness: 0.8 } as const;
 
 export function ropeColour(height: number): number {
-  const level = RING_MODEL.ropeHeights.indexOf(height as (typeof RING_MODEL.ropeHeights)[number]);
+  const level = RING_MODEL.ropeHeights.findIndex((h) => h === height);
   if (level < 0) throw Error(`No rope colour for height ${height}`);
   return ROPE_COLOURS[level];
 }
