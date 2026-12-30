@@ -27,6 +27,59 @@ Update this file before you stop. Older notes: `docs/history/handoff-before-dec-
   batch `bb39a814` has its own 787-test hosted receipt, recorded below.
 - Actual roster checks in `docs/editor-local-checks.md` remain only partly verified (this body slam pose at 1280×800; not a full match, not every move).
 
+## Cold-load readiness repair (Capy, Dec 29)
+
+Branch `capy/loading-644`, updated after independent changes-requested reviews; no version or dist bump. Fixes #644 on the
+real 3D packs: models fetch/decode with bounded concurrency (4) while the single shared WebGL painter stays serialized.
+Player, rovers, shadows, labels, taps and battle units wait for the first painted standing/walking pictures; title skips
+painting the player and crowd; Continue rebuilds them; the bell and run-ins wait for usable sheets; battle-royal spare
+men hold painted idle frames until their rest-of-sheet poses finish.
+
+Repairs after the reviews:
+- **RoyalBrawl asymmetry:** `step()` checks `wrestlerSheetComplete` for both the man and his partner before any trading
+  or rope frame; if either is incomplete, both hold `POSE.IDLE`. Lone incomplete men also stay idle.
+- **Dojo combat readiness:** `combatReady.ts` requires `playerReady`/`rover.ready`, active sprites, complete published
+  sheets and painted attack/hurt frames, so HURT, FLAT (KO) and TAUNT (scuffle break-up) cannot expose unpainted
+  frames. `mapFight.ts` gates player attacks and skips non-hittable targets; `rovers.ts` gates chasing and both
+  blow-trading paths while neutral movement continues; hidden wrestlers no longer block `tapToTalk`.
+- **Run-in/bell lifecycle:** new `bell.ts` binds the bell callback and its 350 ms turn-start timer to the match,
+  `matchToken`, active scene and `animating` phase; `BattleScene.init`/`shutdown` cancel pending waits and clear the
+  token. `runIn.ts` captures match/token/victim, checks `stillHere()` after every await, waits for
+  WALK_1/IDLE/WIND_UP/CLOTHESLINE and victim HURT frames before spawning, and destroys the run-in sprite on abort.
+- **GPU-published frame readiness:** `wrestlerSheets.ts` separates CPU-painted poses from GPU-published poses. Only
+  `publish()` after `canvasTex.refresh()` marks frames usable and wakes frame waiters; non-FIRST waits stay blocked
+  until `onDone` publishes the full sheet (including belt repaints). `modelSheet.ts` reports each pose via `onPose`.
+- **Regression tests:** `tests/royalReadiness.test.ts` (4), `tests/dojoCombatReadiness.test.ts` (14),
+  `tests/battleReadinessLifecycle.test.ts` (8) and `tests/sheetPublishReadiness.test.ts` (1) cover asymmetric royal
+  completion, hidden/unready/incomplete dojo combat and taps, deferred run-in/bell invalidation, and CPU draw versus
+  published readiness.
+
+Verified on merged latest main `ed7b643f` at `2545b00d` with SwiftShader and hardware WebGL (ANGLE OpenGL, Intel
+UHD Graphics 630) in headless Chrome at 390×844 with real packs, no page/console errors or failed requests:
+- **Watcher (vault heist):** banker sheet hidden until painted; visible+painted at 2.45 s hardware / 2.57 s
+  SwiftShader; bell waited and turns started at 6.66 s hardware / 12.43 s SwiftShader with the watcher visible and
+  painted, 0 violations.
+- **Finish belt repaint:** non-champion won a singles title; player sprite stayed visible and painted throughout;
+  TAUNT frame hash changed (1,297 pixels hardware, 766 SwiftShader; gold pixels 10→68 hardware, 164→219
+  SwiftShader); victory state reached with champion true and 0 violations.
+- **Run-in mid-match:** deterministic ambush from a stable player turn; run-in sprite spawned only after
+  WALK_1/IDLE/WIND_UP/CLOTHESLINE/RUN frames and victim HURT were painted/published; observed frames 65–68 → 0 → 20
+  → 19, victim damage 172→151 hardware / 192→169 SwiftShader, sprite destroyed and turns resumed with 0 violations.
+- Earlier full dojo/title/royal smoke on the same branch: 0 packs on title, loading gates, all ready 17.8 s
+  SwiftShader, warm rebuild 18 ms, 10-man royal 18.1 s, 0 exposed-unpainted violations.
+- Browser script: `/home/josh/.capy/work/loading644/validate_paths.mjs`; JSON and screenshots in
+  `/home/josh/.capy/work/loading644/evidence/`. `pnpm check`: 158 files, 872 tests passed; format, file-size and move
+  checks passed.
+
+Known residual from review, not fixed: urgent jobs in `modelSheet.ts` `work()` still call `models.model()` directly
+outside the four-slot prefetch bound, and a never-settling load can still hold the serial painter. Reviewer noted it is
+not an additional release blocker by itself.
+
+Still unverified: physical phone and other GPUs (only SwiftShader and this machine's Intel hardware WebGL were run);
+viewports other than 390×844 for the three path checks; battle move reactions can still use later sheet poses while
+rest-of-sheet batches paint, though combat/run-in waits now require published poses. Selector usability (#645) and
+visual proof (#646) are separate lanes.
+
 ## Selector tile theme and loading state (Capy, Dec 29, 4:34 pm)
 
 Branch `capy/selector-645`, pending independent review; no asset, version or dist changes. Builds on Dot's merged paged

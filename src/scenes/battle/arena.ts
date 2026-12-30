@@ -2,10 +2,8 @@
 import { weaponLook, weaponScale } from '../../systems/weaponArt';
 import Phaser from 'phaser';
 import { isBrawl } from '../../systems/matchRules';
-import { STAFF } from '../../data/roster';
 import { sound } from '../../systems/audio';
-import { ensureWrestlerTexture, WRESTLER_SPRITE_UNIT } from '../../systems/characterRenderer';
-import { POSE } from '../../systems/paperDoll';
+import { WRESTLER_SPRITE_UNIT } from '../../systems/characterRenderer';
 import { FOOD } from '../../systems/food';
 import { ROPE_GIVE_MS } from '../MoveStage';
 import { BRAWL_ART } from './tuning';
@@ -64,24 +62,6 @@ export function layoutBrawlArt(bout: ArenaBout, w: number, visibleH: number): vo
   const floor = BRAWL_ART[bout.match.areaMatchType].floor;
   const top = Phaser.Math.Clamp(visibleH * AREA_FLOOR_TOP - height * floor, visibleH - height, 0);
   art.setScale(scale).setPosition(w / 2, top + height / 2);
-}
-
-export function addWatcher(bout: ArenaBout): void {
-  bout.watcher = undefined;
-  const area = bout.match.areaMatchType;
-  const inCharge =
-    area === 'cellblock_brawl'
-      ? [STAFF.officer, STAFF.captain]
-      : area === 'vault_heist'
-        ? [STAFF.banker]
-        : area === 'supermarket_brawl'
-          ? [STAFF.grocer]
-          : [];
-  const fighting = new Set(bout.match.rivals.map((r) => r.spriteKey));
-  const man = inCharge.find((m) => !fighting.has(m.spriteKey));
-  if (!man) return;
-  ensureWrestlerTexture(bout.phaserScene, man.spriteKey, man.appearance, undefined, true, false);
-  bout.watcher = bout.add.sprite(0, 0, man.spriteKey, POSE.STAND).setOrigin(0.5, 1).setFlipX(true).setDepth(1);
 }
 
 /** How much of the screen the HTML panels leave for the ring, measured where they are mounted. */

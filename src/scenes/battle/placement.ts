@@ -1,7 +1,7 @@
 // Where each man stands, and how big, once the floor has been fitted to the screen.
 import Phaser from 'phaser';
 import { solesY } from '../shadow';
-import { WRESTLER_SPRITE_UNIT } from '../../systems/characterRenderer';
+import { wrestlerTextureReady, WRESTLER_SPRITE_UNIT } from '../../systems/characterRenderer';
 import type { CombatUnit } from './types';
 import { APRON_DEPTH } from './tuning';
 import { OPAQUE_WRESTLER_PX, RINGSIDE_BOUNDS, type RingBounds } from './ringGeometry';
@@ -129,9 +129,10 @@ export function placeTeam(bout: PlacementBout, floor: Floor, units: CombatUnit[]
     u.visibleHeight = unitScale * OPAQUE_WRESTLER_PX;
 
     if (u.sprite && u.shadow) {
+      const ready = wrestlerTextureReady(u.spriteKey);
       applyUnitFacing(u);
       u.sprite
-        .setVisible(true)
+        .setVisible(ready)
         .setAlpha(1)
         .setScale(unitScale * WRESTLER_SPRITE_UNIT);
       // The painted apron spot is where a waiting man's soles go, not the empty foot of his picture
@@ -142,7 +143,7 @@ export function placeTeam(bout: PlacementBout, floor: Floor, units: CombatUnit[]
         u.sprite.setPosition(rest.x, rest.y).setAngle(0);
         u.shadow.setPosition(u.homeX, solesY(u.sprite, u.homeY));
       }
-      u.shadow.setVisible(!upInTheRing).setScale(unitScale * 0.55);
+      u.shadow.setVisible(ready && !upInTheRing).setScale(unitScale * 0.55);
       u.sprite.setDepth(u.onApron ? APRON_DEPTH + activeUnits.length - slot : 25 + Math.round(u.homeY));
       u.shadow.setDepth(20 + Math.round(u.homeY));
     }

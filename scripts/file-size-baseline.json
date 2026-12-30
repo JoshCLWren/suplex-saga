@@ -5,7 +5,6 @@
   "src/scenes/DojoScene.ts": 534,
   "src/systems/state/promises.ts": 475,
   "src/data/moves/real/strikes.ts": 471,
-  "src/systems/characterRenderer.ts": 468,
   "src/systems/relationships.ts": 465,
   "src/ui/UIManager.ts": 435,
   "src/data/moves/real/mat.ts": 424,
