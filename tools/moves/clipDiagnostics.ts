@@ -6,29 +6,42 @@ import { bodyCapsules, type WrestlerRadii } from '../../src/scenes/three/fromFil
 import { setSurfaceProfile } from '../../src/scenes/three/fromFile/modelFit';
 import { poseSequence, type Men } from '../../src/scenes/three/fromFile/pose';
 import { referenceSkeleton } from './referenceRig';
+import { bindFloorPadding, floorWarnings, type FloorWarning } from './referenceFloor';
 
 export interface ScanOptions {
   attackerSize?: Size;
   defenderSize?: Size;
   toleranceMetres?: number;
   radii?: WrestlerRadii;
+  scaledReference?: boolean;
 }
 export interface SampleWarnings {
   outcome: Result['id'];
   seconds: number;
   pose: string;
   warnings: Overlap[];
+  floor?: FloorWarning[];
 }
 /** Samples the authored keys and intervening poses at a maximum of 1/30 s apart.
- * Size flags select the file's size overrides; the two diagnostic rigs remain 1.80 m. */
+ * The default rigs are 1.80 m; scaledReference opts into representative bind heights and floor advisories. */
 export function* scanMove(move: Move, options: ScanOptions = {}): Generator<SampleWarnings> {
-  const men: Men = { attacker: referenceSkeleton(), defender: referenceSkeleton() };
+  const a = options.attackerSize ?? 'medium',
+    d = options.defenderSize ?? 'medium';
+  const men: Men = {
+    attacker: referenceSkeleton(options.scaledReference ? a : 'medium'),
+    defender: referenceSkeleton(options.scaledReference ? d : 'medium'),
+  };
   setSurfaceProfile(men.attacker, options.radii?.attacker ?? {});
   setSurfaceProfile(men.defender, options.radii?.defender ?? {});
+  const shapes = () => [
+    ...bodyCapsules('attacker', men.attacker, options.radii?.attacker),
+    ...bodyCapsules('defender', men.defender, options.radii?.defender),
+  ];
+  const padding = options.scaledReference ? bindFloorPadding(shapes()) : undefined;
   for (const result of move.results) {
     const draw = poseSequence(
       men,
-      (t) => momentAt(move, result, t, options.attackerSize ?? 'medium', options.defenderSize ?? 'medium'),
+      (t) => momentAt(move, result, t, a, d),
       move.category,
       result.poses.find((p) => p.id === result.impact?.pose)?.seconds
     );
@@ -40,11 +53,14 @@ export function* scanMove(move: Move, options: ScanOptions = {}): Generator<Samp
         const seconds = key.seconds + (next ? ((next.seconds - key.seconds) * j) / steps : 0);
         const pose = j === 0 ? key.id : `${key.id} → ${next.id} (${seconds.toFixed(3)} s)`;
         draw(seconds);
-        const shapes = [
-          ...bodyCapsules('attacker', men.attacker, options.radii?.attacker),
-          ...bodyCapsules('defender', men.defender, options.radii?.defender),
-        ];
-        yield { outcome: result.id, seconds, pose, warnings: clippingWarnings(pose, shapes, options.toleranceMetres) };
+        const posed = shapes();
+        yield {
+          outcome: result.id,
+          seconds,
+          pose,
+          warnings: clippingWarnings(pose, posed, options.toleranceMetres),
+          ...(padding ? { floor: floorWarnings(posed, padding) } : {}),
+        };
       }
     }
   }

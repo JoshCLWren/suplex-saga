@@ -9,7 +9,8 @@ import { chromium } from 'playwright-core';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const args = process.argv.slice(2);
-if (args.includes('--reference')) {
+const scaled = args.includes('--scaled-reference');
+if (args.includes('--reference') || scaled) {
   try {
     const bundle = path.join(root, 'node_modules/.cache/move-strip-reference.mjs');
     await build({
@@ -23,7 +24,8 @@ if (args.includes('--reference')) {
     const { writeReferenceStrips } = await import(pathToFileURL(bundle).href);
     writeReferenceStrips(
       root,
-      args.filter((arg) => arg !== '--reference')
+      args.filter((arg) => arg !== '--reference' && arg !== '--scaled-reference'),
+      scaled
     );
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
