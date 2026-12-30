@@ -11,6 +11,7 @@ Input and output remain separate files; do not distribute raw models outside the
 import argparse
 import json
 import math
+import re
 from pathlib import Path
 import struct
 
@@ -66,8 +67,37 @@ def pack(doc, binary):
     )
 
 
+def valid_index(value, entries):
+    return type(value) is int and 0 <= value < len(entries)
+
+
+def validate_embedded(doc, binary):
+    buffers = doc.get('buffers', [])
+    if len(buffers) != 1 or 'uri' in buffers[0]:
+        raise ValueError('Expected one embedded BIN buffer (no resource URI)')
+    size = buffers[0].get('byteLength')
+    if type(size) is not int or not 0 < size <= len(binary) <= size + 3:
+        raise ValueError('Invalid embedded BIN buffer length')
+    views = doc.get('bufferViews', [])
+    for view in views:
+        offset, length = view.get('byteOffset', 0), view.get('byteLength')
+        if (not valid_index(view.get('buffer'), buffers) or type(offset) is not int
+                or type(length) is not int or offset < 0 or length <= 0
+                or offset + length > size):
+            raise ValueError('Invalid embedded bufferView')
+    for image in doc.get('images', []):
+        if 'uri' in image or not valid_index(image.get('bufferView'), views):
+            raise ValueError('Expected embedded image bufferView (no resource URI)')
+
+
+def loader_name(name):
+    # The Three GLTFLoader sanitizes track-binding characters before assigning unique names.
+    return re.sub(r'[\[\].:/]', '', re.sub(r'\s', '_', name))
+
+
 def adapt(source):
     doc, binary = unpack(source)
+    validate_embedded(doc, binary)
     if doc.get('animations'):
         raise ValueError('Use the model-only source, not animated clips')
     if len(doc.get('skins', [])) != 1 or len(doc.get('scenes', [])) != 1:
@@ -78,12 +108,24 @@ def adapt(source):
     table = names()
     found = {}
     for i in joints:
+        if not valid_index(i, nodes):
+            raise ValueError(f'Invalid skin joint index: {i}')
         original = nodes[i].get('name', '').split(':')[-1]
         if original not in table or original in found:
             raise ValueError(f'Unexpected or duplicate Mixamo joint: {original}')
         found[original] = i
     if found.keys() != table.keys():
         raise ValueError('Missing Mixamo joints: ' + ', '.join(sorted(table.keys() - found.keys())))
+    aliases = set(table.values())
+    joint_indices = set(found.values())
+    others = [node for i, node in enumerate(nodes) if i not in joint_indices]
+    # Mesh/camera/light names also participate in Three's global unique-name assignment.
+    for key in ('meshes', 'cameras', 'scenes'):
+        others.extend(doc.get(key, []))
+    others.extend(doc.get('extensions', {}).get('KHR_lights_punctual', {}).get('lights', []))
+    for other in others:
+        if loader_name(other.get('name', '')) in aliases:
+            raise ValueError(f'Poser alias collision: {other["name"]}')
     for original, i in found.items():
         nodes[i]['name'] = table[original]
     if not scene.get('nodes'):
