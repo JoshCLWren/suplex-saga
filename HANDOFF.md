@@ -37,6 +37,15 @@ missing outcomes before Ready promotion.
 - The computer is his too. If you drive Firefox, activate the window first (clicks otherwise land in his terminal),
   and give focus back.
 
+## Standing Shooting Star Press (isolated draft)
+
+Josh requested a fresh move and a partial push. `codex/standing-shooting-star-press` adds only
+`moves/standing_shooting_star_press.json` and this note. No shared editor, roster, release or match changes.
+Hit, roll-away miss and forearm block each have 18 keys. Move checker and Prettier pass. No capsule warnings
+on the reference rigs (all size selectors use the same poses). Rendered with the game poser on painted_a/b,
+including a reverse view of the hit. Blue gear is a preview tint only. No private pack or full-match test.
+Keep as Draft pending independent visual review, real roster and phone checks, balance tuning and full CI.
+
 ## Release 0.110.1 (Capy)
 
 - 0.110.1 bumps `version` and rebuilds `dist/bundle.js` on top of main `492274c1` (editor integration, sound/props/import, compact workspace, retime/save/import recovery).
