@@ -1,0 +1,37 @@
+name: Render 673 privately
+on:
+  push:
+    branches: [codex/preview-673]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+      - run: node render-673.mjs
+      - run: |
+          mkdir preview
+          ffmpeg -loglevel error -framerate 24 -i seq00/%d.jpg -vf 'fps=16,scale=560:-1,split[x][y];[x]palettegen[p];[y][p]paletteuse' -loop 0 preview/Top-Rope-Press.gif
+          for seq in 00 01 10 20; do
+            ffmpeg -loglevel error -framerate 24 -i seq$seq/%d.jpg -pix_fmt yuv420p -c:v libx264 -crf 17 $seq.mp4
+          done
+          ffmpeg -loglevel error -framerate 12 -i seq00/%d.jpg -r 24 -pix_fmt yuv420p -c:v libx264 -crf 17 slow.mp4
+          printf 'file %s.mp4\n' 00 slow 01 10 20 > files.txt
+          ffmpeg -loglevel error -f concat -i files.txt -c copy -movflags +faststart preview/Top-Rope-Press.mp4
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Top-Rope-Press
+          path: preview/
+          retention-days: 14
