@@ -66,6 +66,7 @@ export class ModelMoves {
   private sprite?: Phaser.GameObjects.Sprite;
   private canvas = document.createElement('canvas');
   private disposed = false;
+  private releasePending?: Promise<void>;
   private releasedScenes = new WeakSet<PairScene>();
 
   constructor(private scene: Phaser.Scene) {
@@ -84,7 +85,6 @@ export class ModelMoves {
     return this.now !== null;
   }
 
-  /** A visible pair canvas owns its actors even during a held menu or HUD relayout. */
   representsUnit(unit: CombatUnit): boolean {
     const m = this.now ?? this.held;
     if (!m || !this.sprite?.visible) return false;
@@ -174,7 +174,6 @@ export class ModelMoves {
     });
   }
 
-  /** Release this battle's canvas and clones without resuming a cancelled turn. */
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
@@ -182,6 +181,7 @@ export class ModelMoves {
     if (this.held) this.release(this.held);
     this.now = null;
     this.held = null;
+    this.releasePending = undefined;
     const textures = this.scene.textures;
     if (textures.exists(KEY) && textures.get(KEY).getSourceImage() === this.canvas) textures.remove(KEY);
     this.sprite = undefined;
@@ -194,15 +194,44 @@ export class ModelMoves {
     m.scene.dispose();
   }
 
-  /** Makes him strain against the hold, for a turn spent in it. */
   strain(ms: number): void {
     if (this.held) this.held.strain = ms;
   }
 
-  /** Ends a locked hold: the two are themselves again. */
-  unlock(): void {
-    if (this.held) this.finish(this.held);
+  /** Resume a native held clip at its exact release tail; never replay its impact or resolve the original turn again. */
+  unlock(fast = false): Promise<void> | undefined {
+    const pending = this.releasePending;
+    if (pending) {
+      if (fast && this.now) {
+        const m = this.now;
+        this.now = null;
+        this.finish(m);
+        m.resolve();
+      }
+      return pending;
+    }
+    const held = this.held;
     this.held = null;
+    if (!held) return;
+    if (fast || !held.scene.file || held.clip >= held.scene.length) {
+      this.finish(held);
+      return;
+    }
+    this.releasePending = new Promise((resolve) => {
+      this.now = {
+        ...held,
+        o: { ...held.o, keep: false },
+        legs: [],
+        landed: true,
+        freeze: 0,
+        blocked: 0,
+        resolve: () => {
+          this.releasePending = undefined;
+          resolve();
+        },
+      };
+    });
+    return this.releasePending;
   }
 
   private sheet(): Phaser.GameObjects.Sprite {
@@ -233,7 +262,6 @@ export class ModelMoves {
     if (!solo) under(m.o.target, m.hips.b);
   }
 
-  /** Puts both men's own pictures back where the clips left them. */
   private finish(m: Running): void {
     const place = (u: CombatUnit, x: number) => {
       u.sprite!.setVisible(true).setPosition(m.origin + m.dir * x * m.metre, m.dive ? m.floor : u.sprite!.y);
