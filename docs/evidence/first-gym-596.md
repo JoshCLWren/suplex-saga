@@ -74,6 +74,29 @@ textures/render lists are released, shared source geometry/materials/textures ar
   25.56 MB at victory. This is a complete actual selected-pair game journey in emulated
   390×844, not a claim of physical-phone framerate or approved animation quality.
 
+## Second booking (review repair)
+
+The independent review reproduced that Phaser registers `ring_3d` globally, so the second
+`addCanvas` returned null and the ring became `__MISSING`; `model_pair` also retained the
+first battle's canvas. The revised scene reuses the immutable ring texture and explicitly
+releases only its own pair canvas and cloned render resources on shutdown (including
+late model loads and active/held pairs). The gym no longer runs unrelated rival-clash
+simulation on match results; paid rewards, win/loss statistics and real injuries still apply.
+
+One bounded natural rematch test: the same 390×844 browser booked Kojiro against Tane,
+completed ten legal turns and won. First menu 4.766s cold; JS heap at result 24.11 MB.
+After returning to booking, `ring_3d` existed, `model_pair` was absent, all three opponents
+were bookable and no one was jailed. Rebooked Tane in 423 ms warm; both bodies and the
+actual ring visible. A second live Quick Jab used the new pair canvas (identity equality,
+22,262 nontransparent pixels), ended with the normal player menu and 27.55 MB JS heap.
+No page errors or missing resources. [Rematch menu](./first-gym-596-rematch-menu.png),
+[rematch live move](./first-gym-596-rematch-live.png). The second bout is not claimed finished.
+
+The additional 34 focused tests cover active/held/settling disposal, late scene load,
+no resumed cancelled turn, no cross-scene texture removal, stable rival pool, real win/loss
+accounting, save/reload and each opponent rebooking. Earlier visual proof precedes the
+independently approved Knife-Edge Chop; its exact main blob is retained in this branch.
+
 The old painted referee and flat ring are visible and explicitly separate unresolved visual
 work (#590/#608). Managers are not enabled for this first booking area yet. No claim of
 physical phone GPU performance, full roster curation or hosted deployment. Existing model/

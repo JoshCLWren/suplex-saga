@@ -134,8 +134,23 @@ describe('an old save without the newer fields', () => {
    * kept no record, popularity, alignment, injuries or promises of their own.
    */
   const oldWrestler = (id: string, level: number) => ({
-    id, level, xp: 12, hp: 90, maxHp: 120, sta: 60, maxSta: 80, strike: 20, grapple: 22, def: 14, spd: 13,
-    bonusStrike: 1, bonusGrapple: 0, bonusSta: 0, bonusHp: 5, neckInjury: id === 'kaito', loyalty: 70,
+    id,
+    level,
+    xp: 12,
+    hp: 90,
+    maxHp: 120,
+    sta: 60,
+    maxSta: 80,
+    strike: 20,
+    grapple: 22,
+    def: 14,
+    spd: 13,
+    bonusStrike: 1,
+    bonusGrapple: 0,
+    bonusSta: 0,
+    bonusHp: 5,
+    neckInjury: id === 'kaito',
+    loyalty: 70,
   });
   const oldSave = {
     schemaVersion: 3,
@@ -173,7 +188,14 @@ describe('an old save without the newer fields', () => {
     expect(data.hero).toBeNull();
     expect(data.guard).toEqual({ signed: false, insulted: false });
     expect(data.relationships).toEqual({});
-    expect(data.wrestlers.troy).toMatchObject({ level: 4, xp: 12, maxHp: 120, stableId: 'player', injuries: [], promises: [] });
+    expect(data.wrestlers.troy).toMatchObject({
+      level: 4,
+      xp: 12,
+      maxHp: 120,
+      stableId: 'player',
+      injuries: [],
+      promises: [],
+    });
     expect(data.wrestlers.kaito).toMatchObject({ level: 2, neckInjury: true, stableId: 'player' });
     expect(championships.isWrestlerBeltHolder(data, 'troy')).toBe(true);
     expect(data.championships.singles.holderIds).toEqual(['troy']);
@@ -214,6 +236,51 @@ describe('an old save without the newer fields', () => {
 describe('the new gym-only career', () => {
   beforeEach(() => store.clear());
 
+  it('records repeated real results and keeps every curated opponent bookable after reload', async () => {
+    const { gameState, roster } = await loadGame();
+    const hero = roster.WRESTLER_TEMPLATES.rocco;
+    hero.appearance.model = 'kojiro-sakamoto';
+    await gameState.startGymCareer(hero.id, 'Repeated Gym');
+    const rival = gameState.data.rivalStables[0];
+    const id = rival.memberIds[0];
+    const initialRivals = structuredClone(gameState.data.rivalStables.map((s) => s.memberIds));
+    const initialCash = gameState.data.cash;
+    const book = () => {
+      const match = gameState.createMatchAgainstWrestler(id, rival.id, { forcedFormat: '1v1' });
+      if (!match) throw Error('Curated opponent could not be booked');
+      return match;
+    };
+    const match = book();
+    const reward = gameState.applyMatchVictory(match, {
+      totalTurns: 4,
+      totalMoves: 3,
+      crowdHype: 25,
+      remainingHpRatio: 0.7,
+    });
+    expect(reward.cashEarned).toBeGreaterThan(0);
+    expect(gameState.data.cash).toBeGreaterThan(initialCash);
+    expect(gameState.data.wrestlers[id].losses).toBe(1);
+    expect(gameState.data.wins).toBe(1);
+    gameState.applyMatchDefeat(book());
+    expect(gameState.data.wrestlers[id].wins).toBe(1);
+    expect(gameState.data.losses).toBe(1);
+    expect(gameState.data.rivalStables.map((s) => s.memberIds)).toEqual(initialRivals);
+    expect(gameState.data.jailedWrestlerIds).toEqual([]);
+    await gameState.saveNow();
+    const next = await loadGame();
+    expect(await next.gameState.hydrateGym()).toBe(true);
+    expect(next.gameState.data.wins).toBe(1);
+    expect(next.gameState.data.losses).toBe(1);
+    expect(next.gameState.data.rivalStables.map((s) => s.memberIds)).toEqual(initialRivals);
+    for (const stable of next.gameState.data.rivalStables) {
+      const opponent = stable.memberIds[0];
+      expect(next.gameState.isWrestlerJailed(opponent)).toBe(false);
+      expect(
+        next.gameState.createMatchAgainstWrestler(opponent, stable.id, { forcedFormat: '1v1' })?.rivals[0].id
+      ).toBe(opponent);
+    }
+  });
+
   it('keeps the old world save untouched and reloads only the four curated identities and earned progress', async () => {
     store.set(SAVE_KEY, '{"oldWorld":"untouched"}');
     const first = await loadGame();
@@ -229,7 +296,10 @@ describe('the new gym-only career', () => {
     const second = await loadGame();
     expect(await second.gameState.hydrateGym()).toBe(true);
     expect(second.gameState.data.cast).toEqual([
-      'kojiro-sakamoto', 'tane-whakatau', 'esteban-cienfuegos', 'lazaro-echevarria',
+      'kojiro-sakamoto',
+      'tane-whakatau',
+      'esteban-cienfuegos',
+      'lazaro-echevarria',
     ]);
     expect(second.gameState.data.wins).toBe(2);
     expect(second.gameState.data.cash).toBe(360);

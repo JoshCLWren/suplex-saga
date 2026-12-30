@@ -14,7 +14,11 @@ the move menu in about five seconds using a lossless cache of the same 29 requir
 both completed in the last bounded retest, followed by Body Slam and Camel Clutch. Kojiro won
 a natural eight-turn match against Tane and returned to gym booking with one win, no losses,
 no browser errors or missing requests. The earlier turn-four software renderer crash did not
-recur after measured profile caching and clone resource disposal. See [first-gym-596.md](docs/evidence/first-gym-596.md)
+recur after measured profile caching and clone resource disposal. Independent review
+then found repeated-battle ring/pair texture ownership and off-screen rival simulation bugs.
+The repair was validated with a second normal ten-turn victory and same-browser rematch: all
+three rivals stayed bookable, the ring texture survived, the old pair canvas was removed,
+and a live Quick Jab completed using the new canvas. No errors or missing resources. See [first-gym-596.md](docs/evidence/first-gym-596.md)
 for screenshots, measurements and blockers. This is a draft, not a deployed or approved release.
 The actual 3D ring/referee/managers and wider world are separate work.
 

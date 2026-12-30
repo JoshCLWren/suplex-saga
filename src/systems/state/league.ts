@@ -58,6 +58,8 @@ export function getTitleHolder(
 }
 
 export function simulateOverworldRivalClash(gs: LeagueState): string {
+  // The first gym has a fixed four-fighter cast, no off-screen wider-world drama.
+  if (gs.data.gym) return '';
   const result = simulateRivalStableMatch(gs.data);
   if (!result) return '';
   // Only report actual simulated consequences in news feed

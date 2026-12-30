@@ -44,6 +44,13 @@ export class MoveStage {
     this.models = new ModelMoves(scene);
   }
 
+  /** Called when the battle scene shuts down; never settle cancelled moves into a later match. */
+  dispose(): void {
+    this.models.dispose();
+    this.now = null;
+    this.held = null;
+  }
+
   /** The part of the screen between the health bars and the menu. */
   get view(): StageCamera['view'] {
     return this.camera.view;

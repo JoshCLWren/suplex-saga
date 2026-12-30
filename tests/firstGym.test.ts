@@ -32,3 +32,21 @@ describe('the first playable gym', () => {
     expect(restoreGymCareer({ ...data, cast: [data.cast[0], data.cast[0], ...data.cast.slice(2)] })).toBe(false);
   });
 });
+
+import { simulateOverworldRivalClash } from '../src/systems/state/league';
+import { vi } from 'vitest';
+
+it('does not simulate unrelated rival drama in the four-fighter gym', () => {
+  const hero = structuredClone(WRESTLER_TEMPLATES.rocco);
+  hero.appearance.model = FIRST_GYM_POOL[0][0];
+  const data = makeGymCareer(hero, 'Gym Test');
+  const before = structuredClone(data);
+  const pushNews = vi.fn();
+  const saveNow = vi.fn();
+  const world = { data, pushNews, saveNow, bookTitleShot: vi.fn(), getRankings: vi.fn() };
+  // A match result calls this repeatedly; even after several wins/defeats the curated pool stays put.
+  for (let i = 0; i < 20; i++) expect(simulateOverworldRivalClash(world)).toBe('');
+  expect(data).toEqual(before);
+  expect(pushNews).not.toHaveBeenCalled();
+  expect(saveNow).not.toHaveBeenCalled();
+});

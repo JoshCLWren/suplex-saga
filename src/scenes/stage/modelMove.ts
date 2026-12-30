@@ -65,6 +65,8 @@ export class ModelMoves {
   private held: (Running & { strain: number }) | null = null;
   private sprite?: Phaser.GameObjects.Sprite;
   private canvas = document.createElement('canvas');
+  private disposed = false;
+  private releasedScenes = new WeakSet<PairScene>();
 
   constructor(private scene: Phaser.Scene) {
     this.canvas.width = PAIR_W;
@@ -106,6 +108,11 @@ export class ModelMoves {
           }
         : undefined
     ).catch((error) => (console.error('3D move unavailable:', error), null));
+    if (this.disposed) {
+      scene?.dispose();
+      // Shutdown abandons this turn; do not resume its awaiting damage/turn handler.
+      return new Promise<boolean>(() => {});
+    }
     if (!scene) return false;
     const dir = o.attacker.team === 'player' ? 1 : -1;
     const metre = (o.attacker.visibleHeight + o.target.visibleHeight) / 2 / MAN_METRES;
@@ -158,6 +165,26 @@ export class ModelMoves {
     });
   }
 
+  /** Release this battle's canvas and clones without resuming a cancelled turn. */
+  dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    if (this.now) this.release(this.now);
+    if (this.held) this.release(this.held);
+    this.now = null;
+    this.held = null;
+    const textures = this.scene.textures;
+    if (textures.exists(KEY) && textures.get(KEY).getSourceImage() === this.canvas) textures.remove(KEY);
+    this.sprite = undefined;
+    this.canvas.width = this.canvas.height = 1;
+  }
+
+  private release(m: Running): void {
+    if (this.releasedScenes.has(m.scene)) return;
+    this.releasedScenes.add(m.scene);
+    m.scene.dispose();
+  }
+
   /** Makes him strain against the hold, for a turn spent in it. */
   strain(ms: number): void {
     if (this.held) this.held.strain = ms;
@@ -208,7 +235,7 @@ export class ModelMoves {
     if (m.scene.file) restoreFileEnds(m.scene.file, m.o.attacker.sprite!, m.o.target.sprite!);
     else if (staysDown(m.o.move.rules.leaves, m.o.outcome, m.hips.up)) m.o.target.sprite!.setFrame(POSE.FLAT);
     this.sprite?.setVisible(false);
-    m.scene.dispose();
+    this.release(m);
   }
 
   /** The walk or run in, one picture at a time. True while they are still on their way. */
@@ -324,7 +351,7 @@ export class ModelMoves {
     m.blocked -= Math.max(dt, ROPE_GIVE_MS / 20);
     if (m.blocked > 0) return { done: false, kept: false };
     this.now = null;
-    m.scene.dispose();
+    this.release(m);
     m.resolve();
     return { done: true, kept: false };
   }
