@@ -8,7 +8,14 @@ import { resetTimeline, sel } from './editorDom';
 import { differentBundled } from './editorBundledChoice';
 import { addKey, markImpact, markReady, removeKey, retime } from './editorTimeline';
 import { readEditableMove, editableOrThrow } from './editorDraftRead';
-import { sourceRevision, unavailableRevision } from './editorMoveSource';
+import {
+  adoptSourceHistory,
+  historyListed,
+  recordHistoryRead,
+  sourceRevision,
+  unavailableRevision,
+} from './editorMoveSource';
+import { historyNotice, replaceHistoryNotice } from './editorHistoryNotice';
 import type { Revision, VersionStore } from './editorVersionStore';
 interface Actions {
   current(): Move | undefined;
@@ -58,8 +65,10 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
   let stamp = 0;
   async function show(id: string) {
     const ticket = ++stamp,
+      doc = a.current(),
       rows = await store.list(id);
-    if (ticket !== stamp || a.current()?.id !== id) return;
+    if (ticket !== stamp || a.current() !== doc || doc?.id !== id) return;
+    historyListed(id, rows);
     history.replaceChildren();
     for (const v of rows) {
       const unavailable = unavailableRevision(v);
@@ -76,14 +85,10 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
     history.disabled = !rows.length;
     return rows;
   }
-  const unavailableNotice = (rows: readonly Revision[] | undefined) =>
-    (['unreadable', 'unsafe'] as const)
-      .map((status) => {
-        const count = rows?.filter((row) => row.status === status).length ?? 0;
-        return count ? '; ' + count + ' ' + status + ' saved version(s) preserved.' : '';
-      })
-      .join('');
-
+  const unavailableNotice = (rows: readonly Revision[] | undefined) => {
+    const id = a.current()?.id;
+    return id ? historyNotice(id, rows) : '';
+  };
   const writer = versionWriter(store, saveMount, state, a.current, show, unavailableNotice);
   function saved(before: Move | undefined, next: Move) {
     if (before === next) return;
@@ -229,18 +234,22 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
     },
     saved,
     async opened(doc: Move, catalog: boolean, restore: (m: Move) => void, active = () => true) {
-      if (catalog) writer.observe(doc, sourceRevision(doc));
+      if (catalog) {
+        adoptSourceHistory(doc);
+        writer.observe(doc, sourceRevision(doc));
+      }
+      const initial = historyNotice(doc.id);
       bundled.hidden = true;
       ++readyTicket;
       readyDoc = undefined;
       handoff.textContent = '';
       handoff.title = '';
-      state.textContent = writer.writes() ? 'Saving…' : '';
+      state.textContent = (writer.writes() ? 'Saving…' : '') + initial;
       history.replaceChildren();
       try {
         await writer.pending();
-        if (active() && a.current() === doc && !writer.writes() && state.textContent === 'Saving…')
-          state.textContent = '';
+        if (active() && a.current() === doc && !writer.writes() && state.textContent === 'Saving…' + initial)
+          state.textContent = initial;
         const listed = await show(doc.id);
         if (!active() || a.current() !== doc) return;
         const rows = listed ?? [];
@@ -250,13 +259,17 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
             if (unavailableRevision(row)) continue;
             try {
               const checked = readEditableMove(await store.read(doc.id, row.revision));
-              if (checked.ok) {
+              if (!active() || a.current() !== doc) return;
+              const ok = checked.ok && checked.move.id === doc.id;
+              recordHistoryRead(doc.id, row.revision, ok);
+              if (checked.ok && ok) {
                 latest = row;
                 restored = checked.move;
                 break;
               }
             } catch {
-              /* A bad row does not block older versions. */
+              if (!active() || a.current() !== doc) return;
+              recordHistoryRead(doc.id, row.revision, false);
             }
           }
         if (!active() || a.current() !== doc) return;
@@ -283,8 +296,8 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
             state.textContent += '; cannot compare bundled version: ' + String(e);
           }
         }
-        if (active() && a.current()?.id === doc.id && rows.some(unavailableRevision))
-          state.textContent = (state.textContent || 'Showing available file') + unavailableNotice(rows);
+        if (active() && a.current() === (restored ?? doc))
+          state.textContent = replaceHistoryNotice(state.textContent ?? '', initial, unavailableNotice(rows));
       } catch (e) {
         if (active() && a.current() === doc) state.textContent = 'Local history unavailable: ' + String(e);
       }
