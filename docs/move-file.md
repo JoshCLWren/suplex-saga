@@ -193,7 +193,8 @@ On a submission hit (`category: "hold"`) you may add the optional `heldLoopFrom`
 already-locked pose strictly after impact and before `heldPose`. Keep the grips and support through this small interval,
 ideally a gentle relax-to-wrench motion over a few tenths of a second. The game reaches `heldPose` as before. When a
 wrench, escape effort or tap triggers strain, it animates backward through the interval to `heldLoopFrom` and forward
-again to `heldPose`, at a bounded redraw rate, then stays still while waiting for input. It does not replay the entrance,
+again to `heldPose`, at a bounded redraw rate, then stays still while waiting for input. Slow frames may skip intermediate
+poses to keep the cycle within the action window rather than delay another turn. It does not replay the entrance,
 impact or release and does not apply extra damage. Letting go during a wrench continues from the displayed pose through
 the held pose into the release once; exceptional scene cancellation still stops immediately. Omit the field for the
 original static hold and strain shake. In the editor, choose the named key under Outcome metadata → Wrench loop start;

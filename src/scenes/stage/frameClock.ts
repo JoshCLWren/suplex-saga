@@ -1,5 +1,5 @@
 // A slow device advances by real elapsed time, but never rushes across authored poses or impact.
-const MAX_MODEL_FRAME_MS = 250;
+export const MAX_MODEL_FRAME_MS = 250;
 
 /** Normal frame timing stays unchanged; late rendered frames can catch up at a bounded rate. */
 export function modelFrameDelta(deltaMs: number, rawDeltaMs: number): number {

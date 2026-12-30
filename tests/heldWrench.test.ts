@@ -74,7 +74,7 @@ function simulation() {
   return { motion, doc, hit };
 }
 
-test('bounded action-only clock samples a single reverse-forward cycle, visits keys, never advances while idle', () => {
+test('bounded action-only clock samples a single reverse-forward cycle, restarts from the displayed sample and stays idle', () => {
   const { motion } = simulation();
   expect(motion.heldLoopFrom).toBe(1100);
   expect(motion.held).toBe(1480);
@@ -90,15 +90,36 @@ test('bounded action-only clock samples a single reverse-forward cycle, visits k
   startWrench(state, 1040);
   expect(updateWrench(state, 16, draw)).toBe(false);
   updateWrench(state, 250, draw);
-  expect(state.clip).toBe(1250);
+  expect(state.clip).toBeCloseTo(1214);
   startWrench(state, 1040);
   for (let i = 0; i < 10; i++) updateWrench(state, 250, draw);
-  expect(draws).toEqual([1250, 1100, 1250, 1480]);
+  expect(draws).toEqual([1214, 1100, 1480]);
   expect(state.wrench).toBeUndefined();
   expect(updateWrench(state, 250, draw)).toBe(false);
   startWrench(state, 1040);
   updateWrench(state, 250, draw);
-  expect(state.clip).toBe(1250);
+  expect(state.clip).toBeCloseTo(1230);
+});
+
+test('dense authored keys and 250ms frames finish by the strain deadline rather than stalling across turns', () => {
+  const { motion } = simulation();
+  const state: WrenchState = {
+    clip: 1480,
+    metre: 65,
+    strain: 0,
+    scene: { file: { ...motion, heldLoopFrom: 980 }, keys: Array.from({ length: 16 }, (_, i) => 980 + (500 * i) / 15) },
+  };
+  const samples: number[] = [];
+  startWrench(state, 1040);
+  for (let elapsed = 250; elapsed <= 1000; elapsed += 250) updateWrench(state, 250, () => samples.push(state.clip));
+  expect(samples).toContain(980);
+  expect(samples.at(-1)).toBe(1480);
+  expect(samples.length).toBeLessThanOrEqual(4);
+  expect(state.wrench).toBeUndefined();
+  expect(updateWrench(state, 250, () => samples.push(state.clip))).toBe(false);
+  startWrench(state, 1040);
+  updateWrench(state, 250, () => samples.push(state.clip));
+  expect(state.clip).toBeLessThan(1480);
 });
 
 test('without a loop, strain still draws static pose shake then becomes idle', () => {

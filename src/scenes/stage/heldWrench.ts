@@ -1,11 +1,15 @@
 import type { PairScene } from '../three/pairRenderer';
+import { MAX_MODEL_FRAME_MS } from './frameClock';
 
 interface Cycle {
   from: number;
   to: number;
-  direction: -1 | 1;
-  accumulated: number;
-  rate: number;
+  start: number;
+  elapsed: number;
+  sinceDraw: number;
+  duration: number;
+  turnAt: number;
+  turned: boolean;
 }
 
 /** State for visual-only strain. clip is always the last drawn native time, including on early release. */
@@ -26,14 +30,30 @@ export function startWrench(h: WrenchState, ms: number): void {
     h.strain = ms;
     return;
   }
-  // A second action while already wrenching continues the same cycle, never jumps to a new pose.
-  if (h.wrench) return;
-  // Fit one authored back-and-forth within the action window when possible; never slow a short cycle.
-  h.wrench = { from, to, direction: -1, accumulated: 0, rate: Math.max(1, (2 * (to - from)) / Math.max(ms, 1)) };
+  if (!Number.isFinite(ms) || ms <= 0) return;
+  // A new strain starts from the picture already on screen, even if the earlier one was interrupted.
+  const start = Math.max(from, Math.min(to, h.clip));
+  const backward = start - from;
+  const distance = backward + to - from;
+  // Leave one maximum game-frame delta before the action deadline, so slow devices still settle in time.
+  const budget = Math.min(ms, Math.max(2 * DRAW_MS, ms - MAX_MODEL_FRAME_MS));
+  const duration = Math.min(budget, Math.max(Math.min(ms, 2 * MAX_MODEL_FRAME_MS), distance));
+  h.strain = 0;
+  h.wrench = {
+    from,
+    to,
+    start,
+    elapsed: 0,
+    sinceDraw: 0,
+    duration,
+    turnAt: (duration * backward) / distance,
+    turned: false,
+  };
 }
 
-/** Draw at most 15 fps during the optional loop. Land on named boundaries even on a slow frame.
- * No impact dispatch or turn callbacks: the submission system owns damage and escape. */
+/** Sample elapsed action time, not one named key per rendered frame: dense keys cannot delay a turn.
+ * Preserve both endpoints when frames permit, drop intermediate samples rather than build a backlog.
+ * No impact dispatch or turn callback; the submission system owns damage and escape. */
 export function updateWrench(h: WrenchState, dt: number, show: (shake: number) => void): boolean {
   const cycle = h.wrench;
   if (!cycle) {
@@ -42,21 +62,26 @@ export function updateWrench(h: WrenchState, dt: number, show: (shake: number) =
     show(h.strain > 0 ? Math.sin(h.strain / 30) * h.metre * 0.04 : 0);
     return true;
   }
-  cycle.accumulated += Math.max(0, dt);
-  if (cycle.accumulated < DRAW_MS) return false;
-  const forward = cycle.direction === 1;
-  const end = forward ? cycle.to : cycle.from;
-  const proposed = h.clip + cycle.direction * cycle.accumulated * cycle.rate;
-  let next = forward ? Math.min(end, proposed) : Math.max(end, proposed);
-  for (const key of h.scene.keys ?? []) {
-    if (forward ? key > h.clip && key < next : key < h.clip && key > next) next = key;
+  cycle.elapsed += Math.max(0, dt);
+  cycle.sinceDraw += Math.max(0, dt);
+  const done = cycle.elapsed >= cycle.duration;
+  // Keep the last draw slot for the exact held endpoint, and never render more than 15 fps.
+  if (!done && (cycle.sinceDraw < DRAW_MS || cycle.duration - cycle.elapsed < DRAW_MS)) return false;
+  let next: number;
+  if (done) {
+    next = cycle.to;
+    h.wrench = undefined;
+  } else if (cycle.elapsed < cycle.turnAt) {
+    next = cycle.start + (cycle.from - cycle.start) * (cycle.elapsed / cycle.turnAt);
+  } else if (!cycle.turned) {
+    next = cycle.from;
+    cycle.turned = true;
+  } else {
+    next = cycle.from + (cycle.to - cycle.from) * ((cycle.elapsed - cycle.turnAt) / (cycle.duration - cycle.turnAt));
   }
-  cycle.accumulated = 0;
+  cycle.sinceDraw = 0;
+  if (h.clip === next) return false;
   h.clip = next;
-  if (next === end) {
-    if (forward) h.wrench = undefined;
-    else cycle.direction = 1;
-  }
   show(0);
   return true;
 }
