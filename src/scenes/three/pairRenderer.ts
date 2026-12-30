@@ -28,7 +28,11 @@ export interface PairScene {
   length: number;
   file?: Pick<ReturnType<typeof filePlayback>, 'impact' | 'held' | 'sound' | 'attackerEnds' | 'defenderEnds'>;
   /** Draws that moment onto `canvas` and says where each man's hips are, in metres: along the ring, and up. */
-  draw(ms: number): { a: number; b: number; up: { a: number; b: number } };
+  draw(
+    ms: number,
+    attackerOffset?: readonly [number, number],
+    cameraX?: number
+  ): { a: number; b: number; up: { a: number; b: number } };
   dispose(): void;
 }
 
@@ -75,26 +79,36 @@ export async function pairScene(
       return man;
     };
     const [a, b] = await Promise.all([load(attacker), load(defender)]);
-    stage.add(a.holder, b.holder);
+    const placement = new THREE.Group();
+    placement.add(a.holder);
+    stage.add(placement, b.holder);
     const men = { attacker: a, defender: b };
     const motion = filePlayback(men, authored.move, authored.result, authored.state);
     const props = authored.result.props.length ? propLayer(THREE, stage) : undefined;
     return {
       length: motion.length,
       file: motion,
-      draw(ms) {
+      draw(ms, attackerOffset = [0, 0], cameraX = 0) {
+        placement.position.set(0, 0, 0);
+        placement.updateMatrixWorld(true);
         const { a, b } = motion.draw(ms);
+        const cos = Math.cos(MATCH_STAGE_TURN);
+        const sin = Math.sin(MATCH_STAGE_TURN);
+        const [offsetX, offsetY] = attackerOffset;
+        placement.position.set(offsetX * cos, offsetY, offsetX * sin);
+        placement.updateMatrixWorld(true);
+        camera.position.set(-sin * 10 + cameraX * cos, 0, cos * 10 + cameraX * sin);
         props?.draw(men, authored.result, Math.max(0, Math.min(ms, motion.length)) / 1000);
         paint();
         return {
-          a: Math.cos(MATCH_STAGE_TURN) * a[0] + Math.sin(MATCH_STAGE_TURN) * a[2],
-          b: Math.cos(MATCH_STAGE_TURN) * b[0] + Math.sin(MATCH_STAGE_TURN) * b[2],
-          up: { a: a[1], b: b[1] },
+          a: cos * a[0] + sin * a[2] + offsetX,
+          b: cos * b[0] + sin * b[2],
+          up: { a: a[1] + offsetY, b: b[1] },
         };
       },
       dispose() {
         props?.dispose();
-        stage.remove(a.holder, b.holder);
+        stage.remove(placement, b.holder);
       },
     };
   }
