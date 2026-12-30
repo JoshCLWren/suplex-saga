@@ -132,3 +132,25 @@ Optional physically scaled reference diagnostic tool (integrated `030b4148`) use
 
 
 Unbundled ID test `43218849`: valid new Ready fixture stored/replayed through real serializer, menu available then Remove deletes custom catalogue entry and empties history, no bundle fallback. Combined 842/153, focused9/9, reference numeric/test only; prior actual editor-created move/game and fresh boot/removal Chromium receipts above complement it. Actual new owner-polished Ready move with real roster/phone/hosted adapter still required; no duplicate model-free checks or source/move changes.
+## Actual-roster local check — December 29, 2026, about 12:36 pm Central
+
+Tested head `c13806d2` (origin/main) in a separate worktree (`local/editor-acceptance`) with the real ignored model packs linked in (not committed), headless Chrome at 1280×800 and 390×844, on a spare port because 8001 was already held by another local editor server. No other agent's checkout, branch or server was touched.
+
+- Editor loads the real roster (421 attacker/defender entries), Front and Side panes together, with handles; the clipping summary runs on real geometry (at Body Slam `stand`: "8 overlaps · attacker's left forearm is 12 cm inside attacker's hips").
+- Body Slam hit keys scoop, across, vertical, hold and down render in both panes. At `down` the defender lies flat face up at the lifter's feet and the lifter stands on the mat. At `vertical` the defender is held overhead with the lifter's feet planted.
+- Huge attacker / small defender size corrections render. At `scoop` the editor warns of 24 overlaps (head 44 cm inside defender's chest): the authored pose is tangled for that pairing and is Josh's polish work, not a loading failure.
+- Dragging the attacker's left elbow on the real model changes the elbow, leaves all hand/foot anchors unchanged, and Undo restores the exported move exactly. A 90° facing turn applies and renders. Play advances the clock.
+- German Suplex scrubbed to 1.10s (frame 33): the pair is mid-air mid-rotation; shoulder-to-mat contact has not happened yet at that frame. Visual judgement is still Josh's.
+- Phone width (390×844, paused at a key): handles are visible and reachable, no sideways overflow. The controls are still crowded and the view-button row is partly clipped at the top of the stage. Josh ruled the same day that posing in the editor on a phone is not realistic (`docs/decisions.md`): phone-width editor checks are load-and-view only from now on; the phone match below is the real phone test.
+- No page errors and no failed requests in the editor run.
+- Game gate: `pnpm build` plus `node tools/playtest/career.mjs` passed — title, imported Ready move rendered (973 frames), a 12-turn phone match, result screen, back to the map; the match screenshot shows both real wrestlers, the referee and the manager on screen with the imported move selectable.
+
+Not covered here: a physical phone, Josh's own polished moves, dragging every joint (chest, knees, head) and sticky drops on the real model (the elbow drag path was exercised), and judging hit/miss/block sound by ear. Do not read this as a release claim.
+
+## Body-aware posing
+
+The Keep bodies apart toggle runs on a direct hip drag and adjusts the defender
+in the edit's size scope. Ready, Restore and metadata edits leave poses alone.
+Check this on the real roster at a grounded overlap and through a carry, with
+the toggle on and off. Confirm that an undo restores both the drag and any
+nudge together, and that Ready still queues the selected revision.

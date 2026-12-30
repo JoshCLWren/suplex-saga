@@ -12,6 +12,10 @@ import { paneWidgets, bindViewportButtons } from './editorPaneWidgets';
 import { timelinePanel } from './editorTimelinePanel';
 import { localVersions } from './editorVersionStore';
 import { clipOverlay } from './editorClipping';
+import { separatedPose } from './editorSeparation';
+import { bodyCapsules, type PartRadii } from '../../src/scenes/three/fromFile/capsules';
+import { rosterMeasurements } from '../../src/scenes/three/fromFile/rosterMeasurements';
+import type { Capsule } from '../../src/data/moveFile/clipping';
 import { detailPanel, type DetailPanelOptions } from './editorDetailPanel';
 import { overlays } from './editorStageOverlay';
 import { sizePanels, fillRoster } from './editorSizePanel';
@@ -87,6 +91,43 @@ async function start() {
       draw();
     }
   );
+  const radiiCache = new WeakMap<Skeleton, PartRadii>();
+  const radiiOf = (sk: Skeleton): PartRadii => {
+    let radii = radiiCache.get(sk);
+    if (!radii) {
+      radii = rosterMeasurements(sk, three).radii;
+      radiiCache.set(sk, radii);
+    }
+    return radii;
+  };
+  // Bodies should touch, not sink: after a commit, nudge the defender at the edited key
+  // sideways until the measured shapes separate. Grips, planted feet and vertical stacks
+  // (carries, a man down) are left exactly as authored by bodySeparation's guards.
+  function separate(next: Move, selection: Selection): Move {
+    if (!men) return next;
+    const toggle = document.getElementById('separate-bodies');
+    if (!(toggle instanceof HTMLInputElement) || !toggle.checked) return next;
+    const { result: resultId, pose } = selection;
+    const [a, d] = selection.sizes;
+    const heights = [sizeOf(men.attacker), sizeOf(men.defender)] as const;
+    const capsulesAt = (candidate: Move): readonly Capsule[] => {
+      const r = candidate.results.find((x) => x.id === resultId);
+      const p = r?.poses.find((x) => x.id === pose);
+      if (!r || !p || !men) return [];
+      poseAt(
+        men,
+        (t) => momentAt(candidate, r, t, a, d),
+        p.seconds,
+        candidate.category,
+        r.poses.find((x) => x.id === r.impact?.pose)?.seconds
+      );
+      return [
+        ...bodyCapsules('attacker', men.attacker, radiiOf(men.attacker)),
+        ...bodyCapsules('defender', men.defender, radiiOf(men.defender)),
+      ];
+    };
+    return separatedPose(next, selection, heights, capsulesAt);
+  }
   const select = (who: Role, handle: Handle): Selection | undefined =>
     result && key.value
       ? {
@@ -315,7 +356,9 @@ async function start() {
     if (!capture || (pointer !== undefined && capture.pointer !== pointer)) return;
     if (drag) {
       const done = finishBodyDrag(drag, doc, cancel, point, men, views.frameFor(drag.pane));
-      doc = done.move;
+      const selection = { ...drag.gesture.selected, pose: done.selected };
+      doc = done.committed && selectedBody?.part === 'hips' ? separate(done.move, selection) : done.move;
+      const nudged = doc !== done.move;
       if (!done.committed) time = drag.timeBefore;
       else {
         undo.push(drag.before);
@@ -326,7 +369,8 @@ async function start() {
         rebuildTimeline();
         seek(done.selected);
       } else refresh();
-      if (done.message) report(done.message);
+      if (nudged) report('Defender’s hips nudged to reduce body overlap');
+      else if (done.message) report(done.message);
     }
     orbit = undefined;
     if (capture.pane.element.hasPointerCapture(capture.pointer))
