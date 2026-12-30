@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import {
   RING_ART,
@@ -66,6 +66,8 @@ describe('the actual training ring geometry', () => {
 
   it('three content-versioned immutable projections have one exact logical aspect and resolution', () => {
     for (const { file } of Object.values(RING_ART)) {
+      expect(file).toMatch(/^assets\/3d\/ring\//);
+      expect(existsSync(file.replace('assets/3d/ring/', 'assets/backgrounds/'))).toBe(false);
       const png = readFileSync(file);
       expect(png.subarray(1, 4).toString()).toBe('PNG');
       expect(file).toContain(createHash('sha256').update(png).digest('hex').slice(0, 8));

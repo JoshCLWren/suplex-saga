@@ -26,10 +26,12 @@ try {
   await page.goto('http://127.0.0.1:' + server.address().port);
   await page.addScriptTag({ content: outputFiles[0].text });
   const pictures = await page.evaluate(() => window.renderRing());
+  const directory = path.join(root, 'assets/3d/ring');
+  fs.mkdirSync(directory, { recursive: true });
   for (const [layer, url] of Object.entries(pictures)) {
     const png = Buffer.from(url.split(',')[1], 'base64');
     const hash = createHash('sha256').update(png).digest('hex').slice(0, 8);
-    const output = path.join(root, 'assets/backgrounds', `gym-ring-${layer}-${hash}.png`);
+    const output = path.join(directory, `gym-ring-${layer}-${hash}.png`);
     fs.writeFileSync(output, png);
     console.log(output);
   }

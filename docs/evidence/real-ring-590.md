@@ -45,7 +45,7 @@ node tools/ring/render.mjs
 # or CHROME_BIN=/path/to/chromium node tools/ring/render.mjs
 ```
 
-Every layer gets a content hash; inspect and update the ring asset manifest after generation.
+Every layer is written to `assets/3d/ring/` with a content hash, separate from traditional paintings and their WebP counterparts; inspect and update the ring asset manifest after generation.
 All three together are under 200 KiB. No runtime extra WebGL context or legacy ring art requests.
 
 ## Actual game comparison and camera proof
