@@ -2,7 +2,7 @@ import { matchFiles } from '../data/moveFile/catalogue';
 import type Phaser from 'phaser';
 import { PAINTED_FOR_ALL, PAINTED_KEYS } from '../data/moves/painted';
 import { PAINTED_WINS } from '../data/moves/pairs/winners';
-import { loadPairArt, pairArtReady, PAIR_MOVES, pairKeys } from '../systems/pairArt';
+import { pairArtReady, PAIR_MOVES, pairKeys } from '../systems/pairArt';
 import type { CombatUnit } from './BattleScene';
 import { StageCamera } from './stage/camera';
 import { BodyLayers } from './stage/layers';
@@ -94,13 +94,21 @@ export class MoveStage {
     if (file) {
       if (file.status !== 'ready') throw new Error(file.name + ' is not ready for matches.');
       return this.models.play(o, this.ring).then((played) => {
-        if (!played) throw new Error('Could not play the 3D move: ' + file.name);
+        if (played) return undefined;
+        // authored file exists but could not play in 3D (missing poses, failed model load, etc.)
+        // fall back to the painted 2D version so the match never stops on a move
+        return this.play2D(o);
       });
     }
     if (!retried && this.models.takes(o)) {
       // a clip or a man that will not load leaves the move to the old stage
-      return this.models.play(o, this.ring).then((played) => (played ? undefined : this.play(o, true)));
+      return this.models.play(o, this.ring).then((played) => (played ? undefined : this.play2D(o)));
     }
+    return this.play2D(o);
+  }
+
+  /** Painted 2D fallback for a move the 3D stage cannot play. */
+  private play2D(o: PlayOptions): Promise<void> {
     const atk = o.attacker.sprite;
     const tgt = o.target.sprite;
     const fits = PAINTED_FOR_ALL.has(o.move.id) ? bare : plain;
@@ -112,23 +120,11 @@ export class MoveStage {
       !o.attacker.appearance.outfit &&
       !o.target.appearance.outfit;
     const builds = [o.attacker.appearance.build, o.target.appearance.build] as const;
-    if (paired && !pairArtReady(o.move.id, ...builds)) {
-      if (!retried) {
-        return loadPairArt(o.move.id, ...builds)
-          .catch((error) => console.error(error))
-          .then(() => this.play(o, true));
-      }
+    if (paired && pairArtReady(o.move.id, ...builds)) {
+      this.pictures.pair = this.pictures.paint(o.move.id, o.attacker, o.target);
+    } else {
       paired = false;
-    }
-    this.pictures.pair = null;
-    if (paired) {
-      // a phone can refuse a canvas this big: then the suplex plays the ordinary way instead of stopping the match
-      try {
-        this.pictures.pair = this.pictures.paint(o.move.id, o.attacker, o.target);
-      } catch (error) {
-        console.error(error);
-        paired = false;
-      }
+      this.pictures.pair = null;
     }
     const painted = paired
       ? pairKeys(o.move.id, o.move.keys, lands)

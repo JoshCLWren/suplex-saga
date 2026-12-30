@@ -3,7 +3,7 @@
   "id": "low_blow",
   "name": "Low Blow",
   "category": "strike",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 4,
     "momentum": 0,

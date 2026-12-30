@@ -38,7 +38,7 @@ test('sideways torso sink yields a sideways nudge; stacks and grips are left alo
 test('separatedPose moves only the defender hips of the edited key, grips and feet kept', () => {
   const checked = readMove(raw);
   if (!checked.ok) throw new Error(checked.problems.join(','));
-  const move = checked.move;
+  const move = { ...checked.move, status: 'draft' } as typeof checked.move;
   const pose = move.results[0].poses[0];
   pose.defender.hips.forward = 0.3;
   const beforeDefender = structuredClone(pose.defender);

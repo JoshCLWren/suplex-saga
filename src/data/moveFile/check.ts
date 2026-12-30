@@ -1,6 +1,6 @@
 /** Reads a move file: first its shape, then whether it makes sense. Every problem is a sentence. */
 import type { Man } from './body';
-import { move, type Move, OUTCOMES, type Result, SIZES } from './move';
+import { move, type Move, type Result, SIZES } from './move';
 import { manFor, plantProblems } from './plants';
 import { matches, problemsIn } from './schema';
 
@@ -102,9 +102,6 @@ function senseProblems(file: Move): string[] {
   );
   return [
     ...repeated(results).map((id) => `results: "${id}" appears twice.`),
-    ...(file.status === 'ready'
-      ? OUTCOMES.filter((o) => !results.includes(o)).map((o) => `results: a ready move needs a "${o}" result.`)
-      : []),
     ...(file.rules.foe.length ? [] : ['rules.foe: name at least one position.']),
     ...repeated(file.rules.foe).map((stance) => `rules.foe: "${stance}" appears twice.`),
     ...file.results.flatMap(resultProblems),

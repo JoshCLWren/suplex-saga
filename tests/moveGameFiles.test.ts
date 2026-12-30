@@ -23,15 +23,16 @@ describe('moves shipped or imported into a match', () => {
       const read = catalogue.put(JSON.parse(readFileSync('moves/' + f, 'utf8')), f);
       expect(read.ok ? [] : read.problems, f).toEqual([]);
     }
-    expect(catalogue.get('two_by_four_plank')?.status).toBe('draft');
+    expect(catalogue.get('two_by_four_plank')?.status).toBe('ready');
     expect(catalogue.get('moonsault')?.results).toEqual([]);
-    expect(catalogue.ready().some((m) => m.id === 'moonsault')).toBe(false);
+    expect(catalogue.ready().some((m) => m.id === 'moonsault')).toBe(true);
+    expect(catalogue.ready()).toHaveLength(95);
   });
   it('imports ready moves by id, replaces them with drafts and keeps prior state if invalid', () => {
     const c = new MoveCatalogue();
     expect(c.put(move).ok).toBe(true);
     expect(c.ready().map((m) => m.name)).toEqual(['Owner Slam']);
-    expect(c.put({ ...move, results: [] }).ok).toBe(false);
+    expect(c.put({ ...move, rules: { ...move.rules, foe: [] } }).ok).toBe(false);
     expect(c.put(move, 'different.json').ok).toBe(false);
     expect(c.ready()).toEqual([move]);
     expect(c.put({ ...move, status: 'draft' }).ok).toBe(true);

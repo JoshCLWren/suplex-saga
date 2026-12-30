@@ -72,9 +72,9 @@ test('without an existing impact, a miss gets a whoosh and a block gets a hit; a
 
 test('Ready uses the game reader and a later edit becomes a draft', () => {
   const m = fixture();
-  expect(() => markReady({ ...m, results: [] })).toThrow(/ready move needs/);
   const ready = markReady(m);
   expect(ready.status).toBe('ready');
+  expect(markReady(ready)).toBe(ready);
   const r = ready.results[0];
   expect(retime(ready, r.id, r.poses[1].id, 0.02).status).toBe('draft');
   expect(ready.status).toBe('ready');

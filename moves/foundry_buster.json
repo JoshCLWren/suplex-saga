@@ -3,7 +3,7 @@
   "id": "foundry_buster",
   "name": "Spinning Spinebuster",
   "category": "grapple",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 22,
     "momentum": 10,

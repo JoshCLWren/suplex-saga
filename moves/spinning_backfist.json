@@ -3,7 +3,7 @@
   "id": "spinning_backfist",
   "name": "Spinning Backfist",
   "category": "strike",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 7,
     "momentum": 0,

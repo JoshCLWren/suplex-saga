@@ -3,7 +3,7 @@
   "id": "flying_shoulder_block",
   "name": "Flying Shoulder Block",
   "category": "running",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 14,
     "momentum": 0,

@@ -3,7 +3,7 @@
   "id": "northern_lights",
   "name": "Northern Lights",
   "category": "grapple",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 22,
     "momentum": 10,

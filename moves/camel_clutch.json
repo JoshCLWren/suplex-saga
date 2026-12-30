@@ -3,11 +3,13 @@
   "id": "camel_clutch",
   "name": "Camel Clutch",
   "category": "hold",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 10,
     "momentum": 5,
-    "foe": ["down"],
+    "foe": [
+      "down"
+    ],
     "foeHealthMax": 100,
     "myStaminaMin": 10,
     "power": 1

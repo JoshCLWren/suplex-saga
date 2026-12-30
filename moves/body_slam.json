@@ -3,11 +3,13 @@
   "id": "body_slam",
   "name": "Body Slam",
   "category": "grapple",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 14,
     "momentum": 0,
-    "foe": ["standing"],
+    "foe": [
+      "standing"
+    ],
     "foeHealthMax": 100,
     "myStaminaMin": 0,
     "power": 1.2

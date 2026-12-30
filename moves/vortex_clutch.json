@@ -3,7 +3,7 @@
   "id": "vortex_clutch",
   "name": "Rolling Crossface",
   "category": "hold",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 22,
     "momentum": 30,

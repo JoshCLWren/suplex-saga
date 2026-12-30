@@ -3,7 +3,7 @@
   "id": "backdrop_driver",
   "name": "Backdrop Driver",
   "category": "behind",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 26,
     "momentum": 20,

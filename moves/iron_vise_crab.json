@@ -3,7 +3,7 @@
   "id": "iron_vise_crab",
   "name": "High-Angle Boston Crab",
   "category": "hold",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 22,
     "momentum": 30,

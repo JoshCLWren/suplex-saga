@@ -3,7 +3,7 @@
   "id": "cyclone_suplex",
   "name": "Spinning Vertical Suplex",
   "category": "grapple",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 24,
     "momentum": 15,

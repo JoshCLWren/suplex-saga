@@ -40,7 +40,7 @@ test('Ready handoff is local, strictly validated, immutable and idempotent by ex
     expect((await post({ ...ready, status: 'draft' })).status).toBe(400);
     expect((await post({ ...ready, id: '../wrong' })).status).toBe(400);
     const missing = structuredClone(ready);
-    missing.results = missing.results.filter((r) => r.id !== 'blocked');
+    missing.results = [];
     expect((await post(missing)).status).toBe(400);
     const invalid = structuredClone(ready);
     invalid.results[0].poses[0].attacker.hips.up = -1;

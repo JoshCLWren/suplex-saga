@@ -3,7 +3,7 @@
   "id": "tilt_a_whirl_slam",
   "name": "Tilt-a-Whirl Slam",
   "category": "grapple",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 22,
     "momentum": 10,

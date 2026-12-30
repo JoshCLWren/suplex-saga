@@ -3,7 +3,7 @@
   "id": "anchor_armbar",
   "name": "Cross Armbar",
   "category": "hold",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 22,
     "momentum": 30,

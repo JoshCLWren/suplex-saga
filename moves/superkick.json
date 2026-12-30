@@ -3,11 +3,13 @@
   "id": "superkick",
   "name": "Superkick",
   "category": "strike",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 14,
     "momentum": 15,
-    "foe": ["standing"],
+    "foe": [
+      "standing"
+    ],
     "foeHealthMax": 75,
     "myStaminaMin": 0,
     "power": 1.35

@@ -3,7 +3,7 @@
   "id": "anvil_lariat",
   "name": "Running Clothesline",
   "category": "running",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 15,
     "momentum": 5,

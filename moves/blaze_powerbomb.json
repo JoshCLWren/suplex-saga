@@ -3,7 +3,7 @@
   "id": "blaze_powerbomb",
   "name": "Powerbomb",
   "category": "grapple",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 28,
     "momentum": 30,

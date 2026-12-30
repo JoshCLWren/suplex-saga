@@ -3,11 +3,13 @@
   "id": "sidewalk_slam",
   "name": "Sidewalk Slam",
   "category": "grapple",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 20,
     "momentum": 5,
-    "foe": ["standing"],
+    "foe": [
+      "standing"
+    ],
     "foeHealthMax": 90,
     "myStaminaMin": 0,
     "power": 1.2

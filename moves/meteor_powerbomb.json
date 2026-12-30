@@ -3,7 +3,7 @@
   "id": "meteor_powerbomb",
   "name": "Sit-Out Powerbomb",
   "category": "grapple",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 34,
     "momentum": 50,

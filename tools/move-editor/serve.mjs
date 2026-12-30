@@ -63,7 +63,7 @@ createServer(async (request, response) => {
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#172437"/><path d="M6 10h20v12H6zm0 6h20" stroke="#ffd86e" fill="none" stroke-width="2"/></svg>'
       );
     }
-    if (url === '/file-editor') {
+    if (url === '/file-editor' || url === '/') {
       const page = await readFile(path.join(editor, 'file-editor.html'), 'utf8');
       const game = await readFile(path.join(root, 'index.html'), 'utf8');
       const loader = game.match(/<script type="(importmap|module)">[\s\S]*?<\/script>/g);
@@ -95,7 +95,6 @@ createServer(async (request, response) => {
       });
       return send(200, types['.js'], code.outputFiles[0].text);
     }
-    if (url === '/') return send(200, types['.html'], await readFile(path.join(editor, 'index.html')));
     if (url === '/moves.json') return send(200, types['.json'], JSON.stringify(await listMoves()));
     if (url === '/save') {
       if (request.method !== 'POST') return send(405, 'text/plain', 'POST a sheet to save it');

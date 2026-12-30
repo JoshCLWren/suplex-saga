@@ -3,14 +3,16 @@
   "id": "fist_drop",
   "name": "Fist Drop",
   "category": "ground",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 6,
     "momentum": 0,
     "foeHealthMax": 100,
     "myStaminaMin": 0,
     "power": 0.9,
-    "foe": ["down"]
+    "foe": [
+      "down"
+    ]
   },
   "results": [
     {

@@ -3,7 +3,7 @@
   "id": "snap_suplex",
   "name": "Snap Suplex",
   "category": "grapple",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 18,
     "momentum": 0,

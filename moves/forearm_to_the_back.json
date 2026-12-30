@@ -3,14 +3,16 @@
   "id": "forearm_to_the_back",
   "name": "Forearm to the Back",
   "category": "behind",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 5,
     "momentum": 0,
     "foeHealthMax": 100,
     "myStaminaMin": 0,
     "power": 1.1,
-    "foe": ["turned_away"]
+    "foe": [
+      "turned_away"
+    ]
   },
   "results": [
     {

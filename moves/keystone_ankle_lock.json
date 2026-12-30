@@ -3,7 +3,7 @@
   "id": "keystone_ankle_lock",
   "name": "Ankle Lock",
   "category": "hold",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 22,
     "momentum": 30,

@@ -3,11 +3,13 @@
   "id": "stomp",
   "name": "Stomp",
   "category": "ground",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 4,
     "momentum": 0,
-    "foe": ["down"],
+    "foe": [
+      "down"
+    ],
     "foeHealthMax": 100,
     "myStaminaMin": 0,
     "power": 0.75

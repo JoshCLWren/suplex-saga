@@ -82,7 +82,7 @@ test('a newly seeded hit can be extended and validated without fabricating other
   const impacted = markImpact(added.move, 'hit', added.key);
   expect(readMove(impacted).ok).toBe(true);
   expect(JSON.parse(exportMove(impacted))).toEqual(impacted);
-  expect(() => markReady(impacted)).toThrow(/needs a "miss" result/);
+  expect(markReady(impacted).status).toBe('ready');
 });
 
 test('cross-category start may be navigable before rules pass, and an existing secondary outcome stays intact', () => {

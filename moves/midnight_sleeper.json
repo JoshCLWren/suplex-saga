@@ -3,7 +3,7 @@
   "id": "midnight_sleeper",
   "name": "Sleeper Hold",
   "category": "hold",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 22,
     "momentum": 30,

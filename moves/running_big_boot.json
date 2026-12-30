@@ -3,11 +3,13 @@
   "id": "running_big_boot",
   "name": "Running Big Boot",
   "category": "running",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 16,
     "momentum": 10,
-    "foe": ["standing"],
+    "foe": [
+      "standing"
+    ],
     "foeHealthMax": 85,
     "myStaminaMin": 0,
     "power": 1.3

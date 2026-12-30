@@ -3,7 +3,7 @@
   "id": "folding_chair",
   "name": "Folding Chair",
   "category": "weapon",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 8,
     "momentum": 0,

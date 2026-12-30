@@ -3,7 +3,7 @@
   "id": "volt_hurricanrana",
   "name": "Hurricanrana",
   "category": "grapple",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 20,
     "momentum": 15,

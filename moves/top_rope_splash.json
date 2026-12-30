@@ -3,7 +3,7 @@
   "id": "top_rope_splash",
   "name": "Top Rope Splash",
   "category": "diving",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 10,
     "momentum": 5,

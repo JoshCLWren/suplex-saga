@@ -3,7 +3,7 @@
   "id": "elbow_smash",
   "name": "Elbow Smash",
   "category": "strike",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 6,
     "momentum": 0,

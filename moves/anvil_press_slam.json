@@ -3,7 +3,7 @@
   "id": "anvil_press_slam",
   "name": "Gorilla Press Slam",
   "category": "grapple",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 28,
     "momentum": 25,

@@ -36,14 +36,17 @@ test('mistakes are named in words', () => {
   expect(found).toContain('.toString: unknown field');
 });
 
-test('a ready move needs every outcome, in time order', () => {
+test('a move file accepts any result set, but poses must be ascending', () => {
   const read = readMove(sample());
   if (!read.ok) throw new Error('example is broken');
   const [hit] = read.move.results;
   const poses = [...hit.poses].reverse();
   const found = problems({ ...read.move, status: 'ready', results: [{ ...hit, poses }] }).join('\n');
-  expect(found).toContain('needs a "miss" result');
   expect(found).toContain('must come after');
+  const empty = problems({ ...read.move, status: 'ready', results: [], sizeOverrides: [] }).join('\n');
+  expect(empty).toEqual('');
+  const multi = problems({ ...read.move, status: 'ready', results: [{ ...hit, poses: [...hit.poses] }] }).join('\n');
+  expect(multi).toEqual('');
 });
 
 const example = () => {

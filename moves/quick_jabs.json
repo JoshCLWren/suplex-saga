@@ -3,7 +3,7 @@
   "id": "quick_jabs",
   "name": "Quick Jabs",
   "category": "strike",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 4,
     "momentum": 0,

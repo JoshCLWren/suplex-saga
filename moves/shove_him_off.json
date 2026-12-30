@@ -3,7 +3,7 @@
   "id": "shove_him_off",
   "name": "Shove Him Off",
   "category": "toprope",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 8,
     "momentum": 0,

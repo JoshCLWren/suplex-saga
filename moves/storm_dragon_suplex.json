@@ -3,7 +3,7 @@
   "id": "storm_dragon_suplex",
   "name": "Dragon Suplex",
   "category": "behind",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 26,
     "momentum": 20,

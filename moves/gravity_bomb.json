@@ -3,7 +3,7 @@
   "id": "gravity_bomb",
   "name": "Release Powerbomb",
   "category": "grapple",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 34,
     "momentum": 50,

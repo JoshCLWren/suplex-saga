@@ -3,7 +3,7 @@
   "id": "heavy_forearm",
   "name": "Heavy Forearm",
   "category": "strike",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 6,
     "momentum": 0,

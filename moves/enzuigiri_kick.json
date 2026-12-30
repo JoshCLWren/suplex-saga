@@ -3,7 +3,7 @@
   "id": "enzuigiri_kick",
   "name": "Enzuigiri Kick",
   "category": "strike",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 13,
     "momentum": 10,

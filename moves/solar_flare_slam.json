@@ -3,7 +3,7 @@
   "id": "solar_flare_slam",
   "name": "Military Press Slam",
   "category": "grapple",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 28,
     "momentum": 25,

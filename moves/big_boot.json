@@ -3,7 +3,7 @@
   "id": "big_boot",
   "name": "Big Boot",
   "category": "strike",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 12,
     "momentum": 10,

@@ -3,7 +3,7 @@
   "id": "trash_can_lid",
   "name": "Trash Can Lid",
   "category": "weapon",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 6,
     "momentum": 0,

@@ -57,7 +57,7 @@ test('planted foot remains locked until release, pairing edit leaves base alone'
     up: 0.2,
     right: 0,
   });
-  expect(JSON.parse(exportMove(move)).status).toBe('draft');
+  expect(JSON.parse(exportMove(move)).status).toBe('ready');
 });
 test('drag matches projected shift in each view', () => {
   for (const view of ['front', 'side', 'top', 'behind', 'orbit'] as const) {

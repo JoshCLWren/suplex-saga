@@ -3,7 +3,7 @@
   "id": "blaze_chop",
   "name": "Snap Chop",
   "category": "strike",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 5,
     "momentum": 0,
