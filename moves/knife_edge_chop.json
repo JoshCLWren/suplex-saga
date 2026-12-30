@@ -3,7 +3,7 @@
   "id": "knife_edge_chop",
   "name": "Knife-Edge Chop",
   "category": "strike",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 5,
     "momentum": 0,

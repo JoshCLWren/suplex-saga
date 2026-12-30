@@ -3,7 +3,7 @@
   "id": "reinforced_steel_chair",
   "name": "Reinforced Steel Chair",
   "category": "weapon",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 10,
     "momentum": 0,

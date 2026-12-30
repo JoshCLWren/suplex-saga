@@ -3,7 +3,7 @@
   "id": "avalanche_driver",
   "name": "Michinoku Driver",
   "category": "grapple",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 34,
     "momentum": 50,

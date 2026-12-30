@@ -3,7 +3,7 @@
   "id": "haymaker",
   "name": "Haymaker",
   "category": "strike",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 12,
     "momentum": 10,

@@ -3,7 +3,7 @@
   "id": "crown_breaker",
   "name": "Sit-Out Jawbreaker",
   "category": "grapple",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 26,
     "momentum": 40,

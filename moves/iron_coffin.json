@@ -3,7 +3,7 @@
   "id": "iron_coffin",
   "name": "Tombstone Piledriver",
   "category": "grapple",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 34,
     "momentum": 50,

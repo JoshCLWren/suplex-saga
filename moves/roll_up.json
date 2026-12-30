@@ -3,7 +3,7 @@
   "id": "roll_up",
   "name": "Roll-Up",
   "category": "behind",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 10,
     "momentum": 0,

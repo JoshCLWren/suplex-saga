@@ -3,7 +3,7 @@
   "id": "kneeling_side_slam",
   "name": "Kneeling Side Slam",
   "category": "grapple",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 20,
     "momentum": 5,

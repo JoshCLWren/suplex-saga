@@ -3,7 +3,7 @@
   "id": "undertow_crossface",
   "name": "Crossface",
   "category": "hold",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 22,
     "momentum": 30,

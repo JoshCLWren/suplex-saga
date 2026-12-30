@@ -3,7 +3,7 @@
   "id": "german_suplex",
   "name": "German Suplex",
   "category": "behind",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 22,
     "momentum": 10,

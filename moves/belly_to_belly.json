@@ -3,7 +3,7 @@
   "id": "belly_to_belly",
   "name": "Belly-to-Belly",
   "category": "grapple",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 20,
     "momentum": 5,

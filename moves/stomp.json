@@ -3,7 +3,7 @@
   "id": "stomp",
   "name": "Stomp",
   "category": "ground",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 4,
     "momentum": 0,

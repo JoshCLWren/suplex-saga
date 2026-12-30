@@ -3,7 +3,7 @@
   "id": "two_by_four_plank",
   "name": "2x4 Plank",
   "category": "weapon",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 9,
     "momentum": 0,

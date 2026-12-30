@@ -3,7 +3,7 @@
   "id": "irish_whip_clothesline",
   "name": "Irish Whip Clothesline",
   "category": "running",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 14,
     "momentum": 0,

@@ -3,7 +3,7 @@
   "id": "hyper_dragon",
   "name": "High-Angle Dragon Suplex",
   "category": "behind",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 34,
     "momentum": 50,

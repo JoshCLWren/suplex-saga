@@ -3,7 +3,7 @@
   "id": "superkick",
   "name": "Superkick",
   "category": "strike",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 14,
     "momentum": 15,

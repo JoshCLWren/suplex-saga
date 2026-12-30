@@ -3,7 +3,7 @@
   "id": "fist_drop",
   "name": "Fist Drop",
   "category": "ground",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 6,
     "momentum": 0,

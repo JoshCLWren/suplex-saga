@@ -3,7 +3,7 @@
   "id": "sledgehammer",
   "name": "Sledgehammer",
   "category": "weapon",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 14,
     "momentum": 0,

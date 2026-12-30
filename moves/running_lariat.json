@@ -3,7 +3,7 @@
   "id": "running_lariat",
   "name": "Running Lariat",
   "category": "running",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 15,
     "momentum": 5,

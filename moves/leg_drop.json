@@ -3,7 +3,7 @@
   "id": "leg_drop",
   "name": "Leg Drop",
   "category": "ground",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 10,
     "momentum": 5,

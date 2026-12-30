@@ -3,7 +3,7 @@
   "id": "missile_dropkick",
   "name": "Missile Dropkick",
   "category": "diving",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 18,
     "momentum": 10,

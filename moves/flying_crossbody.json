@@ -3,7 +3,7 @@
   "id": "flying_crossbody",
   "name": "Flying Crossbody",
   "category": "running",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 16,
     "momentum": 5,

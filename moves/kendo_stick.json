@@ -3,7 +3,7 @@
   "id": "kendo_stick",
   "name": "Kendo Stick",
   "category": "weapon",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 6,
     "momentum": 0,

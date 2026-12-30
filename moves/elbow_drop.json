@@ -3,7 +3,7 @@
   "id": "elbow_drop",
   "name": "Elbow Drop",
   "category": "ground",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 8,
     "momentum": 0,

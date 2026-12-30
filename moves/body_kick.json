@@ -3,7 +3,7 @@
   "id": "body_kick",
   "name": "Body Kick",
   "category": "strike",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 7,
     "momentum": 0,

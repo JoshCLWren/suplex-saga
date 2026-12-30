@@ -3,7 +3,7 @@
   "id": "european_uppercut",
   "name": "European Uppercut",
   "category": "strike",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 7,
     "momentum": 0,

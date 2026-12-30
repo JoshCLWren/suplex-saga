@@ -3,7 +3,7 @@
   "id": "tornado_neckbreaker",
   "name": "Swinging Neckbreaker",
   "category": "grapple",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 22,
     "momentum": 15,

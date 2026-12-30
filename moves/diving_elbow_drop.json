@@ -3,7 +3,7 @@
   "id": "diving_elbow_drop",
   "name": "Diving Elbow Drop",
   "category": "diving",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 18,
     "momentum": 10,

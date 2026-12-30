@@ -3,7 +3,7 @@
   "id": "running_dropkick",
   "name": "Running Dropkick",
   "category": "running",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 16,
     "momentum": 5,

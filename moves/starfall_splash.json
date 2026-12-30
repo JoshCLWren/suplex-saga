@@ -3,7 +3,7 @@
   "id": "starfall_splash",
   "name": "High Frog Splash",
   "category": "diving",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 30,
     "momentum": 50,

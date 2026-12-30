@@ -3,7 +3,7 @@
   "id": "barbed_wire_bat",
   "name": "Barbed Wire Bat",
   "category": "weapon",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 10,
     "momentum": 0,

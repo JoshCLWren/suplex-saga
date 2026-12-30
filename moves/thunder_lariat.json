@@ -3,7 +3,7 @@
   "id": "thunder_lariat",
   "name": "Wind-Up Lariat",
   "category": "running",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 24,
     "momentum": 40,

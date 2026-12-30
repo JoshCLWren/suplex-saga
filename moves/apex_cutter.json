@@ -3,7 +3,7 @@
   "id": "apex_cutter",
   "name": "Running Cutter",
   "category": "grapple",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 26,
     "momentum": 40,

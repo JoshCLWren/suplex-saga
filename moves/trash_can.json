@@ -3,7 +3,7 @@
   "id": "trash_can",
   "name": "Trash Can",
   "category": "weapon",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 10,
     "momentum": 0,

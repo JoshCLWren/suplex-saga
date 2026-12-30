@@ -3,7 +3,7 @@
   "id": "moonsault",
   "name": "Moonsault",
   "category": "diving",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 24,
     "momentum": 25,

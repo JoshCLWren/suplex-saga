@@ -3,7 +3,7 @@
   "id": "frog_splash",
   "name": "Frog Splash",
   "category": "diving",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 22,
     "momentum": 20,

@@ -3,7 +3,7 @@
   "id": "superplex",
   "name": "Superplex",
   "category": "toprope",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 26,
     "momentum": 20,

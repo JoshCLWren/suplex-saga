@@ -24,7 +24,7 @@ export function loadMen(): Promise<Models> {
       if (!id) throw new Error('no model id');
       let found = cache.get(id);
       if (!found) {
-        found = manBytes(id).then((bytes) => loader.parseAsync(bytes, ''));
+        found = manBytes(id).then((bytes) => loader.parseAsync(bytes, '')).then((gltf: any) => gltf.scene);
         cache.set(id, found!);
       }
       return found!;

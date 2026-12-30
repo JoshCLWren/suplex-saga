@@ -3,7 +3,7 @@
   "id": "titan_pile_slam",
   "name": "Sit-Out Tombstone Slam",
   "category": "grapple",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 28,
     "momentum": 25,

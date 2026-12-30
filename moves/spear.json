@@ -3,7 +3,7 @@
   "id": "spear",
   "name": "Spear",
   "category": "running",
-  "status": "ready",
+  "status": "draft",
   "rules": {
     "stamina": 20,
     "momentum": 20,
