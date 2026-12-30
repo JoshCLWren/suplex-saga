@@ -11,6 +11,7 @@ import type { CombatUnit } from '../BattleScene';
 import { PAIR_FLOOR, PAIR_H, PAIR_W, PX_PER_METRE, pairScene, type PairScene } from '../three/pairRenderer';
 import type { StageCamera } from './camera';
 import { restoreFileEnds } from './fileEnds';
+import { divePlacement } from './divePlacement';
 import { SETTLE_MS, settleFor, settleFrame, staysDown, type Settle } from './settle';
 import { clamp, ROPE_GIVE_MS, type PlayOptions, type RingGeometry } from './types';
 
@@ -42,6 +43,7 @@ interface Running {
   metre: number;
   origin: number;
   floor: number;
+  dive?: ReturnType<typeof divePlacement>;
   /** The way in: a walk, or a run to the ropes and back. */
   legs: Leg[];
   target: Leg;
@@ -108,14 +110,19 @@ export class ModelMoves {
     const metre = (o.attacker.visibleHeight + o.target.visibleHeight) / 2 / MAN_METRES;
     const floor = o.target.homeY;
     const initial = scene.file ? scene.draw(0) : { a: A_AT, b: B_AT, up: { a: 1, b: 1 } };
-    const origin = clamp(t.x - dir * initial.b * metre, ring.left + EDGE * metre, ring.right - EDGE * metre);
+    const dive =
+      file && result && o.move.group === 'diving' && result.poses[0]?.attacker.hips.from === 'corner'
+        ? divePlacement(file, result, ring, dir, metre, t.x, initial.b, floor)
+        : undefined;
+    const origin =
+      dive?.origin ?? clamp(t.x - dir * initial.b * metre, ring.left + EDGE * metre, ring.right - EDGE * metre);
     const start = origin + dir * initial.a * metre;
     const leg = (from: number, to: number, perMetre: number): Leg => ({
       from,
       to,
       ms: clamp((Math.abs(to - from) / metre) * perMetre, 1, 900),
     });
-    let legs = [leg(a.x, start, WALK_MS_PER_METRE)];
+    let legs = dive ? [] : [leg(a.x, start, WALK_MS_PER_METRE)];
     if (!file && o.move.group === 'running') {
       // off the ropes behind him
       const rope =
@@ -131,6 +138,7 @@ export class ModelMoves {
         metre,
         origin,
         floor,
+        dive,
         legs,
         target,
         ms: 0,
@@ -171,11 +179,11 @@ export class ModelMoves {
   }
 
   private show(m: Running, shake = 0): void {
-    m.hips = m.scene.draw(m.clip);
+    m.hips = m.scene.draw(m.clip, m.dive?.at(m.clip), m.dive?.cameraX);
     const sprite = this.sheet();
     (this.scene.textures.get(KEY) as Phaser.Textures.CanvasTexture).refresh();
     sprite
-      .setPosition(m.origin + shake, m.floor)
+      .setPosition(m.origin + m.dir * (m.dive?.cameraX ?? 0) * m.metre + shake, m.floor)
       .setScale(m.metre / PX_PER_METRE)
       .setFlipX(m.dir < 0)
       .setDepth(DEPTH)
@@ -191,7 +199,7 @@ export class ModelMoves {
   /** Puts both men's own pictures back where the clips left them. */
   private finish(m: Running): void {
     const place = (u: CombatUnit, x: number) => {
-      u.sprite!.setVisible(true).setPosition(m.origin + m.dir * x * m.metre, u.sprite!.y);
+      u.sprite!.setVisible(true).setPosition(m.origin + m.dir * x * m.metre, m.dive ? m.floor : u.sprite!.y);
     };
     place(m.o.attacker, m.hips.a);
     if (m.scene.file || m.o.outcome === 'land') place(m.o.target, m.hips.b);
@@ -238,7 +246,13 @@ export class ModelMoves {
     if (!m) return { done: false, kept: false };
     if (m.settle) return this.settling(m, dt);
     if (this.approach(m, dt, camera)) return { done: false, kept: false };
-    camera.focus({ x: m.origin, y: m.floor - m.metre, spread: m.metre * 0.8 });
+    const mid = camera.view.width / 2;
+    camera.focus({
+      x: m.dive ? mid : m.origin,
+      y: m.floor - m.metre,
+      spread: m.dive ? 2 * Math.max(Math.abs(m.dive.postX - mid), Math.abs(m.target.from - mid)) : m.metre * 0.8,
+      minZoom: m.dive ? 0.65 : 1,
+    });
     if (m.freeze > 0) {
       m.freeze -= dt;
       return { done: false, kept: false };
