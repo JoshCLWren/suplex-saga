@@ -84,11 +84,38 @@ export async function executePin(
     .setPosition(at.x, at.y)
     .setDepth(1200);
   target.lieX = at.x;
-  bout.stage.focus({ x: at.x, y: at.y - h * 0.3, spread: h * 1.3 });
+  const coverX = at.x + dir * h * 0.02;
+  const refSide = at.x > (bout.ringBox.left + bout.ringBox.right) / 2 ? -1 : 1;
+  const refX = at.x + refSide * h * 1.2;
+  // The downed wrestler's lying frame and a larger attacker can reach past the normal mat bounds.
+  // Frame their full sprite widths, plus the referee, without moving the wrestlers.
+  const coverHalf = (attacker.sprite?.displayWidth ?? attacker.visibleHeight * 1.4) / 2;
+  const targetHalf = (target.sprite?.displayWidth ?? h * 1.4) / 2;
+  const refHalf = Math.max(h, attacker.visibleHeight) * 0.65;
+  const focusCover = (approaching: boolean) => {
+    const positions = [
+      [coverX, coverHalf],
+      [at.x, targetHalf],
+      [refX, refHalf],
+      ...(approaching
+        ? [
+            [attacker.sprite?.x ?? coverX, coverHalf],
+            [bout.stage.refereeX, refHalf],
+          ]
+        : []),
+    ];
+    bout.stage.focus({
+      x: at.x,
+      y: at.y - h * 0.3,
+      spread: h * 1.3,
+      fitX: [Math.min(...positions.map(([x, half]) => x - half)), Math.max(...positions.map(([x, half]) => x + half))],
+    });
+  };
+  focusCover(true);
   const cover = attacker.sprite
     ? tween(bout, {
         targets: attacker.sprite,
-        x: at.x + dir * h * 0.02,
+        x: coverX,
         y: at.y - h * 0.1,
         duration: 220,
         ease: 'Quad.easeOut',
@@ -96,11 +123,9 @@ export async function executePin(
     : wait(bout, 220);
   attacker.sprite?.setAngle(0).setDepth(1204).setFrame(POSE.COVER);
   target.sprite?.setFrame(POSE.FLAT);
-  const refSide = at.x > (bout.ringBox.left + bout.ringBox.right) / 2 ? -1 : 1;
-  await Promise.all([
-    cover,
-    bout.stage.refereeTo(at.x + refSide * h * 1.2, at.y + h * 0.05, REF.HAND_UP, 380, refSide > 0),
-  ]);
+  await Promise.all([cover, bout.stage.refereeTo(refX, at.y + h * 0.05, REF.HAND_UP, 380, refSide > 0)]);
+
+  focusCover(false);
 
   // A fresh man gets out at one. Everybody else makes the crowd wait for it.
   let stopsAt = three ? 3 : cond.hpRatio > FRESH_HP_SHARE && !saved ? 1 : 2;

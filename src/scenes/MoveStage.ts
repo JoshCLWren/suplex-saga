@@ -1,7 +1,7 @@
 import { matchFiles } from '../data/moveFile/catalogue';
 import type Phaser from 'phaser';
 import type { CombatUnit } from './BattleScene';
-import { StageCamera } from './stage/camera';
+import { StageCamera, type StageFocus } from './stage/camera';
 import { BodyLayers } from './stage/layers';
 import { ModelMoves } from './stage/modelMove';
 import { PairPictures } from './stage/pairPictures';
@@ -160,7 +160,7 @@ export class MoveStage {
   // --- Camera ---
 
   /** Pushes in on a spot, or on nothing to show the whole ring again. */
-  focus(at: { x: number; y: number; spread?: number } | null): void {
+  focus(at: StageFocus | null): void {
     this.camera.focus(at);
   }
 
