@@ -198,6 +198,8 @@ function inTurn(list: Job[], job: Job): void {
 export interface SheetPaintOptions {
   scale: number;
   hasBelt?: boolean;
+  /** Runs after each pose has been drawn into the sheet. */
+  onPose?: (pose: number) => void;
   /** Runs once the first pictures (standing, walking, breathing) are painted. */
   onReady: () => void;
   /** Runs once every picture on the sheet is painted. */
@@ -212,7 +214,7 @@ export interface SheetPaintOptions {
  * can stand and walk; `onDone` once every pose is painted. Returns a cancel that stops queued and running poses.
  */
 export function paintModelSheet(id: string, ctx: CanvasRenderingContext2D, options: SheetPaintOptions): () => void {
-  const { scale, hasBelt = false, onReady, onDone, onFail, isValid } = options;
+  const { scale, hasBelt = false, onPose, onReady, onDone, onFail, isValid } = options;
   let cancelled = false;
   let failed = false;
   const valid = () => !cancelled && !failed && (!isValid || isValid());
@@ -234,6 +236,7 @@ export function paintModelSheet(id: string, ctx: CanvasRenderingContext2D, optio
         if (hasBelt) belt(poser, ctx, x, y, scale);
         const fist = poser.at('hand_r');
         noteHand(pose, fist.x / MAN_METRES, fist.y / MAN_METRES);
+        onPose?.(pose);
       },
       valid
     );

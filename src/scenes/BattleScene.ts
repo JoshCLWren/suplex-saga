@@ -1,5 +1,4 @@
 import { breathe, condition } from '../systems/breathing';
-import { whenWrestlerTexturesReady } from '../systems/characterRenderer';
 import Phaser from 'phaser';
 import { isBrawl, type Side } from '../systems/matchRules';
 import type { MoveSpec } from '../data/moves';
@@ -16,6 +15,7 @@ import { firePyro, mist } from './battle/effects';
 import { spawnAllUnitSprites, trackShadows } from './battle/posing';
 import { layoutArena, layFloorProps, clearTheRopes } from './battle/arena';
 import { addWatcher } from './battle/watcher';
+import { ringBellWhenReady } from './battle/bell';
 import { emitSnapshot, trackTurnArrow } from './battle/hud';
 import { knownMoves } from './battle/unitRules';
 import { hasRopes, isWeaponLegalInMatch, canFleeMatch } from './battle/boutRules';
@@ -48,6 +48,9 @@ export class BattleScene extends Phaser.Scene {
   turnQueue: string[] = [];
   activeUnitUid: string | null = null;
   phase: BattleUISnapshot['phase'] = 'intro';
+  /** New for every bout, so pending readiness callbacks from an old match cannot ring or act. */
+  matchToken: object = {};
+  cancelBellWait?: () => void;
   exchange = 1;
   turnsThisExchange = 0;
   totalTurns = 0;
@@ -105,6 +108,9 @@ export class BattleScene extends Phaser.Scene {
 
   init(data: { match?: MatchDef }): void {
     this.hasValidMatch = false;
+    this.cancelBellWait?.();
+    this.cancelBellWait = undefined;
+    this.matchToken = {};
     const resolved =
       data?.match ??
       gameState.pendingMatch ??
@@ -245,6 +251,9 @@ export class BattleScene extends Phaser.Scene {
     this.scale.on('resize', this.resizeHandler);
     this.game.events.on('battle-ui-layout', this.layoutEventHandler);
     this.events.once('shutdown', () => {
+      this.cancelBellWait?.();
+      this.cancelBellWait = undefined;
+      this.matchToken = {};
       this.brawl?.stop();
       if (this.resizeHandler) {
         this.scale.off('resize', this.resizeHandler);
@@ -273,16 +282,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   ringBell(): void {
-    if (this.phase !== 'intro') return;
-    this.phase = 'animating';
-    const keys = [...this.players, ...this.rivals].map((u) => u.spriteKey);
-    if (this.watcher) keys.push(this.watcher.texture.key);
-    whenWrestlerTexturesReady(keys, () => {
-      if (!this.scene.isActive()) return;
-      sound.playSfx('sfx_bell');
-      this.emitSnapshot();
-      this.time.delayedCall(350, () => this.startTurns());
-    });
+    ringBellWhenReady(this);
   }
 
   getUnit(uid: string | null): CombatUnit | undefined {

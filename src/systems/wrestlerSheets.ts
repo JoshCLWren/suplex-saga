@@ -42,10 +42,17 @@ export const LINEAR_FILTER = 0;
 
 const builtLooks = new WeakMap<Phaser.Textures.Texture, string>();
 
+interface FrameWaiter {
+  poses: number[];
+  run: () => void;
+}
+
 interface SheetState {
   ready: boolean;
   complete: boolean;
+  painted: Set<number>;
   waiters: Array<() => void>;
+  frameWaiters: FrameWaiter[];
   generation: number;
   cancel?: () => void;
 }
@@ -54,10 +61,24 @@ const sheetStates = new Map<string, SheetState>();
 function sheetState(textureKey: string): SheetState {
   let state = sheetStates.get(textureKey);
   if (!state) {
-    state = { ready: false, complete: false, waiters: [], generation: 0 };
+    state = { ready: false, complete: false, painted: new Set(), waiters: [], frameWaiters: [], generation: 0 };
     sheetStates.set(textureKey, state);
   }
   return state;
+}
+
+function flushFrameWaiters(state: SheetState): void {
+  for (let i = state.frameWaiters.length - 1; i >= 0; i--) {
+    const waiter = state.frameWaiters[i];
+    if (!state.complete && !waiter.poses.every((pose) => state.painted.has(pose))) continue;
+    state.frameWaiters.splice(i, 1);
+    waiter.run();
+  }
+}
+
+function markPose(state: SheetState, pose: number): void {
+  state.painted.add(pose);
+  flushFrameWaiters(state);
 }
 
 function markReady(state: SheetState): void {
@@ -68,6 +89,7 @@ function markReady(state: SheetState): void {
 function markComplete(state: SheetState): void {
   state.complete = true;
   markReady(state);
+  flushFrameWaiters(state);
 }
 
 /** Whether this sheet can be shown now (painted art, or a model whose first pictures have arrived). */
@@ -82,22 +104,54 @@ export function wrestlerSheetComplete(textureKey: string): boolean {
   return !state || state.complete;
 }
 
-/** Runs `then` once this sheet has usable pictures; immediately if nothing is pending. */
-export function whenWrestlerTextureReady(textureKey: string, then: () => void): void {
+/** Whether the named pictures are painted (or the whole sheet is already done). */
+export function wrestlerFramesReady(textureKey: string, poses: Iterable<number>): boolean {
+  const state = sheetStates.get(textureKey);
+  if (!state || state.complete) return true;
+  for (const pose of poses) if (!state.painted.has(pose)) return false;
+  return true;
+}
+
+/** Runs `then` once this sheet has usable pictures; immediately if nothing is pending. Returns a cancel. */
+export function whenWrestlerTextureReady(textureKey: string, then: () => void): () => void {
   const state = sheetStates.get(textureKey);
   if (!state || state.ready) {
     then();
-    return;
+    return () => {};
   }
   state.waiters.push(then);
+  return () => {
+    const at = state.waiters.indexOf(then);
+    if (at >= 0) state.waiters.splice(at, 1);
+  };
 }
 
 export function waitForWrestlerTexture(textureKey: string): Promise<void> {
   return new Promise((resolve) => whenWrestlerTextureReady(textureKey, resolve));
 }
 
-/** Runs `then` once every sheet named has usable pictures. */
-export function whenWrestlerTexturesReady(textureKeys: Iterable<string>, then: () => void): void {
+/** Runs `then` once the named pictures are painted; immediately if the sheet is complete or unknown. */
+export function whenWrestlerFramesReady(textureKey: string, poses: Iterable<number>, then: () => void): () => void {
+  const state = sheetStates.get(textureKey);
+  const wanted = [...new Set(poses)];
+  if (!state || state.complete || wanted.every((pose) => state.painted.has(pose))) {
+    then();
+    return () => {};
+  }
+  const waiter: FrameWaiter = { poses: wanted, run: then };
+  state.frameWaiters.push(waiter);
+  return () => {
+    const at = state.frameWaiters.indexOf(waiter);
+    if (at >= 0) state.frameWaiters.splice(at, 1);
+  };
+}
+
+export function waitForWrestlerFrames(textureKey: string, poses: Iterable<number>): Promise<void> {
+  return new Promise((resolve) => whenWrestlerFramesReady(textureKey, poses, resolve));
+}
+
+/** Runs `then` once every sheet named has usable pictures. Returns a cancel. */
+export function whenWrestlerTexturesReady(textureKeys: Iterable<string>, then: () => void): () => void {
   const pending = new Set<string>();
   for (const key of textureKeys) {
     const state = sheetStates.get(key);
@@ -105,15 +159,23 @@ export function whenWrestlerTexturesReady(textureKeys: Iterable<string>, then: (
   }
   if (!pending.size) {
     then();
-    return;
+    return () => {};
   }
+  let cancelled = false;
+  const cancels: Array<() => void> = [];
   let left = pending.size;
   for (const key of pending) {
-    whenWrestlerTextureReady(key, () => {
-      if (!pending.delete(key)) return;
-      if (--left === 0) then();
-    });
+    cancels.push(
+      whenWrestlerTextureReady(key, () => {
+        if (cancelled || !pending.delete(key)) return;
+        if (--left === 0) then();
+      })
+    );
   }
+  return () => {
+    cancelled = true;
+    for (const cancel of cancels) cancel();
+  };
 }
 
 /** Poses with a part that can go behind the other man get two more frames after the poses: the part, then the rest. */
@@ -208,6 +270,8 @@ export function ensureWrestlerTexture(
   noteModelTexture(textureKey, Boolean(model));
 
   if (model) {
+    state.complete = false;
+    state.painted.clear();
     // A ready sheet being rebuilt keeps its old pictures on a staging canvas until the new ones are ready.
     const staging = exists && state.ready ? document.createElement('canvas') : null;
     if (staging) {
@@ -229,6 +293,9 @@ export function ensureWrestlerTexture(
       scale: SHEET_SCALE,
       hasBelt,
       isValid: live,
+      onPose: (pose) => {
+        if (live()) markPose(state, pose);
+      },
       onReady: () => {
         publish();
         if (live()) markReady(state);

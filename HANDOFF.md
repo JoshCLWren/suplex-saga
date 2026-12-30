@@ -29,19 +29,40 @@ Update this file before you stop. Older notes: `docs/history/handoff-before-dec-
 
 ## Cold-load readiness repair (Capy, Dec 29)
 
-Branch `capy/loading-644`, pending independent review; no version or dist bump. Fixes #644 on the real 3D packs:
-models fetch/decode with bounded concurrency (4) while the single shared WebGL painter stays serialized. Player, rovers,
-shadows, labels, taps and battle units wait for the first painted standing/walking pictures; title skips painting the
-player and crowd; Continue rebuilds them; the bell and run-ins wait for usable sheets; battle-royal spare men hold
-painted idle frames until their rest-of-sheet poses finish.
+Branch `capy/loading-644`, updated after independent changes-requested review on `5d30dc27`; no version or dist bump.
+Fixes #644 on the real 3D packs: models fetch/decode with bounded concurrency (4) while the single shared WebGL painter
+stays serialized. Player, rovers, shadows, labels, taps and battle units wait for the first painted standing/walking
+pictures; title skips painting the player and crowd; Continue rebuilds them; the bell and run-ins wait for usable
+sheets; battle-royal spare men hold painted idle frames until their rest-of-sheet poses finish.
 
-Verified in SwiftShader headless Chrome with the real packs at 390×844, 1280×800 and 844×390: title requests 0 packs and
-shows no rovers/player; after New Game every rover and the player are hidden and unpainted, and movement is gated until
-ready; all ready at 6.6–26.1 s (SwiftShader varies with CPU load) with 0 exposed-unpainted violations; movement works after ready; warm rebuild 11–30 ms
-with no new pack fetches; battle bell waited for unit sheets and started turns with 0 exposed-unpainted violations;
-10-man battle royal smoke showed all 10 painted/visible with 0 violations; Continue showed 0 packs/rovers on the title
-then the player and crowd appeared as painted. No page or console errors. `pnpm check`: 139 files, 772 tests passed;
-format, file-size and move checks passed.
+Repairs since the changes-requested review:
+- **RoyalBrawl asymmetry:** `step()` now checks `wrestlerSheetComplete` for both the man and his partner before any
+  trading or rope frame; if either is incomplete, both hold `POSE.IDLE`. Lone incomplete men also stay idle.
+- **Dojo combat readiness:** new `combatReady.ts` requires `playerReady`/`rover.ready`, active sprites and painted
+  attack/hurt frames. `mapFight.ts` gates player attacks on `playerCombatReady` and skips non-hittable targets;
+  `rovers.ts` gates chasing and both blow-trading paths on both actors' readiness, leaving neutral movement alone;
+  hidden wrestlers no longer block `tapToTalk`.
+- **Run-in/bell lifecycle:** new `bell.ts` binds the bell callback and its 350 ms turn-start timer to the match,
+  `matchToken`, active scene and `animating` phase; `BattleScene.init`/`shutdown` cancel pending waits and clear the
+  token. `runIn.ts` captures match/token/victim, checks `stillHere()` after every await, waits for
+  WALK_1/IDLE/WIND_UP/CLOTHESLINE and victim HURT frames before spawning, and destroys the run-in sprite on abort.
+- **Frame readiness tracking:** `wrestlerSheets.ts` records painted frame numbers with cancellable waiters
+  (`wrestlerFramesReady`, `whenWrestlerFramesReady`, `waitForWrestlerFrames`); `modelSheet.ts` reports each pose via
+  `onPose`.
+- **Regression tests:** `tests/royalReadiness.test.ts` (4), `tests/dojoCombatReadiness.test.ts` (13) and
+  `tests/battleReadinessLifecycle.test.ts` (8) cover asymmetric sheet completion, hidden/unready combat actors and
+  taps, and deferred run-in/bell callbacks across shutdown, re-entry and match replacement.
+
+Verified on merged latest main `7731a44f` with SwiftShader headless Chrome and the real packs (390×844 rerun after
+repairs): title requests 0 packs and shows no rovers/player; after New Game every rover and the player are hidden and
+unpainted, movement gated; all ready at 17.8 s with 0 exposed-unpainted violations; movement works after ready; warm
+rebuild 18 ms with no new pack fetches; battle bell waited for unit sheets and started turns with 0 violations;
+10-man battle royal smoke showed all 10 painted/visible at 18.1 s with 0 violations; no page or console errors.
+`pnpm check`: 155 files, 861 tests passed; format, file-size and move checks passed.
+
+Known residual from review, not fixed: urgent jobs in `modelSheet.ts` `work()` still call `models.model()` directly
+outside the four-slot prefetch bound, and a never-settling load can still hold the serial painter. Reviewer noted it is
+not an additional release blocker by itself.
 
 Still unverified: real GPU/hardware timings (all timings are SwiftShader); finish belt repaint, run-in mid-match and the
 watcher path visually; battle move reactions can still use later sheet poses while the rest-of-sheet batches paint in

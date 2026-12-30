@@ -215,17 +215,23 @@ export class RoyalBrawl {
     const seen = new Set<string>();
     this.men.forEach((man, i) => {
       if (seen.has(man.uid) || !free(man)) return;
-      if (!wrestlerSheetComplete(man.sprite!.texture?.key ?? '')) {
-        man.sprite!.setFrame(POSE.IDLE);
-        return;
-      }
+      const complete = (m: Brawler) => wrestlerSheetComplete(m.sprite?.texture?.key ?? '');
       const mate = byUid.get(this.partners.get(man.uid) ?? '');
       if (!mate) {
+        if (!complete(man)) {
+          man.sprite!.setFrame(POSE.IDLE);
+          return;
+        }
         man.sprite!.setFrame(this.beat % 4 < 2 ? POSE.IDLE : POSE.OVERHEAD);
         return;
       }
-      seen.add(man.uid).add(mate.uid);
       if (!free(mate)) return;
+      seen.add(man.uid).add(mate.uid);
+      if (!complete(man) || !complete(mate)) {
+        man.sprite!.setFrame(POSE.IDLE);
+        mate.sprite!.setFrame(POSE.IDLE);
+        return;
+      }
       const [a, b] = man.sprite!.x <= mate.sprite!.x ? [man, mate] : [mate, man];
       a.sprite!.setFlipX(false);
       b.sprite!.setFlipX(true);
