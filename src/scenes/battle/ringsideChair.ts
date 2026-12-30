@@ -1,5 +1,5 @@
 // The chair by the ring: a man out on the floor grabs it and swings, and the referee may see.
-import { getMove } from '../../data/moves';
+import { playableSpecial } from './playableSpecial';
 import { WEAPON_CATALOG } from '../../data/roster';
 import { gameState } from '../../systems/gameState';
 import { isNoDqMatch, RIVAL_CAUGHT_CHANCE, rivalCheatChance } from '../../systems/matchRules';
@@ -36,6 +36,7 @@ export function chairCaught(bout: CheatingBout, u: CombatUnit): boolean {
 }
 
 export async function swingChair(bout: CheatingBout, attacker: CombatUnit, target: CombatUnit): Promise<void> {
+  if (!playableSpecial('Folding Chair')) return;
   swung.add(attacker);
   await swingRingside(bout, attacker, target, WEAPON_CATALOG.folding_chair);
 }
@@ -47,10 +48,12 @@ export async function swingRingside(
   target: CombatUnit,
   found: WeaponDef
 ): Promise<void> {
+  const move = playableSpecial(found.name);
+  if (!move) return;
   const legal = isNoDqMatch(bout.match);
   const caught = chairCaught(bout, attacker);
   await pickUp(bout, attacker, found.name, legal ? 'grabs' : 'pulls out');
-  const landed = await bout.performMove(attacker, target, getMove(found.name), {
+  const landed = await bout.performMove(attacker, target, move, {
     name: found.name,
     power: WEAPON_POWER.base + found.brutality * WEAPON_POWER.perBrutality,
     weapon: found.name,

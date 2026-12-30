@@ -80,6 +80,12 @@ test('Ready uses the game reader and a later edit becomes a draft', () => {
   expect(ready.status).toBe('ready');
 });
 
+test.each(['anchor_armbar', 'quick_jabs'])('Ready refuses the incomplete bundled Draft %s', (id) => {
+  const read = readMove(JSON.parse(readFileSync('moves/' + id + '.json', 'utf8')));
+  if (!read.ok) throw Error(read.problems.join('\n'));
+  expect(read.move.status).toBe('draft');
+  expect(() => markReady(read.move)).toThrow(/a ready move needs/);
+});
 test('a step can be deleted from the body slam, but not the start or the impact', () => {
   const read = readMove(JSON.parse(readFileSync('moves/body_slam.json', 'utf8')));
   if (!read.ok) throw new Error(read.problems.join('\n'));

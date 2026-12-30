@@ -2,14 +2,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('phaser', () => ({ default: {} }));
 
-import {
-  canReachUnder,
-  dearestUnder,
-  foundUnder,
-  rivalReachesUnder,
-  UNDER_THE_RING,
-} from '../src/scenes/battle/underTheRing';
-import { getMove } from '../src/data/moves';
+import { canReachUnder, underOptions, reachUnder, rivalReachesUnder } from '../src/scenes/battle/underTheRing';
+import { readFileSync } from 'node:fs';
+import { matchFiles } from '../src/data/moveFile/catalogue';
+import { readMove } from '../src/data/moveFile/check';
 import type { CheatingBout } from '../src/scenes/battle/cheating';
 import type { CombatUnit } from '../src/scenes/battle/types';
 
@@ -27,10 +23,23 @@ describe('what is under the ring', () => {
     expect(canReachUnder(bout({ isGauntlet: true }), man('player'))).toBe(false);
   });
 
-  it('can be any of the things there, each with a swing of its own', () => {
-    const found = [0, 0.3, 0.6, 0.99].map((roll) => foundUnder(roll));
-    expect(found.map((w) => w.id)).toEqual([...UNDER_THE_RING]);
-    for (const w of found) expect(getMove(w.name).rules.stamina).toBeLessThanOrEqual(dearestUnder().rules.stamina);
+  it('only draws affordable, playable swings; an empty reach does not use its one attempt', async () => {
+    const a = { ...man('player'), stance: 'up' as const, sta: 50, maxSta: 50, momentum: 100 };
+    const b = { ...man('rival'), stance: 'up' as const, hp: 100, maxHp: 100 };
+    const scene = bout({ isHardcore: true }, { hasRopes: () => false });
+    expect(underOptions(scene, a, b)).toEqual([]);
+    await reachUnder(scene, a, b);
+    expect(canReachUnder(scene, a)).toBe(true);
+    const parsed = readMove(JSON.parse(readFileSync('moves/body_slam.json', 'utf8')));
+    if (!parsed.ok) throw Error(parsed.problems.join('; '));
+    const ready = { ...parsed.move, id: 'bamboo_cane', name: 'Bamboo Cane' };
+    try {
+      expect(matchFiles.put(ready).ok).toBe(true);
+      expect(underOptions(scene, a, b).map(({ weapon }) => weapon.id)).toEqual(['bamboo_cane']);
+      expect(underOptions(scene, { ...a, sta: 0 }, b)).toEqual([]);
+    } finally {
+      matchFiles.remove(ready.id);
+    }
   });
 
   it('tempts only a Dirty Heel where it breaks the rules, and any rival where there are none', () => {
