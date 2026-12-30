@@ -22,6 +22,7 @@ jobs:
           sudo apt-get install -y ffmpeg imagemagick
       - run: |
           sed -i 's/800,600/960,720/;s/\.94)/.96)/;s/dur\*24/dur*30/;s/i\/24/i\/30/;s/2\.65/2.38671/g;s/i<Math.ceil/i<=Math.ceil/' render-673.mjs
+          sed -i 's/1\.83-f\*1\.03/1.65-f*1.03/;s/angle?3.3:1.6/angle?4.35:3.45/;s/6.93-f\*1.85/6.6-f*2.25/;s/(t-1.04)\/\.7/(t-1.04)\/.61/;s/gl.render(scene,cam);/for(const o of ring.children){if(o.geometry.parameters.height===.027){o.material.transparent=true;o.material.opacity=o.getWorldPosition(new T.Vector3()).z*(angle?-1:1)>0?.14:1;}}gl.render(scene,cam);/' render-673.mjs
           node render-673.mjs
           montage seq00/{0,12,17,20,24,27,30,33,36,40,44,47,48,51,58,71}.jpg seq01/{20,30,47,52}.jpg seq10/{30,44,49,66}.jpg seq20/{35,47,55,68}.jpg -tile 4x7 -geometry 260x195+1+1 -quality 85 sheet.jpg
           base64 -w 3000 sheet.jpg | sed 's/^/SHEET:/'
