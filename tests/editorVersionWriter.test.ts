@@ -2,6 +2,12 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { readMove } from '../src/data/moveFile/check';
 import { versionWriter } from '../tools/moves/editorVersionWriter';
+import {
+  adoptSourceHistory,
+  editorMoveSource,
+  historyUnavailable,
+  sourceRevision,
+} from '../tools/moves/editorMoveSource';
 import { StaleVersionError, type Revision, type VersionStore } from '../tools/moves/editorVersionStore';
 import type { Move } from '../src/data/moveFile/move';
 
@@ -174,4 +180,46 @@ test('a passed Ready check for a new import does not adopt a save that arrives b
   await expect(writer.write(before, next)).resolves.toBe(false);
   expect(saved).toEqual([null]);
   expect(stored.revision).toBe(1);
+});
+
+test('a recovered history list after an unavailable open saves with the actual head instead of conflicting', async () => {
+  const { mount, state } = fakeDom();
+  const before = moveCopy('Before');
+  const next = moveCopy('After');
+  const revision = (n: number): Revision => ({ status: 'draft', time: n, revision: n });
+  let stored: Revision | null = null;
+  let offline = true;
+  const store: VersionStore = {
+    async list() {
+      if (offline) throw Error('IndexedDB read failed');
+      return stored ? [stored] : [];
+    },
+    async save(_before, _after, expected) {
+      if (expected !== (stored?.revision ?? null)) throw new StaleVersionError();
+      stored = revision(expected === null ? 1 : expected + 1);
+      return stored.revision;
+    },
+    async ids() {
+      return [];
+    },
+    async read() {
+      throw Error('Not needed');
+    },
+  };
+  const opened = await editorMoveSource(store, async () => before)(before.id);
+  adoptSourceHistory(opened);
+  expect(historyUnavailable(opened)).toBe(true);
+  const writer = versionWriter(
+    store,
+    mount,
+    state,
+    () => opened,
+    async () => [],
+    () => ''
+  );
+  writer.observe(opened, sourceRevision(opened));
+  stored = revision(1);
+  offline = false;
+  await expect(writer.write(opened, next)).resolves.toBe(true);
+  expect(stored.revision).toBe(2);
 });

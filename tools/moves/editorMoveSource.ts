@@ -5,7 +5,7 @@ import type { VersionStore, Revision } from './editorVersionStore';
 /** Resolve a move again on each selection. A saved override, including a newly created ID, outranks bundled content. */
 export const unavailableRevision = (r: Revision) => r.status === 'unreadable' || r.status === 'unsafe';
 
-const observed = new WeakMap<Move, number | null>();
+const observed = new WeakMap<Move, number | null | undefined>();
 interface SourceHistory {
   failed: number[];
   listUnavailable: boolean;
@@ -13,7 +13,7 @@ interface SourceHistory {
 const resolved = new WeakMap<Move, SourceHistory>();
 const unread = new Map<string, Set<number>>();
 const listUnavailable = new Set<string>();
-/** The raw history head seen at the moment this exact source snapshot was resolved. */
+/** The raw history head seen at the moment this exact source snapshot was resolved, or undefined when it could not be listed. */
 export const sourceRevision = (doc: Move) => observed.get(doc);
 /** Listed revisions that could not be read, kept for later edits of the same move. */
 export const unreadableReads = (doc: Move): readonly number[] => [...(unread.get(doc.id) ?? [])];
@@ -98,7 +98,7 @@ export function editorMoveSource(store: VersionStore, bundle: (id: string) => Pr
     if (!checked.ok) throw Error(checked.problems.join('\n'));
     if (checked.move.id !== id) throw Error('Wrong move returned for ' + id);
     const snapshot = structuredClone(checked.move);
-    observed.set(snapshot, rows[0]?.revision ?? null);
+    observed.set(snapshot, listed ? (rows[0]?.revision ?? null) : undefined);
     resolved.set(snapshot, { failed, listUnavailable: !listed });
     return snapshot;
   };

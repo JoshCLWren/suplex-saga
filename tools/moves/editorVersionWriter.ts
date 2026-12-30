@@ -50,7 +50,6 @@ export function versionWriter(
         try {
           if (session.stale) conflict(session);
           if (session.revision === undefined) {
-            if (!session.unseenImport) conflict(session);
             session.revision = await head(next.id);
             session.unseenImport = false;
           }
@@ -95,7 +94,7 @@ export function versionWriter(
       if (session.stale) conflict(session);
       const headRevision = await head(doc.id);
       if (session.revision === undefined) {
-        if (!session.unseenImport || headRevision !== null) conflict(session);
+        if (session.unseenImport && headRevision !== null) conflict(session);
         session.revision = headRevision;
         session.unseenImport = false;
         return;

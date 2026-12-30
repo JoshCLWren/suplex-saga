@@ -172,7 +172,7 @@ test('a failed local history listing still opens the bundled move', async () => 
   const opened = await editorMoveSource(broken, async () => example)(example.id);
   adoptSourceHistory(opened);
   expect(opened).toEqual(example);
-  expect(sourceRevision(opened)).toBeNull();
+  expect(sourceRevision(opened)).toBeUndefined();
   expect(historyUnavailable(opened)).toBe(true);
   expect(unreadableReads(opened)).toEqual([]);
 });
