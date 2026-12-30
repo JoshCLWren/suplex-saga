@@ -36,17 +36,18 @@ export function submit(bout: SubmissionsBout, how: 'taps out' | 'passes out'): v
   showFloatingText(bout, bodyX(on), on.homeY - on.visibleHeight * 0.7, how.toUpperCase() + '!', '#ffd447');
   bout.emitSnapshot();
   bout.time.delayedCall(1300, () => {
-    releaseHold(bout);
-    recordFall(
-      bout,
-      by.team,
-      on,
-      `${by.name} made ${on.name} ${how === 'taps out' ? 'tap out' : 'pass out'} to the ${name}`,
-      'tap',
-      by
-    );
-    bout.emitSnapshot();
-    bout.time.delayedCall(500, () => bout.finishTurn(by));
+    void releaseHold(bout).then(() => {
+      recordFall(
+        bout,
+        by.team,
+        on,
+        `${by.name} made ${on.name} ${how === 'taps out' ? 'tap out' : 'pass out'} to the ${name}`,
+        'tap',
+        by
+      );
+      bout.emitSnapshot();
+      bout.time.delayedCall(500, () => bout.finishTurn(by));
+    });
   });
 }
 
@@ -68,16 +69,15 @@ export function wrench(bout: SubmissionsBout): void {
 
 export function letGo(bout: SubmissionsBout): void {
   const { by, name } = bout.hold!;
-  releaseHold(bout, `${by.name} lets go of the ${name}.`);
+  const released = releaseHold(bout, `${by.name} lets go of the ${name}.`);
   bout.emitSnapshot();
-  bout.time.delayedCall(700, () => bout.advanceTurn());
+  void released.then(() => bout.time.delayedCall(700, () => bout.advanceTurn()));
 }
 
 export function switchHold(bout: SubmissionsBout, move: MoveSpec): void {
   const { by, on } = bout.hold!;
   by.sta = Math.max(0, by.sta - HOLD_COST.switch);
-  releaseHold(bout);
-  void bout.takeTurnWith(by, on, move, { free: true });
+  void releaseHold(bout).then(() => bout.takeTurnWith(by, on, move, { free: true }));
 }
 
 /** The turn of the man in the hold. */
@@ -106,25 +106,31 @@ export function escape(bout: SubmissionsBout, how: Escape): void {
       bout.time.delayedCall(700, () => bout.advanceTurn());
       return;
     }
-    if (how === 'ropes') {
-      breakAtTheRopes(bout, on);
-      releaseHold(bout);
-    } else if (how === 'break') releaseHold(bout, `${on.name} BREAKS FREE of the ${name}!`);
-    else {
-      releaseHold(bout, `${on.name} REVERSES the ${name}!`);
-      on.stance = 'up';
-      const counter = knownMoves(on).find((m) => m.group === 'hold');
-      if (counter) return void bout.takeTurnWith(on, by, counter, { free: true });
-      by.stance = 'down';
-      by.stunned = 0;
-    }
+    if (how === 'ropes') breakAtTheRopes(bout, on);
+    const message =
+      how === 'break'
+        ? `${on.name} BREAKS FREE of the ${name}!`
+        : how === 'reverse'
+          ? `${on.name} REVERSES the ${name}!`
+          : undefined;
+    const released = releaseHold(bout, message);
     bout.emitSnapshot();
-    bout.time.delayedCall(800, () => bout.advanceTurn());
+    void released.then(() => {
+      if (how === 'reverse') {
+        on.stance = 'up';
+        const counter = knownMoves(on).find((m) => m.group === 'hold');
+        if (counter) return void bout.takeTurnWith(on, by, counter, { free: true });
+        by.stance = 'down';
+        by.stunned = 0;
+      }
+      bout.emitSnapshot();
+      bout.time.delayedCall(800, () => bout.advanceTurn());
+    });
   });
 }
 
 /** True when this turn belongs to a hold, so nothing else is on offer. */
-export function rivalHoldTurn(bout: SubmissionsBout, rival: CombatUnit): boolean {
+export function rivalHoldTurn(bout: SubmissionsBout, rival: CombatUnit, resume: () => void): boolean {
   const hold = bout.hold;
   if (!hold) return false;
   if (rival === hold.on) {
@@ -136,12 +142,11 @@ export function rivalHoldTurn(bout: SubmissionsBout, rival: CombatUnit): boolean
     else letGo(bout);
   } else if (rival.team === hold.by.team) {
     // whatever he is about to do, his partner has to let go for it
-    releaseHold(bout);
-    return false;
+    void releaseHold(bout).then(resume);
   } else if (rival.team === hold.on.team) {
-    releaseHold(bout, `${rival.name} storms in and BREAKS UP the ${hold.name}!`);
+    const released = releaseHold(bout, `${rival.name} storms in and BREAKS UP the ${hold.name}!`);
     bout.emitSnapshot();
-    bout.time.delayedCall(800, () => bout.advanceTurn());
+    void released.then(() => bout.time.delayedCall(800, () => bout.advanceTurn()));
   } else return false;
   return true;
 }
