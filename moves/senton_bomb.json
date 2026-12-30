@@ -3,7 +3,7 @@
   "id": "senton_bomb",
   "name": "Senton Bomb",
   "category": "diving",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 22,
     "momentum": 18,
