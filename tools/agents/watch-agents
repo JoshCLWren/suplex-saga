@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -u
+
+repo=/mnt/extra/josh/code/suplex-saga
+state=${XDG_STATE_HOME:-$HOME/.local/state}/suplex-agent-watch
+mkdir -p "$state"
+cd "$repo" || exit 1
+
+git fetch -q origin 2>/dev/null || true
+snapshot=$(mktemp)
+trap 'rm -f "$snapshot"' EXIT
+
+for unit in agent-loop-agentastic agent-loop-freebuff capy nudge-dot.timer; do
+  printf '%s=%s\n' "$unit" "$(systemctl --user is-active "$unit" 2>/dev/null || true)" >>"$snapshot"
+done
+git for-each-ref --sort=refname --format='%(refname:short) %(objectname)' refs/remotes/origin/dot refs/remotes/origin/capy >>"$snapshot"
+
+old=$(cat "$state/snapshot" 2>/dev/null || true)
+new=$(cat "$snapshot")
+if [[ "$new" != "$old" ]]; then
+  changed=0
+  if [[ -n "$old" ]]; then changed=1; fi
+  printf '%s\n' "$new" >"$state/snapshot"
+  if (( changed )); then
+    summary=$(printf '%s\n' "$new" | sed -n '1,4p')
+    /mnt/extra/josh/local-factory/claude-code-to-main.sh "CODEX WATCH: agent/service state or branch heads changed. Current services: $(printf '%s; ' "$summary"). Run suplex and review new branches; do not merge without independent review." >/dev/null 2>&1 || true
+  fi
+fi
