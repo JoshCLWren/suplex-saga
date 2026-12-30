@@ -54,20 +54,21 @@ Repairs after the reviews:
   completion, hidden/unready/incomplete dojo combat and taps, deferred run-in/bell invalidation, and CPU draw versus
   published readiness.
 
-Verified on latest main `7731a44f` with SwiftShader and hardware WebGL (ANGLE OpenGL, Intel UHD Graphics 630) in
-headless Chrome at 390×844 with real packs, no page/console errors or failed requests:
-- **Watcher (vault heist):** banker sheet hidden until painted; visible+painted at 2.5–3.0 s; bell waited and turns
-  started at 4.8 s hardware / 14.4 s SwiftShader with the watcher visible and painted, 0 violations.
+Verified on merged latest main `ed7b643f` at `2545b00d` with SwiftShader and hardware WebGL (ANGLE OpenGL, Intel
+UHD Graphics 630) in headless Chrome at 390×844 with real packs, no page/console errors or failed requests:
+- **Watcher (vault heist):** banker sheet hidden until painted; visible+painted at 2.45 s hardware / 2.57 s
+  SwiftShader; bell waited and turns started at 6.66 s hardware / 12.43 s SwiftShader with the watcher visible and
+  painted, 0 violations.
 - **Finish belt repaint:** non-champion won a singles title; player sprite stayed visible and painted throughout;
-  TAUNT frame hash changed (1,127 pixels hardware, 1,057 SwiftShader; gold pixels 14→82 hardware, 54→115
+  TAUNT frame hash changed (1,297 pixels hardware, 766 SwiftShader; gold pixels 10→68 hardware, 164→219
   SwiftShader); victory state reached with champion true and 0 violations.
 - **Run-in mid-match:** deterministic ambush from a stable player turn; run-in sprite spawned only after
   WALK_1/IDLE/WIND_UP/CLOTHESLINE/RUN frames and victim HURT were painted/published; observed frames 65–68 → 0 → 20
-  → 19, victim damage 182→160 hardware / 187→165 SwiftShader, sprite destroyed and turns resumed with 0 violations.
+  → 19, victim damage 172→151 hardware / 192→169 SwiftShader, sprite destroyed and turns resumed with 0 violations.
 - Earlier full dojo/title/royal smoke on the same branch: 0 packs on title, loading gates, all ready 17.8 s
   SwiftShader, warm rebuild 18 ms, 10-man royal 18.1 s, 0 exposed-unpainted violations.
 - Browser script: `/home/josh/.capy/work/loading644/validate_paths.mjs`; JSON and screenshots in
-  `/home/josh/.capy/work/loading644/evidence/`. `pnpm check`: 156 files, 863 tests passed; format, file-size and move
+  `/home/josh/.capy/work/loading644/evidence/`. `pnpm check`: 158 files, 872 tests passed; format, file-size and move
   checks passed.
 
 Known residual from review, not fixed: urgent jobs in `modelSheet.ts` `work()` still call `models.model()` directly
