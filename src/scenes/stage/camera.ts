@@ -29,7 +29,7 @@ export class StageCamera {
   }
 
   /** Pushes in on a spot, or on nothing to show the whole ring again. */
-  focus(at: { x: number; y: number; spread?: number; minZoom?: number } | null): void {
+  focus(at: { x: number; y: number; spread?: number; minZoom?: number; height?: number } | null): void {
     if (!at) {
       this.camGoal = null;
       return;
@@ -37,7 +37,8 @@ export class StageCamera {
     const { top, bottom, width } = this.view;
     const close = clamp((0.56 * (bottom - top)) / this.manHeight(), 1.1, 2.3);
     const wide = (width * 0.94) / Math.max(1, (at.spread ?? 0) + this.manHeight() * 2);
-    this.camGoal = { x: at.x, y: at.y, z: clamp(wide, at.minZoom ?? 1, close) };
+    const tall = at.height ? ((bottom - top) * 0.92) / at.height : close;
+    this.camGoal = { x: at.x, y: at.y, z: clamp(Math.min(wide, tall), at.minZoom ?? 1, close) };
   }
 
   follow(m: Playing): void {
