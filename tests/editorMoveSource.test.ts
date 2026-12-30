@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { readMove } from '../src/data/moveFile/check';
 import { editorMoveSource, sourceRevision, unreadableReads } from '../tools/moves/editorMoveSource';
-import { unavailableNotice } from '../tools/moves/editorHistoryNotice';
+import { unavailableNotice, withHistoryNotice } from '../tools/moves/editorHistoryNotice';
 import type { VersionStore, Revision } from '../tools/moves/editorVersionStore';
 import type { Move } from '../src/data/moveFile/move';
 
@@ -257,6 +257,17 @@ test('the history notice names preserved and unreadable saved versions', () => {
   expect(unavailableNotice(rows, [2, 2, 5])).toBe(
     '; 1 unreadable saved version(s) preserved.; 1 unsafe saved version(s) preserved.; 2 saved version(s) could not be read (#5, #2).'
   );
+});
+
+test('a synchronous unreadable notice is replaced, not repeated, by the same history refresh', () => {
+  const sync = unavailableNotice(undefined, [2]);
+  const rows: Revision[] = [{ revision: 2, time: 1, status: 'draft' }];
+  const final = unavailableNotice(rows, [2]);
+  expect(final).toBe(sync);
+  // The source painted this warning before the async list/read. The later refresh must
+  // show the final notice once, without dropping an unrelated save failure message.
+  expect(withHistoryNotice(sync, sync, final)).toBe('Showing available file' + final);
+  expect(withHistoryNotice('Not saved: denied', sync, final)).toBe('Not saved: denied' + final);
 });
 
 test('an unreadable saved revision stays reported after an edit derives a new snapshot', async () => {

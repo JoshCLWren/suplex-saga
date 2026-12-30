@@ -15,7 +15,7 @@ import {
   unavailableRevision,
   unreadableReads,
 } from './editorMoveSource';
-import { unavailableNotice } from './editorHistoryNotice';
+import { unavailableNotice, withHistoryNotice } from './editorHistoryNotice';
 import type { Revision, VersionStore } from './editorVersionStore';
 interface Actions {
   current(): Move | undefined;
@@ -238,11 +238,8 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
       handoff.textContent = '';
       handoff.title = '';
       const knownUnread = unreadableReads(doc);
-      state.textContent = writer.writes()
-        ? 'Saving…'
-        : knownUnread.length
-          ? unavailableNotice(undefined, knownUnread)
-          : '';
+      const initial = writer.writes() ? 'Saving…' : knownUnread.length ? unavailableNotice(undefined, knownUnread) : '';
+      state.textContent = initial;
       history.replaceChildren();
       try {
         await writer.pending();
@@ -260,6 +257,7 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
             try {
               const raw = await store.read(doc.id, row.revision);
               resolvedUnreadableRead(doc, row.revision);
+              failed.delete(row.revision);
               const checked = readEditableMove(raw);
               if (checked.ok) {
                 latest = row;
@@ -296,7 +294,7 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
             state.textContent += '; cannot compare bundled version: ' + String(e);
           }
         } else if (active() && a.current()?.id === doc.id && notice()) {
-          state.textContent = (state.textContent || 'Showing available file') + notice();
+          state.textContent = withHistoryNotice(state.textContent, initial, notice());
         }
       } catch (e) {
         if (active() && a.current() === doc) state.textContent = 'Local history unavailable: ' + String(e);

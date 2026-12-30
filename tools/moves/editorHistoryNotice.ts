@@ -19,3 +19,8 @@ export function unavailableNotice(rows: readonly Revision[] | undefined, failed:
     .map((part) => '; ' + part)
     .join('');
 }
+
+/** Append the final history notice without repeating a warning painted synchronously before the list/read. */
+export function withHistoryNotice(text: string, initial: string, notice: string): string {
+  return ((text === initial ? '' : text) || 'Showing available file') + notice;
+}
