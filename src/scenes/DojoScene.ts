@@ -6,6 +6,7 @@ import { CELL_STAND_Y, ROOM_FLOORS } from '../data/rooms';
 import { WRESTLER_TEMPLATES } from '../data/roster';
 import { sound } from '../systems/audio';
 import { ensureWrestlerTexture, ROOM_PEOPLE, roomPeople, WRESTLER_SPRITE_UNIT } from '../systems/characterRenderer';
+import { anyHostileToPlayer, showPlayerWhenReady } from './dojo/playerReady';
 import { MapWeapon } from './heldOnMap';
 import { gameState } from '../systems/gameState';
 import type { InfightingEvent, OverworldRoomId } from '../types';
@@ -50,6 +51,8 @@ export class DojoScene extends Phaser.Scene {
   signs: Array<{ text: Phaser.GameObjects.Text; words: string; x: number; y: number }> = [];
   player!: Phaser.GameObjects.Sprite;
   playerShadow!: Phaser.GameObjects.Image;
+  /** False until the player's own sheet has usable pictures. */
+  playerReady = false;
   mapManager?: MapManager;
   playerBaseScale = 0.86 * WRESTLER_SPRITE_UNIT * ROOM_PEOPLE;
   playerWeapon?: MapWeapon;
@@ -138,6 +141,7 @@ export class DojoScene extends Phaser.Scene {
     this.overworldFluxTimer = 0;
     this.playerAttackCooldown = 0;
     this.playerAttackAnimTimer = 0;
+    this.playerReady = false;
     this.balloon = undefined;
     const lead = gameState.getLeadWrestler();
     this.playerMaxHp = lead.maxHp;
@@ -166,26 +170,17 @@ export class DojoScene extends Phaser.Scene {
     const startY = locked ? CELL_STAND_Y : Phaser.Math.Clamp(gameState.data.playerPos.y, 355, WORLD_H - 55);
     this.playerShadow = addShadow(this, startX, startY)
       .setDisplaySize(60 * ROOM_PEOPLE, 18 * ROOM_PEOPLE)
-      .setDepth(startY - 1);
+      .setDepth(startY - 1)
+      .setVisible(false);
 
     const lead = gameState.getLeadWrestler();
     const leadTpl = WRESTLER_TEMPLATES[lead.id] ?? WRESTLER_TEMPLATES.rocco;
-    ensureWrestlerTexture(
-      this,
-      leadTpl.spriteKey,
-      leadTpl.appearance,
-      undefined,
-      false,
-      gameState.isWrestlerChampion(lead.id)
-    );
-
     this.player = this.add
       .sprite(startX, startY, leadTpl.spriteKey, 0)
       .setOrigin(0.5, 1)
       .setScale(this.playerBaseScale)
-      .setDepth(startY);
-    this.refreshPlayerSprite();
-    this.playerShadow.setY(solesY(this.player, startY));
+      .setDepth(startY)
+      .setVisible(false);
     this.events.off('postupdate', this.syncWeapons, this);
     this.events.on('postupdate', this.breatheAll, this);
     this.events.on('postupdate', this.syncWeapons, this);
@@ -199,7 +194,10 @@ export class DojoScene extends Phaser.Scene {
         strokeThickness: 4,
       })
       .setOrigin(0.5, 0)
-      .setDepth(906);
+      .setDepth(906)
+      .setVisible(false);
+    this.refreshPlayerSprite();
+    this.playerShadow.setY(solesY(this.player, startY));
 
     // Build current overworld room
     buildRoom(this, this.currentRoom, false);
@@ -223,7 +221,7 @@ export class DojoScene extends Phaser.Scene {
 
     // Tap / Click on ground weapon, roving wrestler, station, or floor
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
-      if (this.modalOpen || gameState.screen !== 'playing') return;
+      if (this.modalOpen || gameState.screen !== 'playing' || !this.playerReady) return;
       sound.unlock();
       const worldPt = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
 
@@ -242,7 +240,7 @@ export class DojoScene extends Phaser.Scene {
       }
 
       for (const r of this.rovingWrestlers) {
-        if (r.knockedOut) continue;
+        if (r.ready === false || r.knockedOut) continue;
         const dist = Phaser.Math.Distance.Between(worldPt.x, worldPt.y, r.sprite.x, r.sprite.y - 44 * this.people);
         if (dist <= 48) {
           if (r.isAlly) {
@@ -325,7 +323,7 @@ export class DojoScene extends Phaser.Scene {
   }
 
   refreshPlayerSprite(fullHeal = false): void {
-    if (!this.player) return;
+    if (!this.player || gameState.screen === 'title') return;
     const lead = gameState.getLeadWrestler();
     const tpl = WRESTLER_TEMPLATES[lead.id] ?? WRESTLER_TEMPLATES.rocco;
     const hasBelt = gameState.isWrestlerChampion(lead.id);
@@ -343,6 +341,7 @@ export class DojoScene extends Phaser.Scene {
       Phaser.Math.Clamp(0.84 * (tpl.heightScale ?? 1.0), 0.72, 1.05) * WRESTLER_SPRITE_UNIT * this.people;
     this.player.setScale(this.playerBaseScale);
     this.player.setFlipX(false);
+    showPlayerWhenReady(this, tpl.spriteKey);
     const wasFull = this.playerHp >= this.playerMaxHp;
     this.playerMaxHp = lead.maxHp;
     if (fullHeal || wasFull || this.playerHp > this.playerMaxHp || this.playerHp <= 0) {
@@ -492,12 +491,11 @@ export class DojoScene extends Phaser.Scene {
     tickTimers(this, dt);
 
     // Slow out-of-combat player HP regen
-    const anyHostileToPlayer = this.rovingWrestlers.some((r) => !r.knockedOut && r.hostileTo === 'player');
-    if (!anyHostileToPlayer && this.playerHp < this.playerMaxHp) {
+    if (!anyHostileToPlayer(this.rovingWrestlers) && this.playerHp < this.playerMaxHp) {
       this.playerHp = Math.min(this.playerMaxHp, this.playerHp + 10 * dt);
     }
 
-    readCombatKeys(this);
+    if (this.playerReady) readCombatKeys(this);
     tickWorldEvents(this, dt);
 
     // Update roving wrestlers (Allies follow & help fight; Hostiles chase & attack; Neutrals roam!)
@@ -506,6 +504,10 @@ export class DojoScene extends Phaser.Scene {
     }
 
     updateNameplateVisibility(this);
+    if (!this.playerReady) {
+      this.highlightRing?.setVisible(false);
+      return;
+    }
     pickUpWalkedToWeapon(this);
     const { vx, vy } = movePlayer(this, dt);
     const { best, bestDist } = findNearestStation(this);

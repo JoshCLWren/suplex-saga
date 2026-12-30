@@ -1,6 +1,7 @@
 // Where a man stands and which picture of him is up between actions.
 import { addShadow, solesY } from '../shadow';
 import Phaser from 'phaser';
+import { whenWrestlerTextureReady } from '../../systems/characterRenderer';
 import type { MoveSpec } from '../../data/moves';
 import { POSE } from '../../systems/paperDoll';
 import { walkTo } from '../RoyalBrawl';
@@ -14,14 +15,31 @@ const CLIMB_HEIGHT = 0.45;
 /** All this module may touch of the scene. */
 export type PosingBout = Pick<
   BattleScene,
-  'add' | 'lastTopHudSafeY' | 'phaserScene' | 'players' | 'ringBox' | 'rivals' | 'stage' | 'tweens'
+  | 'add'
+  | 'brawl'
+  | 'lastTopHudSafeY'
+  | 'outside'
+  | 'phaserScene'
+  | 'players'
+  | 'ringBox'
+  | 'rivals'
+  | 'stage'
+  | 'tweens'
 >;
 
 export function spawnAllUnitSprites(bout: PosingBout): void {
   const createFor = (u: CombatUnit) => {
-    u.shadow = addShadow(bout.phaserScene).setDepth(5);
-    u.sprite = bout.add.sprite(0, 0, u.spriteKey, 0).setOrigin(0.5, 1).setDepth(25);
+    u.shadow = addShadow(bout.phaserScene).setDepth(5).setVisible(false);
+    u.sprite = bout.add.sprite(0, 0, u.spriteKey, 0).setOrigin(0.5, 1).setDepth(25).setVisible(false);
     applyUnitFacing(u);
+    whenWrestlerTextureReady(u.spriteKey, () => {
+      if (!u.sprite?.active || !u.shadow?.active) return;
+      if (u.ko || (u.activeSlot < 0 && !bout.brawl)) return;
+      u.sprite.setVisible(true);
+      const upInTheRing = bout.outside.size > 0 && !bout.outside.has(u.uid);
+      u.shadow.setVisible(!upInTheRing);
+      trackShadows(bout);
+    });
   };
   bout.players.forEach(createFor);
   bout.rivals.forEach(createFor);
