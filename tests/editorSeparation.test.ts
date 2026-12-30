@@ -57,23 +57,30 @@ test('separatedPose moves only the defender hips of the edited key, grips and fe
     who: 'attacker',
     handle: 'hips',
   };
-  const separated = separatedPose(move, selection, 1, capsulesAt);
+  const separated = separatedPose(move, selection, [1, 1], capsulesAt);
   const after = separated.results[0].poses[0];
   expect(after.defender.hips.forward).toBeCloseTo(0.4);
   expect(after.defender.leftHand).toEqual(beforeDefender.leftHand);
   expect(after.defender.rightFoot).toEqual(beforeDefender.rightFoot);
   expect(after.attacker).toEqual(move.results[0].poses[0].attacker);
-  const paired = separatedPose(move, { ...selection, pairingOnly: true }, 1, capsulesAt);
+  const paired = separatedPose(move, { ...selection, pairingOnly: true }, [1, 1], capsulesAt);
   expect(paired.results).toEqual(move.results);
   expect(paired.sizeOverrides.at(-1)?.man.hips.forward).toBeCloseTo(0.4);
   const ready = { ...move, status: 'ready' as const };
-  expect(separatedPose(ready, selection, 1, capsulesAt)).toBe(ready);
+  expect(separatedPose(ready, selection, [1, 1], capsulesAt)).toBe(ready);
   const lifted = (candidate: typeof move) => [
     ...capsulesAt(candidate),
     capsule('attacker', 'hips', [0, 0.7, 0]),
     capsule('defender', 'hips', [0.3, 1.1, 0]),
   ];
-  expect(separatedPose(move, selection, 1, lifted)).toBe(move);
+  expect(separatedPose(move, selection, [1, 1], lifted)).toBe(move);
+  const differentSizes = (candidate: typeof move) => [
+    ...capsulesAt(candidate),
+    capsule('attacker', 'hips', [0, 0.82, 0]),
+    capsule('defender', 'hips', [0.3, 1.14, 0]),
+  ];
+  expect(separatedPose(move, selection, [1.55 / 1.8, 2.15 / 1.8], differentSizes)).not.toBe(move);
+
   // Already apart: the same move comes back, no gratuitous copies or churn.
-  expect(separatedPose(separated, selection, 1, capsulesAt)).toBe(separated);
+  expect(separatedPose(separated, selection, [1, 1], capsulesAt)).toBe(separated);
 });

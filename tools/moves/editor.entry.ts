@@ -109,7 +109,7 @@ async function start() {
     if (!(toggle instanceof HTMLInputElement) || !toggle.checked) return next;
     const { result: resultId, pose } = selection;
     const [a, d] = selection.sizes;
-    const spread = (sizeOf(men.attacker) + sizeOf(men.defender)) / 2;
+    const heights = [sizeOf(men.attacker), sizeOf(men.defender)] as const;
     const capsulesAt = (candidate: Move): readonly Capsule[] => {
       const r = candidate.results.find((x) => x.id === resultId);
       const p = r?.poses.find((x) => x.id === pose);
@@ -126,7 +126,7 @@ async function start() {
         ...bodyCapsules('defender', men.defender, radiiOf(men.defender)),
       ];
     };
-    return separatedPose(next, selection, spread, capsulesAt);
+    return separatedPose(next, selection, heights, capsulesAt);
   }
   const select = (who: Role, handle: Handle): Selection | undefined =>
     result && key.value
