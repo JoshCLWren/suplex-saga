@@ -60,3 +60,48 @@ referee). Type checking, targeted lint, file-size check and touched formatted
 files passed. Hosted CI and independent review remain required. Physical
 handset/full natural match and separately authored move contact/transition
 quality are not claimed by this checkpoint.
+
+## Combined first-gym match and held-pair visibility
+
+The combined independently reviewed natural-support and lazy-manager-art
+candidate `fd392937` on main `d1009261` ran one exclusive real normal 390×844
+match through title, Kojiro selection, Tane booking, bell, and outcome. Cold
+booking was 5.552s. Legal Body Slam and Standing Spanish Fly hit/miss outcomes,
+Camel Clutch and break-free, and the opponent's natural pin all occurred.
+Tane pinned Kojiro: seven game turns, 0W/1L, returned to ordinary gym with Tane
+and Lazaro bookable. The game requested the exact Kojiro/Tane source GLBs and
+30-cell pose caches, Darius source atlas, **zero** manager atlas requests,
+zero missing resources/page errors and did not crash. Final JS heap 30.1MB.
+Earlier concurrent software-renderer crash did not recur; exact OOM cause
+remains unproven.
+
+![Actual terminal defeat](gym-combined-result.png)
+![Returned to normal gym after result](gym-combined-return.png)
+
+During the held Camel Clutch menu (naturally reached after player turn 6), a
+visual defect remained: two source-model bodies from the live pair canvas
+and their individual support sprites were visible simultaneously.
+![Duplicate hidden support sprites resurrected around the live hold, before fix](gym-hold-duplicate-before.png)
+
+Root cause predates the pose and manager changes: `ModelMoves.show` hides
+the individuals and retains the rendered live pair; `finishTurn` calls
+`layoutArena` -> `placeTeam`, which unconditionally re-shows both individually
+and resets their idle pose/position/shadows while the live canvas remains.
+With strain zero, a static hold never repaints and cannot hide them again.
+
+The narrow ownership fix has `ModelMoves.representsUnit` identify actors in a
+visible live pair (held or active, preserving the old solo miss exception),
+exposed through MoveStage. Arena layout keeps owned support sprites hidden and
+doesn't reset their resting pose or shadow position; a static hold can reassert
+the bodies' hidden visibility without rendering another expensive frame. Unlock
+restores individual authored ending frames, and cancel never resumes a
+discarded scene. No move data, combat state, timing or ring geometry changes.
+
+The pre-fix exact placement regression fails on expected hidden=false,
+received visible=true. The same path on the fix passes; 43 focused tests in
+eight files verified static held relayout, zero-strain no-redraw, active
+typed/solo old outcomes, independent units/shadow positions, unlocking,
+cancellation, impact progression, feet/royal placement, natural-support,
+manager loader, and ring tests. Combined full game mechanics proof above is
+real, but actual targeted native held visual recheck of this fix is still
+pending. Do not claim duplicate-body visual acceptance until that is observed.

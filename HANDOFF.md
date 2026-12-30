@@ -3,6 +3,19 @@
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
+## Combined gym match / held-pair checkpoint
+
+Actual normal 390×844 combined candidate fd392937 completed seven game turns:
+Tane pinned Kojiro, loss persisted and returned to small gym with both other
+opponents bookable. Cold 5.552s, zero page/resource errors, zero unused legacy
+manager atlas requests, no renderer crash. A visible duplicated-body bug in
+the natural Camel Clutch menu traced to pre-existing arena relayout revealing
+the individual sprites under the retained native pair canvas. Narrow ownership
+fix prevents relayout and static hold update from re-showing them; preserves
+rest pose/shadow/solo-miss/release semantics, no move or rules changes.
+43 focused tests and typecheck passed; actual targeted hold visual recheck
+and independent review pending. See [real audit](docs/evidence/natural-support-596.md).
+
 ## Natural shared support-pose checkpoint — review pending
 
 Owner's chicken-wing ready pose corrected across idle and all breath frames;
