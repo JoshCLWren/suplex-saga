@@ -1,0 +1,63 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { OPEN_POOL, PACKED_POOL } from '../src/data/openPool';
+import { SOURCE_QUALITY_MODELS } from '../src/data/sourceQualityModels';
+import { manBytes } from '../src/scenes/three/menPacks';
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe('source-quality game assets', () => {
+  it('adds only the two proof models without changing the old packed offsets or career pool size', () => {
+    expect(PACKED_POOL).toHaveLength(421);
+    expect(OPEN_POOL.slice(0, PACKED_POOL.length)).toEqual(PACKED_POOL);
+    expect(OPEN_POOL.slice(PACKED_POOL.length)).toEqual([
+      ['kojiro-sakamoto', 'Kojiro Sakamoto', -1],
+      ['tane-whakatau', 'Tane Whakatau', -2],
+    ]);
+    expect(new Set(OPEN_POOL.map(([id]) => id)).size).toBe(OPEN_POOL.length);
+  });
+
+  it('ships the actual embedded game-use files at content-versioned paths', () => {
+    for (const { model, portrait, gymSheet } of SOURCE_QUALITY_MODELS) {
+      const bytes = readFileSync(model);
+      const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 8);
+      expect(model).toContain('.' + hash + '.glb');
+      expect(bytes.subarray(0, 4).toString()).toBe('glTF');
+      expect(bytes.length).toBeGreaterThan(9_000_000);
+      const document: unknown = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString());
+      expect(document).toMatchObject({
+        images: [{ bufferView: 0 }, { bufferView: 1 }, { bufferView: 2 }],
+        materials: [{ normalTexture: {}, occlusionTexture: {}, pbrMetallicRoughness: { baseColorTexture: {} } }],
+      });
+      const face = readFileSync(portrait);
+      expect(face.subarray(8, 12).toString()).toBe('WEBP');
+      const sheet = readFileSync(gymSheet);
+      expect(sheet.subarray(1, 4).toString()).toBe('PNG');
+      expect(sheet.readUInt32BE(16)).toBe(2048);
+      expect(sheet.readUInt32BE(20)).toBe(2464);
+      expect(gymSheet).toContain('.gym-' + createHash('sha256').update(sheet).digest('hex').slice(0, 8) + '.png');
+    }
+  });
+
+  it('loads only the requested individual model, with no packed-neighbour request', async () => {
+    const fetchModel = vi.fn(async () => new Response(new Uint8Array([1, 2, 3])));
+    vi.stubGlobal('fetch', fetchModel);
+    for (const { id, model } of SOURCE_QUALITY_MODELS) {
+      expect(new Uint8Array(await manBytes(id))).toEqual(new Uint8Array([1, 2, 3]));
+      expect(fetchModel).toHaveBeenLastCalledWith(model);
+    }
+    expect(fetchModel).toHaveBeenCalledTimes(2);
+  });
+
+  it('reports failure instead of falling back to the wrong model, and allows a retry', async () => {
+    const fetchModel = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(new Response(new Uint8Array([9])));
+    vi.stubGlobal('fetch', fetchModel);
+    await expect(manBytes('kojiro-sakamoto')).rejects.toThrow('503');
+    expect(new Uint8Array(await manBytes('kojiro-sakamoto'))).toEqual(new Uint8Array([9]));
+    expect(fetchModel).toHaveBeenCalledTimes(2);
+  });
+});

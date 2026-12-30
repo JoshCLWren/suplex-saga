@@ -58,6 +58,8 @@ export function getTitleHolder(
 }
 
 export function simulateOverworldRivalClash(gs: LeagueState): string {
+  // The first gym has a fixed four-fighter cast, no off-screen wider-world drama.
+  if (gs.data.gym) return '';
   const result = simulateRivalStableMatch(gs.data);
   if (!result) return '';
   // Only report actual simulated consequences in news feed
@@ -87,6 +89,7 @@ export function bookTitleShot(gs: LeagueState, tier: TitleTier, route: TitleShot
 }
 
 export function checkPopularityTitleShots(gs: LeagueState): TitleTier[] {
+  if (gs.data.gym) return [];
   const unlocked: TitleTier[] = [];
   (['singles', 'tag', 'trios'] as TitleTier[]).forEach((tier) => {
     if (!gs.data.titles[tier] && !gs.data.titleShots[tier] && gs.data.popularity >= TITLE_POPULARITY_REQ[tier]) {

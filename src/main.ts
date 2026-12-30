@@ -15,7 +15,7 @@ async function bootstrap(): Promise<void> {
 
   loadMatchMoves();
   void sound.init();
-  const hasSave = await gameState.hydrate();
+  const hasSave = await gameState.hydrateGym();
 
   const config: Phaser.Types.Core.GameConfig = {
     type: Phaser.AUTO,
@@ -39,7 +39,7 @@ async function bootstrap(): Promise<void> {
   const isTouch = window.matchMedia?.('(pointer: coarse)').matches;
   const hintEl = document.getElementById('title-controls-hint');
   if (hintEl && isTouch) {
-    hintEl.textContent = 'MAKE YOUR WRESTLER • TAP FLOOR TO WALK • TAP CONTROLS TO TRAIN & FIGHT';
+    hintEl.textContent = 'CHOOSE YOUR WRESTLER • BOOK A SINGLES MATCH • WIN IN THE RING';
   }
 
   const titleOverlay = document.getElementById('title-overlay')!;
@@ -55,7 +55,6 @@ async function bootstrap(): Promise<void> {
     titleOverlay.classList.add('hidden');
 
     if (isNewGame || !gameState.data.draftCompleted) {
-      await gameState.resetNewGame();
       gameState.screen = 'draft';
       sound.playBgm('bgm_dojo');
       ui.openDraftScreen();
@@ -64,10 +63,6 @@ async function bootstrap(): Promise<void> {
 
     gameState.screen = 'playing';
     gameState.startAutoSave();
-    const dojo = game.scene.getScene('DojoScene') as DojoScene | undefined;
-    dojo?.refreshPlayerSprite(true);
-    dojo?.rebuildDojoScouts();
-    dojo?.refreshNpcBadges();
     sound.playBgm('bgm_dojo');
     ui.showOverworld();
   };

@@ -17,6 +17,7 @@ export type RunInRollBout = Pick<BattleScene, 'ambushTriggered' | 'exchange' | '
 /** Rolled once both sides have had a go. True when the next turn now waits on what happens. */
 export function runInNow(bout: RunInRollBout): boolean {
   if (
+    gameState.data.gym ||
     bout.match.isGauntlet ||
     bout.match.isDoubleCross ||
     bout.ambushTriggered ||

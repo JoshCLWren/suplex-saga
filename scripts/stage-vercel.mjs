@@ -15,6 +15,14 @@ for (let i = 0; i < Math.ceil(pool.length / 4); i++) {
   if (!statSync(pack).size) throw new Error(`Empty wrestler pack: ${pack}`);
 }
 
+// Dedicated, full-source models stay outside the shrunk legacy packs.
+const sourceQuality = JSON.parse(readFileSync(join(root, 'src/data/sourceQualityModels.json'), 'utf8'));
+for (const { model, portrait, gymSheet } of sourceQuality) {
+  for (const file of [model, portrait, gymSheet]) {
+    if (!statSync(join(root, file)).size) throw new Error(`Empty source-quality wrestler asset: ${file}`);
+  }
+}
+
 rmSync(output, { recursive: true, force: true });
 mkdirSync(join(output, 'dist'), { recursive: true });
 for (const file of ['index.html', 'LICENSE', 'LICENSES.txt', 'dist/bundle.js']) {

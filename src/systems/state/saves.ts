@@ -8,6 +8,7 @@ import { createInitialChampionships, syncLegacyTitleFlags } from '../championshi
 import { ensureAll64WrestlersInitialized } from '../worldSimulation';
 import { SAVE_KEY, buildWrestlerState, renameOldStables, createDefaultSave } from './defaults';
 import type { GameStateManager } from '../gameState';
+import { makeGymCareer, restoreGymCareer } from './firstGym';
 
 /** All this module may touch of the game state. */
 export type SavesState = Pick<GameStateManager, 'data' | 'hasExistingSave' | 'saveNow' | 'unsubAutoSave'>;
@@ -227,11 +228,27 @@ export async function hydrate(gs: SavesState): Promise<boolean> {
   return true;
 }
 
+export const GYM_SAVE_KEY = 'suplex_saga_gym_v1';
+
+export async function hydrateGym(gs: SavesState): Promise<boolean> {
+  const data = await loadState<SaveData | null>(GYM_SAVE_KEY, null);
+  if (!data || !restoreGymCareer(data)) return false;
+  gs.data = data;
+  gs.hasExistingSave = true;
+  return true;
+}
+
+export async function startGymCareer(gs: SavesState, starterId: string, stableName: string): Promise<void> {
+  gs.data = makeGymCareer(WRESTLER_TEMPLATES[starterId], stableName);
+  gs.hasExistingSave = true;
+  await gs.saveNow();
+}
+
 export function startAutoSave(gs: SavesState): void {
   if (gs.unsubAutoSave) return;
   gs.unsubAutoSave = registerAutoSave(() => gs.data, {
     intervalMs: 12000,
-    key: SAVE_KEY,
+    key: gs.data.gym ? GYM_SAVE_KEY : SAVE_KEY,
   });
 }
 
@@ -256,5 +273,5 @@ export async function resetNewGame(gs: SavesState): Promise<void> {
 }
 
 export async function saveNow(gs: SavesState): Promise<void> {
-  await saveState(SAVE_KEY, gs.data);
+  await saveState(gs.data.gym ? GYM_SAVE_KEY : SAVE_KEY, gs.data);
 }

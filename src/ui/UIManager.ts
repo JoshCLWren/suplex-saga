@@ -4,6 +4,8 @@ import type { BattleScene, BattleUISnapshot } from '../scenes/BattleScene';
 import type { DojoInteractable, DojoScene } from '../scenes/DojoScene';
 import { sound } from '../systems/audio';
 import { openCreateWrestler } from './createWrestler';
+import { FIRST_GYM_STARTERS } from '../data/firstGym';
+import { renderGym } from './screens/firstGym';
 import { loanOverdue } from '../systems/loanShark';
 import { gameState } from '../systems/gameState';
 import { HeavyBagGame } from './heavyBag';
@@ -287,26 +289,26 @@ export class UIManager {
     // Touch controls are rendered natively as non-overlapping game-styled controls in renderOverworldHUD()
   }
 
-  /** New game: make your own wrestler. The rest of the roster stays random. */
+  /** New game: choose a wrestler for the small first gym. */
   openDraftScreen(): void {
     this.activeModal = 'draft';
     this.getDojoScene()?.setModalOpen(true);
-    openCreateWrestler(this.root, (hero, stableName) => {
-      void this.beginCareer(hero, stableName);
-    });
+    openCreateWrestler(
+      this.root,
+      (hero, stableName) => {
+        void this.beginCareer(hero, stableName);
+      },
+      FIRST_GYM_STARTERS
+    );
   }
 
   async beginCareer(hero: WrestlerTemplate, stableName: string): Promise<void> {
     sound.playSfx('sfx_bell');
-    await gameState.startDraftedGame(hero.id, stableName);
-    gameState.saveCustomAppearance(hero.id, hero.appearance);
+    await gameState.startGymCareer(hero.id, stableName);
     this.trainWrestlerId = hero.id;
     gameState.screen = 'playing';
     gameState.startAutoSave();
     this.activeModal = 'none';
-    const dojo = this.getDojoScene();
-    // The map behind the title was built from the old save: build it again, or he starts where the last man stood
-    dojo?.scene.restart();
     this.syncTouchControls();
     this.renderOverworldHUD();
   }
@@ -365,6 +367,7 @@ export class UIManager {
 
   tryOpenPendingDoubleCross(): boolean {
     if (
+      !gameState.data.gym &&
       gameState.screen === 'playing' &&
       this.activeModal === 'none' &&
       !this.battleSnap &&
@@ -424,6 +427,7 @@ export class UIManager {
   }
 
   renderOverworldHUD(): void {
-    renderOverworldHUD(this);
+    if (gameState.screen === 'playing' && gameState.data.gym) renderGym(this);
+    else renderOverworldHUD(this);
   }
 }

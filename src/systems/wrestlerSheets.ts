@@ -13,6 +13,7 @@ import {
   dollFrameOrigin,
 } from './paperDoll';
 import { paintModelSheet } from '../scenes/three/modelSheet';
+import { GYM_SHEET_FRAMES } from '../scenes/three/gymSheetFrames';
 import { noteModelTexture } from '../scenes/three/hands';
 
 /**
@@ -46,12 +47,15 @@ interface FrameWaiter {
 
 interface SheetState {
   ready: boolean;
+  scale: number;
   complete: boolean;
   /** Poses drawn into the CPU canvas but not yet uploaded by refresh(). */
   painted: Set<number>;
   /** Poses uploaded to the GPU texture and safe to show. */
   published: Set<number>;
   waiters: Array<() => void>;
+  failures: Array<() => void>;
+  failed: boolean;
   frameWaiters: FrameWaiter[];
   generation: number;
   cancel?: () => void;
@@ -63,10 +67,13 @@ function sheetState(textureKey: string): SheetState {
   if (!state) {
     state = {
       ready: false,
+      scale: SHEET_SCALE,
       complete: false,
       painted: new Set(),
       published: new Set(),
       waiters: [],
+      failures: [],
+      failed: false,
       frameWaiters: [],
       generation: 0,
     };
@@ -97,6 +104,7 @@ function publishPoses(state: SheetState): void {
 
 function markReady(state: SheetState): void {
   state.ready = true;
+  state.failures.length = 0;
   for (const then of state.waiters.splice(0)) then();
 }
 
@@ -110,6 +118,11 @@ function markComplete(state: SheetState): void {
 export function wrestlerTextureReady(textureKey: string): boolean {
   const state = sheetStates.get(textureKey);
   return !state || state.ready;
+}
+
+// The first gym has only matched actors, so use full-resolution sprite projections on phones too.
+export function wrestlerSpriteUnit(textureKey: string): number {
+  return 118 / DOLL_STANDING_PX / (sheetStates.get(textureKey)?.scale ?? SHEET_SCALE);
 }
 
 /** Whether every picture on the sheet is painted, not just the first standing and walking ones. */
@@ -165,10 +178,18 @@ export function waitForWrestlerFrames(textureKey: string, poses: Iterable<number
 }
 
 /** Runs `then` once every sheet named has usable pictures. Returns a cancel. */
-export function whenWrestlerTexturesReady(textureKeys: Iterable<string>, then: () => void): () => void {
+export function whenWrestlerTexturesReady(
+  textureKeys: Iterable<string>,
+  then: () => void,
+  failed: (key: string) => void = () => {}
+): () => void {
   const pending = new Set<string>();
   for (const key of textureKeys) {
     const state = sheetStates.get(key);
+    if (state?.failed) {
+      failed(key);
+      return () => {};
+    }
     if (state && !state.ready) pending.add(key);
   }
   if (!pending.size) {
@@ -177,19 +198,47 @@ export function whenWrestlerTexturesReady(textureKeys: Iterable<string>, then: (
   }
   let cancelled = false;
   const cancels: Array<() => void> = [];
-  let left = pending.size;
+  const cancel = () => {
+    cancelled = true;
+    for (const remove of cancels) remove();
+  };
   for (const key of pending) {
+    const state = sheetStates.get(key)!;
+    const reject = () => {
+      if (cancelled) return;
+      cancel();
+      failed(key);
+    };
+    state.failures.push(reject);
+    cancels.push(() => {
+      const i = state.failures.indexOf(reject);
+      if (i >= 0) state.failures.splice(i, 1);
+    });
     cancels.push(
       whenWrestlerTextureReady(key, () => {
         if (cancelled || !pending.delete(key)) return;
-        if (--left === 0) then();
+        if (pending.size === 0) {
+          cancel();
+          then();
+        }
       })
     );
   }
-  return () => {
-    cancelled = true;
-    for (const cancel of cancels) cancel();
-  };
+  return cancel;
+}
+
+/** Leaving an unstarted match invalidates its generation, so no stale job can publish into a later bout. */
+export function cancelWrestlerTexture(scene: Phaser.Scene, key: string): void {
+  const state = sheetStates.get(key);
+  if (!state || state.ready) return;
+  state.cancel?.();
+  state.cancel = undefined;
+  state.generation++;
+  state.waiters.length = 0;
+  state.failures.length = 0;
+  state.painted.clear();
+  state.published.clear();
+  if (scene.textures.exists(key)) builtLooks.delete(scene.textures.get(key));
 }
 
 /** Poses with a part that can go behind the other man get two more frames after the poses: the part, then the rest. */
@@ -218,29 +267,43 @@ export function ensureWrestlerTexture(
   appearance: WrestlerAppearance,
   overridePrimary?: string,
   forceRebuild = false,
-  hasBelt = false
+  hasBelt = false,
+  gym = false
 ): string {
   const texMgr = scene.textures;
-  const exists = texMgr.exists(textureKey);
+  const state = sheetState(textureKey);
+  const scale = gym ? 1 : SHEET_SCALE;
+  let exists = texMgr.exists(textureKey);
+  if (exists && state.scale !== scale) {
+    state.cancel?.();
+    texMgr.remove(textureKey);
+    state.ready = false;
+    exists = false;
+  }
+  state.scale = scale;
   if (exists && !forceRebuild) return textureKey;
 
-  const look = JSON.stringify([appearance, overridePrimary ?? null, hasBelt]);
+  const look = JSON.stringify([appearance, overridePrimary ?? null, hasBelt, gym]);
   const canvasTex = exists
     ? (texMgr.get(textureKey) as Phaser.Textures.CanvasTexture)
-    : texMgr.createCanvas(textureKey, DOLL_SHEET_W * SHEET_SCALE, SHEET_H * SHEET_SCALE);
+    : texMgr.createCanvas(
+        textureKey,
+        DOLL_SHEET_W * scale,
+        (gym ? dollFrameOrigin(Math.max(...GYM_SHEET_FRAMES))[1] + DOLL_FRAME_H : SHEET_H) * scale
+      );
   if (!canvasTex || builtLooks.get(canvasTex) === look) return textureKey;
 
   const sheet = canvasTex.getContext();
-  const state = sheetState(textureKey);
   state.cancel?.();
   state.cancel = undefined;
   const generation = ++state.generation;
   const live = () => state.generation === generation;
 
   if (!exists) {
-    for (let f = 0; f < SHEET_FRAMES; f++) {
+    const frames = gym ? [...new Set(GYM_SHEET_FRAMES)] : Array.from({ length: SHEET_FRAMES }, (_, i) => i);
+    for (const f of frames) {
       const [x, y] = dollFrameOrigin(f);
-      canvasTex.add(f, 0, x * SHEET_SCALE, y * SHEET_SCALE, DOLL_FRAME_W * SHEET_SCALE, DOLL_FRAME_H * SHEET_SCALE);
+      canvasTex.add(f, 0, x * scale, y * scale, DOLL_FRAME_W * scale, DOLL_FRAME_H * scale);
     }
   }
 
@@ -249,6 +312,9 @@ export function ensureWrestlerTexture(
   noteModelTexture(textureKey, true);
 
   state.complete = false;
+  state.failed = false;
+  // A different selected gym model is not ready merely because the slot had an earlier texture.
+  if (gym) state.ready = false;
   state.painted.clear();
   state.published.clear();
   // A ready sheet being rebuilt keeps its old pictures on a staging canvas until the new ones are ready.
@@ -269,7 +335,8 @@ export function ensureWrestlerTexture(
     canvasTex.setFilter(LINEAR_FILTER);
   };
   state.cancel = paintModelSheet(model, target, {
-    scale: SHEET_SCALE,
+    scale,
+    gym,
     hasBelt,
     isValid: live,
     onPose: (pose) => {
@@ -289,9 +356,13 @@ export function ensureWrestlerTexture(
     },
     onFail: () => {
       if (!live()) return;
-      // A missing model is a hard failure: paint nothing, leave the old sheet if there was one.
-      canvasTex.refresh();
-      markComplete(state);
+      // Never make a blank/failed sheet pass the match readiness gate.
+      state.failed = true;
+      state.ready = false;
+      state.complete = false;
+      state.waiters.length = 0;
+      builtLooks.delete(canvasTex);
+      for (const notify of state.failures.splice(0)) notify();
     },
   });
   builtLooks.set(canvasTex, look);

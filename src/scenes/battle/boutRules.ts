@@ -38,6 +38,7 @@ export function isWeaponLegalInMatch(bout: BoutRulesBout): boolean {
 }
 
 export function canGoOutside(bout: BoutRulesBout): boolean {
+  if (gameState.data.gym) return false;
   const legal = (team: CombatUnit[]) => team.filter((u) => !u.ko && u.activeSlot >= 0 && !u.onApron).length;
   return canLeaveTheRing(bout.match, legal(bout.players), legal(bout.rivals));
 }

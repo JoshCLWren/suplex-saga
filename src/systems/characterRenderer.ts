@@ -12,7 +12,7 @@ import type {
   WrestlerAppearance,
 } from '../types';
 import { FACE_NAMES, faceIndex, hasLongTights } from './paperDoll';
-import { OPEN_POOL } from '../data/openPool';
+import { PACKED_POOL } from '../data/openPool';
 
 // --- Curated Palettes & Part Pools ---
 
@@ -254,7 +254,7 @@ export function generateDeterministicAppearance(draftNumber: number, archetype: 
     bootStyle,
     bootColor,
     face: weighted(FACE_ODDS, rng()),
-    model: OPEN_POOL[Math.floor(rng() * OPEN_POOL.length)][0],
+    model: PACKED_POOL[Math.floor(rng() * PACKED_POOL.length)][0],
   };
 }
 
@@ -310,6 +310,7 @@ export function randomizeLook(app: WrestlerAppearance, archetype: Archetype): Wr
 }
 
 export {
+  cancelWrestlerTexture,
   cutFrames,
   ensureWrestlerTexture,
   LINEAR_FILTER,
@@ -324,6 +325,7 @@ export {
   whenWrestlerTexturesReady,
   wrestlerFramesReady,
   wrestlerSheetComplete,
+  wrestlerSpriteUnit,
   wrestlerTextureReady,
   WRESTLER_SPRITE_UNIT,
 } from './wrestlerSheets';

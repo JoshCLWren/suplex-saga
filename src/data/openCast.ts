@@ -1,7 +1,7 @@
 // Who the 64 wrestlers are in this career: 3D characters from the OpenGame Game Character Database, drawn at
 // random from the ones the owner kept. Licence: https://github.com/opengamehq/game-character-database (use in a
 // game is allowed; the files are not redistributed).
-import { OPEN_POOL } from './openPool';
+import { OPEN_POOL, PACKED_POOL } from './openPool';
 import { WRESTLER_TEMPLATES } from './roster';
 
 export { OPEN_POOL };
@@ -9,7 +9,8 @@ const NAMES = new Map(OPEN_POOL.map(([id, name]) => [id, name]));
 
 /** One character for every wrestler, no two alike. */
 export function drawCast(random: () => number = Math.random): string[] {
-  const left = OPEN_POOL.map(([id]) => id);
+  // Full-source proof fighters are explicit choices until the small curated game slice is ready.
+  const left = PACKED_POOL.map(([id]) => id);
   return Object.keys(WRESTLER_TEMPLATES).map(() => left.splice(Math.floor(random() * left.length), 1)[0]);
 }
 

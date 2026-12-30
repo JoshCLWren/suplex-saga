@@ -114,8 +114,11 @@ export function renderBattleUI(ui: BattleHudUI): void {
   `;
 
   // Before the bell: say how this match is won
-  const introHtml =
-    snap.phase === 'intro'
+  const introHtml = snap.loadingFighters
+    ? `<div class="jrpg-box win-card" role="status"><div class="win-card-title">PREPARING THE FIGHTERS</div>
+        <p>Loading the actual 3D models and match poses.</p>
+        <button id="btn-cancel-booking" class="btn-retro">BACK TO GYM</button></div>`
+    : snap.phase === 'intro'
       ? `
       <div id="battle-win-card" class="jrpg-box win-card" style="cursor:pointer">
         <div class="win-card-title">${snap.match.name.toUpperCase()}</div>
@@ -285,10 +288,12 @@ export function renderBattleUI(ui: BattleHudUI): void {
     ui.getBattleScene()?.ringBell();
   });
 
-  document.getElementById('btn-return-dojo')?.addEventListener('click', () => {
+  const leave = () => {
     sound.playSfx('sfx_menu_confirm');
     ui.getBattleScene()?.returnToDojo();
-  });
+  };
+  document.getElementById('btn-return-dojo')?.addEventListener('click', leave);
+  document.getElementById('btn-cancel-booking')?.addEventListener('click', leave);
 
   ui.root.querySelectorAll<HTMLButtonElement>('[data-target]').forEach((btn) => {
     btn.addEventListener('click', () => {
