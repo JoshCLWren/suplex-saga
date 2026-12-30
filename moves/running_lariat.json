@@ -50,9 +50,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -1.554,
-                "up": 1.112,
-                "right": 0.46
+                "forward": -1.54862,
+                "up": 1.32195,
+                "right": 0.43
               },
               "palm": {
                 "forward": 0,
@@ -60,9 +60,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -70,9 +70,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -2.066,
-                "up": 1.0,
-                "right": 0.84
+                "forward": -1.97759,
+                "up": 1.01751,
+                "right": 0.87
               },
               "palm": {
                 "forward": 0,
@@ -80,9 +80,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -138,13 +138,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.25,
-                "right": 0.2
+                "forward": 0.43,
+                "up": 1.03,
+                "right": 0.245
               },
               "palm": {
                 "forward": 0,
@@ -152,19 +152,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.25,
-                "right": -0.2
+                "forward": 0.41,
+                "up": 1.1,
+                "right": -0.245
               },
               "palm": {
                 "forward": 0,
@@ -172,9 +172,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -239,9 +239,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -1.65,
-                "up": 1.0,
-                "right": 0.46
+                "forward": -1.60311,
+                "up": 1.16973,
+                "right": 0.43
               },
               "palm": {
                 "forward": 0,
@@ -249,9 +249,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -259,9 +259,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -1.65,
-                "up": 1.0,
-                "right": 0.84
+                "forward": -1.60311,
+                "up": 1.16973,
+                "right": 0.87
               },
               "palm": {
                 "forward": 0,
@@ -269,9 +269,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -327,13 +327,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.25,
-                "right": 0.2
+                "forward": 0.43,
+                "up": 1.03,
+                "right": 0.245
               },
               "palm": {
                 "forward": 0,
@@ -341,19 +341,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.25,
-                "right": -0.2
+                "forward": 0.41,
+                "up": 1.1,
+                "right": -0.245
               },
               "palm": {
                 "forward": 0,
@@ -361,9 +361,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -428,9 +428,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -1.726,
-                "up": 1.06,
-                "right": 0.46
+                "forward": -1.63759,
+                "up": 1.07751,
+                "right": 0.43
               },
               "palm": {
                 "forward": 0,
@@ -438,9 +438,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -448,9 +448,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -1.214,
-                "up": 1.172,
-                "right": 0.84
+                "forward": -1.20862,
+                "up": 1.38195,
+                "right": 0.87
               },
               "palm": {
                 "forward": 0,
@@ -458,9 +458,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -516,13 +516,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.25,
-                "right": 0.2
+                "forward": 0.43,
+                "up": 1.03,
+                "right": 0.245
               },
               "palm": {
                 "forward": 0,
@@ -530,19 +530,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.25,
-                "right": -0.2
+                "forward": 0.41,
+                "up": 1.1,
+                "right": -0.245
               },
               "palm": {
                 "forward": 0,
@@ -550,9 +550,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -617,9 +617,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -1.62,
-                "up": 0.97,
-                "right": 0.46
+                "forward": -1.52122,
+                "up": 0.94946,
+                "right": 0.43
               },
               "palm": {
                 "forward": 0,
@@ -627,9 +627,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -637,9 +637,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.98,
-                "up": 1.11,
-                "right": 0.84
+                "forward": -0.985,
+                "up": 1.33,
+                "right": 0.87
               },
               "palm": {
                 "forward": 0,
@@ -647,9 +647,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -705,13 +705,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.25,
-                "right": 0.2
+                "forward": 0.43,
+                "up": 1.03,
+                "right": 0.245
               },
               "palm": {
                 "forward": 0,
@@ -719,19 +719,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.25,
-                "right": -0.2
+                "forward": 0.41,
+                "up": 1.1,
+                "right": -0.245
               },
               "palm": {
                 "forward": 0,
@@ -739,9 +739,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -806,9 +806,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.842,
-                "up": 1.081,
-                "right": 0.46
+                "forward": -0.82884,
+                "up": 1.28341,
+                "right": 0.43
               },
               "palm": {
                 "forward": 0,
@@ -816,9 +816,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -826,9 +826,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -1.258,
-                "up": 0.99,
-                "right": 0.84
+                "forward": -1.17738,
+                "up": 1.03605,
+                "right": 0.87
               },
               "palm": {
                 "forward": 0,
@@ -836,9 +836,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -894,13 +894,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.25,
-                "right": 0.2
+                "forward": 0.43,
+                "up": 1.03,
+                "right": 0.245
               },
               "palm": {
                 "forward": 0,
@@ -908,19 +908,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.25,
-                "right": -0.2
+                "forward": 0.41,
+                "up": 1.1,
+                "right": -0.245
               },
               "palm": {
                 "forward": 0,
@@ -928,9 +928,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -995,9 +995,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.56,
-                "up": 1.2,
-                "right": 0.46
+                "forward": -0.565,
+                "up": 1.42,
+                "right": 0.43
               },
               "palm": {
                 "forward": 0,
@@ -1005,9 +1005,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -1015,9 +1015,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -1.2,
-                "up": 1.06,
-                "right": 0.84
+                "forward": -1.10122,
+                "up": 1.03946,
+                "right": 0.87
               },
               "palm": {
                 "forward": 0,
@@ -1025,9 +1025,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -1083,13 +1083,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.25,
-                "right": 0.2
+                "forward": 0.43,
+                "up": 1.03,
+                "right": 0.245
               },
               "palm": {
                 "forward": 0,
@@ -1097,19 +1097,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.25,
-                "right": -0.2
+                "forward": 0.41,
+                "up": 1.1,
+                "right": -0.245
               },
               "palm": {
                 "forward": 0,
@@ -1117,9 +1117,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -1184,9 +1184,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.43,
-                "up": 1.11,
-                "right": 0.46
+                "forward": -0.435,
+                "up": 1.33,
+                "right": 0.43
               },
               "palm": {
                 "forward": 0,
@@ -1194,9 +1194,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -1204,9 +1204,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -1.07,
-                "up": 0.97,
-                "right": 0.84
+                "forward": -0.97122,
+                "up": 0.94946,
+                "right": 0.87
               },
               "palm": {
                 "forward": 0,
@@ -1214,9 +1214,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -1272,13 +1272,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.25,
-                "right": 0.2
+                "forward": 0.43,
+                "up": 1.03,
+                "right": 0.245
               },
               "palm": {
                 "forward": 0,
@@ -1286,19 +1286,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.25,
-                "right": -0.2
+                "forward": 0.41,
+                "up": 1.1,
+                "right": -0.245
               },
               "palm": {
                 "forward": 0,
@@ -1306,9 +1306,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -1373,9 +1373,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.728,
-                "up": 0.99,
-                "right": 0.46
+                "forward": -0.64738,
+                "up": 1.03605,
+                "right": 0.43
               },
               "palm": {
                 "forward": 0,
@@ -1383,9 +1383,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -1393,9 +1393,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.312,
-                "up": 1.081,
-                "right": 0.84
+                "forward": -0.29884,
+                "up": 1.28341,
+                "right": 0.87
               },
               "palm": {
                 "forward": 0,
@@ -1403,9 +1403,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -1461,13 +1461,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.25,
-                "right": 0.2
+                "forward": 0.414,
+                "up": 1.118,
+                "right": 0.227
               },
               "palm": {
                 "forward": 0,
@@ -1475,19 +1475,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.25,
-                "right": -0.2
+                "forward": 0.402,
+                "up": 1.16,
+                "right": -0.227
               },
               "palm": {
                 "forward": 0,
@@ -1495,9 +1495,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -1562,9 +1562,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.67,
-                "up": 1.05,
-                "right": 0.46
+                "forward": -0.57122,
+                "up": 1.02946,
+                "right": 0.43
               },
               "palm": {
                 "forward": 0,
@@ -1572,9 +1572,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -1582,9 +1582,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.03,
-                "up": 1.19,
-                "right": 0.84
+                "forward": -0.035,
+                "up": 1.41,
+                "right": 0.87
               },
               "palm": {
                 "forward": 0,
@@ -1592,9 +1592,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -1650,13 +1650,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.25,
-                "right": 0.2
+                "forward": 0.414,
+                "up": 1.118,
+                "right": 0.227
               },
               "palm": {
                 "forward": 0,
@@ -1664,19 +1664,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.25,
-                "right": -0.2
+                "forward": 0.402,
+                "up": 1.16,
+                "right": -0.227
               },
               "palm": {
                 "forward": 0,
@@ -1684,9 +1684,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -1751,9 +1751,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.55,
-                "up": 0.97,
-                "right": 0.46
+                "forward": -0.45122,
+                "up": 0.94946,
+                "right": 0.43
               },
               "palm": {
                 "forward": 0,
@@ -1761,9 +1761,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -1771,9 +1771,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.09,
-                "up": 1.11,
-                "right": 0.84
+                "forward": 0.085,
+                "up": 1.33,
+                "right": 0.87
               },
               "palm": {
                 "forward": 0,
@@ -1781,9 +1781,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -3239,9 +3239,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.6886,
-                "up": 1.12,
-                "right": 0.6635
+                "forward": 1.6386,
+                "up": 1.27,
+                "right": 0.6335
               },
               "palm": {
                 "forward": 0,
@@ -3249,9 +3249,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -3259,9 +3259,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.0486,
-                "up": 0.98,
-                "right": 1.0435
+                "forward": 1.17157,
+                "up": 0.94135,
+                "right": 1.0735
               },
               "palm": {
                 "forward": 0,
@@ -3269,9 +3269,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -3420,9 +3420,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 2.1228,
-                "up": 1.11,
-                "right": 0.7257
+                "forward": 2.0728,
+                "up": 1.26,
+                "right": 0.6957
               },
               "palm": {
                 "forward": 0,
@@ -3430,9 +3430,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -3440,9 +3440,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.4828,
-                "up": 0.97,
-                "right": 1.1057
+                "forward": 1.60577,
+                "up": 0.93135,
+                "right": 1.1357
               },
               "palm": {
                 "forward": 0,
@@ -3450,9 +3450,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -3601,9 +3601,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.7527,
-                "up": 1.21,
-                "right": 0.7206
+                "forward": 1.84324,
+                "up": 1.11297,
+                "right": 0.7006
               },
               "palm": {
                 "forward": 0,
@@ -3611,9 +3611,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -3621,9 +3621,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 2.1927,
-                "up": 1.35,
-                "right": 1.1206
+                "forward": 2.16432,
+                "up": 1.33892,
+                "right": 1.1406
               },
               "palm": {
                 "forward": 0,
@@ -3631,9 +3631,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -3778,13 +3778,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 2.0587,
-                "up": 1.1,
-                "right": 0.7198
+                "forward": 2.0187,
+                "up": 0.8,
+                "right": 0.6748
               },
               "palm": {
                 "forward": 0,
@@ -3792,19 +3792,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 2.0587,
-                "up": 1.1,
-                "right": 1.1198
+                "forward": 1.9837,
+                "up": 0.77,
+                "right": 1.1648
               },
               "palm": {
                 "forward": 0,
@@ -3812,9 +3812,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -3959,13 +3959,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.9989,
-                "up": 1.11,
-                "right": 0.7739
+                "forward": 1.9589,
+                "up": 0.81,
+                "right": 0.7289
               },
               "palm": {
                 "forward": 0,
@@ -3973,19 +3973,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.9989,
-                "up": 1.11,
-                "right": 1.1739
+                "forward": 1.9239,
+                "up": 0.78,
+                "right": 1.2189
               },
               "palm": {
                 "forward": 0,
@@ -3993,9 +3993,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -4140,13 +4140,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.8477,
-                "up": 1.14,
-                "right": 0.8852
+                "forward": 1.81524,
+                "up": 0.84,
+                "right": 0.83453
               },
               "palm": {
                 "forward": 0,
@@ -4154,19 +4154,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.7851,
-                "up": 1.14,
-                "right": 1.2803
+                "forward": 1.70402,
+                "up": 0.81,
+                "right": 1.31302
               },
               "palm": {
                 "forward": 0,
@@ -4174,9 +4174,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -4321,13 +4321,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.4515,
-                "up": 1.11,
-                "right": 0.973
+                "forward": 1.40942,
+                "up": 0.81,
+                "right": 1.01609
               },
               "palm": {
                 "forward": 0,
@@ -4335,19 +4335,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.8505,
-                "up": 1.11,
-                "right": 0.9451
+                "forward": 1.90066,
+                "up": 0.78,
+                "right": 1.01682
               },
               "palm": {
                 "forward": 0,
@@ -4355,9 +4355,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -4502,13 +4502,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.4352,
-                "up": 1.11,
-                "right": 1.0147
+                "forward": 1.40204,
+                "up": 0.81,
+                "right": 1.06494
               },
               "palm": {
                 "forward": 0,
@@ -4516,19 +4516,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.8215,
-                "up": 1.11,
-                "right": 0.9111
+                "forward": 1.8844,
+                "up": 0.78,
+                "right": 0.97192
               },
               "palm": {
                 "forward": 0,
@@ -4536,9 +4536,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -4683,13 +4683,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.4484,
-                "up": 1.12,
-                "right": 1.0675
+                "forward": 1.42843,
+                "up": 0.82,
+                "right": 1.12431
               },
               "palm": {
                 "forward": 0,
@@ -4697,19 +4697,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.7982,
-                "up": 1.12,
-                "right": 0.8736
+                "forward": 1.87397,
+                "up": 0.79,
+                "right": 0.91736
               },
               "palm": {
                 "forward": 0,
@@ -4717,9 +4717,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -4864,13 +4864,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.45,
-                "up": 1.11,
-                "right": 1.0472
+                "forward": 1.42514,
+                "up": 0.81,
+                "right": 1.10207
               },
               "palm": {
                 "forward": 0,
@@ -4878,19 +4878,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.8154,
-                "up": 1.11,
-                "right": 0.8845
+                "forward": 1.88702,
+                "up": 0.78,
+                "right": 0.93474
               },
               "palm": {
                 "forward": 0,
@@ -4898,9 +4898,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -5045,13 +5045,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.4552,
-                "up": 1.11,
-                "right": 1.0192
+                "forward": 1.42382,
+                "up": 0.81,
+                "right": 1.07063
               },
               "palm": {
                 "forward": 0,
@@ -5059,19 +5059,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.8377,
-                "up": 1.11,
-                "right": 0.9023
+                "forward": 1.90264,
+                "up": 0.78,
+                "right": 0.96084
               },
               "palm": {
                 "forward": 0,
@@ -5079,9 +5079,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -5226,13 +5226,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.4609,
-                "up": 1.12,
-                "right": 0.9997
+                "forward": 1.42522,
+                "up": 0.82,
+                "right": 1.04819
               },
               "palm": {
                 "forward": 0,
@@ -5240,19 +5240,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.8522,
-                "up": 1.12,
-                "right": 0.9165
+                "forward": 1.91179,
+                "up": 0.79,
+                "right": 0.98054
               },
               "palm": {
                 "forward": 0,
@@ -5260,9 +5260,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -5441,9 +5441,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -1.554,
-                "up": 1.112,
-                "right": 0.46
+                "forward": -1.54862,
+                "up": 1.32195,
+                "right": 0.43
               },
               "palm": {
                 "forward": 0,
@@ -5451,9 +5451,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -5461,9 +5461,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -2.066,
-                "up": 1.0,
-                "right": 0.84
+                "forward": -1.97759,
+                "up": 1.01751,
+                "right": 0.87
               },
               "palm": {
                 "forward": 0,
@@ -5471,9 +5471,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -5529,13 +5529,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": 0.2
+                "forward": 0.43,
+                "up": 1.01,
+                "right": 0.245
               },
               "palm": {
                 "forward": 0,
@@ -5543,19 +5543,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": -0.2
+                "forward": 0.41,
+                "up": 1.08,
+                "right": -0.245
               },
               "palm": {
                 "forward": 0,
@@ -5563,9 +5563,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -5630,9 +5630,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -1.65,
-                "up": 1.0,
-                "right": 0.46
+                "forward": -1.60311,
+                "up": 1.16973,
+                "right": 0.43
               },
               "palm": {
                 "forward": 0,
@@ -5640,9 +5640,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -5650,9 +5650,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -1.65,
-                "up": 1.0,
-                "right": 0.84
+                "forward": -1.60311,
+                "up": 1.16973,
+                "right": 0.87
               },
               "palm": {
                 "forward": 0,
@@ -5660,9 +5660,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -5718,13 +5718,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": 0.2
+                "forward": 0.43,
+                "up": 1.01,
+                "right": 0.245
               },
               "palm": {
                 "forward": 0,
@@ -5732,19 +5732,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": -0.2
+                "forward": 0.41,
+                "up": 1.08,
+                "right": -0.245
               },
               "palm": {
                 "forward": 0,
@@ -5752,9 +5752,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -5819,9 +5819,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -1.726,
-                "up": 1.06,
-                "right": 0.46
+                "forward": -1.63759,
+                "up": 1.07751,
+                "right": 0.43
               },
               "palm": {
                 "forward": 0,
@@ -5829,9 +5829,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -5839,9 +5839,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -1.214,
-                "up": 1.172,
-                "right": 0.84
+                "forward": -1.20862,
+                "up": 1.38195,
+                "right": 0.87
               },
               "palm": {
                 "forward": 0,
@@ -5849,9 +5849,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -5907,13 +5907,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": 0.2
+                "forward": 0.43,
+                "up": 1.01,
+                "right": 0.245
               },
               "palm": {
                 "forward": 0,
@@ -5921,19 +5921,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": -0.2
+                "forward": 0.41,
+                "up": 1.08,
+                "right": -0.245
               },
               "palm": {
                 "forward": 0,
@@ -5941,9 +5941,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -6008,9 +6008,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -1.62,
-                "up": 0.97,
-                "right": 0.46
+                "forward": -1.52122,
+                "up": 0.94946,
+                "right": 0.43
               },
               "palm": {
                 "forward": 0,
@@ -6018,9 +6018,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -6028,9 +6028,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.98,
-                "up": 1.11,
-                "right": 0.84
+                "forward": -0.985,
+                "up": 1.33,
+                "right": 0.87
               },
               "palm": {
                 "forward": 0,
@@ -6038,9 +6038,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -6096,13 +6096,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": 0.2
+                "forward": 0.43,
+                "up": 1.01,
+                "right": 0.245
               },
               "palm": {
                 "forward": 0,
@@ -6110,19 +6110,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": -0.2
+                "forward": 0.41,
+                "up": 1.08,
+                "right": -0.245
               },
               "palm": {
                 "forward": 0,
@@ -6130,9 +6130,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -6197,9 +6197,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.842,
-                "up": 1.081,
-                "right": 0.46
+                "forward": -0.82884,
+                "up": 1.28341,
+                "right": 0.43
               },
               "palm": {
                 "forward": 0,
@@ -6207,9 +6207,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -6217,9 +6217,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -1.258,
-                "up": 0.99,
-                "right": 0.84
+                "forward": -1.17738,
+                "up": 1.03605,
+                "right": 0.87
               },
               "palm": {
                 "forward": 0,
@@ -6227,9 +6227,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -6285,13 +6285,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": 0.2
+                "forward": 0.43,
+                "up": 1.01,
+                "right": 0.245
               },
               "palm": {
                 "forward": 0,
@@ -6299,19 +6299,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": -0.2
+                "forward": 0.41,
+                "up": 1.08,
+                "right": -0.245
               },
               "palm": {
                 "forward": 0,
@@ -6319,9 +6319,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -6386,9 +6386,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.56,
-                "up": 1.2,
-                "right": 0.46
+                "forward": -0.565,
+                "up": 1.42,
+                "right": 0.43
               },
               "palm": {
                 "forward": 0,
@@ -6396,9 +6396,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -6406,9 +6406,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -1.2,
-                "up": 1.06,
-                "right": 0.84
+                "forward": -1.10122,
+                "up": 1.03946,
+                "right": 0.87
               },
               "palm": {
                 "forward": 0,
@@ -6416,9 +6416,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -6474,13 +6474,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": 0.2
+                "forward": 0.43,
+                "up": 1.01,
+                "right": 0.245
               },
               "palm": {
                 "forward": 0,
@@ -6488,19 +6488,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": -0.2
+                "forward": 0.41,
+                "up": 1.08,
+                "right": -0.245
               },
               "palm": {
                 "forward": 0,
@@ -6508,9 +6508,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -6575,9 +6575,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.43,
-                "up": 1.11,
-                "right": 0.46
+                "forward": -0.435,
+                "up": 1.33,
+                "right": 0.43
               },
               "palm": {
                 "forward": 0,
@@ -6585,9 +6585,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -6595,9 +6595,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -1.07,
-                "up": 0.97,
-                "right": 0.84
+                "forward": -0.97122,
+                "up": 0.94946,
+                "right": 0.87
               },
               "palm": {
                 "forward": 0,
@@ -6605,9 +6605,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -6663,13 +6663,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": 0.2
+                "forward": 0.43,
+                "up": 1.01,
+                "right": 0.245
               },
               "palm": {
                 "forward": 0,
@@ -6677,19 +6677,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": -0.2
+                "forward": 0.41,
+                "up": 1.08,
+                "right": -0.245
               },
               "palm": {
                 "forward": 0,
@@ -6697,9 +6697,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -6764,9 +6764,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.728,
-                "up": 0.99,
-                "right": 0.46
+                "forward": -0.64738,
+                "up": 1.03605,
+                "right": 0.43
               },
               "palm": {
                 "forward": 0,
@@ -6774,9 +6774,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -6784,9 +6784,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.312,
-                "up": 1.081,
-                "right": 0.84
+                "forward": -0.29884,
+                "up": 1.28341,
+                "right": 0.87
               },
               "palm": {
                 "forward": 0,
@@ -6794,9 +6794,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -6852,13 +6852,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": 0.2
+                "forward": 0.414,
+                "up": 1.098,
+                "right": 0.227
               },
               "palm": {
                 "forward": 0,
@@ -6866,19 +6866,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": -0.2
+                "forward": 0.402,
+                "up": 1.14,
+                "right": -0.227
               },
               "palm": {
                 "forward": 0,
@@ -6886,9 +6886,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -6953,9 +6953,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.67,
-                "up": 1.05,
-                "right": 0.46
+                "forward": -0.57122,
+                "up": 1.02946,
+                "right": 0.43
               },
               "palm": {
                 "forward": 0,
@@ -6963,9 +6963,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -6973,9 +6973,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.03,
-                "up": 1.19,
-                "right": 0.84
+                "forward": -0.035,
+                "up": 1.41,
+                "right": 0.87
               },
               "palm": {
                 "forward": 0,
@@ -6983,9 +6983,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -7041,13 +7041,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.42000000000000004,
-                "up": 1.23,
-                "right": -0.0050000000000000044
+                "forward": 0.444,
+                "up": 1.098,
+                "right": 0.022
               },
               "palm": {
                 "forward": 0,
@@ -7055,19 +7055,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.42000000000000004,
-                "up": 1.23,
-                "right": -0.40499999999999997
+                "forward": 0.432,
+                "up": 1.14,
+                "right": -0.432
               },
               "palm": {
                 "forward": 0,
@@ -7075,9 +7075,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -7142,9 +7142,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.55,
-                "up": 0.97,
-                "right": 0.46
+                "forward": -0.45122,
+                "up": 0.94946,
+                "right": 0.43
               },
               "palm": {
                 "forward": 0,
@@ -7152,9 +7152,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -7162,9 +7162,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.09,
-                "up": 1.11,
-                "right": 0.84
+                "forward": 0.085,
+                "up": 1.33,
+                "right": 0.87
               },
               "palm": {
                 "forward": 0,
@@ -7172,9 +7172,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -8654,9 +8654,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.6886,
-                "up": 1.12,
-                "right": 0.6635
+                "forward": 1.6386,
+                "up": 1.27,
+                "right": 0.6335
               },
               "palm": {
                 "forward": 0,
@@ -8664,9 +8664,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -8674,9 +8674,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.0486,
-                "up": 0.98,
-                "right": 1.0435
+                "forward": 1.17157,
+                "up": 0.94135,
+                "right": 1.0735
               },
               "palm": {
                 "forward": 0,
@@ -8684,9 +8684,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -8843,9 +8843,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 2.1228,
-                "up": 1.11,
-                "right": 0.7257
+                "forward": 2.0728,
+                "up": 1.26,
+                "right": 0.6957
               },
               "palm": {
                 "forward": 0,
@@ -8853,9 +8853,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -8863,9 +8863,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.4828,
-                "up": 0.97,
-                "right": 1.1057
+                "forward": 1.60577,
+                "up": 0.93135,
+                "right": 1.1357
               },
               "palm": {
                 "forward": 0,
@@ -8873,9 +8873,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -9032,9 +9032,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.7527,
-                "up": 1.21,
-                "right": 0.7206
+                "forward": 1.84324,
+                "up": 1.11297,
+                "right": 0.7006
               },
               "palm": {
                 "forward": 0,
@@ -9042,9 +9042,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -9052,9 +9052,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 2.1927,
-                "up": 1.35,
-                "right": 1.1206
+                "forward": 2.16432,
+                "up": 1.33892,
+                "right": 1.1406
               },
               "palm": {
                 "forward": 0,
@@ -9062,9 +9062,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -9217,13 +9217,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 2.0587,
-                "up": 1.1,
-                "right": 0.7198
+                "forward": 2.0187,
+                "up": 0.8,
+                "right": 0.6748
               },
               "palm": {
                 "forward": 0,
@@ -9231,19 +9231,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 2.0587,
-                "up": 1.1,
-                "right": 1.1198
+                "forward": 1.9837,
+                "up": 0.77,
+                "right": 1.1648
               },
               "palm": {
                 "forward": 0,
@@ -9251,9 +9251,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -9406,13 +9406,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.9989,
-                "up": 1.11,
-                "right": 0.7739
+                "forward": 1.9589,
+                "up": 0.81,
+                "right": 0.7289
               },
               "palm": {
                 "forward": 0,
@@ -9420,19 +9420,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.9989,
-                "up": 1.11,
-                "right": 1.1739
+                "forward": 1.9239,
+                "up": 0.78,
+                "right": 1.2189
               },
               "palm": {
                 "forward": 0,
@@ -9440,9 +9440,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -9595,13 +9595,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.8477,
-                "up": 1.14,
-                "right": 0.8852
+                "forward": 1.81524,
+                "up": 0.84,
+                "right": 0.83453
               },
               "palm": {
                 "forward": 0,
@@ -9609,19 +9609,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.7851,
-                "up": 1.14,
-                "right": 1.2803
+                "forward": 1.70402,
+                "up": 0.81,
+                "right": 1.31302
               },
               "palm": {
                 "forward": 0,
@@ -9629,9 +9629,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -9687,13 +9687,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.51,
-                "up": 1.23,
-                "right": -0.62
+                "forward": 0.55,
+                "up": 1.01,
+                "right": -0.575
               },
               "palm": {
                 "forward": 0,
@@ -9701,19 +9701,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.51,
-                "up": 1.23,
-                "right": -1.02
+                "forward": 0.53,
+                "up": 1.08,
+                "right": -1.065
               },
               "palm": {
                 "forward": 0,
@@ -9721,9 +9721,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -9784,13 +9784,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.4515,
-                "up": 1.11,
-                "right": 0.973
+                "forward": 1.40942,
+                "up": 0.81,
+                "right": 1.01609
               },
               "palm": {
                 "forward": 0,
@@ -9798,19 +9798,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.8505,
-                "up": 1.11,
-                "right": 0.9451
+                "forward": 1.90066,
+                "up": 0.78,
+                "right": 1.01682
               },
               "palm": {
                 "forward": 0,
@@ -9818,9 +9818,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -9876,13 +9876,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.51,
-                "up": 1.23,
-                "right": -0.62
+                "forward": 0.55,
+                "up": 1.01,
+                "right": -0.575
               },
               "palm": {
                 "forward": 0,
@@ -9890,19 +9890,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.51,
-                "up": 1.23,
-                "right": -1.02
+                "forward": 0.53,
+                "up": 1.08,
+                "right": -1.065
               },
               "palm": {
                 "forward": 0,
@@ -9910,9 +9910,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -9973,13 +9973,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.4352,
-                "up": 1.11,
-                "right": 1.0147
+                "forward": 1.40204,
+                "up": 0.81,
+                "right": 1.06494
               },
               "palm": {
                 "forward": 0,
@@ -9987,19 +9987,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.8215,
-                "up": 1.11,
-                "right": 0.9111
+                "forward": 1.8844,
+                "up": 0.78,
+                "right": 0.97192
               },
               "palm": {
                 "forward": 0,
@@ -10007,9 +10007,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -10065,13 +10065,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.51,
-                "up": 1.23,
-                "right": -0.62
+                "forward": 0.55,
+                "up": 1.01,
+                "right": -0.575
               },
               "palm": {
                 "forward": 0,
@@ -10079,19 +10079,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.51,
-                "up": 1.23,
-                "right": -1.02
+                "forward": 0.53,
+                "up": 1.08,
+                "right": -1.065
               },
               "palm": {
                 "forward": 0,
@@ -10099,9 +10099,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -10162,13 +10162,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.4484,
-                "up": 1.12,
-                "right": 1.0675
+                "forward": 1.42843,
+                "up": 0.82,
+                "right": 1.12431
               },
               "palm": {
                 "forward": 0,
@@ -10176,19 +10176,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.7982,
-                "up": 1.12,
-                "right": 0.8736
+                "forward": 1.87397,
+                "up": 0.79,
+                "right": 0.91736
               },
               "palm": {
                 "forward": 0,
@@ -10196,9 +10196,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -10254,13 +10254,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.51,
-                "up": 1.23,
-                "right": -0.62
+                "forward": 0.55,
+                "up": 1.01,
+                "right": -0.575
               },
               "palm": {
                 "forward": 0,
@@ -10268,19 +10268,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.51,
-                "up": 1.23,
-                "right": -1.02
+                "forward": 0.53,
+                "up": 1.08,
+                "right": -1.065
               },
               "palm": {
                 "forward": 0,
@@ -10288,9 +10288,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -10351,13 +10351,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.45,
-                "up": 1.11,
-                "right": 1.0472
+                "forward": 1.42514,
+                "up": 0.81,
+                "right": 1.10207
               },
               "palm": {
                 "forward": 0,
@@ -10365,19 +10365,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.8154,
-                "up": 1.11,
-                "right": 0.8845
+                "forward": 1.88702,
+                "up": 0.78,
+                "right": 0.93474
               },
               "palm": {
                 "forward": 0,
@@ -10385,9 +10385,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -10443,13 +10443,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.51,
-                "up": 1.23,
-                "right": -0.62
+                "forward": 0.55,
+                "up": 1.01,
+                "right": -0.575
               },
               "palm": {
                 "forward": 0,
@@ -10457,19 +10457,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.51,
-                "up": 1.23,
-                "right": -1.02
+                "forward": 0.53,
+                "up": 1.08,
+                "right": -1.065
               },
               "palm": {
                 "forward": 0,
@@ -10477,9 +10477,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -10540,13 +10540,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.4552,
-                "up": 1.11,
-                "right": 1.0192
+                "forward": 1.42382,
+                "up": 0.81,
+                "right": 1.07063
               },
               "palm": {
                 "forward": 0,
@@ -10554,19 +10554,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.8377,
-                "up": 1.11,
-                "right": 0.9023
+                "forward": 1.90264,
+                "up": 0.78,
+                "right": 0.96084
               },
               "palm": {
                 "forward": 0,
@@ -10574,9 +10574,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -10632,13 +10632,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.51,
-                "up": 1.23,
-                "right": -0.62
+                "forward": 0.55,
+                "up": 1.01,
+                "right": -0.575
               },
               "palm": {
                 "forward": 0,
@@ -10646,19 +10646,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.51,
-                "up": 1.23,
-                "right": -1.02
+                "forward": 0.53,
+                "up": 1.08,
+                "right": -1.065
               },
               "palm": {
                 "forward": 0,
@@ -10666,9 +10666,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -10729,13 +10729,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.4609,
-                "up": 1.12,
-                "right": 0.9997
+                "forward": 1.42522,
+                "up": 0.82,
+                "right": 1.04819
               },
               "palm": {
                 "forward": 0,
@@ -10743,19 +10743,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.8522,
-                "up": 1.12,
-                "right": 0.9165
+                "forward": 1.91179,
+                "up": 0.79,
+                "right": 0.98054
               },
               "palm": {
                 "forward": 0,
@@ -10763,9 +10763,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -10821,13 +10821,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.51,
-                "up": 1.23,
-                "right": -0.62
+                "forward": 0.55,
+                "up": 1.01,
+                "right": -0.575
               },
               "palm": {
                 "forward": 0,
@@ -10835,19 +10835,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.51,
-                "up": 1.23,
-                "right": -1.02
+                "forward": 0.53,
+                "up": 1.08,
+                "right": -1.065
               },
               "palm": {
                 "forward": 0,
@@ -10855,9 +10855,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -10933,9 +10933,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -1.554,
-                "up": 1.112,
-                "right": 0.46
+                "forward": -1.54862,
+                "up": 1.32195,
+                "right": 0.43
               },
               "palm": {
                 "forward": 0,
@@ -10943,9 +10943,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -10953,9 +10953,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -2.066,
-                "up": 1.0,
-                "right": 0.84
+                "forward": -1.97759,
+                "up": 1.01751,
+                "right": 0.87
               },
               "palm": {
                 "forward": 0,
@@ -10963,9 +10963,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -11021,13 +11021,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": 0.2
+                "forward": 0.43,
+                "up": 1.01,
+                "right": 0.245
               },
               "palm": {
                 "forward": 0,
@@ -11035,19 +11035,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": -0.2
+                "forward": 0.41,
+                "up": 1.08,
+                "right": -0.245
               },
               "palm": {
                 "forward": 0,
@@ -11055,9 +11055,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -11122,9 +11122,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -1.65,
-                "up": 1.0,
-                "right": 0.46
+                "forward": -1.60311,
+                "up": 1.16973,
+                "right": 0.43
               },
               "palm": {
                 "forward": 0,
@@ -11132,9 +11132,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -11142,9 +11142,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -1.65,
-                "up": 1.0,
-                "right": 0.84
+                "forward": -1.60311,
+                "up": 1.16973,
+                "right": 0.87
               },
               "palm": {
                 "forward": 0,
@@ -11152,9 +11152,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -11210,13 +11210,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": 0.2
+                "forward": 0.43,
+                "up": 1.01,
+                "right": 0.245
               },
               "palm": {
                 "forward": 0,
@@ -11224,19 +11224,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": -0.2
+                "forward": 0.41,
+                "up": 1.08,
+                "right": -0.245
               },
               "palm": {
                 "forward": 0,
@@ -11244,9 +11244,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -11311,9 +11311,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -1.726,
-                "up": 1.06,
-                "right": 0.46
+                "forward": -1.63759,
+                "up": 1.07751,
+                "right": 0.43
               },
               "palm": {
                 "forward": 0,
@@ -11321,9 +11321,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -11331,9 +11331,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -1.214,
-                "up": 1.172,
-                "right": 0.84
+                "forward": -1.20862,
+                "up": 1.38195,
+                "right": 0.87
               },
               "palm": {
                 "forward": 0,
@@ -11341,9 +11341,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -11399,13 +11399,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": 0.2
+                "forward": 0.43,
+                "up": 1.01,
+                "right": 0.245
               },
               "palm": {
                 "forward": 0,
@@ -11413,19 +11413,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": -0.2
+                "forward": 0.41,
+                "up": 1.08,
+                "right": -0.245
               },
               "palm": {
                 "forward": 0,
@@ -11433,9 +11433,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -11500,9 +11500,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -1.62,
-                "up": 0.97,
-                "right": 0.46
+                "forward": -1.52122,
+                "up": 0.94946,
+                "right": 0.43
               },
               "palm": {
                 "forward": 0,
@@ -11510,9 +11510,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -11520,9 +11520,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.98,
-                "up": 1.11,
-                "right": 0.84
+                "forward": -0.985,
+                "up": 1.33,
+                "right": 0.87
               },
               "palm": {
                 "forward": 0,
@@ -11530,9 +11530,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -11588,13 +11588,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": 0.2
+                "forward": 0.43,
+                "up": 1.01,
+                "right": 0.245
               },
               "palm": {
                 "forward": 0,
@@ -11602,19 +11602,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": -0.2
+                "forward": 0.41,
+                "up": 1.08,
+                "right": -0.245
               },
               "palm": {
                 "forward": 0,
@@ -11622,9 +11622,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -11689,9 +11689,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.842,
-                "up": 1.081,
-                "right": 0.46
+                "forward": -0.82884,
+                "up": 1.28341,
+                "right": 0.43
               },
               "palm": {
                 "forward": 0,
@@ -11699,9 +11699,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -11709,9 +11709,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -1.258,
-                "up": 0.99,
-                "right": 0.84
+                "forward": -1.17738,
+                "up": 1.03605,
+                "right": 0.87
               },
               "palm": {
                 "forward": 0,
@@ -11719,9 +11719,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -11777,13 +11777,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": 0.2
+                "forward": 0.43,
+                "up": 1.01,
+                "right": 0.245
               },
               "palm": {
                 "forward": 0,
@@ -11791,19 +11791,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": -0.2
+                "forward": 0.41,
+                "up": 1.08,
+                "right": -0.245
               },
               "palm": {
                 "forward": 0,
@@ -11811,9 +11811,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -11878,9 +11878,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.56,
-                "up": 1.2,
-                "right": 0.46
+                "forward": -0.565,
+                "up": 1.42,
+                "right": 0.43
               },
               "palm": {
                 "forward": 0,
@@ -11888,9 +11888,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -11898,9 +11898,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -1.2,
-                "up": 1.06,
-                "right": 0.84
+                "forward": -1.10122,
+                "up": 1.03946,
+                "right": 0.87
               },
               "palm": {
                 "forward": 0,
@@ -11908,9 +11908,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -11966,13 +11966,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": 0.2
+                "forward": 0.43,
+                "up": 1.01,
+                "right": 0.245
               },
               "palm": {
                 "forward": 0,
@@ -11980,19 +11980,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": -0.2
+                "forward": 0.41,
+                "up": 1.08,
+                "right": -0.245
               },
               "palm": {
                 "forward": 0,
@@ -12000,9 +12000,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -12067,9 +12067,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.43,
-                "up": 1.11,
-                "right": 0.46
+                "forward": -0.435,
+                "up": 1.33,
+                "right": 0.43
               },
               "palm": {
                 "forward": 0,
@@ -12077,9 +12077,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -12087,9 +12087,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -1.07,
-                "up": 0.97,
-                "right": 0.84
+                "forward": -0.97122,
+                "up": 0.94946,
+                "right": 0.87
               },
               "palm": {
                 "forward": 0,
@@ -12097,9 +12097,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -12155,13 +12155,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": 0.2
+                "forward": 0.43,
+                "up": 1.01,
+                "right": 0.245
               },
               "palm": {
                 "forward": 0,
@@ -12169,19 +12169,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": -0.2
+                "forward": 0.41,
+                "up": 1.08,
+                "right": -0.245
               },
               "palm": {
                 "forward": 0,
@@ -12189,9 +12189,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -12256,9 +12256,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.728,
-                "up": 0.99,
-                "right": 0.46
+                "forward": -0.64738,
+                "up": 1.03605,
+                "right": 0.43
               },
               "palm": {
                 "forward": 0,
@@ -12266,9 +12266,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -12276,9 +12276,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.312,
-                "up": 1.081,
-                "right": 0.84
+                "forward": -0.29884,
+                "up": 1.28341,
+                "right": 0.87
               },
               "palm": {
                 "forward": 0,
@@ -12286,9 +12286,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -12344,13 +12344,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": 0.2
+                "forward": 0.414,
+                "up": 1.098,
+                "right": 0.227
               },
               "palm": {
                 "forward": 0,
@@ -12358,19 +12358,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": -0.2
+                "forward": 0.402,
+                "up": 1.14,
+                "right": -0.227
               },
               "palm": {
                 "forward": 0,
@@ -12378,9 +12378,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -12445,9 +12445,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.67,
-                "up": 1.05,
-                "right": 0.46
+                "forward": -0.57122,
+                "up": 1.02946,
+                "right": 0.43
               },
               "palm": {
                 "forward": 0,
@@ -12455,9 +12455,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -12465,9 +12465,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.03,
-                "up": 1.19,
-                "right": 0.84
+                "forward": -0.035,
+                "up": 1.41,
+                "right": 0.87
               },
               "palm": {
                 "forward": 0,
@@ -12475,9 +12475,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -12533,13 +12533,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": 0.2
+                "forward": 0.414,
+                "up": 1.098,
+                "right": 0.227
               },
               "palm": {
                 "forward": 0,
@@ -12547,19 +12547,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.39,
-                "up": 1.23,
-                "right": -0.2
+                "forward": 0.402,
+                "up": 1.14,
+                "right": -0.227
               },
               "palm": {
                 "forward": 0,
@@ -12567,9 +12567,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -12634,9 +12634,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.55,
-                "up": 0.97,
-                "right": 0.46
+                "forward": -0.45122,
+                "up": 0.94946,
+                "right": 0.43
               },
               "palm": {
                 "forward": 0,
@@ -12644,9 +12644,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -12654,9 +12654,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.09,
-                "up": 1.11,
-                "right": 0.84
+                "forward": 0.085,
+                "up": 1.33,
+                "right": 0.87
               },
               "palm": {
                 "forward": 0,
@@ -12664,9 +12664,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -14146,9 +14146,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.6886,
-                "up": 1.12,
-                "right": 0.6635
+                "forward": 1.6386,
+                "up": 1.27,
+                "right": 0.6335
               },
               "palm": {
                 "forward": 0,
@@ -14156,9 +14156,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -14166,9 +14166,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.0486,
-                "up": 0.98,
-                "right": 1.0435
+                "forward": 1.17157,
+                "up": 0.94135,
+                "right": 1.0735
               },
               "palm": {
                 "forward": 0,
@@ -14176,9 +14176,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -14335,9 +14335,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 2.1228,
-                "up": 1.11,
-                "right": 0.7257
+                "forward": 2.0728,
+                "up": 1.26,
+                "right": 0.6957
               },
               "palm": {
                 "forward": 0,
@@ -14345,9 +14345,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -14355,9 +14355,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.4828,
-                "up": 0.97,
-                "right": 1.1057
+                "forward": 1.60577,
+                "up": 0.93135,
+                "right": 1.1357
               },
               "palm": {
                 "forward": 0,
@@ -14365,9 +14365,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -14524,9 +14524,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.7527,
-                "up": 1.21,
-                "right": 0.7206
+                "forward": 1.84324,
+                "up": 1.11297,
+                "right": 0.7006
               },
               "palm": {
                 "forward": 0,
@@ -14534,9 +14534,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
@@ -14544,9 +14544,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 2.1927,
-                "up": 1.35,
-                "right": 1.1206
+                "forward": 2.16432,
+                "up": 1.33892,
+                "right": 1.1406
               },
               "palm": {
                 "forward": 0,
@@ -14554,9 +14554,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -14709,13 +14709,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 2.0587,
-                "up": 1.1,
-                "right": 0.7198
+                "forward": 2.0187,
+                "up": 0.8,
+                "right": 0.6748
               },
               "palm": {
                 "forward": 0,
@@ -14723,19 +14723,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 2.0587,
-                "up": 1.1,
-                "right": 1.1198
+                "forward": 1.9837,
+                "up": 0.77,
+                "right": 1.1648
               },
               "palm": {
                 "forward": 0,
@@ -14743,9 +14743,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -14898,13 +14898,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.9989,
-                "up": 1.11,
-                "right": 0.7739
+                "forward": 1.9589,
+                "up": 0.81,
+                "right": 0.7289
               },
               "palm": {
                 "forward": 0,
@@ -14912,19 +14912,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.9989,
-                "up": 1.11,
-                "right": 1.1739
+                "forward": 1.9239,
+                "up": 0.78,
+                "right": 1.2189
               },
               "palm": {
                 "forward": 0,
@@ -14932,9 +14932,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -15087,13 +15087,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.8477,
-                "up": 1.14,
-                "right": 0.8852
+                "forward": 1.81524,
+                "up": 0.84,
+                "right": 0.83453
               },
               "palm": {
                 "forward": 0,
@@ -15101,19 +15101,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.7851,
-                "up": 1.14,
-                "right": 1.2803
+                "forward": 1.70402,
+                "up": 0.81,
+                "right": 1.31302
               },
               "palm": {
                 "forward": 0,
@@ -15121,9 +15121,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -15179,13 +15179,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.88,
-                "up": 1.23,
-                "right": 0.2
+                "forward": 0.92,
+                "up": 1.01,
+                "right": 0.245
               },
               "palm": {
                 "forward": 0,
@@ -15193,19 +15193,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.88,
-                "up": 1.23,
-                "right": -0.2
+                "forward": 0.9,
+                "up": 1.08,
+                "right": -0.245
               },
               "palm": {
                 "forward": 0,
@@ -15213,9 +15213,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -15276,13 +15276,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.4515,
-                "up": 1.11,
-                "right": 0.973
+                "forward": 1.40942,
+                "up": 0.81,
+                "right": 1.01609
               },
               "palm": {
                 "forward": 0,
@@ -15290,19 +15290,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.8505,
-                "up": 1.11,
-                "right": 0.9451
+                "forward": 1.90066,
+                "up": 0.78,
+                "right": 1.01682
               },
               "palm": {
                 "forward": 0,
@@ -15310,9 +15310,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -15368,13 +15368,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.88,
-                "up": 1.23,
-                "right": 0.2
+                "forward": 0.92,
+                "up": 1.01,
+                "right": 0.245
               },
               "palm": {
                 "forward": 0,
@@ -15382,19 +15382,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.88,
-                "up": 1.23,
-                "right": -0.2
+                "forward": 0.9,
+                "up": 1.08,
+                "right": -0.245
               },
               "palm": {
                 "forward": 0,
@@ -15402,9 +15402,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -15465,13 +15465,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.4352,
-                "up": 1.11,
-                "right": 1.0147
+                "forward": 1.40204,
+                "up": 0.81,
+                "right": 1.06494
               },
               "palm": {
                 "forward": 0,
@@ -15479,19 +15479,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.8215,
-                "up": 1.11,
-                "right": 0.9111
+                "forward": 1.8844,
+                "up": 0.78,
+                "right": 0.97192
               },
               "palm": {
                 "forward": 0,
@@ -15499,9 +15499,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -15557,13 +15557,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.88,
-                "up": 1.23,
-                "right": 0.2
+                "forward": 0.92,
+                "up": 1.01,
+                "right": 0.245
               },
               "palm": {
                 "forward": 0,
@@ -15571,19 +15571,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.88,
-                "up": 1.23,
-                "right": -0.2
+                "forward": 0.9,
+                "up": 1.08,
+                "right": -0.245
               },
               "palm": {
                 "forward": 0,
@@ -15591,9 +15591,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -15654,13 +15654,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.4484,
-                "up": 1.12,
-                "right": 1.0675
+                "forward": 1.42843,
+                "up": 0.82,
+                "right": 1.12431
               },
               "palm": {
                 "forward": 0,
@@ -15668,19 +15668,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.7982,
-                "up": 1.12,
-                "right": 0.8736
+                "forward": 1.87397,
+                "up": 0.79,
+                "right": 0.91736
               },
               "palm": {
                 "forward": 0,
@@ -15688,9 +15688,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -15746,13 +15746,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.88,
-                "up": 1.23,
-                "right": 0.2
+                "forward": 0.92,
+                "up": 1.01,
+                "right": 0.245
               },
               "palm": {
                 "forward": 0,
@@ -15760,19 +15760,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.88,
-                "up": 1.23,
-                "right": -0.2
+                "forward": 0.9,
+                "up": 1.08,
+                "right": -0.245
               },
               "palm": {
                 "forward": 0,
@@ -15780,9 +15780,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -15843,13 +15843,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.45,
-                "up": 1.11,
-                "right": 1.0472
+                "forward": 1.42514,
+                "up": 0.81,
+                "right": 1.10207
               },
               "palm": {
                 "forward": 0,
@@ -15857,19 +15857,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.8154,
-                "up": 1.11,
-                "right": 0.8845
+                "forward": 1.88702,
+                "up": 0.78,
+                "right": 0.93474
               },
               "palm": {
                 "forward": 0,
@@ -15877,9 +15877,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -15935,13 +15935,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.88,
-                "up": 1.23,
-                "right": 0.2
+                "forward": 0.92,
+                "up": 1.01,
+                "right": 0.245
               },
               "palm": {
                 "forward": 0,
@@ -15949,19 +15949,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.88,
-                "up": 1.23,
-                "right": -0.2
+                "forward": 0.9,
+                "up": 1.08,
+                "right": -0.245
               },
               "palm": {
                 "forward": 0,
@@ -15969,9 +15969,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -16032,13 +16032,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.4552,
-                "up": 1.11,
-                "right": 1.0192
+                "forward": 1.42382,
+                "up": 0.81,
+                "right": 1.07063
               },
               "palm": {
                 "forward": 0,
@@ -16046,19 +16046,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.8377,
-                "up": 1.11,
-                "right": 0.9023
+                "forward": 1.90264,
+                "up": 0.78,
+                "right": 0.96084
               },
               "palm": {
                 "forward": 0,
@@ -16066,9 +16066,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -16124,13 +16124,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.88,
-                "up": 1.23,
-                "right": 0.2
+                "forward": 0.92,
+                "up": 1.01,
+                "right": 0.245
               },
               "palm": {
                 "forward": 0,
@@ -16138,19 +16138,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.88,
-                "up": 1.23,
-                "right": -0.2
+                "forward": 0.9,
+                "up": 1.08,
+                "right": -0.245
               },
               "palm": {
                 "forward": 0,
@@ -16158,9 +16158,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -16221,13 +16221,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.4609,
-                "up": 1.12,
-                "right": 0.9997
+                "forward": 1.42522,
+                "up": 0.82,
+                "right": 1.04819
               },
               "palm": {
                 "forward": 0,
@@ -16235,19 +16235,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": -0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.8522,
-                "up": 1.12,
-                "right": 0.9165
+                "forward": 1.91179,
+                "up": 0.79,
+                "right": 0.98054
               },
               "palm": {
                 "forward": 0,
@@ -16255,9 +16255,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.12,
-                "up": -0.99,
-                "right": 0.07
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
@@ -16313,13 +16313,13 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.88,
-                "up": 1.23,
-                "right": 0.2
+                "forward": 0.92,
+                "up": 1.01,
+                "right": 0.245
               },
               "palm": {
                 "forward": 0,
@@ -16327,19 +16327,19 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": -0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "rightHand": {
-              "shape": "fist",
+              "shape": "open",
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.88,
-                "up": 1.23,
-                "right": -0.2
+                "forward": 0.9,
+                "up": 1.08,
+                "right": -0.245
               },
               "palm": {
                 "forward": 0,
@@ -16347,9 +16347,9 @@
                 "right": 0
               },
               "elbow": {
-                "forward": -0.72,
-                "up": -0.66,
-                "right": 0.12
+                "forward": -0.53,
+                "up": -0.847,
+                "right": 0
               }
             },
             "leftFoot": {
