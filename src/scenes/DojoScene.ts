@@ -1,4 +1,5 @@
 import { MapManager } from './managerOnMap';
+import { preloadMapManagerArt } from './managerArt';
 import { breathe } from '../systems/breathing';
 import { addShadow, solesY } from './shadow';
 import Phaser from 'phaser';
@@ -108,6 +109,10 @@ export class DojoScene extends Phaser.Scene {
 
   constructor() {
     super({ key: 'DojoScene' });
+  }
+
+  preload(): void {
+    preloadMapManagerArt(this);
   }
 
   setVirtualMove(vx: number, vy: number): void {
