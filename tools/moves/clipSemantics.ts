@@ -14,6 +14,7 @@ export function retainAuthoredHit(authored: Result, measured: Result): Result {
   }
   if (authored.impact) requireKey(authored.impact.pose);
   if (authored.heldPose) requireKey(authored.heldPose);
+  if (authored.heldLoopFrom) requireKey(authored.heldLoopFrom);
   for (const old of authored.contacts) {
     const candidate = measured.contacts.find((contact) => contact.id === old.id);
     if (candidate && (candidate.who !== old.who || candidate.against.kind !== old.against.kind)) {

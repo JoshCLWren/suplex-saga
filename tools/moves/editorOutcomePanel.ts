@@ -1,5 +1,5 @@
 import { IMPACT_SOUNDS, STANCES, type Move } from '../../src/data/moveFile/move';
-import { editOutcome, type OutcomeEdit } from './editorOutcome';
+import { editOutcome, heldLoopChoices, type OutcomeEdit } from './editorOutcome';
 
 interface Actions {
   current(): Move | undefined;
@@ -37,10 +37,11 @@ export function outcomePanel(mount: HTMLElement, a: Actions) {
   summary.textContent = 'Outcome metadata';
   const hint = document.createElement('p');
   hint.textContent =
-    'Changes save as drafts. A held pose needs later release steps. End positions describe the result; pose both men separately.';
+    'Changes save as drafts. A held pose needs release steps; optional wrench start plays back and forward on a strain action, not while idle. End positions describe the result; pose both men separately.';
   const fields = document.createElement('fieldset');
   const row = document.createElement('nav');
   const held = select('Outcome held pose', row),
+    loop = select('Wrench loop start', row),
     impact = select('Outcome impact pose', row),
     sound = select('Outcome impact sound', row),
     attacker = select('Outcome attacker ends', row),
@@ -64,6 +65,7 @@ export function outcomePanel(mount: HTMLElement, a: Actions) {
       r?.id,
       r?.poses.map((p) => p.id),
       r?.heldPose,
+      r?.heldLoopFrom,
       r?.impact,
       r?.attackerEnds,
       r?.defenderEnds,
@@ -74,6 +76,14 @@ export function outcomePanel(mount: HTMLElement, a: Actions) {
     if (!r) return;
     const ids = r.poses.map((p) => p.id);
     options(held, ids, r.heldPose ?? '', 'Play straight through');
+    const loops = doc ? heldLoopChoices(doc, r) : [];
+    options(
+      loop,
+      r.heldLoopFrom && !loops.includes(r.heldLoopFrom) ? [...loops, r.heldLoopFrom] : loops,
+      r.heldLoopFrom ?? '',
+      'Static hold'
+    );
+    loop.disabled = !loops.length && !r.heldLoopFrom;
     options(impact, ids, r.impact?.pose ?? '', r.id === 'hit' ? 'Choose impact' : 'No impact');
     // A hit may be repaired from an incomplete draft, but a valid impact cannot be cleared.
     if (r.id === 'hit' && r.impact) impact.options[0].disabled = true;
@@ -100,6 +110,7 @@ export function outcomePanel(mount: HTMLElement, a: Actions) {
     a.report(status.textContent ?? '');
   }
   held.onchange = () => change(() => ({ kind: 'held', pose: held.value || null }));
+  loop.onchange = () => change(() => ({ kind: 'heldLoopFrom', pose: loop.value || null }));
   impact.onchange = () => change(() => ({ kind: 'impact', pose: impact.value || null }));
   sound.onchange = () => change(() => ({ kind: 'sound', sound: choose(IMPACT_SOUNDS, sound.value) }));
   attacker.onchange = () => change(() => ({ kind: 'end', who: 'attacker', stance: choose(STANCES, attacker.value) }));

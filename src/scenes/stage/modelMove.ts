@@ -4,6 +4,7 @@ import { is3DMove } from '../../data/moves/threeD';
 import { HELD_MS, IMPACT_MS } from '../../data/moves/threeDImpact';
 import { fireImpact } from './impactCue';
 import { nextFileClipTime } from './frameClock';
+import { startWrench, updateWrench, type WrenchState } from './heldWrench';
 import { impactOf } from '../../systems/impact';
 import { POSE, runFrame, walkFrame } from '../../systems/paperDoll';
 import type { CombatUnit } from '../BattleScene';
@@ -60,7 +61,7 @@ interface Running {
 
 export class ModelMoves {
   private now: Running | null = null;
-  private held: (Running & { strain: number }) | null = null;
+  private held: (Running & WrenchState) | null = null;
   private sprite?: Phaser.GameObjects.Sprite;
   private canvas = document.createElement('canvas');
   private disposed = false;
@@ -193,7 +194,7 @@ export class ModelMoves {
   }
 
   strain(ms: number): void {
-    if (this.held) this.held.strain = ms;
+    if (this.held) startWrench(this.held, ms);
   }
 
   /** Resume a native held clip at its exact release tail; never replay its impact or resolve the original turn again. */
@@ -215,6 +216,7 @@ export class ModelMoves {
       this.finish(held);
       return;
     }
+    // h.clip is the actual displayed wrench sample; rejoin heldPose forward before the release tail.
     this.releasePending = new Promise((resolve) => {
       this.now = {
         ...held,
@@ -303,10 +305,7 @@ export class ModelMoves {
     const h = this.held;
     // The existing held picture is unchanged until a real strain; do not redraw a static 3D frame.
     if (h && !this.now) {
-      if (h.strain > 0) {
-        h.strain = Math.max(0, h.strain - dt);
-        this.show(h, h.strain > 0 ? Math.sin(h.strain / 30) * h.metre * 0.04 : 0);
-      } else if (this.sprite?.visible) {
+      if (!updateWrench(h, dt, (shake) => this.show(h, shake)) && this.sprite?.visible) {
         h.o.attacker.sprite?.setVisible(false);
         h.o.target.sprite?.setVisible(false);
       }

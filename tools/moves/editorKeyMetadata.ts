@@ -26,6 +26,7 @@ export function editKeyMetadata(doc: Move, outcome: string, key: string, name: s
     poses: result.poses.map((p) => (p === original ? changed : p)),
     impact: result.impact && { ...result.impact, pose: rename(result.impact.pose) },
     heldPose: result.heldPose === null ? null : rename(result.heldPose),
+    ...(result.heldLoopFrom !== undefined && { heldLoopFrom: rename(result.heldLoopFrom) }),
     contacts: result.contacts.map(span),
     props: result.props.map((p) => ({ ...span(p), angles: p.angles.map((a) => ({ ...a, id: rename(a.id) })) })),
   };

@@ -42,6 +42,7 @@ export function filePlayback(men: Men, file: Move, result: Result, state?: FileC
   const time = (id?: string | null) => result.poses.find((p) => p.id === id)?.seconds;
   const impact = time(result.impact?.pose);
   const held = time(result.heldPose);
+  const heldLoopFrom = time(result.heldLoopFrom);
   const length = lengthOf(result);
   const sample = (seconds: number) => momentAt(file, result, seconds, a, d);
   const draw = poseSequence(men, sample, file.category, impact, fileCombatContext(result, state));
@@ -50,6 +51,7 @@ export function filePlayback(men: Men, file: Move, result: Result, state?: FileC
     length: length * 1000,
     impact: impact === undefined ? undefined : impact * 1000,
     held: held === undefined ? undefined : held * 1000,
+    heldLoopFrom: heldLoopFrom === undefined ? undefined : heldLoopFrom * 1000,
     sound: result.impact?.sound,
     attackerEnds: result.attackerEnds,
     defenderEnds: result.defenderEnds,

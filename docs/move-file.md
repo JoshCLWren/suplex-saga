@@ -31,7 +31,7 @@ Without the private model packs, use `pnpm move:strip <id> --reference [hit|miss
 For example, `pnpm move:strip body_slam --reference all small huge` writes one SVG per authored outcome to
 `node_modules/.cache/`. It uses the game's poser on the same 1.80 m reference skeletons and capsule geometry as
 `move:clips`: every named key (plus intermediate times to fill short strips), fixed-scale side and front views, blue attacker,
-orange defender, floor and scale reference. The sizes select file overrides, not actual small/huge meshes. To inspect genuine *reference* height mismatch, use
+orange defender, floor and scale reference. The sizes select file overrides, not actual small/huge meshes. To inspect genuine _reference_ height mismatch, use
 `pnpm move:strip body_slam --scaled-reference all small huge`. This opt-in mode builds the same bone hierarchy at
 representative measured heights of 1.55 m (small), 1.80 m (medium) or 2.15 m (huge), scales default capsule radii,
 and selects the matching size-pair override. The output name contains `scaled-reference` and the strip labels both
@@ -188,6 +188,16 @@ match says he escapes or gives up, then plays the poses after it: the release. S
 after `heldPose`. Contacts that should last while held run from or before that pose to it or after. A `hold` move must
 have one on its hit. An authored pin can use a held pose too; `moves/roll_up.json` is currently an unposed Draft,
 not an example. `moves/camel_clutch.json` is the worked example.
+
+On a submission hit (`category: "hold"`) you may add the optional `heldLoopFrom`: the name of an
+already-locked pose strictly after impact and before `heldPose`. Keep the grips and support through this small interval,
+ideally a gentle relax-to-wrench motion over a few tenths of a second. The game reaches `heldPose` as before. When a
+wrench, escape effort or tap triggers strain, it animates backward through the interval to `heldLoopFrom` and forward
+again to `heldPose`, at a bounded redraw rate, then stays still while waiting for input. It does not replay the entrance,
+impact or release and does not apply extra damage. Letting go during a wrench continues from the displayed pose through
+the held pose into the release once; exceptional scene cancellation still stops immediately. Omit the field for the
+original static hold and strain shake. In the editor, choose the named key under Outcome metadata → Wrench loop start;
+preview its poses by scrubbing the interval. This is action-driven, not a constantly running idle animation.
 
 ## A man in a pose
 
