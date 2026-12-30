@@ -19,17 +19,27 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: |
           sudo apt-get update -qq
-          sudo apt-get install -y ffmpeg
-      - run: node render-673.mjs
+          sudo apt-get install -y ffmpeg imagemagick
+      - run: |
+          sed -i 's/800,600/960,720/;s/\.94)/.96)/;s/dur\*24/dur*30/;s/i\/24/i\/30/;s/2\.65/2.38671/g;s/i<Math.ceil/i<=Math.ceil/' render-673.mjs
+          node render-673.mjs
+          montage seq00/{0,12,17,20,24,27,30,33,36,40,44,47,48,51,58,71}.jpg seq01/{20,30,47,52}.jpg seq10/{30,44,49,66}.jpg seq20/{35,47,55,68}.jpg -tile 4x7 -geometry 260x195+1+1 -quality 85 sheet.jpg
+          base64 -w 3000 sheet.jpg | sed 's/^/SHEET:/'
+
       - run: |
           mkdir preview
-          ffmpeg -loglevel error -framerate 24 -i seq00/%d.jpg -vf 'fps=16,scale=560:-1,split[x][y];[x]palettegen[p];[y][p]paletteuse' -loop 0 preview/Top-Rope-Press.gif
+          ffmpeg -loglevel error -framerate 30 -i seq00/%d.jpg -vf 'fps=20,scale=520:-2:flags=lanczos,split[x][y];[x]palettegen=max_colors=224[p];[y][p]paletteuse=dither=bayer:bayer_scale=3' -loop 0 preview/Top-Rope-Press.gif
           for seq in 00 01 10 20; do
-            ffmpeg -loglevel error -framerate 24 -i seq$seq/%d.jpg -pix_fmt yuv420p -c:v libx264 -crf 17 $seq.mp4
+            ffmpeg -loglevel error -framerate 30 -i seq$seq/%d.jpg -pix_fmt yuv420p -c:v libx264 -crf 16 -preset fast $seq.mp4
           done
-          ffmpeg -loglevel error -framerate 12 -i seq00/%d.jpg -r 24 -pix_fmt yuv420p -c:v libx264 -crf 17 slow.mp4
+          ffmpeg -loglevel error -framerate 15 -i seq00/%d.jpg -r 30 -pix_fmt yuv420p -c:v libx264 -crf 16 -preset fast slow.mp4
           printf 'file %s.mp4\n' 00 slow 01 10 20 > files.txt
           ffmpeg -loglevel error -f concat -i files.txt -c copy -movflags +faststart preview/Top-Rope-Press.mp4
+          for file in preview/*; do
+            ffprobe -v error -count_frames -show_entries stream=codec_name,width,height,duration,nb_read_frames "$file"
+          done
+          base64 -w 3000 preview/Top-Rope-Press.gif | sed 's/^/LOOP:/'
+          base64 -w 3000 preview/Top-Rope-Press.mp4 | sed 's/^/REEL:/'
       - uses: actions/upload-artifact@v6
         with:
           name: Top-Rope-Press
