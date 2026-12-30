@@ -8,6 +8,7 @@ set -u
 who=$1
 dir=/mnt/extra/josh/code/suplex-saga-$([[ $who == agy ]] && echo checks || { [[ $who == agentastic ]] && echo extract-agentastic || echo review-freebuff; })
 until=$(( $(date +%s) + 12 * 3600 )); n=0; fails=0
+state_dir=${XDG_STATE_HOME:-$HOME/.local/state}/agent-loop; mkdir -p "$state_dir"
 case $who in
   agy) jobs=(
     "Follow docs/editor-local-checks.md on the real wrestlers with playwright-core and Chrome, with screenshots."
@@ -36,7 +37,9 @@ while (( $(date +%s) < until )); do
   git checkout -q -B "$branch" origin/dot/editor-integration || { echo "cannot switch branch"; exit 1; }
   pnpm install --frozen-lockfile >/dev/null 2>&1
   brief="You work on the Suplex Saga move editor in the folder $dir (branch $branch, real wrestler models linked). Job: ${jobs[n % ${#jobs[@]}]} Rules: never merge, never push another branch, never commit dist/ or assets/, never change moves/body_slam.json, stop any server you start. Write what you did and found to docs/local/$who-$(date +%m%d-%H%M).md, commit, then: git push --no-verify -u origin $branch"
-  echo "round $n: ${jobs[n % ${#jobs[@]}]}"
+  task="${jobs[n % ${#jobs[@]}]}"
+  printf 'status=working\nround=%s\nstarted_epoch=%s\ntask=%s\n' "$n" "$start" "$task" >"$state_dir/$who.status"
+  echo "round $n: $task"
   case $who in
     agy) timeout 45m agy --sandbox --print-timeout 40m -p "$brief" 2>&1 | tail -15; code=${PIPESTATUS[0]};;
     agentastic) timeout 45m "$HOME/.agentastic/bin/agentastic" exec --dangerously-bypass-approvals-and-sandbox "$brief" </dev/null 2>&1 | tee -a "$HOME/.local/state/agent-loop/agentastic.log" | tail -15; code=${PIPESTATUS[0]};;
@@ -56,6 +59,8 @@ while (( $(date +%s) < until )); do
   if (( code != 0 && ( $(date +%s) - start < 180 || code == 1 ) )); then fails=$(( fails + 1 )); else fails=0; fi
   (( fails >= 3 )) && { echo "failed 3 times running, stopping"; exit 1; }
   n=$(( n + 1 ))
-  sleep $(( 600 + RANDOM % 300 ))
+  next=$(( $(date +%s) + 600 + RANDOM % 300 ))
+  printf 'status=resting\nround=%s\nnext_epoch=%s\ntask=%s\n' "$n" "$next" "$task" >"$state_dir/$who.status"
+  sleep $(( next - $(date +%s) ))
 done
 echo "12 hours up"

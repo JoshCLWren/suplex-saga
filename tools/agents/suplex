@@ -34,8 +34,36 @@ live() {
       capy) name=Capy;;
       nudge-dot.timer) name=Dot;;
     esac
-    last=$(journalctl --user -u "$u" -n 1 --no-pager -o cat 2>/dev/null | tr '\n' ' ' | sed 's/[[:space:]]\+/ /g' | cut -c1-180)
-    printf '%-10s %-8s %s\n' "$name" "$state" "${last:-no recent activity}"
+    last_epoch=$(journalctl --user -u "$u" -n 1 --no-pager -o short-unix 2>/dev/null | awk 'NR==1 {print int($1)}')
+    if [[ -n "$last_epoch" ]]; then
+      last_time=$(date -d "@$last_epoch" '+%a %b %-d %-I:%M:%S %p %Z')
+      age=$(( $(date +%s) - last_epoch )); (( age < 0 )) && age=0
+      if (( age < 60 )); then ago="${age}s ago"; elif (( age < 3600 )); then ago="$((age / 60))m ago"; else ago="$((age / 3600))h $(((age % 3600) / 60))m ago"; fi
+    else last_time="unknown"; ago="unknown"; fi
+    next=""; sf=""
+    case "$u" in
+      agent-loop-agentastic|agent-loop-freebuff)
+        sf="$HOME/.local/state/agent-loop/${u#agent-loop-}.status"
+        if [[ -f "$sf" ]]; then
+          status=$(sed -n 's/^status=//p' "$sf" | head -1)
+          next_epoch=$(sed -n 's/^next_epoch=//p' "$sf" | head -1)
+          if [[ ${status:-} == resting && -n ${next_epoch:-} ]]; then next="next round $(date -d "@$next_epoch" '+%a %-I:%M:%S %p %Z')"; else next="working now"; fi
+        else next="loop state not written yet"; fi;;
+      nudge-dot.timer) next_raw=$(systemctl --user list-timers nudge-dot.timer --no-legend --no-pager 2>/dev/null | awk 'NR==1 {print $1" "$2" "$3" "$4}'); next="next prod ${next_raw:-unknown}";;
+      capy)
+        sf="$HOME/.local/state/agent-loop/capy.status"
+        if [[ -f "$sf" ]]; then
+          status=$(sed -n 's/^status=//p' "$sf" | head -1)
+          next="working now; next task after current";
+        else next="manual task / no timer"; fi;;
+    esac
+    if [[ -n "$sf" && -f "$sf" ]]; then
+      task=$(sed -n 's/^task=//p' "$sf" | head -1 | cut -c1-150)
+    else
+      task=$(journalctl --user -u "$u" -n 1 --no-pager -o cat 2>/dev/null | tr '\n' ' ' | sed 's/[[:space:]]\+/ /g' | cut -c1-150)
+    fi
+    printf '%-10s %-8s last %s (%s) | %s\n' "$name" "$state" "$last_time" "$ago" "$next"
+    printf '  task: %s\n' "${task:-no recent activity}"
   done
   echo
   echo "Recent agent branches:"
