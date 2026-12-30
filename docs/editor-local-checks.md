@@ -8,7 +8,7 @@ On Josh's machine, use a separate checkout with the ignored/private model packs 
 
 ```sh
 git fetch origin
-git worktree add -b local/editor-acceptance ../editor-acceptance origin/dot/editor-integration
+git worktree add -b local/editor-acceptance ../editor-acceptance origin/main
 cd ../editor-acceptance
 pnpm install --frozen-lockfile
 pnpm editor
@@ -144,3 +144,10 @@ Current plan checklist review found no new unbuilt unclaimed standalone code req
 
 
 19:24 CT fresh integration `d7accf44` 845/154 green, program exact main `ed7b643f`, no completed source to merge. Iron/Elbow remote unchanged Drafts only. Bounded Elbow all-nine override candidate rejected: contact proxy 0.04–1.11 cm but huge/small shin envelope ~12.32 cm below mat and other overlaps; not pushed. Do not count this as visual fit; real models/clearance and owner acceptance remain.
+
+
+## Current reconciliation (Freebuff, December 29, 23:10 CT)
+
+- Current main is `1e4fd817` (repository 0.112.1, PR #678). It includes the #644/#653 cold-load readiness fix; earlier lines above that call #653 pending or changes-requested describe older states. Physical-phone and other-GPU cold-load checks remain unverified. `origin/dot/editor-integration` is still `6b403099` / 0.112.0 until synced, so use current main for acceptance. The worktree command above now points to `origin/main`.
+- Incoming `origin/dot/local-agentastic-1229-2253` `97951a81` is based on main 0.112.1 and adds body separation (`docs/decisions.md`: editor is a desk tool; bodies nudge apart via "Keep bodies apart", on by default). It is not merged. Its "Body-aware posing" real-roster claim has no recorded receipt/head; the older real-roster check `c96b20ba` (12:36 CT) predates body separation and used head `c13806d2`. Treat that claim as unproven and verify on actual packs at 1280×800 before acceptance.
+- Concrete 3D checks still needed: huge/small Body Slam `scoop` before/after separation drag; grips, planted feet, attacker pose and stacked carry intact; metadata/timeline commits not nudging; preset at a scrubbed time separating its inserted key; Pair-only separation writing a size override rather than the base pose; plus the earlier cold-load, source-quality #646 pair, Ready polish and complete real-phone match checks.

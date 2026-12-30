@@ -1,6 +1,8 @@
 # Handoff: Suplex Saga
 
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
+Latest reconciliation note: December 29, 11:10 pm Central (Freebuff). Current main is `1e4fd817` (0.112.1);
+this integration checkout `6b403099` is behind main until synced.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
 ## How to work with Josh
@@ -57,7 +59,7 @@ Plan and his rulings: `docs/plan-move-editor.md`, `docs/decisions.md`, issues #6
 
 What he asked the editor to do, and where it stands:
 
-| Ask | State in the merged editor on main (0.112.0) |
+| Ask | State in the merged editor on main (0.112.1; this integration checkout still carries 0.112.0) |
 |---|---|
 | Stop anywhere on the timeline and drag a wrestler | Works: hands, feet, hips; a step is made if needed |
 | Rotate a wrestler without typing degrees | Works: the round arrow grip; "also turns later steps" box |
@@ -209,11 +211,11 @@ Capy owns readiness/release work separately; actual Kojiro/Tane and Darius refer
 
 Josh's supplied GIF was inspected across all 287 frames, alongside the archived written reference now in main `docs/references/wrestling-move-descriptions.txt` (the entry “Slam, Body, basic” matches the cooperative post, inverted carry and back-first drop intent). A separate [reference-based draft `ecf16ae9`](https://github.com/JoshCLWren/suplex-saga/commit/ecf16ae99a4a8239bb72cc91027a4fe53f746c7e) adds `moves/body_slam_reference_draft.json`; original `body_slam` bytes remain untouched. Original hit key timing/ease, outcomes, impact, rules and endings are preserved; the new hit body poses and contact spans attempt the post, leg-braced inverted carry and downward back-first throw near the lifter's feet. Miss/block copied unchanged, not visually verified. Strict checker passed and independent Terra judged the file safe to share as a Draft only. Reference rig clipping still reaches about 18 cm of overlap during carry and the movement reads too rigid; actual real-roster rendering and Josh's visual acceptance are not established. This separate Draft is not merged, Ready, released, or approved as motion. No source/production move edits in the documentation sync.
 
-Current work: prior editor/test repair lanes and selector source are independently reviewed and merged. Capy still owns readiness #644 (PR #653 exact reviewed head changes requested); selector #645 remains open only for actual cold roster preview, and actual Kojiro/Tane/Darius visual proof remains #646 as the local coordinator specifies. Reload regression, clip preview and plan audit are now complete; actual real roster, hosted adapter and Ready move polish remain. The four previously listed old branches are ancestors of current main; no additional merge needed. Do not duplicate these assignments or claim accepted motion.
+Current work: prior editor/test repair lanes and selector source are independently reviewed and merged. Capy readiness #644 / PR #653 shipped in repository release 0.112.1 at main `1e4fd817`; physical-phone and other-GPU cold-load results are still unverified. Selector #645 remains open only for actual cold roster preview, and actual Kojiro/Tane/Darius visual proof remains #646 as the local coordinator specifies. Reload regression, clip preview and plan audit are now complete; actual real roster, hosted adapter and Ready move polish remain. The four previously listed old branches are ancestors of current main; no additional merge needed. Do not duplicate these assignments or claim accepted motion.
 
 ## Unchecked
 
-- A full real-roster match and hosted copy of 0.111.0 remain unchecked; Capy verified the body-slam preset/drag case on actual models at desktop and button viewport presence on phones.
+- A full real-roster match and hosted copy of 0.112.1 remain unchecked; Capy verified the body-slam preset/drag case on actual models at desktop and button viewport presence on phones, and the cold-load fix was checked in headless Chrome at 390×844 on SwiftShader and Intel hardware WebGL. A partial real-roster editor/phone-career check also exists on the incoming body-separation branch (`c96b20ba`), not on main.
 - 19 old-animation extractions were audited; 17 integrated with raw poses and authored contact/key names preserved, two parked for incompatible timeline landmarks. See `docs/extraction-integrity-618.md`. Actual model appearance still needs review.
 - Five moves have clip setups but no extracted Blender clip in the supplied GLB: leg drop (27 authored hit poses), running big boot (24), sidewalk slam (46), stomp (22), superkick (20). Each already has authored animation and an impact; do not call them missing moves.
 - Freebuff/agy findings acted on through the reviewed lanes below; Agentastic's additional test-only audit remains separate.
@@ -425,3 +427,12 @@ Re-read approved `docs/plan-move-editor.md` and #616–#621/#626 current checkli
 ## Fresh check, 19:24 CT
 
 Josh requested merge finished work and fresh `pnpm check`. Verified main `ed7b643f`, integration `d7accf44` only two documentation files ahead, all finished source already merged in release 0.112.0. Fresh check passed 845 tests /154 files, typecheck/lint/file size. Agentastic #620 remote still `7d85a030` changes requested, separate active claim; no new reviewed source to merge. Iron Forearm `1e78e900` and Elbow Smash `b77598b1` remote unchanged, editable Draft-only independent review is not production visual approval. A bounded unpublished Elbow Smash all-nine override experiment achieved mixed contact gaps 0.04–1.11 cm in reference geometry but huge/small shin capsule penetrated about 12.32 cm and other overlays remained. Rejected, not pushed; original separate draft preserved. Do not sacrifice grounding/clearance for contact proxy. Actual painted and private roster/Ready/phone/hosted acceptance remain as above; no duplicate PR or production move merge.
+
+
+## Documentation reconciliation (Freebuff, 23:10 CT)
+
+- `origin/main` is `1e4fd817` (repository 0.112.1, PR #678 release/0.112.1) with the cold-load readiness fix. This checkout `dot/editor-integration` is `6b403099`, 8 commits behind main and still 0.112.0; editor source matches main. Sync from main before any acceptance run.
+- Main `HANDOFF.md` itself still has older labels (editor state 0.111.0, selector #645 review pending, Capy #644 changes requested, unbundled move removal "pending main" though `b37d7f16` is in main). Do not treat old log entries as current status.
+- Newest incoming code branch is `origin/dot/local-agentastic-1229-2253` `97951a81`, based on main 0.112.1. It adds the unmerged body-separation feature and fixes Pair-only fallback (`ebafee43`) and scrubbed-time preset separation (`97951a81`). It also carries two Josh rulings absent from main (`docs/decisions.md`: editor is a desk tool, not a phone tool; "Keep bodies apart" toggle on by default). Not merged or independently accepted.
+- Its `docs/editor-local-checks.md` says body separation was "Verified on the real roster" at huge/small Body Slam `scoop`. No receipt, script, screenshot or test head is recorded for that claim, and the only recorded real-roster check (`c96b20ba`, 12:36 CT) was before body separation existed and tested an older `c13806d2` UI. Treat the real-roster body-separation claim as unproven. Its `FILE-EDITOR.md` also lacks the toggle and its rules.
+- Next concrete 3D validation: run the incoming 2253 branch with the real packs linked at 1280×800 in a visible browser. Check huge/small Body Slam `scoop` overlap before and after a small defender drag, grips/planted feet/attacker pose/vertically stacked carry unchanged, metadata and timeline commits not nudging, and a preset at a scrubbed time separating its inserted key. Then verify the 0.112.1 cold-load path on the target device/another GPU, the source-quality Kojiro/Tane/Darius/Marcia proof (#646), and one complete real-roster Ready match on the real phone. Do not claim these passed until recorded.
