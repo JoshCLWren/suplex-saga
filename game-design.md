@@ -1,5 +1,5 @@
 # Suplex Saga
-## Game design document • revised December 26, 2026
+## Game design document • product direction revised December 30, 2026
 
 **Pitch** • Create a wrestler in a world of 64, pick a manager, and follow his story while you hold a stable
 together. The guy who spots you at the squat rack might save you in a street fight, walk out over a broken promise,
@@ -10,19 +10,18 @@ decisions, dated. **Proposals** are how something works now and can be tuned. **
 not settled: ask Josh with multiple choice, never decide them yourself. When a ruling changes, rewrite the text
 it replaces instead of adding a new section; git history keeps the old wording.
 
-**Who makes what (ruling, December 26)** • Claude Code writes all the code, here. Pillowfort (Gemini) only paints.
-Nothing is ever drawn in code.
+**Current direction (Josh, December 30):** playable, visually convincing and coherent 3D wrestling first ([#8](https://github.com/JoshCLWren/suplex-saga/issues/8)). The typed move-file editor supports the game, not the reverse. No paint-over, old 2D asset fallback or new Blender move workflow. Use source-quality curated OpenGame characters; current models are placeholders. Independently review; no model reviews its own code.
 
 ### The test that the game works (ruling, December 26)
 
-New game on a phone, pick a manager, and play his first chapter to its end. The chapter should touch the stable, a
+First playable slice (proposed #8): at 390×844, choose a believable fighter and manager, enter the city, book and finish a complete match with a useful set of visually convincing legal moves, see the winner and return to the map. Inspect real model appearance, actual rendered ring and referee/managers, framing and transitions, valid NPC encounters and visible outfits. Then complete the original Dec 26 career test: new game on a phone, pick a manager, and play his first chapter to its end. The chapter should touch the stable, a
 promise or betrayal, the city, a booked match and the rankings.
 
 ## 1 • A career
 
-1. **Create.** One random wrestler you can change: randomize, or tap a part to change it; type his name and stable
-   name; pick his type from buttons that say what it beats and what beats it. The type is the style he fights with
-   (ruling, December 23).
+1. **Create.** Choose a named adult OpenGame placeholder wrestler who looks like a believable pro wrestler/fighter
+   from the curated roster. Choose a stable name and a fighting type with readable strengths/weaknesses. Any appearance
+   customization offered must visibly work on the chosen 3D model (Dec 28–30); the dressing mechanic remains open.
 2. **Pick a manager.** Nothing starts until you do. The manager you pick decides the storyline: his story gives the
    next goal and points the way (ruling, December 26).
 3. **Chapters, no end.** Each manager's story is a chapter. Win one, pick the next; the career carries on (ruling,
@@ -35,14 +34,15 @@ promise or betrayal, the city, a booked match and the rankings.
 
 ## 2 • One roster everywhere
 
-- 64 male wrestlers, each with a name, build, height, face, hair, gear, stats and one or two styles. Any can be
-  drafted, become an ally or an enemy. Stable names are normal names from a list (December 26). Ring names are
-  generated; no wrestler's name is hard-coded, and nobody is named "The Devil".
+- Each new career draws 64 from the curated eligible adult OpenGame roster, with their own names, look, source-quality
+  geometry/textures, stats and one or two styles (Dec 28–30). Any eligible wrestler can be drafted, become an ally or
+  an enemy. Stable names are normal names from a list (Dec 26).
 - **Persistence.** The draft, city, jail, rankings, ringside and matches refer to the same person: look, style,
   stable, injuries, loyalties, promises, items, sentence and titles survive save and reload. A jailed man is not
   also walking around the bank.
-- **Women (ruling, December 23).** No man ever fights a woman. For now women appear only where nothing can target
-  them: managers, promoter, referees, fans, shop staff. Later, a women-only division.
+- **Roster eligibility (ruling, Dec 29):** adult men and creatures (including robots, monsters and animal-headed), no
+  children or women. The former women-only noncombat/future-division plan is superseded. Dec 30 curation prioritizes
+  characters who look like pro wrestlers/fighters; referee and managers use the same asset system.
 - **Conversations (ruling, December 23).** Whoever is talking is shown large, face first, with a short line and
   answer buttons. Menus are art and character driven: you see who you are dealing with (December 25).
 - Proposal: detect lookalikes by silhouette and face, not only exact duplicates.
@@ -75,7 +75,8 @@ promise or betrayal, the city, a booked match and the rankings.
 | Squat rack | Time the descent, bottom and drive of each rep. | Strength. A dropped bar risks a neck injury carried into matches. |
 
 Training drills may be timing games; matches may not (see 5). Every stablemate shows a helping score per drill.
-Spend earnings in the Closet on gear, colors, outfits and themes. Protein shakes, Electro-Bolt and salts are
+Spend earnings in the Closet on gear, colors, outfits and themes where the 3D character can show the choice.
+Disable unsupported/no-effect options pending a real dressing mechanism (Dec 30); exact customization design remains open. Protein shakes, Electro-Bolt and salts are
 recruiting gifts and can also be used between matches for a bit of stamina or health, never in the ring (ruling,
 December 27, #182).
 
@@ -170,9 +171,10 @@ resists everything you have, or hits you for double. Picking a rival yourself is
   make; the game loads all of them at launch and can import one; no move is hard-coded. The move editor poses roster
   men and writes that file (`docs/plan-move-editor.md`).
 - Everything selectable has its own clear animation. Show, don't tell.
-- Props and moves that look wrong get painted sprites, not code nudges: the DDT, a carried weapon in the hand (#215),
-  standing on the apron.
-- **Standing by (ruling, December 26).** Every character breathes and shifts while standing, from painted frames.
+- Props and moves must visibly align in the real 3D presentation (the DDT, a carried weapon in the hand, apron stance).
+  Fix the authored move or 3D posing/assets, not a 2D replacement.
+- **Standing by (ruling, December 26, 3D implementation):** Every character breathes and shifts while standing, using
+  the same 3D source model.
   Fresh men shift their weight now and then, tiring men breathe every few seconds, spent men heave. Never dead still,
   never heaving while fresh.
 - Supernatural men get a visible cue: a skull off their hits, mist at their feet, a grim line now and then, and a
@@ -216,7 +218,9 @@ and Brawler. Multiply both defensive modifiers; immunity wins.
 
 ## 9 • The city
 
-You can punch, kick and pick up weapons on the map. Weapons found on the ground last 3 uses; signature weapons track
+Map interactions and combat must obey consistent eligibility and consequences (Dec 30): NPC punches/kicks must not
+contradict what wrestlers can do in the ring or continue incoherently after a match loss. Existing purposeful
+scuffles and feud booking remain; the exact change to map combat is not settled. Weapons found on the ground last 3 uses; signature weapons track
 wear (December 26). Everyone, not only fighters, has non-combat actions: shop workers, stablemates, rival wrestlers,
 your manager (December 25).
 
@@ -241,12 +245,15 @@ You leave a place through its door and come out in front of the building. Men ar
 
 ## 10 • Art, motion and phone play
 
-- 16-bit human silhouettes, expressive uncluttered faces, readable limbs, synth-rock themes. Test the shortest and
+- Source-quality OpenGame 3D placeholder wrestlers/fighters with expressive readable faces and limbs, bright sharp
+  3D presentation and synth-rock themes. Same source asset system for referee, managers and other people. Avoid
+  indiscriminate texture/geometry reductions; evaluate actual rendered assets. Test the shortest and
   tallest bodies in one ring: the top rope falls between navel and head. Everyone faces either way; walking moves
   arms and legs; both men react to contact.
 - A suplex shows grip, planted feet, lift, rotation together, impact and release. No sliding, no loops, no pins hidden
   behind the command panel.
-- Portrait, landscape and desktop. Reserve the ring's space before placing controls. Every hover detail has a tap
+- Game: portrait, landscape and desktop; prove a full real-model phone match. Editor: fine posing desktop-first,
+  preserving phone-width loading, viewing, scrubbing, export and local history; no requirement for comfortable fine posing on phone. Reserve real 3D ring space before placing controls. Every hover detail has a tap
   equivalent; tapping a thing on screen should use it (#225). Encounters pause while a menu is open, and no one steals
   a pending choice.
 

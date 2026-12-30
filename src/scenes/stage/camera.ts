@@ -3,6 +3,33 @@ import type Phaser from 'phaser';
 import { middle } from './place';
 import { clamp, type Playing } from './types';
 
+export interface StageFocus {
+  x: number;
+  y: number;
+  spread?: number;
+  minZoom?: number;
+  height?: number;
+  /** Explicit horizontal world bounds of a scene that must remain in frame, including at the ring edge. */
+  fitX?: readonly [number, number];
+}
+
+/** Fits a horizontal scene without panning outside the ring at normal zoom. */
+export function fitHorizontal(width: number, zoom: number, centre: number, [left, right]: readonly [number, number]) {
+  const safeWidth = width * 0.94;
+  const middle = width / 2;
+  const span = Math.max(1, right - left);
+  const extent = Math.max(1, middle - left, right - middle);
+  // If the scene reaches beyond the normal viewport, widen about its centre.
+  const edgeZoom = safeWidth / (2 * extent);
+  const z = Math.min(zoom, safeWidth / span, edgeZoom < 1 ? edgeZoom : Infinity);
+  if (z < 1) return { z: Math.min(z, edgeZoom), x: middle };
+  const half = width / (2 * z);
+  const safeHalf = safeWidth / (2 * z);
+  const min = Math.max(half, right - safeHalf);
+  const max = Math.min(width - half, left + safeHalf);
+  return { z, x: clamp(centre, min, Math.max(min, max)) };
+}
+
 export class StageCamera {
   /** The part of the screen between the health bars and the menu. */
   view: {
@@ -12,7 +39,7 @@ export class StageCamera {
     backdrop?: { src: string; left: number; top: number; width: number; height: number };
   } = { top: 0, bottom: 1, width: 1 };
   private cam = { z: 1, x: 0, y: 0 };
-  private camGoal: { x: number; y: number; z: number } | null = null;
+  private camGoal: { x: number; y: number; z: number; fitX?: StageFocus['fitX'] } | null = null;
 
   constructor(
     private scene: Phaser.Scene,
@@ -29,7 +56,7 @@ export class StageCamera {
   }
 
   /** Pushes in on a spot, or on nothing to show the whole ring again. */
-  focus(at: { x: number; y: number; spread?: number; minZoom?: number; height?: number } | null): void {
+  focus(at: StageFocus | null): void {
     if (!at) {
       this.camGoal = null;
       return;
@@ -38,7 +65,9 @@ export class StageCamera {
     const close = clamp((0.56 * (bottom - top)) / this.manHeight(), 1.1, 2.3);
     const wide = (width * 0.94) / Math.max(1, (at.spread ?? 0) + this.manHeight() * 2);
     const tall = at.height ? ((bottom - top) * 0.92) / at.height : close;
-    this.camGoal = { x: at.x, y: at.y, z: clamp(Math.min(wide, tall), at.minZoom ?? 1, close) };
+    const z = clamp(Math.min(wide, tall), at.minZoom ?? 1, close);
+    const fit = at.fitX ? fitHorizontal(width, z, at.x, at.fitX) : { z, x: at.x };
+    this.camGoal = { ...fit, y: at.y, fitX: at.fitX };
   }
 
   follow(m: Playing): void {
@@ -58,7 +87,10 @@ export class StageCamera {
     c.x += (goal.x - c.x) * k;
     c.y += (goal.y - c.y) * k;
     if (!this.camGoal && Math.abs(c.z - 1) < 0.004) Object.assign(c, { z: 1, x: sx, y: sy });
-    const x = c.z < 1 ? sx : clamp(c.x, width / 2 / c.z, width - width / 2 / c.z);
+    // Keep the cover in frame even while the normal camera transition is still catching up.
+    const fit = this.camGoal?.fitX ? fitHorizontal(width, c.z, c.x, this.camGoal.fitX) : null;
+    if (fit) c.z = fit.z;
+    const x = fit?.x ?? (c.z < 1 ? sx : clamp(c.x, width / 2 / c.z, width - width / 2 / c.z));
     const y = Math.min(c.y, bottom - (bottom - sy) / c.z);
     const main = this.scene.cameras.main;
     main.setZoom(c.z);
