@@ -98,8 +98,8 @@ export const POSE = {
   BREATH: 69,
   /** Face down, slapping the mat: hand high, halfway, flat on the mat, lifting. */
   TAP: 73,
-  /** The DDT: four stages for the man doing it, then four for the man taking it. */
-  DDT: 77,
+  DDT: 77, // Eight existing DDT cells, ending at 84.
+  FACE_DOWN: 85, // Distinct native 3D resting prone body, not the pin cover.
 } as const;
 
 export const WALK_STEPS = 4;
@@ -225,7 +225,7 @@ const HEAD_PX = 192;
 
 export const DOLL_FRAME_W = 256;
 export const DOLL_FRAME_H = 224;
-export const DOLL_FRAME_COUNT = 85;
+export const DOLL_FRAME_COUNT = 86;
 /** Feet to crown of a standing wrestler inside a frame. */
 export const DOLL_STANDING_PX = 184;
 const FRAME_FEET_Y = 220;
@@ -472,10 +472,10 @@ export function drawDoll(
   for (const { pose, x, y, clip } of poses) {
     // only the plain average sheet has the poses painted after STAND; the others stand
     const step = pose - POSE.CYCLE;
-    const walking = step >= 0 && pose >= POSE.BREATH;
+    const walking = step >= 0 && pose >= POSE.BREATH && pose < POSE.FACE_DOWN;
     const has = pose <= POSE.STAND || build === 'average';
     const walkCell = WALK_CELL[build];
-    const cell = walking ? walkCell + step : (POSE_TO_CELL[pose >= POSE.TAP ? POSE.FLAT + 1 : pose >= POSE.BREATH ? POSE.IDLE : has ? pose : POSE.STAND] ?? 0);
+    const cell = walking ? walkCell + step : (POSE_TO_CELL[pose >= POSE.TAP ? POSE.COVER : pose >= POSE.BREATH ? POSE.IDLE : has ? pose : POSE.STAND] ?? 0);
     const neck = NECKS[build][cell];
     const [nx, ny, angle] = neck ?? [0, 0, 0];
     const late = !walking && cell >= GIANT_AS_AVERAGE_FROM;

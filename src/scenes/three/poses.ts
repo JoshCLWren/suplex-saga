@@ -34,14 +34,14 @@ const hang: Limb = [
   [0, -1, 0.14],
   [0.08, -1, 0.06],
 ];
-// the 2D men's ready stance: elbows out, hands up, feet far apart, knees bent, chest to the viewer
+// A relaxed staggered wrestling guard: elbows close to the ribs, one hand leading.
 const guardLead: Limb = [
-  [0.25, -0.75, 0.62],
-  [0.8, 0.55, -0.05],
+  [0.28, -0.94, 0.17],
+  [0.78, 0.58, -0.08],
 ];
 const guardRear: Limb = [
-  [-0.05, -0.8, 0.6],
-  [0.7, 0.6, -0.35],
+  [-0.09, -0.98, 0.14],
+  [0.48, 0.86, -0.12],
 ];
 const reach: Limb = [
   [0.85, -0.35, 0.3],
@@ -55,10 +55,6 @@ const braced: Limb = [
   [0.5, -0.7, 0.55],
   [-0.12, -1, 0.12],
 ];
-const trailing: Limb = [
-  [-0.05, -0.75, 0.65],
-  [-0.3, -0.95, 0.15],
-];
 const tucked: Limb = [
   [0.85, -0.3, 0.15],
   [-0.4, -0.9, 0],
@@ -68,7 +64,15 @@ const seated: Limb = [
   [0.05, -1, 0],
 ];
 
-const ready: Pose = { lean: 16, armL: guardLead, armR: guardRear, legL: braced, legR: trailing };
+const guardFrontLeg: Limb = [
+  [0.36, -0.91, 0.27],
+  [-0.1, -1, 0.06],
+];
+const guardBackLeg: Limb = [
+  [-0.25, -0.96, 0.26],
+  [-0.1, -1, 0.04],
+];
+const ready: Pose = { lean: 9, armL: guardLead, armR: guardRear, legL: guardFrontLeg, legR: guardBackLeg };
 const upright: Pose = { lean: 0, armL: hang, armR: hang, legL: straight, legR: straight, yaw: 45 };
 
 // only the old paired moves ask for these; everything else is in stills.ts

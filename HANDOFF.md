@@ -3,7 +3,20 @@
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
-## Real training ring checkpoint — review pending
+## Natural shared support-pose checkpoint — review pending
+
+Owner's chicken-wing ready pose corrected across idle and all breath frames;
+relaxed upright standing/tired, reciprocal walk/run, distinct face-down
+rest vs active pin cover. Exact Kojiro/Tane/Lazaro and held Esteban native
+support sheets rebuilt at unchanged resolution with content-addressed 30
+cells; no source mesh, texture or authored move change. Actual 390×844
+ordinary booking in the new ring reached visible match menu in 5.192s; normal Quick Jab completed a two-turn exchange back to
+the player menu, no errors or missing requests.
+[Before/after evidence](docs/evidence/natural-support-596.md); 38 focused
+tests, type/lint/size passed. Independent review/CI pending. Full natural
+motion and move-specific contact quality remain separate.
+
+## Real training ring checkpoint — merged green
 
 The actual old green canvas is replaced in the ring candidate by authored Three.js gym geometry
 (platform, posts, three ropes per side, pads, light canvas and apron), compiled into three
@@ -11,7 +24,7 @@ transparent/opaque aligned static layers. Actual source Kojiro/Tane/Darius stand
 cover checked at 390×844 and 1280×800; three-count victory in both, all bodies visible, no missing
 assets, page errors or old ring art requests. Near ropes fade without changing pin/camera or
 match coordinates. See [before/after actual game evidence](docs/evidence/real-ring-590.md) and
-40 focused tests. Independent review/CI pending; full live mesh staging, managers, wider venue
+40 focused tests. Independent review and CI passed; merged to main; full live mesh staging, managers, wider venue
 visuals and natural-move/idle polish are separate.
 
 ## First-gym checkpoint — December 30 (historical starter-pair proof)

@@ -80,7 +80,7 @@ export async function executePin(
   const at = restingSpot(bout, { ...target, stance: 'down' });
   target.sprite
     ?.setAngle(0)
-    .setFrame(target.lieFace === 'down' && !how.rolledUp ? POSE.FLAT + 1 : POSE.FLAT)
+    .setFrame(target.lieFace === 'down' && !how.rolledUp ? POSE.FACE_DOWN : POSE.FLAT)
     .setPosition(at.x, at.y)
     .setDepth(1200);
   target.lieX = at.x;
