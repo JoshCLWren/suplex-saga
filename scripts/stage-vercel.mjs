@@ -20,10 +20,7 @@ for (const file of ['index.html', 'LICENSE', 'LICENSES.txt', 'dist/bundle.js']) 
   cpSync(join(root, file), join(output, file));
 }
 
-const authoring = [
-  join(assets, 'sprites', 'parts'),
-  join(assets, '3d', 'quaternius'),
-];
+const authoring = [join(assets, 'sprites', 'parts'), join(assets, '3d', 'quaternius')];
 cpSync(assets, join(output, 'assets'), {
   recursive: true,
   filter(source) {
