@@ -1,5 +1,5 @@
 // Combat only involves actors whose painted bodies and required poses are ready.
-import { wrestlerFramesReady } from '../../systems/characterRenderer';
+import { wrestlerFramesReady, wrestlerSheetComplete } from '../../systems/characterRenderer';
 import { POSE } from '../../systems/paperDoll';
 import type { RovingWrestlerEntity } from './types';
 
@@ -20,12 +20,15 @@ interface PlayerLike {
 function actorReady(actor: ActorLike | undefined, poses: number[]): boolean {
   if (!actor) return false;
   if (actor.ready === false || actor.sprite?.active === false) return false;
-  return wrestlerFramesReady(actor.sprite?.texture?.key ?? '', poses);
+  const key = actor.sprite?.texture?.key ?? '';
+  // Combat can assign HURT, FLAT (KO) and TAUNT (scuffle break-up): wait for the whole published sheet.
+  return wrestlerSheetComplete(key) && wrestlerFramesReady(key, poses);
 }
 
 function playerPosesReady(dojo: PlayerLike, poses: number[]): boolean {
   if (dojo.playerReady === false || dojo.player?.active === false) return false;
-  return wrestlerFramesReady(dojo.player?.texture?.key ?? '', poses);
+  const key = dojo.player?.texture?.key ?? '';
+  return wrestlerSheetComplete(key) && wrestlerFramesReady(key, poses);
 }
 
 export function playerCombatReady(dojo: PlayerLike): boolean {

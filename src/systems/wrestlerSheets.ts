@@ -50,7 +50,10 @@ interface FrameWaiter {
 interface SheetState {
   ready: boolean;
   complete: boolean;
+  /** Poses drawn into the CPU canvas but not yet uploaded by refresh(). */
   painted: Set<number>;
+  /** Poses uploaded to the GPU texture and safe to show. */
+  published: Set<number>;
   waiters: Array<() => void>;
   frameWaiters: FrameWaiter[];
   generation: number;
@@ -61,7 +64,15 @@ const sheetStates = new Map<string, SheetState>();
 function sheetState(textureKey: string): SheetState {
   let state = sheetStates.get(textureKey);
   if (!state) {
-    state = { ready: false, complete: false, painted: new Set(), waiters: [], frameWaiters: [], generation: 0 };
+    state = {
+      ready: false,
+      complete: false,
+      painted: new Set(),
+      published: new Set(),
+      waiters: [],
+      frameWaiters: [],
+      generation: 0,
+    };
     sheetStates.set(textureKey, state);
   }
   return state;
@@ -70,14 +81,20 @@ function sheetState(textureKey: string): SheetState {
 function flushFrameWaiters(state: SheetState): void {
   for (let i = state.frameWaiters.length - 1; i >= 0; i--) {
     const waiter = state.frameWaiters[i];
-    if (!state.complete && !waiter.poses.every((pose) => state.painted.has(pose))) continue;
+    if (!state.complete && !waiter.poses.every((pose) => state.published.has(pose))) continue;
     state.frameWaiters.splice(i, 1);
     waiter.run();
   }
 }
 
-function markPose(state: SheetState, pose: number): void {
+/** A CPU draw is not usable until publish() uploads it; only note it here. */
+function notePose(state: SheetState, pose: number): void {
   state.painted.add(pose);
+}
+
+/** Call after canvasTex.refresh() uploads the current canvas to the GPU texture. */
+function publishPoses(state: SheetState): void {
+  for (const pose of state.painted) state.published.add(pose);
   flushFrameWaiters(state);
 }
 
@@ -108,7 +125,7 @@ export function wrestlerSheetComplete(textureKey: string): boolean {
 export function wrestlerFramesReady(textureKey: string, poses: Iterable<number>): boolean {
   const state = sheetStates.get(textureKey);
   if (!state || state.complete) return true;
-  for (const pose of poses) if (!state.painted.has(pose)) return false;
+  for (const pose of poses) if (!state.published.has(pose)) return false;
   return true;
 }
 
@@ -134,7 +151,7 @@ export function waitForWrestlerTexture(textureKey: string): Promise<void> {
 export function whenWrestlerFramesReady(textureKey: string, poses: Iterable<number>, then: () => void): () => void {
   const state = sheetStates.get(textureKey);
   const wanted = [...new Set(poses)];
-  if (!state || state.complete || wanted.every((pose) => state.painted.has(pose))) {
+  if (!state || state.complete || wanted.every((pose) => state.published.has(pose))) {
     then();
     return () => {};
   }
@@ -272,6 +289,7 @@ export function ensureWrestlerTexture(
   if (model) {
     state.complete = false;
     state.painted.clear();
+    state.published.clear();
     // A ready sheet being rebuilt keeps its old pictures on a staging canvas until the new ones are ready.
     const staging = exists && state.ready ? document.createElement('canvas') : null;
     if (staging) {
@@ -294,21 +312,26 @@ export function ensureWrestlerTexture(
       hasBelt,
       isValid: live,
       onPose: (pose) => {
-        if (live()) markPose(state, pose);
+        if (live()) notePose(state, pose);
       },
       onReady: () => {
         publish();
-        if (live()) markReady(state);
+        if (!live()) return;
+        publishPoses(state);
+        markReady(state);
       },
       onDone: () => {
         publish();
-        if (live()) markComplete(state);
+        if (!live()) return;
+        publishPoses(state);
+        markComplete(state);
       },
       onFail: () => {
         if (!live()) return;
         // No 3D picture: fall back to the painted doll rather than leaving an invisible man.
         noteModelTexture(textureKey, false);
         drawDollToSheet(sheet, canvasTex, appearance, overridePrimary, hasBelt);
+        canvasTex.refresh();
         markComplete(state);
       },
     });

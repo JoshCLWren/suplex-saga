@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const framesReady = vi.hoisted(() => vi.fn((_key: string, _poses: number[]) => true));
+const sheetComplete = vi.hoisted(() => vi.fn((_key: string) => true));
 const sayMock = vi.hoisted(() => vi.fn());
 
 vi.mock('phaser', () => ({
@@ -12,7 +13,10 @@ vi.mock('phaser', () => ({
     },
   },
 }));
-vi.mock('../src/systems/characterRenderer', () => ({ wrestlerFramesReady: framesReady }));
+vi.mock('../src/systems/characterRenderer', () => ({
+  wrestlerFramesReady: framesReady,
+  wrestlerSheetComplete: sheetComplete,
+}));
 vi.mock('../src/systems/audio', () => ({ sound: { playSfx: vi.fn() } }));
 vi.mock('../src/systems/brawl', () => ({
   fightsAllowed: () => true,
@@ -158,6 +162,8 @@ function makeDojo(over: Record<string, unknown> = {}) {
 beforeEach(() => {
   framesReady.mockReset();
   framesReady.mockReturnValue(true);
+  sheetComplete.mockReset();
+  sheetComplete.mockReturnValue(true);
   sayMock.mockClear();
   vi.mocked(startNpcSwing).mockClear();
   vi.mocked(countScuffleBlow).mockClear();
@@ -199,6 +205,17 @@ describe('overworld combat needs both ready bodies and poses', () => {
     expect(target.hostileTo).toBe('player');
     expect(dojo.playerAttackCooldown).toBe(0.3);
     expect(dojo.player.frames).toContain(POSE.STRIKE);
+  });
+
+  it('does not let an incomplete sheet fight even when required frames are reported ready', () => {
+    sheetComplete.mockImplementation((key) => key !== 'tex_target' && key !== 'tex_player');
+    const target = entity('target');
+    Object.assign(target.sprite, { x: 130, y: 400 });
+    const dojo = makeDojo({ rovingWrestlers: [target] });
+    performOverworldAttack(dojo as never, 'punch');
+    expect(target.hp).toBe(100);
+    expect(dojo.playerAttackCooldown).toBe(0);
+    expect(dojo.player.frames).toEqual([]);
   });
 
   it('does not let an unready player swing or start a cooldown', () => {
