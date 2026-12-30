@@ -13,6 +13,16 @@ checker passed and all nine reference size selections returned zero overlap inte
 reference build. An independent reviewer should check the release and boot plants on private roster
 packs, especially mismatched sizes. Keep draft until visually approved. See the issue for CI status.
 
+## Typed drafts extracted from four legacy previews
+
+Body Kick, Fist Drop, Forearm to the Back and Frog Splash now have editable
+hit drafts. Their temporary Blender clips were exported for extraction, then
+the shipped animation library was restored. Re-export the four authored clips
+before running the existing comparison tool. Independent review passed the
+bundle as editable drafts. Forearm and Frog Splash still show reference
+capsule overlaps, and the four drafts need real visual comparison and any
+missing outcomes before Ready promotion.
+
 ## How to work with Josh
 
 - Call him Josh. Never "the owner".
