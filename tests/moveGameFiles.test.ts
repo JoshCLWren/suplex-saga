@@ -135,7 +135,7 @@ test('a file outcome ending with the attacker down restores his real flat frame 
   });
   const a = sprite(),
     d = sprite();
-  restoreFileEnds(motion, a, d);
+  restoreFileEnds(motion, { sprite: a, lieFace: 'down' }, { sprite: d, lieFace: 'up' });
   expect(a.frame).toBe(POSE.FLAT);
   expect(d.frame).toBe(POSE.IDLE);
   expect([a.angle, d.angle]).toEqual([0, 0]);
@@ -220,4 +220,60 @@ test('conscious loose wrists stay braced at intermediate render times, without c
     filePlayback(fresh, move, outcome).draw(t);
     expect(fresh.defender.at('hand_l')).toEqual(expected);
   }
+});
+
+describe('native downed orientation comes from the last drawn torso, not the result label', () => {
+  for (const [id, outcomes, role] of [
+    ['camel_clutch', ['hit', 'miss', 'blocked'], 'defender'],
+    ['standing_spanish_fly', ['hit'], 'attacker'],
+    ['top_rope_shooting_star_press', ['hit', 'miss', 'blocked'], 'attacker'],
+  ] as const) {
+    it(`keeps ${id} ${role} prone on the shipped outcomes at every size pairing`, () => {
+      const loaded = readMove(JSON.parse(readFileSync(`moves/${id}.json`, 'utf8')));
+      if (!loaded.ok) throw Error(loaded.problems.join('; '));
+      for (const outcome of loaded.move.results.filter((r) => outcomes.some((id) => id === r.id))) {
+        for (const a of [0.88, 1, 1.2])
+          for (const d of [0.88, 1, 1.2]) {
+            const native = filePlayback({ attacker: rig(a), defender: rig(d) }, loaded.move, outcome);
+            native.draw(native.length);
+            expect(native.lieFaces()[role], `${id} ${outcome.id} ${a}/${d}`).toBe('down');
+          }
+      }
+    });
+  }
+
+  it('reads a size-specific replacement, including wrapped pitches and torso bends, without redrawing or mixing earlier samples', () => {
+    const hit = structuredClone(resultOf(move, 'land')!);
+    const end = hit.poses.at(-1)!;
+    hit.attackerEnds = 'down';
+    hit.defenderEnds = 'down';
+    end.attacker.pitch = 270;
+    end.attacker.roll = 0;
+    end.attacker.chest = { bend: 0, side: 0, twist: 0 };
+    end.defender.pitch = -281;
+    end.defender.roll = 0;
+    end.defender.chest = { bend: 0, side: 0, twist: 0 };
+    const different = structuredClone(move);
+    different.sizeOverrides = [
+      {
+        result: hit.id,
+        pose: end.id,
+        who: 'attacker',
+        attackerSize: 'small',
+        defenderSize: 'huge',
+        man: { ...structuredClone(end.attacker), pitch: 450 },
+      },
+    ];
+    const standard = filePlayback({ attacker: rig(), defender: rig() }, different, hit);
+    standard.draw(standard.length);
+    expect(standard.lieFaces()).toEqual({ attacker: 'up', defender: 'down' });
+    const reversed = filePlayback({ attacker: rig(0.88), defender: rig(1.2) }, different, hit);
+    reversed.draw(reversed.length);
+    expect(reversed.lieFaces()).toEqual({ attacker: 'down', defender: 'down' });
+    const first = reversed.draw(0);
+    expect(reversed.lieFaces()).not.toEqual({ attacker: 'down', defender: 'down' });
+    expect(reversed.draw(0)).toEqual(first);
+    reversed.draw(reversed.length);
+    expect(reversed.lieFaces()).toEqual({ attacker: 'down', defender: 'down' });
+  });
 });

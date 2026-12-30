@@ -29,7 +29,10 @@ export interface PairScene {
   length: number;
   /** Authored named pose times in milliseconds, for late-frame sampling. */
   keys?: readonly number[];
-  file?: Pick<ReturnType<typeof filePlayback>, 'impact' | 'held' | 'sound' | 'attackerEnds' | 'defenderEnds'>;
+  file?: Pick<
+    ReturnType<typeof filePlayback>,
+    'impact' | 'held' | 'sound' | 'attackerEnds' | 'defenderEnds' | 'lieFaces'
+  >;
   /** Draws that moment onto `canvas` and says where each man's hips are, in metres: along the ring, and up. */
   draw(
     ms: number,

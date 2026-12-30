@@ -4,6 +4,13 @@ import { momentAt, lengthOf } from '../../../data/moveFile/sample';
 import { isBrawl } from '../../../systems/matchRules';
 import { poseSequence, type Men, type PoseContext } from './pose';
 import { measuredSize } from './modelFit';
+import { turn } from '../../../data/moveFile/vec';
+import type { Skeleton } from './skeleton';
+
+/** Which supported rest pose best represents the torso actually drawn. Sideways/seated defaults to face up. */
+function restingFace(man: Skeleton): 'up' | 'down' {
+  return turn(man.turned('spine_03'), [1, 0, 0])[1] < -0.5 ? 'down' : 'up';
+}
 
 export interface FileCombatState {
   attackerOutCold?: boolean;
@@ -46,6 +53,10 @@ export function filePlayback(men: Men, file: Move, result: Result, state?: FileC
     sound: result.impact?.sound,
     attackerEnds: result.attackerEnds,
     defenderEnds: result.defenderEnds,
+    /** Read only the last drawn pose, including exact size overrides and unconscious context. */
+    lieFaces() {
+      return { attacker: restingFace(men.attacker), defender: restingFace(men.defender) };
+    },
     draw(ms: number) {
       const seconds = Math.max(0, Math.min(ms / 1000, length));
       if (seconds !== last) {

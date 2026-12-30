@@ -241,7 +241,7 @@ export class ModelMoves {
     place(m.o.attacker, m.hips.a);
     if (m.scene.file || m.o.outcome === 'land') place(m.o.target, m.hips.b);
     else m.o.target.sprite!.setVisible(true);
-    if (m.scene.file) restoreFileEnds(m.scene.file, m.o.attacker.sprite!, m.o.target.sprite!);
+    if (m.scene.file) restoreFileEnds(m.scene.file, m.o.attacker, m.o.target);
     else if (staysDown(m.o.move.rules.leaves, m.o.outcome, m.hips.up)) m.o.target.sprite!.setFrame(POSE.FLAT);
     this.sprite?.setVisible(false);
     this.release(m);

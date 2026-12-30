@@ -2,6 +2,7 @@
 import { addShadow, solesY } from '../shadow';
 import Phaser from 'phaser';
 import { whenWrestlerTextureReady } from '../../systems/characterRenderer';
+import { matchFiles } from '../../data/moveFile/catalogue';
 import type { MoveSpec } from '../../data/moves';
 import { POSE } from '../../systems/paperDoll';
 import { walkTo } from '../RoyalBrawl';
@@ -137,5 +138,7 @@ export function leave(target: CombatUnit, move: MoveSpec): void {
   const end = move.keys.at(-1)?.d;
   const s = target.sprite;
   target.lieX = s ? s.x + Math.sin(s.rotation) * target.visibleHeight * 0.5 : target.homeX;
+  // Native playback already set the face from its actual sampled skeleton, not the empty matchSpec keys.
+  if (matchFiles.get(move.id)) return;
   target.lieFace = end?.p === 'onbelly' || end?.p === 'bellypulled' ? 'down' : 'up';
 }

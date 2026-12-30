@@ -4,6 +4,18 @@ vi.mock('phaser', () => ({
   default: { Math: { Clamp: (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v)) } },
 }));
 
+vi.mock('../src/scenes/battle/effects', async (original) => ({
+  ...(await original<typeof import('../src/scenes/battle/effects')>()),
+  mouthOff: vi.fn(),
+  showFloatingText: vi.fn(),
+}));
+
+import { matchFiles, matchSpec } from '../src/data/moveFile/catalogue';
+import { leave, setIdleExpression } from '../src/scenes/battle/posing';
+import { missMove } from '../src/scenes/battle/strikes';
+import { restoreFileEnds } from '../src/scenes/stage/fileEnds';
+import shootingStar from '../moves/top_rope_shooting_star_press.json';
+import camelClutch from '../moves/camel_clutch.json';
 import { placeTeam, type Floor } from '../src/scenes/battle/placement';
 import { ARENA_RING_BOUNDS } from '../src/scenes/battle/ringGeometry';
 import { ModelMoves } from '../src/scenes/stage/modelMove';
@@ -34,6 +46,7 @@ function picture(x: number, y: number, visible = false) {
     displayHeight: 118,
     frame: 83,
     angle: 0,
+    rotation: 0,
     setVisible(value: boolean) {
       this.visible = value;
       return this;
@@ -71,6 +84,7 @@ function wrestler(uid: string, team: 'player' | 'rival', stance: 'up' | 'down' =
     uid,
     team,
     stance,
+    lieFace: 'up',
     activeSlot: 0,
     ko: false,
     onApron: false,
@@ -78,6 +92,9 @@ function wrestler(uid: string, team: 'player' | 'rival', stance: 'up' | 'down' =
     visibleHeight: 118,
     homeX: 180,
     homeY: 450,
+    hp: 150,
+    maxHp: 150,
+    momentum: 0,
     sta: 60,
     maxSta: 85,
     spriteKey: uid,
@@ -95,7 +112,7 @@ function fixture() {
   const other = wrestler('third', 'player');
   const pair = picture(195, 450, true);
   const scene = {
-    file: { attackerEnds: 'standing', defenderEnds: 'down' },
+    file: { attackerEnds: 'standing', defenderEnds: 'down', lieFaces: () => ({ attacker: 'up', defender: 'down' }) },
     draw: vi.fn(),
     dispose: vi.fn(),
   };
@@ -187,11 +204,71 @@ describe('one visible body per wrestler while the native pair canvas owns them',
     expect(owns(target)).toBe(false);
     expect(attacker.sprite.visible).toBe(true);
     expect(target.sprite.visible).toBe(true);
-    expect([attacker.sprite.frame, target.sprite.frame]).toEqual([POSE.IDLE, POSE.FLAT]);
+    expect([attacker.sprite.frame, target.sprite.frame]).toEqual([POSE.IDLE, POSE.FACE_DOWN]);
+    expect(target.lieFace).toBe('down');
+    const registered = matchFiles.put(camelClutch);
+    if (!registered.ok) throw Error(registered.problems.join('; '));
+    try {
+      Reflect.apply(leave, undefined, [target, matchSpec(registered.move)]);
+      Reflect.apply(setIdleExpression, undefined, [target]);
+      expect(target.lieFace).toBe('down');
+      expect(target.sprite.frame).toBe(POSE.FACE_DOWN);
+    } finally {
+      matchFiles.remove(registered.move.id);
+    }
     relayout(attacker);
     relayout(target);
     expect(attacker.sprite.visible).toBe(true);
     expect(target.sprite.visible).toBe(true);
+    expect(target.sprite.frame).toBe(POSE.FACE_DOWN);
+  });
+
+  it('typed dive misses keep the sampled back-down ending rather than the legacy unconditional face-down crash', async () => {
+    const { attacker, target } = fixture();
+    const loaded = matchFiles.put(shootingStar);
+    if (!loaded.ok) throw Error(loaded.problems.join('; '));
+    try {
+      // Native handoff supplied a supine attacker and prone defender. Do not overwrite the former with the legacy crash face.
+      const bout = {
+        stage: {
+          play: async () =>
+            Reflect.apply(restoreFileEnds, undefined, [
+              { attackerEnds: 'down', defenderEnds: 'down', lieFaces: () => ({ attacker: 'up', defender: 'down' }) },
+              attacker,
+              target,
+            ]),
+        },
+        emitSnapshot: vi.fn(),
+      };
+      await Reflect.apply(missMove, undefined, [
+        bout,
+        attacker,
+        target,
+        matchSpec(loaded.move),
+        loaded.move.name,
+        false,
+      ]);
+      expect(attacker.stance).toBe('down');
+      expect(target.stance).toBe('down');
+      expect(attacker.lieFace).toBe('up');
+      expect(target.lieFace).toBe('down');
+      Reflect.apply(setIdleExpression, undefined, [attacker]);
+      Reflect.apply(setIdleExpression, undefined, [target]);
+      expect(attacker.sprite.frame).toBe(POSE.FLAT);
+      expect(target.sprite.frame).toBe(POSE.FACE_DOWN);
+      expect(attacker.hp).toBeLessThan(150);
+    } finally {
+      matchFiles.remove(loaded.move.id);
+    }
+  });
+
+  it('legacy leave still chooses the original belly or back picture', () => {
+    const { target } = fixture();
+    const legacy = { id: 'legacy-test', keys: [{ d: { p: 'onbelly' } }], rules: { leaves: 'down' } };
+    Reflect.apply(leave, undefined, [target, legacy]);
+    expect(target.lieFace).toBe('down');
+    Reflect.apply(leave, undefined, [target, { ...legacy, keys: [{ d: { p: 'onback' } }] }]);
+    expect(target.lieFace).toBe('up');
   });
 
   it('cancelled scene never resumes its held actors or keeps ownership', () => {
@@ -204,5 +281,6 @@ describe('one visible body per wrestler while the native pair canvas owns them',
     expect(owns(target)).toBe(false);
     expect(attacker.sprite.visible).toBe(false);
     expect(target.sprite.visible).toBe(false);
+    expect(target.lieFace).toBe('up');
   });
 });

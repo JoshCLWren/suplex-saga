@@ -263,6 +263,7 @@ export async function missMove(
 ): Promise<void> {
   const grabbing =
     move.group === 'grapple' || move.group === 'behind' || move.group === 'hold' || move.group === 'toprope';
+  const file = matchFiles.get(move.id);
   const crash = move.group === 'running' || move.group === 'diving' ? CRASH_DAMAGE[move.group] : 0;
   await bout.stage.play({
     attacker,
@@ -294,7 +295,7 @@ export async function missMove(
     attacker.stance = 'down';
     attacker.stunned = 0;
     attacker.lieX = bodyX(attacker);
-    attacker.lieFace = 'down';
+    if (!file) attacker.lieFace = 'down';
   } else if (grabbing) {
     dmg = Math.max(REVERSAL.floor, Math.round(attacker.maxHp * REVERSAL.hpShare));
   } else if (
@@ -305,7 +306,6 @@ export async function missMove(
     attacker.stance = 'back';
     attacker.stunned = 0;
   }
-  const file = matchFiles.get(move.id);
   const end = file && resultOf(file, grabbing ? 'block' : 'dodge');
   if (end) {
     attacker.stance = matchStance(end.attackerEnds);
