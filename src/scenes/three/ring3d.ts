@@ -1,72 +1,92 @@
-// A real 3D wrestling ring: canvas mat, four corner posts, three ropes per side,
-// turnbuckle pads. Renders to a canvas so it can be used as a Phaser texture.
-// No painted sprites, no stand-ins — pure canvas geometry.
-const RING_W = 560; // painted px, wide side
-const RING_H = 420; // painted px, deep side
-const POST_R = 8;
+// A true Three.js gym ring projected once into matching static layers. The live stage preserves
+// the old 560:420 logical art aspect and indie mat anchors, so actor/camera coordinates do not move.
+export const RING_VIEW = {
+  width: 560,
+  height: 420,
+  matHalf: 2,
+  matWidth: 0.62,
+  matDepth: 0.17,
+  matCentreY: 0.845,
+} as const;
+export const RING_MODEL = {
+  platformWidth: 5.22,
+  platformDepth: 4.34,
+  platformHeight: 0.25,
+  postX: 2.5,
+  postZ: 2.07,
+  postHeight: 1.66,
+  ropeHeights: [0.5, 1.0, 1.5],
+  ropeRadius: 0.022,
+} as const;
+export type RingLayer = 'base' | 'front' | 'posts';
+export type RingPoint = readonly [x: number, y: number, z: number];
 
-let ringCanvas: HTMLCanvasElement | null = null;
+// The standard 4 m training mat: old logical playable rectangle 19–81%, 76–93%.
+export const pxPerMetre = (RING_VIEW.width * RING_VIEW.matWidth) / (RING_VIEW.matHalf * 2);
+// Perspective foreshortening makes all four sides visible while the logical gameplay mat stays
+// exactly where it was. Solve for the camera elevation/aim from the two logical depth anchors.
+const matDistance = 18;
+const nearY = (RING_VIEW.matCentreY + RING_VIEW.matDepth / 2 - 0.5) * RING_VIEW.height;
+const farY = (RING_VIEW.matCentreY - RING_VIEW.matDepth / 2 - 0.5) * RING_VIEW.height;
+let slant = 0;
+for (let i = 0; i < 8; i++)
+  slant =
+    (nearY - farY) / (4 * pxPerMetre) -
+    ((nearY + farY) * Math.sqrt(1 - slant * slant)) / (2 * pxPerMetre * matDistance);
+export const cameraElevation = Math.asin(slant);
+const aim =
+  (nearY + farY) / (2 * pxPerMetre) + ((farY - nearY) * Math.cos(cameraElevation)) / (pxPerMetre * matDistance);
+export const cameraTargetY = aim / Math.cos(cameraElevation);
+export const cameraDistance = matDistance - cameraTargetY * Math.sin(cameraElevation);
+export const cameraFov = (2 * Math.atan(RING_VIEW.height / (2 * pxPerMetre * matDistance)) * 180) / Math.PI;
 
-export function createRingTexture(): HTMLCanvasElement {
-  if (!ringCanvas) {
-    ringCanvas = document.createElement('canvas');
-    ringCanvas.width = RING_W;
-    ringCanvas.height = RING_H;
-    const ctx = ringCanvas.getContext('2d')!;
-    // Mat fill
-    ctx.fillStyle = '#1a3a1a';
-    ctx.fillRect(0, 0, RING_W, RING_H);
-    // Apron border
-    ctx.strokeStyle = '#8b4513';
-    ctx.lineWidth = 8;
-    ctx.strokeRect(4, 4, RING_W - 8, RING_H - 8);
-    // Inner mat area
-    ctx.fillStyle = '#2d5a2d';
-    ctx.fillRect(20, 20, RING_W - 40, RING_H - 40);
-    // Corner posts
-    ctx.fillStyle = '#5d4037';
-    for (const [px, py] of [
-      [POST_R, POST_R],
-      [RING_W - POST_R, POST_R],
-      [POST_R, RING_H - POST_R],
-      [RING_W - POST_R, RING_H - POST_R],
-    ]) {
-      ctx.beginPath();
-      ctx.arc(px, py, POST_R, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    // Ropes (3 horizontal, 3 vertical)
-    ctx.strokeStyle = '#d4a373';
-    ctx.lineWidth = 3;
-    const ropeYs = [POST_R + 20, POST_R + 55, POST_R + 90];
-    for (const ry of ropeYs) {
-      ctx.beginPath();
-      ctx.moveTo(POST_R + 8, ry);
-      ctx.lineTo(RING_W - POST_R - 8, ry);
-      ctx.stroke();
-    }
-    const ropeXs = [POST_R + 20, POST_R + 55, POST_R + 90];
-    for (const rx of ropeXs) {
-      ctx.beginPath();
-      ctx.moveTo(rx, POST_R + 8);
-      ctx.lineTo(rx, RING_H - POST_R - 8);
-      ctx.stroke();
-    }
-    // Turnbuckle pads on posts
-    ctx.fillStyle = '#e74c3c';
-    const padSize = 18;
-    for (const [px, py] of [
-      [POST_R - padSize / 2, POST_R - padSize / 2],
-      [RING_W - POST_R - padSize / 2, POST_R - padSize / 2],
-      [POST_R - padSize / 2, RING_H - POST_R - padSize / 2],
-      [RING_W - POST_R - padSize / 2, RING_H - POST_R - padSize / 2],
-    ]) {
-      ctx.fillRect(px, py, padSize, padSize);
-    }
-  }
-  return ringCanvas;
+export function ringProjection([x, y, z]: RingPoint): readonly [number, number] {
+  const depth = matDistance - y * Math.sin(cameraElevation) - z * Math.cos(cameraElevation);
+  const scale = (pxPerMetre * matDistance) / depth;
+  return [
+    0.5 + (x * scale) / RING_VIEW.width,
+    0.5 + ((aim - y * Math.cos(cameraElevation) + z * Math.sin(cameraElevation)) * scale) / RING_VIEW.height,
+  ];
 }
 
-export function disposeRing(): void {
-  ringCanvas = null;
+/** Every side has the same three real height-separated ropes, with the near side on its own layer. */
+const point = (x: number, y: number, z: number): RingPoint => [x, y, z];
+export function ringRopes() {
+  const { postX: x, postZ: z, ropeHeights } = RING_MODEL;
+  const sides = [
+    { id: 'far', from: [-x, -z], to: [x, -z], layer: 'base' },
+    { id: 'left', from: [-x, -z], to: [-x, z], layer: 'base' },
+    { id: 'right', from: [x, -z], to: [x, z], layer: 'base' },
+    { id: 'near', from: [-x, z], to: [x, z], layer: 'front' },
+  ] as const;
+  return sides.flatMap((side) =>
+    ropeHeights.map((height) => ({
+      side: side.id,
+      height,
+      layer: side.layer,
+      from: point(side.from[0], height, side.from[1]),
+      to: point(side.to[0], height, side.to[1]),
+    }))
+  );
 }
+
+export function ringCorners() {
+  const { postX: x, postZ: z } = RING_MODEL;
+  return [
+    { x: -x, z: -z, layer: 'base', colour: 'red' },
+    { x, z: -z, layer: 'base', colour: 'blue' },
+    { x: -x, z, layer: 'posts', colour: 'blue' },
+    { x, z, layer: 'posts', colour: 'red' },
+  ] as const;
+}
+
+/** Three independently projected layers, all rendered from the same geometry and camera. */
+export const RING_ART = {
+  base: { key: 'ring_3d', file: 'assets/backgrounds/gym-ring-base-7bb35f59.png' },
+  front: { key: 'ring_3d_front', file: 'assets/backgrounds/gym-ring-front-fccc723b.png' },
+  posts: { key: 'ring_3d_posts', file: 'assets/backgrounds/gym-ring-posts-e38f4c09.png' },
+} as const;
+
+/** Near ropes convey enclosure without hiding fighters, live impact or a counted cover. */
+export const nearRopeOpacity = (playing: boolean, phase: string): number =>
+  playing || phase === 'animating' || phase === 'ending' ? 0.1 : 0.42;

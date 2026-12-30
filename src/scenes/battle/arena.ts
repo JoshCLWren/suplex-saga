@@ -15,6 +15,7 @@ import { ARENA_RING_BOUNDS, OPAQUE_WRESTLER_PX, RINGSIDE_BOUNDS } from './ringGe
 import { placeTeam, type Floor, type PlacementBout } from './placement';
 import { CORNER_ROOM } from '../Ringside';
 import type { BattleScene } from '../BattleScene';
+import { RING_ART, nearRopeOpacity } from '../three/ring3d';
 
 /** Where each ring's side ropes run, as fractions of the painting, left side. */
 const ROPE_RUN: Record<string, readonly [number, number]> = {
@@ -172,11 +173,8 @@ export function layoutArena(bout: ArenaBout): void {
   const floorView = bout.outside.size > 0;
   const inside = ARENA_RING_BOUNDS[bout.match.bgKey] ?? ARENA_RING_BOUNDS.arena_indie;
   const bounds = floorView ? { ...inside, ...RINGSIDE_BOUNDS } : inside;
-  if (bout.bgImage && !bout.match.areaMatchType && bout.bgImage.texture.key !== 'ring_3d') {
-    const art = floorView ? bout.match.bgKey.replace('arena_', 'ringside_') : bout.match.bgKey;
-    if (bout.bgImage.texture.key !== art) bout.bgImage.setTexture(art);
+  if (!bout.match.areaMatchType)
     for (const part of [bout.backRopes, bout.nearPosts, bout.ropesImage, bout.frontRopes]) part?.setVisible(!floorView);
-  }
   bout.stage.showReferee(!isBrawl(bout.match) && !floorView);
   let bgLeft = 0;
   let bgTop = 0;
@@ -204,9 +202,7 @@ export function layoutArena(bout: ArenaBout): void {
     bout.nearPosts?.setScale(s).setPosition(w / 2, centerY);
     bgLeft = w / 2 - bgW / 2;
     bgTop = centerY - bgH / 2;
-    const venue = bout.match.bgKey.replace('arena_', '');
-    const src = floorView ? `ringside_${venue}` : `ring_${venue}_bare`;
-    backdrop = { src: `assets/backgrounds/${src}.webp`, left: bgLeft, top: bgTop, width: bgW, height: bgH };
+    backdrop = { src: RING_ART.base.file, left: bgLeft, top: bgTop, width: bgW, height: bgH };
   }
 
   const rawMatLeftX = bout.match.areaMatchType ? w * 0.14 : bgLeft + bgW * bounds.matLeft;
@@ -375,5 +371,5 @@ export function giveRopes(bout: ArenaBout, x: number): void {
 /** The near ropes go faint while a move plays, so they do not cut across the men doing it. */
 export function clearTheRopes(bout: ArenaBout): void {
   const ropes = bout.frontRopes;
-  if (ropes) ropes.setAlpha(Phaser.Math.Linear(ropes.alpha, bout.stage.playing ? 0.2 : 1, 0.15));
+  if (ropes) ropes.setAlpha(Phaser.Math.Linear(ropes.alpha, nearRopeOpacity(bout.stage.playing, bout.phase), 0.15));
 }

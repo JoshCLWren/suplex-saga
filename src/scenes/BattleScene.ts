@@ -12,7 +12,7 @@ import { MANAGER_CELL, Ringside } from './Ringside';
 import { RoyalBrawl } from './RoyalBrawl';
 import type { MatchDef } from '../types';
 import { type MenuEntry, type CombatUnit, type BattleUISnapshot, getInjuryLabel } from './battle/types';
-import { MANAGER_DEPTH, BRAWL_ART } from './battle/tuning';
+import { MANAGER_DEPTH } from './battle/tuning';
 import { firePyro, mist } from './battle/effects';
 import { spawnAllUnitSprites, trackShadows } from './battle/posing';
 import { layoutArena, layFloorProps, clearTheRopes } from './battle/arena';
@@ -26,7 +26,7 @@ import { doMenu, takeTurnWith } from './battle/actions';
 import { startTurns, advanceTurn, finishTurn } from './battle/turns';
 import { performMove } from './battle/strikes';
 import { checkBattleEnd } from './battle/finish';
-import { createRingTexture } from './three/ring3d';
+import { preloadArenaArt, arenaArtReady, createArenaArt } from './battle/arenaArt';
 
 export { getInjuryLabel } from './battle/types';
 export type { BattleUISnapshot, CombatUnit, MenuEntry } from './battle/types';
@@ -171,9 +171,6 @@ export class BattleScene extends Phaser.Scene {
    */
   preload(): void {
     if (!this.hasValidMatch || !this.match) return;
-    const image = (key: string, file: string) => {
-      if (!this.textures.exists(key)) this.load.image(key, `assets/backgrounds/${file}.webp`);
-    };
     const sheet = (key: string, size: number) => {
       if (!this.textures.exists(key))
         this.load.spritesheet(key, `assets/sprites/doll/${key}.webp`, { frameWidth: size, frameHeight: size });
@@ -182,19 +179,7 @@ export class BattleScene extends Phaser.Scene {
     ['clerk_mop', 'reaper'].forEach((key) => sheet(key, 384));
     sheet('manager_moves_alt', MANAGER_CELL); // only a ring needs the second manager colours
     sheet('food', 192);
-    const brawl = this.match.areaMatchType ? BRAWL_ART[this.match.areaMatchType].key : undefined;
-    if (brawl?.startsWith('room_')) image(brawl, brawl);
-    for (const key of [brawl, this.match.bgKey]) {
-      if (!key) continue;
-      const ring = key.replace('arena_', '');
-      if (key === 'arena_street' || key === 'arena_grocery') image(key, key);
-      else if (key.startsWith('arena_')) {
-        image(key, `ring_${ring}_bare`);
-        image(`ringside_${ring}`, `ringside_${ring}`);
-        for (const part of ['ropes', 'back', 'posts']) image(`${key}_${part}`, `${key}_${part}`);
-        if (ring !== 'indie') image(`${key}_front`, `${key}_front`);
-      }
-    }
+    preloadArenaArt(this, this.match);
     if (this.load.list.size) {
       this.add
         .text(this.scale.width / 2, this.scale.height / 2, 'Setting up the ring...', {
@@ -216,20 +201,15 @@ export class BattleScene extends Phaser.Scene {
       this.returnToDojo();
       return;
     }
-    this.cameras.main.setBackgroundColor('#090b16');
-
+    if (!arenaArtReady(this, this.match)) {
+      this.hasValidMatch = false;
+      gameState.pushNews('Could not set up the venue. Book another match to retry.');
+      this.returnToDojo();
+      return;
+    }
+    this.cameras.main.setBackgroundColor('#111925');
     this.stage = new MoveStage(this);
-    // A dim copy fills the screen behind the ring, so the whole ring can be shown at any shape of screen
-    const artKey = this.match.areaMatchType ? BRAWL_ART[this.match.areaMatchType].key : this.match.bgKey;
-    this.backArt = this.add.image(0, 0, artKey).setDepth(-1).setTint(0x6a7298);
-    // The ring canvas is immutable and shared. Phaser textures outlive individual scenes.
-    if (!this.textures.exists('ring_3d')) this.textures.addCanvas('ring_3d', createRingTexture());
-    this.bgImage = this.add.image(0, 0, 'ring_3d').setOrigin(0.5, 0.5).setDepth(0);
-    // 2D ring part images are hidden: the 3D ring has posts and ropes built in
-    this.ropesImage = undefined;
-    this.backRopes = undefined;
-    this.nearPosts = undefined;
-    this.frontRopes = undefined;
+    createArenaArt(this);
 
     this.stage.showReferee(!isBrawl(this.match));
 
