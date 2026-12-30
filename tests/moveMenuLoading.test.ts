@@ -232,6 +232,40 @@ test('a reloaded Ready import for a move created in the editor is selectable and
   }
 });
 
+test('a stored Draft hides a bundled Ready move after reload and Remove restores the shipped Ready', () => {
+  const unit = {
+    moves: [{ name: 'Body Slam' }],
+    signatureName: 'Quick Jabs',
+    templateId: Object.keys(WRESTLER_TEMPLATES)[0],
+  };
+  const shipped: Move = { ...example(), id: 'body_slam', name: 'Shipped Slam', status: 'ready' };
+  const draft: Move = { ...example(), id: 'body_slam', name: 'Working Draft', status: 'draft' };
+  let raw: string | null = null;
+  const access = () => ({
+    getItem: () => raw,
+    setItem: (_key: string, value: string) => {
+      raw = value;
+    },
+  });
+  try {
+    expect(persistImportHistory(draft.id, [], [draft], access)).toBe('ok');
+    // Reload: bundle the shipped Ready file first, then replay the saved Draft override.
+    const reloaded = new MoveImports(matchFiles);
+    expect(reloaded.bundle('body_slam.json', shipped).ok).toBe(true);
+    const stored = readImportStorage(access);
+    expect(stored.kind).toBe('ok');
+    if (stored.kind === 'ok') for (const row of stored.rows) reloaded.accept(row);
+    expect(matchFiles.get('body_slam')).toEqual(draft);
+    expect(knownMoves(unit).some((m) => m.id === 'body_slam')).toBe(false);
+    // Removing the Draft must bring the shipped Ready back into the match menu.
+    expect(reloaded.remove('body_slam')).toEqual({ removed: draft, restored: shipped, source: 'bundle' });
+    expect(knownMoves(unit).filter((m) => m.id === 'body_slam')).toEqual([matchSpec(shipped)]);
+    expect(reloaded.remove('body_slam')).toBeUndefined();
+  } finally {
+    matchFiles.remove('body_slam');
+  }
+});
+
 test('bundled comparison ignores member order at every depth but array order stays meaningful', async () => {
   const saved = { ...example(), id: 'bundle_order_probe' };
   registerBundled(saved.id);
