@@ -12,7 +12,7 @@ import { paneWidgets, bindViewportButtons } from './editorPaneWidgets';
 import { timelinePanel } from './editorTimelinePanel';
 import { localVersions } from './editorVersionStore';
 import { clipOverlay } from './editorClipping';
-import { separatedPose } from './editorSeparation';
+import { commitWithSeparation, separatedPose } from './editorSeparation';
 import { bodyCapsules, type PartRadii } from '../../src/scenes/three/fromFile/capsules';
 import { rosterMeasurements } from '../../src/scenes/three/fromFile/rosterMeasurements';
 import type { Capsule } from '../../src/data/moveFile/clipping';
@@ -226,7 +226,7 @@ async function start() {
           draw();
         },
         commit: (before, next, step) => {
-          const done = separate(next);
+          const done = commitWithSeparation(next, 'pose', separate);
           undo.push(before);
           versionPanel.saved(before, done);
           doc = done;
@@ -265,7 +265,7 @@ async function start() {
     report,
     commit: (next) => {
       if (!doc || doc === next) return;
-      const done = separate(next);
+      const done = commitWithSeparation(next, 'timeline', separate);
       versionPanel.saved(doc, done);
       undo.push(doc);
       doc = done;
@@ -367,7 +367,9 @@ async function start() {
     if (!capture || (pointer !== undefined && capture.pointer !== pointer)) return;
     if (drag) {
       const done = finishBodyDrag(drag, doc, cancel, point, men, views.frameFor(drag.pane));
-      doc = done.committed ? separate(done.move, done.selected) : done.move;
+      doc = done.committed
+        ? commitWithSeparation(done.move, 'pose', (move) => separate(move, done.selected))
+        : done.move;
       if (!done.committed) time = drag.timeBefore;
       else {
         undo.push(drag.before);
@@ -411,7 +413,7 @@ async function start() {
         : undefined,
     commit: (next) => {
       if (doc && doc !== next) {
-        const done = separate(next);
+        const done = commitWithSeparation(next, 'pose', separate);
         versionPanel.saved(doc, done);
         undo.push(doc);
         doc = done;

@@ -4,6 +4,12 @@ import type { Move } from '../../src/data/moveFile/move';
 import type { Size } from '../../src/data/moveFile/sample';
 
 export type CapsulesAt = (candidate: Move) => readonly Capsule[];
+export type CommitKind = 'pose' | 'timeline';
+
+/** Only pose edits may nudge bodies; timeline, metadata and history commits keep the exact move. */
+export function commitWithSeparation(next: Move, kind: CommitKind, separate: (move: Move) => Move): Move {
+  return kind === 'pose' ? separate(next) : next;
+}
 
 function defenderMan(move: Move, resultId: string, poseId: string, sizes: readonly [Size, Size]): Man | undefined {
   const result = move.results.find((r) => r.id === resultId);

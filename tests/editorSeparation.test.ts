@@ -2,7 +2,8 @@ import { expect, test } from 'vitest';
 import raw from '../moves/body_slam.json';
 import { readMove } from '../src/data/moveFile/check';
 import { bodySeparation, segmentClosestPoints, type Capsule } from '../src/data/moveFile/clipping';
-import { separatedPose } from '../tools/moves/editorSeparation';
+import { commitWithSeparation, separatedPose } from '../tools/moves/editorSeparation';
+import { markReady } from '../tools/moves/editorTimeline';
 
 const capsule = (who: Capsule['who'], part: Capsule['part'], start: Capsule['start'], radius = 0.2): Capsule => ({
   who,
@@ -106,4 +107,31 @@ test('separatedPose moves only the defender hips of the edited key, grips and fe
   expect(after.attacker).toEqual(move.results[0].poses[0].attacker);
   // Already apart: the same move comes back, no gratuitous copies or churn.
   expect(separatedPose(separated, move.results[0].id, pose.id, ['medium', 'medium'], 1, capsulesAt)).toBe(separated);
+});
+
+test('timeline and metadata commits keep the authored pose; only pose edits nudge it', () => {
+  const checked = readMove(raw);
+  if (!checked.ok) throw new Error(checked.problems.join(','));
+  const move = checked.move;
+  const pose = move.results[0].poses[0];
+  pose.defender.hips.forward = 0.3;
+  const capsulesAt = (candidate: typeof move): Capsule[] => {
+    const defender = candidate.results[0].poses[0].defender;
+    return [
+      capsule('attacker', 'chest', [0, 1.4, 0]),
+      capsule('defender', 'chest', [defender.hips.forward, 1.4, defender.hips.right]),
+    ];
+  };
+  const separate = (candidate: typeof move) =>
+    separatedPose(candidate, move.results[0].id, pose.id, ['medium', 'medium'], 1, capsulesAt);
+
+  const ready = markReady(move);
+  const metadata = commitWithSeparation(ready, 'timeline', separate);
+  expect(metadata).toBe(ready);
+  expect(metadata.results[0].poses[0].defender.hips.forward).toBeCloseTo(0.3);
+  expect(metadata.status).toBe('ready');
+
+  const nudged = commitWithSeparation(move, 'pose', separate);
+  expect(nudged).not.toBe(move);
+  expect(nudged.results[0].poses[0].defender.hips.forward).toBeCloseTo(0.4);
 });
