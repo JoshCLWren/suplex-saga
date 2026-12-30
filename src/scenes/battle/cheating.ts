@@ -2,7 +2,7 @@
 import { isNoDqMatch, RIVAL_CAUGHT_CHANCE } from '../../systems/matchRules';
 import { refSeesChance } from '../../systems/moveRules';
 import { banter } from '../../data/banter';
-import { getMove } from '../../data/moves';
+import { playableSpecial } from './playableSpecial';
 import { WEAPON_CATALOG } from '../../data/roster';
 import { sound } from '../../systems/audio';
 import { POSE } from '../../systems/paperDoll';
@@ -29,7 +29,14 @@ import type { BattleScene } from '../BattleScene';
 /** All this module may touch of the scene. */
 export type CheatingBout = Pick<
   BattleScene,
-  'blind' | 'cheatedInMatch' | 'emitSnapshot' | 'finishTurn' | 'isWeaponLegalInMatch' | 'performMove' | 'phase'
+  | 'hasRopes'
+  | 'blind'
+  | 'cheatedInMatch'
+  | 'emitSnapshot'
+  | 'finishTurn'
+  | 'isWeaponLegalInMatch'
+  | 'performMove'
+  | 'phase'
 > &
   EffectsBout &
   FallsBout &
@@ -51,11 +58,12 @@ export async function swingWeapon(
 ): Promise<void> {
   const owned = gameState.data.weapons.find((w) => w.uid === weaponUid);
   const def = owned && WEAPON_CATALOG[owned.weaponId];
-  if (!def) return bout.finishTurn(attacker);
+  const move = def && playableSpecial(def.name);
+  if (!owned || owned.durability <= 0 || !def || !move) return;
   const legal = bout.isWeaponLegalInMatch();
   const caught = refCatches(bout);
   await pickUp(bout, attacker, def.name, legal ? 'grabs' : 'pulls out');
-  const landed = await bout.performMove(attacker, target, getMove(def.name), {
+  const landed = await bout.performMove(attacker, target, move, {
     name: def.name,
     power: WEAPON_POWER.base + def.brutality * WEAPON_POWER.perBrutality,
     weapon: def.name,
@@ -107,10 +115,12 @@ export async function pickUp(bout: CheatingBout, u: CombatUnit, weapon: string, 
 }
 
 export async function lowBlow(bout: CheatingBout, attacker: CombatUnit, target: CombatUnit): Promise<void> {
+  const move = playableSpecial('Low Blow');
+  if (!move) return;
   const viper = gameState.data.activeManagerId === 'viper_vance';
   const caught =
     attacker.team === 'player' ? refCatches(bout) : bout.blind !== 'rival' && Math.random() < RIVAL_CAUGHT_CHANCE;
-  const landed = await bout.performMove(attacker, target, getMove('Low Blow'), {
+  const landed = await bout.performMove(attacker, target, move, {
     power: attacker.team === 'player' && viper ? LOW_BLOW_POWER.viper : LOW_BLOW_POWER.plain,
   });
   if (landed) target.sta = Math.max(0, target.sta - LOW_BLOW_STAMINA_DAMAGE);

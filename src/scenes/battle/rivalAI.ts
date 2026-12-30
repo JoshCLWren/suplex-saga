@@ -20,9 +20,10 @@ import { executePin } from './pins';
 import { executeThrowOut } from './overTheTop';
 import { foesOf, knownMoves, moverOf, victimOf } from './unitRules';
 import { getInTheRing, goOutAfter, throwOutside } from './ringside';
+import { playableSpecial } from './playableSpecial';
 import { lowBlow } from './cheating';
 import { rivalGrabsChair, swingChair } from './ringsideChair';
-import { dearestUnder, reachUnder, rivalReachesUnder } from './underTheRing';
+import { underOptions, reachUnder, rivalReachesUnder } from './underTheRing';
 import { rivalHoldTurn } from './submissions';
 import { throwFood } from './areaMoves';
 import type { AreaMovesBout } from './areaMoves';
@@ -92,13 +93,13 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
   }
   const climber = foes.find((p) => p.climbing);
   if (climber && pullDownClimber(bout, rival, climber)) return;
-  if (rivalGrabsChair(bout, rival)) {
-    const swing = getMove('Folding Chair');
+  const swing = playableSpecial('Folding Chair');
+  if (swing && rivalGrabsChair(bout, rival)) {
     const mark = foes.find((p) => bout.outside.has(p.uid) && !whyNotMove(bout, rival, p, swing));
     if (mark) return void swingChair(bout, rival, mark);
   }
   if (rivalReachesUnder(bout, rival)) {
-    const mark = foes.find((p) => bout.outside.has(p.uid) && !whyNotMove(bout, rival, p, dearestUnder()));
+    const mark = foes.find((p) => bout.outside.has(p.uid) && underOptions(bout, rival, p).length > 0);
     if (mark) return void reachUnder(bout, rival, mark);
   }
 
@@ -119,6 +120,7 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
       ? weakest
       : foes[Math.floor(Math.random() * foes.length)];
 
+  const low = playableSpecial('Low Blow');
   if (rival.stance !== 'top') {
     const worn = ratio(target) <= RIVAL.wornHpUnder;
     if (
@@ -135,7 +137,7 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
     if (bout.totalTurns >= RIVAL.cheatAfterTurns && Math.random() < rivalCheatChance(bout.match, rival.styles)) {
       if (!isBrawl(bout.match) && !out && target.stance === 'down' && worn)
         return void executePin(bout, rival, target, { feetOnRopes: true });
-      if (!whyNotMove(bout, rival, target, getMove('Low Blow'))) return void lowBlow(bout, rival, target);
+      if (low && !whyNotMove(bout, rival, target, low)) return void lowBlow(bout, rival, target);
     }
     if (
       worn &&
@@ -157,8 +159,7 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
       return taunt(bout, rival);
   }
   if (bout.knuckles.has('rival') && !whyNotKnux(bout, rival, target)) return void brassKnuckles(bout, rival, target);
-  if (bout.blind === 'rival' && !whyNotMove(bout, rival, target, getMove('Low Blow')))
-    return void lowBlow(bout, rival, target);
+  if (bout.blind === 'rival' && low && !whyNotMove(bout, rival, target, low)) return void lowBlow(bout, rival, target);
   const move = pickRivalMove(bout, rival, target);
   if (move) return void bout.takeTurnWith(rival, target, move);
   rest(bout, rival);
