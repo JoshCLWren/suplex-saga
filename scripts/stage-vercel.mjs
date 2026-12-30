@@ -1,0 +1,31 @@
+// Stage only the built browser game; rebuild dist via pnpm build first.
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { join, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const output = join(root, 'vercel-output');
+const assets = join(root, 'assets');
+const pool = JSON.parse(readFileSync(join(root, 'src/data/openPool.json'), 'utf8'));
+
+// A missing pack means an incomplete deployment, not a usable 3D game.
+for (let i = 0; i < Math.ceil(pool.length / 4); i++) {
+  const pack = join(assets, '3d', 'packs', `men${i}.bin`);
+  if (!statSync(pack).size) throw new Error(`Empty wrestler pack: ${pack}`);
+}
+
+rmSync(output, { recursive: true, force: true });
+mkdirSync(join(output, 'dist'), { recursive: true });
+for (const file of ['index.html', 'LICENSE', 'LICENSES.txt', 'dist/bundle.js']) {
+  cpSync(join(root, file), join(output, file));
+}
+
+const authoring = [join(assets, 'sprites', 'parts'), join(assets, '3d', 'quaternius')];
+cpSync(assets, join(output, 'assets'), {
+  recursive: true,
+  filter(source) {
+    return !authoring.some((directory) => source === directory || source.startsWith(directory + sep));
+  },
+});
+const packed = readdirSync(join(output, 'assets', '3d', 'packs')).filter((name) => /^men\d+\.bin$/.test(name));
+console.log(`Staged browser game with ${packed.length} wrestler packs (${Math.ceil(pool.length / 4)} required)`);

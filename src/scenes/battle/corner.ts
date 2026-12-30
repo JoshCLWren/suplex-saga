@@ -1,7 +1,7 @@
 // What a manager does from ringside.
 import { isNoDqMatch, RIVAL_CAUGHT_CHANCE } from '../../systems/matchRules';
 import { banter } from '../../data/banter';
-import { getMove } from '../../data/moves';
+import { playableSpecial } from './playableSpecial';
 import { MANAGERS } from '../../data/roster';
 import { gameState } from '../../systems/gameState';
 import { MANAGER_PLAY, managerPlay } from '../../systems/managerPlay';
@@ -84,12 +84,14 @@ export async function managerTurn(bout: CornerBout, u: CombatUnit): Promise<void
 }
 
 export async function brassKnuckles(bout: CornerBout, attacker: CombatUnit, target: CombatUnit): Promise<void> {
+  const move = playableSpecial('Haymaker');
+  if (!move) return;
   bout.knuckles.delete(attacker.team);
   const legal = isNoDqMatch(bout.match);
   const caught =
     attacker.team === 'player' ? refCatches(bout) : bout.blind !== 'rival' && Math.random() < RIVAL_CAUGHT_CHANCE;
   attacker.sta = Math.max(0, attacker.sta - MANAGER_PLAY.knuxStamina);
-  const landed = await bout.performMove(attacker, target, getMove('Haymaker'), {
+  const landed = await bout.performMove(attacker, target, move, {
     name: 'Brass Knuckles',
     power: MANAGER_PLAY.knuxPower,
     free: true,

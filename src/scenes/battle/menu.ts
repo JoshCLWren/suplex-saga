@@ -5,7 +5,8 @@ import { HOLD_COST } from '../../systems/holds';
 import { isNoDqMatch, isBrawl } from '../../systems/matchRules';
 import { countLimit } from '../../systems/ringside';
 import { CLIMB_POST_STAMINA, REST_STAMINA, TAUNT_MOMENTUM } from '../../systems/moveRules';
-import { findMove, getMove } from '../../data/moves';
+import { playableSpecial } from './playableSpecial';
+import { findMove } from '../../data/moves';
 import { WEAPON_CATALOG } from '../../data/roster';
 import { gameState } from '../../systems/gameState';
 import { FOOD_STAMINA } from '../../systems/food';
@@ -35,7 +36,7 @@ import {
 } from './boutRules';
 import { knownMoves } from './unitRules';
 import { canGrabChair } from './ringsideChair';
-import { canReachUnder, dearestUnder } from './underTheRing';
+import { canReachUnder, underOptions } from './underTheRing';
 import type { BoutRulesBout } from './boutRules';
 import type { BattleScene } from '../BattleScene';
 
@@ -181,8 +182,8 @@ function addAttacks(turn: Turn): void {
   if (bout.match.areaMatchType && bout.match.areaMatchType !== 'supermarket_brawl')
     add('area', 'Use the surroundings', price(AREA_STAMINA), upTop ?? needs(u, AREA_STAMINA), 'hot');
   const legal = bout.isWeaponLegalInMatch();
-  if (canGrabChair(bout, u)) {
-    const swing = getMove('Folding Chair');
+  const swing = playableSpecial('Folding Chair');
+  if (swing && canGrabChair(bout, u)) {
     add(
       'chair',
       'Grab a ringside chair',
@@ -192,19 +193,21 @@ function addAttacks(turn: Turn): void {
     );
   }
   if (canReachUnder(bout, u)) {
-    const dearest = dearestUnder();
-    add(
-      'under_ring',
-      'Reach under the ring',
-      `Up to ${price(dearest.rules.stamina)}${legal ? '' : ', the ref may see'}`,
-      whyNotMove(bout, u, target, dearest),
-      legal ? 'plain' : 'dirty'
-    );
+    const costs = underOptions(bout, u, target).map(({ move }) => move.rules.stamina);
+    if (costs.length)
+      add(
+        'under_ring',
+        'Reach under the ring',
+        `Up to ${price(Math.max(...costs))}${legal ? '' : ', the ref may see'}`,
+        undefined,
+        legal ? 'plain' : 'dirty'
+      );
   }
   for (const w of gameState.data.weapons) {
     const def = WEAPON_CATALOG[w.weaponId];
     if (!def || w.durability <= 0) continue;
-    const m = getMove(def.name);
+    const m = playableSpecial(def.name);
+    if (!m) continue;
     add(
       `weapon:${w.uid}`,
       `Hit him: ${def.name}`,
@@ -213,13 +216,15 @@ function addAttacks(turn: Turn): void {
       legal ? 'plain' : 'dirty'
     );
   }
-  add(
-    'cheat_strike',
-    'Low blow',
-    legal ? 'No rules here' : 'Illegal: the ref may see',
-    whyNotMove(bout, u, target, getMove('Low Blow')),
-    'dirty'
-  );
+  const low = playableSpecial('Low Blow');
+  if (low)
+    add(
+      'cheat_strike',
+      'Low blow',
+      legal ? 'No rules here' : 'Illegal: the ref may see',
+      whyNotMove(bout, u, target, low),
+      'dirty'
+    );
   if (!bout.match.isGauntlet && !onTheFloor) {
     add(
       'cheat_pin',

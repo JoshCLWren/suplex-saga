@@ -2,6 +2,7 @@
 import { type FinishRule, getFinishRule, isNoDqMatch } from '../../systems/matchRules';
 import { canLeaveTheRing } from '../../systems/ringside';
 import { whyNot } from '../../systems/moveRules';
+import { playableSpecial } from './playableSpecial';
 import type { MoveSpec } from '../../data/moves';
 import { gameState } from '../../systems/gameState';
 import { MANAGER_PLAY } from '../../systems/managerPlay';
@@ -58,12 +59,18 @@ export function needs(u: CombatUnit, stamina: number, momentum = 0): string | un
   return undefined;
 }
 
-export function whyNotMove(bout: BoutRulesBout, u: CombatUnit, target: CombatUnit, move: MoveSpec): string | null {
+export function whyNotMove(
+  bout: Pick<BoutRulesBout, 'hasRopes'>,
+  u: CombatUnit,
+  target: CombatUnit,
+  move: MoveSpec
+): string | null {
   return whyNot(move, moverOf(u), victimOf(target), bout.hasRopes());
 }
 
 /** A fist is a fist: none of the Haymaker's own conditions, only a man standing in front of him. */
 export function whyNotKnux(bout: BoutRulesBout, u: CombatUnit, target: CombatUnit): string | null {
+  if (!playableSpecial('Haymaker')) return 'No match animation';
   if (target.stance !== 'up') return 'He must be standing';
   return needs(u, MANAGER_PLAY.knuxStamina) ?? null;
 }
