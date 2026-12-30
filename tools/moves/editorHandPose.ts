@@ -1,7 +1,7 @@
 import type { Man } from '../../src/data/moveFile/body';
 import type { Move } from '../../src/data/moveFile/move';
 import { readEditableMove } from './editorDraftRead';
-import { selectionAt, type Selection } from './editorEdit';
+import { clearActorOverrides, selectionAt, type Selection } from './editorEdit';
 export type PoseDetail =
   | { kind: 'head'; nod: number; turn: number }
   | { kind: 'hand'; hand: 'leftHand' | 'rightHand'; shape: Man['leftHand']['shape'] };
@@ -11,8 +11,10 @@ export function applyDetail(move: Move, s: Selection, edit: PoseDetail): Move {
   const updated = structuredClone(man);
   if (edit.kind === 'head') updated.head = { nod: edit.nod, turn: edit.turn };
   else updated[edit.hand].shape = edit.shape;
-  if (!s.pairingOnly) pose[s.who] = updated;
-  else {
+  if (!s.pairingOnly) {
+    pose[s.who] = updated;
+    clearActorOverrides(next, result.id, pose.id, s.who);
+  } else {
     const [attackerSize, defenderSize] = s.sizes;
     const i = next.sizeOverrides.findIndex(
       (o) =>

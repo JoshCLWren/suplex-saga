@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { readMove } from '../src/data/moveFile/check';
+import { manFor } from '../src/data/moveFile/plants';
+import type { Move } from '../src/data/moveFile/move';
 import { momentAt } from '../src/data/moveFile/sample';
 import { poseAt } from '../src/scenes/three/fromFile/pose';
 import { dragPoint, exportMove, selectionAt, type Selection } from '../tools/moves/editorEdit';
@@ -121,4 +123,31 @@ test('full model envelope fits elevated head and long lift in every view and asp
     }
   envelope.include([[1.2, 6, 0]]);
   expect(envelope.corners().some((p) => p[1] === 6)).toBe(true);
+});
+
+test('an unchecked drag clears the actor override so the visible pairing follows the edit', () => {
+  const move: Move = load(),
+    result = move.results[0],
+    pose = result.poses[0];
+  move.sizeOverrides.push({
+    result: result.id,
+    pose: pose.id,
+    who: 'defender',
+    attackerSize: 'huge',
+    defenderSize: 'small',
+    man: { ...structuredClone(pose.defender), hips: { ...pose.defender.hips, forward: 0 } },
+  });
+  const s: Selection = {
+    result: result.id,
+    pose: pose.id,
+    who: 'defender',
+    handle: 'hips',
+    sizes: ['huge', 'small'],
+    pairingOnly: false,
+  };
+  const moved = dragPoint(move, s, [0.5, 1, 0], scale, false);
+  const movedPose = moved.results[0].poses[0];
+  expect(movedPose.defender.hips.forward).toBeCloseTo(0.5);
+  expect(manFor(moved, moved.results[0], movedPose, 'defender', 'huge', 'small').hips.forward).toBeCloseTo(0.5);
+  expect(moved.sizeOverrides.some((o) => o.pose === pose.id && o.who === 'defender')).toBe(false);
 });

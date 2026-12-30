@@ -37,6 +37,11 @@ export function selectionAt(move: Move, selected: Selection): { result: Result; 
   return { result, pose, man };
 }
 
+/** A common edit applies to every pairing, so the actor's overrides at that key must not shadow it. */
+export function clearActorOverrides(move: Move, resultId: string, poseId: string, who: Role): void {
+  move.sizeOverrides = move.sizeOverrides.filter((o) => !(o.result === resultId && o.pose === poseId && o.who === who));
+}
+
 export function authoredPoint(world: Vec, from: Man['hips']['from'], scale: Scale): Man['hips'] {
   return {
     from,
@@ -63,8 +68,10 @@ export function dragPoint(original: Move, selected: Selection, world: Vec, scale
     limb.target = { kind: 'space', ...point };
     if ('shape' in limb && release) limb.shape = 'open';
   }
-  if (!selected.pairingOnly) pose[selected.who] = next;
-  else {
+  if (!selected.pairingOnly) {
+    pose[selected.who] = next;
+    clearActorOverrides(moved, result.id, pose.id, selected.who);
+  } else {
     const [attackerSize, defenderSize] = selected.sizes;
     const index = moved.sizeOverrides.findIndex(
       (o) =>

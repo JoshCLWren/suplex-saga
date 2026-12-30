@@ -1,5 +1,5 @@
 /** Pose corrections in authored units. Each preview is derived from the gesture's original Move. */
-import { locked } from './editorEdit';
+import { clearActorOverrides, locked } from './editorEdit';
 import type { Man } from '../../src/data/moveFile/body';
 import type { Move, Pose, Result } from '../../src/data/moveFile/move';
 import { manFor } from '../../src/data/moveFile/plants';
@@ -35,6 +35,7 @@ function manAt(move: Move, result: Result, pose: Pose, s: EditScope, who = s.who
 function putMan(move: Move, result: Result, pose: Pose, s: EditScope, man: Man): void {
   if (!s.pairingOnly) {
     pose[s.who] = man;
+    clearActorOverrides(move, result.id, pose.id, s.who);
     return;
   }
   const [attackerSize, defenderSize] = s.sizes;
