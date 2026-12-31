@@ -18,6 +18,8 @@ import {
   type PairScene,
 } from '../three/pairRenderer';
 import type { StageCamera } from './camera';
+import { focusNativeMove } from './nativeCamera';
+import { includePairWorldBounds, type PairBoundsX } from '../three/pairBounds';
 import { restoreFileEnds } from './fileEnds';
 import { divePlacement } from './divePlacement';
 import { SETTLE_MS, settleFor, settleFrame, staysDown, type Settle } from './settle';
@@ -44,6 +46,7 @@ interface Running {
   metre: number;
   origin: number;
   floor: number;
+  fitX?: PairBoundsX;
   dive?: ReturnType<typeof divePlacement>;
   legs: Leg[];
   target: Leg;
@@ -238,14 +241,16 @@ export class ModelMoves {
     return this.sprite;
   }
 
-  private show(m: Running, shake = 0): boolean {
-    const hips = m.scene.draw(m.clip, m.dive?.at(m.clip), m.dive?.cameraX);
+  private show(m: Running, shake = 0, fit = false): boolean {
+    const hips = m.scene.draw(m.clip, m.dive?.at(m.clip), m.dive?.cameraX, fit);
+
     if (!pairGraphicsAvailable()) return false;
     m.hips = hips;
+    if (hips.boundsX) m.fitX = includePairWorldBounds(m.fitX, hips.boundsX, m.origin, m.dir, m.metre);
     const sprite = this.sheet();
     (this.scene.textures.get(KEY) as Phaser.Textures.CanvasTexture).refresh();
     sprite
-      .setPosition(m.origin + m.dir * (m.dive?.cameraX ?? 0) * m.metre + shake, m.floor)
+      .setPosition(m.origin + m.dir * (hips.cameraX ?? m.dive?.cameraX ?? 0) * m.metre + shake, m.floor)
       .setScale(m.metre / PX_PER_METRE)
       .setFlipX(m.dir < 0)
       .setDepth(DEPTH)
@@ -303,7 +308,10 @@ export class ModelMoves {
     const h = this.held;
     // The existing held picture is unchanged until a real strain; do not redraw a static 3D frame.
     if (h && !this.now) {
-      if (!updateWrench(h, dt, (shake) => this.show(h, shake)) && this.sprite?.visible) {
+      if (
+        !updateWrench(h, dt, (shake) => this.show(h, shake, Boolean(camera.view?.fitNativePair))) &&
+        this.sprite?.visible
+      ) {
         h.o.attacker.sprite?.setVisible(false);
         h.o.target.sprite?.setVisible(false);
       }
@@ -312,17 +320,7 @@ export class ModelMoves {
     if (!m) return { done: false, kept: false };
     if (m.settle) return this.settling(m, dt);
     if (this.approach(m, dt, camera)) return { done: false, kept: false };
-    if (m.dive) {
-      const mid = camera.view.width / 2;
-      const top = Math.min(m.dive.postY - m.o.attacker.visibleHeight, m.floor - m.metre * 3.6);
-      camera.focus({
-        x: mid,
-        y: (top + m.floor) / 2,
-        spread: 2 * Math.max(Math.abs(m.dive.postX - mid), Math.abs(m.target.from - mid)),
-        height: m.floor - top,
-        minZoom: 0.5,
-      });
-    } else camera.focus({ x: m.origin, y: m.floor - m.metre, spread: m.metre * 0.8 });
+    focusNativeMove(camera, m);
     if (m.freeze > 0) {
       m.freeze -= dt;
       return { done: false, kept: false };
@@ -335,10 +333,11 @@ export class ModelMoves {
       ? nextFileClipTime(m.clip, end, dt, m.scene.keys ?? [], m.impact, m.landed)
       : Math.min(end, m.clip + dt);
     // A context lost during render must not pay impact, settle or advance this clock.
-    if (this.show(m) === false) {
+    if (this.show(m, 0, Boolean(camera.view?.fitNativePair)) === false) {
       m.clip = previousClip;
       return { done: false, kept: false };
     }
+    if (camera.view?.fitNativePair && m.fitX) focusNativeMove(camera, m);
     // a grapple is stopped before he has the man off his feet
     if (!m.scene.file && m.o.outcome === 'block' && m.clip >= Math.min(m.impact * 0.5, 450)) {
       m.blocked = BLOCK_MS;

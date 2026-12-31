@@ -13,7 +13,7 @@ import type { PosingBout } from './posing';
 import { makePropsTappable, type PropTapBout } from './propTap';
 import { ARENA_RING_BOUNDS, OPAQUE_WRESTLER_PX, RINGSIDE_BOUNDS } from './ringGeometry';
 import { placeTeam, type Floor, type PlacementBout } from './placement';
-import { portraitRingZoom } from './phoneComposition';
+import { portraitRingSingles, portraitRingZoom } from './phoneComposition';
 import { CORNER_ROOM } from '../Ringside';
 import type { BattleScene } from '../BattleScene';
 import { RING_ART, nearRopeOpacity } from '../three/ring3d';
@@ -236,7 +236,13 @@ export function layoutArena(bout: ArenaBout): void {
             return bgLeft + bgW * Math.max(0.04, backX + (frontX - backX) * down);
           },
   };
-  bout.stage.view = { top: topHudSafeY, bottom: visibleH, width: w, backdrop };
+  bout.stage.view = {
+    top: topHudSafeY,
+    bottom: visibleH,
+    width: w,
+    backdrop,
+    fitNativePair: portraitRingSingles(bout, w, h, floorView),
+  };
   bout.time.delayedCall(0, () => placeFloorProps(bout));
 
   const floor: Floor = {
