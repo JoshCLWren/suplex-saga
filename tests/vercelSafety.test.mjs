@@ -1,3 +1,4 @@
+import { deploymentMode } from '../scripts/vercel-deployment-mode.mjs';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -63,7 +64,8 @@ describe('Vercel retention safety', () => {
 
 describe('Vercel immutable asset safety', () => {
   it('keeps production-only deploy configuration and proves all current versioned bytes', () => {
-    expect(config.git.deploymentEnabled).toBe(false);
+    expect(config.git.deploymentEnabled).toEqual({ '**': false, main: true });
+    expect(deploymentMode(config)).toBe('git');
     const root = new URL('..', import.meta.url).pathname;
     const verified = verifyImmutableAssets(root, config);
     expect(verified.length).toBeGreaterThanOrEqual(12);
@@ -346,6 +348,10 @@ describe('Scoped CI Vercel retention API', () => {
   it('serializes production-only CI and places cleanup before and after its one upload', () => {
     const workflow = readFileSync(new URL('../.github/workflows/deploy-production.yml', import.meta.url), 'utf8');
     expect(workflow).toContain('branches: [main]');
+    expect(workflow.indexOf('node scripts/vercel-deployment-mode.mjs')).toBeLessThan(workflow.indexOf('VERCEL_TOKEN:'));
+    expect(workflow).toMatch(
+      /name: Prune superseded deployments before building\s+if: steps\.mode\.outputs\.mode == 'cli'/
+    );
     expect(workflow).not.toContain('pull_request:');
     expect(workflow).toContain('cancel-in-progress: false');
     expect(workflow).toContain("github.ref == 'refs/heads/main'");
@@ -356,4 +362,11 @@ describe('Scoped CI Vercel retention API', () => {
     expect(workflow.indexOf('prune-vercel.mjs verify')).toBeLessThan(workflow.indexOf('prune-vercel.mjs post'));
     expect(workflow.match(/vercel deploy --prebuilt --prod/g)).toHaveLength(1);
   });
+});
+
+it('accepts exactly one deployment owner, never an unknown or preview-enabled configuration', () => {
+  expect(deploymentMode({ git: { deploymentEnabled: false } })).toBe('cli');
+  expect(deploymentMode({ git: { deploymentEnabled: { '**': false, main: true } } })).toBe('git');
+  for (const enabled of [true, undefined, { main: true }, { '**': true }, { '**': false, main: true, dev: true }])
+    expect(() => deploymentMode({ git: { deploymentEnabled: enabled } })).toThrow(/Unknown deploy mode/);
 });
