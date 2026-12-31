@@ -223,7 +223,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
             pop
               ? `<div class="result-stars" aria-label="${pop.stars} out of 5 stars">${'★'.repeat(pop.stars)}<i>${'★'.repeat(5 - pop.stars)}</i></div>
                  <div class="result-line"><b>${pop.ratingLabel}</b> +${pop.popularityGain} popularity</div>
-                 <div class="result-note">Close, varied, noisy matches rate higher. Popularity gets you title shots.</div>
+                 <div class="result-note">${gameState.data.gym ? 'Close, varied, noisy matches rate higher. Your popularity is tracked in the gym.' : 'Close, varied, noisy matches rate higher. Popularity gets you title shots.'}</div>
                  ${pop.managerNote ? `<div class="result-line">${pop.managerNote}</div>` : ''}
                  ${pop.ruleBreakerPenaltyPct ? `<div class="result-line bad">Known cheat: ${pop.ruleBreakerPenaltyPct}% less pay</div>` : ''}
                  ${pop.unlockedTitleShots.length > 0 ? `<div class="result-line good">You earned a title shot: ${pop.unlockedTitleShots.join(', ')}!</div>` : ''}`
