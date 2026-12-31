@@ -1,0 +1,14 @@
+# Enzuigiri Kick #579 evidence
+
+Authored empty Draft `moves/enzuigiri_kick.json`, rules preserved (foe standing).
+Reference viewed: AJ Styles step-up enzuigiri vs Nakamura
+https://www.youtube.com/watch?v=NhS46uhuPQ4 — attacker airborne near-horizontal, one
+leg bent, other extended to opponent head, then falls/lands and recovers.
+Hit: defender down, attacker lands and rises standing. Miss: defender ducks/steps back,
+kick passes, both standing. Blocked: defender forearms raised to head, kick stopped,
+both standing.
+
+Actual poser Kojiro/Tane continuous 24fps, 28 frames each outcome both casts plus
+opposite hit. move:check ok, clips advisory 57, strip/typecheck/format pass
+(bundled equivalents, no pnpm). Draft only; independent review, Josh visual and legal
+in-game proof required before Ready.
