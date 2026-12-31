@@ -17,6 +17,9 @@ export const RING_MODEL = {
   postHeight: 1.66,
   ropeHeights: [0.5, 1.0, 1.5],
   ropeRadius: 0.022,
+  padInset: 0.13,
+  padTrimOffset: 0.125,
+  padTrimHeight: 0.035,
 } as const;
 export type RingLayer = 'base' | 'front' | 'posts';
 export type RingPoint = readonly [x: number, y: number, z: number];
@@ -47,6 +50,12 @@ export function ringProjection([x, y, z]: RingPoint): readonly [number, number] 
     0.5 + (x * scale) / RING_VIEW.width,
     0.5 + ((aim - y * Math.cos(cameraElevation) + z * Math.sin(cameraElevation)) * scale) / RING_VIEW.height,
   ];
+}
+
+/** Top centre of the far left turnbuckle trim, shared by climb, perch and dive staging. */
+export function farTurnbuckleTop(): readonly [number, number] {
+  const { postX, postZ, ropeHeights, padInset, padTrimOffset, padTrimHeight } = RING_MODEL;
+  return ringProjection([-postX + padInset, ropeHeights[2] + padTrimOffset + padTrimHeight / 2, -postZ + padInset]);
 }
 
 /** Every side has the same three real height-separated ropes, with the near side on its own layer. */

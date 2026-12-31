@@ -1,4 +1,5 @@
 import { POSE_NAMES } from '../data/moves/format';
+import { SUPPORT_REFERENCE_PX, SUPPORT_GROUND_PX } from '../scenes/three/modelScale';
 import type { FacialHairStyle, HairStyle, HeadgearStyle, WrestlerAppearance, Outfit } from '../types';
 
 /**
@@ -227,8 +228,8 @@ export const DOLL_FRAME_W = 256;
 export const DOLL_FRAME_H = 224;
 export const DOLL_FRAME_COUNT = 86;
 /** Feet to crown of a standing wrestler inside a frame. */
-export const DOLL_STANDING_PX = 184;
-const FRAME_FEET_Y = 220;
+export const DOLL_STANDING_PX = SUPPORT_REFERENCE_PX;
+const FRAME_FEET_Y = SUPPORT_GROUND_PX;
 export const FRAME_SCALE = 0.3;
 
 const HAIR_CELL: Partial<Record<HairStyle, number>> = {

@@ -11,9 +11,10 @@ import { Skeleton } from './fromFile/skeleton';
 import type { Move, Result } from '../../data/moveFile/move';
 import { light } from './style';
 import { loadMen, loadModels } from './models';
+import { NATIVE_ATLAS_PX_PER_METRE } from './modelScale';
 
 /** Pixels of the picture to a metre of ring. */
-export const PX_PER_METRE = 128;
+export const PX_PER_METRE = NATIVE_ATLAS_PX_PER_METRE;
 export const PAIR_W = 832;
 export const PAIR_H = 512;
 /** The mat, from the bottom of the picture, in metres. */

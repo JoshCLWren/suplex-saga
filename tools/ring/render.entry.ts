@@ -169,8 +169,8 @@ export function buildRingScene() {
     box(parent, 0.26, 0.09, 0.26, mats.fastener, x, -0.025, z, 0.035);
     box(parent, 0.18, 0.08, 0.18, mats.fastener, x, RING_MODEL.postHeight, z, 0.04);
     for (const y of RING_MODEL.ropeHeights) {
-      const inX = -Math.sign(x) * 0.13,
-        inZ = -Math.sign(z) * 0.13;
+      const inX = -Math.sign(x) * RING_MODEL.padInset,
+        inZ = -Math.sign(z) * RING_MODEL.padInset;
       tube(parent, [x, y, z], [x + inX, y, z + inZ], 0.045, mats.fastener);
       const pad = box(
         parent,
@@ -184,7 +184,17 @@ export function buildRingScene() {
         0.052
       );
       pad.rotation.y = Math.atan2(inX, inZ);
-      const trim = box(parent, 0.27, 0.035, 0.19, mats.padTrim, x + inX, y + 0.125, z + inZ, 0.015);
+      const trim = box(
+        parent,
+        0.27,
+        RING_MODEL.padTrimHeight,
+        0.19,
+        mats.padTrim,
+        x + inX,
+        y + RING_MODEL.padTrimOffset,
+        z + inZ,
+        0.015
+      );
       trim.rotation.y = pad.rotation.y;
     }
   }

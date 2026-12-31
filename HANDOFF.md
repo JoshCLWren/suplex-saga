@@ -3,6 +3,29 @@
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
+## Combined physical scale, perch and approved Lariat — release candidate
+
+Exact tested source 1b8f1b4f combines reviewed perch (#786) and ordinary
+model-scale continuity (#787), corrects native pair/referee resize reflow,
+and transfers the owner-approved #766 Lariat move and evidence only.
+One common stage metre across both wrestlers, active/held pose, support
+atlases and referee; no template-dependent render height. Actual source
+geometry, materials and move rules retained. Perch camera keeps bodies and
+pad visible without changing existing normal stance framing.
+
+Real 390×844 whole match: Kojiro vs Tane with Darius; two actual legal Lariat
+hits for 26 damage each, natural Boston Crab submission victory, returned
+gym at level 2 and 1W. 333 native frames, maximum scale difference 1.42e-14,
+zero JS/HTTP errors. Actual normal portrait/landscape Body Slam also
+completed and restored menu. Full local check 1065 tests / 191 suites and
+build passed. See [combined proof](docs/evidence/native-reflow-596/README.md),
+[perch](docs/evidence/perch-framing-596/README.md), and
+[physical scale](docs/evidence/model-height-continuity-617/README.md).
+Existing wide overhead perch stance remains pose-polish scope; no new move
+promotions, hold reversal, roster or unrelated visual changes in this batch.
+Dot coordinates independent review, final Git-triggered deployment and
+production verification; branch author does not merge/deploy.
+
 ## Ring materials follow-up — review pending
 
 PR #714's duplicate ring is superseded: only its materials (woven canvas,
@@ -597,3 +620,7 @@ Two independent Codex move reviews remain separate: [Standing Spanish Fly Draft 
 ## Unbundled move removal regression (#621, pending main)
 
 Agentastic exact `1128cb2f` [Sol independent PASS](https://github.com/JoshCLWren/suplex-saga/issues/618#issuecomment-8204930583) adopted only approved `tests/moveMenuLoading.test.ts` blob `e7b590c7` at `43218849`, not the historical report. Unique strictly valid Ready ID absent from bundle; real serializer/read storage, fresh MoveImports replay, exact match menu assertion, then Remove must remove catalogue/menu and persist empty history (no bundled restoration). This is a model-free test that manually mirrors boot loop; complements earlier [actual editor-created new move workflow](https://github.com/JoshCLWren/suplex-saga/issues/622#issuecomment-8200560583) and [actual fresh-boot multi-version browser](https://github.com/JoshCLWren/suplex-saga/issues/621#issuecomment-8203612642), not literal current production DOM test. Combined 842 tests /153 files, focused 9/9, pinned formatting green. #621 claim 8204928489 pending source merge. Real new owner-approved move, physical roster/phone and hosted private save/publish still local acceptance. Agentastic #620 storage and Capy separate; prior Codex draft reviews and limitations unchanged. No production source/moves/assets changed.
+
+## Model height continuity checkpoint — review pending
+
+Actual source model geometry was already physically scaled; arbitrary player/rival template height multipliers caused model sizes to swap on casting or change when the native pair appeared. The correction shares one ring reference metre across both support sprites, native pair and Darius, preserves actual model dimensions and stage composition, and passes both casting directions at 390×844 (four normal Quick Jab routes, no errors). See [exact source and actual screenshot measurements](docs/evidence/model-height-continuity-617/README.md). Existing fictional template stats and larger genuine models are unchanged. Full 1,048 tests/build passed; independent review and combined natural phone release run pending.

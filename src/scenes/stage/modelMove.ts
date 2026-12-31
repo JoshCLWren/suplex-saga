@@ -19,14 +19,16 @@ import {
 } from '../three/pairRenderer';
 import type { StageCamera } from './camera';
 import { focusNativeMove } from './nativeCamera';
-import { includePairWorldBounds, type PairBoundsX } from '../three/pairBounds';
+import { includePairWorldBounds } from '../three/pairBounds';
+import type { Leg, Running } from './nativeRun';
+import { reflowNative } from './nativeReflow';
 import { restoreFileEnds } from './fileEnds';
 import { divePlacement } from './divePlacement';
-import { SETTLE_MS, settleFor, settleFrame, staysDown, type Settle } from './settle';
+import { SETTLE_MS, settleFor, settleFrame, staysDown } from './settle';
 import { clamp, ROPE_GIVE_MS, type PlayOptions, type RingGeometry } from './types';
+import { stagePixelsPerMetre } from '../three/modelScale';
 const A_AT = -0.3;
 const B_AT = 0.53;
-const MAN_METRES = 1.85;
 const EDGE = 0.9;
 const WALK_MS_PER_METRE = 230;
 const RUN_MS_PER_METRE = 150;
@@ -34,32 +36,6 @@ const STEP_MS = 120;
 const BLOCK_MS = 420;
 const DEPTH = 1202;
 const KEY = 'model_pair';
-interface Leg {
-  from: number;
-  to: number;
-  ms: number;
-}
-interface Running {
-  o: PlayOptions;
-  scene: PairScene;
-  dir: 1 | -1;
-  metre: number;
-  origin: number;
-  floor: number;
-  fitX?: PairBoundsX;
-  dive?: ReturnType<typeof divePlacement>;
-  legs: Leg[];
-  target: Leg;
-  ms: number;
-  clip: number;
-  impact: number;
-  landed: boolean;
-  freeze: number;
-  blocked: number;
-  hips: { a: number; b: number; up: { a: number; b: number } };
-  settle?: { who: Settle; ms: number };
-  resolve: () => void;
-}
 export class ModelMoves {
   private now: Running | null = null;
   private held: (Running & WrenchState) | null = null;
@@ -120,7 +96,7 @@ export class ModelMoves {
     }
     if (!scene) return false;
     const dir = o.attacker.team === 'player' ? 1 : -1;
-    const metre = (o.attacker.visibleHeight + o.target.visibleHeight) / 2 / MAN_METRES;
+    const metre = stagePixelsPerMetre(o.attacker.unitScale);
     const floor = o.target.homeY;
     const initial = scene.file ? scene.draw(0) : { a: A_AT, b: B_AT, up: { a: 1, b: 1 } };
     const dive =
@@ -149,6 +125,7 @@ export class ModelMoves {
         scene,
         dir,
         metre,
+        anchor: { attackerX: o.attacker.homeX, targetX: o.target.homeX },
         origin,
         floor,
         dive,
@@ -303,11 +280,15 @@ export class ModelMoves {
     return true;
   }
 
-  update(dt: number, camera: StageCamera): { done: boolean; kept: boolean } {
+  update(dt: number, camera: StageCamera, ring?: RingGeometry): { done: boolean; kept: boolean } {
     if (!pairGraphicsAvailable()) return { done: false, kept: false };
     const h = this.held;
     // The existing held picture is unchanged until a real strain; do not redraw a static 3D frame.
     if (h && !this.now) {
+      if (ring && reflowNative(h, ring)) {
+        this.show(h, 0, Boolean(camera.view?.fitNativePair));
+        focusNativeMove(camera, h);
+      }
       if (
         !updateWrench(h, dt, (shake) => this.show(h, shake, Boolean(camera.view?.fitNativePair))) &&
         this.sprite?.visible
@@ -318,6 +299,7 @@ export class ModelMoves {
     }
     const m = this.now;
     if (!m) return { done: false, kept: false };
+    if (ring && reflowNative(m, ring) && this.sprite?.visible) this.show(m, 0, Boolean(camera.view?.fitNativePair));
     if (m.settle) return this.settling(m, dt);
     if (this.approach(m, dt, camera)) return { done: false, kept: false };
     focusNativeMove(camera, m);
