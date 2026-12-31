@@ -6,7 +6,7 @@ import { REFEREE_POSES } from '../../src/scenes/three/refereePoses';
 import { Poser } from '../../src/scenes/three/poser';
 import { light } from '../../src/scenes/three/style';
 
-export async function refereeSheet(): Promise<string> {
+export async function refereeSheet(): Promise<{ image: string; model: string }> {
   const { cell, rows, columns, feet, model } = REFEREE_ASSET;
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(cell * 2, cell * 2, false);
@@ -52,7 +52,7 @@ export async function refereeSheet(): Promise<string> {
   }
   renderer.dispose();
   renderer.forceContextLoss();
-  return sheet.toDataURL('image/png');
+  return { image: sheet.toDataURL('image/png'), model };
 }
 
 Object.assign(window, { refereeSheet });

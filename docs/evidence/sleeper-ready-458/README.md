@@ -1,0 +1,12 @@
+# Approved Sleeper hold: actual legal phone proof
+
+Original independent Draft review and Josh's subsequent visual approval apply to exact revised #796 head `2c09ffdfc5d51003f04f64be8c7bb2338d2c73f9` / move blob `6b6710e6f87514793eebba7a48bb231edb596bf5` (no-tap held loop). Its two actual full-source casting previews, all outcomes, opposite view and reference evidence are transferred unchanged. This integration modifies only its status from Draft to Ready. No motion, timing, controls, combat rules, model, ring or renderer edits.
+
+Bounded actual 390×844 game browser session on main `9741adf4`, ordinary title → Kojiro Sakamoto → Tane Whakatau gym booking → bell. Darius official present with the source-quality roster. Four real legal attacks (controlled named player hit rolls) earn Tane's 74/166 HP and Kojiro's 46 momentum, 89 stamina, 67 HP. This meets the hold's health/price conditions. At the actual player menu the fixture sets **only** Tane's legal turned-away stance (previously down), not health/stamina/momentum or offensive count. The actual in-game menu offers Sleeper Hold priced 22 STA + 30 momentum. This proves execution from legal rear setup, not natural rear acquisition.
+
+- Select actual Sleeper button: actual native hit deals 26 damage (74→48); offensive count 4→5; hold locked. Net stamina 89→74 after exchange recovery; momentum 46→16. The real held native pose stays visible with Wrench, Switch, Let Go.
+- Control named rival failed hold escapes to keep the hold available; click actual Wrench once. 19 further damage (48→29), offensive count stays 5, net stamina 74→69 after recovery. The actual displayed held clip samples repeatedly rewind 1780→1200 and return 1780, including Wrench and failed rival escape strain. No ordinary tap.
+- Select Let Go; real native release tail plays, held state clears, original support sprites return and ordinary menu is restored. A subsequent actual rival missed spear occurs; its normal crash damage accounts for Tane's further 29→19 HP. Not a repeated Sleeper impact.
+- Actual 312 native frames total, 74 Sleeper (49 held/entry + 25 release), 0 projected side-rope excursions, shared metre discrepancy ≤1.42e−14, zero page or HTTP errors. [Structured observations](actual-legal-hold.json) and [actual phone captures](actual-legal-hold.jpg).
+
+Strict Ready check passes; no physical handset, natural rear acquisition, whole-match conclusion or deployed revision claimed in this bounded hold proof. Independent assembly/status review and hosted checks required.

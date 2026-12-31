@@ -35,16 +35,13 @@ try {
   tab.on('pageerror', (err) => console.error(err));
   await tab.goto('http://127.0.0.1:' + server.address().port);
   await tab.addScriptTag({ content: outputFiles[0].text });
-  const image = await tab.evaluate(() => window.refereeSheet());
+  const { image, model } = await tab.evaluate(() => window.refereeSheet());
   const bytes = Buffer.from(image.split(',')[1], 'base64');
   const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 8);
-  const model = fs
-    .readdirSync(path.join(root, 'assets/3d/source-quality'))
-    .find((name) => /^darius-mistry\.[0-9a-f]{8}\.glb$/.test(name));
-  if (!model) throw Error('Missing Darius source model');
-  const target = path.join(root, 'assets/3d/source-quality', model.replace('.glb', '.referee-' + hash + '.png'));
+  // The typed renderer returns the exact configured source identity, not a directory guess.
+  const target = path.join(root, model.replace('.glb', '.referee-' + hash + '.png'));
   fs.writeFileSync(target, bytes);
-  console.log('referee sheet', target, '(update manifest only after inspecting all poses)');
+  console.log('referee sheet', target, '(update NPC role asset only after inspecting all poses)');
 } finally {
   await browser?.close();
   server.close();

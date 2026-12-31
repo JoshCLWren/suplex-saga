@@ -1,7 +1,7 @@
 // Everything a man can do this turn, and why he cannot do the rest.
 import { canDiveOffApron } from './apronDive';
 import { canShoulderIn } from './apronShoulder';
-import { HOLD_COST } from '../../systems/holds';
+import { HOLD_COST, holdSwitchReason } from '../../systems/holds';
 import { isNoDqMatch, isBrawl } from '../../systems/matchRules';
 import { countLimit } from '../../systems/ringside';
 import { CLIMB_POST_STAMINA, postAction, REST_STAMINA, TAUNT_MOMENTUM } from '../../systems/moveRules';
@@ -84,7 +84,7 @@ function addHoldChoices({ bout, u, add }: Turn, hold: NonNullable<MenuBout['hold
   add('wrench', `WRENCH THE ${hold.name.toUpperCase()}`, price(HOLD_COST.wrench), needs(u, HOLD_COST.wrench), 'hot');
   for (const m of knownMoves(u)) {
     if (m.group === 'hold' && m.id !== hold.move.id)
-      add(`switch:${m.id}`, `Switch to ${m.name}`, price(HOLD_COST.switch), needs(u, HOLD_COST.switch));
+      add(`switch:${m.id}`, `Switch to ${m.name}`, price(HOLD_COST.switch), holdSwitchReason(hold.move, m, u.sta));
   }
   add('letgo', 'Let go', 'Free');
 }

@@ -1,0 +1,2267 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "An arena presentation profile. Lengths are metres unless explicitly stated.",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "id",
+    "name",
+    "view",
+    "model",
+    "camera",
+    "layout",
+    "art",
+    "authoring",
+    "materials",
+    "details",
+    "lighting",
+    "backdrop"
+  ],
+  "properties": {
+    "format": {
+      "type": "string",
+      "description": "Arena data version",
+      "enum": ["arena.v1"]
+    },
+    "id": {
+      "type": "string",
+      "description": "Arena ID, also the JSON file name without extension",
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9_-]*$"
+    },
+    "name": {
+      "type": "string",
+      "description": "Display name",
+      "minLength": 1
+    },
+    "view": {
+      "type": "object",
+      "description": "Logical projected ring image and playable reference mat anchors",
+      "additionalProperties": false,
+      "required": ["width", "height", "matHalf", "matWidth", "matDepth", "matCentreY"],
+      "properties": {
+        "width": {
+          "type": "number",
+          "description": "Logical image width in pixels",
+          "minimum": 0.001,
+          "maximum": 4096
+        },
+        "height": {
+          "type": "number",
+          "description": "Logical image height in pixels",
+          "minimum": 0.001,
+          "maximum": 4096
+        },
+        "matHalf": {
+          "type": "number",
+          "description": "Half-width of logical reference mat in metres",
+          "minimum": 0.001,
+          "maximum": 50
+        },
+        "matWidth": {
+          "type": "number",
+          "description": "Projected reference mat width as fraction of image",
+          "minimum": 0.001,
+          "maximum": 1
+        },
+        "matDepth": {
+          "type": "number",
+          "description": "Projected reference mat depth as fraction of image",
+          "minimum": 0.001,
+          "maximum": 1
+        },
+        "matCentreY": {
+          "type": "number",
+          "description": "Vertical reference mat centre as fraction of image",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "model": {
+      "type": "object",
+      "description": "Physical dimensions of the generated 3D ring",
+      "additionalProperties": false,
+      "required": [
+        "platformWidth",
+        "platformDepth",
+        "platformHeight",
+        "postX",
+        "postZ",
+        "postHeight",
+        "ropeHeights",
+        "ropeRadius",
+        "padInset",
+        "padTrimOffset",
+        "padTrimHeight"
+      ],
+      "properties": {
+        "platformWidth": {
+          "type": "number",
+          "description": "Platform outer width, metres",
+          "minimum": 0.001,
+          "maximum": 50
+        },
+        "platformDepth": {
+          "type": "number",
+          "description": "Platform outer depth, metres",
+          "minimum": 0.001,
+          "maximum": 50
+        },
+        "platformHeight": {
+          "type": "number",
+          "description": "Platform height above venue floor, metres",
+          "minimum": 0.001,
+          "maximum": 50
+        },
+        "postX": {
+          "type": "number",
+          "description": "Half span between opposite posts on x, metres",
+          "minimum": 0.001,
+          "maximum": 50
+        },
+        "postZ": {
+          "type": "number",
+          "description": "Half span between opposite posts on z, metres",
+          "minimum": 0.001,
+          "maximum": 50
+        },
+        "postHeight": {
+          "type": "number",
+          "description": "Post top above mat",
+          "minimum": 0.001,
+          "maximum": 50
+        },
+        "ropeHeights": {
+          "type": "object",
+          "description": "Three rope levels in increasing order above mat",
+          "additionalProperties": false,
+          "required": ["bottom", "middle", "top"],
+          "properties": {
+            "bottom": {
+              "type": "number",
+              "description": "Bottom rope height",
+              "minimum": 0.001,
+              "maximum": 50
+            },
+            "middle": {
+              "type": "number",
+              "description": "Middle rope height",
+              "minimum": 0.001,
+              "maximum": 50
+            },
+            "top": {
+              "type": "number",
+              "description": "Top rope height",
+              "minimum": 0.001,
+              "maximum": 50
+            }
+          }
+        },
+        "ropeRadius": {
+          "type": "number",
+          "description": "Physical rope radius",
+          "minimum": 0.001,
+          "maximum": 50
+        },
+        "padInset": {
+          "type": "number",
+          "description": "Corner pad inset toward centre",
+          "minimum": 0.001,
+          "maximum": 50
+        },
+        "padTrimOffset": {
+          "type": "number",
+          "description": "Pad trim centre above rope",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "padTrimHeight": {
+          "type": "number",
+          "description": "Pad trim thickness",
+          "minimum": 0.001,
+          "maximum": 50
+        }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "description": "Authored camera projection and match framing profile; fitting algorithm stays code",
+      "additionalProperties": false,
+      "required": [
+        "matDistance",
+        "nearPlane",
+        "farPlane",
+        "renderScale",
+        "clearColour",
+        "matchTurnDegrees",
+        "portraitMaxWidth",
+        "portraitSinglesFill",
+        "portraitOtherFill",
+        "desktopFill",
+        "wrestlerWidthDivisor"
+      ],
+      "properties": {
+        "matDistance": {
+          "type": "number",
+          "description": "Distance from projection plane to mat centre",
+          "minimum": 0.001,
+          "maximum": 50
+        },
+        "nearPlane": {
+          "type": "number",
+          "description": "Perspective near clip metres",
+          "minimum": 0.001,
+          "maximum": 50
+        },
+        "farPlane": {
+          "type": "number",
+          "description": "Perspective far clip metres",
+          "minimum": 0.001,
+          "maximum": 200
+        },
+        "renderScale": {
+          "type": "number",
+          "description": "Integer output pixel multiplier",
+          "minimum": 0.001,
+          "maximum": 4
+        },
+        "clearColour": {
+          "type": "string",
+          "description": "Base transparent-layer renderer clear colour",
+          "minLength": 1,
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "matchTurnDegrees": {
+          "type": "number",
+          "description": "Shared match pair turn in degrees",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "portraitMaxWidth": {
+          "type": "number",
+          "description": "Portrait phone width threshold, pixels",
+          "minimum": 0.001,
+          "maximum": 4096
+        },
+        "portraitSinglesFill": {
+          "type": "number",
+          "description": "Portrait singles ring width fill multiplier",
+          "minimum": 0.001,
+          "maximum": 4
+        },
+        "portraitOtherFill": {
+          "type": "number",
+          "description": "Other portrait ring width fill multiplier",
+          "minimum": 0.001,
+          "maximum": 4
+        },
+        "desktopFill": {
+          "type": "number",
+          "description": "Default ring width fill multiplier",
+          "minimum": 0.001,
+          "maximum": 4
+        },
+        "wrestlerWidthDivisor": {
+          "type": "object",
+          "description": "Existing viewport athlete framing width divisors",
+          "additionalProperties": false,
+          "required": ["many", "pair", "singles", "other"],
+          "properties": {
+            "many": {
+              "type": "number",
+              "description": "Three or more athletes",
+              "minimum": 0.001,
+              "maximum": 1000
+            },
+            "pair": {
+              "type": "number",
+              "description": "Two active count",
+              "minimum": 0.001,
+              "maximum": 1000
+            },
+            "singles": {
+              "type": "number",
+              "description": "Portrait singles",
+              "minimum": 0.001,
+              "maximum": 1000
+            },
+            "other": {
+              "type": "number",
+              "description": "Other formats",
+              "minimum": 0.001,
+              "maximum": 1000
+            }
+          }
+        }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "description": "Existing projected gym and ringside presentation anchors",
+      "additionalProperties": false,
+      "required": ["artTop", "topRopeY", "man", "apron", "manager", "side", "nearRopeOpacity"],
+      "properties": {
+        "artTop": {
+          "type": "number",
+          "description": "Fraction of art above safe ring area",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "topRopeY": {
+          "type": "number",
+          "description": "Far top rope logical height as image fraction",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "man": {
+          "type": "number",
+          "description": "Reference athlete height as image fraction",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "apron": {
+          "type": "object",
+          "description": "Partner anchors, near man first",
+          "additionalProperties": false,
+          "required": ["front", "back"],
+          "properties": {
+            "front": {
+              "type": "object",
+              "description": "First apron partner",
+              "additionalProperties": false,
+              "required": ["x", "y"],
+              "properties": {
+                "x": {
+                  "type": "number",
+                  "description": "Horizontal fraction of projected image",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "y": {
+                  "type": "number",
+                  "description": "Vertical fraction of projected image",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "back": {
+              "type": "object",
+              "description": "Second apron partner",
+              "additionalProperties": false,
+              "required": ["x", "y"],
+              "properties": {
+                "x": {
+                  "type": "number",
+                  "description": "Horizontal fraction of projected image",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "y": {
+                  "type": "number",
+                  "description": "Vertical fraction of projected image",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          }
+        },
+        "manager": {
+          "type": "object",
+          "description": "Manager anchor",
+          "additionalProperties": false,
+          "required": ["x", "y"],
+          "properties": {
+            "x": {
+              "type": "number",
+              "description": "Horizontal fraction of projected image",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "y": {
+              "type": "number",
+              "description": "Vertical fraction of projected image",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "side": {
+          "type": "object",
+          "description": "Left side rope projected markers",
+          "additionalProperties": false,
+          "required": ["backX", "backY", "frontX", "frontY"],
+          "properties": {
+            "backX": {
+              "type": "number",
+              "description": "Far x",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "backY": {
+              "type": "number",
+              "description": "Far y",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "frontX": {
+              "type": "number",
+              "description": "Near x",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "frontY": {
+              "type": "number",
+              "description": "Near y",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "nearRopeOpacity": {
+          "type": "object",
+          "description": "Presentation opacity of foreground ropes",
+          "additionalProperties": false,
+          "required": ["idle", "active"],
+          "properties": {
+            "idle": {
+              "type": "number",
+              "description": "Standing/menu opacity",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "active": {
+              "type": "number",
+              "description": "During a move or pin",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        }
+      }
+    },
+    "art": {
+      "type": "object",
+      "description": "Reviewed byte-addressed layers generated from this arena",
+      "additionalProperties": false,
+      "required": ["base", "front", "posts"],
+      "properties": {
+        "base": {
+          "type": "object",
+          "description": "Base ring and venue layer",
+          "additionalProperties": false,
+          "required": ["key", "file"],
+          "properties": {
+            "key": {
+              "type": "string",
+              "description": "Texture key",
+              "minLength": 1,
+              "pattern": "^[a-z0-9_]+$"
+            },
+            "file": {
+              "type": "string",
+              "description": "Content-addressed generated PNG path",
+              "minLength": 1,
+              "pattern": "^assets/3d/ring/[a-z0-9-]+-base-[a-f0-9]{8}\\.png$"
+            }
+          }
+        },
+        "front": {
+          "type": "object",
+          "description": "Foreground rope layer",
+          "additionalProperties": false,
+          "required": ["key", "file"],
+          "properties": {
+            "key": {
+              "type": "string",
+              "description": "Texture key",
+              "minLength": 1,
+              "pattern": "^[a-z0-9_]+$"
+            },
+            "file": {
+              "type": "string",
+              "description": "Content-addressed generated PNG path",
+              "minLength": 1,
+              "pattern": "^assets/3d/ring/[a-z0-9-]+-front-[a-f0-9]{8}\\.png$"
+            }
+          }
+        },
+        "posts": {
+          "type": "object",
+          "description": "Foreground post layer",
+          "additionalProperties": false,
+          "required": ["key", "file"],
+          "properties": {
+            "key": {
+              "type": "string",
+              "description": "Texture key",
+              "minLength": 1,
+              "pattern": "^[a-z0-9_]+$"
+            },
+            "file": {
+              "type": "string",
+              "description": "Content-addressed generated PNG path",
+              "minLength": 1,
+              "pattern": "^assets/3d/ring/[a-z0-9-]+-posts-[a-f0-9]{8}\\.png$"
+            }
+          }
+        }
+      }
+    },
+    "authoring": {
+      "type": "object",
+      "description": "Move-file compatibility coordinates. This is deliberately not a second physical ring; the game maps the authored corner into the actual projected pad.",
+      "additionalProperties": false,
+      "required": [
+        "cornerOffset",
+        "ropeHalf",
+        "postHeight",
+        "padTop",
+        "topRope",
+        "middleRope",
+        "apronOutside",
+        "guide"
+      ],
+      "properties": {
+        "cornerOffset": {
+          "type": "number",
+          "description": "Active corner offset from move start",
+          "minimum": 0.001,
+          "maximum": 50
+        },
+        "ropeHalf": {
+          "type": "number",
+          "description": "Reference rope square half-span",
+          "minimum": 0.001,
+          "maximum": 50
+        },
+        "postHeight": {
+          "type": "number",
+          "description": "Authoring post height",
+          "minimum": 0.001,
+          "maximum": 50
+        },
+        "padTop": {
+          "type": "number",
+          "description": "Authoring turnbuckle foot contact height",
+          "minimum": 0.001,
+          "maximum": 50
+        },
+        "topRope": {
+          "type": "number",
+          "description": "Authoring top rope height",
+          "minimum": 0.001,
+          "maximum": 50
+        },
+        "middleRope": {
+          "type": "number",
+          "description": "Authoring middle rope height",
+          "minimum": 0.001,
+          "maximum": 50
+        },
+        "apronOutside": {
+          "type": "number",
+          "description": "Apron offset beyond reference ropes",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "guide": {
+          "type": "object",
+          "description": "Optional move editor ring guide display; does not change authored contact positions",
+          "additionalProperties": false,
+          "required": [
+            "matExtra",
+            "matThickness",
+            "matY",
+            "matColour",
+            "postWidth",
+            "postColour",
+            "ropeWidth",
+            "ropeColour",
+            "ropeOpacity",
+            "activePostWidth",
+            "activePostOpacity",
+            "pad"
+          ],
+          "properties": {
+            "matExtra": {
+              "type": "number",
+              "description": "Extra guide mat width and depth",
+              "minimum": 0,
+              "maximum": 50
+            },
+            "matThickness": {
+              "type": "number",
+              "description": "Guide mat thickness",
+              "minimum": 0.001,
+              "maximum": 50
+            },
+            "matY": {
+              "type": "number",
+              "description": "Guide mat centre height",
+              "minimum": -50,
+              "maximum": 50
+            },
+            "matColour": {
+              "type": "string",
+              "description": "Guide mat colour",
+              "minLength": 1,
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "postWidth": {
+              "type": "number",
+              "description": "Guide post width",
+              "minimum": 0.001,
+              "maximum": 50
+            },
+            "postColour": {
+              "type": "string",
+              "description": "Guide post colour",
+              "minLength": 1,
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "ropeWidth": {
+              "type": "number",
+              "description": "Guide rope thickness",
+              "minimum": 0.001,
+              "maximum": 50
+            },
+            "ropeColour": {
+              "type": "string",
+              "description": "Guide rope colour",
+              "minLength": 1,
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "ropeOpacity": {
+              "type": "number",
+              "description": "Guide rope opacity",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "activePostWidth": {
+              "type": "number",
+              "description": "Active corner post width",
+              "minimum": 0.001,
+              "maximum": 50
+            },
+            "activePostOpacity": {
+              "type": "number",
+              "description": "Active post opacity",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "pad": {
+              "type": "object",
+              "description": "Guide active corner pad",
+              "additionalProperties": false,
+              "required": ["width", "height", "depth", "colour"],
+              "properties": {
+                "width": {
+                  "type": "number",
+                  "description": "Width",
+                  "minimum": 0.001,
+                  "maximum": 50
+                },
+                "height": {
+                  "type": "number",
+                  "description": "Thickness",
+                  "minimum": 0.001,
+                  "maximum": 50
+                },
+                "depth": {
+                  "type": "number",
+                  "description": "Depth",
+                  "minimum": 0.001,
+                  "maximum": 50
+                },
+                "colour": {
+                  "type": "string",
+                  "description": "Pad colour",
+                  "minLength": 1,
+                  "pattern": "^#[0-9A-Fa-f]{6}$"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "materials": {
+      "type": "object",
+      "description": "Actual approved woven canvas and real geometry materials",
+      "additionalProperties": false,
+      "required": [
+        "canvas",
+        "ropes",
+        "border",
+        "apron",
+        "edge",
+        "goldTrim",
+        "padTrim",
+        "steel",
+        "padRed",
+        "padBlue",
+        "ropeTie",
+        "fastener",
+        "floor",
+        "wall",
+        "panelling",
+        "strut",
+        "rubber",
+        "lamp"
+      ],
+      "properties": {
+        "canvas": {
+          "type": "object",
+          "description": "Deterministic woven canvas texture and surface finish",
+          "additionalProperties": false,
+          "required": [
+            "size",
+            "repeatX",
+            "repeatY",
+            "roughness",
+            "base",
+            "seed",
+            "threadSize",
+            "alternatingAmplitude",
+            "grainAmplitude"
+          ],
+          "properties": {
+            "size": {
+              "type": "number",
+              "description": "Integer square texture side in pixels",
+              "minimum": 0.001,
+              "maximum": 2048
+            },
+            "repeatX": {
+              "type": "number",
+              "description": "Texture repeats across width",
+              "minimum": 0.001,
+              "maximum": 16
+            },
+            "repeatY": {
+              "type": "number",
+              "description": "Texture repeats across depth",
+              "minimum": 0.001,
+              "maximum": 16
+            },
+            "roughness": {
+              "type": "number",
+              "description": "Canvas roughness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "base": {
+              "type": "object",
+              "description": "Base RGB byte values",
+              "additionalProperties": false,
+              "required": ["red", "green", "blue"],
+              "properties": {
+                "red": {
+                  "type": "number",
+                  "description": "Red",
+                  "minimum": 0,
+                  "maximum": 255
+                },
+                "green": {
+                  "type": "number",
+                  "description": "Green",
+                  "minimum": 0,
+                  "maximum": 255
+                },
+                "blue": {
+                  "type": "number",
+                  "description": "Blue",
+                  "minimum": 0,
+                  "maximum": 255
+                }
+              }
+            },
+            "seed": {
+              "type": "number",
+              "description": "Deterministic weave PRNG seed",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "threadSize": {
+              "type": "number",
+              "description": "Even integer block size in pixels",
+              "minimum": 0.001,
+              "maximum": 64
+            },
+            "alternatingAmplitude": {
+              "type": "number",
+              "description": "Alternating weave brightness variation",
+              "minimum": 0,
+              "maximum": 32
+            },
+            "grainAmplitude": {
+              "type": "number",
+              "description": "Coarse thread grain brightness variation",
+              "minimum": 0,
+              "maximum": 32
+            }
+          }
+        },
+        "ropes": {
+          "type": "object",
+          "description": "Bottom, middle and top rope colours and roughness",
+          "additionalProperties": false,
+          "required": ["bottom", "middle", "top", "roughness"],
+          "properties": {
+            "bottom": {
+              "type": "string",
+              "description": "Lowest rope",
+              "minLength": 1,
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "middle": {
+              "type": "string",
+              "description": "Middle rope",
+              "minLength": 1,
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "top": {
+              "type": "string",
+              "description": "Highest rope",
+              "minLength": 1,
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "roughness": {
+              "type": "number",
+              "description": "Rope roughness",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "border": {
+          "type": "object",
+          "description": "Mat border",
+          "additionalProperties": false,
+          "required": ["colour", "roughness", "metalness"],
+          "properties": {
+            "colour": {
+              "type": "string",
+              "description": "sRGB hexadecimal base colour",
+              "minLength": 1,
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "roughness": {
+              "type": "number",
+              "description": "Material roughness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "metalness": {
+              "type": "number",
+              "description": "Material metalness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "emissive": {
+              "type": "object",
+              "description": "Optional self-lighting material",
+              "additionalProperties": false,
+              "required": ["colour", "intensity"],
+              "properties": {
+                "colour": {
+                  "type": "string",
+                  "description": "Emitted colour",
+                  "minLength": 1,
+                  "pattern": "^#[0-9A-Fa-f]{6}$"
+                },
+                "intensity": {
+                  "type": "number",
+                  "description": "Emissive intensity",
+                  "minimum": 0,
+                  "maximum": 10
+                }
+              }
+            }
+          }
+        },
+        "apron": {
+          "type": "object",
+          "description": "Apron/cladding",
+          "additionalProperties": false,
+          "required": ["colour", "roughness", "metalness"],
+          "properties": {
+            "colour": {
+              "type": "string",
+              "description": "sRGB hexadecimal base colour",
+              "minLength": 1,
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "roughness": {
+              "type": "number",
+              "description": "Material roughness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "metalness": {
+              "type": "number",
+              "description": "Material metalness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "emissive": {
+              "type": "object",
+              "description": "Optional self-lighting material",
+              "additionalProperties": false,
+              "required": ["colour", "intensity"],
+              "properties": {
+                "colour": {
+                  "type": "string",
+                  "description": "Emitted colour",
+                  "minLength": 1,
+                  "pattern": "^#[0-9A-Fa-f]{6}$"
+                },
+                "intensity": {
+                  "type": "number",
+                  "description": "Emissive intensity",
+                  "minimum": 0,
+                  "maximum": 10
+                }
+              }
+            }
+          }
+        },
+        "edge": {
+          "type": "object",
+          "description": "Apron stitching",
+          "additionalProperties": false,
+          "required": ["colour", "roughness", "metalness"],
+          "properties": {
+            "colour": {
+              "type": "string",
+              "description": "sRGB hexadecimal base colour",
+              "minLength": 1,
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "roughness": {
+              "type": "number",
+              "description": "Material roughness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "metalness": {
+              "type": "number",
+              "description": "Material metalness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "emissive": {
+              "type": "object",
+              "description": "Optional self-lighting material",
+              "additionalProperties": false,
+              "required": ["colour", "intensity"],
+              "properties": {
+                "colour": {
+                  "type": "string",
+                  "description": "Emitted colour",
+                  "minLength": 1,
+                  "pattern": "^#[0-9A-Fa-f]{6}$"
+                },
+                "intensity": {
+                  "type": "number",
+                  "description": "Emissive intensity",
+                  "minimum": 0,
+                  "maximum": 10
+                }
+              }
+            }
+          }
+        },
+        "goldTrim": {
+          "type": "object",
+          "description": "Gold apron trim",
+          "additionalProperties": false,
+          "required": ["colour", "roughness", "metalness"],
+          "properties": {
+            "colour": {
+              "type": "string",
+              "description": "sRGB hexadecimal base colour",
+              "minLength": 1,
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "roughness": {
+              "type": "number",
+              "description": "Material roughness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "metalness": {
+              "type": "number",
+              "description": "Material metalness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "emissive": {
+              "type": "object",
+              "description": "Optional self-lighting material",
+              "additionalProperties": false,
+              "required": ["colour", "intensity"],
+              "properties": {
+                "colour": {
+                  "type": "string",
+                  "description": "Emitted colour",
+                  "minLength": 1,
+                  "pattern": "^#[0-9A-Fa-f]{6}$"
+                },
+                "intensity": {
+                  "type": "number",
+                  "description": "Emissive intensity",
+                  "minimum": 0,
+                  "maximum": 10
+                }
+              }
+            }
+          }
+        },
+        "padTrim": {
+          "type": "object",
+          "description": "Cream pad trim",
+          "additionalProperties": false,
+          "required": ["colour", "roughness", "metalness"],
+          "properties": {
+            "colour": {
+              "type": "string",
+              "description": "sRGB hexadecimal base colour",
+              "minLength": 1,
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "roughness": {
+              "type": "number",
+              "description": "Material roughness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "metalness": {
+              "type": "number",
+              "description": "Material metalness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "emissive": {
+              "type": "object",
+              "description": "Optional self-lighting material",
+              "additionalProperties": false,
+              "required": ["colour", "intensity"],
+              "properties": {
+                "colour": {
+                  "type": "string",
+                  "description": "Emitted colour",
+                  "minLength": 1,
+                  "pattern": "^#[0-9A-Fa-f]{6}$"
+                },
+                "intensity": {
+                  "type": "number",
+                  "description": "Emissive intensity",
+                  "minimum": 0,
+                  "maximum": 10
+                }
+              }
+            }
+          }
+        },
+        "steel": {
+          "type": "object",
+          "description": "Steel posts",
+          "additionalProperties": false,
+          "required": ["colour", "roughness", "metalness"],
+          "properties": {
+            "colour": {
+              "type": "string",
+              "description": "sRGB hexadecimal base colour",
+              "minLength": 1,
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "roughness": {
+              "type": "number",
+              "description": "Material roughness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "metalness": {
+              "type": "number",
+              "description": "Material metalness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "emissive": {
+              "type": "object",
+              "description": "Optional self-lighting material",
+              "additionalProperties": false,
+              "required": ["colour", "intensity"],
+              "properties": {
+                "colour": {
+                  "type": "string",
+                  "description": "Emitted colour",
+                  "minLength": 1,
+                  "pattern": "^#[0-9A-Fa-f]{6}$"
+                },
+                "intensity": {
+                  "type": "number",
+                  "description": "Emissive intensity",
+                  "minimum": 0,
+                  "maximum": 10
+                }
+              }
+            }
+          }
+        },
+        "padRed": {
+          "type": "object",
+          "description": "Red pad",
+          "additionalProperties": false,
+          "required": ["colour", "roughness", "metalness"],
+          "properties": {
+            "colour": {
+              "type": "string",
+              "description": "sRGB hexadecimal base colour",
+              "minLength": 1,
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "roughness": {
+              "type": "number",
+              "description": "Material roughness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "metalness": {
+              "type": "number",
+              "description": "Material metalness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "emissive": {
+              "type": "object",
+              "description": "Optional self-lighting material",
+              "additionalProperties": false,
+              "required": ["colour", "intensity"],
+              "properties": {
+                "colour": {
+                  "type": "string",
+                  "description": "Emitted colour",
+                  "minLength": 1,
+                  "pattern": "^#[0-9A-Fa-f]{6}$"
+                },
+                "intensity": {
+                  "type": "number",
+                  "description": "Emissive intensity",
+                  "minimum": 0,
+                  "maximum": 10
+                }
+              }
+            }
+          }
+        },
+        "padBlue": {
+          "type": "object",
+          "description": "Blue pad",
+          "additionalProperties": false,
+          "required": ["colour", "roughness", "metalness"],
+          "properties": {
+            "colour": {
+              "type": "string",
+              "description": "sRGB hexadecimal base colour",
+              "minLength": 1,
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "roughness": {
+              "type": "number",
+              "description": "Material roughness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "metalness": {
+              "type": "number",
+              "description": "Material metalness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "emissive": {
+              "type": "object",
+              "description": "Optional self-lighting material",
+              "additionalProperties": false,
+              "required": ["colour", "intensity"],
+              "properties": {
+                "colour": {
+                  "type": "string",
+                  "description": "Emitted colour",
+                  "minLength": 1,
+                  "pattern": "^#[0-9A-Fa-f]{6}$"
+                },
+                "intensity": {
+                  "type": "number",
+                  "description": "Emissive intensity",
+                  "minimum": 0,
+                  "maximum": 10
+                }
+              }
+            }
+          }
+        },
+        "ropeTie": {
+          "type": "object",
+          "description": "Dark rope ties",
+          "additionalProperties": false,
+          "required": ["colour", "roughness", "metalness"],
+          "properties": {
+            "colour": {
+              "type": "string",
+              "description": "sRGB hexadecimal base colour",
+              "minLength": 1,
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "roughness": {
+              "type": "number",
+              "description": "Material roughness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "metalness": {
+              "type": "number",
+              "description": "Material metalness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "emissive": {
+              "type": "object",
+              "description": "Optional self-lighting material",
+              "additionalProperties": false,
+              "required": ["colour", "intensity"],
+              "properties": {
+                "colour": {
+                  "type": "string",
+                  "description": "Emitted colour",
+                  "minLength": 1,
+                  "pattern": "^#[0-9A-Fa-f]{6}$"
+                },
+                "intensity": {
+                  "type": "number",
+                  "description": "Emissive intensity",
+                  "minimum": 0,
+                  "maximum": 10
+                }
+              }
+            }
+          }
+        },
+        "fastener": {
+          "type": "object",
+          "description": "Post fasteners",
+          "additionalProperties": false,
+          "required": ["colour", "roughness", "metalness"],
+          "properties": {
+            "colour": {
+              "type": "string",
+              "description": "sRGB hexadecimal base colour",
+              "minLength": 1,
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "roughness": {
+              "type": "number",
+              "description": "Material roughness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "metalness": {
+              "type": "number",
+              "description": "Material metalness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "emissive": {
+              "type": "object",
+              "description": "Optional self-lighting material",
+              "additionalProperties": false,
+              "required": ["colour", "intensity"],
+              "properties": {
+                "colour": {
+                  "type": "string",
+                  "description": "Emitted colour",
+                  "minLength": 1,
+                  "pattern": "^#[0-9A-Fa-f]{6}$"
+                },
+                "intensity": {
+                  "type": "number",
+                  "description": "Emissive intensity",
+                  "minimum": 0,
+                  "maximum": 10
+                }
+              }
+            }
+          }
+        },
+        "floor": {
+          "type": "object",
+          "description": "Gym floor",
+          "additionalProperties": false,
+          "required": ["colour", "roughness", "metalness"],
+          "properties": {
+            "colour": {
+              "type": "string",
+              "description": "sRGB hexadecimal base colour",
+              "minLength": 1,
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "roughness": {
+              "type": "number",
+              "description": "Material roughness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "metalness": {
+              "type": "number",
+              "description": "Material metalness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "emissive": {
+              "type": "object",
+              "description": "Optional self-lighting material",
+              "additionalProperties": false,
+              "required": ["colour", "intensity"],
+              "properties": {
+                "colour": {
+                  "type": "string",
+                  "description": "Emitted colour",
+                  "minLength": 1,
+                  "pattern": "^#[0-9A-Fa-f]{6}$"
+                },
+                "intensity": {
+                  "type": "number",
+                  "description": "Emissive intensity",
+                  "minimum": 0,
+                  "maximum": 10
+                }
+              }
+            }
+          }
+        },
+        "wall": {
+          "type": "object",
+          "description": "Gym wall",
+          "additionalProperties": false,
+          "required": ["colour", "roughness", "metalness"],
+          "properties": {
+            "colour": {
+              "type": "string",
+              "description": "sRGB hexadecimal base colour",
+              "minLength": 1,
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "roughness": {
+              "type": "number",
+              "description": "Material roughness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "metalness": {
+              "type": "number",
+              "description": "Material metalness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "emissive": {
+              "type": "object",
+              "description": "Optional self-lighting material",
+              "additionalProperties": false,
+              "required": ["colour", "intensity"],
+              "properties": {
+                "colour": {
+                  "type": "string",
+                  "description": "Emitted colour",
+                  "minLength": 1,
+                  "pattern": "^#[0-9A-Fa-f]{6}$"
+                },
+                "intensity": {
+                  "type": "number",
+                  "description": "Emissive intensity",
+                  "minimum": 0,
+                  "maximum": 10
+                }
+              }
+            }
+          }
+        },
+        "panelling": {
+          "type": "object",
+          "description": "Gym panelling",
+          "additionalProperties": false,
+          "required": ["colour", "roughness", "metalness"],
+          "properties": {
+            "colour": {
+              "type": "string",
+              "description": "sRGB hexadecimal base colour",
+              "minLength": 1,
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "roughness": {
+              "type": "number",
+              "description": "Material roughness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "metalness": {
+              "type": "number",
+              "description": "Material metalness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "emissive": {
+              "type": "object",
+              "description": "Optional self-lighting material",
+              "additionalProperties": false,
+              "required": ["colour", "intensity"],
+              "properties": {
+                "colour": {
+                  "type": "string",
+                  "description": "Emitted colour",
+                  "minLength": 1,
+                  "pattern": "^#[0-9A-Fa-f]{6}$"
+                },
+                "intensity": {
+                  "type": "number",
+                  "description": "Emissive intensity",
+                  "minimum": 0,
+                  "maximum": 10
+                }
+              }
+            }
+          }
+        },
+        "strut": {
+          "type": "object",
+          "description": "Gym struts",
+          "additionalProperties": false,
+          "required": ["colour", "roughness", "metalness"],
+          "properties": {
+            "colour": {
+              "type": "string",
+              "description": "sRGB hexadecimal base colour",
+              "minLength": 1,
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "roughness": {
+              "type": "number",
+              "description": "Material roughness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "metalness": {
+              "type": "number",
+              "description": "Material metalness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "emissive": {
+              "type": "object",
+              "description": "Optional self-lighting material",
+              "additionalProperties": false,
+              "required": ["colour", "intensity"],
+              "properties": {
+                "colour": {
+                  "type": "string",
+                  "description": "Emitted colour",
+                  "minLength": 1,
+                  "pattern": "^#[0-9A-Fa-f]{6}$"
+                },
+                "intensity": {
+                  "type": "number",
+                  "description": "Emissive intensity",
+                  "minimum": 0,
+                  "maximum": 10
+                }
+              }
+            }
+          }
+        },
+        "rubber": {
+          "type": "object",
+          "description": "Dark rubber",
+          "additionalProperties": false,
+          "required": ["colour", "roughness", "metalness"],
+          "properties": {
+            "colour": {
+              "type": "string",
+              "description": "sRGB hexadecimal base colour",
+              "minLength": 1,
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "roughness": {
+              "type": "number",
+              "description": "Material roughness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "metalness": {
+              "type": "number",
+              "description": "Material metalness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "emissive": {
+              "type": "object",
+              "description": "Optional self-lighting material",
+              "additionalProperties": false,
+              "required": ["colour", "intensity"],
+              "properties": {
+                "colour": {
+                  "type": "string",
+                  "description": "Emitted colour",
+                  "minLength": 1,
+                  "pattern": "^#[0-9A-Fa-f]{6}$"
+                },
+                "intensity": {
+                  "type": "number",
+                  "description": "Emissive intensity",
+                  "minimum": 0,
+                  "maximum": 10
+                }
+              }
+            }
+          }
+        },
+        "lamp": {
+          "type": "object",
+          "description": "Gym lamp",
+          "additionalProperties": false,
+          "required": ["colour", "roughness", "metalness"],
+          "properties": {
+            "colour": {
+              "type": "string",
+              "description": "sRGB hexadecimal base colour",
+              "minLength": 1,
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "roughness": {
+              "type": "number",
+              "description": "Material roughness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "metalness": {
+              "type": "number",
+              "description": "Material metalness",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "emissive": {
+              "type": "object",
+              "description": "Optional self-lighting material",
+              "additionalProperties": false,
+              "required": ["colour", "intensity"],
+              "properties": {
+                "colour": {
+                  "type": "string",
+                  "description": "Emitted colour",
+                  "minLength": 1,
+                  "pattern": "^#[0-9A-Fa-f]{6}$"
+                },
+                "intensity": {
+                  "type": "number",
+                  "description": "Emissive intensity",
+                  "minimum": 0,
+                  "maximum": 10
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "details": {
+      "type": "object",
+      "description": "Authored generated ring details; dimensions in metres",
+      "additionalProperties": false,
+      "required": ["platform", "post", "ties"],
+      "properties": {
+        "platform": {
+          "type": "object",
+          "description": "Raised platform, border, trim and stitching",
+          "additionalProperties": false,
+          "required": ["rounded", "border", "gold", "canvas", "hem", "stitching"],
+          "properties": {
+            "rounded": {
+              "type": "number",
+              "description": "Platform corner rounding",
+              "minimum": 0,
+              "maximum": 50
+            },
+            "border": {
+              "type": "object",
+              "description": "Canvas border geometry",
+              "additionalProperties": false,
+              "required": ["extra", "height", "y", "rounded"],
+              "properties": {
+                "extra": {
+                  "type": "number",
+                  "description": "Width and depth added to platform, metres",
+                  "minimum": 0,
+                  "maximum": 50
+                },
+                "height": {
+                  "type": "number",
+                  "description": "Thickness in metres",
+                  "minimum": 0.001,
+                  "maximum": 50
+                },
+                "y": {
+                  "type": "number",
+                  "description": "Centre height relative to mat",
+                  "minimum": -50,
+                  "maximum": 50
+                },
+                "rounded": {
+                  "type": "number",
+                  "description": "Corner round radius, metres",
+                  "minimum": 0,
+                  "maximum": 50
+                }
+              }
+            },
+            "gold": {
+              "type": "object",
+              "description": "Apron gold band",
+              "additionalProperties": false,
+              "required": ["extra", "height", "y", "rounded"],
+              "properties": {
+                "extra": {
+                  "type": "number",
+                  "description": "Width and depth added to platform, metres",
+                  "minimum": 0,
+                  "maximum": 50
+                },
+                "height": {
+                  "type": "number",
+                  "description": "Thickness in metres",
+                  "minimum": 0.001,
+                  "maximum": 50
+                },
+                "y": {
+                  "type": "number",
+                  "description": "Centre height relative to mat",
+                  "minimum": -50,
+                  "maximum": 50
+                },
+                "rounded": {
+                  "type": "number",
+                  "description": "Corner round radius, metres",
+                  "minimum": 0,
+                  "maximum": 50
+                }
+              }
+            },
+            "canvas": {
+              "type": "object",
+              "description": "Canvas surface",
+              "additionalProperties": false,
+              "required": ["subtract", "height", "y", "rounded"],
+              "properties": {
+                "subtract": {
+                  "type": "number",
+                  "description": "Width and depth removed from platform",
+                  "minimum": 0,
+                  "maximum": 50
+                },
+                "height": {
+                  "type": "number",
+                  "description": "Canvas thickness",
+                  "minimum": 0.001,
+                  "maximum": 50
+                },
+                "y": {
+                  "type": "number",
+                  "description": "Canvas centre height",
+                  "minimum": -50,
+                  "maximum": 50
+                },
+                "rounded": {
+                  "type": "number",
+                  "description": "Canvas rounding",
+                  "minimum": 0,
+                  "maximum": 50
+                }
+              }
+            },
+            "hem": {
+              "type": "object",
+              "description": "Low front reinforced apron hem",
+              "additionalProperties": false,
+              "required": ["subtract", "height", "depth", "bottomOffset", "outside"],
+              "properties": {
+                "subtract": {
+                  "type": "number",
+                  "description": "Width removed from platform",
+                  "minimum": 0,
+                  "maximum": 50
+                },
+                "height": {
+                  "type": "number",
+                  "description": "Hem height",
+                  "minimum": 0.001,
+                  "maximum": 50
+                },
+                "depth": {
+                  "type": "number",
+                  "description": "Hem depth",
+                  "minimum": 0.001,
+                  "maximum": 50
+                },
+                "bottomOffset": {
+                  "type": "number",
+                  "description": "Height above bottom of platform",
+                  "minimum": 0,
+                  "maximum": 50
+                },
+                "outside": {
+                  "type": "number",
+                  "description": "Offset from front of platform",
+                  "minimum": 0,
+                  "maximum": 50
+                }
+              }
+            },
+            "stitching": {
+              "type": "object",
+              "description": "Front vertical apron seams",
+              "additionalProperties": false,
+              "required": ["positions", "width", "heightSubtract", "depth", "outside"],
+              "properties": {
+                "positions": {
+                  "type": "array",
+                  "description": "Ordered seam x centres in metres",
+                  "items": {
+                    "type": "number",
+                    "description": "Seam x",
+                    "minimum": -50,
+                    "maximum": 50
+                  }
+                },
+                "width": {
+                  "type": "number",
+                  "description": "Seam width",
+                  "minimum": 0.001,
+                  "maximum": 50
+                },
+                "heightSubtract": {
+                  "type": "number",
+                  "description": "Height removed from platform",
+                  "minimum": 0,
+                  "maximum": 50
+                },
+                "depth": {
+                  "type": "number",
+                  "description": "Seam depth",
+                  "minimum": 0.001,
+                  "maximum": 50
+                },
+                "outside": {
+                  "type": "number",
+                  "description": "Offset from front",
+                  "minimum": 0,
+                  "maximum": 50
+                }
+              }
+            }
+          }
+        },
+        "post": {
+          "type": "object",
+          "description": "Post, cap and angled pad details",
+          "additionalProperties": false,
+          "required": ["radius", "foot", "cap", "connectorRadius", "pad", "trim", "colours"],
+          "properties": {
+            "radius": {
+              "type": "number",
+              "description": "Physical post radius",
+              "minimum": 0.001,
+              "maximum": 50
+            },
+            "foot": {
+              "type": "object",
+              "description": "Post base",
+              "additionalProperties": false,
+              "required": ["size", "y", "rounded"],
+              "properties": {
+                "size": {
+                  "type": "object",
+                  "description": "Base size",
+                  "additionalProperties": false,
+                  "required": ["width", "height", "depth"],
+                  "properties": {
+                    "width": {
+                      "type": "number",
+                      "description": "Width in metres",
+                      "minimum": 0.001,
+                      "maximum": 50
+                    },
+                    "height": {
+                      "type": "number",
+                      "description": "Height in metres",
+                      "minimum": 0.001,
+                      "maximum": 50
+                    },
+                    "depth": {
+                      "type": "number",
+                      "description": "Depth in metres",
+                      "minimum": 0.001,
+                      "maximum": 50
+                    }
+                  }
+                },
+                "y": {
+                  "type": "number",
+                  "description": "Base centre height",
+                  "minimum": -50,
+                  "maximum": 50
+                },
+                "rounded": {
+                  "type": "number",
+                  "description": "Rounding radius",
+                  "minimum": 0,
+                  "maximum": 50
+                }
+              }
+            },
+            "cap": {
+              "type": "object",
+              "description": "Post cap",
+              "additionalProperties": false,
+              "required": ["size", "rounded"],
+              "properties": {
+                "size": {
+                  "type": "object",
+                  "description": "Cap size",
+                  "additionalProperties": false,
+                  "required": ["width", "height", "depth"],
+                  "properties": {
+                    "width": {
+                      "type": "number",
+                      "description": "Width in metres",
+                      "minimum": 0.001,
+                      "maximum": 50
+                    },
+                    "height": {
+                      "type": "number",
+                      "description": "Height in metres",
+                      "minimum": 0.001,
+                      "maximum": 50
+                    },
+                    "depth": {
+                      "type": "number",
+                      "description": "Depth in metres",
+                      "minimum": 0.001,
+                      "maximum": 50
+                    }
+                  }
+                },
+                "rounded": {
+                  "type": "number",
+                  "description": "Rounding radius",
+                  "minimum": 0,
+                  "maximum": 50
+                }
+              }
+            },
+            "connectorRadius": {
+              "type": "number",
+              "description": "Pad connector radius",
+              "minimum": 0.001,
+              "maximum": 50
+            },
+            "pad": {
+              "type": "object",
+              "description": "Angled turnbuckle pad",
+              "additionalProperties": false,
+              "required": ["size", "rounded"],
+              "properties": {
+                "size": {
+                  "type": "object",
+                  "description": "Pad size",
+                  "additionalProperties": false,
+                  "required": ["width", "height", "depth"],
+                  "properties": {
+                    "width": {
+                      "type": "number",
+                      "description": "Width in metres",
+                      "minimum": 0.001,
+                      "maximum": 50
+                    },
+                    "height": {
+                      "type": "number",
+                      "description": "Height in metres",
+                      "minimum": 0.001,
+                      "maximum": 50
+                    },
+                    "depth": {
+                      "type": "number",
+                      "description": "Depth in metres",
+                      "minimum": 0.001,
+                      "maximum": 50
+                    }
+                  }
+                },
+                "rounded": {
+                  "type": "number",
+                  "description": "Pad rounding",
+                  "minimum": 0,
+                  "maximum": 50
+                }
+              }
+            },
+            "trim": {
+              "type": "object",
+              "description": "Pad top trim",
+              "additionalProperties": false,
+              "required": ["width", "depth", "rounded"],
+              "properties": {
+                "width": {
+                  "type": "number",
+                  "description": "Trim width",
+                  "minimum": 0.001,
+                  "maximum": 50
+                },
+                "depth": {
+                  "type": "number",
+                  "description": "Trim depth",
+                  "minimum": 0.001,
+                  "maximum": 50
+                },
+                "rounded": {
+                  "type": "number",
+                  "description": "Trim rounding",
+                  "minimum": 0,
+                  "maximum": 50
+                }
+              }
+            },
+            "colours": {
+              "type": "object",
+              "description": "Corner pad colour arrangement",
+              "additionalProperties": false,
+              "required": ["farLeft", "farRight", "nearLeft", "nearRight"],
+              "properties": {
+                "farLeft": {
+                  "type": "string",
+                  "description": "Turnbuckle pad colour",
+                  "enum": ["red", "blue"]
+                },
+                "farRight": {
+                  "type": "string",
+                  "description": "Turnbuckle pad colour",
+                  "enum": ["red", "blue"]
+                },
+                "nearLeft": {
+                  "type": "string",
+                  "description": "Turnbuckle pad colour",
+                  "enum": ["red", "blue"]
+                },
+                "nearRight": {
+                  "type": "string",
+                  "description": "Turnbuckle pad colour",
+                  "enum": ["red", "blue"]
+                }
+              }
+            }
+          }
+        },
+        "ties": {
+          "type": "object",
+          "description": "Rope stack ties, positions as fractions of half span",
+          "additionalProperties": false,
+          "required": ["fractions", "width", "depth"],
+          "properties": {
+            "fractions": {
+              "type": "array",
+              "description": "Ordered tie positions",
+              "items": {
+                "type": "number",
+                "description": "Fraction of half-span",
+                "minimum": -1,
+                "maximum": 1
+              }
+            },
+            "width": {
+              "type": "number",
+              "description": "Tie width",
+              "minimum": 0.001,
+              "maximum": 50
+            },
+            "depth": {
+              "type": "number",
+              "description": "Tie thickness",
+              "minimum": 0.001,
+              "maximum": 50
+            }
+          }
+        }
+      }
+    },
+    "lighting": {
+      "type": "object",
+      "description": "Physical gym lighting and soft shadows",
+      "additionalProperties": false,
+      "required": ["hemisphere", "key", "fill"],
+      "properties": {
+        "hemisphere": {
+          "type": "object",
+          "description": "Ambient sky/ground light",
+          "additionalProperties": false,
+          "required": ["sky", "ground", "intensity"],
+          "properties": {
+            "sky": {
+              "type": "string",
+              "description": "Sky light tint",
+              "minLength": 1,
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "ground": {
+              "type": "string",
+              "description": "Ground light tint",
+              "minLength": 1,
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "intensity": {
+              "type": "number",
+              "description": "Intensity",
+              "minimum": 0,
+              "maximum": 10
+            }
+          }
+        },
+        "key": {
+          "type": "object",
+          "description": "Shadow-casting main directional light",
+          "additionalProperties": false,
+          "required": ["colour", "intensity", "at", "shadow"],
+          "properties": {
+            "colour": {
+              "type": "string",
+              "description": "Light colour",
+              "minLength": 1,
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "intensity": {
+              "type": "number",
+              "description": "Intensity",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "at": {
+              "type": "object",
+              "description": "Light position",
+              "additionalProperties": false,
+              "required": ["x", "y", "z"],
+              "properties": {
+                "x": {
+                  "type": "number",
+                  "description": "World x metres",
+                  "minimum": -50,
+                  "maximum": 50
+                },
+                "y": {
+                  "type": "number",
+                  "description": "World y metres",
+                  "minimum": -50,
+                  "maximum": 50
+                },
+                "z": {
+                  "type": "number",
+                  "description": "World z metres",
+                  "minimum": -50,
+                  "maximum": 50
+                }
+              }
+            },
+            "shadow": {
+              "type": "object",
+              "description": "Orthographic shadow volume",
+              "additionalProperties": false,
+              "required": ["size", "left", "right", "top", "bottom", "normalBias"],
+              "properties": {
+                "size": {
+                  "type": "number",
+                  "description": "Integer square shadow map pixels",
+                  "minimum": 0.001,
+                  "maximum": 8192
+                },
+                "left": {
+                  "type": "number",
+                  "description": "Shadow left",
+                  "minimum": -50,
+                  "maximum": 50
+                },
+                "right": {
+                  "type": "number",
+                  "description": "Shadow right",
+                  "minimum": -50,
+                  "maximum": 50
+                },
+                "top": {
+                  "type": "number",
+                  "description": "Shadow top",
+                  "minimum": -50,
+                  "maximum": 50
+                },
+                "bottom": {
+                  "type": "number",
+                  "description": "Shadow bottom",
+                  "minimum": -50,
+                  "maximum": 50
+                },
+                "normalBias": {
+                  "type": "number",
+                  "description": "Normal shadow bias",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          }
+        },
+        "fill": {
+          "type": "object",
+          "description": "Directional fill",
+          "additionalProperties": false,
+          "required": ["colour", "intensity", "at"],
+          "properties": {
+            "colour": {
+              "type": "string",
+              "description": "Light colour",
+              "minLength": 1,
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "intensity": {
+              "type": "number",
+              "description": "Intensity",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "at": {
+              "type": "object",
+              "description": "Light position",
+              "additionalProperties": false,
+              "required": ["x", "y", "z"],
+              "properties": {
+                "x": {
+                  "type": "number",
+                  "description": "World x metres",
+                  "minimum": -50,
+                  "maximum": 50
+                },
+                "y": {
+                  "type": "number",
+                  "description": "World y metres",
+                  "minimum": -50,
+                  "maximum": 50
+                },
+                "z": {
+                  "type": "number",
+                  "description": "World z metres",
+                  "minimum": -50,
+                  "maximum": 50
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "backdrop": {
+      "type": "object",
+      "description": "Simple gym architectural fixtures, generated by script",
+      "additionalProperties": false,
+      "required": ["boxes"],
+      "properties": {
+        "boxes": {
+          "type": "array",
+          "description": "Ordered decorative box meshes",
+          "items": {
+            "type": "object",
+            "description": "A decorative gym architecture box, separate from the ring",
+            "additionalProperties": false,
+            "required": ["id", "material", "size", "at", "rounded"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Unique descriptive fixture ID",
+                "minLength": 1,
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "material": {
+                "type": "string",
+                "description": "Decorative material from this arena",
+                "enum": ["floor", "wall", "panelling", "strut", "rubber", "lamp"]
+              },
+              "size": {
+                "type": "object",
+                "description": "Box dimensions",
+                "additionalProperties": false,
+                "required": ["width", "height", "depth"],
+                "properties": {
+                  "width": {
+                    "type": "number",
+                    "description": "Width in metres",
+                    "minimum": 0.001,
+                    "maximum": 50
+                  },
+                  "height": {
+                    "type": "number",
+                    "description": "Height in metres",
+                    "minimum": 0.001,
+                    "maximum": 50
+                  },
+                  "depth": {
+                    "type": "number",
+                    "description": "Depth in metres",
+                    "minimum": 0.001,
+                    "maximum": 50
+                  }
+                }
+              },
+              "at": {
+                "type": "object",
+                "description": "Box centre",
+                "additionalProperties": false,
+                "required": ["x", "y", "z"],
+                "properties": {
+                  "x": {
+                    "type": "number",
+                    "description": "World x metres",
+                    "minimum": -50,
+                    "maximum": 50
+                  },
+                  "y": {
+                    "type": "number",
+                    "description": "World y metres",
+                    "minimum": -50,
+                    "maximum": 50
+                  },
+                  "z": {
+                    "type": "number",
+                    "description": "World z metres",
+                    "minimum": -50,
+                    "maximum": 50
+                  }
+                }
+              },
+              "rounded": {
+                "type": "number",
+                "description": "Rounded-box corner radius, metres",
+                "minimum": 0,
+                "maximum": 50
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

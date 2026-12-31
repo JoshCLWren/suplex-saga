@@ -1,5 +1,6 @@
 /** Puts two skeletons into one moment of a move file. */
 export type { Men };
+import { GYM } from '../../../data/arenaFile/gym';
 import type { Man } from '../../../data/moveFile/body';
 import type { Moment, Role } from '../../../data/moveFile/sample';
 import { constrainHang, type Hang, STEP, swing, type Weight } from '../../../data/moveFile/loose';
@@ -8,7 +9,7 @@ import { LIMBS, type Men, poseLimb } from './limbs';
 import { sizeOf } from './parts';
 
 /** The top of the turnbuckle pad, and how far the posts and ropes are from the start mark, in metres. */
-const CORNER = 1.5;
+const CORNER = GYM.authoring.cornerOffset;
 
 const ROLES: Role[] = ['attacker', 'defender'];
 
