@@ -25,9 +25,17 @@ export function assembleTracks<T extends Track<string, string, unknown, unknown>
   owners: readonly Ownership<T['actor'], T['channel']>[],
   limits: { maxSeconds: number; maxKeys: number }
 ) {
+  if (
+    !Number.isFinite(limits.maxSeconds) ||
+    limits.maxSeconds < 0 ||
+    !Number.isSafeInteger(limits.maxKeys) ||
+    limits.maxKeys < 1
+  )
+    throw Error('invalid track limits');
   const identity = (actor: string, channel: string) => JSON.stringify([actor, channel]);
   const expected = new Set<string>();
   for (const owner of owners) {
+    if (!owner.actor.trim() || !owner.channel.trim()) throw Error('empty actor or channel owner');
     const key = identity(owner.actor, owner.channel);
     if (expected.has(key)) throw Error('duplicate owner: ' + key);
     expected.add(key);
@@ -38,13 +46,13 @@ export function assembleTracks<T extends Track<string, string, unknown, unknown>
     const owner = identity(track.actor, track.channel);
     if (!expected.has(owner)) throw Error('unknown track owner: ' + owner);
     if (byOwner.has(owner)) throw Error('conflicting tracks: ' + owner);
-    if (!track.id || ids.has(track.id)) throw Error('duplicate or empty track id: ' + track.id);
+    if (!track.id.trim() || ids.has(track.id)) throw Error('duplicate or empty track id: ' + track.id);
     if (!track.keys.length || track.keys.length > limits.maxKeys) throw Error('invalid track length: ' + track.id);
     ids.add(track.id);
     let previous = -Infinity;
     const keyIds = new Set<string>();
     for (const key of track.keys) {
-      if (!key.id || !key.source || keyIds.has(key.id))
+      if (!key.id.trim() || !key.source.trim() || keyIds.has(key.id))
         throw Error('missing source or duplicate key: ' + track.id + '/' + key.id);
       if (
         !Number.isFinite(key.seconds) ||
@@ -64,7 +72,9 @@ export function assembleTracks<T extends Track<string, string, unknown, unknown>
 
 /** An exact shared-timeline adapter is stricter than independent author-time tracks.
  * No interpolation, dropped keys, or synthesized bridge is allowed here. */
-export function requireAlignment<E>(tracks: readonly { id: string; keys: readonly TrackKey<unknown, E>[] }[]) {
+export function requireAlignment<E extends string | number | boolean>(
+  tracks: readonly { id: string; keys: readonly TrackKey<unknown, E>[] }[]
+) {
   const first = tracks[0];
   if (!first) throw Error('empty shared timeline');
   for (const track of tracks.slice(1)) {

@@ -86,3 +86,24 @@ test('typed hand channels keep every existing lariat key and reject mismatched w
   hand.keys[1].seconds += 0.0001;
   expect(() => alignedHandResult(result, tracks)).toThrow('unaligned');
 });
+
+test('generic registry fails closed on invalid limits and empty owner names', () => {
+  const track = {
+    id: 'one',
+    actor: 'dancer',
+    channel: 'yaw',
+    keys: [{ id: 'ready', seconds: 0, ease: 'linear', value: 0, source: 'ready' }],
+  };
+  const owner = { actor: track.actor, channel: track.channel };
+  for (const limits of [
+    { maxSeconds: NaN, maxKeys: 1 },
+    { maxSeconds: 1, maxKeys: NaN },
+    { maxSeconds: -1, maxKeys: 1 },
+    { maxSeconds: 1, maxKeys: 0 },
+    { maxSeconds: 1, maxKeys: 1.5 },
+  ])
+    expect(() => assembleTracks([track], [owner], limits)).toThrow('invalid track limits');
+  expect(() =>
+    assembleTracks([{ ...track, actor: '' }], [{ ...owner, actor: '' }], { maxSeconds: 1, maxKeys: 1 })
+  ).toThrow('empty actor');
+});
