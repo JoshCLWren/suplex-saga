@@ -1,3 +1,4 @@
+import { GENERATED_MAIN_ALIAS } from '../scripts/rehome-vercel-alias.mjs';
 import { deploymentMode } from '../scripts/vercel-deployment-mode.mjs';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -133,6 +134,9 @@ function apiStub({ rows = structuredClone(inventory), override = {}, onRequest, 
     calls: [],
     deletes: [],
     slept: [],
+    generatedAlias: null,
+    configuredGeneratedDomain: false,
+    rehomes: [],
     ...override,
   };
   const json = (payload, status = 200, headers = {}) => new Response(JSON.stringify(payload), { status, headers });
@@ -159,6 +163,12 @@ function apiStub({ rows = structuredClone(inventory), override = {}, onRequest, 
       expect(u.searchParams.get('projectId')).toBe(id);
       return json({ alias: publicAlias, projectId: id, deploymentId: state.alias });
     }
+    if (u.pathname === '/v4/aliases/' + GENERATED_MAIN_ALIAS) {
+      expect(u.searchParams.get('projectId')).toBe(id);
+      return json({ alias: GENERATED_MAIN_ALIAS, projectId: id, deploymentId: state.generatedAlias });
+    }
+    if (u.pathname === '/v9/projects/' + id + '/domains/' + GENERATED_MAIN_ALIAS)
+      return state.configuredGeneratedDomain ? json({ name: GENERATED_MAIN_ALIAS, projectId: id }) : json({}, 404);
     if (u.pathname === '/v7/deployments') {
       expect(u.searchParams.get('projectId')).toBe(id);
       const cursor = u.searchParams.get('until');
@@ -179,9 +189,28 @@ function apiStub({ rows = structuredClone(inventory), override = {}, onRequest, 
         state.rows = state.rows.filter((r) => r.uid !== found.uid);
         return json({ state: 'DELETED' });
       }
-      return json({ ...found, id: found.uid, meta: { githubCommitSha: sha }, url: found.uid + '.vercel.app' });
+      return json({
+        ...found,
+        id: found.uid,
+        meta: { githubCommitSha: sha, githubCommitRef: found.ref ?? 'main' },
+        url: found.uid + '.vercel.app',
+      });
     }
     const aliases = /^\/v2\/deployments\/(dpl_\w+)\/aliases$/.exec(u.pathname);
+    if (aliases && method === 'POST') {
+      expect(options.headers['Content-Type']).toBe('application/json');
+      expect(JSON.parse(options.body)).toEqual({ alias: GENERATED_MAIN_ALIAS });
+      expect(aliases[1]).toBe(state.alias);
+      const old = state.generatedAlias;
+      state.rehomes.push({ old, live: aliases[1] });
+      state.generatedAlias = aliases[1];
+      state.aliases.set(
+        old,
+        (state.aliases.get(old) ?? []).filter((a) => a.alias !== GENERATED_MAIN_ALIAS)
+      );
+      state.aliases.set(aliases[1], [...(state.aliases.get(aliases[1]) ?? []), { alias: GENERATED_MAIN_ALIAS }]);
+      return json({ alias: GENERATED_MAIN_ALIAS, oldDeploymentId: old, uid: 'alias_test' });
+    }
     if (aliases) return json({ aliases: state.aliases.get(aliases[1]) ?? [] });
     throw new Error('Unexpected API endpoint: ' + method + ' ' + u.pathname);
   };
@@ -273,11 +302,73 @@ describe('Scoped CI Vercel retention API', () => {
     await expect(prune(client, { dryRun: false })).rejects.toThrow(/mixed/);
     expect(state.deletes).toEqual([]);
   });
-  it('stops when the candidate still serves any alias', async () => {
+  it('preserves a custom alias candidate while safely pruning all others and permits release', async () => {
     const { state, client } = apiStub();
     state.aliases.set('dpl_old', [{ alias: 'another.example' }]);
-    await expect(prune(client, { dryRun: false })).rejects.toThrow(/assigned alias/);
-    expect(state.deletes).toEqual([]);
+    const result = await prune(client, { dryRun: false });
+    expect(result.protected).toEqual(['dpl_old']);
+    expect(state.deletes).toEqual(['dpl_previous', 'dpl_error', 'dpl_preview']);
+    expect(state.rehomes).toEqual([]);
+    expect(state.rows.map((r) => r.uid)).toContain('dpl_old');
+  });
+  it('rehomes exactly the generated Git-main alias to verified live, validates both identities then deletes former deployment', async () => {
+    const { state, client } = apiStub();
+    state.generatedAlias = 'dpl_old';
+    state.aliases.set('dpl_old', [{ alias: GENERATED_MAIN_ALIAS }]);
+    const result = await prune(client, { dryRun: false });
+    expect(result.protected).toEqual([]);
+    expect(state.rehomes).toEqual([{ old: 'dpl_old', live: 'dpl_live' }]);
+    expect(state.generatedAlias).toBe('dpl_live');
+    expect(state.aliases.get('dpl_live')).toEqual([{ alias: GENERATED_MAIN_ALIAS }]);
+    const post = state.calls.findIndex((c) => c.method === 'POST');
+    const remove = state.calls.findIndex((c) => c.method === 'DELETE' && c.path.endsWith('dpl_old'));
+    expect(post).toBeGreaterThan(0);
+    expect(remove).toBeGreaterThan(post);
+    expect(state.calls.slice(post + 1, remove).some((c) => c.path === '/v4/aliases/' + GENERATED_MAIN_ALIAS)).toBe(
+      true
+    );
+    expect(state.calls.slice(post + 1, remove).some((c) => c.path === '/v2/deployments/dpl_old/aliases')).toBe(true);
+    expect(state.deletes).toContain('dpl_old');
+  });
+  it.each(['configured domain', 'mixed aliases', 'redirect', 'protection bypass', 'different branch'])(
+    'preserves generated-looking aliases if %s',
+    async (reason) => {
+      const { state, client } = apiStub();
+      state.generatedAlias = 'dpl_old';
+      state.aliases.set('dpl_old', [{ alias: GENERATED_MAIN_ALIAS }]);
+      if (reason === 'configured domain') state.configuredGeneratedDomain = true;
+      if (reason === 'mixed aliases') state.aliases.get('dpl_old').push({ alias: 'custom.example' });
+      if (reason === 'redirect') state.aliases.get('dpl_old')[0].redirect = 'example.com';
+      if (reason === 'protection bypass') state.aliases.get('dpl_old')[0].protectionBypass = 'test-not-logged';
+      if (reason === 'different branch') state.rows.find((r) => r.uid === 'dpl_old').ref = 'dev';
+      const result = await prune(client, { dryRun: false });
+      expect(result.protected).toEqual(['dpl_old']);
+      expect(state.rehomes).toEqual([]);
+      expect(state.deletes).not.toContain('dpl_old');
+    }
+  );
+  it('fails closed if generated alias identity is wrong or changes in the relocation check', async () => {
+    for (const deploymentId of ['dpl_previous', 'dpl_old']) {
+      const { state, client } = apiStub({
+        onRequest: (_, u) =>
+          u.pathname === '/v4/aliases/' + GENERATED_MAIN_ALIAS
+            ? new Response(
+                JSON.stringify({
+                  alias: GENERATED_MAIN_ALIAS,
+                  projectId: deploymentId === 'dpl_old' ? 'prj_other' : id,
+                  deploymentId,
+                })
+              )
+            : undefined,
+      });
+      state.generatedAlias = 'dpl_old';
+      state.aliases.set('dpl_old', [{ alias: GENERATED_MAIN_ALIAS }]);
+      await expect(prune(client, { dryRun: false })).rejects.toThrow(
+        /Generated main alias changed|exact generated main alias/
+      );
+      expect(state.rehomes).toEqual([]);
+      expect(state.deletes).toEqual([]);
+    }
   });
   it('detects an alias race after candidate detail before DELETE', async () => {
     const { state, client } = apiStub({

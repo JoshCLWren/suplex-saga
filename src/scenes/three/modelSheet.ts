@@ -316,7 +316,7 @@ export function paintModelSheet(id: string, ctx: CanvasRenderingContext2D, optio
 }
 
 /** Build the lossless gym cache from the actual game poser at the original full sheet resolution. */
-export async function renderGymSheet(id: string, neutralOnly = false): Promise<string> {
+export async function renderGymSheet(id: string, mode: 'all' | 'neutral' | 'rise' = 'all'): Promise<string> {
   const source = sourceQualityModel(id);
   if (!source) throw Error('Not a source-quality model: ' + id);
   const models = await loadMen();
@@ -324,8 +324,9 @@ export async function renderGymSheet(id: string, neutralOnly = false): Promise<s
   out.width = DOLL_SHEET_W;
   out.height = DOLL_SHEET_H;
   const ctx = out.getContext('2d')!;
-  if (neutralOnly) ctx.drawImage(await loadImage(source.gymSheet), 0, 0);
-  await shoot(models, await models.model(id), neutralOnly ? NEUTRAL_GYM_FRAMES : GYM_SHEET_FRAMES, (pose) => {
+  if (mode !== 'all') ctx.drawImage(await loadImage(source.gymSheet), 0, 0);
+  const frames = mode === 'neutral' ? NEUTRAL_GYM_FRAMES : mode === 'rise' ? [POSE.SIT] : GYM_SHEET_FRAMES;
+  await shoot(models, await models.model(id), frames, (pose) => {
     const [x, y] = dollFrameOrigin(pose);
     ctx.clearRect(x, y, DOLL_FRAME_W, DOLL_FRAME_H);
     ctx.drawImage(renderer.domElement, x, y, DOLL_FRAME_W, DOLL_FRAME_H);

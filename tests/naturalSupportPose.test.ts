@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { POSE, DOLL_FRAME_COUNT, WALK_STEPS } from '../src/systems/paperDoll';
 import { poseFor } from '../src/scenes/three/poses';
+import { neutralPoseData } from '../src/data/neutralPoseData';
 import { settleFrame } from '../src/scenes/stage/settle';
 import { GYM_SHEET_FRAMES } from '../src/scenes/three/gymSheetFrames';
 
@@ -21,7 +22,7 @@ describe('natural model-space support poses', () => {
     expect(idle.legR[0][0]).toBeLessThan(0);
     for (let step = 0; step < WALK_STEPS; step++) {
       const breath = poseFor(POSE.BREATH + step);
-      expect(breath).toEqual({ ...idle, lean: idle.lean + [0, 2, 3, 1][step] });
+      expect(breath).toEqual({ ...idle, lean: idle.lean + neutralPoseData.breathLeanOffsets[step] });
     }
   });
 
@@ -69,10 +70,11 @@ describe('natural model-space support poses', () => {
       expect(Math.abs(leg[1][1])).toBeLessThan(0.05);
     }
     expect(cover.legR[1][1]).toBeGreaterThan(0.5);
-    expect(new Set(GYM_SHEET_FRAMES).size).toBe(30);
-    expect(GYM_SHEET_FRAMES).toHaveLength(30);
+    expect(new Set(GYM_SHEET_FRAMES).size).toBe(31);
+    expect(GYM_SHEET_FRAMES).toHaveLength(31);
     expect(GYM_SHEET_FRAMES).toContain(POSE.COVER);
     expect(GYM_SHEET_FRAMES).toContain(POSE.FACE_DOWN);
+    expect(GYM_SHEET_FRAMES).toContain(POSE.SIT);
     expect(Math.max(...GYM_SHEET_FRAMES)).toBeLessThan(DOLL_FRAME_COUNT);
   });
 });
