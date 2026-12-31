@@ -1,4 +1,5 @@
 /** Domain-neutral deterministic resolution of named, explicitly supplied definitions. */
+import type { MaterializationBudget } from './materialization';
 function index<T extends { id: string }>(rows: readonly T[], kind: string): Map<string, T> {
   const map = new Map<string, T>();
   for (const row of rows) {
@@ -43,8 +44,11 @@ export function resolveDefinitions<Row extends { id: string }, Value>(
   rows: readonly Row[],
   kind: string,
   maxDepth: number,
-  get: (row: Row, dependency: (id: string) => Value) => Value
+  get: (row: Row, dependency: (id: string) => Value) => Value,
+  budget?: MaterializationBudget
 ): (id: string) => Value {
+  if (!Number.isSafeInteger(maxDepth) || maxDepth < 1) throw Error(kind + ': invalid depth limit.');
+  budget?.spend('definitions', rows.length);
   const byId = index(rows, kind);
   const lookup = resolve<Value>(kind, maxDepth, (id, chain, dependency) => {
     const row = byId.get(id);

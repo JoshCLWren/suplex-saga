@@ -56,3 +56,14 @@ The browser integration can call pure `readMoveTree(parsedTree, parsedLibraries)
 ## Portable core boundary
 
 The reference graph and ordered timeline expansion are domain-neutral in [tools/choreography](../tools/choreography/README.md). The wrestling adapter still owns the typed body fields, inheritance and full Move validation. A non-wrestling solo turn with prop cues exercises the same core; actual choreography physics remains a distinct layer.
+
+### Source map and whole-operation budget
+
+```sh
+pnpm -s move:tree source-map move-trees/examples/camel_clutch.tree.json move-trees/examples/camel_clutch.library.json > /tmp/camel-sources.json
+```
+
+This prints a sidecar, never a new move format. Each resolved key identifies its result, final key ID and seconds, original source key/pose/local seconds, and ordered inclusion occurrences (containing section or root, zero-based entry ordinal, included definition, explicit offset/prefix). Repeated sections therefore retain distinct occurrence paths even when they refer to a single source pose. The definition table identifies tree or explicit zero-based library document index, with separate pose/segment namespaces. For each actor/body field the map names the last explicit definition that provided that entire atomic field, including whole hand values. These are authored source identities, not geometry or runtime values. Source editing must pin/verify the input revision: ordinals are valid for these exact source documents, not persistent across arbitrary edits.
+
+The additive `readMoveTreeWithProvenance(tree, libraries, limits?)` API returns the existing checked Move plus this sidecar, or the same problem form. The old `readMoveTree` result and existing `compile` output remain unchanged. Every operation shares a deterministic total budget across both graphs, including unused libraries, nested materializations and all outcomes: default 10,000 definitions, 50,000 inspected timeline entries and 50,000 expanded key materializations. A key copied through an inclusion is charged again; repeated cached references do not hide this work. The old per-timeline 10,000 keys and 64-definition dependency depth still apply. Invalid limits or exhausted budget return a failure, not partial data. These are counted work units, not a byte-exact memory bound, timing or physics guarantee; pathological JSON before schema parsing requires separate input-size controls.
+The expanded-sidecar compiler's already-bundled cold-process check of the same Camel Clutch example took median 90 ms across ten runs (69–181 ms, concurrent cloud workload); the fixture used 12 definition, 14 entry and 16 materialization units. These measurements are illustrative, not a controlled performance comparison.
