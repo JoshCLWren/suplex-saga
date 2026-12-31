@@ -2,6 +2,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { MATCH_STAGE_TURN } from './matchAngle';
 import { filePlayback, type FileCombatState } from './fromFile/matchPlayback';
+import { bodyCapsules } from './fromFile/capsules';
+import { pairCanvasCentre, projectedPairBounds, type PairBoundsX } from './pairBounds';
 import { bindMatchProfile } from './fromFile/matchProfileCache';
 import { releaseClonedSkins } from './cloneResources';
 import { propLayer } from './fromFile/propLayer';
@@ -37,8 +39,9 @@ export interface PairScene {
   draw(
     ms: number,
     attackerOffset?: readonly [number, number],
-    cameraX?: number
-  ): { a: number; b: number; up: { a: number; b: number } };
+    cameraX?: number,
+    fit?: boolean
+  ): { a: number; b: number; up: { a: number; b: number }; cameraX?: number; boundsX?: PairBoundsX };
   dispose(): void;
 }
 
@@ -106,10 +109,10 @@ export async function pairScene(
     const load = async (id: string) => {
       const source = await models.model(id);
       const man = new Skeleton(THREE, clone(source));
-      bindMatchProfile(source, man, THREE);
-      return man;
+      const { radii } = bindMatchProfile(source, man, THREE);
+      return { man, radii };
     };
-    const [a, b] = await Promise.all([load(attacker), load(defender)]);
+    const [{ man: a, radii: ar }, { man: b, radii: br }] = await Promise.all([load(attacker), load(defender)]);
     const placement = new THREE.Group();
     placement.add(a.holder);
     stage.add(placement, b.holder);
@@ -120,7 +123,7 @@ export async function pairScene(
       length: motion.length,
       keys: authored.result.poses.map((pose) => pose.seconds * 1000),
       file: motion,
-      draw(ms, attackerOffset = [0, 0], cameraX = 0) {
+      draw(ms, attackerOffset = [0, 0], cameraX = 0, fit = false) {
         placement.position.set(0, 0, 0);
         placement.updateMatrixWorld(true);
         const { a, b } = motion.draw(ms);
@@ -129,13 +132,22 @@ export async function pairScene(
         const [offsetX, offsetY] = attackerOffset;
         placement.position.set(offsetX * cos, offsetY, offsetX * sin);
         placement.updateMatrixWorld(true);
-        camera.position.set(-sin * 10 + cameraX * cos, 0, cos * 10 + cameraX * sin);
+        const boundsX = fit
+          ? projectedPairBounds([
+              ...bodyCapsules('attacker', men.attacker, ar),
+              ...bodyCapsules('defender', men.defender, br),
+            ])
+          : undefined;
+        const centre = boundsX ? pairCanvasCentre(boundsX, cameraX, half) : cameraX;
+        camera.position.set(-sin * 10 + centre * cos, 0, cos * 10 + centre * sin);
         props?.draw(men, authored.result, Math.max(0, Math.min(ms, motion.length)) / 1000);
         paint();
         return {
           a: cos * a[0] + sin * a[2] + offsetX,
           b: cos * b[0] + sin * b[2],
           up: { a: a[1] + offsetY, b: b[1] },
+          cameraX: centre,
+          boundsX,
         };
       },
       dispose() {
