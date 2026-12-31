@@ -20,18 +20,29 @@ function index<T extends { id: string }>(rows: readonly T[], kind: string): Map<
 
 function resolve<T>(
   kind: string,
-  get: (id: string, chain: readonly string[]) => T
-): (id: string, chain?: readonly string[]) => T {
-  const cache = new Map<string, T>();
-  return (id, chain = []) => {
+  get: (id: string, chain: readonly string[], dependency: (id: string) => T) => T
+): (id: string) => T {
+  const cache = new Map<string, { value: T; depth: number }>();
+  function visit(id: string, chain: readonly string[]): { value: T; depth: number } {
     if (chain.includes(id)) throw new Error(`${kind}: cycle ${[...chain, id].join(' -> ')}.`);
     if (chain.length >= MAX_DEPTH) throw new Error(`${kind}: nesting exceeds ${MAX_DEPTH} at "${id}".`);
     const cached = cache.get(id);
-    if (cached !== undefined) return cached;
-    const value = get(id, [...chain, id]);
-    cache.set(id, value);
-    return value;
-  };
+    if (cached !== undefined) {
+      if (chain.length + cached.depth > MAX_DEPTH) throw new Error(`${kind}: nesting exceeds ${MAX_DEPTH} at "${id}".`);
+      return cached;
+    }
+    let depth = 1;
+    const path = [...chain, id];
+    const value = get(id, path, (ref) => {
+      const child = visit(ref, path);
+      depth = Math.max(depth, child.depth + 1);
+      return child.value;
+    });
+    const entry = { value, depth };
+    cache.set(id, entry);
+    return entry;
+  }
+  return (id) => visit(id, []).value;
 }
 
 /** One complete replacement per named field; tagged targets, directions and limbs remain atomic. */
@@ -41,11 +52,11 @@ function inherit(base: Man, patch?: Partial<Man>): Man {
 
 function compilePoses(rows: readonly NamedPose[]) {
   const byId = index(rows, 'poses');
-  const pose: (id: string, chain?: readonly string[]) => Pair = resolve('poses', (id, chain) => {
+  const pose = resolve<Pair>('poses', (id, chain, dependency) => {
     const row = byId.get(id);
     if (!row) throw new Error(`poses: missing "${id}" (from ${chain.join(' -> ')}).`);
     if (row.kind === 'pose') return { attacker: row.attacker, defender: row.defender };
-    const parent = pose(row.base, chain);
+    const parent = dependency(row.base);
     return { attacker: inherit(parent.attacker, row.attacker), defender: inherit(parent.defender, row.defender) };
   });
   // Validate even unused library rows, not only the current outcome's ancestors.
@@ -55,21 +66,21 @@ function compilePoses(rows: readonly NamedPose[]) {
 
 function compileTimelines(rows: readonly Segment[], pose: (id: string) => Pair) {
   const byId = index(rows, 'segments');
-  const segment: (id: string, chain?: readonly string[]) => readonly Pose[] = resolve('segments', (id, chain) => {
+  const segment = resolve<readonly Pose[]>('segments', (id, chain, dependency) => {
     const row = byId.get(id);
     if (!row) throw new Error(`segments: missing "${id}" (from ${chain.join(' -> ')}).`);
     if (!row.timeline.length) throw new Error(`segments: empty segment "${id}".`);
-    return timeline(row.timeline, chain);
+    return timeline(row.timeline, dependency);
   });
 
-  function timeline(entries: readonly TimelineEntry[], chain: readonly string[] = []): Pose[] {
+  function timeline(entries: readonly TimelineEntry[], section: (id: string) => readonly Pose[] = segment): Pose[] {
     const keys: Pose[] = [];
     const ids = new Set<string>();
     for (const entry of entries) {
       const next =
         entry.kind === 'key'
           ? [{ id: entry.id, seconds: entry.seconds, ease: entry.ease, ...pose(entry.pose) }]
-          : segment(entry.ref, chain).map((key) => ({
+          : section(entry.ref).map((key) => ({
               ...key,
               id: entry.prefix ? `${entry.prefix}_${key.id}` : key.id,
               seconds: key.seconds + (entry.offset ?? 0),
@@ -80,7 +91,8 @@ function compileTimelines(rows: readonly Segment[], pose: (id: string) => Pair) 
         if (key.seconds > 30 || (keys.length && key.seconds <= keys[keys.length - 1].seconds))
           throw new Error(`timeline: key "${key.id}" time ${key.seconds} is out of range or not strictly increasing.`);
         ids.add(key.id);
-        keys.push(key);
+        // A resolved timeline is editable explicit data: no shared mutable pose object between keys/outcomes.
+        keys.push(structuredClone(key));
       }
     }
     return keys;
@@ -101,10 +113,13 @@ export function readMoveTree(value: unknown, libraries: readonly unknown[] = [])
     const { format: _format, poses, segments, results, ...metadata } = value;
     const pose = compilePoses([...valid.flatMap((lib) => lib.poses), ...poses]);
     const timeline = compileTimelines([...valid.flatMap((lib) => lib.segments), ...segments], pose);
-    const resolved: Result[] = results.map(({ timeline: refs, ...result }) => ({
-      ...result,
-      poses: timeline(refs),
-    }));
+    const resolved: Result[] = results.map(({ timeline: refs, ...result }) => {
+      try {
+        return { ...result, poses: timeline(refs) };
+      } catch (error) {
+        throw new Error(`result "${result.id}": ${error instanceof Error ? error.message : String(error)}`);
+      }
+    });
     // Make output independent of input object references, then run the existing strict semantic checker.
     return readMove(structuredClone({ ...metadata, format: '1', results: resolved }));
   } catch (error) {

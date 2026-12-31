@@ -13,6 +13,8 @@ To copy a move the game already has, `pnpm move:from-clip <id>` reads its review
 
 ## Start here
 
+For optional author-time named poses, inheritance, reusable outcome prefixes and exact compilation to this same format, see [Move trees](move-tree.md). This does not replace existing explicit move files or the current editor.
+
 1. Copy the move closest to what you want to `moves/<id>.json`. Set `id` to the file name.
 2. Change the key poses.
 3. Run `pnpm move:check moves/<id>.json` and fix every line it prints.

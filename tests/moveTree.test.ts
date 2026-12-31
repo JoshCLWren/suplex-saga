@@ -56,7 +56,9 @@ test('compilation is deterministic, forward references are valid and inputs/outp
   const result = resolve(tree, [lib]);
   expect(JSON.stringify(resolve(tree, [lib]))).toBe(JSON.stringify(result));
   expect({ tree, lib }).toEqual(previous);
+  const sibling = structuredClone(result.results[1].poses[0]);
   result.results[0].poses[0].attacker.hips.up += 1;
+  expect(result.results[1].poses[0]).toEqual(sibling);
   expect(resolve(tree, [lib])).toEqual(input('moves/camel_clutch.json'));
   // Definitions can be presented in any order; the explicit timeline, not row order, controls playback.
   tree.poses.reverse();
@@ -186,4 +188,26 @@ test('namespaces prevent ambiguous ids and offset bounds are checked after expan
   expect(fail(tree, [lib])).toContain('duplicate key "same_ready"');
   tree.results[0].timeline = [{ kind: 'segment', ref: 'clutch_entry', offset: 30 }];
   expect(fail(tree, [lib])).toContain('out of range');
+});
+
+test('absolute pose and segment nesting limits do not depend on name or memoization order', () => {
+  const { tree, lib } = fixtures();
+  for (const descending of [false, true]) {
+    const name = (index: number) => 'zz' + String(descending ? 90 - index : index).padStart(2, '0');
+    const posing = structuredClone(lib);
+    const sequencing = structuredClone(lib);
+    for (let index = 0; index < 63; index++) {
+      posing.poses.push({ kind: 'inherit', id: name(index), base: index ? name(index - 1) : 'clutch_ready' });
+      sequencing.segments.push({
+        id: name(index),
+        timeline: [{ kind: 'segment', ref: index ? name(index - 1) : 'clutch_start' }],
+      });
+    }
+    expect(readMoveTree(tree, [posing]).ok).toBe(true);
+    expect(readMoveTree(tree, [sequencing]).ok).toBe(true);
+    posing.poses.push({ kind: 'inherit', id: name(63), base: name(62) });
+    sequencing.segments.push({ id: name(63), timeline: [{ kind: 'segment', ref: name(62) }] });
+    expect(fail(tree, [posing])).toContain('poses: nesting exceeds 64');
+    expect(fail(tree, [sequencing])).toContain('segments: nesting exceeds 64');
+  }
 });
