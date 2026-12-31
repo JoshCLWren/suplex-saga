@@ -54,6 +54,21 @@ function silhouette(frame: Phaser.Textures.Frame): FractionalBounds {
   }
 }
 
+export function alignSupportBottom(
+  padY: number,
+  displayHeight: number,
+  originY: number,
+  visibleBottom: number
+): number {
+  return padY + displayHeight * (originY - visibleBottom);
+}
+
+/** The visible soles meet the pad, not the bottom of the transparent cell. */
+export function perchSupportY(sprite: Phaser.GameObjects.Sprite | undefined, padY: number): number {
+  if (!sprite) return padY;
+  return alignSupportBottom(padY, sprite.displayHeight, sprite.originY, silhouette(sprite.frame).bottom);
+}
+
 function visibleBounds(sprite: Phaser.GameObjects.Sprite): PerchBounds {
   const b = sprite.getBounds();
   const shape = sprite.rotation ? fullCell : silhouette(sprite.frame);
@@ -82,7 +97,7 @@ export function perchBounds(units: readonly CombatUnit[], ring: RingGeometry): P
     include(b);
     if (u.stance === 'top') {
       const post = u.team === 'player' ? ring.postLeft : ring.postRight;
-      include(b, post - s.x, ring.postY - s.y);
+      include(b, post - s.x, perchSupportY(s, ring.postY) - s.y);
     }
   }
   return { left, right, top };

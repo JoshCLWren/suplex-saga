@@ -1,4 +1,7 @@
 // Where things are in each ring painting, as fractions of the picture.
+import { farTurnbuckleTop } from '../three/ring3d';
+
+const [gymPadX, gymPadY] = farTurnbuckleTop();
 
 export interface RingBounds {
   matLeft: number;
@@ -24,8 +27,8 @@ export const ARENA_RING_BOUNDS: Record<string, RingBounds> = {
     matTop: 0.76,
     matBottom: 0.93,
     topRopeY: 0.478,
-    postX: 0.145,
-    postTopY: 0.45,
+    postX: gymPadX,
+    postTopY: gymPadY,
     man: 0.41,
     apron: [
       [0.055, 0.73],

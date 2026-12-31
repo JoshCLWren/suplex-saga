@@ -3,6 +3,10 @@
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
+## Portrait perch framing checkpoint — review pending
+
+A real phone match exposed clipped wrestlers before a dive. The scoped follow-up keeps full bodies on both sides during climbing and UP TOP, projects the actual padded turnbuckle top and aligns the support silhouette's sole to it, then hands camera control to the native dive. See [both-edge controlled actual-model evidence](docs/evidence/perch-framing-596/README.md); 1,050 tests and build passed. The existing wide overhead support stance remains a separate pose-polish concern. No merge/deploy by author.
+
 ## Ring materials follow-up — review pending
 
 PR #714's duplicate ring is superseded: only its materials (woven canvas,
