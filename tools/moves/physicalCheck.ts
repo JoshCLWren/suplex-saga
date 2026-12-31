@@ -8,12 +8,14 @@ import type { PhysicalModel } from './physicalModel';
 import { geometrySample, lowest, regionBones } from './physicalRegions';
 import { selectSkinRegion, skinProximity, type ContactMoment } from './skinProximity';
 import { firstCrossing } from './physicalCrossing';
+import { activeSurfacePairs, bvhFindings } from './physicalBvhFindings';
+import type { SurfaceIntersection, TriangleWitness } from './physicalBVH';
 import type { Vec } from '../../src/data/moveFile/vec';
 
 export interface PhysicalFinding {
   category: 'floor' | 'ending' | 'contact' | 'overlap';
   status: 'pass' | 'fail' | 'unknown';
-  evidence: 'mesh-vertices' | 'sampled-region' | 'capsule-estimate' | 'triangle-crossing';
+  evidence: 'mesh-vertices' | 'sampled-region' | 'capsule-estimate' | 'triangle-crossing' | 'bvh-triangle';
   outcome: Result['id'];
   seconds: number;
   pose: string;
@@ -29,6 +31,16 @@ export interface PhysicalFinding {
   regionVertices?: number;
   otherRegionVertices?: number;
   contactId?: string;
+  regionTriangles?: number;
+  otherRegionTriangles?: number;
+  triangleCoverage?: 'missing' | 'disjoint-bounds' | 'budget-exhausted' | 'surface-queried';
+  trianglesTested?: number;
+  intersectingPairs?: number;
+  namedWindowPairs?: number;
+  firstTriangle?: TriangleWitness;
+  secondTriangle?: TriangleWitness;
+  intendedIntersection?: SurfaceIntersection;
+  otherIntersection?: SurfaceIntersection;
 }
 export interface ImpactProbe {
   role: Role;
@@ -47,6 +59,8 @@ export interface PhysicalOptions {
   failFast?: boolean;
   probes?: readonly ImpactProbe[];
   crossings?: boolean;
+  bvh?: boolean;
+  bvhPairBudget?: number;
 }
 export const defaults: PhysicalOptions = {
   hz: 15,
@@ -118,6 +132,11 @@ export function* physicalScan(
     options.overlapTolerance,
   ])
     if (!Number.isFinite(limit) || limit < 0) throw Error('Tolerances must be finite nonnegative metres');
+  if (
+    options.bvhPairBudget !== undefined &&
+    (!Number.isSafeInteger(options.bvhPairBudget) || options.bvhPairBudget < 1)
+  )
+    throw Error('Invalid triangle-pair budget');
   const men = { attacker: models.attacker.skeleton, defender: models.defender.skeleton };
   const shapes = () => roles.flatMap((role) => bodyCapsules(role, men[role], models[role].profile.radii));
   men.attacker.reset();
@@ -137,13 +156,13 @@ export function* physicalScan(
       const geom = {
         attacker: geometrySample(
           models.attacker.meshes,
-          Boolean(contacts.length || final || probes.length),
-          Boolean(options.crossings)
+          Boolean(contacts.length || final || probes.length || options.bvh),
+          Boolean(options.crossings || options.bvh)
         ),
         defender: geometrySample(
           models.defender.meshes,
-          Boolean(contacts.length || final || probes.length),
-          Boolean(options.crossings)
+          Boolean(contacts.length || final || probes.length || options.bvh),
+          Boolean(options.crossings || options.bvh)
         ),
       };
       for (const role of roles) {
@@ -295,6 +314,18 @@ export function* physicalScan(
           reason: 'Unsigned nearest selected skin vertices, not signed collision',
         };
         if (options.failFast && status === 'fail') return;
+      }
+      if (options.bvh) {
+        for (const finding of bvhFindings(
+          moment,
+          geom,
+          activeSurfacePairs(contacts, probes),
+          options.contactTolerance,
+          options.bvhPairBudget ?? 25000
+        )) {
+          yield finding;
+          if (options.failFast && finding.status === 'fail') return;
+        }
       }
       if (options.crossings) {
         const crossing = firstCrossing(geom.attacker.triangles, geom.defender.triangles);
