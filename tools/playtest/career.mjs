@@ -5,6 +5,7 @@ import { chromium } from 'playwright-core';
 import http from 'http';
 import fs from 'fs';
 import path from 'path';
+import { exposePlaytestGame } from './expose-game.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const fixtureId = 'career_test_slam';
@@ -30,15 +31,18 @@ const server = http.createServer((req, res) => {
       return;
     }
     // the test needs the game object, to read the match and to play it faster
-    if (file.endsWith('bundle.js'))
-      body = Buffer.from(body.toString().replace('window.game = {', 'window.__g=game;window.game = {'));
+    if (file.endsWith('bundle.js')) body = Buffer.from(exposePlaytestGame(body));
     res.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream' });
     res.end(body);
   });
 });
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
 
-const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-unsafe-swiftshader'] });
+const browser = await chromium.launch({
+  ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : { channel: 'chrome' }),
+  headless: true,
+  args: ['--enable-unsafe-swiftshader'],
+});
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 const page = await context.newPage();
 page.setDefaultTimeout(40000);
