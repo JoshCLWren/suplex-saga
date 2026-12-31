@@ -1,5 +1,7 @@
 # Job board
 
+> **Current December 31 move work:** [Model-neutral move authoring and delivery loop](move-authoring-loop.md) supersedes the historical author/reviewer assignments, retired Blender/art paths, and release instructions below for typed 3D moves. Dot is coordinator; Muse, Codex and any other authorized model may author one assigned move; another model independently reviews, Josh judges the visual, and Dot handles tested release. GitHub claims and explicit current owner decisions win.
+
 How any agent works on Suplex Saga: cloud agents (dot, duet), Codex (Astra, Sol) or any Claude model. The board is
 GitHub issues. Josh, December 27: agents do the work; Claude reviews and merges, and any Claude model can do that
 by following the integrator steps below.
