@@ -1,0 +1,6625 @@
+{
+  "base": "4205827aa4d810147bce57b03bbbe75d4222664d",
+  "source": {
+    "direct": {
+      "status": "blocked",
+      "reason": "A planted pivot or support transfer is required"
+    },
+    "choices": [
+      {
+        "id": "forward_quarter",
+        "status": "unchecked-candidate",
+        "before": {
+          "status": "candidate",
+          "reason": "Same named support and heading"
+        },
+        "after": {
+          "status": "candidate",
+          "reason": "Same named support and heading"
+        }
+      },
+      {
+        "id": "reverse_quarter",
+        "status": "blocked",
+        "before": {
+          "status": "blocked",
+          "reason": "A planted pivot or support transfer is required"
+        },
+        "after": {
+          "status": "blocked",
+          "reason": "A planted pivot or support transfer is required"
+        }
+      }
+    ],
+    "chosen": "forward_quarter",
+    "authored": [
+      {
+        "kind": "segment",
+        "ref": "prepare",
+        "prefix": "prep"
+      },
+      {
+        "kind": "segment",
+        "ref": "turn",
+        "offset": 0.3,
+        "prefix": "pivot"
+      },
+      {
+        "kind": "segment",
+        "ref": "settled",
+        "offset": 0.96,
+        "prefix": "finish_a"
+      },
+      {
+        "kind": "segment",
+        "ref": "settled",
+        "offset": 1.26,
+        "prefix": "finish_b"
+      }
+    ],
+    "origins": [
+      {
+        "id": "prep_begin",
+        "seconds": 0,
+        "origin": {
+          "pose": "ready",
+          "key": "begin",
+          "seconds": 0,
+          "path": [
+            {
+              "kind": "section",
+              "container": null,
+              "ordinal": 0,
+              "reference": "prepare",
+              "offset": 0,
+              "prefix": "prep"
+            },
+            {
+              "kind": "key",
+              "container": "prepare",
+              "ordinal": 0,
+              "id": "begin"
+            }
+          ]
+        }
+      },
+      {
+        "id": "prep_end",
+        "seconds": 0.24,
+        "origin": {
+          "pose": "ready",
+          "key": "end",
+          "seconds": 0.24,
+          "path": [
+            {
+              "kind": "section",
+              "container": null,
+              "ordinal": 0,
+              "reference": "prepare",
+              "offset": 0,
+              "prefix": "prep"
+            },
+            {
+              "kind": "key",
+              "container": "prepare",
+              "ordinal": 1,
+              "id": "end"
+            }
+          ]
+        }
+      },
+      {
+        "id": "pivot_begin",
+        "seconds": 0.3,
+        "origin": {
+          "pose": "ready",
+          "key": "begin",
+          "seconds": 0,
+          "path": [
+            {
+              "kind": "section",
+              "container": null,
+              "ordinal": 1,
+              "reference": "turn",
+              "offset": 0.3,
+              "prefix": "pivot"
+            },
+            {
+              "kind": "key",
+              "container": "turn",
+              "ordinal": 0,
+              "id": "begin"
+            }
+          ]
+        }
+      },
+      {
+        "id": "pivot_end",
+        "seconds": 0.8999999999999999,
+        "origin": {
+          "pose": "quarter_turn",
+          "key": "end",
+          "seconds": 0.6,
+          "path": [
+            {
+              "kind": "section",
+              "container": null,
+              "ordinal": 1,
+              "reference": "turn",
+              "offset": 0.3,
+              "prefix": "pivot"
+            },
+            {
+              "kind": "key",
+              "container": "turn",
+              "ordinal": 1,
+              "id": "end"
+            }
+          ]
+        }
+      },
+      {
+        "id": "finish_a_begin",
+        "seconds": 0.96,
+        "origin": {
+          "pose": "finish",
+          "key": "begin",
+          "seconds": 0,
+          "path": [
+            {
+              "kind": "section",
+              "container": null,
+              "ordinal": 2,
+              "reference": "settled",
+              "offset": 0.96,
+              "prefix": "finish_a"
+            },
+            {
+              "kind": "key",
+              "container": "settled",
+              "ordinal": 0,
+              "id": "begin"
+            }
+          ]
+        }
+      },
+      {
+        "id": "finish_a_end",
+        "seconds": 1.2,
+        "origin": {
+          "pose": "finish",
+          "key": "end",
+          "seconds": 0.24,
+          "path": [
+            {
+              "kind": "section",
+              "container": null,
+              "ordinal": 2,
+              "reference": "settled",
+              "offset": 0.96,
+              "prefix": "finish_a"
+            },
+            {
+              "kind": "key",
+              "container": "settled",
+              "ordinal": 1,
+              "id": "end"
+            }
+          ]
+        }
+      },
+      {
+        "id": "finish_b_begin",
+        "seconds": 1.26,
+        "origin": {
+          "pose": "finish",
+          "key": "begin",
+          "seconds": 0,
+          "path": [
+            {
+              "kind": "section",
+              "container": null,
+              "ordinal": 3,
+              "reference": "settled",
+              "offset": 1.26,
+              "prefix": "finish_b"
+            },
+            {
+              "kind": "key",
+              "container": "settled",
+              "ordinal": 0,
+              "id": "begin"
+            }
+          ]
+        }
+      },
+      {
+        "id": "finish_b_end",
+        "seconds": 1.5,
+        "origin": {
+          "pose": "finish",
+          "key": "end",
+          "seconds": 0.24,
+          "path": [
+            {
+              "kind": "section",
+              "container": null,
+              "ordinal": 3,
+              "reference": "settled",
+              "offset": 1.26,
+              "prefix": "finish_b"
+            },
+            {
+              "kind": "key",
+              "container": "settled",
+              "ordinal": 1,
+              "id": "end"
+            }
+          ]
+        }
+      }
+    ],
+    "budget": {
+      "definitions": 7,
+      "entries": 32,
+      "keys": 36
+    },
+    "tracks": [
+      {
+        "id": "arm",
+        "actor": "dancer_nova",
+        "channel": "armLift",
+        "keyTimes": [
+          0,
+          0.18,
+          0.8,
+          1.13,
+          1.5
+        ],
+        "sources": [
+          "fixture/arm/0",
+          "fixture/arm/1",
+          "fixture/arm/2",
+          "fixture/arm/3",
+          "fixture/arm/4"
+        ]
+      },
+      {
+        "id": "grip",
+        "actor": "ribbon_a17",
+        "channel": "gripOffset",
+        "keyTimes": [
+          0,
+          0.45,
+          0.73,
+          0.87,
+          1.5
+        ],
+        "sources": [
+          "fixture/grip/0",
+          "fixture/grip/1",
+          "fixture/grip/2",
+          "fixture/grip/3",
+          "fixture/grip/4"
+        ]
+      },
+      {
+        "id": "heading",
+        "actor": "dancer_nova",
+        "channel": "heading",
+        "keyTimes": [
+          0,
+          0.24,
+          0.3,
+          0.8999999999999999,
+          0.96,
+          1.2,
+          1.26,
+          1.5
+        ],
+        "sources": [
+          "{\"pose\":\"ready\",\"key\":\"begin\",\"seconds\":0,\"path\":[{\"kind\":\"section\",\"container\":null,\"ordinal\":0,\"reference\":\"prepare\",\"offset\":0,\"prefix\":\"prep\"},{\"kind\":\"key\",\"container\":\"prepare\",\"ordinal\":0,\"id\":\"begin\"}]}",
+          "{\"pose\":\"ready\",\"key\":\"end\",\"seconds\":0.24,\"path\":[{\"kind\":\"section\",\"container\":null,\"ordinal\":0,\"reference\":\"prepare\",\"offset\":0,\"prefix\":\"prep\"},{\"kind\":\"key\",\"container\":\"prepare\",\"ordinal\":1,\"id\":\"end\"}]}",
+          "{\"pose\":\"ready\",\"key\":\"begin\",\"seconds\":0,\"path\":[{\"kind\":\"section\",\"container\":null,\"ordinal\":1,\"reference\":\"turn\",\"offset\":0.3,\"prefix\":\"pivot\"},{\"kind\":\"key\",\"container\":\"turn\",\"ordinal\":0,\"id\":\"begin\"}]}",
+          "{\"pose\":\"quarter_turn\",\"key\":\"end\",\"seconds\":0.6,\"path\":[{\"kind\":\"section\",\"container\":null,\"ordinal\":1,\"reference\":\"turn\",\"offset\":0.3,\"prefix\":\"pivot\"},{\"kind\":\"key\",\"container\":\"turn\",\"ordinal\":1,\"id\":\"end\"}]}",
+          "{\"pose\":\"finish\",\"key\":\"begin\",\"seconds\":0,\"path\":[{\"kind\":\"section\",\"container\":null,\"ordinal\":2,\"reference\":\"settled\",\"offset\":0.96,\"prefix\":\"finish_a\"},{\"kind\":\"key\",\"container\":\"settled\",\"ordinal\":0,\"id\":\"begin\"}]}",
+          "{\"pose\":\"finish\",\"key\":\"end\",\"seconds\":0.24,\"path\":[{\"kind\":\"section\",\"container\":null,\"ordinal\":2,\"reference\":\"settled\",\"offset\":0.96,\"prefix\":\"finish_a\"},{\"kind\":\"key\",\"container\":\"settled\",\"ordinal\":1,\"id\":\"end\"}]}",
+          "{\"pose\":\"finish\",\"key\":\"begin\",\"seconds\":0,\"path\":[{\"kind\":\"section\",\"container\":null,\"ordinal\":3,\"reference\":\"settled\",\"offset\":1.26,\"prefix\":\"finish_b\"},{\"kind\":\"key\",\"container\":\"settled\",\"ordinal\":0,\"id\":\"begin\"}]}",
+          "{\"pose\":\"finish\",\"key\":\"end\",\"seconds\":0.24,\"path\":[{\"kind\":\"section\",\"container\":null,\"ordinal\":3,\"reference\":\"settled\",\"offset\":1.26,\"prefix\":\"finish_b\"},{\"kind\":\"key\",\"container\":\"settled\",\"ordinal\":1,\"id\":\"end\"}]}"
+        ]
+      },
+      {
+        "id": "lift",
+        "actor": "dancer_nova",
+        "channel": "freeFootLift",
+        "keyTimes": [
+          0,
+          0.2,
+          0.3,
+          0.9,
+          1.04,
+          1.5
+        ],
+        "sources": [
+          "fixture/lift/0",
+          "fixture/lift/1",
+          "fixture/lift/2",
+          "fixture/lift/3",
+          "fixture/lift/4",
+          "fixture/lift/5"
+        ]
+      },
+      {
+        "id": "ribbon",
+        "actor": "ribbon_a17",
+        "channel": "ribbonAngle",
+        "keyTimes": [
+          0,
+          0.11,
+          0.61,
+          1.17,
+          1.5
+        ],
+        "sources": [
+          "fixture/ribbon/0",
+          "fixture/ribbon/1",
+          "fixture/ribbon/2",
+          "fixture/ribbon/3",
+          "fixture/ribbon/4"
+        ]
+      }
+    ]
+  },
+  "variants": [
+    {
+      "variant": "good",
+      "coverage": {
+        "samples": 59,
+        "sourceKeyTimes": 20,
+        "gridHz": 30,
+        "passed": 59,
+        "failed": 0,
+        "unknown": 0,
+        "deterministic": true
+      },
+      "metrics": {
+        "plantInitialMax": 0.2607681019073739,
+        "plantFinalMax": 0.0019016768249794172,
+        "gripFinalMax": 0,
+        "floorMin": 8.940697071579962e-10,
+        "swingMin": 0.1199999758601189,
+        "maxEvaluations": 65,
+        "distinctRibbonTipPoints": 58
+      },
+      "representativeSamples": [
+        {
+          "seconds": 0,
+          "sample": {
+            "heading": 0,
+            "freeFootLift": 0,
+            "armLift": 0,
+            "ribbonAngle": 0,
+            "gripOffset": 0
+          },
+          "mesh": {
+            "leftFloor": 8.940697071579962e-10,
+            "rightFloor": 8.940697071579962e-10,
+            "ribbonTip": [
+              0.35,
+              1.7,
+              0.12
+            ],
+            "heading": 0,
+            "root": [
+              0,
+              1,
+              0
+            ]
+          },
+          "anchors": {
+            "dancer_nova/left-sole": [
+              -0.18,
+              3.469446951953614e-17,
+              0.04
+            ],
+            "dancer_nova/right-hand": [
+              0.35,
+              1.38,
+              0.12
+            ],
+            "ribbon_a17/handle": [
+              0.35,
+              1.38,
+              0.12
+            ],
+            "studio_mark_7/point": [
+              -0.18,
+              0,
+              0.04
+            ]
+          },
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "rotating": false,
+          "rootBound": 0.42,
+          "solve": {
+            "status": "satisfied",
+            "stop": "tolerance",
+            "evaluations": 1,
+            "initial": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  3.469446951953614e-17,
+                  0
+                ],
+                "distance": 3.469446951953614e-17,
+                "status": "satisfied"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "residuals": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  3.469446951953614e-17,
+                  0
+                ],
+                "distance": 3.469446951953614e-17,
+                "status": "satisfied"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "controls": {
+              "root-x": 0,
+              "root-z": 0
+            }
+          }
+        },
+        {
+          "seconds": 0.3,
+          "sample": {
+            "heading": 0,
+            "freeFootLift": 0.11999998241662979,
+            "armLift": 0.11741935461759567,
+            "ribbonAngle": 0.6349999904632568,
+            "gripOffset": 0
+          },
+          "mesh": {
+            "leftFloor": 8.940697071579962e-10,
+            "rightFloor": 0.1199999833106995,
+            "ribbonTip": [
+              0.16018319786302368,
+              1.7550422992993377,
+              0.12
+            ],
+            "heading": 0,
+            "root": [
+              0,
+              1,
+              0
+            ]
+          },
+          "anchors": {
+            "dancer_nova/left-sole": [
+              -0.18,
+              3.469446951953614e-17,
+              0.04
+            ],
+            "dancer_nova/right-hand": [
+              0.35,
+              1.4974193546175956,
+              0.12
+            ],
+            "ribbon_a17/handle": [
+              0.35,
+              1.4974193546175956,
+              0.12
+            ],
+            "studio_mark_7/point": [
+              -0.18,
+              0,
+              0.04
+            ]
+          },
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "rotating": false,
+          "rootBound": 0.42,
+          "solve": {
+            "status": "satisfied",
+            "stop": "tolerance",
+            "evaluations": 1,
+            "initial": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  3.469446951953614e-17,
+                  0
+                ],
+                "distance": 3.469446951953614e-17,
+                "status": "satisfied"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "residuals": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  3.469446951953614e-17,
+                  0
+                ],
+                "distance": 3.469446951953614e-17,
+                "status": "satisfied"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "controls": {
+              "root-x": 0,
+              "root-z": 0
+            }
+          }
+        },
+        {
+          "seconds": 0.73,
+          "sample": {
+            "heading": 1.1257374286651611,
+            "freeFootLift": 0.11999999731779099,
+            "armLift": 0.17983870208263397,
+            "ribbonAngle": 0.8107143044471741,
+            "gripOffset": 0
+          },
+          "mesh": {
+            "leftFloor": 8.940697071579962e-10,
+            "rightFloor": 0.11999999821186069,
+            "ribbonTip": [
+              0.01914091686616426,
+              1.7803125886568365,
+              -0.19490742769258854
+            ],
+            "heading": 1.1257374286651611,
+            "root": [
+              -0.14,
+              1,
+              -0.14
+            ]
+          },
+          "anchors": {
+            "dancer_nova/left-sole": [
+              -0.1813885750675183,
+              3.469446951953614e-17,
+              0.03968579758534174
+            ],
+            "dancer_nova/right-hand": [
+              0.11898910185199202,
+              1.5598387020826339,
+              -0.40424353373715405
+            ],
+            "ribbon_a17/handle": [
+              0.11898910185199202,
+              1.5598387020826339,
+              -0.40424353373715405
+            ],
+            "studio_mark_7/point": [
+              -0.18,
+              0,
+              0.04
+            ]
+          },
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "rotating": true,
+          "rootBound": 0.42,
+          "solve": {
+            "status": "satisfied",
+            "stop": "tolerance",
+            "evaluations": 28,
+            "initial": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0.1386114249324817,
+                  3.469446951953614e-17,
+                  0.13968579758534175
+                ],
+                "distance": 0.19678731963433538,
+                "status": "unmet"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "residuals": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  -0.0013885750675182995,
+                  3.469446951953614e-17,
+                  -0.00031420241465825866
+                ],
+                "distance": 0.0014236796955462035,
+                "status": "satisfied"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "controls": {
+              "root-x": -0.14,
+              "root-z": -0.14
+            }
+          }
+        },
+        {
+          "seconds": 0.9,
+          "sample": {
+            "heading": 1.5707963705062866,
+            "freeFootLift": 0.1199999749660492,
+            "armLift": 0.14454545080661774,
+            "ribbonAngle": 0.40089282393455505,
+            "gripOffset": 0
+          },
+          "mesh": {
+            "leftFloor": 8.940697071579962e-10,
+            "rightFloor": 0.1199999758601189,
+            "ribbonTip": [
+              -0.10000000984044066,
+              1.8191735931834976,
+              -0.3651230349123665
+            ],
+            "heading": 1.5707963705062866,
+            "root": [
+              -0.21999999999999997,
+              1,
+              -0.14
+            ]
+          },
+          "anchors": {
+            "dancer_nova/left-sole": [
+              -0.1799999921319498,
+              3.469446951953614e-17,
+              0.03999999825154421
+            ],
+            "dancer_nova/right-hand": [
+              -0.10000001529898662,
+              1.5245454508066176,
+              -0.49000000524536647
+            ],
+            "ribbon_a17/handle": [
+              -0.10000001529898662,
+              1.5245454508066176,
+              -0.49000000524536647
+            ],
+            "studio_mark_7/point": [
+              -0.18,
+              0,
+              0.04
+            ]
+          },
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "rotating": false,
+          "rootBound": 0.42,
+          "solve": {
+            "status": "satisfied",
+            "stop": "tolerance",
+            "evaluations": 42,
+            "initial": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0.22000000786805016,
+                  3.469446951953614e-17,
+                  0.13999999825154422
+                ],
+                "distance": 0.2607681019073739,
+                "status": "unmet"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "residuals": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  7.868050183601483e-09,
+                  3.469446951953614e-17,
+                  -1.7484557898739261e-09
+                ],
+                "distance": 8.059982093082775e-09,
+                "status": "satisfied"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "controls": {
+              "root-x": -0.21999999999999997,
+              "root-z": -0.14
+            }
+          }
+        },
+        {
+          "seconds": 1.5,
+          "sample": {
+            "heading": 1.5707963705062866,
+            "freeFootLift": 0,
+            "armLift": 0,
+            "ribbonAngle": 0,
+            "gripOffset": 0
+          },
+          "mesh": {
+            "leftFloor": 8.940697071579962e-10,
+            "rightFloor": 8.940697071579962e-10,
+            "ribbonTip": [
+              -0.10000001529898662,
+              1.7,
+              -0.49000000524536647
+            ],
+            "heading": 1.5707963705062866,
+            "root": [
+              -0.21999999999999997,
+              1,
+              -0.14
+            ]
+          },
+          "anchors": {
+            "dancer_nova/left-sole": [
+              -0.1799999921319498,
+              3.469446951953614e-17,
+              0.03999999825154421
+            ],
+            "dancer_nova/right-hand": [
+              -0.10000001529898662,
+              1.38,
+              -0.49000000524536647
+            ],
+            "ribbon_a17/handle": [
+              -0.10000001529898662,
+              1.38,
+              -0.49000000524536647
+            ],
+            "studio_mark_7/point": [
+              -0.18,
+              0,
+              0.04
+            ]
+          },
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "rotating": false,
+          "rootBound": 0.42,
+          "solve": {
+            "status": "satisfied",
+            "stop": "tolerance",
+            "evaluations": 42,
+            "initial": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0.22000000786805016,
+                  3.469446951953614e-17,
+                  0.13999999825154422
+                ],
+                "distance": 0.2607681019073739,
+                "status": "unmet"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "residuals": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  7.868050183601483e-09,
+                  3.469446951953614e-17,
+                  -1.7484557898739261e-09
+                ],
+                "distance": 8.059982093082775e-09,
+                "status": "satisfied"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "controls": {
+              "root-x": -0.21999999999999997,
+              "root-z": -0.14
+            }
+          }
+        }
+      ],
+      "worstKnownResidualSample": {
+        "seconds": 0.61,
+        "sample": {
+          "heading": 0.8115781545639038,
+          "freeFootLift": 0.11999999731779099,
+          "armLift": 0.16241934895515442,
+          "ribbonAngle": 1.100000023841858,
+          "gripOffset": 0
+        },
+        "mesh": {
+          "leftFloor": 8.940697071579962e-10,
+          "rightFloor": 0.11999999821186069,
+          "ribbonTip": [
+            0.04665969295560063,
+            1.6875701010119664,
+            -0.08441161211922205
+          ],
+          "heading": 0.8115781545639038,
+          "root": [
+            -0.08499999999999999,
+            1,
+            -0.12000000000000001
+          ]
+        },
+        "anchors": {
+          "dancer_nova/left-sole": [
+            -0.17988884050198978,
+            3.469446951953614e-17,
+            0.03810157478086022
+          ],
+          "dancer_nova/right-hand": [
+            0.24296901704160087,
+            1.5424193489551543,
+            -0.29127849795221267
+          ],
+          "ribbon_a17/handle": [
+            0.24296901704160087,
+            1.5424193489551543,
+            -0.29127849795221267
+          ],
+          "studio_mark_7/point": [
+            -0.18,
+            0,
+            0.04
+          ]
+        },
+        "status": "pass",
+        "floor": true,
+        "swingClear": true,
+        "rotating": true,
+        "rootBound": 0.42,
+        "solve": {
+          "status": "satisfied",
+          "stop": "tolerance",
+          "evaluations": 39,
+          "initial": [
+            {
+              "id": "planted-sole",
+              "tolerance": 0.002,
+              "hard": true,
+              "delta": [
+                0.08511115949801022,
+                3.469446951953614e-17,
+                0.11810157478086022
+              ],
+              "distance": 0.14557435020227585,
+              "status": "unmet"
+            },
+            {
+              "id": "ribbon-handle",
+              "tolerance": 0.002,
+              "hard": true,
+              "delta": [
+                0,
+                0,
+                0
+              ],
+              "distance": 0,
+              "status": "satisfied"
+            }
+          ],
+          "residuals": [
+            {
+              "id": "planted-sole",
+              "tolerance": 0.002,
+              "hard": true,
+              "delta": [
+                0.00011115949801021596,
+                3.469446951953614e-17,
+                -0.001898425219139778
+              ],
+              "distance": 0.0019016768249794172,
+              "status": "satisfied"
+            },
+            {
+              "id": "ribbon-handle",
+              "tolerance": 0.002,
+              "hard": true,
+              "delta": [
+                0,
+                0,
+                0
+              ],
+              "distance": 0,
+              "status": "satisfied"
+            }
+          ],
+          "controls": {
+            "root-x": -0.08499999999999999,
+            "root-z": -0.12000000000000001
+          }
+        }
+      },
+      "allSamples": [
+        {
+          "seconds": 0,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.03333333333333333,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.06666666666666667,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.1,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.11,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.13333333333333333,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.16666666666666666,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.18,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.2,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.23333333333333334,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.24,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.26666666666666666,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.3,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.3333333333333333,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.005,
+            1,
+            -0.015
+          ],
+          "heading": 0.08726643770933151,
+          "plant": 0.0009869337775771606,
+          "grip": 0,
+          "evaluations": 17
+        },
+        {
+          "seconds": 0.36666666666666664,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.01,
+            1,
+            -0.03
+          ],
+          "heading": 0.1745329052209854,
+          "plant": 0.0007233493853927842,
+          "grip": 0,
+          "evaluations": 17
+        },
+        {
+          "seconds": 0.4,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.015,
+            1,
+            -0.045000000000000005
+          ],
+          "heading": 0.2617993652820587,
+          "plant": 0.0015029662415520745,
+          "grip": 0,
+          "evaluations": 25
+        },
+        {
+          "seconds": 0.43333333333333335,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.06
+          ],
+          "heading": 0.3490658402442932,
+          "plant": 0.0009671685410929648,
+          "grip": 0,
+          "evaluations": 22
+        },
+        {
+          "seconds": 0.45,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.03,
+            1,
+            -0.06499999999999999
+          ],
+          "heading": 0.39269909262657166,
+          "plant": 0.0012979278678581733,
+          "grip": 0,
+          "evaluations": 29
+        },
+        {
+          "seconds": 0.4666666666666667,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.034999999999999996,
+            1,
+            -0.07250000000000001
+          ],
+          "heading": 0.4363323152065277,
+          "plant": 0.0012432491007339753,
+          "grip": 0,
+          "evaluations": 40
+        },
+        {
+          "seconds": 0.5,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.045,
+            1,
+            -0.085
+          ],
+          "heading": 0.5235987901687622,
+          "plant": 0.0009546379405264246,
+          "grip": 0,
+          "evaluations": 28
+        },
+        {
+          "seconds": 0.5333333333333333,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.055,
+            1,
+            -0.095
+          ],
+          "heading": 0.6108652353286743,
+          "plant": 0.0011249375162485319,
+          "grip": 0,
+          "evaluations": 33
+        },
+        {
+          "seconds": 0.5666666666666667,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.06749999999999999,
+            1,
+            -0.105
+          ],
+          "heading": 0.6981317400932312,
+          "plant": 0.0013819517387795043,
+          "grip": 0,
+          "evaluations": 43
+        },
+        {
+          "seconds": 0.6,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.08,
+            1,
+            -0.115
+          ],
+          "heading": 0.7853981852531433,
+          "plant": 0.0011522409152301717,
+          "grip": 0,
+          "evaluations": 37
+        },
+        {
+          "seconds": 0.61,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.08499999999999999,
+            1,
+            -0.12000000000000001
+          ],
+          "heading": 0.8115781545639038,
+          "plant": 0.0019016768249794172,
+          "grip": 0,
+          "evaluations": 39
+        },
+        {
+          "seconds": 0.6333333333333333,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.09500000000000001,
+            1,
+            -0.125
+          ],
+          "heading": 0.8726646900177002,
+          "plant": 0.0014017742905871626,
+          "grip": 0,
+          "evaluations": 40
+        },
+        {
+          "seconds": 0.6666666666666666,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.11,
+            1,
+            -0.13
+          ],
+          "heading": 0.9599311351776123,
+          "plant": 0.0006169295684617754,
+          "grip": 0,
+          "evaluations": 37
+        },
+        {
+          "seconds": 0.7,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.125,
+            1,
+            -0.135
+          ],
+          "heading": 1.0471975803375244,
+          "plant": 0.0009546399352796408,
+          "grip": 0,
+          "evaluations": 41
+        },
+        {
+          "seconds": 0.73,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.14,
+            1,
+            -0.14
+          ],
+          "heading": 1.1257374286651611,
+          "plant": 0.0014236796955462035,
+          "grip": 0,
+          "evaluations": 28
+        },
+        {
+          "seconds": 0.7333333333333333,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.14,
+            1,
+            -0.14
+          ],
+          "heading": 1.1344640254974365,
+          "plant": 0.00018542170945768318,
+          "grip": 0,
+          "evaluations": 28
+        },
+        {
+          "seconds": 0.7666666666666667,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.155,
+            1,
+            -0.14250000000000002
+          ],
+          "heading": 1.2217305898666382,
+          "plant": 0.00107457792316101,
+          "grip": 0,
+          "evaluations": 53
+        },
+        {
+          "seconds": 0.8,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.1725,
+            1,
+            -0.14500000000000002
+          ],
+          "heading": 1.3089970350265503,
+          "plant": 0.0009011983689061633,
+          "grip": 0,
+          "evaluations": 58
+        },
+        {
+          "seconds": 0.8333333333333334,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.1875,
+            1,
+            -0.14500000000000002
+          ],
+          "heading": 1.3962634801864624,
+          "plant": 0.0010129497634274042,
+          "grip": 0,
+          "evaluations": 59
+        },
+        {
+          "seconds": 0.8666666666666667,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.205,
+            1,
+            -0.14250000000000002
+          ],
+          "heading": 1.4835299253463745,
+          "plant": 0.0008926142091964102,
+          "grip": 0,
+          "evaluations": 61
+        },
+        {
+          "seconds": 0.87,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.205,
+            1,
+            -0.14250000000000002
+          ],
+          "heading": 1.4922566413879395,
+          "plant": 0.0007586868142007231,
+          "grip": 0,
+          "evaluations": 65
+        },
+        {
+          "seconds": 0.8999999999999999,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 0.9,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 0.9333333333333333,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 0.96,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 0.9666666666666667,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.0333333333333334,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.04,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.0666666666666667,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.1,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.13,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.1333333333333333,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.1666666666666667,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.17,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.2,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.2333333333333334,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.26,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.2666666666666666,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.3,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.3333333333333333,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.3666666666666667,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.4,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.4333333333333333,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.4666666666666666,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.5,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        }
+      ]
+    },
+    {
+      "variant": "short-reach",
+      "coverage": {
+        "samples": 59,
+        "sourceKeyTimes": 20,
+        "gridHz": 30,
+        "passed": 14,
+        "failed": 45,
+        "unknown": 0,
+        "deterministic": true
+      },
+      "metrics": {
+        "plantInitialMax": 0.2607681019073739,
+        "plantFinalMax": 0.2263846343425163,
+        "gripFinalMax": 0,
+        "floorMin": 8.940697071579962e-10,
+        "swingMin": 0.1199999758601189,
+        "maxEvaluations": 51,
+        "distinctRibbonTipPoints": 58
+      },
+      "representativeSamples": [
+        {
+          "seconds": 0,
+          "sample": {
+            "heading": 0,
+            "freeFootLift": 0,
+            "armLift": 0,
+            "ribbonAngle": 0,
+            "gripOffset": 0
+          },
+          "mesh": {
+            "leftFloor": 8.940697071579962e-10,
+            "rightFloor": 8.940697071579962e-10,
+            "ribbonTip": [
+              0.35,
+              1.7,
+              0.12
+            ],
+            "heading": 0,
+            "root": [
+              0,
+              1,
+              0
+            ]
+          },
+          "anchors": {
+            "dancer_nova/left-sole": [
+              -0.18,
+              3.469446951953614e-17,
+              0.04
+            ],
+            "dancer_nova/right-hand": [
+              0.35,
+              1.38,
+              0.12
+            ],
+            "ribbon_a17/handle": [
+              0.35,
+              1.38,
+              0.12
+            ],
+            "studio_mark_7/point": [
+              -0.18,
+              0,
+              0.04
+            ]
+          },
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "rotating": false,
+          "rootBound": 0.025,
+          "solve": {
+            "status": "satisfied",
+            "stop": "tolerance",
+            "evaluations": 1,
+            "initial": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  3.469446951953614e-17,
+                  0
+                ],
+                "distance": 3.469446951953614e-17,
+                "status": "satisfied"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "residuals": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  3.469446951953614e-17,
+                  0
+                ],
+                "distance": 3.469446951953614e-17,
+                "status": "satisfied"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "controls": {
+              "root-x": 0,
+              "root-z": 0
+            }
+          }
+        },
+        {
+          "seconds": 0.3,
+          "sample": {
+            "heading": 0,
+            "freeFootLift": 0.11999998241662979,
+            "armLift": 0.11741935461759567,
+            "ribbonAngle": 0.6349999904632568,
+            "gripOffset": 0
+          },
+          "mesh": {
+            "leftFloor": 8.940697071579962e-10,
+            "rightFloor": 0.1199999833106995,
+            "ribbonTip": [
+              0.16018319786302368,
+              1.7550422992993377,
+              0.12
+            ],
+            "heading": 0,
+            "root": [
+              0,
+              1,
+              0
+            ]
+          },
+          "anchors": {
+            "dancer_nova/left-sole": [
+              -0.18,
+              3.469446951953614e-17,
+              0.04
+            ],
+            "dancer_nova/right-hand": [
+              0.35,
+              1.4974193546175956,
+              0.12
+            ],
+            "ribbon_a17/handle": [
+              0.35,
+              1.4974193546175956,
+              0.12
+            ],
+            "studio_mark_7/point": [
+              -0.18,
+              0,
+              0.04
+            ]
+          },
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "rotating": false,
+          "rootBound": 0.025,
+          "solve": {
+            "status": "satisfied",
+            "stop": "tolerance",
+            "evaluations": 1,
+            "initial": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  3.469446951953614e-17,
+                  0
+                ],
+                "distance": 3.469446951953614e-17,
+                "status": "satisfied"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "residuals": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  3.469446951953614e-17,
+                  0
+                ],
+                "distance": 3.469446951953614e-17,
+                "status": "satisfied"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "controls": {
+              "root-x": 0,
+              "root-z": 0
+            }
+          }
+        },
+        {
+          "seconds": 0.73,
+          "sample": {
+            "heading": 1.1257374286651611,
+            "freeFootLift": 0.11999999731779099,
+            "armLift": 0.17983870208263397,
+            "ribbonAngle": 0.8107143044471741,
+            "gripOffset": 0
+          },
+          "mesh": {
+            "leftFloor": 8.940697071579962e-10,
+            "rightFloor": 0.11999999821186069,
+            "ribbonTip": [
+              0.13414091686616428,
+              1.7803125886568365,
+              -0.07990742769258855
+            ],
+            "heading": 1.1257374286651611,
+            "root": [
+              -0.025,
+              1,
+              -0.025
+            ]
+          },
+          "anchors": {
+            "dancer_nova/left-sole": [
+              -0.06638857506751829,
+              3.469446951953614e-17,
+              0.15468579758534176
+            ],
+            "dancer_nova/right-hand": [
+              0.23398910185199204,
+              1.5598387020826339,
+              -0.28924353373715406
+            ],
+            "ribbon_a17/handle": [
+              0.23398910185199204,
+              1.5598387020826339,
+              -0.28924353373715406
+            ],
+            "studio_mark_7/point": [
+              -0.18,
+              0,
+              0.04
+            ]
+          },
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "rotating": true,
+          "rootBound": 0.025,
+          "solve": {
+            "status": "unmet",
+            "stop": "resolution",
+            "evaluations": 27,
+            "initial": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0.1386114249324817,
+                  3.469446951953614e-17,
+                  0.13968579758534175
+                ],
+                "distance": 0.19678731963433538,
+                "status": "unmet"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "residuals": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0.1136114249324817,
+                  3.469446951953614e-17,
+                  0.11468579758534175
+                ],
+                "distance": 0.1614323017334973,
+                "status": "unmet"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "controls": {
+              "root-x": -0.025,
+              "root-z": -0.025
+            }
+          }
+        },
+        {
+          "seconds": 0.9,
+          "sample": {
+            "heading": 1.5707963705062866,
+            "freeFootLift": 0.1199999749660492,
+            "armLift": 0.14454545080661774,
+            "ribbonAngle": 0.40089282393455505,
+            "gripOffset": 0
+          },
+          "mesh": {
+            "leftFloor": 8.940697071579962e-10,
+            "rightFloor": 0.1199999758601189,
+            "ribbonTip": [
+              0.0949999901595593,
+              1.8191735931834976,
+              -0.2501230349123665
+            ],
+            "heading": 1.5707963705062866,
+            "root": [
+              -0.025,
+              1,
+              -0.025
+            ]
+          },
+          "anchors": {
+            "dancer_nova/left-sole": [
+              0.01500000786805017,
+              3.469446951953614e-17,
+              0.15499999825154423
+            ],
+            "dancer_nova/right-hand": [
+              0.09499998470101334,
+              1.5245454508066176,
+              -0.3750000052453665
+            ],
+            "ribbon_a17/handle": [
+              0.09499998470101334,
+              1.5245454508066176,
+              -0.3750000052453665
+            ],
+            "studio_mark_7/point": [
+              -0.18,
+              0,
+              0.04
+            ]
+          },
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "rotating": false,
+          "rootBound": 0.025,
+          "solve": {
+            "status": "unmet",
+            "stop": "resolution",
+            "evaluations": 27,
+            "initial": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0.22000000786805016,
+                  3.469446951953614e-17,
+                  0.13999999825154422
+                ],
+                "distance": 0.2607681019073739,
+                "status": "unmet"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "residuals": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0.19500000786805016,
+                  3.469446951953614e-17,
+                  0.11499999825154422
+                ],
+                "distance": 0.2263846343425163,
+                "status": "unmet"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "controls": {
+              "root-x": -0.025,
+              "root-z": -0.025
+            }
+          }
+        },
+        {
+          "seconds": 1.5,
+          "sample": {
+            "heading": 1.5707963705062866,
+            "freeFootLift": 0,
+            "armLift": 0,
+            "ribbonAngle": 0,
+            "gripOffset": 0
+          },
+          "mesh": {
+            "leftFloor": 8.940697071579962e-10,
+            "rightFloor": 8.940697071579962e-10,
+            "ribbonTip": [
+              0.09499998470101334,
+              1.7,
+              -0.3750000052453665
+            ],
+            "heading": 1.5707963705062866,
+            "root": [
+              -0.025,
+              1,
+              -0.025
+            ]
+          },
+          "anchors": {
+            "dancer_nova/left-sole": [
+              0.01500000786805017,
+              3.469446951953614e-17,
+              0.15499999825154423
+            ],
+            "dancer_nova/right-hand": [
+              0.09499998470101334,
+              1.38,
+              -0.3750000052453665
+            ],
+            "ribbon_a17/handle": [
+              0.09499998470101334,
+              1.38,
+              -0.3750000052453665
+            ],
+            "studio_mark_7/point": [
+              -0.18,
+              0,
+              0.04
+            ]
+          },
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "rotating": false,
+          "rootBound": 0.025,
+          "solve": {
+            "status": "unmet",
+            "stop": "resolution",
+            "evaluations": 27,
+            "initial": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0.22000000786805016,
+                  3.469446951953614e-17,
+                  0.13999999825154422
+                ],
+                "distance": 0.2607681019073739,
+                "status": "unmet"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "residuals": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0.19500000786805016,
+                  3.469446951953614e-17,
+                  0.11499999825154422
+                ],
+                "distance": 0.2263846343425163,
+                "status": "unmet"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "controls": {
+              "root-x": -0.025,
+              "root-z": -0.025
+            }
+          }
+        }
+      ],
+      "worstKnownResidualSample": {
+        "seconds": 0.8999999999999999,
+        "sample": {
+          "heading": 1.5707963705062866,
+          "freeFootLift": 0.1199999749660492,
+          "armLift": 0.14454545080661774,
+          "ribbonAngle": 0.40089282393455505,
+          "gripOffset": 0
+        },
+        "mesh": {
+          "leftFloor": 8.940697071579962e-10,
+          "rightFloor": 0.1199999758601189,
+          "ribbonTip": [
+            0.0949999901595593,
+            1.8191735931834976,
+            -0.2501230349123665
+          ],
+          "heading": 1.5707963705062866,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ]
+        },
+        "anchors": {
+          "dancer_nova/left-sole": [
+            0.01500000786805017,
+            3.469446951953614e-17,
+            0.15499999825154423
+          ],
+          "dancer_nova/right-hand": [
+            0.09499998470101334,
+            1.5245454508066176,
+            -0.3750000052453665
+          ],
+          "ribbon_a17/handle": [
+            0.09499998470101334,
+            1.5245454508066176,
+            -0.3750000052453665
+          ],
+          "studio_mark_7/point": [
+            -0.18,
+            0,
+            0.04
+          ]
+        },
+        "status": "fail",
+        "floor": true,
+        "swingClear": true,
+        "rotating": true,
+        "rootBound": 0.025,
+        "solve": {
+          "status": "unmet",
+          "stop": "resolution",
+          "evaluations": 27,
+          "initial": [
+            {
+              "id": "planted-sole",
+              "tolerance": 0.002,
+              "hard": true,
+              "delta": [
+                0.22000000786805016,
+                3.469446951953614e-17,
+                0.13999999825154422
+              ],
+              "distance": 0.2607681019073739,
+              "status": "unmet"
+            },
+            {
+              "id": "ribbon-handle",
+              "tolerance": 0.002,
+              "hard": true,
+              "delta": [
+                0,
+                0,
+                0
+              ],
+              "distance": 0,
+              "status": "satisfied"
+            }
+          ],
+          "residuals": [
+            {
+              "id": "planted-sole",
+              "tolerance": 0.002,
+              "hard": true,
+              "delta": [
+                0.19500000786805016,
+                3.469446951953614e-17,
+                0.11499999825154422
+              ],
+              "distance": 0.2263846343425163,
+              "status": "unmet"
+            },
+            {
+              "id": "ribbon-handle",
+              "tolerance": 0.002,
+              "hard": true,
+              "delta": [
+                0,
+                0,
+                0
+              ],
+              "distance": 0,
+              "status": "satisfied"
+            }
+          ],
+          "controls": {
+            "root-x": -0.025,
+            "root-z": -0.025
+          }
+        }
+      },
+      "allSamples": [
+        {
+          "seconds": 0,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.03333333333333333,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.06666666666666667,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.1,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.11,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.13333333333333333,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.16666666666666666,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.18,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.2,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.23333333333333334,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.24,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.26666666666666666,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.3,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.3333333333333333,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.005,
+            1,
+            -0.015
+          ],
+          "heading": 0.08726643770933151,
+          "plant": 0.0009869337775771606,
+          "grip": 0,
+          "evaluations": 17
+        },
+        {
+          "seconds": 0.36666666666666664,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.0096875,
+            1,
+            -0.025
+          ],
+          "heading": 0.1745329052209854,
+          "plant": 0.005648982997598709,
+          "grip": 0,
+          "evaluations": 45
+        },
+        {
+          "seconds": 0.4,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.016484375,
+            1,
+            -0.025
+          ],
+          "heading": 0.2617993652820587,
+          "plant": 0.02022445756267878,
+          "grip": 0,
+          "evaluations": 51
+        },
+        {
+          "seconds": 0.43333333333333335,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.02453125,
+            1,
+            -0.025
+          ],
+          "heading": 0.3490658402442932,
+          "plant": 0.034151329400474134,
+          "grip": 0,
+          "evaluations": 39
+        },
+        {
+          "seconds": 0.45,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 0.39269909262657166,
+          "plant": 0.04103450870713138,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 0.4666666666666667,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 0.4363323152065277,
+          "plant": 0.048129244192330715,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 0.5,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 0.5235987901687622,
+          "plant": 0.06262947129543785,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 0.5333333333333333,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 0.6108652353286743,
+          "plant": 0.07728120356187339,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 0.5666666666666667,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 0.6981317400932312,
+          "plant": 0.09192728905415207,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 0.6,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 0.7853981852531433,
+          "plant": 0.10648151260798323,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 0.61,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 0.8115781545639038,
+          "plant": 0.11082082260510132,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 0.6333333333333333,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 0.8726646900177002,
+          "plant": 0.12088618396550477,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 0.6666666666666666,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 0.9599311351776123,
+          "plant": 0.13509687979029117,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 0.7,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.0471975803375244,
+          "plant": 0.149076228613216,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 0.73,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.1257374286651611,
+          "plant": 0.1614323017334973,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 0.7333333333333333,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.1344640254974365,
+          "plant": 0.16279097324149122,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 0.7666666666666667,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.2217305898666382,
+          "plant": 0.17621055163032914,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 0.8,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.3089970350265503,
+          "plant": 0.1893062585981842,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 0.8333333333333334,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.3962634801864624,
+          "plant": 0.20205093528682938,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 0.8666666666666667,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.4835299253463745,
+          "plant": 0.21441865980083324,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 0.87,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.4922566413879395,
+          "plant": 0.2156337458256818,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 0.8999999999999999,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 0.2263846343425163,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 0.9,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 0.2263846343425163,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 0.9333333333333333,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 0.2263846343425163,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 0.96,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 0.2263846343425163,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 0.9666666666666667,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 0.2263846343425163,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 1,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 0.2263846343425163,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 1.0333333333333334,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 0.2263846343425163,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 1.04,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 0.2263846343425163,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 1.0666666666666667,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 0.2263846343425163,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 1.1,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 0.2263846343425163,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 1.13,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 0.2263846343425163,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 1.1333333333333333,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 0.2263846343425163,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 1.1666666666666667,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 0.2263846343425163,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 1.17,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 0.2263846343425163,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 1.2,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 0.2263846343425163,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 1.2333333333333334,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 0.2263846343425163,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 1.26,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 0.2263846343425163,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 1.2666666666666666,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 0.2263846343425163,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 1.3,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 0.2263846343425163,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 1.3333333333333333,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 0.2263846343425163,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 1.3666666666666667,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 0.2263846343425163,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 1.4,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 0.2263846343425163,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 1.4333333333333333,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 0.2263846343425163,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 1.4666666666666666,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 0.2263846343425163,
+          "grip": 0,
+          "evaluations": 27
+        },
+        {
+          "seconds": 1.5,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.025
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 0.2263846343425163,
+          "grip": 0,
+          "evaluations": 27
+        }
+      ]
+    },
+    {
+      "variant": "slipping-grip",
+      "coverage": {
+        "samples": 59,
+        "sourceKeyTimes": 20,
+        "gridHz": 30,
+        "passed": 44,
+        "failed": 15,
+        "unknown": 0,
+        "deterministic": true
+      },
+      "metrics": {
+        "plantInitialMax": 0.2607681019073739,
+        "plantFinalMax": 0.0019016768249794172,
+        "gripFinalMax": 0.08999999612569806,
+        "floorMin": 8.940697071579962e-10,
+        "swingMin": 0.1199999758601189,
+        "maxEvaluations": 85,
+        "distinctRibbonTipPoints": 58
+      },
+      "representativeSamples": [
+        {
+          "seconds": 0,
+          "sample": {
+            "heading": 0,
+            "freeFootLift": 0,
+            "armLift": 0,
+            "ribbonAngle": 0,
+            "gripOffset": 0
+          },
+          "mesh": {
+            "leftFloor": 8.940697071579962e-10,
+            "rightFloor": 8.940697071579962e-10,
+            "ribbonTip": [
+              0.35,
+              1.7,
+              0.12
+            ],
+            "heading": 0,
+            "root": [
+              0,
+              1,
+              0
+            ]
+          },
+          "anchors": {
+            "dancer_nova/left-sole": [
+              -0.18,
+              3.469446951953614e-17,
+              0.04
+            ],
+            "dancer_nova/right-hand": [
+              0.35,
+              1.38,
+              0.12
+            ],
+            "ribbon_a17/handle": [
+              0.35,
+              1.38,
+              0.12
+            ],
+            "studio_mark_7/point": [
+              -0.18,
+              0,
+              0.04
+            ]
+          },
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "rotating": false,
+          "rootBound": 0.42,
+          "solve": {
+            "status": "satisfied",
+            "stop": "tolerance",
+            "evaluations": 1,
+            "initial": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  3.469446951953614e-17,
+                  0
+                ],
+                "distance": 3.469446951953614e-17,
+                "status": "satisfied"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "residuals": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  3.469446951953614e-17,
+                  0
+                ],
+                "distance": 3.469446951953614e-17,
+                "status": "satisfied"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "controls": {
+              "root-x": 0,
+              "root-z": 0
+            }
+          }
+        },
+        {
+          "seconds": 0.3,
+          "sample": {
+            "heading": 0,
+            "freeFootLift": 0.11999998241662979,
+            "armLift": 0.11741935461759567,
+            "ribbonAngle": 0.6349999904632568,
+            "gripOffset": 0
+          },
+          "mesh": {
+            "leftFloor": 8.940697071579962e-10,
+            "rightFloor": 0.1199999833106995,
+            "ribbonTip": [
+              0.16018319786302368,
+              1.7550422992993377,
+              0.12
+            ],
+            "heading": 0,
+            "root": [
+              0,
+              1,
+              0
+            ]
+          },
+          "anchors": {
+            "dancer_nova/left-sole": [
+              -0.18,
+              3.469446951953614e-17,
+              0.04
+            ],
+            "dancer_nova/right-hand": [
+              0.35,
+              1.4974193546175956,
+              0.12
+            ],
+            "ribbon_a17/handle": [
+              0.35,
+              1.4974193546175956,
+              0.12
+            ],
+            "studio_mark_7/point": [
+              -0.18,
+              0,
+              0.04
+            ]
+          },
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "rotating": false,
+          "rootBound": 0.42,
+          "solve": {
+            "status": "satisfied",
+            "stop": "tolerance",
+            "evaluations": 1,
+            "initial": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  3.469446951953614e-17,
+                  0
+                ],
+                "distance": 3.469446951953614e-17,
+                "status": "satisfied"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "residuals": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  3.469446951953614e-17,
+                  0
+                ],
+                "distance": 3.469446951953614e-17,
+                "status": "satisfied"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "controls": {
+              "root-x": 0,
+              "root-z": 0
+            }
+          }
+        },
+        {
+          "seconds": 0.73,
+          "sample": {
+            "heading": 1.1257374286651611,
+            "freeFootLift": 0.11999999731779099,
+            "armLift": 0.17983870208263397,
+            "ribbonAngle": 0.8107143044471741,
+            "gripOffset": 0.08999999612569809
+          },
+          "mesh": {
+            "leftFloor": 8.940697071579962e-10,
+            "rightFloor": 0.11999999821186069,
+            "ribbonTip": [
+              0.05788690894532353,
+              1.7803125886568365,
+              -0.2764526021556849
+            ],
+            "heading": 1.1257374286651611,
+            "root": [
+              -0.14,
+              1,
+              -0.1403125
+            ]
+          },
+          "anchors": {
+            "dancer_nova/left-sole": [
+              -0.1813885750675183,
+              3.469446951953614e-17,
+              0.03937329758534175
+            ],
+            "dancer_nova/right-hand": [
+              0.11898910185199202,
+              1.5598387020826339,
+              -0.40455603373715404
+            ],
+            "ribbon_a17/handle": [
+              0.1577350939311513,
+              1.5598387020826339,
+              -0.48578870820025044
+            ],
+            "studio_mark_7/point": [
+              -0.18,
+              0,
+              0.04
+            ]
+          },
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "rotating": true,
+          "rootBound": 0.42,
+          "solve": {
+            "status": "unmet",
+            "stop": "resolution",
+            "evaluations": 69,
+            "initial": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0.1386114249324817,
+                  3.469446951953614e-17,
+                  0.13968579758534175
+                ],
+                "distance": 0.19678731963433538,
+                "status": "unmet"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  -0.03874599207915924,
+                  0,
+                  0.08123267446309645
+                ],
+                "distance": 0.0899999961256981,
+                "status": "unmet"
+              }
+            ],
+            "residuals": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  -0.0013885750675182995,
+                  3.469446951953614e-17,
+                  -0.000626702414658252
+                ],
+                "distance": 0.001523448927490493,
+                "status": "satisfied"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  -0.03874599207915927,
+                  0,
+                  0.0812326744630964
+                ],
+                "distance": 0.08999999612569806,
+                "status": "unmet"
+              }
+            ],
+            "controls": {
+              "root-x": -0.14,
+              "root-z": -0.1403125
+            }
+          }
+        },
+        {
+          "seconds": 0.9,
+          "sample": {
+            "heading": 1.5707963705062866,
+            "freeFootLift": 0.1199999749660492,
+            "armLift": 0.14454545080661774,
+            "ribbonAngle": 0.40089282393455505,
+            "gripOffset": 0
+          },
+          "mesh": {
+            "leftFloor": 8.940697071579962e-10,
+            "rightFloor": 0.1199999758601189,
+            "ribbonTip": [
+              -0.10000000984044066,
+              1.8191735931834976,
+              -0.3651230349123665
+            ],
+            "heading": 1.5707963705062866,
+            "root": [
+              -0.21999999999999997,
+              1,
+              -0.14
+            ]
+          },
+          "anchors": {
+            "dancer_nova/left-sole": [
+              -0.1799999921319498,
+              3.469446951953614e-17,
+              0.03999999825154421
+            ],
+            "dancer_nova/right-hand": [
+              -0.10000001529898662,
+              1.5245454508066176,
+              -0.49000000524536647
+            ],
+            "ribbon_a17/handle": [
+              -0.10000001529898662,
+              1.5245454508066176,
+              -0.49000000524536647
+            ],
+            "studio_mark_7/point": [
+              -0.18,
+              0,
+              0.04
+            ]
+          },
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "rotating": false,
+          "rootBound": 0.42,
+          "solve": {
+            "status": "satisfied",
+            "stop": "tolerance",
+            "evaluations": 42,
+            "initial": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0.22000000786805016,
+                  3.469446951953614e-17,
+                  0.13999999825154422
+                ],
+                "distance": 0.2607681019073739,
+                "status": "unmet"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "residuals": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  7.868050183601483e-09,
+                  3.469446951953614e-17,
+                  -1.7484557898739261e-09
+                ],
+                "distance": 8.059982093082775e-09,
+                "status": "satisfied"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "controls": {
+              "root-x": -0.21999999999999997,
+              "root-z": -0.14
+            }
+          }
+        },
+        {
+          "seconds": 1.5,
+          "sample": {
+            "heading": 1.5707963705062866,
+            "freeFootLift": 0,
+            "armLift": 0,
+            "ribbonAngle": 0,
+            "gripOffset": 0
+          },
+          "mesh": {
+            "leftFloor": 8.940697071579962e-10,
+            "rightFloor": 8.940697071579962e-10,
+            "ribbonTip": [
+              -0.10000001529898662,
+              1.7,
+              -0.49000000524536647
+            ],
+            "heading": 1.5707963705062866,
+            "root": [
+              -0.21999999999999997,
+              1,
+              -0.14
+            ]
+          },
+          "anchors": {
+            "dancer_nova/left-sole": [
+              -0.1799999921319498,
+              3.469446951953614e-17,
+              0.03999999825154421
+            ],
+            "dancer_nova/right-hand": [
+              -0.10000001529898662,
+              1.38,
+              -0.49000000524536647
+            ],
+            "ribbon_a17/handle": [
+              -0.10000001529898662,
+              1.38,
+              -0.49000000524536647
+            ],
+            "studio_mark_7/point": [
+              -0.18,
+              0,
+              0.04
+            ]
+          },
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "rotating": false,
+          "rootBound": 0.42,
+          "solve": {
+            "status": "satisfied",
+            "stop": "tolerance",
+            "evaluations": 42,
+            "initial": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0.22000000786805016,
+                  3.469446951953614e-17,
+                  0.13999999825154422
+                ],
+                "distance": 0.2607681019073739,
+                "status": "unmet"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "residuals": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  7.868050183601483e-09,
+                  3.469446951953614e-17,
+                  -1.7484557898739261e-09
+                ],
+                "distance": 8.059982093082775e-09,
+                "status": "satisfied"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "controls": {
+              "root-x": -0.21999999999999997,
+              "root-z": -0.14
+            }
+          }
+        }
+      ],
+      "worstKnownResidualSample": {
+        "seconds": 0.73,
+        "sample": {
+          "heading": 1.1257374286651611,
+          "freeFootLift": 0.11999999731779099,
+          "armLift": 0.17983870208263397,
+          "ribbonAngle": 0.8107143044471741,
+          "gripOffset": 0.08999999612569809
+        },
+        "mesh": {
+          "leftFloor": 8.940697071579962e-10,
+          "rightFloor": 0.11999999821186069,
+          "ribbonTip": [
+            0.05788690894532353,
+            1.7803125886568365,
+            -0.2764526021556849
+          ],
+          "heading": 1.1257374286651611,
+          "root": [
+            -0.14,
+            1,
+            -0.1403125
+          ]
+        },
+        "anchors": {
+          "dancer_nova/left-sole": [
+            -0.1813885750675183,
+            3.469446951953614e-17,
+            0.03937329758534175
+          ],
+          "dancer_nova/right-hand": [
+            0.11898910185199202,
+            1.5598387020826339,
+            -0.40455603373715404
+          ],
+          "ribbon_a17/handle": [
+            0.1577350939311513,
+            1.5598387020826339,
+            -0.48578870820025044
+          ],
+          "studio_mark_7/point": [
+            -0.18,
+            0,
+            0.04
+          ]
+        },
+        "status": "fail",
+        "floor": true,
+        "swingClear": true,
+        "rotating": true,
+        "rootBound": 0.42,
+        "solve": {
+          "status": "unmet",
+          "stop": "resolution",
+          "evaluations": 69,
+          "initial": [
+            {
+              "id": "planted-sole",
+              "tolerance": 0.002,
+              "hard": true,
+              "delta": [
+                0.1386114249324817,
+                3.469446951953614e-17,
+                0.13968579758534175
+              ],
+              "distance": 0.19678731963433538,
+              "status": "unmet"
+            },
+            {
+              "id": "ribbon-handle",
+              "tolerance": 0.002,
+              "hard": true,
+              "delta": [
+                -0.03874599207915924,
+                0,
+                0.08123267446309645
+              ],
+              "distance": 0.0899999961256981,
+              "status": "unmet"
+            }
+          ],
+          "residuals": [
+            {
+              "id": "planted-sole",
+              "tolerance": 0.002,
+              "hard": true,
+              "delta": [
+                -0.0013885750675182995,
+                3.469446951953614e-17,
+                -0.000626702414658252
+              ],
+              "distance": 0.001523448927490493,
+              "status": "satisfied"
+            },
+            {
+              "id": "ribbon-handle",
+              "tolerance": 0.002,
+              "hard": true,
+              "delta": [
+                -0.03874599207915927,
+                0,
+                0.0812326744630964
+              ],
+              "distance": 0.08999999612569806,
+              "status": "unmet"
+            }
+          ],
+          "controls": {
+            "root-x": -0.14,
+            "root-z": -0.1403125
+          }
+        }
+      },
+      "allSamples": [
+        {
+          "seconds": 0,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.03333333333333333,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.06666666666666667,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.1,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.11,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.13333333333333333,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.16666666666666666,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.18,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.2,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.23333333333333334,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.24,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.26666666666666666,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.3,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": 3.469446951953614e-17,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.3333333333333333,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.005,
+            1,
+            -0.015
+          ],
+          "heading": 0.08726643770933151,
+          "plant": 0.0009869337775771606,
+          "grip": 0,
+          "evaluations": 17
+        },
+        {
+          "seconds": 0.36666666666666664,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.01,
+            1,
+            -0.03
+          ],
+          "heading": 0.1745329052209854,
+          "plant": 0.0007233493853927842,
+          "grip": 0,
+          "evaluations": 17
+        },
+        {
+          "seconds": 0.4,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.015,
+            1,
+            -0.045000000000000005
+          ],
+          "heading": 0.2617993652820587,
+          "plant": 0.0015029662415520745,
+          "grip": 0,
+          "evaluations": 25
+        },
+        {
+          "seconds": 0.43333333333333335,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.025,
+            1,
+            -0.06
+          ],
+          "heading": 0.3490658402442932,
+          "plant": 0.0009671685410929648,
+          "grip": 0,
+          "evaluations": 22
+        },
+        {
+          "seconds": 0.45,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.03,
+            1,
+            -0.06499999999999999
+          ],
+          "heading": 0.39269909262657166,
+          "plant": 0.0012979278678581733,
+          "grip": 3.83172694382782e-09,
+          "evaluations": 29
+        },
+        {
+          "seconds": 0.4666666666666667,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.034999999999999996,
+            1,
+            -0.07250000000000001
+          ],
+          "heading": 0.4363323152065277,
+          "plant": 0.0012432491007339753,
+          "grip": 0.005357146263122546,
+          "evaluations": 65
+        },
+        {
+          "seconds": 0.5,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.045,
+            1,
+            -0.085
+          ],
+          "heading": 0.5235987901687622,
+          "plant": 0.0009546379405264246,
+          "grip": 0.016071431338787058,
+          "evaluations": 57
+        },
+        {
+          "seconds": 0.5333333333333333,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.055,
+            1,
+            -0.095
+          ],
+          "heading": 0.6108652353286743,
+          "plant": 0.0011249375162485319,
+          "grip": 0.026785716414451613,
+          "evaluations": 61
+        },
+        {
+          "seconds": 0.5666666666666667,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.06749999999999999,
+            1,
+            -0.105625
+          ],
+          "heading": 0.6981317400932312,
+          "plant": 0.0007880201538389247,
+          "grip": 0.0375000014901161,
+          "evaluations": 73
+        },
+        {
+          "seconds": 0.6,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.08,
+            1,
+            -0.115
+          ],
+          "heading": 0.7853981852531433,
+          "plant": 0.0011522409152301717,
+          "grip": 0.04821428656578064,
+          "evaluations": 65
+        },
+        {
+          "seconds": 0.61,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.08499999999999999,
+            1,
+            -0.12000000000000001
+          ],
+          "heading": 0.8115781545639038,
+          "plant": 0.0019016768249794172,
+          "grip": 0.05142857134342193,
+          "evaluations": 69
+        },
+        {
+          "seconds": 0.6333333333333333,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.09492187500000002,
+            1,
+            -0.125
+          ],
+          "heading": 0.8726646900177002,
+          "plant": 0.0014006079254937254,
+          "grip": 0.05892857164144515,
+          "evaluations": 73
+        },
+        {
+          "seconds": 0.6666666666666666,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.11,
+            1,
+            -0.13
+          ],
+          "heading": 0.9599311351776123,
+          "plant": 0.0006169295684617754,
+          "grip": 0.06964285671710968,
+          "evaluations": 69
+        },
+        {
+          "seconds": 0.7,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.125,
+            1,
+            -0.135
+          ],
+          "heading": 1.0471975803375244,
+          "plant": 0.0009546399352796408,
+          "grip": 0.08035714179277419,
+          "evaluations": 69
+        },
+        {
+          "seconds": 0.73,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.14,
+            1,
+            -0.1403125
+          ],
+          "heading": 1.1257374286651611,
+          "plant": 0.001523448927490493,
+          "grip": 0.08999999612569806,
+          "evaluations": 69
+        },
+        {
+          "seconds": 0.7333333333333333,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.14,
+            1,
+            -0.14
+          ],
+          "heading": 1.1344640254974365,
+          "plant": 0.00018542170945768318,
+          "grip": 0.08785715699195862,
+          "evaluations": 65
+        },
+        {
+          "seconds": 0.7666666666666667,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.155,
+            1,
+            -0.14250000000000002
+          ],
+          "heading": 1.2217305898666382,
+          "plant": 0.00107457792316101,
+          "grip": 0.0664285868406296,
+          "evaluations": 77
+        },
+        {
+          "seconds": 0.8,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.1725,
+            1,
+            -0.14500000000000002
+          ],
+          "heading": 1.3089970350265503,
+          "plant": 0.0009011983689061633,
+          "grip": 0.04500000923871992,
+          "evaluations": 85
+        },
+        {
+          "seconds": 0.8333333333333334,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.1875,
+            1,
+            -0.14500000000000002
+          ],
+          "heading": 1.3962634801864624,
+          "plant": 0.0010129497634274042,
+          "grip": 0.023571435362100584,
+          "evaluations": 85
+        },
+        {
+          "seconds": 0.8666666666666667,
+          "status": "fail",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.205,
+            1,
+            -0.14250000000000002
+          ],
+          "heading": 1.4835299253463745,
+          "plant": 0.0008926142091964102,
+          "grip": 0.0021428605541586906,
+          "evaluations": 85
+        },
+        {
+          "seconds": 0.87,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.205,
+            1,
+            -0.14250000000000002
+          ],
+          "heading": 1.4922566413879395,
+          "plant": 0.0007586868142007231,
+          "grip": 3.0653821921342385e-09,
+          "evaluations": 65
+        },
+        {
+          "seconds": 0.8999999999999999,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 0.9,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 0.9333333333333333,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 0.96,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 0.9666666666666667,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.0333333333333334,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.04,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.0666666666666667,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.1,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.13,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.1333333333333333,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.1666666666666667,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.17,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.2,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.2333333333333334,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.26,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.2666666666666666,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.3,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.3333333333333333,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.3666666666666667,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.4,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.4333333333333333,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.4666666666666666,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        },
+        {
+          "seconds": 1.5,
+          "status": "pass",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            -0.21999999999999997,
+            1,
+            -0.14
+          ],
+          "heading": 1.5707963705062866,
+          "plant": 8.059982093082775e-09,
+          "grip": 0,
+          "evaluations": 42
+        }
+      ]
+    },
+    {
+      "variant": "missing-anchor",
+      "coverage": {
+        "samples": 59,
+        "sourceKeyTimes": 20,
+        "gridHz": 30,
+        "passed": 0,
+        "failed": 0,
+        "unknown": 59,
+        "deterministic": true
+      },
+      "metrics": {
+        "plantInitialMax": null,
+        "plantFinalMax": null,
+        "gripFinalMax": 0,
+        "floorMin": 8.940697071579962e-10,
+        "swingMin": 0.1199999758601189,
+        "maxEvaluations": 1,
+        "distinctRibbonTipPoints": 58
+      },
+      "representativeSamples": [
+        {
+          "seconds": 0,
+          "sample": {
+            "heading": 0,
+            "freeFootLift": 0,
+            "armLift": 0,
+            "ribbonAngle": 0,
+            "gripOffset": 0
+          },
+          "mesh": {
+            "leftFloor": 8.940697071579962e-10,
+            "rightFloor": 8.940697071579962e-10,
+            "ribbonTip": [
+              0.35,
+              1.7,
+              0.12
+            ],
+            "heading": 0,
+            "root": [
+              0,
+              1,
+              0
+            ]
+          },
+          "anchors": {
+            "dancer_nova/left-sole": [
+              -0.18,
+              3.469446951953614e-17,
+              0.04
+            ],
+            "dancer_nova/right-hand": [
+              0.35,
+              1.38,
+              0.12
+            ],
+            "ribbon_a17/handle": [
+              0.35,
+              1.38,
+              0.12
+            ]
+          },
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "rotating": false,
+          "rootBound": 0.42,
+          "solve": {
+            "status": "unknown",
+            "stop": "missing-anchor",
+            "evaluations": 1,
+            "initial": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "status": "unknown"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "residuals": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "status": "unknown"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "controls": {
+              "root-x": 0,
+              "root-z": 0
+            }
+          }
+        },
+        {
+          "seconds": 0.3,
+          "sample": {
+            "heading": 0,
+            "freeFootLift": 0.11999998241662979,
+            "armLift": 0.11741935461759567,
+            "ribbonAngle": 0.6349999904632568,
+            "gripOffset": 0
+          },
+          "mesh": {
+            "leftFloor": 8.940697071579962e-10,
+            "rightFloor": 0.1199999833106995,
+            "ribbonTip": [
+              0.16018319786302368,
+              1.7550422992993377,
+              0.12
+            ],
+            "heading": 0,
+            "root": [
+              0,
+              1,
+              0
+            ]
+          },
+          "anchors": {
+            "dancer_nova/left-sole": [
+              -0.18,
+              3.469446951953614e-17,
+              0.04
+            ],
+            "dancer_nova/right-hand": [
+              0.35,
+              1.4974193546175956,
+              0.12
+            ],
+            "ribbon_a17/handle": [
+              0.35,
+              1.4974193546175956,
+              0.12
+            ]
+          },
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "rotating": false,
+          "rootBound": 0.42,
+          "solve": {
+            "status": "unknown",
+            "stop": "missing-anchor",
+            "evaluations": 1,
+            "initial": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "status": "unknown"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "residuals": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "status": "unknown"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "controls": {
+              "root-x": 0,
+              "root-z": 0
+            }
+          }
+        },
+        {
+          "seconds": 0.73,
+          "sample": {
+            "heading": 1.1257374286651611,
+            "freeFootLift": 0.11999999731779099,
+            "armLift": 0.17983870208263397,
+            "ribbonAngle": 0.8107143044471741,
+            "gripOffset": 0
+          },
+          "mesh": {
+            "leftFloor": 8.940697071579962e-10,
+            "rightFloor": 0.11999999821186069,
+            "ribbonTip": [
+              0.15914091686616427,
+              1.7803125886568365,
+              -0.05490742769258852
+            ],
+            "heading": 1.1257374286651611,
+            "root": [
+              0,
+              1,
+              0
+            ]
+          },
+          "anchors": {
+            "dancer_nova/left-sole": [
+              -0.041388575067518286,
+              3.469446951953614e-17,
+              0.17968579758534176
+            ],
+            "dancer_nova/right-hand": [
+              0.25898910185199203,
+              1.5598387020826339,
+              -0.26424353373715403
+            ],
+            "ribbon_a17/handle": [
+              0.25898910185199203,
+              1.5598387020826339,
+              -0.26424353373715403
+            ]
+          },
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "rotating": true,
+          "rootBound": 0.42,
+          "solve": {
+            "status": "unknown",
+            "stop": "missing-anchor",
+            "evaluations": 1,
+            "initial": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "status": "unknown"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "residuals": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "status": "unknown"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "controls": {
+              "root-x": 0,
+              "root-z": 0
+            }
+          }
+        },
+        {
+          "seconds": 0.9,
+          "sample": {
+            "heading": 1.5707963705062866,
+            "freeFootLift": 0.1199999749660492,
+            "armLift": 0.14454545080661774,
+            "ribbonAngle": 0.40089282393455505,
+            "gripOffset": 0
+          },
+          "mesh": {
+            "leftFloor": 8.940697071579962e-10,
+            "rightFloor": 0.1199999758601189,
+            "ribbonTip": [
+              0.11999999015955931,
+              1.8191735931834976,
+              -0.22512303491236646
+            ],
+            "heading": 1.5707963705062866,
+            "root": [
+              0,
+              1,
+              0
+            ]
+          },
+          "anchors": {
+            "dancer_nova/left-sole": [
+              0.04000000786805017,
+              3.469446951953614e-17,
+              0.17999999825154422
+            ],
+            "dancer_nova/right-hand": [
+              0.11999998470101335,
+              1.5245454508066176,
+              -0.35000000524536645
+            ],
+            "ribbon_a17/handle": [
+              0.11999998470101335,
+              1.5245454508066176,
+              -0.35000000524536645
+            ]
+          },
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "rotating": false,
+          "rootBound": 0.42,
+          "solve": {
+            "status": "unknown",
+            "stop": "missing-anchor",
+            "evaluations": 1,
+            "initial": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "status": "unknown"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "residuals": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "status": "unknown"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "controls": {
+              "root-x": 0,
+              "root-z": 0
+            }
+          }
+        },
+        {
+          "seconds": 1.5,
+          "sample": {
+            "heading": 1.5707963705062866,
+            "freeFootLift": 0,
+            "armLift": 0,
+            "ribbonAngle": 0,
+            "gripOffset": 0
+          },
+          "mesh": {
+            "leftFloor": 8.940697071579962e-10,
+            "rightFloor": 8.940697071579962e-10,
+            "ribbonTip": [
+              0.11999998470101335,
+              1.7,
+              -0.35000000524536645
+            ],
+            "heading": 1.5707963705062866,
+            "root": [
+              0,
+              1,
+              0
+            ]
+          },
+          "anchors": {
+            "dancer_nova/left-sole": [
+              0.04000000786805017,
+              3.469446951953614e-17,
+              0.17999999825154422
+            ],
+            "dancer_nova/right-hand": [
+              0.11999998470101335,
+              1.38,
+              -0.35000000524536645
+            ],
+            "ribbon_a17/handle": [
+              0.11999998470101335,
+              1.38,
+              -0.35000000524536645
+            ]
+          },
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "rotating": false,
+          "rootBound": 0.42,
+          "solve": {
+            "status": "unknown",
+            "stop": "missing-anchor",
+            "evaluations": 1,
+            "initial": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "status": "unknown"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "residuals": [
+              {
+                "id": "planted-sole",
+                "tolerance": 0.002,
+                "hard": true,
+                "status": "unknown"
+              },
+              {
+                "id": "ribbon-handle",
+                "tolerance": 0.002,
+                "hard": true,
+                "delta": [
+                  0,
+                  0,
+                  0
+                ],
+                "distance": 0,
+                "status": "satisfied"
+              }
+            ],
+            "controls": {
+              "root-x": 0,
+              "root-z": 0
+            }
+          }
+        }
+      ],
+      "worstKnownResidualSample": {
+        "seconds": 0,
+        "sample": {
+          "heading": 0,
+          "freeFootLift": 0,
+          "armLift": 0,
+          "ribbonAngle": 0,
+          "gripOffset": 0
+        },
+        "mesh": {
+          "leftFloor": 8.940697071579962e-10,
+          "rightFloor": 8.940697071579962e-10,
+          "ribbonTip": [
+            0.35,
+            1.7,
+            0.12
+          ],
+          "heading": 0,
+          "root": [
+            0,
+            1,
+            0
+          ]
+        },
+        "anchors": {
+          "dancer_nova/left-sole": [
+            -0.18,
+            3.469446951953614e-17,
+            0.04
+          ],
+          "dancer_nova/right-hand": [
+            0.35,
+            1.38,
+            0.12
+          ],
+          "ribbon_a17/handle": [
+            0.35,
+            1.38,
+            0.12
+          ]
+        },
+        "status": "unknown",
+        "floor": true,
+        "swingClear": true,
+        "rotating": false,
+        "rootBound": 0.42,
+        "solve": {
+          "status": "unknown",
+          "stop": "missing-anchor",
+          "evaluations": 1,
+          "initial": [
+            {
+              "id": "planted-sole",
+              "tolerance": 0.002,
+              "hard": true,
+              "status": "unknown"
+            },
+            {
+              "id": "ribbon-handle",
+              "tolerance": 0.002,
+              "hard": true,
+              "delta": [
+                0,
+                0,
+                0
+              ],
+              "distance": 0,
+              "status": "satisfied"
+            }
+          ],
+          "residuals": [
+            {
+              "id": "planted-sole",
+              "tolerance": 0.002,
+              "hard": true,
+              "status": "unknown"
+            },
+            {
+              "id": "ribbon-handle",
+              "tolerance": 0.002,
+              "hard": true,
+              "delta": [
+                0,
+                0,
+                0
+              ],
+              "distance": 0,
+              "status": "satisfied"
+            }
+          ],
+          "controls": {
+            "root-x": 0,
+            "root-z": 0
+          }
+        }
+      },
+      "allSamples": [
+        {
+          "seconds": 0,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.03333333333333333,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.06666666666666667,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.1,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.11,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.13333333333333333,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.16666666666666666,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.18,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.2,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.23333333333333334,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.24,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.26666666666666666,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.3,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.3333333333333333,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0.08726643770933151,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.36666666666666664,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0.1745329052209854,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.4,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0.2617993652820587,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.43333333333333335,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0.3490658402442932,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.45,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0.39269909262657166,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.4666666666666667,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0.4363323152065277,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.5,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0.5235987901687622,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.5333333333333333,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0.6108652353286743,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.5666666666666667,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0.6981317400932312,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.6,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0.7853981852531433,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.61,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0.8115781545639038,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.6333333333333333,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0.8726646900177002,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.6666666666666666,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 0.9599311351776123,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.7,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.0471975803375244,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.73,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.1257374286651611,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.7333333333333333,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.1344640254974365,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.7666666666666667,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.2217305898666382,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.8,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.3089970350265503,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.8333333333333334,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.3962634801864624,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.8666666666666667,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.4835299253463745,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.87,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.4922566413879395,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.8999999999999999,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.5707963705062866,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.9,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.5707963705062866,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.9333333333333333,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.5707963705062866,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.96,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.5707963705062866,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 0.9666666666666667,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.5707963705062866,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 1,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.5707963705062866,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 1.0333333333333334,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.5707963705062866,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 1.04,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.5707963705062866,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 1.0666666666666667,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.5707963705062866,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 1.1,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.5707963705062866,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 1.13,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.5707963705062866,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 1.1333333333333333,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.5707963705062866,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 1.1666666666666667,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.5707963705062866,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 1.17,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.5707963705062866,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 1.2,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.5707963705062866,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 1.2333333333333334,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.5707963705062866,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 1.26,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.5707963705062866,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 1.2666666666666666,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.5707963705062866,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 1.3,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.5707963705062866,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 1.3333333333333333,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.5707963705062866,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 1.3666666666666667,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.5707963705062866,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 1.4,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.5707963705062866,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 1.4333333333333333,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.5707963705062866,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 1.4666666666666666,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.5707963705062866,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        },
+        {
+          "seconds": 1.5,
+          "status": "unknown",
+          "floor": true,
+          "swingClear": true,
+          "root": [
+            0,
+            1,
+            0
+          ],
+          "heading": 1.5707963705062866,
+          "plant": null,
+          "grip": 0,
+          "evaluations": 1
+        }
+      ]
+    }
+  ]
+}

@@ -5,6 +5,8 @@ import { performance } from 'node:perf_hooks';
 import { BODY_POINTS, ROLES } from '../../src/data/moveFile/body';
 import { OUTCOMES } from '../../src/data/moveFile/move';
 import { readMove } from '../../src/data/moveFile/check';
+import { regionWeightThreshold } from './physicalBVH';
+import { physicalExitCode } from './physicalBvhFindings';
 import { physicalModel } from './physicalModel';
 import { defaults, physicalScan, type PhysicalOptions, type ImpactProbe } from './physicalCheck';
 
@@ -12,12 +14,22 @@ async function main() {
   const [file, attacker, defender, ...args] = process.argv.slice(2);
   if (!file || !attacker || !defender)
     throw Error(
-      'Usage: physical <move.json> <attacker-model-id> <defender-model-id> [--hz 15] [--outcome hit] [--key impact] [--probe attacker:right_foot:defender:head] [--crossings] [--fail-fast]'
+      'Usage: physical <move.json> <attacker-model-id> <defender-model-id> [--hz 15] [--outcome hit] [--key impact] [--probe attacker:right_foot:defender:head] [--crossings] [--bvh] [--bvh-pair-budget 25000] [--strict-coverage] [--fail-fast]'
     );
   const options: PhysicalOptions = { ...defaults };
   const probes: ImpactProbe[] = [];
+  let strictCoverage = false;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
+    if (arg === '--strict-coverage') {
+      strictCoverage = true;
+      options.bvh = true;
+      continue;
+    }
+    if (arg === '--bvh') {
+      options.bvh = true;
+      continue;
+    }
     if (arg === '--crossings') {
       options.crossings = true;
       continue;
@@ -29,7 +41,10 @@ async function main() {
     const value = args[++i];
     if (!value) throw Error(`Missing ${arg} value`);
     if (arg === '--hz') options.hz = Number(value);
-    else if (arg === '--floor-tolerance') options.floorTolerance = Number(value);
+    else if (arg === '--bvh-pair-budget') {
+      options.bvhPairBudget = Number(value);
+      options.bvh = true;
+    } else if (arg === '--floor-tolerance') options.floorTolerance = Number(value);
     else if (arg === '--contact-tolerance') options.contactTolerance = Number(value);
     else if (arg === '--ending-tolerance') options.endingTolerance = Number(value);
     else if (arg === '--overlap-tolerance') options.overlapTolerance = Number(value);
@@ -49,6 +64,7 @@ async function main() {
     } else throw Error('Unknown flag: ' + arg);
   }
   options.probes = probes;
+  if (options.bvh) options.bvhPairBudget ??= 25000;
   const raw = readFileSync(file);
   const data = readMove(JSON.parse(raw.toString()));
   if (!data.ok) throw Error(data.problems.join('; '));
@@ -69,6 +85,8 @@ async function main() {
     },
     options,
     samples,
+    ...(strictCoverage ? { strictCoverage: true } : {}),
+    ...(options.bvh ? { bvhRegionWeightExclusive: regionWeightThreshold } : {}),
     elapsedMs: { load: loaded - started, scan: performance.now() - loaded },
     status: failures ? 'fail' : 'unknown',
     reason: failures
@@ -77,7 +95,7 @@ async function main() {
     findings,
   };
   console.log(JSON.stringify(report));
-  if (failures) process.exitCode = 1;
+  process.exitCode = physicalExitCode(findings, strictCoverage);
 }
 main().catch((error: unknown) => {
   console.error(JSON.stringify({ status: 'unknown', reason: String(error) }));

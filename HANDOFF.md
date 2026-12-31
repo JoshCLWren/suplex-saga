@@ -797,3 +797,37 @@ settled standings Continue reload. 514 native samples, common scale residual
 two real source GLBs. Editor on combined source: 390×844 tree+library validation,
 actual two-tab ID collision preserved, touch drag, Undo, local save and genuine
 reload exact. Proof at [foundation integration](docs/evidence/choreography-integration/README.md).
+
+### Source-preserving tree editor (#882)
+
+The tree inspector now has an opt-in source panel for facing/pitch/roll and
+hip-coordinate fields. Default is a single occurrence; shared embedded edits
+preview affected outcome/key consumers, external libraries stay read-only.
+Reset uses exact prior source receipts. Local source revision history is
+separate from flat editor history and uses atomic compare-and-append. Tree and
+library export are separate from a detached ordinary game draft export.
+Source slider editing is not automatic canvas/prop/timeline source edit-back;
+physical fit is still unchecked. See [source guide](docs/choreography-source-edit.md).
+
+Actual 390×844 inherited pitch touch slider, exact unaffected branches, reset,
+saved source reopen, stale-tab protection, unsaved discard guard and separate
+exports verified. [Proof](docs/evidence/tree-source-editor-882/README.md).
+
+### Third choreography tooling batch (assembly off f139f87a)
+
+- Generic non-wrestling fixture #886 32eef53e: Astra → Sol (8268258556).
+- Offline BVH physical diagnostics #887 fa695d35: Terra → Astra (8268292577).
+  Pinned dev-only dependency; sampled crossings/distance are still not continuous
+  collision certification. No new engine or production dependency.
+- Source-preserving editor #889 38756225: Sol → Astra (6579805799), including
+  delayed-upload/reopen/edit race, stale-tab and discard protection.
+
+Combined acceptance: 1,304/1,304 tests (229 files), TypeScript, Oxlint,
+file-size and build checks passed. All 95 game move JSON blobs match the
+deployed baseline, 29 Ready / 66 Draft. Game bundle is byte-identical to the
+previous verified main build (SHA256 c2b004ed7002e4279ae25a5ccbbe722146b3b8dbee4355a019b8b3933230bd67),
+so the prior complete legal phone match remains exact runtime evidence, not a
+new gameplay/visual approval. The combined 390×844 real-model editor run
+verified actual inherited-field touch edit, independent outcomes, source undo,
+genuine reload, stale-tab rejection, library preservation and separate exports
+with zero page/HTTP failures. [Evidence](docs/evidence/choreography-editor-validation/README.md).
