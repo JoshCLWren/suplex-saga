@@ -233,6 +233,9 @@ export function timelinePanel(store: VersionStore, mount: HTMLElement, a: Action
       refreshKey();
     },
     saved,
+    created(doc: Move, revision: number) {
+      writer.observe(doc, revision);
+    },
     async opened(doc: Move, catalog: boolean, restore: (m: Move) => void, active = () => true) {
       if (catalog) {
         adoptSourceHistory(doc);

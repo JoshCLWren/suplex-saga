@@ -1,0 +1,35 @@
+[
+  {
+    "width": 390,
+    "height": 844,
+    "input": "touch",
+    "dragged": "attacker hips",
+    "treeInvalidPreservedLegacy": true,
+    "copyExact": true,
+    "undoReloadExact": true,
+    "errors": [],
+    "failed": []
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "input": "touch",
+    "dragged": "attacker hips",
+    "treeInvalidPreservedLegacy": true,
+    "copyExact": true,
+    "undoReloadExact": true,
+    "errors": [],
+    "failed": []
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "input": "mouse",
+    "dragged": "attacker hips",
+    "treeInvalidPreservedLegacy": true,
+    "copyExact": true,
+    "undoReloadExact": true,
+    "errors": [],
+    "failed": []
+  }
+]

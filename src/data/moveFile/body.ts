@@ -1,5 +1,5 @@
 /** One man in one pose. Each object here is a row, or columns of a row, in a future database. */
-import { type Infer, nullable, number, object, oneOf, union } from './schema';
+import { type Infer, nullable, number, object, oneOf, optional, union } from './schema';
 
 export const ROLES = ['attacker', 'defender'] as const;
 export const role = oneOf('Which man: the one doing the move or the one taking it.', ROLES);
@@ -108,7 +108,14 @@ export const target = union('What a hand or foot goes to.', [
   object('Holding or standing on the ring.', ringPlace),
 ]);
 
+const articulation = object('Optional wrist angles and finger curl. Omit for original posing.', {
+  flexion: number('Degrees toward the palm; negative extends the wrist.', { min: -75, max: 75 }),
+  deviation: number('Degrees toward the thumb; negative toward the little finger.', { min: -30, max: 20 }),
+  curl: optional(number('Finger curl: 0 open to 1 fist; omit for the named hand shape.', { min: 0, max: 1 })),
+});
+
 const hand = object('A hand.', {
+  articulation: optional(articulation),
   shape: oneOf('How the fingers are.', ['open', 'fist', 'grip']),
   target,
   palm: nullable(
@@ -128,7 +135,7 @@ const foot = object('A foot.', {
   ),
 });
 
-export const man = object('One man in one pose. Every field is always stated.', {
+export const manFields = {
   hips: point,
   facing: degrees('Which way his front points, turning about the vertical. 0: forward. 180: back. 90: right.'),
   pitch: degrees(
@@ -148,7 +155,9 @@ export const man = object('One man in one pose. Every field is always stated.', 
   rightHand: hand,
   leftFoot: foot,
   rightFoot: foot,
-});
+};
+
+export const man = object('One man in one pose. Every field is always stated.', manFields);
 
 export type Man = Infer<typeof man>;
 export type Target = Infer<typeof target>;

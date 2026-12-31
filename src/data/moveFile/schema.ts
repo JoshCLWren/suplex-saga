@@ -56,6 +56,17 @@ export const object = <F extends Record<string, Schema<unknown>>>(
     fields: Object.fromEntries(Object.entries(fields).map(([name, field]) => [name, field.spec])),
   },
 });
+/** Typed shallow replacement fields: a nested value is supplied whole, never recursively merged. */
+export const partialObject = <F extends Record<string, Schema<unknown>>>(
+  description: string,
+  fields: F
+): Schema<Partial<{ [K in keyof F]: Infer<F[K]> }>> => ({
+  spec: {
+    kind: 'object',
+    description,
+    fields: Object.fromEntries(Object.entries(fields).map(([name, field]) => [name, optional(field).spec])),
+  },
+});
 /** Objects told apart by their `kind` field. */
 export const union = <V extends readonly Schema<{ kind: string }>[]>(
   description: string,
