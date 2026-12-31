@@ -24,7 +24,8 @@
     "move:check": "esbuild tools/moves/check.ts --bundle --platform=node --format=esm --log-level=warning --outfile=node_modules/.cache/move-check.mjs && node node_modules/.cache/move-check.mjs",
     "move:strip": "node tools/moves/strip.mjs",
     "move:from-clip": "node tools/moves/fromClip.mjs",
-    "move:clips": "esbuild tools/moves/clips.ts --bundle --platform=node --format=esm --log-level=warning --outfile=node_modules/.cache/move-clips.mjs && node node_modules/.cache/move-clips.mjs"
+    "move:clips": "esbuild tools/moves/clips.ts --bundle --platform=node --format=esm --log-level=warning --outfile=node_modules/.cache/move-clips.mjs && node node_modules/.cache/move-clips.mjs",
+    "arena:check": "esbuild tools/arenas/check.ts --bundle --platform=node --format=esm --log-level=warning --outfile=node_modules/.cache/arena-check.mjs && node node_modules/.cache/arena-check.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

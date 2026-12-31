@@ -4,18 +4,27 @@
 // stay exactly as the merged real ring (tools/ring/render.entry.ts) defines them.
 import { RING_MODEL, type RingLayer } from '../../src/scenes/three/ring3d';
 
-/** Rope colours by height, lowest first: blue, cream white, red. */
-export const ROPE_COLOURS = [0x2456a6, 0xf2ead8, 0xb3202c] as const;
-export const ROPE_ROUGHNESS = 0.55;
-/** Dark strap that ties the three ropes together on each side. */
-export const ROPE_TIE = { colour: 0x22262e, roughness: 0.8 } as const;
-/** Gold apron trim under the canvas border. */
-export const GOLD_TRIM = { colour: 0xc9a227, roughness: 0.5, metalness: 0.4 } as const;
-/** Cream trim across the top of each turnbuckle pad. */
-export const PAD_TRIM = { colour: 0xf2ead8, roughness: 0.8 } as const;
-/** Dark brushed steel for posts and caps; fasteners a shade lighter. */
-export const STEEL = { colour: 0x3d434e, roughness: 0.35, metalness: 0.85 } as const;
-export const FASTENER = { colour: 0x555b66, roughness: 0.45, metalness: 0.8 } as const;
+import { GYM } from '../../src/data/arenaFile/gym';
+import { rgb } from '../../src/data/arenaFile/arena';
+
+const m = GYM.materials;
+const ropes = m.ropes;
+/** Rope colours by height, lowest first. */
+export const ROPE_COLOURS: readonly [number, number, number] = [rgb(ropes.bottom), rgb(ropes.middle), rgb(ropes.top)];
+export const ROPE_ROUGHNESS = ropes.roughness;
+export const ROPE_TIE = { colour: rgb(m.ropeTie.colour), roughness: m.ropeTie.roughness };
+export const GOLD_TRIM = {
+  colour: rgb(m.goldTrim.colour),
+  roughness: m.goldTrim.roughness,
+  metalness: m.goldTrim.metalness,
+};
+export const PAD_TRIM = { colour: rgb(m.padTrim.colour), roughness: m.padTrim.roughness };
+export const STEEL = { colour: rgb(m.steel.colour), roughness: m.steel.roughness, metalness: m.steel.metalness };
+export const FASTENER = {
+  colour: rgb(m.fastener.colour),
+  roughness: m.fastener.roughness,
+  metalness: m.fastener.metalness,
+};
 
 export function ropeColour(height: number): number {
   const level = RING_MODEL.ropeHeights.findIndex((h) => h === height);
@@ -41,11 +50,12 @@ export function ropeTies(): RopeTie[] {
   const y = (bottom + top) / 2;
   const h = top - bottom;
   const ties: RopeTie[] = [];
-  for (const f of [-0.5, 0, 0.5]) {
-    ties.push({ layer: 'base', at: [f * postX, y, -postZ], size: [0.045, h, 0.03] });
-    ties.push({ layer: 'front', at: [f * postX, y, postZ], size: [0.045, h, 0.03] });
-    ties.push({ layer: 'base', at: [-postX, y, f * postZ], size: [0.03, h, 0.045] });
-    ties.push({ layer: 'base', at: [postX, y, f * postZ], size: [0.03, h, 0.045] });
+  const { fractions, width, depth } = GYM.details.ties;
+  for (const f of fractions) {
+    ties.push({ layer: 'base', at: [f * postX, y, -postZ], size: [width, h, depth] });
+    ties.push({ layer: 'front', at: [f * postX, y, postZ], size: [width, h, depth] });
+    ties.push({ layer: 'base', at: [-postX, y, f * postZ], size: [depth, h, width] });
+    ties.push({ layer: 'base', at: [postX, y, f * postZ], size: [depth, h, width] });
   }
   return ties;
 }
@@ -54,25 +64,29 @@ export function ropeTies(): RopeTie[] {
  * Subtle woven-canvas noise for the mat, generated so no painted art is
  * needed. Deterministic: same seed, same pixels, same asset hash.
  */
-export function wovenCanvasPixels(size = 256): Uint8Array {
+export function wovenCanvasPixels(size = GYM.materials.canvas.size): Uint8Array<ArrayBuffer> {
   // Blockwise weave: the original per-pixel noise tripled the static PNG size,
   // so the grain is quantized into 4px thread blocks that still read as woven
   // canvas once tiled, and compress like the flat mat they replace.
   const data = new Uint8Array(size * size * 4);
-  let seed = 1234567;
+  const { threadSize, base, alternatingAmplitude, grainAmplitude } = m.canvas;
+  let seed = m.canvas.seed;
   const rand = () => {
     seed = (seed * 1103515245 + 12345) % 2147483648;
     return seed / 2147483648;
   };
-  const blocks = Math.ceil(size / 4);
-  const grain = Array.from({ length: blocks * blocks }, () => Math.round((rand() - 0.5) * 2) * 2);
+  const blocks = Math.ceil(size / threadSize);
+  const grain = Array.from({ length: blocks * blocks }, () => Math.round((rand() - 0.5) * 2) * grainAmplitude);
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
-      const weave = (((x >> 1) + (y >> 1)) % 2 === 0 ? 3 : -3) + grain[(y >> 2) * blocks + (x >> 2)];
+      const weave =
+        ((Math.floor(x / (threadSize / 2)) + Math.floor(y / (threadSize / 2))) % 2 === 0
+          ? alternatingAmplitude
+          : -alternatingAmplitude) + grain[Math.floor(y / threadSize) * blocks + Math.floor(x / threadSize)];
       const i = (y * size + x) * 4;
-      data[i] = 150 + weave;
-      data[i + 1] = 158 + weave;
-      data[i + 2] = 170 + weave;
+      data[i] = base.red + weave;
+      data[i + 1] = base.green + weave;
+      data[i + 2] = base.blue + weave;
       data[i + 3] = 255;
     }
   }

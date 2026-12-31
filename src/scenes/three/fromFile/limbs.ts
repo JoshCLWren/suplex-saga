@@ -2,6 +2,7 @@
  * One arm or leg. A target is where the palm or the named part of the foot goes, so the wrist or ankle is worked
  * back from it, with the hand or foot turned the way the pose asks.
  */
+import { GYM } from '../../../data/arenaFile/gym';
 import type { Man } from '../../../data/moveFile/body';
 import { constrainHang, type Hang } from '../../../data/moveFile/loose';
 import type { Role } from '../../../data/moveFile/sample';
@@ -58,12 +59,12 @@ export interface LimbJob {
   renderGive?: number;
 }
 
-const ROPES = 2.4;
+const ROPES = GYM.authoring.ropeHalf;
 export function ringAt(part: string, corner: number): Vec {
-  if (part === 'corner_post') return [corner, 1.4, 0];
-  if (part === 'top_turnbuckle') return [corner, 1.3, 0];
-  if (part === 'apron') return [ROPES + 0.2, 0, 0];
-  const high = part.includes('top') ? 1.2 : 0.75;
+  if (part === 'corner_post') return [corner, GYM.authoring.postHeight, 0];
+  if (part === 'top_turnbuckle') return [corner, GYM.authoring.padTop, 0];
+  if (part === 'apron') return [ROPES + GYM.authoring.apronOutside, 0, 0];
+  const high = part.includes('top') ? GYM.authoring.topRope : GYM.authoring.middleRope;
   if (part.startsWith('near')) return [-ROPES, high, 0];
   if (part.startsWith('far')) return [ROPES, high, 0];
   return [0, high, part.startsWith('left') ? -ROPES : ROPES];

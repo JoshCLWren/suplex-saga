@@ -1,5 +1,6 @@
 // Portrait singles can use a tighter ring crop and larger athletes. Other formats keep
 // their existing ring and team width budgets, even when only one man is active.
+import { GYM } from '../../data/arenaFile/gym';
 import type { MatchDef } from '../../types';
 import type { CombatUnit } from './types';
 
@@ -15,7 +16,7 @@ export interface CompositionBout {
   rivals: readonly CompositionUnit[];
 }
 
-const portraitPhone = (w: number, h: number): boolean => w <= 780 && h > w;
+const portraitPhone = (w: number, h: number): boolean => w <= GYM.camera.portraitMaxWidth && h > w;
 
 function soloTeam(units: readonly CompositionUnit[]): boolean {
   const active = units.filter((unit) => unit.activeSlot >= 0 && !unit.ko);
@@ -40,9 +41,14 @@ export function portraitRingSingles(bout: CompositionBout, w: number, h: number,
 }
 
 export function portraitRingZoom(bout: CompositionBout, w: number, h: number, floorView: boolean): number {
-  return portraitRingSingles(bout, w, h, floorView) ? 1.58 : portraitPhone(w, h) ? 1.45 : 1;
+  return portraitRingSingles(bout, w, h, floorView)
+    ? GYM.camera.portraitSinglesFill
+    : portraitPhone(w, h)
+      ? GYM.camera.portraitOtherFill
+      : GYM.camera.desktopFill;
 }
 
 export function wrestlerWidthDivisor(count: number, singles: boolean): number {
-  return count >= 3 ? 380 : count === 2 ? 330 : singles ? 225 : 290;
+  const d = GYM.camera.wrestlerWidthDivisor;
+  return count >= 3 ? d.many : count === 2 ? d.pair : singles ? d.singles : d.other;
 }
