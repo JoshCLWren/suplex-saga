@@ -43,7 +43,9 @@ export function canGoOutside(bout: BoutRulesBout): boolean {
   return canLeaveTheRing(bout.match, legal(bout.players), legal(bout.rivals));
 }
 
-export function canFleeMatch(bout: BoutRulesBout): boolean {
+export function canFleeMatch(bout: Pick<BoutRulesBout, 'match'>): boolean {
+  // First-gym singles are booked sanctioned bouts, even with the old roving_ builder IDs.
+  if (gameState.data.gym) return false;
   if (bout.match.isChampionship || bout.match.isDoubleCross || bout.match.isJailBreak || bout.match.isGauntlet) {
     return false;
   }
