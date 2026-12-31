@@ -1,0 +1,106 @@
+[
+  {
+    "id": "donato-trevino",
+    "ms": 8911,
+    "portraitBytes": 28332,
+    "sheetBytes": 839184,
+    "fetches": [
+      {
+        "url": "http://127.0.0.1:32843/assets/3d/source-quality/donato-trevino.8cbcaaa8.glb",
+        "status": 200
+      }
+    ],
+    "errors": []
+  },
+  {
+    "id": "darnell-broadus",
+    "ms": 7767,
+    "portraitBytes": 20804,
+    "sheetBytes": 663948,
+    "fetches": [
+      {
+        "url": "http://127.0.0.1:32843/assets/3d/source-quality/darnell-broadus.23a96709.glb",
+        "status": 200
+      }
+    ],
+    "errors": []
+  },
+  {
+    "id": "niran-chaisiri",
+    "ms": 7947,
+    "portraitBytes": 25880,
+    "sheetBytes": 678250,
+    "fetches": [
+      {
+        "url": "http://127.0.0.1:32843/assets/3d/source-quality/niran-chaisiri.cfbf2623.glb",
+        "status": 200
+      }
+    ],
+    "errors": []
+  },
+  {
+    "id": "gareth-pembridge",
+    "ms": 7048,
+    "portraitBytes": 26632,
+    "sheetBytes": 787327,
+    "fetches": [
+      {
+        "url": "http://127.0.0.1:32843/assets/3d/source-quality/gareth-pembridge.7ee80c2c.glb",
+        "status": 200
+      }
+    ],
+    "errors": []
+  },
+  {
+    "id": "somsak-phumiphat",
+    "ms": 6794,
+    "portraitBytes": 24428,
+    "sheetBytes": 735049,
+    "fetches": [
+      {
+        "url": "http://127.0.0.1:32843/assets/3d/source-quality/somsak-phumiphat.49ba5f30.glb",
+        "status": 200
+      }
+    ],
+    "errors": []
+  },
+  {
+    "id": "kerem-ozturk",
+    "ms": 6607,
+    "portraitBytes": 23384,
+    "sheetBytes": 723140,
+    "fetches": [
+      {
+        "url": "http://127.0.0.1:32843/assets/3d/source-quality/kerem-ozturk.51de66c2.glb",
+        "status": 200
+      }
+    ],
+    "errors": []
+  },
+  {
+    "id": "preecha-rattanakul",
+    "ms": 6729,
+    "portraitBytes": 23902,
+    "sheetBytes": 680039,
+    "fetches": [
+      {
+        "url": "http://127.0.0.1:32843/assets/3d/source-quality/preecha-rattanakul.547dd81b.glb",
+        "status": 200
+      }
+    ],
+    "errors": []
+  },
+  {
+    "id": "haoran-deng",
+    "ms": 7514,
+    "portraitBytes": 23166,
+    "sheetBytes": 612039,
+    "fetches": [
+      {
+        "url": "http://127.0.0.1:32843/assets/3d/source-quality/haoran-deng.1d66465d.glb",
+        "status": 200
+      }
+    ],
+    "errors": []
+  }
+]
