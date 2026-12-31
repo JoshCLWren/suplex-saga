@@ -2,6 +2,7 @@
 import { recordPinSaveOrDefense, recordSharedTraining } from '../relationships';
 import { computeSpotterBreakdown, evaluateSpotterEligibility, getSpotterCandidates } from '../trainingSystem';
 import type { GameStateManager } from '../gameState';
+import { canRunGymDrill, gymMatchCount, RING_DRILL_REWARD } from '../gymDrills';
 
 /** All this module may touch of the game state. */
 export type TrainingState = Pick<
@@ -182,15 +183,17 @@ export function applySquatRackResult(
 }
 
 export function applyRingDrillsResult(
-  gs: TrainingState,
+  gs: TrainingState & Pick<GameStateManager, 'screen'>,
   id: string
 ): { statText: string; cashEarned: number; chemistryGain?: number } {
   const w = gs.data.wrestlers[id];
   if (!w || gs.isWrestlerJailed(id)) return { statText: 'UNAVAILABLE (IN JAIL)', cashEarned: 0 };
+  if (gs.data.gym && (gs.screen !== 'playing' || !canRunGymDrill(gs.data, id))) {
+    return { statText: 'Complete a match before the next drill.', cashEarned: 0 };
+  }
   const spot = gs.getSpotterBonus(id, 'heavy_bag');
   gs.data.trainingCount += 1;
-  const staGain = 6;
-  const hpGain = 10;
+  const { staGain, hpGain, cashEarned } = RING_DRILL_REWARD;
   w.maxSta += staGain;
   w.sta = w.maxSta;
   w.bonusSta += staGain;
@@ -202,12 +205,13 @@ export function applyRingDrillsResult(
     const chemRes = recordSharedTraining(gs.data, id, spot.spotterId, true);
     chemistryGain = chemRes.chemistryGain;
   }
-  gs.data.cash += 16;
+  gs.data.cash += cashEarned;
+  if (gs.data.gym) gs.data.gymDrillAtMatch = gymMatchCount(gs.data);
   gs.recordGoalProgress('train_sets', 1);
   void gs.saveNow();
   return {
     statText: `+${staGain} MAX STA, +${hpGain} MAX HP${chemistryGain > 0 ? ` • +${chemistryGain} CHEM` : ''}`,
-    cashEarned: 16,
+    cashEarned,
     chemistryGain,
   };
 }
