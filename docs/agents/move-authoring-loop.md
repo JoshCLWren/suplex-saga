@@ -32,12 +32,12 @@ Run:
 ```sh
 pnpm move:check moves/<id>.json
 pnpm move:clips moves/<id>.json
-pnpm move:strip <id> hit kojiro-sakamoto tane-whakatau
+pnpm move:strip <id> --reference all medium medium
 pnpm check
 pnpm format:check
 ```
 
-Use the reference strip/diagnostic when models are unavailable, but label it reference-only. The capsule scan is advisory, not mesh collision or visual proof. Never suppress or loosen safety/quality checks to get a pass. Inspect focus samples and the full interpolated motion.
+Use the reference strip/diagnostic, and label it reference-only. On current main the older real-model strip command requires repair following Three.js bundling; use the continuous actual-game-poser workflow below rather than claiming the stale strip command succeeded. The capsule scan is advisory, not mesh collision or visual proof. Never suppress or loosen safety/quality checks to get a pass. Inspect focus samples and the full interpolated motion.
 
 Actual visual proof: use the full-source model entries in `src/data/sourceQualityModels.json` and the actual Three poser from `src/scenes/three/fromFile/matchPlayback.ts`. Load the exact current GLBs with the existing loader, evaluate `filePlayback` continuously over the whole outcome at 24fps (all named poses and intervening times; preserve the endpoint), and capture fixed game and opposite-side/front angles with the actual floor. The model-specific `skinProximity` diagnostic described in the guide can check suspected contact at exact times. Neither a dozen key snapshots animated as a GIF nor a reference stick figure is continuous actual-model proof.
 
