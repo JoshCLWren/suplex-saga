@@ -8,11 +8,7 @@ export async function stageFileEditor(root, output) {
   const source = join(root, 'tools', 'move-editor');
   const destination = join(output, 'editor');
   mkdirSync(destination, { recursive: true });
-  const html = fileEditorPage(
-    readFileSync(join(source, 'file-editor.html'), 'utf8'),
-    readFileSync(join(root, 'index.html'), 'utf8'),
-    true
-  );
+  const html = fileEditorPage(readFileSync(join(source, 'file-editor.html'), 'utf8'), true);
   writeFileSync(join(destination, 'index.html'), html);
   for (const name of ['file-editor.css', 'workspace.css']) cpSync(join(source, name), join(destination, name));
   writeFileSync(
