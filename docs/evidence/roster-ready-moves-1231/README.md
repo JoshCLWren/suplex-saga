@@ -1,0 +1,21 @@
+# Roster and Josh-approved Dropkick/Spear release proof
+
+Exact combined source 6fc4727cdf83ed46f7cec387f96ea9a3168c6d79 (roster integration dfe62dc0, then exact independently reviewed 26 paths from Dropkick #791 128bbc14 and Spear #792 84d6a632 at merge checkpoint 11cd4e68, then exactly two status: draft → ready edits). Original move IDs, geometry, timings, rules, outcome tracks, contacts and size overrides unchanged. Josh visually accepted both. Source assets and all model-specific sizes unchanged. Full roster integration independently reviewed; existing save identities retained and candidate-only models not bookable. First gym remains Kojiro/Tane starter choices and four bookable opponents for Kojiro.
+
+## Normal whole phone match
+
+Ordinary title→choose Kojiro→book Tane→bell→legal player menus, Darius referee, 390×844 Chromium touch simulation, seed 12 for reproducible normal game odds. No injected state, HP, stance or forced outcome. Twelve choices and natural defeat by counted pin; gym return shows 0W/1L, $82, and Tane/Lazaro/Donato/Darnell available. Legal Dropkick on turn 2 landed for 26 damage; later legal Dropkick misses show distinct evade, normal move menu returns. Rival Camel Clutch sustained and four Break Free attempts, then released and rope-break pin, Spear naturally became available through normal second action page at turn 10 with defender 94/166 health. This natural Spear missed and restored normal menu. 576 native frame observations across match including 40 Dropkick hit frames, 74 Dropkick dodge frames, 24 Spear dodge frames; maximum mismatch of the common stage/actual pair/individual support/referee physical scale 1.42e-14 px/m (floating arithmetic), zero failed requests or JS errors.
+
+[Machine-readable ordinary match receipt](fullmatch.json); all 85 actual sampled screen captures reviewed in [part 1](fullmatch-1.jpg), [2](fullmatch-2.jpg), [3](fullmatch-3.jpg), [4](fullmatch-4.jpg). No sampled leg-through-rope passage on actual legal Dropkick/Spear routes; this is not a proof of collision-free rope handling throughout all moves. The separate ring world metric issue is not changed or claimed resolved here. Near-edge landing and normal camera framing remain visible.
+
+## Separate short legally available Spear hit
+
+Seed 4 ordinary normal title/booking/bell; three legal standing strikes (Forearm Smash, Knife-Edge Chop, Forearm Smash) lowered defender health to 97/166 and brought Spear onto the normal menu. Selected only after availability. For this one action's existing landChance random draw, a local test-only observation harness supplies roll 0.01, then resumes original random stream; no altered rules, HP, stance, identity or move playback, and no runtime source committed. Purpose: deterministically demonstrate the available hit path, not claim natural landed probability. The real native hit did 28 damage, defender health 69/166, both models and landing visible, rival replied, normal menu recovered. 234 native frames in short route, including 33 Spear hit frames; common physical scale discrepancy max 1.42e-14, zero HTTP/JS errors. Browser closed after menu recovery, not another complete match.
+
+[Actual Spear hit and recovery](spear-hit.jpg); [receipt](spear-hit.json). Physical hardware not used. Separate actual-model motion previews in [Dropkick](../dropkick-558/README.md) and [Spear](../spear-polish-459/README.md).
+
+Model: gpt-6.2-astra; original Spear author Sol, independently reviewed Astra; Dropkick author Astra, independently reviewed Sol. Status-only and combined review required before release. No author merge or deploy.
+
+## Local checks
+
+Both Ready files pass the strict move checker. All four pnpm check constituent commands passed against exact isolated source: TypeScript, oxlint, file-size guard and all 1,067 tests / 191 suites. Local pnpm wrapper attempted unnecessary install on the isolated symlinked dependency directory and refused the existing esbuild build script (no dependency changes). The initial direct test overlay lacked the .github workflow link; after adding the exact original workflow link, all 1,067 tests passed in a clean complete test rerun. The browser used the existing actual source bundler plus the observation-only scale hook and separately marked single controlled hit roll. Hosted CI remains the final gate.

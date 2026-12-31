@@ -3,6 +3,31 @@
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
+## Curated roster + approved Dropkick and Spear — next release candidate
+
+Exact tested source 6fc4727c: roster integration dfe62dc0 plus independently
+reviewed exact Dropkick #791 and Spear #792, then two status-only Ready
+changes. Josh accepted both animations. Five active gym models (two starters,
+Lazaro, Donato and Darnell), six stored candidates including held Esteban; old
+four-model saved careers append identities without replacing progress. No
+source model material/geometry reduction. Unshipped Niran still blocked by
+single connector upload limit. No other move promotion or runtime changes.
+
+Actual full 390×844 normal match: legal Dropkick hit 26, two misses, recovered
+from rival Camel Clutch, legal Spear miss, natural pin defeat and returned to
+gym with four bookable rivals. 576 native frames, common physical scale
+discrepancy max 1.42e-14, zero JS/HTTP errors. Separate short normal legal
+Spear hit at a single explicitly controlled random roll 0.01 dealt 28 damage
+and restored menu; 234 native frames, zero mismatch/errors. Both strict move
+checks and all local check constituents passed (1067 tests / 191 suites).
+See [actual proofs](docs/evidence/roster-ready-moves-1231/README.md),
+[Dropkick](docs/evidence/dropkick-558/README.md), and
+[Spear](docs/evidence/spear-polish-459/README.md).
+Ring leg/rope world-metric concern remains a separate active investigation;
+no attempt to change the approved poses or fighter scale in this batch.
+Coordinator owns final independent combined review, hosted checks and one
+production deployment. Branch author does not merge or deploy.
+
 ## Combined physical scale, perch and approved Lariat — release candidate
 
 Exact tested source 1b8f1b4f combines reviewed perch (#786) and ordinary
