@@ -3,6 +3,10 @@
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
+## Running Lariat #495 — draft #766
+
+Codex (GPT-6) pushed `codex/lariat-reference-1231`. [Watch both roles and check contact](docs/evidence/lariat-495/README.md) before deciding. The reverse arm reaches the 10 mm threshold 15 ms before the 770 ms cue. The strict checker and focused tests pass. Keep the original on main pending independent review and Josh’s call. Leave #748 open.
+
 ## Ring materials follow-up — review pending
 
 PR #714's duplicate ring is superseded: only its materials (woven canvas,
