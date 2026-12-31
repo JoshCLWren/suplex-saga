@@ -20,10 +20,17 @@ export async function writeRealStrip(root, args) {
   // The entry bundles the exact same pinned Three/GLTF/DRACO loader as the game.
   const page = '<!doctype html><meta charset="utf-8"><body></body>';
   const server = http.createServer((q, r) => {
-    const url = decodeURIComponent(new URL(q.url, 'http://x').pathname);
+    let decoded;
+    try {
+      decoded = decodeURIComponent(new URL(q.url, 'http://x').pathname);
+    } catch {
+      return r.writeHead(400).end();
+    }
+    if (decoded.includes('\\') || decoded.includes('\0')) return r.writeHead(400).end();
+    const url = path.posix.normalize(decoded);
     if (url === '/') return r.writeHead(200, { 'content-type': 'text/html' }).end(page);
     if (!url.startsWith('/assets/3d/')) return r.writeHead(404).end();
-    fs.readFile(path.join(root, path.normalize(url)), (error, body) => {
+    fs.readFile(path.join(root, url), (error, body) => {
       if (error) return r.writeHead(404).end();
       r.writeHead(200, { 'content-type': url.endsWith('.js') ? 'text/javascript' : 'application/octet-stream' }).end(
         body

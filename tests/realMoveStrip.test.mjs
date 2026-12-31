@@ -22,6 +22,10 @@ test('real strip uses its bundled entry without any game HTML, CDN or legacy cli
         expect(await p.text()).toBe('<!doctype html><meta charset="utf-8"><body></body>');
         expect((await fetch(new URL('/assets/3d/fighter.glb', url))).status).toBe(200);
         expect((await fetch(new URL('/index.html', url))).status).toBe(404);
+        expect((await fetch(new URL('/assets/3d/%2e%2e%2f..%2f.git%2fconfig', url))).status).toBe(404);
+        expect((await fetch(new URL('/assets/3d/%ZZ', url))).status).toBe(400);
+        expect((await fetch(new URL('/assets/3d/%00', url))).status).toBe(400);
+        expect((await fetch(new URL('/assets/3d/%5c..%5c.git%5cconfig', url))).status).toBe(400);
       },
       addScriptTag: ({ content }) => expect(content).toBe('the bundled entry'),
       evaluate: (_evaluate, request) => {
@@ -33,7 +37,8 @@ test('real strip uses its bundled entry without any game HTML, CDN or legacy cli
   vi.mocked(build).mockResolvedValue({ outputFiles: [{ text: 'the bundled entry' }] });
   vi.mocked(chromium.launch).mockResolvedValue(browser);
   try {
-    for (const folder of ['moves', 'src/data', 'assets/3d']) fs.mkdirSync(path.join(root, folder), { recursive: true });
+    for (const folder of ['moves', 'src/data', 'assets/3d', '.git'])
+      fs.mkdirSync(path.join(root, folder), { recursive: true });
     fs.writeFileSync(path.join(root, 'moves/test.json'), JSON.stringify({ id: 'test' }));
     fs.writeFileSync(
       path.join(root, 'src/data/sourceQualityModels.json'),
@@ -44,6 +49,7 @@ test('real strip uses its bundled entry without any game HTML, CDN or legacy cli
       ])
     );
     fs.writeFileSync(path.join(root, 'assets/3d/fighter.glb'), 'fixture');
+    fs.writeFileSync(path.join(root, '.git/config'), 'fixture not public');
     const out = await writeRealStrip(root, ['test']);
     expect(fs.readFileSync(out)).toEqual(Buffer.from([1, 2, 3]));
     expect(requested).toMatchObject({ attacker: 'first', defender: 'second', outcome: 'hit', count: 12 });
