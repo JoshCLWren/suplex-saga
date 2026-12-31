@@ -1,7 +1,4 @@
-import { ROOM_FLOORS } from '../data/rooms';
 import Phaser from 'phaser';
-import { DOLL_ASSETS, registerDollImage } from '../systems/paperDoll';
-import { loadImage } from '../systems/loadImage';
 import { WEAPON_ART, WEAPON_CELL } from '../systems/weaponArt';
 
 export class BootScene extends Phaser.Scene {
@@ -10,18 +7,10 @@ export class BootScene extends Phaser.Scene {
   }
 
   preload(): void {
-    // Backgrounds
-    for (const room of Object.keys(ROOM_FLOORS)) {
-      this.load.image(`room_${room}`, `assets/backgrounds/room_${room}.webp`);
-    }
-    this.load.on('progress', (done: number) => this.game.events.emit('assets-progress', done * 0.6));
+    // The first gym is a lobby plus a native wrestling match. Venue art loads with the booked bout,
+    // and the old world rooms/props only when actually entering the map.
+    this.load.on('progress', (done: number) => this.game.events.emit('assets-progress', done));
     this.load.spritesheet('weapons', WEAPON_ART[1], { frameWidth: WEAPON_CELL, frameHeight: WEAPON_CELL });
-
-    // Dojo props & icons
-    this.load.image('prop_ring', 'assets/sprites/prop_ring.png');
-    this.load.image('prop_heavy_bag', 'assets/sprites/prop_heavy_bag.png');
-    this.load.image('prop_squat_rack', 'assets/sprites/prop_squat_rack.png');
-    this.load.image('prop_belt', 'assets/sprites/prop_belt.png');
   }
 
   create(): void {
@@ -34,30 +23,9 @@ export class BootScene extends Phaser.Scene {
       g.destroy();
     }
 
-    void this.loadWrestlerArt().then(
-      () => {
-        // The title must not start a random map or enqueue its model sheets.
-        this.scene.stop();
-        this.game.events.emit('assets-ready');
-      },
-      (error) => {
-        console.error(error);
-        this.game.events.emit('assets-failed');
-      }
-    );
-  }
-
-  /** The layers wrestlers are built from: kept as pictures, a few at a time, and never made textures. */
-  private async loadWrestlerArt(): Promise<void> {
-    const waiting = [...DOLL_ASSETS];
-    let done = 0;
-    const worker = async () => {
-      for (let next = waiting.shift(); next; next = waiting.shift()) {
-        const [key, url] = next;
-        registerDollImage(key, await loadImage(url));
-        this.game.events.emit('assets-progress', 0.6 + (0.4 * ++done) / DOLL_ASSETS.length);
-      }
-    };
-    await Promise.all([worker(), worker(), worker(), worker()]);
+    // The title must not start a random map or enqueue its model sheets. Painted doll layers are
+    // only read by dormant world contest/legacy painted-pair features, loaded there on demand.
+    this.scene.stop();
+    this.game.events.emit(this.textures.exists('weapons') ? 'assets-ready' : 'assets-failed');
   }
 }
