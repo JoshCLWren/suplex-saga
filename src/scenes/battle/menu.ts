@@ -33,6 +33,7 @@ import {
   restIsPointless,
   whyNotKnux,
   whyNotMove,
+  whyNotTaunt,
 } from './boutRules';
 import { exchangeBeforeTurn, knownMoves, moverOf, victimOf } from './unitRules';
 import { canGrabChair } from './ringsideChair';
@@ -91,12 +92,7 @@ function addHoldChoices({ bout, u, add }: Turn, hold: NonNullable<MenuBout['hold
 
 function addBreathers({ u, add }: Turn): void {
   add('rest', 'Catch your breath', `+${REST_STAMINA} stamina, take half damage`, restIsPointless(u));
-  add(
-    'taunt',
-    'Play to the crowd',
-    `+${TAUNT_MOMENTUM} momentum, harder hit`,
-    u.injury === 'bruised_ribs' ? 'You are hurt' : null
-  );
+  add('taunt', 'Play to the crowd', `+${TAUNT_MOMENTUM} momentum, harder hit`, whyNotTaunt(u));
 }
 
 /** One man in and one out: all either can do is close the gap, or wait. */
