@@ -12,8 +12,10 @@ const pool = JSON.parse(fs.readFileSync(path.join(root, 'src/data/openPool.json'
 const allFull = JSON.parse(fs.readFileSync(path.join(root, 'src/data/sourceQualityModels.json'), 'utf8'));
 const sourceOnly = process.argv.includes('--source-only');
 const gymOnly = process.argv.includes('--gym-only');
+const neutralOnly = process.argv.includes('--neutral-only');
 const selected = process.argv.filter((arg) => arg.startsWith('--model=')).map((arg) => arg.slice(8));
-if (selected.length && !sourceOnly && !gymOnly) throw Error('Choose --source-only or --gym-only with --model');
+if (selected.length && !sourceOnly && !gymOnly && !neutralOnly)
+  throw Error('Choose a source, gym or neutral render with --model');
 for (const id of selected)
   if (!allFull.some((entry) => entry.id === id)) throw Error('Unknown source-quality model: ' + id);
 const full = selected.length ? allFull.filter((entry) => selected.includes(entry.id)) : allFull;
@@ -24,7 +26,7 @@ const code = (
 const loader = fs
   .readFileSync(path.join(root, 'index.html'), 'utf8')
   .match(/<script type="(importmap|module)">[\s\S]*?<\/script>/g);
-const page = `<!DOCTYPE html><meta charset="utf-8">${loader.join('')}<body></body>`;
+const page = `<!DOCTYPE html><meta charset="utf-8">${loader?.join('') ?? ''}<body></body>`;
 const server = http.createServer((q, r) => {
   const url = decodeURIComponent(new URL(q.url, 'http://x').pathname);
   if (url === '/') return r.writeHead(200, { 'content-type': 'text/html' }).end(page);
@@ -44,7 +46,7 @@ const tab = await browser.newPage();
 tab.on('pageerror', (e) => console.log('ERR', e.message));
 await tab.goto(`http://127.0.0.1:${server.address().port}/`);
 await tab.addScriptTag({ content: code });
-for (const n of sourceOnly || gymOnly ? [] : sheets) {
+for (const n of sourceOnly || gymOnly || neutralOnly ? [] : sheets) {
   const url = await tab.evaluate((n) => window.faceSheet(n), n);
   fs.writeFileSync(path.join(root, `assets/3d/faces/sheet${n}.webp`), Buffer.from(url.split(',')[1], 'base64'));
   console.log('sheet', n);
@@ -54,9 +56,9 @@ for (const { id, portrait } of gymOnly ? [] : full) {
   fs.writeFileSync(path.join(root, portrait), Buffer.from(url.split(',')[1], 'base64'));
   console.log('portrait', id);
 }
-if (gymOnly) {
+if (gymOnly || neutralOnly) {
   for (const { id, model } of full) {
-    const url = await tab.evaluate((id) => window.sourceGymSheet(id), id);
+    const url = await tab.evaluate(([id, neutral]) => window.sourceGymSheet(id, neutral), [id, neutralOnly]);
     const bytes = Buffer.from(url.split(',')[1], 'base64');
     const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 8);
     const target = model.replace('.glb', '.gym-' + hash + '.png');

@@ -5,13 +5,16 @@ import { settleFrame } from '../src/scenes/stage/settle';
 import { GYM_SHEET_FRAMES } from '../src/scenes/three/gymSheetFrames';
 
 describe('natural model-space support poses', () => {
-  it('breathes with a close-rib staggered guard and stable limb directions', () => {
+  it('breathes with a natural staggered low ready stance and stable limb directions', () => {
     const idle = poseFor(POSE.IDLE);
     expect(idle.seen).not.toBe(true);
+    expect(idle.planted).toBe(true);
+    expect(idle.relaxedHands).toBe(true);
     for (const arm of [idle.armL, idle.armR]) {
-      expect(Math.abs(arm[0][2]) / Math.hypot(...arm[0])).toBeLessThan(0.2);
+      expect(Math.abs(arm[0][2]) / Math.hypot(...arm[0])).toBeLessThan(0.32);
       expect(arm[0][1]).toBeLessThan(-0.9);
-      expect(arm[1][1]).toBeGreaterThan(0.5);
+      expect(arm[1][1]).toBeLessThan(-0.25);
+      expect(arm[1][0]).toBeGreaterThan(0.75);
     }
     expect(idle.armL).not.toEqual(idle.armR);
     expect(idle.legL[0][0]).toBeGreaterThan(0);
@@ -27,10 +30,12 @@ describe('natural model-space support poses', () => {
       const pose = poseFor(frame);
       expect(pose.seen).not.toBe(true);
       expect(pose.roll ?? 0).toBe(0);
+      expect(pose.planted).toBe(true);
+      expect(pose.relaxedHands).toBe(true);
       for (const limb of [pose.armL, pose.armR, pose.legL, pose.legR]) {
         expect(limb[0][1]).toBeLessThan(-0.9);
-        expect(limb[1][1]).toBeLessThan(-0.9);
-        expect(Math.abs(limb[0][2])).toBeLessThan(0.2);
+        expect(limb[1][1]).toBeLessThan(-0.85);
+        expect(Math.abs(limb[0][2])).toBeLessThan(0.3);
       }
     }
     expect(poseFor(POSE.EXHAUSTED).lean).toBeGreaterThan(poseFor(POSE.STAND).lean);
