@@ -13,11 +13,19 @@ import type { PosingBout } from './posing';
 import { makePropsTappable, type PropTapBout } from './propTap';
 import { ARENA_RING_BOUNDS, OPAQUE_WRESTLER_PX, RINGSIDE_BOUNDS } from './ringGeometry';
 import { placeTeam, type Floor, type PlacementBout } from './placement';
-import { portraitRingSingles, portraitRingZoom } from './phoneComposition';
+import { ordinaryRingSingles, portraitRingSingles, portraitRingZoom } from './phoneComposition';
 import { CORNER_ROOM } from '../Ringside';
 import type { BattleScene } from '../BattleScene';
 import { GYM } from '../../data/arenaFile/gym';
-import { RING_ART, nearRopeOpacity, sideRopeSpan, ringFloorDepth, ringProjection, RING_MODEL } from '../three/ring3d';
+import {
+  RING_ART,
+  nearRopeOpacity,
+  sideRopeSpan,
+  ringFloorDepth,
+  ringProjection,
+  RING_MODEL,
+  projectedRingMetre,
+} from '../three/ring3d';
 
 /** Where each ring's side ropes run, as fractions of the painting, left side. */
 const ROPE_RUN: Record<string, readonly [number, number]> = {
@@ -243,6 +251,10 @@ export function layoutArena(bout: ArenaBout): void {
             return [bgLeft + bgW * left, bgLeft + bgW * right];
           }
         : undefined,
+    refereeMetreAt:
+      bout.match.bgKey === 'arena_indie' && ordinaryRingSingles(bout, floorView)
+        ? (y) => projectedRingMetre((y - bgTop) / bgH, bgW)
+        : undefined,
     // where the painted left side rope is for a man standing at this height; the right side mirrors it
     ropeAt:
       bout.match.areaMatchType || floorView
@@ -258,7 +270,9 @@ export function layoutArena(bout: ArenaBout): void {
     bottom: visibleH,
     width: w,
     backdrop,
-    fitNativePair: portraitRingSingles(bout, w, h, floorView),
+    fitNativePair:
+      (bout.match.bgKey === 'arena_indie' && ordinaryRingSingles(bout, floorView)) ||
+      portraitRingSingles(bout, w, h, floorView),
   };
   bout.time.delayedCall(0, () => placeFloorProps(bout));
 

@@ -93,3 +93,10 @@ export function ringFloorDepth(floorFraction: number): number {
   }
   return (lo + hi) / 2;
 }
+
+/** Shared actor metre at the neutral fighter foot depth in the rendered gym projection.
+ * Both stick/raster/native pair and referee use one constant screen metre for the whole bout. */
+export function projectedRingMetre(floorFraction: number, imageWidth: number): number {
+  const z = ringFloorDepth(floorFraction);
+  return (ringProjection([1, 0, z])[0] - ringProjection([0, 0, z])[0]) * imageWidth;
+}

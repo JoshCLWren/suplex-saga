@@ -23,10 +23,9 @@ function soloTeam(units: readonly CompositionUnit[]): boolean {
   return active.length === 1 && !active[0]?.onApron;
 }
 
-export function portraitRingSingles(bout: CompositionBout, w: number, h: number, floorView: boolean): boolean {
+export function ordinaryRingSingles(bout: CompositionBout, floorView: boolean): boolean {
   const { match } = bout;
   return (
-    portraitPhone(w, h) &&
     !floorView &&
     match.format === '1v1' &&
     (match.playerSlots ?? match.activeSlots) === 1 &&
@@ -38,6 +37,10 @@ export function portraitRingSingles(bout: CompositionBout, w: number, h: number,
     soloTeam(bout.players) &&
     soloTeam(bout.rivals)
   );
+}
+
+export function portraitRingSingles(bout: CompositionBout, w: number, h: number, floorView: boolean): boolean {
+  return portraitPhone(w, h) && ordinaryRingSingles(bout, floorView);
 }
 
 export function portraitRingZoom(bout: CompositionBout, w: number, h: number, floorView: boolean): number {
