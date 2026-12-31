@@ -10,9 +10,7 @@
     "foeHealthMax": 55,
     "myStaminaMin": 0,
     "power": 1.2,
-    "foe": [
-      "down"
-    ]
+    "foe": ["down"]
   },
   "results": [
     {
