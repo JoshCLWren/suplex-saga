@@ -323,3 +323,27 @@ knocked-out man is dead weight, and then he folds at the waist, knees and neck, 
 
 One file should fit everyone. Add to `sizeOverrides` only for a pairing that looks wrong: name the `result`, `pose`
 and `who`, the `attackerSize` and `defenderSize` (`small`, `medium`, `huge`), and give that man in full.
+
+### Wrist and fingers (optional)
+
+An individual hand can add `"articulation": {"flexion": 25, "deviation": -10, "curl": 0.35}`.
+The two angles are degrees relative to that posed forearm and hand: positive flexion bends
+toward the palm (−75 to 75); positive deviation bends toward that hand's thumb (−30 to 20).
+These are authoring limits, not a medical model. A zero angle is neutral.
+Curl is optional, from open (0) to fist (1); omit it to use the named shape's finger curl.
+`palm` chooses wrist roll about the hand's length; it is not a world rotation or an Euler triple.
+The solver rolls first, bends second, deviates last, then reaches with the palm centre.
+
+When both ends include articulation, interpolate the local angles with the usual easing and take
+the shorter palm-roll arc. With one articulated endpoint, blend legacy solved arm quaternions
+toward the articulated solution; this is not a per-sample interpolation of each angle from zero.
+Curl follows its eased value, using the named shape when no explicit curl is supplied. Without
+articulation at either end, existing hand posing is unchanged. Seeking does not depend on the last frame displayed.
+
+For a size-pair correction use an existing `sizeOverrides` entry at the named pose; the
+replacement wrestler pose must still be complete. An override can change only the _value_ of
+one hand while retaining all other fields. No model-ID-specific or arbitrary path patches are
+part of the runtime format. Authoring tools may derive that whole typed hand from a shared
+movement and bake the existing override; model fit still comes from the measured skeleton.
+
+See [move-tree.md](move-tree.md) for the optional inherited source format and deterministic compilation into this explicit format.
