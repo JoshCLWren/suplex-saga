@@ -72,8 +72,10 @@ export function moveTreePanel(
   let epoch = 0;
   let preview: TreePreview | undefined;
   let creating = false;
+  let validating = false;
   let sourceLabels: readonly string[] = [];
   const sourceEditor = treeSourcePanel((view, reopened) => {
+    ++epoch;
     if (reopened) {
       sourceLabels = [];
       tree.value = '';
@@ -91,11 +93,11 @@ export function moveTreePanel(
     );
   }
   dialog.addEventListener('cancel', (event) => {
-    if (creating || !allowDiscard()) event.preventDefault();
+    if (creating || validating || !allowDiscard()) event.preventDefault();
   });
   const openCopy = action('Open editable draft', () => void create());
   async function create() {
-    if (!preview || creating || sourceEditor.busy()) return;
+    if (!preview || creating || validating || sourceEditor.busy()) return;
     if (
       sourceEditor.dirty() &&
       !window.confirm(
@@ -153,7 +155,7 @@ export function moveTreePanel(
     status.textContent = message;
   }
   async function validate() {
-    if (!allowDiscard()) return;
+    if (validating || !allowDiscard()) return;
     clear('Checking tree structure and resolved move…');
     const ticket = epoch;
     const source = tree.files?.[0];
@@ -169,9 +171,14 @@ export function moveTreePanel(
       status.textContent = 'Choose at most 16 libraries and no more than 8 MiB of JSON in total.';
       return;
     }
+    validating = true;
+    sourceEditor.panel.inert = true;
+    bar.inert = true;
+    validateButton.disabled = true;
+    tree.disabled = libraries.disabled = true;
     try {
       const [parsed, ...parsedLibraries] = await Promise.all([source, ...chosenLibraries].map(readJson));
-      if (ticket !== epoch) return;
+      if (ticket !== epoch || sourceEditor.busy() || sourceEditor.dirty()) return;
       const checked = inspectMoveTree(parsed, parsedLibraries);
       if (!checked.ok) {
         status.textContent = 'Tree did not resolve. No editor changes made.';
@@ -186,6 +193,12 @@ export function moveTreePanel(
       if (ticket !== epoch) return;
       status.textContent = 'Could not read the source files. No editor changes made.';
       problems([error instanceof Error ? error.message : String(error)]);
+    } finally {
+      validating = false;
+      sourceEditor.panel.inert = false;
+      bar.inert = false;
+      validateButton.disabled = false;
+      tree.disabled = libraries.disabled = false;
     }
   }
   function display(next: TreePreview) {
