@@ -1,4 +1,5 @@
 import { createAudio, type AudioManager } from '@pillowfort/web-kit/audio';
+import { GAME_AUDIO_ENABLED } from './audioPolicy';
 
 const TRACKS: Record<string, string> = {
   bgm_dojo: 'assets/audio/bgm_dojo.mp3',
@@ -16,13 +17,14 @@ const TRACKS: Record<string, string> = {
   sfx_victory: 'assets/audio/sfx_victory.wav',
 };
 
-class SoundSystem {
-  private mgr: AudioManager;
+export class SoundSystem {
+  private mgr?: AudioManager;
   private loaded = false;
   private currentBgm: string | null = null;
   private unlocked = false;
 
-  constructor() {
+  constructor(enabled: boolean = GAME_AUDIO_ENABLED) {
+    if (!enabled) return;
     this.mgr = createAudio({
       bgmVolume: 0.42,
       sfxVolume: 0.78,
@@ -32,13 +34,13 @@ class SoundSystem {
   }
 
   async init(): Promise<void> {
-    if (this.loaded) return;
+    if (!this.mgr || this.loaded) return;
     this.loaded = true;
     await this.mgr.load(TRACKS);
   }
 
   unlock(): void {
-    if (this.unlocked) return;
+    if (!this.mgr || this.unlocked) return;
     this.unlocked = true;
     this.mgr.unlock();
     if (this.currentBgm) {
@@ -47,7 +49,7 @@ class SoundSystem {
   }
 
   playBgm(key: 'bgm_dojo' | 'bgm_battle' | 'bgm_boss'): void {
-    if (this.currentBgm === key && this.unlocked) return;
+    if (!this.mgr || (this.currentBgm === key && this.unlocked)) return;
     this.currentBgm = key;
     if (this.unlocked) {
       this.mgr.playBgm(key, { loop: true, fadeMs: 300 });
@@ -56,7 +58,7 @@ class SoundSystem {
 
   stopBgm(): void {
     this.currentBgm = null;
-    this.mgr.stopBgm();
+    this.mgr?.stopBgm();
   }
 
   playSfx(
@@ -73,17 +75,17 @@ class SoundSystem {
       | 'sfx_victory',
     opts?: { volume?: number; rate?: number; jitter?: number }
   ): void {
-    if (!this.unlocked) return;
+    if (!this.mgr || !this.unlocked) return;
     this.mgr.playSfx(key, opts);
   }
 
   toggleMute(): boolean {
-    this.mgr.toggleMute();
-    return this.mgr.isMuted();
+    this.mgr?.toggleMute();
+    return this.isMuted();
   }
 
   isMuted(): boolean {
-    return this.mgr.isMuted();
+    return this.mgr?.isMuted() ?? true;
   }
 }
 

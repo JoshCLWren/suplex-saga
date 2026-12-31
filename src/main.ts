@@ -5,6 +5,7 @@ import { BootScene } from './scenes/BootScene';
 import type { DojoScene } from './scenes/DojoScene';
 import { DojoScene as DojoSceneClass } from './scenes/DojoScene';
 import { sound } from './systems/audio';
+import { GAME_AUDIO_ENABLED } from './systems/audioPolicy';
 import { gameState } from './systems/gameState';
 import { UIManager } from './ui/UIManager';
 
@@ -26,6 +27,7 @@ async function bootstrap(): Promise<void> {
     pixelArt: true,
     antialias: false,
     roundPixels: false,
+    audio: { noAudio: !GAME_AUDIO_ENABLED },
     scale: {
       mode: Phaser.Scale.RESIZE,
       autoCenter: Phaser.Scale.NO_CENTER,
