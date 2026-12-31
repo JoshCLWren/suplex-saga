@@ -111,6 +111,17 @@ export class Poser {
       const back = rad((pose.yaw ?? YAW) * (pose.headWatch ?? WATCH));
       this.turnWorld(head, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), back));
     }
+    if (pose.planted) {
+      // A few degrees of clavicle retraction opens the chest without shrugging the shoulders.
+      for (const [name, sign] of [
+        ['clavicle_l', 1],
+        ['clavicle_r', -1],
+      ] as const) {
+        const clavicle = this.bones.get(name);
+        if (clavicle)
+          this.turnWorld(clavicle, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rad(sign * 5)));
+      }
+    }
     if (!pose.seen) this.limbs(pose, dir);
     if (feet) this.plantFeet(feet);
     // topple about the line across the ring's depth, then turn him to face right

@@ -42,12 +42,12 @@ const hang: Limb = [
 ];
 // A relaxed staggered wrestling guard: elbows close to the ribs, one hand leading.
 const guardLead: Limb = [
-  [0.12, -0.98, 0.14],
-  [0.46, -0.87, 0.04],
+  [0.12, -0.95, 0.27],
+  [0.92, -0.36, 0.03],
 ];
 const guardRear: Limb = [
-  [-0.04, -0.99, 0.14],
-  [0.28, -0.96, 0.06],
+  [-0.06, -0.97, 0.25],
+  [0.83, -0.55, 0.06],
 ];
 const reach: Limb = [
   [0.85, -0.35, 0.3],
@@ -79,7 +79,7 @@ const guardBackLeg: Limb = [
   [-0.1, -1, 0.04],
 ];
 const ready: Pose = {
-  lean: 5,
+  lean: 2,
   planted: true,
   relaxedHands: true,
   headWatch: 0.12,

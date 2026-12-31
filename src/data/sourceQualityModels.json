@@ -5,7 +5,7 @@
     "cell": -1,
     "model": "assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
     "portrait": "assets/3d/source-quality/kojiro-sakamoto.9991fdf3.webp",
-    "gymSheet": "assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-b61cb61b.png"
+    "gymSheet": "assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-d0ef50d4.png"
   },
   {
     "id": "tane-whakatau",
@@ -13,7 +13,7 @@
     "cell": -2,
     "model": "assets/3d/source-quality/tane-whakatau.bacdcb5b.glb",
     "portrait": "assets/3d/source-quality/tane-whakatau.bacdcb5b.webp",
-    "gymSheet": "assets/3d/source-quality/tane-whakatau.bacdcb5b.gym-37f9bf6b.png"
+    "gymSheet": "assets/3d/source-quality/tane-whakatau.bacdcb5b.gym-757d36d4.png"
   },
   {
     "id": "esteban-cienfuegos",
@@ -21,7 +21,7 @@
     "cell": 96,
     "model": "assets/3d/source-quality/esteban-cienfuegos.3a55ed84.glb",
     "portrait": "assets/3d/source-quality/esteban-cienfuegos.3a55ed84.webp",
-    "gymSheet": "assets/3d/source-quality/esteban-cienfuegos.3a55ed84.gym-64af26bf.png"
+    "gymSheet": "assets/3d/source-quality/esteban-cienfuegos.3a55ed84.gym-aec2f874.png"
   },
   {
     "id": "lazaro-echevarria",
@@ -29,6 +29,6 @@
     "cell": 252,
     "model": "assets/3d/source-quality/lazaro-echevarria.096a1062.glb",
     "portrait": "assets/3d/source-quality/lazaro-echevarria.096a1062.webp",
-    "gymSheet": "assets/3d/source-quality/lazaro-echevarria.096a1062.gym-1da57f17.png"
+    "gymSheet": "assets/3d/source-quality/lazaro-echevarria.096a1062.gym-f0771730.png"
   }
 ]

@@ -17,7 +17,7 @@ const along = (z: number) => l(1, -0.05, z, 1, 0, z * 0.3);
 
 const outR = l(0.45, -0.9, 0.1, 0.25, -1, 0.15);
 const outL = l(-0.45, -0.9, 0.1, -0.2, -1, 0.15);
-const relaxedArm = l(0.02, -1, 0.12, 0.25, -0.96, 0.03);
+const relaxedArm = l(-0.04, -0.97, 0.25, 0.48, -0.87, 0.04);
 const softStandLeg = l(0.05, -1, 0.12, -0.04, -1, 0.02);
 const stand: Pose = {
   lean: 0,
