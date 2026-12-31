@@ -1,0 +1,678 @@
+{
+  "results": [
+    {
+      "base": {
+        "models": [],
+        "pair": null,
+        "sheet": null,
+        "phaser": []
+      },
+      "memory": {
+        "heap": {
+          "usedSize": 8100440,
+          "totalSize": 8986624,
+          "embedderHeapUsedSize": 511904,
+          "backingStorageSize": 9806029
+        },
+        "proc": [
+          {
+            "type": "browser",
+            "pid": 30,
+            "rssKiB": 90812,
+            "pssKiB": 42693
+          },
+          {
+            "type": "renderer",
+            "pid": 83,
+            "rssKiB": 137404,
+            "pssKiB": 93354
+          },
+          {
+            "type": "GPU",
+            "pid": 54,
+            "rssKiB": 95920,
+            "pssKiB": 57660
+          },
+          {
+            "type": "network.mojom.NetworkService",
+            "pid": 56,
+            "rssKiB": 69964,
+            "pssKiB": 29517
+          }
+        ]
+      }
+    },
+    {
+      "opponent": "tane-whakatau",
+      "bell": {
+        "models": [
+          "kojiro-sakamoto",
+          "tane-whakatau"
+        ],
+        "pair": null,
+        "sheet": null,
+        "phaser": [
+          {
+            "key": "audit_player",
+            "w": 2048,
+            "h": 2464
+          },
+          {
+            "key": "audit_tane-whakatau",
+            "w": 2048,
+            "h": 2464
+          }
+        ]
+      },
+      "playing": {
+        "models": [
+          "kojiro-sakamoto",
+          "tane-whakatau"
+        ],
+        "pair": {
+          "geometries": 2,
+          "textures": 8
+        },
+        "sheet": null,
+        "phaser": [
+          {
+            "key": "audit_player",
+            "w": 2048,
+            "h": 2464
+          },
+          {
+            "key": "audit_tane-whakatau",
+            "w": 2048,
+            "h": 2464
+          }
+        ]
+      },
+      "disposed": {
+        "models": [
+          "kojiro-sakamoto",
+          "tane-whakatau"
+        ],
+        "pair": {
+          "geometries": 2,
+          "textures": 6
+        },
+        "sheet": null,
+        "phaser": [
+          {
+            "key": "audit_player",
+            "w": 2048,
+            "h": 2464
+          },
+          {
+            "key": "audit_tane-whakatau",
+            "w": 2048,
+            "h": 2464
+          }
+        ]
+      },
+      "shutdown": {
+        "models": [
+          "kojiro-sakamoto",
+          "tane-whakatau"
+        ],
+        "pair": {
+          "geometries": 2,
+          "textures": 6
+        },
+        "sheet": null,
+        "phaser": [
+          {
+            "key": "audit_player",
+            "w": 2048,
+            "h": 2464
+          },
+          {
+            "key": "audit_tane-whakatau",
+            "w": 2048,
+            "h": 2464
+          }
+        ]
+      },
+      "alpha": 18665,
+      "memory": {
+        "heap": {
+          "usedSize": 9990028,
+          "totalSize": 11804672,
+          "embedderHeapUsedSize": 689768,
+          "backingStorageSize": 64805285
+        },
+        "proc": [
+          {
+            "type": "browser",
+            "pid": 30,
+            "rssKiB": 98916,
+            "pssKiB": 50291
+          },
+          {
+            "type": "renderer",
+            "pid": 83,
+            "rssKiB": 506056,
+            "pssKiB": 443430
+          },
+          {
+            "type": "GPU",
+            "pid": 54,
+            "rssKiB": 515348,
+            "pssKiB": 458478
+          },
+          {
+            "type": "network.mojom.NetworkService",
+            "pid": 56,
+            "rssKiB": 72456,
+            "pssKiB": 31788
+          }
+        ]
+      },
+      "glb": [
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+          "bytes": 9963248
+        },
+        {
+          "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.glb",
+          "bytes": 10482152
+        }
+      ]
+    },
+    {
+      "opponent": "donato-trevino",
+      "bell": {
+        "models": [
+          "kojiro-sakamoto",
+          "donato-trevino"
+        ],
+        "pair": {
+          "geometries": 1,
+          "textures": 3
+        },
+        "sheet": null,
+        "phaser": [
+          {
+            "key": "audit_player",
+            "w": 2048,
+            "h": 2464
+          },
+          {
+            "key": "audit_donato-trevino",
+            "w": 2048,
+            "h": 2464
+          }
+        ]
+      },
+      "playing": {
+        "models": [
+          "kojiro-sakamoto",
+          "donato-trevino"
+        ],
+        "pair": {
+          "geometries": 2,
+          "textures": 8
+        },
+        "sheet": null,
+        "phaser": [
+          {
+            "key": "audit_player",
+            "w": 2048,
+            "h": 2464
+          },
+          {
+            "key": "audit_donato-trevino",
+            "w": 2048,
+            "h": 2464
+          }
+        ]
+      },
+      "disposed": {
+        "models": [
+          "kojiro-sakamoto",
+          "donato-trevino"
+        ],
+        "pair": {
+          "geometries": 2,
+          "textures": 6
+        },
+        "sheet": null,
+        "phaser": [
+          {
+            "key": "audit_player",
+            "w": 2048,
+            "h": 2464
+          },
+          {
+            "key": "audit_donato-trevino",
+            "w": 2048,
+            "h": 2464
+          }
+        ]
+      },
+      "shutdown": {
+        "models": [
+          "kojiro-sakamoto",
+          "donato-trevino"
+        ],
+        "pair": {
+          "geometries": 2,
+          "textures": 6
+        },
+        "sheet": null,
+        "phaser": [
+          {
+            "key": "audit_player",
+            "w": 2048,
+            "h": 2464
+          },
+          {
+            "key": "audit_donato-trevino",
+            "w": 2048,
+            "h": 2464
+          }
+        ]
+      },
+      "alpha": 18884,
+      "memory": {
+        "heap": {
+          "usedSize": 10195520,
+          "totalSize": 12328960,
+          "embedderHeapUsedSize": 551720,
+          "backingStorageSize": 65249766
+        },
+        "proc": [
+          {
+            "type": "browser",
+            "pid": 30,
+            "rssKiB": 102292,
+            "pssKiB": 53665
+          },
+          {
+            "type": "renderer",
+            "pid": 83,
+            "rssKiB": 546736,
+            "pssKiB": 484092
+          },
+          {
+            "type": "GPU",
+            "pid": 54,
+            "rssKiB": 524192,
+            "pssKiB": 467306
+          },
+          {
+            "type": "network.mojom.NetworkService",
+            "pid": 56,
+            "rssKiB": 73156,
+            "pssKiB": 32488
+          }
+        ]
+      },
+      "glb": [
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+          "bytes": 9963248
+        },
+        {
+          "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.glb",
+          "bytes": 10482152
+        },
+        {
+          "url": "/assets/3d/source-quality/donato-trevino.8cbcaaa8.glb",
+          "bytes": 10884992
+        }
+      ]
+    },
+    {
+      "opponent": "darnell-broadus",
+      "bell": {
+        "models": [
+          "kojiro-sakamoto",
+          "darnell-broadus"
+        ],
+        "pair": {
+          "geometries": 1,
+          "textures": 3
+        },
+        "sheet": null,
+        "phaser": [
+          {
+            "key": "audit_player",
+            "w": 2048,
+            "h": 2464
+          },
+          {
+            "key": "audit_darnell-broadus",
+            "w": 2048,
+            "h": 2464
+          }
+        ]
+      },
+      "playing": {
+        "models": [
+          "kojiro-sakamoto",
+          "darnell-broadus"
+        ],
+        "pair": {
+          "geometries": 2,
+          "textures": 8
+        },
+        "sheet": null,
+        "phaser": [
+          {
+            "key": "audit_player",
+            "w": 2048,
+            "h": 2464
+          },
+          {
+            "key": "audit_darnell-broadus",
+            "w": 2048,
+            "h": 2464
+          }
+        ]
+      },
+      "disposed": {
+        "models": [
+          "kojiro-sakamoto",
+          "darnell-broadus"
+        ],
+        "pair": {
+          "geometries": 2,
+          "textures": 6
+        },
+        "sheet": null,
+        "phaser": [
+          {
+            "key": "audit_player",
+            "w": 2048,
+            "h": 2464
+          },
+          {
+            "key": "audit_darnell-broadus",
+            "w": 2048,
+            "h": 2464
+          }
+        ]
+      },
+      "shutdown": {
+        "models": [
+          "kojiro-sakamoto",
+          "darnell-broadus"
+        ],
+        "pair": {
+          "geometries": 2,
+          "textures": 6
+        },
+        "sheet": null,
+        "phaser": [
+          {
+            "key": "audit_player",
+            "w": 2048,
+            "h": 2464
+          },
+          {
+            "key": "audit_darnell-broadus",
+            "w": 2048,
+            "h": 2464
+          }
+        ]
+      },
+      "alpha": 16177,
+      "memory": {
+        "heap": {
+          "usedSize": 10345372,
+          "totalSize": 12066816,
+          "embedderHeapUsedSize": 643416,
+          "backingStorageSize": 65599017
+        },
+        "proc": [
+          {
+            "type": "browser",
+            "pid": 30,
+            "rssKiB": 105772,
+            "pssKiB": 57147
+          },
+          {
+            "type": "renderer",
+            "pid": 83,
+            "rssKiB": 583136,
+            "pssKiB": 520475
+          },
+          {
+            "type": "GPU",
+            "pid": 54,
+            "rssKiB": 526024,
+            "pssKiB": 469125
+          },
+          {
+            "type": "network.mojom.NetworkService",
+            "pid": 56,
+            "rssKiB": 73700,
+            "pssKiB": 33032
+          }
+        ]
+      },
+      "glb": [
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+          "bytes": 9963248
+        },
+        {
+          "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.glb",
+          "bytes": 10482152
+        },
+        {
+          "url": "/assets/3d/source-quality/donato-trevino.8cbcaaa8.glb",
+          "bytes": 10884992
+        },
+        {
+          "url": "/assets/3d/source-quality/darnell-broadus.23a96709.glb",
+          "bytes": 11481440
+        }
+      ]
+    },
+    {
+      "opponent": "tane-whakatau",
+      "bell": {
+        "models": [
+          "kojiro-sakamoto",
+          "tane-whakatau"
+        ],
+        "pair": {
+          "geometries": 1,
+          "textures": 3
+        },
+        "sheet": null,
+        "phaser": [
+          {
+            "key": "audit_player",
+            "w": 2048,
+            "h": 2464
+          },
+          {
+            "key": "audit_tane-whakatau",
+            "w": 2048,
+            "h": 2464
+          }
+        ]
+      },
+      "playing": {
+        "models": [
+          "kojiro-sakamoto",
+          "tane-whakatau"
+        ],
+        "pair": {
+          "geometries": 2,
+          "textures": 8
+        },
+        "sheet": null,
+        "phaser": [
+          {
+            "key": "audit_player",
+            "w": 2048,
+            "h": 2464
+          },
+          {
+            "key": "audit_tane-whakatau",
+            "w": 2048,
+            "h": 2464
+          }
+        ]
+      },
+      "disposed": {
+        "models": [
+          "kojiro-sakamoto",
+          "tane-whakatau"
+        ],
+        "pair": {
+          "geometries": 2,
+          "textures": 6
+        },
+        "sheet": null,
+        "phaser": [
+          {
+            "key": "audit_player",
+            "w": 2048,
+            "h": 2464
+          },
+          {
+            "key": "audit_tane-whakatau",
+            "w": 2048,
+            "h": 2464
+          }
+        ]
+      },
+      "shutdown": {
+        "models": [
+          "kojiro-sakamoto",
+          "tane-whakatau"
+        ],
+        "pair": {
+          "geometries": 2,
+          "textures": 6
+        },
+        "sheet": null,
+        "phaser": [
+          {
+            "key": "audit_player",
+            "w": 2048,
+            "h": 2464
+          },
+          {
+            "key": "audit_tane-whakatau",
+            "w": 2048,
+            "h": 2464
+          }
+        ]
+      },
+      "alpha": 18665,
+      "memory": {
+        "heap": {
+          "usedSize": 10409324,
+          "totalSize": 11804672,
+          "embedderHeapUsedSize": 575936,
+          "backingStorageSize": 64805521
+        },
+        "proc": [
+          {
+            "type": "browser",
+            "pid": 30,
+            "rssKiB": 110112,
+            "pssKiB": 61485
+          },
+          {
+            "type": "renderer",
+            "pid": 83,
+            "rssKiB": 615372,
+            "pssKiB": 552695
+          },
+          {
+            "type": "GPU",
+            "pid": 54,
+            "rssKiB": 519908,
+            "pssKiB": 462995
+          },
+          {
+            "type": "network.mojom.NetworkService",
+            "pid": 56,
+            "rssKiB": 73700,
+            "pssKiB": 33032
+          }
+        ]
+      },
+      "glb": [
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+          "bytes": 9963248
+        },
+        {
+          "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.glb",
+          "bytes": 10482152
+        },
+        {
+          "url": "/assets/3d/source-quality/donato-trevino.8cbcaaa8.glb",
+          "bytes": 10884992
+        },
+        {
+          "url": "/assets/3d/source-quality/darnell-broadus.23a96709.glb",
+          "bytes": 11481440
+        },
+        {
+          "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.glb",
+          "bytes": 10482152
+        }
+      ]
+    }
+  ],
+  "requests": [
+    {
+      "url": "/",
+      "bytes": 86
+    },
+    {
+      "url": "/phaser.js",
+      "bytes": 1375976
+    },
+    {
+      "url": "/probe.js",
+      "bytes": 2614906
+    },
+    {
+      "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-cb07ebf7.png",
+      "bytes": 584006
+    },
+    {
+      "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.gym-4231099a.png",
+      "bytes": 707008
+    },
+    {
+      "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+      "bytes": 9963248
+    },
+    {
+      "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.glb",
+      "bytes": 10482152
+    },
+    {
+      "url": "/assets/3d/source-quality/donato-trevino.8cbcaaa8.gym-21ea139f.png",
+      "bytes": 692777
+    },
+    {
+      "url": "/assets/3d/source-quality/donato-trevino.8cbcaaa8.glb",
+      "bytes": 10884992
+    },
+    {
+      "url": "/assets/3d/source-quality/darnell-broadus.23a96709.gym-40a7251d.png",
+      "bytes": 533049
+    },
+    {
+      "url": "/assets/3d/source-quality/darnell-broadus.23a96709.glb",
+      "bytes": 11481440
+    },
+    {
+      "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.glb",
+      "bytes": 10482152
+    }
+  ],
+  "errors": []
+}
