@@ -9,6 +9,11 @@ import {
 } from '../../systems/holds';
 import { ropeBreakChance, tapOutChance } from '../../systems/matchRules';
 import type { MoveSpec } from '../../data/moves';
+import { matchFiles, resultOf } from '../../data/moveFile/catalogue';
+import { stance, turn } from '../../data/moveFile/vec';
+import { SETTLE_MS, settleFrame } from '../stage/settle';
+import { applyUnitFacing, setIdleExpression } from './posing';
+import { wait } from './timing';
 import { sound } from '../../systems/audio';
 import type { CombatUnit } from './types';
 import { bodyX, conditionOf, knownMoves, specialist } from './unitRules';
@@ -22,7 +27,10 @@ import type { BattleScene } from '../BattleScene';
 import { WRENCH_STAMINA_SHARE, ROPE_HOLD_BREAK_FLOOR } from './tuning';
 
 /** All this module may touch of the scene. */
-export type SubmissionsBout = Pick<BattleScene, 'advanceTurn' | 'emitSnapshot' | 'finishTurn' | 'takeTurnWith'> &
+export type SubmissionsBout = Pick<
+  BattleScene,
+  'advanceTurn' | 'emitSnapshot' | 'finishTurn' | 'takeTurnWith' | 'phase'
+> &
   EffectsBout &
   FallsBout &
   HoldLockBout;
@@ -80,6 +88,51 @@ export function switchHold(bout: SubmissionsBout, move: MoveSpec): void {
   void releaseHold(bout).then(() => bout.takeTurnWith(by, on, move, { free: true }));
 }
 
+/** A successful reversal must visibly establish the next hold's legal start.
+ * The release has already drawn the old authored tail at its original positions;
+ * use the same model-derived rise/fall frames as ordinary clip settling. */
+async function reverseAfterRelease(bout: SubmissionsBout, on: CombatUnit, by: CombatUnit): Promise<void> {
+  const active = () => bout.phase === 'animating' && !on.ko && !by.ko;
+  if (!active()) return;
+  const options = knownMoves(on).filter((m) => m.group === 'hold');
+  const counter = options.find((m) => m.rules.foe.includes('up')) ?? options.find((m) => m.rules.foe.includes('down'));
+  const visible = () => Boolean(on.sprite?.active && on.sprite.visible && by.sprite?.active && by.sprite.visible);
+  const drops = !visible() || !counter || !counter.rules.foe.includes('up');
+  const file = counter && matchFiles.get(counter.id);
+  const first = file && resultOf(file, 'land')?.poses[0]?.defender;
+  const faceDown = first ? turn(stance(first.facing, first.pitch, first.roll), [1, 0, 0])[1] < -0.5 : false;
+  if (visible()) {
+    on.sprite?.setAngle(0).setFrame(settleFrame('rise', 0, false));
+    if (drops) by.sprite?.setAngle(0).setFrame(settleFrame('fall', 0, faceDown));
+    await wait(bout, SETTLE_MS / 2);
+    if (!active()) return;
+  }
+  on.stance = 'up';
+  on.stunned = 0;
+  applyUnitFacing(on);
+  if (drops) {
+    by.stance = 'down';
+    by.stunned = 0;
+    by.lieFace = faceDown ? 'down' : 'up';
+    by.lieX = bodyX(by);
+  }
+  if (visible()) {
+    on.sprite?.setFrame(settleFrame('rise', 1, false));
+    if (drops) by.sprite?.setFrame(settleFrame('fall', 1, faceDown));
+    await wait(bout, SETTLE_MS / 2);
+    if (!active()) return;
+  }
+  setIdleExpression(on);
+  setIdleExpression(by);
+  bout.emitSnapshot();
+  // Without both live actors, retain the original reverse-and-release fallback, never a hidden attack.
+  if (visible() && counter && counter.rules.foe.includes(by.stance))
+    return void bout.takeTurnWith(on, by, counter, { free: true });
+  bout.time.delayedCall(800, () => {
+    if (active()) bout.advanceTurn();
+  });
+}
+
 /** The turn of the man in the hold. */
 export function escape(bout: SubmissionsBout, how: Escape): void {
   const { by, on, name } = bout.hold!;
@@ -113,16 +166,10 @@ export function escape(bout: SubmissionsBout, how: Escape): void {
         : how === 'reverse'
           ? `${on.name} REVERSES the ${name}!`
           : undefined;
-    const released = releaseHold(bout, message);
+    const released = releaseHold(bout, message, false, how !== 'reverse');
     bout.emitSnapshot();
     void released.then(() => {
-      if (how === 'reverse') {
-        on.stance = 'up';
-        const counter = knownMoves(on).find((m) => m.group === 'hold');
-        if (counter) return void bout.takeTurnWith(on, by, counter, { free: true });
-        by.stance = 'down';
-        by.stunned = 0;
-      }
+      if (how === 'reverse') return reverseAfterRelease(bout, on, by);
       bout.emitSnapshot();
       bout.time.delayedCall(800, () => bout.advanceTurn());
     });
@@ -136,7 +183,14 @@ export function rivalHoldTurn(bout: SubmissionsBout, rival: CombatUnit, resume: 
   if (rival === hold.on) {
     const strength = conditionOf(rival);
     const tapOdds = tapOutChance({ ...strength, down: false }, { specialist: specialist(hold.by) });
-    escape(bout, escapeChoice(strength, rival.sta, { tapOdds, ropes: bout.hasRopes(), roll: Math.random() }));
+    escape(
+      bout,
+      escapeChoice(strength, rival.sta, {
+        tapOdds,
+        ropes: bout.hasRopes(),
+        roll: Math.random(),
+      })
+    );
   } else if (rival === hold.by) {
     if (rival.sta >= HOLD_COST.wrench) wrench(bout);
     else letGo(bout);

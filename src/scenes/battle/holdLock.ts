@@ -17,7 +17,7 @@ export function holdsOn(bout: HoldLockBout, target: CombatUnit, move: MoveSpec):
   return move.group === 'hold' && !bout.match.isGauntlet && !target.down;
 }
 
-export function releaseHold(bout: HoldLockBout, say?: string, fast = false): Promise<void> {
+export function releaseHold(bout: HoldLockBout, say?: string, fast = false, returnHome = true): Promise<void> {
   const hold = bout.hold;
   if (!hold) return Promise.resolve();
   bout.hold = null;
@@ -30,7 +30,7 @@ export function releaseHold(bout: HoldLockBout, say?: string, fast = false): Pro
     for (const u of [hold.by, hold.on])
       if (!u.ko) {
         setIdleExpression(u);
-        goHome(bout, u, 220);
+        if (returnHome) goHome(bout, u, 220);
       }
   };
   // A fast/legacy release is synchronous, including the fall recording path. A native tail owns both bodies until done.
