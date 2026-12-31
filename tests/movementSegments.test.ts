@@ -40,3 +40,14 @@ describe('movement library', () => {
     expect(protectedKeys(r, [b.pose], m).held).toBe(r.heldPose);
   });
 });
+
+import { classifyBoundary } from '../tools/moves/segments/joins';
+it('never equates similar phase names with compatible body positions', () => {
+  const a = pick('quick_jabs').results[0],
+    b = pick('headbutt').results[0];
+  const j = boundary(a, 'start'),
+    h = boundary(b, 'start');
+  expect(classifyBoundary(j, h, false)).toBe('needs_frame_alignment');
+  expect(classifyBoundary(j, h, true)).toBe('needs_pose_fit');
+  expect(classifyBoundary(j, j, true)).toBe('same_authored_pose_check_motion');
+});
