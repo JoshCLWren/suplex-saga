@@ -195,7 +195,7 @@ ideally a gentle relax-to-wrench motion over a few tenths of a second. The game 
 wrench, escape effort or tap triggers strain, it animates backward through the interval to `heldLoopFrom` and forward
 again to `heldPose`, at a bounded redraw rate, then stays still while waiting for input. Slow frames may skip intermediate
 poses to keep the cycle within the action window rather than delay another turn. It does not replay the entrance,
-impact or release and does not apply extra damage. Letting go during a wrench continues from the displayed pose through
+impact or release and does not apply extra damage. **Do not animate the defender tapping or visibly giving up in the normal hit, held pose or wrench loop.** Those common poses also play when the defender merely resists; the game decides submission separately. Keep the ordinary held/strain animation neutral and connected, and the release separate. Letting go during a wrench continues from the displayed pose through
 the held pose into the release once; exceptional scene cancellation still stops immediately. Omit the field for the
 original static hold and strain shake. In the editor, choose the named key under Outcome metadata → Wrench loop start;
 preview its poses by scrubbing the interval. This is action-driven, not a constantly running idle animation.
