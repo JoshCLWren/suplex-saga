@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { completeMoves, verify } from './catalogue';
 import { boundary, protectedKeys } from './contracts';
 import { phases } from './phases';
+import { sharedPrefixes } from './actorReuse';
 const [out] = process.argv.slice(2);
 const corpus = completeMoves();
 for (const m of corpus) {
@@ -23,6 +24,7 @@ for (const m of corpus) {
     for (const [name, data] of Object.entries({
       tree,
       inventory,
+      actorPrefixes: sharedPrefixes(m),
       ...Object.fromEntries(libraries.map((lib, i) => ['library-' + i, lib])),
     })) {
       writeFileSync(join(dest, name + '.json'), JSON.stringify(data, null, 2) + '\n');

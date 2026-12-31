@@ -3,6 +3,7 @@ import type { Move, Pose } from '../../../src/data/moveFile/move';
 import { manFields, type Man } from '../../../src/data/moveFile/body';
 import type { MoveLibrary, MoveTree, NamedPose, TimelineEntry } from '../treeSpec';
 import { phases } from './phases';
+import { inheritOneRole } from './actorReuse';
 
 function patch(base: Man, source: Man) {
   const changed: Partial<Man> = {};
@@ -69,7 +70,10 @@ export function decompose(m: Move, corpus: readonly Move[]) {
   const tree: MoveTree = { ...meta, format: 'move-tree/1', poses: [], segments: [], results: [] };
   const shared = family(m, corpus);
   const known: { id: string; p: Pose }[] = [];
-  for (const r of results) {
+  const hitKeys = new Map<string, { id: string; p: Pose }>();
+  // Index the hit first regardless of serialized result ordering; restore that ordering for flat export.
+  const processing = [...results.filter((r) => r.id === 'hit'), ...results.filter((r) => r.id !== 'hit')];
+  for (const r of processing) {
     const { poses: _poses, ...details } = r;
     const timeline: TimelineEntry[] = [];
     for (const group of phases(m.id, r)) {
@@ -84,6 +88,7 @@ export function decompose(m: Move, corpus: readonly Move[]) {
           if (!b) throw Error('Missing template binding: ' + p.id);
           tree.poses.push(definition(b.slot, p, { id: b.base, p: b.p }));
           known.push({ id: b.slot, p });
+          hitKeys.set(p.id, { id: b.slot, p });
         }
       }
       const tail = group.keys.slice(skip);
@@ -93,10 +98,12 @@ export function decompose(m: Move, corpus: readonly Move[]) {
         let same = known.find((v) => equal(v.p.attacker, p.attacker) && equal(v.p.defender, p.defender));
         if (!same) {
           const id = 'pose_' + r.id + '_' + p.id;
-          tree.poses.push(definition(id, p));
+          const child = r.id === 'hit' ? undefined : inheritOneRole(id, p, hitKeys.get(p.id));
+          tree.poses.push(child ?? definition(id, p));
           same = { id, p };
           known.push(same);
         }
+        if (r.id === 'hit') hitKeys.set(p.id, { id: same.id, p });
         items.push(key(p, same.id));
       }
       const prior = tree.segments.find((s) => equal(s.timeline, items));
@@ -106,5 +113,6 @@ export function decompose(m: Move, corpus: readonly Move[]) {
     }
     tree.results.push({ ...details, timeline });
   }
+  tree.results.sort((a, b) => results.findIndex((r) => r.id === a.id) - results.findIndex((r) => r.id === b.id));
   return { tree, libraries: shared ? [shared.lib] : [] };
 }
