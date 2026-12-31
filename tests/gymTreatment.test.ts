@@ -49,6 +49,9 @@ function buildGym() {
   const treatment = () => root.querySelector('.gym-treatment');
   const action = () => treatment().children.find((node) => node.type === 'button');
   render();
+  expect(gameState.data.activeGoalOffer?.completed).toBe(false);
+  expect(gameState.saveNow).toHaveBeenCalledOnce();
+  vi.mocked(gameState.saveNow).mockClear();
   return { root, render, treatment, action };
 }
 function hero() {

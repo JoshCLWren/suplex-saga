@@ -1,4 +1,4 @@
-// The good and bad goals on offer.
+// The good and bad goals on offer. The first gym has only one attainable good goal.
 
 export type GoalRewardKind = 'stable_size' | 'salary_mult' | 'stat_boost';
 
@@ -18,7 +18,7 @@ export interface DualGoalOption {
 
 export interface DualGoalOffer {
   good: DualGoalOption;
-  bad: DualGoalOption;
+  bad: DualGoalOption | null;
   chosenAlignment: 'good' | 'bad' | null;
   completed: boolean;
 }

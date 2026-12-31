@@ -57,7 +57,7 @@ export function goalsHtml(_ui: GoalsUI): string {
           </div>
           <div class="card-grid">
             ${renderGoalCard(offer.good, true)}
-            ${renderGoalCard(offer.bad, false)}
+            ${offer.bad ? renderGoalCard(offer.bad, false) : ''}
           </div>
         </div>
       </div>

@@ -9,6 +9,7 @@ import { paintFace } from '../wrestlerFaces';
 import type { UIManager } from '../UIManager';
 import { renderGymTreatment } from './gymTreatment';
 import { renderGymDrills } from './gymDrills';
+import { renderGymGoal } from './gymGoal';
 
 type GymUI = Pick<UIManager, 'root' | 'startCustomMatch' | 'renderOverworldHUD'>;
 
@@ -30,6 +31,7 @@ export function renderGym(ui: GymUI): void {
           <p>$${data.cash} · Popularity ${data.popularity}</p>
         </div></div>
         <section class="gym-treatment" aria-label="Injury treatment" hidden></section>
+        <section class="gym-goal" aria-label="Career goal"></section>
         <section class="gym-drills" aria-label="Conditioning drills"></section>
         <h2 class="fight-head">BOOK A SINGLES BOUT</h2>
         <div class="gym-rivals"></div>
@@ -44,6 +46,7 @@ export function renderGym(ui: GymUI): void {
   name.textContent = hero.name;
   portrait(ui.root.querySelector<HTMLElement>('[data-gym-face=hero]')!, hero.id);
   renderGymTreatment(ui.root.querySelector<HTMLElement>('.gym-treatment')!, () => ui.renderOverworldHUD());
+  renderGymGoal(ui.root.querySelector<HTMLElement>('.gym-goal')!);
   renderGymDrills(ui.root.querySelector<HTMLElement>('.gym-drills')!, () => ui.renderOverworldHUD());
   const list = ui.root.querySelector<HTMLElement>('.gym-rivals')!;
   for (const { id, stable } of rivals) {
