@@ -140,3 +140,42 @@ export function anchorChange(a: Pose, b: Pose, g: TransitionGeometry): Reason | 
     }
   }
 }
+
+/** The existing interpolator only knows its explicit channels. New sparse wrist/finger/etc.
+ * additions must not be discretely switched at the midpoint by the nearest pose spread. */
+export function unsupportedArticulation(a: Pose, b: Pose): Reason | undefined {
+  const extras = (value: object, known: readonly string[]) =>
+    Object.fromEntries(Object.entries(value).filter(([k]) => !known.includes(k)));
+  for (const who of roles) {
+    const x = a[who],
+      y = b[who],
+      known = ['hips', 'facing', 'pitch', 'roll', 'chest', 'head', ...limbs];
+    if (
+      !same(extras(x, known), extras(y, known)) ||
+      [x, y].some(
+        (v) =>
+          Object.keys(extras(v.chest, ['bend', 'side', 'twist'])).length ||
+          Object.keys(extras(v.head, ['nod', 'turn'])).length
+      )
+    )
+      return reason(
+        'author',
+        'unsupported-articulation',
+        'An unhandled body channel cannot be safely interpolated.',
+        who
+      );
+    for (const limb of limbs) {
+      const known = limb.endsWith('Hand')
+        ? ['shape', 'target', 'palm', 'elbow']
+        : ['touches', 'target', 'slides', 'knee'];
+      if (!same(extras(x[limb], known), extras(y[limb], known)))
+        return reason(
+          'author',
+          'unsupported-articulation',
+          'An unhandled wrist/finger/limb channel changes. Add an explicit blend or intermediate pose.',
+          who,
+          limb
+        );
+    }
+  }
+}

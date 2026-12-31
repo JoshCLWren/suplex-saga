@@ -7,13 +7,14 @@ import type { Role } from '../../../src/data/moveFile/sample';
 import { length } from '../../../src/data/moveFile/vec';
 import { manBetween } from '../editorMix';
 import { boundary, protectedKeys } from './contracts';
-import { anchorChange, matchingContacts } from './transitionAnchors';
+import { anchorChange, matchingContacts, unsupportedArticulation } from './transitionAnchors';
 import { reason, poseDistance, velocityCheck } from './transitionMotion';
 import { alignPose, fitFrame, identity, isIdentity, ringBound, roles, same } from './transitionFrame';
 import type {
   SegmentSelection,
   SeamLocation,
   TransitionBlock,
+  TransitionCandidate,
   TransitionGeometry,
   TransitionPlan,
   TransitionRequest,
@@ -78,6 +79,7 @@ export function planTransition(request: TransitionRequest): TransitionPlan {
       'invalid-transformed-keys',
       'invalid-bridge-keys',
       'bridge-duration',
+      'event-cardinality',
     ].includes(r.code)
       ? 'incompatible'
       : ['align', 'author'].includes(r.intermediate) || r.code === 'unknown-bridge-velocity'
@@ -136,6 +138,35 @@ export function planTransition(request: TransitionRequest): TransitionPlan {
         'An impact key is protected. Do not coalesce or insert an automatic bridge at the gameplay event.'
       )
     );
+  const protectedSource = { exit: a.allProtected, entry: b.allProtected };
+  if (
+    (a.allProtected.impact && b.allProtected.impact) ||
+    (a.allProtected.held && b.allProtected.held) ||
+    (a.allProtected.loopStart && b.allProtected.loopStart)
+  )
+    return block(
+      reason(
+        'author',
+        'event-cardinality',
+        'The existing outcome permits one impact, hold and loop-start. Both selected segments contain a protected event of the same kind; choose an explicit nonduplicating segment.'
+      )
+    );
+  if (a.allProtected.overrides.length || b.allProtected.overrides.length)
+    return block(
+      reason(
+        'author',
+        'casting-override',
+        'Selected segment has authored size-specific overrides. Preserve them explicitly; do not flatten a single casting into a general reusable segment.'
+      )
+    );
+  if (a.allProtected.propEdges.length || b.allProtected.propEdges.length)
+    return block(
+      reason(
+        'author',
+        'prop-events',
+        'Selected segment contains protected prop keys. Author them explicitly before generating a generic seam.'
+      )
+    );
   const contacts = matchingContacts(a.boundary, b.boundary);
   if (!Array.isArray(contacts)) return block(contacts);
   let alignment = identity;
@@ -185,7 +216,6 @@ export function planTransition(request: TransitionRequest): TransitionPlan {
   const equal = roles.every((who) => same(a.key[who], target[who]));
   const velocity = velocityCheck(a.keys, alignedEntry, g, !equal);
   if (typeof velocity !== 'string') return block(velocity);
-  const geometry: 'unchecked' = 'unchecked';
   const base = {
     exit,
     entry,
@@ -193,10 +223,12 @@ export function planTransition(request: TransitionRequest): TransitionPlan {
     alignedEntry,
     contacts,
     velocity,
-    geometry,
+    geometry: 'unchecked',
     context: structuredClone(g),
     exitPose: structuredClone(a.key),
-  };
+    exitKeys: structuredClone(a.keys),
+    protected: structuredClone(protectedSource),
+  } satisfies Omit<TransitionCandidate, 'kind'>;
   if (equal) {
     // Only an unprotected duplicate seam posture can be coalesced. Preserve all explicit metadata elsewhere.
     const keyProtected = (s: typeof a) =>
@@ -211,14 +243,8 @@ export function planTransition(request: TransitionRequest): TransitionPlan {
       );
     return { ...base, kind: 'direct', coalesce: { entryKey: target.id, exitKey: a.key.id } };
   }
-  if (a.protected.overrides.length || b.protected.overrides.length || b.allProtected.overrides.length)
-    return block(
-      reason(
-        'author',
-        'casting-override',
-        'Automatic bridge would need independently authored keys for the size override; use explicit per-casting correction.'
-      )
-    );
+  const unsupported = unsupportedArticulation(a.key, target);
+  if (unsupported) return block(unsupported);
   if (target.ease === 'snap')
     return block(
       reason(
