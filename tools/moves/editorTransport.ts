@@ -62,7 +62,11 @@ function downloadJson(bytes: string, name: string) {
   setTimeout(() => URL.revokeObjectURL(href), 1000);
 }
 
-export function fileControls(current: () => Move | undefined, open: (value: unknown) => void): void {
+export function fileControls(
+  current: () => Move | undefined,
+  open: (value: unknown) => void,
+  create: (move: Move) => Promise<void>
+): void {
   button('export').onclick = () => {
     try {
       const doc = current();
@@ -82,7 +86,7 @@ export function fileControls(current: () => Move | undefined, open: (value: unkn
       report(String(e));
     }
   };
-  moveTreePanel(element('tree-extra', HTMLSpanElement), current, open, report);
+  moveTreePanel(element('tree-extra', HTMLSpanElement), current, create, report);
   const picker = input('file');
   picker.onchange = async () => {
     const file = picker.files?.[0];

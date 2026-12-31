@@ -425,7 +425,13 @@ async function start() {
   clipping.onToggle(draw);
   fileControls(
     () => doc,
-    (value) => open(value, false, 'record')
+    (value) => open(value, false, 'record'),
+    async (move) => {
+      const revision = await store.save(move, move, null);
+      if (doc) undo.push(doc);
+      versionPanel.created(move, revision);
+      open(move, false, 'keep');
+    }
   );
   scrubControls(seek, (seconds) => (time = seconds), stop, draw);
   outcome.onchange = chooseResult;

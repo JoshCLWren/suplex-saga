@@ -1,5 +1,6 @@
 import type { Move } from '../../src/data/moveFile/move';
 import { action, label, tag } from './editorRulesForm';
+import { StaleVersionError } from './editorVersionStore';
 import { inspectMoveTree, treeDraft, type TreePreview } from './editorTreePreview';
 
 const MAX_INPUT_BYTES = 8 * 1024 * 1024;
@@ -34,7 +35,7 @@ function rows(title: string, entries: readonly string[]): HTMLDetailsElement {
 export function moveTreePanel(
   host: HTMLElement,
   current: () => Move | undefined,
-  open: (move: Move) => void,
+  open: (move: Move) => Promise<void>,
   report: (message: string) => void
 ) {
   const dialog = tag('dialog');
@@ -66,8 +67,13 @@ export function moveTreePanel(
   errorList.id = 'tree-problems';
   let epoch = 0;
   let preview: TreePreview | undefined;
-  const openCopy = action('Open editable draft', () => {
-    if (!preview) return;
+  let creating = false;
+  dialog.addEventListener('cancel', (event) => {
+    if (creating) event.preventDefault();
+  });
+  const openCopy = action('Open editable draft', () => void create());
+  async function create() {
+    if (!preview || creating) return;
     const select = document.getElementById('move');
     const present = select instanceof HTMLSelectElement ? [...select.options].map((o) => o.value) : [];
     const active = current()?.id;
@@ -76,14 +82,26 @@ export function moveTreePanel(
       problems(result.problems);
       return;
     }
+    creating = true;
+    const controls = [...dialog.querySelectorAll('button, input')].filter(
+      (node) => node instanceof HTMLButtonElement || node instanceof HTMLInputElement
+    );
+    for (const control of controls) control.disabled = true;
     try {
-      open(result.move);
+      await open(result.move);
       dialog.close();
       report(`${result.move.name} · editable resolved draft; tree and libraries are unchanged.`);
     } catch (error) {
-      problems([String(error)]);
+      problems([
+        error instanceof StaleVersionError
+          ? 'That move ID was saved in another tab. Choose a new ID; no draft was opened.'
+          : String(error),
+      ]);
+    } finally {
+      creating = false;
+      for (const control of controls) control.disabled = false;
     }
-  });
+  }
   edit.append(
     tag('legend', 'Make an editable copy'),
     tag('p', 'Tree and library files stay unchanged. Saving or exporting here uses ordinary move JSON.'),

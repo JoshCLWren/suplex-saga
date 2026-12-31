@@ -1,0 +1,14 @@
+[
+  {
+    "width": 390,
+    "height": 844,
+    "input": "touch",
+    "dragged": "attacker hips",
+    "treeInvalidPreservedLegacy": true,
+    "otherTabCollisionPreserved": true,
+    "copyExact": true,
+    "undoReloadExact": true,
+    "errors": [],
+    "failed": []
+  }
+]
