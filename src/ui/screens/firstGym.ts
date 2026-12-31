@@ -10,6 +10,7 @@ import type { UIManager } from '../UIManager';
 import { renderGymTreatment } from './gymTreatment';
 import { renderGymDrills } from './gymDrills';
 import { renderGymGoal } from './gymGoal';
+import { renderGymStandings } from './gymStandings';
 
 type GymUI = Pick<UIManager, 'root' | 'startCustomMatch' | 'renderOverworldHUD'>;
 
@@ -30,6 +31,7 @@ export function renderGym(ui: GymUI): void {
           <p>Level ${gameState.getLeadWrestler().level} · ${data.wins} W / ${data.losses} L</p>
           <p>$${data.cash} · Popularity ${data.popularity}</p>
         </div></div>
+        <section class="gym-rankings" aria-label="Gym standings"></section>
         <section class="gym-treatment" aria-label="Injury treatment" hidden></section>
         <section class="gym-goal" aria-label="Career goal"></section>
         <section class="gym-drills" aria-label="Conditioning drills"></section>
@@ -45,6 +47,7 @@ export function renderGym(ui: GymUI): void {
   const name = ui.root.querySelector<HTMLElement>('[data-gym-name=hero]')!;
   name.textContent = hero.name;
   portrait(ui.root.querySelector<HTMLElement>('[data-gym-face=hero]')!, hero.id);
+  renderGymStandings(ui.root.querySelector<HTMLElement>('.gym-rankings')!);
   renderGymTreatment(ui.root.querySelector<HTMLElement>('.gym-treatment')!, () => ui.renderOverworldHUD());
   renderGymGoal(ui.root.querySelector<HTMLElement>('.gym-goal')!);
   renderGymDrills(ui.root.querySelector<HTMLElement>('.gym-drills')!, () => ui.renderOverworldHUD());
