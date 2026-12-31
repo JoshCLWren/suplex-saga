@@ -1,6 +1,7 @@
 // How a 3D man holds himself for every picture the 2D game asks for.
 import { POSE, WALK_STEPS } from '../../systems/paperDoll';
 import { stillFor } from './stills';
+import { neutralPoseData, neutralSupport } from '../../data/neutralPoseData';
 
 /** A direction in the man's own space: forward, up, out from his side. */
 export type Dir = readonly [fwd: number, up: number, out: number];
@@ -40,15 +41,6 @@ const hang: Limb = [
   [0, -1, 0.14],
   [0.08, -1, 0.06],
 ];
-// A relaxed staggered wrestling guard: elbows close to the ribs, one hand leading.
-const guardLead: Limb = [
-  [0.12, -0.95, 0.27],
-  [0.92, -0.36, 0.03],
-];
-const guardRear: Limb = [
-  [-0.06, -0.97, 0.25],
-  [0.83, -0.55, 0.06],
-];
 const reach: Limb = [
   [0.85, -0.35, 0.3],
   [0.95, 0.15, -0.15],
@@ -70,24 +62,6 @@ const seated: Limb = [
   [0.05, -1, 0],
 ];
 
-const guardFrontLeg: Limb = [
-  [0.36, -0.91, 0.27],
-  [-0.1, -1, 0.06],
-];
-const guardBackLeg: Limb = [
-  [-0.25, -0.96, 0.26],
-  [-0.1, -1, 0.04],
-];
-const ready: Pose = {
-  lean: 2,
-  planted: true,
-  relaxedHands: true,
-  headWatch: 0.12,
-  armL: guardLead,
-  armR: guardRear,
-  legL: guardFrontLeg,
-  legR: guardBackLeg,
-};
 const legacyReady: Pose = {
   lean: 9,
   armL: [
@@ -98,14 +72,14 @@ const legacyReady: Pose = {
     [-0.09, -0.98, 0.14],
     [0.48, 0.86, -0.12],
   ],
-  legL: guardFrontLeg,
-  legR: guardBackLeg,
+  legL: neutralSupport.idle.legL,
+  legR: neutralSupport.idle.legR,
 };
 const upright: Pose = { lean: 0, armL: hang, armR: hang, legL: straight, legR: straight, yaw: 45 };
 
 // only the old paired moves ask for these; everything else is in stills.ts
 const BY_POSE: Partial<Record<number, Pose>> = {
-  [POSE.IDLE]: ready,
+  [POSE.IDLE]: neutralSupport.idle,
   [POSE.BRIDGE]: { lean: -45, nod: -30, armL: reach, armR: reach, legL: tucked, legR: braced },
   [POSE.UPSIDE_DOWN]: { ...upright, roll: 180, lift: 0.5 },
   [POSE.SIT_PULL]: { lean: -15, armL: reach, armR: reach, legL: seated, legR: seated },
@@ -118,6 +92,7 @@ export function poseFor(frame: number): Pose {
   const still = stillFor(frame);
   if (still) return still;
   const breath = step(POSE.BREATH);
-  if (breath >= 0) return { ...ready, lean: ready.lean + [0, 2, 3, 1][breath] };
+  if (breath >= 0)
+    return { ...neutralSupport.idle, lean: neutralSupport.idle.lean + neutralPoseData.breathLeanOffsets[breath] };
   return BY_POSE[frame] ?? legacyReady;
 }
