@@ -1,3 +1,4 @@
+import { independentHeadMessage } from '../../src/data/moveFile/headTracks';
 import { readMove, type Read } from '../../src/data/moveFile/check';
 import { move, type Move } from '../../src/data/moveFile/move';
 import { matches } from '../../src/data/moveFile/schema';
@@ -9,6 +10,7 @@ const unique = (ids: readonly string[]) => new Set(ids).size === ids.length;
 /** Only a structurally navigable draft may be shown despite failed move rules.
  * The game, Ready and export always use readMove, not this editor-only parser. */
 export function navigable(doc: Move): boolean {
+  if (doc.results.some((r) => r.headTracks?.length)) return false;
   if (!unique(doc.results.map((r) => r.id))) return false;
   for (const r of doc.results) {
     const ids = r.poses.map((p) => p.id);
@@ -47,6 +49,8 @@ export function navigable(doc: Move): boolean {
   );
 }
 export function readEditableMove(value: unknown): Editable {
+  if (matches(move, value) && value.results.some((r) => r.headTracks?.length))
+    return { ok: false, problems: [independentHeadMessage] };
   const checked = readMove(value);
   if (checked.ok) return { ...checked, warnings: [] };
   if (matches(move, value) && value.status === 'draft' && navigable(value))

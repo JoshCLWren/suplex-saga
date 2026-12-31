@@ -1,3 +1,4 @@
+import { independentHeadMessage, requireSharedPoseClock } from '../../../src/data/moveFile/headTracks';
 /** Conservative author-time seam planner. It never changes the move catalogue or claims physical validity. */
 import type { Pose, Result } from '../../../src/data/moveFile/move';
 import { pose as poseSchema } from '../../../src/data/moveFile/move';
@@ -24,6 +25,7 @@ type Reason = Omit<TransitionBlock, 'kind' | 'exit' | 'entry' | 'disposition'>;
 function select(s: SegmentSelection, g: TransitionGeometry, side: 'exit' | 'entry') {
   const result = s.move.results.find((r) => r.id === s.result);
   if (!result) throw Error('Unknown result ' + s.result);
+  requireSharedPoseClock(result);
   const from = result.poses.findIndex((p) => p.id === s.from),
     to = result.poses.findIndex((p) => p.id === s.to);
   if (from < 0 || to < from) throw Error('Invalid contiguous segment ' + s.segment);
@@ -97,6 +99,8 @@ export function planTransition(request: TransitionRequest): TransitionPlan {
         'Provide both actual model IDs, positive poser size ratios and common stage geometry.'
       )
     );
+  if ([request.exit, request.entry].some((s) => s.move.results.find((r) => r.id === s.result)?.headTracks?.length))
+    return block(reason('author', 'unsupported-independent-tracks', independentHeadMessage));
   let a: ReturnType<typeof select>, b: ReturnType<typeof select>;
   try {
     a = select(request.exit, g, 'exit');

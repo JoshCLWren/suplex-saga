@@ -1,3 +1,4 @@
+import { independentHeadMessage } from '../../../src/data/moveFile/headTracks';
 import type { NamedPose, TimelineEntry } from '../treeSpec';
 import { roles, same } from './transitionFrame';
 import type { Pose, Result } from '../../../src/data/moveFile/move';
@@ -70,6 +71,7 @@ export function transitionAssemblyProblems(
   result: Result
 ): string[] {
   const problems: string[] = [];
+  if (result.headTracks?.length) return [independentHeadMessage];
   if (
     !same(emitted, transitionEntries(plan, emitted.namespace, emitted.exitKey, emitted.exitSeconds, emitted.exitKeyMap))
   )

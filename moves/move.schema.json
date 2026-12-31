@@ -3104,6 +3104,161 @@
               }
             }
           },
+          "headTracks": {
+            "type": "array",
+            "description": "Explicit actor head channels with clocks independent from body posing.",
+            "items": {
+              "description": "Independent scalar head articulation, evaluated at absolute outcome seconds.",
+              "oneOf": [
+                {
+                  "type": "object",
+                  "description": "Nod channel in degrees.",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "id",
+                    "who",
+                    "keys"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "description": "Channel.",
+                      "enum": [
+                        "head_nod"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "description": "Unique track name.",
+                      "minLength": 1,
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    },
+                    "who": {
+                      "type": "string",
+                      "description": "Which man: the one doing the move or the one taking it.",
+                      "enum": [
+                        "attacker",
+                        "defender"
+                      ]
+                    },
+                    "keys": {
+                      "type": "array",
+                      "description": "Full outcome timeline; at least two ordered keys.",
+                      "items": {
+                        "type": "object",
+                        "description": "One scalar sample.",
+                        "additionalProperties": false,
+                        "required": [
+                          "seconds",
+                          "ease",
+                          "value"
+                        ],
+                        "properties": {
+                          "seconds": {
+                            "type": "number",
+                            "description": "Time from the start of the move.",
+                            "minimum": 0,
+                            "maximum": 30
+                          },
+                          "ease": {
+                            "type": "string",
+                            "description": "How the men travel here from the pose before.",
+                            "enum": [
+                              "smooth",
+                              "steady",
+                              "speed_up",
+                              "slow_down",
+                              "snap"
+                            ]
+                          },
+                          "value": {
+                            "type": "number",
+                            "description": "Positive chin down; negative up.",
+                            "minimum": -75,
+                            "maximum": 75
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "description": "Turn channel in degrees.",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "id",
+                    "who",
+                    "keys"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "description": "Channel.",
+                      "enum": [
+                        "head_turn"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "description": "Unique track name.",
+                      "minLength": 1,
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    },
+                    "who": {
+                      "type": "string",
+                      "description": "Which man: the one doing the move or the one taking it.",
+                      "enum": [
+                        "attacker",
+                        "defender"
+                      ]
+                    },
+                    "keys": {
+                      "type": "array",
+                      "description": "Full outcome timeline; at least two ordered keys.",
+                      "items": {
+                        "type": "object",
+                        "description": "One scalar sample.",
+                        "additionalProperties": false,
+                        "required": [
+                          "seconds",
+                          "ease",
+                          "value"
+                        ],
+                        "properties": {
+                          "seconds": {
+                            "type": "number",
+                            "description": "Time from the start of the move.",
+                            "minimum": 0,
+                            "maximum": 30
+                          },
+                          "ease": {
+                            "type": "string",
+                            "description": "How the men travel here from the pose before.",
+                            "enum": [
+                              "smooth",
+                              "steady",
+                              "speed_up",
+                              "slow_down",
+                              "snap"
+                            ]
+                          },
+                          "value": {
+                            "type": "number",
+                            "description": "Positive toward his right; negative left.",
+                            "minimum": -80,
+                            "maximum": 80
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
           "heldPose": {
             "description": "For a hold or pin that stays on: play up to this pose and stay on it until the match says he escapes or gives up. The poses after it are the release. null: play straight through.",
             "anyOf": [

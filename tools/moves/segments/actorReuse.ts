@@ -1,3 +1,4 @@
+import { requireSharedPoseClock } from '../../../src/data/moveFile/headTracks';
 import { isDeepStrictEqual as equal } from 'node:util';
 import type { NamedPose } from '../treeSpec';
 import type { Move, Pose } from '../../../src/data/moveFile/move';
@@ -12,6 +13,7 @@ function sameRole(a: Pose, b: Pose, role: PairRole) {
 }
 /** A shared authoring trajectory, not a guarantee of world-space equality. Body-relative targets can follow a differing partner. */
 export function sharedPrefixes(move: Move) {
+  for (const result of move.results) requireSharedPoseClock(result);
   const hit = move.results.find((r) => r.id === 'hit');
   const rest = move.results.filter((r) => r.id !== 'hit');
   function prefix(role: PairRole) {

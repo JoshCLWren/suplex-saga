@@ -1,6 +1,7 @@
 /** A move file at one moment: both men between two key poses, for one pairing of sizes. */
 import type { Man } from './body';
 import type { Move, Pose, Result, SIZES } from './move';
+import { sampleScalar } from '../../choreography/scalarTrack';
 import { manFor } from './plants';
 
 export type Size = (typeof SIZES)[number];
@@ -11,6 +12,8 @@ export interface Moment {
   from: Record<Role, Man>;
   to: Record<Role, Man>;
   share: number;
+  /** Explicit track-owned heads do not acquire automatic loose-head motion. */
+  drivenHeads?: readonly Role[];
 }
 
 const EASES: Record<Pose['ease'], (t: number) => number> = {
@@ -33,7 +36,21 @@ export function momentAt(move: Move, result: Result, seconds: number, attackerSi
     attacker: manFor(move, result, pose, 'attacker', attackerSize, defenderSize),
     defender: manFor(move, result, pose, 'defender', attackerSize, defenderSize),
   });
-  return { from: men(first), to: men(next), share: EASES[next.ease](raw) };
+  const moment: Moment = { from: men(first), to: men(next), share: EASES[next.ease](raw) };
+  if (!result.headTracks?.length) return moment;
+  const driven = new Set<Role>();
+  for (const track of result.headTracks) {
+    const field = track.kind === 'head_nod' ? 'nod' : 'turn';
+    const value = sampleScalar(track.keys, seconds, (ease, t) => EASES[ease](t));
+    const who = track.who;
+    // Both endpoints receive the exact independently sampled scalar, so body easing cannot alter it.
+    for (const endpoint of [moment.from, moment.to]) {
+      const man = endpoint[who];
+      endpoint[who] = { ...man, head: { ...man.head, [field]: value } };
+    }
+    driven.add(who);
+  }
+  return { ...moment, drivenHeads: [...driven] };
 }
 
 export const lengthOf = (result: Result): number => result.poses[result.poses.length - 1]?.seconds ?? 0;

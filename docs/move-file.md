@@ -347,3 +347,43 @@ part of the runtime format. Authoring tools may derive that whole typed hand fro
 movement and bake the existing override; model fit still comes from the measured skeleton.
 
 See [move-tree.md](move-tree.md) for the optional inherited source format and deterministic compilation into this explicit format.
+
+### Independent head tracks (optional)
+
+A result can optionally contain `headTracks`, separate from its shared body
+pose clock. This first slice supports the two explicit scalar channels
+`head_nod` and `head_turn`. It does not introduce arbitrary property paths,
+a second runtime format or implicit layer precedence.
+
+```json
+{"id":"watch_opponent","kind":"head_turn","who":"attacker","keys":[
+  {"seconds":0,"ease":"steady","value":0},
+  {"seconds":0.25,"ease":"speed_up","value":30},
+  {"seconds":1.5,"ease":"steady","value":0}
+]}
+```
+
+The example assumes the outcome ends at 1.5 seconds. The angular values are
+degrees in the same local head convention as ordinary poses. Nod is bounded
+−75 to 75; turn −80 to 80. The first key is exactly zero seconds, the last
+exactly the outcome ending, and each track has 2–10,000 strictly increasing
+keys. Each incoming key specifies its own easing, sampled independently of
+the body. Seeking to the same time gives the same result; no frame-history
+dependency is added.
+
+A track exclusively owns that actor's named scalar at all times. Duplicate
+owners or IDs and nonzero competing values for that field in base poses or
+size-pair overrides are rejected. Zero legacy values are neutral placeholders.
+The other scalar can remain body-keyed. The tracked actor's head is treated as
+authored instead of receiving automatic loose neck swing, even where the
+tracked value is zero. Other actors and limbs retain their existing behavior.
+Omitting the optional tracks takes exactly the original pose path.
+
+This is an opt-in source-format and sampler capability, not a new editor mode.
+Whole-tree compilation and ordinary complete JSON copy/export preserve the tracks.
+The shared-clock transition planner and segment/piece extraction refuse tracked
+outcomes, rather than silently dropping channels or approximating a seam. The
+flat editor and detached-draft opening also refuse tracked documents until
+independent timeline editing exists; use the typed JSON schema and checker
+directly, and revalidate after changing outcome duration. Existing moves are not migrated,
+and structural success is not physical or visual approval.

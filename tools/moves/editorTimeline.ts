@@ -1,3 +1,4 @@
+import { requireSharedPoseClock } from '../../src/data/moveFile/headTracks';
 import { manBetween } from './editorMix';
 import { editOutcome } from './editorOutcome';
 import { readMove } from '../../src/data/moveFile/check';
@@ -11,6 +12,7 @@ export function retime(doc: Move, outcome: string, key: string, requested: numbe
   const r = doc.results.find((v) => v.id === outcome);
   const i = r?.poses.findIndex((p) => p.id === key) ?? -1;
   if (!r || i <= 0 || !Number.isFinite(requested)) return doc;
+  requireSharedPoseClock(r);
   const from = r.poses[i].seconds,
     last = r.poses[r.poses.length - 1].seconds;
   const before = r.poses[i - 1].seconds;
@@ -31,6 +33,7 @@ export function removeKey(doc: Move, outcome: string, key: string): Move {
   const r = doc.results.find((v) => v.id === outcome);
   const i = r?.poses.findIndex((p) => p.id === key) ?? -1;
   if (!r || i < 0) throw new Error('Select a step first');
+  requireSharedPoseClock(r);
   if (i === 0) throw new Error('The first step is where the move starts, so it stays');
   if (r.impact?.pose === key) throw new Error('This step is the impact. Set impact on another step first');
   if (r.heldPose === key) throw new Error('The hold or pin stays on this step, so it cannot be deleted');
@@ -66,6 +69,7 @@ export function addKey(
 ): { move: Move; key: string } {
   const r = doc.results.find((v) => v.id === outcome);
   if (!r || !r.poses.length || !Number.isFinite(requested)) throw new Error('Open a move first');
+  requireSharedPoseClock(r);
   const taken = (t: number) => r.poses.some((p) => Math.abs(p.seconds - t) < 0.0015);
   let seconds = Math.round(Math.max(0, Math.min(30, requested)) * 1000) / 1000;
   if (taken(seconds)) {

@@ -1,3 +1,4 @@
+import { requireSharedPoseClock } from '../../src/data/moveFile/headTracks';
 /** Draft authoring uses the game schema. Never change an input, or advertise generated motion as ready. */
 import type { Man } from '../../src/data/moveFile/body';
 import { readMove } from '../../src/data/moveFile/check';
@@ -9,6 +10,7 @@ export type DraftOutcome = 'miss' | 'blocked';
 export const hitOf = (move: Move): Result => {
   const result = move.results.find((r) => r.id === 'hit');
   if (!result?.poses.length) throw new Error('Pick a source with a posed hit.');
+  requireSharedPoseClock(result);
   return result;
 };
 
