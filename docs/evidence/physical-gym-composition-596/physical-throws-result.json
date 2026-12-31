@@ -1,0 +1,1014 @@
+{
+  "results": [
+    {
+      "label": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "move": "body_slam",
+      "start": [
+        "Tane Whakatau",
+        "Gareth Pembridge"
+      ],
+      "available": {
+        "key": "move:body_slam",
+        "label": "Body Slam",
+        "sub": "14 stamina",
+        "tone": "plain"
+      },
+      "frames": [
+        {
+          "clip": 50,
+          "outcome": "land",
+          "move": "body_slam",
+          "top": 330.5001223014501,
+          "bottom": 751.0082741609909,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 0.8653215386906595,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            348,
+            238,
+            481,
+            467
+          ]
+        },
+        {
+          "clip": 441.69000000000085,
+          "outcome": "land",
+          "move": "body_slam",
+          "top": 330.5001223014501,
+          "bottom": 751.0082741609909,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 0.8653215386906595,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            359,
+            238,
+            478,
+            467
+          ]
+        },
+        {
+          "clip": 1350,
+          "outcome": "land",
+          "move": "body_slam",
+          "top": 152.38094880636072,
+          "bottom": 751.0082741609909,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 0.8653215386906595,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            340,
+            141,
+            447,
+            467
+          ]
+        },
+        {
+          "clip": 1871.6600000000003,
+          "outcome": "land",
+          "move": "body_slam",
+          "top": 156.05350908460997,
+          "bottom": 751.0082741609909,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 0.8653215386906595,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            340,
+            143,
+            448,
+            467
+          ]
+        },
+        {
+          "clip": 2186.6600000000008,
+          "outcome": "land",
+          "move": "body_slam",
+          "top": 156.05350908460997,
+          "bottom": 751.0082741609909,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 0.8653215386906595,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            341,
+            143,
+            448,
+            467
+          ]
+        },
+        {
+          "clip": 2336.66,
+          "outcome": "land",
+          "move": "body_slam",
+          "top": 156.05350908460997,
+          "bottom": 751.0082741609909,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 0.8653215386906595,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            341,
+            143,
+            448,
+            467
+          ]
+        },
+        {
+          "clip": 2536.6400000000003,
+          "outcome": "land",
+          "move": "body_slam",
+          "top": 229.50471464959531,
+          "bottom": 751.0082741609909,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 0.8653215386906595,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            352,
+            183,
+            524,
+            467
+          ]
+        },
+        {
+          "clip": 2676.63,
+          "outcome": "land",
+          "move": "body_slam",
+          "top": 313.9736010493284,
+          "bottom": 751.0082741609909,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 0.8653215386906595,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            359,
+            229,
+            590,
+            467
+          ]
+        },
+        {
+          "clip": 2880,
+          "outcome": "land",
+          "move": "body_slam",
+          "top": 350.699203831821,
+          "bottom": 795.0789974999822,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 0.8653215386906595,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            359,
+            249,
+            648,
+            491
+          ]
+        },
+        {
+          "clip": 2929.9799999999996,
+          "outcome": "land",
+          "move": "body_slam",
+          "top": 348.8629236926964,
+          "bottom": 751.0082741609909,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 0.8653215386906595,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            359,
+            248,
+            636,
+            467
+          ]
+        },
+        {
+          "clip": 3093.3100000000004,
+          "outcome": "land",
+          "move": "body_slam",
+          "top": 345.1903634144472,
+          "bottom": 751.0082741609909,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 0.8653215386906595,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            358,
+            246,
+            620,
+            467
+          ]
+        },
+        {
+          "clip": 3293.3200000000015,
+          "outcome": "land",
+          "move": "body_slam",
+          "top": 341.5178031361979,
+          "bottom": 785.897596804359,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 0.8653215386906595,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            349,
+            244,
+            654,
+            486
+          ]
+        },
+        {
+          "clip": 3398.35,
+          "outcome": "land",
+          "move": "body_slam",
+          "top": 341.5178031361979,
+          "bottom": 774.8799159696111,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 0.8653215386906595,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            350,
+            244,
+            654,
+            480
+          ]
+        },
+        {
+          "clip": 3576.6899999999987,
+          "outcome": "land",
+          "move": "body_slam",
+          "top": 339.6815229970732,
+          "bottom": 796.9152776391068,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 0.8653215386906595,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            350,
+            243,
+            653,
+            492
+          ]
+        },
+        {
+          "clip": 3881.6999999999957,
+          "outcome": "land",
+          "move": "body_slam",
+          "top": 336.008962718824,
+          "bottom": 796.9152776391068,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 0.8653215386906595,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            348,
+            241,
+            653,
+            492
+          ]
+        },
+        {
+          "clip": 4186.729999999994,
+          "outcome": "land",
+          "move": "body_slam",
+          "top": 334.17268257969937,
+          "bottom": 796.9152776391068,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 0.8653215386906595,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            347,
+            240,
+            653,
+            492
+          ]
+        }
+      ],
+      "high": {
+        "clip": 1350,
+        "outcome": "land",
+        "move": "body_slam",
+        "top": 152.38094880636072,
+        "bottom": 751.0082741609909,
+        "viewTop": 80,
+        "viewBottom": 856,
+        "zoom": 0.8653215386906595,
+        "actorMetre": 271.62603413709536,
+        "refMetre": 237.8856090683333,
+        "alpha": [
+          340,
+          141,
+          447,
+          467
+        ]
+      }
+    },
+    {
+      "label": "landscape",
+      "width": 844,
+      "height": 390,
+      "move": "snap_suplex",
+      "start": [
+        "Tane Whakatau",
+        "Gareth Pembridge"
+      ],
+      "available": {
+        "key": "move:snap_suplex",
+        "label": "Snap Suplex",
+        "sub": "18 stamina",
+        "tone": "plain"
+      },
+      "frames": [
+        {
+          "clip": 16.670000000000435,
+          "outcome": "land",
+          "move": "snap_suplex",
+          "top": 118.89343539215557,
+          "bottom": 220.62109959703255,
+          "viewTop": 44,
+          "viewBottom": 246,
+          "zoom": 0.7484433017772629,
+          "actorMetre": 75.64187756980324,
+          "refMetre": 68.23484479214625,
+          "alpha": [
+            329,
+            237,
+            505,
+            467
+          ]
+        },
+        {
+          "clip": 133.3300000000003,
+          "outcome": "land",
+          "move": "snap_suplex",
+          "top": 119.33572958435069,
+          "bottom": 220.62109959703255,
+          "viewTop": 44,
+          "viewBottom": 246,
+          "zoom": 0.7484433017772629,
+          "actorMetre": 75.64187756980324,
+          "refMetre": 68.23484479214625,
+          "alpha": [
+            338,
+            238,
+            502,
+            467
+          ]
+        },
+        {
+          "clip": 233.31999999999897,
+          "outcome": "land",
+          "move": "snap_suplex",
+          "top": 120.22031796874093,
+          "bottom": 220.62109959703255,
+          "viewTop": 44,
+          "viewBottom": 246,
+          "zoom": 0.7484433017772629,
+          "actorMetre": 75.64187756980324,
+          "refMetre": 68.23484479214625,
+          "alpha": [
+            347,
+            240,
+            509,
+            467
+          ]
+        },
+        {
+          "clip": 300.0070000000008,
+          "outcome": "land",
+          "move": "snap_suplex",
+          "top": 122.87408312191161,
+          "bottom": 220.62109959703255,
+          "viewTop": 44,
+          "viewBottom": 246,
+          "zoom": 0.7484433017772629,
+          "actorMetre": 75.64187756980324,
+          "refMetre": 68.23484479214625,
+          "alpha": [
+            348,
+            246,
+            512,
+            467
+          ]
+        },
+        {
+          "clip": 433.3500000000007,
+          "outcome": "land",
+          "move": "snap_suplex",
+          "top": 130.39308438922862,
+          "bottom": 228.14010086434956,
+          "viewTop": 44,
+          "viewBottom": 246,
+          "zoom": 0.7484433017772629,
+          "actorMetre": 75.64187756980324,
+          "refMetre": 68.23484479214625,
+          "alpha": [
+            334,
+            263,
+            515,
+            484
+          ]
+        },
+        {
+          "clip": 800,
+          "outcome": "land",
+          "move": "snap_suplex",
+          "top": 130.83537858142373,
+          "bottom": 220.62109959703255,
+          "viewTop": 44,
+          "viewBottom": 246,
+          "zoom": 0.7484433017772629,
+          "actorMetre": 75.64187756980324,
+          "refMetre": 68.23484479214625,
+          "alpha": [
+            31,
+            264,
+            419,
+            467
+          ]
+        },
+        {
+          "clip": 1000,
+          "outcome": "land",
+          "move": "snap_suplex",
+          "top": 180.3723281072769,
+          "bottom": 229.02468924873978,
+          "viewTop": 44,
+          "viewBottom": 246,
+          "zoom": 0.7484433017772629,
+          "actorMetre": 75.64187756980324,
+          "refMetre": 68.23484479214625,
+          "alpha": [
+            27,
+            376,
+            445,
+            486
+          ]
+        },
+        {
+          "clip": 1186.6899999999987,
+          "outcome": "land",
+          "move": "snap_suplex",
+          "top": 198.06409579508158,
+          "bottom": 229.02468924873978,
+          "viewTop": 44,
+          "viewBottom": 246,
+          "zoom": 0.7484433017772629,
+          "actorMetre": 75.64187756980324,
+          "refMetre": 68.23484479214625,
+          "alpha": [
+            28,
+            416,
+            475,
+            486
+          ]
+        },
+        {
+          "clip": 1333.3599999999985,
+          "outcome": "land",
+          "move": "snap_suplex",
+          "top": 198.06409579508158,
+          "bottom": 229.02468924873978,
+          "viewTop": 44,
+          "viewBottom": 246,
+          "zoom": 0.7484433017772629,
+          "actorMetre": 75.64187756980324,
+          "refMetre": 68.23484479214625,
+          "alpha": [
+            28,
+            416,
+            474,
+            486
+          ]
+        },
+        {
+          "clip": 1433.3899999999971,
+          "outcome": "land",
+          "move": "snap_suplex",
+          "top": 198.06409579508158,
+          "bottom": 229.02468924873978,
+          "viewTop": 44,
+          "viewBottom": 246,
+          "zoom": 0.7484433017772629,
+          "actorMetre": 75.64187756980324,
+          "refMetre": 68.23484479214625,
+          "alpha": [
+            28,
+            416,
+            473,
+            486
+          ]
+        }
+      ],
+      "high": {
+        "clip": 16.670000000000435,
+        "outcome": "land",
+        "move": "snap_suplex",
+        "top": 118.89343539215557,
+        "bottom": 220.62109959703255,
+        "viewTop": 44,
+        "viewBottom": 246,
+        "zoom": 0.7484433017772629,
+        "actorMetre": 75.64187756980324,
+        "refMetre": 68.23484479214625,
+        "alpha": [
+          329,
+          237,
+          505,
+          467
+        ]
+      }
+    },
+    {
+      "label": "desktop-german",
+      "width": 1920,
+      "height": 1080,
+      "move": "german_suplex",
+      "start": [
+        "Tane Whakatau",
+        "Gareth Pembridge"
+      ],
+      "available": {
+        "key": "move:german_suplex",
+        "label": "German Suplex",
+        "sub": "22 stamina + 10 momentum",
+        "tone": "plain"
+      },
+      "frames": [
+        {
+          "clip": 31.66999999999971,
+          "outcome": "land",
+          "move": "german_suplex",
+          "top": 318.8611978352084,
+          "bottom": 770.4739444734485,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 0.9133744253177458,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            353,
+            234,
+            484,
+            467
+          ]
+        },
+        {
+          "clip": 133.34000000000015,
+          "outcome": "land",
+          "move": "german_suplex",
+          "top": 271.10554758567065,
+          "bottom": 764.4315040855024,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 1.0020388470256052,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            361,
+            235,
+            483,
+            467
+          ]
+        },
+        {
+          "clip": 256.6900000000016,
+          "outcome": "land",
+          "move": "german_suplex",
+          "top": 258.26681105878436,
+          "bottom": 760.6885772261958,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 1.0569611009773798,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            362,
+            243,
+            468,
+            467
+          ]
+        },
+        {
+          "clip": 350.0000000000015,
+          "outcome": "land",
+          "move": "german_suplex",
+          "top": 274.3321532967989,
+          "bottom": 759.2611891705926,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 1.077906038515403,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            362,
+            255,
+            475,
+            467
+          ]
+        },
+        {
+          "clip": 450.02000000000044,
+          "outcome": "land",
+          "move": "german_suplex",
+          "top": 301.10457506053865,
+          "bottom": 758.5283383609932,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 1.0886596064547565,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            362,
+            269,
+            481,
+            467
+          ]
+        },
+        {
+          "clip": 966.667,
+          "outcome": "land",
+          "move": "german_suplex",
+          "top": 260.96681557965604,
+          "bottom": 757.8097749114783,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 1.0992035272253684,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            239,
+            254,
+            443,
+            467
+          ]
+        },
+        {
+          "clip": 1133.3400000000001,
+          "outcome": "land",
+          "move": "german_suplex",
+          "top": 358.73368801099275,
+          "bottom": 776.446541918765,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 1.099672552976775,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            185,
+            296,
+            425,
+            475
+          ]
+        },
+        {
+          "clip": 1166.6699999999996,
+          "outcome": "land",
+          "move": "german_suplex",
+          "top": 370.3346648351673,
+          "bottom": 776.4383891046814,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 1.0998318718845326,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            184,
+            301,
+            426,
+            475
+          ]
+        },
+        {
+          "clip": 1233.3500000000006,
+          "outcome": "land",
+          "move": "german_suplex",
+          "top": 339.96654758614113,
+          "bottom": 776.4353011037151,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 1.0998922163172733,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            186,
+            288,
+            425,
+            475
+          ]
+        },
+        {
+          "clip": 1333.3600000000026,
+          "outcome": "land",
+          "move": "german_suplex",
+          "top": 346.9516290500361,
+          "bottom": 776.4333207389077,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 1.099930915784087,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            185,
+            291,
+            425,
+            475
+          ]
+        },
+        {
+          "clip": 1433.3400000000024,
+          "outcome": "land",
+          "move": "german_suplex",
+          "top": 344.60648747271944,
+          "bottom": 781.1004365051822,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 1.0999557084928044,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            185,
+            290,
+            425,
+            477
+          ]
+        },
+        {
+          "clip": 1499.9870000000042,
+          "outcome": "land",
+          "move": "german_suplex",
+          "top": 342.2652112712369,
+          "bottom": 783.4339168747254,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 1.0999715961050798,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            184,
+            289,
+            425,
+            478
+          ]
+        },
+        {
+          "clip": 1603.3370000000027,
+          "outcome": "land",
+          "move": "german_suplex",
+          "top": 395.9482028888946,
+          "bottom": 776.4306970389126,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 1.099982187040025,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            182,
+            312,
+            402,
+            475
+          ]
+        },
+        {
+          "clip": 1669.9930000000006,
+          "outcome": "land",
+          "move": "german_suplex",
+          "top": 496.31877914513655,
+          "bottom": 778.7646076479056,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 1.0999890742074732,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            191,
+            355,
+            392,
+            476
+          ]
+        },
+        {
+          "clip": 1720,
+          "outcome": "land",
+          "move": "german_suplex",
+          "top": 561.6772975005069,
+          "bottom": 767.0930873583162,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 1.0999925113170008,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            186,
+            383,
+            409,
+            471
+          ]
+        },
+        {
+          "clip": 1840,
+          "outcome": "land",
+          "move": "german_suplex",
+          "top": 547.6708733137548,
+          "bottom": 757.7557950458875,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 1.0999956067924295,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            174,
+            377,
+            412,
+            467
+          ]
+        },
+        {
+          "clip": 1921.6599999999992,
+          "outcome": "land",
+          "move": "german_suplex",
+          "top": 433.2907671229595,
+          "bottom": 757.755694132588,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 1.0999970875549625,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            175,
+            328,
+            423,
+            467
+          ]
+        },
+        {
+          "clip": 1943.3199999999983,
+          "outcome": "land",
+          "move": "german_suplex",
+          "top": 416.95065875455987,
+          "bottom": 757.7556674450132,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 1.0999974791580636,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            174,
+            321,
+            423,
+            467
+          ]
+        },
+        {
+          "clip": 2041.6699999999996,
+          "outcome": "land",
+          "move": "german_suplex",
+          "top": 342.25318436748483,
+          "bottom": 757.755593135671,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 1.0999985695444678,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            174,
+            289,
+            423,
+            467
+          ]
+        },
+        {
+          "clip": 2140.0099999999993,
+          "outcome": "land",
+          "move": "german_suplex",
+          "top": 323.57864509945875,
+          "bottom": 760.0898372863037,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 1.0999991608846127,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            174,
+            281,
+            423,
+            468
+          ]
+        },
+        {
+          "clip": 2201.686999999998,
+          "outcome": "land",
+          "move": "german_suplex",
+          "top": 297.90136112506593,
+          "bottom": 757.7555311069484,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 1.099999479729834,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            174,
+            270,
+            424,
+            467
+          ]
+        },
+        {
+          "clip": 2333.3699999999953,
+          "outcome": "land",
+          "move": "german_suplex",
+          "top": 248.88127430284612,
+          "bottom": 757.7555183749799,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 1.0999996665537912,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            174,
+            249,
+            412,
+            467
+          ]
+        },
+        {
+          "clip": 2450.029999999999,
+          "outcome": "land",
+          "move": "german_suplex",
+          "top": 230.2069122407509,
+          "bottom": 757.755508685677,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 1.0999998087308573,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            174,
+            241,
+            424,
+            467
+          ]
+        },
+        {
+          "clip": 2536.6799999999985,
+          "outcome": "land",
+          "move": "german_suplex",
+          "top": 227.8725871785855,
+          "bottom": 757.7555038226388,
+          "viewTop": 80,
+          "viewBottom": 856,
+          "zoom": 1.0999998800891886,
+          "actorMetre": 271.62603413709536,
+          "refMetre": 237.8856090683333,
+          "alpha": [
+            174,
+            240,
+            423,
+            467
+          ]
+        }
+      ],
+      "high": {
+        "clip": 2536.6799999999985,
+        "outcome": "land",
+        "move": "german_suplex",
+        "top": 227.8725871785855,
+        "bottom": 757.7555038226388,
+        "viewTop": 80,
+        "viewBottom": 856,
+        "zoom": 1.0999998800891886,
+        "actorMetre": 271.62603413709536,
+        "refMetre": 237.8856090683333,
+        "alpha": [
+          174,
+          240,
+          423,
+          467
+        ]
+      }
+    }
+  ],
+  "errors": [],
+  "missing": []
+}
