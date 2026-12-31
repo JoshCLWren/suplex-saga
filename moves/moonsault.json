@@ -3769,7 +3769,12 @@
             "head": { "nod": 6, "turn": 0 },
             "leftHand": {
               "shape": "open",
-              "target": { "kind": "space", "from": "start", "forward": 0.63, "up": 0.56, "right": -0.17 },
+              "target": {
+                "kind": "body",
+                "who": "attacker",
+                "part": "chest",
+                "offset": { "forward": 0, "up": -0.11, "right": 0.045 }
+              },
               "elbow": { "forward": 0.4, "up": -0.85, "right": -0.55 },
               "palm": null
             },
@@ -3781,7 +3786,12 @@
             },
             "rightHand": {
               "shape": "open",
-              "target": { "kind": "space", "from": "start", "forward": 0.39, "up": 0.56, "right": -0.03 },
+              "target": {
+                "kind": "body",
+                "who": "attacker",
+                "part": "chest",
+                "offset": { "forward": 0, "up": 0.08, "right": -0.045 }
+              },
               "elbow": { "forward": 0.4, "up": -0.85, "right": 0.55 },
               "palm": null
             },
@@ -3838,7 +3848,12 @@
             "head": { "nod": 6, "turn": 0 },
             "leftHand": {
               "shape": "open",
-              "target": { "kind": "space", "from": "start", "forward": 0.63, "up": 0.47, "right": -0.17 },
+              "target": {
+                "kind": "body",
+                "who": "attacker",
+                "part": "chest",
+                "offset": { "forward": 0, "up": -0.11, "right": 0.045 }
+              },
               "elbow": { "forward": 0.4, "up": -0.85, "right": -0.55 },
               "palm": null
             },
@@ -3850,7 +3865,12 @@
             },
             "rightHand": {
               "shape": "open",
-              "target": { "kind": "space", "from": "start", "forward": 0.39, "up": 0.47, "right": -0.03 },
+              "target": {
+                "kind": "body",
+                "who": "attacker",
+                "part": "chest",
+                "offset": { "forward": 0, "up": 0.08, "right": -0.045 }
+              },
               "elbow": { "forward": 0.4, "up": -0.85, "right": 0.55 },
               "palm": null
             },
