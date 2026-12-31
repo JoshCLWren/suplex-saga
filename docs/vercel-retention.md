@@ -92,14 +92,37 @@ out current main. Before any build:
    public game and editor must still serve before deleting backup builds.
 3. Prune terminal superseded deployments by individual deployment ID only,
    oldest first. Protect the live deployment, active previews, unknown
-   states, and any positively aliased deployment. Unexpected aliases,
-   incomplete pages, unsettled/unknown production rollout, a newer
+   states, and every positively aliased deployment unless the narrowly
+   verified generated main-branch alias can be relocated as described below.
+   A verified custom or unknown assigned alias is protected and reported as
+   incomplete retention; other eligible candidates are still cleaned and
+   a verified release may proceed. Incomplete pages, unsettled/unknown
+   production rollout, a newer
    successful unaliased deployment, malformed/mixed IDs, or credential/API
    errors stop the preflight and **prevent deploying**. Revalidate exact
    project, serving alias and all-page inventory just before every DELETE
    and retry; never call DELETE on a project/account, a different project, or
    a current/active deployment. The API may also reject a delete after a
    concurrent alias change; do not override that refusal.
+
+   The December 31 CLI cutover revealed an assigned alias on the superseded
+   former live Git deployment. Only the literal generated URL
+   `suplex-saga-git-main-joshclwrens-projects.vercel.app` is eligible to be
+   relocated to the currently verified READY production. The documented
+   [Git branch URL pattern](https://vercel.com/docs/deployments/generated-urls)
+   is not alone proof: authenticated deployment-alias inventory must contain
+   exactly that alias, old deployment must be exact Suplex READY production
+   from main, project-scoped alias GET must identify that old deployment,
+   and the exact project-domain GET must return 404 (not a configured custom
+   domain). Require no redirect, bypass or routing override, reverify live
+   alias and exact public game/editor revision, then use [Assign an Alias](https://vercel.com/docs/rest-api/sdk/aliases/assign-an-alias)
+   to rehome that one known generated URL. Re-read primary and generated
+   aliases and old deployment alias inventory before individual deployment
+   DELETE. Unknown/custom domains, multiple aliases, or other generated
+   URLs are preserved; log fixed classifications only, never API bodies,
+   protection bypasses, tokens or unknown hostnames. This is not a blanket
+   alias bypass. An identity/API/race/inventory error still fails closed.
+
 4. If the same main SHA is already serving, check the public revision and
    skip uploading. Otherwise install pinned CLI/pnpm, pull settings for the
    verified project and build once with existing staging and cache guards.
@@ -110,7 +133,8 @@ out current main. Before any build:
 5. Verify that the returned deployment is READY, exact SHA and serving the
    public alias; fetch the small public revision and game/editor HTML,
    then prune the now-superseded former live deployment. Post-cleanup
-   failure is a visible workflow warning, not a second deploy or rollback.
+   failure or retained verified protected aliases are a visible workflow
+   warning, not a second deploy or rollback.
    Dispatch again after fixing the blocker; the serving revision dedupes.
 
 An initial rollout caused by the Git cutover could already be active when the
