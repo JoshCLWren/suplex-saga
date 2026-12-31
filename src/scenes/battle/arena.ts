@@ -26,7 +26,7 @@ const ROPE_RUN: Record<string, readonly [number, number]> = {
 const ROPE_SLATS = 48;
 /** How far down the screen the floor starts in a fight outside a ring. */
 const AREA_FLOOR_TOP = 0.62;
-const PORTRAIT_RING_ZOOM = 1.45;
+const PORTRAIT_RING_ZOOM = 1.58;
 // The painted rings start this far down their pictures; everything above is rafters and lights
 const RING_ART_TOP = 0.36;
 

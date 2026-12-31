@@ -3,6 +3,18 @@
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
+## First-gym phone composition (#596) — review pending
+
+Dot assignment, muse: portrait command panel 321px/2-column → 253px/3-column
+with 44px targets (all 9 menu entries on one page at 390×844), portrait ring
+zoom 1.45 → 1.58, portrait singles width budget relaxed so athletes reach
+painted-man height (Kojiro 189px, Tane 216px measured). No moves, mechanics,
+projection, mat bounds, coordinates or referee changes; landscape/desktop
+untouched. Before/after booking, standing, Quick Jab and counted pin at
+390×844 plus 844×390/1280×800 standing in
+[phone-composition-596.md](docs/evidence/phone-composition-596.md).
+Dot reviews; no self-merge.
+
 ## Ring materials follow-up — review pending
 
 PR #714's duplicate ring is superseded: only its materials (woven canvas,

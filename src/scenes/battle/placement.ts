@@ -108,7 +108,10 @@ export function placeTeam(bout: PlacementBout, floor: Floor, units: CombatUnit[]
     }
 
     const maxHeadroom = Math.max(60, yPos - topHudSafeY);
-    const widthBudget = (matW / (count >= 3 ? 380 : count === 2 ? 330 : 290)) * OPAQUE_WRESTLER_PX;
+    // Portrait singles: the width budget, not the painted man, was capping the athletes small
+    const portraitSingles = count === 1 && w <= 780 && h > w;
+    const widthBudget =
+      (matW / (count >= 3 ? 380 : count === 2 ? 330 : portraitSingles ? 225 : 290)) * OPAQUE_WRESTLER_PX;
     const paintedMan = bout.match.areaMatchType ? visibleH * 0.62 : bgH * bounds.man;
     const desiredVisibleH = Math.min(maxHeadroom, Math.min(paintedMan, widthBudget) * (u.heightScale ?? 1.0));
     const unitScale = Phaser.Math.Clamp(desiredVisibleH / OPAQUE_WRESTLER_PX, 0.4, 2.8);
