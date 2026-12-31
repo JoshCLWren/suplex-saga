@@ -29,7 +29,7 @@ describe('portrait turnbuckle camera', () => {
 it('uses the rendered far turnbuckle top instead of the retired painted post anchor', () => {
   const [x, y] = farTurnbuckleTop();
   expect(x).toBeCloseTo(0.16504796);
-  expect(y).toBeCloseTo(0.4570113);
+  expect(y).toBeCloseTo(0.521093374);
   expect(ARENA_RING_BOUNDS.arena_indie.postX).toBe(x);
   expect(ARENA_RING_BOUNDS.arena_indie.postTopY).toBe(y);
 });

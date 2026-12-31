@@ -5,6 +5,8 @@ export type PairBoundsX = readonly [number, number];
 export interface PairEnvelope {
   x: PairBoundsX;
   z: PairBoundsX;
+  /** World-space vertical body envelope (optional for legacy ring-only fixtures). */
+  y?: PairBoundsX;
 }
 
 /** Orthographic x projection of the posed body envelopes, with margin for hair and gear. */
@@ -55,7 +57,9 @@ export function samplePairEnvelope(
   for (let ms = 0; ms < duration; ms += 1000 / 30) times.add(ms);
   let bounds: PairBoundsX | undefined;
   let z0 = Infinity,
-    z1 = -Infinity;
+    z1 = -Infinity,
+    y0 = Infinity,
+    y1 = -Infinity;
   const cos = Math.cos(MATCH_STAGE_TURN),
     sin = Math.sin(MATCH_STAGE_TURN);
   for (const ms of [...times].sort((a, b) => a - b)) {
@@ -67,8 +71,10 @@ export function samplePairEnvelope(
         const z = -sin * p[0] + cos * p[2];
         z0 = Math.min(z0, z - cap.radius - 0.04);
         z1 = Math.max(z1, z + cap.radius + 0.04);
+        y0 = Math.min(y0, p[1] - cap.radius - 0.12);
+        y1 = Math.max(y1, p[1] + cap.radius + 0.12);
       }
     if (next) bounds = includePairWorldBounds(bounds, next, 0, 1, 1);
   }
-  return bounds && { x: bounds, z: [z0, z1] };
+  return bounds && { x: bounds, z: [z0, z1], y: [y0, y1] };
 }

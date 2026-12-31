@@ -9,7 +9,9 @@ import {
   ringCorners,
   ringRopes,
   nearRopeOpacity,
+  projectedRingMetre,
 } from '../src/scenes/three/ring3d';
+import { GYM } from '../src/data/arenaFile/gym';
 import { arenaArtFiles, arenaArtReady, preloadArenaArt, createArenaArt } from '../src/scenes/battle/arenaArt';
 import { ARENA_RING_BOUNDS } from '../src/scenes/battle/ringGeometry';
 import { FRONT_ROPES_DEPTH } from '../src/scenes/battle/tuning';
@@ -68,6 +70,19 @@ describe('the actual training ring geometry', () => {
     expect(ringProjection([-RING_MODEL.platformWidth / 2, 0, -RING_MODEL.platformDepth / 2])[0]).toBeLessThan(
       indie.matLeft
     );
+  });
+
+  it('uses the authored physical rope/pad/post heights and depth-consistent screen metres', () => {
+    const { ropeHeights, postHeight, padTrimOffset, padTrimHeight } = RING_MODEL;
+    expect(ropeHeights[1]).toBe(GYM.authoring.middleRope);
+    expect(ropeHeights[2]).toBe(GYM.authoring.topRope);
+    expect(postHeight).toBe(GYM.authoring.postHeight);
+    expect(ropeHeights[2] + padTrimOffset + padTrimHeight / 2).toBeCloseTo(GYM.authoring.padTop, 10);
+    const metres = [-1.7, 0, 0.75].map((depth) => projectedRingMetre(ringProjection([0, 0, depth])[1], 1000));
+    expect(metres[0]).toBeLessThan(metres[1]);
+    expect(metres[1]).toBeLessThan(metres[2]);
+    // At the same floor depth a metre remains a metre, whether an actor or official is there.
+    expect(metres[2]).toBeCloseTo((ringProjection([1, 0, 0.75])[0] - ringProjection([0, 0, 0.75])[0]) * 1000, 3);
   });
 
   it('three content-versioned immutable projections have one exact logical aspect and resolution', () => {
@@ -150,7 +165,7 @@ describe('ported ring materials', () => {
       const level = RING_MODEL.ropeHeights.findIndex((h) => h === rope.height);
       expect(ropeColour(rope.height)).toBe(ROPE_COLOURS[level]);
     }
-    expect(() => ropeColour(0.75)).toThrow();
+    expect(() => ropeColour(0.6)).toThrow();
   });
 
   it('ties each side at three points spanning the rope stack, near ties on the front layer', () => {

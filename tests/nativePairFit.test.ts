@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { fitHorizontal } from '../src/scenes/stage/camera';
+import { fitHorizontal, fitVertical } from '../src/scenes/stage/camera';
 import { includePairWorldBounds, pairCanvasCentre, projectedPairBounds } from '../src/scenes/three/pairBounds';
 import { MATCH_STAGE_TURN } from '../src/scenes/three/matchAngle';
 
@@ -41,4 +41,27 @@ test('Snap Suplex projected bounds cross the old pair canvas edge; compensate a 
       expect(pixel).toBeLessThanOrEqual(390 * 0.97 + 0.001);
     }
   }
+});
+
+test('fits the entire tall authored lift between top and bottom HUD edges without changing the world metre', () => {
+  for (const view of [
+    { top: 80, bottom: 856 },
+    { top: 80, bottom: 268 },
+    { top: 80, bottom: 576 },
+  ]) {
+    const metre = (view.bottom - view.top) * 0.35;
+    const floor = view.bottom * 0.92;
+    const bounds = [floor - 3 * metre, floor + 0.15 * metre] satisfies readonly [number, number];
+    const mid = (view.top + view.bottom) / 2;
+    const fit = fitVertical(view, 1.1, floor - metre, bounds);
+    expect(fit.z).toBeLessThan(1.1);
+    for (const y of bounds) {
+      const px = mid + (y - fit.y) * fit.z;
+      expect(px).toBeGreaterThanOrEqual(view.top + (view.bottom - view.top) * 0.03 - 1e-6);
+      expect(px).toBeLessThanOrEqual(view.bottom - (view.bottom - view.top) * 0.03 + 1e-6);
+    }
+    expect((metre * fit.z) / (2 * metre * fit.z)).toBeCloseTo(0.5, 10);
+  }
+  const view = { top: 80, bottom: 856 };
+  expect(fitVertical(view, 1, 450, [200, 700])).toEqual({ z: 1, y: 450 });
 });

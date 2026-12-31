@@ -48,7 +48,12 @@ export class Referee {
     }
     this.ring = ring;
     this.unit = unit;
-    this.referee.setScale(referencePixelsToMetre(unit) / REFEREE_ASSET.pixelsPerMetre);
+    this.scaleAtFloor();
+  }
+
+  private scaleAtFloor(): void {
+    const metre = this.ring?.refereeMetreAt?.(this.referee.y) ?? referencePixelsToMetre(this.unit);
+    this.referee.setScale(metre / REFEREE_ASSET.pixelsPerMetre);
   }
 
   home(g: RingGeometry, ms = 320): void {
@@ -61,6 +66,7 @@ export class Referee {
     r.setDepth(25 + Math.round(y));
     if (ms <= 0) {
       r.setPosition(x, y).setFrame(frame).setFlipX(faceLeft);
+      this.scaleAtFloor();
       return Promise.resolve();
     }
     r.setFrame(REF.WALK).setFlipX(x < r.x);
@@ -70,8 +76,10 @@ export class Referee {
         x,
         y,
         duration: ms,
+        onUpdate: () => this.scaleAtFloor(),
         onComplete: () => {
           r.setFrame(frame).setFlipX(faceLeft);
+          this.scaleAtFloor();
           resolve();
         },
       });
