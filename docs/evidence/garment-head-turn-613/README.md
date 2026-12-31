@@ -34,3 +34,14 @@ The actual full-source GLB renders with the candidate Poser at identical old/new
 - [Tane before/after neutral idle and selector from both sides](tane-whakatau-candidate-comparison.jpg).
 
 The actual worker 390×844 phone game standing screenshot also showed the same smoother garments, both source fighters and referee readable, nine initial menu options. Separate worker owns that gameplay/cache evidence and final release submission. This diagnostic did not write their source or bake duplicate assets, and did not perform a merge or deployment.
+
+
+## Revised v2 after owner arm-posture feedback (December 31)
+
+Josh rejected the first neutral arm posture because arms hung too straight as if the shoulders pointed inward. Actual source clavicles in bind/current were already strongly lateral (normalized |z| ~.91–.93); the impression was produced by the first candidate's near-vertical upper arms (~8° abduction, 19–22° elbow bend, hands 1–10cm below pelvis). The builder revised to modest open shoulders and elbow flex, preserving .12 watch and planted-foot path. Josh accepted that revised preview (“Looks great”). [Actual approved v2 front and side preview](neutral-v2-preview.jpg).
+
+Independent actual-model CPU measurement at v2 shows clavicles remain predominantly outward (|z| .89–.92) with only a gentle 5° posterior turn, humeri 14–16° abducted, elbows 60–62° flexed, hands 16–26cm forward of chest and 2–13cm above pelvis. Head forward x remains +.393 selector, +.580 ring idle (mirrored opponent side). No new obvious shoulder/garment distortion in actual image. Source skin edge incidence >5mm right shoulder improved further from original .4 watch: Kojiro stand 316→20, idle 238→14; Tane stand 674→10, idle 362→6. No raw asset modifications by this diagnostic.
+
+Measured forearm/chest capsule overlap is conservative but much lower than old high arm pose (Kojiro worst −73→−29mm, Tane −122→−67mm). Actual discrete nearest weighted skin samples (>0.55 requested bone influence, existing diagnostic) across hands/forearms vs chest/belly/hips show old right forearm/chest 1.3mm both models; the revised minimum across those checked regions is Kojiro 37.5mm and Tane 10.3mm (forearm/belly), with Tane chest 44mm and hip 23mm. These unsigned sampled distances plus actual visuals support that no new obvious arm/torso clipping was introduced; they are not a proof of triangle-level non-intersection.
+
+Current source geometry remains fixed. Final cache/game proof and PR review are tracked on neutral lane #783. The earlier first-neutral before/after comparison above remains genuine evidence of the head/garment diagnosis but was not accepted as the final arm stance.
