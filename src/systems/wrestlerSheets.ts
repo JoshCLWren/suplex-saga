@@ -3,18 +3,11 @@ import type { Loop } from '../data/moves/format';
 import { cutId, loopsOf, MOVES } from '../data/moves';
 import type Phaser from 'phaser';
 import type { WrestlerAppearance } from '../types';
-import {
-  DOLL_FRAME_COUNT,
-  DOLL_FRAME_H,
-  DOLL_FRAME_W,
-  DOLL_SHEET_H,
-  DOLL_SHEET_W,
-  DOLL_STANDING_PX,
-  dollFrameOrigin,
-} from './paperDoll';
+import { DOLL_FRAME_COUNT, DOLL_FRAME_H, DOLL_FRAME_W, DOLL_SHEET_H, DOLL_SHEET_W, dollFrameOrigin } from './paperDoll';
 import { paintModelSheet } from '../scenes/three/modelSheet';
 import { GYM_SHEET_FRAMES } from '../scenes/three/gymSheetFrames';
 import { noteModelTexture } from '../scenes/three/hands';
+import { supportSpriteUnit } from '../scenes/three/modelScale';
 
 /**
  * A phone keeps half-size sheets. A battle royal needs fifteen, and at full size they are more picture
@@ -26,7 +19,7 @@ function sheetScale(): number {
 export const SHEET_SCALE = sheetScale();
 
 /** Sprite scale that makes a standing wrestler as tall as the old 118px frame did at scale 1. */
-export const WRESTLER_SPRITE_UNIT = 118 / DOLL_STANDING_PX / sheetScale();
+export const WRESTLER_SPRITE_UNIT = supportSpriteUnit(sheetScale());
 /** People in the walk-around rooms are drawn this much larger, to match the painted furniture and doors. */
 export const ROOM_PEOPLE = 1.45;
 export const ROOM_SPRITE_UNIT = WRESTLER_SPRITE_UNIT * ROOM_PEOPLE;
@@ -122,7 +115,7 @@ export function wrestlerTextureReady(textureKey: string): boolean {
 
 // The first gym has only matched actors, so use full-resolution sprite projections on phones too.
 export function wrestlerSpriteUnit(textureKey: string): number {
-  return 118 / DOLL_STANDING_PX / (sheetStates.get(textureKey)?.scale ?? SHEET_SCALE);
+  return supportSpriteUnit(sheetStates.get(textureKey)?.scale ?? SHEET_SCALE);
 }
 
 /** Whether every picture on the sheet is painted, not just the first standing and walking ones. */

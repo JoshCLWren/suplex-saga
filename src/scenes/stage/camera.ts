@@ -2,6 +2,7 @@
 import type Phaser from 'phaser';
 import { middle } from './place';
 import { clamp, type Playing } from './types';
+import { fitPerch, type PerchBounds } from './perchCamera';
 
 export interface StageFocus {
   x: number;
@@ -77,19 +78,28 @@ export class StageCamera {
     this.focus({ x: (a.x + d.x) / 2, y: (a.y + d.y) / 2, spread: Math.abs(a.x - d.x) });
   }
 
-  update(dtMs: number): void {
+  update(dtMs: number, perch?: PerchBounds): void {
     const { top, bottom, width } = this.view;
     const sx = width / 2;
     const sy = (top + bottom) / 2;
-    const goal = this.camGoal ?? { x: sx, y: sy, z: 1 };
+    const perchZoom = perch ? fitPerch(this.view, perch) : undefined;
+    const goal =
+      perchZoom === undefined
+        ? (this.camGoal ?? { x: sx, y: sy, z: 1 })
+        : { x: sx, y: bottom - (bottom - sy) / perchZoom, z: perchZoom };
     const k = 1 - Math.exp(-dtMs / (this.camGoal ? 150 : 210));
     const c = this.cam;
     c.z += (goal.z - c.z) * k;
     c.x += (goal.x - c.x) * k;
     c.y += (goal.y - c.y) * k;
-    if (!this.camGoal && Math.abs(c.z - 1) < 0.004) Object.assign(c, { z: 1, x: sx, y: sy });
+    if (!perch && !this.camGoal && Math.abs(c.z - 1) < 0.004) Object.assign(c, { z: 1, x: sx, y: sy });
     // Keep the cover in frame even while the normal camera transition is still catching up.
-    const fit = this.camGoal?.fitX ? fitHorizontal(width, c.z, c.x, this.camGoal.fitX) : null;
+    const fit = !perch && this.camGoal?.fitX ? fitHorizontal(width, c.z, c.x, this.camGoal.fitX) : null;
+    if (perchZoom !== undefined) {
+      c.z = Math.min(c.z, perchZoom);
+      c.x = sx;
+      c.y = bottom - (bottom - sy) / c.z;
+    }
     if (fit) c.z = fit.z;
     const x = fit?.x ?? (c.z < 1 ? sx : clamp(c.x, width / 2 / c.z, width - width / 2 / c.z));
     const y = Math.min(c.y, bottom - (bottom - sy) / c.z);

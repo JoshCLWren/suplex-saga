@@ -25,6 +25,7 @@ export function climbPost(bout: BasicTurnsBout, u: CombatUnit): void {
   u.stance = 'top';
   bout.logText = `${u.name} climbs the turnbuckle!`;
   bout.emitSnapshot();
+  u.sprite?.setAngle(0).setFrame(POSE.OVERHEAD);
   const rest = restingSpot(bout, u);
   const settle = () => {
     setIdleExpression(u);
@@ -32,7 +33,6 @@ export function climbPost(bout: BasicTurnsBout, u: CombatUnit): void {
     bout.time.delayedCall(260, () => bout.advanceTurn());
   };
   if (!u.sprite) return settle();
-  u.sprite.setFrame(POSE.OVERHEAD);
   bout.tweens.add({
     targets: u.sprite,
     x: rest.x,

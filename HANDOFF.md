@@ -3,6 +3,10 @@
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
+## Portrait perch framing checkpoint — review pending
+
+A real phone match exposed clipped wrestlers before a dive. The scoped follow-up keeps full bodies on both sides during climbing and UP TOP, projects the actual padded turnbuckle top and aligns the support silhouette's sole to it, then hands camera control to the native dive. See [both-edge controlled actual-model evidence](docs/evidence/perch-framing-596/README.md); 1,050 tests and build passed. The existing wide overhead support stance remains a separate pose-polish concern. No merge/deploy by author.
+
 ## Ring materials follow-up — review pending
 
 PR #714's duplicate ring is superseded: only its materials (woven canvas,
@@ -597,3 +601,7 @@ Two independent Codex move reviews remain separate: [Standing Spanish Fly Draft 
 ## Unbundled move removal regression (#621, pending main)
 
 Agentastic exact `1128cb2f` [Sol independent PASS](https://github.com/JoshCLWren/suplex-saga/issues/618#issuecomment-8204930583) adopted only approved `tests/moveMenuLoading.test.ts` blob `e7b590c7` at `43218849`, not the historical report. Unique strictly valid Ready ID absent from bundle; real serializer/read storage, fresh MoveImports replay, exact match menu assertion, then Remove must remove catalogue/menu and persist empty history (no bundled restoration). This is a model-free test that manually mirrors boot loop; complements earlier [actual editor-created new move workflow](https://github.com/JoshCLWren/suplex-saga/issues/622#issuecomment-8200560583) and [actual fresh-boot multi-version browser](https://github.com/JoshCLWren/suplex-saga/issues/621#issuecomment-8203612642), not literal current production DOM test. Combined 842 tests /153 files, focused 9/9, pinned formatting green. #621 claim 8204928489 pending source merge. Real new owner-approved move, physical roster/phone and hosted private save/publish still local acceptance. Agentastic #620 storage and Capy separate; prior Codex draft reviews and limitations unchanged. No production source/moves/assets changed.
+
+## Model height continuity checkpoint — review pending
+
+Actual source model geometry was already physically scaled; arbitrary player/rival template height multipliers caused model sizes to swap on casting or change when the native pair appeared. The correction shares one ring reference metre across both support sprites, native pair and Darius, preserves actual model dimensions and stage composition, and passes both casting directions at 390×844 (four normal Quick Jab routes, no errors). See [exact source and actual screenshot measurements](docs/evidence/model-height-continuity-617/README.md). Existing fictional template stats and larger genuine models are unchanged. Full 1,048 tests/build passed; independent review and combined natural phone release run pending.

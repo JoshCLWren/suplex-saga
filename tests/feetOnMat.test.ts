@@ -97,3 +97,21 @@ it('enlarges ordinary portrait singles but not an effective-one tag team or a fl
   expect(run('1v1')).toBeGreaterThan(run('tag'));
   expect(run('tag')).toBeCloseTo(run('1v1', true));
 });
+
+it('uses the same physical stage scale for both model-backed fighters regardless of legacy cast height', () => {
+  const floor = floorFor('arena_indie', 390, 844);
+  const [a] = team(1);
+  const [b] = team(1);
+  Object.assign(a, { uid: 'a', heightScale: 0.82, appearance: { model: 'a-real-model' } });
+  Object.assign(b, { uid: 'b', heightScale: 1.26, appearance: { model: 'b-real-model' } });
+  const run = (players: CombatUnit[], rivals: CombatUnit[]) => {
+    const match: PlacementBout['match'] = { ...bout.match, format: '1v1', activeSlots: 1 };
+    const current = { ...bout, match, players, rivals };
+    placeTeam(current, floor, players, true);
+    placeTeam(current, floor, rivals, false);
+    return [a.unitScale, b.unitScale];
+  };
+  const first = run([a], [b]);
+  expect(first[0]).toBeCloseTo(first[1], 8);
+  expect(run([b], [a])).toEqual(first);
+});

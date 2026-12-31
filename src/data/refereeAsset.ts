@@ -1,3 +1,5 @@
+import { REFEREE_ATLAS_PX_PER_METRE } from '../scenes/three/modelScale';
+
 /** Darius Mistry is the selected in-ring official, not a selectable fighter. */
 export const REFEREE_ASSET = {
   id: 'darius-mistry',
@@ -9,6 +11,7 @@ export const REFEREE_ASSET = {
   rows: 2,
   feet: 362 / 384,
   standingPx: 288,
+  pixelsPerMetre: REFEREE_ATLAS_PX_PER_METRE,
 } as const;
 
 // Frame identifiers are used by actual match gestures and pin timing.
