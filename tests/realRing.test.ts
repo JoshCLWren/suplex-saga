@@ -37,14 +37,19 @@ describe('the actual training ring geometry', () => {
     expect(RING_MODEL.platformDepth).toBeGreaterThan(2 * RING_MODEL.postZ);
   });
 
-  it('preserves logical indie mat/depth and top turnbuckle anchors while showing perspective side ropes', () => {
+  it('preserves mat and depth anchors, and matches the real padded turnbuckle top', () => {
     expect(ringProjection([-2, 0, 0])[0]).toBeCloseTo(indie.matLeft, 6);
     expect(ringProjection([2, 0, 0])[0]).toBeCloseTo(indie.matRight, 6);
     expect(ringProjection([0, 0, -2])[1]).toBeCloseTo(indie.matTop, 6);
     expect(ringProjection([0, 0, 2])[1]).toBeCloseTo(indie.matBottom, 6);
     const far = ringProjection([-RING_MODEL.postX, RING_MODEL.postHeight, -RING_MODEL.postZ]);
-    expect(Math.abs(far[0] - indie.postX)).toBeLessThan(0.005);
-    expect(Math.abs(far[1] - indie.postTopY)).toBeLessThan(0.005);
+    const pad = ringProjection([
+      -RING_MODEL.postX + RING_MODEL.padInset,
+      RING_MODEL.ropeHeights[2] + RING_MODEL.padTrimOffset + RING_MODEL.padTrimHeight / 2,
+      -RING_MODEL.postZ + RING_MODEL.padInset,
+    ]);
+    expect(indie.postX).toBeCloseTo(pad[0], 6);
+    expect(indie.postTopY).toBeCloseTo(pad[1], 6);
     expect(
       Math.abs(ringProjection([-RING_MODEL.postX, RING_MODEL.ropeHeights[2], -RING_MODEL.postZ])[1] - indie.topRopeY)
     ).toBeLessThan(0.005);

@@ -22,7 +22,7 @@ export async function refereeSheet(): Promise<string> {
   const holder = new THREE.Group();
   scene.add(holder);
   const poser = new Poser(THREE, root, holder);
-  const pxPerMetre = 159;
+  const pxPerMetre = REFEREE_ASSET.pixelsPerMetre;
   const half = cell / 2 / pxPerMetre;
   const camera = new THREE.OrthographicCamera(
     -half,

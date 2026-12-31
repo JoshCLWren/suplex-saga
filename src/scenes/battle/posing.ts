@@ -8,6 +8,7 @@ import { POSE } from '../../systems/paperDoll';
 import { walkTo } from '../RoyalBrawl';
 import type { CombatUnit } from './types';
 import { WALK_HOME_MS, BLOWN_LOOK_SHARE } from './tuning';
+import { perchSupportY } from '../stage/perchCamera';
 import type { BattleScene } from '../BattleScene';
 
 // How far up the cage a climber hangs, as a share of his own height
@@ -63,7 +64,10 @@ export function climbRise(bout: PosingBout, u: CombatUnit): number {
 export function restingSpot(bout: PosingBout, u: CombatUnit): { x: number; y: number } {
   if (u.climbing) return { x: u.homeX, y: u.homeY - climbRise(bout, u) };
   if (u.stance === 'top') {
-    return { x: u.team === 'player' ? bout.stage.ring.postLeft : bout.stage.ring.postRight, y: bout.stage.ring.postY };
+    return {
+      x: u.team === 'player' ? bout.stage.ring.postLeft : bout.stage.ring.postRight,
+      y: perchSupportY(u.sprite, bout.stage.ring.postY),
+    };
   }
   if (u.stance !== 'down') return { x: u.homeX, y: u.homeY };
   const reach = u.visibleHeight * 0.55;

@@ -374,7 +374,10 @@ export class BattleScene extends Phaser.Scene {
 
   update(_time: number, delta: number): void {
     if (!this.hasValidMatch || !this.match || !this.graphicsGate.sync(this, pairGraphicsAvailable())) return;
-    this.stage.update(delta, gameState.data.gym ? this.game.loop.rawDelta : undefined);
+    this.stage.update(delta, gameState.data.gym ? this.game.loop.rawDelta : undefined, [
+      ...this.players,
+      ...this.rivals,
+    ]);
     if (this.phase !== 'animating') {
       [...this.players, ...this.rivals].forEach((u, i) => {
         if (u.sprite && !u.ko && u.stance === 'up' && !u.climbing && !this.tweens.isTweening(u.sprite))

@@ -1,0 +1,384 @@
+{
+  "turns": [
+    {
+      "choice": "move:body_slam",
+      "before": {
+        "health": [
+          "Health 143 of 143",
+          "Health 166 of 166"
+        ],
+        "names": [
+          "Kojiro Sakamoto",
+          "Tane Whakatau"
+        ],
+        "menu": [
+          "move:quick_jabs",
+          "move:knife_edge_chop",
+          "move:body_kick",
+          "move:body_slam",
+          "move:iron_forearm",
+          "move:snap_suplex",
+          "move:headbutt",
+          "taunt",
+          "flee"
+        ],
+        "log": "",
+        "screen": "battle"
+      },
+      "after": {
+        "health": [
+          "Health 125 of 143",
+          "Health 140 of 166"
+        ],
+        "names": [
+          "Kojiro Sakamoto",
+          "Tane Whakatau"
+        ],
+        "menu": [
+          "move:quick_jabs",
+          "move:knife_edge_chop",
+          "move:body_kick",
+          "move:body_slam",
+          "move:iron_forearm",
+          "move:running_lariat",
+          "move:snap_suplex",
+          "move:headbutt"
+        ],
+        "log": "",
+        "screen": "battle"
+      },
+      "samples": [
+        {
+          "log": "YOUR TURN: Kojiro Sakamoto\nKojiro Sakamoto: BODY SLAM!",
+          "path": "combined-height-match-animation-0-0.png"
+        },
+        {
+          "log": "YOUR TURN: Kojiro Sakamoto\nKojiro Sakamoto: BODY SLAM!",
+          "path": "combined-height-match-animation-0-1.png"
+        },
+        {
+          "log": "YOUR TURN: Kojiro Sakamoto\nKojiro Sakamoto hits the BODY SLAM! 26 DMG!",
+          "path": "combined-height-match-animation-0-2.png"
+        },
+        {
+          "log": "THEIR TURN: Tane Whakatau\nTane Whakatau: HEADBUTT!",
+          "path": "combined-height-match-animation-0-3.png"
+        },
+        {
+          "log": "THEIR TURN: Tane Whakatau\nTane Whakatau hits the HEADBUTT! 18 DMG!",
+          "path": "combined-height-match-animation-0-4.png"
+        }
+      ]
+    },
+    {
+      "choice": "move:running_lariat",
+      "before": {
+        "health": [
+          "Health 125 of 143",
+          "Health 140 of 166"
+        ],
+        "names": [
+          "Kojiro Sakamoto",
+          "Tane Whakatau"
+        ],
+        "menu": [
+          "move:quick_jabs",
+          "move:knife_edge_chop",
+          "move:body_kick",
+          "move:body_slam",
+          "move:iron_forearm",
+          "move:running_lariat",
+          "move:snap_suplex",
+          "move:headbutt"
+        ],
+        "log": "",
+        "screen": "battle"
+      },
+      "after": {
+        "health": [
+          "Health 110 of 143",
+          "Health 114 of 166"
+        ],
+        "names": [
+          "Kojiro Sakamoto",
+          "Tane Whakatau"
+        ],
+        "menu": [
+          "move:quick_jabs",
+          "move:knife_edge_chop",
+          "move:body_kick",
+          "move:body_slam",
+          "move:iron_forearm",
+          "move:running_lariat",
+          "move:snap_suplex",
+          "move:headbutt"
+        ],
+        "log": "",
+        "screen": "battle"
+      },
+      "samples": [
+        {
+          "log": "YOUR TURN: Kojiro Sakamoto\nKojiro Sakamoto: RUNNING LARIAT!",
+          "path": "combined-height-match-animation-1-0.png"
+        },
+        {
+          "log": "YOUR TURN: Kojiro Sakamoto\nKojiro Sakamoto: RUNNING LARIAT!",
+          "path": "combined-height-match-animation-1-1.png"
+        },
+        {
+          "log": "YOUR TURN: Kojiro Sakamoto\nKojiro Sakamoto: RUNNING LARIAT!",
+          "path": "combined-height-match-animation-1-2.png"
+        },
+        {
+          "log": "YOUR TURN: Kojiro Sakamoto\nKojiro Sakamoto hits the RUNNING LARIAT! 26 DMG!",
+          "path": "combined-height-match-animation-1-3.png"
+        },
+        {
+          "log": "THEIR TURN: Tane Whakatau\nKojiro Sakamoto hits the RUNNING LARIAT! 26 DMG!",
+          "path": "combined-height-match-animation-1-4.png"
+        },
+        {
+          "log": "THEIR TURN: Tane Whakatau\nTane Whakatau hits the QUICK JAB! 15 DMG!",
+          "path": "combined-height-match-animation-1-5.png"
+        }
+      ]
+    },
+    {
+      "choice": "move:body_slam",
+      "before": {
+        "health": [
+          "Health 110 of 143",
+          "Health 114 of 166"
+        ],
+        "names": [
+          "Kojiro Sakamoto",
+          "Tane Whakatau"
+        ],
+        "menu": [
+          "move:quick_jabs",
+          "move:knife_edge_chop",
+          "move:body_kick",
+          "move:body_slam",
+          "move:iron_forearm",
+          "move:running_lariat",
+          "move:snap_suplex",
+          "move:headbutt"
+        ],
+        "log": "",
+        "screen": "battle"
+      },
+      "after": {
+        "health": [
+          "Health 72 of 143",
+          "Health 88 of 166"
+        ],
+        "names": [
+          "Kojiro Sakamoto",
+          "Tane Whakatau"
+        ],
+        "menu": [
+          "move:quick_jabs",
+          "move:knife_edge_chop",
+          "move:body_kick",
+          "move:body_slam",
+          "move:iron_forearm",
+          "move:running_lariat",
+          "move:snap_suplex",
+          "move:headbutt"
+        ],
+        "log": "",
+        "screen": "battle"
+      },
+      "samples": [
+        {
+          "log": "YOUR TURN: Kojiro Sakamoto\nKojiro Sakamoto: BODY SLAM!",
+          "path": "combined-height-match-animation-2-0.png"
+        },
+        {
+          "log": "YOUR TURN: Kojiro Sakamoto\nKojiro Sakamoto: BODY SLAM!",
+          "path": "combined-height-match-animation-2-1.png"
+        },
+        {
+          "log": "YOUR TURN: Kojiro Sakamoto\nKojiro Sakamoto hits the BODY SLAM! 26 DMG!",
+          "path": "combined-height-match-animation-2-2.png"
+        },
+        {
+          "log": "THEIR TURN: Tane Whakatau\nKojiro Sakamoto hits the BODY SLAM! 26 DMG!",
+          "path": "combined-height-match-animation-2-3.png"
+        },
+        {
+          "log": "THEIR TURN: Tane Whakatau\nTane Whakatau: RUNNING BIG BOOT!",
+          "path": "combined-height-match-animation-2-4.png"
+        },
+        {
+          "log": "THEIR TURN: Tane Whakatau\nTane Whakatau hits the RUNNING BIG BOOT! 20 DMG!",
+          "path": "combined-height-match-animation-2-5.png"
+        },
+        {
+          "log": "YOUR TURN: Kojiro Sakamoto\nKojiro Sakamoto can't get up yet!",
+          "path": "combined-height-match-animation-2-6.png"
+        },
+        {
+          "log": "THEIR TURN: Tane Whakatau\nKojiro Sakamoto can't get up yet!",
+          "path": "combined-height-match-animation-2-7.png"
+        },
+        {
+          "log": "THEIR TURN: Tane Whakatau\nTane Whakatau: LEG DROP!",
+          "path": "combined-height-match-animation-2-8.png"
+        },
+        {
+          "log": "THEIR TURN: Tane Whakatau\nTane Whakatau hits the LEG DROP! 18 DMG!",
+          "path": "combined-height-match-animation-2-9.png"
+        }
+      ]
+    },
+    {
+      "choice": "move:running_lariat",
+      "before": {
+        "health": [
+          "Health 72 of 143",
+          "Health 88 of 166"
+        ],
+        "names": [
+          "Kojiro Sakamoto",
+          "Tane Whakatau"
+        ],
+        "menu": [
+          "move:quick_jabs",
+          "move:knife_edge_chop",
+          "move:body_kick",
+          "move:body_slam",
+          "move:iron_forearm",
+          "move:running_lariat",
+          "move:snap_suplex",
+          "move:headbutt"
+        ],
+        "log": "",
+        "screen": "battle"
+      },
+      "after": {
+        "health": [
+          "Health 72 of 143",
+          "Health 62 of 166"
+        ],
+        "names": [
+          "Kojiro Sakamoto",
+          "Tane Whakatau\nDOWN"
+        ],
+        "menu": [
+          "pin",
+          "move:camel_clutch",
+          "move:stomp",
+          "move:leg_drop",
+          "move:ironjaw_boston_crab",
+          "cheat_pin",
+          "post",
+          "rest"
+        ],
+        "log": "",
+        "screen": "battle"
+      },
+      "samples": [
+        {
+          "log": "YOUR TURN: Kojiro Sakamoto\nKojiro Sakamoto: RUNNING LARIAT!",
+          "path": "combined-height-match-animation-3-0.png"
+        },
+        {
+          "log": "YOUR TURN: Kojiro Sakamoto\nKojiro Sakamoto: RUNNING LARIAT!",
+          "path": "combined-height-match-animation-3-1.png"
+        },
+        {
+          "log": "YOUR TURN: Kojiro Sakamoto\nKojiro Sakamoto hits the RUNNING LARIAT! 26 DMG!",
+          "path": "combined-height-match-animation-3-2.png"
+        },
+        {
+          "log": "YOUR TURN: Kojiro Sakamoto\nKojiro Sakamoto hits the RUNNING LARIAT! 26 DMG!",
+          "path": "combined-height-match-animation-3-3.png"
+        },
+        {
+          "log": "THEIR TURN: Tane Whakatau\nTane Whakatau can't get up yet!",
+          "path": "combined-height-match-animation-3-4.png"
+        }
+      ]
+    },
+    {
+      "choice": "move:ironjaw_boston_crab",
+      "before": {
+        "health": [
+          "Health 72 of 143",
+          "Health 62 of 166"
+        ],
+        "names": [
+          "Kojiro Sakamoto",
+          "Tane Whakatau\nDOWN"
+        ],
+        "menu": [
+          "pin",
+          "move:camel_clutch",
+          "move:stomp",
+          "move:leg_drop",
+          "move:ironjaw_boston_crab",
+          "cheat_pin",
+          "post",
+          "rest"
+        ],
+        "log": "",
+        "screen": "battle"
+      },
+      "after": {
+        "health": [
+          "Health 72 of 143",
+          "Health 0 of 166"
+        ],
+        "names": [
+          "Kojiro Sakamoto",
+          "Tane Whakatau\nOUT"
+        ],
+        "menu": [],
+        "log": "THEIR TURN: Tane Whakatau\nVICTORY!! VS TANE WHAKATAU WON!",
+        "screen": "battle"
+      },
+      "samples": [
+        {
+          "log": "YOUR TURN: Kojiro Sakamoto\nKojiro Sakamoto: BOSTON CRAB!",
+          "path": "combined-height-match-animation-4-0.png"
+        },
+        {
+          "log": "YOUR TURN: Kojiro Sakamoto\nKojiro Sakamoto: BOSTON CRAB!",
+          "path": "combined-height-match-animation-4-1.png"
+        },
+        {
+          "log": "YOUR TURN: Kojiro Sakamoto\nBOSTON CRAB IS LOCKED IN! Tane Whakatau has to do something!",
+          "path": "combined-height-match-animation-4-2.png"
+        },
+        {
+          "log": "THEIR TURN: Tane Whakatau\nTANE WHAKATAU TAPS OUT TO THE BOSTON CRAB!!",
+          "path": "combined-height-match-animation-4-3.png"
+        },
+        {
+          "log": "THEIR TURN: Tane Whakatau\nTHE WINNER: KOJIRO SAKAMOTO!",
+          "path": "combined-height-match-animation-4-4.png"
+        }
+      ]
+    }
+  ],
+  "result": "MATCH VICTORY!\nKojiro Sakamoto made Tane Whakatau tap out to the Boston Crab\nEarned $120 & +80 XP!\n★★★★★\nSOLID BOUT +18 popularity\nClose, varied, noisy matches rate higher. Popularity gets you title shots.\nYou showed respect: +2 good guy, +4 popularity\nKojiro Sakamoto reached LV 2!\nLEAVE THE RING",
+  "gym": "THE GYM\n\nSingles wrestling · one fall\n\nKojiro Sakamoto\n\nLevel 2 · 1 W / 0 L\n\n$230 · Popularity 32\n\nBOOK A SINGLES BOUT\nTane Whakatau · Singles\nLazaro Echevarria · Singles\n\nWelcome to the gym. Choose an available opponent to book a singles match.",
+  "scale": {
+    "frames": 333,
+    "maxDiff": 1.4210854715202004e-14,
+    "moves": {
+      "body_slam:land:false": 74,
+      "headbutt:land:false": 23,
+      "running_lariat:land:false": 104,
+      "quick_jabs:land:false": 16,
+      "running_big_boot:land:false": 32,
+      "leg_drop:land:false": 28,
+      "ironjaw_boston_crab:land:true": 38,
+      "ironjaw_boston_crab:land:false": 18
+    },
+    "mismatches": []
+  },
+  "errors": [],
+  "missing": []
+}

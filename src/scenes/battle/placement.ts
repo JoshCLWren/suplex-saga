@@ -9,6 +9,7 @@ import { applyUnitFacing, restingSpot, setIdleExpression } from './posing';
 import type { PosingBout } from './posing';
 import { usesApron } from './boutRules';
 import { portraitRingSingles, wrestlerWidthDivisor } from './phoneComposition';
+import { modelPlacementScale } from './modelPlacementScale';
 import type { BoutRulesBout } from './boutRules';
 import type { BattleScene } from '../BattleScene';
 
@@ -66,6 +67,7 @@ export function placeTeam(bout: PlacementBout, floor: Floor, units: CombatUnit[]
   const inRing = activeUnits.filter((u) => !u.onApron).length;
   const count = usesApron(bout) ? 1 : Math.max(1, activeUnits.length);
   const portraitSingles = portraitRingSingles(bout, w, h, floorView);
+  const modelScale = activeUnits.some((u) => u.appearance?.model) ? modelPlacementScale(bout, floor) : undefined;
 
   activeUnits.forEach((u, activeIdx) => {
     const slot = activeIdx;
@@ -113,7 +115,10 @@ export function placeTeam(bout: PlacementBout, floor: Floor, units: CombatUnit[]
     const widthBudget = (matW / wrestlerWidthDivisor(count, portraitSingles)) * OPAQUE_WRESTLER_PX;
     const paintedMan = bout.match.areaMatchType ? visibleH * 0.62 : bgH * bounds.man;
     const desiredVisibleH = Math.min(maxHeadroom, Math.min(paintedMan, widthBudget) * (u.heightScale ?? 1.0));
-    const unitScale = Phaser.Math.Clamp(desiredVisibleH / OPAQUE_WRESTLER_PX, 0.4, 2.8);
+    const unitScale =
+      u.appearance?.model && modelScale !== undefined
+        ? modelScale
+        : Phaser.Math.Clamp(desiredVisibleH / OPAQUE_WRESTLER_PX, 0.4, 2.8);
 
     // Keep full sprite width strictly on-screen (opaque torso/arms span ~72px * scale)
     const halfSpriteW = Math.ceil(36 * unitScale) + 4;
@@ -171,7 +176,7 @@ export function placeTeam(bout: PlacementBout, floor: Floor, units: CombatUnit[]
 export function placeBrawlers(bout: PlacementBout, men: CombatUnit[]): void {
   const typical = bout.players[0]?.unitScale ?? 1;
   for (const m of men) {
-    m.unitScale = typical * (m.heightScale / (bout.players[0]?.heightScale || 1));
+    m.unitScale = m.appearance?.model ? typical : typical * (m.heightScale / (bout.players[0]?.heightScale || 1));
     m.visibleHeight = m.unitScale * OPAQUE_WRESTLER_PX;
     m.sprite?.setScale(m.unitScale * wrestlerSpriteUnit(m.spriteKey));
     m.shadow?.setScale(m.unitScale * 0.55);
