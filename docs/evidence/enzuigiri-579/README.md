@@ -16,3 +16,7 @@ in-game proof required before Ready.
 ## Review fix (Sol CHANGES at e1f55155)
 Full-body framing (mat/feet visible), gradual defender fall/settle with hands lowered,
 hit defender hands low so boot meets head, blocked guard raised. Evidence re-rendered.
+
+## Second review fix (Sol CHANGES at bdecedae)
+Defender settles stable prone down; blocked attacker/boot stopped short at guard with
+face clearance. Hit/blocked GIFs re-rendered both casts plus opposite.
