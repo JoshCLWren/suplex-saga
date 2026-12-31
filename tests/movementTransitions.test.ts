@@ -233,6 +233,25 @@ describe('conservative offline movement transition', () => {
       code: 'contact-count',
     });
     b.result.contacts = [{ ...a.result.contacts[0], id: 'incoming_support' }];
+    expect(
+      planTransition(
+        request(b.segment, {
+          ...a.segment,
+          move: { ...a.move, results: a.move.results.map((r) => (r.id === 'miss' ? { ...r, contacts: [] } : r)) },
+        })
+      )
+    ).toMatchObject({ intermediate: 'release' });
+    expect(
+      planTransition(
+        request(
+          {
+            ...a.segment,
+            move: { ...a.move, results: a.move.results.map((r) => (r.id === 'miss' ? { ...r, contacts: [] } : r)) },
+          },
+          b.segment
+        )
+      )
+    ).toMatchObject({ intermediate: 'regrip' });
     // A modest head adjustment with the identical declared support may propose a bridge; the
     // assembled result must still preserve the contact spanning both seam ends.
     b.result.poses.forEach((p) => (p.attacker.head.nod += 5));
@@ -258,6 +277,24 @@ describe('conservative offline movement transition', () => {
     );
     assembled.contacts = [{ ...a.result.contacts[0], toPose: e.entryKeyMap.end }];
     expect(transitionAssemblyProblems(plan, e, assembled)).toEqual([]);
+    // Source contact IDs are local to a result. A different exit contact happens to have
+    // the same ID as the matching incoming support; it must not be widened.
+    const unrelated: Result['contacts'][number] = {
+      id: 'incoming_support',
+      who: 'defender',
+      part: 'right_foot',
+      against: { kind: 'mat' },
+      hold: 'support',
+      fromPose: 'start',
+      toPose: 'start',
+    };
+    a.result.contacts.push(unrelated);
+    const separate = candidate(request(a.segment, b.segment)),
+      separateEntries = transitionEntries(separate, 'join', 'end', 0.2);
+    assembled.contacts.push({ ...unrelated, toPose: 'end' });
+    expect(transitionAssemblyProblems(separate, separateEntries, assembled).join(' ')).toContain(
+      'changed protected contact edge incoming_support'
+    );
   });
   it('refuses large alignment, turns, incompatible stances and root velocity jumps', () => {
     const { a, b } = fixture();

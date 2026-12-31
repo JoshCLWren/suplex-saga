@@ -114,9 +114,19 @@ export function planTransition(request: TransitionRequest): TransitionPlan {
       if (stance !== undefined && stance !== a.boundary.ending[i])
         return block(
           reason(
-            a.boundary.ending[i] === 'down' ? 'get_up' : 'turn',
+            a.boundary.ending[i] === 'down'
+              ? 'get_up'
+              : stance === 'down'
+                ? 'author'
+                : a.boundary.ending[i] === 'on_top_rope' || stance === 'on_top_rope'
+                  ? 'step'
+                  : 'turn',
             'stance-mismatch',
-            'The declared incoming gameplay requirement does not match the actual outgoing result stance.',
+            'Outgoing ' +
+              a.boundary.ending[i] +
+              ' cannot directly satisfy incoming ' +
+              stance +
+              '. Author the necessary rise, fall, climb or turn.',
             who
           )
         );
