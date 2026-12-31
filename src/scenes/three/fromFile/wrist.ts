@@ -1,6 +1,6 @@
 /** Articulation is local to the already aimed arm. No persistent solve state. */
 import type { Man } from '../../../data/moveFile/body';
-import { about, cross, dot, length, scale, sub, turn, unit, type Vec } from '../../../data/moveFile/vec';
+import { about, cross, dot, length, scale, sub, turn, unit, type Quat, type Vec } from '../../../data/moveFile/vec';
 import type { Skeleton } from './skeleton';
 
 type Hand = Man['rightHand'];
@@ -45,4 +45,12 @@ export function articulateWrist(man: Skeleton, side: string, a: Hand, b: Hand, t
   man.turnBone(hand, about(cross(along(), palm()), flex));
   const thumbward = scale(cross(along(), palm()), side === 'r' ? 1 : -1);
   man.turnBone(hand, about(cross(along(), thumbward), deviation));
+}
+
+/** Shortest-arc normalized interpolation; never mix angles in world Euler coordinates. */
+export function blendTurn(a: Quat, b: Quat, t: number): Quat {
+  const sign = a.reduce((sum, v, i) => sum + v * b[i], 0) < 0 ? -1 : 1;
+  const q = (i: number) => a[i] * (1 - t) + sign * b[i] * t;
+  const len = Math.hypot(q(0), q(1), q(2), q(3));
+  return [q(0) / len, q(1) / len, q(2) / len, q(3) / len];
 }

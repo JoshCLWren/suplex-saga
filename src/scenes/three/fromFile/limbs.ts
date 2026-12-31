@@ -2,7 +2,7 @@
  * One arm or leg. A target is where the palm or the named part of the foot goes, so the wrist or ankle is worked
  * back from it, with the hand or foot turned the way the pose asks.
  */
-import { articulateWrist, CURL, fingerCurl, wristPalm } from './wrist';
+import { articulateWrist, blendTurn, CURL, fingerCurl, wristPalm } from './wrist';
 import { GYM } from '../../../data/arenaFile/gym';
 import type { Man } from '../../../data/moveFile/body';
 import { constrainHang, type Hang } from '../../../data/moveFile/loose';
@@ -82,11 +82,11 @@ function sole(man: Skeleton, s: string, touches: keyof typeof TIP): Vec {
 }
 
 /** Turns the hand about its own length until the palm faces `want`, and folds the fingers. */
-function shapeHand(man: Skeleton, s: string, curl: number, want: Vec | null, measured = false): void {
+function shapeHand(man: Skeleton, s: string, curl: number, want: Vec | null, measured = 0): void {
   const hand = `hand_${s}`;
   const along = () => unit(sub(man.at(`middle_01_${s}`), man.at(hand)));
   // hands are bound palm down
-  const palm = () => (measured ? wristPalm(man, s) : turn(man.turned(hand), [0, -1, 0]));
+  const palm = () => turn(man.turned(hand), [0, -1, 0]);
   if (want) {
     const axis = along();
     const flat = (v: Vec) => sub(v, scale(axis, dot(v, axis)));
@@ -95,7 +95,8 @@ function shapeHand(man: Skeleton, s: string, curl: number, want: Vec | null, mea
     man.turnBone(hand, about(axis, degrees));
   }
   if (!curl) return;
-  const axis = cross(along(), palm());
+  const oldAxis = cross(along(), palm());
+  const axis = measured ? mix(unit(oldAxis), unit(cross(along(), wristPalm(man, s))), measured) : oldAxis;
   for (const finger of ['index', 'middle', 'ring', 'pinky', 'thumb']) {
     for (const joint of ['01', '02', '03']) {
       const name = `${finger}_${joint}_${s}`;
@@ -159,27 +160,51 @@ export function poseLimb(job: LimbJob): Hang | undefined {
     const first = from[limb.name],
       next = to[limb.name];
     const articulated = 'shape' in first && 'shape' in next && (first.articulation || next.articulation);
-    if (articulated) {
-      // The two contact passes must not compound a wrist angle. Establish the same
-      // neutral relative rotations before aiming the arm and shaping the hand.
-      man.setTurned(upper, man.turned('spine_03'));
-      man.setTurned(lower, man.turned(upper));
-      man.setTurned(end, man.turned(lower));
-      solve(want);
-      articulateWrist(man, limb.s, first, next, share, own);
-    }
-    if (planted(now)) {
-      // Bend to the actual palm centre, not a wrist offset guessed before the elbow turns.
-      // The lower arm and the hand contribute one effective reach even when the bind hand is bent.
+    const plantPalm = () => {
+      // Bend to the palm centre, not a wrist offset guessed before the elbow turns.
       const palmPoint = () => mix(man.at(end), man.at(`middle_01_${limb.s}`), 0.6);
       const reach = length(sub(palmPoint(), man.at(lower)));
       const bent = bend(root, want, lengths[0], reach, hint);
       man.aim(upper, lower, bent.joint);
       const elbow = man.at(lower);
       man.turnBone(lower, arc(sub(palmPoint(), elbow), sub(bent.end, elbow)));
-    } else if (!articulated) solve(want);
-    const curl = articulated ? fingerCurl(first, next, share) : CURL[shape];
-    shapeHand(man, limb.s, last ? curl : 0, articulated ? null : palm, Boolean(articulated));
+    };
+    if (!articulated) {
+      if (planted(now)) plantPalm();
+      else solve(want);
+      shapeHand(man, limb.s, last ? CURL[shape] : 0, palm);
+      return hang;
+    }
+    // A sparse key must also meet the *old* pose on each side. Using the new
+    // wrist convention for an entire adjacent segment makes the bare key pop.
+    const weight = first.articulation ? (next.articulation ? 1 : 1 - share) : share;
+    const old = first.articulation ? next : first;
+    const oldRoll = old.palm ? own(vec(old.palm)) : null;
+    const baseline =
+      weight < 1
+        ? (() => {
+            if (planted(now)) plantPalm();
+            else solve(want);
+            shapeHand(man, limb.s, 0, oldRoll);
+            return [man.turned(upper), man.turned(lower), man.turned(end)] as const;
+          })()
+        : undefined;
+    if (weight > 0) {
+      // Each contact pass starts from the same local angles.
+      man.setTurned(upper, man.turned('spine_03'));
+      man.setTurned(lower, man.turned(upper));
+      man.setTurned(end, man.turned(lower));
+      solve(want);
+      articulateWrist(man, limb.s, first.articulation ? first : next, next.articulation ? next : first, share, own);
+      if (planted(now)) plantPalm();
+      if (baseline) {
+        const turns = [man.turned(upper), man.turned(lower), man.turned(end)];
+        for (const [i, bone] of [upper, lower, end].entries())
+          man.setTurned(bone, blendTurn(baseline[i], turns[i], weight));
+        if (planted(now)) plantPalm();
+      }
+    }
+    shapeHand(man, limb.s, last ? fingerCurl(first, next, share) : 0, null, weight);
     return hang;
   }
 

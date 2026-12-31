@@ -5,6 +5,7 @@ import { dot, length, mix, sub, unit } from '../src/data/moveFile/vec';
 import { filePlayback } from '../src/scenes/three/fromFile/matchPlayback';
 import { articulateWrist, fingerCurl, wristPalm } from '../src/scenes/three/fromFile/wrist';
 import { referenceSkeleton } from '../tools/moves/referenceRig';
+import { rig } from './support/rig';
 
 function example() {
   const checked = readMove(fixture);
@@ -104,5 +105,30 @@ test('flexes palmward and deviates thumbward for mirrored hands on an arms-down 
       if (flexion) expect(dot(after, normal)).toBeCloseTo(Math.sin(Math.PI / 4), 6);
       else expect(after[0]).toBeCloseTo(Math.sin(Math.PI / 9), 6);
     }
+  }
+});
+
+test('a single articulated key blends in and out without changing either neighbouring unarticulated key', () => {
+  const move = example(),
+    r = move.results[0],
+    original = r.poses[0];
+  const h = original.attacker.rightHand;
+  h.target = { kind: 'space', from: 'start', forward: 0.1, up: 1.3, right: 0.23 };
+  h.palm = { forward: 1, up: 0, right: 0 };
+  h.shape = 'grip';
+  r.poses = [0, 1, 2, 3, 4].map((i) => ({ ...structuredClone(original), id: 'pose_' + i, seconds: i, ease: 'steady' }));
+  move.sizeOverrides = [];
+  const base = { attacker: rig(), defender: rig() },
+    basePlayback = filePlayback(base, move, r);
+  basePlayback.draw(1000);
+  const before = base.attacker.turned('hand_r');
+  r.poses[2].attacker.rightHand.articulation = { flexion: 35, deviation: -12, curl: 0.1 };
+  const men = { attacker: rig(), defender: rig() },
+    play = filePlayback(men, move, r);
+  for (const ms of [999.999, 1000, 1000.001, 2999.999, 3000, 3000.001]) {
+    play.draw(ms);
+    const current = men.attacker.turned('hand_r');
+    const similarity = Math.abs(current.reduce((n, v, i) => n + v * before[i], 0));
+    expect(similarity, 'time ' + ms).toBeGreaterThan(1 - 1e-6);
   }
 });
