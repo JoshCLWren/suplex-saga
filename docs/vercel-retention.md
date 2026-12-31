@@ -49,7 +49,26 @@ Expect 200, immutable only for the two versioned asset examples, and
 max-age=0, must-revalidate for the others. An edge cache HIT alone does not
 prove browser freshness or zero billable transfer.
 
-## Production CI and retention (keep only the live build)
+## Temporary production Git mode (token not yet configured)
+
+Josh's December 31 decision: releases must not wait for a token. The existing
+Vercel Git connection deploys **main only**, using
+`git.deploymentEnabled: { "**": false, "main": true }`.
+Vercel's [Git configuration rules](https://vercel.com/docs/project-configuration/git-configuration)
+allow the matching true rule to win, so every non-main branch is excluded.
+The GitHub Actions production job reads that exact committed configuration and
+skips preflight, build, upload and cleanup before reading any deployment secrets.
+No preview or duplicate CLI upload is allowed. Git mode does not guarantee
+manual retention: old deployment storage may grow until the token is configured,
+so consolidate changes into one production merge rather than frequent releases.
+
+To return to token-backed retention, configure the Suplex token as below first,
+then change only `git.deploymentEnabled` to scalar `false` in one reviewed main
+commit. The same production workflow will select CLI mode and run its existing
+preflight, exact-SHA upload/verification and cleanup. Unknown/malformed mode
+fails closed rather than authorizing a second deploy.
+
+## Production CI and retention (keep only the live build; CLI mode)
 
 The workflow [.github/workflows/deploy-production.yml](../.github/workflows/deploy-production.yml)
 uses the production-only pattern from [ComicPile's deployment workflow](https://github.com/JoshCLWren/comic-pile/blob/main/.github/workflows/deploy-production.yml)
@@ -139,4 +158,3 @@ inventory fails before any new build. No live deletions or actual Vercel
 workflow/deployment are claimed by stub tests. Confirm the first successful
 CI run contains pre-prune, one verified upload (or exact dedupe), and
 post-prune, and check deployment storage in the Vercel dashboard afterward.
-
