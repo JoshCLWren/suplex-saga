@@ -21,3 +21,11 @@ export const GYM_SHEET_FRAMES: readonly number[] = [
   POSE.COVER,
   POSE.FACE_DOWN,
 ];
+
+/** The standing support pictures that share the same planted, relaxed pose solver. */
+export const NEUTRAL_GYM_FRAMES = [
+  POSE.IDLE,
+  POSE.STAND,
+  POSE.EXHAUSTED,
+  ...Array.from({ length: WALK_STEPS }, (_, step) => POSE.BREATH + step),
+];

@@ -17,9 +17,19 @@ const along = (z: number) => l(1, -0.05, z, 1, 0, z * 0.3);
 
 const outR = l(0.45, -0.9, 0.1, 0.25, -1, 0.15);
 const outL = l(-0.45, -0.9, 0.1, -0.2, -1, 0.15);
-const relaxedArm = l(0.03, -1, 0.12, 0.08, -1, 0.03);
-const softStandLeg = l(0, -1, 0.09, 0, -1, 0.02);
-const stand: Pose = { lean: 0, armL: relaxedArm, armR: relaxedArm, legL: softStandLeg, legR: softStandLeg, yaw: 68 };
+const relaxedArm = l(0.02, -1, 0.12, 0.25, -0.96, 0.03);
+const softStandLeg = l(0.05, -1, 0.12, -0.04, -1, 0.02);
+const stand: Pose = {
+  lean: 0,
+  planted: true,
+  relaxedHands: true,
+  headWatch: 0.12,
+  armL: relaxedArm,
+  armR: relaxedArm,
+  legL: softStandLeg,
+  legR: softStandLeg,
+  yaw: 68,
+};
 // lying, he is turned so his chest shows, as if seen a little from above
 const flat = seen({ armL: along(-0.25), armR: along(0.35), legL: along(-0.1), legR: along(0.12), roll: 88, yaw: 55 });
 const propped = l(0.15, -1, 0.2, 1, -0.1, 0.1);
@@ -107,6 +117,9 @@ const STILLS: Partial<Record<number, Pose>> = {
     legR: l(-0.1, -1, 0.1, -0.2, -1, 0),
   }),
   [POSE.EXHAUSTED]: {
+    planted: true,
+    relaxedHands: true,
+    headWatch: 0.12,
     lean: 22,
     nod: 12,
     yaw: 58,

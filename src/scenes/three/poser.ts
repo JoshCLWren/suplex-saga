@@ -1,6 +1,8 @@
 // Bends a model's skeleton into a pose: each limb bone is turned until it points where the pose says.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { Dir, Limb, Pose } from './poses';
+import { bend } from '../../data/moveFile/vec';
+import { SoleSurface } from './soleSurface';
 
 /** Turned a little to the viewer, so a man facing right is not a flat cut-out. */
 const YAW = 62;
@@ -27,6 +29,7 @@ const rad = (deg: number) => (deg * Math.PI) / 180;
 export class Poser {
   private bones = new Map<string, any>();
   private rest = new Map<any, any>();
+  private soles?: SoleSurface;
 
   /**
    * `root` is the man as loaded, standing in his bind pose and facing +X, so his own left is -Z.
@@ -69,7 +72,7 @@ export class Poser {
   }
 
   /** Folds his fingers into the palm. Done while he is still in the bind pose, palms down. */
-  private makeFists(): void {
+  private makeFists(curl = CURL): void {
     const { THREE } = this;
     for (const [name, bone] of this.bones) {
       const finger = /^(index|middle|ring|pinky|thumb)_0[123]_([lr])$/.exec(name);
@@ -78,7 +81,10 @@ export class Poser {
       const thumb = finger[1] === 'thumb';
       const axis = new THREE.Vector3(1, 0, 0);
       // parents first, as the skeleton was walked, so each joint adds to the one before
-      this.turnWorld(bone, new THREE.Quaternion().setFromAxisAngle(axis, rad(-side * (thumb ? THUMB_CURL : CURL))));
+      this.turnWorld(
+        bone,
+        new THREE.Quaternion().setFromAxisAngle(axis, rad(-side * (thumb ? (curl * THUMB_CURL) / CURL : curl)))
+      );
     }
   }
 
@@ -89,6 +95,8 @@ export class Poser {
     holder.quaternion.identity();
     holder.updateMatrixWorld(true);
     if (pose.fist) this.makeFists();
+    else if (pose.relaxedHands) this.makeFists(28);
+    const feet = pose.planted ? this.feetAtBind() : undefined;
     // the pose is built facing +X, then the whole man is turned and toppled
     const dir = ([fwd, up, out]: Dir, side: number) => new THREE.Vector3(fwd, up, -out * side);
     const across = new THREE.Vector3(0, 0, 1);
@@ -100,10 +108,11 @@ export class Poser {
     if (head)
       this.turnWorld(head, new THREE.Quaternion().setFromAxisAngle(across, rad(pose.lean * 0.6 - (pose.nod ?? 0))));
     if (head && !pose.roll && (pose.yaw ?? YAW) > 0) {
-      const back = rad((pose.yaw ?? YAW) * WATCH);
+      const back = rad((pose.yaw ?? YAW) * (pose.headWatch ?? WATCH));
       this.turnWorld(head, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), back));
     }
     if (!pose.seen) this.limbs(pose, dir);
+    if (feet) this.plantFeet(feet);
     // topple about the line across the ring's depth, then turn him to face right
     const yaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rad(-(pose.yaw ?? YAW)));
     const roll = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), rad(pose.roll ?? 0));
@@ -127,6 +136,48 @@ export class Poser {
     }
   }
 
+  private feetAtBind() {
+    this.soles ??= new SoleSurface(this.holder);
+    return (['l', 'r'] as const).map((side) => {
+      const ankle = this.at('foot_' + side);
+      return {
+        side,
+        rotation: this.bones.get('foot_' + side).getWorldQuaternion(new this.THREE.Quaternion()),
+        offset: (this.soles?.low(side) ?? 0) - ankle.y,
+      };
+    });
+  }
+
+  /** Hold the desired stance X/Z while re-solving both knees to equal real sole height.
+   * Restore bind foot orientation before yaw: shin bend may not pitch the boot. */
+  private plantFeet(feet: ReturnType<Poser['feetAtBind']>): void {
+    const { THREE } = this;
+    const legs = feet.map((foot) => {
+      const upper = 'thigh_' + foot.side;
+      const lower = 'calf_' + foot.side;
+      const end = 'foot_' + foot.side;
+      const hip = this.at(upper);
+      const knee = this.at(lower);
+      const ankle = this.at(end);
+      const a = hip.distanceTo(knee);
+      const b = knee.distanceTo(ankle);
+      const horizontal = Math.hypot(hip.x - ankle.x, hip.z - ankle.z);
+      const reach = (a + b) * 0.985;
+      const floor = hip.y - Math.sqrt(Math.max(0, reach * reach - horizontal * horizontal)) + foot.offset;
+      return { ...foot, upper, lower, end, hip, ankle, a, b, floor };
+    });
+    const floor = Math.max(...legs.map((leg) => leg.floor));
+    for (const l of legs) {
+      const target = new THREE.Vector3(l.ankle.x, floor - l.offset, l.ankle.z);
+      const { joint, end } = bend([l.hip.x, l.hip.y, l.hip.z], [target.x, target.y, target.z], l.a, l.b, [1, 0, 0]);
+      this.aim(l.upper, l.lower, new THREE.Vector3(...joint).sub(l.hip));
+      this.aim(l.lower, l.end, new THREE.Vector3(...end).sub(this.at(l.lower)));
+      const bone = this.bones.get(l.end);
+      const current = bone.getWorldQuaternion(new THREE.Quaternion());
+      this.turnWorld(bone, l.rotation.clone().multiply(current.invert()));
+    }
+  }
+
   /** Stands his lowest point on the mat, centred on his hips. */
   private ground(pose: Pose): void {
     const lying = Math.abs(pose.roll ?? 0) > 45;
@@ -137,7 +188,9 @@ export class Poser {
       lying && this.bones.has('Head') && this.bones.has('foot_l')
         ? (this.at('Head').x + this.at('foot_l').x) / 2
         : hips.x;
-    this.holder.position.set(-middle, (lying ? BODY_DEPTH : SOLE) - low + (pose.lift ?? 0), -hips.z);
+    const sole = pose.planted ? this.soles?.low() : undefined;
+    const rise = sole === undefined ? (lying ? BODY_DEPTH : SOLE) - low : -sole;
+    this.holder.position.set(-middle, rise + (pose.lift ?? 0), -hips.z);
     this.holder.updateMatrixWorld(true);
   }
 }
