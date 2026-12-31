@@ -5237,7 +5237,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 0.26221,
-                "up": 0.205,
+                "up": 0.268,
                 "right": -0.10974
               },
               "touches": "sole",
@@ -5253,7 +5253,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 0.15092,
-                "up": 0.205,
+                "up": 0.268,
                 "right": -0.66725
               },
               "touches": "sole",
@@ -5414,7 +5414,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 0.26691,
-                "up": 0.232,
+                "up": 0.278,
                 "right": -0.11857
               },
               "touches": "sole",
@@ -5430,7 +5430,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 0.15092,
-                "up": 0.232,
+                "up": 0.278,
                 "right": -0.66725
               },
               "touches": "sole",
@@ -5607,7 +5607,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 0.14913,
-                "up": 0.245,
+                "up": 0.281,
                 "right": -0.68519
               },
               "touches": "sole",
@@ -7108,7 +7108,7 @@
             "hips": {
               "from": "start",
               "forward": 0.48222,
-              "up": 0.24,
+              "up": 0.274,
               "right": -1.03473
             },
             "facing": 98.0,
@@ -7129,7 +7129,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 1.08667,
-                "up": 0.11,
+                "up": 0.144,
                 "right": -1.23432
               },
               "palm": null,
@@ -7145,7 +7145,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 0.29805,
-                "up": 0.16,
+                "up": 0.194,
                 "right": -1.54038
               },
               "palm": null,
@@ -7160,7 +7160,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 0.48119,
-                "up": 0.47,
+                "up": 0.504,
                 "right": -0.45767
               },
               "touches": "heel",
@@ -7176,7 +7176,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 0.24929,
-                "up": 0.58,
+                "up": 0.614,
                 "right": -1.02267
               },
               "touches": "heel",
@@ -7281,7 +7281,7 @@
             "hips": {
               "from": "start",
               "forward": 0.48457,
-              "up": 0.24,
+              "up": 0.274,
               "right": -1.03914
             },
             "facing": 97.0,
@@ -7302,7 +7302,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 1.08902,
-                "up": 0.11,
+                "up": 0.144,
                 "right": -1.23873
               },
               "palm": null,
@@ -7318,7 +7318,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 0.3004,
-                "up": 0.16,
+                "up": 0.194,
                 "right": -1.54479
               },
               "palm": null,
@@ -7333,7 +7333,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 0.50382,
-                "up": 0.315,
+                "up": 0.349,
                 "right": -0.46828
               },
               "touches": "heel",
@@ -7349,7 +7349,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 0.2446,
-                "up": 0.39,
+                "up": 0.424,
                 "right": -1.01384
               },
               "touches": "heel",
@@ -7454,7 +7454,7 @@
             "hips": {
               "from": "start",
               "forward": 0.48692,
-              "up": 0.24,
+              "up": 0.274,
               "right": -1.04356
             },
             "facing": 96.0,
@@ -7475,7 +7475,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 1.09137,
-                "up": 0.11,
+                "up": 0.144,
                 "right": -1.24315
               },
               "palm": null,
@@ -7491,7 +7491,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 0.30275,
-                "up": 0.16,
+                "up": 0.194,
                 "right": -1.54921
               },
               "palm": null,
@@ -7506,7 +7506,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 0.52645,
-                "up": 0.16,
+                "up": 0.194,
                 "right": -0.4789
               },
               "touches": "heel",
@@ -7522,7 +7522,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 0.23991,
-                "up": 0.2,
+                "up": 0.234,
                 "right": -1.00501
               },
               "touches": "heel",
@@ -7627,7 +7627,7 @@
             "hips": {
               "from": "start",
               "forward": 0.48692,
-              "up": 0.24,
+              "up": 0.274,
               "right": -1.04356
             },
             "facing": 96.0,
@@ -7648,7 +7648,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 1.09137,
-                "up": 0.11,
+                "up": 0.144,
                 "right": -1.24315
               },
               "palm": null,
@@ -7664,7 +7664,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 0.30275,
-                "up": 0.16,
+                "up": 0.194,
                 "right": -1.54921
               },
               "palm": null,
@@ -7679,7 +7679,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 0.52645,
-                "up": 0.16,
+                "up": 0.194,
                 "right": -0.4789
               },
               "touches": "heel",
@@ -7695,7 +7695,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 0.23991,
-                "up": 0.2,
+                "up": 0.234,
                 "right": -1.00501
               },
               "touches": "heel",
