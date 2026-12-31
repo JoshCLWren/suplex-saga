@@ -1,0 +1,13 @@
+{
+  "id": "niran-chaisiri",
+  "name": "Niran Chaisiri",
+  "cell": -5,
+  "model": "assets/3d/source-quality/niran-chaisiri.cfbf2623.glb",
+  "portrait": "assets/3d/source-quality/niran-chaisiri.cfbf2623.webp",
+  "gymSheet": "assets/3d/source-quality/niran-chaisiri.cfbf2623.gym-4a8f94d0.png",
+  "gymRole": "candidate-not-imported",
+  "transportBlocker": "Raw exact source GLB exceeds 16 MiB connector JSON request limit after base64 encoding; no deployment/runtime change. Await authenticated Git delivery.",
+  "localGzipBytes": 7951127,
+  "portraitEvidence": "niran-chaisiri.cfbf2623.webp",
+  "gymSheetEvidence": "niran-chaisiri.cfbf2623.gym-4a8f94d0.png"
+}

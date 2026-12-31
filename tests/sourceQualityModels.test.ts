@@ -9,18 +9,22 @@ import { manBytes } from '../src/scenes/three/menPacks';
 afterEach(() => vi.unstubAllGlobals());
 
 describe('source-quality game assets', () => {
-  it('keeps the original packed offsets and adds only the two previously absent identities', () => {
+  it('keeps the original packed offsets and appends only new identities and preserves old packed offsets', () => {
     expect(PACKED_POOL).toHaveLength(421);
     expect(OPEN_POOL.slice(0, PACKED_POOL.length)).toEqual(PACKED_POOL);
-    expect(OPEN_POOL.slice(PACKED_POOL.length)).toEqual([
+    const packed = new Set(PACKED_POOL.map(([id]) => id));
+    expect(OPEN_POOL.slice(PACKED_POOL.length)).toEqual(
+      SOURCE_QUALITY_MODELS.filter(({ id }) => !packed.has(id)).map(({ id, name, cell }) => [id, name, cell])
+    );
+    expect(OPEN_POOL.slice(PACKED_POOL.length, PACKED_POOL.length + 2)).toEqual([
       ['kojiro-sakamoto', 'Kojiro Sakamoto', -1],
       ['tane-whakatau', 'Tane Whakatau', -2],
     ]);
     expect(new Set(OPEN_POOL.map(([id]) => id)).size).toBe(OPEN_POOL.length);
     expect(FIRST_GYM_POOL.map(([id]) => id)).toEqual(SOURCE_QUALITY_MODELS.map(({ id }) => id));
-    expect(new Set(SOURCE_QUALITY_MODELS.map(({ cell }) => cell)).size).toBe(4);
+    expect(new Set(SOURCE_QUALITY_MODELS.map(({ cell }) => cell)).size).toBe(SOURCE_QUALITY_MODELS.length);
     expect(FIRST_GYM_STARTERS.map(([id]) => id)).toEqual(['kojiro-sakamoto', 'tane-whakatau']);
-    for (const id of ['esteban-cienfuegos', 'lazaro-echevarria']) {
+    for (const id of ['esteban-cienfuegos', 'lazaro-echevarria', 'gareth-pembridge', 'haoran-deng']) {
       const row = PACKED_POOL.find(([packed]) => packed === id);
       if (!row) throw Error('Missing original packed model ' + id);
       expect(OPEN_POOL.find(([model]) => model === id)).toEqual(row);
@@ -60,7 +64,7 @@ describe('source-quality game assets', () => {
       expect(new Uint8Array(await manBytes(id))).toEqual(new Uint8Array([1, 2, 3]));
       expect(fetchModel).toHaveBeenLastCalledWith(model);
     }
-    expect(fetchModel).toHaveBeenCalledTimes(4);
+    expect(fetchModel).toHaveBeenCalledTimes(SOURCE_QUALITY_MODELS.length);
   });
 
   it('retries the exact source asset once after a temporary failure, without a fallback', async () => {

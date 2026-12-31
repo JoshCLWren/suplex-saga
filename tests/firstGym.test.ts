@@ -1,36 +1,79 @@
 import { describe, expect, it } from 'vitest';
-import { FIRST_GYM_POOL, FIRST_GYM_ACTIVE, isGymBookableModel } from '../src/data/firstGym';
+import { FIRST_GYM_POOL, FIRST_GYM_ACTIVE, isGymBookableModel, ORIGINAL_GYM_IDS } from '../src/data/firstGym';
 import { buildMatchAgainstWrestler, WRESTLER_TEMPLATES } from '../src/data/roster';
 import { readFileSync } from 'node:fs';
 import { makeGymCareer, restoreGymCareer } from '../src/systems/state/firstGym';
 
 describe('the first playable gym', () => {
-  it.each(FIRST_GYM_POOL.slice(0, 2))('starts a real four-fighter career with %s as player', (model, name) => {
-    const hero = structuredClone(WRESTLER_TEMPLATES.rocco);
-    hero.name = name;
-    hero.appearance.model = model;
-    const data = makeGymCareer(hero, 'Gym Test');
-    expect(data.gym).toBe(true);
-    expect(data.cast).toHaveLength(4);
-    expect(new Set(data.cast)).toEqual(new Set(FIRST_GYM_POOL.map(([id]) => id)));
-    expect(data.hero?.appearance.model).toBe(model);
-    expect(data.rosterIds).toEqual([hero.id]);
-    expect(data.rivalStables).toHaveLength(3);
-    expect(Object.keys(data.wrestlers)).toHaveLength(4);
-    expect(data.dojoScoutIds).toEqual([]);
-    expect(data.jailedWrestlerIds).toEqual([]);
-    expect(data.rivalStables.every((r) => r.memberIds.length === 1 && r.managerId === null)).toBe(true);
-    expect(data.championships.singles.holderIds).toEqual([]);
-    expect(restoreGymCareer(data)).toBe(true);
-    expect(WRESTLER_TEMPLATES.rocco.appearance.model).toBe(model);
-  });
+  it.each(FIRST_GYM_POOL.slice(0, 2))(
+    'starts a real expanded source-quality fighter career with %s as player',
+    (model, name) => {
+      const hero = structuredClone(WRESTLER_TEMPLATES.rocco);
+      hero.name = name;
+      hero.appearance.model = model;
+      const data = makeGymCareer(hero, 'Gym Test');
+      expect(data.gym).toBe(true);
+      expect(data.cast).toHaveLength(FIRST_GYM_POOL.length);
+      expect(new Set(data.cast)).toEqual(new Set(FIRST_GYM_POOL.map(([id]) => id)));
+      expect(data.hero?.appearance.model).toBe(model);
+      expect(data.rosterIds).toEqual([hero.id]);
+      expect(data.rivalStables).toHaveLength(FIRST_GYM_POOL.length - 1);
+      expect(Object.keys(data.wrestlers)).toHaveLength(FIRST_GYM_POOL.length);
+      expect(data.dojoScoutIds).toEqual([]);
+      expect(data.jailedWrestlerIds).toEqual([]);
+      expect(data.rivalStables.every((r) => r.memberIds.length === 1 && r.managerId === null)).toBe(true);
+      expect(data.championships.singles.holderIds).toEqual([]);
+      expect(restoreGymCareer(data)).toBe(true);
+      expect(WRESTLER_TEMPLATES.rocco.appearance.model).toBe(model);
+    }
+  );
 
   it('retains all four source identities but holds slow Esteban from the initial active bookings', () => {
-    expect(FIRST_GYM_ACTIVE.map(([id]) => id)).toEqual(['kojiro-sakamoto', 'tane-whakatau', 'lazaro-echevarria']);
-    expect(FIRST_GYM_POOL).toHaveLength(4);
+    expect(FIRST_GYM_ACTIVE.map(([id]) => id)).toEqual([
+      'kojiro-sakamoto',
+      'tane-whakatau',
+      'lazaro-echevarria',
+      'donato-trevino',
+      'darnell-broadus',
+    ]);
+    expect(FIRST_GYM_POOL.slice(6).every(([id]) => !isGymBookableModel(id))).toBe(true);
+    expect(FIRST_GYM_POOL.slice(0, 4).map(([id]) => id)).toEqual(ORIGINAL_GYM_IDS);
+    expect(FIRST_GYM_POOL).toHaveLength(11);
     expect(isGymBookableModel('esteban-cienfuegos')).toBe(false);
     expect(isGymBookableModel('unknown-npc')).toBe(false);
   });
+
+  it.each(FIRST_GYM_POOL.slice(0, 2))(
+    'extends an old four-row save of %s without replacing its progress or identities',
+    (model, name) => {
+      const hero = structuredClone(WRESTLER_TEMPLATES.rocco);
+      hero.name = name;
+      hero.appearance.model = model;
+      const data = makeGymCareer(hero, 'Existing career');
+      data.cast = data.cast.slice(0, 4);
+      data.rivalStables = data.rivalStables.slice(0, 3);
+      const formerSlots = [hero.id, ...data.rivalStables.map((r) => r.memberIds[0])];
+      data.wrestlers = Object.fromEntries(formerSlots.map((id) => [id, data.wrestlers[id]]));
+      data.wins = 7;
+      data.losses = 2;
+      data.cash = 650;
+      data.rivalStables[0].wins = 6;
+      data.wrestlers[hero.id].level = 3;
+      const old = structuredClone(data);
+      expect(restoreGymCareer(data)).toBe(true);
+      expect(data.cast.slice(0, 4)).toEqual(old.cast);
+      expect(data.cast).toHaveLength(FIRST_GYM_POOL.length);
+      expect(data.rivalStables.slice(0, 3)).toEqual(old.rivalStables);
+      expect(formerSlots.map((id) => data.wrestlers[id])).toEqual(formerSlots.map((id) => old.wrestlers[id]));
+      expect(data.hero).toEqual(old.hero);
+      expect([data.wins, data.losses, data.cash]).toEqual([7, 2, 650]);
+      expect(new Set(data.cast).size).toBe(data.cast.length);
+      expect(data.rivalStables).toHaveLength(FIRST_GYM_POOL.length - 1);
+      const expanded = structuredClone(data);
+      expect(restoreGymCareer(data)).toBe(true);
+      expect(data).toEqual(expanded);
+    }
+  );
 
   it('does not accept an old or duplicate-model cast as a gym career', () => {
     const hero = structuredClone(WRESTLER_TEMPLATES.rocco);
@@ -44,7 +87,7 @@ describe('the first playable gym', () => {
 import { simulateOverworldRivalClash } from '../src/systems/state/league';
 import { vi } from 'vitest';
 
-it('does not simulate unrelated rival drama in the four-fighter gym', () => {
+it('does not simulate unrelated rival drama in the curated gym', () => {
   const hero = structuredClone(WRESTLER_TEMPLATES.rocco);
   hero.appearance.model = FIRST_GYM_POOL[0][0];
   const data = makeGymCareer(hero, 'Gym Test');
