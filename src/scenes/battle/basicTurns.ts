@@ -13,6 +13,7 @@ import type { FallsBout } from './falls';
 import type { PosingBout } from './posing';
 import type { BattleScene } from '../BattleScene';
 import { HYPE } from './tuning';
+import { canFleeMatch } from './boutRules';
 
 /** All this module may touch of the scene. */
 export type BasicTurnsBout = Pick<BattleScene, 'advanceTurn' | 'emitSnapshot' | 'returnToDojo'> &
@@ -73,6 +74,7 @@ export function taunt(bout: BasicTurnsBout, u: CombatUnit): void {
 }
 
 export function flee(bout: BasicTurnsBout, u: CombatUnit): void {
+  if (!canFleeMatch(bout)) return;
   sound.playSfx('sfx_menu_move');
   bout.logText = `${u.name} runs for it and gets away!`;
   showFloatingText(bout, u.homeX, u.homeY - u.visibleHeight * 0.8, 'ESCAPED!', '#38d9ff');

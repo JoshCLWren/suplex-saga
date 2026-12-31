@@ -1,4 +1,5 @@
 // The heavy bag and ring drills.
+import { RING_DRILL_REWARD } from '../../systems/gymDrills';
 import { ALL_WRESTLER_LIST, WRESTLER_TEMPLATES } from '../../data/roster';
 import { sound } from '../../systems/audio';
 import { gameState } from '../../systems/gameState';
@@ -123,7 +124,7 @@ export function trainingHtml(ui: TrainingUI): string {
           <h2 class="modal-title">RING DRILLS — CONDITIONING</h2>
           <button id="btn-close-modal" class="btn-retro hud-btn-sm">CLOSE</button>
         </div>
-        <div class="card-meta">Run ropes and bump drills to boost MAX STAMINA (+6) & MAX HP (+10) plus $16 sparring pay!</div>
+        <div class="card-meta">Run ropes and bump drills to boost MAX STAMINA (+${RING_DRILL_REWARD.staGain}) & MAX HP (+${RING_DRILL_REWARD.hpGain}) plus $${RING_DRILL_REWARD.cashEarned} sparring pay!</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">${rosterOpts}</div>
         <button id="btn-ring-drill-go" class="btn-retro primary">RUN CONDITIONING DRILL</button>
         ${
