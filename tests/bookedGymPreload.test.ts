@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-const { loadMen, model } = vi.hoisted(() => ({ loadMen: vi.fn(), model: vi.fn() }));
+const { loadMen, model, selectGymPair } = vi.hoisted(() => ({
+  loadMen: vi.fn(),
+  model: vi.fn(),
+  selectGymPair: vi.fn(),
+}));
 vi.mock('../src/scenes/three/models', () => ({ loadMen }));
 import { gameState } from '../src/systems/gameState';
 import { makeGymCareer } from '../src/systems/state/firstGym';
@@ -12,7 +16,7 @@ beforeEach(() => {
   const chosen = structuredClone(WRESTLER_TEMPLATES.rocco);
   [chosen.appearance.model, chosen.name] = FIRST_GYM_STARTERS[0];
   gameState.data = makeGymCareer(chosen, 'Booked model preload');
-  loadMen.mockResolvedValue({ model });
+  loadMen.mockResolvedValue({ model, selectGymPair });
   model.mockResolvedValue(undefined);
 });
 afterEach(() => vi.resetAllMocks());
@@ -36,6 +40,7 @@ test('valid ordinary booked pair starts both existing model promises concurrentl
   const warming = warmBookedGymModels(gameState, match);
   await vi.waitFor(() => expect(model.mock.calls).toEqual(expected.map((id) => [id])));
   expect(loadMen).toHaveBeenCalledOnce();
+  expect(selectGymPair).toHaveBeenCalledExactlyOnceWith(expected);
   finish();
   await warming;
 });
@@ -61,6 +66,7 @@ test('unbooked/invalid, non-gym, area and multiple-slot paths never speculativel
   await warmBookedGymModels(gameState, match);
   expect(loadMen).not.toHaveBeenCalled();
   expect(model).not.toHaveBeenCalled();
+  expect(selectGymPair).not.toHaveBeenCalled();
 });
 
 test('warming failure is never an unhandled rejection or a replacement readiness gate', async () => {

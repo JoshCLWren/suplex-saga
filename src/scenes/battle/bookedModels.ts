@@ -3,6 +3,8 @@ import { isGymBookableModel } from '../../data/firstGym';
 import type { MatchDef } from '../../types';
 import type { GameStateManager } from '../../systems/gameState';
 import { loadMen } from '../three/models';
+import { retireGymSheets } from '../../systems/wrestlerSheets';
+import type Phaser from 'phaser';
 
 // Share exactly the same model identity resolution with the eventual battle units.
 export const playerMatchTemplate = (id: string) => WRESTLER_TEMPLATES[id] ?? WRESTLER_TEMPLATES.rocco;
@@ -32,11 +34,17 @@ export function bookedGymModelIds(state: BookingState, match: MatchDef): string[
 
 /** Start only the already-booked ordinary current pair alongside arena preload. This is not a
  * readiness decision: modelSheet still awaits the same cached promise and owns failure/retry. */
-export async function warmBookedGymModels(state: BookingState, match: MatchDef): Promise<void> {
+export async function warmBookedGymModels(
+  state: BookingState,
+  match: MatchDef,
+  scene?: Pick<Phaser.Scene, 'textures'>
+): Promise<void> {
   const ids = bookedGymModelIds(state, match);
   if (!ids.length) return;
+  if (scene) retireGymSheets(scene, ids);
   try {
     const models = await loadMen();
+    models.selectGymPair(ids);
     await Promise.allSettled(ids.map((id) => models.model(id)));
   } catch {
     // Shared loader clears rejected entries; normal fighter preparation retains its retry/error path.

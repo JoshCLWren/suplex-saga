@@ -180,7 +180,7 @@ export class BattleScene extends Phaser.Scene {
    */
   preload(): void {
     if (!this.hasValidMatch || !this.match) return;
-    void warmBookedGymModels(gameState, this.match);
+    void warmBookedGymModels(gameState, this.match, this);
     preloadReferee(this);
     preloadMatchExtras(this, this.match);
     preloadRingsideManagerArt(this, ringsideCast(gameState.data, this.match));

@@ -52,6 +52,7 @@ interface SheetState {
   frameWaiters: FrameWaiter[];
   generation: number;
   cancel?: () => void;
+  gymModel?: string;
 }
 const sheetStates = new Map<string, SheetState>();
 
@@ -234,6 +235,27 @@ export function cancelWrestlerTexture(scene: Phaser.Scene, key: string): void {
   if (scene.textures.exists(key)) builtLooks.delete(scene.textures.get(key));
 }
 
+/** At the next valid gym booking, keep only the selected fighters' previous full-size sheets.
+ * The previous battle has shut down; no current sprite points at these inactive textures. */
+export function retireGymSheets(scene: Pick<Phaser.Scene, 'textures'>, ids: readonly string[]): void {
+  const keep = new Set(ids);
+  if (ids.length !== 2 || keep.size !== 2 || ids.some((id) => !id)) return;
+  for (const [key, state] of sheetStates) {
+    if (!state.gymModel || keep.has(state.gymModel)) continue;
+    state.cancel?.();
+    state.generation++;
+    state.waiters.length = 0;
+    state.failures.length = 0;
+    state.frameWaiters.length = 0;
+    if (scene.textures.exists(key)) {
+      builtLooks.delete(scene.textures.get(key));
+      scene.textures.remove(key);
+    }
+    noteModelTexture(key, false);
+    sheetStates.delete(key);
+  }
+}
+
 /** Poses with a part that can go behind the other man get two more frames after the poses: the part, then the rest. */
 /** Every different way any move cuts a pose. Each is baked into the sheet as two extra frames. */
 const CUT_SETS = new Map(
@@ -274,6 +296,7 @@ export function ensureWrestlerTexture(
     exists = false;
   }
   state.scale = scale;
+  state.gymModel = gym ? appearance.model : undefined;
   if (exists && !forceRebuild && !state.failed) return textureKey;
 
   const look = JSON.stringify([appearance, overridePrimary ?? null, hasBelt, gym]);

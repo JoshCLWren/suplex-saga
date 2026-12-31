@@ -184,7 +184,12 @@ async function work(): Promise<void> {
       const job = next;
       if (job.valid && !job.valid()) continue;
       try {
-        await job.run(models, await models.model(job.id));
+        const lease = await models.acquire(job.id);
+        try {
+          if (!job.valid || job.valid()) await job.run(models, lease.source);
+        } finally {
+          lease.release();
+        }
       } catch (error) {
         console.error('3D sprite unavailable:', error);
         job.fail?.(error);
@@ -326,11 +331,16 @@ export async function renderGymSheet(id: string, mode: 'all' | 'neutral' | 'rise
   const ctx = out.getContext('2d')!;
   if (mode !== 'all') ctx.drawImage(await loadImage(source.gymSheet), 0, 0);
   const frames = mode === 'neutral' ? NEUTRAL_GYM_FRAMES : mode === 'rise' ? [POSE.SIT] : GYM_SHEET_FRAMES;
-  await shoot(models, await models.model(id), frames, (pose) => {
-    const [x, y] = dollFrameOrigin(pose);
-    ctx.clearRect(x, y, DOLL_FRAME_W, DOLL_FRAME_H);
-    ctx.drawImage(renderer.domElement, x, y, DOLL_FRAME_W, DOLL_FRAME_H);
-  });
+  const lease = await models.acquire(id);
+  try {
+    await shoot(models, lease.source, frames, (pose) => {
+      const [x, y] = dollFrameOrigin(pose);
+      ctx.clearRect(x, y, DOLL_FRAME_W, DOLL_FRAME_H);
+      ctx.drawImage(renderer.domElement, x, y, DOLL_FRAME_W, DOLL_FRAME_H);
+    });
+  } finally {
+    lease.release();
+  }
   return out.toDataURL('image/png');
 }
 

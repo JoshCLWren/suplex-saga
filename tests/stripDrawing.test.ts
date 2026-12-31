@@ -26,6 +26,8 @@ function models() {
     },
     clips: {},
     model: noop,
+    acquire: noop,
+    selectGymPair: noop,
   };
 }
 

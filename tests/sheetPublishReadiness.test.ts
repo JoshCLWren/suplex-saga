@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
 
 interface PaintOptions {
   onPose: (pose: number) => void;
@@ -20,6 +20,7 @@ import { POSE } from '../src/systems/paperDoll';
 import { generateDeterministicAppearance } from '../src/systems/characterRenderer';
 import {
   ensureWrestlerTexture,
+  retireGymSheets,
   waitForWrestlerFrames,
   whenWrestlerFramesReady,
   whenWrestlerTexturesReady,
@@ -45,6 +46,7 @@ function textureScene() {
     exists: vi.fn(() => false),
     createCanvas: vi.fn(() => canvasTex),
     get: vi.fn(),
+    remove: vi.fn(),
   };
   return { scene: { textures } as never, refresh, textures, canvasTex };
 }
@@ -127,4 +129,39 @@ describe('frame readiness waits for the GPU-published picture', () => {
     await pending;
     expect(promiseReady).toBe(true);
   });
+});
+
+test('next gym booking discards only inactive gym sheets, and stale painters cannot publish', () => {
+  const { scene, textures, refresh, canvasTex } = textureScene();
+  const make = (key: string, model: string, gym: boolean) => {
+    textures.exists.mockReturnValue(false);
+    ensureWrestlerTexture(
+      scene,
+      key,
+      { ...generateDeterministicAppearance(keySeq++, 'Technician'), model },
+      undefined,
+      true,
+      false,
+      gym
+    );
+    return captured.options!;
+  };
+  const hero = make('current_hero', 'kojiro-sakamoto', true);
+  hero.onReady();
+  const old = make('previous_rival', 'tane-whakatau', true);
+  const legacy = make('legacy_non_gym', 'rocco', false);
+  legacy.onReady();
+  textures.exists.mockReturnValue(true);
+  textures.get.mockReturnValue(canvasTex);
+  retireGymSheets(scene, ['kojiro-sakamoto', 'tane-whakatau']);
+  expect(textures.remove).not.toHaveBeenCalled();
+  retireGymSheets(scene, ['kojiro-sakamoto', 'donato-trevino']);
+  expect(textures.remove).toHaveBeenCalledExactlyOnceWith('previous_rival');
+  const before = refresh.mock.calls.length;
+  old.onPose(POSE.IDLE);
+  old.onReady();
+  old.onDone();
+  expect(refresh).toHaveBeenCalledTimes(before);
+  expect(wrestlerTextureReady('current_hero')).toBe(true);
+  expect(wrestlerTextureReady('legacy_non_gym')).toBe(true);
 });
