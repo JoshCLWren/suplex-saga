@@ -486,7 +486,7 @@
             "hips": {
               "from": "start",
               "forward": 0.36,
-              "up": 0.77,
+              "up": 0.795,
               "right": 0
             },
             "facing": 180,
@@ -679,7 +679,7 @@
             "hips": {
               "from": "start",
               "forward": 0.33,
-              "up": 0.74,
+              "up": 0.79,
               "right": 0
             },
             "facing": 180,
@@ -3064,7 +3064,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": -0.54,
-                "up": 0.23,
+                "up": 0.38,
                 "right": -0.35
               },
               "touches": "sole",
@@ -3253,7 +3253,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": -0.74,
-                "up": 0.24,
+                "up": 0.38,
                 "right": 0.35
               },
               "touches": "sole",
@@ -3933,7 +3933,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 0.56,
-                "up": 0.15,
+                "up": 0.44,
                 "right": 0.41
               },
               "touches": "sole",
@@ -4122,7 +4122,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 0.48,
-                "up": 0.15,
+                "up": 0.32,
                 "right": 0.15
               },
               "touches": "sole",

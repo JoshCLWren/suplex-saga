@@ -1587,7 +1587,7 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": -0.42,
+              "forward": -0.442,
               "up": 1.36,
               "right": 0
             },
@@ -1607,7 +1607,7 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.55,
+                "forward": -0.572,
                 "up": 1.65,
                 "right": -0.35
               },
@@ -1623,7 +1623,7 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.58,
+                "forward": -0.602,
                 "up": 1.62,
                 "right": 0.35
               },
@@ -1813,7 +1813,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 0.15,
-                "up": 1.13,
+                "up": 1.118,
                 "right": -0.13
               },
               "touches": "sole",
@@ -1829,7 +1829,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 0.13,
-                "up": 1.09,
+                "up": 1.078,
                 "right": 0.13
               },
               "touches": "sole",
@@ -1933,7 +1933,7 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": -0.49,
+              "forward": -0.6,
               "up": 1.24,
               "right": 0
             },
@@ -1953,7 +1953,7 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.8,
+                "forward": -0.91,
                 "up": 1.45,
                 "right": -0.4
               },
@@ -1969,7 +1969,7 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.81,
+                "forward": -0.92,
                 "up": 1.42,
                 "right": 0.4
               },
@@ -1986,7 +1986,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 0.28,
-                "up": 1.14,
+                "up": 1.11,
                 "right": -0.13
               },
               "touches": "sole",
@@ -2002,7 +2002,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 0.26,
-                "up": 1.1,
+                "up": 1.07,
                 "right": 0.13
               },
               "touches": "sole",
@@ -2106,7 +2106,7 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": -0.43,
+              "forward": -0.518,
               "up": 1.24,
               "right": 0
             },
@@ -2126,7 +2126,7 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.79,
+                "forward": -0.878,
                 "up": 1.39,
                 "right": -0.41
               },
@@ -2142,7 +2142,7 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.8,
+                "forward": -0.888,
                 "up": 1.38,
                 "right": 0.41
               },
@@ -2159,7 +2159,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 0.33,
-                "up": 1.14,
+                "up": 1.116,
                 "right": -0.13
               },
               "touches": "sole",
@@ -2175,7 +2175,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": 0.31,
-                "up": 1.1,
+                "up": 1.076,
                 "right": 0.13
               },
               "touches": "sole",
@@ -2279,7 +2279,7 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": -0.4,
+              "forward": -0.4275,
               "up": 1.2,
               "right": 0
             },
@@ -2299,7 +2299,7 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.66,
+                "forward": -0.6875,
                 "up": 1.26,
                 "right": -0.45
               },
@@ -2315,7 +2315,7 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.68,
+                "forward": -0.7075,
                 "up": 1.24,
                 "right": 0.45
               },

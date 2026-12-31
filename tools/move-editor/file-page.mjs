@@ -5,10 +5,9 @@ export const fileMoveIds = (names) =>
     .map((name) => name.slice(0, -5))
     .sort();
 
-export function fileEditorPage(page, game, hosted = false) {
-  const loader = game.match(/<script type="(importmap|module)">[\s\S]*?<\/script>/g);
-  if (!loader?.length) throw new Error('The game model loader was not found');
-  let html = page.replace('<!-- Loader from the game itself is inserted here by serve.mjs. -->', loader.join(''));
+export function fileEditorPage(page, hosted = false) {
+  // The editor's own bundle imports the same pinned Three API as the game.
+  let html = page;
   if (hosted) {
     // The models and DRACO decoder resolve relative URLs from the game origin, not /editor/.
     // Keep the editor bundle and stylesheet names beneath the editor route.

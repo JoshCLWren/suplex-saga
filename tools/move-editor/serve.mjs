@@ -66,8 +66,7 @@ createServer(async (request, response) => {
     }
     if (url === '/file-editor' || url === '/') {
       const page = await readFile(path.join(editor, 'file-editor.html'), 'utf8');
-      const game = await readFile(path.join(root, 'index.html'), 'utf8');
-      return send(200, types['.html'], fileEditorPage(page, game));
+      return send(200, types['.html'], fileEditorPage(page));
     }
     if (url === '/file-moves.json') {
       const files = await readdir(path.join(root, 'moves'));

@@ -36,6 +36,7 @@ export class StageCamera {
     top: number;
     bottom: number;
     width: number;
+    fitNativePair?: boolean;
     backdrop?: { src: string; left: number; top: number; width: number; height: number };
   } = { top: 0, bottom: 1, width: 1 };
   private cam = { z: 1, x: 0, y: 0 };

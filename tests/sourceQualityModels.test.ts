@@ -63,18 +63,29 @@ describe('source-quality game assets', () => {
     expect(fetchModel).toHaveBeenCalledTimes(4);
   });
 
-  it('reports failure instead of falling back to the wrong model, and allows a retry', async () => {
+  it('retries the exact source asset once after a temporary failure, without a fallback', async () => {
     const fetchModel = vi
       .fn()
       .mockResolvedValueOnce(new Response(null, { status: 503 }))
       .mockResolvedValueOnce(new Response(new Uint8Array([9])));
     vi.stubGlobal('fetch', fetchModel);
-    await expect(manBytes('esteban-cienfuegos')).rejects.toThrow('503');
     expect(new Uint8Array(await manBytes('esteban-cienfuegos'))).toEqual(new Uint8Array([9]));
     expect(fetchModel).toHaveBeenCalledTimes(2);
     expect(fetchModel.mock.calls).toEqual([
       [sourceQualityModel('esteban-cienfuegos')?.model],
       [sourceQualityModel('esteban-cienfuegos')?.model],
     ]);
+  });
+  it('rejects a persistent source transfer failure, then allows a fresh request', async () => {
+    const fetchModel = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('disconnected'))
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(new Response(new Uint8Array([9])));
+    vi.stubGlobal('fetch', fetchModel);
+    await expect(manBytes('esteban-cienfuegos')).rejects.toThrow('503');
+    expect(fetchModel).toHaveBeenCalledTimes(2);
+    expect(new Uint8Array(await manBytes('esteban-cienfuegos'))).toEqual(new Uint8Array([9]));
+    expect(fetchModel).toHaveBeenCalledTimes(3);
   });
 });

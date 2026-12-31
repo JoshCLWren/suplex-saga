@@ -19,6 +19,7 @@ import {
   WORLD_H,
 } from './dojo/types';
 import { buildRoom } from './dojo/rooms';
+import { preloadWorldArt } from './dojo/worldArt';
 import { keepSignsInView } from './dojo/signs';
 import { pickupGroundWeaponEntity, syncWeapons } from './dojo/mapWeapons';
 import { performOverworldAttack } from './dojo/mapFight';
@@ -112,6 +113,7 @@ export class DojoScene extends Phaser.Scene {
   }
 
   preload(): void {
+    preloadWorldArt(this);
     preloadMapManagerArt(this);
   }
 

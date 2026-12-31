@@ -36,7 +36,10 @@ export function loadMen(): Promise<Models> {
       return found!;
     };
     return { api, clips: {}, model };
-  })();
+  })().catch((error: unknown) => {
+    shared = null;
+    throw error;
+  });
   return shared;
 }
 
