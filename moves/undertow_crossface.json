@@ -1152,7 +1152,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": -0.52,
-                "up": 0.22,
+                "up": 0.275,
                 "right": -0.16
               },
               "touches": "heel",
@@ -1168,7 +1168,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": -0.52,
-                "up": 0.24,
+                "up": 0.295,
                 "right": 0.19
               },
               "touches": "heel",
@@ -1331,7 +1331,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": -0.53,
-                "up": 0.23,
+                "up": 0.31,
                 "right": -0.18
               },
               "touches": "heel",
@@ -1347,7 +1347,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": -0.53,
-                "up": 0.23,
+                "up": 0.31,
                 "right": 0.18
               },
               "touches": "heel",
@@ -1510,7 +1510,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": -0.53,
-                "up": 0.23,
+                "up": 0.31,
                 "right": -0.18
               },
               "touches": "heel",
@@ -1526,7 +1526,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": -0.53,
-                "up": 0.23,
+                "up": 0.31,
                 "right": 0.18
               },
               "touches": "heel",
@@ -1546,9 +1546,9 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.43,
+              "forward": 0.49,
               "up": 0.175,
-              "right": 0.61
+              "right": 0.51
             },
             "facing": -12,
             "pitch": 24,
@@ -1697,7 +1697,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": -0.53,
-                "up": 0.23,
+                "up": 0.31,
                 "right": -0.18
               },
               "touches": "heel",
@@ -1713,7 +1713,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": -0.53,
-                "up": 0.23,
+                "up": 0.31,
                 "right": 0.18
               },
               "touches": "heel",
@@ -1733,9 +1733,9 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.41,
+              "forward": 0.47,
               "up": 0.175,
-              "right": 0.63
+              "right": 0.53
             },
             "facing": -12,
             "pitch": 8,
@@ -1884,7 +1884,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": -0.53,
-                "up": 0.23,
+                "up": 0.31,
                 "right": -0.18
               },
               "touches": "heel",
@@ -1900,7 +1900,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": -0.53,
-                "up": 0.23,
+                "up": 0.31,
                 "right": 0.18
               },
               "touches": "heel",
@@ -1920,9 +1920,9 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.43,
+              "forward": 0.49,
               "up": 0.175,
-              "right": 0.61
+              "right": 0.51
             },
             "facing": -12,
             "pitch": 24,
@@ -2071,7 +2071,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": -0.53,
-                "up": 0.23,
+                "up": 0.31,
                 "right": -0.18
               },
               "touches": "heel",
@@ -2087,7 +2087,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": -0.53,
-                "up": 0.23,
+                "up": 0.31,
                 "right": 0.18
               },
               "touches": "heel",
@@ -2107,9 +2107,9 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.41,
+              "forward": 0.47,
               "up": 0.175,
-              "right": 0.63
+              "right": 0.53
             },
             "facing": -12,
             "pitch": 8,
@@ -2258,7 +2258,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": -0.53,
-                "up": 0.23,
+                "up": 0.31,
                 "right": -0.18
               },
               "touches": "heel",
@@ -2274,7 +2274,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": -0.53,
-                "up": 0.23,
+                "up": 0.31,
                 "right": 0.18
               },
               "touches": "heel",
@@ -2431,7 +2431,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": -0.53,
-                "up": 0.23,
+                "up": 0.31,
                 "right": -0.18
               },
               "touches": "heel",
@@ -2447,7 +2447,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": -0.53,
-                "up": 0.23,
+                "up": 0.31,
                 "right": 0.18
               },
               "touches": "heel",
@@ -2604,7 +2604,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": -0.53,
-                "up": 0.23,
+                "up": 0.31,
                 "right": -0.18
               },
               "touches": "heel",
@@ -2620,7 +2620,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": -0.53,
-                "up": 0.23,
+                "up": 0.31,
                 "right": 0.18
               },
               "touches": "heel",
@@ -2761,7 +2761,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": -0.53,
-                "up": 0.23,
+                "up": 0.31,
                 "right": -0.18
               },
               "touches": "heel",
@@ -2777,7 +2777,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": -0.53,
-                "up": 0.23,
+                "up": 0.31,
                 "right": 0.18
               },
               "touches": "heel",
@@ -3268,7 +3268,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": -0.68,
-                "up": 0.2,
+                "up": 0.27,
                 "right": 0.26
               },
               "touches": "sole",
@@ -3493,7 +3493,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": -0.32,
-                "up": 0.23,
+                "up": 0.345,
                 "right": -0.48
               },
               "touches": "heel",
@@ -3509,7 +3509,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": -0.32,
-                "up": 0.23,
+                "up": 0.345,
                 "right": -0.1
               },
               "touches": "heel",
