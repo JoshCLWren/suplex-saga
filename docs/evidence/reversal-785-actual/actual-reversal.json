@@ -1,0 +1,1985 @@
+{
+  "turns": [],
+  "ordinaryBeforeFixture": {
+    "health": [
+      {
+        "hp": 143,
+        "maxHp": 143,
+        "sta": 91,
+        "maxSta": 91,
+        "momentum": 10,
+        "stance": "up",
+        "stunned": 0
+      },
+      {
+        "hp": 166,
+        "maxHp": 166,
+        "sta": 85,
+        "maxSta": 85,
+        "momentum": 10,
+        "stance": "up",
+        "stunned": 0
+      }
+    ],
+    "menu": [
+      {
+        "key": "move:quick_jabs",
+        "label": "Quick Jab"
+      },
+      {
+        "key": "move:knife_edge_chop",
+        "label": "Knife-Edge Chop"
+      },
+      {
+        "key": "move:body_kick",
+        "label": "Body Kick"
+      },
+      {
+        "key": "move:body_slam",
+        "label": "Body Slam"
+      },
+      {
+        "key": "move:iron_forearm",
+        "label": "Forearm Smash"
+      },
+      {
+        "key": "move:snap_suplex",
+        "label": "Snap Suplex"
+      },
+      {
+        "key": "move:headbutt",
+        "label": "Headbutt"
+      },
+      {
+        "key": "taunt",
+        "label": "Play to the crowd"
+      },
+      {
+        "key": "flee",
+        "label": "Run away"
+      },
+      {
+        "key": "pin",
+        "locked": "He must be down",
+        "label": "PIN HIM"
+      },
+      {
+        "key": "move:camel_clutch",
+        "locked": "He must be down",
+        "label": "Camel Clutch"
+      },
+      {
+        "key": "move:top_rope_splash",
+        "locked": "Climb the turnbuckle first",
+        "label": "Top Rope Splash"
+      },
+      {
+        "key": "move:standing_spanish_fly",
+        "locked": "Needs 20 momentum",
+        "label": "Standing Spanish Fly"
+      }
+    ],
+    "log": "KOJIRO SAKAMOTO'S TURN!",
+    "screen": "battle",
+    "scale": {}
+  },
+  "setup": {
+    "entry": {
+      "key": "move:camel_clutch",
+      "label": "Camel Clutch",
+      "sub": "10 stamina + 5 momentum",
+      "tone": "plain"
+    },
+    "men": [
+      "Tane Whakatau",
+      "Kojiro Sakamoto"
+    ],
+    "description": "Explicit legal downed opponent and rival turn fixture after actual ordinary booking. No HP/stamina/momentum injection. Game menu confirmed legal move. Controlled hit and reversal random draws."
+  },
+  "beforeReverse": {
+    "phase": "player_menu",
+    "log": "KOJIRO SAKAMOTO'S TURN!",
+    "held": "camel_clutch",
+    "holder": "Tane Whakatau",
+    "active": "p_rocco",
+    "turns": 2,
+    "offenses": 1,
+    "native": null,
+    "nativeHeld": {
+      "id": "camel_clutch",
+      "clip": 1480,
+      "attacker": "Tane Whakatau"
+    },
+    "men": [
+      {
+        "name": "Kojiro Sakamoto",
+        "hp": 125,
+        "sta": 91,
+        "momentum": 10,
+        "stance": "down",
+        "lieFace": "down",
+        "visible": false,
+        "frame": 85,
+        "x": 123.94,
+        "y": 540.47024
+      },
+      {
+        "name": "Tane Whakatau",
+        "hp": 166,
+        "sta": 75,
+        "momentum": 12,
+        "stance": "up",
+        "lieFace": "up",
+        "visible": false,
+        "frame": 63,
+        "x": 146.05493148502075,
+        "y": 540.47024
+      }
+    ],
+    "menu": [
+      "escape:break",
+      "escape:reverse",
+      "escape:ropes",
+      "escape:tap"
+    ]
+  },
+  "polls": [
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto tries to turn it round...",
+      "held": "camel_clutch",
+      "holder": "Tane Whakatau",
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": null,
+      "nativeHeld": {
+        "id": "camel_clutch",
+        "clip": 1480,
+        "attacker": "Tane Whakatau"
+      },
+      "men": [
+        {
+          "name": "Kojiro Sakamoto",
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "down",
+          "lieFace": "down",
+          "visible": false,
+          "frame": 85,
+          "x": 123.94,
+          "y": 540.47024
+        },
+        {
+          "name": "Tane Whakatau",
+          "hp": 166,
+          "sta": 75,
+          "momentum": 12,
+          "stance": "up",
+          "lieFace": "up",
+          "visible": false,
+          "frame": 63,
+          "x": 146.05493148502075,
+          "y": 540.47024
+        }
+      ],
+      "menu": []
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto REVERSES the Camel Clutch!",
+      "held": null,
+      "holder": null,
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": {
+        "id": "camel_clutch",
+        "clip": 1786.5600000000009,
+        "attacker": "Tane Whakatau"
+      },
+      "nativeHeld": null,
+      "men": [
+        {
+          "name": "Kojiro Sakamoto",
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "down",
+          "lieFace": "down",
+          "visible": false,
+          "frame": 85,
+          "x": 123.94,
+          "y": 540.47024
+        },
+        {
+          "name": "Tane Whakatau",
+          "hp": 166,
+          "sta": 75,
+          "momentum": 12,
+          "stance": "up",
+          "lieFace": "up",
+          "visible": false,
+          "frame": 63,
+          "x": 146.05493148502075,
+          "y": 540.47024
+        }
+      ],
+      "menu": []
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto hits the CAMEL CLUTCH! 24 DMG!",
+      "held": null,
+      "holder": null,
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": {
+        "id": "camel_clutch",
+        "clip": 1068.4499999999982,
+        "attacker": "Kojiro Sakamoto"
+      },
+      "nativeHeld": null,
+      "men": [
+        {
+          "name": "Kojiro Sakamoto",
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "up",
+          "lieFace": "down",
+          "visible": false,
+          "frame": 61,
+          "x": 123.94,
+          "y": 540.47024
+        },
+        {
+          "name": "Tane Whakatau",
+          "hp": 142,
+          "sta": 71,
+          "momentum": 12,
+          "stance": "down",
+          "lieFace": "down",
+          "visible": false,
+          "frame": 85,
+          "x": 146.05493148502075,
+          "y": 540.47024
+        }
+      ],
+      "menu": []
+    },
+    {
+      "phase": "player_menu",
+      "log": "KOJIRO SAKAMOTO'S TURN!",
+      "held": "camel_clutch",
+      "holder": "Kojiro Sakamoto",
+      "active": "p_rocco",
+      "turns": 3,
+      "offenses": 1,
+      "native": null,
+      "nativeHeld": {
+        "id": "camel_clutch",
+        "clip": 1480,
+        "attacker": "Kojiro Sakamoto"
+      },
+      "men": [
+        {
+          "name": "Kojiro Sakamoto",
+          "hp": 125,
+          "sta": 74,
+          "momentum": 17,
+          "stance": "up",
+          "lieFace": "down",
+          "visible": false,
+          "frame": 61,
+          "x": 123.94,
+          "y": 540.47024
+        },
+        {
+          "name": "Tane Whakatau",
+          "hp": 142,
+          "sta": 71,
+          "momentum": 12,
+          "stance": "down",
+          "lieFace": "down",
+          "visible": false,
+          "frame": 85,
+          "x": 146.05493148502075,
+          "y": 540.47024
+        }
+      ],
+      "menu": [
+        "wrench",
+        "switch:ironjaw_boston_crab",
+        "letgo"
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "path": "final-fixture-action-0.png",
+      "log": "Kojiro Sakamoto tries to turn it round...",
+      "frames": [
+        85,
+        63
+      ],
+      "native": null,
+      "holder": "Tane Whakatau"
+    },
+    {
+      "path": "final-fixture-action-1.png",
+      "log": "Kojiro Sakamoto REVERSES the Camel Clutch!",
+      "frames": [
+        85,
+        63
+      ],
+      "native": {
+        "id": "camel_clutch",
+        "clip": 1786.5600000000009,
+        "attacker": "Tane Whakatau"
+      },
+      "holder": null
+    },
+    {
+      "path": "final-fixture-action-2.png",
+      "log": "Kojiro Sakamoto hits the CAMEL CLUTCH! 24 DMG!",
+      "frames": [
+        61,
+        85
+      ],
+      "native": {
+        "id": "camel_clutch",
+        "clip": 1068.4499999999982,
+        "attacker": "Kojiro Sakamoto"
+      },
+      "holder": null
+    },
+    {
+      "path": "final-fixture-action-3.png",
+      "log": "KOJIRO SAKAMOTO'S TURN!",
+      "frames": [
+        61,
+        85
+      ],
+      "native": null,
+      "holder": "Kojiro Sakamoto"
+    }
+  ],
+  "reverseSamples": [
+    {
+      "phase": "player_menu",
+      "log": "KOJIRO SAKAMOTO'S TURN!",
+      "held": "camel_clutch",
+      "holder": "Tane Whakatau",
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": null,
+      "nativeHeld": {
+        "id": "camel_clutch",
+        "clip": 1480,
+        "attacker": "Tane Whakatau"
+      },
+      "men": [
+        {
+          "hp": 125,
+          "sta": 91,
+          "momentum": 10,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 166,
+          "sta": 75,
+          "momentum": 12,
+          "stance": "up",
+          "frame": 63,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto tries to turn it round...",
+      "held": "camel_clutch",
+      "holder": "Tane Whakatau",
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": null,
+      "nativeHeld": {
+        "id": "camel_clutch",
+        "clip": 1480,
+        "attacker": "Tane Whakatau"
+      },
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 166,
+          "sta": 75,
+          "momentum": 12,
+          "stance": "up",
+          "frame": 63,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto tries to turn it round...",
+      "held": "camel_clutch",
+      "holder": "Tane Whakatau",
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": null,
+      "nativeHeld": {
+        "id": "camel_clutch",
+        "clip": 1420,
+        "attacker": "Tane Whakatau"
+      },
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 166,
+          "sta": 75,
+          "momentum": 12,
+          "stance": "up",
+          "frame": 63,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto tries to turn it round...",
+      "held": "camel_clutch",
+      "holder": "Tane Whakatau",
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": null,
+      "nativeHeld": {
+        "id": "camel_clutch",
+        "clip": 1340,
+        "attacker": "Tane Whakatau"
+      },
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 166,
+          "sta": 75,
+          "momentum": 12,
+          "stance": "up",
+          "frame": 63,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto tries to turn it round...",
+      "held": "camel_clutch",
+      "holder": "Tane Whakatau",
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": null,
+      "nativeHeld": {
+        "id": "camel_clutch",
+        "clip": 1260,
+        "attacker": "Tane Whakatau"
+      },
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 166,
+          "sta": 75,
+          "momentum": 12,
+          "stance": "up",
+          "frame": 63,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto tries to turn it round...",
+      "held": "camel_clutch",
+      "holder": "Tane Whakatau",
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": null,
+      "nativeHeld": {
+        "id": "camel_clutch",
+        "clip": 1180,
+        "attacker": "Tane Whakatau"
+      },
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 166,
+          "sta": 75,
+          "momentum": 12,
+          "stance": "up",
+          "frame": 63,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto tries to turn it round...",
+      "held": "camel_clutch",
+      "holder": "Tane Whakatau",
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": null,
+      "nativeHeld": {
+        "id": "camel_clutch",
+        "clip": 1120,
+        "attacker": "Tane Whakatau"
+      },
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 166,
+          "sta": 75,
+          "momentum": 12,
+          "stance": "up",
+          "frame": 63,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto tries to turn it round...",
+      "held": "camel_clutch",
+      "holder": "Tane Whakatau",
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": null,
+      "nativeHeld": {
+        "id": "camel_clutch",
+        "clip": 1100,
+        "attacker": "Tane Whakatau"
+      },
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 166,
+          "sta": 75,
+          "momentum": 12,
+          "stance": "up",
+          "frame": 63,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto tries to turn it round...",
+      "held": "camel_clutch",
+      "holder": "Tane Whakatau",
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": null,
+      "nativeHeld": {
+        "id": "camel_clutch",
+        "clip": 1240,
+        "attacker": "Tane Whakatau"
+      },
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 166,
+          "sta": 75,
+          "momentum": 12,
+          "stance": "up",
+          "frame": 63,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto tries to turn it round...",
+      "held": "camel_clutch",
+      "holder": "Tane Whakatau",
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": null,
+      "nativeHeld": {
+        "id": "camel_clutch",
+        "clip": 1480,
+        "attacker": "Tane Whakatau"
+      },
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 166,
+          "sta": 75,
+          "momentum": 12,
+          "stance": "up",
+          "frame": 63,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto REVERSES the Camel Clutch!",
+      "held": null,
+      "holder": null,
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": {
+        "id": "camel_clutch",
+        "clip": 1520,
+        "attacker": "Tane Whakatau"
+      },
+      "nativeHeld": null,
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 166,
+          "sta": 75,
+          "momentum": 12,
+          "stance": "up",
+          "frame": 63,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto REVERSES the Camel Clutch!",
+      "held": null,
+      "holder": null,
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": {
+        "id": "camel_clutch",
+        "clip": 1540,
+        "attacker": "Tane Whakatau"
+      },
+      "nativeHeld": null,
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 166,
+          "sta": 75,
+          "momentum": 12,
+          "stance": "up",
+          "frame": 63,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto REVERSES the Camel Clutch!",
+      "held": null,
+      "holder": null,
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": {
+        "id": "camel_clutch",
+        "clip": 1740,
+        "attacker": "Tane Whakatau"
+      },
+      "nativeHeld": null,
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 166,
+          "sta": 75,
+          "momentum": 12,
+          "stance": "up",
+          "frame": 63,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto REVERSES the Camel Clutch!",
+      "held": null,
+      "holder": null,
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": {
+        "id": "camel_clutch",
+        "clip": 1780,
+        "attacker": "Tane Whakatau"
+      },
+      "nativeHeld": null,
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 166,
+          "sta": 75,
+          "momentum": 12,
+          "stance": "up",
+          "frame": 63,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto REVERSES the Camel Clutch!",
+      "held": null,
+      "holder": null,
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": null,
+      "nativeHeld": null,
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "down",
+          "frame": 0,
+          "visible": true,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 166,
+          "sta": 75,
+          "momentum": 12,
+          "stance": "up",
+          "frame": 5,
+          "visible": true,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto REVERSES the Camel Clutch!",
+      "held": null,
+      "holder": null,
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": null,
+      "nativeHeld": null,
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "up",
+          "frame": 32,
+          "visible": true,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 166,
+          "sta": 75,
+          "momentum": 12,
+          "stance": "down",
+          "frame": 85,
+          "visible": true,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto: CAMEL CLUTCH!",
+      "held": null,
+      "holder": null,
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": {
+        "id": "camel_clutch",
+        "clip": 0,
+        "attacker": "Kojiro Sakamoto"
+      },
+      "nativeHeld": null,
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "up",
+          "frame": 0,
+          "visible": true,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 166,
+          "sta": 75,
+          "momentum": 12,
+          "stance": "down",
+          "frame": 85,
+          "visible": true,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto: CAMEL CLUTCH!",
+      "held": null,
+      "holder": null,
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": {
+        "id": "camel_clutch",
+        "clip": 0,
+        "attacker": "Kojiro Sakamoto"
+      },
+      "nativeHeld": null,
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "up",
+          "frame": 61,
+          "visible": true,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 166,
+          "sta": 75,
+          "momentum": 12,
+          "stance": "down",
+          "frame": 85,
+          "visible": true,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto: CAMEL CLUTCH!",
+      "held": null,
+      "holder": null,
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": {
+        "id": "camel_clutch",
+        "clip": 60,
+        "attacker": "Kojiro Sakamoto"
+      },
+      "nativeHeld": null,
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "up",
+          "frame": 61,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 166,
+          "sta": 75,
+          "momentum": 12,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto: CAMEL CLUTCH!",
+      "held": null,
+      "holder": null,
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": {
+        "id": "camel_clutch",
+        "clip": 240,
+        "attacker": "Kojiro Sakamoto"
+      },
+      "nativeHeld": null,
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "up",
+          "frame": 61,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 166,
+          "sta": 75,
+          "momentum": 12,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto: CAMEL CLUTCH!",
+      "held": null,
+      "holder": null,
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": {
+        "id": "camel_clutch",
+        "clip": 300,
+        "attacker": "Kojiro Sakamoto"
+      },
+      "nativeHeld": null,
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "up",
+          "frame": 61,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 166,
+          "sta": 75,
+          "momentum": 12,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto: CAMEL CLUTCH!",
+      "held": null,
+      "holder": null,
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": {
+        "id": "camel_clutch",
+        "clip": 560,
+        "attacker": "Kojiro Sakamoto"
+      },
+      "nativeHeld": null,
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "up",
+          "frame": 61,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 166,
+          "sta": 75,
+          "momentum": 12,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto hits the CAMEL CLUTCH! 24 DMG!",
+      "held": null,
+      "holder": null,
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": {
+        "id": "camel_clutch",
+        "clip": 600,
+        "attacker": "Kojiro Sakamoto"
+      },
+      "nativeHeld": null,
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "up",
+          "frame": 61,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 142,
+          "sta": 71,
+          "momentum": 12,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto hits the CAMEL CLUTCH! 24 DMG!",
+      "held": null,
+      "holder": null,
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": {
+        "id": "camel_clutch",
+        "clip": 660,
+        "attacker": "Kojiro Sakamoto"
+      },
+      "nativeHeld": null,
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "up",
+          "frame": 61,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 142,
+          "sta": 71,
+          "momentum": 12,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto hits the CAMEL CLUTCH! 24 DMG!",
+      "held": null,
+      "holder": null,
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": {
+        "id": "camel_clutch",
+        "clip": 700,
+        "attacker": "Kojiro Sakamoto"
+      },
+      "nativeHeld": null,
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "up",
+          "frame": 61,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 142,
+          "sta": 71,
+          "momentum": 12,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto hits the CAMEL CLUTCH! 24 DMG!",
+      "held": null,
+      "holder": null,
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": {
+        "id": "camel_clutch",
+        "clip": 760,
+        "attacker": "Kojiro Sakamoto"
+      },
+      "nativeHeld": null,
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "up",
+          "frame": 61,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 142,
+          "sta": 71,
+          "momentum": 12,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto hits the CAMEL CLUTCH! 24 DMG!",
+      "held": null,
+      "holder": null,
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": {
+        "id": "camel_clutch",
+        "clip": 800,
+        "attacker": "Kojiro Sakamoto"
+      },
+      "nativeHeld": null,
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "up",
+          "frame": 61,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 142,
+          "sta": 71,
+          "momentum": 12,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto hits the CAMEL CLUTCH! 24 DMG!",
+      "held": null,
+      "holder": null,
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": {
+        "id": "camel_clutch",
+        "clip": 840,
+        "attacker": "Kojiro Sakamoto"
+      },
+      "nativeHeld": null,
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "up",
+          "frame": 61,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 142,
+          "sta": 71,
+          "momentum": 12,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto hits the CAMEL CLUTCH! 24 DMG!",
+      "held": null,
+      "holder": null,
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": {
+        "id": "camel_clutch",
+        "clip": 860,
+        "attacker": "Kojiro Sakamoto"
+      },
+      "nativeHeld": null,
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "up",
+          "frame": 61,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 142,
+          "sta": 71,
+          "momentum": 12,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto hits the CAMEL CLUTCH! 24 DMG!",
+      "held": null,
+      "holder": null,
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": {
+        "id": "camel_clutch",
+        "clip": 1060,
+        "attacker": "Kojiro Sakamoto"
+      },
+      "nativeHeld": null,
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "up",
+          "frame": 61,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 142,
+          "sta": 71,
+          "momentum": 12,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto hits the CAMEL CLUTCH! 24 DMG!",
+      "held": null,
+      "holder": null,
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": {
+        "id": "camel_clutch",
+        "clip": 1100,
+        "attacker": "Kojiro Sakamoto"
+      },
+      "nativeHeld": null,
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "up",
+          "frame": 61,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 142,
+          "sta": 71,
+          "momentum": 12,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto hits the CAMEL CLUTCH! 24 DMG!",
+      "held": null,
+      "holder": null,
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": {
+        "id": "camel_clutch",
+        "clip": 1220,
+        "attacker": "Kojiro Sakamoto"
+      },
+      "nativeHeld": null,
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "up",
+          "frame": 61,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 142,
+          "sta": 71,
+          "momentum": 12,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto hits the CAMEL CLUTCH! 24 DMG!",
+      "held": null,
+      "holder": null,
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": {
+        "id": "camel_clutch",
+        "clip": 1340,
+        "attacker": "Kojiro Sakamoto"
+      },
+      "nativeHeld": null,
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 10,
+          "stance": "up",
+          "frame": 61,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 142,
+          "sta": 71,
+          "momentum": 12,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "CAMEL CLUTCH IS LOCKED IN! Tane Whakatau has to do something!",
+      "held": "camel_clutch",
+      "holder": "Kojiro Sakamoto",
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": null,
+      "nativeHeld": {
+        "id": "camel_clutch",
+        "clip": 1480,
+        "attacker": "Kojiro Sakamoto"
+      },
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 17,
+          "stance": "up",
+          "frame": 61,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 142,
+          "sta": 71,
+          "momentum": 12,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    {
+      "phase": "player_menu",
+      "log": "KOJIRO SAKAMOTO'S TURN!",
+      "held": "camel_clutch",
+      "holder": "Kojiro Sakamoto",
+      "active": "p_rocco",
+      "turns": 3,
+      "offenses": 1,
+      "native": null,
+      "nativeHeld": {
+        "id": "camel_clutch",
+        "clip": 1480,
+        "attacker": "Kojiro Sakamoto"
+      },
+      "men": [
+        {
+          "hp": 125,
+          "sta": 74,
+          "momentum": 17,
+          "stance": "up",
+          "frame": 61,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 142,
+          "sta": 71,
+          "momentum": 12,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    }
+  ],
+  "latest": {
+    "phase": "player_menu",
+    "log": "KOJIRO SAKAMOTO'S TURN!",
+    "held": "camel_clutch",
+    "holder": "Kojiro Sakamoto",
+    "active": "p_rocco",
+    "turns": 3,
+    "offenses": 1,
+    "native": null,
+    "nativeHeld": {
+      "id": "camel_clutch",
+      "clip": 1480,
+      "attacker": "Kojiro Sakamoto"
+    },
+    "men": [
+      {
+        "name": "Kojiro Sakamoto",
+        "hp": 125,
+        "sta": 74,
+        "momentum": 17,
+        "stance": "up",
+        "lieFace": "down",
+        "visible": false,
+        "frame": 61,
+        "x": 123.94,
+        "y": 540.47024
+      },
+      {
+        "name": "Tane Whakatau",
+        "hp": 142,
+        "sta": 71,
+        "momentum": 12,
+        "stance": "down",
+        "lieFace": "down",
+        "visible": false,
+        "frame": 85,
+        "x": 146.05493148502075,
+        "y": 540.47024
+      }
+    ],
+    "menu": [
+      "wrench",
+      "switch:ironjaw_boston_crab",
+      "letgo"
+    ]
+  },
+  "finalReverse": {
+    "phase": "player_menu",
+    "log": "KOJIRO SAKAMOTO'S TURN!",
+    "held": "camel_clutch",
+    "holder": "Kojiro Sakamoto",
+    "active": "p_rocco",
+    "turns": 3,
+    "offenses": 1,
+    "native": null,
+    "nativeHeld": {
+      "id": "camel_clutch",
+      "clip": 1480,
+      "attacker": "Kojiro Sakamoto"
+    },
+    "men": [
+      {
+        "name": "Kojiro Sakamoto",
+        "hp": 125,
+        "sta": 74,
+        "momentum": 17,
+        "stance": "up",
+        "lieFace": "down",
+        "visible": false,
+        "frame": 61,
+        "x": 123.94,
+        "y": 540.47024
+      },
+      {
+        "name": "Tane Whakatau",
+        "hp": 142,
+        "sta": 71,
+        "momentum": 12,
+        "stance": "down",
+        "lieFace": "down",
+        "visible": false,
+        "frame": 85,
+        "x": 146.05493148502075,
+        "y": 540.47024
+      }
+    ],
+    "menu": [
+      "wrench",
+      "switch:ironjaw_boston_crab",
+      "letgo"
+    ]
+  },
+  "reverseChecks": {
+    "oldReleaseFrames": 4,
+    "oldReleaseClip": [
+      1520,
+      1540,
+      1740,
+      1780
+    ],
+    "visibleFrames": [
+      {
+        "a": 0,
+        "b": 5,
+        "log": "Kojiro Sakamoto REVERSES the Camel Clutch!",
+        "stance": [
+          "down",
+          "up"
+        ]
+      },
+      {
+        "a": 32,
+        "b": 85,
+        "log": "Kojiro Sakamoto REVERSES the Camel Clutch!",
+        "stance": [
+          "up",
+          "down"
+        ]
+      },
+      {
+        "a": 0,
+        "b": 85,
+        "log": "Kojiro Sakamoto: CAMEL CLUTCH!",
+        "stance": [
+          "up",
+          "down"
+        ]
+      },
+      {
+        "a": 61,
+        "b": 85,
+        "log": "Kojiro Sakamoto: CAMEL CLUTCH!",
+        "stance": [
+          "up",
+          "down"
+        ]
+      }
+    ],
+    "counterNative": [
+      {
+        "id": "camel_clutch",
+        "clip": 0
+      },
+      {
+        "id": "camel_clutch",
+        "clip": 0
+      },
+      {
+        "id": "camel_clutch",
+        "clip": 60
+      },
+      {
+        "id": "camel_clutch",
+        "clip": 240
+      },
+      {
+        "id": "camel_clutch",
+        "clip": 300
+      },
+      {
+        "id": "camel_clutch",
+        "clip": 560
+      },
+      {
+        "id": "camel_clutch",
+        "clip": 600
+      },
+      {
+        "id": "camel_clutch",
+        "clip": 660
+      },
+      {
+        "id": "camel_clutch",
+        "clip": 700
+      },
+      {
+        "id": "camel_clutch",
+        "clip": 760
+      },
+      {
+        "id": "camel_clutch",
+        "clip": 800
+      },
+      {
+        "id": "camel_clutch",
+        "clip": 840
+      },
+      {
+        "id": "camel_clutch",
+        "clip": 860
+      },
+      {
+        "id": "camel_clutch",
+        "clip": 1060
+      },
+      {
+        "id": "camel_clutch",
+        "clip": 1100
+      },
+      {
+        "id": "camel_clutch",
+        "clip": 1220
+      },
+      {
+        "id": "camel_clutch",
+        "clip": 1340
+      }
+    ],
+    "counterHeld": {
+      "phase": "animating",
+      "log": "CAMEL CLUTCH IS LOCKED IN! Tane Whakatau has to do something!",
+      "held": "camel_clutch",
+      "holder": "Kojiro Sakamoto",
+      "active": "p_rocco",
+      "turns": 2,
+      "offenses": 1,
+      "native": null,
+      "nativeHeld": {
+        "id": "camel_clutch",
+        "clip": 1480,
+        "attacker": "Kojiro Sakamoto"
+      },
+      "men": [
+        {
+          "hp": 125,
+          "sta": 67,
+          "momentum": 17,
+          "stance": "up",
+          "frame": 61,
+          "visible": false,
+          "x": 123.9,
+          "y": 540.5
+        },
+        {
+          "hp": 142,
+          "sta": 71,
+          "momentum": 12,
+          "stance": "down",
+          "frame": 85,
+          "visible": false,
+          "x": 146.1,
+          "y": 540.5
+        }
+      ]
+    },
+    "price": 24,
+    "counterDamage": 24,
+    "playerDamage": 0,
+    "offensesBefore": 1,
+    "offensesAfter": 1,
+    "returnedMenu": [
+      "wrench",
+      "switch:ironjaw_boston_crab",
+      "letgo"
+    ]
+  },
+  "afterLetGo": {
+    "phase": "player_menu",
+    "log": "KOJIRO SAKAMOTO'S TURN!",
+    "held": null,
+    "holder": null,
+    "active": "p_rocco",
+    "turns": 4,
+    "offenses": 1,
+    "native": null,
+    "nativeHeld": null,
+    "men": [
+      {
+        "name": "Kojiro Sakamoto",
+        "hp": 107,
+        "sta": 78,
+        "momentum": 17,
+        "stance": "up",
+        "lieFace": "down",
+        "visible": true,
+        "frame": 0,
+        "x": 123.94,
+        "y": 540.47024
+      },
+      {
+        "name": "Tane Whakatau",
+        "hp": 142,
+        "sta": 73,
+        "momentum": 21,
+        "stance": "up",
+        "lieFace": "down",
+        "visible": true,
+        "frame": 0,
+        "x": 266.06,
+        "y": 540.47024
+      }
+    ],
+    "menu": [
+      "move:quick_jabs",
+      "move:knife_edge_chop",
+      "move:dropkick",
+      "move:body_kick",
+      "move:body_slam",
+      "move:iron_forearm",
+      "move:running_lariat",
+      "move:snap_suplex"
+    ]
+  },
+  "scale": {
+    "frames": 92,
+    "maxDiff": 1.4210854715202004e-14,
+    "moves": {
+      "rival:camel_clutch:land:true": 32,
+      "rival:camel_clutch:land:false": 6,
+      "player:camel_clutch:land:true": 16,
+      "player:camel_clutch:land:false": 16,
+      "rival:knife_edge_chop:land:false": 22
+    },
+    "mismatches": []
+  },
+  "ring": {
+    "frames": 92,
+    "maxOutside": 0,
+    "violations": [],
+    "moves": {
+      "camel_clutch:land": 70,
+      "knife_edge_chop:land": 22
+    }
+  },
+  "errors": [],
+  "missing": []
+}
