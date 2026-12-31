@@ -240,3 +240,11 @@
   min-height: 36px;
   margin-block: 0.25rem;
 }
+
+#tree-source-panel select {
+  max-width: 100%;
+  width: 100%;
+}
+#tree-source-panel button {
+  margin-inline-end: 0.3rem;
+}
