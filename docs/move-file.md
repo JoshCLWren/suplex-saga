@@ -20,8 +20,7 @@ To copy a move the game already has, `pnpm move:from-clip <id>` reads its review
 
 ## See your move
 
-`pnpm move:strip <id> [hit|miss|blocked] [attacker] [defender]` draws the move on two roster men and prints the
-picture's path. It needs Chrome and the model packs in `assets/3d/packs/`, so it runs on Josh's machine. The strip
+**Current tooling caveat (December 31):** the legacy real-model `pnpm move:strip <id> [hit|miss|blocked] [attacker] [defender]` path needs repair after Three.js moved into the bundled runtime; it expects HTML module/import-map tags that are no longer present. Until repaired, use the reference strip for advisory checks and actual-model continuous rendering through the [move authoring loop](agents/move-authoring-loop.md). The real-model strip is intended to draw the two roster men and print the picture's path. It needs Chrome and the model packs in `assets/3d/packs/`, so it runs on Josh's machine. The strip
 shows the two men and mat grid, not weapons or the ring. For a scene with props, ropes, posts and the active top
 turnbuckle pad, use `pnpm editor` and open `http://127.0.0.1:8001/file-editor`. In a match, the file renderer draws
 the men and authored props; the surrounding ring and turnbuckles belong to the outer match stage. Do not assume a
