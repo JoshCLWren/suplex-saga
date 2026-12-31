@@ -1,0 +1,4664 @@
+{
+  "turns": [
+    {
+      "choice": "move:body_slam",
+      "before": {
+        "health": [
+          {
+            "hp": 148,
+            "maxHp": 148,
+            "sta": 91,
+            "maxSta": 91,
+            "momentum": 10,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 166,
+            "maxHp": 166,
+            "sta": 85,
+            "maxSta": 85,
+            "momentum": 10,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "locked": "Needs 20 momentum",
+            "label": "Standing Spanish Fly"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {}
+      },
+      "after": {
+        "health": [
+          {
+            "hp": 123,
+            "maxHp": 148,
+            "sta": 81,
+            "maxSta": 91,
+            "momentum": 10,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 166,
+            "maxHp": 166,
+            "sta": 79,
+            "maxSta": 85,
+            "momentum": 27,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "rest",
+            "label": "Catch your breath"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "locked": "Needs 20 momentum",
+            "label": "Standing Spanish Fly"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "player:body_slam:block:false": 23,
+          "rival:headbutt:land:false": 25
+        }
+      },
+      "frames": [
+        {
+          "log": "Kojiro Sakamoto: BODY SLAM!",
+          "path": "approved-animation-0-0.png"
+        }
+      ],
+      "native": [
+        [
+          "player:body_slam:block:false",
+          23
+        ]
+      ]
+    },
+    {
+      "choice": "move:body_slam",
+      "before": {
+        "health": [
+          {
+            "hp": 123,
+            "maxHp": 148,
+            "sta": 81,
+            "maxSta": 91,
+            "momentum": 10,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 166,
+            "maxHp": 166,
+            "sta": 79,
+            "maxSta": 85,
+            "momentum": 27,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "rest",
+            "label": "Catch your breath"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "locked": "Needs 20 momentum",
+            "label": "Standing Spanish Fly"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "player:body_slam:block:false": 23,
+          "rival:headbutt:land:false": 25
+        }
+      },
+      "after": {
+        "health": [
+          {
+            "hp": 116,
+            "maxHp": 148,
+            "sta": 74,
+            "maxSta": 91,
+            "momentum": 18,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 166,
+            "maxHp": 166,
+            "sta": 80,
+            "maxSta": 85,
+            "momentum": 35,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "rest",
+            "label": "Catch your breath"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "locked": "Needs 20 momentum",
+            "label": "Standing Spanish Fly"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "player:body_slam:block:false": 46,
+          "rival:headbutt:land:false": 25,
+          "rival:knife_edge_chop:dodge:false": 22
+        }
+      },
+      "frames": [
+        {
+          "log": "Kojiro Sakamoto: BODY SLAM!",
+          "path": "approved-animation-1-0.png"
+        }
+      ],
+      "native": [
+        [
+          "player:body_slam:block:false",
+          46
+        ]
+      ]
+    },
+    {
+      "choice": "move:body_slam",
+      "before": {
+        "health": [
+          {
+            "hp": 116,
+            "maxHp": 148,
+            "sta": 74,
+            "maxSta": 91,
+            "momentum": 18,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 166,
+            "maxHp": 166,
+            "sta": 80,
+            "maxSta": 85,
+            "momentum": 35,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "rest",
+            "label": "Catch your breath"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "locked": "Needs 20 momentum",
+            "label": "Standing Spanish Fly"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "player:body_slam:block:false": 46,
+          "rival:headbutt:land:false": 25,
+          "rival:knife_edge_chop:dodge:false": 22
+        }
+      },
+      "after": {
+        "health": [
+          {
+            "hp": 91,
+            "maxHp": 148,
+            "sta": 64,
+            "maxSta": 91,
+            "momentum": 18,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 166,
+            "maxHp": 166,
+            "sta": 79,
+            "maxSta": 85,
+            "momentum": 52,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "rest",
+            "label": "Catch your breath"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "locked": "Needs 20 momentum",
+            "label": "Standing Spanish Fly"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "player:body_slam:block:false": 64,
+          "rival:headbutt:land:false": 51,
+          "rival:knife_edge_chop:dodge:false": 22
+        }
+      },
+      "frames": [
+        {
+          "log": "Kojiro Sakamoto: BODY SLAM!",
+          "path": "approved-animation-2-0.png"
+        }
+      ],
+      "native": [
+        [
+          "player:body_slam:block:false",
+          64
+        ]
+      ]
+    },
+    {
+      "choice": "move:body_slam",
+      "before": {
+        "health": [
+          {
+            "hp": 91,
+            "maxHp": 148,
+            "sta": 64,
+            "maxSta": 91,
+            "momentum": 18,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 166,
+            "maxHp": 166,
+            "sta": 79,
+            "maxSta": 85,
+            "momentum": 52,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "rest",
+            "label": "Catch your breath"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "locked": "Needs 20 momentum",
+            "label": "Standing Spanish Fly"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "player:body_slam:block:false": 64,
+          "rival:headbutt:land:false": 51,
+          "rival:knife_edge_chop:dodge:false": 22
+        }
+      },
+      "after": {
+        "health": [
+          {
+            "hp": 40,
+            "maxHp": 148,
+            "sta": 63,
+            "maxSta": 91,
+            "momentum": 18,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 166,
+            "maxHp": 166,
+            "sta": 44,
+            "maxSta": 85,
+            "momentum": 27,
+            "stance": "down",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "pin",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:stomp",
+            "label": "Stomp"
+          },
+          {
+            "key": "move:elbow_drop",
+            "label": "Elbow Drop"
+          },
+          {
+            "key": "move:leg_drop",
+            "label": "Leg Drop"
+          },
+          {
+            "key": "cheat_pin",
+            "label": "Pin with feet on the ropes"
+          },
+          {
+            "key": "post",
+            "label": "Climb the turnbuckle"
+          },
+          {
+            "key": "rest",
+            "label": "Catch your breath"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "move:quick_jabs",
+            "locked": "He must be standing",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "player:body_slam:block:false": 88,
+          "rival:headbutt:land:false": 51,
+          "rival:knife_edge_chop:dodge:false": 22,
+          "rival:sidewalk_slam:land:false": 52,
+          "rival:top_rope_shooting_star_press:land:false": 34
+        }
+      },
+      "frames": [
+        {
+          "log": "Kojiro Sakamoto: BODY SLAM!",
+          "path": "approved-animation-3-0.png"
+        }
+      ],
+      "native": [
+        [
+          "player:body_slam:block:false",
+          88
+        ]
+      ]
+    },
+    {
+      "choice": "rest",
+      "before": {
+        "health": [
+          {
+            "hp": 40,
+            "maxHp": 148,
+            "sta": 63,
+            "maxSta": 91,
+            "momentum": 18,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 166,
+            "maxHp": 166,
+            "sta": 44,
+            "maxSta": 85,
+            "momentum": 27,
+            "stance": "down",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "pin",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:stomp",
+            "label": "Stomp"
+          },
+          {
+            "key": "move:elbow_drop",
+            "label": "Elbow Drop"
+          },
+          {
+            "key": "move:leg_drop",
+            "label": "Leg Drop"
+          },
+          {
+            "key": "cheat_pin",
+            "label": "Pin with feet on the ropes"
+          },
+          {
+            "key": "post",
+            "label": "Climb the turnbuckle"
+          },
+          {
+            "key": "rest",
+            "label": "Catch your breath"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "move:quick_jabs",
+            "locked": "He must be standing",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "player:body_slam:block:false": 88,
+          "rival:headbutt:land:false": 51,
+          "rival:knife_edge_chop:dodge:false": 22,
+          "rival:sidewalk_slam:land:false": 52,
+          "rival:top_rope_shooting_star_press:land:false": 34
+        }
+      },
+      "after": {
+        "health": [
+          {
+            "hp": 40,
+            "maxHp": 148,
+            "sta": 91,
+            "maxSta": 91,
+            "momentum": 26,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 156,
+            "maxHp": 166,
+            "sta": 36,
+            "maxSta": 85,
+            "momentum": 22,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:running_lariat",
+            "label": "Running Lariat"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "label": "Standing Spanish Fly"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "player:body_slam:block:false": 88,
+          "rival:headbutt:land:false": 51,
+          "rival:knife_edge_chop:dodge:false": 22,
+          "rival:sidewalk_slam:land:false": 52,
+          "rival:top_rope_shooting_star_press:land:false": 34,
+          "rival:running_lariat:dodge:false": 51
+        }
+      },
+      "frames": [],
+      "native": []
+    },
+    {
+      "choice": "move:body_slam",
+      "before": {
+        "health": [
+          {
+            "hp": 40,
+            "maxHp": 148,
+            "sta": 91,
+            "maxSta": 91,
+            "momentum": 26,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 156,
+            "maxHp": 166,
+            "sta": 36,
+            "maxSta": 85,
+            "momentum": 22,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:running_lariat",
+            "label": "Running Lariat"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "label": "Standing Spanish Fly"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "player:body_slam:block:false": 88,
+          "rival:headbutt:land:false": 51,
+          "rival:knife_edge_chop:dodge:false": 22,
+          "rival:sidewalk_slam:land:false": 52,
+          "rival:top_rope_shooting_star_press:land:false": 34,
+          "rival:running_lariat:dodge:false": 51
+        }
+      },
+      "after": {
+        "health": [
+          {
+            "hp": 40,
+            "maxHp": 148,
+            "sta": 84,
+            "maxSta": 91,
+            "momentum": 41,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 123,
+            "maxHp": 166,
+            "sta": 24,
+            "maxSta": 85,
+            "momentum": 22,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:dropkick",
+            "label": "Dropkick"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:running_lariat",
+            "label": "Running Lariat"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "move:iron_spinebuster",
+            "label": "Spinebuster"
+          },
+          {
+            "key": "move:running_big_boot",
+            "label": "Running Big Boot"
+          },
+          {
+            "key": "move:sidewalk_slam",
+            "label": "Sidewalk Slam"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "label": "Standing Spanish Fly"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "player:body_slam:block:false": 88,
+          "rival:headbutt:land:false": 51,
+          "rival:knife_edge_chop:dodge:false": 22,
+          "rival:sidewalk_slam:land:false": 52,
+          "rival:top_rope_shooting_star_press:land:false": 34,
+          "rival:running_lariat:dodge:false": 51,
+          "player:body_slam:land:false": 34,
+          "rival:body_slam:block:false": 24
+        }
+      },
+      "frames": [
+        {
+          "log": "Kojiro Sakamoto: BODY SLAM!",
+          "path": "approved-animation-5-0.png"
+        }
+      ],
+      "native": [
+        [
+          "player:body_slam:land:false",
+          34
+        ]
+      ]
+    },
+    {
+      "choice": "move:body_slam",
+      "before": {
+        "health": [
+          {
+            "hp": 40,
+            "maxHp": 148,
+            "sta": 84,
+            "maxSta": 91,
+            "momentum": 41,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 123,
+            "maxHp": 166,
+            "sta": 24,
+            "maxSta": 85,
+            "momentum": 22,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:dropkick",
+            "label": "Dropkick"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:running_lariat",
+            "label": "Running Lariat"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "move:iron_spinebuster",
+            "label": "Spinebuster"
+          },
+          {
+            "key": "move:running_big_boot",
+            "label": "Running Big Boot"
+          },
+          {
+            "key": "move:sidewalk_slam",
+            "label": "Sidewalk Slam"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "label": "Standing Spanish Fly"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "player:body_slam:block:false": 88,
+          "rival:headbutt:land:false": 51,
+          "rival:knife_edge_chop:dodge:false": 22,
+          "rival:sidewalk_slam:land:false": 52,
+          "rival:top_rope_shooting_star_press:land:false": 34,
+          "rival:running_lariat:dodge:false": 51,
+          "player:body_slam:land:false": 34,
+          "rival:body_slam:block:false": 24
+        }
+      },
+      "after": {
+        "health": [
+          {
+            "hp": 16,
+            "maxHp": 148,
+            "sta": 74,
+            "maxSta": 91,
+            "momentum": 41,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 123,
+            "maxHp": 166,
+            "sta": 27,
+            "maxSta": 85,
+            "momentum": 39,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:dropkick",
+            "label": "Dropkick"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:running_lariat",
+            "label": "Running Lariat"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "move:iron_spinebuster",
+            "label": "Spinebuster"
+          },
+          {
+            "key": "move:running_big_boot",
+            "label": "Running Big Boot"
+          },
+          {
+            "key": "move:sidewalk_slam",
+            "label": "Sidewalk Slam"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "label": "Standing Spanish Fly"
+          },
+          {
+            "key": "rest",
+            "label": "Catch your breath"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "player:body_slam:block:false": 113,
+          "rival:headbutt:land:false": 51,
+          "rival:knife_edge_chop:dodge:false": 22,
+          "rival:sidewalk_slam:land:false": 52,
+          "rival:top_rope_shooting_star_press:land:false": 34,
+          "rival:running_lariat:dodge:false": 51,
+          "player:body_slam:land:false": 34,
+          "rival:body_slam:block:false": 24,
+          "rival:quick_jabs:land:false": 17
+        }
+      },
+      "frames": [
+        {
+          "log": "Kojiro Sakamoto: BODY SLAM!",
+          "path": "approved-animation-6-0.png"
+        }
+      ],
+      "native": [
+        [
+          "player:body_slam:block:false",
+          113
+        ]
+      ]
+    },
+    {
+      "choice": "move:body_slam",
+      "before": {
+        "health": [
+          {
+            "hp": 16,
+            "maxHp": 148,
+            "sta": 74,
+            "maxSta": 91,
+            "momentum": 41,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 123,
+            "maxHp": 166,
+            "sta": 27,
+            "maxSta": 85,
+            "momentum": 39,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:dropkick",
+            "label": "Dropkick"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:running_lariat",
+            "label": "Running Lariat"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "move:iron_spinebuster",
+            "label": "Spinebuster"
+          },
+          {
+            "key": "move:running_big_boot",
+            "label": "Running Big Boot"
+          },
+          {
+            "key": "move:sidewalk_slam",
+            "label": "Sidewalk Slam"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "label": "Standing Spanish Fly"
+          },
+          {
+            "key": "rest",
+            "label": "Catch your breath"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "player:body_slam:block:false": 113,
+          "rival:headbutt:land:false": 51,
+          "rival:knife_edge_chop:dodge:false": 22,
+          "rival:sidewalk_slam:land:false": 52,
+          "rival:top_rope_shooting_star_press:land:false": 34,
+          "rival:running_lariat:dodge:false": 51,
+          "player:body_slam:land:false": 34,
+          "rival:body_slam:block:false": 24,
+          "rival:quick_jabs:land:false": 17
+        }
+      },
+      "after": {
+        "health": [
+          {
+            "hp": 0,
+            "maxHp": 148,
+            "sta": 63,
+            "maxSta": 91,
+            "momentum": 41,
+            "stance": "down",
+            "stunned": 0
+          },
+          {
+            "hp": 123,
+            "maxHp": 166,
+            "sta": 39,
+            "maxSta": 85,
+            "momentum": 44,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [],
+        "log": "DEFEATED! Lost $28!",
+        "screen": "battle",
+        "scale": {
+          "player:body_slam:block:false": 139,
+          "rival:headbutt:land:false": 51,
+          "rival:knife_edge_chop:dodge:false": 22,
+          "rival:sidewalk_slam:land:false": 52,
+          "rival:top_rope_shooting_star_press:land:false": 34,
+          "rival:running_lariat:dodge:false": 51,
+          "player:body_slam:land:false": 34,
+          "rival:body_slam:block:false": 24,
+          "rival:quick_jabs:land:false": 17,
+          "rival:iron_spinebuster:land:false": 23
+        }
+      },
+      "frames": [
+        {
+          "log": "Kojiro Sakamoto: BODY SLAM!",
+          "path": "approved-animation-7-0.png"
+        }
+      ],
+      "native": [
+        [
+          "player:body_slam:block:false",
+          139
+        ]
+      ]
+    }
+  ],
+  "standings": {
+    "before": {
+      "summary": "Gym standings · Tied #1 · 950 pts",
+      "open": false,
+      "rows": [
+        {
+          "id": "gym_rival_5",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "T-1",
+            "Darnell Broadus",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_4",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "T-1",
+            "Donato Trevino",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_6",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "T-1",
+            "Gareth Pembridge",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_10",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "T-1",
+            "Haoran Deng",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_8",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "T-1",
+            "Kerem Ozturk",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "player",
+          "place": 1,
+          "player": true,
+          "cells": [
+            "T-1",
+            "Kojiro Sakamoto (You)",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_3",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "T-1",
+            "Lazaro Echevarria",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_9",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "T-1",
+            "Preecha Rattanakul",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_7",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "T-1",
+            "Somsak Phumiphat",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_1",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "T-1",
+            "Tane Whakatau",
+            "0–0",
+            "950"
+          ]
+        }
+      ]
+    },
+    "after": {
+      "summary": "Gym standings · #10 · 905 pts",
+      "open": false,
+      "rows": [
+        {
+          "id": "gym_rival_1",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "1",
+            "Tane Whakatau",
+            "1–0",
+            "995"
+          ]
+        },
+        {
+          "id": "gym_rival_5",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Darnell Broadus",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_4",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Donato Trevino",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_6",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Gareth Pembridge",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_10",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Haoran Deng",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_8",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Kerem Ozturk",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_3",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Lazaro Echevarria",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_9",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Preecha Rattanakul",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_7",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Somsak Phumiphat",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "player",
+          "place": 10,
+          "player": true,
+          "cells": [
+            "10",
+            "Kojiro Sakamoto (You)",
+            "0–1",
+            "905"
+          ]
+        }
+      ]
+    },
+    "reload": {
+      "summary": "Gym standings · #10 · 905 pts",
+      "open": false,
+      "rows": [
+        {
+          "id": "gym_rival_1",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "1",
+            "Tane Whakatau",
+            "1–0",
+            "995"
+          ]
+        },
+        {
+          "id": "gym_rival_5",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Darnell Broadus",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_4",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Donato Trevino",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_6",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Gareth Pembridge",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_10",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Haoran Deng",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_8",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Kerem Ozturk",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_3",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Lazaro Echevarria",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_9",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Preecha Rattanakul",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_7",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Somsak Phumiphat",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "player",
+          "place": 10,
+          "player": true,
+          "cells": [
+            "10",
+            "Kojiro Sakamoto (You)",
+            "0–1",
+            "905"
+          ]
+        }
+      ]
+    }
+  },
+  "initial": {
+    "ring": {
+      "left": 8,
+      "right": 382,
+      "top": 490.17,
+      "bottom": 566,
+      "postLeft": -20.118020583933557,
+      "postRight": 410.11802058393357,
+      "postY": 374.8676896272118,
+      "nativeDepth": {
+        "halfX": 2.5,
+        "halfZ": 2.07
+      }
+    },
+    "view": {
+      "top": 80,
+      "bottom": 576,
+      "width": 390,
+      "backdrop": {
+        "src": "assets/3d/ring/gym-ring-base-5e398ea6.png",
+        "left": -126.75,
+        "top": 123.375,
+        "width": 643.5,
+        "height": 482.625
+      },
+      "fitNativeVertical": true,
+      "fitNativePair": true
+    },
+    "zoom": 1,
+    "support": [
+      {
+        "name": "Kojiro Sakamoto",
+        "x": 123.94,
+        "y": 538.7012000000001,
+        "scale": 1.6150358854111966,
+        "metre": 103.01309971811956,
+        "visibleH": 190.5742344785212,
+        "px": 232.00341588689537,
+        "frame": 70
+      },
+      {
+        "name": "Tane Whakatau",
+        "x": 266.06,
+        "y": 538.7012000000001,
+        "scale": 1.6150358854111966,
+        "metre": 103.01309971811956,
+        "visibleH": 190.5742344785212,
+        "px": 232.00341588689537,
+        "frame": 0
+      }
+    ],
+    "ref": {
+      "x": 195,
+      "y": 494.7198,
+      "metre": 91.06256157582919
+    }
+  },
+  "approvedPlayed": [
+    "move:body_slam"
+  ],
+  "result": "DEFEATED...\nTane Whakatau pinned Kojiro Sakamoto\nLost $28!\nLEAVE THE RING",
+  "gym": "THE GYM\n\nSingles wrestling · one fall\n\nKojiro Sakamoto\n\nLevel 1 · 0 W / 1 L\n\n$82 · Popularity 5\n\nGym standings · #10 · 905 pts\nCAREER GOAL\n\nIRON DISCIPLINE · 0/2\n\nComplete 2 Ring Drills (one between matches).\n\nReward: +15% MATCH SALARY · +12 FACE\n\nGoals completed: 0\n\nRun Conditioning Drill\n\n+6 max stamina, +10 max HP and $16 pay. One drill between matches.\n\nBOOK A SINGLES BOUT\nTane Whakatau · Singles\nLazaro Echevarria · Singles\nDonato Trevino · Singles\nDarnell Broadus · Singles\nGareth Pembridge · Singles\nSomsak Phumiphat · Singles\nKerem Ozturk · Singles\nPreecha Rattanakul · Singles\nHaoran Deng · Singles\n\nWelcome to the gym. Choose an available opponent to book a singles match.",
+  "scale": {
+    "frames": 447,
+    "maxDiff": 1.4210854715202004e-14,
+    "moves": {
+      "player:body_slam:block:false": 139,
+      "rival:headbutt:land:false": 51,
+      "rival:knife_edge_chop:dodge:false": 22,
+      "rival:sidewalk_slam:land:false": 52,
+      "rival:top_rope_shooting_star_press:land:false": 34,
+      "rival:running_lariat:dodge:false": 51,
+      "player:body_slam:land:false": 34,
+      "rival:body_slam:block:false": 24,
+      "rival:quick_jabs:land:false": 17,
+      "rival:iron_spinebuster:land:false": 23
+    },
+    "mismatches": []
+  },
+  "ring": {
+    "frames": 413,
+    "maxOutside": 0,
+    "violations": [],
+    "moves": {
+      "body_slam:block": 163,
+      "headbutt:land": 51,
+      "knife_edge_chop:dodge": 22,
+      "sidewalk_slam:land": 52,
+      "running_lariat:dodge": 51,
+      "body_slam:land": 34,
+      "quick_jabs:land": 17,
+      "iron_spinebuster:land": 23
+    }
+  },
+  "ref": [
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 0,
+      "metre": 89.51482208738557,
+      "expected": 89.51482208738558,
+      "log": ""
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 328.092775,
+      "metre": 91.16390437844515,
+      "expected": 91.16390437844515,
+      "log": ""
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "DING! DING! VS TANE WHAKATAU!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "DING! DING! VS TANE WHAKATAU!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau fights out! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau fights out! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau fights out! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau fights out! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau fights out! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau fights out! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau fights out! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau fights out! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau fights out! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau fights out! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau fights out! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau fights out! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the HEADBUTT! 18 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the HEADBUTT! 18 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the HEADBUTT! 18 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the HEADBUTT! 18 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the HEADBUTT! 18 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the HEADBUTT! 18 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the HEADBUTT! 18 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto gets out of the way! The Knife-Edge Chop fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto gets out of the way! The Knife-Edge Chop fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto gets out of the way! The Knife-Edge Chop fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto gets out of the way! The Knife-Edge Chop fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto gets out of the way! The Knife-Edge Chop fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto gets out of the way! The Knife-Edge Chop fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto gets out of the way! The Knife-Edge Chop fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the HEADBUTT! 18 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the HEADBUTT! 18 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the HEADBUTT! 18 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the HEADBUTT! 18 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the HEADBUTT! 18 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the HEADBUTT! 18 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the HEADBUTT! 18 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the HEADBUTT! 18 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the HEADBUTT! 18 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the HEADBUTT! 18 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the HEADBUTT! 18 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the HEADBUTT! 18 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the HEADBUTT! 18 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the HEADBUTT! 18 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the HEADBUTT! 18 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the HEADBUTT! 18 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the SIDEWALK SLAM! 20 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the SIDEWALK SLAM! 20 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the SIDEWALK SLAM! 20 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the SIDEWALK SLAM! 20 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the SIDEWALK SLAM! 20 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the SIDEWALK SLAM! 20 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the SIDEWALK SLAM! 20 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the TOP ROPE SHOOTING STAR PRESS! 24 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto gets out of the way! The Running Lariat hits nothing but mat!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto gets out of the way! The Running Lariat hits nothing but mat!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto gets out of the way! The Running Lariat hits nothing but mat!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto gets out of the way! The Running Lariat hits nothing but mat!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto gets out of the way! The Running Lariat hits nothing but mat!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto gets out of the way! The Running Lariat hits nothing but mat!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto gets out of the way! The Running Lariat hits nothing but mat!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto gets out of the way! The Running Lariat hits nothing but mat!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto gets out of the way! The Running Lariat hits nothing but mat!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto gets out of the way! The Running Lariat hits nothing but mat!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto gets out of the way! The Running Lariat hits nothing but mat!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto hits the BODY SLAM! 25 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto hits the BODY SLAM! 25 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto hits the BODY SLAM! 25 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto hits the BODY SLAM! 25 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto hits the BODY SLAM! 25 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto hits the BODY SLAM! 25 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto hits the BODY SLAM! 25 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto hits the BODY SLAM! 25 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto hits the BODY SLAM! 25 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto fights out! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto fights out! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto fights out! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto fights out! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto fights out! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto fights out! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto fights out! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto fights out! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto fights out! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Kojiro Sakamoto fights out! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the QUICK JAB! 17 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the QUICK JAB! 17 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the QUICK JAB! 17 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the QUICK JAB! 17 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the QUICK JAB! 17 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the QUICK JAB! 17 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the QUICK JAB! 17 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the QUICK JAB! 17 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the QUICK JAB! 17 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the QUICK JAB! 17 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the QUICK JAB! 17 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the QUICK JAB! 17 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the QUICK JAB! 17 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the QUICK JAB! 17 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the QUICK JAB! 17 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the QUICK JAB! 17 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the QUICK JAB! 17 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the QUICK JAB! 17 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau hits the QUICK JAB! 17 DMG!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau knew it was coming! The Body Slam fails!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "KOJIRO SAKAMOTO IS DOWN!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "KOJIRO SAKAMOTO IS DOWN!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "KOJIRO SAKAMOTO IS DOWN!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "KOJIRO SAKAMOTO IS DOWN!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "KOJIRO SAKAMOTO IS DOWN!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "KOJIRO SAKAMOTO IS DOWN!"
+    },
+    {
+      "kind": "depth",
+      "frame": 0,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "KOJIRO SAKAMOTO IS DOWN!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 494.7198,
+      "metre": 91.06256157582919,
+      "expected": 91.06256157582919,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 495.83324815028095,
+      "metre": 91.36510686333473,
+      "expected": 91.36510686333473,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 495.83324815028095,
+      "metre": 91.36510686333473,
+      "expected": 91.36510686333473,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 497.20364587370364,
+      "metre": 91.73746477650427,
+      "expected": 91.73746477650427,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 497.20364587370364,
+      "metre": 91.73746477650427,
+      "expected": 91.73746477650427,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 498.65969345484024,
+      "metre": 92.1331000496865,
+      "expected": 92.1331000496865,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 498.65969345484024,
+      "metre": 92.1331000496865,
+      "expected": 92.1331000496865,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 500.11574103597684,
+      "metre": 92.52873457271822,
+      "expected": 92.52873457271822,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 500.11574103597684,
+      "metre": 92.52873457271822,
+      "expected": 92.52873457271822,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 501.4861387593995,
+      "metre": 92.90109591605368,
+      "expected": 92.90109591605368,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 501.4861387593995,
+      "metre": 92.90109591605368,
+      "expected": 92.90109591605368,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 502.9421863405361,
+      "metre": 93.29673037249438,
+      "expected": 93.29673037249438,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 502.9421863405361,
+      "metre": 93.29673037249438,
+      "expected": 93.29673037249438,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 504.3982339216727,
+      "metre": 93.69236845494177,
+      "expected": 93.69236845494179,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 504.3982339216727,
+      "metre": 93.69236845494177,
+      "expected": 93.69236845494179,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 505.7686316450954,
+      "metre": 94.06472876087045,
+      "expected": 94.06472876087045,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 505.7686316450954,
+      "metre": 94.06472876087045,
+      "expected": 94.06472876087045,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 507.224679226232,
+      "metre": 94.46036066189036,
+      "expected": 94.46036066189036,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 507.224679226232,
+      "metre": 94.46036066189036,
+      "expected": 94.46036066189036,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 508.6807268073686,
+      "metre": 94.85599740435458,
+      "expected": 94.85599740435457,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 508.6807268073686,
+      "metre": 94.85599740435458,
+      "expected": 94.85599740435457,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 510.0511245307913,
+      "metre": 95.22835993722215,
+      "expected": 95.22835993722215,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 510.0511245307913,
+      "metre": 95.22835993722215,
+      "expected": 95.22835993722215,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 511.50717211192796,
+      "metre": 95.6239913747032,
+      "expected": 95.6239913747032,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 511.50717211192796,
+      "metre": 95.6239913747032,
+      "expected": 95.6239913747032,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 512.9632196930645,
+      "metre": 96.01962513019966,
+      "expected": 96.01962513019966,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 512.9632196930645,
+      "metre": 96.01962513019966,
+      "expected": 96.01962513019966,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 514.3336174164872,
+      "metre": 96.39199053687945,
+      "expected": 96.39199053687945,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 514.3336174164872,
+      "metre": 96.39199053687945,
+      "expected": 96.39199053687945,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 516.1322644284795,
+      "metre": 96.88071169882569,
+      "expected": 96.8807116988257,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 516.1322644284795,
+      "metre": 96.88071169882569,
+      "expected": 96.8807116988257,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 518.5304604444692,
+      "metre": 97.53234484581112,
+      "expected": 97.53234484581111,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 518.5304604444692,
+      "metre": 97.53234484581112,
+      "expected": 97.53234484581111,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 519.6439085947501,
+      "metre": 97.83489282304255,
+      "expected": 97.83489282304255,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 519.6439085947501,
+      "metre": 97.83489282304255,
+      "expected": 97.83489282304255,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 520.3291074564614,
+      "metre": 98.02107028759785,
+      "expected": 98.02107028759785,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 520.3291074564614,
+      "metre": 98.02107028759785,
+      "expected": 98.02107028759785,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 521.5282054644563,
+      "metre": 98.34688772765747,
+      "expected": 98.34688772765747,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 521.5282054644563,
+      "metre": 98.34688772765747,
+      "expected": 98.34688772765747,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 522.898603187879,
+      "metre": 98.71924890834521,
+      "expected": 98.71924890834521,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 522.898603187879,
+      "metre": 98.71924890834521,
+      "expected": 98.71924890834521,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 524.3546507690156,
+      "metre": 99.1148860417594,
+      "expected": 99.11488604175942,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 524.3546507690156,
+      "metre": 99.1148860417594,
+      "expected": 99.11488604175942,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 525.8106983501522,
+      "metre": 99.51052117331135,
+      "expected": 99.51052117331135,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 525.8106983501522,
+      "metre": 99.51052117331135,
+      "expected": 99.51052117331135,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 527.2667459312888,
+      "metre": 99.90615429289285,
+      "expected": 99.90615429289284,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "depth",
+      "frame": 3,
+      "y": 527.2667459312888,
+      "metre": 99.90615429289285,
+      "expected": 99.90615429289284,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "gesture",
+      "frame": 3,
+      "y": 527.2667459312888,
+      "metre": 99.90615429289285,
+      "expected": 99.90615429289284,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "gesture",
+      "frame": 4,
+      "y": 527.2667459312888,
+      "metre": 99.90615429289285,
+      "expected": 99.90615429289284,
+      "log": "Tane Whakatau covers Kojiro Sakamoto!"
+    },
+    {
+      "kind": "gesture",
+      "frame": 3,
+      "y": 527.2667459312888,
+      "metre": 99.90615429289285,
+      "expected": 99.90615429289284,
+      "log": "ONE!"
+    },
+    {
+      "kind": "gesture",
+      "frame": 4,
+      "y": 527.2667459312888,
+      "metre": 99.90615429289285,
+      "expected": 99.90615429289284,
+      "log": "ONE!"
+    },
+    {
+      "kind": "gesture",
+      "frame": 3,
+      "y": 527.2667459312888,
+      "metre": 99.90615429289285,
+      "expected": 99.90615429289284,
+      "log": "ONE! TWO!"
+    },
+    {
+      "kind": "gesture",
+      "frame": 4,
+      "y": 527.2667459312888,
+      "metre": 99.90615429289285,
+      "expected": 99.90615429289284,
+      "log": "ONE! TWO!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 527.2667459312888,
+      "metre": 99.90615429289285,
+      "expected": 99.90615429289284,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 528.41019133816,
+      "metre": 100.21684609737328,
+      "expected": 100.21684609737328,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 528.41019133816,
+      "metre": 100.21684609737328,
+      "expected": 100.21684609737328,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 529.69656742089,
+      "metre": 100.56638171658295,
+      "expected": 100.56638171658297,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 529.69656742089,
+      "metre": 100.56638171658295,
+      "expected": 100.56638171658297,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 530.7685474898317,
+      "metre": 100.8576577549504,
+      "expected": 100.8576577549504,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 530.7685474898317,
+      "metre": 100.8576577549504,
+      "expected": 100.8576577549504,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 532.0549235725616,
+      "metre": 101.20718707322334,
+      "expected": 101.20718707322335,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 532.0549235725616,
+      "metre": 101.20718707322334,
+      "expected": 101.20718707322335,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 533.1983689794328,
+      "metre": 101.51788454537694,
+      "expected": 101.51788454537694,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 533.1983689794328,
+      "metre": 101.51788454537694,
+      "expected": 101.51788454537694,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 534.4132797242333,
+      "metre": 101.84799480571762,
+      "expected": 101.84799480571762,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 534.4132797242333,
+      "metre": 101.84799480571762,
+      "expected": 101.84799480571762,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 535.5567251311045,
+      "metre": 102.15868891172605,
+      "expected": 102.15868891172603,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 535.5567251311045,
+      "metre": 102.15868891172605,
+      "expected": 102.15868891172603,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 536.7716358759051,
+      "metre": 102.48880382215388,
+      "expected": 102.48880382215388,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 536.7716358759051,
+      "metre": 102.48880382215388,
+      "expected": 102.48880382215388,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 537.9150812827762,
+      "metre": 102.7995005672533,
+      "expected": 102.7995005672533,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 537.9150812827762,
+      "metre": 102.7995005672533,
+      "expected": 102.7995005672533,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 539.2729227034356,
+      "metre": 103.16845060505719,
+      "expected": 103.16845060505717,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 539.2729227034356,
+      "metre": 103.16845060505719,
+      "expected": 103.16845060505717,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 540.3449027723773,
+      "metre": 103.45972613749083,
+      "expected": 103.45972613749083,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 540.3449027723773,
+      "metre": 103.45972613749083,
+      "expected": 103.45972613749083,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 541.4883481792484,
+      "metre": 103.77041728334176,
+      "expected": 103.77041728334176,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 541.4883481792484,
+      "metre": 103.77041728334176,
+      "expected": 103.77041728334176,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 542.703258924049,
+      "metre": 104.10053406077252,
+      "expected": 104.10053406077252,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 542.703258924049,
+      "metre": 104.10053406077252,
+      "expected": 104.10053406077252,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 543.9181696688496,
+      "metre": 104.43064311150947,
+      "expected": 104.43064311150948,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 543.9181696688496,
+      "metre": 104.43064311150947,
+      "expected": 104.43064311150948,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 545.0616150757207,
+      "metre": 104.74134090152913,
+      "expected": 104.74134090152911,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 545.0616150757207,
+      "metre": 104.74134090152913,
+      "expected": 104.74134090152911,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 546.3479911584508,
+      "metre": 105.09087163241009,
+      "expected": 105.09087163241009,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 546.3479911584508,
+      "metre": 105.09087163241009,
+      "expected": 105.09087163241009,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 547.4914365653219,
+      "metre": 105.40156572587563,
+      "expected": 105.40156572587563,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 547.4914365653219,
+      "metre": 105.40156572587563,
+      "expected": 105.40156572587563,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 548.7063473101224,
+      "metre": 105.73167964258857,
+      "expected": 105.73167964258857,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 548.7063473101224,
+      "metre": 105.73167964258857,
+      "expected": 105.73167964258857,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 549.8497927169935,
+      "metre": 106.04237160758431,
+      "expected": 106.04237160758431,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 549.8497927169935,
+      "metre": 106.04237160758431,
+      "expected": 106.04237160758431,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 551.0647034617941,
+      "metre": 106.37248814645687,
+      "expected": 106.37248814645689,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 551.0647034617941,
+      "metre": 106.37248814645687,
+      "expected": 106.37248814645689,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 552.2796142065947,
+      "metre": 106.70260169555593,
+      "expected": 106.70260169555593,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 552.2796142065947,
+      "metre": 106.70260169555593,
+      "expected": 106.70260169555593,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 553.4230596134659,
+      "metre": 107.01329808716504,
+      "expected": 107.01329808716504,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 553.4230596134659,
+      "metre": 107.01329808716504,
+      "expected": 107.01329808716504,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 554.6379703582664,
+      "metre": 107.34341040507822,
+      "expected": 107.3434104050782,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 554.6379703582664,
+      "metre": 107.34341040507822,
+      "expected": 107.3434104050782,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 555.7814157651376,
+      "metre": 107.65410123609655,
+      "expected": 107.65410123609657,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 555.7814157651376,
+      "metre": 107.65410123609655,
+      "expected": 107.65410123609657,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 556.9963265099381,
+      "metre": 107.98421680560537,
+      "expected": 107.98421680560537,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 556.9963265099381,
+      "metre": 107.98421680560537,
+      "expected": 107.98421680560537,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 558.2112372547386,
+      "metre": 108.31433169195228,
+      "expected": 108.31433169195228,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 558.2112372547386,
+      "metre": 108.31433169195228,
+      "expected": 108.31433169195228,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 559.3546826616098,
+      "metre": 108.62502394615954,
+      "expected": 108.62502394615954,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 559.3546826616098,
+      "metre": 108.62502394615954,
+      "expected": 108.62502394615954,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 560.5695934064104,
+      "metre": 108.95513834549352,
+      "expected": 108.95513834549352,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 560.5695934064104,
+      "metre": 108.95513834549352,
+      "expected": 108.95513834549352,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 1,
+      "y": 561.5701081374226,
+      "metre": 109.22699762468716,
+      "expected": 109.22699762468714,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "depth",
+      "frame": 7,
+      "y": 561.5701081374226,
+      "metre": 109.22699762468716,
+      "expected": 109.22699762468714,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    },
+    {
+      "kind": "gesture",
+      "frame": 7,
+      "y": 561.5701081374226,
+      "metre": 109.22699762468716,
+      "expected": 109.22699762468714,
+      "log": "TANE WHAKATAU PINS KOJIRO SAKAMOTO!!"
+    }
+  ],
+  "modelRequests": [
+    "http://127.0.0.1:43631/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+    "http://127.0.0.1:43631/assets/3d/source-quality/tane-whakatau.bacdcb5b.glb"
+  ],
+  "errors": [],
+  "missing": []
+}

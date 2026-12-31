@@ -22,6 +22,8 @@ export interface RingGeometry {
   interiorAt?: (y: number) => readonly [number, number];
   /** World-depth mapping of the baked ring, provided only for its actual projection. */
   nativeDepth?: { at(y: number): number; floor(z: number): number; halfX: number; halfZ: number };
+  /** Official can move independently through the projected ring depth; fighters keep one shared clip metre. */
+  refereeMetreAt?: (y: number) => number;
 }
 
 export type Outcome = 'land' | 'dodge' | 'block';

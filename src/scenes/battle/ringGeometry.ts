@@ -1,5 +1,14 @@
 // Where things are in each ring painting, as fractions of the picture.
-import { farTurnbuckleTop, RING_VIEW } from '../three/ring3d';
+import {
+  farTurnbuckleTop,
+  RING_VIEW,
+  RING_MODEL,
+  ringFloorDepth,
+  ringProjection,
+  sideRopeSpan,
+  projectedRingMetre,
+} from '../three/ring3d';
+import type { RingGeometry } from '../stage/types';
 import { GYM } from '../../data/arenaFile/gym';
 
 const [gymPadX, gymPadY] = farTurnbuckleTop();
@@ -86,3 +95,42 @@ const RINGSIDE_BOUNDS = {
 };
 // Layout works in the original 118px-tall wrestler; WRESTLER_SPRITE_UNIT converts to painted frames
 export { STAGE_REFERENCE_PX as OPAQUE_WRESTLER_PX } from '../three/modelScale';
+
+/** Project one already-fitted ring background into gameplay coordinates. */
+export function stageRingGeometry(
+  mat: Pick<RingGeometry, 'left' | 'right' | 'top' | 'bottom'>,
+  bounds: RingBounds,
+  { left: bgLeft, top: bgTop, width: bgW, height: bgH }: { left: number; top: number; width: number; height: number },
+  inRing: boolean,
+  physicalGym: boolean
+): RingGeometry {
+  return {
+    ...mat,
+    postLeft: bgLeft + bgW * bounds.postX,
+    postRight: bgLeft + bgW * (1 - bounds.postX),
+    postY: bgTop + bgH * bounds.postTopY,
+    nativeDepth: inRing
+      ? {
+          at: (y) => ringFloorDepth((y - bgTop) / bgH),
+          floor: (z) => bgTop + ringProjection([0, 0, z])[1] * bgH,
+          halfX: RING_MODEL.postX,
+          halfZ: RING_MODEL.postZ,
+        }
+      : undefined,
+    interiorAt: inRing
+      ? (y) => {
+          const [left, right] = sideRopeSpan((y - bgTop) / bgH);
+          return [bgLeft + bgW * left, bgLeft + bgW * right];
+        }
+      : undefined,
+    refereeMetreAt: physicalGym ? (y) => projectedRingMetre((y - bgTop) / bgH, bgW) : undefined,
+    // Where the painted left side rope is for a man standing at this height; the right side mirrors it.
+    ropeAt: inRing
+      ? (y) => {
+          const [backX, backY, frontX, frontY] = bounds.side;
+          const down = ((y - bgTop) / bgH - backY) / (frontY - backY);
+          return bgLeft + bgW * Math.max(0.04, backX + (frontX - backX) * down);
+        }
+      : undefined,
+  };
+}

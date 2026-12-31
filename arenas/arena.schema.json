@@ -22,7 +22,9 @@
     "format": {
       "type": "string",
       "description": "Arena data version",
-      "enum": ["arena.v1"]
+      "enum": [
+        "arena.v1"
+      ]
     },
     "id": {
       "type": "string",
@@ -39,7 +41,14 @@
       "type": "object",
       "description": "Logical projected ring image and playable reference mat anchors",
       "additionalProperties": false,
-      "required": ["width", "height", "matHalf", "matWidth", "matDepth", "matCentreY"],
+      "required": [
+        "width",
+        "height",
+        "matHalf",
+        "matWidth",
+        "matDepth",
+        "matCentreY"
+      ],
       "properties": {
         "width": {
           "type": "number",
@@ -137,7 +146,11 @@
           "type": "object",
           "description": "Three rope levels in increasing order above mat",
           "additionalProperties": false,
-          "required": ["bottom", "middle", "top"],
+          "required": [
+            "bottom",
+            "middle",
+            "top"
+          ],
           "properties": {
             "bottom": {
               "type": "number",
@@ -198,6 +211,7 @@
         "matchTurnDegrees",
         "portraitMaxWidth",
         "portraitSinglesFill",
+        "portraitGymSinglesFill",
         "portraitOtherFill",
         "desktopFill",
         "wrestlerWidthDivisor"
@@ -251,6 +265,12 @@
           "minimum": 0.001,
           "maximum": 4
         },
+        "portraitGymSinglesFill": {
+          "type": "number",
+          "description": "Physical first-gym portrait singles ring width fill multiplier",
+          "minimum": 0.001,
+          "maximum": 4
+        },
         "portraitOtherFill": {
           "type": "number",
           "description": "Other portrait ring width fill multiplier",
@@ -267,7 +287,12 @@
           "type": "object",
           "description": "Existing viewport athlete framing width divisors",
           "additionalProperties": false,
-          "required": ["many", "pair", "singles", "other"],
+          "required": [
+            "many",
+            "pair",
+            "singles",
+            "other"
+          ],
           "properties": {
             "many": {
               "type": "number",
@@ -301,7 +326,15 @@
       "type": "object",
       "description": "Existing projected gym and ringside presentation anchors",
       "additionalProperties": false,
-      "required": ["artTop", "topRopeY", "man", "apron", "manager", "side", "nearRopeOpacity"],
+      "required": [
+        "artTop",
+        "topRopeY",
+        "man",
+        "apron",
+        "manager",
+        "side",
+        "nearRopeOpacity"
+      ],
       "properties": {
         "artTop": {
           "type": "number",
@@ -325,13 +358,19 @@
           "type": "object",
           "description": "Partner anchors, near man first",
           "additionalProperties": false,
-          "required": ["front", "back"],
+          "required": [
+            "front",
+            "back"
+          ],
           "properties": {
             "front": {
               "type": "object",
               "description": "First apron partner",
               "additionalProperties": false,
-              "required": ["x", "y"],
+              "required": [
+                "x",
+                "y"
+              ],
               "properties": {
                 "x": {
                   "type": "number",
@@ -351,7 +390,10 @@
               "type": "object",
               "description": "Second apron partner",
               "additionalProperties": false,
-              "required": ["x", "y"],
+              "required": [
+                "x",
+                "y"
+              ],
               "properties": {
                 "x": {
                   "type": "number",
@@ -373,7 +415,10 @@
           "type": "object",
           "description": "Manager anchor",
           "additionalProperties": false,
-          "required": ["x", "y"],
+          "required": [
+            "x",
+            "y"
+          ],
           "properties": {
             "x": {
               "type": "number",
@@ -393,7 +438,12 @@
           "type": "object",
           "description": "Left side rope projected markers",
           "additionalProperties": false,
-          "required": ["backX", "backY", "frontX", "frontY"],
+          "required": [
+            "backX",
+            "backY",
+            "frontX",
+            "frontY"
+          ],
           "properties": {
             "backX": {
               "type": "number",
@@ -425,7 +475,10 @@
           "type": "object",
           "description": "Presentation opacity of foreground ropes",
           "additionalProperties": false,
-          "required": ["idle", "active"],
+          "required": [
+            "idle",
+            "active"
+          ],
           "properties": {
             "idle": {
               "type": "number",
@@ -447,13 +500,20 @@
       "type": "object",
       "description": "Reviewed byte-addressed layers generated from this arena",
       "additionalProperties": false,
-      "required": ["base", "front", "posts"],
+      "required": [
+        "base",
+        "front",
+        "posts"
+      ],
       "properties": {
         "base": {
           "type": "object",
           "description": "Base ring and venue layer",
           "additionalProperties": false,
-          "required": ["key", "file"],
+          "required": [
+            "key",
+            "file"
+          ],
           "properties": {
             "key": {
               "type": "string",
@@ -473,7 +533,10 @@
           "type": "object",
           "description": "Foreground rope layer",
           "additionalProperties": false,
-          "required": ["key", "file"],
+          "required": [
+            "key",
+            "file"
+          ],
           "properties": {
             "key": {
               "type": "string",
@@ -493,7 +556,10 @@
           "type": "object",
           "description": "Foreground post layer",
           "additionalProperties": false,
-          "required": ["key", "file"],
+          "required": [
+            "key",
+            "file"
+          ],
           "properties": {
             "key": {
               "type": "string",
@@ -657,7 +723,12 @@
               "type": "object",
               "description": "Guide active corner pad",
               "additionalProperties": false,
-              "required": ["width", "height", "depth", "colour"],
+              "required": [
+                "width",
+                "height",
+                "depth",
+                "colour"
+              ],
               "properties": {
                 "width": {
                   "type": "number",
@@ -758,7 +829,11 @@
               "type": "object",
               "description": "Base RGB byte values",
               "additionalProperties": false,
-              "required": ["red", "green", "blue"],
+              "required": [
+                "red",
+                "green",
+                "blue"
+              ],
               "properties": {
                 "red": {
                   "type": "number",
@@ -810,7 +885,12 @@
           "type": "object",
           "description": "Bottom, middle and top rope colours and roughness",
           "additionalProperties": false,
-          "required": ["bottom", "middle", "top", "roughness"],
+          "required": [
+            "bottom",
+            "middle",
+            "top",
+            "roughness"
+          ],
           "properties": {
             "bottom": {
               "type": "string",
@@ -842,7 +922,11 @@
           "type": "object",
           "description": "Mat border",
           "additionalProperties": false,
-          "required": ["colour", "roughness", "metalness"],
+          "required": [
+            "colour",
+            "roughness",
+            "metalness"
+          ],
           "properties": {
             "colour": {
               "type": "string",
@@ -866,7 +950,10 @@
               "type": "object",
               "description": "Optional self-lighting material",
               "additionalProperties": false,
-              "required": ["colour", "intensity"],
+              "required": [
+                "colour",
+                "intensity"
+              ],
               "properties": {
                 "colour": {
                   "type": "string",
@@ -888,7 +975,11 @@
           "type": "object",
           "description": "Apron/cladding",
           "additionalProperties": false,
-          "required": ["colour", "roughness", "metalness"],
+          "required": [
+            "colour",
+            "roughness",
+            "metalness"
+          ],
           "properties": {
             "colour": {
               "type": "string",
@@ -912,7 +1003,10 @@
               "type": "object",
               "description": "Optional self-lighting material",
               "additionalProperties": false,
-              "required": ["colour", "intensity"],
+              "required": [
+                "colour",
+                "intensity"
+              ],
               "properties": {
                 "colour": {
                   "type": "string",
@@ -934,7 +1028,11 @@
           "type": "object",
           "description": "Apron stitching",
           "additionalProperties": false,
-          "required": ["colour", "roughness", "metalness"],
+          "required": [
+            "colour",
+            "roughness",
+            "metalness"
+          ],
           "properties": {
             "colour": {
               "type": "string",
@@ -958,7 +1056,10 @@
               "type": "object",
               "description": "Optional self-lighting material",
               "additionalProperties": false,
-              "required": ["colour", "intensity"],
+              "required": [
+                "colour",
+                "intensity"
+              ],
               "properties": {
                 "colour": {
                   "type": "string",
@@ -980,7 +1081,11 @@
           "type": "object",
           "description": "Gold apron trim",
           "additionalProperties": false,
-          "required": ["colour", "roughness", "metalness"],
+          "required": [
+            "colour",
+            "roughness",
+            "metalness"
+          ],
           "properties": {
             "colour": {
               "type": "string",
@@ -1004,7 +1109,10 @@
               "type": "object",
               "description": "Optional self-lighting material",
               "additionalProperties": false,
-              "required": ["colour", "intensity"],
+              "required": [
+                "colour",
+                "intensity"
+              ],
               "properties": {
                 "colour": {
                   "type": "string",
@@ -1026,7 +1134,11 @@
           "type": "object",
           "description": "Cream pad trim",
           "additionalProperties": false,
-          "required": ["colour", "roughness", "metalness"],
+          "required": [
+            "colour",
+            "roughness",
+            "metalness"
+          ],
           "properties": {
             "colour": {
               "type": "string",
@@ -1050,7 +1162,10 @@
               "type": "object",
               "description": "Optional self-lighting material",
               "additionalProperties": false,
-              "required": ["colour", "intensity"],
+              "required": [
+                "colour",
+                "intensity"
+              ],
               "properties": {
                 "colour": {
                   "type": "string",
@@ -1072,7 +1187,11 @@
           "type": "object",
           "description": "Steel posts",
           "additionalProperties": false,
-          "required": ["colour", "roughness", "metalness"],
+          "required": [
+            "colour",
+            "roughness",
+            "metalness"
+          ],
           "properties": {
             "colour": {
               "type": "string",
@@ -1096,7 +1215,10 @@
               "type": "object",
               "description": "Optional self-lighting material",
               "additionalProperties": false,
-              "required": ["colour", "intensity"],
+              "required": [
+                "colour",
+                "intensity"
+              ],
               "properties": {
                 "colour": {
                   "type": "string",
@@ -1118,7 +1240,11 @@
           "type": "object",
           "description": "Red pad",
           "additionalProperties": false,
-          "required": ["colour", "roughness", "metalness"],
+          "required": [
+            "colour",
+            "roughness",
+            "metalness"
+          ],
           "properties": {
             "colour": {
               "type": "string",
@@ -1142,7 +1268,10 @@
               "type": "object",
               "description": "Optional self-lighting material",
               "additionalProperties": false,
-              "required": ["colour", "intensity"],
+              "required": [
+                "colour",
+                "intensity"
+              ],
               "properties": {
                 "colour": {
                   "type": "string",
@@ -1164,7 +1293,11 @@
           "type": "object",
           "description": "Blue pad",
           "additionalProperties": false,
-          "required": ["colour", "roughness", "metalness"],
+          "required": [
+            "colour",
+            "roughness",
+            "metalness"
+          ],
           "properties": {
             "colour": {
               "type": "string",
@@ -1188,7 +1321,10 @@
               "type": "object",
               "description": "Optional self-lighting material",
               "additionalProperties": false,
-              "required": ["colour", "intensity"],
+              "required": [
+                "colour",
+                "intensity"
+              ],
               "properties": {
                 "colour": {
                   "type": "string",
@@ -1210,7 +1346,11 @@
           "type": "object",
           "description": "Dark rope ties",
           "additionalProperties": false,
-          "required": ["colour", "roughness", "metalness"],
+          "required": [
+            "colour",
+            "roughness",
+            "metalness"
+          ],
           "properties": {
             "colour": {
               "type": "string",
@@ -1234,7 +1374,10 @@
               "type": "object",
               "description": "Optional self-lighting material",
               "additionalProperties": false,
-              "required": ["colour", "intensity"],
+              "required": [
+                "colour",
+                "intensity"
+              ],
               "properties": {
                 "colour": {
                   "type": "string",
@@ -1256,7 +1399,11 @@
           "type": "object",
           "description": "Post fasteners",
           "additionalProperties": false,
-          "required": ["colour", "roughness", "metalness"],
+          "required": [
+            "colour",
+            "roughness",
+            "metalness"
+          ],
           "properties": {
             "colour": {
               "type": "string",
@@ -1280,7 +1427,10 @@
               "type": "object",
               "description": "Optional self-lighting material",
               "additionalProperties": false,
-              "required": ["colour", "intensity"],
+              "required": [
+                "colour",
+                "intensity"
+              ],
               "properties": {
                 "colour": {
                   "type": "string",
@@ -1302,7 +1452,11 @@
           "type": "object",
           "description": "Gym floor",
           "additionalProperties": false,
-          "required": ["colour", "roughness", "metalness"],
+          "required": [
+            "colour",
+            "roughness",
+            "metalness"
+          ],
           "properties": {
             "colour": {
               "type": "string",
@@ -1326,7 +1480,10 @@
               "type": "object",
               "description": "Optional self-lighting material",
               "additionalProperties": false,
-              "required": ["colour", "intensity"],
+              "required": [
+                "colour",
+                "intensity"
+              ],
               "properties": {
                 "colour": {
                   "type": "string",
@@ -1348,7 +1505,11 @@
           "type": "object",
           "description": "Gym wall",
           "additionalProperties": false,
-          "required": ["colour", "roughness", "metalness"],
+          "required": [
+            "colour",
+            "roughness",
+            "metalness"
+          ],
           "properties": {
             "colour": {
               "type": "string",
@@ -1372,7 +1533,10 @@
               "type": "object",
               "description": "Optional self-lighting material",
               "additionalProperties": false,
-              "required": ["colour", "intensity"],
+              "required": [
+                "colour",
+                "intensity"
+              ],
               "properties": {
                 "colour": {
                   "type": "string",
@@ -1394,7 +1558,11 @@
           "type": "object",
           "description": "Gym panelling",
           "additionalProperties": false,
-          "required": ["colour", "roughness", "metalness"],
+          "required": [
+            "colour",
+            "roughness",
+            "metalness"
+          ],
           "properties": {
             "colour": {
               "type": "string",
@@ -1418,7 +1586,10 @@
               "type": "object",
               "description": "Optional self-lighting material",
               "additionalProperties": false,
-              "required": ["colour", "intensity"],
+              "required": [
+                "colour",
+                "intensity"
+              ],
               "properties": {
                 "colour": {
                   "type": "string",
@@ -1440,7 +1611,11 @@
           "type": "object",
           "description": "Gym struts",
           "additionalProperties": false,
-          "required": ["colour", "roughness", "metalness"],
+          "required": [
+            "colour",
+            "roughness",
+            "metalness"
+          ],
           "properties": {
             "colour": {
               "type": "string",
@@ -1464,7 +1639,10 @@
               "type": "object",
               "description": "Optional self-lighting material",
               "additionalProperties": false,
-              "required": ["colour", "intensity"],
+              "required": [
+                "colour",
+                "intensity"
+              ],
               "properties": {
                 "colour": {
                   "type": "string",
@@ -1486,7 +1664,11 @@
           "type": "object",
           "description": "Dark rubber",
           "additionalProperties": false,
-          "required": ["colour", "roughness", "metalness"],
+          "required": [
+            "colour",
+            "roughness",
+            "metalness"
+          ],
           "properties": {
             "colour": {
               "type": "string",
@@ -1510,7 +1692,10 @@
               "type": "object",
               "description": "Optional self-lighting material",
               "additionalProperties": false,
-              "required": ["colour", "intensity"],
+              "required": [
+                "colour",
+                "intensity"
+              ],
               "properties": {
                 "colour": {
                   "type": "string",
@@ -1532,7 +1717,11 @@
           "type": "object",
           "description": "Gym lamp",
           "additionalProperties": false,
-          "required": ["colour", "roughness", "metalness"],
+          "required": [
+            "colour",
+            "roughness",
+            "metalness"
+          ],
           "properties": {
             "colour": {
               "type": "string",
@@ -1556,7 +1745,10 @@
               "type": "object",
               "description": "Optional self-lighting material",
               "additionalProperties": false,
-              "required": ["colour", "intensity"],
+              "required": [
+                "colour",
+                "intensity"
+              ],
               "properties": {
                 "colour": {
                   "type": "string",
@@ -1580,13 +1772,24 @@
       "type": "object",
       "description": "Authored generated ring details; dimensions in metres",
       "additionalProperties": false,
-      "required": ["platform", "post", "ties"],
+      "required": [
+        "platform",
+        "post",
+        "ties"
+      ],
       "properties": {
         "platform": {
           "type": "object",
           "description": "Raised platform, border, trim and stitching",
           "additionalProperties": false,
-          "required": ["rounded", "border", "gold", "canvas", "hem", "stitching"],
+          "required": [
+            "rounded",
+            "border",
+            "gold",
+            "canvas",
+            "hem",
+            "stitching"
+          ],
           "properties": {
             "rounded": {
               "type": "number",
@@ -1598,7 +1801,12 @@
               "type": "object",
               "description": "Canvas border geometry",
               "additionalProperties": false,
-              "required": ["extra", "height", "y", "rounded"],
+              "required": [
+                "extra",
+                "height",
+                "y",
+                "rounded"
+              ],
               "properties": {
                 "extra": {
                   "type": "number",
@@ -1630,7 +1838,12 @@
               "type": "object",
               "description": "Apron gold band",
               "additionalProperties": false,
-              "required": ["extra", "height", "y", "rounded"],
+              "required": [
+                "extra",
+                "height",
+                "y",
+                "rounded"
+              ],
               "properties": {
                 "extra": {
                   "type": "number",
@@ -1662,7 +1875,12 @@
               "type": "object",
               "description": "Canvas surface",
               "additionalProperties": false,
-              "required": ["subtract", "height", "y", "rounded"],
+              "required": [
+                "subtract",
+                "height",
+                "y",
+                "rounded"
+              ],
               "properties": {
                 "subtract": {
                   "type": "number",
@@ -1694,7 +1912,13 @@
               "type": "object",
               "description": "Low front reinforced apron hem",
               "additionalProperties": false,
-              "required": ["subtract", "height", "depth", "bottomOffset", "outside"],
+              "required": [
+                "subtract",
+                "height",
+                "depth",
+                "bottomOffset",
+                "outside"
+              ],
               "properties": {
                 "subtract": {
                   "type": "number",
@@ -1732,7 +1956,13 @@
               "type": "object",
               "description": "Front vertical apron seams",
               "additionalProperties": false,
-              "required": ["positions", "width", "heightSubtract", "depth", "outside"],
+              "required": [
+                "positions",
+                "width",
+                "heightSubtract",
+                "depth",
+                "outside"
+              ],
               "properties": {
                 "positions": {
                   "type": "array",
@@ -1776,7 +2006,15 @@
           "type": "object",
           "description": "Post, cap and angled pad details",
           "additionalProperties": false,
-          "required": ["radius", "foot", "cap", "connectorRadius", "pad", "trim", "colours"],
+          "required": [
+            "radius",
+            "foot",
+            "cap",
+            "connectorRadius",
+            "pad",
+            "trim",
+            "colours"
+          ],
           "properties": {
             "radius": {
               "type": "number",
@@ -1788,13 +2026,21 @@
               "type": "object",
               "description": "Post base",
               "additionalProperties": false,
-              "required": ["size", "y", "rounded"],
+              "required": [
+                "size",
+                "y",
+                "rounded"
+              ],
               "properties": {
                 "size": {
                   "type": "object",
                   "description": "Base size",
                   "additionalProperties": false,
-                  "required": ["width", "height", "depth"],
+                  "required": [
+                    "width",
+                    "height",
+                    "depth"
+                  ],
                   "properties": {
                     "width": {
                       "type": "number",
@@ -1834,13 +2080,20 @@
               "type": "object",
               "description": "Post cap",
               "additionalProperties": false,
-              "required": ["size", "rounded"],
+              "required": [
+                "size",
+                "rounded"
+              ],
               "properties": {
                 "size": {
                   "type": "object",
                   "description": "Cap size",
                   "additionalProperties": false,
-                  "required": ["width", "height", "depth"],
+                  "required": [
+                    "width",
+                    "height",
+                    "depth"
+                  ],
                   "properties": {
                     "width": {
                       "type": "number",
@@ -1880,13 +2133,20 @@
               "type": "object",
               "description": "Angled turnbuckle pad",
               "additionalProperties": false,
-              "required": ["size", "rounded"],
+              "required": [
+                "size",
+                "rounded"
+              ],
               "properties": {
                 "size": {
                   "type": "object",
                   "description": "Pad size",
                   "additionalProperties": false,
-                  "required": ["width", "height", "depth"],
+                  "required": [
+                    "width",
+                    "height",
+                    "depth"
+                  ],
                   "properties": {
                     "width": {
                       "type": "number",
@@ -1920,7 +2180,11 @@
               "type": "object",
               "description": "Pad top trim",
               "additionalProperties": false,
-              "required": ["width", "depth", "rounded"],
+              "required": [
+                "width",
+                "depth",
+                "rounded"
+              ],
               "properties": {
                 "width": {
                   "type": "number",
@@ -1946,27 +2210,44 @@
               "type": "object",
               "description": "Corner pad colour arrangement",
               "additionalProperties": false,
-              "required": ["farLeft", "farRight", "nearLeft", "nearRight"],
+              "required": [
+                "farLeft",
+                "farRight",
+                "nearLeft",
+                "nearRight"
+              ],
               "properties": {
                 "farLeft": {
                   "type": "string",
                   "description": "Turnbuckle pad colour",
-                  "enum": ["red", "blue"]
+                  "enum": [
+                    "red",
+                    "blue"
+                  ]
                 },
                 "farRight": {
                   "type": "string",
                   "description": "Turnbuckle pad colour",
-                  "enum": ["red", "blue"]
+                  "enum": [
+                    "red",
+                    "blue"
+                  ]
                 },
                 "nearLeft": {
                   "type": "string",
                   "description": "Turnbuckle pad colour",
-                  "enum": ["red", "blue"]
+                  "enum": [
+                    "red",
+                    "blue"
+                  ]
                 },
                 "nearRight": {
                   "type": "string",
                   "description": "Turnbuckle pad colour",
-                  "enum": ["red", "blue"]
+                  "enum": [
+                    "red",
+                    "blue"
+                  ]
                 }
               }
             }
@@ -1976,7 +2257,11 @@
           "type": "object",
           "description": "Rope stack ties, positions as fractions of half span",
           "additionalProperties": false,
-          "required": ["fractions", "width", "depth"],
+          "required": [
+            "fractions",
+            "width",
+            "depth"
+          ],
           "properties": {
             "fractions": {
               "type": "array",
@@ -2008,13 +2293,21 @@
       "type": "object",
       "description": "Physical gym lighting and soft shadows",
       "additionalProperties": false,
-      "required": ["hemisphere", "key", "fill"],
+      "required": [
+        "hemisphere",
+        "key",
+        "fill"
+      ],
       "properties": {
         "hemisphere": {
           "type": "object",
           "description": "Ambient sky/ground light",
           "additionalProperties": false,
-          "required": ["sky", "ground", "intensity"],
+          "required": [
+            "sky",
+            "ground",
+            "intensity"
+          ],
           "properties": {
             "sky": {
               "type": "string",
@@ -2040,7 +2333,12 @@
           "type": "object",
           "description": "Shadow-casting main directional light",
           "additionalProperties": false,
-          "required": ["colour", "intensity", "at", "shadow"],
+          "required": [
+            "colour",
+            "intensity",
+            "at",
+            "shadow"
+          ],
           "properties": {
             "colour": {
               "type": "string",
@@ -2058,7 +2356,11 @@
               "type": "object",
               "description": "Light position",
               "additionalProperties": false,
-              "required": ["x", "y", "z"],
+              "required": [
+                "x",
+                "y",
+                "z"
+              ],
               "properties": {
                 "x": {
                   "type": "number",
@@ -2084,7 +2386,14 @@
               "type": "object",
               "description": "Orthographic shadow volume",
               "additionalProperties": false,
-              "required": ["size", "left", "right", "top", "bottom", "normalBias"],
+              "required": [
+                "size",
+                "left",
+                "right",
+                "top",
+                "bottom",
+                "normalBias"
+              ],
               "properties": {
                 "size": {
                   "type": "number",
@@ -2130,7 +2439,11 @@
           "type": "object",
           "description": "Directional fill",
           "additionalProperties": false,
-          "required": ["colour", "intensity", "at"],
+          "required": [
+            "colour",
+            "intensity",
+            "at"
+          ],
           "properties": {
             "colour": {
               "type": "string",
@@ -2148,7 +2461,11 @@
               "type": "object",
               "description": "Light position",
               "additionalProperties": false,
-              "required": ["x", "y", "z"],
+              "required": [
+                "x",
+                "y",
+                "z"
+              ],
               "properties": {
                 "x": {
                   "type": "number",
@@ -2178,7 +2495,9 @@
       "type": "object",
       "description": "Simple gym architectural fixtures, generated by script",
       "additionalProperties": false,
-      "required": ["boxes"],
+      "required": [
+        "boxes"
+      ],
       "properties": {
         "boxes": {
           "type": "array",
@@ -2187,7 +2506,13 @@
             "type": "object",
             "description": "A decorative gym architecture box, separate from the ring",
             "additionalProperties": false,
-            "required": ["id", "material", "size", "at", "rounded"],
+            "required": [
+              "id",
+              "material",
+              "size",
+              "at",
+              "rounded"
+            ],
             "properties": {
               "id": {
                 "type": "string",
@@ -2198,13 +2523,24 @@
               "material": {
                 "type": "string",
                 "description": "Decorative material from this arena",
-                "enum": ["floor", "wall", "panelling", "strut", "rubber", "lamp"]
+                "enum": [
+                  "floor",
+                  "wall",
+                  "panelling",
+                  "strut",
+                  "rubber",
+                  "lamp"
+                ]
               },
               "size": {
                 "type": "object",
                 "description": "Box dimensions",
                 "additionalProperties": false,
-                "required": ["width", "height", "depth"],
+                "required": [
+                  "width",
+                  "height",
+                  "depth"
+                ],
                 "properties": {
                   "width": {
                     "type": "number",
@@ -2230,7 +2566,11 @@
                 "type": "object",
                 "description": "Box centre",
                 "additionalProperties": false,
-                "required": ["x", "y", "z"],
+                "required": [
+                  "x",
+                  "y",
+                  "z"
+                ],
                 "properties": {
                   "x": {
                     "type": "number",

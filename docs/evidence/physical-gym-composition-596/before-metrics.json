@@ -1,0 +1,267 @@
+{
+  "results": [
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "view": {
+        "top": 80,
+        "bottom": 576,
+        "width": 1280,
+        "backdrop": {
+          "src": "assets/3d/ring/gym-ring-base-39c60910.png",
+          "left": 92.08333333333337,
+          "top": -215.8749999999999,
+          "width": 1095.8333333333333,
+          "height": 821.8749999999999
+        },
+        "fitNativePair": false
+      },
+      "ring": {
+        "left": 300.2916666666667,
+        "right": 979.7083333333334,
+        "top": 408.75,
+        "bottom": 548.46875,
+        "postLeft": 272.9483902802099,
+        "postRight": 1007.0516097197901,
+        "postY": 159.73116577986707,
+        "nativeDepth": {
+          "halfX": 2.5,
+          "halfZ": 2.07
+        }
+      },
+      "zoom": 1,
+      "scale": 1,
+      "support": [
+        {
+          "name": "Tane Whakatau",
+          "x": 510.91083333333336,
+          "y": 498.17,
+          "homeX": 510.91083333333336,
+          "homeY": 498.17,
+          "unit": 2.330123266563944,
+          "metre": 148.6240786240786,
+          "pixelFrameH": 334.72727272727263,
+          "frame": 69,
+          "visibleH": 274.95454545454544,
+          "scaleX": 1.4943181818181814,
+          "frameW": 256,
+          "scaleY": 1.4943181818181814
+        },
+        {
+          "name": "Kojiro Sakamoto",
+          "x": 769.0891666666666,
+          "y": 498.17,
+          "homeX": 769.0891666666666,
+          "homeY": 498.17,
+          "unit": 2.330123266563944,
+          "metre": 148.6240786240786,
+          "pixelFrameH": 334.72727272727263,
+          "frame": 70,
+          "visibleH": 274.95454545454544,
+          "scaleX": 1.4943181818181814,
+          "frameW": 256,
+          "scaleY": 1.4943181818181814
+        }
+      ],
+      "ref": {
+        "x": 640,
+        "y": 417.133125,
+        "scale": 0.9347426328558402,
+        "metre": 148.6240786240786,
+        "visibleH": 358.94117101664267,
+        "frame": 0
+      },
+      "hud": {
+        "top": {
+          "top": 8,
+          "bottom": 74,
+          "width": 1040,
+          "height": 66
+        },
+        "bottom": {
+          "top": 582,
+          "bottom": 792,
+          "width": 980,
+          "height": 210
+        }
+      }
+    },
+    {
+      "label": "landscape",
+      "width": 844,
+      "height": 390,
+      "view": {
+        "top": 44,
+        "bottom": 246,
+        "width": 844,
+        "backdrop": {
+          "src": "assets/3d/ring/gym-ring-base-39c60910.png",
+          "left": 180.33333333333334,
+          "top": -86.49999999999994,
+          "width": 483.3333333333333,
+          "height": 362.49999999999994
+        },
+        "fitNativePair": false
+      },
+      "ring": {
+        "left": 272.1666666666667,
+        "right": 571.8333333333334,
+        "top": 189,
+        "bottom": 236,
+        "postLeft": 260.10651434412296,
+        "postRight": 583.893485655877,
+        "postY": 79.16659783446607,
+        "nativeDepth": {
+          "halfX": 2.5,
+          "halfZ": 2.07
+        }
+      },
+      "zoom": 1,
+      "scale": 1,
+      "support": [
+        {
+          "name": "Tane Whakatau",
+          "x": 344.0866666666667,
+          "y": 219.08,
+          "homeX": 344.0866666666667,
+          "homeY": 219.08,
+          "unit": 1.0277349768875192,
+          "metre": 65.55282555282555,
+          "pixelFrameH": 147.63636363636363,
+          "frame": 0,
+          "visibleH": 121.27272727272727,
+          "scaleX": 0.6590909090909091,
+          "frameW": 256,
+          "scaleY": 0.6590909090909091
+        },
+        {
+          "name": "Kojiro Sakamoto",
+          "x": 499.91333333333336,
+          "y": 219.08,
+          "homeX": 499.91333333333336,
+          "homeY": 219.08,
+          "unit": 1.0277349768875192,
+          "metre": 65.55282555282555,
+          "pixelFrameH": 147.63636363636363,
+          "frame": 70,
+          "visibleH": 121.27272727272727,
+          "scaleX": 0.6590909090909091,
+          "frameW": 256,
+          "scaleY": 0.6590909090909091
+        }
+      ],
+      "ref": {
+        "x": 422,
+        "y": 191.82,
+        "scale": 0.41228192171588396,
+        "metre": 65.55282555282555,
+        "visibleH": 158.31625793889944,
+        "frame": 0
+      },
+      "hud": {
+        "top": {
+          "top": 4,
+          "bottom": 38,
+          "width": 828,
+          "height": 34
+        },
+        "bottom": {
+          "top": 252,
+          "bottom": 386,
+          "width": 760,
+          "height": 134
+        }
+      }
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "view": {
+        "top": 80,
+        "bottom": 576,
+        "width": 390,
+        "backdrop": {
+          "src": "assets/3d/ring/gym-ring-base-39c60910.png",
+          "left": -113.10000000000002,
+          "top": 143.8499999999999,
+          "width": 616.2,
+          "height": 462.1500000000001
+        },
+        "fitNativePair": true
+      },
+      "ring": {
+        "left": 8,
+        "right": 382,
+        "top": 495.084,
+        "bottom": 566,
+        "postLeft": -11.397446609278816,
+        "postRight": 401.39744660927886,
+        "postY": 355.05777431503026,
+        "nativeDepth": {
+          "halfX": 2.5,
+          "halfZ": 2.07
+        }
+      },
+      "zoom": 1,
+      "scale": 1,
+      "support": [
+        {
+          "name": "Tane Whakatau",
+          "x": 123.94,
+          "y": 540.47024,
+          "homeX": 123.94,
+          "homeY": 540.47024,
+          "unit": 1.605775423728814,
+          "metre": 102.42243243243244,
+          "pixelFrameH": 230.67313043478265,
+          "frame": 69,
+          "visibleH": 189.48150000000004,
+          "scaleX": 1.0297907608695653,
+          "frameW": 256,
+          "scaleY": 1.0297907608695653
+        },
+        {
+          "name": "Kojiro Sakamoto",
+          "x": 266.06,
+          "y": 540.47024,
+          "homeX": 266.06,
+          "homeY": 540.47024,
+          "unit": 1.605775423728814,
+          "metre": 102.42243243243244,
+          "pixelFrameH": 230.67313043478265,
+          "frame": 70,
+          "visibleH": 189.48150000000004,
+          "scaleX": 1.0297907608695653,
+          "frameW": 256,
+          "scaleY": 1.0297907608695653
+        }
+      ],
+      "ref": {
+        "x": 195,
+        "y": 499.33896,
+        "scale": 0.6441662417134116,
+        "metre": 102.42243243243244,
+        "visibleH": 247.35983681795005,
+        "frame": 0
+      },
+      "hud": {
+        "top": {
+          "top": 8,
+          "bottom": 74,
+          "width": 374,
+          "height": 66
+        },
+        "bottom": {
+          "top": 582.8125,
+          "bottom": 836,
+          "width": 374,
+          "height": 253.1875
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "missing": []
+}

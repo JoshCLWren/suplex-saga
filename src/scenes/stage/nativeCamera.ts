@@ -1,5 +1,5 @@
 import type { StageCamera } from './camera';
-import type { PairBoundsX } from '../three/pairBounds';
+import type { PairBoundsX, PairEnvelope } from '../three/pairBounds';
 import type { divePlacement } from './divePlacement';
 
 interface NativeFocus {
@@ -10,13 +10,31 @@ interface NativeFocus {
   target: { from: number };
   o: { attacker: { visibleHeight: number } };
   fitX?: PairBoundsX;
+  envelope?: PairEnvelope;
+}
+
+function nativeVerticalFit(camera: StageCamera, m: NativeFocus): PairBoundsX | undefined {
+  const extent = camera.view?.fitNativeVertical && !m.dive ? m.envelope?.y : undefined;
+  return extent && [m.floor - extent[1] * m.metre, m.floor - extent[0] * m.metre];
+}
+
+/** Prepare the same whole-clip vertical safety while actors walk to their entry pose. */
+export function focusNativeApproach(camera: StageCamera, m: NativeFocus, fitX?: PairBoundsX): void {
+  camera.focus({
+    x: m.origin,
+    y: m.floor - m.metre,
+    spread: m.metre * 0.8,
+    fitX,
+    fitY: nativeVerticalFit(camera, m),
+  });
 }
 
 /** Keep the existing shot and widen only as needed by the accumulated projected clip bounds. */
 export function focusNativeMove(camera: StageCamera, m: NativeFocus): void {
   const fitX = camera.view?.fitNativePair ? m.fitX : undefined;
   if (!m.dive) {
-    camera.focus({ x: m.origin, y: m.floor - m.metre, spread: m.metre * 0.8, fitX });
+    const fitY = nativeVerticalFit(camera, m);
+    camera.focus({ x: m.origin, y: m.floor - m.metre, spread: m.metre * 0.8, fitX, fitY });
     return;
   }
   const mid = camera.view.width / 2;

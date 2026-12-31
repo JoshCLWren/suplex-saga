@@ -1,0 +1,1636 @@
+{
+  "cases": [
+    {
+      "edge": "left",
+      "ordinary": {
+        "ref": {
+          "y": 494.7198,
+          "frame": 0,
+          "metre": 91.06256157582919,
+          "expected": 91.06256157582919
+        },
+        "phase": "player_menu",
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "ring": {
+          "left": 8,
+          "right": 382,
+          "top": 490.17,
+          "bottom": 566,
+          "postLeft": -20.118020583933557,
+          "postRight": 410.11802058393357,
+          "postY": 374.8676896272118,
+          "nativeDepth": {
+            "halfX": 2.5,
+            "halfZ": 2.07
+          }
+        },
+        "view": {
+          "top": 80,
+          "bottom": 576,
+          "width": 390,
+          "backdrop": {
+            "src": "assets/3d/ring/gym-ring-base-5e398ea6.png",
+            "left": -126.75,
+            "top": 123.375,
+            "width": 643.5,
+            "height": 482.625
+          },
+          "fitNativeVertical": true,
+          "fitNativePair": true
+        },
+        "zoom": 1,
+        "cam": [
+          0,
+          0
+        ],
+        "men": [
+          {
+            "name": "Kojiro Sakamoto",
+            "stance": "up",
+            "template": "rocco",
+            "heightScale": 1.04,
+            "h": 190.5742344785212,
+            "frame": 70,
+            "x": 123.94,
+            "y": 538.7012000000001,
+            "w": 265.1467610135947,
+            "hPx": 232.00341588689537,
+            "visible": true
+          },
+          {
+            "name": "Tane Whakatau",
+            "stance": "up",
+            "template": "troy",
+            "heightScale": 1.14,
+            "h": 190.5742344785212,
+            "frame": 69,
+            "x": 266.06,
+            "y": 538.7012000000001,
+            "w": 265.1467610135947,
+            "hPx": 232.00341588689537,
+            "visible": true
+          }
+        ],
+        "pair": null
+      },
+      "fixture": {
+        "a": "p_rocco",
+        "d": "r_troy_0",
+        "menu": "Climb the turnbuckle"
+      },
+      "climb": {
+        "ref": {
+          "y": 494.7198,
+          "frame": 0,
+          "metre": 91.06256157582919,
+          "expected": 91.06256157582919
+        },
+        "phase": "animating",
+        "log": "Kojiro Sakamoto climbs the turnbuckle!",
+        "ring": {
+          "left": 8,
+          "right": 382,
+          "top": 490.17,
+          "bottom": 566,
+          "postLeft": -20.118020583933557,
+          "postRight": 410.11802058393357,
+          "postY": 374.8676896272118,
+          "nativeDepth": {
+            "halfX": 2.5,
+            "halfZ": 2.07
+          }
+        },
+        "view": {
+          "top": 80,
+          "bottom": 576,
+          "width": 390,
+          "backdrop": {
+            "src": "assets/3d/ring/gym-ring-base-5e398ea6.png",
+            "left": -126.75,
+            "top": 123.375,
+            "width": 643.5,
+            "height": 482.625
+          },
+          "fitNativeVertical": true,
+          "fitNativePair": true
+        },
+        "zoom": 0.7087655594796449,
+        "cam": [
+          0,
+          -63.27918059825356
+        ],
+        "men": [
+          {
+            "name": "Kojiro Sakamoto",
+            "stance": "top",
+            "template": "rocco",
+            "heightScale": 1.04,
+            "h": 190.5742344785212,
+            "frame": 4,
+            "x": 118.62243302997162,
+            "y": 532.7683614369071,
+            "w": 265.1467610135947,
+            "hPx": 232.00341588689537,
+            "visible": true
+          },
+          {
+            "name": "Tane Whakatau",
+            "stance": "down",
+            "template": "troy",
+            "heightScale": 1.14,
+            "h": 190.5742344785212,
+            "frame": 14,
+            "x": 266.06,
+            "y": 538.7012000000001,
+            "w": 265.1467610135947,
+            "hPx": 232.00341588689537,
+            "visible": true
+          }
+        ],
+        "pair": null
+      },
+      "fixed": {
+        "ref": {
+          "y": 494.7198,
+          "frame": 0,
+          "metre": 91.06256157582919,
+          "expected": 91.06256157582919
+        },
+        "phase": "animating",
+        "log": "Kojiro Sakamoto climbs the turnbuckle!",
+        "ring": {
+          "left": 8,
+          "right": 382,
+          "top": 490.17,
+          "bottom": 566,
+          "postLeft": -20.118020583933557,
+          "postRight": 410.11802058393357,
+          "postY": 374.8676896272118,
+          "nativeDepth": {
+            "halfX": 2.5,
+            "halfZ": 2.07
+          }
+        },
+        "view": {
+          "top": 80,
+          "bottom": 576,
+          "width": 390,
+          "backdrop": {
+            "src": "assets/3d/ring/gym-ring-base-5e398ea6.png",
+            "left": -126.75,
+            "top": 123.375,
+            "width": 643.5,
+            "height": 482.625
+          },
+          "fitNativeVertical": true,
+          "fitNativePair": true
+        },
+        "zoom": 0.7087655594796449,
+        "cam": [
+          0,
+          -63.27918059825356
+        ],
+        "men": [
+          {
+            "name": "Kojiro Sakamoto",
+            "stance": "top",
+            "template": "rocco",
+            "heightScale": 1.04,
+            "h": 190.5742344785212,
+            "frame": 4,
+            "x": -20.11802058393357,
+            "y": 377.97487823283984,
+            "w": 265.1467610135947,
+            "hPx": 232.00341588689537,
+            "visible": true
+          },
+          {
+            "name": "Tane Whakatau",
+            "stance": "down",
+            "template": "troy",
+            "heightScale": 1.14,
+            "h": 190.5742344785212,
+            "frame": 14,
+            "x": 266.06,
+            "y": 538.7012000000001,
+            "w": 265.1467610135947,
+            "hPx": 232.00341588689537,
+            "visible": true
+          }
+        ],
+        "pair": null
+      },
+      "dive": {
+        "key": "move:top_rope_splash",
+        "label": "Top Rope Splash",
+        "sub": "10 stamina + 5 momentum",
+        "tone": "plain"
+      },
+      "diveStart": {
+        "ref": {
+          "y": 494.7198,
+          "frame": 0,
+          "metre": 91.06256157582919,
+          "expected": 91.06256157582919
+        },
+        "phase": "animating",
+        "log": "Kojiro Sakamoto: TOP ROPE SPLASH!",
+        "ring": {
+          "left": 8,
+          "right": 382,
+          "top": 490.17,
+          "bottom": 566,
+          "postLeft": -20.118020583933557,
+          "postRight": 410.11802058393357,
+          "postY": 374.8676896272118,
+          "nativeDepth": {
+            "halfX": 2.5,
+            "halfZ": 2.07
+          }
+        },
+        "view": {
+          "top": 80,
+          "bottom": 576,
+          "width": 390,
+          "backdrop": {
+            "src": "assets/3d/ring/gym-ring-base-5e398ea6.png",
+            "left": -126.75,
+            "top": 123.375,
+            "width": 643.5,
+            "height": 482.625
+          },
+          "fitNativeVertical": true,
+          "fitNativePair": true
+        },
+        "zoom": 0.6479506192021016,
+        "cam": [
+          0,
+          -83.67243279995387
+        ],
+        "men": [
+          {
+            "name": "Kojiro Sakamoto",
+            "stance": "top",
+            "template": "rocco",
+            "heightScale": 1.04,
+            "h": 190.5742344785212,
+            "frame": 4,
+            "x": -20.11802058393357,
+            "y": 377.97487823283984,
+            "w": 265.1467610135947,
+            "hPx": 232.00341588689537,
+            "visible": false
+          },
+          {
+            "name": "Tane Whakatau",
+            "stance": "down",
+            "template": "troy",
+            "heightScale": 1.14,
+            "h": 190.5742344785212,
+            "frame": 14,
+            "x": 266.06,
+            "y": 538.7012000000001,
+            "w": 265.1467610135947,
+            "hPx": 232.00341588689537,
+            "visible": false
+          }
+        ],
+        "clip": 238.33,
+        "diver": "Kojiro Sakamoto",
+        "pair": {
+          "metre": 103.01309971811956,
+          "fitX": [
+            -49.175526518099275,
+            363.9233235945328
+          ],
+          "origin": 192.84521057774347,
+          "floor": 538.7012000000001
+        }
+      },
+      "flight": {
+        "ref": {
+          "y": 494.7198,
+          "frame": 0,
+          "metre": 91.06256157582919,
+          "expected": 91.06256157582919
+        },
+        "phase": "animating",
+        "log": "Kojiro Sakamoto: TOP ROPE SPLASH!",
+        "ring": {
+          "left": 8,
+          "right": 382,
+          "top": 490.17,
+          "bottom": 566,
+          "postLeft": -20.118020583933557,
+          "postRight": 410.11802058393357,
+          "postY": 374.8676896272118,
+          "nativeDepth": {
+            "halfX": 2.5,
+            "halfZ": 2.07
+          }
+        },
+        "view": {
+          "top": 80,
+          "bottom": 576,
+          "width": 390,
+          "backdrop": {
+            "src": "assets/3d/ring/gym-ring-base-5e398ea6.png",
+            "left": -126.75,
+            "top": 123.375,
+            "width": 643.5,
+            "height": 482.625
+          },
+          "fitNativeVertical": true,
+          "fitNativePair": true
+        },
+        "zoom": 0.5247298717962875,
+        "cam": [
+          0,
+          -139.48433980481758
+        ],
+        "men": [
+          {
+            "name": "Kojiro Sakamoto",
+            "stance": "top",
+            "template": "rocco",
+            "heightScale": 1.04,
+            "h": 190.5742344785212,
+            "frame": 4,
+            "x": -20.11802058393357,
+            "y": 377.97487823283984,
+            "w": 265.1467610135947,
+            "hPx": 232.00341588689537,
+            "visible": false
+          },
+          {
+            "name": "Tane Whakatau",
+            "stance": "down",
+            "template": "troy",
+            "heightScale": 1.14,
+            "h": 190.5742344785212,
+            "frame": 14,
+            "x": 266.06,
+            "y": 538.7012000000001,
+            "w": 265.1467610135947,
+            "hPx": 232.00341588689537,
+            "visible": false
+          }
+        ],
+        "clip": 800,
+        "diver": "Kojiro Sakamoto",
+        "pair": {
+          "metre": 103.01309971811956,
+          "fitX": [
+            -51.15311029360248,
+            363.9233235945328
+          ],
+          "origin": 192.84521057774347,
+          "floor": 538.7012000000001
+        }
+      },
+      "landing": {
+        "ref": {
+          "y": 494.7198,
+          "frame": 0,
+          "metre": 91.06256157582919,
+          "expected": 91.06256157582919
+        },
+        "phase": "animating",
+        "log": "Tane Whakatau gets out of the way! The Top Rope Splash hits nothing but mat!",
+        "ring": {
+          "left": 8,
+          "right": 382,
+          "top": 490.17,
+          "bottom": 566,
+          "postLeft": -20.118020583933557,
+          "postRight": 410.11802058393357,
+          "postY": 374.8676896272118,
+          "nativeDepth": {
+            "halfX": 2.5,
+            "halfZ": 2.07
+          }
+        },
+        "view": {
+          "top": 80,
+          "bottom": 576,
+          "width": 390,
+          "backdrop": {
+            "src": "assets/3d/ring/gym-ring-base-5e398ea6.png",
+            "left": -126.75,
+            "top": 123.375,
+            "width": 643.5,
+            "height": 482.625
+          },
+          "fitNativeVertical": true,
+          "fitNativePair": true
+        },
+        "zoom": 0.5207693005249365,
+        "cam": [
+          0,
+          -141.7163562536572
+        ],
+        "men": [
+          {
+            "name": "Kojiro Sakamoto",
+            "stance": "down",
+            "template": "rocco",
+            "heightScale": 1.04,
+            "h": 190.5742344785212,
+            "frame": 85,
+            "x": 267.91353897271534,
+            "y": 538.7012000000001,
+            "w": 265.1467610135947,
+            "hPx": 232.00341588689537,
+            "visible": true
+          },
+          {
+            "name": "Tane Whakatau",
+            "stance": "down",
+            "template": "troy",
+            "heightScale": 1.14,
+            "h": 190.5742344785212,
+            "frame": 14,
+            "x": 234.74293136153264,
+            "y": 538.7012000000001,
+            "w": 265.1467610135947,
+            "hPx": 232.00341588689537,
+            "visible": true
+          }
+        ],
+        "pair": null
+      },
+      "native": [
+        {
+          "clip": 16.659999999999947,
+          "move": "top_rope_splash",
+          "outcome": "dodge",
+          "metre": 103.01309971811956,
+          "attacker": "player",
+          "zoom": 0.7087655594796449
+        },
+        {
+          "clip": 220,
+          "move": "top_rope_splash",
+          "outcome": "dodge",
+          "metre": 103.01309971811956,
+          "attacker": "player",
+          "zoom": 0.6868199335427819
+        },
+        {
+          "clip": 238.33,
+          "move": "top_rope_splash",
+          "outcome": "dodge",
+          "metre": 103.01309971811956,
+          "attacker": "player",
+          "zoom": 0.6671812518114725
+        },
+        {
+          "clip": 256.65999999999997,
+          "move": "top_rope_splash",
+          "outcome": "dodge",
+          "metre": 103.01309971811956,
+          "attacker": "player",
+          "zoom": 0.6479506192021016
+        },
+        {
+          "clip": 275,
+          "move": "top_rope_splash",
+          "outcome": "dodge",
+          "metre": 103.01309971811956,
+          "attacker": "player",
+          "zoom": 0.630932060174843
+        },
+        {
+          "clip": 293.33000000000004,
+          "move": "top_rope_splash",
+          "outcome": "dodge",
+          "metre": 103.01309971811956,
+          "attacker": "player",
+          "zoom": 0.6158633984222505
+        },
+        {
+          "clip": 311.65999999999997,
+          "move": "top_rope_splash",
+          "outcome": "dodge",
+          "metre": 103.01309971811956,
+          "attacker": "player",
+          "zoom": 0.6025357888739975
+        },
+        {
+          "clip": 330,
+          "move": "top_rope_splash",
+          "outcome": "dodge",
+          "metre": 103.01309971811956,
+          "attacker": "player",
+          "zoom": 0.5907412361727685
+        },
+        {
+          "clip": 348.33999999999986,
+          "move": "top_rope_splash",
+          "outcome": "dodge",
+          "metre": 103.01309971811956,
+          "attacker": "player",
+          "zoom": 0.5802980414878789
+        },
+        {
+          "clip": 366.6699999999998,
+          "move": "top_rope_splash",
+          "outcome": "dodge",
+          "metre": 103.01309971811956,
+          "attacker": "player",
+          "zoom": 0.5710567294290851
+        },
+        {
+          "clip": 385.0099999999998,
+          "move": "top_rope_splash",
+          "outcome": "dodge",
+          "metre": 103.01309971811956,
+          "attacker": "player",
+          "zoom": 0.5628831702334934
+        },
+        {
+          "clip": 403.3399999999999,
+          "move": "top_rope_splash",
+          "outcome": "dodge",
+          "metre": 103.01309971811956,
+          "attacker": "player",
+          "zoom": 0.5556460946011856
+        },
+        {
+          "clip": 420.0099999999998,
+          "move": "top_rope_splash",
+          "outcome": "dodge",
+          "metre": 103.01309971811956,
+          "attacker": "player",
+          "zoom": 0.5492451998248477
+        },
+        {
+          "clip": 436.66999999999985,
+          "move": "top_rope_splash",
+          "outcome": "dodge",
+          "metre": 103.01309971811956,
+          "attacker": "player",
+          "zoom": 0.5440655617220684
+        },
+        {
+          "clip": 520.0699999999995,
+          "move": "top_rope_splash",
+          "outcome": "dodge",
+          "metre": 103.01309971811956,
+          "attacker": "player",
+          "zoom": 0.5394333497007913
+        },
+        {
+          "clip": 590,
+          "move": "top_rope_splash",
+          "outcome": "dodge",
+          "metre": 103.01309971811956,
+          "attacker": "player",
+          "zoom": 0.533753312614724
+        },
+        {
+          "clip": 800,
+          "move": "top_rope_splash",
+          "outcome": "dodge",
+          "metre": 103.01309971811956,
+          "attacker": "player",
+          "zoom": 0.5288914363378171
+        },
+        {
+          "clip": 990,
+          "move": "top_rope_splash",
+          "outcome": "dodge",
+          "metre": 103.01309971811956,
+          "attacker": "player",
+          "zoom": 0.5247298717962875
+        },
+        {
+          "clip": 1013.3300000000002,
+          "move": "top_rope_splash",
+          "outcome": "dodge",
+          "metre": 103.01309971811956,
+          "attacker": "player",
+          "zoom": 0.5211677450684691
+        },
+        {
+          "clip": 1263.3300000000002,
+          "move": "top_rope_splash",
+          "outcome": "dodge",
+          "metre": 103.01309971811956,
+          "attacker": "player",
+          "zoom": 0.5181187122591943
+        },
+        {
+          "clip": 1400,
+          "move": "top_rope_splash",
+          "outcome": "dodge",
+          "metre": 103.01309971811956,
+          "attacker": "player",
+          "zoom": 0.5155088665736288
+        }
+      ],
+      "pin": {
+        "item": {
+          "key": "pin",
+          "label": "PIN HIM",
+          "sub": "6 stamina",
+          "tone": "hot"
+        },
+        "samples": [
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 1,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 0.5422310251704161
+          },
+          {
+            "ref": {
+              "y": 498.5740435971263,
+              "frame": 1,
+              "metre": 92.10982999427458,
+              "expected": 92.10982999427458
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 0.6436719323299775
+          },
+          {
+            "ref": {
+              "y": 504.3125840639588,
+              "frame": 1,
+              "metre": 93.66909494897837,
+              "expected": 93.66909494897837
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 0.7356819848984875
+          },
+          {
+            "ref": {
+              "y": 508.5950769496547,
+              "frame": 1,
+              "metre": 94.8327219358771,
+              "expected": 94.8327219358771
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 0.7823026998112753
+          },
+          {
+            "ref": {
+              "y": 514.3336174164872,
+              "frame": 1,
+              "metre": 96.39199053687945,
+              "expected": 96.39199053687945
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 0.8245892662106293
+          },
+          {
+            "ref": {
+              "y": 518.6161103021831,
+              "frame": 1,
+              "metre": 97.55561809796508,
+              "expected": 97.55561809796508
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 0.8460111597934085
+          },
+          {
+            "ref": {
+              "y": 522.898603187879,
+              "frame": 1,
+              "metre": 98.71924890834521,
+              "expected": 98.71924890834521
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 0.8613595940141929
+          },
+          {
+            "ref": {
+              "y": 518.4956651897729,
+              "frame": 1,
+              "metre": 97.52289423276538,
+              "expected": 97.52289423276538
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 0.8990720008143168
+          },
+          {
+            "ref": {
+              "y": 514.0927271916668,
+              "frame": 1,
+              "metre": 96.32653436835703,
+              "expected": 96.32653436835703
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 0.9204558554287069
+          },
+          {
+            "ref": {
+              "y": 509.6897891935607,
+              "frame": 1,
+              "metre": 95.13017562915601,
+              "expected": 95.13017562915603
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 0.9373060766841573
+          },
+          {
+            "ref": {
+              "y": 503.78985227609854,
+              "frame": 1,
+              "metre": 93.52705882995834,
+              "expected": 93.52705882995835
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 0.9543576526878135
+          },
+          {
+            "ref": {
+              "y": 499.38691427799245,
+              "frame": 1,
+              "metre": 92.33070070744668,
+              "expected": 92.33070070744668
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 0.9640228658646242
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 0.9738079742875336
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 0.9793573409093898
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 0.9837317247587806
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 0.9881563917289197
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 0.9906661695880663
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 0.9926437503796657
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 0.9946445128598038
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 0.9957789916291637
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          },
+          {
+            "ref": {
+              "y": 494.7198,
+              "frame": 0,
+              "metre": 91.06256157582919,
+              "expected": 91.06256157582919
+            },
+            "log": "Kojiro Sakamoto covers Tane Whakatau!",
+            "phase": "animating",
+            "zoom": 1
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [],
+  "missing": []
+}

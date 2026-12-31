@@ -8,10 +8,11 @@ type CompositionMatch = Pick<
   MatchDef,
   'format' | 'activeSlots' | 'playerSlots' | 'rivalSlots' | 'areaMatchType' | 'isGauntlet' | 'isRoyal' | 'isSteelCage'
 >;
+type ArenaCompositionMatch = CompositionMatch & Partial<Pick<MatchDef, 'bgKey'>>;
 type CompositionUnit = Pick<CombatUnit, 'activeSlot' | 'ko' | 'onApron'>;
 
 export interface CompositionBout {
-  match: CompositionMatch;
+  match: ArenaCompositionMatch;
   players: readonly CompositionUnit[];
   rivals: readonly CompositionUnit[];
 }
@@ -23,10 +24,9 @@ function soloTeam(units: readonly CompositionUnit[]): boolean {
   return active.length === 1 && !active[0]?.onApron;
 }
 
-export function portraitRingSingles(bout: CompositionBout, w: number, h: number, floorView: boolean): boolean {
+export function ordinaryRingSingles(bout: CompositionBout, floorView: boolean): boolean {
   const { match } = bout;
   return (
-    portraitPhone(w, h) &&
     !floorView &&
     match.format === '1v1' &&
     (match.playerSlots ?? match.activeSlots) === 1 &&
@@ -40,9 +40,15 @@ export function portraitRingSingles(bout: CompositionBout, w: number, h: number,
   );
 }
 
+export function portraitRingSingles(bout: CompositionBout, w: number, h: number, floorView: boolean): boolean {
+  return portraitPhone(w, h) && ordinaryRingSingles(bout, floorView);
+}
+
 export function portraitRingZoom(bout: CompositionBout, w: number, h: number, floorView: boolean): number {
   return portraitRingSingles(bout, w, h, floorView)
-    ? GYM.camera.portraitSinglesFill
+    ? bout.match.bgKey === 'arena_indie'
+      ? GYM.camera.portraitGymSinglesFill
+      : GYM.camera.portraitSinglesFill
     : portraitPhone(w, h)
       ? GYM.camera.portraitOtherFill
       : GYM.camera.desktopFill;

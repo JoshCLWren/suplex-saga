@@ -94,6 +94,7 @@ export const arena = object('An arena presentation profile. Lengths are metres u
     matchTurnDegrees: number('Shared match pair turn in degrees', { min: -90, max: 90 }),
     portraitMaxWidth: positive('Portrait phone width threshold, pixels', 4096),
     portraitSinglesFill: positive('Portrait singles ring width fill multiplier', 4),
+    portraitGymSinglesFill: positive('Physical first-gym portrait singles ring width fill multiplier', 4),
     portraitOtherFill: positive('Other portrait ring width fill multiplier', 4),
     desktopFill: positive('Default ring width fill multiplier', 4),
     wrestlerWidthDivisor: object('Existing viewport athlete framing width divisors', {

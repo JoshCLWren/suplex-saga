@@ -12,6 +12,8 @@ export interface StageFocus {
   height?: number;
   /** Explicit horizontal world bounds of a scene that must remain in frame, including at the ring edge. */
   fitX?: readonly [number, number];
+  /** Explicit vertical world bounds of the authored pair, clear of both HUD edges. */
+  fitY?: readonly [number, number];
 }
 
 /** Fits a horizontal scene without panning outside the ring at normal zoom. */
@@ -31,6 +33,20 @@ export function fitHorizontal(width: number, zoom: number, centre: number, [left
   return { z, x: clamp(centre, min, Math.max(min, max)) };
 }
 
+/** Keep full silhouettes between both HUD edges, with one global camera zoom. */
+export function fitVertical(
+  { top, bottom }: { top: number; bottom: number },
+  zoom: number,
+  centre: number,
+  [high, low]: readonly [number, number]
+) {
+  const safeHalf = (bottom - top) * 0.47;
+  const z = Math.min(zoom, (safeHalf * 2) / Math.max(1, low - high));
+  const min = low - safeHalf / z;
+  const max = high + safeHalf / z;
+  return { z, y: clamp(centre, min, Math.max(min, max)) };
+}
+
 export class StageCamera {
   /** The part of the screen between the health bars and the menu. */
   view: {
@@ -38,10 +54,12 @@ export class StageCamera {
     bottom: number;
     width: number;
     fitNativePair?: boolean;
+    fitNativeVertical?: boolean;
     backdrop?: { src: string; left: number; top: number; width: number; height: number };
   } = { top: 0, bottom: 1, width: 1 };
   private cam = { z: 1, x: 0, y: 0 };
-  private camGoal: { x: number; y: number; z: number; fitX?: StageFocus['fitX'] } | null = null;
+  private camGoal: { x: number; y: number; z: number; fitX?: StageFocus['fitX']; fitY?: StageFocus['fitY'] } | null =
+    null;
 
   constructor(
     private scene: Phaser.Scene,
@@ -68,8 +86,10 @@ export class StageCamera {
     const wide = (width * 0.94) / Math.max(1, (at.spread ?? 0) + this.manHeight() * 2);
     const tall = at.height ? ((bottom - top) * 0.92) / at.height : close;
     const z = clamp(Math.min(wide, tall), at.minZoom ?? 1, close);
-    const fit = at.fitX ? fitHorizontal(width, z, at.x, at.fitX) : { z, x: at.x };
-    this.camGoal = { ...fit, y: at.y, fitX: at.fitX };
+    const vertical = at.fitY ? fitVertical(this.view, z, at.y, at.fitY) : { z, y: at.y };
+    const fit = at.fitX ? fitHorizontal(width, vertical.z, at.x, at.fitX) : { z: vertical.z, x: at.x };
+    const y = at.fitY ? fitVertical(this.view, fit.z, at.y, at.fitY).y : at.y;
+    this.camGoal = { ...fit, y, fitX: at.fitX, fitY: at.fitY };
   }
 
   follow(m: Playing): void {
@@ -94,6 +114,8 @@ export class StageCamera {
     c.y += (goal.y - c.y) * k;
     if (!perch && !this.camGoal && Math.abs(c.z - 1) < 0.004) Object.assign(c, { z: 1, x: sx, y: sy });
     // Keep the cover in frame even while the normal camera transition is still catching up.
+    const fitY = !perch ? this.camGoal?.fitY : undefined;
+    if (fitY) c.z = fitVertical(this.view, c.z, c.y, fitY).z;
     const fit = !perch && this.camGoal?.fitX ? fitHorizontal(width, c.z, c.x, this.camGoal.fitX) : null;
     if (perchZoom !== undefined) {
       c.z = Math.min(c.z, perchZoom);
@@ -102,7 +124,8 @@ export class StageCamera {
     }
     if (fit) c.z = fit.z;
     const x = fit?.x ?? (c.z < 1 ? sx : clamp(c.x, width / 2 / c.z, width - width / 2 / c.z));
-    const y = Math.min(c.y, bottom - (bottom - sy) / c.z);
+    const preferredY = Math.min(c.y, bottom - (bottom - sy) / c.z);
+    const y = fitY ? fitVertical(this.view, c.z, preferredY, fitY).y : preferredY;
     const main = this.scene.cameras.main;
     main.setZoom(c.z);
     main.setScroll(
