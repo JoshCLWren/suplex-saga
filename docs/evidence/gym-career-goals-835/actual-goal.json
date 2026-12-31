@@ -1,0 +1,198 @@
+{
+  "desired": "train_sets",
+  "attempts": [
+    {
+      "seed": 1,
+      "kind": "train_sets",
+      "reward": "salary_mult"
+    }
+  ],
+  "actions": [
+    {
+      "bout": 0,
+      "turn": 1,
+      "key": "move:body_slam",
+      "label": "Body Slam 14 stamina"
+    },
+    {
+      "bout": 0,
+      "turn": 2,
+      "key": "move:body_slam",
+      "label": "Body Slam 14 stamina"
+    },
+    {
+      "bout": 0,
+      "turn": 3,
+      "key": "move:body_slam",
+      "label": "Body Slam 14 stamina"
+    },
+    {
+      "bout": 0,
+      "turn": 4,
+      "key": "move:body_slam",
+      "label": "Body Slam 14 stamina"
+    },
+    {
+      "bout": 0,
+      "turn": 5,
+      "key": "pin",
+      "label": "PIN HIM 6 stamina"
+    },
+    {
+      "bout": 0,
+      "turn": 6,
+      "key": "move:body_slam",
+      "label": "Body Slam 14 stamina"
+    },
+    {
+      "bout": 0,
+      "turn": 7,
+      "key": "move:body_slam",
+      "label": "Body Slam 14 stamina"
+    },
+    {
+      "bout": 0,
+      "turn": 8,
+      "key": "move:body_slam",
+      "label": "Body Slam 14 stamina"
+    },
+    {
+      "bout": 0,
+      "turn": 9,
+      "key": "pin",
+      "label": "PIN HIM 6 stamina"
+    }
+  ],
+  "seed": 1,
+  "before": {
+    "kind": "train_sets",
+    "id": "goal_good_1798748765652",
+    "progress": 0,
+    "target": 2,
+    "reward": "salary_mult",
+    "count": 0,
+    "cash": 110,
+    "salary": 1,
+    "strike": 26,
+    "grapple": 26,
+    "bonusStrike": 0,
+    "bonusGrapple": 0,
+    "face": 0,
+    "wins": 0,
+    "losses": 0,
+    "drillUsed": false,
+    "text": "CAREER GOAL\n\nIRON DISCIPLINE · 0/2\n\nComplete 2 Ring Drills (one between matches).\n\nReward: +15% MATCH SALARY · +12 FACE\n\nGoals completed: 0"
+  },
+  "firstDrill": {
+    "kind": "train_sets",
+    "id": "goal_good_1798748765652",
+    "progress": 1,
+    "target": 2,
+    "reward": "salary_mult",
+    "count": 0,
+    "cash": 126,
+    "salary": 1,
+    "strike": 26,
+    "grapple": 26,
+    "bonusStrike": 0,
+    "bonusGrapple": 0,
+    "face": 0,
+    "wins": 0,
+    "losses": 0,
+    "drillUsed": true,
+    "marker": 0,
+    "text": "CAREER GOAL\n\nIRON DISCIPLINE · 1/2\n\nComplete 2 Ring Drills (one between matches).\n\nReward: +15% MATCH SALARY · +12 FACE\n\nGoals completed: 0"
+  },
+  "reloaded": {
+    "kind": "train_sets",
+    "id": "goal_good_1798748765652",
+    "progress": 1,
+    "target": 2,
+    "reward": "salary_mult",
+    "count": 0,
+    "cash": 126,
+    "salary": 1,
+    "strike": 26,
+    "grapple": 26,
+    "bonusStrike": 0,
+    "bonusGrapple": 0,
+    "face": 0,
+    "wins": 0,
+    "losses": 0,
+    "drillUsed": true,
+    "marker": 0,
+    "text": "CAREER GOAL\n\nIRON DISCIPLINE · 1/2\n\nComplete 2 Ring Drills (one between matches).\n\nReward: +15% MATCH SALARY · +12 FACE\n\nGoals completed: 0"
+  },
+  "returned": {
+    "kind": "train_sets",
+    "id": "goal_good_1798748765652",
+    "progress": 1,
+    "target": 2,
+    "reward": "salary_mult",
+    "count": 0,
+    "cash": 246,
+    "salary": 1,
+    "strike": 31,
+    "grapple": 31,
+    "bonusStrike": 0,
+    "bonusGrapple": 0,
+    "face": 6,
+    "wins": 1,
+    "losses": 0,
+    "drillUsed": false,
+    "marker": 0,
+    "text": "CAREER GOAL\n\nIRON DISCIPLINE · 1/2\n\nComplete 2 Ring Drills (one between matches).\n\nReward: +15% MATCH SALARY · +12 FACE\n\nGoals completed: 0"
+  },
+  "completed": {
+    "kind": "win_clean",
+    "id": "goal_good_1798748883843",
+    "progress": 0,
+    "target": 1,
+    "reward": "stat_boost",
+    "count": 1,
+    "cash": 262,
+    "salary": 1.15,
+    "strike": 31,
+    "grapple": 31,
+    "bonusStrike": 0,
+    "bonusGrapple": 0,
+    "face": 18,
+    "wins": 1,
+    "losses": 0,
+    "drillUsed": true,
+    "marker": 1,
+    "text": "CAREER GOAL\n\nCLEAN VICTORY STREAK · 0/1\n\nWin 1 match cleanly without cheating.\n\nReward: +3 STR & +3 GRP · +14 FACE\n\nGoals completed: 1\n\nGOAL COMPLETE: IRON DISCIPLINE! MATCH SALARY MULTIPLIER NOW 115%!"
+  },
+  "reloadedCompletion": {
+    "kind": "win_clean",
+    "id": "goal_good_1798748883843",
+    "progress": 0,
+    "target": 1,
+    "reward": "stat_boost",
+    "count": 1,
+    "cash": 262,
+    "salary": 1.15,
+    "strike": 31,
+    "grapple": 31,
+    "bonusStrike": 0,
+    "bonusGrapple": 0,
+    "face": 18,
+    "wins": 1,
+    "losses": 0,
+    "drillUsed": true,
+    "marker": 1,
+    "text": "CAREER GOAL\n\nCLEAN VICTORY STREAK · 0/1\n\nWin 1 match cleanly without cheating.\n\nReward: +3 STR & +3 GRP · +14 FACE\n\nGoals completed: 1\n\nGOAL COMPLETE: IRON DISCIPLINE! MATCH SALARY MULTIPLIER NOW 115%!"
+  },
+  "errors": [],
+  "missing": [],
+  "models": [
+    {
+      "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.glb",
+      "bytes": 10482152
+    },
+    {
+      "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+      "bytes": 9963248
+    }
+  ]
+}
