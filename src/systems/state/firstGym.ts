@@ -47,7 +47,7 @@ export function makeGymCareer(hero: WrestlerTemplate, stableName: string): SaveD
     data.wrestlers[id] = buildAuthoritativeWrestlerState(id, { stableId: rival.id });
   }
   data.championships = createInitialChampionships([], [chosen.id]);
-  data.recentNews = ['Welcome to the gym. Book a singles match to start your career.'];
+  data.recentNews = ['Welcome to the gym. Choose an available opponent to book a singles match.'];
   syncLegacyTitleFlags(data);
   return data;
 }
