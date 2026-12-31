@@ -1,3 +1,4 @@
+import { requireSharedPoseClock } from '../../../src/data/moveFile/headTracks';
 import { isDeepStrictEqual as equal } from 'node:util';
 import type { Move, Pose } from '../../../src/data/moveFile/move';
 import { manFields, type Man } from '../../../src/data/moveFile/body';
@@ -43,6 +44,8 @@ function family(m: Move, moves: readonly Move[]): Source | undefined {
   const source = moves.find((a) => a.id === prototype)?.results.find((r) => r.id === 'hit');
   const target = m.results.find((r) => r.id === 'hit');
   if (!source || !target) return;
+  requireSharedPoseClock(source);
+  requireSharedPoseClock(target);
   const lib: MoveLibrary = { format: 'move-library/1', poses: [], segments: [] };
   const bindings: Source['bindings'] = new Map(),
     refs: Source['refs'] = new Map();
@@ -66,6 +69,7 @@ function family(m: Move, moves: readonly Move[]): Source | undefined {
   return { lib, bindings, refs };
 }
 export function decompose(m: Move, corpus: readonly Move[]) {
+  for (const result of m.results) requireSharedPoseClock(result);
   const { format: _format, results, ...meta } = m;
   const tree: MoveTree = { ...meta, format: 'move-tree/1', poses: [], segments: [], results: [] };
   const shared = family(m, corpus);

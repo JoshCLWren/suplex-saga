@@ -1,3 +1,4 @@
+import { requireSharedPoseClock } from '../../src/data/moveFile/headTracks';
 import type { Man } from '../../src/data/moveFile/body';
 import { readMove } from '../../src/data/moveFile/check';
 import type { Move, Pose, Result } from '../../src/data/moveFile/move';
@@ -7,6 +8,7 @@ type Actor = 'attacker' | 'defender';
 type Ease = Pose['ease'];
 export type ActorTrack = Track<Actor, 'pose', Man, Ease>;
 export function actorTracks(result: Result): ActorTrack[] {
+  requireSharedPoseClock(result);
   if (!result.poses.length) return [];
   const roles: Actor[] = ['attacker', 'defender'];
   return roles.map((actor) => ({
@@ -26,6 +28,7 @@ export function actorTracks(result: Result): ActorTrack[] {
 /** This adapter can exactly represent the current runtime's aligned actor-pose channel.
  * The independent registry does not imply that momentAt supports arbitrary per-channel timing. */
 export function alignedResult(template: Result, tracks: readonly ActorTrack[]): Result {
+  requireSharedPoseClock(template);
   if (!tracks.length && !template.poses.length) return structuredClone(template);
   const rows = assembleTracks(
     tracks,
@@ -83,6 +86,7 @@ export function splitHandTracks(result: Result): ArticulatedTrack[] {
   return tracks;
 }
 export function alignedHandResult(template: Result, tracks: readonly ArticulatedTrack[]): Result {
+  requireSharedPoseClock(template);
   if (!template.poses.length && !tracks.length) return structuredClone(template);
   const actors: Actor[] = ['attacker', 'defender'];
   const channels: (keyof Channels)[] = ['body', 'leftHand', 'rightHand'];

@@ -1,3 +1,4 @@
+import { requireSharedPoseClock } from '../../../src/data/moveFile/headTracks';
 // Curated starts of major hit phases. Contacts, sound, held pose and props are never inferred from these labels.
 import type { Pose, Result } from '../../../src/data/moveFile/move';
 
@@ -39,6 +40,7 @@ const hit: Record<string, string> = {
   undertow_crossface: 'collect:collect turn:roll_1 grip:thread wrench:pull release:open',
 };
 export function phases(move: string, r: Result) {
+  requireSharedPoseClock(r);
   const cuts = new Map<string, string>();
   if (r.id === 'hit') {
     for (const token of (hit[move] ?? '').split(' ').filter(Boolean)) {

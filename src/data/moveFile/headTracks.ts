@@ -39,3 +39,9 @@ export function headTrackProblems(move: Move): string[] {
   }
   return problems;
 }
+
+export const independentHeadMessage =
+  'Independent head tracks require their own timeline; this operation cannot preserve them yet.';
+export function requireSharedPoseClock(result: { headTracks?: readonly unknown[] }): void {
+  if (result.headTracks?.length) throw Error(independentHeadMessage);
+}

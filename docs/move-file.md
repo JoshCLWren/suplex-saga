@@ -380,7 +380,10 @@ tracked value is zero. Other actors and limbs retain their existing behavior.
 Omitting the optional tracks takes exactly the original pose path.
 
 This is an opt-in source-format and sampler capability, not a new editor mode.
-The editor's current flat timeline controls are not yet independent-track
-authoring controls: use the typed JSON schema and checker directly, and
-revalidate after changing outcome duration. Existing moves are not migrated,
+Whole-tree compilation and ordinary complete JSON copy/export preserve the tracks.
+The shared-clock transition planner and segment/piece extraction refuse tracked
+outcomes, rather than silently dropping channels or approximating a seam. The
+flat editor and detached-draft opening also refuse tracked documents until
+independent timeline editing exists; use the typed JSON schema and checker
+directly, and revalidate after changing outcome duration. Existing moves are not migrated,
 and structural success is not physical or visual approval.
