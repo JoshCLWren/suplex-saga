@@ -2,6 +2,7 @@ import type { Move } from '../../src/data/moveFile/move';
 import { beginFileRead, button, input, report, handles, element } from './editorDom';
 import { draftBackup } from './editorDraftRead';
 import { exportMove } from './editorEdit';
+import { moveTreePanel } from './editorTreePanel';
 
 export function playbackControls(
   durationOf: () => number,
@@ -81,6 +82,7 @@ export function fileControls(current: () => Move | undefined, open: (value: unkn
       report(String(e));
     }
   };
+  moveTreePanel(element('tree-extra', HTMLSpanElement), current, open, report);
   const picker = input('file');
   picker.onchange = async () => {
     const file = picker.files?.[0];

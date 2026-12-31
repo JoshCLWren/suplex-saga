@@ -196,3 +196,47 @@
     min-width: 4.5rem;
   }
 }
+
+.move-tree-dialog {
+  box-sizing: border-box;
+  width: min(42rem, 94vw);
+  max-height: 83dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  background: #162330;
+  color: #fff;
+  padding: 1rem;
+}
+.move-tree-dialog header {
+  position: sticky;
+  top: -1rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  background: #162330;
+}
+.move-tree-dialog header h2 {
+  margin-block: 0.5rem;
+}
+.move-tree-dialog::backdrop {
+  background: #07111bd9;
+}
+.move-tree-dialog label {
+  display: grid;
+  gap: 0.3rem;
+  margin-block: 0.5rem;
+}
+.move-tree-dialog input {
+  min-width: 0;
+  max-width: 100%;
+}
+.move-tree-dialog details,
+.move-tree-dialog fieldset {
+  margin-block: 0.5rem;
+}
+.move-tree-dialog button {
+  min-height: 36px;
+  margin-block: 0.25rem;
+}
