@@ -24,6 +24,7 @@ import { disqualify, refCatches } from './cheating';
 import { mouthOff, say, showFloatingText } from './effects';
 import { restingSpot } from './posing';
 import { pinPlacement } from './pinPlacement';
+import { authoredPinPlacement } from './authoredPin';
 import { tween, wait } from './timing';
 import type { CheatingBout } from './cheating';
 import type { EffectsBout } from './effects';
@@ -78,12 +79,14 @@ export async function executePin(
   bout.emitSnapshot();
   const h = target.visibleHeight;
   const dir = mine ? 1 : -1;
-  const at = restingSpot(bout, { ...target, stance: 'down' });
-  target.sprite
-    ?.setAngle(0)
-    .setFrame(target.lieFace === 'down' && !how.rolledUp ? POSE.FACE_DOWN : POSE.FLAT)
-    .setPosition(at.x, at.y)
-    .setDepth(1200);
+  const authored = authoredPinPlacement(bout.stage, attacker, target, Boolean(how.rolledUp));
+  const at = authored ?? restingSpot(bout, { ...target, stance: 'down' });
+  if (!authored)
+    target.sprite
+      ?.setAngle(0)
+      .setFrame(target.lieFace === 'down' && !how.rolledUp ? POSE.FACE_DOWN : POSE.FLAT)
+      .setPosition(at.x, at.y)
+      .setDepth(1200);
   target.lieX = at.x;
   const { coverX, coverY, refX, refY, refSide } = pinPlacement(at, dir, attacker.visibleHeight, h, bout.ringBox);
   // The downed wrestler's lying frame and a larger attacker can reach past the normal mat bounds.
@@ -93,7 +96,7 @@ export async function executePin(
   const refHalf = Math.max(h, attacker.visibleHeight) * 0.65;
   const focusCover = (approaching: boolean) => {
     const positions = [
-      [coverX, coverHalf],
+      [authored?.attackerX ?? coverX, coverHalf],
       [at.x, targetHalf],
       [refX, refHalf],
       ...(approaching
@@ -111,17 +114,21 @@ export async function executePin(
     });
   };
   focusCover(true);
-  const cover = attacker.sprite
-    ? tween(bout, {
-        targets: attacker.sprite,
-        x: coverX,
-        y: coverY,
-        duration: 220,
-        ease: 'Quad.easeOut',
-      })
-    : wait(bout, 220);
-  attacker.sprite?.setAngle(0).setDepth(1204).setFrame(POSE.COVER);
-  target.sprite?.setFrame(POSE.FLAT);
+  const cover = authored
+    ? wait(bout, 220)
+    : attacker.sprite
+      ? tween(bout, {
+          targets: attacker.sprite,
+          x: coverX,
+          y: coverY,
+          duration: 220,
+          ease: 'Quad.easeOut',
+        })
+      : wait(bout, 220);
+  if (!authored) {
+    attacker.sprite?.setAngle(0).setDepth(1204).setFrame(POSE.COVER);
+    target.sprite?.setFrame(POSE.FLAT);
+  }
   await Promise.all([cover, bout.stage.refereeTo(refX, refY, REF.HAND_UP, 380, refSide > 0)]);
 
   focusCover(false);
@@ -145,6 +152,11 @@ export async function executePin(
     await wait(bout, 230);
   }
   struggle?.stop();
+  // Release the authored fold exactly once, before the existing win or escape resolution.
+  if (authored) {
+    await bout.stage.unlock();
+    target.lieX = target.sprite?.x ?? at.x;
+  }
 
   if (caught) return disqualify(bout, attacker);
   if (how.feetOnRopes && mine) {
