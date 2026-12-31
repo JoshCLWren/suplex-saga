@@ -69,10 +69,11 @@ describe('natural model-space support poses', () => {
       expect(Math.abs(leg[1][1])).toBeLessThan(0.05);
     }
     expect(cover.legR[1][1]).toBeGreaterThan(0.5);
-    expect(new Set(GYM_SHEET_FRAMES).size).toBe(30);
-    expect(GYM_SHEET_FRAMES).toHaveLength(30);
+    expect(new Set(GYM_SHEET_FRAMES).size).toBe(31);
+    expect(GYM_SHEET_FRAMES).toHaveLength(31);
     expect(GYM_SHEET_FRAMES).toContain(POSE.COVER);
     expect(GYM_SHEET_FRAMES).toContain(POSE.FACE_DOWN);
+    expect(GYM_SHEET_FRAMES).toContain(POSE.SIT);
     expect(Math.max(...GYM_SHEET_FRAMES)).toBeLessThan(DOLL_FRAME_COUNT);
   });
 });
