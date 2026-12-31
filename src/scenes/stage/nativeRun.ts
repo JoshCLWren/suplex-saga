@@ -1,5 +1,5 @@
 import type { PairScene } from '../three/pairRenderer';
-import type { PairBoundsX } from '../three/pairBounds';
+import type { PairBoundsX, PairEnvelope } from '../three/pairBounds';
 import type { divePlacement } from './divePlacement';
 import type { Settle } from './settle';
 import type { PlayOptions } from './types';
@@ -18,6 +18,9 @@ export interface Running {
   origin: number;
   floor: number;
   fitX?: PairBoundsX;
+  envelope?: PairEnvelope;
+  baseFloor?: number;
+  entryFloor?: { attacker: number; defender: number };
   dive?: ReturnType<typeof divePlacement>;
   legs: Leg[];
   target: Leg;

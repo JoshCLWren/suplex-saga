@@ -68,7 +68,7 @@ export async function swingWeapon(
     power: WEAPON_POWER.base + def.brutality * WEAPON_POWER.perBrutality,
     weapon: def.name,
   });
-  if (landed) target.sta = Math.max(0, target.sta - WEAPON_STAMINA_DAMAGE);
+  if (landed === true) target.sta = Math.max(0, target.sta - WEAPON_STAMINA_DAMAGE);
   const used = gameState.consumeWeaponUse(weaponUid);
   if (used.broken) {
     attacker.holding = undefined;
@@ -123,7 +123,7 @@ export async function lowBlow(bout: CheatingBout, attacker: CombatUnit, target: 
   const landed = await bout.performMove(attacker, target, move, {
     power: attacker.team === 'player' && viper ? LOW_BLOW_POWER.viper : LOW_BLOW_POWER.plain,
   });
-  if (landed) target.sta = Math.max(0, target.sta - LOW_BLOW_STAMINA_DAMAGE);
+  if (landed === true) target.sta = Math.max(0, target.sta - LOW_BLOW_STAMINA_DAMAGE);
   if (caught) return disqualify(bout, attacker);
   if (attacker.team === 'player') {
     bout.cheatedInMatch = true;

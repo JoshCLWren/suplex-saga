@@ -3,7 +3,13 @@
 import { MATCH_STAGE_TURN } from './matchAngle';
 import { filePlayback, type FileCombatState } from './fromFile/matchPlayback';
 import { bodyCapsules } from './fromFile/capsules';
-import { pairCanvasCentre, projectedPairBounds, type PairBoundsX } from './pairBounds';
+import {
+  pairCanvasCentre,
+  projectedPairBounds,
+  samplePairEnvelope,
+  type PairBoundsX,
+  type PairEnvelope,
+} from './pairBounds';
 import { bindMatchProfile } from './fromFile/matchProfileCache';
 import { releaseClonedSkins } from './cloneResources';
 import { propLayer } from './fromFile/propLayer';
@@ -43,6 +49,8 @@ export interface PairScene {
     cameraX?: number,
     fit?: boolean
   ): { a: number; b: number; up: { a: number; b: number }; cameraX?: number; boundsX?: PairBoundsX };
+  /** Compute the actual paired clip envelope without painting frames. */
+  placementBounds?(): PairEnvelope | undefined;
   dispose(): void;
 }
 
@@ -120,9 +128,20 @@ export async function pairScene(
     const men = { attacker: a, defender: b };
     const motion = filePlayback(men, authored.move, authored.result, authored.state);
     const props = authored.result.props.length ? propLayer(THREE, stage) : undefined;
+    const keys = authored.result.poses.map((pose) => pose.seconds * 1000);
+    const capsules = () => [
+      ...bodyCapsules('attacker', men.attacker, ar),
+      ...bodyCapsules('defender', men.defender, br),
+    ];
     return {
       length: motion.length,
-      keys: authored.result.poses.map((pose) => pose.seconds * 1000),
+      keys,
+      placementBounds() {
+        return samplePairEnvelope(motion.length, keys, (ms) => {
+          motion.draw(ms);
+          return capsules();
+        });
+      },
       file: motion,
       draw(ms, attackerOffset = [0, 0], cameraX = 0, fit = false) {
         placement.position.set(0, 0, 0);
@@ -133,12 +152,7 @@ export async function pairScene(
         const [offsetX, offsetY] = attackerOffset;
         placement.position.set(offsetX * cos, offsetY, offsetX * sin);
         placement.updateMatrixWorld(true);
-        const boundsX = fit
-          ? projectedPairBounds([
-              ...bodyCapsules('attacker', men.attacker, ar),
-              ...bodyCapsules('defender', men.defender, br),
-            ])
-          : undefined;
+        const boundsX = fit ? projectedPairBounds(capsules()) : undefined;
         const centre = boundsX ? pairCanvasCentre(boundsX, cameraX, half) : cameraX;
         camera.position.set(-sin * 10 + centre * cos, 0, cos * 10 + centre * sin);
         props?.draw(men, authored.result, Math.max(0, Math.min(ms, motion.length)) / 1000);

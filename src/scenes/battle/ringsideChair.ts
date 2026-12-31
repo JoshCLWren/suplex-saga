@@ -58,7 +58,7 @@ export async function swingRingside(
     power: WEAPON_POWER.base + found.brutality * WEAPON_POWER.perBrutality,
     weapon: found.name,
   });
-  if (landed) target.sta = Math.max(0, target.sta - WEAPON_STAMINA_DAMAGE);
+  if (landed === true) target.sta = Math.max(0, target.sta - WEAPON_STAMINA_DAMAGE);
   attacker.holding = undefined;
   const yours = attacker.team === 'player';
   if (yours) gameState.adjustMorality(legal ? -3 : -8);

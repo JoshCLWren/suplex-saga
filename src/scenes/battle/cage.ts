@@ -151,7 +151,7 @@ export async function cageMove(
     free: true,
     special: true,
   });
-  if (landed) {
+  if (landed === true) {
     const recoil = Math.max(CAGE_RECOIL_FLOOR, Math.round(attacker.maxHp * c.recoil));
     attacker.hp = Math.max(1, attacker.hp - recoil);
     spawnImpactBurst(bout, bodyX(target), target.homeY - 30, 0xcbd5e8, 14);

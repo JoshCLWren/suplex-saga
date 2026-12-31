@@ -117,3 +117,22 @@ describe('native match reflow reprojects the same authored contact and floor', (
     }
   );
 });
+
+it('reflows a staged clip into the new physical rope interior without repeating an unchanged resize', () => {
+  const p = {
+    ...pair(1),
+    baseFloor: 540,
+    floor: 535,
+    entryFloor: { attacker: 540, defender: 540 },
+    envelope: { x: [-1.8, 1.4] as const, z: [-0.8, 0.9] as const },
+  };
+  rotate(p);
+  const actual: RingGeometry = { ...landscape, interiorAt: () => [220, 624] };
+  expect(reflowNative(p, actual)).toBe(true);
+  const occupied = p.envelope.x.map((x) => p.origin + x * p.metre);
+  expect(Math.min(...occupied)).toBeGreaterThanOrEqual(220 - 1e-8);
+  expect(Math.max(...occupied)).toBeLessThanOrEqual(624 + 1e-8);
+  expect(p.entryFloor.attacker).toBe(219);
+  expect(p.baseFloor).toBe(219);
+  expect(reflowNative(p, actual)).toBe(false);
+});

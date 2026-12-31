@@ -96,7 +96,7 @@ export async function brassKnuckles(bout: CornerBout, attacker: CombatUnit, targ
     power: MANAGER_PLAY.knuxPower,
     free: true,
   });
-  if (landed) target.sta = Math.max(0, target.sta - KNUX_STAMINA_DAMAGE);
+  if (landed === true) target.sta = Math.max(0, target.sta - KNUX_STAMINA_DAMAGE);
   if (caught) return disqualify(bout, attacker);
   if (attacker.team === 'player' && !legal) {
     bout.cheatedInMatch = true;
