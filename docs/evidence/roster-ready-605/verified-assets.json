@@ -1,0 +1,107 @@
+[
+  {
+    "modelId": "gareth-pembridge",
+    "path": "assets/3d/source-quality/gareth-pembridge.7ee80c2c.glb",
+    "bytes": 10669084,
+    "gitBlob": "abfd929ce1e2584934eb654439f571009e2106d7",
+    "sha256": "7ee80c2c60cb20981fbfaf0f9ba254b4672d8cc7cd2bb167982701e59b7204ba"
+  },
+  {
+    "modelId": "gareth-pembridge",
+    "path": "assets/3d/source-quality/gareth-pembridge.7ee80c2c.webp",
+    "bytes": 26632,
+    "gitBlob": "2cbd702a3e80f215ab919d783be643713dfdc5bc",
+    "sha256": "2450a3ef20d532b2af3c462ec5e8f57f9b89326bbe3267cfdb141715d22f8114"
+  },
+  {
+    "modelId": "gareth-pembridge",
+    "path": "assets/3d/source-quality/gareth-pembridge.7ee80c2c.gym-bfc49e3a.png",
+    "bytes": 787327,
+    "gitBlob": "f1aa62af504c10b7b757e533007c770134da5bb4",
+    "sha256": "bfc49e3a5ec0976a58ba55c84cd02504360f06bcf3bba0559fbcd5fa8e44b85e"
+  },
+  {
+    "modelId": "somsak-phumiphat",
+    "path": "assets/3d/source-quality/somsak-phumiphat.49ba5f30.glb",
+    "bytes": 9536456,
+    "gitBlob": "2b93b2f8c4b482555a551c43c76ab73133c6ccde",
+    "sha256": "49ba5f30c58bb4dc6cb0b06bcb6e45c64579adfcb4ad0933537f4c40dfec5532"
+  },
+  {
+    "modelId": "somsak-phumiphat",
+    "path": "assets/3d/source-quality/somsak-phumiphat.49ba5f30.webp",
+    "bytes": 24428,
+    "gitBlob": "422ff2e5cb3a2e3b18a6db89339b70a352ab2221",
+    "sha256": "b38eb3a376da2442e87a89c20784ea9cd26e6d3b35dcecda1fc4f34c37a8aafd"
+  },
+  {
+    "modelId": "somsak-phumiphat",
+    "path": "assets/3d/source-quality/somsak-phumiphat.49ba5f30.gym-f781011d.png",
+    "bytes": 735049,
+    "gitBlob": "0ae113592e331e0620239e69957683646b83a585",
+    "sha256": "f781011df794a65bc3191622767d71bb28d9f3aca5100e607d740730aad0e391"
+  },
+  {
+    "modelId": "kerem-ozturk",
+    "path": "assets/3d/source-quality/kerem-ozturk.51de66c2.glb",
+    "bytes": 9451800,
+    "gitBlob": "ec8e3b94cbf908b1db1fe2b545d4af8f3152a899",
+    "sha256": "51de66c2ecacba084e6c84bc156aa5c682e7f5051e8c519c93c11601af181018"
+  },
+  {
+    "modelId": "kerem-ozturk",
+    "path": "assets/3d/source-quality/kerem-ozturk.51de66c2.webp",
+    "bytes": 23384,
+    "gitBlob": "e0eccf6ac92ab5bb1e472c309813438c97949432",
+    "sha256": "e9c2efb5efe1fa731c634210927497bf9d3614921331f75294ffe21620901a3b"
+  },
+  {
+    "modelId": "kerem-ozturk",
+    "path": "assets/3d/source-quality/kerem-ozturk.51de66c2.gym-6c45fa84.png",
+    "bytes": 723140,
+    "gitBlob": "b96fcc54839b11a459e23ecf30171ccb0a2ec7c2",
+    "sha256": "6c45fa84c0ecb193ab5c3255a1a99517dfd4dd5fdd806ebb43a68dcf32339425"
+  },
+  {
+    "modelId": "preecha-rattanakul",
+    "path": "assets/3d/source-quality/preecha-rattanakul.547dd81b.glb",
+    "bytes": 9997276,
+    "gitBlob": "d8a207a10bc8497bb7e849551b318039e0b126f0",
+    "sha256": "547dd81bea9c6ebf101207df761ab1df2cfc841e9ee0ffd87bd58dbb6aef1382"
+  },
+  {
+    "modelId": "preecha-rattanakul",
+    "path": "assets/3d/source-quality/preecha-rattanakul.547dd81b.webp",
+    "bytes": 23902,
+    "gitBlob": "a10408b51a64b2cf44991d22df5e375398cfe95f",
+    "sha256": "f974f81a402672acbaa4232f5f32fb14e50ee44a616a876350364782bf7952e9"
+  },
+  {
+    "modelId": "preecha-rattanakul",
+    "path": "assets/3d/source-quality/preecha-rattanakul.547dd81b.gym-662144c3.png",
+    "bytes": 680039,
+    "gitBlob": "4647a8c7482085d33c0a37af09d8e4726d2cea2e",
+    "sha256": "662144c3957cabd955d9d7c51c01f7537698d70dc598dbe61ea3bc92683d6de3"
+  },
+  {
+    "modelId": "haoran-deng",
+    "path": "assets/3d/source-quality/haoran-deng.1d66465d.glb",
+    "bytes": 12172588,
+    "gitBlob": "d8e262376590b17f73a61d5aa776b15eb0ad84eb",
+    "sha256": "1d66465dc1dfe0d8361a9dd2acf3bf12966081ab4b3ee8ddfc518454567fad59"
+  },
+  {
+    "modelId": "haoran-deng",
+    "path": "assets/3d/source-quality/haoran-deng.1d66465d.webp",
+    "bytes": 23166,
+    "gitBlob": "172a8d266dccb647efaa030a5513617d8fa7a2ea",
+    "sha256": "4748df2e275237ba57711d03c1b4b63eb55160afb85ed49f3462454488ba7204"
+  },
+  {
+    "modelId": "haoran-deng",
+    "path": "assets/3d/source-quality/haoran-deng.1d66465d.gym-16abfa16.png",
+    "bytes": 612039,
+    "gitBlob": "ee0078718382d088d6b32f114177ddac4dc22d33",
+    "sha256": "16abfa16d11036708190aaa3724a5ee3a691774aa7be3a0a68e758c334e8fc12"
+  }
+]
