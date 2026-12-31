@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FIRST_GYM_POOL, FIRST_GYM_ACTIVE, isGymBookableModel } from '../src/data/firstGym';
-import { WRESTLER_TEMPLATES } from '../src/data/roster';
+import { buildMatchAgainstWrestler, WRESTLER_TEMPLATES } from '../src/data/roster';
+import { readFileSync } from 'node:fs';
 import { makeGymCareer, restoreGymCareer } from '../src/systems/state/firstGym';
 
 describe('the first playable gym', () => {
@@ -56,4 +57,32 @@ it('does not simulate unrelated rival drama in the four-fighter gym', () => {
   expect(data).toEqual(before);
   expect(pushNews).not.toHaveBeenCalled();
   expect(saveNow).not.toHaveBeenCalled();
+});
+
+it('uses accurate reusable gym guidance and does not repeat the opponent as his own stable name', () => {
+  const hero = structuredClone(WRESTLER_TEMPLATES.rocco);
+  hero.appearance.model = FIRST_GYM_POOL[0][0];
+  hero.name = FIRST_GYM_POOL[0][1];
+  const data = makeGymCareer(hero, 'Gym Test');
+  const stable = data.rivalStables[0];
+  const rival = WRESTLER_TEMPLATES[stable.memberIds[0]];
+  const build = (name: string) =>
+    buildMatchAgainstWrestler(rival.id, { ...stable, name }, 1, 1, { forcedFormat: '1v1' });
+  expect(build(stable.name)?.name).toBe('vs ' + rival.name);
+  expect(build('Gym Crew')?.name).toBe('vs ' + rival.name + ' (Gym Crew)');
+  expect(data.recentNews[0]).toBe('Welcome to the gym. Choose an available opponent to book a singles match.');
+  data.wins++;
+  expect(data.recentNews[0]).not.toMatch(/start your career/);
+});
+
+it('advertises the existing 3D first-gym flow while retaining all title actions', () => {
+  const page = readFileSync('index.html', 'utf8');
+  const subtitle = page.match(/class="title-sub">([^<]*)/)?.[1] ?? '';
+  expect(subtitle).toContain('3D pro wrestling');
+  expect(subtitle).toContain('singles bouts');
+  expect(subtitle).not.toMatch(/16-Bit|Heavy Bag|Squat Rack|Tag|Trios/);
+  expect(page).toContain('id="btn-start-new"');
+  expect(page).toContain('id="btn-continue"');
+  expect(page).toContain('id="import-game-move"');
+  expect(page.match(/id="title-controls-hint"[^>]*>([^<]*)/)?.[1]).toContain('Book a singles match');
 });
