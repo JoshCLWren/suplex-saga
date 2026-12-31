@@ -1,4 +1,6 @@
 import { preloadReferee, refereeReady } from './battle/refereeAsset';
+import { warmBookedGymModels } from './battle/bookedModels';
+import { preloadMatchExtras } from './battle/matchExtras';
 import { cancelWrestlerTexture } from '../systems/characterRenderer';
 import { breathe, condition } from '../systems/breathing';
 import Phaser from 'phaser';
@@ -178,14 +180,10 @@ export class BattleScene extends Phaser.Scene {
    */
   preload(): void {
     if (!this.hasValidMatch || !this.match) return;
-    const sheet = (key: string, size: number) => {
-      if (!this.textures.exists(key))
-        this.load.spritesheet(key, `assets/sprites/doll/${key}.webp`, { frameWidth: size, frameHeight: size });
-    };
+    void warmBookedGymModels(gameState, this.match);
     preloadReferee(this);
-    ['clerk_mop', 'reaper'].forEach((key) => sheet(key, 384));
+    preloadMatchExtras(this, this.match);
     preloadRingsideManagerArt(this, ringsideCast(gameState.data, this.match));
-    sheet('food', 192);
     preloadArenaArt(this, this.match);
     if (this.load.list.size) {
       this.add

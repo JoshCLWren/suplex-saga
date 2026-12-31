@@ -9,6 +9,7 @@ import { boutInjury } from '../../systems/injuries';
 import type { MatchDef } from '../../types';
 import type { CombatUnit } from './types';
 import { usesApron } from './boutRules';
+import { playerMatchTemplate, rivalMatchAppearance } from './bookedModels';
 import { NECK_INJURY, KOWAL_STAMINA, MIN_MAX_STAMINA } from './tuning';
 
 /** The player's stable, strictly as many as the match was booked for (no apron or tag bench beyond it). */
@@ -20,7 +21,7 @@ export function buildPlayerUnits(scene: Phaser.Scene, match: MatchDef): CombatUn
   const coachKowalPenalty = gameState.data.activeManagerId === 'coach_kowal' ? KOWAL_STAMINA : 1.0;
 
   return matchPlayers.map((w, idx): CombatUnit => {
-    const tpl = WRESTLER_TEMPLATES[w.id] ?? WRESTLER_TEMPLATES.rocco;
+    const tpl = playerMatchTemplate(w.id);
     const hasBelt = gameState.isWrestlerChampion(w.id);
     ensureWrestlerTexture(
       scene,
@@ -86,7 +87,7 @@ export function buildRivalUnits(scene: Phaser.Scene, match: MatchDef): CombatUni
   const edge = rivalEdge(gameState.data.wins);
   return matchRivals.map((r, idx): CombatUnit => {
     const tpl = WRESTLER_TEMPLATES[r.id];
-    const own = r.appearance ?? tpl?.appearance ?? WRESTLER_TEMPLATES.rocco.appearance;
+    const own = rivalMatchAppearance(r);
     // Men in street clothes or uniform wear those, whatever their stable
     const app = gameState.inStableGear(r.id, own);
     const maxHp = match.isGauntlet ? r.maxHp : Math.round(r.maxHp * edge.hp);
