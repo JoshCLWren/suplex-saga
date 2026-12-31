@@ -1,0 +1,18 @@
+# Approved Fisherman Buster release (#435)
+
+Josh selected the Muse-authored motion from #852 exact `bdcec64eb857e88567cf371c1a0061f4be16a564`; independent Sol Draft PASS receipt 8267549773. Original source blob `fc3c27fda87628d224fff761c2be8bad8867773c`; promoted blob `e3766c0fc289468f882cf02ece5af2415e6dca89`. Exact base `3876f4129cb06f46e9adcd27c6ba21ec39ce8984`, source checkpoint `bca20597d2294490705e8fbfa5181710c7cee698`. Only first status value changes from Draft to Ready; inverse replacement reproduces the approved byte sequence exactly. All 11 original reference/proof blobs retained as authored in [original evidence](../fisherman-buster-435/README.md). No other move, pose, outcome, rule, camera, art or engine modifications. 95 moves, 29 Ready/66 Draft. Reference is [Kevin Owens on Sami Zayn at WrestleMania 37](https://tenor.com/view/kevin-owens-brainbuster-sami-zayn-wwe-wrestle-mania37-gif-22801460), actual original impact frame ~18/1.8s. Authored standing adaptation impact 2.02s, residual capsule overlap advisories retained (not mesh certification).
+
+## Actual phone game
+
+390×844, source-quality Kojiro/Tane and official Darius, current approved ring/audio-off and normal career flow. Two ordinary standing Heavy Forearms take Tane from 166→142→119 HP, Kojiro momentum 10→19→28, stamina91→86. Fisherman Buster absent initially / after turn1, genuinely menu-eligible on turn3 (standing opponent71.7% HP, 28 momentum, 86STA). For those two legal prerequisite Heavy Forearms and legal target click, next actual RNG draw is 0.01 then original seeded RNG resumes immediately; no stance, health, stamina, momentum, eligibility, impact, timing, or damage injection. At real impact actor has paid 24 STA (86→62), 15 momentum (28→13). Actual native clip vertical lift 1240ms, upper-back landing 2020ms, settle 2860ms, 27 damage (119→92), 57 native samples, normal menu returns after opponent turn. Real screenshot shows logged 27 damage. Four subsequent normal legal actions end natural Tane pin defeat, $28 lost, gym $82/0W1L. Fresh settled Continue preserves exact standings (Tane#1 995, Kojiro#10 905, eight tied #2), collapsed by default. 415 real native frames at max calibration residual1.42e-14; zero side-rope outside and 414 official samples, three visible count pairs. Only two selected source GLBs, zero audio requests, JS errors [], HTTP failures []. Software-rendered browser test, not physical-device performance. Native observations are test-only build instrumentation; no production debug surface changed.
+
+- [Actual phone montage](ready-phone.jpg), [raw observations](ready-phone-result.json), [harness](ready-phone.local.mjs).
+- Exact actual native [vertical](actual-fisherman_buster-vertical.png), [impact](actual-fisherman_buster-impact.png), [finish](actual-fisherman_buster-finish.png) screenshots.
+
+## Actual hosted-style editor
+
+Production `stageFileEditor` copies exact same move JSON. 390×844 `/editor/` selected actual Kojiro/Tane, Fisherman Buster hit/impact; front and side each show 22 interactive markers, three outcome options observed. Actual Export downloads Ready, 14/6/6 keys hit/miss/blocked, deep equality of every rule and complete result against promoted source. No JS/HTTP errors. [Actual editor](editor-fisherman_buster.png), [raw receipt](ready-editor-result.json), [harness](ready-editor.local.mjs).
+
+## Checks
+
+Strict shared move checker all95 passed, local exact `tsc --noEmit`, oxlint, file-size guard, 1182 tests/213 suites, production build passed. Local format guard requires Git refs unavailable in this isolated connector-mirrored worktree; no typed source changed, hosted check/format and independent final review remain release gates. No deployment by author.
