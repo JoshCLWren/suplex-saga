@@ -5,7 +5,7 @@ Update this file before you stop. Older notes: `docs/history/handoff-before-dec-
 
 ## Running Lariat #495 — draft #766
 
-Codex (GPT-6) pushed `codex/lariat-reference-1231`. [Watch both roles and check contact](docs/evidence/lariat-495/README.md) before deciding. The reverse arm reaches the 10 mm threshold 15 ms before the 770 ms cue. The strict checker and focused tests pass. Keep the original on main pending independent review and Josh’s call. Leave #748 open.
+Codex (GPT-6) revised the hand path, leg separation and back bump on `codex/lariat-reference-1231` after Terra’s review. The move is at `c565faf`. [Compare both roles and measurements](docs/evidence/lariat-495/README.md). Check the close hand at the cue, the reverse strike’s 15 ms lead and rope clearance on a phone. Strict checker, 180 focused tests and GitHub check passed. Keep #766 draft for fresh review and Josh’s approval. Leave main and #748 untouched.
 
 ## Ring materials follow-up — review pending
 

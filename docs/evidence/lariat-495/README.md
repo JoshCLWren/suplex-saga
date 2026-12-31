@@ -1,12 +1,14 @@
 # Running Lariat · #495
 
-Draft for Josh and independent review. The candidate branches from `19778f9`, which has the same live Running Lariat as `99dbed8`. Main and #748 stay untouched. The existing Ready flag is unchanged for import and match testing. No approval or promotion is implied.
+Draft for Josh and independent review after [Terra’s feedback](https://github.com/JoshCLWren/suplex-saga/pull/766#issuecomment-8257938634). This revision incorporates main through `25e2db2`. The candidate branches from `19778f9`, which has the same live Running Lariat as `99dbed8`. Main and #748 stay untouched. The existing Ready flag is unchanged for import and match testing. No approval or promotion is implied.
 
 ## Watch the pass
 
 [Shipped move](before.gif) · [Kojiro attacks](after.gif) · [Tane attacks](reverse.gif) · [Impact detail](contact.jpg) · [Phone match](phone-hit.png)
 
-The original move held the head and stepped 0.345 m forward to impact. The new run covers 2.456 authored metres in 770 ms, with alternating footfalls, a brief flight between steps and the outside arm counterbalancing the sweep. The run is angled across the ring so the fixed game view can see the strike. Kojiro’s chest turns from 32° at 620 ms through −18° at contact to −51° at 860 ms. The right arm opens before the final foot plant. He runs past and turns as Tane takes a back bump. The late receiver poses adapt [#748’s landing](https://github.com/JoshCLWren/suplex-saga/commit/3bf7aa71192cf71141272d9cae343406b71cd594) with added sole clearance and a higher resting body.
+Compare the prior draft at 2fbbccd ([Kojiro](https://github.com/JoshCLWren/suplex-saga/blob/2fbbccde3c507c0bf8f9733321eaa5f03c3995bf/docs/evidence/lariat-495/after.gif), [Tane](https://github.com/JoshCLWren/suplex-saga/blob/2fbbccde3c507c0bf8f9733321eaa5f03c3995bf/docs/evidence/lariat-495/reverse.gif)) against these [Kojiro frames](review.jpg) and [Tane frames](review-reverse.jpg). The left half of each sheet is the reviewed draft. The right half is the revision. Each half includes the match direction and side.
+
+The original move held the head and stepped 0.345 m forward to impact. The new run covers 2.456 authored metres in 770 ms, with alternating footfalls, a brief flight between steps and the outside arm counterbalancing the sweep. The run is angled across the ring so the fixed game view can see the strike. Kojiro’s chest turns from 32° at 620 ms through −18° at contact to −51° at 860 ms. The right arm opens before the final foot plant. He runs past and turns as Tane takes a back bump. The late receiver poses adapt [#748’s landing](https://github.com/JoshCLWren/suplex-saga/commit/3bf7aa71192cf71141272d9cae343406b71cd594) with revised boot paths, a shallower back bump and an earlier chin tuck.
 
 The silent GIFs use 40 samples at 24 fps, rounded to milliseconds, with the final sample clamped to 1.62 s. The candidate views are the match viewing direction and a side view along the striking arm, which foreshortens the contact. The diagnostic cameras follow the midpoint. The shipped comparison uses the original side and three-quarter diagnostic views. See [original keys](before-keys.jpg), [candidate keys](after-keys.jpg), [reverse keys](reverse-keys.jpg), [miss](miss-keys.jpg), [guard](blocked-keys.jpg) and the [reference viewing log](references.md).
 
@@ -16,25 +18,61 @@ The production `loadMen` path resolves the committed Kojiro Sakamoto and Tane Wh
 
 The authored hit sound and reaction key is **770 ms**, between regular GIF samples at 750 and 792 ms. Use the exact keys above for timing. With Kojiro attacking, the miss at that instant clears the chest by 763 mm. The block comes within 2.2 mm of the raised hands/forearms while keeping 190 mm from the chest. The file keeps the original eligibility, cost, power, hit/miss/block states and endings.
 
-### First contact
+### Sweep
 
-A 1 ms scan from 744 through 771 ms uses a 10 mm proximity threshold. Kojiro’s forearm closes from 12.87 mm at 768 ms to **8.84 mm at 769 ms**, with his hand 22.84 mm away. In reverse, Tane’s upper arm closes from 11.03 mm at 754 ms to **6.73 mm at 755 ms**, with forearm 10.30 mm and hand 82.09 mm away. This puts the reverse contact 15 ms ahead of the common cue. At the cue the forearm is within 5.6° (Kojiro) or 7.4° (Tane) of perpendicular to the run, with 1.9° or 3.7° elbow flexion. Kojiro’s hand also brushes the chest in the follow-through.
+The poses through the cue are identical to 2fbbccd. Scanning 744–771 ms at 1 ms intervals, the first sample within 10 mm of the upper torso was Kojiro’s forearm at **769 ms** (8.84 mm) and Tane’s upper arm at **755 ms** (6.73 mm). Tane still leads the cue by 15 ms. At the cue, the forearms are within 5.6° and 7.4° respectively of perpendicular to the run. The open hand now moves down as the shoulder turns through.
 
-Each triple gives upper arm / forearm / hand distance to the upper torso in millimetres. Floor pairs give attacker / receiver minimum height in millimetres.
+Upper arm / forearm / hand distance to the upper torso, mm
 
-| ms | Kojiro strikes | Floor | Tane strikes | Floor |
-|---:|---:|---:|---:|---:|
-| 744 | 136.55 / 137.90 / 139.02 | 38.4 / 0.1 | 60.89 / 74.95 / 123.67 | 9.3 / 0.3 |
-| 765 | 41.17 / 25.94 / 33.62 | 36.4 / 0.1 | 0.49 / 0.99 / 64.61 | 6.7 / 0.3 |
-| **770** | **20.23 / 5.25 / 21.17** | 0.2 / 0.1 | **0.70 / 0.89 / 59.23** | 0.2 / 0.3 |
-| 775 | 17.23 / 1.36 / 14.97 | 0.3 / 62.9 | 0.86 / 1.15 / 61.41 | 0.2 / 64.4 |
-| 790 | 19.85 / 0.51 / 10.33 | 0.5 / −1.2 | 0.60 / 0.90 / 55.70 | 0.2 / 27.4 |
-| 810 | 5.74 / 0.62 / 1.37 | 0.7 / 8.1 | 0.36 / 0.46 / 35.87 | 0.2 / 36.9 |
+| ms | Kojiro strikes | Tane strikes |
+|---:|---:|---:|
+| 770 | 20.23 / 5.25 / 21.17 | 0.70 / 0.89 / 59.23 |
+| 775 | 16.15 / 1.12 / 6.20 | 0.76 / 0.32 / 53.28 |
+| 790 | 17.18 / 1.22 / 2.44 | 0.84 / 0.70 / 32.47 |
+| 810 | 9.67 / 0.54 / 0.82 | 0.72 / 0.31 / 26.68 |
+| 833 | 50.56 / 1.10 / 2.97 | 26.77 / 1.54 / 35.90 |
+| 860 | 115.89 / 46.96 / 73.87 | 105.39 / 43.80 / 98.21 |
 
-Receiver height at 1170 ms is 3.5 mm for Tane and 0.6 mm for Kojiro. At 1620 ms it is −2.0 mm and 0.2 mm respectively. The small attacker / medium defender override lowers Kojiro’s landing, previously 62.7 mm high at 1170 ms. Residual sole or gear clipping and foot drift need visual review. Only these two bodies were measured.
+Hand to the receiver’s Head region, mm, prior → revised
 
-### Reproduction and scope
+| ms | Kojiro strikes | Tane strikes |
+|---:|---:|---:|
+| 810 | 1.36 → 78.49 | 73.65 → 148.17 |
+| 833 | 48.60 → 191.50 | 90.53 → 239.24 |
 
-Open `/file-editor` from `pnpm editor`, select Running Lariat and these wrestlers, then inspect the impact key and swap roles. The initial pass covered hit, miss and block in the editor and [Import Move](import.png) with reload on the title screen. The old static bundle fell back to art with missing animation data. The current in-memory development build played the imported move in a 390 × 844 singles match and [returned to the menu](return.png). The test selected the move through the game menu handler with controlled eligibility and hit RNG. The opponent slot used Tane’s model while the HUD kept Esteban’s name. The phone capture preceded the final floor adjustments. No hosted or physical device test.
+The Head bone includes the entire weighted head mesh. The hand still passes close at the unchanged cue (1.16 mm for Kojiro and 77.03 mm for Tane). This test does not isolate the face. Check the hand’s silhouette and any chest brush visually.
 
-The strict `pnpm move:check moves/running_lariat.json` and 165 focused tests across nine files passed on the final move. The full `pnpm check --pool=threads --testTimeout=120000 --maxWorkers=1` passed all 1001 tests in a run started before the last floor edits. The longer timeout and single worker avoided local timeouts. Restore only `moves/running_lariat.json` from the base to revert the gameplay change.
+### Clearance through the fall
+
+Nearest leg to opposing upper body, mm. Leg regions include both thighs, calves, feet and balls of the feet. The opposing region covers pelvis, spine, clavicles, arms and hands. At 958 ms the prior draft measured 1.6 mm in both directions. The new path separates the boots and knees from the passing arm. A flat projection can still show overlap.
+
+| ms | Tane falls | Kojiro falls |
+|---:|---:|---:|
+| 917 | 162.30 | 130.70 |
+| 950 | 261.75 | 238.17 |
+| 958 | 282.95 | 258.44 |
+| 975 | 342.67 | 356.42 |
+| 1000 | 424.72 | 416.49 |
+| 1060 | 485.08 | 457.05 |
+| 1115 | 471.81 | 496.61 |
+
+Lowest back region / Head / whole receiver above the mat, mm. The back region combines spine and clavicle weights. The head stays above the back as it lands. The legs rise while the pitch stops at −96° instead of −105°.
+
+| ms | Tane falls | Kojiro falls |
+|---:|---:|---:|
+| 1115 | 194.55 / 266.67 / 78.87 | 232.85 / 289.04 / 73.72 |
+| 1160 | 35.40 / 118.76 / 35.40 | 42.36 / 106.79 / 42.36 |
+| 1170 | 0.12 / 85.97 / 0.12 | -0.09 / 66.19 / -0.09 |
+| 1180 | 0.03 / 90.60 / 0.03 | -0.11 / 70.06 / -0.11 |
+| 1208 | 0.21 / 103.94 / 0.21 | 0.29 / 81.18 / 0.29 |
+| 1230 | 0.85 / 114.78 / 0.85 | 0.55 / 90.17 / 0.55 |
+| 1290 | 36.83 / 164.74 / -0.77 | 58.22 / 163.86 / 0.32 |
+| 1620 | 35.91 / 137.55 / -2.02 | 59.23 / 147.88 / 0.19 |
+
+### Game verification
+
+[Both game runs](matches.jpg) · [Kojiro’s follow-through at 835 ms](phone-835.png) · [Title import from initial review](import.png)
+
+From the title screen use Import Move, choose `moves/running_lariat.json`, then start a singles match and select Running Lariat when eligible. The controlled test used the current development bundle in memory at 390 × 844 in Chromium, set the two model slots, adjusted eligibility, selected the actual battle menu entry and fixed the random roll for a hit. Both runs returned to the player menu. The harness held the move clock briefly for screenshots. In reverse the HUD keeps Kojiro and Esteban’s names while the attacking and receiving meshes are Tane and Kojiro. That run stepped from 820 to 870 ms, so the reverse 833 ms frame comes from the deterministic game poser. Check the landing near the right ropes, residual gear clipping and the close pass of the hand at the cue. No physical handset, hosted deployment or other wrestler sizes were tested.
+
+`pnpm move:check moves/running_lariat.json` and 180 focused tests across ten files passed. [CI on c565faf](https://github.com/JoshCLWren/suplex-saga/actions/runs/52999232551) passed the full check, build and career playtest. The move JSON is identical to that commit. Restore only this move from main to revert the gameplay change.
