@@ -2,6 +2,7 @@
 // right, up, toward the viewer. "Lead" is the arm or leg on the right of the picture, "rear" the left one.
 import { POSE, WALK_STEPS } from '../../systems/paperDoll';
 import type { Limb, Pose } from './poses';
+import { neutralSupport } from '../../data/neutralPoseData';
 
 const l = (ux: number, uy: number, uz: number, x: number, y: number, z: number): Limb => [
   [ux, uy, uz],
@@ -17,19 +18,6 @@ const along = (z: number) => l(1, -0.05, z, 1, 0, z * 0.3);
 
 const outR = l(0.45, -0.9, 0.1, 0.25, -1, 0.15);
 const outL = l(-0.45, -0.9, 0.1, -0.2, -1, 0.15);
-const relaxedArm = l(-0.04, -0.97, 0.25, 0.48, -0.87, 0.04);
-const softStandLeg = l(0.05, -1, 0.12, -0.04, -1, 0.02);
-const stand: Pose = {
-  lean: 0,
-  planted: true,
-  relaxedHands: true,
-  headWatch: 0.12,
-  armL: relaxedArm,
-  armR: relaxedArm,
-  legL: softStandLeg,
-  legR: softStandLeg,
-  yaw: 68,
-};
 // lying, he is turned so his chest shows, as if seen a little from above
 const flat = seen({ armL: along(-0.25), armR: along(0.35), legL: along(-0.1), legR: along(0.12), roll: 88, yaw: 55 });
 const propped = l(0.15, -1, 0.2, 1, -0.1, 0.1);
@@ -104,7 +92,7 @@ function tap(step: number): Pose {
 }
 
 const STILLS: Partial<Record<number, Pose>> = {
-  [POSE.STAND]: stand,
+  [POSE.STAND]: neutralSupport.stand,
   [POSE.FLAT]: flat,
   [POSE.COVER]: prone,
   [POSE.FACE_DOWN]: faceDown,
@@ -116,18 +104,7 @@ const STILLS: Partial<Record<number, Pose>> = {
     legL: l(0.75, -0.65, 0, 0.8, -0.6, 0),
     legR: l(-0.1, -1, 0.1, -0.2, -1, 0),
   }),
-  [POSE.EXHAUSTED]: {
-    planted: true,
-    relaxedHands: true,
-    headWatch: 0.12,
-    lean: 22,
-    nod: 12,
-    yaw: 58,
-    armL: l(0.1, -1, 0.13, 0.18, -0.98, 0.08),
-    armR: l(-0.06, -0.99, 0.14, 0.35, -0.94, -0.08),
-    legL: l(0.18, -0.98, 0.18, -0.08, -1, 0.04),
-    legR: l(-0.12, -0.99, 0.17, 0.04, -1, 0.04),
-  },
+  [POSE.EXHAUSTED]: neutralSupport.exhausted,
   [POSE.TAUNT]: seen({
     fist: true,
     yaw: 82,

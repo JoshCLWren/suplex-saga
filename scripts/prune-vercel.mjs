@@ -1,6 +1,7 @@
-// Single-site deployment retention. Only DELETE individual verified deployment IDs.
+// Single-site retention. Delete only verified individual deployment IDs; the narrowly verified generated main alias may be rehomed.
 import { appendFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { aliasDiagnostics, rehomeGeneratedMainAlias } from './rehome-vercel-alias.mjs';
 import { deploymentIdPattern, planRetention, projectIdPattern, terminal } from './plan-vercel-retention.mjs';
 
 const PROJECT = 'suplex-saga';
@@ -38,7 +39,7 @@ export class VercelClient {
     this.sleep = sleep;
   }
 
-  async request(method, path, params = {}) {
+  async request(method, path, params = {}, body) {
     const url = new URL(path, api);
     url.search = new URLSearchParams({ ...(this.teamId ? { teamId: this.teamId } : { slug: TEAM_SLUG }), ...params });
     // Retry GETs only. A DELETE retry must re-check the entire current snapshot.
@@ -47,7 +48,12 @@ export class VercelClient {
       try {
         response = await this.fetcher(url, {
           method,
-          headers: { Authorization: `Bearer ${this.token}`, Accept: 'application/json' },
+          headers: {
+            Authorization: `Bearer ${this.token}`,
+            Accept: 'application/json',
+            ...(body && { 'Content-Type': 'application/json' }),
+          },
+          ...(body && { body: JSON.stringify(body) }),
           redirect: 'error',
           signal: AbortSignal.timeout(30_000),
         });
@@ -186,6 +192,7 @@ export async function prune(client, { expectedLive, dryRun = true, expectedSha, 
   console.log(`Retention: live=${pinned}; ${initial.plan.candidates.length} eligible superseded deployments.`);
   if (dryRun) return { ...initial, deleted: [] };
   const deleted = [];
+  const protectedIds = new Set();
   // One candidate at a time, oldest first; bounded retries each require fresh reads.
   for (const id of initial.plan.candidates) {
     for (let attempt = 1; attempt <= 4; attempt++) {
@@ -204,10 +211,35 @@ export async function prune(client, { expectedLive, dryRun = true, expectedSha, 
       }
       if (!terminal.has(rowState(detail)) || !['production', 'preview', null].includes(detail.target))
         throw new Error('Deployment is no longer a known terminal target.');
-      // A positively aliased deployment may be serving a different domain: it is not
-      // established superseded. Refuse rather than delete the alias or that deployment.
-      if ((await client.aliases(id)).length)
-        throw new Error('A superseded candidate still has an assigned alias: ' + id);
+      // A positively aliased deployment is protected except the exact documented generated main-branch URL,
+      // which can be re-homed to the verified currently serving production, then rechecked before DELETE.
+      const aliases = await client.aliases(id);
+      const rehomed = aliases.length
+        ? await rehomeGeneratedMainAlias(client, {
+            id,
+            detail,
+            aliases,
+            pinned,
+            snapshot: async () => {
+              const now = await verifiedSnapshot(client);
+              verifyLive(now);
+              if (!now.plan.candidates.includes(id)) throw new Error('Generated alias candidate became protected.');
+              return now;
+            },
+            verifyLivePublic: async () => {
+              const liveSha = fresh.live.meta?.githubCommitSha;
+              const verified = await verifyPublic(client, liveSha);
+              verifyLive(verified);
+            },
+          })
+        : true;
+      if (!rehomed) {
+        protectedIds.add(id);
+        console.log(
+          `::warning::Preserving assigned alias on ${id}: ${aliasDiagnostics(aliases)}; retention incomplete, release may continue.`
+        );
+        break;
+      }
       // Last check close to DELETE prevents a rollout observed during candidate verification.
       const beforeDelete = await client.alias();
       if (beforeDelete !== pinned || beforeDelete === id) throw new Error('Production alias changed before delete.');
@@ -225,8 +257,14 @@ export async function prune(client, { expectedLive, dryRun = true, expectedSha, 
   }
   const final = await verifiedSnapshot(client);
   verifyLive(final);
-  if (final.plan.candidates.length) throw new Error('Retention incomplete; superseded deployments remain.');
-  return { ...final, deleted };
+  // A remaining candidate may only be intentionally protected by a currently verified real assigned alias.
+  // An unclassified remainder, alias change, API error or incomplete inventory remains a hard failure.
+  for (const id of final.plan.candidates) {
+    if (!protectedIds.has(id) || !(await client.aliases(id)).length)
+      throw new Error('Retention incomplete; unverified superseded deployments remain.');
+  }
+  if ((await client.alias()) !== pinned) throw new Error('Production alias changed after protected-candidate checks.');
+  return { ...final, deleted, protected: final.plan.candidates };
 }
 
 async function publicRequest(client, path, sha) {
@@ -299,7 +337,13 @@ export async function main(args = process.argv.slice(2)) {
     }
     const r = await prune(client, { dryRun: mode === 'dry-run', initial });
     console.log(
-      JSON.stringify({ live: r.plan.live, keep: r.plan.keep, candidates: r.plan.candidates, deleted: r.deleted })
+      JSON.stringify({
+        live: r.plan.live,
+        keep: r.plan.keep,
+        candidates: r.plan.candidates,
+        deleted: r.deleted,
+        protected: r.protected ?? [],
+      })
     );
     output('project_id', client.projectId);
     output('team_id', client.teamId);
@@ -318,7 +362,10 @@ export async function main(args = process.argv.slice(2)) {
     const verified = await verifyPublic(client, sha, expectedUrl);
     console.log(`Verified public game/editor SHA ${sha}, deployment ${verified.plan.live}.`);
     output('live', verified.plan.live);
-    if (mode === 'post') await prune(client, { expectedLive: verified.plan.live, expectedSha: sha, dryRun: false });
+    if (mode === 'post') {
+      const retained = await prune(client, { expectedLive: verified.plan.live, expectedSha: sha, dryRun: false });
+      if (retained.protected.length) throw new Error('Retention incomplete: verified assigned aliases were preserved.');
+    }
   }
 }
 

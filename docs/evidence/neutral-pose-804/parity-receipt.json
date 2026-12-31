@@ -1,0 +1,200 @@
+{
+  "base": "7804e2fa42ceacc82882ce8933d7a8dadd11af6d",
+  "baselineSHA256": "7728144cd496b175f8e68f2ba0acab8bf38bc9fb3e3c54c59029805469bcd532",
+  "afterSHA256": "7728144cd496b175f8e68f2ba0acab8bf38bc9fb3e3c54c59029805469bcd532",
+  "canonicalByteEqual": true,
+  "allFrameValues": 89,
+  "modelPoses": 21,
+  "modelBoneTransforms": 1092,
+  "maxWorldPositionDeltaMetres": 0,
+  "maxWorldQuaternionComponentDelta": 0,
+  "maxHolderAndSoleDeltaMetres": 0,
+  "models": [
+    {
+      "asset": "kojiro-sakamoto.9991fdf3.glb",
+      "sourceSHA256": "9991fdf3c4a0a212537060793b1bd1fac99d8d158df500dc6823f34bcee7567e",
+      "frames": [
+        {
+          "id": 0,
+          "boneCount": 52,
+          "actualSoleHeightsMetres": [
+            9.020562075079397e-17,
+            0.00039425387482805094
+          ]
+        },
+        {
+          "id": 32,
+          "boneCount": 52,
+          "actualSoleHeightsMetres": [
+            -6.071532165918825e-18,
+            1.7454123156838974e-05
+          ]
+        },
+        {
+          "id": 6,
+          "boneCount": 52,
+          "actualSoleHeightsMetres": [
+            2.2551405187698492e-17,
+            0.00013224924308003622
+          ]
+        },
+        {
+          "id": 69,
+          "boneCount": 52,
+          "actualSoleHeightsMetres": [
+            9.020562075079397e-17,
+            0.00039425387482805094
+          ]
+        },
+        {
+          "id": 70,
+          "boneCount": 52,
+          "actualSoleHeightsMetres": [
+            9.020562075079397e-17,
+            0.00039425387482805094
+          ]
+        },
+        {
+          "id": 71,
+          "boneCount": 52,
+          "actualSoleHeightsMetres": [
+            9.020562075079397e-17,
+            0.00039425387482805094
+          ]
+        },
+        {
+          "id": 72,
+          "boneCount": 52,
+          "actualSoleHeightsMetres": [
+            9.020562075079397e-17,
+            0.00039425387482805094
+          ]
+        }
+      ]
+    },
+    {
+      "asset": "tane-whakatau.bacdcb5b.glb",
+      "sourceSHA256": "bacdcb5b2107ca306e1dbbebc89982471d5246eba392b4f9daa92ca0d037cfbe",
+      "frames": [
+        {
+          "id": 0,
+          "boneCount": 52,
+          "actualSoleHeightsMetres": [
+            -7.979727989493313e-17,
+            2.5337171749573173e-08
+          ]
+        },
+        {
+          "id": 32,
+          "boneCount": 52,
+          "actualSoleHeightsMetres": [
+            5.377642775528102e-17,
+            2.4882364198577922e-08
+          ]
+        },
+        {
+          "id": 6,
+          "boneCount": 52,
+          "actualSoleHeightsMetres": [
+            2.2551405187698492e-17,
+            1.9118558767378113e-08
+          ]
+        },
+        {
+          "id": 69,
+          "boneCount": 52,
+          "actualSoleHeightsMetres": [
+            -7.979727989493313e-17,
+            2.5337171749573173e-08
+          ]
+        },
+        {
+          "id": 70,
+          "boneCount": 52,
+          "actualSoleHeightsMetres": [
+            -7.979727989493313e-17,
+            2.5337171749573173e-08
+          ]
+        },
+        {
+          "id": 71,
+          "boneCount": 52,
+          "actualSoleHeightsMetres": [
+            -7.979727989493313e-17,
+            2.5337171749573173e-08
+          ]
+        },
+        {
+          "id": 72,
+          "boneCount": 52,
+          "actualSoleHeightsMetres": [
+            -7.979727989493313e-17,
+            2.5337171749573173e-08
+          ]
+        }
+      ]
+    },
+    {
+      "asset": "gareth-pembridge.7ee80c2c.glb",
+      "sourceSHA256": "7ee80c2c60cb20981fbfaf0f9ba254b4672d8cc7cd2bb167982701e59b7204ba",
+      "frames": [
+        {
+          "id": 0,
+          "boneCount": 52,
+          "actualSoleHeightsMetres": [
+            2.6100189821909314e-09,
+            1.0408340855860843e-17
+          ]
+        },
+        {
+          "id": 32,
+          "boneCount": 52,
+          "actualSoleHeightsMetres": [
+            3.3107489007255797e-09,
+            -3.642919299551295e-17
+          ]
+        },
+        {
+          "id": 6,
+          "boneCount": 52,
+          "actualSoleHeightsMetres": [
+            -3.122502256758253e-17,
+            6.785059970468299e-09
+          ]
+        },
+        {
+          "id": 69,
+          "boneCount": 52,
+          "actualSoleHeightsMetres": [
+            2.6100189821909314e-09,
+            1.0408340855860843e-17
+          ]
+        },
+        {
+          "id": 70,
+          "boneCount": 52,
+          "actualSoleHeightsMetres": [
+            2.6100189821909314e-09,
+            1.0408340855860843e-17
+          ]
+        },
+        {
+          "id": 71,
+          "boneCount": 52,
+          "actualSoleHeightsMetres": [
+            2.6100189821909314e-09,
+            1.0408340855860843e-17
+          ]
+        },
+        {
+          "id": 72,
+          "boneCount": 52,
+          "actualSoleHeightsMetres": [
+            2.6100189821909314e-09,
+            1.0408340855860843e-17
+          ]
+        }
+      ]
+    }
+  ]
+}

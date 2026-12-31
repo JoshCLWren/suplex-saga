@@ -21,6 +21,7 @@
     "test:watch": "vitest",
     "format:check": "node scripts/check-format.mjs",
     "check": "pnpm run typecheck && pnpm run lint && node scripts/check-file-size.mjs && pnpm run test",
+    "pose:check": "esbuild tools/poses/check.ts --bundle --platform=node --format=esm --log-level=warning --outfile=node_modules/.cache/pose-check.mjs && node node_modules/.cache/pose-check.mjs",
     "move:check": "esbuild tools/moves/check.ts --bundle --platform=node --format=esm --log-level=warning --outfile=node_modules/.cache/move-check.mjs && node node_modules/.cache/move-check.mjs",
     "move:strip": "node tools/moves/strip.mjs",
     "move:from-clip": "node tools/moves/fromClip.mjs",

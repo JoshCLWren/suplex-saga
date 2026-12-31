@@ -1,6 +1,6 @@
 // The one place the pages take three.js and the models from their untyped loader, checking what they use.
 import type { Maths, Node } from '../../src/scenes/three/fromFile/skeleton';
-import { loadModels, type Models } from '../../src/scenes/three/models';
+import { loadMen, loadModels, type Models } from '../../src/scenes/three/models';
 
 interface Scene {
   add(thing: unknown): void;
@@ -49,13 +49,13 @@ const isNode = (value: unknown): value is Node => has(value, ['traverse', 'add',
 const isClip = (value: unknown): value is Clip =>
   typeof value === 'object' && value !== null && typeof Reflect.get(value, 'duration') === 'number';
 
-export async function drawing(): Promise<{
+export async function drawing(includeClips = true): Promise<{
   models: Models;
   three: Drawing;
   clone: (model: unknown) => Node;
   clip: (name: string) => Clip;
 }> {
-  const models = await loadModels();
+  const models = await (includeClips ? loadModels() : loadMen());
   const three: unknown = models.api.THREE;
   if (!isDrawing(three)) throw new Error('three.js is missing something this needs');
   const clone = (model: unknown): Node => {

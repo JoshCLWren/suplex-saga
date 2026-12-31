@@ -1,0 +1,928 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Suplex Saga neutral support poses",
+  "type": "object",
+  "description": "Named standing support poses shared by all wrestler models.",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "stand",
+    "idle",
+    "exhausted",
+    "breathLeanOffsets"
+  ],
+  "properties": {
+    "format": {
+      "type": "number",
+      "description": "Neutral pose asset format version.",
+      "minimum": 1,
+      "maximum": 1
+    },
+    "stand": {
+      "type": "object",
+      "description": "One named neutral support pose, always planted with relaxed hands.",
+      "additionalProperties": false,
+      "required": [
+        "lean",
+        "headWatch",
+        "armL",
+        "armR",
+        "legL",
+        "legR"
+      ],
+      "properties": {
+        "lean": {
+          "type": "number",
+          "description": "Trunk forward lean in degrees.",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "headWatch": {
+          "type": "number",
+          "description": "Head counterturn as a share of body yaw.",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "armL": {
+          "type": "array",
+          "description": "Upper bone direction then lower bone direction.",
+          "prefixItems": [
+            {
+              "type": "array",
+              "description": "Model-space direction [forward, up, outward from this side].",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "description": "Model-space direction [forward, up, outward from this side].",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "armR": {
+          "type": "array",
+          "description": "Upper bone direction then lower bone direction.",
+          "prefixItems": [
+            {
+              "type": "array",
+              "description": "Model-space direction [forward, up, outward from this side].",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "description": "Model-space direction [forward, up, outward from this side].",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "legL": {
+          "type": "array",
+          "description": "Upper bone direction then lower bone direction.",
+          "prefixItems": [
+            {
+              "type": "array",
+              "description": "Model-space direction [forward, up, outward from this side].",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "description": "Model-space direction [forward, up, outward from this side].",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "legR": {
+          "type": "array",
+          "description": "Upper bone direction then lower bone direction.",
+          "prefixItems": [
+            {
+              "type": "array",
+              "description": "Model-space direction [forward, up, outward from this side].",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "description": "Model-space direction [forward, up, outward from this side].",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "yaw": {
+          "type": "number",
+          "description": "Body yaw in degrees; omit to retain the solver default.",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "nod": {
+          "type": "number",
+          "description": "Head nod in degrees; positive tips forward.",
+          "minimum": -90,
+          "maximum": 90
+        }
+      }
+    },
+    "idle": {
+      "type": "object",
+      "description": "One named neutral support pose, always planted with relaxed hands.",
+      "additionalProperties": false,
+      "required": [
+        "lean",
+        "headWatch",
+        "armL",
+        "armR",
+        "legL",
+        "legR"
+      ],
+      "properties": {
+        "lean": {
+          "type": "number",
+          "description": "Trunk forward lean in degrees.",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "headWatch": {
+          "type": "number",
+          "description": "Head counterturn as a share of body yaw.",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "armL": {
+          "type": "array",
+          "description": "Upper bone direction then lower bone direction.",
+          "prefixItems": [
+            {
+              "type": "array",
+              "description": "Model-space direction [forward, up, outward from this side].",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "description": "Model-space direction [forward, up, outward from this side].",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "armR": {
+          "type": "array",
+          "description": "Upper bone direction then lower bone direction.",
+          "prefixItems": [
+            {
+              "type": "array",
+              "description": "Model-space direction [forward, up, outward from this side].",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "description": "Model-space direction [forward, up, outward from this side].",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "legL": {
+          "type": "array",
+          "description": "Upper bone direction then lower bone direction.",
+          "prefixItems": [
+            {
+              "type": "array",
+              "description": "Model-space direction [forward, up, outward from this side].",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "description": "Model-space direction [forward, up, outward from this side].",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "legR": {
+          "type": "array",
+          "description": "Upper bone direction then lower bone direction.",
+          "prefixItems": [
+            {
+              "type": "array",
+              "description": "Model-space direction [forward, up, outward from this side].",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "description": "Model-space direction [forward, up, outward from this side].",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "yaw": {
+          "type": "number",
+          "description": "Body yaw in degrees; omit to retain the solver default.",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "nod": {
+          "type": "number",
+          "description": "Head nod in degrees; positive tips forward.",
+          "minimum": -90,
+          "maximum": 90
+        }
+      }
+    },
+    "exhausted": {
+      "type": "object",
+      "description": "One named neutral support pose, always planted with relaxed hands.",
+      "additionalProperties": false,
+      "required": [
+        "lean",
+        "headWatch",
+        "armL",
+        "armR",
+        "legL",
+        "legR"
+      ],
+      "properties": {
+        "lean": {
+          "type": "number",
+          "description": "Trunk forward lean in degrees.",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "headWatch": {
+          "type": "number",
+          "description": "Head counterturn as a share of body yaw.",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "armL": {
+          "type": "array",
+          "description": "Upper bone direction then lower bone direction.",
+          "prefixItems": [
+            {
+              "type": "array",
+              "description": "Model-space direction [forward, up, outward from this side].",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "description": "Model-space direction [forward, up, outward from this side].",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "armR": {
+          "type": "array",
+          "description": "Upper bone direction then lower bone direction.",
+          "prefixItems": [
+            {
+              "type": "array",
+              "description": "Model-space direction [forward, up, outward from this side].",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "description": "Model-space direction [forward, up, outward from this side].",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "legL": {
+          "type": "array",
+          "description": "Upper bone direction then lower bone direction.",
+          "prefixItems": [
+            {
+              "type": "array",
+              "description": "Model-space direction [forward, up, outward from this side].",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "description": "Model-space direction [forward, up, outward from this side].",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "legR": {
+          "type": "array",
+          "description": "Upper bone direction then lower bone direction.",
+          "prefixItems": [
+            {
+              "type": "array",
+              "description": "Model-space direction [forward, up, outward from this side].",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "description": "Model-space direction [forward, up, outward from this side].",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                {
+                  "type": "number",
+                  "description": "Direction component (not a distance).",
+                  "minimum": -1,
+                  "maximum": 1
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "yaw": {
+          "type": "number",
+          "description": "Body yaw in degrees; omit to retain the solver default.",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "nod": {
+          "type": "number",
+          "description": "Head nod in degrees; positive tips forward.",
+          "minimum": -90,
+          "maximum": 90
+        }
+      }
+    },
+    "breathLeanOffsets": {
+      "type": "array",
+      "description": "Four successive idle breathing lean offsets: rest, inhale, peak, exhale.",
+      "prefixItems": [
+        {
+          "type": "number",
+          "description": "Add to idle lean, in degrees.",
+          "minimum": -30,
+          "maximum": 30
+        },
+        {
+          "type": "number",
+          "description": "Add to idle lean, in degrees.",
+          "minimum": -30,
+          "maximum": 30
+        },
+        {
+          "type": "number",
+          "description": "Add to idle lean, in degrees.",
+          "minimum": -30,
+          "maximum": 30
+        },
+        {
+          "type": "number",
+          "description": "Add to idle lean, in degrees.",
+          "minimum": -30,
+          "maximum": 30
+        }
+      ],
+      "items": false,
+      "minItems": 4,
+      "maxItems": 4
+    }
+  }
+}

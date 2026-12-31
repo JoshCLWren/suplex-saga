@@ -5,7 +5,7 @@
     "cell": -1,
     "model": "assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
     "portrait": "assets/3d/source-quality/kojiro-sakamoto.9991fdf3.webp",
-    "gymSheet": "assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-d0ef50d4.png",
+    "gymSheet": "assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-cb07ebf7.png",
     "gymRole": "starter"
   },
   {
@@ -14,7 +14,7 @@
     "cell": -2,
     "model": "assets/3d/source-quality/tane-whakatau.bacdcb5b.glb",
     "portrait": "assets/3d/source-quality/tane-whakatau.bacdcb5b.webp",
-    "gymSheet": "assets/3d/source-quality/tane-whakatau.bacdcb5b.gym-757d36d4.png",
+    "gymSheet": "assets/3d/source-quality/tane-whakatau.bacdcb5b.gym-4231099a.png",
     "gymRole": "starter"
   },
   {
@@ -23,7 +23,7 @@
     "cell": 96,
     "model": "assets/3d/source-quality/esteban-cienfuegos.3a55ed84.glb",
     "portrait": "assets/3d/source-quality/esteban-cienfuegos.3a55ed84.webp",
-    "gymSheet": "assets/3d/source-quality/esteban-cienfuegos.3a55ed84.gym-aec2f874.png",
+    "gymSheet": "assets/3d/source-quality/esteban-cienfuegos.3a55ed84.gym-dc5d2df9.png",
     "gymRole": "candidate"
   },
   {
@@ -32,7 +32,7 @@
     "cell": 252,
     "model": "assets/3d/source-quality/lazaro-echevarria.096a1062.glb",
     "portrait": "assets/3d/source-quality/lazaro-echevarria.096a1062.webp",
-    "gymSheet": "assets/3d/source-quality/lazaro-echevarria.096a1062.gym-f0771730.png",
+    "gymSheet": "assets/3d/source-quality/lazaro-echevarria.096a1062.gym-50854381.png",
     "gymRole": "bookable"
   },
   {
@@ -41,7 +41,7 @@
     "cell": -3,
     "model": "assets/3d/source-quality/donato-trevino.8cbcaaa8.glb",
     "portrait": "assets/3d/source-quality/donato-trevino.8cbcaaa8.webp",
-    "gymSheet": "assets/3d/source-quality/donato-trevino.8cbcaaa8.gym-501d9116.png",
+    "gymSheet": "assets/3d/source-quality/donato-trevino.8cbcaaa8.gym-21ea139f.png",
     "gymRole": "bookable"
   },
   {
@@ -50,7 +50,7 @@
     "cell": -4,
     "model": "assets/3d/source-quality/darnell-broadus.23a96709.glb",
     "portrait": "assets/3d/source-quality/darnell-broadus.23a96709.webp",
-    "gymSheet": "assets/3d/source-quality/darnell-broadus.23a96709.gym-af5efa03.png",
+    "gymSheet": "assets/3d/source-quality/darnell-broadus.23a96709.gym-40a7251d.png",
     "gymRole": "bookable"
   },
   {
@@ -59,7 +59,7 @@
     "cell": 108,
     "model": "assets/3d/source-quality/gareth-pembridge.7ee80c2c.glb",
     "portrait": "assets/3d/source-quality/gareth-pembridge.7ee80c2c.webp",
-    "gymSheet": "assets/3d/source-quality/gareth-pembridge.7ee80c2c.gym-bfc49e3a.png",
+    "gymSheet": "assets/3d/source-quality/gareth-pembridge.7ee80c2c.gym-b6c49927.png",
     "gymRole": "bookable"
   },
   {
@@ -68,7 +68,7 @@
     "cell": -6,
     "model": "assets/3d/source-quality/somsak-phumiphat.49ba5f30.glb",
     "portrait": "assets/3d/source-quality/somsak-phumiphat.49ba5f30.webp",
-    "gymSheet": "assets/3d/source-quality/somsak-phumiphat.49ba5f30.gym-f781011d.png",
+    "gymSheet": "assets/3d/source-quality/somsak-phumiphat.49ba5f30.gym-8321d9bf.png",
     "gymRole": "bookable"
   },
   {
@@ -77,7 +77,7 @@
     "cell": -7,
     "model": "assets/3d/source-quality/kerem-ozturk.51de66c2.glb",
     "portrait": "assets/3d/source-quality/kerem-ozturk.51de66c2.webp",
-    "gymSheet": "assets/3d/source-quality/kerem-ozturk.51de66c2.gym-6c45fa84.png",
+    "gymSheet": "assets/3d/source-quality/kerem-ozturk.51de66c2.gym-b1f5abf0.png",
     "gymRole": "bookable"
   },
   {
@@ -86,7 +86,7 @@
     "cell": -8,
     "model": "assets/3d/source-quality/preecha-rattanakul.547dd81b.glb",
     "portrait": "assets/3d/source-quality/preecha-rattanakul.547dd81b.webp",
-    "gymSheet": "assets/3d/source-quality/preecha-rattanakul.547dd81b.gym-662144c3.png",
+    "gymSheet": "assets/3d/source-quality/preecha-rattanakul.547dd81b.gym-858577e4.png",
     "gymRole": "bookable"
   },
   {
@@ -95,7 +95,7 @@
     "cell": 120,
     "model": "assets/3d/source-quality/haoran-deng.1d66465d.glb",
     "portrait": "assets/3d/source-quality/haoran-deng.1d66465d.webp",
-    "gymSheet": "assets/3d/source-quality/haoran-deng.1d66465d.gym-16abfa16.png",
+    "gymSheet": "assets/3d/source-quality/haoran-deng.1d66465d.gym-616beeb1.png",
     "gymRole": "bookable"
   }
 ]

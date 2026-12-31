@@ -8,6 +8,7 @@ export type Spec = { description: string } & (
   | { kind: 'string'; pattern?: string }
   | { kind: 'enum'; values: readonly string[] }
   | { kind: 'list'; of: Spec }
+  | { kind: 'tuple'; items: readonly Spec[] }
   | { kind: 'object'; fields: Readonly<Record<string, Spec>> }
   | { kind: 'union'; variants: readonly Spec[] }
   | { kind: 'nullable'; of: Spec }
@@ -32,6 +33,13 @@ export const oneOf = <const V extends readonly string[]>(description: string, va
 });
 export const list = <T>(description: string, of: Schema<T>): Schema<T[]> => ({
   spec: { kind: 'list', description, of: of.spec },
+});
+/** Fixed-length positional data, preserving the inferred tuple rather than an unbounded array. */
+export const tuple = <const T extends readonly Schema<unknown>[]>(
+  description: string,
+  items: T
+): Schema<{ [K in keyof T]: Infer<T[K]> }> => ({
+  spec: { kind: 'tuple', description, items: items.map((item) => item.spec) },
 });
 type ObjectFields<F extends Record<string, Schema<unknown>>> = {
   [K in keyof F as undefined extends Infer<F[K]> ? never : K]: Infer<F[K]>;
@@ -96,6 +104,10 @@ export function problemsIn(spec: Spec, value: unknown, at = 'move'): string[] {
         const id = isRecord(item) && typeof item.id === 'string' ? item.id : i;
         return problemsIn(spec.of, item, `${at}[${id}]`);
       });
+    case 'tuple':
+      if (!Array.isArray(value) || value.length !== spec.items.length)
+        return wrong(`a list of exactly ${spec.items.length} items`);
+      return spec.items.flatMap((item, i) => problemsIn(item, value[i], `${at}[${i}]`));
     case 'object': {
       if (!isRecord(value)) return wrong('an object');
       const unknown = Object.keys(value).filter((key) => !Object.hasOwn(spec.fields, key));
@@ -133,6 +145,15 @@ export function toJsonSchema(spec: Spec): object {
       return { type: 'string', description, enum: spec.values };
     case 'list':
       return { type: 'array', description, items: toJsonSchema(spec.of) };
+    case 'tuple':
+      return {
+        type: 'array',
+        description,
+        prefixItems: spec.items.map(toJsonSchema),
+        items: false,
+        minItems: spec.items.length,
+        maxItems: spec.items.length,
+      };
     case 'object':
       return {
         type: 'object',

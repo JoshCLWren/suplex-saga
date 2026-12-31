@@ -6,7 +6,7 @@ import { loadMen } from '../../src/scenes/three/models';
 import { Poser } from '../../src/scenes/three/poser';
 import { poseFor } from '../../src/scenes/three/poses';
 import { light } from '../../src/scenes/three/style';
-import { POSE } from '../../src/systems/paperDoll';
+import { POSE, DOLL_FRAME_W, DOLL_FRAME_H, dollFrameOrigin } from '../../src/systems/paperDoll';
 import { renderGymSheet } from '../../src/scenes/three/modelSheet';
 
 const [W, H, COLS, ROWS] = [180, 300, 8, 6];
@@ -83,3 +83,6 @@ async function sourcePortrait(id: string): Promise<string> {
 (window as any).sourcePortrait = sourcePortrait;
 
 (window as any).sourceGymSheet = renderGymSheet;
+
+// The rise-only authoring patch uses the exact runtime sheet layout, not a second hand-kept cell coordinate.
+Object.assign(window, { sourceGymRiseBounds: () => [...dollFrameOrigin(POSE.SIT), DOLL_FRAME_W, DOLL_FRAME_H] });
