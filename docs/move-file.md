@@ -20,13 +20,20 @@ To copy a move the game already has, `pnpm move:from-clip <id>` reads its review
 
 ## See your move
 
-**Current tooling caveat (December 31):** the legacy real-model `pnpm move:strip <id> [hit|miss|blocked] [attacker] [defender]` path needs repair after Three.js moved into the bundled runtime; it expects HTML module/import-map tags that are no longer present. Until repaired, use the reference strip for advisory checks and actual-model continuous rendering through the [move authoring loop](agents/move-authoring-loop.md). The real-model strip is intended to draw the two roster men and print the picture's path. It needs Chrome and the model packs in `assets/3d/packs/`, so it runs on Josh's machine. The strip
+The real-model `pnpm move:strip <id> [hit|miss|blocked] [attacker] [defender]` command draws the authored poses on two actual roster men and prints the PNG path. It bundles the same pinned Three.js and model loader as the game, no game HTML import map, CDN Three dependency, or retired clip library needed. It uses Chrome and the selected wrestler assets: the two source-quality gym starters by default, or any explicit model IDs. For example:
+
+```sh
+pnpm move:strip body_slam hit kojiro-sakamoto tane-whakatau
+pnpm move:strip body_slam hit tane-whakatau kojiro-sakamoto
+```
+
+Copy the first output before the second (both write `node_modules/.cache/body_slam-hit.png`). Set `CHROMIUM_PATH=/path/to/chromium` for a custom installed browser. For continuous animation proof see the [move authoring loop](agents/move-authoring-loop.md). Actual both-casting [tool verification](evidence/real-strip-801/README.md). The strip
 shows the two men and mat grid, not weapons or the ring. For a scene with props, ropes, posts and the active top
 turnbuckle pad, use `pnpm editor` and open `http://127.0.0.1:8001/file-editor`. In a match, the file renderer draws
 the men and authored props; the surrounding ring and turnbuckles belong to the outer match stage. Do not assume a
 strip or editor overlay proves those contacts line up in the actual match.
 
-Without the private model packs, use `pnpm move:strip <id> --reference [hit|miss|blocked|all] [attacker-size defender-size]`.
+Without the selected actual models or Chrome, use `pnpm move:strip <id> --reference [hit|miss|blocked|all] [attacker-size defender-size]`.
 For example, `pnpm move:strip body_slam --reference all small huge` writes one SVG per authored outcome to
 `node_modules/.cache/`. It uses the game's poser on the same 1.80 m reference skeletons and capsule geometry as
 `move:clips`: every named key (plus intermediate times to fill short strips), fixed-scale side and front views, blue attacker,
