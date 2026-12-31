@@ -56,3 +56,10 @@ The browser integration can call pure `readMoveTree(parsedTree, parsedLibraries)
 ## Portable core boundary
 
 The reference graph and ordered timeline expansion are domain-neutral in [tools/choreography](../tools/choreography/README.md). The wrestling adapter still owns the typed body fields, inheritance and full Move validation. A non-wrestling solo turn with prop cues exercises the same core; actual choreography physics remains a distinct layer.
+
+The foundation integration also adds optional measured wrist articulation to the
+canonical body definition; the published author schemas are regenerated from it.
+Existing v1 move bytes are unchanged. The live editor's Files / steps → Move trees
+inspector resolves a source and explicitly supplied libraries, then opens a
+detached Draft without editing the source. Source-preserving edit-back and
+physical report presentation are separate follow-ups.

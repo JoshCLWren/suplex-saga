@@ -1,0 +1,1440 @@
+[
+  {
+    "models": {
+      "attacker": {
+        "id": "kojiro-sakamoto",
+        "sha256": "9991fdf3c4a0a212537060793b1bd1fac99d8d158df500dc6823f34bcee7567e",
+        "size": "medium"
+      },
+      "defender": {
+        "id": "tane-whakatau",
+        "sha256": "bacdcb5b2107ca306e1dbbebc89982471d5246eba392b4f9daa92ca0d037cfbe",
+        "size": "small"
+      }
+    },
+    "geometry": {
+      "attackerModel": "kojiro-sakamoto",
+      "defenderModel": "tane-whakatau",
+      "sizes": {
+        "attacker": "medium",
+        "defender": "small"
+      },
+      "spread": 0.945960376057295,
+      "height": {
+        "attacker": 0.9543777387347477,
+        "defender": 0.9375430133798424
+      },
+      "corner": -1.5
+    },
+    "bridge": {
+      "from": 0.5800000000000001,
+      "to": 0.8800000000000001,
+      "keys": [
+        {
+          "id": "transition_1",
+          "seconds": 0.075
+        },
+        {
+          "id": "transition_2",
+          "seconds": 0.15
+        },
+        {
+          "id": "transition_3",
+          "seconds": 0.22499999999999998
+        }
+      ],
+      "velocity": "bounded-root-tangents",
+      "contacts": []
+    },
+    "assembly": [],
+    "wholeCounts": {
+      "floor:pass": 79,
+      "overlap:unknown": 86,
+      "floor:fail": 3,
+      "contact:unknown": 1,
+      "ending:pass": 2
+    },
+    "seamCounts": {
+      "floor:pass": 18,
+      "overlap:unknown": 10
+    },
+    "seamResult": {
+      "status": "unknown",
+      "failures": [],
+      "unknown": [
+        {
+          "seconds": 0.5800000000000001,
+          "pose": "finish",
+          "outcome": "miss",
+          "category": "overlap",
+          "status": "unknown",
+          "evidence": "triangle-crossing",
+          "role": "attacker",
+          "part": "visible_mesh",
+          "otherRole": "defender",
+          "otherPart": "visible_mesh",
+          "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+        },
+        {
+          "seconds": 0.6175,
+          "pose": "finish → seam_bridge_transition_1",
+          "outcome": "miss",
+          "category": "overlap",
+          "status": "unknown",
+          "evidence": "triangle-crossing",
+          "role": "attacker",
+          "part": "visible_mesh",
+          "otherRole": "defender",
+          "otherPart": "visible_mesh",
+          "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+        },
+        {
+          "seconds": 0.655,
+          "pose": "seam_bridge_transition_1",
+          "outcome": "miss",
+          "category": "overlap",
+          "status": "unknown",
+          "evidence": "triangle-crossing",
+          "role": "attacker",
+          "part": "visible_mesh",
+          "otherRole": "defender",
+          "otherPart": "visible_mesh",
+          "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+        },
+        {
+          "seconds": 0.6925000000000001,
+          "pose": "seam_bridge_transition_1 → seam_bridge_transition_2",
+          "outcome": "miss",
+          "category": "overlap",
+          "status": "unknown",
+          "evidence": "triangle-crossing",
+          "role": "attacker",
+          "part": "visible_mesh",
+          "otherRole": "defender",
+          "otherPart": "visible_mesh",
+          "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+        },
+        {
+          "seconds": 0.7300000000000001,
+          "pose": "seam_bridge_transition_2",
+          "outcome": "miss",
+          "category": "overlap",
+          "status": "unknown",
+          "evidence": "triangle-crossing",
+          "role": "attacker",
+          "part": "visible_mesh",
+          "otherRole": "defender",
+          "otherPart": "visible_mesh",
+          "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+        },
+        {
+          "seconds": 0.7675000000000001,
+          "pose": "seam_bridge_transition_2 → seam_bridge_transition_3",
+          "outcome": "miss",
+          "category": "overlap",
+          "status": "unknown",
+          "evidence": "triangle-crossing",
+          "role": "attacker",
+          "part": "visible_mesh",
+          "otherRole": "defender",
+          "otherPart": "visible_mesh",
+          "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+        },
+        {
+          "seconds": 0.805,
+          "pose": "seam_bridge_transition_3",
+          "outcome": "miss",
+          "category": "overlap",
+          "status": "unknown",
+          "evidence": "triangle-crossing",
+          "role": "attacker",
+          "part": "visible_mesh",
+          "otherRole": "defender",
+          "otherPart": "visible_mesh",
+          "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+        },
+        {
+          "seconds": 0.8425,
+          "pose": "seam_bridge_transition_3 → seam_entry_start",
+          "outcome": "miss",
+          "category": "overlap",
+          "status": "unknown",
+          "evidence": "triangle-crossing",
+          "role": "attacker",
+          "part": "visible_mesh",
+          "otherRole": "defender",
+          "otherPart": "visible_mesh",
+          "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+        },
+        {
+          "seconds": 0.8800000000000001,
+          "pose": "seam_entry_start",
+          "outcome": "miss",
+          "category": "overlap",
+          "status": "unknown",
+          "evidence": "triangle-crossing",
+          "role": "attacker",
+          "part": "visible_mesh",
+          "otherRole": "defender",
+          "otherPart": "visible_mesh",
+          "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+        },
+        {
+          "seconds": 0.8800000000000001,
+          "pose": "seam_entry_start",
+          "outcome": "miss",
+          "category": "overlap",
+          "status": "unknown",
+          "evidence": "capsule-estimate",
+          "role": "defender",
+          "part": "left_hand",
+          "otherRole": "defender",
+          "otherPart": "left_upper_arm",
+          "metres": 0.04264779081685702,
+          "toleranceMetres": 0.04,
+          "reason": "Potential unintended overlap, not mesh collision proof"
+        }
+      ]
+    },
+    "failedWhole": [
+      {
+        "outcome": "miss",
+        "pose": "seam_entry_load → seam_entry_windup",
+        "seconds": 1.0650000000000002,
+        "role": "defender",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "fail",
+        "evidence": "mesh-vertices",
+        "metres": 0.039626175658810214,
+        "toleranceMetres": 0.03,
+        "point": [
+          0.5367885203473912,
+          -0.039626175658810214,
+          -0.16454919667816206
+        ]
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_entry_windup",
+        "seconds": 1.12,
+        "role": "defender",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "fail",
+        "evidence": "mesh-vertices",
+        "metres": 0.03878797372918842,
+        "toleranceMetres": 0.03,
+        "point": [
+          0.5935844244844772,
+          -0.03878797372918842,
+          -0.1587095355103609
+        ]
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_entry_windup → seam_entry_coil",
+        "seconds": 1.1600000000000001,
+        "role": "defender",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "fail",
+        "evidence": "mesh-vertices",
+        "metres": 0.04174009895297755,
+        "toleranceMetres": 0.03,
+        "point": [
+          0.37244150045103064,
+          -0.04174009895297755,
+          0.16683304779826028
+        ]
+      }
+    ],
+    "originalCounts": {
+      "floor:pass": 41,
+      "overlap:unknown": 37,
+      "floor:fail": 3,
+      "contact:unknown": 1,
+      "ending:pass": 2
+    },
+    "originalFails": [
+      {
+        "outcome": "miss",
+        "pose": "load → windup",
+        "seconds": 0.185,
+        "role": "defender",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "fail",
+        "evidence": "mesh-vertices",
+        "metres": 0.039626175658810214,
+        "toleranceMetres": 0.03,
+        "point": [
+          0.5367885203473912,
+          -0.039626175658810214,
+          -0.16454919667816206
+        ]
+      },
+      {
+        "outcome": "miss",
+        "pose": "windup",
+        "seconds": 0.24,
+        "role": "defender",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "fail",
+        "evidence": "mesh-vertices",
+        "metres": 0.03878797372918842,
+        "toleranceMetres": 0.03,
+        "point": [
+          0.5935844244844772,
+          -0.03878797372918842,
+          -0.1587095355103609
+        ]
+      },
+      {
+        "outcome": "miss",
+        "pose": "windup → coil",
+        "seconds": 0.28,
+        "role": "defender",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "fail",
+        "evidence": "mesh-vertices",
+        "metres": 0.04174009895297747,
+        "toleranceMetres": 0.03,
+        "point": [
+          0.37244150045103075,
+          -0.04174009895297747,
+          0.16683304779826033
+        ]
+      }
+    ],
+    "records": [
+      {
+        "outcome": "miss",
+        "pose": "finish",
+        "seconds": 0.5800000000000001,
+        "role": "attacker",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          -0.21882004400328378,
+          0.00014882357305524146,
+          -0.03270461024490591
+        ]
+      },
+      {
+        "outcome": "miss",
+        "pose": "finish",
+        "seconds": 0.5800000000000001,
+        "role": "defender",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          0.13586144488447227,
+          0.00009992997366782552,
+          0.1378932484085525
+        ]
+      },
+      {
+        "seconds": 0.5800000000000001,
+        "pose": "finish",
+        "outcome": "miss",
+        "category": "overlap",
+        "status": "unknown",
+        "evidence": "triangle-crossing",
+        "role": "attacker",
+        "part": "visible_mesh",
+        "otherRole": "defender",
+        "otherPart": "visible_mesh",
+        "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+      },
+      {
+        "outcome": "miss",
+        "pose": "finish → seam_bridge_transition_1",
+        "seconds": 0.6175,
+        "role": "attacker",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          -0.21882004400328378,
+          0.00014882357305524146,
+          -0.03270461024490591
+        ]
+      },
+      {
+        "outcome": "miss",
+        "pose": "finish → seam_bridge_transition_1",
+        "seconds": 0.6175,
+        "role": "defender",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          0.13586144507925335,
+          0.0000999300462776534,
+          0.13789324841708892
+        ]
+      },
+      {
+        "seconds": 0.6175,
+        "pose": "finish → seam_bridge_transition_1",
+        "outcome": "miss",
+        "category": "overlap",
+        "status": "unknown",
+        "evidence": "triangle-crossing",
+        "role": "attacker",
+        "part": "visible_mesh",
+        "otherRole": "defender",
+        "otherPart": "visible_mesh",
+        "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_bridge_transition_1",
+        "seconds": 0.655,
+        "role": "attacker",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          -0.21882004400328378,
+          0.00014882357305524146,
+          -0.03270461024490591
+        ]
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_bridge_transition_1",
+        "seconds": 0.655,
+        "role": "defender",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          0.13586144527212346,
+          0.00009993012257825812,
+          0.13789324842514833
+        ]
+      },
+      {
+        "seconds": 0.655,
+        "pose": "seam_bridge_transition_1",
+        "outcome": "miss",
+        "category": "overlap",
+        "status": "unknown",
+        "evidence": "triangle-crossing",
+        "role": "attacker",
+        "part": "visible_mesh",
+        "otherRole": "defender",
+        "otherPart": "visible_mesh",
+        "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_bridge_transition_1 → seam_bridge_transition_2",
+        "seconds": 0.6925000000000001,
+        "role": "attacker",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          -0.21882004400328378,
+          0.00014882357305524146,
+          -0.03270461024490591
+        ]
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_bridge_transition_1 → seam_bridge_transition_2",
+        "seconds": 0.6925000000000001,
+        "role": "defender",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          0.13586144568951075,
+          0.00009993030310720408,
+          0.13789324844121048
+        ]
+      },
+      {
+        "seconds": 0.6925000000000001,
+        "pose": "seam_bridge_transition_1 → seam_bridge_transition_2",
+        "outcome": "miss",
+        "category": "overlap",
+        "status": "unknown",
+        "evidence": "triangle-crossing",
+        "role": "attacker",
+        "part": "visible_mesh",
+        "otherRole": "defender",
+        "otherPart": "visible_mesh",
+        "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_bridge_transition_2",
+        "seconds": 0.7300000000000001,
+        "role": "attacker",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          -0.21882004400328378,
+          0.00014882357305524146,
+          -0.03270461024490591
+        ]
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_bridge_transition_2",
+        "seconds": 0.7300000000000001,
+        "role": "defender",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          0.13586144609711054,
+          0.000099930500480086,
+          0.13789324845497264
+        ]
+      },
+      {
+        "seconds": 0.7300000000000001,
+        "pose": "seam_bridge_transition_2",
+        "outcome": "miss",
+        "category": "overlap",
+        "status": "unknown",
+        "evidence": "triangle-crossing",
+        "role": "attacker",
+        "part": "visible_mesh",
+        "otherRole": "defender",
+        "otherPart": "visible_mesh",
+        "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_bridge_transition_2 → seam_bridge_transition_3",
+        "seconds": 0.7675000000000001,
+        "role": "attacker",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          -0.21882004400328378,
+          0.00014882357305524146,
+          -0.03270461024490591
+        ]
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_bridge_transition_2 → seam_bridge_transition_3",
+        "seconds": 0.7675000000000001,
+        "role": "defender",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          0.13586144649470877,
+          0.00009993071398860243,
+          0.13789324846640433
+        ]
+      },
+      {
+        "seconds": 0.7675000000000001,
+        "pose": "seam_bridge_transition_2 → seam_bridge_transition_3",
+        "outcome": "miss",
+        "category": "overlap",
+        "status": "unknown",
+        "evidence": "triangle-crossing",
+        "role": "attacker",
+        "part": "visible_mesh",
+        "otherRole": "defender",
+        "otherPart": "visible_mesh",
+        "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_bridge_transition_3",
+        "seconds": 0.805,
+        "role": "attacker",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          -0.21882004400328378,
+          0.00014882357305524146,
+          -0.03270461024490591
+        ]
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_bridge_transition_3",
+        "seconds": 0.805,
+        "role": "defender",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          0.13586144688219098,
+          0.00009993094293622717,
+          0.13789324847545445
+        ]
+      },
+      {
+        "seconds": 0.805,
+        "pose": "seam_bridge_transition_3",
+        "outcome": "miss",
+        "category": "overlap",
+        "status": "unknown",
+        "evidence": "triangle-crossing",
+        "role": "attacker",
+        "part": "visible_mesh",
+        "otherRole": "defender",
+        "otherPart": "visible_mesh",
+        "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_bridge_transition_3 → seam_entry_start",
+        "seconds": 0.8425,
+        "role": "attacker",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          -0.21882004400328378,
+          0.00014882357305524146,
+          -0.03270461024490591
+        ]
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_bridge_transition_3 → seam_entry_start",
+        "seconds": 0.8425,
+        "role": "defender",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          0.13586144705496267,
+          0.00009993105192646762,
+          0.13789324847876352
+        ]
+      },
+      {
+        "seconds": 0.8425,
+        "pose": "seam_bridge_transition_3 → seam_entry_start",
+        "outcome": "miss",
+        "category": "overlap",
+        "status": "unknown",
+        "evidence": "triangle-crossing",
+        "role": "attacker",
+        "part": "visible_mesh",
+        "otherRole": "defender",
+        "otherPart": "visible_mesh",
+        "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_entry_start",
+        "seconds": 0.8800000000000001,
+        "role": "attacker",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          -0.21882004400328378,
+          0.00014882357305524146,
+          -0.03270461024490591
+        ]
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_entry_start",
+        "seconds": 0.8800000000000001,
+        "role": "defender",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          0.1358614472256366,
+          0.00009993116390947382,
+          0.1378932484815601
+        ]
+      },
+      {
+        "seconds": 0.8800000000000001,
+        "pose": "seam_entry_start",
+        "outcome": "miss",
+        "category": "overlap",
+        "status": "unknown",
+        "evidence": "triangle-crossing",
+        "role": "attacker",
+        "part": "visible_mesh",
+        "otherRole": "defender",
+        "otherPart": "visible_mesh",
+        "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+      },
+      {
+        "seconds": 0.8800000000000001,
+        "pose": "seam_entry_start",
+        "outcome": "miss",
+        "category": "overlap",
+        "status": "unknown",
+        "evidence": "capsule-estimate",
+        "role": "defender",
+        "part": "left_hand",
+        "otherRole": "defender",
+        "otherPart": "left_upper_arm",
+        "metres": 0.04264779081685702,
+        "toleranceMetres": 0.04,
+        "reason": "Potential unintended overlap, not mesh collision proof"
+      }
+    ]
+  },
+  {
+    "models": {
+      "attacker": {
+        "id": "tane-whakatau",
+        "sha256": "bacdcb5b2107ca306e1dbbebc89982471d5246eba392b4f9daa92ca0d037cfbe",
+        "size": "small"
+      },
+      "defender": {
+        "id": "kojiro-sakamoto",
+        "sha256": "9991fdf3c4a0a212537060793b1bd1fac99d8d158df500dc6823f34bcee7567e",
+        "size": "medium"
+      }
+    },
+    "geometry": {
+      "attackerModel": "tane-whakatau",
+      "defenderModel": "kojiro-sakamoto",
+      "sizes": {
+        "attacker": "small",
+        "defender": "medium"
+      },
+      "spread": 0.945960376057295,
+      "height": {
+        "attacker": 0.9375430133798424,
+        "defender": 0.9543777387347477
+      },
+      "corner": -1.5
+    },
+    "bridge": {
+      "from": 0.5800000000000001,
+      "to": 0.8800000000000001,
+      "keys": [
+        {
+          "id": "transition_1",
+          "seconds": 0.075
+        },
+        {
+          "id": "transition_2",
+          "seconds": 0.15
+        },
+        {
+          "id": "transition_3",
+          "seconds": 0.22499999999999998
+        }
+      ],
+      "velocity": "bounded-root-tangents",
+      "contacts": []
+    },
+    "assembly": [],
+    "wholeCounts": {
+      "floor:pass": 80,
+      "overlap:unknown": 83,
+      "floor:fail": 2,
+      "contact:unknown": 1,
+      "ending:pass": 2
+    },
+    "seamCounts": {
+      "floor:pass": 18,
+      "overlap:unknown": 9
+    },
+    "seamResult": {
+      "status": "unknown",
+      "failures": [],
+      "unknown": [
+        {
+          "seconds": 0.5800000000000001,
+          "pose": "finish",
+          "outcome": "miss",
+          "category": "overlap",
+          "status": "unknown",
+          "evidence": "triangle-crossing",
+          "role": "attacker",
+          "part": "visible_mesh",
+          "otherRole": "defender",
+          "otherPart": "visible_mesh",
+          "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+        },
+        {
+          "seconds": 0.6175,
+          "pose": "finish → seam_bridge_transition_1",
+          "outcome": "miss",
+          "category": "overlap",
+          "status": "unknown",
+          "evidence": "triangle-crossing",
+          "role": "attacker",
+          "part": "visible_mesh",
+          "otherRole": "defender",
+          "otherPart": "visible_mesh",
+          "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+        },
+        {
+          "seconds": 0.655,
+          "pose": "seam_bridge_transition_1",
+          "outcome": "miss",
+          "category": "overlap",
+          "status": "unknown",
+          "evidence": "triangle-crossing",
+          "role": "attacker",
+          "part": "visible_mesh",
+          "otherRole": "defender",
+          "otherPart": "visible_mesh",
+          "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+        },
+        {
+          "seconds": 0.6925000000000001,
+          "pose": "seam_bridge_transition_1 → seam_bridge_transition_2",
+          "outcome": "miss",
+          "category": "overlap",
+          "status": "unknown",
+          "evidence": "triangle-crossing",
+          "role": "attacker",
+          "part": "visible_mesh",
+          "otherRole": "defender",
+          "otherPart": "visible_mesh",
+          "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+        },
+        {
+          "seconds": 0.7300000000000001,
+          "pose": "seam_bridge_transition_2",
+          "outcome": "miss",
+          "category": "overlap",
+          "status": "unknown",
+          "evidence": "triangle-crossing",
+          "role": "attacker",
+          "part": "visible_mesh",
+          "otherRole": "defender",
+          "otherPart": "visible_mesh",
+          "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+        },
+        {
+          "seconds": 0.7675000000000001,
+          "pose": "seam_bridge_transition_2 → seam_bridge_transition_3",
+          "outcome": "miss",
+          "category": "overlap",
+          "status": "unknown",
+          "evidence": "triangle-crossing",
+          "role": "attacker",
+          "part": "visible_mesh",
+          "otherRole": "defender",
+          "otherPart": "visible_mesh",
+          "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+        },
+        {
+          "seconds": 0.805,
+          "pose": "seam_bridge_transition_3",
+          "outcome": "miss",
+          "category": "overlap",
+          "status": "unknown",
+          "evidence": "triangle-crossing",
+          "role": "attacker",
+          "part": "visible_mesh",
+          "otherRole": "defender",
+          "otherPart": "visible_mesh",
+          "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+        },
+        {
+          "seconds": 0.8425,
+          "pose": "seam_bridge_transition_3 → seam_entry_start",
+          "outcome": "miss",
+          "category": "overlap",
+          "status": "unknown",
+          "evidence": "triangle-crossing",
+          "role": "attacker",
+          "part": "visible_mesh",
+          "otherRole": "defender",
+          "otherPart": "visible_mesh",
+          "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+        },
+        {
+          "seconds": 0.8800000000000001,
+          "pose": "seam_entry_start",
+          "outcome": "miss",
+          "category": "overlap",
+          "status": "unknown",
+          "evidence": "triangle-crossing",
+          "role": "attacker",
+          "part": "visible_mesh",
+          "otherRole": "defender",
+          "otherPart": "visible_mesh",
+          "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+        }
+      ]
+    },
+    "failedWhole": [
+      {
+        "outcome": "miss",
+        "pose": "seam_entry_load → seam_entry_windup",
+        "seconds": 1.0650000000000002,
+        "role": "defender",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "fail",
+        "evidence": "mesh-vertices",
+        "metres": 0.042710843496915285,
+        "toleranceMetres": 0.03,
+        "point": [
+          0.552690988034831,
+          -0.042710843496915285,
+          -0.1890854170158597
+        ]
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_entry_windup",
+        "seconds": 1.12,
+        "role": "defender",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "fail",
+        "evidence": "mesh-vertices",
+        "metres": 0.053569948492633336,
+        "toleranceMetres": 0.03,
+        "point": [
+          0.6246886587727717,
+          -0.053569948492633336,
+          -0.19275150146191153
+        ]
+      }
+    ],
+    "originalCounts": {
+      "floor:pass": 42,
+      "overlap:unknown": 45,
+      "floor:fail": 2,
+      "contact:unknown": 1,
+      "ending:pass": 2
+    },
+    "originalFails": [
+      {
+        "outcome": "miss",
+        "pose": "load → windup",
+        "seconds": 0.185,
+        "role": "defender",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "fail",
+        "evidence": "mesh-vertices",
+        "metres": 0.042710843496915285,
+        "toleranceMetres": 0.03,
+        "point": [
+          0.552690988034831,
+          -0.042710843496915285,
+          -0.1890854170158597
+        ]
+      },
+      {
+        "outcome": "miss",
+        "pose": "windup",
+        "seconds": 0.24,
+        "role": "defender",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "fail",
+        "evidence": "mesh-vertices",
+        "metres": 0.053569948492633336,
+        "toleranceMetres": 0.03,
+        "point": [
+          0.6246886587727717,
+          -0.053569948492633336,
+          -0.19275150146191153
+        ]
+      }
+    ],
+    "records": [
+      {
+        "outcome": "miss",
+        "pose": "finish",
+        "seconds": 0.5800000000000001,
+        "role": "attacker",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          -0.41891615522701847,
+          0.0002097360593432962,
+          0.2194989193171346
+        ]
+      },
+      {
+        "outcome": "miss",
+        "pose": "finish",
+        "seconds": 0.5800000000000001,
+        "role": "defender",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          0.30910311599530904,
+          0.00021172080877978477,
+          0.13314836744607905
+        ]
+      },
+      {
+        "seconds": 0.5800000000000001,
+        "pose": "finish",
+        "outcome": "miss",
+        "category": "overlap",
+        "status": "unknown",
+        "evidence": "triangle-crossing",
+        "role": "attacker",
+        "part": "visible_mesh",
+        "otherRole": "defender",
+        "otherPart": "visible_mesh",
+        "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+      },
+      {
+        "outcome": "miss",
+        "pose": "finish → seam_bridge_transition_1",
+        "seconds": 0.6175,
+        "role": "attacker",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          -0.41891615522701847,
+          0.0002097360593432962,
+          0.2194989193171346
+        ]
+      },
+      {
+        "outcome": "miss",
+        "pose": "finish → seam_bridge_transition_1",
+        "seconds": 0.6175,
+        "role": "defender",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          0.30912299213925587,
+          0.00021747753406951842,
+          0.13314553869287424
+        ]
+      },
+      {
+        "seconds": 0.6175,
+        "pose": "finish → seam_bridge_transition_1",
+        "outcome": "miss",
+        "category": "overlap",
+        "status": "unknown",
+        "evidence": "triangle-crossing",
+        "role": "attacker",
+        "part": "visible_mesh",
+        "otherRole": "defender",
+        "otherPart": "visible_mesh",
+        "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_bridge_transition_1",
+        "seconds": 0.655,
+        "role": "attacker",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          -0.41891615522701847,
+          0.0002097360593432962,
+          0.2194989193171346
+        ]
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_bridge_transition_1",
+        "seconds": 0.655,
+        "role": "defender",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          0.3091425616119011,
+          0.00022331393170086505,
+          0.13314270046165294
+        ]
+      },
+      {
+        "seconds": 0.655,
+        "pose": "seam_bridge_transition_1",
+        "outcome": "miss",
+        "category": "overlap",
+        "status": "unknown",
+        "evidence": "triangle-crossing",
+        "role": "attacker",
+        "part": "visible_mesh",
+        "otherRole": "defender",
+        "otherPart": "visible_mesh",
+        "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_bridge_transition_1 → seam_bridge_transition_2",
+        "seconds": 0.6925000000000001,
+        "role": "attacker",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          -0.41891615522701847,
+          0.0002097360593432962,
+          0.2194989193171346
+        ]
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_bridge_transition_1 → seam_bridge_transition_2",
+        "seconds": 0.6925000000000001,
+        "role": "defender",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          0.3091845847307113,
+          0.00023641759464840262,
+          0.13313642828302555
+        ]
+      },
+      {
+        "seconds": 0.6925000000000001,
+        "pose": "seam_bridge_transition_1 → seam_bridge_transition_2",
+        "outcome": "miss",
+        "category": "overlap",
+        "status": "unknown",
+        "evidence": "triangle-crossing",
+        "role": "attacker",
+        "part": "visible_mesh",
+        "otherRole": "defender",
+        "otherPart": "visible_mesh",
+        "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_bridge_transition_2",
+        "seconds": 0.7300000000000001,
+        "role": "attacker",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          -0.41891615522701847,
+          0.0002097360593432962,
+          0.2194989193171346
+        ]
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_bridge_transition_2",
+        "seconds": 0.7300000000000001,
+        "role": "defender",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          0.30922526992845445,
+          0.0002498563946818286,
+          0.13313012415610184
+        ]
+      },
+      {
+        "seconds": 0.7300000000000001,
+        "pose": "seam_bridge_transition_2",
+        "outcome": "miss",
+        "category": "overlap",
+        "status": "unknown",
+        "evidence": "triangle-crossing",
+        "role": "attacker",
+        "part": "visible_mesh",
+        "otherRole": "defender",
+        "otherPart": "visible_mesh",
+        "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_bridge_transition_2 → seam_bridge_transition_3",
+        "seconds": 0.7675000000000001,
+        "role": "attacker",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          -0.41891615522701847,
+          0.0002097360593432962,
+          0.2194989193171346
+        ]
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_bridge_transition_2 → seam_bridge_transition_3",
+        "seconds": 0.7675000000000001,
+        "role": "defender",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          0.3092647001725047,
+          0.00026360000779285936,
+          0.13312379309385275
+        ]
+      },
+      {
+        "seconds": 0.7675000000000001,
+        "pose": "seam_bridge_transition_2 → seam_bridge_transition_3",
+        "outcome": "miss",
+        "category": "overlap",
+        "status": "unknown",
+        "evidence": "triangle-crossing",
+        "role": "attacker",
+        "part": "visible_mesh",
+        "otherRole": "defender",
+        "otherPart": "visible_mesh",
+        "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_bridge_transition_3",
+        "seconds": 0.805,
+        "role": "attacker",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          -0.41891615522701847,
+          0.0002097360593432962,
+          0.2194989193171346
+        ]
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_bridge_transition_3",
+        "seconds": 0.805,
+        "role": "defender",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          0.3093029465699389,
+          0.0002776209975714136,
+          0.13311743732358294
+        ]
+      },
+      {
+        "seconds": 0.805,
+        "pose": "seam_bridge_transition_3",
+        "outcome": "miss",
+        "category": "overlap",
+        "status": "unknown",
+        "evidence": "triangle-crossing",
+        "role": "attacker",
+        "part": "visible_mesh",
+        "otherRole": "defender",
+        "otherPart": "visible_mesh",
+        "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_bridge_transition_3 → seam_entry_start",
+        "seconds": 0.8425,
+        "role": "attacker",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          -0.41891615522701847,
+          0.0002097360593432962,
+          0.2194989193171346
+        ]
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_bridge_transition_3 → seam_entry_start",
+        "seconds": 0.8425,
+        "role": "defender",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          0.309319956852283,
+          0.0002840790050168407,
+          0.13311454026549854
+        ]
+      },
+      {
+        "seconds": 0.8425,
+        "pose": "seam_bridge_transition_3 → seam_entry_start",
+        "outcome": "miss",
+        "category": "overlap",
+        "status": "unknown",
+        "evidence": "triangle-crossing",
+        "role": "attacker",
+        "part": "visible_mesh",
+        "otherRole": "defender",
+        "otherPart": "visible_mesh",
+        "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_entry_start",
+        "seconds": 0.8800000000000001,
+        "role": "attacker",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          -0.41891615522701847,
+          0.0002097360593432962,
+          0.2194989193171346
+        ]
+      },
+      {
+        "outcome": "miss",
+        "pose": "seam_entry_start",
+        "seconds": 0.8800000000000001,
+        "role": "defender",
+        "part": "visible_mesh",
+        "category": "floor",
+        "status": "pass",
+        "evidence": "mesh-vertices",
+        "metres": 0,
+        "toleranceMetres": 0.03,
+        "point": [
+          0.30933674050778726,
+          0.00029058688793555387,
+          0.13311163804161052
+        ]
+      },
+      {
+        "seconds": 0.8800000000000001,
+        "pose": "seam_entry_start",
+        "outcome": "miss",
+        "category": "overlap",
+        "status": "unknown",
+        "evidence": "triangle-crossing",
+        "role": "attacker",
+        "part": "visible_mesh",
+        "otherRole": "defender",
+        "otherPart": "visible_mesh",
+        "reason": "No proper crossing found; coplanar, containment and between-sample collision unproven"
+      }
+    ]
+  }
+]

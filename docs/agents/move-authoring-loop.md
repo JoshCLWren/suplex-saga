@@ -29,6 +29,7 @@ These are the actual specification and examples. Do not create a competing forma
 ## 4. Verify actual motion, not just numbers
 
 Run:
+
 ```sh
 pnpm move:check moves/<id>.json
 pnpm move:clips moves/<id>.json
@@ -66,3 +67,35 @@ GitHub issue claims and PRs are the durable queue, not a private conversation. E
 `@worker — Assignment #NNN / moves/<id>.json. Read this runbook, move-file.md and schema on current main. Inspect [specific actual references]. Keep [good prior animation], fix [specific visual blocker]. Claim, isolated branch, typed file only, complete three outcomes and legal contact/held timing. Actual 24fps clips both casts/game+opposite, strict & pnpm check, exact head + evidence + model identity. Draft, no merge/deploy. Post checkpoint/blocker and release when delivered.`
 
 The GitHub reviewer replies on the PR; the author checks the review and fixes it directly. A worker may self-claim the next eligible issue after release, without an assignment comment. A coordinator may help prioritize when available. The issue/PR is the durable handoff, not a pasted private conversation.
+
+### Optional move-tree foundation workflow
+
+Before reinventing a movement, inspect the complete movement catalogue and
+[move trees](../move-tree.md). Reuse a named posture or segment only where its
+contact and endpoint contract actually matches. Exact per-actor prefix reuse is
+different from a semantic category. Authoring trees and libraries are optional;
+the game still uses explicit format 1 JSON. When using a tree, check and compile
+it to a scratch file outside the catalogue, not directly over a Ready move:
+
+```sh
+pnpm move:tree check move-trees/examples/camel_clutch.tree.json move-trees/examples/camel_clutch.library.json
+pnpm move:tree verify move-trees/examples/camel_clutch.tree.json moves/camel_clutch.json move-trees/examples/camel_clutch.library.json
+pnpm -s move:tree compile move-trees/examples/camel_clutch.tree.json move-trees/examples/camel_clutch.library.json > /tmp/camel_clutch.json
+pnpm move:check /tmp/camel_clutch.json
+pnpm exec esbuild tools/moves/physical.ts --bundle --platform=node --format=esm --packages=external --outfile=node_modules/.cache/move-physical.mjs
+node node_modules/.cache/move-physical.mjs /tmp/camel_clutch.json kojiro-sakamoto tane-whakatau --outcome hit --key hold
+```
+
+Use the appropriate stable key and explicit impact probe for each move, and
+repeat with swapped actual compatible models. See [physical diagnostics](../move-physical-check.md)
+for measured thresholds, sampling coverage and report limits. Structural validity
+does not prove geometry. A measured sampled failure is evidence to investigate;
+unknown model/coverage or no reported failure is not continuous collision
+certification. Do not use it to mass-promote moves. A new seam should preserve
+protected keys and anchors; use the [transition planner](../../tools/moves/segments/TRANSITIONS.md)
+to propose an explicit bounded bridge or report a required intermediate, not
+silently fix source or playback. The editor's Files / steps → Move trees inspects
+the source/expanded timing and opens a detached editable Draft on a fresh ID;
+editing/exporting that copy does not update the inherited source. Actual
+continuous reference GIFs, independent review, owner visual approval and legal
+match proof remain mandatory.

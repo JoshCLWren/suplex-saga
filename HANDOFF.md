@@ -755,3 +755,45 @@ Owner reported legs cross the ropes in throws. Actual controlled phone compariso
 ### Approved Fisherman Buster release (#435)
 - Josh approved Muse #852 exact bdcec64e, Sol Draft PASS8267549773. Only exact fisherman_buster status Draft→Ready, 11 original evidence artifacts byte-identical; 95 total 29 Ready/66 Draft. Strict all95, local1182/213/type/lint/size/build pass; hosted format/check pending. No other move/pose/rules/art changes.
 - Actual legal 390×844 Kojiro/Tane: two Heavy Forearms earn genuine Fisherman eligibility at opponent119/166HP, player28momentum/86STA. Three legal clicks use one-shot low outcome RNG then restore original seeded RNG. Fisherman pays24STA/15momentum, 27 actual damage, native vertical1240/impact2020/finish2860, normal menu. Natural seven-action pin defeat, gym$82/0W1L, genuine Continue standings persisted; 415 native samples, zero side-rope outside/errors/audio requests, two selected GLBs. Actual hosted-style editor same file Ready export and all 14/6/6 key outcomes exact. [Evidence](docs/evidence/approved-fisherman-buster-release-1231/README.md). Independent final review/hosted CI still required.
+
+## Move-tree foundation — reviewed integration candidate (December 31)
+
+Base: deployed Fisherman Buster release, 9e25455b. All 95 ordinary move-file blobs
+match that exact main, including 29 Ready and 66 Draft. The catalogue extracts and
+round-trips all 36 complete files; no promotion, source model changes or animation
+rewrite. Runtime still reads the existing explicit format. Authoring tooling is
+optional. Source/library definitions can be inherited and deterministically
+compiled; exact movement and per-wrestler reuse are distinguished from merely
+semantic similarity. Independent actor channels are explicit author-time tracks,
+not an extra runtime engine.
+
+Independent source review provenance (exact SHA and comment receipt):
+
+- Compiler #862 8f065506, Sol → Astra, 6579607559.
+- Movement catalogue #860 dd99779a, Astra → Sol, 8267813927.
+- Actor reuse #865 94016f28, Astra → Sol, 8267849258.
+- Optional wrist #861 ccffd252, Astra → Sol, 8267837123; assembly clarifies one-sided quaternion blending and regenerates authoring schemas.
+- Physical checks #864 dadf1768, Terra → Astra, 6579626058; sampled actual-mesh diagnostics, no continuous collision certification or global Ready gate.
+- Editor #863 26f2556c, Sol → Astra, 8267918219; structural inspector, detached local Draft; atomic compare-and-create preserves another tab's saved move.
+- Game-neutral tools #870 edf32309, independently Astra reviewed 8267897940; generic reference/timeline algorithms isolated under `tools/choreography`.
+- Independent tracks #872 3e86bd28, independently Sol reviewed 8267946206.
+
+The editor's tree/library source is not rewritten by flat pose edits. The
+[source-preserving edit-back plan](docs/evidence/move-tree-editor-857/README.md)
+requires a compiler source trace and explicit shared-vs-per-use scope. The physical
+and transition tools expose evidence and unsatisfied constraints; they are not
+automatic visual approval. See [move-tree guide](docs/move-tree.md),
+[physical checks](docs/move-physical-check.md) and [tracks](docs/choreography-tracks.md).
+Independent final assembly review and hosted checks precede any release.
+
+- Transition planner #878 183f0b8, Astra → Sol, 8268042388; one assembly-only
+  test fixture uses the actual wrist shape `{ flexion: 12, deviation: 0 }`,
+  retaining deliberate rejection of unsupported articulation changes.
+
+Actual 390×844 real Kojiro/Tane/Darius primary game match: earned legal
+Fisherman Buster, natural 14-action pin victory, +$120 and 80 XP, LV2, exact
+settled standings Continue reload. 514 native samples, common scale residual
+1.42e-14, actual referee count. Zero page errors, failed HTTP, or audio requests;
+two real source GLBs. Editor on combined source: 390×844 tree+library validation,
+actual two-tab ID collision preserved, touch drag, Undo, local save and genuine
+reload exact. Proof at [foundation integration](docs/evidence/choreography-integration/README.md).
