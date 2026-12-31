@@ -278,18 +278,19 @@ describe('the new gym-only career', () => {
     expect(next.gameState.data.losses).toBe(1);
     expect(next.gameState.data.rivalStables.map((s) => s.memberIds)).toEqual(initialRivals);
     expect(next.gameState.data.wrestlers[heldId].wins).toBe(7);
+    const { isGymBookableModel } = await import('../src/data/firstGym');
     for (const stable of next.gameState.data.rivalStables) {
       const opponent = stable.memberIds[0];
       expect(next.gameState.isWrestlerJailed(opponent)).toBe(false);
       const booking = next.gameState.createMatchAgainstWrestler(opponent, stable.id, { forcedFormat: '1v1' });
-      if (opponent === heldId) {
+      if (!isGymBookableModel(next.roster.WRESTLER_TEMPLATES[opponent].appearance.model)) {
         expect(booking).toBeNull();
         expect(next.gameState.lastBookingError).toContain('not yet ready');
       } else expect(booking?.rivals[0].id).toBe(opponent);
     }
   });
 
-  it('keeps the old world save untouched and reloads only the four curated identities and earned progress', async () => {
+  it('keeps the old world save untouched and reloads only the curated source-quality identities and earned progress', async () => {
     store.set(SAVE_KEY, '{"oldWorld":"untouched"}');
     const first = await loadGame();
     expect(await first.gameState.hydrateGym()).toBe(false);
@@ -308,10 +309,17 @@ describe('the new gym-only career', () => {
       'tane-whakatau',
       'esteban-cienfuegos',
       'lazaro-echevarria',
+      'donato-trevino',
+      'darnell-broadus',
+      'gareth-pembridge',
+      'somsak-phumiphat',
+      'kerem-ozturk',
+      'preecha-rattanakul',
+      'haoran-deng',
     ]);
     expect(second.gameState.data.wins).toBe(2);
     expect(second.gameState.data.cash).toBe(360);
-    expect(Object.keys(second.gameState.data.wrestlers)).toHaveLength(4);
+    expect(Object.keys(second.gameState.data.wrestlers)).toHaveLength(11);
     expect(second.roster.WRESTLER_TEMPLATES.rocco.appearance.model).toBe('kojiro-sakamoto');
     expect(second.roster.WRESTLER_TEMPLATES.rocco.name).toBe('Gym Hero');
     expect(store.get(SAVE_KEY)).toBe('{"oldWorld":"untouched"}');

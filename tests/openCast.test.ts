@@ -16,7 +16,7 @@ describe('the 3D cast', () => {
 
   it('leaves out everyone the owner excluded', () => {
     const ids = new Set(OPEN_POOL.map(([id]) => id));
-    expect(OPEN_POOL).toHaveLength(423);
+    expect(OPEN_POOL).toHaveLength(428);
     expect(ids.size).toBe(OPEN_POOL.length);
     expect(ids.has('kojiro-sakamoto')).toBe(true);
     expect(ids.has('tane-whakatau')).toBe(true);
@@ -28,6 +28,8 @@ describe('the 3D cast', () => {
     const cast = drawCast(() => 0.999);
     expect(cast).not.toContain('kojiro-sakamoto');
     expect(cast).not.toContain('tane-whakatau');
+    expect(cast).not.toContain('donato-trevino');
+    expect(cast).not.toContain('darnell-broadus');
     const chosen = castWith(cast, 'rocco', 'kojiro-sakamoto');
     expect(chosen).toContain('kojiro-sakamoto');
     expect(new Set(chosen).size).toBe(cast.length);
