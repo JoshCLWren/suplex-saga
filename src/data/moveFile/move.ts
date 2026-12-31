@@ -22,13 +22,14 @@ const id = (description: string) => text(description, '^[a-z][a-z0-9_]*$');
 const size = (description: string) => oneOf(description, SIZES);
 const outcome = oneOf('How the move turned out.', OUTCOMES);
 
-export const pose = object('A key pose. The game moves smoothly from each to the next.', {
+export const poseFields = {
   id: id('A short name for the moment, such as lift, apex or impact.'),
   seconds: number('Time from the start of the move.', { min: 0, max: 30 }),
   ease: oneOf('How the men travel here from the pose before.', ['smooth', 'steady', 'speed_up', 'slow_down', 'snap']),
   attacker: man,
   defender: man,
-});
+};
+export const pose = object('A key pose. The game moves smoothly from each to the next.', poseFields);
 
 const prop = object('A weapon or object in use.', {
   id: id('Name of this use, unique in the result.'),
@@ -70,7 +71,7 @@ const ends = oneOf(
   STANCES
 );
 
-export const result = object('What plays for one outcome.', {
+export const resultFields = {
   id: outcome,
   impact: nullable(
     object('The moment the blow connects or the man hits the mat. Damage happens here on a hit only.', {
@@ -94,7 +95,8 @@ export const result = object('What plays for one outcome.', {
   ),
   contacts: list('Holds, supports and touches, on top of the hand and foot targets.', contact),
   props: list('Weapons and objects. Usually empty.', prop),
-});
+};
+export const result = object('What plays for one outcome.', resultFields);
 
 const sizeOverride = object("Replaces one man's part of one pose for one pairing of sizes.", {
   result: outcome,
@@ -124,7 +126,7 @@ export const rules = object('When the move is allowed and what it does.', {
   power: number('Damage multiplier.', { min: 0, max: 10 }),
 });
 
-export const move = object('One wrestling move.', {
+export const moveFields = {
   format: oneOf('Version of this file format.', ['1']),
   id: id('Unique, and the same as the file name.'),
   name: text('What the player sees.'),
@@ -137,7 +139,8 @@ export const move = object('One wrestling move.', {
   rules,
   results: list('One entry per outcome. A ready move has hit, miss and blocked. A draft may have none.', result),
   sizeOverrides: list('Changes for particular size pairings. Usually empty.', sizeOverride),
-});
+};
+export const move = object('One wrestling move.', moveFields);
 
 export type Move = Infer<typeof move>;
 export type Result = Infer<typeof result>;

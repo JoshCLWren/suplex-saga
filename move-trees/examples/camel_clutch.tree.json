@@ -1,0 +1,377 @@
+{
+  "format": "move-tree/1",
+  "id": "camel_clutch",
+  "name": "Camel Clutch",
+  "category": "hold",
+  "status": "ready",
+  "rules": {
+    "stamina": 10,
+    "momentum": 5,
+    "foe": [
+      "down"
+    ],
+    "foeHealthMax": 100,
+    "myStaminaMin": 10,
+    "power": 1
+  },
+  "sizeOverrides": [],
+  "poses": [
+    {
+      "kind": "inherit",
+      "id": "hit_tableau",
+      "base": "clutch_ready",
+      "attacker": {
+        "hips": {
+          "from": "start",
+          "forward": -0.12,
+          "up": 0.46,
+          "right": 0
+        },
+        "chest": {
+          "bend": 15,
+          "side": 0,
+          "twist": 0
+        },
+        "leftHand": {
+          "shape": "open",
+          "target": {
+            "kind": "body",
+            "who": "defender",
+            "part": "left_shoulder",
+            "offset": {
+              "forward": 0,
+              "up": 0,
+              "right": 0
+            }
+          },
+          "palm": null,
+          "elbow": null
+        },
+        "rightHand": {
+          "shape": "open",
+          "target": {
+            "kind": "body",
+            "who": "defender",
+            "part": "right_shoulder",
+            "offset": {
+              "forward": 0,
+              "up": 0,
+              "right": 0
+            }
+          },
+          "palm": null,
+          "elbow": null
+        }
+      },
+      "defender": {
+        "hips": {
+          "from": "start",
+          "forward": 0.12,
+          "up": 0.16,
+          "right": 0
+        },
+        "chest": {
+          "bend": -18,
+          "side": 0,
+          "twist": 0
+        }
+      }
+    },
+    {
+      "kind": "inherit",
+      "id": "hit_wrench_relaxed",
+      "base": "hit_tableau",
+      "attacker": {
+        "hips": {
+          "from": "start",
+          "forward": -0.12,
+          "up": 0.47,
+          "right": 0
+        },
+        "chest": {
+          "bend": 20,
+          "side": 0,
+          "twist": 0
+        }
+      },
+      "defender": {
+        "chest": {
+          "bend": -10,
+          "side": 0,
+          "twist": 0
+        }
+      }
+    },
+    {
+      "kind": "inherit",
+      "id": "hit_hold",
+      "base": "hit_wrench_relaxed",
+      "attacker": {
+        "chest": {
+          "bend": 10,
+          "side": 0,
+          "twist": 0
+        }
+      },
+      "defender": {
+        "chest": {
+          "bend": -20,
+          "side": 0,
+          "twist": 0
+        }
+      }
+    },
+    {
+      "kind": "inherit",
+      "id": "hit_release",
+      "base": "clutch_ready"
+    },
+    {
+      "kind": "inherit",
+      "id": "miss_roll_aside",
+      "base": "clutch_ready",
+      "attacker": {
+        "hips": {
+          "from": "start",
+          "forward": -0.12,
+          "up": 0.6,
+          "right": 0
+        },
+        "chest": {
+          "bend": 22,
+          "side": 0,
+          "twist": 0
+        }
+      },
+      "defender": {
+        "hips": {
+          "from": "start",
+          "forward": 0.12,
+          "up": 0.23,
+          "right": 0.43
+        },
+        "roll": 65
+      }
+    },
+    {
+      "kind": "inherit",
+      "id": "miss_clear",
+      "base": "clutch_ready",
+      "attacker": {
+        "hips": {
+          "from": "start",
+          "forward": -0.12,
+          "up": 0.86,
+          "right": 0
+        },
+        "chest": {
+          "bend": 8,
+          "side": 0,
+          "twist": 0
+        }
+      },
+      "defender": {
+        "hips": {
+          "from": "start",
+          "forward": 0.12,
+          "up": 0.15,
+          "right": 0.88
+        },
+        "roll": 180
+      }
+    },
+    {
+      "kind": "inherit",
+      "id": "blocked_brace",
+      "base": "clutch_ready",
+      "attacker": {
+        "hips": {
+          "from": "start",
+          "forward": -0.12,
+          "up": 0.62,
+          "right": 0
+        },
+        "chest": {
+          "bend": 25,
+          "side": 0,
+          "twist": 0
+        },
+        "leftHand": {
+          "shape": "open",
+          "target": {
+            "kind": "body",
+            "who": "defender",
+            "part": "left_forearm",
+            "offset": {
+              "forward": 0,
+              "up": 0,
+              "right": 0
+            }
+          },
+          "palm": null,
+          "elbow": null
+        },
+        "rightHand": {
+          "shape": "open",
+          "target": {
+            "kind": "body",
+            "who": "defender",
+            "part": "right_forearm",
+            "offset": {
+              "forward": 0,
+              "up": 0,
+              "right": 0
+            }
+          },
+          "palm": null,
+          "elbow": null
+        }
+      },
+      "defender": {
+        "hips": {
+          "from": "start",
+          "forward": 0.12,
+          "up": 0.23,
+          "right": 0
+        },
+        "chest": {
+          "bend": -13,
+          "side": 0,
+          "twist": 0
+        }
+      }
+    },
+    {
+      "kind": "inherit",
+      "id": "blocked_withdraw",
+      "base": "clutch_ready"
+    }
+  ],
+  "segments": [],
+  "results": [
+    {
+      "id": "hit",
+      "impact": {
+        "pose": "tableau",
+        "sound": "hit"
+      },
+      "attackerEnds": "standing",
+      "defenderEnds": "down",
+      "contacts": [
+        {
+          "id": "seat",
+          "hold": "support",
+          "who": "attacker",
+          "part": "hips",
+          "against": {
+            "kind": "body",
+            "who": "defender",
+            "part": "lower_back",
+            "offset": {
+              "forward": 0,
+              "up": 0,
+              "right": 0
+            }
+          },
+          "fromPose": "tableau",
+          "toPose": "hold"
+        }
+      ],
+      "props": [],
+      "heldPose": "hold",
+      "heldLoopFrom": "wrench_relaxed",
+      "timeline": [
+        {
+          "kind": "segment",
+          "ref": "clutch_entry"
+        },
+        {
+          "kind": "key",
+          "id": "tableau",
+          "seconds": 0.6,
+          "ease": "slow_down",
+          "pose": "hit_tableau"
+        },
+        {
+          "kind": "key",
+          "id": "wrench_relaxed",
+          "seconds": 1.1,
+          "ease": "smooth",
+          "pose": "hit_wrench_relaxed"
+        },
+        {
+          "kind": "key",
+          "id": "hold",
+          "seconds": 1.48,
+          "ease": "smooth",
+          "pose": "hit_hold"
+        },
+        {
+          "kind": "key",
+          "id": "release",
+          "seconds": 1.94,
+          "ease": "smooth",
+          "pose": "hit_release"
+        }
+      ]
+    },
+    {
+      "id": "miss",
+      "impact": null,
+      "attackerEnds": "standing",
+      "defenderEnds": "down",
+      "contacts": [],
+      "props": [],
+      "heldPose": null,
+      "timeline": [
+        {
+          "kind": "segment",
+          "ref": "clutch_start"
+        },
+        {
+          "kind": "key",
+          "id": "roll_aside",
+          "seconds": 0.34,
+          "ease": "smooth",
+          "pose": "miss_roll_aside"
+        },
+        {
+          "kind": "key",
+          "id": "clear",
+          "seconds": 0.77,
+          "ease": "smooth",
+          "pose": "miss_clear"
+        }
+      ]
+    },
+    {
+      "id": "blocked",
+      "impact": null,
+      "attackerEnds": "standing",
+      "defenderEnds": "down",
+      "contacts": [],
+      "props": [],
+      "heldPose": null,
+      "timeline": [
+        {
+          "kind": "segment",
+          "ref": "clutch_entry"
+        },
+        {
+          "kind": "key",
+          "id": "brace",
+          "seconds": 0.51,
+          "ease": "smooth",
+          "pose": "blocked_brace"
+        },
+        {
+          "kind": "key",
+          "id": "withdraw",
+          "seconds": 1,
+          "ease": "smooth",
+          "pose": "blocked_withdraw"
+        }
+      ]
+    }
+  ]
+}

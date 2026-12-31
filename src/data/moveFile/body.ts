@@ -128,7 +128,7 @@ const foot = object('A foot.', {
   ),
 });
 
-export const man = object('One man in one pose. Every field is always stated.', {
+export const manFields = {
   hips: point,
   facing: degrees('Which way his front points, turning about the vertical. 0: forward. 180: back. 90: right.'),
   pitch: degrees(
@@ -148,7 +148,9 @@ export const man = object('One man in one pose. Every field is always stated.', 
   rightHand: hand,
   leftFoot: foot,
   rightFoot: foot,
-});
+};
+
+export const man = object('One man in one pose. Every field is always stated.', manFields);
 
 export type Man = Infer<typeof man>;
 export type Target = Infer<typeof target>;
