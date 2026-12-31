@@ -8,7 +8,8 @@ on:
 permissions:
   contents: read
 
-# Git auto-deploy is disabled in vercel.json. No branch previews or duplicate jobs.
+# Git mode is temporary. If Git builds main, this job skips before secrets or build.
+# Set git.deploymentEnabled to false only after the retention token is configured.
 # Every queued run selects latest main AFTER acquiring the shared deployment slot.
 concurrency:
   group: suplex-saga-production
@@ -28,11 +29,22 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: '24'
+      - name: Select exclusive production deployment mode
+        id: mode
+        run: |
+          mode="$(node scripts/vercel-deployment-mode.mjs)"
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          if [[ "$mode" == git ]]; then
+            echo "Vercel Git deploys main; CI retention/upload deferred."
+          fi
+
       - name: Record latest main
+        if: steps.mode.outputs.mode == 'cli'
         id: revision
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Prune superseded deployments before building
+        if: steps.mode.outputs.mode == 'cli'
         id: preflight
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
