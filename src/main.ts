@@ -36,12 +36,6 @@ async function bootstrap(): Promise<void> {
   const game = new Phaser.Game(config);
   const ui = new UIManager(game);
 
-  const isTouch = window.matchMedia?.('(pointer: coarse)').matches;
-  const hintEl = document.getElementById('title-controls-hint');
-  if (hintEl && isTouch) {
-    hintEl.textContent = 'CHOOSE YOUR WRESTLER • BOOK A SINGLES MATCH • WIN IN THE RING';
-  }
-
   const titleOverlay = document.getElementById('title-overlay')!;
   const btnStartNew = document.getElementById('btn-start-new') as HTMLButtonElement;
   const btnContinue = document.getElementById('btn-continue') as HTMLButtonElement;
