@@ -5186,7 +5186,7 @@
               "from": "start",
               "forward": 0.22024,
               "up": 0.94,
-              "right": -0.41809
+              "right": -0.42085
             },
             "facing": 117,
             "pitch": -8,
@@ -5207,7 +5207,7 @@
                 "from": "start",
                 "forward": 0.44476,
                 "up": 1.24,
-                "right": -0.09485
+                "right": -0.09761
               },
               "palm": null,
               "elbow": {
@@ -5223,7 +5223,7 @@
                 "from": "start",
                 "forward": -0.13434,
                 "up": 1.17,
-                "right": -0.55
+                "right": -0.55276
               },
               "palm": null,
               "elbow": {
@@ -5238,7 +5238,7 @@
                 "from": "start",
                 "forward": 0.26621,
                 "up": 0.268,
-                "right": -0.1105
+                "right": -0.11326
               },
               "touches": "sole",
               "slides": "no",
@@ -5254,7 +5254,7 @@
                 "from": "start",
                 "forward": 0.15492,
                 "up": 0.268,
-                "right": -0.66801
+                "right": -0.67077
               },
               "touches": "sole",
               "slides": "no",
@@ -5363,7 +5363,7 @@
               "from": "start",
               "forward": 0.2486,
               "up": 0.94,
-              "right": -0.45842
+              "right": -0.47084
             },
             "facing": 116,
             "pitch": -16,
@@ -5384,7 +5384,7 @@
                 "from": "start",
                 "forward": 0.54208,
                 "up": 1.56,
-                "right": -0.03055
+                "right": -0.04297
               },
               "palm": null,
               "elbow": {
@@ -5400,7 +5400,7 @@
                 "from": "start",
                 "forward": -0.17409,
                 "up": 1.36,
-                "right": -0.72847
+                "right": -0.74089
               },
               "palm": null,
               "elbow": {
@@ -5415,7 +5415,7 @@
                 "from": "start",
                 "forward": 0.28491,
                 "up": 0.278,
-                "right": -0.12199
+                "right": -0.13441
               },
               "touches": "sole",
               "slides": "no",
@@ -5431,7 +5431,7 @@
                 "from": "start",
                 "forward": 0.16892,
                 "up": 0.278,
-                "right": -0.67067
+                "right": -0.68309
               },
               "touches": "sole",
               "slides": "no",
@@ -5540,7 +5540,7 @@
               "from": "start",
               "forward": 0.30835,
               "up": 0.96,
-              "right": -0.52058
+              "right": -0.55784
             },
             "facing": 114,
             "pitch": -26.999999999999975,
@@ -5561,7 +5561,7 @@
                 "from": "start",
                 "forward": 0.60184,
                 "up": 1.58,
-                "right": -0.09272
+                "right": -0.12998
               },
               "palm": null,
               "elbow": {
@@ -5577,7 +5577,7 @@
                 "from": "start",
                 "forward": -0.11434,
                 "up": 1.38,
-                "right": -0.79064
+                "right": -0.8279
               },
               "palm": null,
               "elbow": {
@@ -5592,7 +5592,7 @@
                 "from": "start",
                 "forward": 0.36366,
                 "up": 0.3022,
-                "right": -0.18067
+                "right": -0.21793
               },
               "touches": "sole",
               "slides": "no",
@@ -5608,7 +5608,7 @@
                 "from": "start",
                 "forward": 0.21593,
                 "up": 0.2778,
-                "right": -0.70265
+                "right": -0.73991
               },
               "touches": "sole",
               "slides": "no",
@@ -5715,9 +5715,9 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 0.38711,
+              "forward": 0.38741,
               "up": 0.98,
-              "right": -0.58636
+              "right": -0.66207
             },
             "facing": 112,
             "pitch": -38,
@@ -5736,9 +5736,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.68059,
+                "forward": 0.68089,
                 "up": 1.6,
-                "right": -0.15849
+                "right": -0.2342
               },
               "palm": null,
               "elbow": {
@@ -5752,9 +5752,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.03559,
+                "forward": -0.03529,
                 "up": 1.4,
-                "right": -0.85641
+                "right": -0.93212
               },
               "palm": null,
               "elbow": {
@@ -5767,9 +5767,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.48062,
+                "forward": 0.48092,
                 "up": 0.4252,
-                "right": -0.26816
+                "right": -0.34387
               },
               "touches": "sole",
               "slides": "no",
@@ -5783,9 +5783,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.30115,
-                "up": 0.2388,
-                "right": -0.74904
+                "forward": 0.30145,
+                "up": 0.2508,
+                "right": -0.82475
               },
               "touches": "sole",
               "slides": "no",
@@ -5892,9 +5892,9 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 0.51342,
+              "forward": 0.54361,
               "up": 0.9622,
-              "right": -0.66253
+              "right": -0.85884
             },
             "facing": 110.2222,
             "pitch": -52.2222,
@@ -5913,9 +5913,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.80691,
+                "forward": 0.8371,
                 "up": 1.5822,
-                "right": -0.23467
+                "right": -0.43098
               },
               "palm": null,
               "elbow": {
@@ -5929,9 +5929,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.09073,
+                "forward": 0.12092,
                 "up": 1.3822,
-                "right": -0.93259
+                "right": -1.1289
               },
               "palm": null,
               "elbow": {
@@ -5944,9 +5944,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.65224,
+                "forward": 0.68243,
                 "up": 0.5793,
-                "right": -0.42444
+                "right": -0.62075
               },
               "touches": "sole",
               "slides": "no",
@@ -5960,9 +5960,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.46234,
+                "forward": 0.49253,
                 "up": 0.3529,
-                "right": -0.84132
+                "right": -1.03763
               },
               "touches": "sole",
               "slides": "no",
@@ -6069,9 +6069,9 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 0.665,
+              "forward": 0.73071,
               "up": 0.94,
-              "right": -0.75665
+              "right": -1.09624
             },
             "facing": 108,
             "pitch": -70,
@@ -6090,9 +6090,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.95849,
+                "forward": 1.0242,
                 "up": 1.56,
-                "right": -0.32879
+                "right": -0.66838
               },
               "palm": null,
               "elbow": {
@@ -6106,9 +6106,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.24231,
+                "forward": 0.30802,
                 "up": 1.36,
-                "right": -1.02671
+                "right": -1.3663
               },
               "palm": null,
               "elbow": {
@@ -6121,9 +6121,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.84253,
+                "forward": 0.90824,
                 "up": 0.79,
-                "right": -0.59491
+                "right": -0.9345
               },
               "touches": "sole",
               "slides": "no",
@@ -6137,9 +6137,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.63959,
+                "forward": 0.7053,
                 "up": 0.5,
-                "right": -0.94524
+                "right": -1.28483
               },
               "touches": "sole",
               "slides": "no",
@@ -6242,9 +6242,9 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 0.79402,
+              "forward": 0.86802,
               "up": 0.84,
-              "right": -0.8353
+              "right": -1.25593
             },
             "facing": 105.7273,
             "pitch": -84,
@@ -6263,9 +6263,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.2387,
+                "forward": 1.3127,
                 "up": 0.96,
-                "right": -0.68222
+                "right": -1.10285
               },
               "palm": null,
               "elbow": {
@@ -6279,9 +6279,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.46044,
+                "forward": 0.53444,
                 "up": 0.8464,
-                "right": -1.25357
+                "right": -1.6742
               },
               "palm": null,
               "elbow": {
@@ -6294,9 +6294,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.95662,
+                "forward": 1.03062,
                 "up": 0.9764,
-                "right": -0.64548
+                "right": -1.06611
               },
               "touches": "sole",
               "slides": "no",
@@ -6310,9 +6310,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.7461,
+                "forward": 0.8201,
                 "up": 0.7727,
-                "right": -1.02034
+                "right": -1.44097
               },
               "touches": "sole",
               "slides": "no",
@@ -6415,9 +6415,9 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 0.91543,
+              "forward": 0.98943,
               "up": 0.72,
-              "right": -0.9233
+              "right": -1.4012
             },
             "facing": 103,
             "pitch": -95,
@@ -6436,9 +6436,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.54167,
+                "forward": 1.61567,
                 "up": 0.24,
-                "right": -1.09997
+                "right": -1.57787
               },
               "palm": null,
               "elbow": {
@@ -6452,9 +6452,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.68879,
+                "forward": 0.76279,
                 "up": 0.23,
-                "right": -1.51948
+                "right": -1.99738
               },
               "palm": null,
               "elbow": {
@@ -6467,9 +6467,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.04889,
+                "forward": 1.12289,
                 "up": 1.2112,
-                "right": -0.68505
+                "right": -1.16295
               },
               "touches": "sole",
               "slides": "no",
@@ -6483,9 +6483,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.8294,
+                "forward": 0.9034,
                 "up": 1.1028,
-                "right": -1.09788
+                "right": -1.57578
               },
               "touches": "sole",
               "slides": "no",
@@ -6588,9 +6588,9 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 0.98887,
-              "up": 0.545,
-              "right": -0.996
+              "forward": 1.06287,
+              "up": 0.527,
+              "right": -1.50495
             },
             "facing": 101.5,
             "pitch": -96,
@@ -6609,9 +6609,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.61512,
+                "forward": 1.68912,
                 "up": 0.24,
-                "right": -1.17267
+                "right": -1.68162
               },
               "palm": null,
               "elbow": {
@@ -6625,9 +6625,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.76224,
+                "forward": 0.83624,
                 "up": 0.23,
-                "right": -1.59218
+                "right": -2.10113
               },
               "palm": null,
               "elbow": {
@@ -6640,9 +6640,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.10546,
+                "forward": 1.17946,
                 "up": 1.0816,
-                "right": -0.72199
+                "right": -1.23094
               },
               "touches": "sole",
               "slides": "no",
@@ -6656,9 +6656,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.88335,
+                "forward": 0.95735,
                 "up": 1.0654,
-                "right": -1.14202
+                "right": -1.65097
               },
               "touches": "sole",
               "slides": "no",
@@ -6761,9 +6761,9 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 1.03232,
-              "up": 0.37,
-              "right": -1.063
+              "forward": 1.10632,
+              "up": 0.302,
+              "right": -1.5823
             },
             "facing": 100.0,
             "pitch": -95,
@@ -6782,9 +6782,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.65857,
+                "forward": 1.73257,
                 "up": 0.24,
-                "right": -1.23968
+                "right": -1.75898
               },
               "palm": null,
               "elbow": {
@@ -6798,9 +6798,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.80569,
+                "forward": 0.87969,
                 "up": 0.23,
-                "right": -1.65919
+                "right": -2.17849
               },
               "palm": null,
               "elbow": {
@@ -6813,9 +6813,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.12084,
+                "forward": 1.19484,
                 "up": 0.9632,
-                "right": -0.73852
+                "right": -1.25782
               },
               "touches": "sole",
               "slides": "no",
@@ -6829,9 +6829,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.89609,
+                "forward": 0.97009,
                 "up": 1.0308,
-                "right": -1.17417
+                "right": -1.69347
               },
               "touches": "sole",
               "slides": "no",
@@ -6934,9 +6934,9 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 1.04227,
-              "up": 0.305,
-              "right": -1.10302
+              "forward": 1.11627,
+              "up": 0.266,
+              "right": -1.62232
             },
             "facing": 99.0,
             "pitch": -92,
@@ -6955,9 +6955,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.65762,
+                "forward": 1.73162,
                 "up": 0.175,
-                "right": -1.29115
+                "right": -1.81045
               },
               "palm": null,
               "elbow": {
@@ -6971,9 +6971,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.83687,
+                "forward": 0.91087,
                 "up": 0.195,
-                "right": -1.65393
+                "right": -2.17323
               },
               "palm": null,
               "elbow": {
@@ -6986,9 +6986,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.08441,
+                "forward": 1.15841,
                 "up": 0.7182,
-                "right": -0.65015
+                "right": -1.16945
               },
               "touches": "heel",
               "slides": "no",
@@ -7002,9 +7002,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.85609,
+                "forward": 0.93009,
                 "up": 0.8058,
-                "right": -1.15167
+                "right": -1.67097
               },
               "touches": "heel",
               "slides": "no",
@@ -7107,9 +7107,9 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 1.05222,
+              "forward": 1.12622,
               "up": 0.274,
-              "right": -1.14303
+              "right": -1.66233
             },
             "facing": 98.0,
             "pitch": -90.0,
@@ -7128,9 +7128,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.65667,
+                "forward": 1.73067,
                 "up": 0.144,
-                "right": -1.34262
+                "right": -1.86192
               },
               "palm": null,
               "elbow": {
@@ -7144,9 +7144,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.86805,
+                "forward": 0.94205,
                 "up": 0.194,
-                "right": -1.64868
+                "right": -2.16798
               },
               "palm": null,
               "elbow": {
@@ -7159,9 +7159,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.05119,
+                "forward": 1.12519,
                 "up": 0.504,
-                "right": -0.56597
+                "right": -1.08527
               },
               "touches": "heel",
               "slides": "no",
@@ -7175,9 +7175,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.81929,
+                "forward": 0.89329,
                 "up": 0.614,
-                "right": -1.13097
+                "right": -1.65027
               },
               "touches": "heel",
               "slides": "no",
@@ -7280,9 +7280,9 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 1.05457,
+              "forward": 1.12857,
               "up": 0.274,
-              "right": -1.14744
+              "right": -1.66674
             },
             "facing": 97.0,
             "pitch": -90.0,
@@ -7301,9 +7301,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.65902,
+                "forward": 1.73302,
                 "up": 0.144,
-                "right": -1.34703
+                "right": -1.86633
               },
               "palm": null,
               "elbow": {
@@ -7317,9 +7317,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.8704,
+                "forward": 0.9444,
                 "up": 0.194,
-                "right": -1.65309
+                "right": -2.17239
               },
               "palm": null,
               "elbow": {
@@ -7332,9 +7332,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.07382,
+                "forward": 1.14782,
                 "up": 0.349,
-                "right": -0.57658
+                "right": -1.09588
               },
               "touches": "heel",
               "slides": "no",
@@ -7348,9 +7348,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.8146,
+                "forward": 0.8886,
                 "up": 0.424,
-                "right": -1.12214
+                "right": -1.64144
               },
               "touches": "heel",
               "slides": "no",
@@ -7453,9 +7453,9 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 1.05692,
+              "forward": 1.13092,
               "up": 0.274,
-              "right": -1.15186
+              "right": -1.67116
             },
             "facing": 96.0,
             "pitch": -90.0,
@@ -7474,9 +7474,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.66137,
+                "forward": 1.73537,
                 "up": 0.144,
-                "right": -1.35145
+                "right": -1.87075
               },
               "palm": null,
               "elbow": {
@@ -7490,9 +7490,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.87275,
+                "forward": 0.94675,
                 "up": 0.194,
-                "right": -1.65751
+                "right": -2.17681
               },
               "palm": null,
               "elbow": {
@@ -7505,9 +7505,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.09645,
+                "forward": 1.17045,
                 "up": 0.194,
-                "right": -0.5872
+                "right": -1.1065
               },
               "touches": "heel",
               "slides": "no",
@@ -7521,9 +7521,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.80991,
+                "forward": 0.88391,
                 "up": 0.234,
-                "right": -1.11331
+                "right": -1.63261
               },
               "touches": "heel",
               "slides": "no",
@@ -7626,9 +7626,9 @@
           "defender": {
             "hips": {
               "from": "start",
-              "forward": 1.05692,
+              "forward": 1.13092,
               "up": 0.274,
-              "right": -1.15186
+              "right": -1.67116
             },
             "facing": 96.0,
             "pitch": -90.0,
@@ -7647,9 +7647,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.66137,
+                "forward": 1.73537,
                 "up": 0.144,
-                "right": -1.35145
+                "right": -1.87075
               },
               "palm": null,
               "elbow": {
@@ -7663,9 +7663,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.87275,
+                "forward": 0.94675,
                 "up": 0.194,
-                "right": -1.65751
+                "right": -2.17681
               },
               "palm": null,
               "elbow": {
@@ -7678,9 +7678,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 1.09645,
+                "forward": 1.17045,
                 "up": 0.194,
-                "right": -0.5872
+                "right": -1.1065
               },
               "touches": "heel",
               "slides": "no",
@@ -7694,9 +7694,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.80991,
+                "forward": 0.88391,
                 "up": 0.234,
-                "right": -1.11331
+                "right": -1.63261
               },
               "touches": "heel",
               "slides": "no",
@@ -23133,9 +23133,9 @@
       "man": {
         "hips": {
           "from": "start",
-          "forward": 0.98887,
-          "up": 0.518,
-          "right": -0.996
+          "forward": 1.06287,
+          "up": 0.5,
+          "right": -1.50495
         },
         "facing": 101.5,
         "pitch": -96,
@@ -23154,9 +23154,9 @@
           "target": {
             "kind": "space",
             "from": "start",
-            "forward": 1.61512,
+            "forward": 1.68912,
             "up": 0.213,
-            "right": -1.17267
+            "right": -1.68162
           },
           "palm": null,
           "elbow": {
@@ -23170,9 +23170,9 @@
           "target": {
             "kind": "space",
             "from": "start",
-            "forward": 0.76224,
+            "forward": 0.83624,
             "up": 0.203,
-            "right": -1.59218
+            "right": -2.10113
           },
           "palm": null,
           "elbow": {
@@ -23185,9 +23185,9 @@
           "target": {
             "kind": "space",
             "from": "start",
-            "forward": 1.10546,
+            "forward": 1.17946,
             "up": 1.0546,
-            "right": -0.72199
+            "right": -1.23094
           },
           "touches": "sole",
           "slides": "no",
@@ -23201,9 +23201,9 @@
           "target": {
             "kind": "space",
             "from": "start",
-            "forward": 0.88335,
+            "forward": 0.95735,
             "up": 1.0384,
-            "right": -1.14202
+            "right": -1.65097
           },
           "touches": "sole",
           "slides": "no",
@@ -23224,9 +23224,9 @@
       "man": {
         "hips": {
           "from": "start",
-          "forward": 1.03232,
-          "up": 0.305,
-          "right": -1.063
+          "forward": 1.10632,
+          "up": 0.238,
+          "right": -1.5823
         },
         "facing": 100.0,
         "pitch": -95,
@@ -23245,9 +23245,9 @@
           "target": {
             "kind": "space",
             "from": "start",
-            "forward": 1.65857,
+            "forward": 1.73257,
             "up": 0.175,
-            "right": -1.23968
+            "right": -1.75898
           },
           "palm": null,
           "elbow": {
@@ -23261,9 +23261,9 @@
           "target": {
             "kind": "space",
             "from": "start",
-            "forward": 0.80569,
+            "forward": 0.87969,
             "up": 0.165,
-            "right": -1.65919
+            "right": -2.17849
           },
           "palm": null,
           "elbow": {
@@ -23276,9 +23276,9 @@
           "target": {
             "kind": "space",
             "from": "start",
-            "forward": 1.12084,
+            "forward": 1.19484,
             "up": 0.8982,
-            "right": -0.73852
+            "right": -1.25782
           },
           "touches": "sole",
           "slides": "no",
@@ -23292,9 +23292,9 @@
           "target": {
             "kind": "space",
             "from": "start",
-            "forward": 0.89609,
+            "forward": 0.97009,
             "up": 0.9658,
-            "right": -1.17417
+            "right": -1.69347
           },
           "touches": "sole",
           "slides": "no",
@@ -23315,9 +23315,9 @@
       "man": {
         "hips": {
           "from": "start",
-          "forward": 1.04227,
-          "up": 0.24,
-          "right": -1.10302
+          "forward": 1.11627,
+          "up": 0.202,
+          "right": -1.62232
         },
         "facing": 99.0,
         "pitch": -92,
@@ -23336,9 +23336,9 @@
           "target": {
             "kind": "space",
             "from": "start",
-            "forward": 1.65762,
+            "forward": 1.73162,
             "up": 0.11,
-            "right": -1.29115
+            "right": -1.81045
           },
           "palm": null,
           "elbow": {
@@ -23352,9 +23352,9 @@
           "target": {
             "kind": "space",
             "from": "start",
-            "forward": 0.83687,
+            "forward": 0.91087,
             "up": 0.13,
-            "right": -1.65393
+            "right": -2.17323
           },
           "palm": null,
           "elbow": {
@@ -23367,9 +23367,9 @@
           "target": {
             "kind": "space",
             "from": "start",
-            "forward": 1.08441,
+            "forward": 1.15841,
             "up": 0.6532,
-            "right": -0.65015
+            "right": -1.16945
           },
           "touches": "heel",
           "slides": "no",
@@ -23383,9 +23383,9 @@
           "target": {
             "kind": "space",
             "from": "start",
-            "forward": 0.85609,
+            "forward": 0.93009,
             "up": 0.7408,
-            "right": -1.15167
+            "right": -1.67097
           },
           "touches": "heel",
           "slides": "no",
@@ -23406,9 +23406,9 @@
       "man": {
         "hips": {
           "from": "start",
-          "forward": 1.05222,
+          "forward": 1.12622,
           "up": 0.232,
-          "right": -1.14303
+          "right": -1.66233
         },
         "facing": 98.0,
         "pitch": -90.0,
@@ -23427,9 +23427,9 @@
           "target": {
             "kind": "space",
             "from": "start",
-            "forward": 1.65667,
+            "forward": 1.73067,
             "up": 0.102,
-            "right": -1.34262
+            "right": -1.86192
           },
           "palm": null,
           "elbow": {
@@ -23443,9 +23443,9 @@
           "target": {
             "kind": "space",
             "from": "start",
-            "forward": 0.86805,
+            "forward": 0.94205,
             "up": 0.152,
-            "right": -1.64868
+            "right": -2.16798
           },
           "palm": null,
           "elbow": {
@@ -23458,9 +23458,9 @@
           "target": {
             "kind": "space",
             "from": "start",
-            "forward": 1.05119,
+            "forward": 1.12519,
             "up": 0.462,
-            "right": -0.56597
+            "right": -1.08527
           },
           "touches": "heel",
           "slides": "no",
@@ -23474,9 +23474,9 @@
           "target": {
             "kind": "space",
             "from": "start",
-            "forward": 0.81929,
+            "forward": 0.89329,
             "up": 0.572,
-            "right": -1.13097
+            "right": -1.65027
           },
           "touches": "heel",
           "slides": "no",
@@ -23497,9 +23497,9 @@
       "man": {
         "hips": {
           "from": "start",
-          "forward": 1.05457,
+          "forward": 1.12857,
           "up": 0.234,
-          "right": -1.14744
+          "right": -1.66674
         },
         "facing": 97.0,
         "pitch": -90.0,
@@ -23518,9 +23518,9 @@
           "target": {
             "kind": "space",
             "from": "start",
-            "forward": 1.65902,
+            "forward": 1.73302,
             "up": 0.104,
-            "right": -1.34703
+            "right": -1.86633
           },
           "palm": null,
           "elbow": {
@@ -23534,9 +23534,9 @@
           "target": {
             "kind": "space",
             "from": "start",
-            "forward": 0.8704,
+            "forward": 0.9444,
             "up": 0.154,
-            "right": -1.65309
+            "right": -2.17239
           },
           "palm": null,
           "elbow": {
@@ -23549,9 +23549,9 @@
           "target": {
             "kind": "space",
             "from": "start",
-            "forward": 1.07382,
+            "forward": 1.14782,
             "up": 0.309,
-            "right": -0.57658
+            "right": -1.09588
           },
           "touches": "heel",
           "slides": "no",
@@ -23565,9 +23565,9 @@
           "target": {
             "kind": "space",
             "from": "start",
-            "forward": 0.8146,
+            "forward": 0.8886,
             "up": 0.384,
-            "right": -1.12214
+            "right": -1.64144
           },
           "touches": "heel",
           "slides": "no",
@@ -23588,9 +23588,9 @@
       "man": {
         "hips": {
           "from": "start",
-          "forward": 1.05692,
+          "forward": 1.13092,
           "up": 0.236,
-          "right": -1.15186
+          "right": -1.67116
         },
         "facing": 96.0,
         "pitch": -90.0,
@@ -23609,9 +23609,9 @@
           "target": {
             "kind": "space",
             "from": "start",
-            "forward": 1.66137,
+            "forward": 1.73537,
             "up": 0.106,
-            "right": -1.35145
+            "right": -1.87075
           },
           "palm": null,
           "elbow": {
@@ -23625,9 +23625,9 @@
           "target": {
             "kind": "space",
             "from": "start",
-            "forward": 0.87275,
+            "forward": 0.94675,
             "up": 0.156,
-            "right": -1.65751
+            "right": -2.17681
           },
           "palm": null,
           "elbow": {
@@ -23640,9 +23640,9 @@
           "target": {
             "kind": "space",
             "from": "start",
-            "forward": 1.09645,
+            "forward": 1.17045,
             "up": 0.156,
-            "right": -0.5872
+            "right": -1.1065
           },
           "touches": "heel",
           "slides": "no",
@@ -23656,9 +23656,9 @@
           "target": {
             "kind": "space",
             "from": "start",
-            "forward": 0.80991,
+            "forward": 0.88391,
             "up": 0.196,
-            "right": -1.11331
+            "right": -1.63261
           },
           "touches": "heel",
           "slides": "no",
@@ -23679,9 +23679,9 @@
       "man": {
         "hips": {
           "from": "start",
-          "forward": 1.05692,
+          "forward": 1.13092,
           "up": 0.236,
-          "right": -1.15186
+          "right": -1.67116
         },
         "facing": 96.0,
         "pitch": -90.0,
@@ -23700,9 +23700,9 @@
           "target": {
             "kind": "space",
             "from": "start",
-            "forward": 1.66137,
+            "forward": 1.73537,
             "up": 0.106,
-            "right": -1.35145
+            "right": -1.87075
           },
           "palm": null,
           "elbow": {
@@ -23716,9 +23716,9 @@
           "target": {
             "kind": "space",
             "from": "start",
-            "forward": 0.87275,
+            "forward": 0.94675,
             "up": 0.156,
-            "right": -1.65751
+            "right": -2.17681
           },
           "palm": null,
           "elbow": {
@@ -23731,9 +23731,9 @@
           "target": {
             "kind": "space",
             "from": "start",
-            "forward": 1.09645,
+            "forward": 1.17045,
             "up": 0.156,
-            "right": -0.5872
+            "right": -1.1065
           },
           "touches": "heel",
           "slides": "no",
@@ -23747,9 +23747,9 @@
           "target": {
             "kind": "space",
             "from": "start",
-            "forward": 0.80991,
+            "forward": 0.88391,
             "up": 0.196,
-            "right": -1.11331
+            "right": -1.63261
           },
           "touches": "heel",
           "slides": "no",
