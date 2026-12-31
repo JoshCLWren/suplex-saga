@@ -3,6 +3,7 @@ import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { stageFileEditor } from '../scripts/stage-file-editor.mjs';
+import { fileEditorPage } from '../tools/move-editor/file-page.mjs';
 import { readMove } from '../src/data/moveFile/check';
 
 test('stages the current editor below /editor, with shared game model URLs and valid file moves', async () => {
@@ -13,8 +14,14 @@ test('stages the current editor below /editor, with shared game model URLs and v
     expect(html).toContain('<base href="/" />');
     expect(html).toContain('id="manipulation-mode"');
     expect(html).toContain('id="export"');
-    expect(html).toContain('GLTFLoader');
-    expect(html).toContain('three-ready');
+    expect(html).not.toContain('cdn.jsdelivr.net/npm/three');
+    expect(html).not.toContain('three-ready');
+    expect(html).not.toContain('dist/bundle.js');
+    const js = await readFile(join(output, 'editor/file-editor.js'), 'utf8');
+    expect(js).toContain('GLTFLoader');
+    expect(js).toContain('DRACOLoader');
+    expect(js).toContain('REVISION = "170"');
+    expect(js).not.toContain('three-ready');
     for (const file of ['file-editor.css', 'workspace.css', 'file-editor.js', 'favicon.svg']) {
       expect(html).toContain('/editor/' + file);
       expect((await readFile(join(output, 'editor', file))).length).toBeGreaterThan(0);
@@ -41,4 +48,13 @@ test('stages the current editor below /editor, with shared game model URLs and v
   } finally {
     await rm(output, { recursive: true, force: true });
   }
+});
+
+test('local editor page uses its own bundled loader without game HTML', async () => {
+  const source = await readFile('tools/move-editor/file-editor.html', 'utf8');
+  const html = fileEditorPage(source);
+  expect(html).toContain('src="/file-editor.js"');
+  expect(html).not.toContain('cdn.jsdelivr.net/npm/three');
+  expect(html).not.toContain('three-ready');
+  expect(html).not.toContain('<base href');
 });
