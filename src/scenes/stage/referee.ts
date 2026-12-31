@@ -4,11 +4,13 @@ import type { RingGeometry } from './types';
 import { REF, REFEREE_ASSET, REFEREE_TEXTURE, type RefereeFrame } from '../../data/refereeAsset';
 import { LINEAR_FILTER } from '../../systems/characterRenderer';
 import { referencePixelsToMetre } from '../three/modelScale';
+import { refereeReflow, reflowCoordinateTween } from './refereeReflow';
 
 export { REF };
 
 export class Referee {
   private referee: Phaser.GameObjects.Sprite;
+  private ring?: RingGeometry;
   /** The height of a man on screen, which sizes him. */
   unit = 80;
 
@@ -22,7 +24,29 @@ export class Referee {
     this.referee.setVisible(on);
   }
 
-  layout(unit: number): void {
+  layout(unit: number, ring?: RingGeometry): void {
+    const old = this.ring;
+    if (
+      old &&
+      ring &&
+      (unit !== this.unit ||
+        old.left !== ring.left ||
+        old.right !== ring.right ||
+        old.top !== ring.top ||
+        old.bottom !== ring.bottom)
+    ) {
+      const map = refereeReflow(old, ring, this.unit, unit);
+      const r = this.referee;
+      r.setPosition(map.x(r.x), map.y(r.y));
+      for (const tween of this.scene.tweens.getTweensOf(r)) {
+        for (const datum of tween.data) {
+          if (!('key' in datum)) continue;
+          if (datum.key === 'x' || datum.key === 'y') reflowCoordinateTween(datum, map[datum.key]);
+        }
+      }
+      if (r.depth < 1200) r.setDepth(25 + Math.round(r.y));
+    }
+    this.ring = ring;
     this.unit = unit;
     this.referee.setScale(referencePixelsToMetre(unit) / REFEREE_ASSET.pixelsPerMetre);
   }

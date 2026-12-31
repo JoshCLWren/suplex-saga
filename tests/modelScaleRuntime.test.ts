@@ -77,6 +77,7 @@ function wrestler(team: 'player' | 'rival', heightScale: number, visibleHeight: 
   };
 }
 const ring = { left: 8, right: 382, top: 400, bottom: 500, postLeft: 10, postRight: 380, postY: 310 };
+const landscape = { left: 272, right: 572, top: 189, bottom: 236, postLeft: 260, postRight: 584, postY: 79 };
 const camera = { view: { fitNativePair: false, width: 390 }, focus: vi.fn() };
 
 afterEach(() => {
@@ -120,21 +121,57 @@ describe('native animation renderer handoff retains physical stage metre', () =>
         const stage = Reflect.construct(ModelMoves, [
           { textures: { exists: () => true, get: () => ({ refresh: vi.fn() }) }, add: { sprite: () => pair } },
         ]);
+        const impact = vi.fn();
         const played = Reflect.apply(stage.play, stage, [
-          { attacker, target, keep, move: matchSpec(loaded.move), outcome: 'land', onImpact: vi.fn() },
+          { attacker, target, keep, move: matchSpec(loaded.move), outcome: 'land', onImpact: impact },
           ring,
         ]);
         await vi.waitFor(() => expect(Reflect.get(stage, 'now')).toBeTruthy());
         const expectedMetre = stagePixelsPerMetre(unitScale);
         expect(Reflect.get(stage, 'now').metre).toBe(expectedMetre);
+        const original = [
+          { x: a.homeX, y: a.homeY },
+          { x: b.homeX, y: b.homeY },
+        ];
+        const reflow = (field: 'now' | 'held') => {
+          const run = Reflect.get(stage, field);
+          const clip = run.clip;
+          const calls = impact.mock.calls.length;
+          const oldLocal = (pair.x - run.origin) / run.metre;
+          Object.assign(a, { unitScale: 1.0, homeX: 344, homeY: 219 });
+          Object.assign(b, { unitScale: 1.0, homeX: 500, homeY: 219 });
+          Reflect.apply(stage.update, stage, [0, camera, landscape]);
+          const resized = Reflect.get(stage, field);
+          expect(resized.clip).toBe(clip);
+          expect(impact.mock.calls.length).toBe(calls);
+          expect(pair.scale).toBeCloseTo(stagePixelsPerMetre(1) / NATIVE_ATLAS_PX_PER_METRE, 8);
+          expect(pair.y).toBe(219);
+          expect((pair.x - resized.origin) / resized.metre).toBeCloseTo(oldLocal, 8);
+          Object.assign(a, { unitScale, homeX: original[0].x, homeY: original[0].y });
+          Object.assign(b, { unitScale, homeX: original[1].x, homeY: original[1].y });
+          Reflect.apply(stage.update, stage, [0, camera, ring]);
+          expect(Reflect.get(stage, field).clip).toBe(clip);
+          expect(impact.mock.calls.length).toBe(calls);
+          expect(pair.scale).toBeCloseTo(expectedMetre / NATIVE_ATLAS_PX_PER_METRE, 8);
+          expect(pair.y).toBe(original[1].y);
+        };
+        let resizedWhileActive = false;
         for (let i = 0; i < 150 && stage.playing; i++) {
-          Reflect.apply(stage.update, stage, [16, camera]);
-          if (pair.visible) expect(pair.scale).toBeCloseTo(expectedMetre / NATIVE_ATLAS_PX_PER_METRE, 8);
+          Reflect.apply(stage.update, stage, [16, camera, ring]);
+          if (pair.visible) {
+            expect(pair.scale).toBeCloseTo(expectedMetre / NATIVE_ATLAS_PX_PER_METRE, 8);
+            if (stage.playing && !resizedWhileActive) {
+              reflow('now');
+              resizedWhileActive = true;
+            }
+          }
         }
+        expect(resizedWhileActive).toBe(true);
         expect(await played).toBe(true);
         expect(draw).toHaveBeenCalled();
         if (keep) {
           expect(Reflect.get(stage, 'held').metre).toBe(expectedMetre);
+          reflow('held');
           stage.strain(200);
           Reflect.apply(stage.update, stage, [16, camera]);
           expect(pair.scale).toBeCloseTo(expectedMetre / NATIVE_ATLAS_PX_PER_METRE, 8);

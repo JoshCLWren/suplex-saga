@@ -1,0 +1,33 @@
+import type { PairScene } from '../three/pairRenderer';
+import type { PairBoundsX } from '../three/pairBounds';
+import type { divePlacement } from './divePlacement';
+import type { Settle } from './settle';
+import type { PlayOptions } from './types';
+
+export interface Leg {
+  from: number;
+  to: number;
+  ms: number;
+}
+export interface Running {
+  o: PlayOptions;
+  scene: PairScene;
+  dir: 1 | -1;
+  metre: number;
+  anchor: { attackerX: number; targetX: number };
+  origin: number;
+  floor: number;
+  fitX?: PairBoundsX;
+  dive?: ReturnType<typeof divePlacement>;
+  legs: Leg[];
+  target: Leg;
+  ms: number;
+  clip: number;
+  impact: number;
+  landed: boolean;
+  freeze: number;
+  blocked: number;
+  hips: { a: number; b: number; up: { a: number; b: number } };
+  settle?: { who: Settle; ms: number };
+  resolve: () => void;
+}

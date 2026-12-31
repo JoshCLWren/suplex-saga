@@ -154,7 +154,7 @@ export class MoveStage {
   }
 
   layoutReferee(unit: number): void {
-    this.referee.layout(unit);
+    this.referee.layout(unit, this.ring);
     if (!this.now && !this.camera.aiming) this.refereeHome(0);
   }
 
@@ -195,7 +195,7 @@ export class MoveStage {
     if (this.now) this.step(this.now, dt);
     else if (this.held) this.holdStill(dt);
     const modelDelta = rawModelDeltaMs === undefined ? dt : modelFrameDelta(deltaMs, rawModelDeltaMs);
-    this.models.update(modelDelta, this.camera);
+    this.models.update(modelDelta, this.camera, this.ring);
     this.camera.update(dt, !this.playing && this.view.fitNativePair ? perchBounds(units, this.ring) : undefined);
   }
 }
