@@ -71,6 +71,11 @@ export function whyNotMove(
   return whyNot(move, moverOf(u), victimOf(target), bout.hasRopes());
 }
 
+/** Bruised ribs forbid showboating for either side. */
+export function whyNotTaunt(u: Pick<CombatUnit, 'injury'>): string | null {
+  return u.injury === 'bruised_ribs' ? 'You are hurt' : null;
+}
+
 /** A fist is a fist: none of the Haymaker's own conditions, only a man standing in front of him. */
 export function whyNotKnux(bout: BoutRulesBout, u: CombatUnit, target: CombatUnit): string | null {
   if (!playableSpecial('Haymaker')) return 'No match animation';

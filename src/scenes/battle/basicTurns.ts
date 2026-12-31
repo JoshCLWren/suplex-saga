@@ -13,7 +13,7 @@ import type { FallsBout } from './falls';
 import type { PosingBout } from './posing';
 import type { BattleScene } from '../BattleScene';
 import { HYPE } from './tuning';
-import { canFleeMatch } from './boutRules';
+import { canFleeMatch, whyNotTaunt } from './boutRules';
 
 /** All this module may touch of the scene. */
 export type BasicTurnsBout = Pick<BattleScene, 'advanceTurn' | 'emitSnapshot' | 'returnToDojo'> &
@@ -58,6 +58,7 @@ export function rest(bout: BasicTurnsBout, u: CombatUnit): void {
 }
 
 export function taunt(bout: BasicTurnsBout, u: CombatUnit): void {
+  if (whyNotTaunt(u)) return;
   u.tauntBuff = true;
   gainMomentum(u, TAUNT_MOMENTUM);
   if (u.team === 'player') addCrowdHype(bout, HYPE.taunt);

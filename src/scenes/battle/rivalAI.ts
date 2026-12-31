@@ -13,7 +13,7 @@ import { WRESTLER_TEMPLATES } from '../../data/roster';
 import type { CombatUnit } from './types';
 import { CLIMB_STAMINA, THROW_STAMINA, THROW_OUT_STAMINA, RIVAL } from './tuning';
 import { brassKnuckles } from './corner';
-import { canGoOutside, whyNotKnux, whyNotMove } from './boutRules';
+import { canGoOutside, whyNotKnux, whyNotMove, whyNotTaunt } from './boutRules';
 import { climbPost, rest, taunt } from './basicTurns';
 import { executeClimb, pullDownClimber } from './cage';
 import { executePin } from './pins';
@@ -157,7 +157,12 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
     )
       return rest(bout, rival);
     if (wantsToFly(bout, rival, target)) return climbPost(bout, rival);
-    if (rival.momentum < RIVAL.tauntUnderMomentum && target.stance !== 'up' && Math.random() < RIVAL.taunt)
+    if (
+      !whyNotTaunt(rival) &&
+      rival.momentum < RIVAL.tauntUnderMomentum &&
+      target.stance !== 'up' &&
+      Math.random() < RIVAL.taunt
+    )
       return taunt(bout, rival);
   }
   if (bout.knuckles.has('rival') && !whyNotKnux(bout, rival, target)) return void brassKnuckles(bout, rival, target);
