@@ -12,3 +12,12 @@ Actual poser, full-source Kojiro/Tane, continuous 24fps: hit 53 frames both cast
 opposite, miss/blocked 45 frames both casts. `move:check` ok; `move:clips` advisory 28;
 reference strip, typecheck, lint, file-size, format pass (bundled equivalents, no pnpm).
 Draft only; legal in-game 390x844 and Josh visual decision still required before Ready.
+
+## Review fix (Sol CHANGES at 9fd8cc90)
+Actual reference viewed: Jerry Lawler flying fist drop clip
+https://www.youtube.com/watch?v=r1SmpgQ8zDw (fist cocked high on second rope, drops
+fist to grounded opponent forehead, lands kneeling). This typed ground move matches the
+cocked fist, drop to forehead and kneeling landing from standing legal start.
+Miss: striking fist target lowered to mat level beside the rolled-away receiver.
+Blocked: fist stops higher/back at raised two-forearm guard. Miss/blocked GIFs re-rendered
+both casts; key stills inspected before rerender.

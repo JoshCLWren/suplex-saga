@@ -4718,11 +4718,11 @@
             "hips": {
               "from": "start",
               "forward": -0.84,
-              "up": 0.42,
+              "up": 0.34,
               "right": -0.52
             },
             "facing": 60,
-            "pitch": 60,
+            "pitch": 38,
             "roll": 0,
             "chest": {
               "bend": 0,
@@ -4754,15 +4754,15 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.6,
-                "up": 0.44,
+                "forward": -0.55,
+                "up": 0.08,
                 "right": -0.01
               },
               "palm": null,
               "elbow": {
-                "forward": 0.37,
-                "up": 0.77,
-                "right": 0.52
+                "forward": 0.2,
+                "up": 0.4,
+                "right": 0.5
               }
             },
             "leftFoot": {
@@ -5769,8 +5769,8 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": -0.84,
-              "up": 0.6,
+              "forward": -0.92,
+              "up": 0.68,
               "right": -0.52
             },
             "facing": 60,
@@ -5806,8 +5806,8 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.6,
-                "up": 0.44,
+                "forward": -0.72,
+                "up": 0.82,
                 "right": -0.01
               },
               "palm": null,
@@ -5874,9 +5874,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.35,
-                "up": 0.72,
-                "right": -0.15
+                "forward": -0.48,
+                "up": 0.88,
+                "right": -0.14
               },
               "palm": null,
               "elbow": {
@@ -5890,9 +5890,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.35,
-                "up": 0.72,
-                "right": 0.15
+                "forward": -0.48,
+                "up": 0.88,
+                "right": 0.14
               },
               "palm": null,
               "elbow": {
