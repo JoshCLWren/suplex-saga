@@ -20,3 +20,7 @@ hit defender hands low so boot meets head, blocked guard raised. Evidence re-ren
 ## Second review fix (Sol CHANGES at bdecedae)
 Defender settles stable prone down; blocked attacker/boot stopped short at guard with
 face clearance. Hit/blocked GIFs re-rendered both casts plus opposite.
+
+## Final down fix (Sol CHANGES at 77fc8d4f)
+Final defender down copied from validated elbow_drop grounded ending anchor
+(pitch -90, hips up 0.225), blended through guard/settle. Hit GIFs re-rendered.
