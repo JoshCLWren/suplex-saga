@@ -1,0 +1,14 @@
+# Fist Drop #450 evidence
+
+Typed Draft completion of `moves/fist_drop.json` (was hit-only). Reference: Jerry Lawler
+flying fist drop, driving fist into grounded opponent head/forehead
+(https://en.wikipedia.org/wiki/Professional_wrestling_aerial_techniques).
+Preserved hit timing/rules/legal start (attacker standing, foe down); striking hand is a
+fist windup through impact. Added distinct miss (receiver rolls away, fist hits mat,
+attacker recovers standing) and blocked (receiver raises both forearms, attacker stops
+higher and recoils). Attacker ends standing, defender down in all outcomes.
+
+Actual poser, full-source Kojiro/Tane, continuous 24fps: hit 53 frames both casts +
+opposite, miss/blocked 45 frames both casts. `move:check` ok; `move:clips` advisory 28;
+reference strip, typecheck, lint, file-size, format pass (bundled equivalents, no pnpm).
+Draft only; legal in-game 390x844 and Josh visual decision still required before Ready.
