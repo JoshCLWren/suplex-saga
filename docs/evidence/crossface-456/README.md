@@ -72,3 +72,20 @@ Floor crossing and held-read fixes, same Draft/timings/rules, one move JSON:
   defender hips raised through collect/turnover, attacker hips raised thread/clasp/held/open.
 - `move:check` ok again; `move:clips` advisory now 166 intervals (was 176, main 157);
   reference strip rewritten. All GIFs/sheets/phone frames re-rendered at the new head.
+
+## Owner visual fix pass (Josh CHANGES at c0cfb672e)
+
+Josh watched the GIFs: entry walk had straight knees and still arms, and the hold read as
+applied to the chest. Fixes, same timings/rules/Draft:
+- Entry (hit and blocked steps, miss reach): hips lowered to 0.78-0.86 with alternating
+  planted support leg and swinging leg lifted with bent knee (foot up 0.4-0.44, knee up
+  direction), trailing toe-off, chest twist alternating, and coordinated opposite arm swing
+  (explicit hand targets forward/back each step) into the collect crouch.
+- Hold placement: clasp hand offsets moved up/front on the receiver head (forward 0.18,
+  up 0.14/0.08), attacker elbows out/up, receiver head turned up to the hands (nod -6,
+  turn 24) so both wrapped hands sit visibly across the face/head from game and opposite
+  angles, not on the chest. Arm trap, no-tap wrench loop and release unchanged.
+- Re-measured skinned minima: entry walk no longer dips below -2 cm; remaining worst are the
+  previously recorded transition dips (blocked boot -6.5 cm reverse cast, hit thigh -4.9 cm).
+  `move:check` ok, `move:clips` advisory improved to 137 intervals, reference strip rewritten,
+  all GIFs/sheets/phone re-rendered both casts.
