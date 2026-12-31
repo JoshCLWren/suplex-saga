@@ -1,5 +1,5 @@
 // Stage the built browser game and current move-file editor; rebuild dist via pnpm build first.
-import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stageFileEditor } from './stage-file-editor.mjs';
@@ -38,6 +38,11 @@ cpSync(assets, join(output, 'assets'), {
   },
 });
 await stageFileEditor(root, output);
+const deploySha = process.env.SUPLEX_BUILD_SHA || process.env.VERCEL_GIT_COMMIT_SHA;
+if (deploySha) {
+  if (!/^[a-f0-9]{40}$/.test(deploySha)) throw new Error('Invalid deployment commit SHA.');
+  writeFileSync(join(output, 'deployment-revision.json'), JSON.stringify({ sha: deploySha }) + '\n');
+}
 verifyImmutableAssets(output, JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8')));
 const packed = readdirSync(join(output, 'assets', '3d', 'packs')).filter((name) => /^men\d+\.bin$/.test(name));
 console.log(

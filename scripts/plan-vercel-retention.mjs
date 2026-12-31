@@ -1,10 +1,11 @@
-// Read-only planner. No credentials, network or deletion API. See docs/vercel-retention.md.
+// Pure plan, also available as an offline dry-run CLI. Network mutation lives in prune-vercel.mjs.
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-const projectIdPattern = /^prj_[A-Za-z0-9]+$/;
-const deploymentIdPattern = /^dpl_[A-Za-z0-9_]+$/;
-const terminal = new Set(['READY', 'ERROR', 'CANCELED', 'FAILED', 'BLOCKED']);
+export const projectIdPattern = /^prj_[A-Za-z0-9]+$/;
+export const deploymentIdPattern = /^dpl_[A-Za-z0-9_]+$/;
+export const terminal = new Set(['READY', 'ERROR', 'CANCELED', 'FAILED', 'BLOCKED']);
+const recognizedTarget = (target) => ['production', 'preview', null].includes(target);
 
 export function planRetention(projectId, project, deployments) {
   if (!projectIdPattern.test(projectId) || project?.id !== projectId || project.name !== 'suplex-saga')
@@ -27,27 +28,24 @@ export function planRetention(projectId, project, deployments) {
   const current = rows.get(live);
   if (!current || current.target !== 'production') throw new Error('Production target absent from inventory.');
   const ordered = [...rows.values()].sort((a, b) => b.created - a.created || a.id.localeCompare(b.id));
-  const readyProduction = ordered.filter((item) => item.target === 'production' && item.state === 'READY');
-  // Unknown state/target is protected, not permission to delete. During an unsettled production
-  // rollout, even older READY deployments could still carry the serving alias.
+  // A concurrent production rollout or newer successful production that is not yet aliased
+  // can still need its predecessor. Never delete anything until that ambiguity is resolved.
   const settled =
-    current.state === 'READY' && !ordered.some((item) => item.target === 'production' && !terminal.has(item.state));
-  const rollback = readyProduction.find((item) => item.id !== live);
-  const keepers = new Set([live]);
-  if (rollback) keepers.add(rollback.id);
-  for (const item of ordered) {
-    if (
-      !terminal.has(item.state) ||
-      !['production', 'preview', null].includes(item.target) ||
-      (!settled && item.target === 'production' && item.state === 'READY')
-    )
-      keepers.add(item.id);
-  }
+    current.state === 'READY' &&
+    !ordered.some(
+      (item) =>
+        !recognizedTarget(item.target) ||
+        (item.target === 'production' &&
+          (!terminal.has(item.state) ||
+            (item.state === 'READY' && item.id !== live && item.created >= current.created)))
+    );
+  const keepers = new Set(
+    ordered.filter((item) => !settled || item.id === live || !terminal.has(item.state)).map((item) => item.id)
+  );
   return {
     mode: 'dry-run',
     projectId,
     live,
-    rollback: rollback?.id ?? null,
     settled,
     keep: ordered.filter((item) => keepers.has(item.id)).map((item) => item.id),
     candidates: ordered

@@ -1,0 +1,118 @@
+name: Deploy Production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Git auto-deploy is disabled in vercel.json. No branch previews or duplicate jobs.
+# Every queued run selects latest main AFTER acquiring the shared deployment slot.
+concurrency:
+  group: suplex-saga-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'JoshCLWren/suplex-saga' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '24'
+      - name: Record latest main
+        id: revision
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Prune superseded deployments before building
+        id: preflight
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          DEPLOY_SHA: ${{ steps.revision.outputs.sha }}
+        run: node scripts/prune-vercel.mjs preflight "$DEPLOY_SHA"
+
+      # Dependencies and static output built once; no separate Vercel-hosted build.
+      - name: Install pinned CLI and pnpm
+        if: steps.preflight.outputs.deploy == 'true'
+        run: npm install --global vercel@66.6.0 pnpm@10.15.0
+      - name: Pull exact verified project settings
+        if: steps.preflight.outputs.deploy == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ steps.preflight.outputs.team_id }}
+          VERCEL_PROJECT_ID: ${{ steps.preflight.outputs.project_id }}
+        run: |
+          set -euo pipefail
+          vercel pull --yes --environment=production
+          node --input-type=module -e 'import { readFileSync } from "node:fs"; const p = JSON.parse(readFileSync(".vercel/project.json")); if (p.projectId !== process.env.VERCEL_PROJECT_ID || p.orgId !== process.env.VERCEL_ORG_ID) throw Error("Wrong linked Vercel project");'
+      - name: Build once, using reviewed source
+        if: steps.preflight.outputs.deploy == 'true'
+        env:
+          SUPLEX_BUILD_SHA: ${{ steps.revision.outputs.sha }}
+        run: |
+          set -euo pipefail
+          vercel build --prod
+          test -s .vercel/output/static/index.html
+          test -s .vercel/output/static/dist/bundle.js
+          test -s .vercel/output/static/editor/index.html
+          node --input-type=module -e 'import { readFileSync } from "node:fs"; if (JSON.parse(readFileSync(".vercel/output/static/deployment-revision.json")).sha !== process.env.SUPLEX_BUILD_SHA) throw Error("Wrong prebuilt revision");'
+
+      # Cutover guard: if Git already deployed this exact SHA during the config
+      # transition, prune its predecessors and skip CLI. Other rollouts fail closed.
+      - name: Revalidate live target and storage immediately before uploading
+        if: steps.preflight.outputs.deploy == 'true'
+        id: guard
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ steps.preflight.outputs.team_id }}
+          VERCEL_PROJECT_ID: ${{ steps.preflight.outputs.project_id }}
+          EXPECTED_LIVE: ${{ steps.preflight.outputs.live }}
+          DEPLOY_SHA: ${{ steps.revision.outputs.sha }}
+        run: node scripts/prune-vercel.mjs guard "$DEPLOY_SHA"
+
+      - name: Deploy exact prebuilt production once
+        if: steps.guard.outputs.deploy == 'true'
+        id: upload
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ steps.preflight.outputs.team_id }}
+          VERCEL_PROJECT_ID: ${{ steps.preflight.outputs.project_id }}
+          DEPLOY_SHA: ${{ steps.revision.outputs.sha }}
+        run: |
+          set -euo pipefail
+          deployment_url="$(vercel deploy --prebuilt --prod --yes --meta "githubCommitSha=$DEPLOY_SHA" --meta githubCommitRef=main)"
+          [[ "$deployment_url" =~ ^https://[A-Za-z0-9.-]+\.vercel\.app/?$ ]]
+          echo "url=$deployment_url" >> "$GITHUB_OUTPUT"
+
+      - name: Verify exact READY production alias, game and editor
+        if: steps.preflight.outputs.deploy == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ steps.preflight.outputs.team_id }}
+          VERCEL_PROJECT_ID: ${{ steps.preflight.outputs.project_id }}
+          DEPLOY_SHA: ${{ steps.revision.outputs.sha }}
+          DEPLOY_URL: ${{ steps.upload.outputs.url }}
+        run: node scripts/prune-vercel.mjs verify "$DEPLOY_SHA" "$DEPLOY_URL"
+
+      - name: Prune superseded former live production
+        if: steps.preflight.outputs.deploy == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ steps.preflight.outputs.team_id }}
+          VERCEL_PROJECT_ID: ${{ steps.preflight.outputs.project_id }}
+          DEPLOY_SHA: ${{ steps.revision.outputs.sha }}
+          DEPLOY_URL: ${{ steps.upload.outputs.url }}
+        run: |
+          if ! node scripts/prune-vercel.mjs post "$DEPLOY_SHA" "$DEPLOY_URL"; then
+            echo "::warning::Production verified, but retention incomplete. Rerun Deploy Production on main; it will deduplicate the serving SHA."
+          fi
