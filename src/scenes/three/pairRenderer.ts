@@ -43,6 +43,23 @@ export interface PairScene {
 }
 
 let renderer: any;
+const graphicsListeners = new Set<() => void>();
+
+/** A lost Three WebGL context returns silently from render(); that is not a rendered frame. */
+export function pairGraphicsAvailable(): boolean {
+  return !renderer || !renderer.getContext().isContextLost();
+}
+
+export function watchPairGraphics(listener: () => void): () => void {
+  graphicsListeners.add(listener);
+  return () => {
+    graphicsListeners.delete(listener);
+  };
+}
+
+function graphicsChanged(): void {
+  for (const listener of graphicsListeners) listener();
+}
 
 /** `defender` is left out on a miss: only the attacker swings. */
 export async function pairScene(
@@ -55,7 +72,11 @@ export async function pairScene(
   const models = await (authored ? loadMen() : loadModels());
   const { THREE, clone } = models.api;
   if (!authored && (!models.clips[`${move}_A`] || !models.clips[`${move}_B`])) return null;
-  renderer ||= new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+  if (!renderer) {
+    renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+    renderer.domElement.addEventListener('webglcontextlost', graphicsChanged);
+    renderer.domElement.addEventListener('webglcontextrestored', graphicsChanged);
+  }
   const scene = new THREE.Scene();
   light(THREE, scene);
   const half = PAIR_W / PX_PER_METRE / 2;
@@ -67,9 +88,12 @@ export async function pairScene(
   scene.add(stage);
 
   const paint = () => {
+    if (!pairGraphicsAvailable()) return;
     renderer.setSize(PAIR_W, PAIR_H, false);
     renderer.setClearColor(0x000000, 0);
     renderer.render(scene, camera);
+    // Do not clear the last good pair surface if WebGL lost its context while drawing.
+    if (!pairGraphicsAvailable()) return;
     const ctx = canvas.getContext('2d')!;
     ctx.clearRect(0, 0, PAIR_W, PAIR_H);
     ctx.drawImage(renderer.domElement, 0, 0);
