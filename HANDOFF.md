@@ -3,9 +3,28 @@
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
-## Portrait perch framing checkpoint — review pending
+## Combined physical scale, perch and approved Lariat — release candidate
 
-A real phone match exposed clipped wrestlers before a dive. The scoped follow-up keeps full bodies on both sides during climbing and UP TOP, projects the actual padded turnbuckle top and aligns the support silhouette's sole to it, then hands camera control to the native dive. See [both-edge controlled actual-model evidence](docs/evidence/perch-framing-596/README.md); 1,050 tests and build passed. The existing wide overhead support stance remains a separate pose-polish concern. No merge/deploy by author.
+Exact tested source 1b8f1b4f combines reviewed perch (#786) and ordinary
+model-scale continuity (#787), corrects native pair/referee resize reflow,
+and transfers the owner-approved #766 Lariat move and evidence only.
+One common stage metre across both wrestlers, active/held pose, support
+atlases and referee; no template-dependent render height. Actual source
+geometry, materials and move rules retained. Perch camera keeps bodies and
+pad visible without changing existing normal stance framing.
+
+Real 390×844 whole match: Kojiro vs Tane with Darius; two actual legal Lariat
+hits for 26 damage each, natural Boston Crab submission victory, returned
+gym at level 2 and 1W. 333 native frames, maximum scale difference 1.42e-14,
+zero JS/HTTP errors. Actual normal portrait/landscape Body Slam also
+completed and restored menu. Full local check 1065 tests / 191 suites and
+build passed. See [combined proof](docs/evidence/native-reflow-596/README.md),
+[perch](docs/evidence/perch-framing-596/README.md), and
+[physical scale](docs/evidence/model-height-continuity-617/README.md).
+Existing wide overhead perch stance remains pose-polish scope; no new move
+promotions, hold reversal, roster or unrelated visual changes in this batch.
+Dot coordinates independent review, final Git-triggered deployment and
+production verification; branch author does not merge/deploy.
 
 ## Ring materials follow-up — review pending
 
