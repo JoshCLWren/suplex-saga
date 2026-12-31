@@ -64,8 +64,8 @@ describe('Vercel retention safety', () => {
 
 describe('Vercel immutable asset safety', () => {
   it('keeps production-only deploy configuration and proves all current versioned bytes', () => {
-    expect(config.git.deploymentEnabled).toEqual({ '**': false, main: true });
-    expect(deploymentMode(config)).toBe('git');
+    expect(config.git.deploymentEnabled).toBe(false);
+    expect(deploymentMode(config)).toBe('cli');
     const root = new URL('..', import.meta.url).pathname;
     const verified = verifyImmutableAssets(root, config);
     expect(verified.length).toBeGreaterThanOrEqual(12);

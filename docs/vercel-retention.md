@@ -49,24 +49,24 @@ Expect 200, immutable only for the two versioned asset examples, and
 max-age=0, must-revalidate for the others. An edge cache HIT alone does not
 prove browser freshness or zero billable transfer.
 
-## Temporary production Git mode (token not yet configured)
+## Active production CI mode (token configured by owner)
 
-Josh's December 31 decision: releases must not wait for a token. The existing
-Vercel Git connection deploys **main only**, using
-`git.deploymentEnabled: { "**": false, "main": true }`.
-Vercel's [Git configuration rules](https://vercel.com/docs/project-configuration/git-configuration)
-allow the matching true rule to win, so every non-main branch is excluded.
-The GitHub Actions production job reads that exact committed configuration and
-skips preflight, build, upload and cleanup before reading any deployment secrets.
-No preview or duplicate CLI upload is allowed. Git mode does not guarantee
-manual retention: old deployment storage may grow until the token is configured,
-so consolidate changes into one production merge rather than frequent releases.
+On December 31 Josh confirmed the Suplex repository's `VERCEL_TOKEN` is
+configured. The committed `git.deploymentEnabled: false` now chooses the retained
+GitHub Actions workflow as the single production deployment owner instead of the
+interim Git-only release mode. No automatic Git deploys, including previews.
+The exact token, project identity, actual inventory and cleanup are first verified
+by authenticated CI on main; token contents are never read or displayed in chat
+or PR checks. No live deployment or deletion happens before main cutover.
 
-To return to token-backed retention, configure the Suplex token as below first,
-then change only `git.deploymentEnabled` to scalar `false` in one reviewed main
-commit. The same production workflow will select CLI mode and run its existing
-preflight, exact-SHA upload/verification and cleanup. Unknown/malformed mode
-fails closed rather than authorizing a second deploy.
+If the authenticated preflight cannot safely run against the verified Suplex
+project, restore only `git.deploymentEnabled: { "**": false, "main": true }`
+and its config assertion in a reviewed main change. This is the temporary
+main-only Git fallback; Vercel's [Git configuration rules](https://vercel.com/docs/project-configuration/git-configuration)
+exclude non-main branches. In Git mode the production workflow skips preflight,
+build, upload and cleanup before reading deployment secrets. Manual retention
+is deferred while Git mode is active. Unknown/malformed configuration fails
+closed rather than authorizing a second deploy.
 
 ## Production CI and retention (keep only the live build; CLI mode)
 
@@ -131,8 +131,9 @@ Optional repository Actions variables `VERCEL_PROJECT_ID` and
 `VERCEL_ORG_ID` pin the exact Suplex project and team IDs; if absent they are
 resolved through the authorized exact name and team scope, then pinned and
 passed to the CLI. Never enter ComicPile's project ID. The previous connector
-could not read this project, so live authorization, inventory and actual
-storage savings remain unverified until CI runs with the configured token.
+could not read this project; despite the owner-confirmed configured token, live
+authorization, inventory and actual storage savings remain unverified until CI
+runs its authenticated preflight.
 
 Before enabling the workflow, you can run the authenticated read-only
 inventory check locally in a trusted shell with a token already in the

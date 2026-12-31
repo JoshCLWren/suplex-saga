@@ -5,7 +5,7 @@
   "buildCommand": "pnpm build && node scripts/stage-vercel.mjs",
   "outputDirectory": "vercel-output",
   "git": {
-    "deploymentEnabled": { "**": false, "main": true }
+    "deploymentEnabled": false
   },
   "headers": [
     {
