@@ -1,5 +1,7 @@
 # AGENTS.md
 
+**Current December 31: 3D-only, playable gym first. Dot coordinates the GitHub job board and releases; any authorized model (including Muse and Codex) can author typed moves using [the model-neutral move authoring and delivery loop](docs/agents/move-authoring-loop.md). That runbook and the current issue priorities supersede retired Blender/painted move instructions below. See [move-file.md](docs/move-file.md) for the sole authoring format.**
+
 Suplex Saga is a 16-bit pro-wrestling JRPG: TypeScript, Phaser 4, and an HTML overlay UI. Claude Code writes the
 code here. Pillowfort (Gemini) only paints the art (Josh, December 26).
 
