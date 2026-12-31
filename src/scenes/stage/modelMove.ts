@@ -24,9 +24,9 @@ import { restoreFileEnds } from './fileEnds';
 import { divePlacement } from './divePlacement';
 import { SETTLE_MS, settleFor, settleFrame, staysDown, type Settle } from './settle';
 import { clamp, ROPE_GIVE_MS, type PlayOptions, type RingGeometry } from './types';
+import { stagePixelsPerMetre } from '../three/modelScale';
 const A_AT = -0.3;
 const B_AT = 0.53;
-const MAN_METRES = 1.85;
 const EDGE = 0.9;
 const WALK_MS_PER_METRE = 230;
 const RUN_MS_PER_METRE = 150;
@@ -120,7 +120,7 @@ export class ModelMoves {
     }
     if (!scene) return false;
     const dir = o.attacker.team === 'player' ? 1 : -1;
-    const metre = (o.attacker.visibleHeight + o.target.visibleHeight) / 2 / MAN_METRES;
+    const metre = stagePixelsPerMetre(o.attacker.unitScale);
     const floor = o.target.homeY;
     const initial = scene.file ? scene.draw(0) : { a: A_AT, b: B_AT, up: { a: 1, b: 1 } };
     const dive =

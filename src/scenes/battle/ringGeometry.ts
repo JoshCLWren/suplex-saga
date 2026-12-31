@@ -81,4 +81,4 @@ const RINGSIDE_BOUNDS = {
   ] as [number, number][],
 };
 // Layout works in the original 118px-tall wrestler; WRESTLER_SPRITE_UNIT converts to painted frames
-export const OPAQUE_WRESTLER_PX = 118;
+export { STAGE_REFERENCE_PX as OPAQUE_WRESTLER_PX } from '../three/modelScale';

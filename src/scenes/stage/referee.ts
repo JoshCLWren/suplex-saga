@@ -3,6 +3,7 @@ import type Phaser from 'phaser';
 import type { RingGeometry } from './types';
 import { REF, REFEREE_ASSET, REFEREE_TEXTURE, type RefereeFrame } from '../../data/refereeAsset';
 import { LINEAR_FILTER } from '../../systems/characterRenderer';
+import { referencePixelsToMetre } from '../three/modelScale';
 
 export { REF };
 
@@ -23,7 +24,7 @@ export class Referee {
 
   layout(unit: number): void {
     this.unit = unit;
-    this.referee.setScale((unit * 0.97) / REFEREE_ASSET.standingPx);
+    this.referee.setScale(referencePixelsToMetre(unit) / REFEREE_ASSET.pixelsPerMetre);
   }
 
   home(g: RingGeometry, ms = 320): void {

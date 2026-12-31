@@ -4,7 +4,6 @@ import {
   DOLL_FRAME_COUNT,
   DOLL_FRAME_H,
   DOLL_FRAME_W,
-  DOLL_STANDING_PX,
   DOLL_SHEET_W,
   DOLL_SHEET_H,
   POSE,
@@ -20,12 +19,13 @@ import { GYM_SHEET_FRAMES, NEUTRAL_GYM_FRAMES } from './gymSheetFrames';
 import { sourceQualityModel } from '../../data/sourceQualityModels';
 import { loadImage } from '../../systems/loadImage';
 import { releaseClonedSkins } from './cloneResources';
+import { MODEL_REFERENCE_METRES, SUPPORT_GROUND_PX, supportAtlasMetre } from './modelScale';
 
 /** Crown to sole of the shared skeleton, in metres. */
-const MAN_METRES = 1.85;
+const MAN_METRES = MODEL_REFERENCE_METRES;
 /** Where the soles sit in a frame, from its top. */
-const FEET_Y = 220;
-const PER_PIXEL = MAN_METRES / DOLL_STANDING_PX;
+const FEET_Y = SUPPORT_GROUND_PX;
+const PER_PIXEL = 1 / supportAtlasMetre;
 
 let renderer: any;
 
