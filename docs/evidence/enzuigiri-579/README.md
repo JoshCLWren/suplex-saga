@@ -12,3 +12,7 @@ Actual poser Kojiro/Tane continuous 24fps, 28 frames each outcome both casts plu
 opposite hit. move:check ok, clips advisory 57, strip/typecheck/format pass
 (bundled equivalents, no pnpm). Draft only; independent review, Josh visual and legal
 in-game proof required before Ready.
+
+## Review fix (Sol CHANGES at e1f55155)
+Full-body framing (mat/feet visible), gradual defender fall/settle with hands lowered,
+hit defender hands low so boot meets head, blocked guard raised. Evidence re-rendered.
