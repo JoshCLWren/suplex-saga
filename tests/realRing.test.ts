@@ -11,6 +11,7 @@ import {
   nearRopeOpacity,
 } from '../src/scenes/three/ring3d';
 import { arenaArtFiles, arenaArtReady, preloadArenaArt, createArenaArt } from '../src/scenes/battle/arenaArt';
+import { GYM } from '../src/data/arenaFile/gym';
 import { ARENA_RING_BOUNDS } from '../src/scenes/battle/ringGeometry';
 import { FRONT_ROPES_DEPTH } from '../src/scenes/battle/tuning';
 import { GOLD_TRIM, ROPE_COLOURS, STEEL, ropeColour, ropeTies, wovenCanvasPixels } from '../tools/ring/materials';
@@ -37,11 +38,28 @@ describe('the actual training ring geometry', () => {
     expect(RING_MODEL.platformDepth).toBeGreaterThan(2 * RING_MODEL.postZ);
   });
 
+  it('has a 20ft square platform and 18ft square post span without reducing image metre calibration', () => {
+    expect(RING_MODEL.platformWidth).toBeCloseTo(6.096, 6);
+    expect(RING_MODEL.platformDepth).toBe(RING_MODEL.platformWidth);
+    expect(RING_MODEL.postX * 2).toBeCloseTo(5.4864, 6);
+    expect(RING_MODEL.postZ).toBe(RING_MODEL.postX);
+    expect((RING_VIEW.width * RING_VIEW.matWidth) / (2 * RING_VIEW.matHalf)).toBeCloseTo(86.8, 6);
+    for (const x of [-RING_MODEL.platformWidth / 2, RING_MODEL.platformWidth / 2])
+      for (const z of [-RING_MODEL.platformDepth / 2, RING_MODEL.platformDepth / 2])
+        for (const y of [-RING_MODEL.platformHeight, 0]) {
+          const [sx, sy] = ringProjection([x, y, z]);
+          expect(sx).toBeGreaterThan(0);
+          expect(sx).toBeLessThan(1);
+          expect(sy).toBeGreaterThan(0);
+          expect(sy).toBeLessThan(1);
+        }
+  });
+
   it('preserves mat and depth anchors, and matches the real padded turnbuckle top', () => {
-    expect(ringProjection([-2, 0, 0])[0]).toBeCloseTo(indie.matLeft, 6);
-    expect(ringProjection([2, 0, 0])[0]).toBeCloseTo(indie.matRight, 6);
-    expect(ringProjection([0, 0, -2])[1]).toBeCloseTo(indie.matTop, 6);
-    expect(ringProjection([0, 0, 2])[1]).toBeCloseTo(indie.matBottom, 6);
+    expect(ringProjection([-RING_VIEW.matHalf, 0, 0])[0]).toBeCloseTo(indie.matLeft, 6);
+    expect(ringProjection([RING_VIEW.matHalf, 0, 0])[0]).toBeCloseTo(indie.matRight, 6);
+    expect(ringProjection([0, 0, -RING_VIEW.matHalf])[1]).toBeCloseTo(indie.matTop, 6);
+    expect(ringProjection([0, 0, RING_VIEW.matHalf])[1]).toBeCloseTo(indie.matBottom, 6);
     const far = ringProjection([-RING_MODEL.postX, RING_MODEL.postHeight, -RING_MODEL.postZ]);
     const pad = ringProjection([
       -RING_MODEL.postX + RING_MODEL.padInset,
@@ -77,8 +95,8 @@ describe('the actual training ring geometry', () => {
       const png = readFileSync(file);
       expect(png.subarray(1, 4).toString()).toBe('PNG');
       expect(file).toContain(createHash('sha256').update(png).digest('hex').slice(0, 8));
-      expect(png.readUInt32BE(16)).toBe(RING_VIEW.width * 2);
-      expect(png.readUInt32BE(20)).toBe(RING_VIEW.height * 2);
+      expect(png.readUInt32BE(16)).toBe(RING_VIEW.width * GYM.camera.renderScale);
+      expect(png.readUInt32BE(20)).toBe(RING_VIEW.height * GYM.camera.renderScale);
     }
   });
 });

@@ -8,18 +8,18 @@ import type { Capsule } from '../src/data/moveFile/clipping';
 import snap from '../moves/snap_suplex.json';
 import splash from '../moves/top_rope_splash.json';
 
-const bgLeft = -113.1,
+const bgLeft = -201.12857142857143,
   bgTop = 143.85,
-  bgW = 616.2,
+  bgW = 792.2571428571429,
   bgH = 462.15;
 const ring: RingGeometry = {
   left: 8,
   right: 382,
-  top: bgTop + bgH * 0.76,
-  bottom: 566,
-  postLeft: -30,
-  postRight: 420,
-  postY: 350,
+  top: bgTop + bgH * 0.7,
+  bottom: 559.785,
+  postLeft: -25.037661257178684,
+  postRight: 415.0376612571786,
+  postY: 329.83296251346985,
   interiorAt: (y) => {
     const [l, r] = sideRopeSpan((y - bgTop) / bgH);
     return [bgLeft + l * bgW, bgLeft + r * bgW];
@@ -31,7 +31,7 @@ const ring: RingGeometry = {
     halfZ: RING_MODEL.postZ,
   },
 };
-const floor = 540.47024,
+const floor = 526.5102,
   metre = 102.422;
 const snapEnvelope = { x: [-3.483, 1.188] as const, z: [-1.604, 0.528] as const };
 const lariatEnvelope = { x: [-2.15, 2.633] as const, z: [-2.075, 1.476] as const };
@@ -39,9 +39,9 @@ const lariatEnvelope = { x: [-2.15, 2.633] as const, z: [-2.075, 1.476] as const
 describe('full selected-pair staging inside actual projected ring', () => {
   it('uses actual ropes, not viewport-clamped mat limits', () => {
     const [left, right] = ring.interiorAt!(floor);
-    expect(left).toBeCloseTo(-50.87, 1);
-    expect(right).toBeCloseTo(440.87, 1);
-    expect(ring.nativeDepth!.at(floor)).toBeCloseTo(0.52257, 4);
+    expect(left).toBeCloseTo(-82.8453, 1);
+    expect(right).toBeCloseTo(472.8453, 1);
+    expect(ring.nativeDepth!.at(floor)).toBeCloseTo(1.03237, 4);
     expect(ring.nativeDepth!.floor(ring.nativeDepth!.at(floor))).toBeCloseTo(floor, 4);
   });
   it.each([1, -1] as const)('fits asymmetric Snap Suplex near either rope without changing metre, dir %d', (dir) => {

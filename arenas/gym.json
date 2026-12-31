@@ -3,19 +3,19 @@
   "id": "gym",
   "name": "Training Gym",
   "view": {
-    "width": 560,
+    "width": 720,
     "height": 420,
-    "matHalf": 2,
-    "matWidth": 0.62,
-    "matDepth": 0.17,
-    "matCentreY": 0.845
+    "matHalf": 2.55,
+    "matWidth": 0.6148333333333332,
+    "matDepth": 0.2,
+    "matCentreY": 0.8
   },
   "model": {
-    "platformWidth": 5.22,
-    "platformDepth": 4.34,
+    "platformWidth": 6.096,
+    "platformDepth": 6.096,
     "platformHeight": 0.25,
-    "postX": 2.5,
-    "postZ": 2.07,
+    "postX": 2.7432,
+    "postZ": 2.7432,
     "postHeight": 1.66,
     "ropeHeights": {
       "bottom": 0.5,
@@ -35,8 +35,8 @@
     "clearColour": "#111925",
     "matchTurnDegrees": -18,
     "portraitMaxWidth": 780,
-    "portraitSinglesFill": 1.58,
-    "portraitOtherFill": 1.45,
+    "portraitSinglesFill": 2.0314285714285716,
+    "portraitOtherFill": 1.8642857142857143,
     "desktopFill": 1,
     "wrestlerWidthDivisor": {
       "many": 380,
@@ -46,28 +46,28 @@
     }
   },
   "layout": {
-    "artTop": 0.36,
-    "topRopeY": 0.478,
+    "artTop": 0.385,
+    "topRopeY": 0.42616452188684206,
     "man": 0.41,
     "apron": {
       "front": {
-        "x": 0.055,
-        "y": 0.73
+        "x": 0.1270049121097767,
+        "y": 0.8077218177048454
       },
       "back": {
-        "x": 0.112,
-        "y": 0.69
+        "x": 0.1554567281355645,
+        "y": 0.7529622692193969
       }
     },
     "manager": {
-      "x": 0.05,
-      "y": 0.735
+      "x": 0.09381293099950538,
+      "y": 0.8536062276436072
     },
     "side": {
-      "backX": 0.15,
-      "backY": 0.67,
-      "frontX": 0,
-      "frontY": 0.807
+      "backX": 0.21279794462673968,
+      "backY": 0.6943467614064713,
+      "frontX": 0.11025222340469282,
+      "frontY": 0.9101863940890949
     },
     "nearRopeOpacity": {
       "idle": 0.42,
@@ -77,15 +77,15 @@
   "art": {
     "base": {
       "key": "ring_3d",
-      "file": "assets/3d/ring/gym-ring-base-39c60910.png"
+      "file": "assets/3d/ring/gym-ring-base-b3e1be60.png"
     },
     "front": {
       "key": "ring_3d_front",
-      "file": "assets/3d/ring/gym-ring-front-05255aa0.png"
+      "file": "assets/3d/ring/gym-ring-front-4f62344c.png"
     },
     "posts": {
       "key": "ring_3d_posts",
-      "file": "assets/3d/ring/gym-ring-posts-2c146988.png"
+      "file": "assets/3d/ring/gym-ring-posts-cc156d68.png"
     }
   },
   "authoring": {
@@ -252,7 +252,7 @@
         "outside": 0.007
       },
       "stitching": {
-        "positions": [-1.55, -0.78, 0.78, 1.55],
+        "positions": [-1.8101149425287357, -0.910896551724138, 0.910896551724138, 1.8101149425287357],
         "width": 0.018,
         "heightSubtract": 0.08,
         "depth": 0.014,
