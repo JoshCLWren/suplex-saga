@@ -1,0 +1,82 @@
+{
+  "errors": [],
+  "missing": [],
+  "moves": [
+    {
+      "move": "anvil_press_slam",
+      "attacker": "kojiro-sakamoto",
+      "defender": "tane-whakatau",
+      "key": "impact",
+      "outcomes": [
+        "hit",
+        "miss",
+        "blocked"
+      ],
+      "status": "Gorilla Press Slam",
+      "panes": [
+        {
+          "view": "front",
+          "markers": 22
+        },
+        {
+          "view": "side",
+          "markers": 22
+        }
+      ],
+      "exportStatus": "ready",
+      "exportedOutcomes": [
+        {
+          "id": "hit",
+          "keys": 29
+        },
+        {
+          "id": "miss",
+          "keys": 6
+        },
+        {
+          "id": "blocked",
+          "keys": 6
+        }
+      ],
+      "file": "editor-anvil_press_slam.png"
+    },
+    {
+      "move": "heavy_forearm",
+      "attacker": "kojiro-sakamoto",
+      "defender": "tane-whakatau",
+      "key": "impact",
+      "outcomes": [
+        "hit",
+        "miss",
+        "blocked"
+      ],
+      "status": "Heavy Forearm",
+      "panes": [
+        {
+          "view": "front",
+          "markers": 22
+        },
+        {
+          "view": "side",
+          "markers": 22
+        }
+      ],
+      "exportStatus": "ready",
+      "exportedOutcomes": [
+        {
+          "id": "hit",
+          "keys": 15
+        },
+        {
+          "id": "miss",
+          "keys": 15
+        },
+        {
+          "id": "blocked",
+          "keys": 15
+        }
+      ],
+      "file": "editor-heavy_forearm.png"
+    }
+  ]
+}
