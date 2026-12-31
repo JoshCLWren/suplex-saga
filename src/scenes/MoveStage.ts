@@ -2,6 +2,7 @@ import { matchFiles } from '../data/moveFile/catalogue';
 import type Phaser from 'phaser';
 import type { CombatUnit } from './BattleScene';
 import { StageCamera, type StageFocus } from './stage/camera';
+import { perchBounds } from './stage/perchCamera';
 import { BodyLayers } from './stage/layers';
 import { ModelMoves } from './stage/modelMove';
 import { modelFrameDelta } from './stage/frameClock';
@@ -189,12 +190,12 @@ export class MoveStage {
     m.resolve();
   }
 
-  update(deltaMs: number, rawModelDeltaMs?: number): void {
+  update(deltaMs: number, rawModelDeltaMs?: number, units: readonly CombatUnit[] = []): void {
     const dt = Math.min(deltaMs, 50);
     if (this.now) this.step(this.now, dt);
     else if (this.held) this.holdStill(dt);
     const modelDelta = rawModelDeltaMs === undefined ? dt : modelFrameDelta(deltaMs, rawModelDeltaMs);
     this.models.update(modelDelta, this.camera);
-    this.camera.update(dt);
+    this.camera.update(dt, !this.playing && this.view.fitNativePair ? perchBounds(units, this.ring) : undefined);
   }
 }
