@@ -2108,8 +2108,8 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": -0.84,
-              "up": 0.42,
+              "forward": -0.9,
+              "up": 0.55,
               "right": -0.52
             },
             "facing": 60,
@@ -2146,7 +2146,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": -0.63,
-                "up": 0.54,
+                "up": 0.75,
                 "right": 0.06
               },
               "palm": null,
@@ -2281,8 +2281,8 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": -0.84,
-              "up": 0.42,
+              "forward": -0.95,
+              "up": 0.68,
               "right": -0.52
             },
             "facing": 60,
@@ -2319,7 +2319,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": -0.91,
-                "up": 0.61,
+                "up": 0.95,
                 "right": 0.12
               },
               "palm": null,
@@ -2454,8 +2454,8 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": -0.84,
-              "up": 0.42,
+              "forward": -0.98,
+              "up": 0.78,
               "right": -0.52
             },
             "facing": 60,
@@ -2492,7 +2492,7 @@
                 "kind": "space",
                 "from": "start",
                 "forward": -0.86,
-                "up": 0.54,
+                "up": 1.05,
                 "right": -0.01
               },
               "palm": null,
@@ -4717,12 +4717,12 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": -0.84,
-              "up": 0.34,
+              "forward": -0.8,
+              "up": 0.22,
               "right": -0.52
             },
             "facing": 60,
-            "pitch": 38,
+            "pitch": 55,
             "roll": 0,
             "chest": {
               "bend": 0,
@@ -4754,9 +4754,9 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": -0.55,
-                "up": 0.08,
-                "right": -0.01
+                "forward": -0.35,
+                "up": 0.0,
+                "right": 0.3
               },
               "palm": null,
               "elbow": {
@@ -4802,12 +4802,12 @@
             "hips": {
               "from": "start",
               "forward": 0.5700000000000001,
-              "up": 0.3,
+              "up": 0.24,
               "right": 0.0
             },
             "facing": 270,
             "pitch": -90,
-            "roll": -40,
+            "roll": -15,
             "chest": {
               "bend": 0,
               "side": 0,
@@ -4975,12 +4975,12 @@
             "hips": {
               "from": "start",
               "forward": 0.5700000000000001,
-              "up": 0.3,
+              "up": 0.24,
               "right": 0.0
             },
             "facing": 270,
             "pitch": -90,
-            "roll": -40,
+            "roll": -15,
             "chest": {
               "bend": 7,
               "side": 0,
@@ -5148,12 +5148,12 @@
             "hips": {
               "from": "start",
               "forward": 0.5700000000000001,
-              "up": 0.3,
+              "up": 0.24,
               "right": 0.0
             },
             "facing": 270,
             "pitch": -90,
-            "roll": -40,
+            "roll": -15,
             "chest": {
               "bend": 0,
               "side": 0,
