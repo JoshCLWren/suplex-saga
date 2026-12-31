@@ -13,6 +13,7 @@ import type { PosingBout } from './posing';
 import { makePropsTappable, type PropTapBout } from './propTap';
 import { ARENA_RING_BOUNDS, OPAQUE_WRESTLER_PX, RINGSIDE_BOUNDS } from './ringGeometry';
 import { placeTeam, type Floor, type PlacementBout } from './placement';
+import { portraitRingZoom } from './phoneComposition';
 import { CORNER_ROOM } from '../Ringside';
 import type { BattleScene } from '../BattleScene';
 import { RING_ART, nearRopeOpacity } from '../three/ring3d';
@@ -26,7 +27,6 @@ const ROPE_RUN: Record<string, readonly [number, number]> = {
 const ROPE_SLATS = 48;
 /** How far down the screen the floor starts in a fight outside a ring. */
 const AREA_FLOOR_TOP = 0.62;
-const PORTRAIT_RING_ZOOM = 1.45;
 // The painted rings start this far down their pictures; everything above is rafters and lights
 const RING_ART_TOP = 0.36;
 
@@ -161,7 +161,7 @@ export function layoutArena(bout: ArenaBout): void {
   const w = bout.scale.width;
   const h = bout.scale.height;
 
-  const { isPortraitPhone, measuredBottomReserve, visibleH, topHudSafeY } = measureHud(w, h);
+  const { measuredBottomReserve, visibleH, topHudSafeY } = measureHud(w, h);
   bout.lastTopHudSafeY = topHudSafeY;
 
   layoutBrawlArt(bout, w, visibleH);
@@ -187,7 +187,7 @@ export function layoutArena(bout: ArenaBout): void {
     const artBottom = measuredBottomReserve > 0 ? h - measuredBottomReserve + 24 : visibleH;
     // Whole ring in view: full width, or less when the ropes would slide up under the health bars.
     // Upright phones have height to spare, so the ring runs off the sides to make the men bigger.
-    const fill = isPortraitPhone ? PORTRAIT_RING_ZOOM : 1;
+    const fill = portraitRingZoom(bout, w, h, floorView);
     const s = Math.min(
       (w * fill) / bout.bgImage.width,
       (artBottom - topHudSafeY) / (bout.bgImage.height * (1 - RING_ART_TOP))

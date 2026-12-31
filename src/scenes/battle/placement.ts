@@ -8,6 +8,7 @@ import { OPAQUE_WRESTLER_PX, RINGSIDE_BOUNDS, type RingBounds } from './ringGeom
 import { applyUnitFacing, restingSpot, setIdleExpression } from './posing';
 import type { PosingBout } from './posing';
 import { usesApron } from './boutRules';
+import { portraitRingSingles, wrestlerWidthDivisor } from './phoneComposition';
 import type { BoutRulesBout } from './boutRules';
 import type { BattleScene } from '../BattleScene';
 
@@ -64,6 +65,7 @@ export function placeTeam(bout: PlacementBout, floor: Floor, units: CombatUnit[]
   const benchUnits = units.filter((u) => u.activeSlot < 0 && !u.ko);
   const inRing = activeUnits.filter((u) => !u.onApron).length;
   const count = usesApron(bout) ? 1 : Math.max(1, activeUnits.length);
+  const portraitSingles = portraitRingSingles(bout, w, h, floorView);
 
   activeUnits.forEach((u, activeIdx) => {
     const slot = activeIdx;
@@ -108,7 +110,7 @@ export function placeTeam(bout: PlacementBout, floor: Floor, units: CombatUnit[]
     }
 
     const maxHeadroom = Math.max(60, yPos - topHudSafeY);
-    const widthBudget = (matW / (count >= 3 ? 380 : count === 2 ? 330 : 290)) * OPAQUE_WRESTLER_PX;
+    const widthBudget = (matW / wrestlerWidthDivisor(count, portraitSingles)) * OPAQUE_WRESTLER_PX;
     const paintedMan = bout.match.areaMatchType ? visibleH * 0.62 : bgH * bounds.man;
     const desiredVisibleH = Math.min(maxHeadroom, Math.min(paintedMan, widthBudget) * (u.heightScale ?? 1.0));
     const unitScale = Phaser.Math.Clamp(desiredVisibleH / OPAQUE_WRESTLER_PX, 0.4, 2.8);

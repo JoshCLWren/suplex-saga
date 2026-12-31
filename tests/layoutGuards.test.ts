@@ -13,3 +13,13 @@ describe('layout guards from #522', () => {
     expect(rule('.talk-name')).not.toMatch(/position:\s*absolute/);
   });
 });
+
+describe('first-gym phone match composition (#596)', () => {
+  const portrait = html.slice(html.indexOf('@media (max-width: 600px) and (orientation: portrait)'));
+
+  it('keeps the portrait command panel compact with a 3-column, 44px-target grid', () => {
+    expect(portrait).toMatch(/\.cmd-panel \{ height: clamp\(228px, 30dvh, 262px\)/);
+    expect(portrait).toMatch(/\.cmd-grid \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
+    expect(portrait).toMatch(/\.cmd-btn \{ min-height: 44px/);
+  });
+});
