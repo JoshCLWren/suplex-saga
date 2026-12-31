@@ -52,3 +52,23 @@ Remaining imperfect/unverified: attacker head is partly behind his own shoulder 
 pose from the game angle (clearer from opposite); capsule advisory count rose; no legal
 390x844 in-game match, physical handset or hosted deployment tested while Draft. Josh owns
 the visual decision; Dot owns integration, Ready promotion and release.
+
+## Review-fix pass (Sol CHANGES at dcbdb76e)
+
+Floor crossing and held-read fixes, same Draft/timings/rules, one move JSON:
+- Attacker roll reduced (-36 clasp/relax, -40 pull/held) with hips raised, torso/head up and
+  leaning back (pitch 12 relax to -6 held, chest bend 0 to -16, head nod -16 to -22): both heads
+  and the attacker's neck/upper body now read from the game angle. Clasp hand offsets moved to
+  the front of the receiver's face (forward 0.15, stacked right 0.09/-0.01) so both wrapped
+  hands are legible across the face. Receiver hips raised and chest arched (bend -34, head
+  nod -28 in pull/held) so shoulders lift off the mat in the wrench.
+- Actual skinned-vertex minima measured at 12 Hz across all six outcome/cast combinations
+  (exact GLBs, game poser, every second vertex): worst points are now blocked brace-to-clear
+  boot -4.8 cm (Kojiro casting) / -6.5 cm (Tane), hit prone-to-thread thigh -2.9/-4.9 cm,
+  miss escape-to-clear boot -2.6/-4.7 cm, receiver fingers about -2.4 cm prone. The reviewed
+  roll2 knee/shin, thread boot and miss elbow crossings are gone from the sheets/GIFs; the
+  remaining few-centimetre boot/finger dips during transitions are recorded, not claimed away.
+  Lifts were applied only to offending supports: stepping/kneeling feet to toes-up targets,
+  defender hips raised through collect/turnover, attacker hips raised thread/clasp/held/open.
+- `move:check` ok again; `move:clips` advisory now 166 intervals (was 176, main 157);
+  reference strip rewritten. All GIFs/sheets/phone frames re-rendered at the new head.
