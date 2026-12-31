@@ -10,7 +10,7 @@ import { POSE, runFrame, walkFrame } from '../../systems/paperDoll';
 import type { CombatUnit } from '../BattleScene';
 import { PAIR_FLOOR, PAIR_H, PAIR_W, PX_PER_METRE, pairGraphicsAvailable, type PairScene } from '../three/pairRenderer';
 import type { StageCamera } from './camera';
-import { focusNativeMove } from './nativeCamera';
+import { focusNativeMove, focusNativeApproach } from './nativeCamera';
 import { includePairWorldBounds, type PairBoundsX } from '../three/pairBounds';
 import type { Leg, Running } from './nativeRun';
 import { reflowNative } from './nativeReflow';
@@ -294,7 +294,7 @@ export class ModelMoves {
       m.entryFloor && camera.view.fitNativePair
         ? [Math.min(a, b) - m.metre * 0.6, Math.max(a, b) + m.metre * 0.6]
         : undefined;
-    camera.focus({ x: m.origin, y: m.floor - m.metre, spread: m.metre * 0.8, fitX });
+    focusNativeApproach(camera, m, fitX);
     return true;
   }
 

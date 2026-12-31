@@ -16,6 +16,12 @@ describe('phone composition scopes Muse’s larger portrait athletes to ring sin
     expect(wrestlerWidthDivisor(1, true)).toBe(225);
   });
 
+  it('keeps physical gym fill isolated from existing non-gym singles', () => {
+    const gym: CompositionBout = { ...single, match: { ...single.match, bgKey: 'arena_indie' } };
+    expect(portraitRingZoom(gym, 390, 844, false)).toBe(1.65);
+    expect(portraitRingZoom(single, 390, 844, false)).toBe(1.58);
+  });
+
   it.each([
     { ...single, match: { ...single.match, format: 'tag' } },
     { ...single, match: { ...single.match, format: 'trios' } },

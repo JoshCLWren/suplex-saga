@@ -86,7 +86,11 @@ describe('full selected-pair staging inside actual projected ring', () => {
     const result = samplePairEnvelope(100, [13, 77], (ms) => {
       seen.push(ms);
       return [
-        { ...cap, start: [ms === 77 ? 3 : 0, 0, ms === 13 ? 2 : 0], end: [ms === 77 ? 3 : 0, 0, ms === 13 ? 2 : 0] },
+        {
+          ...cap,
+          start: [ms === 77 ? 3 : 0, ms === 77 ? 2.8 : 0, ms === 13 ? 2 : 0],
+          end: [ms === 77 ? 3 : 0, ms === 77 ? 2.8 : 0, ms === 13 ? 2 : 0],
+        },
       ];
     })!;
     expect(seen).toEqual([...seen].sort((a, b) => a - b));
@@ -95,5 +99,7 @@ describe('full selected-pair staging inside actual projected ring', () => {
     expect(seen).toContain(100);
     expect(result.x[1]).toBeGreaterThan(2.8);
     expect(result.z[1]).toBeGreaterThan(1.9);
+    expect(result.y?.[1]).toBeCloseTo(3.02);
+    expect(result.y?.[0]).toBeCloseTo(-0.22);
   });
 });

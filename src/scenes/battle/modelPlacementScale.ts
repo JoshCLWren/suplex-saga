@@ -1,12 +1,20 @@
 import type { Floor, PlacementBout } from './placement';
 import { usesApron } from './boutRules';
-import { portraitRingSingles, wrestlerWidthDivisor } from './phoneComposition';
+import { ordinaryRingSingles, portraitRingSingles, wrestlerWidthDivisor } from './phoneComposition';
 import { OPAQUE_WRESTLER_PX, RINGSIDE_BOUNDS } from './ringGeometry';
-import { sharedStageModelScale } from '../three/modelScale';
+import { MODEL_REFERENCE_METRES, STAGE_REFERENCE_PX, sharedStageModelScale } from '../three/modelScale';
+import { projectedRingMetre } from '../three/ring3d';
 
 /** The two teams are in one world. Choose one reference height and headroom
  * from the whole stage, not separate per-template visual body multipliers. */
 export function modelPlacementScale(bout: PlacementBout, floor: Floor): number {
+  if (bout.match.bgKey === 'arena_indie' && ordinaryRingSingles(bout, floor.floorView)) {
+    // Same foot line as the neutral singles placement. Ring perspective is baked into static
+    // art, so calibrate the shared orthographic actor plane to its physical metre at this depth.
+    const neutralFloor = floor.matTopY + (floor.matBottomY - floor.matTopY) * 0.64;
+    const metre = projectedRingMetre((neutralFloor - floor.bgTop) / floor.bgH, floor.bgW);
+    return (metre * MODEL_REFERENCE_METRES) / STAGE_REFERENCE_PX;
+  }
   const active = (team: PlacementBout['players']) => team.filter((u) => u.activeSlot >= 0 && !u.ko);
   const players = active(bout.players);
   const rivals = active(bout.rivals);
