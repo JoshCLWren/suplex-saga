@@ -13,9 +13,20 @@ interface NativeFocus {
   envelope?: PairEnvelope;
 }
 
-export function nativeVerticalFit(camera: StageCamera, m: NativeFocus): PairBoundsX | undefined {
+function nativeVerticalFit(camera: StageCamera, m: NativeFocus): PairBoundsX | undefined {
   const extent = camera.view?.fitNativeVertical && !m.dive ? m.envelope?.y : undefined;
   return extent && [m.floor - extent[1] * m.metre, m.floor - extent[0] * m.metre];
+}
+
+/** Prepare the same whole-clip vertical safety while actors walk to their entry pose. */
+export function focusNativeApproach(camera: StageCamera, m: NativeFocus, fitX?: PairBoundsX): void {
+  camera.focus({
+    x: m.origin,
+    y: m.floor - m.metre,
+    spread: m.metre * 0.8,
+    fitX,
+    fitY: nativeVerticalFit(camera, m),
+  });
 }
 
 /** Keep the existing shot and widen only as needed by the accumulated projected clip bounds. */

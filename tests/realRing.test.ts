@@ -13,7 +13,7 @@ import {
 } from '../src/scenes/three/ring3d';
 import { GYM } from '../src/data/arenaFile/gym';
 import { arenaArtFiles, arenaArtReady, preloadArenaArt, createArenaArt } from '../src/scenes/battle/arenaArt';
-import { ARENA_RING_BOUNDS } from '../src/scenes/battle/ringGeometry';
+import { ARENA_RING_BOUNDS, stageRingGeometry } from '../src/scenes/battle/ringGeometry';
 import { FRONT_ROPES_DEPTH } from '../src/scenes/battle/tuning';
 import { GOLD_TRIM, ROPE_COLOURS, STEEL, ropeColour, ropeTies, wovenCanvasPixels } from '../tools/ring/materials';
 
@@ -83,6 +83,28 @@ describe('the actual training ring geometry', () => {
     expect(metres[1]).toBeLessThan(metres[2]);
     // At the same floor depth a metre remains a metre, whether an actor or official is there.
     expect(metres[2]).toBeCloseTo((ringProjection([1, 0, 0.75])[0] - ringProjection([0, 0, 0.75])[0]) * 1000, 3);
+  });
+
+  it('projects the same ring anchors and referee depth only for real indoor gym', () => {
+    const art = { left: -126.75, top: 123.375, width: 643.5, height: 482.625 };
+    const mat = { left: 8, right: 382, top: 490.17, bottom: 566 };
+    const g = stageRingGeometry(mat, indie, art, true, true);
+    expect(g).toMatchObject(mat);
+    expect(g.postLeft).toBeCloseTo(-20.11802058);
+    expect(g.postRight).toBeCloseTo(410.11802058);
+    expect(g.postY).toBeCloseTo(374.86768963);
+    const neutral = 538.7012;
+    expect(g.refereeMetreAt?.(494.7198)).toBeCloseTo(91.06256158);
+    expect(g.refereeMetreAt?.(neutral)).toBeCloseTo(103.01309972);
+    expect(g.nativeDepth?.floor(g.nativeDepth.at(neutral))).toBeCloseTo(neutral, 3);
+    const nonGym = stageRingGeometry(mat, indie, art, true, false);
+    expect(nonGym.nativeDepth?.at(neutral)).toEqual(g.nativeDepth?.at(neutral));
+    expect(nonGym.interiorAt?.(neutral)).toEqual(g.interiorAt?.(neutral));
+    expect(nonGym.refereeMetreAt).toBeUndefined();
+    const outside = stageRingGeometry(mat, indie, art, false, false);
+    expect(outside.nativeDepth).toBeUndefined();
+    expect(outside.interiorAt).toBeUndefined();
+    expect(outside.ropeAt).toBeUndefined();
   });
 
   it('three content-versioned immutable projections have one exact logical aspect and resolution', () => {
