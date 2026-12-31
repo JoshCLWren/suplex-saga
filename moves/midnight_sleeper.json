@@ -994,18 +994,21 @@
               "palm": null
             },
             "rightHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
-                "kind": "space",
-                "from": "start",
-                "forward": 0.51,
-                "up": 0.73,
-                "right": 0.36
+                "kind": "body",
+                "who": "attacker",
+                "part": "right_forearm",
+                "offset": {
+                  "forward": 0.01,
+                  "up": -0.02,
+                  "right": 0.06
+                }
               },
               "elbow": {
-                "forward": 0.1,
-                "up": -0.85,
-                "right": 0.3
+                "forward": 0.4,
+                "up": -0.7,
+                "right": 0.6
               },
               "palm": null
             },
@@ -1361,18 +1364,21 @@
               "palm": null
             },
             "rightHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
-                "kind": "space",
-                "from": "start",
-                "forward": 0.51,
-                "up": 0.73,
-                "right": 0.36
+                "kind": "body",
+                "who": "attacker",
+                "part": "right_forearm",
+                "offset": {
+                  "forward": 0.01,
+                  "up": -0.02,
+                  "right": 0.06
+                }
               },
               "elbow": {
-                "forward": 0.1,
-                "up": -0.85,
-                "right": 0.3
+                "forward": 0.4,
+                "up": -0.7,
+                "right": 0.55
               },
               "palm": null
             },
