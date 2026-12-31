@@ -1839,7 +1839,7 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
                 "who": "defender",
@@ -1851,7 +1851,7 @@
                 }
               },
               "palm": {
-                "forward": 0.2,
+                "forward": -0.85,
                 "up": 1,
                 "right": 0
               },
@@ -1862,7 +1862,7 @@
               }
             },
             "rightHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
                 "who": "defender",
@@ -1874,7 +1874,7 @@
                 }
               },
               "palm": {
-                "forward": 0.2,
+                "forward": -0.85,
                 "up": 1,
                 "right": 0
               },
@@ -2026,7 +2026,7 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
                 "who": "defender",
@@ -2038,7 +2038,7 @@
                 }
               },
               "palm": {
-                "forward": 0.2,
+                "forward": -0.85,
                 "up": 1,
                 "right": 0
               },
@@ -2049,7 +2049,7 @@
               }
             },
             "rightHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
                 "who": "defender",
@@ -2061,7 +2061,7 @@
                 }
               },
               "palm": {
-                "forward": 0.2,
+                "forward": -0.85,
                 "up": 1,
                 "right": 0
               },
@@ -2213,7 +2213,7 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
                 "who": "defender",
@@ -2225,37 +2225,37 @@
                 }
               },
               "palm": {
-                "forward": 0.2,
+                "forward": -0.85,
                 "up": 1,
                 "right": 0
               },
               "elbow": {
-                "forward": 0.07,
-                "up": -0.08,
-                "right": -0.99
+                "forward": -0.9,
+                "up": -0.15,
+                "right": -0.45
               }
             },
             "rightHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
                 "who": "defender",
-                "part": "upper_back",
+                "part": "lower_back",
                 "offset": {
-                  "forward": 0.005,
-                  "up": 0.012,
-                  "right": 0
+                  "forward": -0.005,
+                  "up": 0.195,
+                  "right": 0.018
                 }
               },
               "palm": {
-                "forward": 0.2,
+                "forward": -0.85,
                 "up": 1,
                 "right": 0
               },
               "elbow": {
-                "forward": 0.24,
-                "up": 0.08,
-                "right": 0.97
+                "forward": -0.9,
+                "up": -0.15,
+                "right": 0.45
               }
             },
             "leftFoot": {
@@ -2295,7 +2295,7 @@
             "hips": {
               "from": "start",
               "forward": 0.12,
-              "up": 2.053,
+              "up": 2.033,
               "right": -0.39
             },
             "facing": 365,
@@ -2400,7 +2400,7 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
                 "who": "defender",
@@ -2412,37 +2412,37 @@
                 }
               },
               "palm": {
-                "forward": 0.2,
+                "forward": -0.85,
                 "up": 1,
                 "right": 0
               },
               "elbow": {
-                "forward": 0.2,
-                "up": -0.12,
-                "right": -0.97
+                "forward": -0.9,
+                "up": -0.15,
+                "right": -0.45
               }
             },
             "rightHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
                 "who": "defender",
-                "part": "upper_back",
+                "part": "lower_back",
                 "offset": {
-                  "forward": 0.005,
-                  "up": 0.012,
-                  "right": 0
+                  "forward": -0.005,
+                  "up": 0.195,
+                  "right": 0.018
                 }
               },
               "palm": {
-                "forward": 0.2,
+                "forward": -0.85,
                 "up": 1,
                 "right": 0
               },
               "elbow": {
-                "forward": 0.24,
-                "up": 0.18,
-                "right": 0.95
+                "forward": -0.9,
+                "up": -0.15,
+                "right": 0.45
               }
             },
             "leftFoot": {
@@ -2482,7 +2482,7 @@
             "hips": {
               "from": "start",
               "forward": 0.1,
-              "up": 2.24,
+              "up": 2.188,
               "right": -0.56
             },
             "facing": 365,
@@ -2587,7 +2587,7 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
                 "who": "defender",
@@ -2599,37 +2599,37 @@
                 }
               },
               "palm": {
-                "forward": 0.2,
+                "forward": -0.85,
                 "up": 1,
                 "right": 0
               },
               "elbow": {
-                "forward": 0.16,
-                "up": -0.11,
-                "right": -0.98
+                "forward": -0.9,
+                "up": -0.15,
+                "right": -0.45
               }
             },
             "rightHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
                 "who": "defender",
-                "part": "upper_back",
+                "part": "lower_back",
                 "offset": {
-                  "forward": 0.005,
-                  "up": 0.012,
-                  "right": 0
+                  "forward": -0.005,
+                  "up": 0.195,
+                  "right": 0.018
                 }
               },
               "palm": {
-                "forward": 0.2,
+                "forward": -0.85,
                 "up": 1,
                 "right": 0
               },
               "elbow": {
-                "forward": 0.19,
-                "up": 0.2,
-                "right": 0.96
+                "forward": -0.9,
+                "up": -0.15,
+                "right": 0.45
               }
             },
             "leftFoot": {
@@ -2669,7 +2669,7 @@
             "hips": {
               "from": "start",
               "forward": 0.09,
-              "up": 2.245,
+              "up": 2.193,
               "right": -0.58
             },
             "facing": 365,
@@ -2774,7 +2774,7 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
                 "who": "defender",
@@ -2786,37 +2786,37 @@
                 }
               },
               "palm": {
-                "forward": 0.2,
+                "forward": -0.85,
                 "up": 1,
                 "right": 0
               },
               "elbow": {
-                "forward": 0.16,
-                "up": -0.11,
-                "right": -0.98
+                "forward": -0.9,
+                "up": -0.15,
+                "right": -0.45
               }
             },
             "rightHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
                 "who": "defender",
-                "part": "upper_back",
+                "part": "lower_back",
                 "offset": {
-                  "forward": 0.005,
-                  "up": 0.012,
-                  "right": 0
+                  "forward": -0.005,
+                  "up": 0.195,
+                  "right": 0.018
                 }
               },
               "palm": {
-                "forward": 0.2,
+                "forward": -0.85,
                 "up": 1,
                 "right": 0
               },
               "elbow": {
-                "forward": 0.18,
-                "up": 0.21,
-                "right": 0.96
+                "forward": -0.9,
+                "up": -0.15,
+                "right": 0.45
               }
             },
             "leftFoot": {
@@ -2856,7 +2856,7 @@
             "hips": {
               "from": "start",
               "forward": 0.09,
-              "up": 2.22,
+              "up": 2.168,
               "right": -0.58
             },
             "facing": 365,
@@ -2961,7 +2961,7 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
                 "who": "defender",
@@ -2973,37 +2973,37 @@
                 }
               },
               "palm": {
-                "forward": 0.2,
+                "forward": -0.85,
                 "up": 1,
                 "right": 0
               },
               "elbow": {
-                "forward": 0.16,
-                "up": -0.11,
-                "right": -0.98
+                "forward": -0.9,
+                "up": -0.15,
+                "right": -0.45
               }
             },
             "rightHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
                 "who": "defender",
-                "part": "upper_back",
+                "part": "lower_back",
                 "offset": {
-                  "forward": 0.005,
-                  "up": 0.012,
-                  "right": 0
+                  "forward": -0.005,
+                  "up": 0.195,
+                  "right": 0.018
                 }
               },
               "palm": {
-                "forward": 0.2,
+                "forward": -0.85,
                 "up": 1,
                 "right": 0
               },
               "elbow": {
-                "forward": 0.18,
-                "up": 0.21,
-                "right": 0.96
+                "forward": -0.9,
+                "up": -0.15,
+                "right": 0.45
               }
             },
             "leftFoot": {
@@ -3043,7 +3043,7 @@
             "hips": {
               "from": "start",
               "forward": 0.09,
-              "up": 2.244,
+              "up": 2.192,
               "right": -0.58
             },
             "facing": 365,
@@ -3148,7 +3148,7 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
                 "who": "defender",
@@ -3160,37 +3160,37 @@
                 }
               },
               "palm": {
-                "forward": 0.2,
+                "forward": -0.85,
                 "up": 1,
                 "right": 0
               },
               "elbow": {
-                "forward": 0.17,
-                "up": -0.1,
-                "right": -0.98
+                "forward": -0.9,
+                "up": -0.15,
+                "right": -0.45
               }
             },
             "rightHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
                 "who": "defender",
-                "part": "upper_back",
+                "part": "lower_back",
                 "offset": {
-                  "forward": 0.005,
-                  "up": 0.012,
-                  "right": 0
+                  "forward": -0.005,
+                  "up": 0.195,
+                  "right": 0.018
                 }
               },
               "palm": {
-                "forward": 0.2,
+                "forward": -0.85,
                 "up": 1,
                 "right": 0
               },
               "elbow": {
-                "forward": 0.19,
-                "up": 0.2,
-                "right": 0.96
+                "forward": -0.9,
+                "up": -0.15,
+                "right": 0.45
               }
             },
             "leftFoot": {
@@ -3230,7 +3230,7 @@
             "hips": {
               "from": "start",
               "forward": 0.1,
-              "up": 2.225,
+              "up": 2.173,
               "right": -0.48
             },
             "facing": 365,
@@ -3335,7 +3335,7 @@
               "turn": 0
             },
             "leftHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
                 "who": "defender",
@@ -3347,37 +3347,37 @@
                 }
               },
               "palm": {
-                "forward": 0.2,
+                "forward": -0.85,
                 "up": 1,
                 "right": 0
               },
               "elbow": {
-                "forward": 0.18,
-                "up": -0.09,
-                "right": -0.98
+                "forward": -0.9,
+                "up": -0.15,
+                "right": -0.45
               }
             },
             "rightHand": {
-              "shape": "open",
+              "shape": "grip",
               "target": {
                 "kind": "body",
                 "who": "defender",
-                "part": "upper_back",
+                "part": "lower_back",
                 "offset": {
-                  "forward": 0.005,
-                  "up": 0.012,
-                  "right": 0
+                  "forward": -0.005,
+                  "up": 0.195,
+                  "right": 0.018
                 }
               },
               "palm": {
-                "forward": 0.2,
+                "forward": -0.85,
                 "up": 1,
                 "right": 0
               },
               "elbow": {
-                "forward": 0.27,
-                "up": 0.16,
-                "right": 0.95
+                "forward": -0.9,
+                "up": -0.15,
+                "right": 0.45
               }
             },
             "leftFoot": {
@@ -3417,7 +3417,7 @@
             "hips": {
               "from": "start",
               "forward": 0.14,
-              "up": 2.025,
+              "up": 2.005,
               "right": -0.09
             },
             "facing": 365,

@@ -1,11 +1,11 @@
 # Gorilla Press Slam • #437
 
-External Codex (OpenAI GPT-6). Draft move blob `15ac3285b31716a5ef7723b4c3f39b4ecd8223c9`, authored against main `7804e2fa42ceacc82882ce8933d7a8dadd11af6d`. File status, ID, name, category and rules are unchanged.
+External Codex (OpenAI GPT-6). Draft move blob `52528dfa4abee733c1365f74d35a7d77baf62af8`, authored against main `7804e2fa42ceacc82882ce8933d7a8dadd11af6d`. File status, ID, name, category and rules are unchanged.
 
 | Lifter | 2.768 s press | 1.07 s escape | 1.07 s shoulder brace |
 | --- | --- | --- | --- |
-| Kojiro | [Hit](kojiro-hit.mp4) | [Miss](kojiro-miss.mp4) | [Block](kojiro-blocked.mp4) |
-| Tane | [Hit](tane-hit.mp4) | [Miss](tane-miss.mp4) | [Block](tane-blocked.mp4) |
+| Kojiro | [GIF](kojiro-hit.gif) · [MP4](kojiro-hit.mp4) | [GIF](kojiro-miss.gif) · [MP4](kojiro-miss.mp4) | [GIF](kojiro-blocked.gif) · [MP4](kojiro-blocked.mp4) |
+| Tane | [GIF](tane-hit.gif) · [MP4](tane-hit.mp4) | [GIF](tane-miss.gif) · [MP4](tane-miss.mp4) | [GIF](tane-blocked.gif) · [MP4](tane-blocked.mp4) |
 
 [Impact sheet](impact.jpg) shows Kojiro lifting first, then Tane. Read left to right across each row. Each group includes frames 51–53, the exact impact at 2.235 s, then frames 54–57. The left half of each sample uses the game's fixed match direction. The right half looks back from above the opposite side.
 
@@ -15,18 +15,21 @@ External Codex (OpenAI GPT-6). Draft move blob `15ac3285b31716a5ef7723b4c3f39b4e
 
 The original pickup swung the facing from 239 through 180 to 101 degrees while the roll changed sign. The new 29-key hit turns continuously into a scoop. The legs fold under load, flex at the top, and trail the release. The grip opens at 1.968 s. The defender lands on his back and remains down. The escape goes past the attempted grip. In the block the defender plants and pushes both shoulders before either wrestler leaves the mat. Both failed lifts finish standing.
 
-## Capture and contact
+## Palm support revision for #811
 
-The capture uses the two source-quality GLBs from the base revision, `loadMen`, `Skeleton`, `rosterMeasurements` and the actual `filePlayback` sampler. The diagnostic scene uses game lighting, a floor at zero with the game platform dimensions and lines at the game rope coordinates. It does not include the match UI or a live booking. Each 24 fps clip includes the clamped endpoint. Each cast also has 29 + 6 + 6 exact keys inspected separately from the 68 + 27 + 27 chronological frames.
+[Support sheet](support.jpg) shows Tane lifting in the first two rows and Kojiro in the last two. Read across at 1.185, 1.465, 1.835 and 1.935 seconds. The right hand reaches toward the shoulder blades from a lower-back landmark offset 19.5 cm toward the head. Both elbows come back, the fingers curl and the load settles 5.2 cm lower at the top. The rig permits palm rotation about the hand axis but has no independent wrist extension control. No change to model scale, release, impact, recovery, miss or block.
 
-Both casts stayed inside the centered ring in this scene. Across all sampled skinned vertices, maximum absolute x and z were 1.258 m and 1.655 m, versus rope planes at 2.50 m and 2.07 m. This does not establish clearance in an off-center live match.
+Closest sampled distances in millimetres, excluding fingers. Each pair lists left hand to pelvis/thighs and right hand to spine_02/spine_03. The game meshes were posed with filePlayback. The skinProximity selection uses combined bone weight above 0.55.
 
-At impact the lowest sampled spine_02/spine_03 vertex was about 3 mm below the mat for Tane and 2 mm below for Kojiro. A medium-attacker/small-defender override adjusts the seven landing and recovery keys for the deeper torso. The largest sampled floor intrusion across both casts and all outcomes was under 5 mm.
+| Lifter | 1.185 | 1.325 | 1.465 | 1.605 | 1.735 | 1.835 | 1.935 |
+|---|---|---|---|---|---|---|---|
+| Tane | 6.3 / 1.1 | 2.3 / 1.1 | 2.0 / 1.0 | 1.8 / 2.1 | 1.2 / 1.5 | 3.0 / 2.2 | 3.4 / 1.4 |
+| Kojiro | 13.2 / 0.7 | 3.8 / 1.2 | 4.1 / 1.0 | 2.9 / 1.4 | 2.6 / 1.6 | 1.9 / 2.4 | 1.4 / 2.1 |
 
-At 0.945, 1.185, 1.325, 1.465, 1.605, 1.735, 1.835 and 1.935 s, the closest sampled vertices rounded to 1–2 mm between each supporting hand including digits and its target region. Left targets pelvis/thighs and right targets spine_02/spine_03. The skinProximity weight threshold is over 0.55. Excluding fingers, Tane's right hand reaches a 39 mm gap, so some support reads through the fingers. Nearest vertices alone cannot prove full palm contact or rule out intersections.
+The previous Tane right-hand gap reached 39 mm. Please check the curled fingers beneath the back and the brief left-hand clearance as Kojiro lifts into the hold. Unsigned nearest vertices cannot establish pressure or rule out penetration.
 
-## Review limits
+## Capture and limits
 
-The reference-only capsule scan reports 33 overlap intervals, concentrated in the scoop. The largest is 9 cm between the lifting left hand and the left thigh around 0.788 s. Check that crowded transition and the draped arm at normal speed and frame by frame. The reference strips are capsule diagrams only.
+Full-source starter GLBs, loadMen, rosterMeasurements and game filePlayback. The left view uses the game direction. The opposite camera is elevated. Both use a fixed diagnostic floor at zero without UI, ropes or a live booking. The clips sample 24 fps through the clamped endpoint (68/27/27 frames per cast). GIF timing rounds to centiseconds. Named keys were sampled separately.
 
-This is a Draft. No Ready substitution, 390×844 legal player turn, whole-match acceptance, or deployment was attempted. A different model must review the exact PR head before Dot presents it for Josh's decision. Dot retains any promotion, gameplay verification and release.
+The reference-only capsule scan reports 35 intervals including a 9 cm right-hand/chest warning under load and a crowded left-hand/thigh pickup at 0.788 s. Review these in motion. The original release and landing keys are untouched. No live phone turn, visual acceptance, promotion, merge or deployment.
