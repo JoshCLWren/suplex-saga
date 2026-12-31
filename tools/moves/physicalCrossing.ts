@@ -1,10 +1,15 @@
 /** Discrete proper edge/triangle crossings, not a volumetric or continuous collision proof. */
 import { Ray, Triangle, Vector3 } from 'three';
+import type { SkinSample } from '../../src/scenes/three/fromFile/measureRadii';
 import type { Vec } from '../../src/data/moveFile/vec';
 
 export interface SurfaceTriangle {
   mesh: string;
   vertices: readonly [Vec, Vec, Vec];
+  /** Original mesh/triangle ordinal, plus optional per-vertex bone influences. */
+  meshOrdinal?: number;
+  triangleOrdinal?: number;
+  influences?: readonly [SkinSample['influences'], SkinSample['influences'], SkinSample['influences']];
 }
 interface IndexedTriangle {
   triangle: SurfaceTriangle;
