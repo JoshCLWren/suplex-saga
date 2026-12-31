@@ -1,0 +1,3809 @@
+{
+  "turns": [
+    {
+      "choice": "move:iron_forearm",
+      "before": {
+        "health": [
+          {
+            "hp": 143,
+            "maxHp": 143,
+            "sta": 91,
+            "maxSta": 91,
+            "momentum": 10,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 166,
+            "maxHp": 166,
+            "sta": 85,
+            "maxSta": 85,
+            "momentum": 10,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "flee",
+            "label": "Run away"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "locked": "Needs 20 momentum",
+            "label": "Standing Spanish Fly"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {}
+      },
+      "after": {
+        "health": [
+          {
+            "hp": 128,
+            "maxHp": 143,
+            "sta": 89,
+            "maxSta": 91,
+            "momentum": 19,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 143,
+            "maxHp": 166,
+            "sta": 81,
+            "maxSta": 85,
+            "momentum": 19,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:dropkick",
+            "label": "Dropkick"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:running_lariat",
+            "label": "Running Lariat"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "move:sidewalk_slam",
+            "label": "Sidewalk Slam"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "flee",
+            "label": "Run away"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "locked": "Needs 20 momentum",
+            "label": "Standing Spanish Fly"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "player:iron_forearm:land:false": 30,
+          "rival:quick_jabs:land:false": 17
+        }
+      }
+    },
+    {
+      "choice": "move:knife_edge_chop",
+      "before": {
+        "health": [
+          {
+            "hp": 128,
+            "maxHp": 143,
+            "sta": 89,
+            "maxSta": 91,
+            "momentum": 19,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 143,
+            "maxHp": 166,
+            "sta": 81,
+            "maxSta": 85,
+            "momentum": 19,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:dropkick",
+            "label": "Dropkick"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:running_lariat",
+            "label": "Running Lariat"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "move:sidewalk_slam",
+            "label": "Sidewalk Slam"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "flee",
+            "label": "Run away"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "locked": "Needs 20 momentum",
+            "label": "Standing Spanish Fly"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "player:iron_forearm:land:false": 30,
+          "rival:quick_jabs:land:false": 17
+        }
+      },
+      "after": {
+        "health": [
+          {
+            "hp": 109,
+            "maxHp": 143,
+            "sta": 88,
+            "maxSta": 91,
+            "momentum": 28,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 120,
+            "maxHp": 166,
+            "sta": 64,
+            "maxSta": 85,
+            "momentum": 21,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:dropkick",
+            "label": "Dropkick"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:running_lariat",
+            "label": "Running Lariat"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "move:iron_spinebuster",
+            "label": "Spinebuster"
+          },
+          {
+            "key": "move:running_big_boot",
+            "label": "Running Big Boot"
+          },
+          {
+            "key": "move:sidewalk_slam",
+            "label": "Sidewalk Slam"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "label": "Standing Spanish Fly"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "flee",
+            "label": "Run away"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "player:iron_forearm:land:false": 30,
+          "rival:quick_jabs:land:false": 17,
+          "player:knife_edge_chop:land:false": 15,
+          "rival:sidewalk_slam:land:false": 43
+        }
+      }
+    },
+    {
+      "choice": "move:iron_forearm",
+      "before": {
+        "health": [
+          {
+            "hp": 109,
+            "maxHp": 143,
+            "sta": 88,
+            "maxSta": 91,
+            "momentum": 28,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 120,
+            "maxHp": 166,
+            "sta": 64,
+            "maxSta": 85,
+            "momentum": 21,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:dropkick",
+            "label": "Dropkick"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:running_lariat",
+            "label": "Running Lariat"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "move:iron_spinebuster",
+            "label": "Spinebuster"
+          },
+          {
+            "key": "move:running_big_boot",
+            "label": "Running Big Boot"
+          },
+          {
+            "key": "move:sidewalk_slam",
+            "label": "Sidewalk Slam"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "label": "Standing Spanish Fly"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "flee",
+            "label": "Run away"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "player:iron_forearm:land:false": 30,
+          "rival:quick_jabs:land:false": 17,
+          "player:knife_edge_chop:land:false": 15,
+          "rival:sidewalk_slam:land:false": 43
+        }
+      },
+      "after": {
+        "health": [
+          {
+            "hp": 87,
+            "maxHp": 143,
+            "sta": 91,
+            "maxSta": 91,
+            "momentum": 37,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 97,
+            "maxHp": 166,
+            "sta": 50,
+            "maxSta": 85,
+            "momentum": 33,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:dropkick",
+            "label": "Dropkick"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:running_lariat",
+            "label": "Running Lariat"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:blaze_powerbomb",
+            "label": "Powerbomb"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "move:iron_spinebuster",
+            "label": "Spinebuster"
+          },
+          {
+            "key": "move:running_big_boot",
+            "label": "Running Big Boot"
+          },
+          {
+            "key": "move:sidewalk_slam",
+            "label": "Sidewalk Slam"
+          },
+          {
+            "key": "move:spear",
+            "label": "Spear"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "label": "Standing Spanish Fly"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "flee",
+            "label": "Run away"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "player:iron_forearm:land:false": 56,
+          "rival:quick_jabs:land:false": 17,
+          "player:knife_edge_chop:land:false": 15,
+          "rival:sidewalk_slam:land:false": 43,
+          "rival:standing_spanish_fly:land:false": 38
+        }
+      }
+    },
+    {
+      "choice": "move:knife_edge_chop",
+      "before": {
+        "health": [
+          {
+            "hp": 87,
+            "maxHp": 143,
+            "sta": 91,
+            "maxSta": 91,
+            "momentum": 37,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 97,
+            "maxHp": 166,
+            "sta": 50,
+            "maxSta": 85,
+            "momentum": 33,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:dropkick",
+            "label": "Dropkick"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:running_lariat",
+            "label": "Running Lariat"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:blaze_powerbomb",
+            "label": "Powerbomb"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "move:iron_spinebuster",
+            "label": "Spinebuster"
+          },
+          {
+            "key": "move:running_big_boot",
+            "label": "Running Big Boot"
+          },
+          {
+            "key": "move:sidewalk_slam",
+            "label": "Sidewalk Slam"
+          },
+          {
+            "key": "move:spear",
+            "label": "Spear"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "label": "Standing Spanish Fly"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "flee",
+            "label": "Run away"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "player:iron_forearm:land:false": 56,
+          "rival:quick_jabs:land:false": 17,
+          "player:knife_edge_chop:land:false": 15,
+          "rival:sidewalk_slam:land:false": 43,
+          "rival:standing_spanish_fly:land:false": 38
+        }
+      },
+      "after": {
+        "health": [
+          {
+            "hp": 67,
+            "maxHp": 143,
+            "sta": 89,
+            "maxSta": 91,
+            "momentum": 46,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 74,
+            "maxHp": 166,
+            "sta": 35,
+            "maxSta": 85,
+            "momentum": 40,
+            "stance": "down",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "pin",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:stomp",
+            "label": "Stomp"
+          },
+          {
+            "key": "move:elbow_drop",
+            "label": "Elbow Drop"
+          },
+          {
+            "key": "move:leg_drop",
+            "label": "Leg Drop"
+          },
+          {
+            "key": "move:ironjaw_boston_crab",
+            "label": "Boston Crab"
+          },
+          {
+            "key": "cheat_pin",
+            "label": "Pin with feet on the ropes"
+          },
+          {
+            "key": "post",
+            "label": "Climb the turnbuckle"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "flee",
+            "label": "Run away"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "player:iron_forearm:land:false": 56,
+          "rival:quick_jabs:land:false": 17,
+          "player:knife_edge_chop:land:false": 38,
+          "rival:sidewalk_slam:land:false": 43,
+          "rival:standing_spanish_fly:land:false": 38,
+          "rival:snap_suplex:land:false": 28
+        }
+      }
+    }
+  ],
+  "earned": {
+    "health": [
+      {
+        "hp": 67,
+        "maxHp": 143,
+        "sta": 89,
+        "maxSta": 91,
+        "momentum": 46,
+        "stance": "up",
+        "stunned": 0
+      },
+      {
+        "hp": 74,
+        "maxHp": 166,
+        "sta": 35,
+        "maxSta": 85,
+        "momentum": 40,
+        "stance": "down",
+        "stunned": 0
+      }
+    ],
+    "menu": [
+      {
+        "key": "pin",
+        "label": "PIN HIM"
+      },
+      {
+        "key": "move:camel_clutch",
+        "label": "Camel Clutch"
+      },
+      {
+        "key": "move:stomp",
+        "label": "Stomp"
+      },
+      {
+        "key": "move:elbow_drop",
+        "label": "Elbow Drop"
+      },
+      {
+        "key": "move:leg_drop",
+        "label": "Leg Drop"
+      },
+      {
+        "key": "move:ironjaw_boston_crab",
+        "label": "Boston Crab"
+      },
+      {
+        "key": "cheat_pin",
+        "label": "Pin with feet on the ropes"
+      },
+      {
+        "key": "post",
+        "label": "Climb the turnbuckle"
+      },
+      {
+        "key": "taunt",
+        "label": "Play to the crowd"
+      },
+      {
+        "key": "flee",
+        "label": "Run away"
+      },
+      {
+        "key": "move:top_rope_splash",
+        "locked": "Climb the turnbuckle first",
+        "label": "Top Rope Splash"
+      }
+    ],
+    "log": "KOJIRO SAKAMOTO'S TURN!",
+    "screen": "battle",
+    "scale": {
+      "player:iron_forearm:land:false": 56,
+      "rival:quick_jabs:land:false": 17,
+      "player:knife_edge_chop:land:false": 38,
+      "rival:sidewalk_slam:land:false": 43,
+      "rival:standing_spanish_fly:land:false": 38,
+      "rival:snap_suplex:land:false": 28
+    }
+  },
+  "beforeSetup": {
+    "phase": "player_menu",
+    "log": "KOJIRO SAKAMOTO'S TURN!",
+    "held": null,
+    "holder": null,
+    "active": "p_rocco",
+    "turns": 5,
+    "offenses": 4,
+    "native": null,
+    "nativeHeld": null,
+    "men": [
+      {
+        "name": "Kojiro Sakamoto",
+        "hp": 67,
+        "maxHp": 143,
+        "sta": 89,
+        "momentum": 46,
+        "stance": "up",
+        "visible": true,
+        "frame": 61
+      },
+      {
+        "name": "Tane Whakatau",
+        "hp": 74,
+        "maxHp": 166,
+        "sta": 35,
+        "momentum": 40,
+        "stance": "down",
+        "visible": true,
+        "frame": 14
+      }
+    ],
+    "menu": [
+      "pin",
+      "move:camel_clutch",
+      "move:stomp",
+      "move:elbow_drop",
+      "move:leg_drop",
+      "move:ironjaw_boston_crab",
+      "cheat_pin",
+      "post"
+    ]
+  },
+  "setup": {
+    "entry": {
+      "key": "move:midnight_sleeper",
+      "label": "Sleeper Hold",
+      "sub": "22 stamina + 30 momentum",
+      "tone": "hot"
+    },
+    "description": "Ordinary earned HP, stamina and momentum. Only rear stance was set at a legal player menu, then named outcome rolls for selected player strikes/hit and rival hold escapes controlled. No damage/price state injected."
+  },
+  "afterSetup": {
+    "phase": "player_menu",
+    "log": "KOJIRO SAKAMOTO'S TURN!",
+    "held": null,
+    "holder": null,
+    "active": "p_rocco",
+    "turns": 5,
+    "offenses": 4,
+    "native": null,
+    "nativeHeld": null,
+    "men": [
+      {
+        "name": "Kojiro Sakamoto",
+        "hp": 67,
+        "maxHp": 143,
+        "sta": 89,
+        "momentum": 46,
+        "stance": "up",
+        "visible": true,
+        "frame": 61
+      },
+      {
+        "name": "Tane Whakatau",
+        "hp": 74,
+        "maxHp": 166,
+        "sta": 35,
+        "momentum": 40,
+        "stance": "back",
+        "visible": true,
+        "frame": 0
+      }
+    ],
+    "menu": [
+      "move:german_suplex",
+      "move:midnight_sleeper",
+      "taunt",
+      "flee"
+    ]
+  },
+  "held": {
+    "phase": "player_menu",
+    "log": "KOJIRO SAKAMOTO'S TURN!",
+    "held": "midnight_sleeper",
+    "holder": "Kojiro Sakamoto",
+    "active": "p_rocco",
+    "turns": 6,
+    "offenses": 5,
+    "native": null,
+    "nativeHeld": {
+      "id": "midnight_sleeper",
+      "clip": 1780,
+      "from": 1200,
+      "to": 1780,
+      "attacker": "Kojiro Sakamoto",
+      "wrench": false
+    },
+    "men": [
+      {
+        "name": "Kojiro Sakamoto",
+        "hp": 67,
+        "maxHp": 143,
+        "sta": 74,
+        "momentum": 16,
+        "stance": "up",
+        "visible": false,
+        "frame": 62
+      },
+      {
+        "name": "Tane Whakatau",
+        "hp": 48,
+        "maxHp": 166,
+        "sta": 29,
+        "momentum": 40,
+        "stance": "down",
+        "visible": false,
+        "frame": 0
+      }
+    ],
+    "menu": [
+      "wrench",
+      "switch:camel_clutch",
+      "switch:ironjaw_boston_crab",
+      "letgo"
+    ]
+  },
+  "wrenched": {
+    "phase": "player_menu",
+    "log": "KOJIRO SAKAMOTO'S TURN!",
+    "held": "midnight_sleeper",
+    "holder": "Kojiro Sakamoto",
+    "active": "p_rocco",
+    "turns": 7,
+    "offenses": 5,
+    "native": null,
+    "nativeHeld": {
+      "id": "midnight_sleeper",
+      "clip": 1780,
+      "from": 1200,
+      "to": 1780,
+      "attacker": "Kojiro Sakamoto",
+      "wrench": false
+    },
+    "men": [
+      {
+        "name": "Kojiro Sakamoto",
+        "hp": 67,
+        "maxHp": 143,
+        "sta": 69,
+        "momentum": 16,
+        "stance": "up",
+        "visible": false,
+        "frame": 62
+      },
+      {
+        "name": "Tane Whakatau",
+        "hp": 29,
+        "maxHp": 166,
+        "sta": 23,
+        "momentum": 40,
+        "stance": "down",
+        "visible": false,
+        "frame": 0
+      }
+    ],
+    "menu": [
+      "wrench",
+      "switch:camel_clutch",
+      "switch:ironjaw_boston_crab",
+      "letgo"
+    ]
+  },
+  "released": {
+    "phase": "player_menu",
+    "log": "KOJIRO SAKAMOTO'S TURN!",
+    "held": null,
+    "holder": null,
+    "active": "p_rocco",
+    "turns": 8,
+    "offenses": 5,
+    "native": null,
+    "nativeHeld": null,
+    "men": [
+      {
+        "name": "Kojiro Sakamoto",
+        "hp": 67,
+        "maxHp": 143,
+        "sta": 76,
+        "momentum": 24,
+        "stance": "up",
+        "visible": true,
+        "frame": 69
+      },
+      {
+        "name": "Tane Whakatau",
+        "hp": 19,
+        "maxHp": 166,
+        "sta": 36,
+        "momentum": 20,
+        "stance": "up",
+        "visible": true,
+        "frame": 70
+      }
+    ],
+    "menu": [
+      "move:quick_jabs",
+      "move:knife_edge_chop",
+      "move:dropkick",
+      "move:body_kick",
+      "move:body_slam",
+      "move:iron_forearm",
+      "move:running_lariat",
+      "move:snap_suplex"
+    ]
+  },
+  "samples": [
+    {
+      "phase": "player_menu",
+      "log": "KOJIRO SAKAMOTO'S TURN!",
+      "hold": null,
+      "now": null,
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 89,
+          "momentum": 46,
+          "stance": "up"
+        },
+        {
+          "hp": 74,
+          "sta": 35,
+          "momentum": 40,
+          "stance": "back"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto: SLEEPER HOLD!",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 0
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 74,
+          "sta": 35,
+          "momentum": 40,
+          "stance": "back"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto: SLEEPER HOLD!",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 17
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 74,
+          "sta": 35,
+          "momentum": 40,
+          "stance": "back"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto: SLEEPER HOLD!",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 33
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 74,
+          "sta": 35,
+          "momentum": 40,
+          "stance": "back"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto: SLEEPER HOLD!",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 50
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 74,
+          "sta": 35,
+          "momentum": 40,
+          "stance": "back"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto: SLEEPER HOLD!",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 67
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 74,
+          "sta": 35,
+          "momentum": 40,
+          "stance": "back"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto: SLEEPER HOLD!",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 83
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 74,
+          "sta": 35,
+          "momentum": 40,
+          "stance": "back"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto: SLEEPER HOLD!",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 100
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 74,
+          "sta": 35,
+          "momentum": 40,
+          "stance": "back"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto: SLEEPER HOLD!",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 116
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 74,
+          "sta": 35,
+          "momentum": 40,
+          "stance": "back"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto: SLEEPER HOLD!",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 133
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 74,
+          "sta": 35,
+          "momentum": 40,
+          "stance": "back"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto: SLEEPER HOLD!",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 150
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 74,
+          "sta": 35,
+          "momentum": 40,
+          "stance": "back"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto: SLEEPER HOLD!",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 166
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 74,
+          "sta": 35,
+          "momentum": 40,
+          "stance": "back"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto: SLEEPER HOLD!",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 183
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 74,
+          "sta": 35,
+          "momentum": 40,
+          "stance": "back"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto: SLEEPER HOLD!",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 200
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 74,
+          "sta": 35,
+          "momentum": 40,
+          "stance": "back"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto: SLEEPER HOLD!",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 216
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 74,
+          "sta": 35,
+          "momentum": 40,
+          "stance": "back"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto: SLEEPER HOLD!",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 233
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 74,
+          "sta": 35,
+          "momentum": 40,
+          "stance": "back"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto: SLEEPER HOLD!",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 280
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 74,
+          "sta": 35,
+          "momentum": 40,
+          "stance": "back"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto: SLEEPER HOLD!",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 497
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 74,
+          "sta": 35,
+          "momentum": 40,
+          "stance": "back"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto hits the SLEEPER HOLD! 26 DMG!",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 520
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 48,
+          "sta": 30,
+          "momentum": 40,
+          "stance": "back"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto hits the SLEEPER HOLD! 26 DMG!",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 770
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 48,
+          "sta": 30,
+          "momentum": 40,
+          "stance": "back"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto hits the SLEEPER HOLD! 26 DMG!",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 820
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 48,
+          "sta": 30,
+          "momentum": 40,
+          "stance": "back"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto hits the SLEEPER HOLD! 26 DMG!",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 837
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 48,
+          "sta": 30,
+          "momentum": 40,
+          "stance": "back"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto hits the SLEEPER HOLD! 26 DMG!",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 1070
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 48,
+          "sta": 30,
+          "momentum": 40,
+          "stance": "back"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto hits the SLEEPER HOLD! 26 DMG!",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 1200
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 48,
+          "sta": 30,
+          "momentum": 40,
+          "stance": "back"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto hits the SLEEPER HOLD! 26 DMG!",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 1433
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 48,
+          "sta": 30,
+          "momentum": 40,
+          "stance": "back"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto hits the SLEEPER HOLD! 26 DMG!",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 1480
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 48,
+          "sta": 30,
+          "momentum": 40,
+          "stance": "back"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto hits the SLEEPER HOLD! 26 DMG!",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 1730
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 48,
+          "sta": 30,
+          "momentum": 40,
+          "stance": "back"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "SLEEPER HOLD IS LOCKED IN! Tane Whakatau has to do something!",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1780,
+        "from": 1200,
+        "to": 1780,
+        "wrench": false
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 48,
+          "sta": 30,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "SLEEPER HOLD IS LOCKED IN! Tane Whakatau has to do something!",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1780,
+        "from": 1200,
+        "to": 1780,
+        "wrench": false
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 48,
+          "sta": 37,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau claws for the ropes...",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1780,
+        "from": 1200,
+        "to": 1780,
+        "wrench": true
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 48,
+          "sta": 29,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau claws for the ropes...",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1663,
+        "from": 1200,
+        "to": 1780,
+        "wrench": true
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 48,
+          "sta": 29,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau claws for the ropes...",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1560,
+        "from": 1200,
+        "to": 1780,
+        "wrench": true
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 48,
+          "sta": 29,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau claws for the ropes...",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1432,
+        "from": 1200,
+        "to": 1780,
+        "wrench": true
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 48,
+          "sta": 29,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau claws for the ropes...",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1330,
+        "from": 1200,
+        "to": 1780,
+        "wrench": true
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 48,
+          "sta": 29,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau claws for the ropes...",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1229,
+        "from": 1200,
+        "to": 1780,
+        "wrench": true
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 48,
+          "sta": 29,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau claws for the ropes...",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1200,
+        "from": 1200,
+        "to": 1780,
+        "wrench": true
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 48,
+          "sta": 29,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau claws for the ropes...",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1423,
+        "from": 1200,
+        "to": 1780,
+        "wrench": true
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 48,
+          "sta": 29,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau claws for the ropes...",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1535,
+        "from": 1200,
+        "to": 1780,
+        "wrench": true
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 48,
+          "sta": 29,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau claws for the ropes...",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1780,
+        "from": 1200,
+        "to": 1780,
+        "wrench": false
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 48,
+          "sta": 29,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto HANGS ON to the Sleeper Hold!",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1780,
+        "from": 1200,
+        "to": 1780,
+        "wrench": false
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 67,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 48,
+          "sta": 29,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "player_menu",
+      "log": "KOJIRO SAKAMOTO'S TURN!",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1780,
+        "from": 1200,
+        "to": 1780,
+        "wrench": false
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 74,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 48,
+          "sta": 29,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto WRENCHES the Sleeper Hold! 19 DMG!",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1780,
+        "from": 1200,
+        "to": 1780,
+        "wrench": true
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 62,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 24,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto WRENCHES the Sleeper Hold! 19 DMG!",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1682,
+        "from": 1200,
+        "to": 1780,
+        "wrench": true
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 62,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 24,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto WRENCHES the Sleeper Hold! 19 DMG!",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1535,
+        "from": 1200,
+        "to": 1780,
+        "wrench": true
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 62,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 24,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto WRENCHES the Sleeper Hold! 19 DMG!",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1437,
+        "from": 1200,
+        "to": 1780,
+        "wrench": true
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 62,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 24,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto WRENCHES the Sleeper Hold! 19 DMG!",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1298,
+        "from": 1200,
+        "to": 1780,
+        "wrench": true
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 62,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 24,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto WRENCHES the Sleeper Hold! 19 DMG!",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1200,
+        "from": 1200,
+        "to": 1780,
+        "wrench": true
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 62,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 24,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto WRENCHES the Sleeper Hold! 19 DMG!",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1369,
+        "from": 1200,
+        "to": 1780,
+        "wrench": true
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 62,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 24,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto WRENCHES the Sleeper Hold! 19 DMG!",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1469,
+        "from": 1200,
+        "to": 1780,
+        "wrench": true
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 62,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 24,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto WRENCHES the Sleeper Hold! 19 DMG!",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1567,
+        "from": 1200,
+        "to": 1780,
+        "wrench": true
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 62,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 24,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto WRENCHES the Sleeper Hold! 19 DMG!",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1780,
+        "from": 1200,
+        "to": 1780,
+        "wrench": false
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 62,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 24,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto WRENCHES the Sleeper Hold! 19 DMG!",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1780,
+        "from": 1200,
+        "to": 1780,
+        "wrench": false
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 62,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 31,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau claws for the ropes...",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1780,
+        "from": 1200,
+        "to": 1780,
+        "wrench": true
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 62,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau claws for the ropes...",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1339,
+        "from": 1200,
+        "to": 1780,
+        "wrench": true
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 62,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau claws for the ropes...",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1200,
+        "from": 1200,
+        "to": 1780,
+        "wrench": true
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 62,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau claws for the ropes...",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1379,
+        "from": 1200,
+        "to": 1780,
+        "wrench": true
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 62,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau claws for the ropes...",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1648,
+        "from": 1200,
+        "to": 1780,
+        "wrench": true
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 62,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau claws for the ropes...",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1780,
+        "from": 1200,
+        "to": 1780,
+        "wrench": false
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 62,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto HANGS ON to the Sleeper Hold!",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1780,
+        "from": 1200,
+        "to": 1780,
+        "wrench": false
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 62,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "player_menu",
+      "log": "KOJIRO SAKAMOTO'S TURN!",
+      "hold": "midnight_sleeper",
+      "now": null,
+      "held": {
+        "id": "midnight_sleeper",
+        "clip": 1780,
+        "from": 1200,
+        "to": 1780,
+        "wrench": false
+      },
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto lets go of the Sleeper Hold.",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 1797
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto lets go of the Sleeper Hold.",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 1813
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto lets go of the Sleeper Hold.",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 1830
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto lets go of the Sleeper Hold.",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 1847
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto lets go of the Sleeper Hold.",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 1863
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto lets go of the Sleeper Hold.",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 1880
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto lets go of the Sleeper Hold.",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 1897
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto lets go of the Sleeper Hold.",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 1913
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto lets go of the Sleeper Hold.",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 1930
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto lets go of the Sleeper Hold.",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 1947
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto lets go of the Sleeper Hold.",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 1963
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto lets go of the Sleeper Hold.",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 1980
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto lets go of the Sleeper Hold.",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 1997
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto lets go of the Sleeper Hold.",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 2013
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto lets go of the Sleeper Hold.",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 2030
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto lets go of the Sleeper Hold.",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 2080
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto lets go of the Sleeper Hold.",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 2230
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto lets go of the Sleeper Hold.",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 2363
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto lets go of the Sleeper Hold.",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 2380
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto lets go of the Sleeper Hold.",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 2630
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto lets go of the Sleeper Hold.",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 2760
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto lets go of the Sleeper Hold.",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 3010
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto lets go of the Sleeper Hold.",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 3060
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto lets go of the Sleeper Hold.",
+      "hold": null,
+      "now": {
+        "id": "midnight_sleeper",
+        "clip": 3310
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto lets go of the Sleeper Hold.",
+      "hold": null,
+      "now": null,
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 23,
+          "momentum": 40,
+          "stance": "down"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto lets go of the Sleeper Hold.",
+      "hold": null,
+      "now": null,
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 30,
+          "momentum": 40,
+          "stance": "up"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau: SPEAR!",
+      "hold": null,
+      "now": {
+        "id": "spear",
+        "clip": 0
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 10,
+          "momentum": 20,
+          "stance": "up"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau: SPEAR!",
+      "hold": null,
+      "now": {
+        "id": "spear",
+        "clip": 50
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 10,
+          "momentum": 20,
+          "stance": "up"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau: SPEAR!",
+      "hold": null,
+      "now": {
+        "id": "spear",
+        "clip": 100
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 10,
+          "momentum": 20,
+          "stance": "up"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau: SPEAR!",
+      "hold": null,
+      "now": {
+        "id": "spear",
+        "clip": 150
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 10,
+          "momentum": 20,
+          "stance": "up"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau: SPEAR!",
+      "hold": null,
+      "now": {
+        "id": "spear",
+        "clip": 200
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 10,
+          "momentum": 20,
+          "stance": "up"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau: SPEAR!",
+      "hold": null,
+      "now": {
+        "id": "spear",
+        "clip": 250
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 10,
+          "momentum": 20,
+          "stance": "up"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau: SPEAR!",
+      "hold": null,
+      "now": {
+        "id": "spear",
+        "clip": 300
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 10,
+          "momentum": 20,
+          "stance": "up"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau: SPEAR!",
+      "hold": null,
+      "now": {
+        "id": "spear",
+        "clip": 348
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 10,
+          "momentum": 20,
+          "stance": "up"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau: SPEAR!",
+      "hold": null,
+      "now": {
+        "id": "spear",
+        "clip": 397
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 10,
+          "momentum": 20,
+          "stance": "up"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau: SPEAR!",
+      "hold": null,
+      "now": {
+        "id": "spear",
+        "clip": 437
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 10,
+          "momentum": 20,
+          "stance": "up"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau: SPEAR!",
+      "hold": null,
+      "now": {
+        "id": "spear",
+        "clip": 465
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 10,
+          "momentum": 20,
+          "stance": "up"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau: SPEAR!",
+      "hold": null,
+      "now": {
+        "id": "spear",
+        "clip": 493
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 10,
+          "momentum": 20,
+          "stance": "up"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau: SPEAR!",
+      "hold": null,
+      "now": {
+        "id": "spear",
+        "clip": 512
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 10,
+          "momentum": 20,
+          "stance": "up"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau: SPEAR!",
+      "hold": null,
+      "now": {
+        "id": "spear",
+        "clip": 530
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 10,
+          "momentum": 20,
+          "stance": "up"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau: SPEAR!",
+      "hold": null,
+      "now": {
+        "id": "spear",
+        "clip": 670
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 10,
+          "momentum": 20,
+          "stance": "up"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau: SPEAR!",
+      "hold": null,
+      "now": {
+        "id": "spear",
+        "clip": 800
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 10,
+          "momentum": 20,
+          "stance": "up"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau: SPEAR!",
+      "hold": null,
+      "now": {
+        "id": "spear",
+        "clip": 910
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 10,
+          "momentum": 20,
+          "stance": "up"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau: SPEAR!",
+      "hold": null,
+      "now": {
+        "id": "spear",
+        "clip": 1020
+      },
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 16,
+          "stance": "up"
+        },
+        {
+          "hp": 29,
+          "sta": 10,
+          "momentum": 20,
+          "stance": "up"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Kojiro Sakamoto gets out of the way! The Spear hits nothing but mat!",
+      "hold": null,
+      "now": null,
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 24,
+          "stance": "up"
+        },
+        {
+          "hp": 19,
+          "sta": 10,
+          "momentum": 20,
+          "stance": "up"
+        }
+      ]
+    },
+    {
+      "phase": "animating",
+      "log": "Tane Whakatau gets a second wind!",
+      "hold": null,
+      "now": null,
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 69,
+          "momentum": 24,
+          "stance": "up"
+        },
+        {
+          "hp": 19,
+          "sta": 36,
+          "momentum": 20,
+          "stance": "up"
+        }
+      ]
+    },
+    {
+      "phase": "player_menu",
+      "log": "KOJIRO SAKAMOTO'S TURN!",
+      "hold": null,
+      "now": null,
+      "held": null,
+      "men": [
+        {
+          "hp": 67,
+          "sta": 76,
+          "momentum": 24,
+          "stance": "up"
+        },
+        {
+          "hp": 19,
+          "sta": 36,
+          "momentum": 20,
+          "stance": "up"
+        }
+      ]
+    }
+  ],
+  "scale": {
+    "frames": 312,
+    "maxDiff": 1.4210854715202004e-14,
+    "moves": {
+      "player:iron_forearm:land:false": 56,
+      "rival:quick_jabs:land:false": 17,
+      "player:knife_edge_chop:land:false": 38,
+      "rival:sidewalk_slam:land:false": 43,
+      "rival:standing_spanish_fly:land:false": 38,
+      "rival:snap_suplex:land:false": 28,
+      "player:midnight_sleeper:land:true": 49,
+      "player:midnight_sleeper:land:false": 25,
+      "rival:spear:dodge:false": 18
+    },
+    "mismatches": []
+  },
+  "ring": {
+    "frames": 312,
+    "maxOutside": 0,
+    "violations": [],
+    "moves": {
+      "iron_forearm:land": 56,
+      "quick_jabs:land": 17,
+      "knife_edge_chop:land": 38,
+      "sidewalk_slam:land": 43,
+      "standing_spanish_fly:land": 38,
+      "snap_suplex:land": 28,
+      "midnight_sleeper:land": 74,
+      "spear:dodge": 18
+    }
+  },
+  "errors": [],
+  "missing": []
+}

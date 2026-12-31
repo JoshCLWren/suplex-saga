@@ -1,5 +1,5 @@
 // Pictures of the 3D characters, and the grid the player picks theirs from.
-import { OPEN_POOL, type PoolRow } from '../data/openPool';
+import { OPEN_POOL, OPEN_FIGHTER_POOL, type PoolRow } from '../data/openPool';
 import { sourceQualityPortrait } from '../data/sourceQualityModels';
 
 // the sheets hold the whole catalogue set, 8 across and 6 down
@@ -44,7 +44,7 @@ export function openFacePicker(
   root: HTMLElement,
   onPick: (id: string) => void,
   trigger?: HTMLElement,
-  choices: readonly PoolRow[] = OPEN_POOL
+  choices: readonly PoolRow[] = OPEN_FIGHTER_POOL
 ): void {
   if (root.querySelector('.face-picker')) return;
   const returnFocus = trigger ?? document.activeElement;

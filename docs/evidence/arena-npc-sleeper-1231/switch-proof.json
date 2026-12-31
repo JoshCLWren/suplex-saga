@@ -1,0 +1,242 @@
+{
+  "turns": [],
+  "setup": {
+    "entry": {
+      "key": "move:camel_clutch",
+      "label": "Camel Clutch",
+      "sub": "10 stamina + 5 momentum",
+      "tone": "plain"
+    },
+    "description": "Ordinary booked actual game; fixture sets only downed stance, no HP/stamina/momentum/price changes. Named hit and escape rolls controlled."
+  },
+  "camel": {
+    "phase": "player_menu",
+    "log": "KOJIRO SAKAMOTO'S TURN!",
+    "held": "camel_clutch",
+    "holder": "Kojiro Sakamoto",
+    "active": "p_rocco",
+    "turns": 2,
+    "offenses": 1,
+    "native": null,
+    "nativeHeld": {
+      "id": "camel_clutch",
+      "clip": 1480,
+      "from": 1100,
+      "to": 1480,
+      "attacker": "Kojiro Sakamoto",
+      "wrench": false
+    },
+    "men": [
+      {
+        "name": "Kojiro Sakamoto",
+        "hp": 143,
+        "maxHp": 143,
+        "sta": 88,
+        "momentum": 12,
+        "stance": "up",
+        "visible": false,
+        "frame": 63
+      },
+      {
+        "name": "Tane Whakatau",
+        "hp": 143,
+        "maxHp": 166,
+        "sta": 71,
+        "momentum": 10,
+        "stance": "down",
+        "visible": false,
+        "frame": 85
+      }
+    ],
+    "menu": [
+      "wrench",
+      "switch:ironjaw_boston_crab",
+      "letgo"
+    ]
+  },
+  "options": [
+    {
+      "key": "wrench",
+      "label": "WRENCH THE CAMEL CLUTCH",
+      "sub": "12 stamina",
+      "tone": "hot"
+    },
+    {
+      "key": "switch:ironjaw_boston_crab",
+      "label": "Switch to Boston Crab",
+      "sub": "16 stamina",
+      "tone": "plain"
+    },
+    {
+      "key": "switch:midnight_sleeper",
+      "label": "Switch to Sleeper Hold",
+      "sub": "16 stamina",
+      "locked": "Get behind him first",
+      "tone": "plain"
+    },
+    {
+      "key": "letgo",
+      "label": "Let go",
+      "sub": "Free",
+      "tone": "plain"
+    }
+  ],
+  "lockedButton": null,
+  "afterRejected": {
+    "phase": "player_menu",
+    "log": "KOJIRO SAKAMOTO'S TURN!",
+    "held": "camel_clutch",
+    "holder": "Kojiro Sakamoto",
+    "active": "p_rocco",
+    "turns": 2,
+    "offenses": 1,
+    "native": null,
+    "nativeHeld": {
+      "id": "camel_clutch",
+      "clip": 1480,
+      "from": 1100,
+      "to": 1480,
+      "attacker": "Kojiro Sakamoto",
+      "wrench": false
+    },
+    "men": [
+      {
+        "name": "Kojiro Sakamoto",
+        "hp": 143,
+        "maxHp": 143,
+        "sta": 88,
+        "momentum": 12,
+        "stance": "up",
+        "visible": false,
+        "frame": 63
+      },
+      {
+        "name": "Tane Whakatau",
+        "hp": 143,
+        "maxHp": 166,
+        "sta": 71,
+        "momentum": 10,
+        "stance": "down",
+        "visible": false,
+        "frame": 85
+      }
+    ],
+    "menu": [
+      "wrench",
+      "switch:ironjaw_boston_crab",
+      "letgo"
+    ]
+  },
+  "crab": {
+    "phase": "player_menu",
+    "log": "KOJIRO SAKAMOTO'S TURN!",
+    "held": "ironjaw_boston_crab",
+    "holder": "Kojiro Sakamoto",
+    "active": "p_rocco",
+    "turns": 3,
+    "offenses": 1,
+    "native": null,
+    "nativeHeld": {
+      "id": "ironjaw_boston_crab",
+      "clip": 2600,
+      "from": 2230,
+      "to": 2600,
+      "attacker": "Kojiro Sakamoto",
+      "wrench": false
+    },
+    "men": [
+      {
+        "name": "Kojiro Sakamoto",
+        "hp": 143,
+        "maxHp": 143,
+        "sta": 79,
+        "momentum": 19,
+        "stance": "up",
+        "visible": false,
+        "frame": 0
+      },
+      {
+        "name": "Tane Whakatau",
+        "hp": 120,
+        "maxHp": 166,
+        "sta": 60,
+        "momentum": 10,
+        "stance": "down",
+        "visible": false,
+        "frame": 85
+      }
+    ],
+    "menu": [
+      "wrench",
+      "switch:camel_clutch",
+      "letgo"
+    ]
+  },
+  "released": {
+    "phase": "player_menu",
+    "log": "KOJIRO SAKAMOTO'S TURN!",
+    "held": null,
+    "holder": null,
+    "active": "p_rocco",
+    "turns": 4,
+    "offenses": 1,
+    "native": null,
+    "nativeHeld": null,
+    "men": [
+      {
+        "name": "Kojiro Sakamoto",
+        "hp": 125,
+        "maxHp": 143,
+        "sta": 83,
+        "momentum": 19,
+        "stance": "up",
+        "visible": true,
+        "frame": 0
+      },
+      {
+        "name": "Tane Whakatau",
+        "hp": 120,
+        "maxHp": 166,
+        "sta": 62,
+        "momentum": 19,
+        "stance": "up",
+        "visible": true,
+        "frame": 0
+      }
+    ],
+    "menu": [
+      "move:quick_jabs",
+      "move:knife_edge_chop",
+      "move:dropkick",
+      "move:body_kick",
+      "move:body_slam",
+      "move:iron_forearm",
+      "move:running_lariat",
+      "move:snap_suplex"
+    ]
+  },
+  "scale": {
+    "frames": 106,
+    "maxDiff": 1.4210854715202004e-14,
+    "moves": {
+      "player:camel_clutch:land:true": 27,
+      "player:camel_clutch:land:false": 16,
+      "player:ironjaw_boston_crab:land:true": 21,
+      "player:ironjaw_boston_crab:land:false": 20,
+      "rival:knife_edge_chop:land:false": 22
+    },
+    "mismatches": []
+  },
+  "ring": {
+    "frames": 106,
+    "maxOutside": 0,
+    "violations": [],
+    "moves": {
+      "camel_clutch:land": 43,
+      "ironjaw_boston_crab:land": 41,
+      "knife_edge_chop:land": 22
+    }
+  },
+  "errors": [],
+  "missing": []
+}

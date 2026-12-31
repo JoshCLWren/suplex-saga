@@ -6,7 +6,7 @@ import {
 } from '../data/roster';
 import { getMatchups } from '../data/styles';
 import { sound } from '../systems/audio';
-import { OPEN_POOL, PACKED_POOL, type PoolRow } from '../data/openPool';
+import { OPEN_POOL, PACKED_FIGHTER_POOL, OPEN_FIGHTER_POOL, type PoolRow } from '../data/openPool';
 import { openFacePicker, paintFace } from './wrestlerFaces';
 import type { Archetype, WrestlerTemplate } from '../types';
 
@@ -36,7 +36,7 @@ export function cleanName(raw: string, fallback: string): string {
 export function openCreateWrestler(
   root: HTMLElement,
   onStart: (hero: WrestlerTemplate, stableName: string) => void,
-  choices: readonly PoolRow[] = PACKED_POOL
+  choices: readonly PoolRow[] = PACKED_FIGHTER_POOL
 ): void {
   const id = ALL_WRESTLER_LIST[0].id;
   let hero = shuffleWrestlerTemplate(id, 'All-Rounder');
@@ -127,8 +127,12 @@ export function openCreateWrestler(
     nameEl.value = hero.name;
     draw();
   };
-  on('choose', () => openFacePicker(root, pick, get('choose'), choices === PACKED_POOL ? OPEN_POOL : choices));
-  on('face', () => openFacePicker(root, pick, get('face'), choices === PACKED_POOL ? OPEN_POOL : choices));
+  on('choose', () =>
+    openFacePicker(root, pick, get('choose'), choices === PACKED_FIGHTER_POOL ? OPEN_FIGHTER_POOL : choices)
+  );
+  on('face', () =>
+    openFacePicker(root, pick, get('face'), choices === PACKED_FIGHTER_POOL ? OPEN_FIGHTER_POOL : choices)
+  );
   on('look', () => pick(randomMan()));
   on('reroll', () => pick(randomMan()));
   on('restable', () => {

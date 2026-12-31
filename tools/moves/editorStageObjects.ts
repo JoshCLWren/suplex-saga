@@ -1,3 +1,5 @@
+import { GYM } from '../../src/data/arenaFile/gym';
+import { rgb } from '../../src/data/arenaFile/arena';
 import type { Move } from '../../src/data/moveFile/move';
 import type { Drawing } from './drawing.entry';
 import type { Node } from '../../src/scenes/three/fromFile/skeleton';
@@ -23,22 +25,35 @@ export function ring(three: PropThree) {
     cz = (left + right) / 2,
     wide = far - near,
     deep = right - left;
-  art.box([wide + 0.22, 0.08, deep + 0.22], [cx, -0.045, cz], 0x394d61);
+  const g = GYM.authoring.guide;
+  art.box([wide + g.matExtra, g.matThickness, deep + g.matExtra], [cx, g.matY, cz], rgb(g.matColour));
   for (const x of [near, far])
-    for (const z of [left, right]) art.box([0.075, postHeight, 0.075], [x, postHeight / 2, z], 0x84909d);
+    for (const z of [left, right])
+      art.box([g.postWidth, postHeight, g.postWidth], [x, postHeight / 2, z], rgb(g.postColour));
   for (const y of rows) {
-    for (const x of [near, far]) art.box([0.025, 0.025, deep], [x, y, cz], 0xebc18b, 0.45);
-    for (const z of [left, right]) art.box([wide, 0.025, 0.025], [cx, y, z], 0xebc18b, 0.45);
+    for (const x of [near, far])
+      art.box([g.ropeWidth, g.ropeWidth, deep], [x, y, cz], rgb(g.ropeColour), g.ropeOpacity);
+    for (const z of [left, right])
+      art.box([wide, g.ropeWidth, g.ropeWidth], [cx, y, z], rgb(g.ropeColour), g.ropeOpacity);
   }
-  const post = art.box([0.09, postHeight, 0.09], [0, postHeight / 2, 0], 0x84909d, 0.75);
-  // Pad's upper face is the actual foot contact plane at y = 1.3.
-  const pad = art.box([0.24, 0.14, 0.27], [0, 1.23, 0], 0xdca959);
+  const post = art.box(
+    [g.activePostWidth, postHeight, g.activePostWidth],
+    [0, postHeight / 2, 0],
+    rgb(g.postColour),
+    g.activePostOpacity
+  );
+  // Pad's upper face is the authored foot contact plane.
+  const pad = art.box(
+    [g.pad.width, g.pad.height, g.pad.depth],
+    [0, GYM.authoring.padTop - g.pad.height / 2, 0],
+    rgb(g.pad.colour)
+  );
   post.name = 'active corner post';
   pad.name = 'active top turnbuckle';
   function setCorner(category: Move['category']) {
     const corner = activeCorner(category);
     post.position.set(corner.post[0], corner.post[1] / 2, corner.post[2]);
-    pad.position.set(corner.pad[0], corner.pad[1] - 0.07, corner.pad[2]);
+    pad.position.set(corner.pad[0], corner.pad[1] - g.pad.height / 2, corner.pad[2]);
     post.visible = pad.visible = category === 'diving' || category === 'toprope';
   }
   return { ...art, setCorner };

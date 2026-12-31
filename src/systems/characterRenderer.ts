@@ -12,7 +12,7 @@ import type {
   WrestlerAppearance,
 } from '../types';
 import { FACE_NAMES, faceIndex, hasLongTights } from './paperDoll';
-import { PACKED_POOL } from '../data/openPool';
+import { PACKED_FIGHTER_POOL } from '../data/openPool';
 
 // --- Curated Palettes & Part Pools ---
 
@@ -254,7 +254,7 @@ export function generateDeterministicAppearance(draftNumber: number, archetype: 
     bootStyle,
     bootColor,
     face: weighted(FACE_ODDS, rng()),
-    model: PACKED_POOL[Math.floor(rng() * PACKED_POOL.length)][0],
+    model: PACKED_FIGHTER_POOL[Math.floor(rng() * PACKED_FIGHTER_POOL.length)][0],
   };
 }
 

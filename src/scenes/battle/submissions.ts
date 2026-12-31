@@ -3,6 +3,7 @@ import {
   breakFreeChance,
   escapeChoice,
   HOLD_COST,
+  holdSwitchReason,
   reverseChance,
   wrenchDamage,
   type Escape,
@@ -83,8 +84,19 @@ export function letGo(bout: SubmissionsBout): void {
 }
 
 export function switchHold(bout: SubmissionsBout, move: MoveSpec): void {
-  const { by, on } = bout.hold!;
-  by.sta = Math.max(0, by.sta - HOLD_COST.switch);
+  const hold = bout.hold;
+  if (!hold) return;
+  const { by, on } = hold;
+  // Validate before payment and unlock, even if a stale/direct action bypasses the current menu.
+  const reason =
+    matchFiles.get(move.id)?.status === 'draft' ? 'Not ready for matches' : holdSwitchReason(hold.move, move, by.sta);
+  if (reason) {
+    bout.logText = reason;
+    if (by.team === 'player') bout.phase = 'player_menu';
+    bout.emitSnapshot();
+    return;
+  }
+  by.sta -= HOLD_COST.switch;
   void releaseHold(bout).then(() => bout.takeTurnWith(by, on, move, { free: true }));
 }
 

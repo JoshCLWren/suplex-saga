@@ -1,0 +1,780 @@
+{
+  "format": "arena.v1",
+  "id": "gym",
+  "name": "Training Gym",
+  "view": {
+    "width": 560,
+    "height": 420,
+    "matHalf": 2,
+    "matWidth": 0.62,
+    "matDepth": 0.17,
+    "matCentreY": 0.845
+  },
+  "model": {
+    "platformWidth": 5.22,
+    "platformDepth": 4.34,
+    "platformHeight": 0.25,
+    "postX": 2.5,
+    "postZ": 2.07,
+    "postHeight": 1.66,
+    "ropeHeights": {
+      "bottom": 0.5,
+      "middle": 1,
+      "top": 1.5
+    },
+    "ropeRadius": 0.022,
+    "padInset": 0.13,
+    "padTrimOffset": 0.125,
+    "padTrimHeight": 0.035
+  },
+  "camera": {
+    "matDistance": 18,
+    "nearPlane": 0.1,
+    "farPlane": 40,
+    "renderScale": 2,
+    "clearColour": "#111925",
+    "matchTurnDegrees": -18,
+    "portraitMaxWidth": 780,
+    "portraitSinglesFill": 1.58,
+    "portraitOtherFill": 1.45,
+    "desktopFill": 1,
+    "wrestlerWidthDivisor": {
+      "many": 380,
+      "pair": 330,
+      "singles": 225,
+      "other": 290
+    }
+  },
+  "layout": {
+    "artTop": 0.36,
+    "topRopeY": 0.478,
+    "man": 0.41,
+    "apron": {
+      "front": {
+        "x": 0.055,
+        "y": 0.73
+      },
+      "back": {
+        "x": 0.112,
+        "y": 0.69
+      }
+    },
+    "manager": {
+      "x": 0.05,
+      "y": 0.735
+    },
+    "side": {
+      "backX": 0.15,
+      "backY": 0.67,
+      "frontX": 0,
+      "frontY": 0.807
+    },
+    "nearRopeOpacity": {
+      "idle": 0.42,
+      "active": 0.1
+    }
+  },
+  "art": {
+    "base": {
+      "key": "ring_3d",
+      "file": "assets/3d/ring/gym-ring-base-39c60910.png"
+    },
+    "front": {
+      "key": "ring_3d_front",
+      "file": "assets/3d/ring/gym-ring-front-05255aa0.png"
+    },
+    "posts": {
+      "key": "ring_3d_posts",
+      "file": "assets/3d/ring/gym-ring-posts-2c146988.png"
+    }
+  },
+  "authoring": {
+    "cornerOffset": 1.5,
+    "ropeHalf": 2.4,
+    "postHeight": 1.4,
+    "padTop": 1.3,
+    "topRope": 1.2,
+    "middleRope": 0.75,
+    "apronOutside": 0.2,
+    "guide": {
+      "matExtra": 0.22,
+      "matThickness": 0.08,
+      "matY": -0.045,
+      "matColour": "#394d61",
+      "postWidth": 0.075,
+      "postColour": "#84909d",
+      "ropeWidth": 0.025,
+      "ropeColour": "#ebc18b",
+      "ropeOpacity": 0.45,
+      "activePostWidth": 0.09,
+      "activePostOpacity": 0.75,
+      "pad": {
+        "width": 0.24,
+        "height": 0.14,
+        "depth": 0.27,
+        "colour": "#dca959"
+      }
+    }
+  },
+  "materials": {
+    "canvas": {
+      "size": 256,
+      "repeatX": 2,
+      "repeatY": 2,
+      "roughness": 0.95,
+      "base": {
+        "red": 150,
+        "green": 158,
+        "blue": 170
+      },
+      "seed": 1234567,
+      "threadSize": 4,
+      "alternatingAmplitude": 3,
+      "grainAmplitude": 2
+    },
+    "ropes": {
+      "bottom": "#2456a6",
+      "middle": "#f2ead8",
+      "top": "#b3202c",
+      "roughness": 0.55
+    },
+    "border": {
+      "colour": "#3c6386",
+      "roughness": 0.88,
+      "metalness": 0
+    },
+    "apron": {
+      "colour": "#182b46",
+      "roughness": 0.84,
+      "metalness": 0
+    },
+    "edge": {
+      "colour": "#587997",
+      "roughness": 0.82,
+      "metalness": 0
+    },
+    "goldTrim": {
+      "colour": "#c9a227",
+      "roughness": 0.5,
+      "metalness": 0.4
+    },
+    "padTrim": {
+      "colour": "#f2ead8",
+      "roughness": 0.8,
+      "metalness": 0
+    },
+    "steel": {
+      "colour": "#3d434e",
+      "roughness": 0.35,
+      "metalness": 0.85
+    },
+    "padRed": {
+      "colour": "#932d42",
+      "roughness": 0.66,
+      "metalness": 0
+    },
+    "padBlue": {
+      "colour": "#244f87",
+      "roughness": 0.66,
+      "metalness": 0
+    },
+    "ropeTie": {
+      "colour": "#22262e",
+      "roughness": 0.8,
+      "metalness": 0
+    },
+    "fastener": {
+      "colour": "#555b66",
+      "roughness": 0.45,
+      "metalness": 0.8
+    },
+    "floor": {
+      "colour": "#26313c",
+      "roughness": 0.92,
+      "metalness": 0
+    },
+    "wall": {
+      "colour": "#202d3e",
+      "roughness": 0.94,
+      "metalness": 0
+    },
+    "panelling": {
+      "colour": "#30405a",
+      "roughness": 0.88,
+      "metalness": 0
+    },
+    "strut": {
+      "colour": "#465269",
+      "roughness": 0.62,
+      "metalness": 0.18
+    },
+    "rubber": {
+      "colour": "#151e2a",
+      "roughness": 0.95,
+      "metalness": 0
+    },
+    "lamp": {
+      "colour": "#ffe1b0",
+      "roughness": 0.46,
+      "metalness": 0,
+      "emissive": {
+        "colour": "#e9be8a",
+        "intensity": 0.8
+      }
+    }
+  },
+  "details": {
+    "platform": {
+      "rounded": 0.045,
+      "border": {
+        "extra": 0.025,
+        "height": 0.06,
+        "y": -0.02,
+        "rounded": 0.035
+      },
+      "gold": {
+        "extra": 0.04,
+        "height": 0.03,
+        "y": -0.07,
+        "rounded": 0.012
+      },
+      "canvas": {
+        "subtract": 0.13,
+        "height": 0.018,
+        "y": 0.01,
+        "rounded": 0.015
+      },
+      "hem": {
+        "subtract": 0.12,
+        "height": 0.025,
+        "depth": 0.018,
+        "bottomOffset": 0.034,
+        "outside": 0.007
+      },
+      "stitching": {
+        "positions": [-1.55, -0.78, 0.78, 1.55],
+        "width": 0.018,
+        "heightSubtract": 0.08,
+        "depth": 0.014,
+        "outside": 0.006
+      }
+    },
+    "post": {
+      "radius": 0.075,
+      "foot": {
+        "size": {
+          "width": 0.26,
+          "height": 0.09,
+          "depth": 0.26
+        },
+        "y": -0.025,
+        "rounded": 0.035
+      },
+      "cap": {
+        "size": {
+          "width": 0.18,
+          "height": 0.08,
+          "depth": 0.18
+        },
+        "rounded": 0.04
+      },
+      "connectorRadius": 0.045,
+      "pad": {
+        "size": {
+          "width": 0.26,
+          "height": 0.22,
+          "depth": 0.18
+        },
+        "rounded": 0.052
+      },
+      "trim": {
+        "width": 0.27,
+        "depth": 0.19,
+        "rounded": 0.015
+      },
+      "colours": {
+        "farLeft": "red",
+        "farRight": "blue",
+        "nearLeft": "blue",
+        "nearRight": "red"
+      }
+    },
+    "ties": {
+      "fractions": [-0.5, 0, 0.5],
+      "width": 0.045,
+      "depth": 0.03
+    }
+  },
+  "lighting": {
+    "hemisphere": {
+      "sky": "#e8f3ff",
+      "ground": "#737989",
+      "intensity": 2
+    },
+    "key": {
+      "colour": "#fff1d6",
+      "intensity": 2.7,
+      "at": {
+        "x": -2,
+        "y": 8,
+        "z": 4
+      },
+      "shadow": {
+        "size": 2048,
+        "left": -5,
+        "right": 5,
+        "top": 5,
+        "bottom": -5,
+        "normalBias": 0.015
+      }
+    },
+    "fill": {
+      "colour": "#bcd4ff",
+      "intensity": 1.1,
+      "at": {
+        "x": 4,
+        "y": 4,
+        "z": -2
+      }
+    }
+  },
+  "backdrop": {
+    "boxes": [
+      {
+        "id": "floor",
+        "material": "floor",
+        "size": {
+          "width": 14,
+          "height": 0.12,
+          "depth": 14
+        },
+        "at": {
+          "x": 0,
+          "y": -0.34,
+          "z": 0
+        },
+        "rounded": 0
+      },
+      {
+        "id": "back-wall",
+        "material": "wall",
+        "size": {
+          "width": 14,
+          "height": 4.8,
+          "depth": 0.18
+        },
+        "at": {
+          "x": 0,
+          "y": 2.15,
+          "z": -6
+        },
+        "rounded": 0
+      },
+      {
+        "id": "back-panelling",
+        "material": "panelling",
+        "size": {
+          "width": 14,
+          "height": 1.1,
+          "depth": 0.2
+        },
+        "at": {
+          "x": 0,
+          "y": 0.29,
+          "z": -5.88
+        },
+        "rounded": 0
+      },
+      {
+        "id": "strut-0",
+        "material": "strut",
+        "size": {
+          "width": 0.09,
+          "height": 4.7,
+          "depth": 0.17
+        },
+        "at": {
+          "x": -6,
+          "y": 2.15,
+          "z": -5.78
+        },
+        "rounded": 0
+      },
+      {
+        "id": "strut-base-0",
+        "material": "rubber",
+        "size": {
+          "width": 0.18,
+          "height": 0.1,
+          "depth": 0.34
+        },
+        "at": {
+          "x": -6,
+          "y": 0.25,
+          "z": -5.65
+        },
+        "rounded": 0
+      },
+      {
+        "id": "strut-1",
+        "material": "strut",
+        "size": {
+          "width": 0.09,
+          "height": 4.7,
+          "depth": 0.17
+        },
+        "at": {
+          "x": -3,
+          "y": 2.15,
+          "z": -5.78
+        },
+        "rounded": 0
+      },
+      {
+        "id": "strut-base-1",
+        "material": "rubber",
+        "size": {
+          "width": 0.18,
+          "height": 0.1,
+          "depth": 0.34
+        },
+        "at": {
+          "x": -3,
+          "y": 0.25,
+          "z": -5.65
+        },
+        "rounded": 0
+      },
+      {
+        "id": "strut-2",
+        "material": "strut",
+        "size": {
+          "width": 0.09,
+          "height": 4.7,
+          "depth": 0.17
+        },
+        "at": {
+          "x": 0,
+          "y": 2.15,
+          "z": -5.78
+        },
+        "rounded": 0
+      },
+      {
+        "id": "strut-base-2",
+        "material": "rubber",
+        "size": {
+          "width": 0.18,
+          "height": 0.1,
+          "depth": 0.34
+        },
+        "at": {
+          "x": 0,
+          "y": 0.25,
+          "z": -5.65
+        },
+        "rounded": 0
+      },
+      {
+        "id": "strut-3",
+        "material": "strut",
+        "size": {
+          "width": 0.09,
+          "height": 4.7,
+          "depth": 0.17
+        },
+        "at": {
+          "x": 3,
+          "y": 2.15,
+          "z": -5.78
+        },
+        "rounded": 0
+      },
+      {
+        "id": "strut-base-3",
+        "material": "rubber",
+        "size": {
+          "width": 0.18,
+          "height": 0.1,
+          "depth": 0.34
+        },
+        "at": {
+          "x": 3,
+          "y": 0.25,
+          "z": -5.65
+        },
+        "rounded": 0
+      },
+      {
+        "id": "strut-4",
+        "material": "strut",
+        "size": {
+          "width": 0.09,
+          "height": 4.7,
+          "depth": 0.17
+        },
+        "at": {
+          "x": 6,
+          "y": 2.15,
+          "z": -5.78
+        },
+        "rounded": 0
+      },
+      {
+        "id": "strut-base-4",
+        "material": "rubber",
+        "size": {
+          "width": 0.18,
+          "height": 0.1,
+          "depth": 0.34
+        },
+        "at": {
+          "x": 6,
+          "y": 0.25,
+          "z": -5.65
+        },
+        "rounded": 0
+      },
+      {
+        "id": "lower-beam",
+        "material": "strut",
+        "size": {
+          "width": 14,
+          "height": 0.08,
+          "depth": 0.15
+        },
+        "at": {
+          "x": 0,
+          "y": 1,
+          "z": -5.72
+        },
+        "rounded": 0
+      },
+      {
+        "id": "upper-beam",
+        "material": "strut",
+        "size": {
+          "width": 14,
+          "height": 0.09,
+          "depth": 0.17
+        },
+        "at": {
+          "x": 0,
+          "y": 3.65,
+          "z": -5.72
+        },
+        "rounded": 0
+      },
+      {
+        "id": "centre-panel-frame",
+        "material": "rubber",
+        "size": {
+          "width": 2.7,
+          "height": 1.05,
+          "depth": 0.06
+        },
+        "at": {
+          "x": 0,
+          "y": 1.85,
+          "z": -5.72
+        },
+        "rounded": 0.04
+      },
+      {
+        "id": "centre-panel",
+        "material": "panelling",
+        "size": {
+          "width": 2.58,
+          "height": 0.93,
+          "depth": 0.025
+        },
+        "at": {
+          "x": 0,
+          "y": 1.85,
+          "z": -5.677
+        },
+        "rounded": 0.02
+      },
+      {
+        "id": "lamp-shell-0",
+        "material": "rubber",
+        "size": {
+          "width": 1.8,
+          "height": 0.2,
+          "depth": 0.3
+        },
+        "at": {
+          "x": -3.9,
+          "y": 2.68,
+          "z": -5.7
+        },
+        "rounded": 0.04
+      },
+      {
+        "id": "lamp-0",
+        "material": "lamp",
+        "size": {
+          "width": 1.6,
+          "height": 0.07,
+          "depth": 0.1
+        },
+        "at": {
+          "x": -3.9,
+          "y": 2.61,
+          "z": -5.5
+        },
+        "rounded": 0.02
+      },
+      {
+        "id": "lamp-shell-1",
+        "material": "rubber",
+        "size": {
+          "width": 1.8,
+          "height": 0.2,
+          "depth": 0.3
+        },
+        "at": {
+          "x": 0,
+          "y": 2.68,
+          "z": -5.7
+        },
+        "rounded": 0.04
+      },
+      {
+        "id": "lamp-1",
+        "material": "lamp",
+        "size": {
+          "width": 1.6,
+          "height": 0.07,
+          "depth": 0.1
+        },
+        "at": {
+          "x": 0,
+          "y": 2.61,
+          "z": -5.5
+        },
+        "rounded": 0.02
+      },
+      {
+        "id": "lamp-shell-2",
+        "material": "rubber",
+        "size": {
+          "width": 1.8,
+          "height": 0.2,
+          "depth": 0.3
+        },
+        "at": {
+          "x": 3.9,
+          "y": 2.68,
+          "z": -5.7
+        },
+        "rounded": 0.04
+      },
+      {
+        "id": "lamp-2",
+        "material": "lamp",
+        "size": {
+          "width": 1.6,
+          "height": 0.07,
+          "depth": 0.1
+        },
+        "at": {
+          "x": 3.9,
+          "y": 2.61,
+          "z": -5.5
+        },
+        "rounded": 0.02
+      },
+      {
+        "id": "bench-0",
+        "material": "rubber",
+        "size": {
+          "width": 1.8,
+          "height": 0.1,
+          "depth": 0.45
+        },
+        "at": {
+          "x": -4.4,
+          "y": 0.21,
+          "z": -4.8
+        },
+        "rounded": 0.03
+      },
+      {
+        "id": "bench-leg-0-0",
+        "material": "strut",
+        "size": {
+          "width": 0.08,
+          "height": 0.4,
+          "depth": 0.36
+        },
+        "at": {
+          "x": -5.1000000000000005,
+          "y": -0.03,
+          "z": -4.8
+        },
+        "rounded": 0
+      },
+      {
+        "id": "bench-leg-0-1",
+        "material": "strut",
+        "size": {
+          "width": 0.08,
+          "height": 0.4,
+          "depth": 0.36
+        },
+        "at": {
+          "x": -3.7,
+          "y": -0.03,
+          "z": -4.8
+        },
+        "rounded": 0
+      },
+      {
+        "id": "bench-1",
+        "material": "rubber",
+        "size": {
+          "width": 1.8,
+          "height": 0.1,
+          "depth": 0.45
+        },
+        "at": {
+          "x": 4.4,
+          "y": 0.21,
+          "z": -4.8
+        },
+        "rounded": 0.03
+      },
+      {
+        "id": "bench-leg-1-0",
+        "material": "strut",
+        "size": {
+          "width": 0.08,
+          "height": 0.4,
+          "depth": 0.36
+        },
+        "at": {
+          "x": 3.7,
+          "y": -0.03,
+          "z": -4.8
+        },
+        "rounded": 0
+      },
+      {
+        "id": "bench-leg-1-1",
+        "material": "strut",
+        "size": {
+          "width": 0.08,
+          "height": 0.4,
+          "depth": 0.36
+        },
+        "at": {
+          "x": 5.1000000000000005,
+          "y": -0.03,
+          "z": -4.8
+        },
+        "rounded": 0
+      }
+    ]
+  }
+}

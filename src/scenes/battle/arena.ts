@@ -16,6 +16,7 @@ import { placeTeam, type Floor, type PlacementBout } from './placement';
 import { portraitRingSingles, portraitRingZoom } from './phoneComposition';
 import { CORNER_ROOM } from '../Ringside';
 import type { BattleScene } from '../BattleScene';
+import { GYM } from '../../data/arenaFile/gym';
 import { RING_ART, nearRopeOpacity, sideRopeSpan, ringFloorDepth, ringProjection, RING_MODEL } from '../three/ring3d';
 
 /** Where each ring's side ropes run, as fractions of the painting, left side. */
@@ -28,7 +29,7 @@ const ROPE_SLATS = 48;
 /** How far down the screen the floor starts in a fight outside a ring. */
 const AREA_FLOOR_TOP = 0.62;
 // The painted rings start this far down their pictures; everything above is rafters and lights
-const RING_ART_TOP = 0.36;
+const RING_ART_TOP = GYM.layout.artTop;
 
 /** All this module may touch of the scene. */
 export type ArenaBout = PropTapBout &
@@ -70,7 +71,7 @@ function measureHud(
   w: number,
   h: number
 ): { isPortraitPhone: boolean; measuredBottomReserve: number; visibleH: number; topHudSafeY: number } {
-  const isPortraitPhone = w <= 780 && h > w;
+  const isPortraitPhone = w <= GYM.camera.portraitMaxWidth && h > w;
   const fallbackBottomReserve =
     h < 500
       ? Math.round(Math.max(168, h * 0.42))

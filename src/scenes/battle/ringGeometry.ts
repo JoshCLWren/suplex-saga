@@ -1,5 +1,6 @@
 // Where things are in each ring painting, as fractions of the picture.
-import { farTurnbuckleTop } from '../three/ring3d';
+import { farTurnbuckleTop, RING_VIEW } from '../three/ring3d';
+import { GYM } from '../../data/arenaFile/gym';
 
 const [gymPadX, gymPadY] = farTurnbuckleTop();
 
@@ -22,20 +23,20 @@ export interface RingBounds {
 // 'man' is how tall a wrestler stands in each painting, so the top rope comes up to his chest
 export const ARENA_RING_BOUNDS: Record<string, RingBounds> = {
   arena_indie: {
-    matLeft: 0.19,
-    matRight: 0.81,
-    matTop: 0.76,
-    matBottom: 0.93,
-    topRopeY: 0.478,
+    matLeft: 0.5 - RING_VIEW.matWidth / 2,
+    matRight: 0.5 + RING_VIEW.matWidth / 2,
+    matTop: RING_VIEW.matCentreY - RING_VIEW.matDepth / 2,
+    matBottom: RING_VIEW.matCentreY + RING_VIEW.matDepth / 2,
+    topRopeY: GYM.layout.topRopeY,
     postX: gymPadX,
     postTopY: gymPadY,
-    man: 0.41,
+    man: GYM.layout.man,
     apron: [
-      [0.055, 0.73],
-      [0.112, 0.69],
+      [GYM.layout.apron.front.x, GYM.layout.apron.front.y],
+      [GYM.layout.apron.back.x, GYM.layout.apron.back.y],
     ],
-    manager: [0.05, 0.735],
-    side: [0.15, 0.67, 0, 0.807],
+    manager: [GYM.layout.manager.x, GYM.layout.manager.y],
+    side: [GYM.layout.side.backX, GYM.layout.side.backY, GYM.layout.side.frontX, GYM.layout.side.frontY],
   },
   arena_warehouse: {
     matLeft: 0.19,
