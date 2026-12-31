@@ -6,6 +6,7 @@ import { gameState } from '../../systems/gameState';
 import { fitText } from '../fitText';
 import { getInjuryLabel, type BattleUISnapshot, CombatUnit } from '../../scenes/BattleScene';
 import { sound } from '../../systems/audio';
+import { audioToggleUi } from '../../systems/audioPolicy';
 import type { UIManager } from '../UIManager';
 
 // Move names can come from a file chosen by the player. Put them in the HUD as text.
@@ -100,6 +101,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
   // Beaten wrestlers stay listed so the bars never change height during a match
   const listedRivals = snap.match.isGauntlet ? snap.rivals.filter((r) => r.activeSlot >= 0).slice(0, 3) : snap.rivals;
 
+  const audio = audioToggleUi(sound.isMuted());
   const topHtml = `
     <div class="battle-top">
       <div class="fighter-side">${ringFirst(snap.players).map(renderFighter).join('')}</div>
@@ -107,7 +109,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
         ${snap.match.isGauntlet ? `<span>OUT ${snap.gauntletEliminations}/${snap.gauntletTotal}</span>` : ''}
         ${isBrawl(snap.match) ? '' : `<div class="bar-track" role="img" aria-label="Crowd hype ${snap.crowdHype}%"><div class="bar-fill bar-hype" style="width:${snap.crowdHype}%"></div></div>`}
         <small>${snap.areaMechanicStatus ?? (isBrawl(snap.match) ? '' : 'CROWD')}</small>
-        <button id="btn-battle-mute" class="btn-retro" aria-label="${sound.isMuted() ? 'Turn sound on' : 'Turn sound off'}">${sound.isMuted() ? '🔇' : '🔊'}</button>
+        <button id="btn-battle-mute" class="btn-retro" aria-label="${audio.label}" ${audio.disabled ? 'disabled' : ''}>${audio.icon}</button>
       </div>
       <div class="fighter-side rivals">${ringFirst(listedRivals).map(renderFighter).join('')}</div>
     </div>

@@ -1,6 +1,7 @@
 // The map screen: status, news, what is next, and whichever modal is open over it.
 import { fightsAllowed } from '../../systems/brawl';
 import { sound } from '../../systems/audio';
+import { audioToggleUi } from '../../systems/audioPolicy';
 import { startTalking } from '../talk';
 import { gameState } from '../../systems/gameState';
 import type { OverworldRoomId } from '../../types';
@@ -40,7 +41,7 @@ export function renderOverworldHUD(ui: OverworldHudUI): void {
   }
 
   const d = gameState.data;
-  const muted = sound.isMuted();
+  const audio = audioToggleUi(sound.isMuted());
   const useTouchUI = isTouchOrNarrowViewport();
   const rank = gameState.getPlayerRank();
   const latestNews = d.recentNews[0] ?? '';
@@ -198,7 +199,7 @@ export function renderOverworldHUD(ui: OverworldHudUI): void {
         <div class="hud-actions">
           <button id="btn-open-matches" class="btn-retro primary hud-btn-sm">MATCHES</button>
           <button id="btn-open-hub" class="btn-retro gold hud-btn-sm">MENU ☰</button>
-          <button id="btn-toggle-mute" class="btn-retro hud-btn-sm" aria-label="Toggle Sound">${muted ? '🔇' : '🔊'}</button>
+          <button id="btn-toggle-mute" class="btn-retro hud-btn-sm" aria-label="${audio.label}" ${audio.disabled ? 'disabled' : ''}>${audio.icon}</button>
         </div>
       </div>
       <div class="room-nav-bar">${roomBarHtml}</div>
