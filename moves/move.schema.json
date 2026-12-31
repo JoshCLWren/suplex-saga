@@ -373,6 +373,35 @@
                         "elbow"
                       ],
                       "properties": {
+                        "articulation": {
+                          "type": "object",
+                          "description": "Optional wrist angles and finger curl. Omit for original posing.",
+                          "additionalProperties": false,
+                          "required": [
+                            "flexion",
+                            "deviation"
+                          ],
+                          "properties": {
+                            "flexion": {
+                              "type": "number",
+                              "description": "Degrees toward the palm; negative extends the wrist.",
+                              "minimum": -75,
+                              "maximum": 75
+                            },
+                            "deviation": {
+                              "type": "number",
+                              "description": "Degrees toward the thumb; negative toward the little finger.",
+                              "minimum": -30,
+                              "maximum": 20
+                            },
+                            "curl": {
+                              "type": "number",
+                              "description": "Finger curl: 0 open to 1 fist; omit for the named hand shape.",
+                              "minimum": 0,
+                              "maximum": 1
+                            }
+                          }
+                        },
                         "shape": {
                           "type": "string",
                           "description": "How the fingers are.",
@@ -699,6 +728,35 @@
                         "elbow"
                       ],
                       "properties": {
+                        "articulation": {
+                          "type": "object",
+                          "description": "Optional wrist angles and finger curl. Omit for original posing.",
+                          "additionalProperties": false,
+                          "required": [
+                            "flexion",
+                            "deviation"
+                          ],
+                          "properties": {
+                            "flexion": {
+                              "type": "number",
+                              "description": "Degrees toward the palm; negative extends the wrist.",
+                              "minimum": -75,
+                              "maximum": 75
+                            },
+                            "deviation": {
+                              "type": "number",
+                              "description": "Degrees toward the thumb; negative toward the little finger.",
+                              "minimum": -30,
+                              "maximum": 20
+                            },
+                            "curl": {
+                              "type": "number",
+                              "description": "Finger curl: 0 open to 1 fist; omit for the named hand shape.",
+                              "minimum": 0,
+                              "maximum": 1
+                            }
+                          }
+                        },
                         "shape": {
                           "type": "string",
                           "description": "How the fingers are.",
@@ -1748,6 +1806,35 @@
                         "elbow"
                       ],
                       "properties": {
+                        "articulation": {
+                          "type": "object",
+                          "description": "Optional wrist angles and finger curl. Omit for original posing.",
+                          "additionalProperties": false,
+                          "required": [
+                            "flexion",
+                            "deviation"
+                          ],
+                          "properties": {
+                            "flexion": {
+                              "type": "number",
+                              "description": "Degrees toward the palm; negative extends the wrist.",
+                              "minimum": -75,
+                              "maximum": 75
+                            },
+                            "deviation": {
+                              "type": "number",
+                              "description": "Degrees toward the thumb; negative toward the little finger.",
+                              "minimum": -30,
+                              "maximum": 20
+                            },
+                            "curl": {
+                              "type": "number",
+                              "description": "Finger curl: 0 open to 1 fist; omit for the named hand shape.",
+                              "minimum": 0,
+                              "maximum": 1
+                            }
+                          }
+                        },
                         "shape": {
                           "type": "string",
                           "description": "How the fingers are.",
@@ -2074,6 +2161,35 @@
                         "elbow"
                       ],
                       "properties": {
+                        "articulation": {
+                          "type": "object",
+                          "description": "Optional wrist angles and finger curl. Omit for original posing.",
+                          "additionalProperties": false,
+                          "required": [
+                            "flexion",
+                            "deviation"
+                          ],
+                          "properties": {
+                            "flexion": {
+                              "type": "number",
+                              "description": "Degrees toward the palm; negative extends the wrist.",
+                              "minimum": -75,
+                              "maximum": 75
+                            },
+                            "deviation": {
+                              "type": "number",
+                              "description": "Degrees toward the thumb; negative toward the little finger.",
+                              "minimum": -30,
+                              "maximum": 20
+                            },
+                            "curl": {
+                              "type": "number",
+                              "description": "Finger curl: 0 open to 1 fist; omit for the named hand shape.",
+                              "minimum": 0,
+                              "maximum": 1
+                            }
+                          }
+                        },
                         "shape": {
                           "type": "string",
                           "description": "How the fingers are.",
@@ -3589,6 +3705,35 @@
                   "elbow"
                 ],
                 "properties": {
+                  "articulation": {
+                    "type": "object",
+                    "description": "Optional wrist angles and finger curl. Omit for original posing.",
+                    "additionalProperties": false,
+                    "required": [
+                      "flexion",
+                      "deviation"
+                    ],
+                    "properties": {
+                      "flexion": {
+                        "type": "number",
+                        "description": "Degrees toward the palm; negative extends the wrist.",
+                        "minimum": -75,
+                        "maximum": 75
+                      },
+                      "deviation": {
+                        "type": "number",
+                        "description": "Degrees toward the thumb; negative toward the little finger.",
+                        "minimum": -30,
+                        "maximum": 20
+                      },
+                      "curl": {
+                        "type": "number",
+                        "description": "Finger curl: 0 open to 1 fist; omit for the named hand shape.",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    }
+                  },
                   "shape": {
                     "type": "string",
                     "description": "How the fingers are.",
@@ -3915,6 +4060,35 @@
                   "elbow"
                 ],
                 "properties": {
+                  "articulation": {
+                    "type": "object",
+                    "description": "Optional wrist angles and finger curl. Omit for original posing.",
+                    "additionalProperties": false,
+                    "required": [
+                      "flexion",
+                      "deviation"
+                    ],
+                    "properties": {
+                      "flexion": {
+                        "type": "number",
+                        "description": "Degrees toward the palm; negative extends the wrist.",
+                        "minimum": -75,
+                        "maximum": 75
+                      },
+                      "deviation": {
+                        "type": "number",
+                        "description": "Degrees toward the thumb; negative toward the little finger.",
+                        "minimum": -30,
+                        "maximum": 20
+                      },
+                      "curl": {
+                        "type": "number",
+                        "description": "Finger curl: 0 open to 1 fist; omit for the named hand shape.",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    }
+                  },
                   "shape": {
                     "type": "string",
                     "description": "How the fingers are.",

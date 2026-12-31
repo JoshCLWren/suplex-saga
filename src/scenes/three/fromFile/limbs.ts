@@ -2,6 +2,7 @@
  * One arm or leg. A target is where the palm or the named part of the foot goes, so the wrist or ankle is worked
  * back from it, with the hand or foot turned the way the pose asks.
  */
+import { articulateWrist, CURL, fingerCurl, wristPalm } from './wrist';
 import { GYM } from '../../../data/arenaFile/gym';
 import type { Man } from '../../../data/moveFile/body';
 import { constrainHang, type Hang } from '../../../data/moveFile/loose';
@@ -36,8 +37,6 @@ export const LIMBS = [
 ] as const;
 type Limb = (typeof LIMBS)[number];
 
-/** Degrees each finger joint folds. The thumb folds less. */
-const CURL = { open: 0, grip: 45, fist: 82 };
 /** Degrees the foot tips for the part that meets the target: toes down is positive. */
 const TIP = { sole: 0, toes: 35, heel: -25, instep: 70 };
 
@@ -83,11 +82,11 @@ function sole(man: Skeleton, s: string, touches: keyof typeof TIP): Vec {
 }
 
 /** Turns the hand about its own length until the palm faces `want`, and folds the fingers. */
-function shapeHand(man: Skeleton, s: string, shape: keyof typeof CURL, want: Vec | null): void {
+function shapeHand(man: Skeleton, s: string, curl: number, want: Vec | null, measured = false): void {
   const hand = `hand_${s}`;
   const along = () => unit(sub(man.at(`middle_01_${s}`), man.at(hand)));
   // hands are bound palm down
-  const palm = () => turn(man.turned(hand), [0, -1, 0]);
+  const palm = () => (measured ? wristPalm(man, s) : turn(man.turned(hand), [0, -1, 0]));
   if (want) {
     const axis = along();
     const flat = (v: Vec) => sub(v, scale(axis, dot(v, axis)));
@@ -95,12 +94,12 @@ function shapeHand(man: Skeleton, s: string, shape: keyof typeof CURL, want: Vec
     const degrees = (Math.atan2(dot(cross(now, goal), axis), dot(now, goal)) * 180) / Math.PI;
     man.turnBone(hand, about(axis, degrees));
   }
-  if (!CURL[shape]) return;
+  if (!curl) return;
   const axis = cross(along(), palm());
   for (const finger of ['index', 'middle', 'ring', 'pinky', 'thumb']) {
     for (const joint of ['01', '02', '03']) {
       const name = `${finger}_${joint}_${s}`;
-      if (man.has(name)) man.turnBone(name, about(axis, CURL[shape] * (finger === 'thumb' ? 0.5 : 1)));
+      if (man.has(name)) man.turnBone(name, about(axis, curl * (finger === 'thumb' ? 0.5 : 1)));
     }
   }
 }
@@ -157,6 +156,18 @@ export function poseLimb(job: LimbJob): Hang | undefined {
     const posed = now[limb.name];
     const palm = 'palm' in posed && posed.palm ? own(vec(posed.palm)) : null;
     const shape = 'shape' in posed ? posed.shape : 'open';
+    const first = from[limb.name],
+      next = to[limb.name];
+    const articulated = 'shape' in first && 'shape' in next && (first.articulation || next.articulation);
+    if (articulated) {
+      // The two contact passes must not compound a wrist angle. Establish the same
+      // neutral relative rotations before aiming the arm and shaping the hand.
+      man.setTurned(upper, man.turned('spine_03'));
+      man.setTurned(lower, man.turned(upper));
+      man.setTurned(end, man.turned(lower));
+      solve(want);
+      articulateWrist(man, limb.s, first, next, share, own);
+    }
     if (planted(now)) {
       // Bend to the actual palm centre, not a wrist offset guessed before the elbow turns.
       // The lower arm and the hand contribute one effective reach even when the bind hand is bent.
@@ -166,8 +177,9 @@ export function poseLimb(job: LimbJob): Hang | undefined {
       man.aim(upper, lower, bent.joint);
       const elbow = man.at(lower);
       man.turnBone(lower, arc(sub(palmPoint(), elbow), sub(bent.end, elbow)));
-    } else solve(want);
-    shapeHand(man, limb.s, last ? shape : 'open', palm);
+    } else if (!articulated) solve(want);
+    const curl = articulated ? fingerCurl(first, next, share) : CURL[shape];
+    shapeHand(man, limb.s, last ? curl : 0, articulated ? null : palm, Boolean(articulated));
     return hang;
   }
 
