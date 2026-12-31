@@ -1,5 +1,6 @@
 import type { Move, Pose, Result } from '../../../src/data/moveFile/move';
 import type { Role, Size } from '../../../src/data/moveFile/sample';
+import type { protectedKeys } from './contracts';
 import type { Vec } from '../../../src/data/moveFile/vec';
 
 /** Identity and inclusive key range in a validated source move. Roles are not silently swapped. */
@@ -76,6 +77,9 @@ interface Candidate {
   alignment: RigidAlignment;
   context: TransitionGeometry;
   exitPose: Pose;
+  /** Contiguous selected prefix, including the actual preceding key used for endpoint motion. */
+  exitKeys: Pose[];
+  protected: { exit: ReturnType<typeof protectedKeys>; entry: ReturnType<typeof protectedKeys> };
   /** Full incoming selection, local seconds and original key IDs preserved, detached from source. */
   alignedEntry: Pose[];
   /** Relative bridge keys are explicit data; caller chooses new non-colliding IDs and offset. */

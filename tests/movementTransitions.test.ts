@@ -5,6 +5,7 @@ import type { Move, Pose, Result } from '../src/data/moveFile/move';
 import { readMoveTree } from '../tools/moves/treeCompile';
 import type { MoveTree, NamedPose, TimelineEntry } from '../tools/moves/treeSpec';
 import { alignPose, roles, spot } from '../tools/moves/segments/transitionFrame';
+import { unsupportedArticulation } from '../tools/moves/segments/transitionAnchors';
 import { planTransition } from '../tools/moves/segments/transitions';
 import { transitionAssemblyProblems, transitionEntries } from '../tools/moves/segments/transitionTree';
 import {
@@ -143,6 +144,9 @@ describe('conservative offline movement transition', () => {
     expect(transitionAssemblyProblems(plan, emitted, result)).toEqual([]);
     expect(readMoveTree(tree)).toEqual({ ok: true, move });
     expect(chop).toEqual(before);
+    expect(transitionAssemblyProblems(plan, emitted, { ...result, impact: null }).join(' ')).toContain(
+      'protected impact'
+    );
     for (const pose of plan.keys)
       for (const who of roles)
         for (const foot of ['leftFoot', 'rightFoot'] as const) {
@@ -278,6 +282,44 @@ describe('conservative offline movement transition', () => {
     expect(planTransition(request(pivot.a.segment, pivot.b.segment))).toMatchObject({
       code: 'facing',
       intermediate: 'turn',
+    });
+  });
+  it('rejects altered actual adjacency even for a direct coalesced seam', () => {
+    const { a, b } = fixture(),
+      plan = candidate(request(a.segment, b.segment));
+    expect(plan.kind).toBe('direct');
+    const e = transitionEntries(plan, 'chain', 'end', 0.2);
+    const appended = e.timeline.flatMap((t) => {
+      if (t.kind !== 'key') return [];
+      const p = e.poses.find((p) => p.id === t.pose);
+      if (p?.kind !== 'pose') throw Error('Missing pair');
+      return [{ id: t.id, seconds: t.seconds, ease: t.ease, attacker: p.attacker, defender: p.defender }];
+    });
+    const result: Result = { ...a.result, poses: [...a.result.poses, ...appended] };
+    expect(transitionAssemblyProblems(plan, e, result)).toEqual([]);
+    const extra = structuredClone(result);
+    extra.poses.splice(2, 0, pair(extra.poses[1], 'surprise', 0.3));
+    expect(transitionAssemblyProblems(plan, e, extra).join(' ')).toContain('extra, missing or reordered');
+    const changed = structuredClone(result);
+    changed.poses[0].attacker.hips.forward += 0.1;
+    expect(transitionAssemblyProblems(plan, e, changed).join(' ')).toContain('preceding motion');
+  });
+  it('rejects unsupported future wrist offsets and duplicate protected impacts', () => {
+    const { a, b, guard } = fixture();
+    const shifted = structuredClone(guard),
+      wrist = { ...shifted.attacker.leftHand, articulation: { wrist: 12 } };
+    shifted.attacker.leftHand = wrist;
+    expect(unsupportedArticulation(guard, shifted)).toMatchObject({
+      code: 'unsupported-articulation',
+      role: 'attacker',
+      limb: 'leftHand',
+    });
+    a.result.impact = { pose: 'start', sound: 'hit' };
+    b.result.impact = { pose: 'end', sound: 'whoosh' };
+    expect(planTransition(request(a.segment, b.segment))).toMatchObject({
+      kind: 'needs_intermediate',
+      disposition: 'incompatible',
+      code: 'event-cardinality',
     });
   });
   it('never turns empty or unknown physical evidence into a pass', () => {

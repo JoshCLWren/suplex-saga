@@ -5,7 +5,13 @@ import type { TransitionCandidate } from './transitionTypes';
 
 /** Prepare explicit named pose/key entries for the existing compiler. The caller still owns the
  * authored outcome, its protected events, contact spans and prop references. No automatic metadata merge. */
-export function transitionEntries(plan: TransitionCandidate, namespace: string, exitKey: string, exitSeconds: number) {
+export function transitionEntries(
+  plan: TransitionCandidate,
+  namespace: string,
+  exitKey: string,
+  exitSeconds: number,
+  outgoingKeyMap: Readonly<Record<string, string>> = {}
+) {
   if (!/^[a-z][a-z0-9_]*$/.test(namespace) || !Number.isFinite(exitSeconds) || exitSeconds < 0 || exitSeconds > 30)
     throw Error('Invalid seam namespace or time.');
   if (!/^[a-z][a-z0-9_]*$/.test(exitKey))
@@ -48,6 +54,9 @@ export function transitionEntries(plan: TransitionCandidate, namespace: string, 
     exitKey,
     exitSeconds,
     entryKeyMap: mapping,
+    exitKeyMap: Object.fromEntries(
+      plan.exitKeys.map((p) => [p.id, p.id === plan.exit.key ? exitKey : (outgoingKeyMap[p.id] ?? p.id)])
+    ),
     contactContinuations: structuredClone(plan.contacts),
   };
 }
@@ -61,11 +70,28 @@ export function transitionAssemblyProblems(
   result: Result
 ): string[] {
   const problems: string[] = [];
-  if (!same(emitted, transitionEntries(plan, emitted.namespace, emitted.exitKey, emitted.exitSeconds)))
+  if (
+    !same(emitted, transitionEntries(plan, emitted.namespace, emitted.exitKey, emitted.exitSeconds, emitted.exitKeyMap))
+  )
     return ['Generated entries no longer match this transition plan; replan after editing.'];
-  const exit = result.poses.find((p) => p.id === emitted.exitKey);
-  if (!exit || exit.seconds !== emitted.exitSeconds || roles.some((who) => !same(exit[who], plan.exitPose[who])))
-    problems.push('Compiled exit key is absent, retimed or different from the planned posture.');
+  const exitIndex = result.poses.findIndex((p) => p.id === emitted.exitKey),
+    exit = result.poses[exitIndex];
+  const actualPrefix = result.poses.slice(Math.max(0, exitIndex + 1 - plan.exitKeys.length), exitIndex + 1);
+  const timeOffset = emitted.exitSeconds - plan.exitPose.seconds;
+  if (
+    actualPrefix.length !== plan.exitKeys.length ||
+    plan.exitKeys.some((p, i) => {
+      const actual = actualPrefix[i];
+      return (
+        !actual ||
+        actual.id !== emitted.exitKeyMap[p.id] ||
+        Math.abs(actual.seconds - (p.seconds + timeOffset)) > 1e-8 ||
+        actual.ease !== p.ease ||
+        roles.some((who) => !same(actual[who], p[who]))
+      );
+    })
+  )
+    problems.push('Compiled exit segment or preceding motion is missing, retimed or altered; replan this seam.');
   for (const e of emitted.timeline) {
     if (e.kind !== 'key') continue;
     const actual = result.poses.find((p) => p.id === e.id),
@@ -82,12 +108,44 @@ export function transitionAssemblyProblems(
   const first = emitted.entryKeyMap[plan.alignedEntry[0].id],
     entry = result.poses.find((p) => p.id === first);
   if (!exit || !entry) return problems.concat('Compiled seam entry/exit mapping is incomplete.');
-  const expectedBridge = emitted.timeline.flatMap((e) => (e.kind === 'key' && e.seconds < entry.seconds ? [e.id] : []));
-  const actualBridge = result.poses
-    .filter((p) => p.seconds > exit.seconds && p.seconds < entry.seconds)
-    .map((p) => p.id);
-  if (!same(expectedBridge, actualBridge))
-    problems.push('The compiled bridge has extra, missing or reordered keys. Replan intentional edits.');
+  const expected = emitted.timeline.flatMap((e) => (e.kind === 'key' ? [e.id] : []));
+  const actual = result.poses.slice(exitIndex + 1, exitIndex + 1 + expected.length).map((p) => p.id);
+  if (!same(expected, actual))
+    problems.push('The compiled transition segment has extra, missing or reordered keys; replan intentional edits.');
+  for (const [manifest, mapping] of [
+    [plan.protected.exit, emitted.exitKeyMap],
+    [plan.protected.entry, emitted.entryKeyMap],
+  ] as const) {
+    if (
+      manifest.impact &&
+      (result.impact?.pose !== mapping[manifest.impact.pose] || result.impact.sound !== manifest.impact.sound)
+    )
+      problems.push('Missing or changed protected impact ' + manifest.impact.pose + '.');
+    if (manifest.held && result.heldPose !== mapping[manifest.held])
+      problems.push('Missing or changed protected held key ' + manifest.held + '.');
+    if (manifest.loopStart && result.heldLoopFrom !== mapping[manifest.loopStart])
+      problems.push('Missing or changed protected loop-start ' + manifest.loopStart + '.');
+    for (const c of manifest.contactEdges) {
+      const { who, part, against, hold } = c;
+      const from = mapping[c.fromPose],
+        to = mapping[c.toPose];
+      const continuation = plan.contacts.some((p) => p.exitContact === c.id || p.entryContact === c.id);
+      const matches = result.contacts.filter((d) => {
+        if (!same({ who, part, against, hold }, { who: d.who, part: d.part, against: d.against, hold: d.hold }))
+          return false;
+        const da = result.poses.find((p) => p.id === d.fromPose),
+          db = result.poses.find((p) => p.id === d.toPose),
+          a = result.poses.find((p) => p.id === from),
+          b = result.poses.find((p) => p.id === to);
+        if (!da || !db) return false;
+        return (
+          (!from || (a && (continuation ? da.seconds <= a.seconds : da.id === a.id))) &&
+          (!to || (b && (continuation ? db.seconds >= b.seconds : db.id === b.id)))
+        );
+      });
+      if (matches.length !== 1) problems.push('Missing or changed protected contact edge ' + c.id + '.');
+    }
+  }
   for (const c of plan.contacts) {
     const matches = result.contacts.filter((contact) => {
       const { who, part, against, hold } = contact;
