@@ -1,0 +1,1652 @@
+[
+  {
+    "name": "Gareth Pembridge",
+    "cold": {
+      "mode": "cold-1MiB",
+      "errors": [],
+      "missing": [],
+      "requests": [
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/lazaro-echevarria.096a1062.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/donato-trevino.8cbcaaa8.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/darnell-broadus.23a96709.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/gareth-pembridge.7ee80c2c.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/somsak-phumiphat.49ba5f30.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/haoran-deng.1d66465d.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kerem-ozturk.51de66c2.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/preecha-rattanakul.547dd81b.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/darius-mistry.8996d1cb.referee-c0b470c8.png",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-d0ef50d4.png",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/gareth-pembridge.7ee80c2c.gym-bfc49e3a.png",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/gareth-pembridge.7ee80c2c.glb",
+          "status": 200
+        }
+      ],
+      "progress": [
+        {
+          "ms": 1685,
+          "text": "PREPARING THE FIGHTERS"
+        },
+        {
+          "ms": 23901,
+          "text": ""
+        }
+      ],
+      "requestCache": [],
+      "titleRequests": [],
+      "gym": "THE GYM  Singles wrestling · one fall  Kojiro Sakamoto  Level 1 · 0 W / 0 L  $110 · Popularity 10  BOOK A SINGLES BOUT Tane Whakatau · Singles Lazaro Echevarria · Singles Donato Trevino · Singles Darnell Broadus · Singles Gareth Pembridge · Singles Somsak Phumiphat · Singles Kerem Ozturk · Singles Preecha Rattanakul · Singles Haoran Deng · Singles  Welcome to the gym. Choose an available opponent to book a singles match.",
+      "bellMs": 1620,
+      "caption": "VS GARETH PEMBRIDGE",
+      "loadingProof": true,
+      "menuMs": 36687,
+      "bookingNetwork": [
+        {
+          "path": "/assets/3d/source-quality/darius-mistry.8996d1cb.referee-c0b470c8.png",
+          "bytes": 319101,
+          "t": 1798740799716
+        },
+        {
+          "path": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-d0ef50d4.png",
+          "bytes": 717341,
+          "t": 1798740801117
+        },
+        {
+          "path": "/assets/3d/source-quality/gareth-pembridge.7ee80c2c.gym-bfc49e3a.png",
+          "bytes": 787327,
+          "t": 1798740801154
+        },
+        {
+          "path": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+          "bytes": 9963248,
+          "t": 1798740801168
+        },
+        {
+          "path": "/assets/3d/source-quality/gareth-pembridge.7ee80c2c.glb",
+          "bytes": 10669084,
+          "t": 1798740801253
+        }
+      ],
+      "readyState": {
+        "health": [
+          "Health 125 of 143",
+          "Health 116 of 116"
+        ],
+        "names": [
+          "Kojiro Sakamoto",
+          "Gareth Pembridge"
+        ],
+        "menu": [
+          "move:quick_jabs",
+          "move:knife_edge_chop",
+          "move:body_kick",
+          "move:body_slam",
+          "move:iron_forearm",
+          "move:snap_suplex",
+          "move:headbutt",
+          "taunt",
+          "flee"
+        ],
+        "log": "",
+        "screen": "battle"
+      },
+      "attack": {
+        "choice": "move:quick_jabs",
+        "before": {
+          "health": [
+            "Health 125 of 143",
+            "Health 116 of 116"
+          ],
+          "names": [
+            "Kojiro Sakamoto",
+            "Gareth Pembridge"
+          ],
+          "menu": [
+            "move:quick_jabs",
+            "move:knife_edge_chop",
+            "move:body_kick",
+            "move:body_slam",
+            "move:iron_forearm",
+            "move:snap_suplex",
+            "move:headbutt",
+            "taunt",
+            "flee"
+          ],
+          "log": "",
+          "screen": "battle"
+        },
+        "after": {
+          "health": [
+            "Health 125 of 143",
+            "Health 99 of 116"
+          ],
+          "names": [
+            "Kojiro Sakamoto",
+            "Gareth Pembridge"
+          ],
+          "menu": [
+            "move:quick_jabs",
+            "move:knife_edge_chop",
+            "move:dropkick",
+            "move:body_kick",
+            "move:body_slam",
+            "move:iron_forearm",
+            "move:running_lariat",
+            "move:snap_suplex"
+          ],
+          "log": "",
+          "screen": "battle"
+        },
+        "native": {
+          "frames": 60,
+          "moves": {
+            "body_kick:land": 25,
+            "quick_jabs:land": 18,
+            "sidewalk_slam:block": 17
+          },
+          "maxScaleError": 1.4210854715202004e-14
+        }
+      }
+    },
+    "warm": {
+      "mode": "warm-normal",
+      "errors": [],
+      "missing": [],
+      "requests": [
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/lazaro-echevarria.096a1062.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/donato-trevino.8cbcaaa8.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/darnell-broadus.23a96709.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/gareth-pembridge.7ee80c2c.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/somsak-phumiphat.49ba5f30.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kerem-ozturk.51de66c2.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/preecha-rattanakul.547dd81b.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/haoran-deng.1d66465d.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/darius-mistry.8996d1cb.referee-c0b470c8.png",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-d0ef50d4.png",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/gareth-pembridge.7ee80c2c.gym-bfc49e3a.png",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/gareth-pembridge.7ee80c2c.glb",
+          "status": 200
+        }
+      ],
+      "progress": [
+        {
+          "ms": 965,
+          "text": "PREPARING THE FIGHTERS"
+        },
+        {
+          "ms": 1746,
+          "text": ""
+        }
+      ],
+      "requestCache": [
+        "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.webp",
+        "/assets/3d/source-quality/tane-whakatau.bacdcb5b.webp",
+        "/assets/3d/source-quality/lazaro-echevarria.096a1062.webp",
+        "/assets/3d/source-quality/donato-trevino.8cbcaaa8.webp",
+        "/assets/3d/source-quality/darnell-broadus.23a96709.webp",
+        "/assets/3d/source-quality/gareth-pembridge.7ee80c2c.webp",
+        "/assets/3d/source-quality/somsak-phumiphat.49ba5f30.webp",
+        "/assets/3d/source-quality/kerem-ozturk.51de66c2.webp",
+        "/assets/3d/source-quality/preecha-rattanakul.547dd81b.webp",
+        "/assets/3d/source-quality/haoran-deng.1d66465d.webp",
+        "/assets/3d/source-quality/darius-mistry.8996d1cb.referee-c0b470c8.png",
+        "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-d0ef50d4.png",
+        "/assets/3d/source-quality/gareth-pembridge.7ee80c2c.gym-bfc49e3a.png"
+      ],
+      "titleRequests": [],
+      "gym": "THE GYM  Singles wrestling · one fall  Kojiro Sakamoto  Level 1 · 0 W / 0 L  $110 · Popularity 10  BOOK A SINGLES BOUT Tane Whakatau · Singles Lazaro Echevarria · Singles Donato Trevino · Singles Darnell Broadus · Singles Gareth Pembridge · Singles Somsak Phumiphat · Singles Kerem Ozturk · Singles Preecha Rattanakul · Singles Haoran Deng · Singles  Welcome to the gym. Choose an available opponent to book a singles match.",
+      "bellMs": 578,
+      "caption": "VS GARETH PEMBRIDGE",
+      "loadingProof": true,
+      "menuMs": 13205,
+      "bookingNetwork": [
+        {
+          "path": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+          "bytes": 9963248,
+          "t": 1798740850270
+        },
+        {
+          "path": "/assets/3d/source-quality/gareth-pembridge.7ee80c2c.glb",
+          "bytes": 10669084,
+          "t": 1798740850280
+        }
+      ],
+      "readyState": {
+        "health": [
+          "Health 125 of 143",
+          "Health 116 of 116"
+        ],
+        "names": [
+          "Kojiro Sakamoto",
+          "Gareth Pembridge"
+        ],
+        "menu": [
+          "move:quick_jabs",
+          "move:knife_edge_chop",
+          "move:body_kick",
+          "move:body_slam",
+          "move:iron_forearm",
+          "move:snap_suplex",
+          "move:headbutt",
+          "taunt",
+          "flee"
+        ],
+        "log": "",
+        "screen": "battle"
+      }
+    }
+  },
+  {
+    "name": "Somsak Phumiphat",
+    "cold": {
+      "mode": "cold-1MiB",
+      "errors": [],
+      "missing": [],
+      "requests": [
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/lazaro-echevarria.096a1062.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/donato-trevino.8cbcaaa8.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/darnell-broadus.23a96709.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/gareth-pembridge.7ee80c2c.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/somsak-phumiphat.49ba5f30.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kerem-ozturk.51de66c2.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/preecha-rattanakul.547dd81b.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/haoran-deng.1d66465d.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/darius-mistry.8996d1cb.referee-c0b470c8.png",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-d0ef50d4.png",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/somsak-phumiphat.49ba5f30.gym-f781011d.png",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/somsak-phumiphat.49ba5f30.glb",
+          "status": 200
+        }
+      ],
+      "progress": [
+        {
+          "ms": 2119,
+          "text": "PREPARING THE FIGHTERS"
+        },
+        {
+          "ms": 22946,
+          "text": ""
+        }
+      ],
+      "requestCache": [],
+      "titleRequests": [],
+      "gym": "THE GYM  Singles wrestling · one fall  Kojiro Sakamoto  Level 1 · 0 W / 0 L  $110 · Popularity 10  BOOK A SINGLES BOUT Tane Whakatau · Singles Lazaro Echevarria · Singles Donato Trevino · Singles Darnell Broadus · Singles Gareth Pembridge · Singles Somsak Phumiphat · Singles Kerem Ozturk · Singles Preecha Rattanakul · Singles Haoran Deng · Singles  Welcome to the gym. Choose an available opponent to book a singles match.",
+      "bellMs": 2059,
+      "caption": "VS SOMSAK PHUMIPHAT",
+      "loadingProof": true,
+      "menuMs": 32392,
+      "bookingNetwork": [
+        {
+          "path": "/assets/3d/source-quality/darius-mistry.8996d1cb.referee-c0b470c8.png",
+          "bytes": 319101,
+          "t": 1798740864881
+        },
+        {
+          "path": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-d0ef50d4.png",
+          "bytes": 717341,
+          "t": 1798740866510
+        },
+        {
+          "path": "/assets/3d/source-quality/somsak-phumiphat.49ba5f30.gym-f781011d.png",
+          "bytes": 735049,
+          "t": 1798740866537
+        },
+        {
+          "path": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+          "bytes": 9963248,
+          "t": 1798740866556
+        },
+        {
+          "path": "/assets/3d/source-quality/somsak-phumiphat.49ba5f30.glb",
+          "bytes": 9536456,
+          "t": 1798740866574
+        }
+      ],
+      "readyState": {
+        "health": [
+          "Health 125 of 143",
+          "Health 133 of 133"
+        ],
+        "names": [
+          "Kojiro Sakamoto",
+          "Somsak Phumiphat"
+        ],
+        "menu": [
+          "move:quick_jabs",
+          "move:knife_edge_chop",
+          "move:body_kick",
+          "move:body_slam",
+          "move:iron_forearm",
+          "move:snap_suplex",
+          "move:headbutt",
+          "taunt",
+          "flee"
+        ],
+        "log": "",
+        "screen": "battle"
+      },
+      "attack": {
+        "choice": "move:quick_jabs",
+        "before": {
+          "health": [
+            "Health 125 of 143",
+            "Health 133 of 133"
+          ],
+          "names": [
+            "Kojiro Sakamoto",
+            "Somsak Phumiphat"
+          ],
+          "menu": [
+            "move:quick_jabs",
+            "move:knife_edge_chop",
+            "move:body_kick",
+            "move:body_slam",
+            "move:iron_forearm",
+            "move:snap_suplex",
+            "move:headbutt",
+            "taunt",
+            "flee"
+          ],
+          "log": "",
+          "screen": "battle"
+        },
+        "after": {
+          "health": [
+            "Health 125 of 143",
+            "Health 115 of 133"
+          ],
+          "names": [
+            "Kojiro Sakamoto",
+            "Somsak Phumiphat"
+          ],
+          "menu": [
+            "move:quick_jabs",
+            "move:knife_edge_chop",
+            "move:dropkick",
+            "move:body_kick",
+            "move:body_slam",
+            "move:iron_forearm",
+            "move:running_lariat",
+            "move:snap_suplex"
+          ],
+          "log": "",
+          "screen": "battle"
+        },
+        "native": {
+          "frames": 57,
+          "moves": {
+            "body_kick:land": 24,
+            "quick_jabs:land": 17,
+            "snap_suplex:block": 16
+          },
+          "maxScaleError": 1.4210854715202004e-14
+        }
+      }
+    },
+    "warm": {
+      "mode": "warm-normal",
+      "errors": [],
+      "missing": [],
+      "requests": [
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/lazaro-echevarria.096a1062.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/donato-trevino.8cbcaaa8.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/darnell-broadus.23a96709.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/gareth-pembridge.7ee80c2c.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/somsak-phumiphat.49ba5f30.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kerem-ozturk.51de66c2.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/preecha-rattanakul.547dd81b.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/haoran-deng.1d66465d.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/darius-mistry.8996d1cb.referee-c0b470c8.png",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-d0ef50d4.png",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/somsak-phumiphat.49ba5f30.gym-f781011d.png",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/somsak-phumiphat.49ba5f30.glb",
+          "status": 200
+        }
+      ],
+      "progress": [
+        {
+          "ms": 770,
+          "text": "PREPARING THE FIGHTERS"
+        },
+        {
+          "ms": 1330,
+          "text": ""
+        }
+      ],
+      "requestCache": [
+        "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.webp",
+        "/assets/3d/source-quality/tane-whakatau.bacdcb5b.webp",
+        "/assets/3d/source-quality/tane-whakatau.bacdcb5b.webp",
+        "/assets/3d/source-quality/lazaro-echevarria.096a1062.webp",
+        "/assets/3d/source-quality/donato-trevino.8cbcaaa8.webp",
+        "/assets/3d/source-quality/darnell-broadus.23a96709.webp",
+        "/assets/3d/source-quality/gareth-pembridge.7ee80c2c.webp",
+        "/assets/3d/source-quality/somsak-phumiphat.49ba5f30.webp",
+        "/assets/3d/source-quality/kerem-ozturk.51de66c2.webp",
+        "/assets/3d/source-quality/preecha-rattanakul.547dd81b.webp",
+        "/assets/3d/source-quality/haoran-deng.1d66465d.webp",
+        "/assets/3d/source-quality/darius-mistry.8996d1cb.referee-c0b470c8.png",
+        "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-d0ef50d4.png",
+        "/assets/3d/source-quality/somsak-phumiphat.49ba5f30.gym-f781011d.png"
+      ],
+      "titleRequests": [],
+      "gym": "THE GYM  Singles wrestling · one fall  Kojiro Sakamoto  Level 1 · 0 W / 0 L  $110 · Popularity 10  BOOK A SINGLES BOUT Tane Whakatau · Singles Lazaro Echevarria · Singles Donato Trevino · Singles Darnell Broadus · Singles Gareth Pembridge · Singles Somsak Phumiphat · Singles Kerem Ozturk · Singles Preecha Rattanakul · Singles Haoran Deng · Singles  Welcome to the gym. Choose an available opponent to book a singles match.",
+      "bellMs": 619,
+      "caption": "VS SOMSAK PHUMIPHAT",
+      "loadingProof": true,
+      "menuMs": 10571,
+      "bookingNetwork": [
+        {
+          "path": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+          "bytes": 9963248,
+          "t": 1798740908061
+        },
+        {
+          "path": "/assets/3d/source-quality/somsak-phumiphat.49ba5f30.glb",
+          "bytes": 9536456,
+          "t": 1798740908079
+        }
+      ],
+      "readyState": {
+        "health": [
+          "Health 125 of 143",
+          "Health 133 of 133"
+        ],
+        "names": [
+          "Kojiro Sakamoto",
+          "Somsak Phumiphat"
+        ],
+        "menu": [
+          "move:quick_jabs",
+          "move:knife_edge_chop",
+          "move:body_kick",
+          "move:body_slam",
+          "move:iron_forearm",
+          "move:snap_suplex",
+          "move:headbutt",
+          "taunt",
+          "flee"
+        ],
+        "log": "",
+        "screen": "battle"
+      }
+    }
+  },
+  {
+    "name": "Kerem Ozturk",
+    "cold": {
+      "mode": "cold-1MiB",
+      "errors": [],
+      "missing": [],
+      "requests": [
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/lazaro-echevarria.096a1062.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/donato-trevino.8cbcaaa8.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/darnell-broadus.23a96709.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/gareth-pembridge.7ee80c2c.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/somsak-phumiphat.49ba5f30.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kerem-ozturk.51de66c2.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/preecha-rattanakul.547dd81b.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/haoran-deng.1d66465d.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/darius-mistry.8996d1cb.referee-c0b470c8.png",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-d0ef50d4.png",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kerem-ozturk.51de66c2.gym-6c45fa84.png",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kerem-ozturk.51de66c2.glb",
+          "status": 200
+        }
+      ],
+      "progress": [
+        {
+          "ms": 1515,
+          "text": "PREPARING THE FIGHTERS"
+        },
+        {
+          "ms": 22681,
+          "text": ""
+        }
+      ],
+      "requestCache": [
+        "/assets/3d/source-quality/tane-whakatau.bacdcb5b.webp"
+      ],
+      "titleRequests": [],
+      "gym": "THE GYM  Singles wrestling · one fall  Kojiro Sakamoto  Level 1 · 0 W / 0 L  $110 · Popularity 10  BOOK A SINGLES BOUT Tane Whakatau · Singles Lazaro Echevarria · Singles Donato Trevino · Singles Darnell Broadus · Singles Gareth Pembridge · Singles Somsak Phumiphat · Singles Kerem Ozturk · Singles Preecha Rattanakul · Singles Haoran Deng · Singles  Welcome to the gym. Choose an available opponent to book a singles match.",
+      "bellMs": 1475,
+      "caption": "VS KEREM OZTURK",
+      "loadingProof": true,
+      "menuMs": 34343,
+      "bookingNetwork": [
+        {
+          "path": "/assets/3d/source-quality/darius-mistry.8996d1cb.referee-c0b470c8.png",
+          "bytes": 319101,
+          "t": 1798740920959
+        },
+        {
+          "path": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-d0ef50d4.png",
+          "bytes": 717341,
+          "t": 1798740922269
+        },
+        {
+          "path": "/assets/3d/source-quality/kerem-ozturk.51de66c2.gym-6c45fa84.png",
+          "bytes": 723140,
+          "t": 1798740922306
+        },
+        {
+          "path": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+          "bytes": 9963248,
+          "t": 1798740922326
+        },
+        {
+          "path": "/assets/3d/source-quality/kerem-ozturk.51de66c2.glb",
+          "bytes": 9451800,
+          "t": 1798740922346
+        }
+      ],
+      "readyState": {
+        "health": [
+          "Health 133 of 143",
+          "Health 144 of 144"
+        ],
+        "names": [
+          "Kojiro Sakamoto",
+          "Kerem Ozturk"
+        ],
+        "menu": [
+          "move:quick_jabs",
+          "move:knife_edge_chop",
+          "move:body_kick",
+          "move:body_slam",
+          "move:iron_forearm",
+          "move:snap_suplex",
+          "move:headbutt",
+          "taunt",
+          "flee"
+        ],
+        "log": "",
+        "screen": "battle"
+      },
+      "attack": {
+        "choice": "move:quick_jabs",
+        "before": {
+          "health": [
+            "Health 133 of 143",
+            "Health 144 of 144"
+          ],
+          "names": [
+            "Kojiro Sakamoto",
+            "Kerem Ozturk"
+          ],
+          "menu": [
+            "move:quick_jabs",
+            "move:knife_edge_chop",
+            "move:body_kick",
+            "move:body_slam",
+            "move:iron_forearm",
+            "move:snap_suplex",
+            "move:headbutt",
+            "taunt",
+            "flee"
+          ],
+          "log": "",
+          "screen": "battle"
+        },
+        "after": {
+          "health": [
+            "Health 133 of 143",
+            "Health 115 of 144"
+          ],
+          "names": [
+            "Kojiro Sakamoto",
+            "Kerem Ozturk"
+          ],
+          "menu": [
+            "move:quick_jabs",
+            "move:knife_edge_chop",
+            "move:dropkick",
+            "move:body_kick",
+            "move:body_slam",
+            "move:iron_forearm",
+            "move:running_lariat",
+            "move:snap_suplex"
+          ],
+          "log": "",
+          "screen": "battle"
+        },
+        "native": {
+          "frames": 85,
+          "moves": {
+            "knife_edge_chop:land": 26,
+            "quick_jabs:land": 18,
+            "running_lariat:dodge": 41
+          },
+          "maxScaleError": 1.4210854715202004e-14
+        }
+      }
+    },
+    "warm": {
+      "mode": "warm-normal",
+      "errors": [],
+      "missing": [],
+      "requests": [
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/lazaro-echevarria.096a1062.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/donato-trevino.8cbcaaa8.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/darnell-broadus.23a96709.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/gareth-pembridge.7ee80c2c.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/somsak-phumiphat.49ba5f30.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kerem-ozturk.51de66c2.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/preecha-rattanakul.547dd81b.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/haoran-deng.1d66465d.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/darius-mistry.8996d1cb.referee-c0b470c8.png",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-d0ef50d4.png",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kerem-ozturk.51de66c2.gym-6c45fa84.png",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kerem-ozturk.51de66c2.glb",
+          "status": 200
+        }
+      ],
+      "progress": [
+        {
+          "ms": 1043,
+          "text": "PREPARING THE FIGHTERS"
+        },
+        {
+          "ms": 1641,
+          "text": ""
+        }
+      ],
+      "requestCache": [
+        "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.webp",
+        "/assets/3d/source-quality/tane-whakatau.bacdcb5b.webp",
+        "/assets/3d/source-quality/lazaro-echevarria.096a1062.webp",
+        "/assets/3d/source-quality/donato-trevino.8cbcaaa8.webp",
+        "/assets/3d/source-quality/darnell-broadus.23a96709.webp",
+        "/assets/3d/source-quality/gareth-pembridge.7ee80c2c.webp",
+        "/assets/3d/source-quality/somsak-phumiphat.49ba5f30.webp",
+        "/assets/3d/source-quality/kerem-ozturk.51de66c2.webp",
+        "/assets/3d/source-quality/preecha-rattanakul.547dd81b.webp",
+        "/assets/3d/source-quality/haoran-deng.1d66465d.webp",
+        "/assets/3d/source-quality/darius-mistry.8996d1cb.referee-c0b470c8.png",
+        "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-d0ef50d4.png",
+        "/assets/3d/source-quality/kerem-ozturk.51de66c2.gym-6c45fa84.png"
+      ],
+      "titleRequests": [],
+      "gym": "THE GYM  Singles wrestling · one fall  Kojiro Sakamoto  Level 1 · 0 W / 0 L  $110 · Popularity 10  BOOK A SINGLES BOUT Tane Whakatau · Singles Lazaro Echevarria · Singles Donato Trevino · Singles Darnell Broadus · Singles Gareth Pembridge · Singles Somsak Phumiphat · Singles Kerem Ozturk · Singles Preecha Rattanakul · Singles Haoran Deng · Singles  Welcome to the gym. Choose an available opponent to book a singles match.",
+      "bellMs": 869,
+      "caption": "VS KEREM OZTURK",
+      "loadingProof": true,
+      "menuMs": 11241,
+      "bookingNetwork": [
+        {
+          "path": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+          "bytes": 9963248,
+          "t": 1798740972189
+        },
+        {
+          "path": "/assets/3d/source-quality/kerem-ozturk.51de66c2.glb",
+          "bytes": 9451800,
+          "t": 1798740972202
+        }
+      ],
+      "readyState": {
+        "health": [
+          "Health 133 of 143",
+          "Health 144 of 144"
+        ],
+        "names": [
+          "Kojiro Sakamoto",
+          "Kerem Ozturk"
+        ],
+        "menu": [
+          "move:quick_jabs",
+          "move:knife_edge_chop",
+          "move:body_kick",
+          "move:body_slam",
+          "move:iron_forearm",
+          "move:snap_suplex",
+          "move:headbutt",
+          "taunt",
+          "flee"
+        ],
+        "log": "",
+        "screen": "battle"
+      }
+    }
+  },
+  {
+    "name": "Preecha Rattanakul",
+    "cold": {
+      "mode": "cold-1MiB",
+      "errors": [],
+      "missing": [],
+      "requests": [
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/lazaro-echevarria.096a1062.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/donato-trevino.8cbcaaa8.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/darnell-broadus.23a96709.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/gareth-pembridge.7ee80c2c.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/somsak-phumiphat.49ba5f30.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kerem-ozturk.51de66c2.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/preecha-rattanakul.547dd81b.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/haoran-deng.1d66465d.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/darius-mistry.8996d1cb.referee-c0b470c8.png",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-d0ef50d4.png",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/preecha-rattanakul.547dd81b.gym-662144c3.png",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/preecha-rattanakul.547dd81b.glb",
+          "status": 200
+        }
+      ],
+      "progress": [
+        {
+          "ms": 1964,
+          "text": "PREPARING THE FIGHTERS"
+        },
+        {
+          "ms": 23267,
+          "text": ""
+        }
+      ],
+      "requestCache": [],
+      "titleRequests": [],
+      "gym": "THE GYM  Singles wrestling · one fall  Kojiro Sakamoto  Level 1 · 0 W / 0 L  $110 · Popularity 10  BOOK A SINGLES BOUT Tane Whakatau · Singles Lazaro Echevarria · Singles Donato Trevino · Singles Darnell Broadus · Singles Gareth Pembridge · Singles Somsak Phumiphat · Singles Kerem Ozturk · Singles Preecha Rattanakul · Singles Haoran Deng · Singles  Welcome to the gym. Choose an available opponent to book a singles match.",
+      "bellMs": 1889,
+      "caption": "VS PREECHA RATTANAKUL",
+      "loadingProof": true,
+      "menuMs": 33466,
+      "bookingNetwork": [
+        {
+          "path": "/assets/3d/source-quality/darius-mistry.8996d1cb.referee-c0b470c8.png",
+          "bytes": 319101,
+          "t": 1798740986273
+        },
+        {
+          "path": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-d0ef50d4.png",
+          "bytes": 717341,
+          "t": 1798740987709
+        },
+        {
+          "path": "/assets/3d/source-quality/preecha-rattanakul.547dd81b.gym-662144c3.png",
+          "bytes": 680039,
+          "t": 1798740987748
+        },
+        {
+          "path": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+          "bytes": 9963248,
+          "t": 1798740987771
+        },
+        {
+          "path": "/assets/3d/source-quality/preecha-rattanakul.547dd81b.glb",
+          "bytes": 9997276,
+          "t": 1798740987792
+        }
+      ],
+      "readyState": {
+        "health": [
+          "Health 129 of 143",
+          "Health 141 of 141"
+        ],
+        "names": [
+          "Kojiro Sakamoto",
+          "Preecha Rattanakul"
+        ],
+        "menu": [
+          "move:quick_jabs",
+          "move:knife_edge_chop",
+          "move:body_kick",
+          "move:body_slam",
+          "move:iron_forearm",
+          "move:snap_suplex",
+          "move:headbutt",
+          "taunt",
+          "flee"
+        ],
+        "log": "",
+        "screen": "battle"
+      },
+      "attack": {
+        "choice": "move:quick_jabs",
+        "before": {
+          "health": [
+            "Health 129 of 143",
+            "Health 141 of 141"
+          ],
+          "names": [
+            "Kojiro Sakamoto",
+            "Preecha Rattanakul"
+          ],
+          "menu": [
+            "move:quick_jabs",
+            "move:knife_edge_chop",
+            "move:body_kick",
+            "move:body_slam",
+            "move:iron_forearm",
+            "move:snap_suplex",
+            "move:headbutt",
+            "taunt",
+            "flee"
+          ],
+          "log": "",
+          "screen": "battle"
+        },
+        "after": {
+          "health": [
+            "Health 118 of 143",
+            "Health 117 of 141"
+          ],
+          "names": [
+            "Kojiro Sakamoto",
+            "Preecha Rattanakul"
+          ],
+          "menu": [
+            "move:quick_jabs",
+            "move:knife_edge_chop",
+            "move:dropkick",
+            "move:body_kick",
+            "move:body_slam",
+            "move:iron_forearm",
+            "move:running_lariat",
+            "move:snap_suplex"
+          ],
+          "log": "",
+          "screen": "battle"
+        },
+        "native": {
+          "frames": 58,
+          "moves": {
+            "body_kick:land": 27,
+            "quick_jabs:land": 31
+          },
+          "maxScaleError": 1.4210854715202004e-14
+        }
+      }
+    },
+    "warm": {
+      "mode": "warm-normal",
+      "errors": [],
+      "missing": [],
+      "requests": [
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/lazaro-echevarria.096a1062.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/donato-trevino.8cbcaaa8.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/darnell-broadus.23a96709.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/gareth-pembridge.7ee80c2c.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/somsak-phumiphat.49ba5f30.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kerem-ozturk.51de66c2.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/preecha-rattanakul.547dd81b.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/haoran-deng.1d66465d.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/darius-mistry.8996d1cb.referee-c0b470c8.png",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-d0ef50d4.png",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/preecha-rattanakul.547dd81b.gym-662144c3.png",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/preecha-rattanakul.547dd81b.glb",
+          "status": 200
+        }
+      ],
+      "progress": [
+        {
+          "ms": 807,
+          "text": "PREPARING THE FIGHTERS"
+        },
+        {
+          "ms": 1457,
+          "text": ""
+        }
+      ],
+      "requestCache": [
+        "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.webp",
+        "/assets/3d/source-quality/tane-whakatau.bacdcb5b.webp",
+        "/assets/3d/source-quality/lazaro-echevarria.096a1062.webp",
+        "/assets/3d/source-quality/donato-trevino.8cbcaaa8.webp",
+        "/assets/3d/source-quality/darnell-broadus.23a96709.webp",
+        "/assets/3d/source-quality/gareth-pembridge.7ee80c2c.webp",
+        "/assets/3d/source-quality/somsak-phumiphat.49ba5f30.webp",
+        "/assets/3d/source-quality/kerem-ozturk.51de66c2.webp",
+        "/assets/3d/source-quality/preecha-rattanakul.547dd81b.webp",
+        "/assets/3d/source-quality/haoran-deng.1d66465d.webp",
+        "/assets/3d/source-quality/darius-mistry.8996d1cb.referee-c0b470c8.png",
+        "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-d0ef50d4.png",
+        "/assets/3d/source-quality/preecha-rattanakul.547dd81b.gym-662144c3.png"
+      ],
+      "titleRequests": [],
+      "gym": "THE GYM  Singles wrestling · one fall  Kojiro Sakamoto  Level 1 · 0 W / 0 L  $110 · Popularity 10  BOOK A SINGLES BOUT Tane Whakatau · Singles Lazaro Echevarria · Singles Donato Trevino · Singles Darnell Broadus · Singles Gareth Pembridge · Singles Somsak Phumiphat · Singles Kerem Ozturk · Singles Preecha Rattanakul · Singles Haoran Deng · Singles  Welcome to the gym. Choose an available opponent to book a singles match.",
+      "bellMs": 482,
+      "caption": "VS PREECHA RATTANAKUL",
+      "loadingProof": true,
+      "menuMs": 11901,
+      "bookingNetwork": [
+        {
+          "path": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+          "bytes": 9963248,
+          "t": 1798741030819
+        },
+        {
+          "path": "/assets/3d/source-quality/preecha-rattanakul.547dd81b.glb",
+          "bytes": 9997276,
+          "t": 1798741030831
+        }
+      ],
+      "readyState": {
+        "health": [
+          "Health 129 of 143",
+          "Health 141 of 141"
+        ],
+        "names": [
+          "Kojiro Sakamoto",
+          "Preecha Rattanakul"
+        ],
+        "menu": [
+          "move:quick_jabs",
+          "move:knife_edge_chop",
+          "move:body_kick",
+          "move:body_slam",
+          "move:iron_forearm",
+          "move:snap_suplex",
+          "move:headbutt",
+          "taunt",
+          "flee"
+        ],
+        "log": "",
+        "screen": "battle"
+      }
+    }
+  },
+  {
+    "name": "Haoran Deng",
+    "cold": {
+      "mode": "cold-1MiB",
+      "errors": [],
+      "missing": [],
+      "requests": [
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/lazaro-echevarria.096a1062.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/donato-trevino.8cbcaaa8.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/darnell-broadus.23a96709.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/gareth-pembridge.7ee80c2c.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/somsak-phumiphat.49ba5f30.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kerem-ozturk.51de66c2.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/preecha-rattanakul.547dd81b.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/haoran-deng.1d66465d.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/darius-mistry.8996d1cb.referee-c0b470c8.png",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-d0ef50d4.png",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/haoran-deng.1d66465d.gym-16abfa16.png",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/haoran-deng.1d66465d.glb",
+          "status": 200
+        }
+      ],
+      "progress": [
+        {
+          "ms": 2286,
+          "text": "PREPARING THE FIGHTERS"
+        },
+        {
+          "ms": 25801,
+          "text": ""
+        }
+      ],
+      "requestCache": [],
+      "titleRequests": [],
+      "gym": "THE GYM  Singles wrestling · one fall  Kojiro Sakamoto  Level 1 · 0 W / 0 L  $110 · Popularity 10  BOOK A SINGLES BOUT Tane Whakatau · Singles Lazaro Echevarria · Singles Donato Trevino · Singles Darnell Broadus · Singles Gareth Pembridge · Singles Somsak Phumiphat · Singles Kerem Ozturk · Singles Preecha Rattanakul · Singles Haoran Deng · Singles  Welcome to the gym. Choose an available opponent to book a singles match.",
+      "bellMs": 2237,
+      "caption": "VS HAORAN DENG",
+      "loadingProof": true,
+      "menuMs": 38337,
+      "bookingNetwork": [
+        {
+          "path": "/assets/3d/source-quality/darius-mistry.8996d1cb.referee-c0b470c8.png",
+          "bytes": 319101,
+          "t": 1798741046164
+        },
+        {
+          "path": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-d0ef50d4.png",
+          "bytes": 717341,
+          "t": 1798741047619
+        },
+        {
+          "path": "/assets/3d/source-quality/haoran-deng.1d66465d.gym-16abfa16.png",
+          "bytes": 612039,
+          "t": 1798741047674
+        },
+        {
+          "path": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+          "bytes": 9963248,
+          "t": 1798741047697
+        },
+        {
+          "path": "/assets/3d/source-quality/haoran-deng.1d66465d.glb",
+          "bytes": 12172588,
+          "t": 1798741047727
+        }
+      ],
+      "readyState": {
+        "health": [
+          "Health 126 of 143",
+          "Health 129 of 129"
+        ],
+        "names": [
+          "Kojiro Sakamoto",
+          "Haoran Deng"
+        ],
+        "menu": [
+          "move:quick_jabs",
+          "move:knife_edge_chop",
+          "move:body_kick",
+          "move:body_slam",
+          "move:iron_forearm",
+          "move:snap_suplex",
+          "move:headbutt",
+          "taunt",
+          "flee"
+        ],
+        "log": "",
+        "screen": "battle"
+      },
+      "attack": {
+        "choice": "move:quick_jabs",
+        "before": {
+          "health": [
+            "Health 126 of 143",
+            "Health 129 of 129"
+          ],
+          "names": [
+            "Kojiro Sakamoto",
+            "Haoran Deng"
+          ],
+          "menu": [
+            "move:quick_jabs",
+            "move:knife_edge_chop",
+            "move:body_kick",
+            "move:body_slam",
+            "move:iron_forearm",
+            "move:snap_suplex",
+            "move:headbutt",
+            "taunt",
+            "flee"
+          ],
+          "log": "",
+          "screen": "battle"
+        },
+        "after": {
+          "health": [
+            "Health 126 of 143",
+            "Health 121 of 129"
+          ],
+          "names": [
+            "Kojiro Sakamoto",
+            "Haoran Deng"
+          ],
+          "menu": [
+            "move:quick_jabs",
+            "move:knife_edge_chop",
+            "move:body_kick",
+            "move:body_slam",
+            "move:iron_forearm",
+            "move:running_lariat",
+            "move:snap_suplex",
+            "move:headbutt"
+          ],
+          "log": "",
+          "screen": "battle"
+        },
+        "native": {
+          "frames": 96,
+          "moves": {
+            "headbutt:land": 29,
+            "quick_jabs:land": 17,
+            "running_lariat:dodge": 50
+          },
+          "maxScaleError": 1.4210854715202004e-14
+        }
+      }
+    },
+    "warm": {
+      "mode": "warm-normal",
+      "errors": [],
+      "missing": [],
+      "requests": [
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/lazaro-echevarria.096a1062.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/donato-trevino.8cbcaaa8.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/darnell-broadus.23a96709.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/gareth-pembridge.7ee80c2c.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/somsak-phumiphat.49ba5f30.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kerem-ozturk.51de66c2.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/preecha-rattanakul.547dd81b.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/haoran-deng.1d66465d.webp",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/darius-mistry.8996d1cb.referee-c0b470c8.png",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-d0ef50d4.png",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/haoran-deng.1d66465d.gym-16abfa16.png",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+          "status": 200
+        },
+        {
+          "url": "/assets/3d/source-quality/haoran-deng.1d66465d.glb",
+          "status": 200
+        }
+      ],
+      "progress": [
+        {
+          "ms": 869,
+          "text": "PREPARING THE FIGHTERS"
+        },
+        {
+          "ms": 3579,
+          "text": ""
+        }
+      ],
+      "requestCache": [
+        "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.webp",
+        "/assets/3d/source-quality/tane-whakatau.bacdcb5b.webp",
+        "/assets/3d/source-quality/tane-whakatau.bacdcb5b.webp",
+        "/assets/3d/source-quality/lazaro-echevarria.096a1062.webp",
+        "/assets/3d/source-quality/donato-trevino.8cbcaaa8.webp",
+        "/assets/3d/source-quality/darnell-broadus.23a96709.webp",
+        "/assets/3d/source-quality/gareth-pembridge.7ee80c2c.webp",
+        "/assets/3d/source-quality/somsak-phumiphat.49ba5f30.webp",
+        "/assets/3d/source-quality/kerem-ozturk.51de66c2.webp",
+        "/assets/3d/source-quality/preecha-rattanakul.547dd81b.webp",
+        "/assets/3d/source-quality/haoran-deng.1d66465d.webp",
+        "/assets/3d/source-quality/darius-mistry.8996d1cb.referee-c0b470c8.png",
+        "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-d0ef50d4.png",
+        "/assets/3d/source-quality/haoran-deng.1d66465d.gym-16abfa16.png"
+      ],
+      "titleRequests": [],
+      "gym": "THE GYM  Singles wrestling · one fall  Kojiro Sakamoto  Level 1 · 0 W / 0 L  $110 · Popularity 10  BOOK A SINGLES BOUT Tane Whakatau · Singles Lazaro Echevarria · Singles Donato Trevino · Singles Darnell Broadus · Singles Gareth Pembridge · Singles Somsak Phumiphat · Singles Kerem Ozturk · Singles Preecha Rattanakul · Singles Haoran Deng · Singles  Welcome to the gym. Choose an available opponent to book a singles match.",
+      "bellMs": 530,
+      "caption": "VS HAORAN DENG",
+      "loadingProof": true,
+      "menuMs": 9786,
+      "bookingNetwork": [
+        {
+          "path": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+          "bytes": 9963248,
+          "t": 1798741105084
+        },
+        {
+          "path": "/assets/3d/source-quality/haoran-deng.1d66465d.glb",
+          "bytes": 12172588,
+          "t": 1798741105114
+        }
+      ],
+      "readyState": {
+        "health": [
+          "Health 129 of 143",
+          "Health 129 of 129"
+        ],
+        "names": [
+          "Kojiro Sakamoto",
+          "Haoran Deng"
+        ],
+        "menu": [
+          "move:quick_jabs",
+          "move:knife_edge_chop",
+          "move:body_kick",
+          "move:body_slam",
+          "move:iron_forearm",
+          "move:snap_suplex",
+          "move:headbutt",
+          "taunt",
+          "flee"
+        ],
+        "log": "",
+        "screen": "battle"
+      }
+    }
+  }
+]

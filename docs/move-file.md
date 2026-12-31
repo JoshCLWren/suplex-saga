@@ -20,8 +20,7 @@ To copy a move the game already has, `pnpm move:from-clip <id>` reads its review
 
 ## See your move
 
-`pnpm move:strip <id> [hit|miss|blocked] [attacker] [defender]` draws the move on two roster men and prints the
-picture's path. It needs Chrome and the model packs in `assets/3d/packs/`, so it runs on Josh's machine. The strip
+**Current tooling caveat (December 31):** the legacy real-model `pnpm move:strip <id> [hit|miss|blocked] [attacker] [defender]` path needs repair after Three.js moved into the bundled runtime; it expects HTML module/import-map tags that are no longer present. Until repaired, use the reference strip for advisory checks and actual-model continuous rendering through the [move authoring loop](agents/move-authoring-loop.md). The real-model strip is intended to draw the two roster men and print the picture's path. It needs Chrome and the model packs in `assets/3d/packs/`, so it runs on Josh's machine. The strip
 shows the two men and mat grid, not weapons or the ring. For a scene with props, ropes, posts and the active top
 turnbuckle pad, use `pnpm editor` and open `http://127.0.0.1:8001/file-editor`. In a match, the file renderer draws
 the men and authored props; the surrounding ring and turnbuckles belong to the outer match stage. Do not assume a
@@ -195,7 +194,7 @@ ideally a gentle relax-to-wrench motion over a few tenths of a second. The game 
 wrench, escape effort or tap triggers strain, it animates backward through the interval to `heldLoopFrom` and forward
 again to `heldPose`, at a bounded redraw rate, then stays still while waiting for input. Slow frames may skip intermediate
 poses to keep the cycle within the action window rather than delay another turn. It does not replay the entrance,
-impact or release and does not apply extra damage. Letting go during a wrench continues from the displayed pose through
+impact or release and does not apply extra damage. **Do not animate the defender tapping or visibly giving up in the normal hit, held pose or wrench loop.** Those common poses also play when the defender merely resists; the game decides submission separately. Keep the ordinary held/strain animation neutral and connected, and the release separate. Letting go during a wrench continues from the displayed pose through
 the held pose into the release once; exceptional scene cancellation still stops immediately. Omit the field for the
 original static hold and strain shake. In the editor, choose the named key under Outcome metadata → Wrench loop start;
 preview its poses by scrubbing the interval. This is action-driven, not a constantly running idle animation.

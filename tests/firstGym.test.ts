@@ -28,15 +28,20 @@ describe('the first playable gym', () => {
     }
   );
 
-  it('retains all four source identities but holds slow Esteban from the initial active bookings', () => {
+  it('retains existing source identities and enables the five verified opponents while slow Esteban stays deferred', () => {
     expect(FIRST_GYM_ACTIVE.map(([id]) => id)).toEqual([
       'kojiro-sakamoto',
       'tane-whakatau',
       'lazaro-echevarria',
       'donato-trevino',
       'darnell-broadus',
+      'gareth-pembridge',
+      'somsak-phumiphat',
+      'kerem-ozturk',
+      'preecha-rattanakul',
+      'haoran-deng',
     ]);
-    expect(FIRST_GYM_POOL.slice(6).every(([id]) => !isGymBookableModel(id))).toBe(true);
+    expect(FIRST_GYM_POOL.slice(6).every(([id]) => isGymBookableModel(id))).toBe(true);
     expect(FIRST_GYM_POOL.slice(0, 4).map(([id]) => id)).toEqual(ORIGINAL_GYM_IDS);
     expect(FIRST_GYM_POOL).toHaveLength(11);
     expect(isGymBookableModel('esteban-cienfuegos')).toBe(false);
