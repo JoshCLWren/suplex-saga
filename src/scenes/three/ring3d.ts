@@ -99,3 +99,25 @@ export const RING_ART = {
 /** Near ropes convey enclosure without hiding fighters, live impact or a counted cover. */
 export const nearRopeOpacity = (playing: boolean, phase: string): number =>
   playing || phase === 'animating' || phase === 'ending' ? 0.1 : 0.42;
+
+/** The projection of a straight side at floor height is a straight image line.
+ * Interpolate its x at the foot-level pixel, not the camera-clamped playable rectangle. */
+export function sideRopeSpan(floorFraction: number): readonly [number, number] {
+  const [farX, farY] = ringProjection([-RING_MODEL.postX, 0, -RING_MODEL.postZ]);
+  const [nearX, nearY] = ringProjection([-RING_MODEL.postX, 0, RING_MODEL.postZ]);
+  const depth = Math.max(0, Math.min(1, (floorFraction - farY) / (nearY - farY)));
+  const x = farX + (nearX - farX) * depth;
+  return [x, 1 - x];
+}
+
+/** Invert the same perspective projection at mat height. */
+export function ringFloorDepth(floorFraction: number): number {
+  let lo: number = -RING_MODEL.postZ,
+    hi: number = RING_MODEL.postZ;
+  for (let i = 0; i < 22; i++) {
+    const mid = (lo + hi) / 2;
+    if (ringProjection([0, 0, mid])[1] < floorFraction) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}

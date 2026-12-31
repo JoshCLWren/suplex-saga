@@ -98,20 +98,27 @@ export class MoveStage {
     if (this.held) this.held.ms = STRAIN_MS * 4;
   }
 
-  async play(o: PlayOptions, retried = false): Promise<void> {
+  /** Refuse an ordinary authored clip before paying the turn if no safe projected rope staging is possible. */
+  prepare(o: Parameters<ModelMoves['prepare']>[0]): Promise<boolean> {
+    return this.models.prepare(o, this.ring);
+  }
+
+  async play(o: PlayOptions, retried = false): Promise<boolean> {
     const pending = this.unlock();
     if (pending) await pending;
     const file = matchFiles.get(o.move.id);
     if (file) {
       if (file.status !== 'ready') throw new Error(file.name + ' is not ready for matches.');
       return this.models.play(o, this.ring).then((played) => {
-        if (played) return undefined;
+        if (played === 'no-room') return false;
+        if (played) return true;
         throw new Error(file.name + ' has no 3D animation data. Build it in the move editor.');
       });
     }
     if (!retried && this.models.takes(o)) {
       return this.models.play(o, this.ring).then((played) => {
-        if (played) return undefined;
+        if (played === 'no-room') return false;
+        if (played) return true;
         throw new Error(o.move.name + ' has no 3D animation data. Build it in the move editor.');
       });
     }

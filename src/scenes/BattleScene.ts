@@ -27,7 +27,7 @@ import { hasRopes, isWeaponLegalInMatch, canFleeMatch } from './battle/boutRules
 import { getMenu } from './battle/menu';
 import { doMenu, takeTurnWith } from './battle/actions';
 import { startTurns, advanceTurn, finishTurn } from './battle/turns';
-import { performMove } from './battle/strikes';
+import { performMove, type MoveAttempt } from './battle/strikes';
 import { checkBattleEnd } from './battle/finish';
 import { preloadArenaArt, arenaArtReady, createArenaArt } from './battle/arenaArt';
 
@@ -337,7 +337,7 @@ export class BattleScene extends Phaser.Scene {
     target: CombatUnit,
     move: MoveSpec,
     opts: { name?: string; power?: number; weapon?: string; free?: boolean; special?: boolean } = {}
-  ): Promise<boolean> {
+  ): Promise<MoveAttempt> {
     return performMove(this, attacker, target, move, opts);
   }
 

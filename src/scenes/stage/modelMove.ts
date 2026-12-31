@@ -8,18 +8,10 @@ import { startWrench, updateWrench, type WrenchState } from './heldWrench';
 import { impactOf } from '../../systems/impact';
 import { POSE, runFrame, walkFrame } from '../../systems/paperDoll';
 import type { CombatUnit } from '../BattleScene';
-import {
-  PAIR_FLOOR,
-  PAIR_H,
-  PAIR_W,
-  PX_PER_METRE,
-  pairGraphicsAvailable,
-  pairScene,
-  type PairScene,
-} from '../three/pairRenderer';
+import { PAIR_FLOOR, PAIR_H, PAIR_W, PX_PER_METRE, pairGraphicsAvailable, type PairScene } from '../three/pairRenderer';
 import type { StageCamera } from './camera';
 import { focusNativeMove } from './nativeCamera';
-import { includePairWorldBounds } from '../three/pairBounds';
+import { includePairWorldBounds, type PairBoundsX } from '../three/pairBounds';
 import type { Leg, Running } from './nativeRun';
 import { reflowNative } from './nativeReflow';
 import { restoreFileEnds } from './fileEnds';
@@ -27,6 +19,8 @@ import { divePlacement } from './divePlacement';
 import { SETTLE_MS, settleFor, settleFrame, staysDown } from './settle';
 import { clamp, ROPE_GIVE_MS, type PlayOptions, type RingGeometry } from './types';
 import { stagePixelsPerMetre } from '../three/modelScale';
+import { authoredPlacementRequired, loadNativeScene, NativePreparation, type NativeRequest } from './nativePreparation';
+import { fitNativePlacement } from './nativeRingFit';
 const A_AT = -0.3;
 const B_AT = 0.53;
 const EDGE = 0.9;
@@ -42,6 +36,7 @@ export class ModelMoves {
   private sprite?: Phaser.GameObjects.Sprite;
   private canvas = document.createElement('canvas');
   private disposed = false;
+  private preparation = new NativePreparation((o) => loadNativeScene(this.canvas, o));
   private releasePending?: Promise<void>;
   private releasedScenes = new WeakSet<PairScene>();
   constructor(private scene: Phaser.Scene) {
@@ -65,30 +60,18 @@ export class ModelMoves {
     return m.o.attacker === unit || (!solo && m.o.target === unit);
   }
 
-  async play(o: PlayOptions, ring: RingGeometry): Promise<boolean> {
+  prepare(o: NativeRequest, ring: RingGeometry): Promise<boolean> {
+    return this.preparation.check(o, ring);
+  }
+
+  async play(o: PlayOptions, ring: RingGeometry): Promise<boolean | 'no-room'> {
     const a = o.attacker.sprite;
     const t = o.target.sprite;
     if (!a || !t) return false;
     const file = matchFiles.get(o.move.id);
     const result = file && resultOf(file, o.outcome);
-    const solo = !file && o.outcome === 'dodge';
-    const scene = await pairScene(
-      this.canvas,
-      o.move.id,
-      o.attacker.appearance.model,
-      solo ? null : o.target.appearance.model,
-      file && result
-        ? {
-            move: file,
-            result,
-            state: {
-              attackerOutCold: o.attacker.outCold,
-              defenderOutCold: o.target.outCold,
-              defenderKnockout: o.defenderKnockout,
-            },
-          }
-        : undefined
-    ).catch((error) => (console.error('3D move unavailable:', error), null));
+    const prepared = this.preparation.take(o);
+    const scene = prepared?.scene ?? (await loadNativeScene(this.canvas, o));
     if (this.disposed) {
       scene?.dispose();
       // Shutdown abandons this turn; do not resume its awaiting damage/turn handler.
@@ -97,14 +80,24 @@ export class ModelMoves {
     if (!scene) return false;
     const dir = o.attacker.team === 'player' ? 1 : -1;
     const metre = stagePixelsPerMetre(o.attacker.unitScale);
-    const floor = o.target.homeY;
+    const baseFloor = o.target.homeY;
+    let floor = baseFloor;
     const initial = scene.file ? scene.draw(0) : { a: A_AT, b: B_AT, up: { a: 1, b: 1 } };
     const dive =
       file && result && o.move.group === 'diving' && result.poses[0]?.attacker.hips.from === 'corner'
         ? divePlacement(file, result, ring, dir, metre, t.x, initial.b, floor)
         : undefined;
+    const preferred = t.x - dir * initial.b * metre;
+    const envelope =
+      !dive && authoredPlacementRequired(o, ring) ? (prepared?.bounds ?? scene.placementBounds?.()) : undefined;
+    const fitted = envelope && fitNativePlacement(preferred, floor, metre, dir, ring, envelope);
+    if (envelope && !fitted) {
+      scene.dispose();
+      return 'no-room';
+    }
+    floor = fitted?.floor ?? floor;
     const origin =
-      dive?.origin ?? clamp(t.x - dir * initial.b * metre, ring.left + EDGE * metre, ring.right - EDGE * metre);
+      dive?.origin ?? fitted?.origin ?? clamp(preferred, ring.left + EDGE * metre, ring.right - EDGE * metre);
     const start = origin + dir * initial.a * metre;
     const leg = (from: number, to: number, perMetre: number): Leg => ({
       from,
@@ -119,6 +112,7 @@ export class ModelMoves {
       legs = [leg(a.x, rope, RUN_MS_PER_METRE), leg(rope, start, RUN_MS_PER_METRE)];
     }
     const target = leg(t.x, origin + dir * initial.b * metre, WALK_MS_PER_METRE);
+    if (fitted && legs[0]) legs[0].ms = Math.max(legs[0].ms, target.ms, Math.abs(floor - baseFloor) * 2);
     return new Promise((resolve) => {
       this.now = {
         o,
@@ -126,6 +120,9 @@ export class ModelMoves {
         dir,
         metre,
         anchor: { attackerX: o.attacker.homeX, targetX: o.target.homeX },
+        envelope,
+        baseFloor: fitted ? baseFloor : undefined,
+        entryFloor: fitted ? { attacker: a.y, defender: t.y } : undefined,
         origin,
         floor,
         dive,
@@ -150,6 +147,7 @@ export class ModelMoves {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.preparation.dispose();
     if (this.now) this.release(this.now);
     if (this.held) this.release(this.held);
     this.now = null;
@@ -243,7 +241,10 @@ export class ModelMoves {
 
   private finish(m: Running): void {
     const place = (u: CombatUnit, x: number) => {
-      u.sprite!.setVisible(true).setPosition(m.origin + m.dir * x * m.metre, m.dive ? m.floor : u.sprite!.y);
+      u.sprite!.setVisible(true).setPosition(
+        m.origin + m.dir * x * m.metre,
+        m.dive || m.entryFloor ? m.floor : u.sprite!.y
+      );
     };
     place(m.o.attacker, m.hips.a);
     if (m.scene.file || m.o.outcome === 'land') place(m.o.target, m.hips.b);
@@ -276,7 +277,24 @@ export class ModelMoves {
     }
     const k = m.ms / total;
     m.o.target.sprite!.x = m.target.from + (m.target.to - m.target.from) * k;
-    camera.focus({ x: m.origin, y: m.floor - m.metre, spread: m.metre * 0.8 });
+    if (m.entryFloor) {
+      m.o.attacker.sprite!.y = m.entryFloor.attacker + (m.floor - m.entryFloor.attacker) * k;
+      m.o.target.sprite!.y = m.entryFloor.defender + (m.floor - m.entryFloor.defender) * k;
+      m.o.attacker.groundY = m.o.attacker.sprite!.y;
+      m.o.target.groundY = m.o.target.sprite!.y;
+      if (
+        m.o.target.stance === 'up' &&
+        Math.abs(m.target.to - m.target.from) + Math.abs(m.floor - m.entryFloor.defender) > 4
+      )
+        m.o.target.sprite!.setFrame(walkFrame(m.ms / STEP_MS));
+    }
+    const a = m.o.attacker.sprite!.x,
+      b = m.o.target.sprite!.x;
+    const fitX: PairBoundsX | undefined =
+      m.entryFloor && camera.view.fitNativePair
+        ? [Math.min(a, b) - m.metre * 0.6, Math.max(a, b) + m.metre * 0.6]
+        : undefined;
+    camera.focus({ x: m.origin, y: m.floor - m.metre, spread: m.metre * 0.8, fitX });
     return true;
   }
 

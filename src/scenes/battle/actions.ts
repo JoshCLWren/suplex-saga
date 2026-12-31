@@ -147,6 +147,16 @@ export async function takeTurnWith(
 ): Promise<void> {
   if (pullDownClimber(bout, attacker, target)) return;
   const landed = await bout.performMove(attacker, target, move, opts);
+  if (landed === 'no-room') {
+    bout.stage.focus(null);
+    bout.stage.refereeHome();
+    if (attacker.team === 'player') {
+      if (!opts.free) bout.totalOffensiveMoves = Math.max(0, bout.totalOffensiveMoves - 1);
+      bout.phase = 'player_menu';
+      bout.emitSnapshot();
+    } else rest(bout, attacker);
+    return;
+  }
   // A roll-up is a pin: the count starts the moment he is folded over
   if (landed && move.id === 'roll_up' && !bout.match.isGauntlet) {
     await executePin(bout, attacker, target, { rolledUp: true });

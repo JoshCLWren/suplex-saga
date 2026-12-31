@@ -18,6 +18,10 @@ export interface RingGeometry {
   postY: number;
   /** The left side rope at a standing height, where there is one. The mat edge stands in for it if not. */
   ropeAt?: (y: number) => number;
+  /** Unclipped projected span between the real side ropes at ground depth. */
+  interiorAt?: (y: number) => readonly [number, number];
+  /** World-depth mapping of the baked ring, provided only for its actual projection. */
+  nativeDepth?: { at(y: number): number; floor(z: number): number; halfX: number; halfZ: number };
 }
 
 export type Outcome = 'land' | 'dodge' | 'block';
@@ -38,6 +42,8 @@ export interface PlayOptions {
   power?: number;
   /** A true brawl knockout begins at the hit, not ordinary wrestling damage. */
   defenderKnockout?: boolean;
+  /** Scripted specials and weapons keep their own placement paths. */
+  fitRing?: boolean;
 }
 
 export interface Playing extends PlayOptions {

@@ -116,26 +116,54 @@ export async function closeIn(bout: StrikesBout, attacker: CombatUnit, target: C
   attacker.homeY = target.homeY;
 }
 
+export type MoveAttempt = boolean | 'no-room';
+
 export async function performMove(
   bout: StrikesBout,
   attacker: CombatUnit,
   target: CombatUnit,
   move: MoveSpec,
   opts: { name?: string; power?: number; weapon?: string; free?: boolean; special?: boolean } = {}
-): Promise<boolean> {
+): Promise<MoveAttempt> {
   const file = matchFiles.get(move.id);
   if (file?.status === 'draft') return false;
   const name = opts.name ?? move.name;
   const power = opts.power ?? move.rules.power;
   const recent = bout.recentMoves.get(attacker.uid) ?? [];
   const repeats = recent.filter((id) => id === move.id).length;
-  bout.recentMoves.set(attacker.uid, [...recent, move.id].slice(-REMEMBERED_MOVES));
   // a supermarket floor covered in food takes a man's feet out from under him
   const slips =
     bout.match.areaMatchType === 'supermarket_brawl' &&
     attacker.stance === 'up' &&
     Math.random() < slipChance(foodOnFloor(bout));
   const lands = !slips && Math.random() < landChance(move, attacker, victimOf(target), repeats);
+  const grappling = ['grapple', 'behind', 'hold', 'toprope'].includes(move.group);
+  const fitRing = !opts.special && !opts.weapon && !opts.name && opts.power === undefined;
+  if (
+    file &&
+    fitRing &&
+    bout.stage.ring.interiorAt &&
+    !(await bout.stage.prepare({
+      attacker,
+      target,
+      move,
+      outcome: lands ? 'land' : grappling ? 'block' : 'dodge',
+      fitRing,
+    }))
+  ) {
+    bout.logText = `Not enough room between the ropes for ${name}.`;
+    bout.emitSnapshot();
+    return 'no-room';
+  }
+  const beforePrice = { sta: attacker.sta, momentum: attacker.momentum, tauntBuff: attacker.tauntBuff };
+  const noRoom = (): 'no-room' => {
+    Object.assign(attacker, beforePrice);
+    bout.recentMoves.set(attacker.uid, recent);
+    bout.logText = `Not enough room between the ropes for ${name}.`;
+    bout.emitSnapshot();
+    return 'no-room';
+  };
+  bout.recentMoves.set(attacker.uid, [...recent, move.id].slice(-REMEMBERED_MOVES));
   if (!opts.free) {
     attacker.sta = Math.max(0, attacker.sta - move.rules.stamina);
     attacker.momentum = Math.max(0, attacker.momentum - move.rules.momentum);
@@ -147,7 +175,7 @@ export async function performMove(
   await closeIn(bout, attacker, target);
 
   if (!lands) {
-    await missMove(bout, attacker, target, move, name, repeats > 0, opts.weapon);
+    if (!(await missMove(bout, attacker, target, move, name, repeats > 0, opts.weapon, fitRing))) return noRoom();
     if (slips) {
       bout.logText = `${attacker.name} SLIPS on the food and blows the ${name}!`;
       bout.emitSnapshot();
@@ -188,11 +216,12 @@ export async function performMove(
     bout.emitSnapshot();
   };
   const reap = summonsReaper(attacker, name, power) ? raiseReaper(bout, attacker, target) : undefined;
-  await bout.stage.play({
+  const played = await bout.stage.play({
     attacker,
     target,
     move,
     outcome: 'land',
+    fitRing,
     weapon: opts.weapon,
     keep: locks || holdPin,
     power,
@@ -211,6 +240,7 @@ export async function performMove(
     },
     onRope: (x) => giveRopes(bout, x),
   });
+  if (played === false) return noRoom();
   reap?.();
   pay(bodyX(target), target.homeY - target.visibleHeight / 2);
 
@@ -261,17 +291,19 @@ export async function missMove(
   move: MoveSpec,
   name: string,
   predictable: boolean,
-  weapon?: string
-): Promise<void> {
+  weapon?: string,
+  fitRing = true
+): Promise<boolean> {
   const grabbing =
     move.group === 'grapple' || move.group === 'behind' || move.group === 'hold' || move.group === 'toprope';
   const file = matchFiles.get(move.id);
   const crash = move.group === 'running' || move.group === 'diving' ? CRASH_DAMAGE[move.group] : 0;
-  await bout.stage.play({
+  const played = await bout.stage.play({
     attacker,
     target,
     move,
     outcome: grabbing ? 'block' : 'dodge',
+    fitRing,
     weapon,
     onImpact: () => undefined,
     onWhiff: (cue) => {
@@ -286,6 +318,7 @@ export async function missMove(
       );
     },
   });
+  if (played === false) return false;
   attacker.stance = 'up';
   gainMomentum(target, MOMENTUM_GAIN.dodge);
   const why = predictable
@@ -322,6 +355,7 @@ export async function missMove(
   if (attacker.hp <= 0) knockDown(bout, attacker);
   bout.emitSnapshot();
   await mouthOff(bout, target, grabbing ? 'reversal' : 'dodge', TALK_CHANCE.dodge);
+  return true;
 }
 
 /** Team moves and double teams: both men have already hit him, this settles it. */

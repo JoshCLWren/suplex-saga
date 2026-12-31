@@ -1,9 +1,10 @@
 import { matchFiles, resultOf } from '../../data/moveFile/catalogue';
 import { stagePixelsPerMetre } from '../three/modelScale';
-import type { PairBoundsX } from '../three/pairBounds';
+import type { PairBoundsX, PairEnvelope } from '../three/pairBounds';
 import type { CombatUnit } from '../BattleScene';
 import type { Leg } from './nativeRun';
 import type { Outcome, RingGeometry } from './types';
+import { fitNativePlacement } from './nativeRingFit';
 import { divePlacement } from './divePlacement';
 
 interface Reflowable {
@@ -21,6 +22,9 @@ interface Reflowable {
   legs: Leg[];
   target: Leg;
   fitX?: PairBoundsX;
+  envelope?: PairEnvelope;
+  baseFloor?: number;
+  entryFloor?: { attacker: number; defender: number };
   dive?: ReturnType<typeof divePlacement>;
 }
 
@@ -36,7 +40,7 @@ export function reflowNative(m: Reflowable, ring: RingGeometry): boolean {
     (metre === m.metre &&
       attacker.homeX === m.anchor.attackerX &&
       target.homeX === m.anchor.targetX &&
-      target.homeY === m.floor)
+      target.homeY === (m.baseFloor ?? m.floor))
   )
     return false;
   const ratio = metre / m.metre;
@@ -55,7 +59,23 @@ export function reflowNative(m: Reflowable, ring: RingGeometry): boolean {
   m.target = { ...m.target, from: targetX(m.target.from), to: targetX(m.target.to) };
   if (m.fitX) m.fitX = [targetX(m.fitX[0]), targetX(m.fitX[1])];
   m.origin = targetX(m.origin);
+  if (m.entryFloor && m.baseFloor !== undefined) {
+    const dy = target.homeY - m.baseFloor;
+    m.entryFloor = { attacker: m.entryFloor.attacker + dy, defender: m.entryFloor.defender + dy };
+    m.baseFloor = target.homeY;
+  }
   m.floor = target.homeY;
+  if (m.envelope && ring.interiorAt) {
+    const fitted = fitNativePlacement(m.origin, m.floor, metre, m.dir, ring, m.envelope);
+    if (fitted) {
+      const dx = fitted.origin - m.origin;
+      m.origin = fitted.origin;
+      m.floor = fitted.floor;
+      m.legs = m.legs.map((leg) => ({ ...leg, to: leg.to + dx }));
+      m.target.to += dx;
+      if (m.fitX) m.fitX = [m.fitX[0] + dx, m.fitX[1] + dx];
+    }
+  }
   m.metre = metre;
   m.anchor = { attackerX: attacker.homeX, targetX: target.homeX };
   if (m.dive) {
