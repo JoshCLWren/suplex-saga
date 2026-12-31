@@ -7,6 +7,7 @@ import { inHospital, recordHospitalStays } from '../../systems/hospital';
 import { sound } from '../../systems/audio';
 import { paintFace } from '../wrestlerFaces';
 import type { UIManager } from '../UIManager';
+import { renderGymTreatment } from './gymTreatment';
 
 type GymUI = Pick<UIManager, 'root' | 'startCustomMatch' | 'renderOverworldHUD'>;
 
@@ -27,6 +28,7 @@ export function renderGym(ui: GymUI): void {
           <p>Level ${gameState.getLeadWrestler().level} · ${data.wins} W / ${data.losses} L</p>
           <p>$${data.cash} · Popularity ${data.popularity}</p>
         </div></div>
+        <section class="gym-treatment" aria-label="Injury treatment" hidden></section>
         <h2 class="fight-head">BOOK A SINGLES BOUT</h2>
         <div class="gym-rivals"></div>
         <p class="gym-news" role="status"></p>
@@ -39,6 +41,7 @@ export function renderGym(ui: GymUI): void {
   const name = ui.root.querySelector<HTMLElement>('[data-gym-name=hero]')!;
   name.textContent = hero.name;
   portrait(ui.root.querySelector<HTMLElement>('[data-gym-face=hero]')!, hero.id);
+  renderGymTreatment(ui.root.querySelector<HTMLElement>('.gym-treatment')!, () => ui.renderOverworldHUD());
   const list = ui.root.querySelector<HTMLElement>('.gym-rivals')!;
   for (const { id, stable } of rivals) {
     const row = document.createElement('button');
