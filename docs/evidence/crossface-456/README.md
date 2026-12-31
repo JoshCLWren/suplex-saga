@@ -89,3 +89,21 @@ applied to the chest. Fixes, same timings/rules/Draft:
   previously recorded transition dips (blocked boot -6.5 cm reverse cast, hit thigh -4.9 cm).
   `move:check` ok, `move:clips` advisory improved to 137 intervals, reference strip rewritten,
   all GIFs/sheets/phone re-rendered both casts.
+
+## Direct-entry pass (owner + fresh Sol CHANGES at c69bdcb04)
+
+Josh: no gratuitous walk, just drop onto the receiver; game approach handles distance.
+Fresh Sol: entry marched through the grounded shin, turnover was a lower-back straddle,
+trapped arm and joined face clasp did not read. Revision, same pose IDs/timings/rules/Draft:
+- Legal start is now attacker standing in reach beside the grounded receiver; entry is a
+  short drop: crouch/reach, grip the near wrist and upper arm by step_2, drop beside the
+  shoulder into collect. No walking cycle, no teleport (continuous hips/feet).
+- Attacker alignment moved shoulder-adjacent (hips forward 0.64-0.74 through collect/held,
+  side-on roll) instead of pelvis/lower-back straddle; receiver near arm extended beside
+  the head between the attacker's planted legs so the trap silhouette is legible; clasp
+  stays joined across the face; release rolls away and stands beside the shoulder.
+- Skinned minima re-measured: held/entry clear of the earlier crossings; remaining worst
+  transition dips are prone-to-thread calf -6.1/-8.0 cm by cast and receiver fingers
+  about -3 cm, recorded not claimed away. `move:check` ok; `move:clips` advisory 229
+  (compact shoulder contact reads as more capsule overlap; not a mesh test); reference
+  strip rewritten; all GIFs/sheets/phone re-rendered both casts plus opposite.
