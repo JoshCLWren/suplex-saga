@@ -23,6 +23,7 @@ import { conditionOf, gainMomentum } from './unitRules';
 import { disqualify, refCatches } from './cheating';
 import { mouthOff, say, showFloatingText } from './effects';
 import { restingSpot } from './posing';
+import { pinPlacement } from './pinPlacement';
 import { tween, wait } from './timing';
 import type { CheatingBout } from './cheating';
 import type { EffectsBout } from './effects';
@@ -84,9 +85,7 @@ export async function executePin(
     .setPosition(at.x, at.y)
     .setDepth(1200);
   target.lieX = at.x;
-  const coverX = at.x + dir * h * 0.02;
-  const refSide = at.x > (bout.ringBox.left + bout.ringBox.right) / 2 ? -1 : 1;
-  const refX = at.x + refSide * h * 1.2;
+  const { coverX, coverY, refX, refY, refSide } = pinPlacement(at, dir, attacker.visibleHeight, h, bout.ringBox);
   // The downed wrestler's lying frame and a larger attacker can reach past the normal mat bounds.
   // Frame their full sprite widths, plus the referee, without moving the wrestlers.
   const coverHalf = (attacker.sprite?.displayWidth ?? attacker.visibleHeight * 1.4) / 2;
@@ -116,14 +115,14 @@ export async function executePin(
     ? tween(bout, {
         targets: attacker.sprite,
         x: coverX,
-        y: at.y - h * 0.1,
+        y: coverY,
         duration: 220,
         ease: 'Quad.easeOut',
       })
     : wait(bout, 220);
   attacker.sprite?.setAngle(0).setDepth(1204).setFrame(POSE.COVER);
   target.sprite?.setFrame(POSE.FLAT);
-  await Promise.all([cover, bout.stage.refereeTo(refX, at.y + h * 0.05, REF.HAND_UP, 380, refSide > 0)]);
+  await Promise.all([cover, bout.stage.refereeTo(refX, refY, REF.HAND_UP, 380, refSide > 0)]);
 
   focusCover(false);
 
