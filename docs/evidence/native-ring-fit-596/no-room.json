@@ -1,0 +1,58 @@
+{
+  "mode": "menu",
+  "runs": [],
+  "errors": [],
+  "missing": [],
+  "menuBefore": {
+    "phase": "player_menu",
+    "turn": 1,
+    "exchange": 1,
+    "offenses": 0,
+    "active": "p_rocco",
+    "sta": 94,
+    "momentum": 10,
+    "attackerHp": 143,
+    "defenderHp": 166,
+    "menu": [
+      "move:quick_jabs",
+      "move:knife_edge_chop",
+      "move:body_kick",
+      "move:body_slam",
+      "move:iron_forearm",
+      "move:snap_suplex",
+      "move:headbutt",
+      "taunt",
+      "flee"
+    ]
+  },
+  "menuAfter": {
+    "phase": "player_menu",
+    "turn": 1,
+    "exchange": 1,
+    "offenses": 0,
+    "active": "p_rocco",
+    "sta": 94,
+    "momentum": 10,
+    "attackerHp": 143,
+    "defenderHp": 166,
+    "menu": [
+      "move:quick_jabs",
+      "move:knife_edge_chop",
+      "move:body_kick",
+      "move:body_slam",
+      "move:iron_forearm",
+      "move:snap_suplex",
+      "move:headbutt",
+      "taunt",
+      "flee"
+    ],
+    "log": "Not enough room between the ropes for Snap Suplex."
+  },
+  "prep": [
+    {
+      "move": "snap_suplex",
+      "cached": false,
+      "ms": 62.20000000298023
+    }
+  ]
+}
