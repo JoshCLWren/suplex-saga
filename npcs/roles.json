@@ -1,0 +1,51 @@
+{
+  "format": "npc-roles.v1",
+  "referee": {
+    "id": "darius-mistry",
+    "name": "Darius Mistry",
+    "role": "referee",
+    "model": "assets/3d/source-quality/darius-mistry.8996d1cb.glb",
+    "atlas": {
+      "sheet": "assets/3d/source-quality/darius-mistry.8996d1cb.referee-c0b470c8.png",
+      "texture": "referee_darius_c0b470c8",
+      "cell": 384,
+      "columns": 4,
+      "rows": 2,
+      "feetY": 362,
+      "standingPx": 288,
+      "pixelsPerMetre": 159
+    }
+  },
+  "candidates": [
+    {
+      "id": "vivienne-laurent",
+      "name": "Vivienne Laurent",
+      "roleTags": ["manager", "heel-mouthpiece"],
+      "sourcePreview": "https://characters.opengame.io/i/vivienne-laurent/t-front.236afdc0bff54983.480.webp?via=api"
+    },
+    {
+      "id": "julian-ashworth",
+      "name": "Julian Ashworth",
+      "roleTags": ["manager", "corporate-fixer"],
+      "sourcePreview": "https://characters.opengame.io/i/julian-ashworth/t-front.a1895fe15098800e.480.webp?via=api"
+    },
+    {
+      "id": "abena-mensah",
+      "name": "Abena Mensah",
+      "roleTags": ["police", "security"],
+      "sourcePreview": "https://characters.opengame.io/i/abena-mensah/t-front.3a418495730e33bf.480.webp?via=api"
+    },
+    {
+      "id": "declan-doyle",
+      "name": "Declan Doyle",
+      "roleTags": ["grocer"],
+      "sourcePreview": "https://characters.opengame.io/i/declan-doyle/t-front.b913086cc17bb30b.480.webp?via=api"
+    },
+    {
+      "id": "kojiro-takeda",
+      "name": "Kojiro Takeda",
+      "roleTags": ["coach", "trainer"],
+      "sourcePreview": "https://characters.opengame.io/i/kojiro-takeda/t-front.e46f00f8809c913f.480.webp?via=api"
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "Assigned non-fighters and inactive NPC candidates",
+  "additionalProperties": false,
+  "required": ["format", "referee", "candidates"],
+  "properties": {
+    "format": {
+      "type": "string",
+      "description": "NPC role asset version",
+      "enum": ["npc-roles.v1"]
+    },
+    "referee": {
+      "type": "object",
+      "description": "The active first-gym official; not a fighter",
+      "additionalProperties": false,
+      "required": ["id", "name", "role", "model", "atlas"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "OpenGame model identity, separate from the wrestler slots",
+          "minLength": 1,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "description": "Active role",
+          "enum": ["referee"]
+        },
+        "model": {
+          "type": "string",
+          "description": "Full-source GLB",
+          "minLength": 1,
+          "pattern": "^assets/3d/source-quality/[a-z0-9-]+\\.[a-f0-9]{8}\\.glb$"
+        },
+        "atlas": {
+          "type": "object",
+          "description": "Generated actual model gesture atlas",
+          "additionalProperties": false,
+          "required": ["sheet", "texture", "cell", "columns", "rows", "feetY", "standingPx", "pixelsPerMetre"],
+          "properties": {
+            "sheet": {
+              "type": "string",
+              "description": "Content-addressed official atlas",
+              "minLength": 1,
+              "pattern": "^assets/3d/source-quality/[a-z0-9-]+\\.[a-f0-9]{8}\\.referee-[a-f0-9]{8}\\.png$"
+            },
+            "texture": {
+              "type": "string",
+              "description": "Phaser texture key, including atlas content hash",
+              "minLength": 1,
+              "pattern": "^referee_[a-z0-9_]+_[a-f0-9]{8}$"
+            },
+            "cell": {
+              "type": "number",
+              "description": "Square cell dimension in pixels",
+              "minimum": 1,
+              "maximum": 4096
+            },
+            "columns": {
+              "type": "number",
+              "description": "Atlas columns",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "rows": {
+              "type": "number",
+              "description": "Atlas rows",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "feetY": {
+              "type": "number",
+              "description": "Foot anchor within the cell",
+              "minimum": 1,
+              "maximum": 4096
+            },
+            "standingPx": {
+              "type": "number",
+              "description": "Standing pose height in atlas pixels",
+              "minimum": 1,
+              "maximum": 4096
+            },
+            "pixelsPerMetre": {
+              "type": "number",
+              "description": "Actual model calibration; not nominal wrestler height",
+              "minimum": 1,
+              "maximum": 4096
+            }
+          }
+        }
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "description": "Inactive future NPC role candidates, no game assets or fetches",
+      "items": {
+        "type": "object",
+        "description": "Candidate",
+        "additionalProperties": false,
+        "required": ["id", "name", "roleTags", "sourcePreview"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "OpenGame model identity, separate from the wrestler slots",
+            "minLength": 1,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name",
+            "minLength": 1
+          },
+          "roleTags": {
+            "type": "array",
+            "description": "Role suitability tags, not enabled gameplay capabilities",
+            "items": {
+              "type": "string",
+              "description": "Suitability",
+              "enum": [
+                "manager",
+                "heel-mouthpiece",
+                "corporate-fixer",
+                "police",
+                "security",
+                "grocer",
+                "coach",
+                "trainer",
+                "fan"
+              ]
+            }
+          },
+          "sourcePreview": {
+            "type": "string",
+            "description": "Existing OpenGame reference thumbnail, not fetched by the game",
+            "minLength": 1,
+            "pattern": "^https://characters\\.opengame\\.io/i/[a-z0-9-]+/t-front\\.[a-f0-9]+\\.480\\.webp\\?via=api$"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import { OPEN_POOL } from '../../src/data/openPool';
+import { OPEN_FIGHTER_POOL } from '../../src/data/openPool';
 import type { Men } from '../../src/scenes/three/fromFile/pose';
 import { SIZES } from '../../src/data/moveFile/move';
 import type { Size } from '../../src/data/moveFile/sample';
@@ -74,7 +74,7 @@ export function sizePanels(
 }
 
 export function fillRoster(a: HTMLSelectElement, d: HTMLSelectElement) {
-  for (const row of OPEN_POOL) {
+  for (const row of OPEN_FIGHTER_POOL) {
     const [id, name] = row;
     if (typeof id === 'string' && typeof name === 'string') {
       a.add(new Option(name, id));
