@@ -54,14 +54,17 @@ export function startWrench(h: WrenchState, ms: number): void {
 /** Sample elapsed action time, not one named key per rendered frame: dense keys cannot delay a turn.
  * Preserve both endpoints when frames permit, drop intermediate samples rather than build a backlog.
  * No impact dispatch or turn callback; the submission system owns damage and escape. */
-export function updateWrench(h: WrenchState, dt: number, show: (shake: number) => void): boolean {
+export function updateWrench(h: WrenchState, dt: number, show: (shake: number) => boolean): boolean {
   const cycle = h.wrench;
   if (!cycle) {
     if (h.strain <= 0) return false;
+    const before = h.strain;
     h.strain = Math.max(0, h.strain - dt);
-    show(h.strain > 0 ? Math.sin(h.strain / 30) * h.metre * 0.04 : 0);
-    return true;
+    if (show(h.strain > 0 ? Math.sin(h.strain / 30) * h.metre * 0.04 : 0)) return true;
+    h.strain = before;
+    return false;
   }
+  const before = { ...cycle };
   cycle.elapsed += Math.max(0, dt);
   cycle.sinceDraw += Math.max(0, dt);
   const done = cycle.elapsed >= cycle.duration;
@@ -81,7 +84,12 @@ export function updateWrench(h: WrenchState, dt: number, show: (shake: number) =
   }
   cycle.sinceDraw = 0;
   if (h.clip === next) return false;
+  const previousClip = h.clip;
   h.clip = next;
-  show(0);
-  return true;
+  if (show(0)) return true;
+  // A failed native draw must not consume the held sample or its action clock.
+  // Release and the next strain both begin at the last visible picture.
+  h.clip = previousClip;
+  h.wrench = before;
+  return false;
 }

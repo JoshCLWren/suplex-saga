@@ -281,7 +281,7 @@ export function ensureWrestlerTexture(
     exists = false;
   }
   state.scale = scale;
-  if (exists && !forceRebuild) return textureKey;
+  if (exists && !forceRebuild && !state.failed) return textureKey;
 
   const look = JSON.stringify([appearance, overridePrimary ?? null, hasBelt, gym]);
   const canvasTex = exists

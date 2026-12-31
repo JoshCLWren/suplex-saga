@@ -15,18 +15,20 @@ const phaserGlobal = {
   },
 };
 
+const serving = process.argv.includes('--serve');
 const options = {
   absWorkingDir: fileURLToPath(new URL('..', import.meta.url)),
   entryPoints: ['src/main.ts'],
   outfile: 'dist/bundle.js',
   bundle: true,
   format: 'iife',
-  sourcemap: 'inline',
+  // Inline maps contain every authored move and source file again. Keep them for local development only.
+  sourcemap: serving ? 'inline' : false,
   plugins: [phaserGlobal, moveBundle],
   logLevel: 'info',
 };
 
-if (process.argv.includes('--serve')) {
+if (serving) {
   const ctx = await esbuild.context({ ...options, write: false });
   // Rebuilds on each page load and serves the bundle from memory; dist/ is not written.
   await ctx.serve({ servedir: '.', host: '127.0.0.1', port: Number(process.env.PORT ?? 8000) });

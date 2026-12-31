@@ -114,12 +114,16 @@ export function renderBattleUI(ui: BattleHudUI): void {
   `;
 
   // Before the bell: say how this match is won
-  const introHtml = snap.loadingFighters
-    ? `<div class="jrpg-box win-card" role="status"><div class="win-card-title">PREPARING THE FIGHTERS</div>
+  const introHtml = snap.graphicsInterrupted
+    ? `<div class="jrpg-box win-card" role="status"><div class="win-card-title">3D GRAPHICS PAUSED</div>
+        <p>Waiting for the browser to restore graphics. The match is paused so moves are never skipped. If graphics do not recover, return to the gym and reload.</p>
+        <button id="btn-cancel-booking" class="btn-retro">BACK TO GYM</button></div>`
+    : snap.loadingFighters
+      ? `<div class="jrpg-box win-card" role="status"><div class="win-card-title">PREPARING THE FIGHTERS</div>
         <p>Loading the actual 3D models and match poses.</p>
         <button id="btn-cancel-booking" class="btn-retro">BACK TO GYM</button></div>`
-    : snap.phase === 'intro'
-      ? `
+      : snap.phase === 'intro'
+        ? `
       <div id="battle-win-card" class="jrpg-box win-card" style="cursor:pointer">
         <div class="win-card-title">${snap.match.name.toUpperCase()}</div>
         <div style="color:var(--cyan);font-weight:700">${snap.match.formatLabel} • ${getFinishRuleLabel(snap.match)}</div>
@@ -127,7 +131,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
         <button id="btn-ring-bell" class="btn-retro primary">RING THE BELL</button>
       </div>
     `
-      : '';
+        : '';
 
   // One menu: everything he can do right now, then everything he cannot do yet and why
   const acting = [...snap.players, ...snap.rivals].find((u) => u.uid === snap.activeUnitUid);
@@ -137,7 +141,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
       ${acting && snap.phase !== 'intro' ? `<div class="turn-tag ${theirs ? 'theirs' : ''}">${theirs ? 'THEIR TURN' : 'YOUR TURN'}: ${acting.name}</div>` : ''}
       <div>${hudText(snap.logText)}</div>
     </div>`;
-  if (snap.phase === 'player_menu' && activePlayer && target) {
+  if (!snap.graphicsInterrupted && snap.phase === 'player_menu' && activePlayer && target) {
     ui.battleTargetUid = target.uid;
     const battle = ui.getBattleScene();
     if (battle) battle.aimedAt = target.uid;

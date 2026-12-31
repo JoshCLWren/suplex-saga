@@ -12,6 +12,7 @@ import {
 import { sound } from '../../systems/audio';
 import { gameState } from '../../systems/gameState';
 import { dressedAsFan } from '../../systems/paperDoll';
+import { loadDollArt } from '../../systems/dollArt';
 import type { RovingAltercation, WrestlerTemplate } from '../../types';
 import { contestShot, drawContest } from '../contestPicture';
 import { talkHtml } from '../talk';
@@ -63,7 +64,15 @@ function paintPicture(alt: RovingAltercation, result: ContestResult): void {
   const man = WRESTLER_TEMPLATES[id];
   const fan = WRESTLER_TEMPLATES[alt.wrestlerId];
   if (!canvas || !shot || !man || !fan) return;
-  drawContest(canvas, gameState.inStableGear(id, man.appearance), dressedAsFan(fan.appearance), shot);
+  void loadDollArt().then(
+    () => {
+      if (canvas.isConnected && results.get(alt) === result)
+        drawContest(canvas, gameState.inStableGear(id, man.appearance), dressedAsFan(fan.appearance), shot);
+    },
+    () => {
+      if (canvas.isConnected) canvas.replaceWith(document.createTextNode('Contest picture unavailable.'));
+    }
+  );
 }
 
 export function bindFanContest(ui: EncounterUI): void {

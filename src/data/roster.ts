@@ -1174,7 +1174,7 @@ export function buildMatchAgainstWrestler(
     bgmKey: 'bgm_battle',
     name: opts.recruitOnWin
       ? `IMPRESS ${tpl.name.toUpperCase()}!`
-      : stable
+      : stable && stable.name !== tpl.name
       ? `vs ${tpl.name} (${stable.name})`
       : `vs ${tpl.name}`,
     format,

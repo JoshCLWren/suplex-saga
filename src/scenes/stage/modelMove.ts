@@ -8,19 +8,25 @@ import { startWrench, updateWrench, type WrenchState } from './heldWrench';
 import { impactOf } from '../../systems/impact';
 import { POSE, runFrame, walkFrame } from '../../systems/paperDoll';
 import type { CombatUnit } from '../BattleScene';
-import { PAIR_FLOOR, PAIR_H, PAIR_W, PX_PER_METRE, pairScene, type PairScene } from '../three/pairRenderer';
+import {
+  PAIR_FLOOR,
+  PAIR_H,
+  PAIR_W,
+  PX_PER_METRE,
+  pairGraphicsAvailable,
+  pairScene,
+  type PairScene,
+} from '../three/pairRenderer';
 import type { StageCamera } from './camera';
+import { focusNativeMove } from './nativeCamera';
+import { includePairWorldBounds, type PairBoundsX } from '../three/pairBounds';
 import { restoreFileEnds } from './fileEnds';
 import { divePlacement } from './divePlacement';
 import { SETTLE_MS, settleFor, settleFrame, staysDown, type Settle } from './settle';
 import { clamp, ROPE_GIVE_MS, type PlayOptions, type RingGeometry } from './types';
-
-/** Where the clips stand the two men, in metres from the spot they share. */
 const A_AT = -0.3;
 const B_AT = 0.53;
-/** Height of a man in the clips, to match him to his picture on the mat. */
 const MAN_METRES = 1.85;
-/** Room kept between the shared spot and the edge of the mat, in metres. */
 const EDGE = 0.9;
 const WALK_MS_PER_METRE = 230;
 const RUN_MS_PER_METRE = 150;
@@ -28,23 +34,20 @@ const STEP_MS = 120;
 const BLOCK_MS = 420;
 const DEPTH = 1202;
 const KEY = 'model_pair';
-
 interface Leg {
   from: number;
   to: number;
   ms: number;
 }
-
 interface Running {
   o: PlayOptions;
   scene: PairScene;
   dir: 1 | -1;
-  /** Screen pixels to a metre of the clips. */
   metre: number;
   origin: number;
   floor: number;
+  fitX?: PairBoundsX;
   dive?: ReturnType<typeof divePlacement>;
-  /** The way in: a walk, or a run to the ropes and back. */
   legs: Leg[];
   target: Leg;
   ms: number;
@@ -54,11 +57,9 @@ interface Running {
   freeze: number;
   blocked: number;
   hips: { a: number; b: number; up: { a: number; b: number } };
-  /** After the clip: who is still falling or getting up, and for how long so far. */
   settle?: { who: Settle; ms: number };
   resolve: () => void;
 }
-
 export class ModelMoves {
   private now: Running | null = null;
   private held: (Running & WrenchState) | null = null;
@@ -67,23 +68,19 @@ export class ModelMoves {
   private disposed = false;
   private releasePending?: Promise<void>;
   private releasedScenes = new WeakSet<PairScene>();
-
   constructor(private scene: Phaser.Scene) {
     this.canvas.width = PAIR_W;
     this.canvas.height = PAIR_H;
   }
 
-  /** Both are 3D men and the move is built. Weapons and everything else are played the old way. */
   takes(o: PlayOptions): boolean {
     const file = matchFiles.get(o.move.id);
     if (file) return file.status === 'ready';
     return Boolean(!o.weapon && is3DMove(o.move.id) && o.attacker.appearance.model && o.target.appearance.model);
   }
-
   get playing(): boolean {
     return this.now !== null;
   }
-
   representsUnit(unit: CombatUnit): boolean {
     const m = this.now ?? this.held;
     if (!m || !this.sprite?.visible) return false;
@@ -244,12 +241,16 @@ export class ModelMoves {
     return this.sprite;
   }
 
-  private show(m: Running, shake = 0): void {
-    m.hips = m.scene.draw(m.clip, m.dive?.at(m.clip), m.dive?.cameraX);
+  private show(m: Running, shake = 0, fit = false): boolean {
+    const hips = m.scene.draw(m.clip, m.dive?.at(m.clip), m.dive?.cameraX, fit);
+
+    if (!pairGraphicsAvailable()) return false;
+    m.hips = hips;
+    if (hips.boundsX) m.fitX = includePairWorldBounds(m.fitX, hips.boundsX, m.origin, m.dir, m.metre);
     const sprite = this.sheet();
     (this.scene.textures.get(KEY) as Phaser.Textures.CanvasTexture).refresh();
     sprite
-      .setPosition(m.origin + m.dir * (m.dive?.cameraX ?? 0) * m.metre + shake, m.floor)
+      .setPosition(m.origin + m.dir * (hips.cameraX ?? m.dive?.cameraX ?? 0) * m.metre + shake, m.floor)
       .setScale(m.metre / PX_PER_METRE)
       .setFlipX(m.dir < 0)
       .setDepth(DEPTH)
@@ -260,6 +261,7 @@ export class ModelMoves {
     const under = (u: CombatUnit, x: number) => u.shadow?.setPosition(m.origin + m.dir * x * m.metre, m.floor);
     under(m.o.attacker, m.hips.a);
     if (!solo) under(m.o.target, m.hips.b);
+    return true;
   }
 
   private finish(m: Running): void {
@@ -302,10 +304,14 @@ export class ModelMoves {
   }
 
   update(dt: number, camera: StageCamera): { done: boolean; kept: boolean } {
+    if (!pairGraphicsAvailable()) return { done: false, kept: false };
     const h = this.held;
     // The existing held picture is unchanged until a real strain; do not redraw a static 3D frame.
     if (h && !this.now) {
-      if (!updateWrench(h, dt, (shake) => this.show(h, shake)) && this.sprite?.visible) {
+      if (
+        !updateWrench(h, dt, (shake) => this.show(h, shake, Boolean(camera.view?.fitNativePair))) &&
+        this.sprite?.visible
+      ) {
         h.o.attacker.sprite?.setVisible(false);
         h.o.target.sprite?.setVisible(false);
       }
@@ -314,17 +320,7 @@ export class ModelMoves {
     if (!m) return { done: false, kept: false };
     if (m.settle) return this.settling(m, dt);
     if (this.approach(m, dt, camera)) return { done: false, kept: false };
-    if (m.dive) {
-      const mid = camera.view.width / 2;
-      const top = Math.min(m.dive.postY - m.o.attacker.visibleHeight, m.floor - m.metre * 3.6);
-      camera.focus({
-        x: mid,
-        y: (top + m.floor) / 2,
-        spread: 2 * Math.max(Math.abs(m.dive.postX - mid), Math.abs(m.target.from - mid)),
-        height: m.floor - top,
-        minZoom: 0.5,
-      });
-    } else camera.focus({ x: m.origin, y: m.floor - m.metre, spread: m.metre * 0.8 });
+    focusNativeMove(camera, m);
     if (m.freeze > 0) {
       m.freeze -= dt;
       return { done: false, kept: false };
@@ -332,10 +328,16 @@ export class ModelMoves {
     if (m.blocked > 0) return this.blocked(m, dt);
     const keep = (!m.scene.file || m.scene.file.held !== undefined) && m.o.keep && m.o.outcome === 'land';
     const end = keep ? (m.scene.file?.held ?? HELD_MS[m.o.move.id] ?? m.impact) : m.scene.length;
+    const previousClip = m.clip;
     m.clip = m.scene.file
       ? nextFileClipTime(m.clip, end, dt, m.scene.keys ?? [], m.impact, m.landed)
       : Math.min(end, m.clip + dt);
-    this.show(m);
+    // A context lost during render must not pay impact, settle or advance this clock.
+    if (this.show(m, 0, Boolean(camera.view?.fitNativePair)) === false) {
+      m.clip = previousClip;
+      return { done: false, kept: false };
+    }
+    if (camera.view?.fitNativePair && m.fitX) focusNativeMove(camera, m);
     // a grapple is stopped before he has the man off his feet
     if (!m.scene.file && m.o.outcome === 'block' && m.clip >= Math.min(m.impact * 0.5, 450)) {
       m.blocked = BLOCK_MS;
@@ -355,7 +357,6 @@ export class ModelMoves {
     return { done: true, kept: Boolean(keep) };
   }
 
-  /** The fall or the getting up that the clips left out. */
   private settling(m: Running, dt: number): { done: boolean; kept: boolean } {
     const s = m.settle!;
     s.ms = Math.min(SETTLE_MS, s.ms + dt);
@@ -378,7 +379,6 @@ export class ModelMoves {
     m.o.onImpact(kind, true, x, m.floor - (slam ? 0 : 1.2 * m.metre), cue);
   }
 
-  /** The other man throws him off. */
   private blocked(m: Running, dt: number): { done: boolean; kept: boolean } {
     this.sprite?.setVisible(false);
     const { attacker, target } = m.o;

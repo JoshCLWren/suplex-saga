@@ -19,6 +19,8 @@ import { spawnAllUnitSprites, trackShadows } from './battle/posing';
 import { layoutArena, layFloorProps, clearTheRopes } from './battle/arena';
 import { addWatcher } from './battle/watcher';
 import { ringBellWhenReady } from './battle/bell';
+import { BattleGraphicsGate } from './battle/graphicsGate';
+import { pairGraphicsAvailable, watchPairGraphics } from './three/pairRenderer';
 import { emitSnapshot, trackTurnArrow } from './battle/hud';
 import { knownMoves } from './battle/unitRules';
 import { hasRopes, isWeaponLegalInMatch, canFleeMatch } from './battle/boutRules';
@@ -56,6 +58,10 @@ export class BattleScene extends Phaser.Scene {
   matchToken: object = {};
   cancelBellWait?: () => void;
   loadingFighters = false;
+  private graphicsGate = new BattleGraphicsGate();
+  get graphicsInterrupted(): boolean {
+    return this.graphicsGate.waiting;
+  }
   exchange = 1;
   turnsThisExchange = 0;
   totalTurns = 0;
@@ -236,7 +242,10 @@ export class BattleScene extends Phaser.Scene {
     this.layoutEventHandler = () => this.layoutArena();
     this.scale.on('resize', this.resizeHandler);
     this.game.events.on('battle-ui-layout', this.layoutEventHandler);
+    const unwatchGraphics = watchPairGraphics(() => this.graphicsGate.sync(this, pairGraphicsAvailable()));
     this.events.once('shutdown', () => {
+      unwatchGraphics();
+      this.graphicsGate.clear(this);
       this.cancelBellWait?.();
       this.cancelBellWait = undefined;
       this.stage.dispose();
@@ -265,12 +274,14 @@ export class BattleScene extends Phaser.Scene {
       if (p.injury) this.logText += ` ${p.name} is still hurt: ${getInjuryLabel(p.injury)}. A Physio Kit heals it.`;
     }
     this.emitSnapshot();
+    this.graphicsGate.sync(this, pairGraphicsAvailable());
 
     // Long enough to read how the match is won; tapping the card starts it sooner
     this.time.delayedCall(3200, () => this.ringBell());
   }
 
   ringBell(): void {
+    if (!this.graphicsGate.sync(this, pairGraphicsAvailable())) return;
     ringBellWhenReady(this);
   }
 
@@ -331,11 +342,13 @@ export class BattleScene extends Phaser.Scene {
   }
 
   getMenu(targetUid: string): MenuEntry[] {
+    if (this.graphicsInterrupted || !pairGraphicsAvailable()) return [];
     return getMenu(this, targetUid);
   }
 
   /** The one way the player acts. Anything the menu shows as locked is refused here too. */
   doMenu(key: string, targetUid: string): void {
+    if (!this.graphicsGate.sync(this, pairGraphicsAvailable())) return;
     doMenu(this, key, targetUid);
   }
 
@@ -360,7 +373,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number): void {
-    if (!this.hasValidMatch || !this.match) return;
+    if (!this.hasValidMatch || !this.match || !this.graphicsGate.sync(this, pairGraphicsAvailable())) return;
     this.stage.update(delta, gameState.data.gym ? this.game.loop.rawDelta : undefined);
     if (this.phase !== 'animating') {
       [...this.players, ...this.rivals].forEach((u, i) => {

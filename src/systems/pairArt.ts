@@ -6,6 +6,7 @@ import { PAIR_DATA } from '../data/moves/pairs';
 import type { MoveKey, PoseName } from '../data/moves/format';
 import type { WrestlerAppearance } from '../types';
 import { loadImage } from './loadImage';
+import { loadDollArt } from './dollArt';
 import { HEAD_SCALE, paintHead, tintByRegion } from './paperDoll';
 
 /** A frame is the painted cell (768x1024) with room around it, at half size. */
@@ -43,13 +44,18 @@ export function pairKeys(move: string, written: MoveKey[] = [], lands = true): M
   const last = written[written.length - 1];
   const downD = last ? last.d.p === 'onback' : true;
   const downA = last ? last.a.p === 'onback' : end < 0;
-  const a = pose(downA ? last?.a.p ?? 'onback' : 'stand', downA ? 0 : -0.4);
-  const d = pose(downD ? last?.d.p ?? 'onback' : 'stand', end);
+  const a = pose(downA ? (last?.a.p ?? 'onback') : 'stand', downA ? 0 : -0.4);
+  const d = pose(downD ? (last?.d.p ?? 'onback') : 'stand', end);
   const start: MoveKey[] = [
     { t: 0, a: pose('walk', -0.8), d: pose('stand', 0), e: 'steady' },
     { t: at[0], a: pose('stand', -0.4), d: pose('stand', 0), e: 'steady' },
   ];
-  if (!lands) return [...start, { t: at[2], a: pose('stand', -0.4), d: pose('stand', 0), e: 'steady', fx: 'hit' }, { t: at[3], a: pose('stand', -0.4), d: pose('stand', 0), e: 'steady' }];
+  if (!lands)
+    return [
+      ...start,
+      { t: at[2], a: pose('stand', -0.4), d: pose('stand', 0), e: 'steady', fx: 'hit' },
+      { t: at[3], a: pose('stand', -0.4), d: pose('stand', 0), e: 'steady' },
+    ];
   return [
     ...start,
     { t: at[3], a: pose('stand', -0.4), d: pose('stand', 0), e: 'steady', fx: 'crowd' },
@@ -62,7 +68,8 @@ export function pairKeys(move: string, written: MoveKey[] = [], lands = true): M
 /** When the move reaches a picture. */
 export const pairTime = (move: string, k: number): number => PAIR_MOVES[move].data.at[k];
 
-export const pairPicture = (move: string, ms: number): number => PAIR_MOVES[move].data.at.filter((t) => ms >= t).length - 1;
+export const pairPicture = (move: string, ms: number): number =>
+  PAIR_MOVES[move].data.at.filter((t) => ms >= t).length - 1;
 
 export interface PairSheet {
   canvas: HTMLCanvasElement;
@@ -85,7 +92,8 @@ const packs = new Map<string, Promise<void>>();
 const ready = new Map<string, HTMLImageElement>();
 const KEEP = 6;
 
-const packsFor = (move: string, a: string, b: string): string[] => [...new Set([a, b])].map((build) => `${PAIR_MOVES[move].art}_${build}`);
+const packsFor = (move: string, a: string, b: string): string[] =>
+  [...new Set([a, b])].map((build) => `${PAIR_MOVES[move].art}_${build}`);
 const filesOf = (pack: string): string[] => {
   const cut = pack.lastIndexOf('_');
   const [art, build] = [pack.slice(0, cut), pack.slice(cut + 1)];
@@ -101,7 +109,9 @@ async function openPack(pack: string): Promise<void> {
   let at = 4 + headLength;
   await Promise.all(
     files.map(async ([name, size]) => {
-      const url = URL.createObjectURL(new Blob([data.slice(at, at + size)], { type: name.endsWith('.png') ? 'image/png' : 'image/webp' }));
+      const url = URL.createObjectURL(
+        new Blob([data.slice(at, at + size)], { type: name.endsWith('.png') ? 'image/png' : 'image/webp' })
+      );
       at += size;
       try {
         ready.set(name, await loadImage(url));
@@ -114,6 +124,7 @@ async function openPack(pack: string): Promise<void> {
 
 /** Fetch one move's layers for these two builds. */
 export async function loadPairArt(move: string, a: string, b: string): Promise<void> {
+  await loadDollArt();
   await Promise.all(
     packsFor(move, a, b).map((pack) => {
       const asked = packs.get(pack) ?? openPack(pack);

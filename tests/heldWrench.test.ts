@@ -108,7 +108,10 @@ test('bounded action-only clock samples a single reverse-forward cycle, restarts
     scene: { file: motion, keys: [900, 1100, 1250, 1480, 1940] },
   };
   const draws: number[] = [];
-  const draw = () => draws.push(state.clip);
+  const draw = () => {
+    draws.push(state.clip);
+    return true;
+  };
   expect(updateWrench(state, 200, draw)).toBe(false);
   startWrench(state, 1040);
   expect(updateWrench(state, 16, draw)).toBe(false);
@@ -133,21 +136,25 @@ test('dense authored keys and 250ms frames finish by the strain deadline rather 
     scene: { file: { ...motion, heldLoopFrom: 980 }, keys: Array.from({ length: 16 }, (_, i) => 980 + (500 * i) / 15) },
   };
   const samples: number[] = [];
+  const draw = () => {
+    samples.push(state.clip);
+    return true;
+  };
   startWrench(state, 1040);
-  for (let elapsed = 250; elapsed <= 1000; elapsed += 250) updateWrench(state, 250, () => samples.push(state.clip));
+  for (let elapsed = 250; elapsed <= 1000; elapsed += 250) updateWrench(state, 250, draw);
   expect(samples).toContain(980);
   expect(samples.at(-1)).toBe(1480);
   expect(samples.length).toBeLessThanOrEqual(4);
   expect(state.wrench).toBeUndefined();
-  expect(updateWrench(state, 250, () => samples.push(state.clip))).toBe(false);
+  expect(updateWrench(state, 250, draw)).toBe(false);
   startWrench(state, 1040);
-  updateWrench(state, 250, () => samples.push(state.clip));
+  updateWrench(state, 250, draw);
   expect(state.clip).toBeLessThan(1480);
 });
 
 test('without a loop, strain still draws static pose shake then becomes idle', () => {
   const state: WrenchState = { clip: 1480, strain: 0, metre: 65, scene: {} };
-  const show = vi.fn();
+  const show = vi.fn(() => true);
   startWrench(state, 100);
   updateWrench(state, 16, show);
   expect(show).toHaveBeenCalledTimes(1);
@@ -275,4 +282,63 @@ test('fast release or scene shutdown stops an active wrench without continuing t
   expect(g.draw).toHaveBeenCalledOnce();
   expect(g.dispose).toHaveBeenCalledOnce();
   expect(g.originalResolve).not.toHaveBeenCalled();
+});
+
+test('failed held draws roll back mid-cycle and final completion, and retry exact samples', () => {
+  const { motion } = simulation();
+  const h: WrenchState = { clip: 1480, metre: 65, strain: 0, scene: { file: motion } };
+  const success = vi.fn(() => true);
+  const fail = vi.fn(() => false);
+  startWrench(h, 1040);
+  updateWrench(h, 16, success);
+  const before = structuredClone(h.wrench);
+  expect(updateWrench(h, 250, fail)).toBe(false);
+  expect(h.clip).toBe(1480);
+  expect(h.wrench).toEqual(before);
+  expect(updateWrench(h, 250, success)).toBe(true);
+  expect(h.clip).toBe(1214);
+  updateWrench(h, 250, success);
+  expect(h.clip).toBe(1100);
+  const endPending = structuredClone(h.wrench);
+  expect(updateWrench(h, 250, fail)).toBe(false);
+  expect(h.clip).toBe(1100);
+  expect(h.wrench).toEqual(endPending);
+  expect(updateWrench(h, 250, success)).toBe(true);
+  expect(h.clip).toBe(1480);
+  expect(h.wrench).toBeUndefined();
+  expect(updateWrench(h, 250, success)).toBe(false);
+});
+
+test('failed static shake does not consume strain time, even on its final draw', () => {
+  const h: WrenchState = { clip: 1480, metre: 65, strain: 0, scene: {} };
+  startWrench(h, 100);
+  expect(updateWrench(h, 50, () => false)).toBe(false);
+  expect(h.strain).toBe(100);
+  expect(updateWrench(h, 50, () => true)).toBe(true);
+  expect(h.strain).toBe(50);
+  expect(updateWrench(h, 100, () => false)).toBe(false);
+  expect(h.strain).toBe(50);
+  expect(updateWrench(h, 100, () => true)).toBe(true);
+  expect(h.strain).toBe(0);
+});
+
+test('ModelMoves release after a failed held draw continues from the last visible sample', async () => {
+  const f = stageFixture();
+  f.stage.strain(1040);
+  f.advance(100);
+  expect(f.held.clip).toBe(1380);
+  const before = structuredClone(Reflect.get(f.held, 'wrench'));
+  const show = Reflect.get(f.stage, 'show');
+  Reflect.set(f.stage, 'show', () => false);
+  f.advance(250);
+  expect(f.held.clip).toBe(1380);
+  expect(Reflect.get(f.held, 'wrench')).toEqual(before);
+  Reflect.set(f.stage, 'show', show);
+  const release = f.stage.unlock();
+  for (let i = 0; i < 4; i++) f.advance(250);
+  await release;
+  expect(f.draw.mock.calls.map(([t]) => t)).toEqual([1380, 1480, 1730, 1940]);
+  expect(f.onImpact).not.toHaveBeenCalled();
+  expect(f.originalResolve).not.toHaveBeenCalled();
+  expect(f.dispose).toHaveBeenCalledOnce();
 });

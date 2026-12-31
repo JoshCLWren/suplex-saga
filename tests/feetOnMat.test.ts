@@ -80,3 +80,20 @@ describe('feet stay on the mat (#236)', () => {
     expect(off).toEqual([]);
   });
 });
+
+it('enlarges ordinary portrait singles but not an effective-one tag team or a floor view', () => {
+  const placementFloor = { ...floorFor('arena_indie', 390, 844), bgH: 600 };
+  const run = (format: PlacementBout['match']['format'], floorView = false) => {
+    const players = team(1);
+    const rivals = team(1);
+    placeTeam(
+      { ...bout, match: { ...bout.match, format, activeSlots: 1 }, players, rivals },
+      { ...placementFloor, floorView },
+      players,
+      true
+    );
+    return players[0].visibleHeight;
+  };
+  expect(run('1v1')).toBeGreaterThan(run('tag'));
+  expect(run('tag')).toBeCloseTo(run('1v1', true));
+});

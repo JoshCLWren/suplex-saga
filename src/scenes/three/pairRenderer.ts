@@ -2,6 +2,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { MATCH_STAGE_TURN } from './matchAngle';
 import { filePlayback, type FileCombatState } from './fromFile/matchPlayback';
+import { bodyCapsules } from './fromFile/capsules';
+import { pairCanvasCentre, projectedPairBounds, type PairBoundsX } from './pairBounds';
 import { bindMatchProfile } from './fromFile/matchProfileCache';
 import { releaseClonedSkins } from './cloneResources';
 import { propLayer } from './fromFile/propLayer';
@@ -37,12 +39,30 @@ export interface PairScene {
   draw(
     ms: number,
     attackerOffset?: readonly [number, number],
-    cameraX?: number
-  ): { a: number; b: number; up: { a: number; b: number } };
+    cameraX?: number,
+    fit?: boolean
+  ): { a: number; b: number; up: { a: number; b: number }; cameraX?: number; boundsX?: PairBoundsX };
   dispose(): void;
 }
 
 let renderer: any;
+const graphicsListeners = new Set<() => void>();
+
+/** A lost Three WebGL context returns silently from render(); that is not a rendered frame. */
+export function pairGraphicsAvailable(): boolean {
+  return !renderer || !renderer.getContext().isContextLost();
+}
+
+export function watchPairGraphics(listener: () => void): () => void {
+  graphicsListeners.add(listener);
+  return () => {
+    graphicsListeners.delete(listener);
+  };
+}
+
+function graphicsChanged(): void {
+  for (const listener of graphicsListeners) listener();
+}
 
 /** `defender` is left out on a miss: only the attacker swings. */
 export async function pairScene(
@@ -55,7 +75,11 @@ export async function pairScene(
   const models = await (authored ? loadMen() : loadModels());
   const { THREE, clone } = models.api;
   if (!authored && (!models.clips[`${move}_A`] || !models.clips[`${move}_B`])) return null;
-  renderer ||= new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+  if (!renderer) {
+    renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+    renderer.domElement.addEventListener('webglcontextlost', graphicsChanged);
+    renderer.domElement.addEventListener('webglcontextrestored', graphicsChanged);
+  }
   const scene = new THREE.Scene();
   light(THREE, scene);
   const half = PAIR_W / PX_PER_METRE / 2;
@@ -67,9 +91,12 @@ export async function pairScene(
   scene.add(stage);
 
   const paint = () => {
+    if (!pairGraphicsAvailable()) return;
     renderer.setSize(PAIR_W, PAIR_H, false);
     renderer.setClearColor(0x000000, 0);
     renderer.render(scene, camera);
+    // Do not clear the last good pair surface if WebGL lost its context while drawing.
+    if (!pairGraphicsAvailable()) return;
     const ctx = canvas.getContext('2d')!;
     ctx.clearRect(0, 0, PAIR_W, PAIR_H);
     ctx.drawImage(renderer.domElement, 0, 0);
@@ -82,10 +109,10 @@ export async function pairScene(
     const load = async (id: string) => {
       const source = await models.model(id);
       const man = new Skeleton(THREE, clone(source));
-      bindMatchProfile(source, man, THREE);
-      return man;
+      const { radii } = bindMatchProfile(source, man, THREE);
+      return { man, radii };
     };
-    const [a, b] = await Promise.all([load(attacker), load(defender)]);
+    const [{ man: a, radii: ar }, { man: b, radii: br }] = await Promise.all([load(attacker), load(defender)]);
     const placement = new THREE.Group();
     placement.add(a.holder);
     stage.add(placement, b.holder);
@@ -96,7 +123,7 @@ export async function pairScene(
       length: motion.length,
       keys: authored.result.poses.map((pose) => pose.seconds * 1000),
       file: motion,
-      draw(ms, attackerOffset = [0, 0], cameraX = 0) {
+      draw(ms, attackerOffset = [0, 0], cameraX = 0, fit = false) {
         placement.position.set(0, 0, 0);
         placement.updateMatrixWorld(true);
         const { a, b } = motion.draw(ms);
@@ -105,13 +132,22 @@ export async function pairScene(
         const [offsetX, offsetY] = attackerOffset;
         placement.position.set(offsetX * cos, offsetY, offsetX * sin);
         placement.updateMatrixWorld(true);
-        camera.position.set(-sin * 10 + cameraX * cos, 0, cos * 10 + cameraX * sin);
+        const boundsX = fit
+          ? projectedPairBounds([
+              ...bodyCapsules('attacker', men.attacker, ar),
+              ...bodyCapsules('defender', men.defender, br),
+            ])
+          : undefined;
+        const centre = boundsX ? pairCanvasCentre(boundsX, cameraX, half) : cameraX;
+        camera.position.set(-sin * 10 + centre * cos, 0, cos * 10 + centre * sin);
         props?.draw(men, authored.result, Math.max(0, Math.min(ms, motion.length)) / 1000);
         paint();
         return {
           a: cos * a[0] + sin * a[2] + offsetX,
           b: cos * b[0] + sin * b[2],
           up: { a: a[1] + offsetY, b: b[1] },
+          cameraX: centre,
+          boundsX,
         };
       },
       dispose() {
