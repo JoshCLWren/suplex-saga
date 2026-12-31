@@ -1,0 +1,737 @@
+{
+  "runs": [
+    {
+      "mode": "before",
+      "hero": "kojiro",
+      "standing": {
+        "phase": "player_menu",
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "zoom": 1,
+        "view": {
+          "top": 80,
+          "bottom": 576,
+          "width": 390,
+          "backdrop": {
+            "src": "assets/3d/ring/gym-ring-base-39c60910.png",
+            "left": -113.10000000000002,
+            "top": 143.8499999999999,
+            "width": 616.2,
+            "height": 462.1500000000001
+          },
+          "fitNativePair": true
+        },
+        "men": [
+          {
+            "name": "Kojiro Sakamoto",
+            "id": "kojiro-sakamoto",
+            "template": "rocco",
+            "heightScale": 1.04,
+            "unitScale": 1.6700064406779664,
+            "nominal": 197.06076000000004,
+            "stance": "up",
+            "frame": 0,
+            "x": 123.94,
+            "y": 540.47024,
+            "visible": true,
+            "alpha": {
+              "top": 43,
+              "bottom": 220,
+              "cell": 224,
+              "visiblePx": 189.56388326086957,
+              "worldPx": 189.56388326086957
+            }
+          },
+          {
+            "name": "Tane Whakatau",
+            "id": "tane-whakatau",
+            "template": "troy",
+            "heightScale": 1.14,
+            "unitScale": 1.8305839830508477,
+            "nominal": 216.00891000000001,
+            "stance": "up",
+            "frame": 70,
+            "x": 266.06,
+            "y": 540.47024,
+            "visible": true,
+            "alpha": {
+              "top": 43,
+              "bottom": 220,
+              "cell": 224,
+              "visiblePx": 207.79117972826086,
+              "worldPx": 207.79117972826086
+            }
+          }
+        ],
+        "ref": {
+          "x": 195,
+          "y": 499.33896,
+          "scale": 0.6956207984375001,
+          "alpha": {
+            "top": 73,
+            "bottom": 361,
+            "cell": 384,
+            "visiblePx": 200.33878995000003,
+            "worldPx": 200.33878995000003
+          }
+        }
+      },
+      "live": {
+        "draw": {
+          "move": "quick_jabs",
+          "attacker": "kojiro-sakamoto",
+          "defender": "tane-whakatau",
+          "ms": 0,
+          "a": {
+            "low": 0.000466787861425913,
+            "high": 1.6870981459321652,
+            "height": 1.6866313580707393,
+            "vertices": 125944
+          },
+          "b": {
+            "low": 0.00009993869424212987,
+            "high": 1.7011782864286356,
+            "height": 1.7010783477343934,
+            "vertices": 142721
+          }
+        },
+        "shown": {
+          "move": "quick_jabs",
+          "clip": 16.639999999999965,
+          "metre": 111.64045135135137,
+          "scale": 0.8721910261824326,
+          "orig": 219.70756433513577,
+          "floor": 540.47024,
+          "attacker": "Kojiro Sakamoto",
+          "target": "Tane Whakatau",
+          "zoom": 1
+        }
+      },
+      "settled": {
+        "phase": "animating",
+        "log": "Kojiro Sakamoto hits the QUICK JAB! 21 DMG!",
+        "zoom": 1,
+        "view": {
+          "top": 80,
+          "bottom": 576,
+          "width": 390,
+          "backdrop": {
+            "src": "assets/3d/ring/gym-ring-base-39c60910.png",
+            "left": -113.10000000000002,
+            "top": 143.8499999999999,
+            "width": 616.2,
+            "height": 462.1500000000001
+          },
+          "fitNativePair": true
+        },
+        "men": [
+          {
+            "name": "Kojiro Sakamoto",
+            "id": "kojiro-sakamoto",
+            "template": "rocco",
+            "heightScale": 1.04,
+            "unitScale": 1.6700064406779664,
+            "nominal": 197.06076000000004,
+            "stance": "up",
+            "frame": 0,
+            "x": 171.49701369779052,
+            "y": 540.47024,
+            "visible": true,
+            "alpha": {
+              "top": 43,
+              "bottom": 220,
+              "cell": 224,
+              "visiblePx": 189.56388326086957,
+              "worldPx": 189.56388326086957
+            }
+          },
+          {
+            "name": "Tane Whakatau",
+            "id": "tane-whakatau",
+            "template": "troy",
+            "heightScale": 1.14,
+            "unitScale": 1.8305839830508477,
+            "nominal": 216.00891000000001,
+            "stance": "up",
+            "frame": 0,
+            "x": 283.0813375343977,
+            "y": 540.47024,
+            "visible": true,
+            "alpha": {
+              "top": 43,
+              "bottom": 220,
+              "cell": 224,
+              "visiblePx": 207.79117972826086,
+              "worldPx": 207.79117972826086
+            }
+          }
+        ],
+        "ref": {
+          "x": 195,
+          "y": 499.33896,
+          "scale": 0.6956207984375001,
+          "alpha": {
+            "top": 75,
+            "bottom": 360,
+            "cell": 384,
+            "visiblePx": 198.25192755468754,
+            "worldPx": 198.25192755468754
+          }
+        }
+      }
+    },
+    {
+      "mode": "before",
+      "hero": "tane",
+      "standing": {
+        "phase": "player_menu",
+        "log": "TANE WHAKATAU'S TURN!",
+        "zoom": 1,
+        "view": {
+          "top": 80,
+          "bottom": 576,
+          "width": 390,
+          "backdrop": {
+            "src": "assets/3d/ring/gym-ring-base-39c60910.png",
+            "left": -113.10000000000002,
+            "top": 143.8499999999999,
+            "width": 616.2,
+            "height": 462.1500000000001
+          },
+          "fitNativePair": true
+        },
+        "men": [
+          {
+            "name": "Tane Whakatau",
+            "id": "tane-whakatau",
+            "template": "rocco",
+            "heightScale": 1.04,
+            "unitScale": 1.6700064406779664,
+            "nominal": 197.06076000000004,
+            "stance": "up",
+            "frame": 70,
+            "x": 123.94,
+            "y": 540.47024,
+            "visible": true,
+            "alpha": {
+              "top": 43,
+              "bottom": 220,
+              "cell": 224,
+              "visiblePx": 189.56388326086957,
+              "worldPx": 189.56388326086957
+            }
+          },
+          {
+            "name": "Kojiro Sakamoto",
+            "id": "kojiro-sakamoto",
+            "template": "troy",
+            "heightScale": 1.14,
+            "unitScale": 1.8305839830508477,
+            "nominal": 216.00891000000001,
+            "stance": "up",
+            "frame": 0,
+            "x": 266.06,
+            "y": 540.47024,
+            "visible": true,
+            "alpha": {
+              "top": 43,
+              "bottom": 220,
+              "cell": 224,
+              "visiblePx": 207.79117972826086,
+              "worldPx": 207.79117972826086
+            }
+          }
+        ],
+        "ref": {
+          "x": 195,
+          "y": 499.33896,
+          "scale": 0.6956207984375001,
+          "alpha": {
+            "top": 73,
+            "bottom": 361,
+            "cell": 384,
+            "visiblePx": 200.33878995000003,
+            "worldPx": 200.33878995000003
+          }
+        }
+      },
+      "live": {
+        "draw": {
+          "move": "quick_jabs",
+          "attacker": "tane-whakatau",
+          "defender": "kojiro-sakamoto",
+          "ms": 0,
+          "a": {
+            "low": 0.00009993628988871905,
+            "high": 1.6977175577212629,
+            "height": 1.697617621431374,
+            "vertices": 142721
+          },
+          "b": {
+            "low": 0.0007507920544956304,
+            "high": 1.5827857656133468,
+            "height": 1.5820349735588513,
+            "vertices": 125944
+          }
+        },
+        "shown": {
+          "move": "quick_jabs",
+          "clip": 16.646666666666732,
+          "metre": 111.64045135135137,
+          "scale": 0.8721910261824326,
+          "orig": 233.95980836730098,
+          "floor": 540.47024,
+          "attacker": "Tane Whakatau",
+          "target": "Kojiro Sakamoto",
+          "zoom": 1
+        }
+      },
+      "settled": {
+        "phase": "animating",
+        "log": "Tane Whakatau hits the QUICK JAB! 21 DMG!",
+        "zoom": 1,
+        "view": {
+          "top": 80,
+          "bottom": 576,
+          "width": 390,
+          "backdrop": {
+            "src": "assets/3d/ring/gym-ring-base-39c60910.png",
+            "left": -113.10000000000002,
+            "top": 143.8499999999999,
+            "width": 616.2,
+            "height": 462.1500000000001
+          },
+          "fitNativePair": true
+        },
+        "men": [
+          {
+            "name": "Tane Whakatau",
+            "id": "tane-whakatau",
+            "template": "rocco",
+            "heightScale": 1.04,
+            "unitScale": 1.6700064406779664,
+            "nominal": 197.06076000000004,
+            "stance": "up",
+            "frame": 61,
+            "x": 184.11684655188935,
+            "y": 540.47024,
+            "visible": true,
+            "alpha": {
+              "top": 40,
+              "bottom": 218,
+              "cell": 224,
+              "visiblePx": 190.63486565217391,
+              "worldPx": 190.63486565217391
+            }
+          },
+          {
+            "name": "Kojiro Sakamoto",
+            "id": "kojiro-sakamoto",
+            "template": "troy",
+            "heightScale": 1.14,
+            "unitScale": 1.8305839830508477,
+            "nominal": 216.00891000000001,
+            "stance": "up",
+            "frame": 0,
+            "x": 283.2463080123599,
+            "y": 540.47024,
+            "visible": true,
+            "alpha": {
+              "top": 43,
+              "bottom": 220,
+              "cell": 224,
+              "visiblePx": 207.79117972826086,
+              "worldPx": 207.79117972826086
+            }
+          }
+        ],
+        "ref": {
+          "x": 195,
+          "y": 499.33896,
+          "scale": 0.6956207984375001,
+          "alpha": {
+            "top": 75,
+            "bottom": 360,
+            "cell": 384,
+            "visiblePx": 198.25192755468754,
+            "worldPx": 198.25192755468754
+          }
+        }
+      }
+    },
+    {
+      "mode": "after",
+      "hero": "kojiro",
+      "standing": {
+        "phase": "player_menu",
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "zoom": 1,
+        "view": {
+          "top": 80,
+          "bottom": 576,
+          "width": 390,
+          "backdrop": {
+            "src": "assets/3d/ring/gym-ring-base-39c60910.png",
+            "left": -113.10000000000002,
+            "top": 143.8499999999999,
+            "width": 616.2,
+            "height": 462.1500000000001
+          },
+          "fitNativePair": true
+        },
+        "men": [
+          {
+            "name": "Kojiro Sakamoto",
+            "id": "kojiro-sakamoto",
+            "template": "rocco",
+            "heightScale": 1.04,
+            "unitScale": 1.605775423728814,
+            "nominal": 189.48150000000004,
+            "stance": "up",
+            "frame": 70,
+            "x": 123.94,
+            "y": 540.47024,
+            "visible": true,
+            "alpha": {
+              "top": 43,
+              "bottom": 220,
+              "cell": 224,
+              "visiblePx": 182.27296467391307,
+              "worldPx": 182.27296467391307
+            }
+          },
+          {
+            "name": "Tane Whakatau",
+            "id": "tane-whakatau",
+            "template": "troy",
+            "heightScale": 1.14,
+            "unitScale": 1.605775423728814,
+            "nominal": 189.48150000000004,
+            "stance": "up",
+            "frame": 0,
+            "x": 266.06,
+            "y": 540.47024,
+            "visible": true,
+            "alpha": {
+              "top": 43,
+              "bottom": 220,
+              "cell": 224,
+              "visiblePx": 182.27296467391307,
+              "worldPx": 182.27296467391307
+            }
+          }
+        ],
+        "ref": {
+          "x": 195,
+          "y": 499.33896,
+          "scale": 0.6441662417134116,
+          "alpha": {
+            "top": 73,
+            "bottom": 361,
+            "cell": 384,
+            "visiblePx": 185.51987761346254,
+            "worldPx": 185.51987761346254
+          }
+        }
+      },
+      "live": {
+        "draw": {
+          "move": "quick_jabs",
+          "attacker": "kojiro-sakamoto",
+          "defender": "tane-whakatau",
+          "ms": 0,
+          "a": {
+            "low": 0.000466787861425913,
+            "high": 1.6870981459321652,
+            "height": 1.6866313580707393,
+            "vertices": 125944
+          },
+          "b": {
+            "low": 0.00009993869424212987,
+            "high": 1.7011782864286356,
+            "height": 1.7010783477343934,
+            "vertices": 142721
+          }
+        },
+        "shown": {
+          "move": "quick_jabs",
+          "clip": 16.640000000000008,
+          "metre": 102.42243243243244,
+          "scale": 0.8001752533783785,
+          "orig": 223.53482966526218,
+          "floor": 540.47024,
+          "attacker": "Kojiro Sakamoto",
+          "target": "Tane Whakatau",
+          "zoom": 1
+        }
+      },
+      "settled": {
+        "phase": "animating",
+        "log": "Kojiro Sakamoto hits the QUICK JAB! 21 DMG!",
+        "zoom": 1,
+        "view": {
+          "top": 80,
+          "bottom": 576,
+          "width": 390,
+          "backdrop": {
+            "src": "assets/3d/ring/gym-ring-base-39c60910.png",
+            "left": -113.10000000000002,
+            "top": 143.8499999999999,
+            "width": 616.2,
+            "height": 462.1500000000001
+          },
+          "fitNativePair": true
+        },
+        "men": [
+          {
+            "name": "Kojiro Sakamoto",
+            "id": "kojiro-sakamoto",
+            "template": "rocco",
+            "heightScale": 1.04,
+            "unitScale": 1.605775423728814,
+            "nominal": 189.48150000000004,
+            "stance": "up",
+            "frame": 61,
+            "x": 179.30496669522068,
+            "y": 540.47024,
+            "visible": true,
+            "alpha": {
+              "top": 40,
+              "bottom": 219,
+              "cell": 224,
+              "visiblePx": 184.3325461956522,
+              "worldPx": 184.3325461956522
+            }
+          },
+          {
+            "name": "Tane Whakatau",
+            "id": "tane-whakatau",
+            "template": "troy",
+            "heightScale": 1.14,
+            "unitScale": 1.605775423728814,
+            "nominal": 189.48150000000004,
+            "stance": "up",
+            "frame": 0,
+            "x": 281.6759059948603,
+            "y": 540.47024,
+            "visible": true,
+            "alpha": {
+              "top": 43,
+              "bottom": 220,
+              "cell": 224,
+              "visiblePx": 182.27296467391307,
+              "worldPx": 182.27296467391307
+            }
+          }
+        ],
+        "ref": {
+          "x": 195,
+          "y": 499.33896,
+          "scale": 0.6441662417134116,
+          "alpha": {
+            "top": 75,
+            "bottom": 360,
+            "cell": 384,
+            "visiblePx": 183.5873788883223,
+            "worldPx": 183.5873788883223
+          }
+        }
+      }
+    },
+    {
+      "mode": "after",
+      "hero": "tane",
+      "standing": {
+        "phase": "player_menu",
+        "log": "TANE WHAKATAU'S TURN!",
+        "zoom": 1,
+        "view": {
+          "top": 80,
+          "bottom": 576,
+          "width": 390,
+          "backdrop": {
+            "src": "assets/3d/ring/gym-ring-base-39c60910.png",
+            "left": -113.10000000000002,
+            "top": 143.8499999999999,
+            "width": 616.2,
+            "height": 462.1500000000001
+          },
+          "fitNativePair": true
+        },
+        "men": [
+          {
+            "name": "Tane Whakatau",
+            "id": "tane-whakatau",
+            "template": "rocco",
+            "heightScale": 1.04,
+            "unitScale": 1.605775423728814,
+            "nominal": 189.48150000000004,
+            "stance": "up",
+            "frame": 71,
+            "x": 123.94,
+            "y": 540.47024,
+            "visible": true,
+            "alpha": {
+              "top": 43,
+              "bottom": 220,
+              "cell": 224,
+              "visiblePx": 182.27296467391307,
+              "worldPx": 182.27296467391307
+            }
+          },
+          {
+            "name": "Kojiro Sakamoto",
+            "id": "kojiro-sakamoto",
+            "template": "troy",
+            "heightScale": 1.14,
+            "unitScale": 1.605775423728814,
+            "nominal": 189.48150000000004,
+            "stance": "up",
+            "frame": 0,
+            "x": 266.06,
+            "y": 540.47024,
+            "visible": true,
+            "alpha": {
+              "top": 43,
+              "bottom": 220,
+              "cell": 224,
+              "visiblePx": 182.27296467391307,
+              "worldPx": 182.27296467391307
+            }
+          }
+        ],
+        "ref": {
+          "x": 195,
+          "y": 499.33896,
+          "scale": 0.6441662417134116,
+          "alpha": {
+            "top": 73,
+            "bottom": 361,
+            "cell": 384,
+            "visiblePx": 185.51987761346254,
+            "worldPx": 185.51987761346254
+          }
+        }
+      },
+      "live": {
+        "draw": {
+          "move": "quick_jabs",
+          "attacker": "tane-whakatau",
+          "defender": "kojiro-sakamoto",
+          "ms": 0,
+          "a": {
+            "low": 0.00009993628988871905,
+            "high": 1.6977175577212629,
+            "height": 1.697617621431374,
+            "vertices": 142721
+          },
+          "b": {
+            "low": 0.0007507920544956304,
+            "high": 1.5827857656133468,
+            "height": 1.5820349735588513,
+            "vertices": 125944
+          }
+        },
+        "shown": {
+          "move": "quick_jabs",
+          "clip": 16.64666666666664,
+          "metre": 102.42243243243244,
+          "scale": 0.8001752533783785,
+          "orig": 236.6102829057807,
+          "floor": 540.47024,
+          "attacker": "Tane Whakatau",
+          "target": "Kojiro Sakamoto",
+          "zoom": 1
+        }
+      },
+      "settled": {
+        "phase": "animating",
+        "log": "Tane Whakatau hits the QUICK JAB! 21 DMG!",
+        "zoom": 1,
+        "view": {
+          "top": 80,
+          "bottom": 576,
+          "width": 390,
+          "backdrop": {
+            "src": "assets/3d/ring/gym-ring-base-39c60910.png",
+            "left": -113.10000000000002,
+            "top": 143.8499999999999,
+            "width": 616.2,
+            "height": 462.1500000000001
+          },
+          "fitNativePair": true
+        },
+        "men": [
+          {
+            "name": "Tane Whakatau",
+            "id": "tane-whakatau",
+            "template": "rocco",
+            "heightScale": 1.04,
+            "unitScale": 1.605775423728814,
+            "nominal": 189.48150000000004,
+            "stance": "up",
+            "frame": 61,
+            "x": 193.48616650999026,
+            "y": 540.47024,
+            "visible": true,
+            "alpha": {
+              "top": 40,
+              "bottom": 218,
+              "cell": 224,
+              "visiblePx": 183.30275543478263,
+              "worldPx": 183.30275543478263
+            }
+          },
+          {
+            "name": "Kojiro Sakamoto",
+            "id": "kojiro-sakamoto",
+            "template": "troy",
+            "heightScale": 1.14,
+            "unitScale": 1.605775423728814,
+            "nominal": 189.48150000000004,
+            "stance": "up",
+            "frame": 0,
+            "x": 282.6461986137656,
+            "y": 540.47024,
+            "visible": true,
+            "alpha": {
+              "top": 43,
+              "bottom": 220,
+              "cell": 224,
+              "visiblePx": 182.27296467391307,
+              "worldPx": 182.27296467391307
+            }
+          }
+        ],
+        "ref": {
+          "x": 195,
+          "y": 499.33896,
+          "scale": 0.6441662417134116,
+          "alpha": {
+            "top": 75,
+            "bottom": 360,
+            "cell": 384,
+            "visiblePx": 183.5873788883223,
+            "worldPx": 183.5873788883223
+          }
+        }
+      },
+      "generic": {
+        "id": "brokk-halver",
+        "bind": {
+          "low": -0.04416690839806874,
+          "high": 1.9443642594605148,
+          "height": 1.9885311678585835,
+          "vertices": 49225
+        },
+        "idle": {
+          "low": 2.574773163774302e-10,
+          "high": 1.956122676833031,
+          "height": 1.9561226765755537,
+          "vertices": 49225
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "missing": []
+}

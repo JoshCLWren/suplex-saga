@@ -3,14 +3,7 @@ import type { Loop } from '../data/moves/format';
 import { cutId, loopsOf, MOVES } from '../data/moves';
 import type Phaser from 'phaser';
 import type { WrestlerAppearance } from '../types';
-import {
-  DOLL_FRAME_COUNT,
-  DOLL_FRAME_H,
-  DOLL_FRAME_W,
-  DOLL_SHEET_H,
-  DOLL_SHEET_W,
-  dollFrameOrigin,
-} from './paperDoll';
+import { DOLL_FRAME_COUNT, DOLL_FRAME_H, DOLL_FRAME_W, DOLL_SHEET_H, DOLL_SHEET_W, dollFrameOrigin } from './paperDoll';
 import { paintModelSheet } from '../scenes/three/modelSheet';
 import { GYM_SHEET_FRAMES } from '../scenes/three/gymSheetFrames';
 import { noteModelTexture } from '../scenes/three/hands';
