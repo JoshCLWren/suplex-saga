@@ -30,3 +30,10 @@ export const NEUTRAL_GYM_FRAMES = [
   POSE.EXHAUSTED,
   ...Array.from({ length: WALK_STEPS }, (_, step) => POSE.BREATH + step),
 ];
+
+/** Four walking phases plus their two old sheet aliases, no other support poses. */
+export const GAIT_GYM_FRAMES = [
+  POSE.WALK_1,
+  POSE.WALK_2,
+  ...Array.from({ length: WALK_STEPS }, (_, step) => POSE.CYCLE + step),
+];

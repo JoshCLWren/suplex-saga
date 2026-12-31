@@ -2,7 +2,7 @@
 import unittest
 
 from PIL import Image
-from patch_gym_cell import replace_cell
+from patch_gym_cell import replace_cell, replace_cells
 
 
 class ReplaceGymCell(unittest.TestCase):
@@ -22,3 +22,12 @@ class ReplaceGymCell(unittest.TestCase):
             replace_cell(original, original, (0, 0, 1, 1))
         with self.assertRaises(ValueError):
             replace_cell(original, original, (2, 2, 1, 1))
+
+    def test_disjoint_gait_cells_leave_every_other_pixel_exact(self):
+        original = Image.new("RGBA", (4, 3), (23, 137, 211, 1))
+        rendered = Image.new("RGBA", original.size, (8, 61, 59, 100))
+        out = replace_cells(original, rendered, [(0, 0, 1, 2), (3, 2, 1, 1)])
+        for y in range(3):
+            for x in range(4):
+                selected = (x == 0 and y < 2) or (x == 3 and y == 2)
+                self.assertEqual(out.getpixel((x, y)), (rendered if selected else original).getpixel((x, y)))

@@ -97,6 +97,7 @@ export class Poser {
     if (pose.fist) this.makeFists();
     else if (pose.relaxedHands) this.makeFists(28);
     const feet = pose.planted ? this.feetAtBind() : undefined;
+    if (pose.groundSoles) this.soles ??= new SoleSurface(holder);
     // the pose is built facing +X, then the whole man is turned and toppled
     const dir = ([fwd, up, out]: Dir, side: number) => new THREE.Vector3(fwd, up, -out * side);
     const across = new THREE.Vector3(0, 0, 1);
@@ -199,7 +200,7 @@ export class Poser {
       lying && this.bones.has('Head') && this.bones.has('foot_l')
         ? (this.at('Head').x + this.at('foot_l').x) / 2
         : hips.x;
-    const sole = pose.planted ? this.soles?.low() : undefined;
+    const sole = pose.planted || pose.groundSoles ? this.soles?.low() : undefined;
     const rise = sole === undefined ? (lying ? BODY_DEPTH : SOLE) - low : -sole;
     this.holder.position.set(-middle, rise + (pose.lift ?? 0), -hips.z);
     this.holder.updateMatrixWorld(true);

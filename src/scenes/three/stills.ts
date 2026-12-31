@@ -46,22 +46,32 @@ const prone = seen({
   yaw: 52,
 });
 
-/** Four steps: each leg in turn swings through while the other carries him. */
+/** Four samples of a brisk reciprocal gait. A support boot travels about .23m per
+ * sample relative to the hips; the passing knee flexes while the other leg bears weight. */
 function walk(step: number): Pose {
-  const ahead = l(0.35, -0.93, 0.1, 0.08, -1, 0.05);
-  const back = l(-0.3, -0.95, 0.1, -0.18, -0.98, 0.05);
-  const planted = l(0.08, -1, 0.1, -0.05, -1, 0.04);
-  const lifted = l(0.22, -0.96, 0.1, -0.42, -0.88, 0.05);
+  const ahead = l(0.4, -0.92, 0.1, 0.22, -0.97, 0.05);
+  const back = l(-0.23, -0.97, 0.1, -0.41, -0.91, 0.05);
+  const planted = l(0.1, -0.995, 0.1, -0.1, -0.995, 0.04);
+  const lifted = l(0.4, -0.91, 0.1, -0.75, -0.66, 0.05);
   const legs = [
     [ahead, back],
     [planted, lifted],
     [back, ahead],
     [lifted, planted],
   ][step % 4];
-  // Model-space reciprocal swing: when the left leg leads, its arm goes back.
-  const pump = [-0.3, 0, 0.3, 0][step % 4];
-  const arm = (fwd: number): Limb => l(fwd, -0.95, 0.12, fwd + 0.1, -0.94, 0.04);
-  return { lean: 4, armL: arm(pump), armR: arm(-pump), legL: legs[0], legR: legs[1], yaw: 36 };
+  const pump = [-0.45, -0.05, 0.45, 0.05][step % 4];
+  const arm = (fwd: number): Limb => l(fwd, -0.9, 0.13, fwd * 0.7 + 0.5, -0.82, 0.04);
+  return {
+    lean: 4,
+    armL: arm(pump),
+    armR: arm(-pump),
+    legL: legs[0],
+    legR: legs[1],
+    yaw: 36,
+    groundSoles: true,
+    relaxedHands: true,
+    headWatch: 0.12,
+  };
 }
 
 function run(step: number): Pose {

@@ -6,12 +6,12 @@ import { fireImpact } from './impactCue';
 import { nextFileClipTime } from './frameClock';
 import { startWrench, updateWrench, type WrenchState } from './heldWrench';
 import { impactOf } from '../../systems/impact';
-import { POSE, runFrame, walkFrame } from '../../systems/paperDoll';
+import { POSE } from '../../systems/paperDoll';
 import type { CombatUnit } from '../BattleScene';
 import { PAIR_FLOOR, PAIR_H, PAIR_W, PX_PER_METRE, pairGraphicsAvailable, type PairScene } from '../three/pairRenderer';
 import type { StageCamera } from './camera';
 import { focusNativeMove } from './nativeCamera';
-import { includePairWorldBounds, type PairBoundsX } from '../three/pairBounds';
+import { includePairWorldBounds } from '../three/pairBounds';
 import type { Leg, Running } from './nativeRun';
 import { reflowNative } from './nativeReflow';
 import { restoreFileEnds } from './fileEnds';
@@ -21,12 +21,12 @@ import { clamp, ROPE_GIVE_MS, type PlayOptions, type RingGeometry } from './type
 import { stagePixelsPerMetre } from '../three/modelScale';
 import { authoredPlacementRequired, loadNativeScene, NativePreparation, type NativeRequest } from './nativePreparation';
 import { fitNativePlacement } from './nativeRingFit';
+import { advanceNativeApproach, gaitDistance, gaitDuration } from './nativeApproach';
 const A_AT = -0.3;
 const B_AT = 0.53;
 const EDGE = 0.9;
 const WALK_MS_PER_METRE = 230;
 const RUN_MS_PER_METRE = 150;
-const STEP_MS = 120;
 const BLOCK_MS = 420;
 const DEPTH = 1202;
 const KEY = 'model_pair';
@@ -112,7 +112,10 @@ export class ModelMoves {
       legs = [leg(a.x, rope, RUN_MS_PER_METRE), leg(rope, start, RUN_MS_PER_METRE)];
     }
     const target = leg(t.x, origin + dir * initial.b * metre, WALK_MS_PER_METRE);
-    if (fitted && legs[0]) legs[0].ms = Math.max(legs[0].ms, target.ms, Math.abs(floor - baseFloor) * 2);
+    if (fitted && legs[0])
+      legs[0].ms = gaitDuration(
+        Math.max(gaitDistance(legs[0], a.y, floor, metre), gaitDistance(target, t.y, floor, metre))
+      );
     return new Promise((resolve) => {
       this.now = {
         o,
@@ -255,47 +258,8 @@ export class ModelMoves {
     this.release(m);
   }
 
-  /** The walk or run in, one picture at a time. True while they are still on their way. */
   private approach(m: Running, dt: number, camera: StageCamera): boolean {
-    const total = m.legs.reduce((sum, l) => sum + l.ms, 0);
-    if (m.ms >= total) return false;
-    const before = m.ms;
-    m.ms = Math.min(total, m.ms + dt);
-    let gone = 0;
-    for (const [i, l] of m.legs.entries()) {
-      if (m.ms <= gone + l.ms) {
-        const running = m.legs.length > 1;
-        const x = l.from + (l.to - l.from) * ((m.ms - gone) / l.ms);
-        m.o.attacker
-          .sprite!.setPosition(x, m.o.attacker.sprite!.y)
-          .setFlipX(l.to < l.from)
-          .setFrame(running ? runFrame(m.ms / (STEP_MS * 0.75)) : walkFrame(m.ms / STEP_MS));
-        if (running && i === 1 && before < gone) m.o.onRope?.(l.from);
-        break;
-      }
-      gone += l.ms;
-    }
-    const k = m.ms / total;
-    m.o.target.sprite!.x = m.target.from + (m.target.to - m.target.from) * k;
-    if (m.entryFloor) {
-      m.o.attacker.sprite!.y = m.entryFloor.attacker + (m.floor - m.entryFloor.attacker) * k;
-      m.o.target.sprite!.y = m.entryFloor.defender + (m.floor - m.entryFloor.defender) * k;
-      m.o.attacker.groundY = m.o.attacker.sprite!.y;
-      m.o.target.groundY = m.o.target.sprite!.y;
-      if (
-        m.o.target.stance === 'up' &&
-        Math.abs(m.target.to - m.target.from) + Math.abs(m.floor - m.entryFloor.defender) > 4
-      )
-        m.o.target.sprite!.setFrame(walkFrame(m.ms / STEP_MS));
-    }
-    const a = m.o.attacker.sprite!.x,
-      b = m.o.target.sprite!.x;
-    const fitX: PairBoundsX | undefined =
-      m.entryFloor && camera.view.fitNativePair
-        ? [Math.min(a, b) - m.metre * 0.6, Math.max(a, b) + m.metre * 0.6]
-        : undefined;
-    camera.focus({ x: m.origin, y: m.floor - m.metre, spread: m.metre * 0.8, fitX });
-    return true;
+    return advanceNativeApproach(m, dt, camera);
   }
 
   update(dt: number, camera: StageCamera, ring?: RingGeometry): { done: boolean; kept: boolean } {

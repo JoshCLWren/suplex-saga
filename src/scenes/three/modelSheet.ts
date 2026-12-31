@@ -15,7 +15,7 @@ import { light } from './style';
 import { loadMen, type Models } from './models';
 import { Poser } from './poser';
 import { poseFor } from './poses';
-import { GYM_SHEET_FRAMES, NEUTRAL_GYM_FRAMES } from './gymSheetFrames';
+import { GAIT_GYM_FRAMES, GYM_SHEET_FRAMES, NEUTRAL_GYM_FRAMES } from './gymSheetFrames';
 import { sourceQualityModel } from '../../data/sourceQualityModels';
 import { loadImage } from '../../systems/loadImage';
 import { releaseClonedSkins } from './cloneResources';
@@ -316,7 +316,7 @@ export function paintModelSheet(id: string, ctx: CanvasRenderingContext2D, optio
 }
 
 /** Build the lossless gym cache from the actual game poser at the original full sheet resolution. */
-export async function renderGymSheet(id: string, mode: 'all' | 'neutral' | 'rise' = 'all'): Promise<string> {
+export async function renderGymSheet(id: string, mode: 'all' | 'neutral' | 'rise' | 'gait' = 'all'): Promise<string> {
   const source = sourceQualityModel(id);
   if (!source) throw Error('Not a source-quality model: ' + id);
   const models = await loadMen();
@@ -325,7 +325,14 @@ export async function renderGymSheet(id: string, mode: 'all' | 'neutral' | 'rise
   out.height = DOLL_SHEET_H;
   const ctx = out.getContext('2d')!;
   if (mode !== 'all') ctx.drawImage(await loadImage(source.gymSheet), 0, 0);
-  const frames = mode === 'neutral' ? NEUTRAL_GYM_FRAMES : mode === 'rise' ? [POSE.SIT] : GYM_SHEET_FRAMES;
+  const frames =
+    mode === 'neutral'
+      ? NEUTRAL_GYM_FRAMES
+      : mode === 'rise'
+        ? [POSE.SIT]
+        : mode === 'gait'
+          ? GAIT_GYM_FRAMES
+          : GYM_SHEET_FRAMES;
   await shoot(models, await models.model(id), frames, (pose) => {
     const [x, y] = dollFrameOrigin(pose);
     ctx.clearRect(x, y, DOLL_FRAME_W, DOLL_FRAME_H);

@@ -1,0 +1,66 @@
+[
+  {
+    "id": "kojiro-sakamoto",
+    "before": "assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-cb07ebf7.png",
+    "after": "assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-cf199e0a.png",
+    "outside_changed": 0,
+    "boxes": [
+      [
+        1280,
+        1568,
+        1536,
+        1792
+      ],
+      [
+        1536,
+        1568,
+        1792,
+        1792
+      ],
+      [
+        1792,
+        1568,
+        2048,
+        1792
+      ],
+      [
+        0,
+        1792,
+        256,
+        2016
+      ]
+    ]
+  },
+  {
+    "id": "tane-whakatau",
+    "before": "assets/3d/source-quality/tane-whakatau.bacdcb5b.gym-4231099a.png",
+    "after": "assets/3d/source-quality/tane-whakatau.bacdcb5b.gym-945eb30e.png",
+    "outside_changed": 0,
+    "boxes": [
+      [
+        1280,
+        1568,
+        1536,
+        1792
+      ],
+      [
+        1536,
+        1568,
+        1792,
+        1792
+      ],
+      [
+        1792,
+        1568,
+        2048,
+        1792
+      ],
+      [
+        0,
+        1792,
+        256,
+        2016
+      ]
+    ]
+  }
+]

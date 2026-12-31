@@ -17,6 +17,8 @@ export interface Pose {
   fist?: boolean;
   /** Standing support only: preserve boot orientation and plant both actual soles. */
   planted?: boolean;
+  /** Ground the lowest actual boot without flattening both feet during a stride. */
+  groundSoles?: boolean;
   /** Natural relaxed fingers, not an open bind hand or a fully closed fist. */
   relaxedHands?: boolean;
   /** Gaze counterturn strength; neutral attire should not twist with a 25° neck turn. */
