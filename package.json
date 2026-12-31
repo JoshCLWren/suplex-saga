@@ -12,7 +12,8 @@
   "scripts": {
     "dev": "nodemon --watch moves --watch src --watch scripts --watch assets --watch index.html --ext ts,js,mjs,json,html,css,png,webp --exec \"node scripts/build.mjs --serve\"",
     "build": "node scripts/build.mjs",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --project choreography/tsconfig.json",
+    "choreography:check": "tsc --project choreography/tsconfig.json && vitest run tests/choreographyBoundary.test.ts",
     "editor": "node tools/move-editor/serve.mjs",
     "editor:hosted": "node tools/move-editor/build-hosted.mjs",
     "moves": "node tools/moves-viewer/serve.mjs",
