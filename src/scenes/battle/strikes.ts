@@ -38,6 +38,7 @@ import { foodOnFloor } from './boutRules';
 import { raiseReaper, summonsReaper } from './reaper';
 import { giveRopes } from './arena';
 import { holdsOn, releaseHold } from './holdLock';
+import { keepsAuthoredPin } from './authoredPin';
 import { walk } from './timing';
 import type { ArenaBout } from './arena';
 import type { BoutRulesBout } from './boutRules';
@@ -157,6 +158,7 @@ export async function performMove(
 
   const { dmg, label, color } = hitDamage(bout, attacker, target, move, power, Boolean(opts.special || opts.weapon));
   const locks = holdsOn(bout, target, move);
+  const holdPin = keepsAuthoredPin(move.id, bout.match.isGauntlet, file && resultOf(file, 'land')?.heldPose);
   const beaten = move.group === 'hold' && !bout.match.isGauntlet && target.down;
   // anything that lands on either of them tears the old hold loose
   if (bout.hold && (locks || [bout.hold.by, bout.hold.on].some((u) => u === target || u === attacker)))
@@ -192,7 +194,7 @@ export async function performMove(
     move,
     outcome: 'land',
     weapon: opts.weapon,
-    keep: locks,
+    keep: locks || holdPin,
     power,
     defenderKnockout: willKnockOutAtImpact(bout.match, target.hp, dmg, locks),
     onImpact: (kind, _first, x, y, cue) => {
