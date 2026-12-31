@@ -1,0 +1,2507 @@
+{
+  "turns": [
+    {
+      "choice": "taunt",
+      "before": {
+        "health": [
+          {
+            "hp": 143,
+            "maxHp": 143,
+            "sta": 91,
+            "maxSta": 91,
+            "momentum": 10,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 166,
+            "maxHp": 166,
+            "sta": 85,
+            "maxSta": 85,
+            "momentum": 10,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "flee",
+            "label": "Run away"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "locked": "Needs 20 momentum",
+            "label": "Standing Spanish Fly"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {}
+      },
+      "after": {
+        "health": [
+          {
+            "hp": 124,
+            "maxHp": 143,
+            "sta": 91,
+            "maxSta": 91,
+            "momentum": 35,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 166,
+            "maxHp": 166,
+            "sta": 71,
+            "maxSta": 85,
+            "momentum": 17,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "label": "Standing Spanish Fly"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "flee",
+            "label": "Run away"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "rival:body_slam:land:false": 38
+        }
+      },
+      "frames": [],
+      "native": []
+    },
+    {
+      "choice": "move:body_slam",
+      "before": {
+        "health": [
+          {
+            "hp": 124,
+            "maxHp": 143,
+            "sta": 91,
+            "maxSta": 91,
+            "momentum": 35,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 166,
+            "maxHp": 166,
+            "sta": 71,
+            "maxSta": 85,
+            "momentum": 17,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "label": "Standing Spanish Fly"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "flee",
+            "label": "Run away"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "rival:body_slam:land:false": 38
+        }
+      },
+      "after": {
+        "health": [
+          {
+            "hp": 124,
+            "maxHp": 143,
+            "sta": 84,
+            "maxSta": 91,
+            "momentum": 50,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 130,
+            "maxHp": 166,
+            "sta": 59,
+            "maxSta": 85,
+            "momentum": 17,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:dropkick",
+            "label": "Dropkick"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:running_lariat",
+            "label": "Running Lariat"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "move:iron_spinebuster",
+            "label": "Spinebuster"
+          },
+          {
+            "key": "move:running_big_boot",
+            "label": "Running Big Boot"
+          },
+          {
+            "key": "move:sidewalk_slam",
+            "label": "Sidewalk Slam"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "label": "Standing Spanish Fly"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "flee",
+            "label": "Run away"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "rival:body_slam:land:false": 38,
+          "player:body_slam:land:false": 32,
+          "rival:body_slam:block:false": 22
+        }
+      },
+      "frames": [],
+      "native": []
+    },
+    {
+      "choice": "move:knife_edge_chop",
+      "before": {
+        "health": [
+          {
+            "hp": 124,
+            "maxHp": 143,
+            "sta": 84,
+            "maxSta": 91,
+            "momentum": 50,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 130,
+            "maxHp": 166,
+            "sta": 59,
+            "maxSta": 85,
+            "momentum": 17,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:dropkick",
+            "label": "Dropkick"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:running_lariat",
+            "label": "Running Lariat"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "move:iron_spinebuster",
+            "label": "Spinebuster"
+          },
+          {
+            "key": "move:running_big_boot",
+            "label": "Running Big Boot"
+          },
+          {
+            "key": "move:sidewalk_slam",
+            "label": "Sidewalk Slam"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "label": "Standing Spanish Fly"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "flee",
+            "label": "Run away"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "rival:body_slam:land:false": 38,
+          "player:body_slam:land:false": 32,
+          "rival:body_slam:block:false": 22
+        }
+      },
+      "after": {
+        "health": [
+          {
+            "hp": 106,
+            "maxHp": 143,
+            "sta": 83,
+            "maxSta": 91,
+            "momentum": 59,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 108,
+            "maxHp": 166,
+            "sta": 55,
+            "maxSta": 85,
+            "momentum": 26,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:dropkick",
+            "label": "Dropkick"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:running_lariat",
+            "label": "Running Lariat"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "move:iron_spinebuster",
+            "label": "Spinebuster"
+          },
+          {
+            "key": "move:running_big_boot",
+            "label": "Running Big Boot"
+          },
+          {
+            "key": "move:sidewalk_slam",
+            "label": "Sidewalk Slam"
+          },
+          {
+            "key": "move:spear",
+            "label": "Spear"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "label": "Standing Spanish Fly"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "flee",
+            "label": "Run away"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "rival:body_slam:land:false": 38,
+          "player:body_slam:land:false": 32,
+          "rival:body_slam:block:false": 22,
+          "player:knife_edge_chop:land:false": 16,
+          "rival:body_kick:land:false": 22
+        }
+      },
+      "frames": [],
+      "native": []
+    },
+    {
+      "choice": "move:body_slam",
+      "before": {
+        "health": [
+          {
+            "hp": 106,
+            "maxHp": 143,
+            "sta": 83,
+            "maxSta": 91,
+            "momentum": 59,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 108,
+            "maxHp": 166,
+            "sta": 55,
+            "maxSta": 85,
+            "momentum": 26,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:dropkick",
+            "label": "Dropkick"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:running_lariat",
+            "label": "Running Lariat"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "move:iron_spinebuster",
+            "label": "Spinebuster"
+          },
+          {
+            "key": "move:running_big_boot",
+            "label": "Running Big Boot"
+          },
+          {
+            "key": "move:sidewalk_slam",
+            "label": "Sidewalk Slam"
+          },
+          {
+            "key": "move:spear",
+            "label": "Spear"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "label": "Standing Spanish Fly"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "flee",
+            "label": "Run away"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "rival:body_slam:land:false": 38,
+          "player:body_slam:land:false": 32,
+          "rival:body_slam:block:false": 22,
+          "player:knife_edge_chop:land:false": 16,
+          "rival:body_kick:land:false": 22
+        }
+      },
+      "after": {
+        "health": [
+          {
+            "hp": 106,
+            "maxHp": 143,
+            "sta": 76,
+            "maxSta": 91,
+            "momentum": 74,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 72,
+            "maxHp": 166,
+            "sta": 42,
+            "maxSta": 85,
+            "momentum": 21,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:dropkick",
+            "label": "Dropkick"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:running_lariat",
+            "label": "Running Lariat"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:blaze_powerbomb",
+            "label": "Powerbomb"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "move:iron_spinebuster",
+            "label": "Spinebuster"
+          },
+          {
+            "key": "move:running_big_boot",
+            "label": "Running Big Boot"
+          },
+          {
+            "key": "move:sidewalk_slam",
+            "label": "Sidewalk Slam"
+          },
+          {
+            "key": "move:spear",
+            "label": "Spear"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "label": "Standing Spanish Fly"
+          },
+          {
+            "key": "rest",
+            "label": "Catch your breath"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "flee",
+            "label": "Run away"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "rival:body_slam:land:false": 38,
+          "player:body_slam:land:false": 65,
+          "rival:body_slam:block:false": 22,
+          "player:knife_edge_chop:land:false": 16,
+          "rival:body_kick:land:false": 22,
+          "rival:running_lariat:dodge:false": 39
+        }
+      },
+      "frames": [],
+      "native": []
+    },
+    {
+      "choice": "move:blaze_powerbomb",
+      "before": {
+        "health": [
+          {
+            "hp": 106,
+            "maxHp": 143,
+            "sta": 76,
+            "maxSta": 91,
+            "momentum": 74,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 72,
+            "maxHp": 166,
+            "sta": 42,
+            "maxSta": 85,
+            "momentum": 21,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:dropkick",
+            "label": "Dropkick"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:running_lariat",
+            "label": "Running Lariat"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:blaze_powerbomb",
+            "label": "Powerbomb"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "move:iron_spinebuster",
+            "label": "Spinebuster"
+          },
+          {
+            "key": "move:running_big_boot",
+            "label": "Running Big Boot"
+          },
+          {
+            "key": "move:sidewalk_slam",
+            "label": "Sidewalk Slam"
+          },
+          {
+            "key": "move:spear",
+            "label": "Spear"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "label": "Standing Spanish Fly"
+          },
+          {
+            "key": "rest",
+            "label": "Catch your breath"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "flee",
+            "label": "Run away"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "rival:body_slam:land:false": 38,
+          "player:body_slam:land:false": 65,
+          "rival:body_slam:block:false": 22,
+          "player:knife_edge_chop:land:false": 16,
+          "rival:body_kick:land:false": 22,
+          "rival:running_lariat:dodge:false": 39
+        }
+      },
+      "after": {
+        "health": [
+          {
+            "hp": 99,
+            "maxHp": 143,
+            "sta": 55,
+            "maxSta": 91,
+            "momentum": 52,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 64,
+            "maxHp": 166,
+            "sta": 31,
+            "maxSta": 85,
+            "momentum": 29,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:dropkick",
+            "label": "Dropkick"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:running_lariat",
+            "label": "Running Lariat"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:blaze_powerbomb",
+            "label": "Powerbomb"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "move:iron_spinebuster",
+            "label": "Spinebuster"
+          },
+          {
+            "key": "move:running_big_boot",
+            "label": "Running Big Boot"
+          },
+          {
+            "key": "move:sidewalk_slam",
+            "label": "Sidewalk Slam"
+          },
+          {
+            "key": "move:spear",
+            "label": "Spear"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "label": "Standing Spanish Fly"
+          },
+          {
+            "key": "rest",
+            "label": "Catch your breath"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "flee",
+            "label": "Run away"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "rival:body_slam:land:false": 38,
+          "player:body_slam:land:false": 65,
+          "rival:body_slam:block:false": 22,
+          "player:knife_edge_chop:land:false": 16,
+          "rival:body_kick:land:false": 22,
+          "rival:running_lariat:dodge:false": 39,
+          "player:blaze_powerbomb:block:false": 20,
+          "rival:snap_suplex:block:false": 15
+        }
+      },
+      "frames": [
+        {
+          "log": "Kojiro Sakamoto: POWERBOMB!",
+          "path": "approved-animation-4-0.png"
+        },
+        {
+          "log": "Kojiro Sakamoto: POWERBOMB!",
+          "path": "approved-animation-4-1.png"
+        },
+        {
+          "log": "Tane Whakatau: SNAP SUPLEX!",
+          "path": "approved-animation-4-2.png"
+        },
+        {
+          "log": "Kojiro Sakamoto fights out! The Snap Suplex fails!",
+          "path": "approved-animation-4-3.png"
+        }
+      ],
+      "native": [
+        [
+          "player:blaze_powerbomb:block:false",
+          20
+        ]
+      ]
+    },
+    {
+      "choice": "move:body_slam",
+      "before": {
+        "health": [
+          {
+            "hp": 99,
+            "maxHp": 143,
+            "sta": 55,
+            "maxSta": 91,
+            "momentum": 52,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 64,
+            "maxHp": 166,
+            "sta": 31,
+            "maxSta": 85,
+            "momentum": 29,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:dropkick",
+            "label": "Dropkick"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:running_lariat",
+            "label": "Running Lariat"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:blaze_powerbomb",
+            "label": "Powerbomb"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "move:iron_spinebuster",
+            "label": "Spinebuster"
+          },
+          {
+            "key": "move:running_big_boot",
+            "label": "Running Big Boot"
+          },
+          {
+            "key": "move:sidewalk_slam",
+            "label": "Sidewalk Slam"
+          },
+          {
+            "key": "move:spear",
+            "label": "Spear"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "label": "Standing Spanish Fly"
+          },
+          {
+            "key": "rest",
+            "label": "Catch your breath"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "flee",
+            "label": "Run away"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "rival:body_slam:land:false": 38,
+          "player:body_slam:land:false": 65,
+          "rival:body_slam:block:false": 22,
+          "player:knife_edge_chop:land:false": 16,
+          "rival:body_kick:land:false": 22,
+          "rival:running_lariat:dodge:false": 39,
+          "player:blaze_powerbomb:block:false": 20,
+          "rival:snap_suplex:block:false": 15
+        }
+      },
+      "after": {
+        "health": [
+          {
+            "hp": 74,
+            "maxHp": 143,
+            "sta": 45,
+            "maxSta": 91,
+            "momentum": 52,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 64,
+            "maxHp": 166,
+            "sta": 32,
+            "maxSta": 85,
+            "momentum": 46,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:dropkick",
+            "label": "Dropkick"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:running_lariat",
+            "label": "Running Lariat"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:blaze_powerbomb",
+            "label": "Powerbomb"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "move:iron_spinebuster",
+            "label": "Spinebuster"
+          },
+          {
+            "key": "move:running_big_boot",
+            "label": "Running Big Boot"
+          },
+          {
+            "key": "move:sidewalk_slam",
+            "label": "Sidewalk Slam"
+          },
+          {
+            "key": "move:spear",
+            "label": "Spear"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "label": "Standing Spanish Fly"
+          },
+          {
+            "key": "rest",
+            "label": "Catch your breath"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "flee",
+            "label": "Run away"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "rival:body_slam:land:false": 38,
+          "player:body_slam:land:false": 65,
+          "rival:body_slam:block:false": 22,
+          "player:knife_edge_chop:land:false": 16,
+          "rival:body_kick:land:false": 22,
+          "rival:running_lariat:dodge:false": 39,
+          "player:blaze_powerbomb:block:false": 20,
+          "rival:snap_suplex:block:false": 15,
+          "player:body_slam:block:false": 24,
+          "rival:headbutt:land:false": 25
+        }
+      },
+      "frames": [],
+      "native": []
+    },
+    {
+      "choice": "move:dropkick",
+      "before": {
+        "health": [
+          {
+            "hp": 74,
+            "maxHp": 143,
+            "sta": 45,
+            "maxSta": 91,
+            "momentum": 52,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 64,
+            "maxHp": 166,
+            "sta": 32,
+            "maxSta": 85,
+            "momentum": 46,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:dropkick",
+            "label": "Dropkick"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:running_lariat",
+            "label": "Running Lariat"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:blaze_powerbomb",
+            "label": "Powerbomb"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "move:iron_spinebuster",
+            "label": "Spinebuster"
+          },
+          {
+            "key": "move:running_big_boot",
+            "label": "Running Big Boot"
+          },
+          {
+            "key": "move:sidewalk_slam",
+            "label": "Sidewalk Slam"
+          },
+          {
+            "key": "move:spear",
+            "label": "Spear"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "label": "Standing Spanish Fly"
+          },
+          {
+            "key": "rest",
+            "label": "Catch your breath"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "flee",
+            "label": "Run away"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "rival:body_slam:land:false": 38,
+          "player:body_slam:land:false": 65,
+          "rival:body_slam:block:false": 22,
+          "player:knife_edge_chop:land:false": 16,
+          "rival:body_kick:land:false": 22,
+          "rival:running_lariat:dodge:false": 39,
+          "player:blaze_powerbomb:block:false": 20,
+          "rival:snap_suplex:block:false": 15,
+          "player:body_slam:block:false": 24,
+          "rival:headbutt:land:false": 25
+        }
+      },
+      "after": {
+        "health": [
+          {
+            "hp": 56,
+            "maxHp": 143,
+            "sta": 37,
+            "maxSta": 91,
+            "momentum": 51,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 39,
+            "maxHp": 166,
+            "sta": 27,
+            "maxSta": 85,
+            "momentum": 55,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:dropkick",
+            "label": "Dropkick"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:running_lariat",
+            "label": "Running Lariat"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:blaze_powerbomb",
+            "label": "Powerbomb"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "move:iron_spinebuster",
+            "label": "Spinebuster"
+          },
+          {
+            "key": "move:running_big_boot",
+            "label": "Running Big Boot"
+          },
+          {
+            "key": "move:sidewalk_slam",
+            "label": "Sidewalk Slam"
+          },
+          {
+            "key": "move:spear",
+            "label": "Spear"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "label": "Standing Spanish Fly"
+          },
+          {
+            "key": "rest",
+            "label": "Catch your breath"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "flee",
+            "label": "Run away"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "rival:body_slam:land:false": 38,
+          "player:body_slam:land:false": 65,
+          "rival:body_slam:block:false": 22,
+          "player:knife_edge_chop:land:false": 16,
+          "rival:body_kick:land:false": 39,
+          "rival:running_lariat:dodge:false": 39,
+          "player:blaze_powerbomb:block:false": 20,
+          "rival:snap_suplex:block:false": 15,
+          "player:body_slam:block:false": 24,
+          "rival:headbutt:land:false": 25,
+          "player:dropkick:land:false": 28
+        }
+      },
+      "frames": [],
+      "native": []
+    },
+    {
+      "choice": "move:body_slam",
+      "before": {
+        "health": [
+          {
+            "hp": 56,
+            "maxHp": 143,
+            "sta": 37,
+            "maxSta": 91,
+            "momentum": 51,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 39,
+            "maxHp": 166,
+            "sta": 27,
+            "maxSta": 85,
+            "momentum": 55,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:dropkick",
+            "label": "Dropkick"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:running_lariat",
+            "label": "Running Lariat"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:blaze_powerbomb",
+            "label": "Powerbomb"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "move:iron_spinebuster",
+            "label": "Spinebuster"
+          },
+          {
+            "key": "move:running_big_boot",
+            "label": "Running Big Boot"
+          },
+          {
+            "key": "move:sidewalk_slam",
+            "label": "Sidewalk Slam"
+          },
+          {
+            "key": "move:spear",
+            "label": "Spear"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "label": "Standing Spanish Fly"
+          },
+          {
+            "key": "rest",
+            "label": "Catch your breath"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "flee",
+            "label": "Run away"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "rival:body_slam:land:false": 38,
+          "player:body_slam:land:false": 65,
+          "rival:body_slam:block:false": 22,
+          "player:knife_edge_chop:land:false": 16,
+          "rival:body_kick:land:false": 39,
+          "rival:running_lariat:dodge:false": 39,
+          "player:blaze_powerbomb:block:false": 20,
+          "rival:snap_suplex:block:false": 15,
+          "player:body_slam:block:false": 24,
+          "rival:headbutt:land:false": 25,
+          "player:dropkick:land:false": 28
+        }
+      },
+      "after": {
+        "health": [
+          {
+            "hp": 29,
+            "maxHp": 143,
+            "sta": 26,
+            "maxSta": 91,
+            "momentum": 51,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 39,
+            "maxHp": 166,
+            "sta": 18,
+            "maxSta": 85,
+            "momentum": 60,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:dropkick",
+            "label": "Dropkick"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:running_lariat",
+            "label": "Running Lariat"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "move:iron_spinebuster",
+            "label": "Spinebuster"
+          },
+          {
+            "key": "move:running_big_boot",
+            "label": "Running Big Boot"
+          },
+          {
+            "key": "move:sidewalk_slam",
+            "label": "Sidewalk Slam"
+          },
+          {
+            "key": "move:spear",
+            "label": "Spear"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "label": "Standing Spanish Fly"
+          },
+          {
+            "key": "rest",
+            "label": "Catch your breath"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "flee",
+            "label": "Run away"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          },
+          {
+            "key": "move:blaze_powerbomb",
+            "locked": "Needs 28 stamina",
+            "label": "Powerbomb"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "rival:body_slam:land:false": 38,
+          "player:body_slam:land:false": 65,
+          "rival:body_slam:block:false": 22,
+          "player:knife_edge_chop:land:false": 16,
+          "rival:body_kick:land:false": 39,
+          "rival:running_lariat:dodge:false": 39,
+          "player:blaze_powerbomb:block:false": 20,
+          "rival:snap_suplex:block:false": 15,
+          "player:body_slam:block:false": 44,
+          "rival:headbutt:land:false": 25,
+          "player:dropkick:land:false": 28,
+          "rival:running_big_boot:land:false": 34
+        }
+      },
+      "frames": [],
+      "native": []
+    },
+    {
+      "choice": "rest",
+      "before": {
+        "health": [
+          {
+            "hp": 29,
+            "maxHp": 143,
+            "sta": 26,
+            "maxSta": 91,
+            "momentum": 51,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 39,
+            "maxHp": 166,
+            "sta": 18,
+            "maxSta": 85,
+            "momentum": 60,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:quick_jabs",
+            "label": "Quick Jab"
+          },
+          {
+            "key": "move:knife_edge_chop",
+            "label": "Knife-Edge Chop"
+          },
+          {
+            "key": "move:dropkick",
+            "label": "Dropkick"
+          },
+          {
+            "key": "move:body_kick",
+            "label": "Body Kick"
+          },
+          {
+            "key": "move:body_slam",
+            "label": "Body Slam"
+          },
+          {
+            "key": "move:iron_forearm",
+            "label": "Forearm Smash"
+          },
+          {
+            "key": "move:running_lariat",
+            "label": "Running Lariat"
+          },
+          {
+            "key": "move:snap_suplex",
+            "label": "Snap Suplex"
+          },
+          {
+            "key": "move:headbutt",
+            "label": "Headbutt"
+          },
+          {
+            "key": "move:iron_spinebuster",
+            "label": "Spinebuster"
+          },
+          {
+            "key": "move:running_big_boot",
+            "label": "Running Big Boot"
+          },
+          {
+            "key": "move:sidewalk_slam",
+            "label": "Sidewalk Slam"
+          },
+          {
+            "key": "move:spear",
+            "label": "Spear"
+          },
+          {
+            "key": "move:standing_spanish_fly",
+            "label": "Standing Spanish Fly"
+          },
+          {
+            "key": "rest",
+            "label": "Catch your breath"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "flee",
+            "label": "Run away"
+          },
+          {
+            "key": "pin",
+            "locked": "He must be down",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "He must be down",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          },
+          {
+            "key": "move:blaze_powerbomb",
+            "locked": "Needs 28 stamina",
+            "label": "Powerbomb"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "rival:body_slam:land:false": 38,
+          "player:body_slam:land:false": 65,
+          "rival:body_slam:block:false": 22,
+          "player:knife_edge_chop:land:false": 16,
+          "rival:body_kick:land:false": 39,
+          "rival:running_lariat:dodge:false": 39,
+          "player:blaze_powerbomb:block:false": 20,
+          "rival:snap_suplex:block:false": 15,
+          "player:body_slam:block:false": 44,
+          "rival:headbutt:land:false": 25,
+          "player:dropkick:land:false": 28,
+          "rival:running_big_boot:land:false": 34
+        }
+      },
+      "after": {
+        "health": [
+          {
+            "hp": 11,
+            "maxHp": 143,
+            "sta": 62,
+            "maxSta": 91,
+            "momentum": 51,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 39,
+            "maxHp": 166,
+            "sta": 27,
+            "maxSta": 85,
+            "momentum": 47,
+            "stance": "down",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "pin",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:stomp",
+            "label": "Stomp"
+          },
+          {
+            "key": "move:elbow_drop",
+            "label": "Elbow Drop"
+          },
+          {
+            "key": "move:leg_drop",
+            "label": "Leg Drop"
+          },
+          {
+            "key": "move:ironjaw_boston_crab",
+            "label": "Boston Crab"
+          },
+          {
+            "key": "cheat_pin",
+            "label": "Pin with feet on the ropes"
+          },
+          {
+            "key": "post",
+            "label": "Climb the turnbuckle"
+          },
+          {
+            "key": "rest",
+            "label": "Catch your breath"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "flee",
+            "label": "Run away"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "rival:body_slam:land:false": 38,
+          "player:body_slam:land:false": 65,
+          "rival:body_slam:block:false": 22,
+          "player:knife_edge_chop:land:false": 16,
+          "rival:body_kick:land:false": 39,
+          "rival:running_lariat:dodge:false": 39,
+          "player:blaze_powerbomb:block:false": 20,
+          "rival:snap_suplex:block:false": 15,
+          "player:body_slam:block:false": 44,
+          "rival:headbutt:land:false": 25,
+          "player:dropkick:land:false": 28,
+          "rival:running_big_boot:land:false": 34,
+          "rival:standing_spanish_fly:land:false": 37
+        }
+      },
+      "frames": [],
+      "native": []
+    },
+    {
+      "choice": "post",
+      "before": {
+        "health": [
+          {
+            "hp": 11,
+            "maxHp": 143,
+            "sta": 62,
+            "maxSta": 91,
+            "momentum": 51,
+            "stance": "up",
+            "stunned": 0
+          },
+          {
+            "hp": 39,
+            "maxHp": 166,
+            "sta": 27,
+            "maxSta": 85,
+            "momentum": 47,
+            "stance": "down",
+            "stunned": 0
+          }
+        ],
+        "menu": [
+          {
+            "key": "pin",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "label": "Camel Clutch"
+          },
+          {
+            "key": "move:stomp",
+            "label": "Stomp"
+          },
+          {
+            "key": "move:elbow_drop",
+            "label": "Elbow Drop"
+          },
+          {
+            "key": "move:leg_drop",
+            "label": "Leg Drop"
+          },
+          {
+            "key": "move:ironjaw_boston_crab",
+            "label": "Boston Crab"
+          },
+          {
+            "key": "cheat_pin",
+            "label": "Pin with feet on the ropes"
+          },
+          {
+            "key": "post",
+            "label": "Climb the turnbuckle"
+          },
+          {
+            "key": "rest",
+            "label": "Catch your breath"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "flee",
+            "label": "Run away"
+          },
+          {
+            "key": "move:top_rope_splash",
+            "locked": "Climb the turnbuckle first",
+            "label": "Top Rope Splash"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "rival:body_slam:land:false": 38,
+          "player:body_slam:land:false": 65,
+          "rival:body_slam:block:false": 22,
+          "player:knife_edge_chop:land:false": 16,
+          "rival:body_kick:land:false": 39,
+          "rival:running_lariat:dodge:false": 39,
+          "player:blaze_powerbomb:block:false": 20,
+          "rival:snap_suplex:block:false": 15,
+          "player:body_slam:block:false": 44,
+          "rival:headbutt:land:false": 25,
+          "player:dropkick:land:false": 28,
+          "rival:running_big_boot:land:false": 34,
+          "rival:standing_spanish_fly:land:false": 37
+        }
+      },
+      "after": {
+        "health": [
+          {
+            "hp": 11,
+            "maxHp": 143,
+            "sta": 64,
+            "maxSta": 91,
+            "momentum": 51,
+            "stance": "top",
+            "stunned": 0
+          },
+          {
+            "hp": 39,
+            "maxHp": 166,
+            "sta": 34,
+            "maxSta": 85,
+            "momentum": 47,
+            "stance": "down",
+            "stunned": 1
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:top_rope_splash",
+            "label": "Top Rope Splash"
+          },
+          {
+            "key": "move:frog_splash",
+            "label": "Frog Splash"
+          },
+          {
+            "key": "move:senton_bomb",
+            "label": "Senton Bomb"
+          },
+          {
+            "key": "move:top_rope_shooting_star_press",
+            "label": "Top Rope Shooting Star Press"
+          },
+          {
+            "key": "down",
+            "label": "Climb back down"
+          },
+          {
+            "key": "rest",
+            "label": "Catch your breath"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "flee",
+            "label": "Run away"
+          },
+          {
+            "key": "pin",
+            "locked": "Climb down first",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "Climb down first",
+            "label": "Camel Clutch"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "rival:body_slam:land:false": 38,
+          "player:body_slam:land:false": 65,
+          "rival:body_slam:block:false": 22,
+          "player:knife_edge_chop:land:false": 16,
+          "rival:body_kick:land:false": 39,
+          "rival:running_lariat:dodge:false": 39,
+          "player:blaze_powerbomb:block:false": 20,
+          "rival:snap_suplex:block:false": 15,
+          "player:body_slam:block:false": 44,
+          "rival:headbutt:land:false": 25,
+          "player:dropkick:land:false": 28,
+          "rival:running_big_boot:land:false": 34,
+          "rival:standing_spanish_fly:land:false": 37
+        }
+      },
+      "frames": [
+        {
+          "log": "Kojiro Sakamoto climbs the turnbuckle!",
+          "path": "approved-animation-9-0.png"
+        },
+        {
+          "log": "Kojiro Sakamoto climbs the turnbuckle!",
+          "path": "approved-animation-9-1.png"
+        },
+        {
+          "log": "Kojiro Sakamoto climbs the turnbuckle!",
+          "path": "approved-animation-9-2.png"
+        },
+        {
+          "log": "Tane Whakatau can't get up yet!",
+          "path": "approved-animation-9-3.png"
+        },
+        {
+          "log": "Tane Whakatau can't get up yet!",
+          "path": "approved-animation-9-4.png"
+        }
+      ],
+      "native": []
+    },
+    {
+      "choice": "move:frog_splash",
+      "before": {
+        "health": [
+          {
+            "hp": 11,
+            "maxHp": 143,
+            "sta": 64,
+            "maxSta": 91,
+            "momentum": 51,
+            "stance": "top",
+            "stunned": 0
+          },
+          {
+            "hp": 39,
+            "maxHp": 166,
+            "sta": 34,
+            "maxSta": 85,
+            "momentum": 47,
+            "stance": "down",
+            "stunned": 1
+          }
+        ],
+        "menu": [
+          {
+            "key": "move:top_rope_splash",
+            "label": "Top Rope Splash"
+          },
+          {
+            "key": "move:frog_splash",
+            "label": "Frog Splash"
+          },
+          {
+            "key": "move:senton_bomb",
+            "label": "Senton Bomb"
+          },
+          {
+            "key": "move:top_rope_shooting_star_press",
+            "label": "Top Rope Shooting Star Press"
+          },
+          {
+            "key": "down",
+            "label": "Climb back down"
+          },
+          {
+            "key": "rest",
+            "label": "Catch your breath"
+          },
+          {
+            "key": "taunt",
+            "label": "Play to the crowd"
+          },
+          {
+            "key": "flee",
+            "label": "Run away"
+          },
+          {
+            "key": "pin",
+            "locked": "Climb down first",
+            "label": "PIN HIM"
+          },
+          {
+            "key": "move:camel_clutch",
+            "locked": "Climb down first",
+            "label": "Camel Clutch"
+          }
+        ],
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "screen": "battle",
+        "scale": {
+          "rival:body_slam:land:false": 38,
+          "player:body_slam:land:false": 65,
+          "rival:body_slam:block:false": 22,
+          "player:knife_edge_chop:land:false": 16,
+          "rival:body_kick:land:false": 39,
+          "rival:running_lariat:dodge:false": 39,
+          "player:blaze_powerbomb:block:false": 20,
+          "rival:snap_suplex:block:false": 15,
+          "player:body_slam:block:false": 44,
+          "rival:headbutt:land:false": 25,
+          "player:dropkick:land:false": 28,
+          "rival:running_big_boot:land:false": 34,
+          "rival:standing_spanish_fly:land:false": 37
+        }
+      },
+      "after": {
+        "health": [
+          {
+            "hp": 0,
+            "maxHp": 143,
+            "sta": 42,
+            "maxSta": 91,
+            "momentum": 31,
+            "stance": "down",
+            "stunned": 0
+          },
+          {
+            "hp": 39,
+            "maxHp": 166,
+            "sta": 35,
+            "maxSta": 85,
+            "momentum": 55,
+            "stance": "up",
+            "stunned": 0
+          }
+        ],
+        "menu": [],
+        "log": "DEFEATED! Lost $28!",
+        "screen": "battle",
+        "scale": {
+          "rival:body_slam:land:false": 38,
+          "player:body_slam:land:false": 65,
+          "rival:body_slam:block:false": 22,
+          "player:knife_edge_chop:land:false": 16,
+          "rival:body_kick:land:false": 39,
+          "rival:running_lariat:dodge:false": 39,
+          "player:blaze_powerbomb:block:false": 20,
+          "rival:snap_suplex:block:false": 15,
+          "player:body_slam:block:false": 44,
+          "rival:headbutt:land:false": 25,
+          "player:dropkick:land:false": 28,
+          "rival:running_big_boot:land:false": 34,
+          "rival:standing_spanish_fly:land:false": 37,
+          "player:frog_splash:dodge:false": 30
+        }
+      },
+      "frames": [
+        {
+          "log": "Kojiro Sakamoto: FROG SPLASH!",
+          "path": "approved-animation-10-0.png"
+        },
+        {
+          "log": "Kojiro Sakamoto: FROG SPLASH!",
+          "path": "approved-animation-10-1.png"
+        },
+        {
+          "log": "KOJIRO SAKAMOTO IS DOWN!",
+          "path": "approved-animation-10-2.png"
+        },
+        {
+          "log": "Tane Whakatau covers Kojiro Sakamoto!",
+          "path": "approved-animation-10-3.png"
+        },
+        {
+          "log": "Tane Whakatau covers Kojiro Sakamoto!",
+          "path": "approved-animation-10-4.png"
+        },
+        {
+          "log": "Tane Whakatau covers Kojiro Sakamoto!",
+          "path": "approved-animation-10-5.png"
+        },
+        {
+          "log": "ONE!",
+          "path": "approved-animation-10-6.png"
+        },
+        {
+          "log": "ONE! TWO!",
+          "path": "approved-animation-10-7.png"
+        }
+      ],
+      "native": [
+        [
+          "player:frog_splash:dodge:false",
+          30
+        ]
+      ]
+    }
+  ],
+  "approvedPlayed": [
+    "move:blaze_powerbomb",
+    "move:frog_splash"
+  ],
+  "result": "DEFEATED...\nTane Whakatau pinned Kojiro Sakamoto\nLost $28!\nLEAVE THE RING",
+  "gym": "THE GYM\n\nSingles wrestling · one fall\n\nKojiro Sakamoto\n\nLevel 1 · 0 W / 1 L\n\n$82 · Popularity 5\n\nBOOK A SINGLES BOUT\nTane Whakatau · Singles\nLazaro Echevarria · Singles\nDonato Trevino · Singles\nDarnell Broadus · Singles\nGareth Pembridge · Singles\nSomsak Phumiphat · Singles\nKerem Ozturk · Singles\nPreecha Rattanakul · Singles\nHaoran Deng · Singles\n\nWelcome to the gym. Choose an available opponent to book a singles match.",
+  "scale": {
+    "frames": 452,
+    "maxDiff": 1.4210854715202004e-14,
+    "moves": {
+      "rival:body_slam:land:false": 38,
+      "player:body_slam:land:false": 65,
+      "rival:body_slam:block:false": 22,
+      "player:knife_edge_chop:land:false": 16,
+      "rival:body_kick:land:false": 39,
+      "rival:running_lariat:dodge:false": 39,
+      "player:blaze_powerbomb:block:false": 20,
+      "rival:snap_suplex:block:false": 15,
+      "player:body_slam:block:false": 44,
+      "rival:headbutt:land:false": 25,
+      "player:dropkick:land:false": 28,
+      "rival:running_big_boot:land:false": 34,
+      "rival:standing_spanish_fly:land:false": 37,
+      "player:frog_splash:dodge:false": 30
+    },
+    "mismatches": []
+  },
+  "ring": {
+    "frames": 422,
+    "maxOutside": 0,
+    "violations": [],
+    "moves": {
+      "body_slam:land": 103,
+      "body_slam:block": 66,
+      "knife_edge_chop:land": 16,
+      "body_kick:land": 39,
+      "running_lariat:dodge": 39,
+      "blaze_powerbomb:block": 20,
+      "snap_suplex:block": 15,
+      "headbutt:land": 25,
+      "dropkick:land": 28,
+      "running_big_boot:land": 34,
+      "standing_spanish_fly:land": 37
+    }
+  },
+  "errors": [],
+  "missing": []
+}
