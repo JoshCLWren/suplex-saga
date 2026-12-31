@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import fixture from './fixtures/body_slam.json';
 import { readMove } from '../src/data/moveFile/check';
+import { momentAt } from '../src/data/moveFile/sample';
 import { dot, length, mix, sub, unit } from '../src/data/moveFile/vec';
 import { filePlayback } from '../src/scenes/three/fromFile/matchPlayback';
 import { articulateWrist, fingerCurl, wristPalm } from '../src/scenes/three/fromFile/wrist';
@@ -131,4 +132,34 @@ test('a single articulated key blends in and out without changing either neighbo
     const similarity = Math.abs(current.reduce((n, v, i) => n + v * before[i], 0));
     expect(similarity, 'time ' + ms).toBeGreaterThan(1 - 1e-6);
   }
+});
+
+test('palm roll crosses the signed-angle seam by two degrees, not a full turn', () => {
+  const h = example().results[0].poses[0].attacker.rightHand;
+  const pose = (degrees: number) => {
+    const radians = (degrees * Math.PI) / 180;
+    return {
+      ...h,
+      articulation: { flexion: 0, deviation: 0 },
+      palm: { forward: Math.sin(radians), up: -Math.cos(radians), right: 0 },
+    };
+  };
+  const man = rig();
+  articulateWrist(man, 'r', pose(179), pose(-179), 0.5, (v) => v);
+  expect(dot(wristPalm(man, 'r'), [0, 1, 0])).toBeCloseTo(1, 8);
+});
+
+test('a wrist value in a size override affects exactly that role, pose and pairing before sampling', () => {
+  const move = example(),
+    o = move.sizeOverrides[0];
+  o.man.rightHand.articulation = { flexion: 15, deviation: -10 };
+  const result = move.results.find((r) => r.id === o.result)!,
+    time = result.poses.find((p) => p.id === o.pose)!.seconds;
+  const correct = momentAt(move, result, time, o.attackerSize, o.defenderSize);
+  expect(correct.from[o.who].rightHand.articulation).toEqual(o.man.rightHand.articulation);
+  expect(correct.from.attacker.rightHand.articulation).toBeUndefined();
+  expect(correct.to[o.who].rightHand.articulation).toBeUndefined();
+  expect(momentAt(move, result, time, 'medium', 'medium').from[o.who].rightHand.articulation).toBeUndefined();
+  o.man.rightHand.articulation.deviation = 99;
+  expect(readMove(move).ok).toBe(false);
 });
