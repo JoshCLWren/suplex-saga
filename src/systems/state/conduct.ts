@@ -1,6 +1,7 @@
 // Face and heel: morality, goals, and cheating.
 import { adjustWrestlerMorality, getWrestlerMoralityProfile } from '../worldSimulation';
 import type { GameStateManager } from '../gameState';
+import type { DualGoalOffer, DualGoalOption, GoalRewardKind } from '../../types';
 
 /** All this module may touch of the game state. */
 export type ConductState = Pick<
@@ -69,37 +70,104 @@ export function adjustIndividualMorality(
   void gs.saveNow();
 }
 
-export function ensureGoalOffer(gs: ConductState, forceNew = false): import('../../types').DualGoalOffer {
+type GoalDefinition = Omit<DualGoalOption, 'id' | 'alignment' | 'progress' | 'rewardKind' | 'rewardLabel'>;
+type GoalReward = { kind: GoalRewardKind; label: string };
+
+const CLEAN_VICTORY: GoalDefinition = {
+  title: 'CLEAN VICTORY STREAK',
+  description: 'Win 1 match cleanly without cheating.',
+  kind: 'win_clean',
+  target: 1,
+  faceDelta: 14,
+  heelDelta: 0,
+};
+const IRON_DISCIPLINE: GoalDefinition = {
+  title: 'IRON DISCIPLINE',
+  description: 'Complete 2 gym training sessions (Heavy Bag, Squat Rack, or Drills).',
+  kind: 'train_sets',
+  target: 2,
+  faceDelta: 12,
+  heelDelta: 0,
+};
+const GYM_GOALS: readonly GoalDefinition[] = [
+  CLEAN_VICTORY,
+  { ...IRON_DISCIPLINE, description: 'Complete 2 Ring Drills (one between matches).' },
+];
+const MATCH_REWARDS: readonly GoalReward[] = [
+  { kind: 'salary_mult', label: '+15% MATCH SALARY' },
+  { kind: 'stat_boost', label: '+3 STR & +3 GRP (ALL)' },
+];
+const pick = <T>(options: readonly T[]): T => options[Math.floor(Math.random() * options.length)];
+
+/** A first-gym goal uses the existing win/training events and reward rules, without advertising
+ * absent city/heel goals or larger stables. Preserve reachable partial saves and completed rewards. */
+function ensureGymGoalOffer(gs: ConductState): DualGoalOffer {
+  const old = gs.data.activeGoalOffer;
+  const partial = old && !old.completed ? old.good : undefined;
+  const sameGoal = partial && GYM_GOALS.find((g) => g.kind === partial.kind && g.target === partial.target);
+  const validPartial = Boolean(
+    sameGoal &&
+    partial &&
+    Number.isInteger(partial.progress) &&
+    partial.progress >= 0 &&
+    partial.progress < sameGoal.target
+  );
+  const definition = validPartial && sameGoal ? sameGoal : pick(GYM_GOALS);
+  const previousReward = validPartial && partial && MATCH_REWARDS.find((r) => r.kind === partial.rewardKind);
+  const reward = previousReward || pick(MATCH_REWARDS);
+  if (
+    validPartial &&
+    previousReward &&
+    old &&
+    partial &&
+    old.bad === null &&
+    old.chosenAlignment === 'good' &&
+    partial.description === definition.description &&
+    partial.title === definition.title &&
+    partial.faceDelta === definition.faceDelta &&
+    partial.heelDelta === definition.heelDelta &&
+    partial.rewardLabel === reward.label &&
+    partial.alignment === 'good'
+  )
+    return old;
+
+  const offer: DualGoalOffer = {
+    good: {
+      ...definition,
+      id: validPartial && partial ? partial.id : `goal_good_${Date.now()}`,
+      alignment: 'good',
+      progress: validPartial && partial ? partial.progress : 0,
+      rewardKind: reward.kind,
+      rewardLabel: reward.label,
+    },
+    bad: null,
+    chosenAlignment: 'good',
+    completed: false,
+  };
+  gs.data.activeGoalOffer = offer;
+  if (old && !old.completed && (!validPartial || !previousReward || old.chosenAlignment === 'bad')) {
+    gs.pushNews('Career goal updated for the first gym. Earned rewards are unchanged.');
+  }
+  void gs.saveNow();
+  return offer;
+}
+
+export function ensureGoalOffer(gs: ConductState, forceNew = false): DualGoalOffer {
+  // No incomplete goal reroll in the first gym: the next goal follows completion.
+  if (gs.data.gym) return ensureGymGoalOffer(gs);
   const open = gs.data.activeGoalOffer;
-  if (!forceNew && open && !open.completed) return open;
+  if (!forceNew && open && !open.completed && open.bad) return open;
 
   const canUpgradeSize = (gs.data.maxRosterSize || 4) < 6;
-  const rewardPool: Array<{ kind: import('../../types').GoalRewardKind; label: string }> = [
+  const rewardPool: GoalReward[] = [
     ...(canUpgradeSize ? [{ kind: 'stable_size' as const, label: '+1 MAX STABLE SIZE' }] : []),
-    { kind: 'salary_mult' as const, label: '+15% MATCH SALARY' },
-    { kind: 'stat_boost' as const, label: '+3 STR & +3 GRP (ALL)' },
+    ...MATCH_REWARDS,
   ];
-  const pickReward = () => rewardPool[Math.floor(Math.random() * rewardPool.length)];
+  const pickReward = () => pick(rewardPool);
 
-  const goodPool: Array<
-    Omit<import('../../types').DualGoalOption, 'id' | 'alignment' | 'progress' | 'rewardKind' | 'rewardLabel'>
-  > = [
-    {
-      title: 'CLEAN VICTORY STREAK',
-      description: 'Win 1 match cleanly without cheating.',
-      kind: 'win_clean',
-      target: 1,
-      faceDelta: 14,
-      heelDelta: 0,
-    },
-    {
-      title: 'IRON DISCIPLINE',
-      description: 'Complete 2 gym training sessions (Heavy Bag, Squat Rack, or Drills).',
-      kind: 'train_sets',
-      target: 2,
-      faceDelta: 12,
-      heelDelta: 0,
-    },
+  const goodPool: GoalDefinition[] = [
+    CLEAN_VICTORY,
+    IRON_DISCIPLINE,
     {
       title: 'LOCKER ROOM PEACEMAKER',
       description: 'Break up a fight & smooth things over between brawling wrestlers.',
@@ -136,7 +204,7 @@ export function ensureGoalOffer(gs: ConductState, forceNew = false): import('../
   const gRew = pickReward();
   const bRew = pickReward();
 
-  const offer: import('../../types').DualGoalOffer = {
+  const offer: DualGoalOffer = {
     good: {
       ...gPick,
       id: `goal_good_${Date.now()}`,
@@ -163,8 +231,9 @@ export function ensureGoalOffer(gs: ConductState, forceNew = false): import('../
 
 export function chooseGoal(gs: ConductState, alignment: 'good' | 'bad'): void {
   const offer = gs.ensureGoalOffer();
-  offer.chosenAlignment = alignment;
   const chosen = alignment === 'good' ? offer.good : offer.bad;
+  if (!chosen || gs.data.gym) return;
+  offer.chosenAlignment = alignment;
   gs.pushNews(`GOAL ACCEPTED (${alignment === 'good' ? 'FACE' : 'HEEL'}): ${chosen.title} -> ${chosen.rewardLabel}`);
   void gs.saveNow();
 }
@@ -174,7 +243,7 @@ export function recordGoalProgress(
   kind: import('../../types').DualGoalOption['kind'],
   amount = 1
 ): string | null {
-  const offer = gs.data.activeGoalOffer;
+  const offer = gs.data.gym ? ensureGymGoalOffer(gs) : gs.data.activeGoalOffer;
   if (!offer || offer.completed) return null;
 
   // Allow progressing whichever goal matches (if player hasn't locked a choice yet, auto-locks on completion!)
@@ -182,20 +251,19 @@ export function recordGoalProgress(
   if (!offer.chosenAlignment || offer.chosenAlignment === 'good') {
     candidates.push({ align: 'good', opt: offer.good });
   }
-  if (!offer.chosenAlignment || offer.chosenAlignment === 'bad') {
+  if (offer.bad && (!offer.chosenAlignment || offer.chosenAlignment === 'bad')) {
     candidates.push({ align: 'bad', opt: offer.bad });
   }
 
+  let progressed = false;
   for (const { align, opt } of candidates) {
     if (opt.kind !== kind) continue;
+    progressed = true;
     opt.progress = Math.min(opt.target, opt.progress + amount);
     if (opt.progress >= opt.target) {
       offer.chosenAlignment = align;
       offer.completed = true;
       gs.data.goalsCompleted += 1;
-      if (opt.faceDelta > 0) gs.adjustMorality(opt.faceDelta);
-      if (opt.heelDelta > 0) gs.adjustMorality(-opt.heelDelta);
-
       let upgradeMsg = opt.rewardLabel;
       if (opt.rewardKind === 'stable_size') {
         gs.data.maxRosterSize = Math.min(6, (gs.data.maxRosterSize || 4) + 1);
@@ -216,15 +284,18 @@ export function recordGoalProgress(
         upgradeMsg = `ALL STABLEMATES GAINED +3 STRIKE & +3 GRAPPLE!`;
       }
 
+      if (opt.faceDelta > 0) gs.adjustMorality(opt.faceDelta);
+      if (opt.heelDelta > 0) gs.adjustMorality(-opt.heelDelta);
+
       const msg = `GOAL COMPLETE: ${opt.title}! ${upgradeMsg}`;
       gs.pushNews(msg);
-      // Roll a fresh dual-choice goal pair right away!
+      // Roll the next reachable goal (or the legacy dual-choice pair) right away.
       gs.ensureGoalOffer(true);
       void gs.saveNow();
       return msg;
     }
   }
-  void gs.saveNow();
+  if (progressed || !gs.data.gym) void gs.saveNow();
   return null;
 }
 

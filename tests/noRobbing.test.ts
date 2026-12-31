@@ -6,6 +6,7 @@ describe('nobody on the map can be robbed (#172)', () => {
     for (let i = 0; i < 100; i++) {
       const offer = gameState.ensureGoalOffer(true);
       for (const goal of [offer.good, offer.bad]) {
+        if (!goal) continue;
         expect(['rob_rival', 'spare_rival', 'overworld_ko']).not.toContain(goal.kind);
       }
     }

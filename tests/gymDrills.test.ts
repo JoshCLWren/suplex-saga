@@ -23,6 +23,7 @@ class Element {
   append(...nodes: Element[]) {
     this.children.push(...nodes);
   }
+  setAttribute() {}
   replaceChildren(...nodes: Element[]) {
     this.children = nodes;
   }
@@ -47,6 +48,9 @@ function buildGym() {
   const drills = () => root.querySelector('.gym-drills');
   const action = () => drills().children.find((node) => node.type === 'button');
   render();
+  expect(gameState.data.activeGoalOffer?.good.kind).toBe('win_clean');
+  expect(gameState.saveNow).toHaveBeenCalledOnce();
+  vi.mocked(gameState.saveNow).mockClear();
   return { root, drills, action, render };
 }
 function hero() {
@@ -79,6 +83,7 @@ beforeEach(() => {
   [chosen.appearance.model, chosen.name] = FIRST_GYM_STARTERS[0];
   gameState.data = makeGymCareer(chosen, 'Gym Conditioning Test');
   gameState.screen = 'playing';
+  vi.spyOn(Math, 'random').mockReturnValue(0);
 });
 afterEach(() => {
   vi.restoreAllMocks();

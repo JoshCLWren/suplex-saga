@@ -1,0 +1,19 @@
+# Attainable first-gym career goals (#835)
+
+Native Astra authored source `190a3c808ea55f780a75207d835b854ea46fa594` on current main `ccfb4d61e151b37490aa78139a3ddfd30f307f9e`. Initial source checkpoint retained as ancestor. Owner selected career goals; existing first-gym lobby now shows one current attainable goal, progress, existing automatic reward and completed count with last actual completion receipt. No reroll/cheat/city/locker-room/stable-size goal in this one-person gym. Existing Clean Victory Streak (one clean win, +14 Face) and Iron Discipline (two actual training sessions, +12 Face; description explicitly allowed Drills in prior game) and existing +15% match salary or +3 strike/+3 grapple reward rules only. No new payout rate or mechanic, no move/asset/ring changes. The salary reward applies to the next match, not retroactively to the completing one.
+
+Legacy non-gym dual face/heel offers/choice/reroll and original training actions remain. Gym's old incomplete reachable partial goal keeps ID/progress and reachable existing reward; impossible active heel/city goal or stable-size reward normalized without deleting earned totals/stats/salary/cash. Completed old offer starts next incomplete goal without repaying previous reward. First-gym hidden legacy bag/squat result methods are blocked before mutation; the existing one Ring Drill between completed matches remains authoritative. Goal reward is applied before the completed state can first be saved, preventing an interrupted completed-save reload from paying it again or losing its goal stat/salary benefit.
+
+## Actual phone game progression (Iron Discipline)
+
+Actual uninstrumented minified CLI game at 390×844, ordinary new career on real source-quality Kojiro/Tane/Darius, seed 1 standard deterministic RNG (no injected moves, win, HP, damage, timing, reward or saved state). The proof reads the real persisted localStorage career and real DOM only. Local software browser, not a physical device performance claim.
+
+1. Normal new goal Iron Discipline 0/2, salary reward +15%, cash $110.
+2. Actual available first Ring Drill: $126, goal 1/2, same goal ID, button disabled and marker 0; genuine reload/Continue preserves every checked value and visible card exactly.
+3. Ordinary booked Tane singles, nine genuine legal moves and counted pin produce natural Kojiro win. Existing $120 payout, $246 total, 1W/0L, goal still 1/2, next drill now enabled.
+4. Actual second permitted drill: $262, goal count 1, salary 100%→115%, Face 6→18 (+12). New Clean Victory Streak 0/1 goal offers existing +3 STR/GRP. Completion receipt visibly says Iron Discipline completed and salary now 115%.
+5. Actual second reload/Continue preserves exact completion count, salary, next goal, Face, cash, marker 1 and disabled drill. Two total selected real GLB requests; no page or HTTP errors.
+
+[Actual screenshots](actual-phone.jpg) · [Raw saved-state, actions and network receipt](actual-goal.json) · [Reproduction harness](phone-proof.mjs) (run from current source checkout after `node scripts/build.mjs`, actual Chromium via `CHROMIUM_PATH`, `node docs/evidence/gym-career-goals-835/phone-proof.mjs train_sets`). The optional `win_clean` harness route has not been executed for this branch. Clean victory reward/timing, actual legal dirty vs clean settled match, interrupted completed save/reload, alternate stat reward, actual two-drill source fixtures and non-gym preservation are independently demonstrated in tests, **not claimed as separate actual browser completions**.
+
+20 focused tests in four suites, 1,168 tests / 210 suites overall, typecheck/lint/changed-file formatter/400-line guard/production build pass. Separate independent Sol disposable audit earlier passed 8/8 on checkpoint; exact final different-model review and hosted CI still required. No merge or production deployment by author.
