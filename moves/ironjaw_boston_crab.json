@@ -3,7 +3,7 @@
   "id": "ironjaw_boston_crab",
   "name": "Boston Crab",
   "category": "hold",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 18,
     "momentum": 10,
