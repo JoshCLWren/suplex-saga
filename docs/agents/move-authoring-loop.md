@@ -99,3 +99,29 @@ the source/expanded timing and opens a detached editable Draft on a fresh ID;
 editing/exporting that copy does not update the inherited source. Actual
 continuous reference GIFs, independent review, owner visual approval and legal
 match proof remain mandatory.
+
+### Source-preserving edits and contact-aware suggestions
+
+Inspect named key origins and inherited atomic field ownership before changing
+a reusable definition:
+
+```sh
+pnpm -s move:tree source-map move-trees/examples/camel_clutch.tree.json move-trees/examples/camel_clutch.library.json > /tmp/camel-sources.json
+```
+
+The [scoped source edit adapter](../choreography-source-edit.md) defaults to a
+single occurrence, keeping other reused outcomes and library definitions
+untouched. A deliberate shared edit returns the affected keys. Keep the author
+tree/libraries separately from the resolved Draft export and compare its
+revision before accepting changes; the live inspector still edits a flat copy,
+not a tree. Source editing is currently a pure API, not persistent editor UI.
+
+The [bounded contact alignment experiment](../choreography-contact-solver.md)
+can suggest caller-constrained adjustments; all residuals, unknowns, actual
+control bounds and support priorities must be examined. It is not a global
+feasibility proof, physical pass or permission to replace a Ready move.
+The [intermediate action suggestions](../../tools/choreography/intermediate-actions.md)
+can offer one known step, turn, release or regrip when both new structural seams
+are checked; protected events and incompatible or unmeasured joins stay manual
+or unknown. Validate proposed corrections with the real selected models,
+physical diagnostics and full continuous visual review before requesting approval.
