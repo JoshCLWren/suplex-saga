@@ -5,6 +5,7 @@ vi.mock('../src/scenes/battle/effects', () => ({ showFloatingText: vi.fn() }));
 vi.mock('../src/scenes/battle/falls', () => ({ recordFall: vi.fn() }));
 import { recordFall } from '../src/scenes/battle/falls';
 import { releaseHold } from '../src/scenes/battle/holdLock';
+import { getMenu } from '../src/scenes/battle/menu';
 import { escape, letGo, rivalHoldTurn, submit, switchHold } from '../src/scenes/battle/submissions';
 
 import { POSE } from '../src/systems/paperDoll';
@@ -13,6 +14,7 @@ import { type MoveSpec } from '../src/data/moves';
 import { matchFiles, matchSpec } from '../src/data/moveFile/catalogue';
 import camel from '../moves/camel_clutch.json';
 import crab from '../moves/ironjaw_boston_crab.json';
+import sleeper from '../moves/midnight_sleeper.json';
 
 function fixture() {
   let resolve = () => {};
@@ -38,8 +40,9 @@ function fixture() {
   };
   const move = {
     id: 'old_hold',
+    group: 'hold',
     keys: [{ d: { p: 'onbelly' } }],
-    rules: { leaves: 'down' },
+    rules: { leaves: 'down', foe: ['down'] },
   };
   const callbacks: { ms: number; run: () => void }[] = [];
   const bout = {
@@ -263,5 +266,106 @@ describe('hold timing cannot advance a turn or start a counter during the native
     expect(f.on.lieFace).toBe('down');
     expect(f.bout.stage.unlock).toHaveBeenCalledExactlyOnceWith(true);
     await done;
+  });
+});
+
+describe('held-to-held transitions use the completed release stance', () => {
+  function switchingFixture(old: 'camel_clutch' | 'ironjaw_boston_crab' | 'midnight_sleeper') {
+    const f = fixture();
+    for (const data of [camel, crab, sleeper]) {
+      const r = matchFiles.put(data);
+      if (!r.ok) throw Error('Ready source hold invalid: ' + data.id);
+    }
+    const current = matchFiles.get(old);
+    if (!current) throw Error('missing fixture hold');
+    const active = { ...f.by, team: 'player', uid: 'holder', templateId: 'unknown', moves: [], momentum: 50 };
+    const target = { ...f.on, team: 'rival', uid: 'victim', hp: 50, maxHp: 100 };
+    const hold = { by: active, on: target, name: current.name, move: matchSpec(current) };
+    return {
+      ...f,
+      by: active,
+      on: target,
+      bout: {
+        ...f.bout,
+        hold,
+        phase: 'player_menu',
+        activeUnitUid: active.uid,
+        getUnit: (id: string) => (id === active.uid ? active : target),
+      },
+    };
+  }
+  const cleanup = () => [camel, crab, sleeper].forEach(({ id }) => matchFiles.remove(id));
+
+  it('the actual Camel/Boston menu locks a rear-standing Sleeper switch but keeps a legal same-stance switch', () => {
+    try {
+      for (const [old, legal] of [
+        ['camel_clutch', 'ironjaw_boston_crab'],
+        ['ironjaw_boston_crab', 'camel_clutch'],
+      ] as const) {
+        const f = switchingFixture(old);
+        const choices: ReturnType<typeof getMenu> = Reflect.apply(getMenu, undefined, [f.bout, f.on.uid]);
+        expect(choices.find((c) => c.key === 'switch:midnight_sleeper')?.locked).toBe('Get behind him first');
+        const allowed = choices.find((c) => c.key === 'switch:' + legal);
+        expect(allowed).toBeDefined();
+        expect(allowed?.locked).toBeUndefined();
+        expect(choices.some((c) => c.key === 'letgo')).toBe(true);
+      }
+    } finally {
+      cleanup();
+    }
+  });
+
+  it('a stale or direct invalid switch does not spend stamina, release the old hold or start any native move', async () => {
+    try {
+      const f = switchingFixture('camel_clutch');
+      const move = matchFiles.get('midnight_sleeper');
+      if (!move) throw Error('missing Sleeper');
+      const hold = f.bout.hold;
+      Reflect.apply(switchHold, undefined, [f.bout, matchSpec(move)]);
+      expect(f.by.sta).toBe(80);
+      expect(f.bout.hold).toBe(hold);
+      expect(f.bout.stage.unlock).not.toHaveBeenCalled();
+      f.resolve();
+      await flush();
+      expect(f.bout.takeTurnWith).not.toHaveBeenCalled();
+    } finally {
+      cleanup();
+    }
+  });
+  it('legal down hold switch pays only 16 once and waits for old native release', async () => {
+    try {
+      const f = switchingFixture('camel_clutch');
+      const move = matchFiles.get('ironjaw_boston_crab');
+      if (!move) throw Error('missing Boston Crab');
+      const next = matchSpec(move);
+      Reflect.apply(switchHold, undefined, [f.bout, next]);
+      expect(f.by.sta).toBe(64);
+      expect(f.bout.takeTurnWith).not.toHaveBeenCalled();
+      f.resolve();
+      await flush();
+      expect(f.on.stance).toBe('down');
+      expect(f.bout.takeTurnWith).toHaveBeenCalledExactlyOnceWith(f.by, f.on, next, { free: true });
+    } finally {
+      cleanup();
+    }
+  });
+  it('Sleeper releases down and may switch into a down hold, but an unaffordable switch stays locked', () => {
+    try {
+      const f = switchingFixture('midnight_sleeper');
+      const options = (): ReturnType<typeof getMenu> => Reflect.apply(getMenu, undefined, [f.bout, f.on.uid]);
+      const legal = options().find((c) => c.key === 'switch:camel_clutch');
+      expect(legal).toBeDefined();
+      expect(legal?.locked).toBeUndefined();
+      f.by.sta = 15;
+      expect(options().find((c) => c.key === 'switch:camel_clutch')?.locked).toBe('Needs 16 stamina');
+      const next = matchFiles.get('camel_clutch');
+      if (!next) throw Error('missing Camel Clutch');
+      Reflect.apply(switchHold, undefined, [f.bout, matchSpec(next)]);
+      expect(f.by.sta).toBe(15);
+      expect(f.bout.hold).not.toBeNull();
+      expect(f.bout.stage.unlock).not.toHaveBeenCalled();
+    } finally {
+      cleanup();
+    }
   });
 });

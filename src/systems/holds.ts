@@ -1,3 +1,5 @@
+import type { MoveSpec, Stance } from '../data/moves';
+
 /**
  * A submission stays on until somebody ends it (owner, December 26). These are the odds and costs of each
  * thing the two men can do on their turns while it is locked.
@@ -32,9 +34,29 @@ export function wrenchDamage(power: number, maxHp: number, specialist: boolean):
 export type Escape = 'tap' | 'ropes' | 'reverse' | 'break';
 
 /** What a computer wrestler does while he is in one. */
-export function escapeChoice(victim: Strength, sta: number, o: { tapOdds: number; ropes: boolean; roll: number }): Escape {
+export function escapeChoice(
+  victim: Strength,
+  sta: number,
+  o: { tapOdds: number; ropes: boolean; roll: number }
+): Escape {
   if (o.roll < o.tapOdds * 0.5) return 'tap';
   if (o.ropes && (victim.hpRatio < 0.35 || victim.staRatio < 0.35)) return 'ropes';
   if (sta >= HOLD_COST.reverse && o.roll > 0.75) return 'reverse';
   return 'break';
+}
+
+/** Free switches still need the stance the original hold will actually leave.
+ * The one switch fee replaces the next move's ordinary prices. */
+export function holdSwitchReason(current: MoveSpec, next: MoveSpec, stamina: number): string | null {
+  if (next.group !== 'hold') return 'Switch to a submission hold';
+  if (!next.rules.foe.includes(current.rules.leaves)) {
+    const labels: Record<Stance, string> = {
+      up: 'He must be standing',
+      back: 'Get behind him first',
+      down: 'He must be down',
+      top: 'He must be on the top rope',
+    };
+    return labels[next.rules.foe[0]] ?? 'No valid release position';
+  }
+  return stamina < HOLD_COST.switch ? `Needs ${HOLD_COST.switch} stamina` : null;
 }
