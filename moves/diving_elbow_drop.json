@@ -539,7 +539,7 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.38,
+              "forward": 0.73,
               "up": 2.05,
               "right": 0.08
             },
@@ -668,7 +668,7 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.95,
+              "forward": 1.2999999999999998,
               "up": 0.47,
               "right": 0.35
             },
@@ -813,7 +813,7 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.88,
+              "forward": 1.23,
               "up": 0.63,
               "right": 0.48
             },
@@ -958,8 +958,8 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.92,
-              "up": 0.4,
+              "forward": 1.27,
+              "up": 0.42,
               "right": 0.52
             },
             "facing": -76,
@@ -1107,8 +1107,8 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.94,
-              "up": 0.36,
+              "forward": 1.29,
+              "up": 0.42,
               "right": 0.56
             },
             "facing": -84,
@@ -1805,9 +1805,9 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.38,
+              "forward": 0.73,
               "up": 2.05,
-              "right": 0.51
+              "right": 0.96
             },
             "facing": 10,
             "pitch": 88,
@@ -1934,9 +1934,9 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.64,
+              "forward": 0.99,
               "up": 1.1,
-              "right": 0.47000000000000003
+              "right": 0.92
             },
             "facing": 18,
             "pitch": 90,
@@ -2063,9 +2063,9 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.88,
-              "up": 0.28,
-              "right": 0.41000000000000003
+              "forward": 1.23,
+              "up": 0.42,
+              "right": 0.8600000000000001
             },
             "facing": 28,
             "pitch": 92,
@@ -2208,9 +2208,9 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.86,
+              "forward": 1.21,
               "up": 0.44,
-              "right": 0.45000000000000007
+              "right": 0.9000000000000001
             },
             "facing": 30,
             "pitch": 74,
@@ -2353,9 +2353,9 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.82,
+              "forward": 1.17,
               "up": 0.55,
-              "right": 0.47000000000000003
+              "right": 0.92
             },
             "facing": 14,
             "pitch": 42,
@@ -3040,7 +3040,7 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.38,
+              "forward": 0.73,
               "up": 2.05,
               "right": 0.5900000000000001
             },
@@ -3185,7 +3185,7 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.48,
+              "forward": 0.83,
               "up": 1.0,
               "right": 0.65
             },
@@ -3330,7 +3330,7 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.2,
+              "forward": 0.55,
               "up": 0.92,
               "right": 1.33
             },
@@ -3475,7 +3475,7 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.08,
+              "forward": 0.43,
               "up": 0.52,
               "right": 1.6700000000000002
             },
@@ -3620,8 +3620,8 @@
           "attacker": {
             "hips": {
               "from": "start",
-              "forward": 0.02,
-              "up": 0.24,
+              "forward": 0.37,
+              "up": 0.42,
               "right": 1.83
             },
             "facing": -56,

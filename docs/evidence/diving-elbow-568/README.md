@@ -13,3 +13,8 @@ Corrected reference: Savage vs DiBiase WrestleMania IV final, flying elbow finis
 about 9:18, https://www.youtube.com/watch?v=69Pm5TCYQIc. Stronger side roll, left arm
 back/up, right elbow tucked leading; miss/blocked attacker lands separated to side.
 Evidence re-rendered both casts + opposite.
+
+## Second review fix (Sol CHANGES at 0812d559)
+Reference GIF viewed: https://media1.tenor.com/m/2gBdld9ouDwAAAAC/randy-savage-ted-dibiase.gif
+Attacker shifted forward at impact so elbow lands upper chest, hips raised landing,
+miss separated further with miss-opposite.gif added. Evidence re-rendered.
