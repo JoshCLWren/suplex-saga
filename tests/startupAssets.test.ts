@@ -50,7 +50,7 @@ test('the title reports readiness only after its remaining shared texture exists
   const { BootScene } = await import('../src/scenes/BootScene');
   const emit = vi.fn();
   const scene = {
-    textures: { exists: (key: string) => key === 'px_spark' },
+    textures: { exists: (key: string): boolean => key === 'px_spark' },
     scene: { stop: vi.fn() },
     game: { events: { emit } },
   };
