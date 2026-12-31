@@ -8,10 +8,16 @@ const asked = new Map<number, Promise<ArrayBuffer>>();
 
 export const packUrl = (pack: number): string => `assets/3d/packs/men${pack}.bin`;
 
-async function fetchPack(pack: number): Promise<ArrayBuffer> {
-  const response = await fetch(packUrl(pack));
-  if (!response.ok) throw new Error(`${response.status} ${packUrl(pack)}`);
-  return response.arrayBuffer();
+// Retry a failed transfer once, before a wrestler's sheet is marked unavailable.
+async function fetchModelBytes(url: string, tries = 2): Promise<ArrayBuffer> {
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`${response.status} ${url}`);
+    return await response.arrayBuffer();
+  } catch (error) {
+    if (tries <= 1) throw error;
+    return fetchModelBytes(url, tries - 1);
+  }
 }
 
 /** The .glb of one man, cut out of his pack. */
@@ -19,16 +25,14 @@ export async function manBytes(model: string): Promise<ArrayBuffer> {
   const full = sourceQualityModel(model);
   if (full) {
     // loadMen caches the parsed model; do not also retain a second copy of these large raw files.
-    const response = await fetch(full.model);
-    if (!response.ok) throw new Error(`${response.status} ${full.model}`);
-    return response.arrayBuffer();
+    return fetchModelBytes(full.model);
   }
   const at = PACKED_POOL.findIndex(([id]) => id === model);
   if (at < 0) throw new Error(`${model} is not in the pool`);
   const pack = Math.floor(at / MEN_PER_PACK);
   let waiting = asked.get(pack);
   if (!waiting) {
-    waiting = fetchPack(pack);
+    waiting = fetchModelBytes(packUrl(pack));
     asked.set(pack, waiting);
     // a dropped connection must not leave four men as stand-ins for good
     waiting.catch(() => asked.delete(pack));

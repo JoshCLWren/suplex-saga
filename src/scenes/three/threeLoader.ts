@@ -1,5 +1,10 @@
-// three.js and its loaders arrive from the CDN module script in index.html; this waits for them.
+// The pinned Three runtime ships with the game bundle, avoiding a separate CDN module graph.
 /* eslint-disable @typescript-eslint/no-explicit-any */
+
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 
 export interface ThreeApi {
   THREE: any;
@@ -8,46 +13,6 @@ export interface ThreeApi {
   DRACOLoader?: any;
 }
 
-declare global {
-  interface Window {
-    THREE?: any;
-    GLTFLoader?: any;
-    DRACOLoader?: any;
-    SkeletonUtils?: { clone: (object: any) => any };
-  }
-}
-
-let pending: Promise<ThreeApi> | null = null;
-
 export function loadThree(): Promise<ThreeApi> {
-  if (pending) return pending;
-  pending = new Promise((resolve, reject) => {
-    const ready = () => {
-      const api = {
-        THREE: window.THREE,
-        GLTFLoader: window.GLTFLoader,
-        clone: window.SkeletonUtils?.clone,
-        DRACOLoader: window.DRACOLoader,
-      };
-      if (!api.THREE || !api.GLTFLoader || !api.clone) {
-        reject(new Error('three.js did not load'));
-        return;
-      }
-      resolve(api as ThreeApi);
-    };
-    if (window.THREE && window.GLTFLoader && window.SkeletonUtils) {
-      ready();
-      return;
-    }
-    const timer = window.setTimeout(() => reject(new Error('three.js did not load')), 15000);
-    window.addEventListener(
-      'three-ready',
-      () => {
-        window.clearTimeout(timer);
-        ready();
-      },
-      { once: true }
-    );
-  });
-  return pending;
+  return Promise.resolve({ THREE, GLTFLoader, DRACOLoader, clone });
 }

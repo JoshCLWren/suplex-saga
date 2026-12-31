@@ -17,6 +17,7 @@ vi.mock('../src/scenes/three/modelSheet', () => ({
 }));
 
 import { POSE } from '../src/systems/paperDoll';
+import { generateDeterministicAppearance } from '../src/systems/characterRenderer';
 import {
   ensureWrestlerTexture,
   waitForWrestlerFrames,
@@ -45,7 +46,7 @@ function textureScene() {
     createCanvas: vi.fn(() => canvasTex),
     get: vi.fn(),
   };
-  return { scene: { textures } as never, refresh };
+  return { scene: { textures } as never, refresh, textures, canvasTex };
 }
 
 beforeEach(() => {
@@ -68,6 +69,25 @@ describe('frame readiness waits for the GPU-published picture', () => {
     const late = vi.fn();
     whenWrestlerTexturesReady([key], ready, late);
     expect(late).toHaveBeenCalledWith(key);
+  });
+
+  it('rebuilds a failed cached sheet when the wrestler is requested again', () => {
+    const key = `tex_retry_${++keySeq}`;
+    const { scene, textures, canvasTex } = textureScene();
+    const appearance = { ...generateDeterministicAppearance(1, 'Technician'), model: 'kojiro-sakamoto' };
+    ensureWrestlerTexture(scene, key, appearance);
+    const first = captured.options!;
+    first.onFail(new Error('missing model'));
+    textures.exists.mockReturnValue(true);
+    textures.get.mockReturnValue(canvasTex);
+    ensureWrestlerTexture(scene, key, appearance);
+    expect(captured.options).not.toBe(first);
+    const ready = vi.fn();
+    whenWrestlerTexturesReady([key], ready);
+    expect(ready).not.toHaveBeenCalled();
+    captured.options!.onPose(POSE.IDLE);
+    captured.options!.onReady();
+    expect(ready).toHaveBeenCalledOnce();
   });
 
   it('keeps a CPU-drawn later pose unready until onDone refreshes and publishes it', async () => {
