@@ -2535,8 +2535,8 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.78,
-                "up": 0.13,
+                "forward": 0.93,
+                "up": 0.32,
                 "right": -0.8
               },
               "touches": "sole",
@@ -2732,8 +2732,8 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.82,
-                "up": 0.18,
+                "forward": 1.12,
+                "up": 0.38,
                 "right": -0.49
               },
               "touches": "sole",

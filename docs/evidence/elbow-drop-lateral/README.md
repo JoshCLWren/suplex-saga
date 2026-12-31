@@ -17,3 +17,15 @@ Remaining blocker: existing stand-up sequence has intermediate boot floor penetr
 71 unique actual-model samples for each role assignment (24fps + named keys). During the candidate hit the lowest attacker torso floor point was +2.21 / +2.05cm, lowest head +39.41 / +34.91cm, and lowest supporting hand −0.69 / −1.68cm. Reverse recovery boot still penetrates up to 13.14cm (left) / 10.86cm (right).
 
 [Primary full hit GIF](primary.gif) / [swapped full hit GIF](reverse.gif) / [paired two-angle keys](frames.jpg). The visual descent is more side-on, not a fully resolved elbow-drop read; at compression the near-side arm and torso still partially obscure the exact elbow. Swapped actors retain a tight body silhouette. No false declaration of a visual pass or Ready. No match, miss/block new visual checks or actual phone UI proof in this iteration.
+
+## Recovery-only follow-up
+Original full-hit GIFs above show the previous reviewed head `0be25ea65`. This follow-up changes only forward and height on the lifted foot target at `tuck_step` and `half_kneel`, no timing, pose count, stance, impact, or other controls changed. The revised recovery is visible in [Kojiro](recovery-primary.gif) and [Tane](recovery-reverse.gif), 16 two-angle samples each, and [paired recovery keyframes](recovery-frames.jpg).
+
+285 actual skinned boot measurements per casting, before and after, over the complete hit: every 120Hz sample plus named keys. Signed centimetres; minimum measured in the late recovery interval from 1.42s through 2.28s:
+
+| Recovery sole | Before Kojiro → after | Before Tane → after |
+|---|---:|---:|
+| Left | −9.899 → +0.044 | −13.139 → +0.010 |
+| Right | −11.382 → +0.065 | −14.040 → +0.021 |
+
+There is still a sharp orientation transition when the poser switches from airborne to planted sole (visible as a fast tuck; 48Hz floor-height changes up to ~11cm between samples). The present patch keeps both boots above the mat during the formerly broken late step; it does not fix that shared foot-orientation interpolation behavior. Earlier release interval (1.20–1.22s) has unchanged 4.6–5.4cm boot penetration, and elbow visibility is unchanged. Draft only, no owner acceptance.
