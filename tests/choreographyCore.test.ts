@@ -86,9 +86,35 @@ test('generic limits belong to the caller and reject ambiguous or invalid timeli
 
 test('portable core has no dependencies on game, move schema, or rendering modules', () => {
   const dir = new URL('../tools/choreography/', import.meta.url);
+  const imports = (source: string) =>
+    [...source.matchAll(/(?:\bfrom\s+|\bimport\s*(?:\(\s*)?|\brequire\s*\(\s*)['"]([^'"]+)['"]/g)].map(
+      (match) => match[1]
+    );
+  const solverEdge = (name: string, specifier: string) =>
+    name === 'correctionProposal.ts' && specifier === '../../src/choreography/contactSolver';
+  const allowed = (name: string, specifier: string) => solverEdge(name, specifier) || /^\.\/[^/]+$/.test(specifier);
+  // Deliberately rejected examples: no generic src path, external renderer, or unrelated importer.
+  expect(allowed('correctionProposal.ts', '../../src/data/moveFile/move')).toBe(false);
+  expect(allowed('correctionProposal.ts', '../../src/scenes/three/fromFile/pose')).toBe(false);
+  expect(allowed('correctionProposal.ts', 'three')).toBe(false);
+  expect(allowed('timeline.ts', '../../src/choreography/contactSolver')).toBe(false);
+  const crossEdges: string[] = [];
   for (const name of readdirSync(dir).filter((f) => f.endsWith('.ts'))) {
     const source = readFileSync(new URL(name, dir), 'utf8');
-    for (const match of source.matchAll(/(?:\bfrom\s+|\bimport\s*(?:\(\s*)?|\brequire\s*\(\s*)['"]([^'"]+)['"]/g))
-      expect(match[1], name).toMatch(/^\.\/[^/]+$/);
+    for (const specifier of imports(source)) {
+      // The dry-run proposal delegates to the existing pure solver. Permit precisely that reviewed
+      // cross-directory edge; do not allow a broader source/game or render dependency.
+      if (solverEdge(name, specifier)) crossEdges.push(name + ' -> ' + specifier);
+      expect(allowed(name, specifier), name + ' -> ' + specifier).toBe(true);
+    }
+  }
+  expect(crossEdges).toEqual(['correctionProposal.ts -> ../../src/choreography/contactSolver']);
+  const pure = new URL('../src/choreography/', import.meta.url);
+  // Both numeric implementation modules are dependency-free. The public entry additionally
+  // verifies its exact transitive type and runtime bundle closure in choreographyBoundary.test.
+  for (const name of readdirSync(pure).filter((f) => f.endsWith('.ts'))) {
+    const source = readFileSync(new URL(name, pure), 'utf8');
+    expect(imports(source), name).toEqual([]);
+    expect(source, name).not.toMatch(/\b(?:import|require)\s*\(/);
   }
 });
