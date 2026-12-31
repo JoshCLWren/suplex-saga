@@ -23,3 +23,14 @@ Used Three 0.170.0 and production Poser on the actual selected GLB meshes. Textu
 At zero share, right idle stretch counts are 42 Kojiro / 2 Tane; a .12 share is close while still giving 7.44° idle and 9.12° selector head glance. This is a pragmatic neutral-pose fix, not a general skinning repair or triangle self-intersection certificate. Head-turn poses outside neutral stance may still deform source garments; a proper distinct garment rig or carefully authored weight repair would require a separate validated source asset pipeline, not unconditional global weight reassignment or retopology.
 
 Recommended implementation: neutral STAND/IDLE/BREATH (and neutral tired support) use a .12 gaze share, leave other authored/move-specific poses unchanged. Coordinate the existing neutral worker's single content-hashed source portrait/gym-sheet regen rather than producing competing cache manifests. Verify the final candidate on both real models from same angles and check actual selector/game. No body/texture deletion, geometry regeneration, or ordinary move changes; the current diagnostic proves mechanism, not yet candidate visual acceptance.
+
+
+## Independent candidate comparison (before final PR receipt)
+
+The separate neutral worker implemented the scoped .12 share as recommended, changed the neutral support posture/boots/fingers in the same lane, and regenerated source portraits and only neutral cache frames. I reran the CPU skin diagnostic using their stable candidate source (poses.ts SHA-256 08202e6f…, poser.ts 5b2cd200…, stills.ts 395eabab…). Right >5mm stretch incidence confirms Kojiro stand 316→40, idle 238→32; Tane stand 674→4, idle 362→2. World delta of Head orientation applied to bind-forward +X gives screen-facing x component +0.393 selector/+0.579 idle for both (the rival support sprite is mirrored); thus the gaze remains toward the opposing side rather than turned away.
+
+The actual full-source GLB renders with the candidate Poser at identical old/new game and opposite quarter angles confirm the corrected neckline/towel, without changing geometry/texture:
+- [Kojiro before/after neutral idle and selector from both sides](kojiro-sakamoto-candidate-comparison.jpg).
+- [Tane before/after neutral idle and selector from both sides](tane-whakatau-candidate-comparison.jpg).
+
+The actual worker 390×844 phone game standing screenshot also showed the same smoother garments, both source fighters and referee readable, nine initial menu options. Separate worker owns that gameplay/cache evidence and final release submission. This diagnostic did not write their source or bake duplicate assets, and did not perform a merge or deployment.
