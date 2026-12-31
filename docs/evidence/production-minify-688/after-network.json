@@ -1,0 +1,385 @@
+{
+  "marks": {
+    "title": 3329,
+    "selector": 3879,
+    "gym": 4183,
+    "booked": 4330,
+    "firstMenu": 29421,
+    "result": 136631,
+    "returned": 136755
+  },
+  "timings": {
+    "title": {
+      "ScriptDuration": 0.392804,
+      "TaskDuration": 0.67014,
+      "JSHeapUsedSize": 21072972
+    },
+    "selector": {
+      "ScriptDuration": 0.405093,
+      "TaskDuration": 0.770438,
+      "JSHeapUsedSize": 22665192
+    },
+    "gym": {
+      "ScriptDuration": 0.410485,
+      "TaskDuration": 0.8527,
+      "JSHeapUsedSize": 23219504
+    },
+    "booked": {
+      "ScriptDuration": 0.426574,
+      "TaskDuration": 0.883729,
+      "JSHeapUsedSize": 23673476
+    },
+    "firstMenu": {
+      "ScriptDuration": 1.881999,
+      "TaskDuration": 4.788217,
+      "JSHeapUsedSize": 22428032
+    },
+    "returned": {
+      "ScriptDuration": 6.785296,
+      "TaskDuration": 14.602477,
+      "JSHeapUsedSize": 194499816
+    }
+  },
+  "rawBundleBytes": 6195076,
+  "gzipBundleBytes": 899907,
+  "byMark": {
+    "title": {
+      "bytesRequested": 3282876,
+      "requests": 20
+    },
+    "selector": {
+      "bytesRequested": 3335630,
+      "requests": 22
+    },
+    "gym": {
+      "bytesRequested": 3481998,
+      "requests": 28
+    },
+    "booked": {
+      "bytesRequested": 3481998,
+      "requests": 28
+    },
+    "firstMenu": {
+      "bytesRequested": 26349852,
+      "requests": 41
+    },
+    "result": {
+      "bytesRequested": 26349852,
+      "requests": 41
+    },
+    "returned": {
+      "bytesRequested": 26349852,
+      "requests": 41
+    }
+  },
+  "legacyRooms": [],
+  "legacyDolls": [],
+  "models": [
+    {
+      "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+      "at": 5936,
+      "bodyBytes": 9963248,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.glb",
+      "at": 5952,
+      "bodyBytes": 10482152,
+      "encoding": "identity"
+    }
+  ],
+  "requests": [
+    {
+      "url": "/",
+      "at": 6,
+      "bodyBytes": 50006,
+      "encoding": "identity"
+    },
+    {
+      "url": "/__phaser.js",
+      "at": 152,
+      "bodyBytes": 356107,
+      "encoding": "gzip"
+    },
+    {
+      "url": "/assets/sprites/prop_belt.png",
+      "at": 181,
+      "bodyBytes": 59732,
+      "encoding": "identity"
+    },
+    {
+      "url": "/dist/bundle.js",
+      "at": 182,
+      "bodyBytes": 899907,
+      "encoding": "gzip"
+    },
+    {
+      "url": "/assets/fonts/ChakraPetch-Bold.ttf",
+      "at": 1271,
+      "bodyBytes": 78384,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/fonts/ChakraPetch-Regular.ttf",
+      "at": 1275,
+      "bodyBytes": 78488,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/audio/bgm_dojo.mp3",
+      "at": 2050,
+      "bodyBytes": 492326,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/audio/bgm_battle.mp3",
+      "at": 2051,
+      "bodyBytes": 492326,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/audio/bgm_boss.mp3",
+      "at": 2051,
+      "bodyBytes": 492326,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/audio/sfx_bell.wav",
+      "at": 2052,
+      "bodyBytes": 39734,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/audio/sfx_slam.wav",
+      "at": 2053,
+      "bodyBytes": 18566,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/audio/sfx_hit.wav",
+      "at": 2053,
+      "bodyBytes": 7982,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/audio/sfx_crowd_pop.wav",
+      "at": 2227,
+      "bodyBytes": 41938,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/audio/sfx_menu_move.wav",
+      "at": 2279,
+      "bodyBytes": 2468,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/audio/sfx_menu_confirm.wav",
+      "at": 2365,
+      "bodyBytes": 7100,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/audio/sfx_timing_perfect.wav",
+      "at": 2414,
+      "bodyBytes": 14156,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/audio/sfx_timing_miss.wav",
+      "at": 2522,
+      "bodyBytes": 8864,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/audio/sfx_train.wav",
+      "at": 2535,
+      "bodyBytes": 19888,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/audio/sfx_victory.wav",
+      "at": 2595,
+      "bodyBytes": 50758,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/sprites/doll/weapons.webp",
+      "at": 2690,
+      "bodyBytes": 71820,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.webp",
+      "at": 3510,
+      "bodyBytes": 23482,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.webp",
+      "at": 3860,
+      "bodyBytes": 29272,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/lazaro-echevarria.096a1062.webp",
+      "at": 4179,
+      "bodyBytes": 22788,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/donato-trevino.8cbcaaa8.webp",
+      "at": 4179,
+      "bodyBytes": 28332,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/darnell-broadus.23a96709.webp",
+      "at": 4180,
+      "bodyBytes": 20804,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/gareth-pembridge.7ee80c2c.webp",
+      "at": 4180,
+      "bodyBytes": 26632,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/somsak-phumiphat.49ba5f30.webp",
+      "at": 4180,
+      "bodyBytes": 24428,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/kerem-ozturk.51de66c2.webp",
+      "at": 4180,
+      "bodyBytes": 23384,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/darius-mistry.8996d1cb.referee-c0b470c8.png",
+      "at": 4429,
+      "bodyBytes": 319101,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/sprites/doll/clerk_mop.webp",
+      "at": 4435,
+      "bodyBytes": 104080,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/sprites/doll/reaper.webp",
+      "at": 4442,
+      "bodyBytes": 141074,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/sprites/doll/food.webp",
+      "at": 4446,
+      "bodyBytes": 204678,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/ring/gym-ring-base-39c60910.png",
+      "at": 4449,
+      "bodyBytes": 232970,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/ring/gym-ring-front-05255aa0.png",
+      "at": 4452,
+      "bodyBytes": 24245,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/ring/gym-ring-posts-2c146988.png",
+      "at": 4726,
+      "bodyBytes": 58224,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/preecha-rattanakul.547dd81b.webp",
+      "at": 5135,
+      "bodyBytes": 23902,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/haoran-deng.1d66465d.webp",
+      "at": 5187,
+      "bodyBytes": 23166,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-cb07ebf7.png",
+      "at": 5932,
+      "bodyBytes": 584006,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.gym-4231099a.png",
+      "at": 5935,
+      "bodyBytes": 707008,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+      "at": 5936,
+      "bodyBytes": 9963248,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.glb",
+      "at": 5952,
+      "bodyBytes": 10482152,
+      "encoding": "identity"
+    }
+  ],
+  "actions": [
+    {
+      "turn": 1,
+      "key": "move:body_slam",
+      "label": "Body Slam 14 stamina",
+      "at": 29678,
+      "returned": 45683
+    },
+    {
+      "turn": 2,
+      "key": "move:body_slam",
+      "label": "Body Slam 14 stamina",
+      "at": 46200,
+      "returned": 59397
+    },
+    {
+      "turn": 3,
+      "key": "move:body_slam",
+      "label": "Body Slam 14 stamina",
+      "at": 59964,
+      "returned": 72120
+    },
+    {
+      "turn": 4,
+      "key": "move:body_slam",
+      "label": "Body Slam 14 stamina",
+      "at": 72405,
+      "returned": 97299
+    },
+    {
+      "turn": 5,
+      "key": "move:body_slam",
+      "label": "Body Slam 14 stamina",
+      "at": 97838,
+      "returned": 109577
+    },
+    {
+      "turn": 6,
+      "key": "move:body_slam",
+      "label": "Body Slam 14 stamina",
+      "at": 110079,
+      "returned": 136628
+    }
+  ],
+  "missing": [],
+  "errors": []
+}

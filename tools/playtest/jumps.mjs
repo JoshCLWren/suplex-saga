@@ -6,15 +6,15 @@ import fs from 'fs';
 import http from 'http';
 import path from 'path';
 import { chromium } from 'playwright-core';
+import { exposePlaytestGame } from './expose-game.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webp': 'image/webp' };
-const HOOK = 'window.__g=game;window.__ui=ui;window.__gs=gameState;window.game = {';
 const server = http.createServer((req, res) => {
   const file = path.join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname));
   fs.readFile(file, (err, body) => {
     if (err) return res.writeHead(404).end();
-    if (file.endsWith('bundle.js')) body = body.toString().replace('window.game = {', HOOK);
+    if (file.endsWith('bundle.js')) body = exposePlaytestGame(body, { ui: true, state: true });
     res.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream' }).end(body);
   });
 });

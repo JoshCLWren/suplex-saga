@@ -1,0 +1,102 @@
+{
+  "turns": [],
+  "healthy": {
+    "injuries": [],
+    "neck": false,
+    "kit": 1,
+    "cash": 110,
+    "screen": "playing",
+    "hidden": true,
+    "action": null,
+    "disabled": null,
+    "text": ""
+  },
+  "oldInjured": {
+    "injuries": [
+      "sprained_wrist"
+    ],
+    "neck": false,
+    "kit": 1,
+    "cash": 110,
+    "screen": "playing",
+    "hidden": false,
+    "action": "Use Physio Kit (x1)",
+    "disabled": false,
+    "text": "SPRAINED WRIST (No strikes)\n\nUse Physio Kit (x1)\n\nA kit clears current injuries before your next bout."
+  },
+  "cured": {
+    "injuries": [],
+    "neck": false,
+    "kit": 0,
+    "cash": 110,
+    "screen": "playing",
+    "hidden": true,
+    "action": null,
+    "disabled": null,
+    "text": ""
+  },
+  "reloadedCured": {
+    "injuries": [],
+    "neck": false,
+    "kit": 0,
+    "cash": 110,
+    "screen": "playing",
+    "hidden": true,
+    "action": null,
+    "disabled": null,
+    "text": ""
+  },
+  "noKit": {
+    "injuries": [
+      "tweaked_back"
+    ],
+    "neck": false,
+    "kit": 0,
+    "cash": 110,
+    "screen": "playing",
+    "hidden": false,
+    "action": "Buy Physio Kit ($55)",
+    "disabled": false,
+    "text": "TWEAKED BACK (No throws)\n\nBuy Physio Kit ($55)\n\nA kit clears current injuries before your next bout."
+  },
+  "bought": {
+    "injuries": [
+      "tweaked_back"
+    ],
+    "neck": false,
+    "kit": 1,
+    "cash": 55,
+    "screen": "playing",
+    "hidden": false,
+    "action": "Use Physio Kit (x1)",
+    "disabled": false,
+    "text": "TWEAKED BACK (No throws)\n\nUse Physio Kit (x1)\n\nA kit clears current injuries before your next bout."
+  },
+  "boughtCured": {
+    "injuries": [],
+    "neck": false,
+    "kit": 0,
+    "cash": 55,
+    "screen": "playing",
+    "hidden": true,
+    "action": null,
+    "disabled": null,
+    "text": ""
+  },
+  "poor": {
+    "injuries": [
+      "bruised_ribs"
+    ],
+    "neck": false,
+    "kit": 0,
+    "cash": 54,
+    "screen": "playing",
+    "hidden": false,
+    "action": "Buy Physio Kit ($55)",
+    "disabled": true,
+    "text": "BRUISED RIBS (No taunts)\n\nBuy Physio Kit ($55)\n\nNeed $1 more to buy a kit."
+  },
+  "booking": null,
+  "errors": [],
+  "missing": []
+}

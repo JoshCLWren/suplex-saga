@@ -24,6 +24,9 @@ const options = {
   format: 'iife',
   // Inline maps contain every authored move and source file again. Keep them for local development only.
   sourcemap: serving ? 'inline' : false,
+  // Reduce production transfer and parsing cost without mangling class/function identifiers.
+  minifyWhitespace: !serving,
+  minifySyntax: !serving,
   plugins: [phaserGlobal, moveBundle],
   logLevel: 'info',
 };

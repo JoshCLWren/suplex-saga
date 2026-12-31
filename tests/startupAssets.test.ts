@@ -82,7 +82,7 @@ test('painted legacy layers do not fetch at import, share concurrent load and re
   expect(loadImage).toHaveBeenCalledTimes(DOLL_ASSETS.length + 1);
 });
 
-test('the actual production build CLI ships executable bundled moves without an inline or external source map', async () => {
+test('the actual production build CLI minifies executable bundled moves without mangling names or emitting maps', async () => {
   // Keep the fixture beneath this checkout so the unmodified CLI resolves the project's installed esbuild.
   const root = await mkdtemp(join(process.cwd(), '.suplex-production-build-'));
   try {
@@ -91,15 +91,17 @@ test('the actual production build CLI ships executable bundled moves without an 
       await copyFile(join(process.cwd(), 'scripts', file), join(root, 'scripts', file));
     await writeFile(
       join(root, 'src/main.ts'),
-      "import moves from 'suplex:move-folder'; console.log(JSON.stringify(moves));"
+      "import moves from 'suplex:move-folder'; function namedFixture() { return 1 + 2; } console.log(JSON.stringify(moves), namedFixture.name, namedFixture());"
     );
     await writeFile(join(root, 'moves/fixture.json'), '{"name":"Fixture"}');
     execFileSync(process.execPath, [join(root, 'scripts/build.mjs')], { cwd: root, stdio: 'pipe' });
     expect(await readdir(join(root, 'dist'))).toEqual(['bundle.js']);
     const code = await readFile(join(root, 'dist/bundle.js'), 'utf8');
     expect(code).not.toContain('sourceMappingURL');
+    expect(code).toContain('function namedFixture(){return 3}');
+    expect(code).not.toMatch(/\n +/);
     expect(execFileSync(process.execPath, [join(root, 'dist/bundle.js')], { encoding: 'utf8' }).trim()).toBe(
-      '[["fixture.json",{"name":"Fixture"}]]'
+      '[["fixture.json",{"name":"Fixture"}]] namedFixture 3'
     );
   } finally {
     await rm(root, { recursive: true, force: true });

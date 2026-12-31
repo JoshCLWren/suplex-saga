@@ -1,0 +1,66 @@
+// The playable first gym exposes the existing treatment item, not a new shop or recovery rule.
+import { ITEMS } from '../../data/roster';
+import { getInjuryLabel } from '../../scenes/battle/types';
+import { sound } from '../../systems/audio';
+import { gameState } from '../../systems/gameState';
+import { boutInjury } from '../../systems/injuries';
+
+interface TreatmentOffer {
+  id: string;
+  injury: string;
+  action: 'use' | 'buy';
+  label: string;
+  affordable: boolean;
+  shortage: number;
+}
+
+function treatmentOffer(): TreatmentOffer | undefined {
+  const { data, screen } = gameState;
+  if (!data.gym || screen !== 'playing') return;
+  const wrestler = data.wrestlers[data.rosterIds[0]];
+  if (!wrestler) return;
+  const injury = boutInjury(wrestler.injuries);
+  if (!injury && !wrestler.neckInjury) return;
+  const item = ITEMS.neck_brace;
+  const kits = data.inventory.neck_brace;
+  return {
+    id: wrestler.id,
+    injury: wrestler.neckInjury ? 'NECK INJURY' : injury ? getInjuryLabel(injury) : '',
+    action: kits > 0 ? 'use' : 'buy',
+    label: kits > 0 ? `Use ${item.name} (x${kits})` : `Buy ${item.name} ($${item.cost})`,
+    affordable: kits > 0 || data.cash >= item.cost,
+    shortage: Math.max(0, item.cost - data.cash),
+  };
+}
+
+export function renderGymTreatment(host: HTMLElement, refresh: () => void): void {
+  host.replaceChildren();
+  const offer = treatmentOffer();
+  host.hidden = !offer;
+  if (!offer) return;
+  const status = document.createElement('p');
+  status.className = 'badge-danger';
+  status.textContent = offer.injury;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'btn-retro gold hud-btn-sm';
+  button.dataset.gymTreatment = offer.action;
+  button.textContent = offer.label;
+  button.disabled = !offer.affordable;
+  button.onclick = () => {
+    // Re-read the current career and expected action: a stale Buy click cannot buy a second kit,
+    // and a stale Use click cannot treat another wrestler or a match that already began.
+    const current = treatmentOffer();
+    if (button.disabled || !current?.affordable || current.id !== offer.id || current.action !== offer.action) return;
+    button.disabled = true;
+    const ok = offer.action === 'use' ? gameState.clearNeckInjury(offer.id) : gameState.buyItem('neck_brace');
+    if (ok) sound.playSfx('sfx_timing_perfect');
+    refresh();
+  };
+  host.append(status, button);
+  const note = document.createElement('p');
+  note.textContent = !offer.affordable
+    ? `Need $${offer.shortage} more to buy a kit.`
+    : 'A kit clears current injuries before your next bout.';
+  host.append(note);
+}

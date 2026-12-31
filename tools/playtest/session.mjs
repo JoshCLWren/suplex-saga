@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { moveBundle } from '../../scripts/move-bundle.mjs';
+import { exposePlaytestGame } from './expose-game.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const logFile = path.resolve(process.argv[2] ?? path.join(import.meta.dirname, 'shots', 'session.log'));
@@ -153,10 +154,7 @@ http
     if (name === '/dist/bundle.js') {
       try {
         const out = await ctx.rebuild();
-        const js = out.outputFiles[0].text.replace(
-          'window.game = {',
-          'window.__g=game;window.__ui=ui;window.__gs=gameState;window.game = {',
-        );
+        const js = exposePlaytestGame(out.outputFiles[0].text, { ui: true, state: true });
         return r.writeHead(200, { 'content-type': 'text/javascript', 'cache-control': 'no-store' }).end(js);
       } catch (e) {
         write(`BUILD FAILED ${e.message}`);
