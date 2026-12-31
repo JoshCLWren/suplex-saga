@@ -49,10 +49,10 @@ const hash = (a: ArrayBufferView) =>
     .update(Buffer.from(a.buffer, a.byteOffset, a.byteLength))
     .digest('hex');
 
-// Baseline is the independently captured scene receipt from the pre-extraction ring.
+// Baseline is the independently captured actual square-profile scene receipt.
 // This is a regression fingerprint, not a second authored ring. Intended geometry revisions
 // regenerate it only after actual visual review.
-test('all 110 physical meshes, materials, texture bytes and 3 lights retain exact pre-extraction parity', () => {
+test('all 110 physical meshes, materials, texture bytes and 3 lights match the reviewed square-profile render receipt', () => {
   const { scene, layers } = buildRingScene();
   const nodes = Object.entries(layers).flatMap(([layer, group]) =>
     group.children.map((n) => {
@@ -127,6 +127,6 @@ test('all 110 physical meshes, materials, texture bytes and 3 lights retain exac
   expect(nodes).toHaveLength(110);
   expect(lights).toHaveLength(3);
   expect(createHash('sha256').update(JSON.stringify({ nodes, lights })).digest('hex')).toBe(
-    'd41e870389990587e6a4702b6dced7556f6d27700f38c5570163bea04088bc44'
+    'b637f408cce9288dc8634af1ed459b3c1cb7bfa65190ddb0590b3da3807b50fd'
   );
 });

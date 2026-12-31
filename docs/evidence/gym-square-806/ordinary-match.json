@@ -1,0 +1,700 @@
+{
+  "initial": {
+    "ring": {
+      "left": 8,
+      "right": 382,
+      "top": 467.355,
+      "bottom": 559.7850000000001,
+      "postLeft": -25.037661257178684,
+      "postRight": 415.0376612571786,
+      "postY": 329.83296251346985,
+      "nativeDepth": {
+        "halfX": 2.7432,
+        "halfZ": 2.7432
+      }
+    },
+    "view": {
+      "top": 80,
+      "bottom": 576,
+      "width": 390,
+      "backdrop": {
+        "src": "assets/3d/ring/gym-ring-base-b3e1be60.png",
+        "left": -201.12857142857143,
+        "top": 143.85000000000002,
+        "width": 792.2571428571429,
+        "height": 462.15
+      },
+      "fitNativePair": true
+    },
+    "zoom": 1,
+    "support": [
+      {
+        "name": "Kojiro Sakamoto",
+        "x": 123.94,
+        "y": 526.5102,
+        "scale": 1.6057754237288133,
+        "metre": 102.42243243243242,
+        "visibleH": 189.48149999999998,
+        "px": 230.6731304347826,
+        "frame": 71
+      },
+      {
+        "name": "Tane Whakatau",
+        "x": 266.06,
+        "y": 526.5102,
+        "scale": 1.6057754237288133,
+        "metre": 102.42243243243242,
+        "visibleH": 189.48149999999998,
+        "px": 230.6731304347826,
+        "frame": 0
+      }
+    ],
+    "ref": {
+      "x": 195,
+      "y": 472.9008,
+      "metre": 102.42243243243242
+    }
+  },
+  "turns": [
+    {
+      "choice": "taunt",
+      "before": [
+        {
+          "hp": 143,
+          "maxHp": 143,
+          "sta": 91,
+          "maxSta": 91,
+          "momentum": 10,
+          "stance": "up",
+          "stunned": 0
+        },
+        {
+          "hp": 166,
+          "maxHp": 166,
+          "sta": 85,
+          "maxSta": 85,
+          "momentum": 10,
+          "stance": "up",
+          "stunned": 0
+        }
+      ],
+      "after": [
+        {
+          "hp": 124,
+          "maxHp": 143,
+          "sta": 91,
+          "maxSta": 91,
+          "momentum": 35,
+          "stance": "up",
+          "stunned": 0
+        },
+        {
+          "hp": 166,
+          "maxHp": 166,
+          "sta": 71,
+          "maxSta": 85,
+          "momentum": 17,
+          "stance": "up",
+          "stunned": 0
+        }
+      ],
+      "log": "KOJIRO SAKAMOTO'S TURN!",
+      "native": []
+    },
+    {
+      "choice": "move:body_slam",
+      "before": [
+        {
+          "hp": 124,
+          "maxHp": 143,
+          "sta": 91,
+          "maxSta": 91,
+          "momentum": 35,
+          "stance": "up",
+          "stunned": 0
+        },
+        {
+          "hp": 166,
+          "maxHp": 166,
+          "sta": 71,
+          "maxSta": 85,
+          "momentum": 17,
+          "stance": "up",
+          "stunned": 0
+        }
+      ],
+      "after": [
+        {
+          "hp": 107,
+          "maxHp": 143,
+          "sta": 81,
+          "maxSta": 91,
+          "momentum": 42,
+          "stance": "up",
+          "stunned": 0
+        },
+        {
+          "hp": 138,
+          "maxHp": 166,
+          "sta": 68,
+          "maxSta": 85,
+          "momentum": 26,
+          "stance": "up",
+          "stunned": 0
+        }
+      ],
+      "log": "KOJIRO SAKAMOTO'S TURN!",
+      "native": []
+    },
+    {
+      "choice": "move:knife_edge_chop",
+      "before": [
+        {
+          "hp": 107,
+          "maxHp": 143,
+          "sta": 81,
+          "maxSta": 91,
+          "momentum": 42,
+          "stance": "up",
+          "stunned": 0
+        },
+        {
+          "hp": 138,
+          "maxHp": 166,
+          "sta": 68,
+          "maxSta": 85,
+          "momentum": 26,
+          "stance": "up",
+          "stunned": 0
+        }
+      ],
+      "after": [
+        {
+          "hp": 89,
+          "maxHp": 143,
+          "sta": 80,
+          "maxSta": 91,
+          "momentum": 51,
+          "stance": "up",
+          "stunned": 0
+        },
+        {
+          "hp": 115,
+          "maxHp": 166,
+          "sta": 65,
+          "maxSta": 85,
+          "momentum": 35,
+          "stance": "up",
+          "stunned": 0
+        }
+      ],
+      "log": "KOJIRO SAKAMOTO'S TURN!",
+      "native": []
+    },
+    {
+      "choice": "move:body_slam",
+      "before": [
+        {
+          "hp": 89,
+          "maxHp": 143,
+          "sta": 80,
+          "maxSta": 91,
+          "momentum": 51,
+          "stance": "up",
+          "stunned": 0
+        },
+        {
+          "hp": 115,
+          "maxHp": 166,
+          "sta": 65,
+          "maxSta": 85,
+          "momentum": 35,
+          "stance": "up",
+          "stunned": 0
+        }
+      ],
+      "after": [
+        {
+          "hp": 64,
+          "maxHp": 143,
+          "sta": 70,
+          "maxSta": 91,
+          "momentum": 51,
+          "stance": "up",
+          "stunned": 0
+        },
+        {
+          "hp": 115,
+          "maxHp": 166,
+          "sta": 65,
+          "maxSta": 85,
+          "momentum": 52,
+          "stance": "up",
+          "stunned": 0
+        }
+      ],
+      "log": "KOJIRO SAKAMOTO'S TURN!",
+      "native": []
+    },
+    {
+      "choice": "move:knife_edge_chop",
+      "before": [
+        {
+          "hp": 64,
+          "maxHp": 143,
+          "sta": 70,
+          "maxSta": 91,
+          "momentum": 51,
+          "stance": "up",
+          "stunned": 0
+        },
+        {
+          "hp": 115,
+          "maxHp": 166,
+          "sta": 65,
+          "maxSta": 85,
+          "momentum": 52,
+          "stance": "up",
+          "stunned": 0
+        }
+      ],
+      "after": [
+        {
+          "hp": 64,
+          "maxHp": 143,
+          "sta": 72,
+          "maxSta": 91,
+          "momentum": 68,
+          "stance": "up",
+          "stunned": 0
+        },
+        {
+          "hp": 84,
+          "maxHp": 166,
+          "sta": 48,
+          "maxSta": 85,
+          "momentum": 47,
+          "stance": "up",
+          "stunned": 0
+        }
+      ],
+      "log": "KOJIRO SAKAMOTO'S TURN!",
+      "native": []
+    },
+    {
+      "choice": "move:blaze_powerbomb",
+      "before": [
+        {
+          "hp": 64,
+          "maxHp": 143,
+          "sta": 72,
+          "maxSta": 91,
+          "momentum": 68,
+          "stance": "up",
+          "stunned": 0
+        },
+        {
+          "hp": 84,
+          "maxHp": 166,
+          "sta": 48,
+          "maxSta": 85,
+          "momentum": 47,
+          "stance": "up",
+          "stunned": 0
+        }
+      ],
+      "after": [
+        {
+          "hp": 39,
+          "maxHp": 143,
+          "sta": 48,
+          "maxSta": 91,
+          "momentum": 38,
+          "stance": "up",
+          "stunned": 0
+        },
+        {
+          "hp": 84,
+          "maxHp": 166,
+          "sta": 49,
+          "maxSta": 85,
+          "momentum": 64,
+          "stance": "up",
+          "stunned": 0
+        }
+      ],
+      "log": "KOJIRO SAKAMOTO'S TURN!",
+      "native": [
+        [
+          "player:blaze_powerbomb:block:false",
+          20
+        ]
+      ]
+    },
+    {
+      "choice": "move:body_slam",
+      "before": [
+        {
+          "hp": 39,
+          "maxHp": 143,
+          "sta": 48,
+          "maxSta": 91,
+          "momentum": 38,
+          "stance": "up",
+          "stunned": 0
+        },
+        {
+          "hp": 84,
+          "maxHp": 166,
+          "sta": 49,
+          "maxSta": 85,
+          "momentum": 64,
+          "stance": "up",
+          "stunned": 0
+        }
+      ],
+      "after": [
+        {
+          "hp": 13,
+          "maxHp": 143,
+          "sta": 45,
+          "maxSta": 91,
+          "momentum": 38,
+          "stance": "up",
+          "stunned": 0
+        },
+        {
+          "hp": 84,
+          "maxHp": 166,
+          "sta": 40,
+          "maxSta": 85,
+          "momentum": 79,
+          "stance": "top",
+          "stunned": 0
+        }
+      ],
+      "log": "KOJIRO SAKAMOTO'S TURN!",
+      "native": []
+    },
+    {
+      "choice": "rest",
+      "before": [
+        {
+          "hp": 13,
+          "maxHp": 143,
+          "sta": 45,
+          "maxSta": 91,
+          "momentum": 38,
+          "stance": "up",
+          "stunned": 0
+        },
+        {
+          "hp": 84,
+          "maxHp": 166,
+          "sta": 40,
+          "maxSta": 85,
+          "momentum": 79,
+          "stance": "top",
+          "stunned": 0
+        }
+      ],
+      "after": [
+        {
+          "hp": 13,
+          "maxHp": 143,
+          "sta": 84,
+          "maxSta": 91,
+          "momentum": 38,
+          "stance": "up",
+          "stunned": 0
+        },
+        {
+          "hp": 84,
+          "maxHp": 166,
+          "sta": 79,
+          "maxSta": 85,
+          "momentum": 79,
+          "stance": "up",
+          "stunned": 0
+        }
+      ],
+      "log": "KOJIRO SAKAMOTO'S TURN!",
+      "native": []
+    },
+    {
+      "choice": "move:body_slam",
+      "before": [
+        {
+          "hp": 13,
+          "maxHp": 143,
+          "sta": 84,
+          "maxSta": 91,
+          "momentum": 38,
+          "stance": "up",
+          "stunned": 0
+        },
+        {
+          "hp": 84,
+          "maxHp": 166,
+          "sta": 79,
+          "maxSta": 85,
+          "momentum": 79,
+          "stance": "up",
+          "stunned": 0
+        }
+      ],
+      "after": [
+        {
+          "hp": 21,
+          "maxHp": 143,
+          "sta": 91,
+          "maxSta": 91,
+          "momentum": 55,
+          "stance": "up",
+          "stunned": 0
+        },
+        {
+          "hp": 63,
+          "maxHp": 166,
+          "sta": 69,
+          "maxSta": 85,
+          "momentum": 86,
+          "stance": "up",
+          "stunned": 0
+        }
+      ],
+      "log": "KOJIRO SAKAMOTO'S TURN!",
+      "native": []
+    },
+    {
+      "choice": "move:dropkick",
+      "before": [
+        {
+          "hp": 21,
+          "maxHp": 143,
+          "sta": 91,
+          "maxSta": 91,
+          "momentum": 55,
+          "stance": "up",
+          "stunned": 0
+        },
+        {
+          "hp": 63,
+          "maxHp": 166,
+          "sta": 69,
+          "maxSta": 85,
+          "momentum": 86,
+          "stance": "up",
+          "stunned": 0
+        }
+      ],
+      "after": [
+        {
+          "hp": 21,
+          "maxHp": 143,
+          "sta": 86,
+          "maxSta": 91,
+          "momentum": 62,
+          "stance": "up",
+          "stunned": 0
+        },
+        {
+          "hp": 37,
+          "maxHp": 166,
+          "sta": 59,
+          "maxSta": 85,
+          "momentum": 76,
+          "stance": "up",
+          "stunned": 0
+        }
+      ],
+      "log": "KOJIRO SAKAMOTO'S TURN!",
+      "native": []
+    },
+    {
+      "choice": "move:body_slam",
+      "before": [
+        {
+          "hp": 21,
+          "maxHp": 143,
+          "sta": 86,
+          "maxSta": 91,
+          "momentum": 62,
+          "stance": "up",
+          "stunned": 0
+        },
+        {
+          "hp": 37,
+          "maxHp": 166,
+          "sta": 59,
+          "maxSta": 85,
+          "momentum": 76,
+          "stance": "up",
+          "stunned": 0
+        }
+      ],
+      "after": [
+        {
+          "hp": 21,
+          "maxHp": 143,
+          "sta": 79,
+          "maxSta": 91,
+          "momentum": 69,
+          "stance": "up",
+          "stunned": 0
+        },
+        {
+          "hp": 12,
+          "maxHp": 166,
+          "sta": 61,
+          "maxSta": 85,
+          "momentum": 76,
+          "stance": "down",
+          "stunned": 1
+        }
+      ],
+      "log": "KOJIRO SAKAMOTO'S TURN!",
+      "native": []
+    },
+    {
+      "choice": "post",
+      "before": [
+        {
+          "hp": 21,
+          "maxHp": 143,
+          "sta": 79,
+          "maxSta": 91,
+          "momentum": 69,
+          "stance": "up",
+          "stunned": 0
+        },
+        {
+          "hp": 12,
+          "maxHp": 166,
+          "sta": 61,
+          "maxSta": 85,
+          "momentum": 76,
+          "stance": "down",
+          "stunned": 1
+        }
+      ],
+      "after": [
+        {
+          "hp": 21,
+          "maxHp": 143,
+          "sta": 81,
+          "maxSta": 91,
+          "momentum": 69,
+          "stance": "top",
+          "stunned": 0
+        },
+        {
+          "hp": 12,
+          "maxHp": 166,
+          "sta": 68,
+          "maxSta": 85,
+          "momentum": 76,
+          "stance": "down",
+          "stunned": 2
+        }
+      ],
+      "log": "KOJIRO SAKAMOTO'S TURN!",
+      "native": []
+    },
+    {
+      "choice": "move:frog_splash",
+      "before": [
+        {
+          "hp": 21,
+          "maxHp": 143,
+          "sta": 81,
+          "maxSta": 91,
+          "momentum": 69,
+          "stance": "top",
+          "stunned": 0
+        },
+        {
+          "hp": 12,
+          "maxHp": 166,
+          "sta": 68,
+          "maxSta": 85,
+          "momentum": 76,
+          "stance": "down",
+          "stunned": 2
+        }
+      ],
+      "after": [
+        {
+          "hp": 0,
+          "maxHp": 143,
+          "sta": 64,
+          "maxSta": 91,
+          "momentum": 49,
+          "stance": "down",
+          "stunned": 0
+        },
+        {
+          "hp": 12,
+          "maxHp": 166,
+          "sta": 72,
+          "maxSta": 85,
+          "momentum": 93,
+          "stance": "up",
+          "stunned": 0
+        }
+      ],
+      "log": "DEFEATED! Lost $28!",
+      "native": [
+        [
+          "player:frog_splash:dodge:false",
+          28
+        ]
+      ]
+    }
+  ],
+  "result": "DEFEATED...\nTane Whakatau pinned Kojiro Sakamoto\nLost $28!\nLEAVE THE RING",
+  "gym": "THE GYM\n\nSingles wrestling \u00b7 one fall\n\nKojiro Sakamoto\n\nLevel 1 \u00b7 0 W / 1 L\n\n$82 \u00b7 Popularity 5\n\nBOOK A SINGLES BOUT\nTane Whakatau \u00b7 Singles\nLazaro Echevarria \u00b7 Singles\nDonato Trevino \u00b7 Singles\nDarnell Broadus \u00b7 Singles\nGareth Pembridge \u00b7 Singles\nSomsak Phumiphat \u00b7 Singles\nKerem Ozturk \u00b7 Singles\nPreecha Rattanakul \u00b7 Singles\nHaoran Deng \u00b7 Singles\n\nWelcome to the gym. Choose an available opponent to book a singles match.",
+  "scale": {
+    "frames": 548,
+    "maxDiff": 0,
+    "moves": {
+      "rival:body_slam:land:false": 72,
+      "player:body_slam:land:false": 110,
+      "rival:knife_edge_chop:land:false": 22,
+      "player:knife_edge_chop:land:false": 36,
+      "rival:iron_forearm:land:false": 27,
+      "player:body_slam:block:false": 47,
+      "rival:body_kick:land:false": 17,
+      "rival:sidewalk_slam:block:false": 22,
+      "player:blaze_powerbomb:block:false": 20,
+      "rival:headbutt:land:false": 25,
+      "rival:snap_suplex:land:false": 26,
+      "player:dropkick:land:false": 34,
+      "rival:dropkick:dodge:false": 33,
+      "player:frog_splash:dodge:false": 28,
+      "rival:stomp:land:false": 29
+    },
+    "mismatches": []
+  },
+  "ring": {
+    "frames": 520,
+    "maxOutside": 0,
+    "violations": [],
+    "moves": {
+      "body_slam:land": 182,
+      "knife_edge_chop:land": 58,
+      "iron_forearm:land": 27,
+      "body_slam:block": 47,
+      "body_kick:land": 17,
+      "sidewalk_slam:block": 22,
+      "blaze_powerbomb:block": 20,
+      "headbutt:land": 25,
+      "snap_suplex:land": 26,
+      "dropkick:land": 34,
+      "dropkick:dodge": 33,
+      "stomp:land": 29
+    }
+  },
+  "errors": [],
+  "missing": []
+}

@@ -1,0 +1,842 @@
+{
+  "cases": [
+    {
+      "edge": "right",
+      "ordinary": {
+        "phase": "player_menu",
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "ring": {
+          "left": 8,
+          "right": 382,
+          "top": 467.355,
+          "bottom": 559.7850000000001,
+          "postLeft": -25.037661257178684,
+          "postRight": 415.0376612571786,
+          "postY": 329.83296251346985,
+          "nativeDepth": {
+            "halfX": 2.7432,
+            "halfZ": 2.7432
+          }
+        },
+        "view": {
+          "top": 80,
+          "bottom": 576,
+          "width": 390,
+          "backdrop": {
+            "src": "assets/3d/ring/gym-ring-base-b3e1be60.png",
+            "left": -201.12857142857143,
+            "top": 143.85000000000002,
+            "width": 792.2571428571429,
+            "height": 462.15
+          },
+          "fitNativePair": true
+        },
+        "zoom": 1,
+        "cam": [
+          0,
+          0
+        ],
+        "men": [
+          {
+            "name": "Kojiro Sakamoto",
+            "stance": "up",
+            "template": "rocco",
+            "heightScale": 1.04,
+            "h": 189.48149999999998,
+            "frame": 0,
+            "x": 123.94,
+            "y": 526.5102,
+            "w": 263.62643478260867,
+            "hPx": 230.6731304347826,
+            "visible": true
+          },
+          {
+            "name": "Tane Whakatau",
+            "stance": "up",
+            "template": "troy",
+            "heightScale": 1.14,
+            "h": 189.48149999999998,
+            "frame": 71,
+            "x": 266.06,
+            "y": 526.5102,
+            "w": 263.62643478260867,
+            "hPx": 230.6731304347826,
+            "visible": true
+          }
+        ],
+        "pair": null
+      },
+      "fixture": {
+        "a": "r_troy_0",
+        "d": "p_rocco",
+        "menu": "Climb the turnbuckle"
+      },
+      "climb": {
+        "phase": "animating",
+        "log": "Tane Whakatau climbs the turnbuckle!",
+        "ring": {
+          "left": 8,
+          "right": 382,
+          "top": 467.355,
+          "bottom": 559.7850000000001,
+          "postLeft": -25.037661257178684,
+          "postRight": 415.0376612571786,
+          "postY": 329.83296251346985,
+          "nativeDepth": {
+            "halfX": 2.7432,
+            "halfZ": 2.7432
+          }
+        },
+        "view": {
+          "top": 80,
+          "bottom": 576,
+          "width": 390,
+          "backdrop": {
+            "src": "assets/3d/ring/gym-ring-base-b3e1be60.png",
+            "left": -201.12857142857143,
+            "top": 143.85000000000002,
+            "width": 792.2571428571429,
+            "height": 462.15
+          },
+          "fitNativePair": true
+        },
+        "zoom": 0.6776405030624849,
+        "cam": [
+          0,
+          -73.25914301760636
+        ],
+        "men": [
+          {
+            "name": "Kojiro Sakamoto",
+            "stance": "down",
+            "template": "rocco",
+            "heightScale": 1.04,
+            "h": 189.48149999999998,
+            "frame": 14,
+            "x": 123.94,
+            "y": 526.5102,
+            "w": 263.62643478260867,
+            "hPx": 230.6731304347826,
+            "visible": true
+          },
+          {
+            "name": "Tane Whakatau",
+            "stance": "top",
+            "template": "troy",
+            "heightScale": 1.14,
+            "h": 189.48149999999998,
+            "frame": 4,
+            "x": 272.62247745024786,
+            "y": 517.982639630736,
+            "w": 263.62643478260867,
+            "hPx": 230.6731304347826,
+            "visible": true
+          }
+        ],
+        "pair": null
+      },
+      "fixed": {
+        "phase": "animating",
+        "log": "Tane Whakatau climbs the turnbuckle!",
+        "ring": {
+          "left": 8,
+          "right": 382,
+          "top": 467.355,
+          "bottom": 559.7850000000001,
+          "postLeft": -25.037661257178684,
+          "postRight": 415.0376612571786,
+          "postY": 329.83296251346985,
+          "nativeDepth": {
+            "halfX": 2.7432,
+            "halfZ": 2.7432
+          }
+        },
+        "view": {
+          "top": 80,
+          "bottom": 576,
+          "width": 390,
+          "backdrop": {
+            "src": "assets/3d/ring/gym-ring-base-b3e1be60.png",
+            "left": -201.12857142857143,
+            "top": 143.85000000000002,
+            "width": 792.2571428571429,
+            "height": 462.15
+          },
+          "fitNativePair": true
+        },
+        "zoom": 0.6776405030624848,
+        "cam": [
+          0,
+          -73.25914301760642
+        ],
+        "men": [
+          {
+            "name": "Kojiro Sakamoto",
+            "stance": "down",
+            "template": "rocco",
+            "heightScale": 1.04,
+            "h": 189.48149999999998,
+            "frame": 14,
+            "x": 123.94,
+            "y": 526.5102,
+            "w": 263.62643478260867,
+            "hPx": 230.6731304347826,
+            "visible": true
+          },
+          {
+            "name": "Tane Whakatau",
+            "stance": "top",
+            "template": "troy",
+            "heightScale": 1.14,
+            "h": 189.48149999999998,
+            "frame": 4,
+            "x": 415.0376612571786,
+            "y": 332.92233479607853,
+            "w": 263.62643478260867,
+            "hPx": 230.6731304347826,
+            "visible": true
+          }
+        ],
+        "pair": null
+      },
+      "dive": {
+        "key": "move:top_rope_splash",
+        "label": "Top Rope Splash",
+        "sub": "10 stamina + 5 momentum",
+        "tone": "plain"
+      },
+      "diveStart": {
+        "phase": "animating",
+        "log": "Tane Whakatau: TOP ROPE SPLASH!",
+        "ring": {
+          "left": 8,
+          "right": 382,
+          "top": 467.355,
+          "bottom": 559.7850000000001,
+          "postLeft": -25.037661257178684,
+          "postRight": 415.0376612571786,
+          "postY": 329.83296251346985,
+          "nativeDepth": {
+            "halfX": 2.7432,
+            "halfZ": 2.7432
+          }
+        },
+        "view": {
+          "top": 80,
+          "bottom": 576,
+          "width": 390,
+          "backdrop": {
+            "src": "assets/3d/ring/gym-ring-base-b3e1be60.png",
+            "left": -201.12857142857143,
+            "top": 143.85000000000002,
+            "width": 792.2571428571429,
+            "height": 462.15
+          },
+          "fitNativePair": true
+        },
+        "zoom": 0.6259009133604923,
+        "cam": [
+          0,
+          -92.04533515243904
+        ],
+        "men": [
+          {
+            "name": "Kojiro Sakamoto",
+            "stance": "down",
+            "template": "rocco",
+            "heightScale": 1.04,
+            "h": 189.48149999999998,
+            "frame": 14,
+            "x": 123.94,
+            "y": 526.5102,
+            "w": 263.62643478260867,
+            "hPx": 230.6731304347826,
+            "visible": false
+          },
+          {
+            "name": "Tane Whakatau",
+            "stance": "top",
+            "template": "troy",
+            "heightScale": 1.14,
+            "h": 189.48149999999998,
+            "frame": 4,
+            "x": 415.0376612571786,
+            "y": 332.92233479607853,
+            "w": 263.62643478260867,
+            "hPx": 230.6731304347826,
+            "visible": false
+          }
+        ],
+        "clip": 238.31999999999988,
+        "diver": "Tane Whakatau",
+        "pair": {
+          "metre": 102.42243243243242,
+          "fitX": [
+            28.0220937234578,
+            445.9908562305555
+          ],
+          "origin": 196.73498280485995,
+          "floor": 526.5102
+        }
+      },
+      "flight": {
+        "phase": "animating",
+        "log": "Tane Whakatau hits the TOP ROPE SPLASH! 17 DMG!",
+        "ring": {
+          "left": 8,
+          "right": 382,
+          "top": 467.355,
+          "bottom": 559.7850000000001,
+          "postLeft": -25.037661257178684,
+          "postRight": 415.0376612571786,
+          "postY": 329.83296251346985,
+          "nativeDepth": {
+            "halfX": 2.7432,
+            "halfZ": 2.7432
+          }
+        },
+        "view": {
+          "top": 80,
+          "bottom": 576,
+          "width": 390,
+          "backdrop": {
+            "src": "assets/3d/ring/gym-ring-base-b3e1be60.png",
+            "left": -201.12857142857143,
+            "top": 143.85000000000002,
+            "width": 792.2571428571429,
+            "height": 462.15
+          },
+          "fitNativePair": true
+        },
+        "zoom": 0.5110514524453182,
+        "cam": [
+          0,
+          -147.33952122262636
+        ],
+        "men": [
+          {
+            "name": "Kojiro Sakamoto",
+            "stance": "down",
+            "template": "rocco",
+            "heightScale": 1.04,
+            "h": 189.48149999999998,
+            "frame": 14,
+            "x": 123.94,
+            "y": 526.5102,
+            "w": 263.62643478260867,
+            "hPx": 230.6731304347826,
+            "visible": false
+          },
+          {
+            "name": "Tane Whakatau",
+            "stance": "top",
+            "template": "troy",
+            "heightScale": 1.14,
+            "h": 189.48149999999998,
+            "frame": 4,
+            "x": 415.0376612571786,
+            "y": 332.92233479607853,
+            "w": 263.62643478260867,
+            "hPx": 230.6731304347826,
+            "visible": false
+          }
+        ],
+        "clip": 1023.3299999999999,
+        "diver": "Tane Whakatau",
+        "pair": {
+          "metre": 102.42243243243242,
+          "fitX": [
+            25.487997189888773,
+            447.7154230386937
+          ],
+          "origin": 196.73498280485995,
+          "floor": 526.5102
+        }
+      },
+      "landing": {
+        "phase": "animating",
+        "log": "Tane Whakatau hits the TOP ROPE SPLASH! 17 DMG!",
+        "ring": {
+          "left": 8,
+          "right": 382,
+          "top": 467.355,
+          "bottom": 559.7850000000001,
+          "postLeft": -25.037661257178684,
+          "postRight": 415.0376612571786,
+          "postY": 329.83296251346985,
+          "nativeDepth": {
+            "halfX": 2.7432,
+            "halfZ": 2.7432
+          }
+        },
+        "view": {
+          "top": 80,
+          "bottom": 576,
+          "width": 390,
+          "backdrop": {
+            "src": "assets/3d/ring/gym-ring-base-b3e1be60.png",
+            "left": -201.12857142857143,
+            "top": 143.85000000000002,
+            "width": 792.2571428571429,
+            "height": 462.15
+          },
+          "fitNativePair": true
+        },
+        "zoom": 0.7345460622832711,
+        "cam": [
+          0,
+          -83.82185147268736
+        ],
+        "men": [
+          {
+            "name": "Kojiro Sakamoto",
+            "stance": "down",
+            "template": "rocco",
+            "heightScale": 1.04,
+            "h": 189.48149999999998,
+            "frame": 14,
+            "x": 123.94000000000001,
+            "y": 526.5102,
+            "w": 263.62643478260867,
+            "hPx": 230.6731304347826,
+            "visible": true
+          },
+          {
+            "name": "Tane Whakatau",
+            "stance": "up",
+            "template": "troy",
+            "heightScale": 1.14,
+            "h": 189.48149999999998,
+            "frame": 61,
+            "x": 153.2150012013478,
+            "y": 526.5102,
+            "w": 263.62643478260867,
+            "hPx": 230.6731304347826,
+            "visible": true
+          }
+        ],
+        "pair": null
+      }
+    },
+    {
+      "edge": "left",
+      "ordinary": {
+        "phase": "player_menu",
+        "log": "KOJIRO SAKAMOTO'S TURN!",
+        "ring": {
+          "left": 8,
+          "right": 382,
+          "top": 467.355,
+          "bottom": 559.7850000000001,
+          "postLeft": -25.037661257178684,
+          "postRight": 415.0376612571786,
+          "postY": 329.83296251346985,
+          "nativeDepth": {
+            "halfX": 2.7432,
+            "halfZ": 2.7432
+          }
+        },
+        "view": {
+          "top": 80,
+          "bottom": 576,
+          "width": 390,
+          "backdrop": {
+            "src": "assets/3d/ring/gym-ring-base-b3e1be60.png",
+            "left": -201.12857142857143,
+            "top": 143.85000000000002,
+            "width": 792.2571428571429,
+            "height": 462.15
+          },
+          "fitNativePair": true
+        },
+        "zoom": 1,
+        "cam": [
+          0,
+          0
+        ],
+        "men": [
+          {
+            "name": "Kojiro Sakamoto",
+            "stance": "up",
+            "template": "rocco",
+            "heightScale": 1.04,
+            "h": 189.48149999999998,
+            "frame": 69,
+            "x": 123.94,
+            "y": 526.5102,
+            "w": 263.62643478260867,
+            "hPx": 230.6731304347826,
+            "visible": true
+          },
+          {
+            "name": "Tane Whakatau",
+            "stance": "up",
+            "template": "troy",
+            "heightScale": 1.14,
+            "h": 189.48149999999998,
+            "frame": 70,
+            "x": 266.06,
+            "y": 526.5102,
+            "w": 263.62643478260867,
+            "hPx": 230.6731304347826,
+            "visible": true
+          }
+        ],
+        "pair": null
+      },
+      "fixture": {
+        "a": "p_rocco",
+        "d": "r_troy_0",
+        "menu": "Climb the turnbuckle"
+      },
+      "climb": {
+        "phase": "animating",
+        "log": "Kojiro Sakamoto climbs the turnbuckle!",
+        "ring": {
+          "left": 8,
+          "right": 382,
+          "top": 467.355,
+          "bottom": 559.7850000000001,
+          "postLeft": -25.037661257178684,
+          "postRight": 415.0376612571786,
+          "postY": 329.83296251346985,
+          "nativeDepth": {
+            "halfX": 2.7432,
+            "halfZ": 2.7432
+          }
+        },
+        "view": {
+          "top": 80,
+          "bottom": 576,
+          "width": 390,
+          "backdrop": {
+            "src": "assets/3d/ring/gym-ring-base-b3e1be60.png",
+            "left": -201.12857142857143,
+            "top": 143.85000000000002,
+            "width": 792.2571428571429,
+            "height": 462.15
+          },
+          "fitNativePair": true
+        },
+        "zoom": 0.6961934918200023,
+        "cam": [
+          0,
+          -67.20287220354538
+        ],
+        "men": [
+          {
+            "name": "Kojiro Sakamoto",
+            "stance": "top",
+            "template": "rocco",
+            "heightScale": 1.04,
+            "h": 189.48149999999998,
+            "frame": 4,
+            "x": 117.9204250123316,
+            "y": 518.6881100204429,
+            "w": 263.62643478260867,
+            "hPx": 230.6731304347826,
+            "visible": true
+          },
+          {
+            "name": "Tane Whakatau",
+            "stance": "down",
+            "template": "troy",
+            "heightScale": 1.14,
+            "h": 189.48149999999998,
+            "frame": 14,
+            "x": 266.06,
+            "y": 526.5102,
+            "w": 263.62643478260867,
+            "hPx": 230.6731304347826,
+            "visible": true
+          }
+        ],
+        "pair": null
+      },
+      "fixed": {
+        "phase": "animating",
+        "log": "Kojiro Sakamoto climbs the turnbuckle!",
+        "ring": {
+          "left": 8,
+          "right": 382,
+          "top": 467.355,
+          "bottom": 559.7850000000001,
+          "postLeft": -25.037661257178684,
+          "postRight": 415.0376612571786,
+          "postY": 329.83296251346985,
+          "nativeDepth": {
+            "halfX": 2.7432,
+            "halfZ": 2.7432
+          }
+        },
+        "view": {
+          "top": 80,
+          "bottom": 576,
+          "width": 390,
+          "backdrop": {
+            "src": "assets/3d/ring/gym-ring-base-b3e1be60.png",
+            "left": -201.12857142857143,
+            "top": 143.85000000000002,
+            "width": 792.2571428571429,
+            "height": 462.15
+          },
+          "fitNativePair": true
+        },
+        "zoom": 0.6961934918200023,
+        "cam": [
+          0,
+          -67.20287220354538
+        ],
+        "men": [
+          {
+            "name": "Kojiro Sakamoto",
+            "stance": "top",
+            "template": "rocco",
+            "heightScale": 1.04,
+            "h": 189.48149999999998,
+            "frame": 4,
+            "x": -25.037661257178684,
+            "y": 332.92233479607853,
+            "w": 263.62643478260867,
+            "hPx": 230.6731304347826,
+            "visible": true
+          },
+          {
+            "name": "Tane Whakatau",
+            "stance": "down",
+            "template": "troy",
+            "heightScale": 1.14,
+            "h": 189.48149999999998,
+            "frame": 14,
+            "x": 266.06,
+            "y": 526.5102,
+            "w": 263.62643478260867,
+            "hPx": 230.6731304347826,
+            "visible": true
+          }
+        ],
+        "pair": null
+      },
+      "dive": {
+        "key": "move:top_rope_splash",
+        "label": "Top Rope Splash",
+        "sub": "10 stamina + 5 momentum",
+        "tone": "plain"
+      },
+      "diveStart": {
+        "phase": "animating",
+        "log": "Kojiro Sakamoto: TOP ROPE SPLASH!",
+        "ring": {
+          "left": 8,
+          "right": 382,
+          "top": 467.355,
+          "bottom": 559.7850000000001,
+          "postLeft": -25.037661257178684,
+          "postRight": 415.0376612571786,
+          "postY": 329.83296251346985,
+          "nativeDepth": {
+            "halfX": 2.7432,
+            "halfZ": 2.7432
+          }
+        },
+        "view": {
+          "top": 80,
+          "bottom": 576,
+          "width": 390,
+          "backdrop": {
+            "src": "assets/3d/ring/gym-ring-base-b3e1be60.png",
+            "left": -201.12857142857143,
+            "top": 143.85000000000002,
+            "width": 792.2571428571429,
+            "height": 462.15
+          },
+          "fitNativePair": true
+        },
+        "zoom": 0.6405600372320587,
+        "cam": [
+          0,
+          -86.41462321854101
+        ],
+        "men": [
+          {
+            "name": "Kojiro Sakamoto",
+            "stance": "top",
+            "template": "rocco",
+            "heightScale": 1.04,
+            "h": 189.48149999999998,
+            "frame": 4,
+            "x": -25.037661257178684,
+            "y": 332.92233479607853,
+            "w": 263.62643478260867,
+            "hPx": 230.6731304347826,
+            "visible": false
+          },
+          {
+            "name": "Tane Whakatau",
+            "stance": "down",
+            "template": "troy",
+            "heightScale": 1.14,
+            "h": 189.48149999999998,
+            "frame": 14,
+            "x": 266.06,
+            "y": 526.5102,
+            "w": 263.62643478260867,
+            "hPx": 230.6731304347826,
+            "visible": false
+          }
+        ],
+        "clip": 236.67999999999998,
+        "diver": "Kojiro Sakamoto",
+        "pair": {
+          "metre": 102.42243243243242,
+          "fitX": [
+            -53.72638688134401,
+            363.4086891707857
+          ],
+          "origin": 193.26501719514005,
+          "floor": 526.5102
+        }
+      },
+      "flight": {
+        "phase": "animating",
+        "log": "Kojiro Sakamoto hits the TOP ROPE SPLASH! 22 DMG!",
+        "ring": {
+          "left": 8,
+          "right": 382,
+          "top": 467.355,
+          "bottom": 559.7850000000001,
+          "postLeft": -25.037661257178684,
+          "postRight": 415.0376612571786,
+          "postY": 329.83296251346985,
+          "nativeDepth": {
+            "halfX": 2.7432,
+            "halfZ": 2.7432
+          }
+        },
+        "view": {
+          "top": 80,
+          "bottom": 576,
+          "width": 390,
+          "backdrop": {
+            "src": "assets/3d/ring/gym-ring-base-b3e1be60.png",
+            "left": -201.12857142857143,
+            "top": 143.85000000000002,
+            "width": 792.2571428571429,
+            "height": 462.15
+          },
+          "fitNativePair": true
+        },
+        "zoom": 0.5143924156294174,
+        "cam": [
+          0,
+          -145.38233014490223
+        ],
+        "men": [
+          {
+            "name": "Kojiro Sakamoto",
+            "stance": "top",
+            "template": "rocco",
+            "heightScale": 1.04,
+            "h": 189.48149999999998,
+            "frame": 4,
+            "x": -25.037661257178684,
+            "y": 332.92233479607853,
+            "w": 263.62643478260867,
+            "hPx": 230.6731304347826,
+            "visible": false
+          },
+          {
+            "name": "Tane Whakatau",
+            "stance": "down",
+            "template": "troy",
+            "heightScale": 1.14,
+            "h": 189.48149999999998,
+            "frame": 14,
+            "x": 266.06,
+            "y": 526.5102,
+            "w": 263.62643478260867,
+            "hPx": 230.6731304347826,
+            "visible": false
+          }
+        ],
+        "clip": 990,
+        "diver": "Kojiro Sakamoto",
+        "pair": {
+          "metre": 102.42243243243242,
+          "fitX": [
+            -55.833950805096066,
+            363.91410697987817
+          ],
+          "origin": 193.26501719514005,
+          "floor": 526.5102
+        }
+      },
+      "landing": {
+        "phase": "animating",
+        "log": "Kojiro Sakamoto hits the TOP ROPE SPLASH! 22 DMG!",
+        "ring": {
+          "left": 8,
+          "right": 382,
+          "top": 467.355,
+          "bottom": 559.7850000000001,
+          "postLeft": -25.037661257178684,
+          "postRight": 415.0376612571786,
+          "postY": 329.83296251346985,
+          "nativeDepth": {
+            "halfX": 2.7432,
+            "halfZ": 2.7432
+          }
+        },
+        "view": {
+          "top": 80,
+          "bottom": 576,
+          "width": 390,
+          "backdrop": {
+            "src": "assets/3d/ring/gym-ring-base-b3e1be60.png",
+            "left": -201.12857142857143,
+            "top": 143.85000000000002,
+            "width": 792.2571428571429,
+            "height": 462.15
+          },
+          "fitNativePair": true
+        },
+        "zoom": 0.730848883652317,
+        "cam": [
+          0,
+          -83.1716907538819
+        ],
+        "men": [
+          {
+            "name": "Kojiro Sakamoto",
+            "stance": "up",
+            "template": "rocco",
+            "heightScale": 1.04,
+            "h": 189.48149999999998,
+            "frame": 61,
+            "x": 244.5158439986522,
+            "y": 526.5102,
+            "w": 263.62643478260867,
+            "hPx": 230.6731304347826,
+            "visible": true
+          },
+          {
+            "name": "Tane Whakatau",
+            "stance": "down",
+            "template": "troy",
+            "heightScale": 1.14,
+            "h": 189.48149999999998,
+            "frame": 14,
+            "x": 266.06,
+            "y": 526.5102,
+            "w": 263.62643478260867,
+            "hPx": 230.6731304347826,
+            "visible": true
+          }
+        ],
+        "pair": null
+      }
+    }
+  ],
+  "errors": [],
+  "missing": []
+}

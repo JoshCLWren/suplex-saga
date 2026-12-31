@@ -1,0 +1,64 @@
+{
+  "errors": [],
+  "missing": [],
+  "screens": [
+    {
+      "file": "square-editor-1280.png",
+      "w": 1280,
+      "h": 800,
+      "status": "Ready; select a key to drag.",
+      "move": "top_rope_splash",
+      "attacker": "kojiro-sakamoto",
+      "defender": "tane-whakatau",
+      "key": "perch",
+      "ring": true,
+      "panes": [
+        {
+          "view": "front",
+          "w": 629,
+          "h": 544,
+          "markers": 22
+        },
+        {
+          "view": "side",
+          "w": 629,
+          "h": 544,
+          "markers": 22
+        }
+      ],
+      "scroll": [
+        1280,
+        800
+      ]
+    },
+    {
+      "file": "square-editor-390.png",
+      "w": 390,
+      "h": 844,
+      "status": "Ready; select a key to drag.",
+      "move": "top_rope_splash",
+      "attacker": "kojiro-sakamoto",
+      "defender": "tane-whakatau",
+      "key": "perch",
+      "ring": true,
+      "panes": [
+        {
+          "view": "front",
+          "w": 380,
+          "h": 236,
+          "markers": 22
+        },
+        {
+          "view": "side",
+          "w": 380,
+          "h": 236,
+          "markers": 22
+        }
+      ],
+      "scroll": [
+        390,
+        844
+      ]
+    }
+  ]
+}
