@@ -1,0 +1,727 @@
+{
+  "direct": 39,
+  "bridge": 2,
+  "blocks": 15271,
+  "reasons": {
+    "planted-foot-change": 4525,
+    "contact-count": 2773,
+    "impact-boundary": 3558,
+    "contact-change": 158,
+    "casting-override": 3316,
+    "anchor-target-change": 91,
+    "body-height-or-tilt": 9,
+    "hand-shape": 63,
+    "foot-mode": 182,
+    "moving-bridge": 36,
+    "limb-direction-switch": 14,
+    "target-mode-change": 129,
+    "unknown-bridge-velocity": 56,
+    "held-boundary": 279,
+    "limb-direction-flip": 37,
+    "anchor-frame": 44,
+    "velocity-discontinuity": 1
+  },
+  "dispositions": {
+    "helper": 8242,
+    "unknown": 7029
+  },
+  "found": [
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "blaze_powerbomb",
+        "result": "hit",
+        "segment": "entry",
+        "key": "start",
+        "seconds": 0
+      },
+      "entry": {
+        "move": "blaze_powerbomb",
+        "result": "miss",
+        "segment": "entry",
+        "key": "start",
+        "seconds": 0
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "blaze_powerbomb",
+        "result": "hit",
+        "segment": "entry",
+        "key": "start",
+        "seconds": 0
+      },
+      "entry": {
+        "move": "blaze_powerbomb",
+        "result": "blocked",
+        "segment": "entry",
+        "key": "start",
+        "seconds": 0
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "blaze_powerbomb",
+        "result": "blocked",
+        "segment": "entry",
+        "key": "fold",
+        "seconds": 0.26
+      },
+      "entry": {
+        "move": "blaze_powerbomb",
+        "result": "hit",
+        "segment": "load",
+        "key": "fold",
+        "seconds": 0.26
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "body_slam",
+        "result": "miss",
+        "segment": "entry",
+        "key": "stand",
+        "seconds": 0
+      },
+      "entry": {
+        "move": "body_slam",
+        "result": "blocked",
+        "segment": "entry",
+        "key": "stand",
+        "seconds": 0
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "camel_clutch",
+        "result": "hit",
+        "segment": "entry",
+        "key": "ready",
+        "seconds": 0
+      },
+      "entry": {
+        "move": "camel_clutch",
+        "result": "hit",
+        "segment": "release",
+        "key": "release",
+        "seconds": 1.94
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "camel_clutch",
+        "result": "hit",
+        "segment": "entry",
+        "key": "ready",
+        "seconds": 0
+      },
+      "entry": {
+        "move": "camel_clutch",
+        "result": "miss",
+        "segment": "entry",
+        "key": "ready",
+        "seconds": 0
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "camel_clutch",
+        "result": "hit",
+        "segment": "entry",
+        "key": "ready",
+        "seconds": 0
+      },
+      "entry": {
+        "move": "camel_clutch",
+        "result": "blocked",
+        "segment": "entry",
+        "key": "ready",
+        "seconds": 0
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "camel_clutch",
+        "result": "hit",
+        "segment": "entry",
+        "key": "ready",
+        "seconds": 0
+      },
+      "entry": {
+        "move": "camel_clutch",
+        "result": "blocked",
+        "segment": "withdraw",
+        "key": "withdraw",
+        "seconds": 1
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "camel_clutch",
+        "result": "hit",
+        "segment": "release",
+        "key": "release",
+        "seconds": 1.94
+      },
+      "entry": {
+        "move": "camel_clutch",
+        "result": "hit",
+        "segment": "entry",
+        "key": "ready",
+        "seconds": 0
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "camel_clutch",
+        "result": "hit",
+        "segment": "release",
+        "key": "release",
+        "seconds": 1.94
+      },
+      "entry": {
+        "move": "camel_clutch",
+        "result": "miss",
+        "segment": "entry",
+        "key": "ready",
+        "seconds": 0
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "camel_clutch",
+        "result": "hit",
+        "segment": "release",
+        "key": "release",
+        "seconds": 1.94
+      },
+      "entry": {
+        "move": "camel_clutch",
+        "result": "blocked",
+        "segment": "entry",
+        "key": "ready",
+        "seconds": 0
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "camel_clutch",
+        "result": "hit",
+        "segment": "release",
+        "key": "release",
+        "seconds": 1.94
+      },
+      "entry": {
+        "move": "camel_clutch",
+        "result": "blocked",
+        "segment": "withdraw",
+        "key": "withdraw",
+        "seconds": 1
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "camel_clutch",
+        "result": "miss",
+        "segment": "entry",
+        "key": "ready",
+        "seconds": 0
+      },
+      "entry": {
+        "move": "camel_clutch",
+        "result": "hit",
+        "segment": "entry",
+        "key": "ready",
+        "seconds": 0
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "camel_clutch",
+        "result": "miss",
+        "segment": "entry",
+        "key": "ready",
+        "seconds": 0
+      },
+      "entry": {
+        "move": "camel_clutch",
+        "result": "hit",
+        "segment": "release",
+        "key": "release",
+        "seconds": 1.94
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "camel_clutch",
+        "result": "miss",
+        "segment": "entry",
+        "key": "ready",
+        "seconds": 0
+      },
+      "entry": {
+        "move": "camel_clutch",
+        "result": "blocked",
+        "segment": "entry",
+        "key": "ready",
+        "seconds": 0
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "camel_clutch",
+        "result": "miss",
+        "segment": "entry",
+        "key": "ready",
+        "seconds": 0
+      },
+      "entry": {
+        "move": "camel_clutch",
+        "result": "blocked",
+        "segment": "withdraw",
+        "key": "withdraw",
+        "seconds": 1
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "camel_clutch",
+        "result": "blocked",
+        "segment": "entry",
+        "key": "lower",
+        "seconds": 0.3
+      },
+      "entry": {
+        "move": "camel_clutch",
+        "result": "hit",
+        "segment": "mount",
+        "key": "lower",
+        "seconds": 0.3
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "camel_clutch",
+        "result": "blocked",
+        "segment": "withdraw",
+        "key": "withdraw",
+        "seconds": 1
+      },
+      "entry": {
+        "move": "camel_clutch",
+        "result": "hit",
+        "segment": "entry",
+        "key": "ready",
+        "seconds": 0
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "camel_clutch",
+        "result": "blocked",
+        "segment": "withdraw",
+        "key": "withdraw",
+        "seconds": 1
+      },
+      "entry": {
+        "move": "camel_clutch",
+        "result": "hit",
+        "segment": "release",
+        "key": "release",
+        "seconds": 1.94
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "camel_clutch",
+        "result": "blocked",
+        "segment": "withdraw",
+        "key": "withdraw",
+        "seconds": 1
+      },
+      "entry": {
+        "move": "camel_clutch",
+        "result": "miss",
+        "segment": "entry",
+        "key": "ready",
+        "seconds": 0
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "camel_clutch",
+        "result": "blocked",
+        "segment": "withdraw",
+        "key": "withdraw",
+        "seconds": 1
+      },
+      "entry": {
+        "move": "camel_clutch",
+        "result": "blocked",
+        "segment": "entry",
+        "key": "ready",
+        "seconds": 0
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "elbow_drop",
+        "result": "hit",
+        "segment": "entry",
+        "key": "start",
+        "seconds": 0
+      },
+      "entry": {
+        "move": "elbow_drop",
+        "result": "blocked",
+        "segment": "entry",
+        "key": "start",
+        "seconds": 0
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "frog_splash",
+        "result": "hit",
+        "segment": "entry",
+        "key": "perch",
+        "seconds": 0
+      },
+      "entry": {
+        "move": "frog_splash",
+        "result": "miss",
+        "segment": "entry",
+        "key": "perch",
+        "seconds": 0
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "frog_splash",
+        "result": "hit",
+        "segment": "entry",
+        "key": "perch",
+        "seconds": 0
+      },
+      "entry": {
+        "move": "frog_splash",
+        "result": "blocked",
+        "segment": "entry",
+        "key": "perch",
+        "seconds": 0
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "frog_splash",
+        "result": "miss",
+        "segment": "entry",
+        "key": "coil",
+        "seconds": 0.28
+      },
+      "entry": {
+        "move": "frog_splash",
+        "result": "hit",
+        "segment": "load",
+        "key": "coil",
+        "seconds": 0.28
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "frog_splash",
+        "result": "blocked",
+        "segment": "entry",
+        "key": "coil",
+        "seconds": 0.28
+      },
+      "entry": {
+        "move": "frog_splash",
+        "result": "hit",
+        "segment": "load",
+        "key": "coil",
+        "seconds": 0.28
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "headbutt",
+        "result": "hit",
+        "segment": "entry",
+        "key": "start",
+        "seconds": 0
+      },
+      "entry": {
+        "move": "headbutt",
+        "result": "miss",
+        "segment": "entry",
+        "key": "start",
+        "seconds": 0
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "headbutt",
+        "result": "hit",
+        "segment": "entry",
+        "key": "start",
+        "seconds": 0
+      },
+      "entry": {
+        "move": "headbutt",
+        "result": "blocked",
+        "segment": "entry",
+        "key": "start",
+        "seconds": 0
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "ironjaw_boston_crab",
+        "result": "hit",
+        "segment": "entry",
+        "key": "start",
+        "seconds": 0
+      },
+      "entry": {
+        "move": "ironjaw_boston_crab",
+        "result": "miss",
+        "segment": "entry",
+        "key": "start",
+        "seconds": 0
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "ironjaw_boston_crab",
+        "result": "hit",
+        "segment": "entry",
+        "key": "start",
+        "seconds": 0
+      },
+      "entry": {
+        "move": "ironjaw_boston_crab",
+        "result": "blocked",
+        "segment": "entry",
+        "key": "start",
+        "seconds": 0
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "ironjaw_boston_crab",
+        "result": "blocked",
+        "segment": "withdraw",
+        "key": "clear",
+        "seconds": 1.12
+      },
+      "entry": {
+        "move": "ironjaw_boston_crab",
+        "result": "hit",
+        "segment": "entry",
+        "key": "start",
+        "seconds": 0
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "ironjaw_boston_crab",
+        "result": "blocked",
+        "segment": "withdraw",
+        "key": "clear",
+        "seconds": 1.12
+      },
+      "entry": {
+        "move": "ironjaw_boston_crab",
+        "result": "miss",
+        "segment": "entry",
+        "key": "start",
+        "seconds": 0
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "ironjaw_boston_crab",
+        "result": "blocked",
+        "segment": "withdraw",
+        "key": "clear",
+        "seconds": 1.12
+      },
+      "entry": {
+        "move": "ironjaw_boston_crab",
+        "result": "blocked",
+        "segment": "entry",
+        "key": "start",
+        "seconds": 0
+      }
+    },
+    {
+      "kind": "bridge",
+      "exit": {
+        "move": "knife_edge_chop",
+        "result": "blocked",
+        "segment": "blocked_contact_key",
+        "key": "finish",
+        "seconds": 1.1
+      },
+      "entry": {
+        "move": "knife_edge_chop",
+        "result": "miss",
+        "segment": "entry",
+        "key": "start",
+        "seconds": 0
+      }
+    },
+    {
+      "kind": "bridge",
+      "exit": {
+        "move": "knife_edge_chop",
+        "result": "blocked",
+        "segment": "blocked_contact_key",
+        "key": "finish",
+        "seconds": 1.1
+      },
+      "entry": {
+        "move": "knife_edge_chop",
+        "result": "blocked",
+        "segment": "entry",
+        "key": "start",
+        "seconds": 0
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "running_lariat",
+        "result": "hit",
+        "segment": "entry",
+        "key": "start",
+        "seconds": 0
+      },
+      "entry": {
+        "move": "running_lariat",
+        "result": "miss",
+        "segment": "entry",
+        "key": "start",
+        "seconds": 0
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "running_lariat",
+        "result": "hit",
+        "segment": "entry",
+        "key": "start",
+        "seconds": 0
+      },
+      "entry": {
+        "move": "running_lariat",
+        "result": "blocked",
+        "segment": "entry",
+        "key": "start",
+        "seconds": 0
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "spear",
+        "result": "hit",
+        "segment": "entry",
+        "key": "start",
+        "seconds": 0
+      },
+      "entry": {
+        "move": "spear",
+        "result": "miss",
+        "segment": "entry",
+        "key": "start",
+        "seconds": 0
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "spear",
+        "result": "hit",
+        "segment": "entry",
+        "key": "start",
+        "seconds": 0
+      },
+      "entry": {
+        "move": "spear",
+        "result": "blocked",
+        "segment": "entry",
+        "key": "start",
+        "seconds": 0
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "top_rope_splash",
+        "result": "hit",
+        "segment": "entry",
+        "key": "perch",
+        "seconds": 0
+      },
+      "entry": {
+        "move": "top_rope_splash",
+        "result": "miss",
+        "segment": "entry",
+        "key": "perch",
+        "seconds": 0
+      }
+    },
+    {
+      "kind": "direct",
+      "exit": {
+        "move": "top_rope_splash",
+        "result": "hit",
+        "segment": "entry",
+        "key": "perch",
+        "seconds": 0
+      },
+      "entry": {
+        "move": "top_rope_splash",
+        "result": "blocked",
+        "segment": "entry",
+        "key": "perch",
+        "seconds": 0
+      }
+    }
+  ]
+}

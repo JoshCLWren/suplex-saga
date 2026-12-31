@@ -30,9 +30,11 @@ export function matchingContacts(a: Boundary, b: Boundary): Continuation[] | Rea
     );
   if (a.contacts.length !== b.contacts.length)
     return reason(
-      'release',
+      a.contacts.length > b.contacts.length ? 'release' : 'regrip',
       'contact-count',
-      'A declared grip/support/press starts or ends at this seam; author release, regrip or support transfer first.'
+      a.contacts.length > b.contacts.length
+        ? 'An outgoing declared grip/support/press is not retained. Author release/support transfer.'
+        : 'The incoming segment adds a grip/support/press. Author contact acquisition or support transfer.'
     );
   const out: Continuation[] = [];
   for (const c of a.contacts) {
@@ -89,7 +91,7 @@ export function anchorChange(a: Pose, b: Pose, g: TransitionGeometry): Reason | 
         q = y[limb].target;
       if ((fixed(p) || fixed(q)) && !same(p, q))
         return reason(
-          limb.endsWith('Foot') ? 'step' : 'regrip',
+          limb.endsWith('Foot') ? 'step' : fixed(p) && !fixed(q) ? 'release' : 'regrip',
           'anchor-target-change',
           'A body/ring anchor would change target or offset. Author the release or regrip explicitly.',
           who,

@@ -112,9 +112,9 @@ export function transitionAssemblyProblems(
   const actual = result.poses.slice(exitIndex + 1, exitIndex + 1 + expected.length).map((p) => p.id);
   if (!same(expected, actual))
     problems.push('The compiled transition segment has extra, missing or reordered keys; replan intentional edits.');
-  for (const [manifest, mapping] of [
-    [plan.protected.exit, emitted.exitKeyMap],
-    [plan.protected.entry, emitted.entryKeyMap],
+  for (const [side, manifest, mapping] of [
+    ['exit', plan.protected.exit, emitted.exitKeyMap],
+    ['entry', plan.protected.entry, emitted.entryKeyMap],
   ] as const) {
     if (
       manifest.impact &&
@@ -129,7 +129,7 @@ export function transitionAssemblyProblems(
       const { who, part, against, hold } = c;
       const from = mapping[c.fromPose],
         to = mapping[c.toPose];
-      const continuation = plan.contacts.some((p) => p.exitContact === c.id || p.entryContact === c.id);
+      const continuation = plan.contacts.some((p) => (side === 'exit' ? p.exitContact : p.entryContact) === c.id);
       const matches = result.contacts.filter((d) => {
         if (!same({ who, part, against, hold }, { who: d.who, part: d.part, against: d.against, hold: d.hold }))
           return false;

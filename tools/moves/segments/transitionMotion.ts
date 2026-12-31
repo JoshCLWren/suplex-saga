@@ -105,7 +105,7 @@ export function poseDistance(a: Pose, b: Pose, g: TransitionGeometry, duration: 
       return reason('align', 'root-origin', 'The roots use different coordinate origins.', who);
     if (Math.abs(p[1] - q[1]) > 0.07 || Math.abs(x.pitch - y.pitch) > 30 || Math.abs(x.roll - y.roll) > 30)
       return reason(
-        'get_up',
+        q[1] - p[1] > 0.07 ? 'get_up' : 'author',
         'body-height-or-tilt',
         'Root height/tilt changes too much for a small blend. Author a rise, fall, turnover or other supported intermediary.',
         who
