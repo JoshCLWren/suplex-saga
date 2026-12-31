@@ -73,6 +73,7 @@ export function applyHeavyBagResult(
   target: number,
   gassedOut: boolean
 ): { statText: string; cashEarned: number; passed: boolean; chemistryGain?: number } {
+  if (gs.data.gym) return { statText: 'Ring Drills are available in this gym.', cashEarned: 0, passed: false };
   const w = gs.data.wrestlers[id];
   if (!w || gs.isWrestlerJailed(id)) {
     return { statText: 'UNAVAILABLE (IN JAIL)', cashEarned: 0, passed: false };
@@ -126,6 +127,7 @@ export function applySquatRackResult(
   perfects: number,
   droppedBar: boolean
 ): { statText: string; cashEarned: number; neckInjured: boolean; chemistryGain?: number } {
+  if (gs.data.gym) return { statText: 'Ring Drills are available in this gym.', cashEarned: 0, neckInjured: false };
   const w = gs.data.wrestlers[id];
   if (!w || gs.isWrestlerJailed(id)) {
     return { statText: 'UNAVAILABLE (IN JAIL)', cashEarned: 0, neckInjured: false };

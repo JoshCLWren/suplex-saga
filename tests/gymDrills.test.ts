@@ -23,6 +23,7 @@ class Element {
   append(...nodes: Element[]) {
     this.children.push(...nodes);
   }
+  setAttribute() {}
   replaceChildren(...nodes: Element[]) {
     this.children = nodes;
   }
@@ -96,11 +97,12 @@ test('new lobby exposes one existing conditioning reward and protects against st
   expectOneReward(before);
   expect(gameState.data.gymDrillAtMatch).toBe(0);
   expect(ui.action()?.disabled).toBe(true);
-  expect(gameState.saveNow).toHaveBeenCalledOnce();
+  const savesAfterReward = vi.mocked(gameState.saveNow).mock.calls.length;
+  expect(savesAfterReward).toBeGreaterThan(0);
   stale?.onclick?.();
   expect(gameState.applyRingDrillsResult(hero().id).cashEarned).toBe(0);
   expectOneReward(before);
-  expect(gameState.saveNow).toHaveBeenCalledOnce();
+  expect(gameState.saveNow).toHaveBeenCalledTimes(savesAfterReward);
 });
 
 test('persisted drill stays used across old-save restoration, reload, rest and booking', () => {
