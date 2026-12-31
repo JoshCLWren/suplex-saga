@@ -80,7 +80,11 @@ export function poseMen(
     man.turnBone('Head', about(chested([0, 0, 1]), -num(a.head.nod, b.head.nod, share)));
     man.turnBone('Head', about(chested([0, 1, 0]), -num(a.head.turn, b.head.turn, share)));
     // a head nobody has turned lolls, once he is tipped far enough that he is not holding it up himself
-    if ((cold(who) > 0 || chested([0, 1, 0])[1] < 0.5) && ![a, b].some((pose) => pose.head.nod || pose.head.turn)) {
+    if (
+      !moment.drivenHeads?.includes(who) &&
+      (cold(who) > 0 || chested([0, 1, 0])[1] < 0.5) &&
+      ![a, b].some((pose) => pose.head.nod || pose.head.turn)
+    ) {
       const root = man.at('neck_01');
       const natural = man.at('Head');
       const lengthOfNeck = length(sub(natural, root));
