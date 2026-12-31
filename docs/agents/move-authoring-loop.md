@@ -125,3 +125,10 @@ can offer one known step, turn, release or regrip when both new structural seams
 are checked; protected events and incompatible or unmeasured joins stay manual
 or unknown. Validate proposed corrections with the real selected models,
 physical diagnostics and full continuous visual review before requesting approval.
+
+For supported scalar source edits, use **Edit inherited source / saved trees** in
+the inspector: choose occurrence/field, preview consumer keys, apply, and
+explicitly save/export the tree source. Shared embedded definitions require
+explicit shared scope; external libraries remain read-only. See
+[scoped source editor](../choreography-source-edit.md). Canvas/timeline/prop
+editing the detached draft still does not update its shared source.

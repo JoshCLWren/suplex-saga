@@ -1,3 +1,5 @@
+import { treeSourcePanel } from './editorTreeSourcePanel';
+import { sourceBundle } from './editorTreeSourceStore';
 import type { Move } from '../../src/data/moveFile/move';
 import { action, label, tag } from './editorRulesForm';
 import { StaleVersionError } from './editorVersionStore';
@@ -46,7 +48,9 @@ export function moveTreePanel(
   const bar = tag('header');
   bar.append(
     title,
-    action('Close', () => dialog.close())
+    action('Close', () => {
+      if (allowDiscard()) dialog.close();
+    })
   );
   const tree = filePicker();
   tree.id = 'tree-source-file';
@@ -68,12 +72,37 @@ export function moveTreePanel(
   let epoch = 0;
   let preview: TreePreview | undefined;
   let creating = false;
+  let sourceLabels: readonly string[] = [];
+  const sourceEditor = treeSourcePanel((view, reopened) => {
+    if (reopened) {
+      sourceLabels = [];
+      tree.value = '';
+      libraries.value = '';
+    }
+    const checked = inspectMoveTree(view.bundle.tree, view.bundle.libraries);
+    if (!checked.ok) throw Error(checked.problems.join('; '));
+    display(checked.preview);
+  });
+  function allowDiscard() {
+    return (
+      !sourceEditor.busy() &&
+      (!sourceEditor.dirty() ||
+        window.confirm('Discard unsaved source edits? Save the source revision first to preserve them.'))
+    );
+  }
   dialog.addEventListener('cancel', (event) => {
-    if (creating) event.preventDefault();
+    if (creating || !allowDiscard()) event.preventDefault();
   });
   const openCopy = action('Open editable draft', () => void create());
   async function create() {
-    if (!preview || creating) return;
+    if (!preview || creating || sourceEditor.busy()) return;
+    if (
+      sourceEditor.dirty() &&
+      !window.confirm(
+        'Open a detached draft and discard unsaved source edits? Save the source separately to retain inheritance.'
+      )
+    )
+      return;
     const select = document.getElementById('move');
     const present = select instanceof HTMLSelectElement ? [...select.options].map((o) => o.value) : [];
     const active = current()?.id;
@@ -86,6 +115,7 @@ export function moveTreePanel(
     const controls = [...dialog.querySelectorAll('button, input')].filter(
       (node) => node instanceof HTMLButtonElement || node instanceof HTMLInputElement
     );
+    const disabled = controls.map((control) => control.disabled);
     for (const control of controls) control.disabled = true;
     try {
       await open(result.move);
@@ -99,7 +129,7 @@ export function moveTreePanel(
       ]);
     } finally {
       creating = false;
-      for (const control of controls) control.disabled = false;
+      controls.forEach((control, i) => (control.disabled = disabled[i]));
     }
   }
   edit.append(
@@ -114,6 +144,8 @@ export function moveTreePanel(
   }
   function clear(message = '') {
     ++epoch;
+    sourceEditor.clear();
+    sourceLabels = [];
     preview = undefined;
     output.replaceChildren();
     edit.hidden = true;
@@ -121,6 +153,7 @@ export function moveTreePanel(
     status.textContent = message;
   }
   async function validate() {
+    if (!allowDiscard()) return;
     clear('Checking tree structure and resolved move…');
     const ticket = epoch;
     const source = tree.files?.[0];
@@ -145,26 +178,34 @@ export function moveTreePanel(
         problems(checked.problems);
         return;
       }
-      preview = checked.preview;
-      const { move, branches, libraries: definitions } = preview;
-      status.textContent = `${move.name}: structure and resolved move rules passed. Physical fit not checked.`;
-      const sourceName = (i: number) => (i ? chosenLibraries[i - 1]?.name : source.name);
-      output.append(
-        ...definitions.map((d, i) => rows(`${d.label}: ${sourceName(i)} (${d.entries.length})`, d.entries)),
-        ...branches.map((b) =>
-          rows(`${b.outcome}: ${b.resolved.length} resolved keys`, [
-            ...b.source.map((line) => `Source · ${line}`),
-            ...b.resolved.map((r) => `Resolved · ${r.key} @ ${r.seconds}s`),
-          ])
-        )
-      );
-      id.value = `${move.id}_tree`;
-      edit.hidden = false;
+      const bundle = sourceBundle({ tree: parsed, libraries: parsedLibraries });
+      if (!bundle) throw Error('Validated tree has no editable source.');
+      sourceLabels = [source.name, ...chosenLibraries.map((file) => file.name)];
+      sourceEditor.load(bundle);
     } catch (error) {
       if (ticket !== epoch) return;
       status.textContent = 'Could not read the source files. No editor changes made.';
       problems([error instanceof Error ? error.message : String(error)]);
     }
+  }
+  function display(next: TreePreview) {
+    preview = next;
+    problems([]);
+    const { move, branches, libraries: definitions } = preview;
+    status.textContent = move.name + ': structure and resolved move rules passed. Physical fit not checked.';
+    output.replaceChildren(
+      ...definitions.map((d, i) =>
+        rows(d.label + ': ' + (sourceLabels[i] ?? 'Saved source') + ' (' + d.entries.length + ')', d.entries)
+      ),
+      ...branches.map((b) =>
+        rows(b.outcome + ': ' + b.resolved.length + ' resolved keys', [
+          ...b.source.map((line) => 'Source · ' + line),
+          ...b.resolved.map((r) => 'Resolved · ' + r.key + ' @ ' + r.seconds + 's'),
+        ])
+      )
+    );
+    id.value = move.id + '_tree';
+    edit.hidden = false;
   }
   const validateButton = action('Validate tree', () => void validate());
   validateButton.id = 'tree-validate';
@@ -177,9 +218,14 @@ export function moveTreePanel(
     status,
     errorList,
     output,
+    sourceEditor.panel,
     edit
   );
-  for (const field of [tree, libraries]) field.addEventListener('change', () => clear());
+  for (const field of [tree, libraries])
+    field.addEventListener('change', () => {
+      if (!sourceEditor.dirty()) clear();
+      else status.textContent = 'Source edits are unsaved. Save them before validating a different file.';
+    });
   dialog.addEventListener('close', () => {
     tree.value = '';
     libraries.value = '';

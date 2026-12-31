@@ -797,3 +797,18 @@ settled standings Continue reload. 514 native samples, common scale residual
 two real source GLBs. Editor on combined source: 390×844 tree+library validation,
 actual two-tab ID collision preserved, touch drag, Undo, local save and genuine
 reload exact. Proof at [foundation integration](docs/evidence/choreography-integration/README.md).
+
+### Source-preserving tree editor (#882)
+
+The tree inspector now has an opt-in source panel for facing/pitch/roll and
+hip-coordinate fields. Default is a single occurrence; shared embedded edits
+preview affected outcome/key consumers, external libraries stay read-only.
+Reset uses exact prior source receipts. Local source revision history is
+separate from flat editor history and uses atomic compare-and-append. Tree and
+library export are separate from a detached ordinary game draft export.
+Source slider editing is not automatic canvas/prop/timeline source edit-back;
+physical fit is still unchecked. See [source guide](docs/choreography-source-edit.md).
+
+Actual 390×844 inherited pitch touch slider, exact unaffected branches, reset,
+saved source reopen, stale-tab protection, unsaved discard guard and separate
+exports verified. [Proof](docs/evidence/tree-source-editor-882/README.md).
