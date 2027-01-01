@@ -65,6 +65,11 @@ export class Referee {
     if (!checking) this.home(g);
   }
 
+  /** Explicit count/hold/cheat calls replace a pending ordinary knockdown check. */
+  endWatchCheck(): void {
+    this.watching = { ...this.watching, checking: false };
+  }
+
   home(g: RingGeometry, ms = 320): void {
     if (!g.interiorAt) {
       void this.to((g.left + g.right) / 2, g.top + (g.bottom - g.top) * 0.06, REF.STAND, ms);
