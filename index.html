@@ -1054,6 +1054,42 @@
       touch-action: manipulation;
     }
 
+    /* The intro competes with real HUD bounds, not a fixed screen percentage.
+       Only its details scroll; the explicit choices remain reachable. */
+    .battle-intro-card {
+      position: static;
+      transform: none;
+      width: min(620px, 100%);
+      min-height: 0;
+      align-self: center;
+      flex: 0 1 auto;
+      margin: auto 0;
+      cursor: default;
+      gap: 8px;
+    }
+    #ui-root:has(.battle-intro-card) > .battle-top,
+    #ui-root:has(.battle-intro-card) > .battle-bottom { flex-shrink: 0; }
+    .battle-intro-copy {
+      overflow-y: auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      touch-action: pan-y;
+    }
+    .battle-intro-copy > * { flex-shrink: 0; }
+    .battle-intro-actions {
+      flex: none;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .battle-intro-actions > :only-child { grid-column: 1 / -1; }
+    @media (max-width: 520px) {
+      .battle-intro-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #btn-ring-bell { grid-column: 1 / -1; }
+    }
+
     .finish-title { font-size: 28px; font-weight: 800; color: var(--gold); line-height: 1.15; animation: finish-slam 0.45s ease-out; }
     .finish-call { pointer-events: none; }
     @keyframes finish-slam { from { transform: scale(2.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }

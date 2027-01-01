@@ -135,14 +135,19 @@ export function renderBattleUI(ui: BattleHudUI): void {
         ? `<div class="jrpg-box win-card" id="match-start-cue" role="status"><div class="win-card-title">MATCH START!</div></div>`
         : snap.phase === 'intro'
           ? `
-      <div id="battle-win-card" class="jrpg-box win-card" style="cursor:pointer">
-        <div class="win-card-title">${snap.match.name.toUpperCase()}</div>
-        <div style="color:var(--cyan);font-weight:700">${snap.match.formatLabel} • ${getFinishRuleLabel(snap.match)}</div>
-        <div style="font-size:16px;color:#fff;line-height:1.35">${describeWinCondition(snap.match)}</div>
-        ${initiative ? `<div class="opening-initiative"><div>${hudText(initiative.speeds)}</div><small>${hudText(initiative.reason)}</small></div>` : ''}
-        ${conditioning ? `<div class="conditioning-receipt" role="status">${hudText(conditioning)}</div>` : ''}
-        ${oneOnOne && gameState.data.gym ? `<div>Shake hands for +${HANDSHAKE_FACE} Face when the match finishes. Wave off or ring the bell without a conduct change.</div><button id="btn-pre-match-respect" class="btn-retro">SHAKE HANDS</button> <button id="btn-pre-match-decline" class="btn-retro">WAVE OFF</button>` : ''}
-        <button id="btn-ring-bell" class="btn-retro primary">RING THE BELL</button>
+      <div id="battle-win-card" class="jrpg-box win-card battle-intro-card" role="dialog" aria-labelledby="battle-intro-title">
+        <div class="battle-intro-copy" tabindex="0" aria-label="Match details">
+          <div id="battle-intro-title" class="win-card-title">${snap.match.name.toUpperCase()}</div>
+          <div style="color:var(--cyan);font-weight:700">${snap.match.formatLabel} • ${getFinishRuleLabel(snap.match)}</div>
+          <div style="font-size:16px;color:#fff;line-height:1.35">${describeWinCondition(snap.match)}</div>
+          ${initiative ? `<div class="opening-initiative"><div>${hudText(initiative.speeds)}</div><small>${hudText(initiative.reason)}</small></div>` : ''}
+          ${conditioning ? `<div class="conditioning-receipt" role="status">${hudText(conditioning)}</div>` : ''}
+          ${oneOnOne && gameState.data.gym ? `<div>Shake hands for +${HANDSHAKE_FACE} Face when the match finishes. Wave off or ring the bell without a conduct change.</div>` : ''}
+        </div>
+        <div class="battle-intro-actions">
+          ${oneOnOne && gameState.data.gym ? '<button id="btn-pre-match-respect" class="btn-retro">SHAKE HANDS</button><button id="btn-pre-match-decline" class="btn-retro">WAVE OFF</button>' : ''}
+          <button id="btn-ring-bell" class="btn-retro primary">RING THE BELL</button>
+        </div>
       </div>
     `
           : '';
@@ -310,7 +315,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
       ui.getBattleScene()?.ringBell(choice);
     });
   }
-  document.getElementById('battle-win-card')?.addEventListener('click', () => {
+  document.getElementById('btn-ring-bell')?.addEventListener('click', () => {
     ui.getBattleScene()?.ringBell();
   });
 

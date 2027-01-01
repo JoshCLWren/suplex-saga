@@ -23,3 +23,18 @@ describe('first-gym phone match composition (#596)', () => {
     expect(portrait).toMatch(/\.cmd-btn \{ min-height: 44px/);
   });
 });
+
+describe('pre-match choices (#957)', () => {
+  it('keeps the intro in the HUD flow with independently scrolling details and fixed actions', () => {
+    expect(rule('.battle-intro-card')).toMatch(/position:\s*static/);
+    expect(rule('.battle-intro-card')).toMatch(/min-height:\s*0/);
+    expect(rule('.battle-intro-copy')).toMatch(/overflow-y:\s*auto/);
+    expect(rule('.battle-intro-actions')).toMatch(/flex:\s*none/);
+  });
+
+  it('rings the bell only from explicit buttons, not from clicking to read the dialogue', () => {
+    const hud = readFileSync('src/ui/screens/battleHud.ts', 'utf8');
+    expect(hud).toContain("getElementById('btn-ring-bell')?.addEventListener('click'");
+    expect(hud).not.toContain("getElementById('battle-win-card')?.addEventListener('click'");
+  });
+});
