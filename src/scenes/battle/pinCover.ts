@@ -28,6 +28,15 @@ const onDefender = (part: 'left_shoulder' | 'right_shoulder'): Target => ({
   part,
   offset: { forward: 0.16, up: 0, right: 0 },
 });
+// Hook under the far shin: the forearm cradles the leg, it does not grab the boot.
+const hookedShin: Target = {
+  kind: 'body',
+  who: 'defender',
+  part: 'right_shin',
+  offset: { forward: 0.18, up: 0, right: 0 },
+};
+
+export type PinCoverVariant = 'cover' | 'hooked_leg';
 
 function standing(x: number, z: number, facing: number): Man {
   return {
@@ -59,16 +68,22 @@ function lying(yaw: number, faceDown: boolean): Man {
   };
 }
 
-function otherShoulder(part: 'left_shoulder' | 'right_shoulder') {
-  return part === 'left_shoulder' ? 'right_shoulder' : 'left_shoulder';
+function mirroredPart(part: string): string {
+  if (part.startsWith('left_')) return `right_${part.slice(5)}`;
+  if (part.startsWith('right_')) return `left_${part.slice(6)}`;
+  return part;
 }
 
 // Reflect the whole cross-body track across the ring depth, including the anatomical hand.
 function acrossMat(m: Man): Man {
   const mirroredTarget = (target: Target): Target => {
     if (target.kind === 'space') return { ...target, right: -target.right };
-    if (target.kind === 'body' && (target.part === 'left_shoulder' || target.part === 'right_shoulder'))
-      return { ...target, part: otherShoulder(target.part), offset: { ...target.offset, right: -target.offset.right } };
+    if (target.kind === 'body')
+      return {
+        ...target,
+        part: mirroredPart(target.part) as typeof target.part,
+        offset: { ...target.offset, right: -target.offset.right },
+      };
     return target;
   };
   return {
@@ -83,7 +98,12 @@ function acrossMat(m: Man): Man {
   };
 }
 
-export function ordinaryPinFile(defenderYaw: 0 | 180, faceDown: boolean, depthSide: 1 | -1 = -1): Move {
+export function ordinaryPinFile(
+  defenderYaw: 0 | 180,
+  faceDown: boolean,
+  depthSide: 1 | -1 = -1,
+  variant: PinCoverVariant = 'cover'
+): Move {
   const yaw = faceDown ? (defenderYaw === 180 ? 0 : 180) : defenderYaw;
   const headSide = yaw === 180 ? 1 : -1;
   const chestX = 0.37 * headSide;
@@ -115,6 +135,45 @@ export function ordinaryPinFile(defenderYaw: 0 | 180, faceDown: boolean, depthSi
     leftFoot: foot(space(chestX - 0.22, 0.27, 1.04), 'toes'),
     rightFoot: foot(space(chestX + 0.25, 0, 1.34)),
   };
+  // Hooked-leg cover (#954): chest across the receiver's torso/shoulders, far
+  // forearm cradling the raised far shin, near knee braced beside his hip and
+  // the other leg long behind with its sole on the mat. Neither of the
+  // pinner's legs folds under the receiver; the receiver's root never moves.
+  const hooked = variant === 'hooked_leg' && !faceDown;
+  const hipX = 0.3 * headSide;
+  const hookedKneel: Man = {
+    ...torso,
+    hips: point(hipX, 0.59, 0.83),
+    facing: -90,
+    pitch: 42,
+    roll: 0,
+    leftHand: hand(onDefender('left_shoulder')),
+    rightHand: hand(space(-0.38 * headSide, 0.22, 0.28), 'grip'),
+    leftFoot: foot(space(hipX - 0.24, 0.25, 1.24), 'instep'),
+    rightFoot: foot(space(hipX + 0.26, 0.25, 1.24), 'instep'),
+  };
+  const hookedCover: Man = {
+    ...torso,
+    head: { nod: -15, turn: 0 },
+    hips: point(hipX, 0.59, 0.49),
+    facing: -90,
+    pitch: 78,
+    roll: -4,
+    leftHand: hand(onDefender('left_shoulder')),
+    rightHand: hand(hookedShin, 'grip'),
+    leftFoot: foot(space(hipX - 0.28, 0.3, 1.05), 'toes'),
+    rightFoot: foot(space(hipX + 0.3, 0, 1.28)),
+  };
+  // The hooked leg is raised and bent at the knee through the count; it lowers
+  // back to the flat target pose on push_clear, which reads as the kickout.
+  const hookedTarget: Man = {
+    ...target,
+    hips: point(0, 0.2, 0),
+    roll: 3,
+    leftHand: hand(space(-0.13 * headSide, 0.08, 0.46)),
+    rightHand: hand(space(-0.13 * headSide, 0.08, -0.46)),
+    rightFoot: foot(space(-0.54 * headSide, 0.5, -0.3), 'toes'),
+  };
   const entry = standing(-0.85, 0, 0);
   const around = standing(-0.85, 0.96, -90);
   const pose = (id: string, seconds: number, attacker: Man, defender: Man = target): Pose => ({
@@ -133,11 +192,11 @@ export function ordinaryPinFile(defenderYaw: 0 | 180, faceDown: boolean, depthSi
     // A deliberate side roll on the mat, with the root fixed.
     const halfway: Man = { ...target, hips: point(0, 0.25, 0), facing: yaw + 90, pitch: 0, roll: 90 };
     poses.push(pose('roll_side', 1.06, kneel, halfway), pose('roll_back', 1.3, kneel));
-  } else poses.push(pose('kneel', 1.1, kneel));
+  } else poses.push(pose('kneel', 1.1, hooked ? hookedKneel : kneel));
   const heldAt = faceDown ? 1.65 : 1.45;
   poses.push(
-    pose('cover', heldAt, cover),
-    pose('push_clear', heldAt + 0.28, kneel),
+    hooked ? pose('cover', heldAt, hookedCover, hookedTarget) : pose('cover', heldAt, cover),
+    pose('push_clear', heldAt + 0.28, hooked ? hookedKneel : kneel),
     pose('stand_clear', heldAt + 0.62, side),
     pose('step_back', heldAt + 1.0, around),
     pose('release', heldAt + 1.3, entry)
@@ -145,7 +204,7 @@ export function ordinaryPinFile(defenderYaw: 0 | 180, faceDown: boolean, depthSi
   return {
     format: '1',
     id: 'internal_cross_body_pin',
-    name: 'Cross-body cover',
+    name: hooked ? 'Hooked-leg cover' : 'Cross-body cover',
     category: 'ground',
     status: 'draft',
     rules: { stamina: 0, momentum: 0, foe: ['down'], foeHealthMax: 100, myStaminaMin: 0, power: 0 },
@@ -178,15 +237,20 @@ export function ordinaryPinCandidates(attacker: CombatUnit, target: CombatUnit):
   const mirrored = attacker.sprite.x > target.sprite.x;
   const targetYaw = target.sprite.flipX === mirrored ? 0 : 180;
   const faceDown = target.lieFace === 'down';
-  return ([-1, 1] as const).map((side) => {
-    const key = `${targetYaw}:${faceDown}:${side}`;
-    let file = coverFiles.get(key);
-    if (!file) {
-      file = ordinaryPinFile(targetYaw, faceDown, side);
-      coverFiles.set(key, file);
-    }
-    return file;
-  });
+  // Face-up receivers get the hooked-leg cover first, with the plain lateral
+  // press as the envelope fallback; a face-down receiver keeps the roll cover.
+  const variants: PinCoverVariant[] = faceDown ? ['cover'] : ['hooked_leg', 'cover'];
+  return variants.flatMap((variant) =>
+    ([-1, 1] as const).map((side) => {
+      const key = `${targetYaw}:${faceDown}:${side}:${variant}`;
+      let file = coverFiles.get(key);
+      if (!file) {
+        file = ordinaryPinFile(targetYaw, faceDown, side, variant);
+        coverFiles.set(key, file);
+      }
+      return file;
+    })
+  );
 }
 
 export async function showNativePin(stage: MoveStage, attacker: CombatUnit, target: CombatUnit): Promise<boolean> {

@@ -45,7 +45,8 @@ it('tries reflected depth if the first exact-anchor cover cannot fit, with no ca
   expect(matchFiles.get('internal_cross_body_pin')).toBeUndefined();
   const refused = vi.fn().mockResolvedValue(false);
   expect(await Reflect.apply(showNativePin, undefined, [{ play: refused }, attacker, target])).toBe(false);
-  expect(refused).toHaveBeenCalledTimes(2);
+  // Face-up: hooked-leg both depth sides, then plain cover both sides.
+  expect(refused).toHaveBeenCalledTimes(4);
 });
 
 it.each([false, true])(
