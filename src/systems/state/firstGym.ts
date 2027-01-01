@@ -1,5 +1,5 @@
 import { FIRST_GYM_POOL, isGymBookableModel, ORIGINAL_GYM_IDS } from '../../data/firstGym';
-import { applyGymProfiles } from '../../data/gymProfiles';
+import { applyGymProfiles, canonicalGymIdentity } from '../../data/gymProfiles';
 import { restoreWrestlerTemplate, WRESTLER_TEMPLATES } from '../../data/roster';
 import type { RivalStable, SaveData, WrestlerTemplate } from '../../types';
 import { createInitialChampionships, syncLegacyTitleFlags } from '../championships';
@@ -24,11 +24,12 @@ function gymRival(id: string, index: number): RivalStable {
 
 // The selected starter and every curated model occupy one distinct existing template slot.
 export function makeGymCareer(hero: WrestlerTemplate, stableName: string): SaveData {
-  const chosen = structuredClone(hero);
+  const raw = structuredClone(hero);
   const slots = Object.keys(WRESTLER_TEMPLATES).slice(0, FIRST_GYM_POOL.length);
-  if (chosen.id !== slots[0] || !isGymBookableModel(chosen.appearance.model ?? '')) {
+  if (raw.id !== slots[0] || !isGymBookableModel(raw.appearance.model ?? '')) {
     throw Error('Choose a first-gym wrestler before starting a career');
   }
+  const chosen = canonicalGymIdentity(raw);
   const selected = FIRST_GYM_POOL.filter(([id]) => id !== chosen.appearance.model);
   const data = createDefaultSave(hero.id, stableName);
   const cast = [chosen.appearance.model, ...selected.map(([id]) => id)];
@@ -96,6 +97,7 @@ export function restoreGymCareer(data: SaveData): boolean {
     return false;
   const cast = [...data.cast, ...missing];
   applyGymProfiles(cast);
+  data.hero = canonicalGymIdentity(data.hero);
   restoreWrestlerTemplate(data.hero);
   for (const [index, id] of targets.entries()) {
     const rival = gymRival(id, data.cast.length + index);

@@ -5,7 +5,7 @@ import { getStyleEffectiveness } from '../../data/styles';
 import { styleMultiplier } from '../../systems/damage';
 import { gameState } from '../../systems/gameState';
 import { gymConditioningReceipt } from './gymBenefits';
-import { practiceCoachLine, practiceResultPanel } from './practiceHud';
+import { practiceCoachLine, practiceMenuDialogue, practiceResultPanel } from './practiceHud';
 import { openingActions } from './openingActions';
 import { openingInitiative } from './openingInitiative';
 import { HANDSHAKE_FACE } from '../../systems/state/postMatch';
@@ -93,7 +93,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
         <div class="fighter-name"><span>${u.name}</span>${state ? `<b>${state}</b>` : ''}</div>
         <div class="bar-track fighter-hp" role="img" aria-label="Health ${u.hp} of ${u.maxHp}"><div class="bar-fill bar-hp ${hpPct < 30 ? 'low' : ''}" style="width:${hpPct}%"></div></div>
         <div class="bar-track fighter-sta" role="img" aria-label="Stamina ${u.sta} of ${u.maxSta}"><div class="bar-fill bar-sta" style="width:${staPct}%"></div></div>
-        <div class="fighter-style">${u.styles[0]}</div>
+        <div class="fighter-style">${snap.match.practice && u.team === 'rival' ? 'Coach · ' + u.styles[0] : u.styles[0]}</div>
       </div>
     `;
   };
@@ -157,7 +157,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
       <div class="cmd-head"><span>${snap.match.name.toUpperCase()}</span><span>${practiceMode ? 'Coach challenge' : snap.match.formatLabel + ' • ' + getFinishRuleLabel(snap.match)}</span></div>
       <div id="battle-win-card" class="battle-intro-copy" tabindex="0" aria-label="Match details">
         <div>${practiceMode ? 'Complete the coach objectives. No career win, loss, cash or injury.' : describeWinCondition(snap.match)}</div>
-        ${practice ? practiceCoachLine(practice) + '<div>' + hudText(practice.coachSays) + '</div>' : ''}
+        ${practice ? practiceCoachLine(practice) : ''}
         ${snap.actionNotice ? `<div class="cmd-notice" role="status">${hudText(snap.actionNotice)}</div>` : ''}
         ${initiative ? `<div class="opening-initiative"><div>${hudText(initiative.speeds)}</div><small>${hudText(initiative.reason)}</small></div>` : ''}
         ${conditioning ? `<div class="conditioning-receipt" role="status">${hudText(conditioning)}</div>` : ''}
@@ -180,7 +180,6 @@ export function renderBattleUI(ui: BattleHudUI): void {
     <div class="battle-log" aria-live="polite">
       ${acting && snap.phase !== 'intro' ? `<div class="turn-tag ${theirs ? 'theirs' : ''}">${theirs ? 'THEIR TURN' : 'YOUR TURN'}: ${acting.name}</div>` : ''}
       <div>${hudText(snap.logText)}</div>
-      ${practice ? practiceCoachLine(practice) : ''}
     </div>`;
   if (!snap.graphicsInterrupted && !snap.loadingFighters && snap.phase === 'player_menu' && activePlayer && target) {
     ui.battleTargetUid = target.uid;
@@ -216,8 +215,9 @@ export function renderBattleUI(ui: BattleHudUI): void {
               .join('')}</div>`
           : ''
       }
-        ${practice ? practiceCoachLine(practice) + '<button id="btn-exit-practice" class="btn-retro hud-btn-sm" aria-label="Exit practice">Exit</button>' : activePlayer.injury ? `<span class="badge-danger">${getInjuryLabel(activePlayer.injury)}</span>` : styleHint(activePlayer, target)}
+        ${practice ? '<button id="btn-exit-practice" class="btn-retro hud-btn-sm" aria-label="Exit practice">Exit</button>' : activePlayer.injury ? `<span class="badge-danger">${getInjuryLabel(activePlayer.injury)}</span>` : styleHint(activePlayer, target)}
       </div>
+      ${practice ? practiceMenuDialogue(practice, all) : ''}
       ${activePlayer.turnStamina && activePlayer.turnStamina.remaining < activePlayer.turnStamina.initial ? '<div class="cmd-notice">Rest and taunt are for a fresh turn.</div>' : ''}
       ${snap.actionNotice ? `<div class="cmd-notice" role="status">${hudText(snap.actionNotice)}</div>` : all.some((m) => m.locked === NO_GROUND_ROOM) ? '<div class="cmd-notice" role="status">Some ground moves need room. Drag away from ropes if available.</div>' : ''}
       <div class="cmd-grid cmd-scroll">

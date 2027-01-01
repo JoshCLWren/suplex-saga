@@ -1,4 +1,5 @@
 import { WRESTLER_TEMPLATES } from '../../data/roster';
+import { GYM_COACH_MODEL, GYM_COACH_ID } from '../../data/gymProfiles';
 import { isGymBookableModel } from '../../data/firstGym';
 import type { MatchDef } from '../../types';
 import type { GameStateManager } from '../../systems/gameState';
@@ -29,10 +30,13 @@ export function bookedGymModelIds(state: BookingState, match: MatchDef): string[
   if (!lead || !rival) return [];
   const a = playerMatchTemplate(lead.id).appearance.model;
   const b = rivalMatchAppearance(rival).model;
-  return a && b && a !== b && isGymBookableModel(a) && isGymBookableModel(b) ? [a, b] : [];
+  const eligibleOpponent = match.practice
+    ? b === GYM_COACH_MODEL && rival.id === GYM_COACH_ID
+    : isGymBookableModel(b ?? '');
+  return a && b && a !== b && isGymBookableModel(a) && eligibleOpponent ? [a, b] : [];
 }
 
-/** Start only the already-booked ordinary current pair alongside arena preload. This is not a
+/** Start only the already-booked current pair (ordinary or dedicated coach practice) alongside arena preload. This is not a
  * readiness decision: modelSheet still awaits the same cached promise and owns failure/retry. */
 export async function warmBookedGymModels(
   state: BookingState,

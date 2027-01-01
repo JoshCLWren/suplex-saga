@@ -18,7 +18,7 @@ vi.mock('../src/scenes/battle/effects', () => ({
 }));
 import { gameState } from '../src/systems/gameState';
 import { makeGymCareer } from '../src/systems/state/firstGym';
-import { gymCareerProfile } from '../src/data/gymProfiles';
+import { GYM_COACH_MODEL, gymCareerProfile } from '../src/data/gymProfiles';
 import { matchFiles, matchSpec } from '../src/data/moveFile/catalogue';
 import { PRACTICE_CHALLENGES } from '../src/systems/practice/catalogue';
 import { buildPracticeMatch } from '../src/systems/practice/booking';
@@ -151,9 +151,13 @@ async function practice(index: number, plan: readonly string[]) {
   };
 }
 
-test('real booking and native unit construction use mirrored canonical baseline, distinct real starter and no career effects', () => {
+test('real booking and native unit construction use mirrored neutral stats, fixed non-bookable coach and no career effects', () => {
   const { b, a, d } = build(0);
   expect(a.appearance.model).not.toBe(d.appearance.model);
+  expect(d.appearance.model).toBe(GYM_COACH_MODEL);
+  expect(d.name).toBe('Esteban Cienfuegos');
+  expect(d.templateId).toBe('gym_coach_esteban');
+  expect(gameState.data.rosterIds).not.toContain(d.templateId);
   expect([a.hp, a.sta, a.strike, a.grapple, a.def, a.spd]).toEqual([d.hp, d.sta, d.strike, d.grapple, d.def, d.spd]);
   expect(a.injury).toBeNull();
   expect(d.injury).toBeNull();
@@ -183,9 +187,9 @@ test('real booking and native unit construction use mirrored canonical baseline,
   expect([coach.hp, coach.sta, coach.strike]).toEqual([d.hp, d.sta, d.strike]);
 });
 test.each([
-  [0, ['quick_jabs', 'knife_edge_chop', 'body_kick', 'heavy_forearm']],
-  [1, ['quick_jabs', 'body_kick', 'sidewalk_slam']],
-  [2, ['rest', 'rest', 'rest', 'heavy_forearm']],
+  [0, ['quick_jabs', 'quick_jabs', 'knife_edge_chop', 'body_kick', 'heavy_forearm']],
+  [1, ['quick_jabs', 'quick_jabs', 'body_kick', 'sidewalk_slam']],
+  [2, ['knife_edge_chop', 'knife_edge_chop', 'body_kick', 'heavy_forearm']],
 ] as const)(
   'scripted actual legal move executor reaches challenge %i success without random or ordinary settlement',
   async (index, plan) => {
@@ -198,11 +202,13 @@ test.each([
 );
 test.each([0, 1, 2])('passive hero cannot collect practice reward for challenge %i', async (index) => {
   const { outcome, awards, matchCount, log } = await practice(index, []);
-  expect(['defeat', 'timeout']).toContain(outcome);
+  expect(outcome).toBe('timeout');
   expect(awards).toHaveLength(1);
   expect(awards[0]).toMatchObject({ victory: false, xpEarned: 0, cashEarned: 0 });
   expect(
-    log.some((x) => (x as any).by === 'coach' && (x as any).hp[0] < gymCareerProfile('kojiro-sakamoto').baseStats.maxHp)
+    log
+      .filter((x) => (x as any).by === 'coach')
+      .every((x) => (x as any).hp[0] === gymCareerProfile('kojiro-sakamoto').baseStats.maxHp)
   ).toBe(true);
   expect(matchCount).toBe(index);
   expect(gameState.data.gymDrillAtMatch ?? -1).toBeLessThan(index);
@@ -212,7 +218,53 @@ test('the actual coaching menu removes a completed distinct strike from suggeste
   const { b, a, d } = build(0);
   expect(practiceMenu(b, a, d).find((e) => e.key === 'move:quick_jabs')?.tone).toBe('hot');
   await b.takeTurnWith(a, d, matchSpec(matchFiles.get('quick_jabs')!));
+  expect(practiceMenu(b, a, d).find((e) => e.key === 'move:quick_jabs')?.tone).toBe('hot');
+  await b.takeTurnWith(a, d, matchSpec(matchFiles.get('quick_jabs')!));
   const options = practiceMenu(b, a, d);
   expect(options.find((e) => e.key === 'move:quick_jabs')?.tone).toBe('plain');
   expect(options.find((e) => e.key === 'move:knife_edge_chop')?.tone).toBe('hot');
+  expect(options.find((e) => !e.locked)?.key).toBe('move:knife_edge_chop');
+  await b.takeTurnWith(a, d, matchSpec(matchFiles.get('knife_edge_chop')!));
+  expect(practiceMenu(b, a, d).find((e) => !e.locked)?.key).toBe('move:body_kick');
+});
+
+test('Haoran and Kojiro careers book the same source-quality dedicated coach without promoting him', () => {
+  const first = buildPracticeMatch(gameState.data)!;
+  gameState.data = makeGymCareer(gymCareerProfile('haoran-deng'), 'Second trainee');
+  const second = buildPracticeMatch(gameState.data)!;
+  for (const m of [first, second]) {
+    expect(m.rivals[0]).toMatchObject({
+      id: 'gym_coach_esteban',
+      name: 'Esteban Cienfuegos',
+      appearance: { model: GYM_COACH_MODEL },
+    });
+    expect(gameState.data.rosterIds).not.toContain(m.rivals[0].id);
+  }
+  expect(first.rivals[0].styles).toEqual(second.rivals[0].styles);
+  expect(first.rivals[0].styles).not.toContain('Supernatural');
+});
+
+test('coach guards without attacking, and actual first blocked / retry landed move gets named feedback', async () => {
+  const { b, a, d } = build(0);
+  b.phase = 'animating';
+  const playerHp = a.hp,
+    coachSta = d.sta;
+  d.guarding = true;
+  takeCoachTurn(b, d);
+  expect(d.guarding).toBe(true);
+  expect(d.sta).toBe(coachSta);
+  expect(a.hp).toBe(playerHp);
+  expect(b.stage.play).not.toHaveBeenCalled();
+  expect(b.time.delayedCall).toHaveBeenCalledWith(360, expect.any(Function));
+  const hp = d.hp;
+  await b.takeTurnWith(a, d, matchSpec(matchFiles.get('quick_jabs')!));
+  expect(b.stage.play).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'block' }));
+  expect(d.hp).toBe(hp);
+  expect(a.hp).toBe(playerHp);
+  expect(practiceDetails(b)?.feedback).toContain('blocked your Quick Jab');
+  expect(practiceDetails(b)?.suggestions).toContain('quick_jabs');
+  await b.takeTurnWith(a, d, matchSpec(matchFiles.get('quick_jabs')!));
+  expect(practiceDetails(b)?.feedback).toContain('Quick Jab landed');
+  expect(practiceDetails(b)?.feedback).toContain('short');
+  expect(practiceDetails(b)?.suggestions).not.toContain('quick_jabs');
 });

@@ -237,6 +237,7 @@ describe('one visible body per wrestler while the native pair canvas owns them',
     try {
       // Native handoff supplied a supine attacker and prone defender. Do not overwrite the former with the legacy crash face.
       const bout = {
+        match: {},
         stage: {
           play: async () =>
             Reflect.apply(restoreFileEnds, undefined, [

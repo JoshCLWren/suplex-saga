@@ -135,6 +135,7 @@ test('practice intro and result reuse the shared panel without career odds, payo
       title: 'Jab and move',
       phase: 1,
       totalPhases: 2,
+      coachName: 'Esteban Cienfuegos',
       coachSays: 'Land three different strikes.',
       suggestions: ['quick_jabs', 'body_kick', 'knife_edge_chop'],
       objective: { kind: 'landDistinct', moves: ['quick_jabs', 'body_kick', 'knife_edge_chop'], count: 3 },
@@ -159,7 +160,8 @@ test('practice intro and result reuse the shared panel without career odds, payo
   const render = () => Reflect.apply(renderBattleUI, undefined, [ui]);
   render();
   expect(root.innerHTML).toContain('Start Practice');
-  expect(root.innerHTML).toContain('Phase 1/2');
+  expect(root.innerHTML).toContain('Coach Esteban:');
+  expect(root.innerHTML).not.toContain('Phase 1/2');
   expect(root.innerHTML).not.toContain('Shake Hands');
   expect(root.innerHTML).not.toContain('Attack Before Bell');
   expect(root.innerHTML).not.toContain('Ring the Bell');
