@@ -6,7 +6,7 @@ import { giveRopes, type ArenaBout } from './arena';
 import { setIdleExpression } from './posing';
 import { tween, walk, type TimingBout } from './timing';
 
-import { planRebound, payRebound, reboundBonus, REBOUND, type ReboundPlan } from './reboundRules';
+import { planRebound, payRebound, reboundBonus, reboundLean, REBOUND, type ReboundPlan } from './reboundRules';
 
 export function reboundPlan(u: CombatUnit, target: CombatUnit, ring: RingGeometry): ReboundPlan | null {
   if (
@@ -46,7 +46,7 @@ export async function runRebound(bout: RopeBout, u: CombatUnit, target: CombatUn
   // Feet stay on the mat while the upper body leans back onto the rope.
   await tween(bout, {
     targets: sprite,
-    angle: -route.facing * REBOUND.contactLeanDegrees,
+    angle: reboundLean(route.facing),
     duration: REBOUND.contactMs,
   });
   if (!sprite.active || u.ko) return;
