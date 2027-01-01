@@ -4,24 +4,33 @@ import { defaultOptions, preflightModel, preflightMove, type PreflightModel } fr
 import { summary } from '../tools/moves/preflightSummary';
 import type { Finding, MoveReport, PreflightReport } from '../tools/moves/preflightTypes';
 import { APIS, CHECKS } from '../tools/moves/preflightTypes';
+import type { Airborne } from '../tools/moves/preflightSupport';
 
 // Real moves on the real Kojiro and Tane models. Every bad case is a copy of a shipped move with one authored
 // change, judged against the unchanged copy, so an edit to the move file cannot turn these into false alarms.
+//
+// Default (pnpm test, pnpm check): each case measures the one keyframe that shows the defect, a few seconds in all.
+// Slow diagnostic (pnpm preflight:full, PREFLIGHT_FULL=1): the same cases over every sampled time of the whole
+// result, plus the checks that need two or more samples (drift and step continuity). Nothing is dropped, only
+// deferred: run it before trusting a change to the preflight itself.
+const FULL = process.env.PREFLIGHT_FULL === '1';
+vi.setConfig({ testTimeout: FULL ? 600000 : 60000 });
 const FILE = 'moves/iron_forearm.json';
-vi.setConfig({ testTimeout: 240000 });
+const SPINE = 'moves/iron_spinebuster.json';
+const CONTROL = 'tests/fixtures/preflight/preflight_control_spinebuster.json';
 type Json = any;
 let models: Record<'attacker' | 'defender', PreflightModel>;
-const options = () => {
+const pose = (m: Json, id: string) => m.results[0].poses.find((p: Json) => p.id === id);
+/** `key` limits the run to one keyframe unless the slow diagnostic is on. */
+const run = (mutate: (m: Json) => void = () => {}, file = FILE, key?: string, airborne?: Airborne[]): MoveReport => {
+  const json = JSON.parse(readFileSync(file, 'utf8'));
+  mutate(json);
   const o = defaultOptions();
   o.physical.hz = 2;
   o.physical.outcome = 'hit';
-  return o;
-};
-const pose = (m: Json, id: string) => m.results[0].poses.find((p: Json) => p.id === id);
-const run = (mutate: (m: Json) => void = () => {}, file = FILE): MoveReport => {
-  const json = JSON.parse(readFileSync(file, 'utf8'));
-  mutate(json);
-  return preflightMove({ json, file, sha256: 'test' }, models, options());
+  if (key && !FULL) o.physical.key = key;
+  if (airborne) o.airborne = airborne;
+  return preflightMove({ json, file, sha256: 'test' }, models, o);
 };
 const fails = (r: MoveReport, check: string, actor?: string, part?: string) =>
   r.findings.filter(
@@ -29,44 +38,45 @@ const fails = (r: MoveReport, check: string, actor?: string, part?: string) =>
       f.verdict === 'fail' && f.check === check && (!actor || f.actor === actor) && (!part || f.part?.includes(part))
   );
 const worst = (fs: Finding[]) => Math.max(0, ...fs.map((f) => (f.measured ?? 0) - (f.limit ?? 0)));
+const wing = { forward: 0, up: 0.2, right: 1 };
 
-let base: MoveReport;
+let finish: MoveReport, impact: MoveReport;
 beforeAll(async () => {
   models = { attacker: await preflightModel('kojiro-sakamoto'), defender: await preflightModel('tane-whakatau') };
-  base = run();
+  finish = run(() => {}, FILE, 'finish');
+  impact = run(() => {}, FILE, 'impact');
 }, 240000);
 
 test('the report tells failures, exemptions and unknown coverage apart, with who, when and why', () => {
-  const verdicts = new Set(base.findings.map((f) => f.verdict));
-  expect(verdicts).toEqual(new Set(['fail', 'exempt', 'unknown']));
-  for (const f of base.findings) {
+  const all = [...finish.findings, ...impact.findings];
+  expect(new Set(all.map((f) => f.verdict))).toEqual(new Set(['fail', 'exempt', 'unknown']));
+  for (const f of all) {
     expect(f.severity).toBe({ fail: 'error', exempt: 'info', unknown: 'warning' }[f.verdict as 'fail']);
     expect(f.move).toBe('iron_forearm');
     expect(f.outcome).toBe('hit');
     expect(f.reason.length).toBeGreaterThan(5);
     if (f.check !== 'schema') expect(f.actor && f.model && f.seconds !== undefined && f.frame).toBeTruthy();
   }
-  // Frames before the recovery endpoint are exempt from the neutral guard on purpose; the endpoint is judged.
-  expect(base.findings.some((f) => f.check === 'guard' && f.verdict === 'exempt' && f.seconds === 0)).toBe(true);
-  expect(base.findings.some((f) => f.check === 'guard' && f.verdict === 'fail' && f.frame === 'finish')).toBe(true);
+  // Only the standing endpoint is judged against the neutral guard; the mid-move frame is exempt on purpose.
+  expect(impact.findings.some((f) => f.check === 'guard' && f.verdict === 'exempt')).toBe(true);
+  expect(fails(impact, 'guard').filter((f) => f.frame !== 'finish')).toEqual([]);
+  expect(fails(finish, 'guard').every((f) => f.frame === 'finish' && f.seconds === 1.6)).toBe(true);
+  expect(fails(finish, 'guard').length).toBeGreaterThan(0);
   // Unknown coverage is its own verdict, never a pass: same-body overlap is not mesh proof.
-  expect(base.findings.some((f) => f.check === 'collision' && f.verdict === 'unknown')).toBe(true);
-  expect(base.counts.pass).toBeGreaterThan(0);
-  expect(base.status).toBe('fail');
+  expect(impact.findings.some((f) => f.check === 'collision' && f.verdict === 'unknown')).toBe(true);
+  expect(finish.status).toBe('fail');
   for (const check of CHECKS) expect(APIS[check].length).toBeGreaterThan(0);
 });
 
 test('known good readings on the actual models pass, and stay absent from the findings', () => {
-  // The untouched move: schema, reach, contact and both hinges are clean; the attacker's right arm meets the approved guard.
-  expect(base.coverage.schema.pass).toBe(1);
-  for (const check of ['contact', 'reach', 'hinge', 'support'] as const)
-    expect(base.coverage[check].pass, check).toBeGreaterThan(0);
-  expect(fails(base, 'schema')).toEqual([]);
-  expect(fails(base, 'reach')).toEqual([]);
-  expect(fails(base, 'contact')).toEqual([]);
-  expect(fails(base, 'hinge')).toEqual([]);
-  expect(fails(base, 'guard', 'attacker', 'right_elbow')).toEqual([]);
-  expect(base.coverage.guard.pass).toBeGreaterThan(0);
+  expect(impact.coverage.schema.pass).toBe(1);
+  for (const check of ['contact', 'reach', 'hinge'] as const)
+    expect(impact.coverage[check].pass, check).toBeGreaterThan(0);
+  for (const check of ['schema', 'reach', 'contact', 'hinge'] as const) expect(fails(impact, check), check).toEqual([]);
+  // The attacker's right arm meets the approved guard at the endpoint while the left arm does not: judged per arm.
+  expect(fails(finish, 'guard', 'attacker', 'right_elbow')).toEqual([]);
+  expect(fails(finish, 'guard', 'attacker', 'left_elbow').length).toBeGreaterThan(0);
+  expect(finish.coverage.guard.pass).toBeGreaterThan(0);
 });
 
 test('a broken file is a schema failure and every other check is unknown, not passed', () => {
@@ -96,56 +106,84 @@ test('a move with nothing to measure is unknown coverage, never a silent pass', 
 });
 
 test('a body driven through the mat and folded backward is caught at that frame', () => {
-  const r = run((m) => {
+  const mutate = (m: Json) => {
     const a = pose(m, 'frame_9').attacker;
     a.hips.up = 0.35;
     a.pitch = 90;
-  });
+  };
+  const r = run(mutate, FILE, 'frame_9');
+  const base = run(() => {}, FILE, 'frame_9');
   const hinge = fails(r, 'hinge', 'attacker').filter((f) => f.frame === 'frame_9');
-  expect(hinge.length).toBeGreaterThan(0);
   expect(hinge.map((f) => f.part)).toContain('left_knee');
   expect(fails(base, 'hinge')).toEqual([]);
   expect(worst(fails(r, 'floor', 'attacker'))).toBeGreaterThan(worst(fails(base, 'floor', 'attacker')));
 });
 
-test('a strike that cannot reach its target fails contact, reach and support at the impact frame', () => {
-  const r = run((m) => (pose(m, 'impact').defender.hips.forward += 1));
+test('a strike that cannot reach its target fails contact and reach at the impact frame', () => {
+  const r = run((m) => (pose(m, 'impact').defender.hips.forward += 1), FILE, 'impact');
   const contact = fails(r, 'contact', 'attacker');
-  expect(contact.length).toBeGreaterThan(0);
   expect(contact[0]).toMatchObject({ frame: 'impact', outcome: 'hit', severity: 'error', model: 'kojiro-sakamoto' });
   expect(contact[0].measured).toBeGreaterThan(contact[0].limit!);
   expect(fails(r, 'reach', 'defender').some((f) => f.frame === 'impact')).toBe(true);
-  expect(fails(r, 'support', 'defender').some((f) => f.frame === 'impact')).toBe(true);
-  expect(fails(base, 'contact').length + fails(base, 'reach').length).toBe(0);
+  expect(fails(impact, 'contact').length + fails(impact, 'reach').length).toBe(0);
 });
 
-test('a chicken-wing elbow at the standing endpoint fails the guard; the untouched arm passes', () => {
-  const r = run((m) => (pose(m, 'finish').attacker.rightHand.elbow = { forward: 0, up: 0.2, right: 1 }));
-  const wing = fails(r, 'guard', 'attacker', 'right_elbow');
-  expect(wing.length).toBeGreaterThan(0);
-  expect(wing[0]).toMatchObject({ frame: 'finish', seconds: 1.6, model: 'kojiro-sakamoto' });
-  expect(fails(base, 'guard', 'attacker', 'right_elbow')).toEqual([]);
+test('a chicken-wing elbow at the standing endpoint fails the guard; the same arms mid-move are an exemption', () => {
+  const r = run((m) => (pose(m, 'finish').attacker.rightHand.elbow = wing), FILE, 'finish');
+  const bad = fails(r, 'guard', 'attacker', 'right_elbow');
+  expect(bad[0]).toMatchObject({ frame: 'finish', seconds: 1.6, model: 'kojiro-sakamoto' });
+  expect(fails(finish, 'guard', 'attacker', 'right_elbow')).toEqual([]);
+  const mid = run((m) => (pose(m, 'frame_9').attacker.rightHand.elbow = wing), FILE, 'frame_9');
+  expect(fails(mid, 'guard', 'attacker', 'right_elbow')).toEqual([]);
+  expect(mid.findings.some((f) => f.check === 'guard' && f.verdict === 'exempt' && f.actor === 'attacker')).toBe(true);
 });
 
-test('the same raised arms before the endpoint are an exemption, not a failure', () => {
-  const r = run((m) => (pose(m, 'frame_9').attacker.rightHand.elbow = { forward: 0, up: 0.2, right: 1 }));
-  expect(fails(r, 'guard', 'attacker', 'right_elbow')).toEqual([]);
-  expect(r.findings.some((f) => f.check === 'guard' && f.verdict === 'exempt' && f.actor === 'attacker')).toBe(true);
+test('a downed wrestler floating above the mat fails resting support; sinking fails too; lying on it passes', () => {
+  const lift = (up: number) => (m: Json) => (pose(m, 'finish').defender.hips.up += up);
+  const base = run(() => {}, SPINE, 'finish');
+  expect(base.coverage.support.pass).toBeGreaterThan(0);
+  expect(fails(base, 'support')).toEqual([]);
+  const floating = fails(run(lift(0.35), SPINE, 'finish'), 'support', 'defender');
+  expect(floating).toHaveLength(1);
+  expect(floating[0]).toMatchObject({ frame: 'finish', model: 'tane-whakatau', severity: 'error' });
+  expect(floating[0].reason).toMatch(/floats/);
+  expect(floating[0].measured).toBeGreaterThan(floating[0].limit! * 3);
+  // Heels stay on the mat in that pose, so the torso, not the feet, decides.
+  const sunk = fails(run(lift(-0.15), SPINE, 'finish'), 'support', 'defender');
+  expect(sunk.map((f) => f.part).sort()).toEqual(['back', 'hip']);
+  expect(sunk.every((f) => /sinks/.test(f.reason))).toBe(true);
+  // An authored standing ending is not judged as resting.
+  expect(base.findings.some((f) => f.actor === 'attacker' && /floats|sinks/.test(f.reason))).toBe(false);
+});
+
+test('declared support, intentional airborne motion and unknown coverage are three different verdicts', () => {
+  const plain = run(() => {}, SPINE, 'finish');
+  const jump = run(() => {}, SPINE, 'finish', [{ role: 'attacker', from: 1.7, to: 1.9, reason: 'test leap' }]);
+  // Without a declaration the attacker's support at that time is unknown, and nothing is exempt.
+  expect(plain.coverage.support.unknown).toBeGreaterThan(0);
+  expect(plain.coverage.support.exempt).toBe(0);
+  // Declared airborne on purpose: exempt (info), with the author's reason, in place of that unknown or pass.
+  const exempt = jump.findings.filter((f) => f.check === 'support' && f.verdict === 'exempt');
+  expect(exempt.length).toBeGreaterThan(0);
+  expect(exempt.every((f) => f.actor === 'attacker' && f.severity === 'info')).toBe(true);
+  expect(exempt[0].reason).toBe('Intentional airborne motion: test leap');
+  // Declared resting: the downed defender at the finish passes in both runs.
+  for (const r of [plain, jump]) expect(r.coverage.support.pass).toBeGreaterThan(0);
+  expect(fails(jump, 'support')).toEqual([]);
 });
 
 test('the report is deterministic, machine readable and summarised in a few lines', () => {
-  const again = run();
-  expect(JSON.stringify(again)).toBe(JSON.stringify(base));
-  expect(JSON.stringify(base)).not.toMatch(/elapsed|timestamp|Date/);
+  expect(JSON.stringify(run(() => {}, FILE, 'finish'))).toBe(JSON.stringify(finish));
+  expect(JSON.stringify(finish)).not.toMatch(/elapsed|timestamp|Date/);
   const report: PreflightReport = {
     format: 1,
     tool: 'pnpm move:preflight',
     advisory: true,
     options: {},
     apis: APIS,
-    status: base.status,
-    counts: base.counts,
-    reports: [base],
+    status: finish.status,
+    counts: finish.counts,
+    reports: [finish],
   };
   expect(JSON.parse(JSON.stringify(report))).toEqual(report);
   const text = summary(report);
@@ -156,22 +194,38 @@ test('the report is deterministic, machine readable and summarised in a few line
 });
 
 test('end-to-end control: a corrected copy of a shipped move has no failures, and the shipped original does', () => {
-  const control = 'tests/fixtures/preflight/preflight_control_spinebuster.json';
-  const clean = run(() => {}, control);
-  const original = run(() => {}, 'moves/iron_spinebuster.json');
-  expect(clean.status).toBe('no-failures');
-  expect(clean.counts.fail).toBe(0);
-  expect(clean.counts.pass).toBeGreaterThan(100);
-  // Every other check is still judged (pass counts) and anything unmeasurable stays listed as unknown, not hidden.
-  for (const check of ['schema', 'floor', 'contact', 'hinge', 'guard'] as const)
-    expect(clean.coverage[check].pass, check).toBeGreaterThan(0);
-  expect(clean.counts.unknown).toBeGreaterThan(0);
+  // Keyframes that carry each check: the finish (guard, resting support, floor, hinge) and the impact (contact, reach).
+  const clean = [run(() => {}, CONTROL, 'finish'), run(() => {}, CONTROL, 'impact')];
+  const original = run(() => {}, SPINE, 'finish');
+  for (const r of clean)
+    expect(r.status, JSON.stringify(r.findings.filter((f) => f.verdict === 'fail'))).toBe('no-failures');
+  for (const check of ['schema', 'floor', 'hinge', 'guard', 'support'] as const)
+    expect(clean[0].coverage[check].pass, check).toBeGreaterThan(0);
+  expect(clean[1].coverage.contact.pass + clean[1].coverage.reach.pass).toBeGreaterThan(0);
+  // Anything unmeasurable stays listed as unknown, not hidden.
+  expect(clean[0].counts.unknown).toBeGreaterThan(0);
   // The only authored difference is the finish elbows; the shipped original fails the guard there and nowhere else.
   expect(original.status).toBe('fail');
   expect(
     original.findings.filter((f) => f.verdict === 'fail').every((f) => f.check === 'guard' && f.frame === 'finish')
   ).toBe(true);
   // Same control, chicken wing put back: fails again.
-  const wing = run((m) => (pose(m, 'finish').attacker.leftHand.elbow = { forward: 0, up: 0.2, right: -1 }), control);
-  expect(fails(wing, 'guard', 'attacker', 'left_elbow').length).toBeGreaterThan(0);
+  const bad = run((m) => (pose(m, 'finish').attacker.leftHand.elbow = { ...wing, right: -1 }), CONTROL, 'finish');
+  expect(fails(bad, 'guard', 'attacker', 'left_elbow').length).toBeGreaterThan(0);
+});
+
+test.skipIf(!FULL)('slow diagnostic: the whole control result has no failures at every sampled time', () => {
+  const whole = run(() => {}, CONTROL);
+  expect(whole.status).toBe('no-failures');
+  expect(whole.counts.pass).toBeGreaterThan(100);
+  expect(run(() => {}, SPINE).status).toBe('fail');
+});
+
+test.skipIf(!FULL)('slow diagnostic: whole-result runs add continuity checks the keyframe runs cannot make', () => {
+  const full = run(() => {}, FILE);
+  expect(full.coverage.support.pass + full.coverage.support.fail).toBeGreaterThan(1);
+  const bad = run((m) => (pose(m, 'impact').defender.hips.forward += 1));
+  expect(fails(bad, 'support', 'defender').some((f) => f.frame === 'impact')).toBe(true);
+  expect(fails(bad, 'contact', 'attacker').length).toBeGreaterThan(0);
+  expect(full.findings.some((f) => f.check === 'guard' && f.verdict === 'exempt' && f.seconds === 0)).toBe(true);
 });

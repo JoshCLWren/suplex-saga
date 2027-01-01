@@ -1,7 +1,7 @@
 /**
  * pnpm move:preflight: one advisory choreography preflight over existing checks.
  * Usage: move:preflight [--all | moves/<id>.json ...] [--attacker id] [--defender id] [--outcome id] [--key id]
- *        [--hz n] [--json out.json] [--strict-unknown] [--quiet]
+ *        [--airborne role:from-to:reason] [--hz n] [--json out.json] [--strict-unknown] [--quiet]
  * Exit: 0 no failures, 1 a failure (or an unknown with --strict-unknown), 2 the tool itself could not run.
  */
 import { createHash } from 'node:crypto';
@@ -12,7 +12,7 @@ import { summary } from './preflightSummary';
 import { APIS, emptyCounts, type PreflightReport } from './preflightTypes';
 
 const DEFAULT_MODEL = { attacker: 'kojiro-sakamoto', defender: 'tane-whakatau' };
-const VALUE = new Set(['--attacker', '--defender', '--outcome', '--key', '--hz', '--json']);
+const VALUE = new Set(['--airborne', '--attacker', '--defender', '--outcome', '--key', '--hz', '--json']);
 const FLAG = new Set(['--all', '--strict-unknown', '--quiet']);
 
 function parse(argv: string[]) {
@@ -44,6 +44,11 @@ async function run(argv: string[]) {
     defender: values['--defender'] ?? DEFAULT_MODEL.defender,
   };
   const options = defaultOptions();
+  // --airborne attacker:0.4-0.9:jump, one span per run
+  const span = values['--airborne']?.match(/^(attacker|defender):([\d.]+)-([\d.]+):(.+)$/);
+  if (values['--airborne'] && !span) throw Error('--airborne needs role:from-to:reason');
+  if (span)
+    options.airborne = [{ role: span[1] as 'attacker', from: Number(span[2]), to: Number(span[3]), reason: span[4] }];
   if (values['--hz']) options.physical.hz = Number(values['--hz']);
   if (values['--outcome']) options.physical.outcome = values['--outcome'] as never;
   if (values['--key']) options.physical.key = values['--key'];

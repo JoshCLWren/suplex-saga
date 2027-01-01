@@ -3,7 +3,8 @@ import { selectSkinRegion } from './skinProximity';
 import type { Role } from '../../src/data/moveFile/sample';
 import { sub, length } from '../../src/data/moveFile/vec';
 import type { PhysicalModel } from './physicalModel';
-import type { GroundSample, Support } from './groundSupport';
+import type { GroundSample, RestSite, Support } from './groundSupport';
+import type { Part } from '../../src/data/moveFile/clipping';
 
 /** Snapshot after filePlayback.draw. Track wrist/ankle pivots for drift and skin minima for contact.
  * Only the knee end of a shin counts, even when its ankle is on the mat. */
@@ -25,9 +26,33 @@ export function groundSample(model: PhysicalModel, role: Role, seconds: number, 
     if (points.length < 8) throw Error('Insufficient skin samples for ' + site);
     return lowest(points)![1];
   }
+  // Rest sites are measured only when the support declares them: the lowest skin vertex of the same regions the
+  // physical check uses (upper back, head, pelvis, and the ankle bone for a heel).
+  const restRegion: Record<RestSite, Part> = {
+    back: 'upper_back',
+    head: 'head',
+    hip: 'hips',
+    left_heel: 'left_ankle',
+    right_heel: 'right_ankle',
+  };
+  const gaps: GroundSample['gaps'] = {} as GroundSample['gaps'];
+  const rest: NonNullable<GroundSample['rest']> = {};
+  for (const site of 'plants' in support ? support.plants : []) {
+    if (!(site in restRegion)) continue;
+    const key = site as RestSite;
+    const { points } = selectSkinRegion(
+      { role, model: model.id, part: key, bones: regionBones[restRegion[key]] },
+      geometry.skin
+    );
+    if (points.length < 8) throw Error('Insufficient skin samples for ' + key);
+    const low = lowest(points)!;
+    gaps[key] = low[1];
+    rest[key] = low;
+  }
   return {
     seconds,
     support,
+    rest,
     root: man.at('pelvis'),
     joints: {
       left_hand: man.at('hand_l'),
@@ -40,6 +65,7 @@ export function groundSample(model: PhysicalModel, role: Role, seconds: number, 
       right_elbow: man.at('lowerarm_r'),
     },
     gaps: {
+      ...gaps,
       left_hand: gap('left', 'hand'),
       right_hand: gap('right', 'hand'),
       left_knee: gap('left', 'knee'),

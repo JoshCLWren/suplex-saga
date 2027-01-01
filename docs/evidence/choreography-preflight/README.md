@@ -26,4 +26,6 @@ Floor failures concentrate on `start` and `impact` frames. The elbow hinge failu
 
 The speed ("step") rule of the ground check is off: it is a fixture budget with no ruled human limit and flags every fast move. Gap, penetration and drift on declared planted feet stay on.
 
+The receipt table above predates resting support, which adds a `support` failure for a downed wrestler floating or sinking at the finish; re-run the command to refresh the counts.
+
 Pictures were skeleton-only views kept out of git. They do not show mesh penetration.
