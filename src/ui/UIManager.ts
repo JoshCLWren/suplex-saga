@@ -189,7 +189,7 @@ export class UIManager {
 
     this.game.events.on('battle-ended', () => {
       this.battleSnap = null;
-      this.lastBattleLayoutKey = '';
+      this.lastBattleLayoutKey = this.menuTurnKey = '';
       this.activeModal = 'none';
       if (this.tryOpenPendingDoubleCross()) {
         return;
