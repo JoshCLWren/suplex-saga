@@ -3,6 +3,7 @@ import { warmBookedGymModels } from './battle/bookedModels';
 import { preloadMatchExtras } from './battle/matchExtras';
 import { cancelWrestlerTexture } from '../systems/characterRenderer';
 import { breathe, condition } from '../systems/breathing';
+import { breatheInGymMatch } from './battle/matchIdle';
 import Phaser from 'phaser';
 import { isBrawl, type Side } from '../systems/matchRules';
 import type { MoveSpec } from '../data/moves';
@@ -381,7 +382,12 @@ export class BattleScene extends Phaser.Scene {
     if (this.phase !== 'animating') {
       [...this.players, ...this.rivals].forEach((u, i) => {
         if (u.sprite && !u.ko && u.stance === 'up' && !u.climbing && !this.tweens.isTweening(u.sprite))
-          breathe(u.sprite, _time, i * 1.3, condition(u));
+          (gameState.data.gym ? breatheInGymMatch : breathe)(
+            u.sprite,
+            _time,
+            gameState.data.gym ? i : i * 1.3,
+            condition(u)
+          );
       });
     }
     this.stage.carryWeapons([...this.players, ...this.rivals]);

@@ -1,0 +1,200 @@
+[
+  {
+    "wrestler": "kojiro-sakamoto",
+    "unchangedOutsideIdle": true,
+    "bootMasks": 1,
+    "groundRows": [
+      220
+    ],
+    "crownPixelRange": [
+      43,
+      44
+    ],
+    "sheetSize": [
+      2048,
+      2464
+    ],
+    "beforeBytes": 584006,
+    "afterBytes": 610791
+  },
+  {
+    "wrestler": "tane-whakatau",
+    "unchangedOutsideIdle": true,
+    "bootMasks": 1,
+    "groundRows": [
+      220
+    ],
+    "crownPixelRange": [
+      43,
+      43
+    ],
+    "sheetSize": [
+      2048,
+      2464
+    ],
+    "beforeBytes": 707008,
+    "afterBytes": 738447
+  },
+  {
+    "wrestler": "esteban-cienfuegos",
+    "unchangedOutsideIdle": true,
+    "bootMasks": 1,
+    "groundRows": [
+      220
+    ],
+    "crownPixelRange": [
+      43,
+      43
+    ],
+    "sheetSize": [
+      2048,
+      2464
+    ],
+    "beforeBytes": 689184,
+    "afterBytes": 722637
+  },
+  {
+    "wrestler": "lazaro-echevarria",
+    "unchangedOutsideIdle": true,
+    "bootMasks": 1,
+    "groundRows": [
+      220
+    ],
+    "crownPixelRange": [
+      44,
+      44
+    ],
+    "sheetSize": [
+      2048,
+      2464
+    ],
+    "beforeBytes": 508489,
+    "afterBytes": 531339
+  },
+  {
+    "wrestler": "donato-trevino",
+    "unchangedOutsideIdle": true,
+    "bootMasks": 1,
+    "groundRows": [
+      220
+    ],
+    "crownPixelRange": [
+      43,
+      44
+    ],
+    "sheetSize": [
+      2048,
+      2464
+    ],
+    "beforeBytes": 692777,
+    "afterBytes": 727286
+  },
+  {
+    "wrestler": "darnell-broadus",
+    "unchangedOutsideIdle": true,
+    "bootMasks": 1,
+    "groundRows": [
+      220
+    ],
+    "crownPixelRange": [
+      43,
+      44
+    ],
+    "sheetSize": [
+      2048,
+      2464
+    ],
+    "beforeBytes": 533049,
+    "afterBytes": 555522
+  },
+  {
+    "wrestler": "gareth-pembridge",
+    "unchangedOutsideIdle": true,
+    "bootMasks": 1,
+    "groundRows": [
+      220
+    ],
+    "crownPixelRange": [
+      42,
+      43
+    ],
+    "sheetSize": [
+      2048,
+      2464
+    ],
+    "beforeBytes": 643645,
+    "afterBytes": 674964
+  },
+  {
+    "wrestler": "somsak-phumiphat",
+    "unchangedOutsideIdle": true,
+    "bootMasks": 1,
+    "groundRows": [
+      220
+    ],
+    "crownPixelRange": [
+      42,
+      43
+    ],
+    "sheetSize": [
+      2048,
+      2464
+    ],
+    "beforeBytes": 598678,
+    "afterBytes": 629402
+  },
+  {
+    "wrestler": "kerem-ozturk",
+    "unchangedOutsideIdle": true,
+    "bootMasks": 1,
+    "groundRows": [
+      220
+    ],
+    "crownPixelRange": [
+      43,
+      44
+    ],
+    "sheetSize": [
+      2048,
+      2464
+    ],
+    "beforeBytes": 587577,
+    "afterBytes": 611708
+  },
+  {
+    "wrestler": "preecha-rattanakul",
+    "unchangedOutsideIdle": true,
+    "bootMasks": 1,
+    "groundRows": [
+      220
+    ],
+    "crownPixelRange": [
+      43,
+      44
+    ],
+    "sheetSize": [
+      2048,
+      2464
+    ],
+    "beforeBytes": 551625,
+    "afterBytes": 574440
+  },
+  {
+    "wrestler": "haoran-deng",
+    "unchangedOutsideIdle": true,
+    "bootMasks": 1,
+    "groundRows": [
+      220
+    ],
+    "crownPixelRange": [
+      44,
+      45
+    ],
+    "sheetSize": [
+      2048,
+      2464
+    ],
+    "beforeBytes": 487074,
+    "afterBytes": 508772
+  }
+]

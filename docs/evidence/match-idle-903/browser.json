@@ -1,0 +1,200 @@
+[
+  {
+    "viewport": [
+      390,
+      844
+    ],
+    "actors": [
+      "Kojiro Sakamoto",
+      "Preecha Rattanakul"
+    ],
+    "assets": [
+      "kojiro-sakamoto.9991fdf3.glb",
+      "preecha-rattanakul.547dd81b.glb",
+      "kojiro-sakamoto.9991fdf3.gym-e5eff9fa.png",
+      "preecha-rattanakul.547dd81b.gym-759c9c4b.png"
+    ],
+    "ready": [
+      [
+        71,
+        72,
+        69,
+        0,
+        70
+      ],
+      [
+        0
+      ]
+    ],
+    "tired": [
+      [
+        6,
+        86,
+        87
+      ],
+      [
+        6
+      ]
+    ],
+    "reduced": [
+      [
+        6
+      ],
+      [
+        6
+      ]
+    ],
+    "stable": true,
+    "errors": []
+  },
+  {
+    "viewport": [
+      390,
+      844
+    ],
+    "actors": [
+      "Preecha Rattanakul",
+      "Somsak Phumiphat"
+    ],
+    "assets": [
+      "preecha-rattanakul.547dd81b.glb",
+      "somsak-phumiphat.49ba5f30.glb",
+      "preecha-rattanakul.547dd81b.gym-759c9c4b.png",
+      "somsak-phumiphat.49ba5f30.gym-b1966a9a.png"
+    ],
+    "ready": [
+      [
+        71,
+        72,
+        69,
+        0,
+        70
+      ],
+      [
+        0
+      ]
+    ],
+    "tired": [
+      [
+        6,
+        86,
+        87
+      ],
+      [
+        6
+      ]
+    ],
+    "reduced": [
+      [
+        6
+      ],
+      [
+        6
+      ]
+    ],
+    "stable": true,
+    "errors": []
+  },
+  {
+    "viewport": [
+      390,
+      844
+    ],
+    "actors": [
+      "Tane Whakatau",
+      "Haoran Deng"
+    ],
+    "assets": [
+      "tane-whakatau.bacdcb5b.glb",
+      "haoran-deng.1d66465d.glb",
+      "tane-whakatau.bacdcb5b.gym-9659c282.png",
+      "haoran-deng.1d66465d.gym-daf56413.png"
+    ],
+    "ready": [
+      [
+        69,
+        0,
+        70,
+        71,
+        72
+      ],
+      [
+        69,
+        70,
+        71,
+        72,
+        0
+      ]
+    ],
+    "tired": [
+      [
+        6,
+        87,
+        86
+      ],
+      [
+        6,
+        86,
+        87
+      ]
+    ],
+    "reduced": [
+      [
+        6
+      ],
+      [
+        6
+      ]
+    ],
+    "stable": true,
+    "errors": []
+  },
+  {
+    "viewport": [
+      844,
+      390
+    ],
+    "actors": [
+      "Kojiro Sakamoto",
+      "Preecha Rattanakul"
+    ],
+    "assets": [
+      "kojiro-sakamoto.9991fdf3.glb",
+      "preecha-rattanakul.547dd81b.glb",
+      "kojiro-sakamoto.9991fdf3.gym-e5eff9fa.png",
+      "preecha-rattanakul.547dd81b.gym-759c9c4b.png"
+    ],
+    "ready": [
+      [
+        72,
+        69,
+        0,
+        70,
+        71
+      ],
+      [
+        0
+      ]
+    ],
+    "tired": [
+      [
+        6,
+        87,
+        86
+      ],
+      [
+        6
+      ]
+    ],
+    "reduced": [
+      [
+        6
+      ],
+      [
+        6
+      ]
+    ],
+    "stable": true,
+    "errors": []
+  }
+]
