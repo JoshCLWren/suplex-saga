@@ -1,0 +1,45 @@
+{
+  "setup": {
+    "names": [
+      "Kojiro Sakamoto",
+      "Preecha Rattanakul"
+    ],
+    "playerStamina": 85,
+    "foeStamina": 0,
+    "front": "Get behind him first",
+    "rear": null
+  },
+  "block": {
+    "phase": "animating",
+    "log": "Preecha Rattanakul fights out! The German Suplex fails!",
+    "playerStance": "up",
+    "foeStance": "up",
+    "x": 180.35470099517428,
+    "y": 538.7012000000001,
+    "flip": false,
+    "foeX": 227.5257037038679,
+    "foeY": 538.7012000000001,
+    "foeFlip": false,
+    "scale": 1.6150358854111966,
+    "stamina": 63,
+    "momentum": 70,
+    "reason": null
+  },
+  "next": {
+    "phase": "player_menu",
+    "log": "KOJIRO SAKAMOTO'S TURN!",
+    "playerStance": "up",
+    "foeStance": "up",
+    "x": 180.35470099517428,
+    "y": 538.7012000000001,
+    "flip": false,
+    "foeX": 227.5257037038679,
+    "foeY": 538.7012000000001,
+    "foeFlip": false,
+    "scale": 1.6150358854111966,
+    "stamina": 70,
+    "momentum": 70,
+    "reason": null
+  },
+  "errors": []
+}

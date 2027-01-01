@@ -9,7 +9,7 @@ import { gameState } from '../../systems/gameState';
 import { MANAGER_PLAY } from '../../systems/managerPlay';
 import { getUnlockedTeamMoves } from '../../systems/relationships';
 import type { CombatUnit, BattleUISnapshot } from './types';
-import { moverOf, victimOf } from './unitRules';
+import { moverOf, victimForMove } from './unitRules';
 import type { BattleScene } from '../BattleScene';
 
 /** Catch your breath is offered once it would give back at least this much stamina. */
@@ -69,7 +69,12 @@ export function whyNotMove(
   target: CombatUnit,
   move: MoveSpec
 ): string | null {
-  return whyNot(move, { ...moverOf(u), momentum: u.momentum + reboundBonus(u) }, victimOf(target), bout.hasRopes());
+  return whyNot(
+    move,
+    { ...moverOf(u), momentum: u.momentum + reboundBonus(u) },
+    victimForMove(move, u, target),
+    bout.hasRopes()
+  );
 }
 
 /** Bruised ribs forbid showboating for either side. */

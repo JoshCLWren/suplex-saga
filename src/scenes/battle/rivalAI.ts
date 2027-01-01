@@ -18,7 +18,7 @@ import { climbPost, rest, taunt } from './basicTurns';
 import { executeClimb, pullDownClimber } from './cage';
 import { executePin } from './pins';
 import { executeThrowOut } from './overTheTop';
-import { exchangeBeforeTurn, foesOf, knownMoves, moverOf, victimOf } from './unitRules';
+import { exchangeBeforeTurn, foesOf, knownMoves, moverOf, victimForMove, victimOf } from './unitRules';
 import { getInTheRing, goOutAfter, throwOutside } from './ringside';
 import { playableSpecial } from './playableSpecial';
 import { reboundPlan, runRebound, type RopeBout } from './ropeRebound';
@@ -220,7 +220,7 @@ export function pickRivalMove(bout: RivalAIBout, rival: CombatUnit, target: Comb
     // Nothing heavy before the player has had a turn
     .filter((m) => bout.totalTurns > 0 || m.group === 'strike')
     .map((m) => {
-      const odds = landChance(m, rival, victimOf(target), recent.filter((id) => id === m.id).length);
+      const odds = landChance(m, rival, victimForMove(m, rival, target), recent.filter((id) => id === m.id).length);
       const own = rival.moves.some((x) => getMove(x.name).id === m.id) ? RIVAL.ownMoveWeight : 1;
       const hold = m.group === 'hold' && target.hp / target.maxHp < RIVAL.holdHpUnder ? RIVAL.holdWeight : 1;
       // Better opposition leans harder on what is likely to hurt
