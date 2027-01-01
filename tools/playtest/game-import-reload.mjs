@@ -72,7 +72,8 @@ try {
       power: 6,
     },
   };
-  const url = process.env.GAME_URL ?? 'http://127.0.0.1:8000/index.html';
+  const url = new URL(process.env.GAME_URL ?? 'http://127.0.0.1:8000/index.html');
+  url.searchParams.set('move-import', '1');
   const status = (text) =>
     page.waitForFunction((t) => document.querySelector('#game-move-status')?.textContent.includes(t), text);
   async function title() {
@@ -96,11 +97,9 @@ try {
   async function menu() {
     await title();
     await page.locator('#btn-start-new').click();
-    await page.locator('[data-c=start]').waitFor();
-    await page.fill('[data-c=name]', 'Reload tester');
+    await page.locator('[data-model-id=kojiro-sakamoto]').click();
     await page.locator('[data-c=start]').click();
-    await page.locator('#btn-open-matches').click();
-    await page.locator('[data-quick-fight="1v1"]').click();
+    await page.getByRole('button', { name: 'Tane Whakatau · Singles' }).click();
     await page
       .locator('#btn-ring-bell')
       .click({ timeout: 2000 })
@@ -127,7 +126,7 @@ try {
     }
     return all;
   }
-  await page.goto(url);
+  await page.goto(url.href);
   await title();
   await upload();
   assert.deepEqual(JSON.parse(await page.evaluate(() => localStorage.getItem('suplex.move-imports.v1'))), [fixture]);

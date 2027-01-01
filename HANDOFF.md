@@ -7,6 +7,10 @@ Update this file before you stop. Older notes: `docs/history/handoff-before-dec-
 
 The initial career picker lists every active/bookable source-quality gym fighter (currently ten) and excludes held candidate models. Profiles follow model identity: each uses the existing canonical original gym roster stats, style, bio and moves, without random reroll or player-edited names/stables. Selecting shows existing matchups, all six stats, and an actual model portrait; Back changes selection, Start enters the gym as that fighter. Existing saves keep their stored hero and wrestler progress. New career identities survive Continue. Preview animation is a separate coordinated lane; this selector uses the actual static model portrait fallback.
 
+## Clean player title menu
+
+Import Move, imported history and recovery controls are hidden on the ordinary game title. Authors can still use the existing editor Open JSON or test Ready exports at the game URL `/?move-import=1`. Saved imported moves still load as before; no storage or catalogue changes. Existing Start/Continue actions are untouched.
+
 ## Gym singles: recovery race candidate
 
 When both wrestlers are posture-down, the playable gym turn queue awards initiative by normalized remaining stamina plus health, using existing queue order for ties. A maximum of one reclaimed initiative per two-turn exchange prevents repeated double-down starvation. A wrestler must afford the recovery cost (4–10 stamina based on health fraction) before visually rising; no attack or legal menu until the scene-clock rise completes. HP-zero knockdowns and their finish/revival rules are unchanged. Recovery preserves current ground anchor, facing and scale; existing actual-model support frames are stepped through, not a continuous new get-up clip. Interrupted recovery never spends stamina. Focused tests cover both castings, ties, single downed wrestler, duplicate and interrupted recovery, and exhaustion. Full browser acceptance pending. Related #899; no move-file or rope mechanics changes.

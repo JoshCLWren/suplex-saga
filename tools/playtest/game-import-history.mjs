@@ -44,7 +44,16 @@ try {
           : module;
     return route.fulfill({ body, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } });
   });
-  await page.goto(process.env.GAME_URL ?? 'http://127.0.0.1:8000');
+  const url = new URL(process.env.GAME_URL ?? 'http://127.0.0.1:8000');
+  await page.goto(url.href);
+  assert.equal(
+    await page.locator('#game-import-tools').isVisible(),
+    false,
+    'the ordinary title hides developer imports'
+  );
+  url.searchParams.set('move-import', '1');
+  await page.goto(url.href);
+  await page.locator('#import-game-move').waitFor({ state: 'visible' });
   const source = JSON.parse(await readFile(new URL('../../tests/fixtures/body_slam.json', import.meta.url), 'utf8'));
   const v1 = { ...source, id: 'history_test_move', name: 'History one', status: 'ready' };
   const v2 = { ...v1, name: 'History two' };
@@ -69,7 +78,7 @@ try {
     });
   const secondTab = await context.newPage();
   secondTab.on('pageerror', (e) => errors.push(e.message));
-  await secondTab.goto(process.env.GAME_URL ?? 'http://127.0.0.1:8000');
+  await secondTab.goto(url.href);
   await upload(v1);
   await status('History one is available');
   await upload(v2, secondTab);

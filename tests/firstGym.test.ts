@@ -123,7 +123,7 @@ it('uses accurate reusable gym guidance and does not repeat the opponent as his 
   expect(data.recentNews[0]).not.toMatch(/start your career/);
 });
 
-it('advertises the existing 3D first-gym flow while retaining all title actions', () => {
+it('advertises the existing 3D first-gym flow while retaining player actions and hiding developer imports', () => {
   const page = readFileSync('index.html', 'utf8');
   const subtitle = page.match(/class="title-sub">([^<]*)/)?.[1] ?? '';
   expect(subtitle).toContain('3D pro wrestling');
@@ -131,6 +131,7 @@ it('advertises the existing 3D first-gym flow while retaining all title actions'
   expect(subtitle).not.toMatch(/16-Bit|Heavy Bag|Squat Rack|Tag|Trios/);
   expect(page).toContain('id="btn-start-new"');
   expect(page).toContain('id="btn-continue"');
-  expect(page).toContain('id="import-game-move"');
+  expect(page).toMatch(/<div id="game-import-tools" hidden[^>]*>\s*<button id="import-game-move"/);
+  expect(readFileSync('tools/move-editor/file-editor.html', 'utf8')).toContain('Open JSON');
   expect(page.match(/id="title-controls-hint"[^>]*>([^<]*)/)?.[1]).toContain('Book a singles match');
 });
