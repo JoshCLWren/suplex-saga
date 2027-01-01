@@ -55,7 +55,7 @@ it.each([
   ['rope break', 41.8, 60, 167.9, true],
 ] as const)('awaits a real step off the cover before %s resolves', async (_outcome, cover, receiver, exit, flip) => {
   const a = {
-    x: cover,
+    x: Number(cover),
     y: 500,
     flipX: true,
     setFlipX(value: boolean) {
