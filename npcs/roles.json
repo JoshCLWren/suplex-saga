@@ -6,11 +6,11 @@
     "role": "referee",
     "model": "assets/3d/source-quality/darius-mistry.8996d1cb.glb",
     "atlas": {
-      "sheet": "assets/3d/source-quality/darius-mistry.8996d1cb.referee-c0b470c8.png",
-      "texture": "referee_darius_c0b470c8",
+      "sheet": "assets/3d/source-quality/darius-mistry.8996d1cb.referee-715d58e2.png",
+      "texture": "referee_darius_715d58e2",
       "cell": 384,
       "columns": 4,
-      "rows": 2,
+      "rows": 6,
       "feetY": 362,
       "standingPx": 288,
       "pixelsPerMetre": 159

@@ -1,5 +1,6 @@
 import { expect, test, vi } from 'vitest';
 vi.mock('../src/systems/characterRenderer', () => ({ LINEAR_FILTER: 1 }));
+import { REF_GAIT, REF_DESCENT, REF_COUNT_ARC } from '../src/data/refereeAsset';
 import { Referee, REF } from '../src/scenes/stage/referee';
 import type { RingGeometry } from '../src/scenes/stage/types';
 import type Phaser from 'phaser';
@@ -54,14 +55,22 @@ function fixture() {
   };
   const added: any[] = [];
   const kill = vi.fn(() => added.at(-1)?.onStop());
+  const timers: { at: number; call: () => void; remove: ReturnType<typeof vi.fn> }[] = [];
   const scene = {
+    time: {
+      delayedCall(at: number, call: () => void) {
+        const timer = { at, call, remove: vi.fn() };
+        timers.push(timer);
+        return timer;
+      },
+    },
     textures: { get: () => ({ setFilter: () => {} }) },
     add: { sprite: () => sprite },
     tweens: { killTweensOf: kill, add: (config: unknown) => added.push(config), getTweensOf: () => [] },
   } as unknown as Phaser.Scene;
   const ref = new Referee(scene);
   ref.layout(160, ring);
-  return { ref, sprite, added, kill };
+  return { ref, sprite, added, kill, timers };
 }
 test('a newer explicit gesture resolves cancelled visual wait and stale tween cannot overwrite it', async () => {
   const { ref, sprite, added } = fixture();
@@ -91,7 +100,7 @@ test('ordinary watch and forced layout cannot cancel awaited explicit pin approa
   sprite.setPosition(330, 235);
   call.onUpdate();
   expect(sprite.depth).toBe(25 + 235);
-  expect(sprite.frame).toBe(REF.WALK);
+  expect(REF_GAIT.frames).toContain(sprite.frame);
   call.onComplete();
   await count;
   expect([sprite.x, sprite.y, sprite.frame, sprite.flip]).toEqual([450, 260, REF.HAND_UP, false]);
@@ -115,7 +124,7 @@ test('already-in-place official enters count without bogus walking but preserves
   const { ref, sprite, added } = fixture();
   const scale = sprite.scaleY;
   const promise = ref.to(250, 220, REF.HAND_UP, 380, true);
-  expect(sprite.frame).toBe(REF.HAND_UP);
+  expect(sprite.frame).toBe(REF_DESCENT[0]);
   expect(sprite.scaleY).toBe(scale);
   expect(added[0].duration).toBe(380);
   added[0].onComplete();
@@ -131,4 +140,27 @@ test('hidden scene settles the pending visual wait and stopped tween cannot late
   stale.onComplete();
   expect(sprite.visible).toBe(false);
   expect(sprite.frame).not.toBe(REF.HAND_UP);
+});
+
+test('a stale count subframe cannot overwrite slap, hide or a newer count sequence', () => {
+  const { ref, sprite, timers } = fixture();
+  ref.shows(REF.CROUCH);
+  ref.countSwing(520, true);
+  expect(sprite.frame).toBe(REF.CROUCH);
+  const old = timers.slice();
+  old[0].call();
+  expect(sprite.frame).toBe(REF_COUNT_ARC[5]);
+  ref.shows(REF.SLAP);
+  expect(old.every((timer) => timer.remove.mock.calls.length === 1)).toBe(true);
+  old.at(-1)!.call();
+  expect(sprite.frame).toBe(REF.SLAP);
+  ref.countSwing(650, false);
+  const recent = timers.slice(old.length);
+  recent[0].call();
+  expect(sprite.frame).toBe(REF_COUNT_ARC[5]);
+  ref.show(false);
+  old[0].call();
+  recent.at(-1)!.call();
+  expect(sprite.frame).toBe(REF_COUNT_ARC[5]);
+  expect(sprite.visible).toBe(false);
 });

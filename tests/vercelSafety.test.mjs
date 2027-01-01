@@ -93,7 +93,7 @@ describe('Vercel immutable asset safety', () => {
     for (const path of [
       '/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb',
       '/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-564596c7.png',
-      '/assets/3d/source-quality/darius-mistry.8996d1cb.referee-c0b470c8.png',
+      '/assets/3d/source-quality/darius-mistry.8996d1cb.referee-715d58e2.png',
       '/assets/3d/ring/gym-ring-base-7bb35f59.png',
     ])
       expect(matches(path)).toBe(true);
