@@ -1,3 +1,5 @@
+import { placeFinishedActor } from './nativeSettlement';
+import { exitFloor } from './nativeExitDepth';
 import type Phaser from 'phaser';
 import { resultOf } from '../../data/moveFile/catalogue';
 import { is3DMove } from '../../data/moves/threeD';
@@ -124,6 +126,7 @@ export class ModelMoves {
       legs,
       target,
       groundedTravel,
+      exitDepth,
     } = placement;
     rememberNativeRopeContact(o, scene, { origin, floor, metre, dir }, ring);
     return new Promise((resolve) => {
@@ -141,9 +144,10 @@ export class ModelMoves {
         },
         envelope,
         groundedTravel,
+        exitDepth,
         heldMatSlope: scene.file?.held === undefined ? undefined : heldMatSlope(ring, floor, metre),
         baseFloor: fitted || continuous ? baseFloor : undefined,
-        entryFloor: fitted ? { attacker: a.y, defender: t.y } : undefined,
+        entryFloor: fitted || exitDepth ? { attacker: a.y, defender: t.y } : undefined,
         origin,
         floor,
         dive,
@@ -250,15 +254,18 @@ export class ModelMoves {
       ? (a: number, b: number) =>
           (projectTravelFloor(travel, m.floor, m.metre, b) - projectTravelFloor(travel, m.floor, m.metre, a)) / m.metre
       : undefined;
-    const hips = m.scene.draw(m.clip, m.dive?.at(m.clip), m.dive?.cameraX, fit, lift, m.heldMatSlope);
-
+    const slope = m.exitDepth ? heldMatSlope(m.exitDepth.ring, m.floor, m.metre) : m.heldMatSlope;
+    const hips = m.scene.draw(m.clip, m.dive?.at(m.clip), m.dive?.cameraX, fit, lift, slope);
     if (!pairGraphicsAvailable()) return false;
     m.hips = hips;
     if (hips.boundsX) m.fitX = includePairWorldBounds(m.fitX, hips.boundsX, m.origin, m.dir, m.metre);
     const sprite = this.sheet();
     (this.scene.textures.get(KEY) as Phaser.Textures.CanvasTexture).refresh();
     sprite
-      .setPosition(m.origin + m.dir * (hips.cameraX ?? m.dive?.cameraX ?? 0) * m.metre + shake, groundedTravelFloor(m))
+      .setPosition(
+        m.origin + m.dir * (hips.cameraX ?? m.dive?.cameraX ?? 0) * m.metre + shake,
+        m.exitDepth ? exitFloor(m.exitDepth, m.floor, m.metre, 0) : groundedTravelFloor(m)
+      )
       .setScale(m.metre / PX_PER_METRE)
       .setFlipX(m.dir < 0)
       .setDepth(DEPTH)
@@ -274,13 +281,8 @@ export class ModelMoves {
   }
 
   private finish(m: Running): void {
-    const place = (u: CombatUnit, x: number, role: 'a' | 'b') => {
-      const y = m.dive || m.entryFloor || m.continuous ? groundedTravelFloor(m, role) : u.sprite!.y;
-      u.sprite!.setVisible(true).setPosition(m.origin + m.dir * x * m.metre, y);
-      if (m.groundedTravel) u.groundY = y;
-    };
-    place(m.o.attacker, m.hips.a, 'a');
-    if (m.scene.file || m.o.outcome === 'land') place(m.o.target, m.hips.b, 'b');
+    placeFinishedActor(m, m.o.attacker, m.hips.a, 'a');
+    if (m.scene.file || m.o.outcome === 'land') placeFinishedActor(m, m.o.target, m.hips.b, 'b');
     else m.o.target.sprite!.setVisible(true);
     if (m.scene.file) {
       restoreFileEnds(m.scene.file, m.o.attacker, m.o.target);
@@ -320,6 +322,7 @@ export class ModelMoves {
     const m = this.now;
     if (!m) return { done: false, kept: false };
     if (m.groundedTravel && ring) m.groundedTravel.ring = ring;
+    if (m.exitDepth && ring) m.exitDepth.ring = ring;
     if (ring && reflowNative(m, ring)) {
       this.syncHeldMat(m, ring);
       if (this.sprite?.visible) this.show(m, 0, Boolean(camera.view?.fitNativePair));
