@@ -1,4 +1,5 @@
-import { indiePlaytestActive } from './systems/devPlaytest';
+import { currentBattleDebug } from './scenes/stage/battleDebug';
+import { indiePlaytestActive, localDevEnabled } from './systems/devPlaytest';
 import { prepareIndiePlaytest } from './systems/devIndieFixture';
 import { loadMatchMoves } from './ui/importMoves';
 import Phaser from 'phaser';
@@ -184,6 +185,7 @@ async function bootstrap(): Promise<void> {
       }
     },
   };
+  if (localDevEnabled()) window.game.battleDebug = () => currentBattleDebug(ui.getBattleScene());
 }
 
 void bootstrap();
