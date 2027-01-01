@@ -101,14 +101,14 @@ describe('move pieces', () => {
   });
 
   test('a chain made from two moves exports, validates and reports its route', () => {
-    const chain = ['body_slam_lift', 'exploder_over', 'exploder_slam'];
+    const chain = ['gorilla_press_lift', 'exploder_over', 'exploder_slam'];
     expect(compatible(catalog, chain)).toBe(true);
-    expect(candidates(catalog, ['body_slam_lift'])).toContain('exploder_over');
-    expect(candidates(catalog, ['body_slam_lift'])).not.toContain('exploder_slam');
+    expect(candidates(catalog, ['gorilla_press_lift'])).toContain('exploder_over');
+    expect(candidates(catalog, ['gorilla_press_lift'])).not.toContain('exploder_slam');
     expect(endPosition(catalog, chain)).toBe('grounded');
     expect(leaveCount('standing_facing')).toBeGreaterThan(5);
-    const value = exportChain('Body slam into exploder', catalog, chain);
-    expect(value.pieces.map((piece) => piece.move)).toEqual(['body_slam', 'exploder_suplex', 'exploder_suplex']);
+    const value = exportChain('Gorilla press into exploder', catalog, chain);
+    expect(value.pieces.map((piece) => piece.move)).toEqual(['anvil_press_slam', 'exploder_suplex', 'exploder_suplex']);
     expect(value.positions).toEqual(['standing_facing', 'across_chest', 'inverted_released', 'grounded']);
     expect(validExport(schema, catalog, value)).toBe(true);
     expect(validates(schema, value)).toBe(true);
@@ -116,7 +116,7 @@ describe('move pieces', () => {
     expect(validExport(schema, catalog, { ...value, positions: value.positions.slice(1) })).toBe(false);
     expect(validExport(schema, catalog, { ...value, pieces: [{ ...value.pieces[0], version: 99 }] })).toBe(false);
     expect(validExport(schema, catalog, { ...value, extra: true })).toBe(false);
-    expect(() => exportChain('Bad', catalog, ['body_slam_lift', 'exploder_slam'])).toThrow();
+    expect(() => exportChain('Bad', catalog, ['gorilla_press_lift', 'exploder_slam'])).toThrow();
   });
 
   test('positions leaving counts add up to the piece total', () => {

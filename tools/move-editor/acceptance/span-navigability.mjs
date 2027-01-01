@@ -1,3 +1,4 @@
+import { legacyGrappleFixture } from './legacy-grapple-fixture.mjs';
 import { openMenu } from './workspace.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
@@ -46,7 +47,7 @@ try {
   await page.goto(base + '/file-editor');
   await page.waitForSelector('.marker');
   const valid = {
-    ...(await (await page.request.get(base + '/moves/body_slam.json')).json()),
+    ...(await legacyGrappleFixture()),
     id: 'local_span_history',
     name: 'Local span history',
     status: 'draft',

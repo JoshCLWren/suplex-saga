@@ -4,8 +4,9 @@ import { readMove } from '../src/data/moveFile/check';
 import { editOutcome } from '../tools/moves/editorOutcome';
 import { markReady, removeKey } from '../tools/moves/editorTimeline';
 
-function move(id = 'body_slam') {
-  const read = readMove(JSON.parse(readFileSync('moves/' + id + '.json', 'utf8')));
+function move(id?: string) {
+  const path = id ? 'moves/' + id + '.json' : 'tests/fixtures/legacy-grapple-ready.json';
+  const read = readMove(JSON.parse(readFileSync(path, 'utf8')));
   if (!read.ok) throw Error(read.problems.join('; '));
   return read.move;
 }

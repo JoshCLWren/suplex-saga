@@ -1,5 +1,5 @@
 """Painted 2D move as a GIF, from tools/playtest/film.mjs's filmstrip.
-    node tools/playtest/film.mjs body_slam && uv run --with pillow --with numpy tools/progress-page/film_gif.py body_slam OUT_DIR
+    node tools/playtest/film.mjs snap_suplex && uv run --with pillow --with numpy tools/progress-page/film_gif.py snap_suplex OUT_DIR
 """
 import sys
 from pathlib import Path

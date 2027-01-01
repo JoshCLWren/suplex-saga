@@ -30,7 +30,7 @@ describe('what is under the ring', () => {
     expect(underOptions(scene, a, b)).toEqual([]);
     await reachUnder(scene, a, b);
     expect(canReachUnder(scene, a)).toBe(true);
-    const parsed = readMove(JSON.parse(readFileSync('moves/body_slam.json', 'utf8')));
+    const parsed = readMove(JSON.parse(readFileSync('tests/fixtures/legacy-grapple-ready.json', 'utf8')));
     if (!parsed.ok) throw Error(parsed.problems.join('; '));
     const ready = { ...parsed.move, id: 'bamboo_cane', name: 'Bamboo Cane' };
     try {

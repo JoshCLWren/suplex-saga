@@ -7,7 +7,6 @@ import avalanche_driver from './avalanche_driver.json';
 import backdrop_driver from './backdrop_driver.json';
 import belly_to_belly from './belly_to_belly.json';
 import blaze_powerbomb from './blaze_powerbomb.json';
-import body_slam from './body_slam.json';
 import camel_clutch from './camel_clutch.json';
 import crown_breaker from './crown_breaker.json';
 import cyclone_suplex from './cyclone_suplex.json';
@@ -49,7 +48,6 @@ export const PAIR_DATA = {
   backdrop_driver: { art: 'backdrop_driver', data: backdrop_driver },
   belly_to_belly: { art: 'belly_to_belly', data: belly_to_belly },
   blaze_powerbomb: { art: 'blaze_powerbomb', data: blaze_powerbomb },
-  body_slam: { art: 'body_slam', data: body_slam },
   camel_clutch: { art: 'camel_clutch', data: camel_clutch },
   crown_breaker: { art: 'crown_breaker', data: crown_breaker },
   cyclone_suplex: { art: 'cyclone_suplex', data: cyclone_suplex },

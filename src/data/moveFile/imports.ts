@@ -15,7 +15,7 @@ export class MoveImports {
     return read;
   }
   prepare(value: unknown): Proposal {
-    const read = readMove(value);
+    const read = this.catalogue.inspect(value);
     if (!read.ok) return read;
     const current = this.catalogue.get(read.move.id);
     return {

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { expect, test } from 'vitest';
-import raw from '../moves/body_slam.json';
+import raw from './fixtures/legacy-grapple-ready.json';
 import { readMove } from '../src/data/moveFile/check';
 import { filePlayback } from '../src/scenes/three/fromFile/matchPlayback';
 import { propLayer } from '../src/scenes/three/fromFile/propLayer';

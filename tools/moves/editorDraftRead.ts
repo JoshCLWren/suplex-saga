@@ -1,4 +1,5 @@
 import { independentHeadMessage } from '../../src/data/moveFile/headTracks';
+import { retiredMove } from '../../src/data/moveFile/retired';
 import { readMove, type Read } from '../../src/data/moveFile/check';
 import { move, type Move } from '../../src/data/moveFile/move';
 import { matches } from '../../src/data/moveFile/schema';
@@ -61,6 +62,12 @@ export function readEditableMove(value: unknown): Editable {
 export function editableOrThrow(value: unknown): Extract<Editable, { ok: true }> {
   const checked = readEditableMove(value);
   if (!checked.ok) throw Error(checked.problems.join('\n'));
+  return checked;
+}
+
+export function openEditorDocument(value: unknown): Extract<Editable, { ok: true }> {
+  const checked = editableOrThrow(value);
+  if (retiredMove(checked.move.id, checked.move.name)) throw Error(checked.move.name + ' is retired.');
   return checked;
 }
 

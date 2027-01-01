@@ -23,8 +23,8 @@ async function drag(page, pane, dx) {
 
 /** Two cameras, one document and one transaction. The reference loader is the same as the other UI checks. */
 export async function checkDualView(page, folder) {
-  await page.selectOption('#move', 'body_slam');
-  await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Body Slam'));
+  await page.selectOption('#move', 'legacy_grapple_ready');
+  await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Legacy Grapple Fixture'));
   await page.selectOption('#outcome', 'hit');
   await page.selectOption('#key', { index: 0 });
   assert.equal(await page.locator('#view-first').getAttribute('data-view'), 'front');

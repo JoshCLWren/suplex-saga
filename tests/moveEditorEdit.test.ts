@@ -9,7 +9,7 @@ import { Envelope } from '../tools/moves/editorBounds';
 import { rig } from './support/rig';
 
 const load = () => {
-  const read = readMove(JSON.parse(readFileSync('moves/body_slam.json', 'utf8')));
+  const read = readMove(JSON.parse(readFileSync('tests/fixtures/legacy-grapple-ready.json', 'utf8')));
   if (!read.ok) throw Error(read.problems.join('\n'));
   return read.move;
 };

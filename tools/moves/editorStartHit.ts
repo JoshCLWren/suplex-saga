@@ -135,7 +135,7 @@ export function startHitPanel(
     if (picker instanceof HTMLSelectElement)
       for (const option of picker.options)
         if (option.value !== doc.id) sources.add(new Option(option.text, option.value));
-    const preferred = doc.category === 'diving' ? 'top_rope_splash' : 'body_slam';
+    const preferred = doc.category === 'diving' ? 'top_rope_splash' : 'snap_suplex';
     if (Array.from(sources.options).some((o) => o.value === preferred)) sources.value = preferred;
     dialog.showModal();
     void load();

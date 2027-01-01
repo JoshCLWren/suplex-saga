@@ -4,7 +4,7 @@ import { apronShoulder, rivalShoulders } from './apronShoulder';
 import { isBrawl, rivalCheatChance } from '../../systems/matchRules';
 import { countLimit } from '../../systems/ringside';
 import { landChance, postAction } from '../../systems/moveRules';
-import { getMove, type MoveSpec } from '../../data/moves';
+import { findMove, type MoveSpec } from '../../data/moves';
 import { gameState } from '../../systems/gameState';
 import { followChance } from '../../systems/floorFight';
 import { FOOD_STAMINA } from '../../systems/food';
@@ -194,7 +194,7 @@ export function pickRivalMove(bout: RivalAIBout, rival: CombatUnit, target: Comb
     .filter((m) => bout.totalTurns > 0 || m.group === 'strike')
     .map((m) => {
       const odds = landChance(m, rival, victimOf(target), recent.filter((id) => id === m.id).length);
-      const own = rival.moves.some((x) => getMove(x.name).id === m.id) ? RIVAL.ownMoveWeight : 1;
+      const own = rival.moves.some((x) => findMove(x.name)?.id === m.id) ? RIVAL.ownMoveWeight : 1;
       const hold = m.group === 'hold' && target.hp / target.maxHp < RIVAL.holdHpUnder ? RIVAL.holdWeight : 1;
       // Better opposition leans harder on what is likely to hurt
       return {

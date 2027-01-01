@@ -19,7 +19,7 @@ import type { Capsule } from '../../src/data/moveFile/clipping';
 import { detailPanel, type DetailPanelOptions } from './editorDetailPanel';
 import { overlays } from './editorStageOverlay';
 import { sizePanels, fillRoster } from './editorSizePanel';
-import { editableOrThrow } from './editorDraftRead';
+import { openEditorDocument } from './editorDraftRead';
 import type { Move, Result } from '../../src/data/moveFile/move';
 import { lengthOf, momentAt, type Role } from '../../src/data/moveFile/sample';
 import { poseAt, type Men } from '../../src/scenes/three/fromFile/pose';
@@ -286,7 +286,7 @@ async function start() {
     draw();
   }
   function open(value: unknown, catalog = false, history: 'clear' | 'record' | 'keep' = 'clear') {
-    const checked = editableOrThrow(value);
+    const checked = openEditorDocument(value);
     if (history === 'clear') undo.length = 0;
     if (history === 'record' && doc) undo.push(doc);
     if (history === 'record') versionPanel.saved(doc, checked.move);
@@ -299,7 +299,7 @@ async function start() {
         catalog,
         (restored) => {
           if (!active()) return;
-          const next = editableOrThrow(restored);
+          const next = openEditorDocument(restored);
           doc = next.move;
           chooseResult();
           report(next.move.name + (next.warnings.length ? ': ' + next.warnings.join('; ') : ''));
@@ -427,7 +427,7 @@ async function start() {
     () => doc,
     (value) => open(value, false, 'record'),
     async (move) => {
-      const revision = await store.save(move, move, null);
+      const revision = await store.save(openEditorDocument(move).move, move, null);
       if (doc) undo.push(doc);
       versionPanel.created(move, revision);
       open(move, false, 'keep');

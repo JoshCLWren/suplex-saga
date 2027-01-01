@@ -18,7 +18,7 @@ verticalSuplex.id = 'vertical_suplex';
 verticalSuplex.name = 'Vertical Suplex';
 verticalSuplex.rules = { ...verticalSuplex.rules, stamina: 20, momentum: 5, power: 1.2, foeHealthMax: 90 };
 
-const kneelingSideSlam = copyOf('body_slam');
+const kneelingSideSlam = copyOf('sidewalk_slam');
 kneelingSideSlam.id = 'kneeling_side_slam';
 kneelingSideSlam.name = 'Kneeling Side Slam';
 

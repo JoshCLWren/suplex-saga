@@ -1,3 +1,4 @@
+import { legacyGrappleFixture } from './legacy-grapple-fixture.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { readFile } from 'node:fs/promises';
@@ -252,7 +253,7 @@ try {
 
   // An unposed Draft can preview its clip before the agent has created any timeline.
   const posed = {
-    ...(await (await page.request.get(base + '/moves/body_slam.json')).json()),
+    ...(await legacyGrappleFixture()),
     id: 'reference_preview_empty',
     name: 'Reference preview empty',
     status: 'draft',

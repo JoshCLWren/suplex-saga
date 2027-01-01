@@ -1,3 +1,4 @@
+import { routeLegacyGrappleFixture } from './legacy-grapple-fixture.mjs';
 import { checkOutcomeMetadata } from './outcome-metadata.mjs';
 import { checkSpanRetention } from './span-form-retention.mjs';
 import { checkPropSpans } from './prop-spans.mjs';
@@ -58,6 +59,7 @@ try {
     const move = route.request().postDataJSON();
     await route.fulfill({ json: { id: move.id, receipt: '0'.repeat(64), created: true }, status: 201 });
   });
+  await routeLegacyGrappleFixture(page);
   await page.goto((process.env.EDITOR_URL ?? 'http://127.0.0.1:8001') + '/file-editor');
   await page.waitForSelector('.marker');
   const button = (name) => page.getByRole('button', { name, exact: true });
@@ -92,7 +94,7 @@ try {
   const dialog = page.getByRole('dialog', { name: 'New move studio' });
   await dialog.getByLabel('New move ID').fill('acceptance_new_slam');
   await dialog.getByLabel('Display name').fill('Acceptance New Slam');
-  await dialog.getByLabel('Source move').selectOption('body_slam');
+  await dialog.getByLabel('Source move').selectOption('legacy_grapple_ready');
   await button('Create draft').click();
   await dialog.waitFor({ state: 'hidden' });
   // Source already has hit/miss/block. Owner's new move gets its own name and independent edits.

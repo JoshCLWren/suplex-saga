@@ -5,7 +5,7 @@ export async function checkBodyDrag(page, download) {
     [390, 844],
   ]) {
     await page.setViewportSize({ width, height });
-    await page.selectOption('#move', 'body_slam');
+    await page.selectOption('#move', 'legacy_grapple_ready');
     await page.selectOption('#outcome', 'hit');
     await page.waitForSelector('[aria-label="attacker leftElbow"]');
     await page.locator('#key').selectOption({ index: 0 });

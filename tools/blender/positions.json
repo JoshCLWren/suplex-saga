@@ -69,20 +69,6 @@
     },
     "version": 1
   },
-  "body_slam": {
-    "clip": "docs/evidence/blender/body_slam_v3.gif",
-    "end": {
-      "A": "standing",
-      "B": "face-up",
-      "relation": "near"
-    },
-    "start": {
-      "A": "standing",
-      "B": "standing",
-      "relation": "facing"
-    },
-    "version": 3
-  },
   "camel_clutch": {
     "clip": "docs/evidence/blender/camel_clutch_v2.gif",
     "end": {

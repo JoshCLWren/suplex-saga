@@ -10,7 +10,7 @@ import { readMove } from '../src/data/moveFile/check';
 import { restoreFileEnds } from '../src/scenes/stage/fileEnds';
 import { POSE } from '../src/systems/paperDoll';
 import { whyNot } from '../src/systems/moveRules';
-import bodySlam from '../moves/body_slam.json';
+import bodySlam from './fixtures/legacy-grapple-ready.json';
 
 const checked = readMove({ ...bodySlam, status: 'ready', id: 'owner_slam', name: 'Owner Slam' });
 if (!checked.ok) throw Error(checked.problems.join('; '));
