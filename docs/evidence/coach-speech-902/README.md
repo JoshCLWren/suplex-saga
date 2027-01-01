@@ -7,4 +7,4 @@ Actual local Preecha vs booked Esteban Cienfuegos (latest coach source, same mai
 - Resize same active decision to 390×844: panel y582.81–836, portrait x330–372, speech x18–323. All choices visible; no scroll (370/370, 249/249).
 - Click real enabled Quick Jab. During animating the dialogue is absent. Native move played successfully and returned to phone menu with actual blocked feedback: "I blocked your Quick Jab. Try again. Keep that jab short, with your other hand ready." Same panel dimensions and all choices visible, no scroll.
 - Coach remained right of player in this real capture (270.02 vs 182.48px). Portrait-based attribution deliberately does not depend on either actor's changing ring position. No stage overlay can follow an actor into the HUD.
-- Zero JS/HTTP errors; source typecheck and 21 focused practice tests passed. No screenshots committed.
+- Zero JS/HTTP errors; source typecheck and 25 focused practice and existing result-copy tests passed; existing speaker-label colon retained after hosted copy check. No screenshots committed.

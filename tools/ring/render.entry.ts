@@ -251,9 +251,9 @@ export function buildRingScene(venue: 'gym' | 'indie-hall' = 'gym') {
   scene.add(fill);
   return { scene, layers };
 }
-async function renderRing(venue: 'gym' | 'indie-hall' = 'gym') {
+async function renderRing(venue: 'gym' | 'indie-hall' = 'gym', reactions = false) {
   const { scene, layers } = buildRingScene(venue);
-  if (venue === 'indie-hall') await seatHallFans(layers.base);
+  const setFans = venue === 'indie-hall' ? await seatHallFans(layers.base) : undefined;
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(RING_VIEW.width * GYM.camera.renderScale, RING_VIEW.height * GYM.camera.renderScale, false);
   renderer.shadowMap.enabled = true;
@@ -277,6 +277,36 @@ async function renderRing(venue: 'gym' | 'indie-hall' = 'gym') {
     renderer.setClearColor(rgb(GYM.camera.clearColour), name === 'base' ? 1 : 0);
     renderer.render(scene, camera);
     out[name] = renderer.domElement.toDataURL('image/png');
+  }
+  if (reactions && setFans) {
+    const w = renderer.domElement.width,
+      h = renderer.domElement.height;
+    const base = document.createElement('canvas');
+    base.width = w;
+    base.height = h;
+    const ctx = base.getContext('2d', { willReadFrequently: true })!;
+    ctx.drawImage(renderer.domElement, 0, 0);
+    const ref = ctx.getImageData(0, 0, w, h);
+    const top = Math.floor(h * 0.34),
+      height = Math.ceil(h * 0.49),
+      tw = w / 2,
+      th = Math.ceil(height / 2);
+    const atlas = document.createElement('canvas');
+    atlas.width = tw * 4;
+    atlas.height = th * 2;
+    const ac = atlas.getContext('2d')!;
+    for (let i = 0; i < 8; i++) {
+      setFans(i);
+      renderer.render(scene, camera);
+      ctx.drawImage(renderer.domElement, 0, 0);
+      const now = ctx.getImageData(0, 0, w, h);
+      for (let k = 0; k < now.data.length; k += 4) {
+        if (Math.max(...[0, 1, 2].map((c) => Math.abs(ref.data[k + c] - now.data[k + c]))) < 3) now.data[k + 3] = 0;
+      }
+      ctx.putImageData(now, 0, 0);
+      ac.drawImage(base, 0, top, w, height, (i % 4) * tw, Math.floor(i / 4) * th, tw, th);
+    }
+    return { reactions: atlas.toDataURL('image/webp', 0.88) };
   }
   renderer.dispose();
   renderer.forceContextLoss();

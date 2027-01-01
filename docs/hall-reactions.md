@@ -1,0 +1,9 @@
+# Event-driven spectators
+
+Only a booked Smoky Indie Hall show loads the single 8-frame transparent WebP patch. The original 16 spectators stay baked into the base. After an actual landed move, taunt or finish, one Phaser quad briefly draws only changed pixels, using the same camera projection and depth as the background. Finish has priority. No extra runtime rigs, RNG, network requests per event, sounds or idle update subscription. Reduced-motion users see the original still image.
+
+## Source and reproduction
+
+The one-handed reaction uses eight torso-relative samples of **Turn and wave**, from Ajian Motion at commit `f2fcfedcf6abe4a17a82ee0635134a606dac328e`. Source: [motion JSON](https://github.com/Ajian-Motion/ajian-motion/blob/f2fcfedcf6abe4a17a82ee0635134a606dac328e/examples/06-wave.json), [rig](https://github.com/Ajian-Motion/ajian-motion/blob/f2fcfedcf6abe4a17a82ee0635134a606dac328e/rig.json). Motion data is MIT; notice is in tools/ring/licenses/ajian-motion.txt. No Ajian character/model is included. This is a standing turn-and-wave, **not** applause. Discard translation, leg and torso tracks and sample only the right arm, letting spectators stay seated on their original benches. The seated clap is authored with separate upper/lower arm directions. Stagger individual fans by up to two pose samples. The shipped Quaternius AL_Standard pack has seated idle/talk but no named cheer/clap, so it is not mislabeled as applause.
+
+To reproduce the track, download the two pinned JSON files, then run `node tools/ring/sampleReaction.mjs rig.json 06-wave.json > tools/ring/raisedArm.json`. Rebuild the atlas with `node tools/ring/render.mjs indie-hall reactions` and Chrome; update the hash in hallCrowd.ts only if it changed. Never commit temporary source downloads or proof screenshots.

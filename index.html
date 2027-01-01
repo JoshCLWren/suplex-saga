@@ -1131,6 +1131,13 @@
       grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
       align-content: start;
     }
+    /* On a wide viewport the five post-bell choices fit one row, leaving
+       the existing reserved lower-third enough room for a conduct receipt. */
+    @media (min-width: 760px) {
+      .cmd-grid.battle-phase-actions.post-bell-actions {
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+      }
+    }
     .battle-phase-actions > :only-child { grid-column: 1 / -1; }
     .battle-phase-actions .cmd-btn { min-height: 44px; }
     .finish-title { font-size: 24px; font-weight: 800; color: var(--gold); line-height: 1.15; }

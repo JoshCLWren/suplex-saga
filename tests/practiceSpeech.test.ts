@@ -23,7 +23,7 @@ test('actual booked coach portrait attributes speech without changing instructio
     [{ key: 'move:quick_jabs', label: 'Quick Jab', sub: '4 stamina', tone: 'hot' }],
     'esteban-cienfuegos'
   );
-  expect(html).toContain('class="practice-coach-words"><strong>Coach Esteban</strong>');
+  expect(html).toContain('class="practice-coach-words"><strong>Coach Esteban:</strong>');
   expect(html).toContain('Show me three different strikes. Try Quick Jab next.');
   expect(html).toContain('esteban-cienfuegos.3a55ed84.webp');
   expect(html).toContain('alt=""');

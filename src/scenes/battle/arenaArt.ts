@@ -1,3 +1,4 @@
+import { HALL_CROWD, seatCrowd } from './hallCrowd';
 import type Phaser from 'phaser';
 import type { MatchDef } from '../../types';
 import type { BattleScene } from '../BattleScene';
@@ -17,7 +18,7 @@ export function arenaArtFiles(
     const key = BRAWL_ART[match.areaMatchType].key;
     return [{ key, file: `assets/backgrounds/${key}.webp` }];
   }
-  return [ringBase(match), RING_ART.front, RING_ART.posts];
+  return [ringBase(match), RING_ART.front, RING_ART.posts, ...(match.roadDebut ? [HALL_CROWD] : [])];
 }
 
 /** Static Three geometry layers are loaded once per texture manager, lazy on actual booking. */
@@ -55,6 +56,7 @@ export function createArenaArt(
   const base = ringBase(bout.match);
   bout.backArt = createGymBackdrop(bout, base.key);
   bout.bgImage = image(base.key, 0);
+  if (bout.match.roadDebut) seatCrowd(bout, bout.bgImage);
   bout.frontRopes = image(RING_ART.front.key, FRONT_ROPES_DEPTH).setAlpha(nearRopeOpacity(false, 'intro'));
   bout.nearPosts = image(RING_ART.posts.key, FRONT_ROPES_DEPTH + 1);
 }

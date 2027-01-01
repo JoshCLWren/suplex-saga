@@ -30,7 +30,7 @@ export function practiceCoachLine(
     '<div class="practice-coach-dialogue" role="status" aria-live="polite">' +
     '<div class="practice-coach-words"><strong>' +
     escape(coach(practice)) +
-    '</strong><span>' +
+    ':</strong><span>' +
     escape(line + next) +
     '</span></div>' +
     (portrait ? '<span class="practice-coach-portrait"><img src="' + escape(portrait) + '" alt="" /></span>' : '') +

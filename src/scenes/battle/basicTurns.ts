@@ -1,3 +1,4 @@
+import { reactCrowd } from './hallCrowd';
 // Turns that are not moves.
 import { debitStaminaUpTo, spentTurnStamina } from './turnStamina';
 import { CLIMB_POST_STAMINA, REST_STAMINA, TAUNT_MOMENTUM } from '../../systems/moveRules';
@@ -71,6 +72,7 @@ export function rest(bout: BasicTurnsBout, u: CombatUnit): void {
 
 export function taunt(bout: BasicTurnsBout, u: CombatUnit): void {
   if (whyNotTaunt(u)) return;
+  reactCrowd(bout, 'taunt');
   u.tauntBuff = true;
   gainMomentum(u, TAUNT_MOMENTUM);
   if (u.team === 'player') addCrowdHype(bout, HYPE.taunt);
