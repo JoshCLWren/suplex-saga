@@ -122,7 +122,10 @@ const choose = () =>
       first('cage') ??
       first('get_in') ??
       (!window.__careerFileFrames ? first('move:' + fixture) : undefined) ??
-      first('move:snap_suplex') ??
+      first('move:iron_spinebuster') ??
+      first('move:running_lariat') ??
+      first('move:sidewalk_slam') ??
+      first('move:knife_edge_chop') ??
       first('move:body_kick') ??
       first('move:quick_jabs') ??
       moves[Math.floor(Math.random() * moves.length)] ??
