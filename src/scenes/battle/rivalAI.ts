@@ -21,6 +21,9 @@ import { executeThrowOut } from './overTheTop';
 import { exchangeBeforeTurn, foesOf, knownMoves, moverOf, victimOf } from './unitRules';
 import { getInTheRing, goOutAfter, throwOutside } from './ringside';
 import { playableSpecial } from './playableSpecial';
+import { reboundPlan, runRebound, type RopeBout } from './ropeRebound';
+import { reboundBonus } from './reboundRules';
+import { runningFollowUp } from './rivalRebound';
 import { lowBlow } from './cheating';
 import { rivalGrabsChair, swingChair } from './ringsideChair';
 import { underOptions, reachUnder, rivalReachesUnder } from './underTheRing';
@@ -51,7 +54,8 @@ export type RivalAIBout = Pick<BattleScene, 'turnQueue'> &
   PinsBout &
   RingsideBout &
   SubmissionsBout &
-  UnitRulesBout;
+  UnitRulesBout &
+  RopeBout;
 
 export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
   const foes = foesOf(bout, rival);
@@ -59,7 +63,12 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
     bout.checkBattleEnd();
     return;
   }
-  if (rivalHoldTurn(bout, rival, () => executeRivalTurn(bout, rival))) return;
+  const intended = rival.rivalRopeFollowUp;
+  rival.rivalRopeFollowUp = undefined;
+  if (rivalHoldTurn(bout, rival, () => executeRivalTurn(bout, rival))) {
+    if (intended) rival.ropeRebound = undefined;
+    return;
+  }
   if (rival.climbing) return executeClimb(bout, rival);
   const out = bout.outside.has(rival.uid);
   const limit = countLimit(bout.match);
@@ -122,6 +131,13 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
       ? weakest
       : foes[Math.floor(Math.random() * foes.length)];
 
+  const inRing = bout.match.format === '1v1' && !cage && !inGauntlet && bout.hasRopes();
+  if (intended) {
+    const move = inRing && reboundBonus(rival) && knownMoves(rival).find((m) => m.id === intended);
+    if (move && !whyNotMove(bout, rival, target, move)) return void bout.takeTurnWith(rival, target, move);
+    rival.ropeRebound = undefined;
+  }
+
   const low = playableSpecial('Low Blow');
   if (rival.stance !== 'top') {
     const worn = ratio(target) <= RIVAL.wornHpUnder;
@@ -168,6 +184,19 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
   if (bout.knuckles.has('rival') && !whyNotKnux(bout, rival, target)) return void brassKnuckles(bout, rival, target);
   if (bout.blind === 'rival' && low && !whyNotMove(bout, rival, target, low)) return void lowBlow(bout, rival, target);
   const move = pickRivalMove(bout, rival, target);
+  const route =
+    !intended &&
+    inRing &&
+    rival.spatialContinuity &&
+    bout.totalTurns > 0 &&
+    reboundPlan(rival, target, bout.stage.ring);
+  if (route) {
+    const follow = runningFollowUp(knownMoves(rival), move, moverOf(rival), victimOf(target), route.stamina);
+    if (follow) {
+      rival.rivalRopeFollowUp = follow.id;
+      return void runRebound(bout, rival, target);
+    }
+  }
   if (move) return void bout.takeTurnWith(rival, target, move);
   rest(bout, rival);
 }
