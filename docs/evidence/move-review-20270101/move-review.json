@@ -1,0 +1,190 @@
+{
+  "elbow_drop": {
+    "verdict": "needs-work",
+    "notes": "miss shouldn't be the taker sliding it should be the giver moving and hitting mat "
+  },
+  "blaze_powerbomb": {
+    "notes": "the blocked animation has the knees bending the wrong way for the taker of the move",
+    "verdict": "needs-work"
+  },
+  "keystone_ankle_lock": {
+    "notes": "",
+    "verdict": "approve"
+  },
+  "anchor_armbar": {
+    "notes": "",
+    "verdict": "approve"
+  },
+  "anvil_lariat": {
+    "notes": "running is horrible and I don't understand the anvil part of the name. this is a good clothesline but the arm needs to not hyperextend the elbow and we need to reuse a running animation that looks good.",
+    "verdict": "needs-work"
+  },
+  "apex_cutter": {
+    "notes": "name shoudl just be cutter",
+    "verdict": "needs-work"
+  },
+  "avalanche_driver": {
+    "notes": "",
+    "verdict": "approve"
+  },
+  "backdrop_driver": {
+    "notes": "",
+    "verdict": "approve"
+  },
+  "cyclone_suplex": {
+    "notes": "needs to be moved to not collide with ropes. miss shouldn't have the giver spinning.",
+    "verdict": "needs-work"
+  },
+  "ddt_spike": {
+    "notes": "hold isn't around the neck of the taker as it should be",
+    "verdict": "needs-work"
+  },
+  "diving_crossbody": {
+    "notes": "",
+    "verdict": "approve"
+  },
+  "diving_elbow_drop": {
+    "notes": "elbow of the giver should be tucked in and pointed at the taker",
+    "verdict": "needs-work"
+  },
+  "dropkick": {
+    "notes": "this shouldn't be a flatback bump the normal dropkick should have the giver on their side in the air and not on their back ",
+    "verdict": "needs-work"
+  },
+  "enzuigiri_kick": {
+    "notes": "",
+    "verdict": "approve"
+  },
+  "exploder_suplex": {
+    "notes": "hit shouldn't go through the ropes",
+    "verdict": "needs-work"
+  },
+  "fist_drop": {
+    "notes": "",
+    "verdict": "approve"
+  },
+  "flying_crossbody": {
+    "notes": "arms and run look stiff and uncoordinated the launch and jump start off good but the hot should result in a more chest to chest contact so the giver needs more lateral rotation",
+    "verdict": "needs-work"
+  },
+  "flying_shoulder_block": {
+    "notes": "",
+    "verdict": "approve"
+  },
+  "forearm_to_the_back": {
+    "notes": "",
+    "verdict": "approve"
+  },
+  "foundry_buster": {
+    "notes": "what is a foundry buster this looks like a spinning spinebuster and it looks good",
+    "verdict": "needs-work"
+  },
+  "frog_splash": {
+    "notes": "",
+    "verdict": "approve"
+  },
+  "grindstone_leglock": {
+    "notes": "this kind of looks like a cloverleaf or a figure four but the name is awful what is this move it looks ok.",
+    "verdict": "needs-work"
+  },
+  "gutwrench_throw": {
+    "notes": "",
+    "verdict": "approve"
+  },
+  "hyper_dragon": {
+    "notes": "what's a hyper dragon? is this a briding german? it looks good",
+    "verdict": "needs-work"
+  },
+  "iron_vise_crab": {
+    "notes": "not sure what this name or move is it looks close to a sharpshooter or something but this is another made up name move that kind of looks like it could be ok",
+    "verdict": "needs-work"
+  },
+  "kneeling_side_slam": {
+    "notes": "what is this move it's dumb",
+    "verdict": "reject"
+  },
+  "low_blow": {
+    "notes": "",
+    "verdict": "approve"
+  },
+  "midnight_sleeper": {
+    "notes": "midngiht? why midnight?",
+    "verdict": "needs-work"
+  },
+  "missile_dropkick": {
+    "notes": "flying looks dumb missile would mean they are on their side flying through the air and there's a pause that defies gravity",
+    "verdict": "needs-work"
+  },
+  "moonsault": {
+    "notes": "",
+    "verdict": "approve"
+  },
+  "northern_lights": {
+    "notes": "",
+    "verdict": "approve"
+  },
+  "roll_up": {
+    "notes": "roll of the taker looks a little awkward with the way the legs fold up",
+    "verdict": "needs-work"
+  },
+  "running_dropkick": {
+    "notes": "i don't like how many of these dropkicks are daniel bryan style flatbacks dropkciks are traditionally having the giver on their side in the air and landing and this might be a dupe?",
+    "verdict": "needs-work"
+  },
+  "running_lariat": {
+    "notes": "this looks better than the other one running could be better",
+    "verdict": "approve"
+  },
+  "solar_flare_slam": {
+    "notes": "never heard of this but it looks like a gorilla or military press. for these kind of feats of strenght it should have less fluid motion and show some struggle of the giver",
+    "verdict": "needs-work"
+  },
+  "spear": {
+    "notes": "arms shoouldn't be tucked in like chicken wings on miss and blcoked",
+    "verdict": "needs-work"
+  },
+  "spinning_backfist": {
+    "notes": "arm looks like a ragdoll",
+    "verdict": "needs-work"
+  },
+  "starfall_splash": {
+    "notes": "what is a starfall splash dumb name just looks like a five star frog splash and it is decent",
+    "verdict": "needs-work"
+  },
+  "storm_dragon_suplex": {
+    "notes": "bad name but looks good",
+    "verdict": "needs-work"
+  },
+  "thunder_lariat": {
+    "notes": "thunder? i like how it's going but the arm giving the lariat is floppy in the windup and while running and then stiff and hyperextended",
+    "verdict": "needs-work"
+  },
+  "tilt_a_whirl_slam": {
+    "notes": "movement lokks right but slow and fight glide of the giver but the upper bodies look good. for a lot of these they should have the same miss and blocked animation. we should really start sharing things!",
+    "verdict": "needs-work"
+  },
+  "titan_pile_slam": {
+    "notes": "what is this? a piledriver? the block has the weird hyper knee extension I see a few other have which gives me hope we are reusing things but not the right things",
+    "verdict": "needs-work"
+  },
+  "top_rope_splash": {
+    "notes": "gravity is wrong",
+    "verdict": "needs-work"
+  },
+  "tornado_neckbreaker": {
+    "notes": "",
+    "verdict": "reject"
+  },
+  "undertow_crossface": {
+    "notes": "undertow? wtf?",
+    "verdict": "needs-work"
+  },
+  "volt_dropkick": {
+    "notes": "volt?",
+    "verdict": "reject"
+  },
+  "vortex_clutch": {
+    "notes": "vortex?",
+    "verdict": "reject"
+  }
+}
