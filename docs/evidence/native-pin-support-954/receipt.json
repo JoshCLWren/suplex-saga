@@ -1,0 +1,176 @@
+[
+  {
+    "player": "kojiro-sakamoto",
+    "opponent": "Tane Whakatau",
+    "width": 1024,
+    "height": 600,
+    "before": {
+      "phase": "player_menu",
+      "log": "KOJIRO SAKAMOTO'S TURN!",
+      "a": {
+        "x": 425.1225,
+        "y": 360.61,
+        "stance": "up",
+        "flip": false,
+        "scale": 1.8668845232742282
+      },
+      "b": {
+        "x": 598.8775,
+        "y": 360.61,
+        "stance": "down",
+        "flip": true,
+        "scale": 1.8668845232742282
+      },
+      "pair": false,
+      "hp": 132,
+      "stamina": 85
+    },
+    "held": {
+      "phase": "animating",
+      "log": "ONE!",
+      "a": {
+        "x": 507.8178596291654,
+        "y": 360.61,
+        "stance": "up",
+        "flip": false,
+        "scale": 1.8668845232742282
+      },
+      "b": {
+        "x": 598.8775,
+        "y": 360.61,
+        "stance": "down",
+        "flip": true,
+        "scale": 1.8668845232742282
+      },
+      "pair": true,
+      "hp": 132,
+      "stamina": 79
+    },
+    "resolved": {
+      "phase": "animating",
+      "log": "Tane Whakatau KICKS OUT AT 1!",
+      "a": {
+        "x": 507.8178596291654,
+        "y": 360.61,
+        "stance": "up",
+        "flip": false,
+        "scale": 1.8668845232742282
+      },
+      "b": {
+        "x": 598.8775,
+        "y": 360.61,
+        "stance": "down",
+        "flip": true,
+        "scale": 1.8668845232742282
+      },
+      "pair": true,
+      "hp": 132,
+      "stamina": 79
+    },
+    "release": {
+      "a": {
+        "x": 507.8178596291654,
+        "y": 360.61,
+        "stance": "up",
+        "flip": false,
+        "scale": 1.8668845232742282
+      },
+      "b": {
+        "x": 598.8775,
+        "y": 360.61,
+        "stance": "down",
+        "flip": true,
+        "scale": 1.8668845232742282
+      },
+      "phase": "animating"
+    },
+    "errors": []
+  },
+  {
+    "player": "tane-whakatau",
+    "opponent": "Kojiro Sakamoto",
+    "width": 390,
+    "height": 844,
+    "before": {
+      "phase": "player_menu",
+      "log": "TANE WHAKATAU'S TURN!",
+      "a": {
+        "x": 88.72275951840827,
+        "y": 538.7012000000001,
+        "stance": "up",
+        "flip": false,
+        "scale": 1.6150358854111966
+      },
+      "b": {
+        "x": 225.69750344812942,
+        "y": 538.7012000000001,
+        "stance": "down",
+        "flip": false,
+        "scale": 1.6150358854111966
+      },
+      "pair": false,
+      "hp": 112,
+      "stamina": 85
+    },
+    "held": {
+      "phase": "animating",
+      "log": "ONE!",
+      "a": {
+        "x": 146.92209710772684,
+        "y": 538.7012000000001,
+        "stance": "up",
+        "flip": false,
+        "scale": 1.6150358854111966
+      },
+      "b": {
+        "x": 225.69750344812942,
+        "y": 538.7012000000001,
+        "stance": "down",
+        "flip": false,
+        "scale": 1.6150358854111966
+      },
+      "pair": true,
+      "hp": 112,
+      "stamina": 79
+    },
+    "resolved": {
+      "phase": "animating",
+      "log": "ONE! TWO! THREE!!",
+      "a": {
+        "x": 146.92209710772684,
+        "y": 538.7012000000001,
+        "stance": "up",
+        "flip": false,
+        "scale": 1.6150358854111966
+      },
+      "b": {
+        "x": 225.69750344812942,
+        "y": 538.7012000000001,
+        "stance": "down",
+        "flip": false,
+        "scale": 1.6150358854111966
+      },
+      "pair": true,
+      "hp": 112,
+      "stamina": 79
+    },
+    "release": {
+      "a": {
+        "x": 146.92209710772684,
+        "y": 538.7012000000001,
+        "stance": "up",
+        "flip": false,
+        "scale": 1.6150358854111966
+      },
+      "b": {
+        "x": 225.69750344812942,
+        "y": 538.7012000000001,
+        "stance": "down",
+        "flip": false,
+        "scale": 1.6150358854111966
+      },
+      "phase": "ending"
+    },
+    "errors": []
+  }
+]

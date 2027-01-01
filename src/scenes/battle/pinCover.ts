@@ -26,7 +26,7 @@ const onDefender = (part: 'left_shoulder' | 'right_shoulder'): Target => ({
   kind: 'body',
   who: 'defender',
   part,
-  offset: { forward: 0.08, up: 0, right: 0 },
+  offset: { forward: 0.16, up: 0, right: 0 },
 });
 
 function standing(x: number, z: number, facing: number): Man {
@@ -92,25 +92,28 @@ export function ordinaryPinFile(defenderYaw: 0 | 180, faceDown: boolean, depthSi
   const side = standing(chestX, 1.02, -90);
   const kneel: Man = {
     ...torso,
-    hips: point(chestX, 0.52, 0.83),
+    hips: point(chestX, 0.59, 0.83),
     facing: -90,
     pitch: 42,
     roll: 0,
     leftHand: hand(onDefender('left_shoulder')),
     rightHand: hand(space(chestX + 0.35, 0.04, 0.24)),
-    leftFoot: foot(space(chestX - 0.22, 0.1, 1.24), 'instep'),
-    rightFoot: foot(space(chestX + 0.25, 0.1, 1.24), 'instep'),
+    leftFoot: foot(space(chestX - 0.22, 0.25, 1.24), 'instep'),
+    rightFoot: foot(space(chestX + 0.25, 0.25, 1.24), 'instep'),
   };
+  // A lateral press, not a sitting cover: one leg is long behind, the other
+  // braces the knee beside the receiver. Both soles stay outside his body.
   const cover: Man = {
     ...torso,
-    hips: point(chestX, 0.41, 0.53),
+    head: { nod: -15, turn: 0 },
+    hips: point(chestX, 0.58, 0.53),
     facing: -90,
     pitch: 86,
     roll: -5,
     leftHand: hand(onDefender('left_shoulder')),
     rightHand: hand(space(chestX + 0.34, 0.05, -0.53)),
-    leftFoot: foot(space(chestX - 0.22, 0.1, 1.18), 'instep'),
-    rightFoot: foot(space(chestX + 0.25, 0.1, 1.22), 'instep'),
+    leftFoot: foot(space(chestX - 0.22, 0.27, 1.04), 'toes'),
+    rightFoot: foot(space(chestX + 0.25, 0, 1.34)),
   };
   const entry = standing(-0.85, 0, 0);
   const around = standing(-0.85, 0.96, -90);
