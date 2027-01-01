@@ -76,7 +76,7 @@ export interface CombatUnit {
 
 export interface BattleUISnapshot {
   match: MatchDef;
-  phase: 'intro' | 'player_menu' | 'animating' | 'ending' | 'victory' | 'defeat';
+  phase: 'intro' | 'player_menu' | 'animating' | 'ending' | 'post_match' | 'victory' | 'defeat';
   loadingFighters?: boolean;
   matchStarting?: boolean;
   graphicsInterrupted?: boolean;
@@ -112,6 +112,7 @@ export interface BattleUISnapshot {
     tierLabel: string;
     move: TeamMoveDef;
   } | null;
+  postMatchChoices?: MenuEntry[];
   /** Up while a match with no referee is being called. */
   finishCall?: { title: string; why: string };
   result?: {
@@ -136,6 +137,7 @@ export interface BattleUISnapshot {
       description: string;
       moralityDelta: number;
       popDelta: number;
+      ruleBreakerLevel?: number;
     };
   };
 }
