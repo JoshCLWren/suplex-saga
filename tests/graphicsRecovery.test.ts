@@ -54,6 +54,7 @@ describe('lost 3D graphics never silently finishes gameplay', () => {
       metre: 100,
       floor: 100,
       ms: 0,
+      legs: [],
       clip: 100,
       impact: 250,
       landed: false,
@@ -64,7 +65,6 @@ describe('lost 3D graphics never silently finishes gameplay', () => {
     const stage = {
       now: run,
       held: null,
-      approach: vi.fn(() => false),
       show: vi.fn(() => true),
       finish: vi.fn(),
       hit: Reflect.get(ModelMoves.prototype, 'hit'),
@@ -96,6 +96,7 @@ describe('lost 3D graphics never silently finishes gameplay', () => {
       metre: 100,
       floor: 100,
       ms: 0,
+      legs: [],
       clip: 100,
       impact: 250,
       landed: false,
@@ -106,7 +107,6 @@ describe('lost 3D graphics never silently finishes gameplay', () => {
     const stage = {
       now: run,
       held: null,
-      approach: vi.fn(() => false),
       show: vi.fn(() => {
         graphics.available = false;
         return false;

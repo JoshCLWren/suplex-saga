@@ -80,12 +80,13 @@ test.each<Outcome>(['land', 'dodge', 'block'])('model stage plays the authored %
     impact: 20,
     clip: 0,
     landed: false,
+    ms: 0,
+    legs: [],
     blocked: 0,
   };
   const stage = {
     now: state,
     held: null,
-    approach: () => false,
     show: () => {},
     hit: Reflect.get(ModelMoves.prototype, 'hit'),
   };
@@ -156,6 +157,8 @@ test('actual late ModelMoves ticks display the named impact and finish a turn ex
     metre: 40,
     floor: 100,
     freeze: 0,
+    ms: 0,
+    legs: [],
     blocked: 0,
     clip: 0,
     impact: 210,
@@ -167,7 +170,6 @@ test('actual late ModelMoves ticks display the named impact and finish a turn ex
   const stage = {
     now: run,
     held: null,
-    approach: () => false,
     show: () => {
       drawn.push(run.clip);
     },
