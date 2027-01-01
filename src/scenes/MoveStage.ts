@@ -1,4 +1,4 @@
-import { matchFiles } from '../data/moveFile/catalogue';
+import { matchFiles, resultOf } from '../data/moveFile/catalogue';
 import type Phaser from 'phaser';
 import type { CombatUnit } from './BattleScene';
 import { StageCamera, type StageFocus } from './stage/camera';
@@ -121,9 +121,20 @@ export class MoveStage {
     const file = matchFiles.get(o.move.id);
     if (file) {
       if (file.status !== 'ready') throw new Error(file.name + ' is not ready for matches.');
+      // Count, held submission and special/dirty-action gestures own the referee.
+      const watches = o.fitRing && file.category !== 'hold' && !o.keep && !o.weapon;
+      const x = (man: CombatUnit) => man.sprite?.x ?? man.homeX;
+      if (watches) this.referee.watch(this.ring, x(o.attacker), x(o.target));
       return this.models.play(o, this.ring).then((played) => {
         if (played === 'no-room') return false;
-        if (played) return true;
+        if (played) {
+          if (watches) {
+            const result = resultOf(file, o.outcome);
+            if (result?.defenderEnds === 'down') this.referee.watch(this.ring, x(o.attacker), x(o.target), true);
+            else if (result?.attackerEnds === 'down') this.referee.watch(this.ring, x(o.target), x(o.attacker), true);
+          }
+          return true;
+        }
         throw new Error(file.name + ' has no 3D animation data. Build it in the move editor.');
       });
     }
