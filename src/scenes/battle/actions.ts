@@ -1,4 +1,5 @@
 // Turns the menu choice into the thing that happens.
+import { finishPaidAction } from './turnStamina';
 import { handlePostMatchChoice } from './postMatchPhase';
 import { practiceMove } from './practiceBout';
 import { clearActionNotice, showActionNotice } from './actionFeedback';
@@ -42,7 +43,10 @@ import type { TeamMovesBout } from './teamMoves';
 import type { BattleScene } from '../BattleScene';
 
 /** All this module may touch of the scene. */
-export type ActionsBout = Pick<BattleScene, 'getMenu' | 'getUnit' | 'totalOffensiveMoves' | 'matchToken'> &
+export type ActionsBout = Pick<
+  BattleScene,
+  'getMenu' | 'getUnit' | 'totalOffensiveMoves' | 'matchToken' | 'resumePaidAction'
+> &
   AreaMovesBout &
   BasicTurnsBout &
   BoutRulesBout &
@@ -83,6 +87,7 @@ const MANOEUVRES: Record<string, Action> = {
     void released.then(() => bout.time.delayedCall(800, () => bout.advanceTurn()));
   },
   flee: (bout, u) => flee(bout, u),
+  end_turn: (bout, u) => bout.finishTurn(u),
   rest: (bout, u) => rest(bout, u),
   taunt: (bout, u) => taunt(bout, u),
   post: (bout, u) => climbPost(bout, u),
@@ -166,9 +171,9 @@ export async function takeTurnWith(
   opts: { free?: boolean } = {}
 ): Promise<void> {
   if (pullDownClimber(bout, attacker, target)) return;
-  const practiceToken = bout.match?.practice ? bout.matchToken : undefined;
+  const token = bout.matchToken;
   const landed = await bout.performMove(attacker, target, move, opts);
-  if (practiceToken && practiceToken !== bout.matchToken) return;
+  if (token !== bout.matchToken) return;
   if (landed === 'no-room') {
     bout.stage.focus(null);
     bout.stage.refereeHome();
@@ -189,5 +194,6 @@ export async function takeTurnWith(
     await executePin(bout, attacker, target, { rolledUp: true });
     return;
   }
-  bout.finishTurn(attacker);
+  if (opts.free || move.group === 'hold') bout.finishTurn(attacker);
+  else finishPaidAction(bout, attacker);
 }

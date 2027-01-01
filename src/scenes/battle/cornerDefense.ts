@@ -3,6 +3,7 @@
 import type { CombatUnit } from './types';
 import type { RingGeometry } from '../stage/types';
 import type { BasicTurnsBout } from './basicTurns';
+import { availableStamina, debitStamina } from './turnStamina';
 import { stagePixelsPerMetre } from '../three/modelScale';
 import { REBOUND } from './reboundRules';
 import { setIdleExpression } from './posing';
@@ -68,7 +69,14 @@ export function cornerDefensePlan(
     target.stance !== 'top'
   )
     return;
-  return cornerDefenseRoute(u.sprite.x, u.sprite.y, target.sprite.x, u.sta, stagePixelsPerMetre(u.unitScale), ring);
+  return cornerDefenseRoute(
+    u.sprite.x,
+    u.sprite.y,
+    target.sprite.x,
+    availableStamina(u),
+    stagePixelsPerMetre(u.unitScale),
+    ring
+  );
 }
 
 export async function defendCorner(bout: BasicTurnsBout, u: CombatUnit, target: CombatUnit): Promise<void> {
@@ -84,7 +92,7 @@ export async function defendCorner(bout: BasicTurnsBout, u: CombatUnit, target: 
   const metre = () => stagePixelsPerMetre(u.unitScale);
   const hp = u.hp;
   const active = () => sprite.active && !u.ko && !u.down && !u.held && u.stance === 'up' && u.hp === hp;
-  u.sta -= plan.stamina;
+  debitStamina(u, plan.stamina);
   u.ropeRebound = undefined;
   bout.logText = plan.stamina
     ? `${u.name} backs away from the corner! (-${plan.stamina} stamina)`

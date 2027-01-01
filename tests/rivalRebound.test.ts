@@ -32,6 +32,12 @@ describe('rival rebound decision', () => {
     ).toBeUndefined();
   });
 
+  test('same-turn run uses allowance plus actual tank without a second breather', () => {
+    expect(runningFollowUp([run], jab, me, them, 12, 27)).toBeUndefined();
+    expect(runningFollowUp([run], jab, me, them, 12, 28)).toBe(run);
+    expect(runningFollowUp([run], jab, { ...me, sta: 27 }, them, 12, 28)).toBeUndefined();
+  });
+
   test('requires both the distance price and next-turn stamina', () => {
     expect(runningFollowUp([run], jab, me, them, 33)).toBeUndefined();
     expect(runningFollowUp([run], jab, { ...me, sta: 20 }, them, 12)).toBeUndefined();

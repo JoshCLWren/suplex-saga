@@ -1,4 +1,5 @@
 // Out on the floor: throwing a man there, following him, and the referee's count.
+import { debitStaminaUpTo } from './turnStamina';
 import { solesY } from '../shadow';
 import { throwOutChance } from '../../systems/matchRules';
 import { countLimit, nextCount } from '../../systems/ringside';
@@ -49,7 +50,7 @@ export function putOutside(bout: RingsideBout, u: CombatUnit, out: boolean): voi
 }
 
 export async function throwOutside(bout: RingsideBout, attacker: CombatUnit, target: CombatUnit): Promise<void> {
-  attacker.sta -= THROW_OUT_STAMINA;
+  debitStaminaUpTo(attacker, THROW_OUT_STAMINA);
   bout.phase = 'animating';
   const thrown = Math.random() < throwOutChance(conditionOf(target));
   // drag him to the ropes and heave: over he goes, or he hangs on and climbs back
@@ -76,7 +77,7 @@ export async function throwOutside(bout: RingsideBout, attacker: CombatUnit, tar
 }
 
 export function goOutAfter(bout: RingsideBout, u: CombatUnit): void {
-  u.sta = Math.max(0, u.sta - GET_IN_STAMINA);
+  debitStaminaUpTo(u, GET_IN_STAMINA);
   bout.logText = `${u.name} goes out after him!`;
   putOutside(bout, u, true);
   bout.emitSnapshot();
@@ -84,7 +85,7 @@ export function goOutAfter(bout: RingsideBout, u: CombatUnit): void {
 }
 
 export function getInTheRing(bout: RingsideBout, u: CombatUnit): void {
-  u.sta = Math.max(0, u.sta - GET_IN_STAMINA);
+  debitStaminaUpTo(u, GET_IN_STAMINA);
   bout.logText = `${u.name} climbs back into the ring!`;
   bout.phase = 'animating';
   putOutside(bout, u, false);
