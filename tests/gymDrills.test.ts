@@ -1,3 +1,4 @@
+import { gymConditioningReceipt } from '../src/ui/screens/gymBenefits';
 import { gymLadder } from '../src/systems/gymLadder';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { renderGym } from '../src/ui/screens/firstGym';
@@ -217,4 +218,22 @@ test('a reserved but unfinished drill stays spent on reload without granting XP 
   );
   expect(conditioningStamina(saved, hero().id)).toBe(0);
   expect(rewardSnapshot()).toEqual(before);
+});
+
+test('bell receipt shows current conditioning and actual max stamina until a match is settled; reload and booking do not consume it', () => {
+  const w = hero();
+  const unit = { templateId: w.id, maxSta: w.maxSta + 6 };
+  expect(gymConditioningReceipt(gameState.data, unit)).toBeUndefined();
+  completeDrill();
+  const expected = `Conditioning +6 stamina · ${unit.maxSta} max this match. Expires when the bout ends, not on booking.`;
+  expect(gymConditioningReceipt(gameState.data, unit)).toBe(expected);
+  const saved = structuredClone(gameState.data);
+  expect(restoreGymCareer(saved)).toBe(true);
+  gameState.data = saved;
+  const match = book();
+  expect(gymConditioningReceipt(gameState.data, unit)).toBe(expected);
+  expect(gymConditioningReceipt(gameState.data, { templateId: match.rivals[0].id, maxSta: 100 })).toBeUndefined();
+  gameState.applyMatchDefeat(match);
+  expect(gymConditioningReceipt(gameState.data, unit)).toBeUndefined();
+  expect(canRunGymDrill(gameState.data, unit.templateId)).toBe(true);
 });
