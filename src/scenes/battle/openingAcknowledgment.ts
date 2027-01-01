@@ -2,7 +2,9 @@ import type { Man, Target } from '../../data/moveFile/body';
 import type { Move, Pose } from '../../data/moveFile/move';
 import { matchSpec } from '../../data/moveFile/catalogue';
 import type { MoveStage } from '../MoveStage';
-import { ringBellWhenReady, type BellBout } from './bell';
+import { matchStillCurrent, ringBellWhenReady, type BellBout } from './bell';
+import { gameState } from '../../systems/gameState';
+import { rememberOpeningRespect } from './openingConduct';
 import type { CombatUnit } from './types';
 
 export type OpeningAcknowledgment = 'respect' | 'decline';
@@ -111,8 +113,25 @@ export function startMatch(
   bout: BellBout & { stage: MoveStage; players: CombatUnit[]; rivals: CombatUnit[] },
   choice?: OpeningAcknowledgment
 ): void {
+  const match = bout.match;
+  const token = bout.matchToken;
+  const data = gameState.data;
   ringBellWhenReady(
     bout,
-    choice && (() => showOpeningAcknowledgment(bout.stage, bout.players[0], bout.rivals[0], choice))
+    choice &&
+      (async () => {
+        const played = await showOpeningAcknowledgment(bout.stage, bout.players[0], bout.rivals[0], choice);
+        if (
+          played &&
+          choice === 'respect' &&
+          data.gym &&
+          data === gameState.data &&
+          bout.players.length === 1 &&
+          bout.rivals.length === 1 &&
+          matchStillCurrent(bout, match, token)
+        )
+          rememberOpeningRespect(token);
+        return played;
+      })
   );
 }
