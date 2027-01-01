@@ -70,6 +70,13 @@ export class Referee {
     this.watching = { ...this.watching, checking: false };
   }
 
+  /** A recovered wrestler is no longer being checked; do not crouch through the next exchange. */
+  standAfterRecovery(g: RingGeometry): void {
+    if (!this.watching.checking) return;
+    this.endWatchCheck();
+    this.home(g);
+  }
+
   home(g: RingGeometry, ms = 320): void {
     if (!g.interiorAt) {
       void this.to((g.left + g.right) / 2, g.top + (g.bottom - g.top) * 0.06, REF.STAND, ms);
