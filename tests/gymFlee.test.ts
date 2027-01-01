@@ -1,4 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { matchFiles } from '../src/data/moveFile/catalogue';
+import { readMove } from '../src/data/moveFile/check';
 vi.mock('phaser', () => ({ default: {} }));
 vi.mock('../src/scenes/battle/effects', () => ({ showFloatingText: vi.fn(), say: vi.fn(), mouthOff: vi.fn() }));
 vi.mock('../src/systems/audio', () => ({ sound: { playSfx: vi.fn() } }));
@@ -112,4 +115,32 @@ test('protected non-gym championship and gauntlet bookings still refuse accident
   const match = bookedMatch();
   expect(canFleeMatch({ match: { ...match, isChampionship: true } })).toBe(false);
   expect(canFleeMatch({ match: { ...match, isGauntlet: true } })).toBe(false);
+});
+
+test('a ready Low Blow only appears as the dedicated cheating action in the real match menu', async () => {
+  const parsed = readMove(JSON.parse(readFileSync('tests/fixtures/body_slam.json', 'utf8')));
+  if (!parsed.ok) throw Error(parsed.problems.join('; '));
+  const ready = { ...parsed.move, id: 'low_blow', name: 'Low Blow', status: 'ready', category: 'strike' };
+  expect(matchFiles.put(ready).ok).toBe(true);
+  const { bout, u, t, options } = realMenuFor(bookedMatch());
+  const attempt = vi.fn().mockResolvedValue(false);
+  const finishTurn = vi.fn();
+  Object.assign(bout, { performMove: attempt, finishTurn, totalOffensiveMoves: 0 });
+  const recordCheat = vi
+    .spyOn(gameState, 'recordCheatSuccess')
+    .mockReturnValue({ leveledUp: false, newLevel: 0, popLost: 0 });
+  vi.spyOn(Math, 'random').mockReturnValue(1);
+  try {
+    expect(options().some((entry) => entry.key === 'move:low_blow')).toBe(false);
+    expect(options().filter((entry) => entry.key === 'cheat_strike' && !entry.locked)).toHaveLength(1);
+    Reflect.apply(doMenu, undefined, [bout, 'move:low_blow', t.uid]);
+    expect(attempt).not.toHaveBeenCalled();
+    expect(bout.phase).toBe('player_menu');
+    Reflect.apply(doMenu, undefined, [bout, 'cheat_strike', t.uid]);
+    await vi.waitFor(() => expect(finishTurn).toHaveBeenCalledWith(u));
+    expect(attempt).toHaveBeenCalledOnce();
+    expect(recordCheat).toHaveBeenCalledOnce();
+  } finally {
+    matchFiles.remove(ready.id);
+  }
 });

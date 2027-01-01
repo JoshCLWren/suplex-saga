@@ -85,7 +85,7 @@ test('the real bundled inventory controls match selection by status, including a
     expect(new Set(menu.map((m) => m.id)).size).toBe(menu.length);
     for (const file of matchFiles.all()) {
       const entries = menu.filter((m) => m.id === file.id);
-      expect(entries, file.id).toEqual(file.status === 'ready' ? [matchSpec(file)] : []);
+      expect(entries, file.id).toEqual(file.status === 'ready' && file.id !== 'low_blow' ? [matchSpec(file)] : []);
     }
     return menu;
   };
@@ -282,4 +282,20 @@ test('unavailable import storage is reported and never overwritten or reset blin
   expect(persistImportHistory(ready.id, [], [ready], access)).toBe('unavailable');
   expect(recoverImportStorage('raw', [ready], access)).toBe('unavailable');
   expect(writes).toBe(0);
+});
+
+test('a ready Low Blow never enters ordinary player or rival move selection, even via an assigned signature', () => {
+  const unit = {
+    moves: [{ name: 'Low Blow' }],
+    signatureName: 'Low Blow',
+    templateId: Object.keys(WRESTLER_TEMPLATES)[0],
+  };
+  const ready: Move = { ...example(), id: 'low_blow', name: 'Low Blow', status: 'ready', category: 'strike' };
+  expect(matchFiles.put(ready).ok).toBe(true);
+  try {
+    expect(knownMoves(unit).some((m) => m.id === ready.id)).toBe(false);
+    expect(knownMoves({ ...unit, moves: [], signatureName: undefined }).some((m) => m.id === ready.id)).toBe(false);
+  } finally {
+    matchFiles.remove(ready.id);
+  }
 });

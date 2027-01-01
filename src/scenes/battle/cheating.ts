@@ -119,7 +119,9 @@ export async function lowBlow(bout: CheatingBout, attacker: CombatUnit, target: 
   if (!move) return;
   const viper = gameState.data.activeManagerId === 'viper_vance';
   const caught =
-    attacker.team === 'player' ? refCatches(bout) : bout.blind !== 'rival' && Math.random() < RIVAL_CAUGHT_CHANCE;
+    attacker.team === 'player'
+      ? refCatches(bout)
+      : !isNoDqMatch(bout.match) && bout.blind !== 'rival' && Math.random() < RIVAL_CAUGHT_CHANCE;
   const landed = await bout.performMove(attacker, target, move, {
     power: attacker.team === 'player' && viper ? LOW_BLOW_POWER.viper : LOW_BLOW_POWER.plain,
   });
