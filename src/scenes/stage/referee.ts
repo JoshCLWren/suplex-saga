@@ -5,12 +5,14 @@ import { REF, REFEREE_ASSET, REFEREE_TEXTURE, type RefereeFrame } from '../../da
 import { LINEAR_FILTER } from '../../systems/characterRenderer';
 import { referencePixelsToMetre } from '../three/modelScale';
 import { refereeReflow, reflowCoordinateTween } from './refereeReflow';
+import { INITIAL_REFEREE_WATCH, refereeWatchSpot, watchPair, type RefereeWatch } from './refereeWatch';
 
 export { REF };
 
 export class Referee {
   private referee: Phaser.GameObjects.Sprite;
   private ring?: RingGeometry;
+  private watching: RefereeWatch = INITIAL_REFEREE_WATCH;
   /** The height of a man on screen, which sizes him. */
   unit = 80;
 
@@ -56,8 +58,23 @@ export class Referee {
     this.referee.setScale(metre / REFEREE_ASSET.pixelsPerMetre);
   }
 
+  /** Move to see the exchange. A landed knockdown changes the next settled observation, not the count pose. */
+  watch(g: RingGeometry, attackerX: number, targetX: number, checking = false): void {
+    if (!g.interiorAt || !this.referee.visible) return;
+    this.watching = watchPair(g, attackerX, targetX, checking);
+    if (!checking) this.home(g);
+  }
+
   home(g: RingGeometry, ms = 320): void {
-    this.to((g.left + g.right) / 2, g.top + (g.bottom - g.top) * 0.06, REF.STAND, ms);
+    if (!g.interiorAt) {
+      void this.to((g.left + g.right) / 2, g.top + (g.bottom - g.top) * 0.06, REF.STAND, ms);
+      return;
+    }
+    const { x, y, faceLeft } = refereeWatchSpot(g, this.unit, this.watching);
+    const frame = this.watching.checking ? REF.CROUCH : REF.STAND;
+    // Turning to watch from the same spot is not a walk animation.
+    const duration = Math.hypot(x - this.referee.x, y - this.referee.y) < 2 ? 0 : ms;
+    void this.to(x, y, frame, duration, faceLeft);
   }
 
   to(x: number, y: number, frame: RefereeFrame, ms = 320, faceLeft = false): Promise<void> {
