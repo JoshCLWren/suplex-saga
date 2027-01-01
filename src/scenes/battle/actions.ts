@@ -1,4 +1,5 @@
 // Turns the menu choice into the thing that happens.
+import { handlePostMatchChoice } from './postMatchPhase';
 import { circleOpponent } from './circleOpponent';
 import { practiceMove } from './practiceBout';
 import { clearActionNotice, showActionNotice } from './actionFeedback';
@@ -143,6 +144,7 @@ const ATTACKS: Record<string, Action> = {
 
 /** The one way the player acts. Anything the menu shows as locked is refused here too. */
 export function doMenu(bout: ActionsBout, key: string, targetUid: string): void {
+  if (handlePostMatchChoice(bout, key)) return;
   const entry = bout.getMenu(targetUid).find((e) => e.key === key);
   const u = bout.getUnit(bout.activeUnitUid);
   const target = bout.getUnit(targetUid);

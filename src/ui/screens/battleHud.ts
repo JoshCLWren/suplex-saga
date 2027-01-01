@@ -221,6 +221,24 @@ export function renderBattleUI(ui: BattleHudUI): void {
     `;
   }
 
+  if (!snap.graphicsInterrupted && snap.phase === 'post_match' && snap.postMatchChoices?.length) {
+    cmdHtml = `
+      <div class="cmd-head"><span>MATCH WON — FINAL BELL</span>${snap.result ? `<span>$${snap.result.cashEarned} &amp; +${snap.result.xpEarned} XP</span>` : ''}</div>
+      <div class="battle-log" role="status">
+        <div>${hudText(snap.logText)}</div>
+        <small>One optional action. An illegal attack costs reputation and can reduce future purses, never your settled win.</small>
+      </div>
+      <div class="cmd-grid battle-phase-actions">
+        ${snap.postMatchChoices
+          .map(
+            (m) => `<button class="cmd-btn ${m.tone ?? ''}" data-post-match="${m.key}" ${m.locked ? 'disabled' : ''}>
+          <span>${hudText(m.label)}</span><span class="cmd-sub">${hudText(m.locked ?? m.sub)}</span>
+        </button>`
+          )
+          .join('')}
+      </div>`;
+  }
+
   // Settled match summary stays in the same lower command panel.
   if ((snap.phase === 'victory' || snap.phase === 'defeat') && snap.result) {
     const r = snap.result;
@@ -262,7 +280,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
           }
           ${r.openingCheat ? `<div class="result-line bad">Opening cheap shot: ${r.openingCheat === 'caught' ? 'caught by the referee — disqualified' : 'escaped detection — cheating penalty applied'}</div>` : ''}
           ${r.openingRespectFace !== undefined ? `<div class="result-line good">Opening handshake: ${r.openingRespectFace > 0 ? '+' + r.openingRespectFace + ' Face' : 'Face already at maximum'}</div>` : ''}
-          ${moment ? `<div class="result-line">${moment.kind === 'celebration' ? 'You showed respect' : 'You rubbed it in'}: ${moment.moralityDelta >= 0 ? `+${moment.moralityDelta} good guy` : `+${Math.abs(moment.moralityDelta)} bad guy`}, ${moment.popDelta >= 0 ? '+' : ''}${moment.popDelta} popularity</div>` : ''}
+          ${moment ? `<div class="result-line">${moment.ruleBreakerLevel !== undefined ? 'Post-bell Stomp — Rule Breaker XP' : moment.kind === 'celebration' ? 'You showed respect' : 'You rubbed it in'}: ${moment.moralityDelta >= 0 ? `+${moment.moralityDelta} good guy` : `+${Math.abs(moment.moralityDelta)} bad guy`}, ${moment.popDelta >= 0 ? '+' : ''}${moment.popDelta} popularity</div>` : ''}
           ${r.levelUps.map((l) => `<div class="result-line ${/BROKEN|furious/i.test(l) ? 'bad' : 'good'}">${l}</div>`).join('')}
         </div>
         <div class="cmd-grid battle-phase-actions"><button id="btn-return-dojo" class="cmd-btn"><span>${gameState.data.gym ? 'CONTINUE TO GYM' : 'LEAVE THE RING'}</span></button></div>
@@ -339,6 +357,13 @@ export function renderBattleUI(ui: BattleHudUI): void {
       sound.playSfx('sfx_menu_move');
       ui.battleTargetUid = btn.dataset.target!;
       renderBattleUI(ui);
+    });
+  });
+
+  ui.root.querySelectorAll<HTMLButtonElement>('[data-post-match]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      sound.playSfx('sfx_menu_confirm');
+      ui.getBattleScene()?.doMenu(btn.dataset.postMatch!, '');
     });
   });
 
