@@ -238,14 +238,16 @@ test('authored damage at final cue freezes briefly before resolving, without pay
   update(250);
   expect(run.freeze).toBeCloseTo(initialFreeze - 16, 8);
   expect(finished).toBe(0);
-  const gate = new BattleGraphicsGate((ms) => Reflect.apply(ModelMoves.prototype.resumeGraphics, stage, [ms]));
+  const gate = new BattleGraphicsGate(() => Reflect.apply(ModelMoves.prototype.resumeGraphics, stage, []));
   const bout = { phase: 'animating', time: { paused: false }, tweens: { paused: false }, emitSnapshot: vi.fn() };
+  wall += 3500; // loss event can arrive long after the last displayed frame
   expect(gate.sync(bout, false)).toBe(false);
   wall += 1000;
   expect(gate.sync(bout, false)).toBe(false); // duplicate loss notification must not reset the pause origin
   wall += 2000;
   expect(gate.sync(bout, true)).toBe(true);
   expect(gate.sync(bout, true)).toBe(true); // do not credit the same pause twice
+  wall += 1500; // driver restoration and repaint can also be slow
   Reflect.apply(ModelMoves.prototype.update, stage, [250, { focus: () => {} }]);
   expect(run.freeze).toBeCloseTo(initialFreeze - 16, 8);
   expect(finished).toBe(0);

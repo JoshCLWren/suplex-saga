@@ -32,7 +32,9 @@ export function nativeHit(m: Running, cue: MoveSound | undefined): void {
 }
 
 export function updateNativeFreeze(m: Running, dt: number): void {
-  if (m.freezeUntil === undefined) m.freeze -= dt;
+  // Context events may arrive late and restoration may block. Only visible frames count.
+  if (m.freezeUntil === null) m.freezeUntil = performance.now() + m.freeze;
+  else if (m.freezeUntil === undefined) m.freeze -= dt;
   else {
     m.freeze = Math.max(0, m.freezeUntil - performance.now());
     if (!m.freeze) m.freezeUntil = undefined;

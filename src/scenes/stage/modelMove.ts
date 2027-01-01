@@ -44,8 +44,8 @@ export class ModelMoves {
   }
 
   /** The exact impact picture earned no visible hold time while the graphics gate was closed. */
-  resumeGraphics(unavailableMs: number): void {
-    if (this.now?.freezeUntil !== undefined) this.now.freezeUntil += unavailableMs;
+  resumeGraphics(): void {
+    if (this.now?.freezeUntil !== undefined) this.now.freezeUntil = null;
   }
 
   takes(o: PlayOptions): boolean {

@@ -8,9 +8,9 @@ interface GraphicsBout {
 }
 
 export class BattleGraphicsGate {
-  private saved?: { time: boolean; tweens: boolean; since: number };
+  private saved?: { time: boolean; tweens: boolean };
 
-  constructor(private readonly onResume?: (unavailableMs: number) => void) {}
+  constructor(private readonly onResume?: () => void) {}
 
   get waiting(): boolean {
     return this.saved !== undefined;
@@ -19,12 +19,11 @@ export class BattleGraphicsGate {
   sync(bout: GraphicsBout, available: boolean): boolean {
     if (bout.phase === 'victory' || bout.phase === 'defeat') return true;
     if (available && this.saved) {
-      const unavailableMs = performance.now() - this.saved.since;
       this.clear(bout);
-      this.onResume?.(unavailableMs);
+      this.onResume?.();
       bout.emitSnapshot();
     } else if (!available && !this.saved) {
-      this.saved = { time: bout.time.paused, tweens: bout.tweens.paused, since: performance.now() };
+      this.saved = { time: bout.time.paused, tweens: bout.tweens.paused };
       bout.time.paused = true;
       bout.tweens.paused = true;
       bout.emitSnapshot();
