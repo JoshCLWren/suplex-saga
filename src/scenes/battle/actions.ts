@@ -1,4 +1,6 @@
 // Turns the menu choice into the thing that happens.
+import { clearActionNotice, showActionNotice } from './actionFeedback';
+import { dragPlan, runGroundedDrag } from './groundedDrag';
 import { runRebound } from './ropeRebound';
 import { defendCorner } from './cornerDefense';
 import { apronDive } from './apronDive';
@@ -58,6 +60,15 @@ type Action = (bout: ActionsBout, u: CombatUnit, target: CombatUnit, id: string)
 
 /** Holding on, covering up and getting about. */
 const MANOEUVRES: Record<string, Action> = {
+  drag_ground: (bout, u, target) => {
+    void runGroundedDrag(bout, u, target).then((ok) => {
+      if (!ok) {
+        showActionNotice(bout, bout.logText);
+        bout.phase = 'player_menu';
+        bout.emitSnapshot();
+      }
+    });
+  },
   rope_run: (bout, u, target) => void runRebound(bout, u, target),
   corner_defend: (bout, u, target) => void defendCorner(bout, u, target),
   escape: (bout, _u, _target, id) => escape(bout, id as Escape),
@@ -122,6 +133,7 @@ export function doMenu(bout: ActionsBout, key: string, targetUid: string): void 
   const u = bout.getUnit(bout.activeUnitUid);
   const target = bout.getUnit(targetUid);
   if (!entry || entry.locked || !u || !target) return;
+  clearActionNotice(bout);
   const [kind, id] = [key.split(':')[0], key.slice(key.indexOf(':') + 1)];
 
   if (kind !== 'move' && kind !== 'rope_run') u.ropeRebound = undefined;
@@ -157,6 +169,7 @@ export async function takeTurnWith(
     bout.stage.refereeHome();
     if (attacker.team === 'player') {
       if (!opts.free) bout.totalOffensiveMoves = Math.max(0, bout.totalOffensiveMoves - 1);
+      showActionNotice(bout, bout.logText + (dragPlan(bout, attacker, target) ? ' Try Drag away from ropes.' : ''));
       bout.phase = 'player_menu';
       bout.emitSnapshot();
     } else {

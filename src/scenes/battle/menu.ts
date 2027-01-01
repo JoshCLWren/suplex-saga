@@ -1,4 +1,5 @@
 // Everything a man can do this turn, and why he cannot do the rest.
+import { dragPlan } from './groundedDrag';
 import { reboundPlan } from './ropeRebound';
 import { cornerDefensePlan } from './cornerDefense';
 import { reboundBonus, reboundPrice, REBOUND } from './reboundRules';
@@ -132,6 +133,8 @@ function addAttacks(turn: Turn): void {
   // where nobody counts them out, falls count anywhere
   else if (!isBrawl(bout.match) && (!onTheFloor || countLimit(bout.match) === null))
     add('pin', 'PIN HIM', price(PIN_STAMINA), mustBeDown ?? needs(u, PIN_STAMINA), 'hot');
+  const drag = dragPlan(bout, u, target);
+  if (drag) add('drag_ground', 'Drag away from ropes', price(drag.stamina), needs(u, drag.stamina), 'hot');
   if (onTheFloor) add('get_in', 'Get back in the ring', price(GET_IN_STAMINA), undefined, 'hot');
   else if (canGoOutside(bout)) {
     add(
@@ -258,7 +261,12 @@ function addAttacks(turn: Turn): void {
 /** Ropes, cage and catching his breath: what he can do about where he is. */
 function addPositionChoices(turn: Turn): void {
   const { bout, u, target, add } = turn;
-  const defense = bout.hasRopes() && !bout.match.isSteelCage && cornerDefensePlan(u, target, bout.stage.ring);
+  const defense =
+    target.stance === 'top' &&
+    u.spatialContinuity &&
+    bout.hasRopes() &&
+    !bout.match.isSteelCage &&
+    cornerDefensePlan(u, target, bout.stage.ring);
   if (defense)
     add(
       'corner_defend',

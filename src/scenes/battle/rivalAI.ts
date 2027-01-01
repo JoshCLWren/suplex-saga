@@ -197,7 +197,14 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
     }
   }
   if (move) return void bout.takeTurnWith(rival, target, move);
-  if (inRing && bout.hasRopes() && !bout.match.isSteelCage && cornerDefensePlan(rival, target, bout.stage.ring))
+  if (
+    target.stance === 'top' &&
+    rival.spatialContinuity &&
+    inRing &&
+    bout.hasRopes() &&
+    !bout.match.isSteelCage &&
+    cornerDefensePlan(rival, target, bout.stage.ring)
+  )
     return void defendCorner(bout, rival, target);
   rest(bout, rival);
 }

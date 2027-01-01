@@ -34,6 +34,13 @@ interface Man {
   hips: any;
 }
 
+export interface PairPlacementFrame {
+  ms: number;
+  pair: PairEnvelope;
+  actor: PairEnvelope;
+  target: PairEnvelope;
+}
+
 export interface PairScene {
   /** How long the clips run, in ms. */
   length: number;
@@ -48,18 +55,22 @@ export interface PairScene {
     ms: number,
     attackerOffset?: readonly [number, number],
     cameraX?: number,
-    fit?: boolean
+    fit?: boolean,
+    projectedDepthLift?: (a: number, b: number) => number
   ): {
     a: number;
     b: number;
     up: { a: number; b: number };
     cameraX?: number;
     boundsX?: PairBoundsX;
+    depth?: { a: number; b: number };
   };
   /** Copy one actor from the last drawn authored frame, in the same camera coordinates. */
   captureActor?(role: 'attacker' | 'defender'): HTMLCanvasElement | undefined;
   /** Compute the actual paired clip envelope without painting frames. */
   placementBounds?(): PairEnvelope | undefined;
+  /** Actual paired and receiver extents at the same sampled authored moments. */
+  placementFrames?(): readonly PairPlacementFrame[];
   dispose(): void;
 }
 
@@ -187,8 +198,22 @@ export async function pairScene(
             return capsules();
           });
         },
+        placementFrames() {
+          const times = new Set([0, motion.length, ...keys]);
+          for (let ms = 0; ms < motion.length; ms += 1000 / 30) times.add(ms);
+          return [...times]
+            .sort((a, b) => a - b)
+            .flatMap((ms) => {
+              motion.draw(ms);
+              const all = capsules();
+              const pair = samplePairEnvelope(0, [], () => all);
+              const target = samplePairEnvelope(0, [], () => all.filter((cap) => cap.who === 'defender'));
+              const actor = samplePairEnvelope(0, [], () => all.filter((cap) => cap.who === 'attacker'));
+              return pair && actor && target ? [{ ms, pair, actor, target }] : [];
+            });
+        },
         file: motion,
-        draw(ms, attackerOffset = [0, 0], cameraX = 0, fit = false) {
+        draw(ms, attackerOffset = [0, 0], cameraX = 0, fit = false, projectedDepthLift) {
           placement.position.set(0, 0, 0);
           placement.updateMatrixWorld(true);
           const { a, b } = motion.draw(ms);
@@ -201,11 +226,20 @@ export async function pairScene(
           const centre = boundsX ? pairCanvasCentre(boundsX, cameraX, half) : cameraX;
           camera.position.set(-sin * 10 + centre * cos, 0, cos * 10 + centre * sin);
           props?.draw(men, authored.result, Math.max(0, Math.min(ms, motion.length)) / 1000);
+          // Pair rendering is orthographic. Only an explicit traversal needs the
+          // actor's projected mat-line offset relative to the receiver.
+          const da = -sin * a[0] + cos * a[2];
+          const db = -sin * b[0] + cos * b[2];
+          placement.position.y += projectedDepthLift?.(da, db) ?? 0;
+          placement.updateMatrixWorld(true);
           paint();
+          placement.position.y = offsetY;
+          placement.updateMatrixWorld(true);
           return {
             a: cos * a[0] + sin * a[2] + offsetX,
             b: cos * b[0] + sin * b[2],
             up: { a: a[1] + offsetY, b: b[1] },
+            depth: { a: -sin * a[0] + cos * a[2], b: -sin * b[0] + cos * b[2] },
             cameraX: centre,
             boundsX,
           };

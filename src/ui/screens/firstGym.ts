@@ -21,25 +21,45 @@ export function renderGym(ui: GymUI): void {
   const ladder = gymLadder(data);
   const rivals = ladder.challengers;
   const ready = (id: string) => !gameState.isWrestlerJailed(id) && !inHospital(data, id);
+  const disclosureSelectors = ['.gym-challengers', '.gym-standings', '.gym-goal-details', '.gym-money-details'];
+  const open = new Set(
+    disclosureSelectors.filter((selector) => ui.root.querySelector<HTMLDetailsElement>(selector)?.open)
+  );
   ui.root.innerHTML = `
     <div class="modal-backdrop gym-lobby">
       <section class="jrpg-box modal-panel gym-panel" aria-label="Gym booking">
-        <h1 class="modal-title">Chapter 1: The Gym</h1>
-        <p class="gym-intro">Singles wrestling · one fall</p>
+        <header class="gym-header">
+          <h1 class="modal-title">Chapter 1: The Gym</h1>
+          <p class="gym-intro">Singles wrestling · one fall</p>
+        </header>
         <div class="gym-hero"><div class="face" data-gym-face="hero"></div><div>
           <h2 data-gym-name="hero"></h2>
           <p>${hero.styles.join(' / ')} · Level ${gameState.getLeadWrestler().level} · ${data.wins} W / ${data.losses} L</p>
           <p>$${data.cash} · Popularity ${data.popularity}</p>
         </div></div>
-        <section class="gym-purse" aria-label="Match purse"></section>
-        <section class="gym-rankings" aria-label="Gym standings"></section>
-        <section class="gym-treatment" aria-label="Injury treatment" hidden></section>
-        <section class="gym-goal" aria-label="Career goal"></section>
-        <section class="gym-drills" aria-label="Conditioning drills"></section>
-        <h2 class="fight-head">GYM CHAMPION &amp; CHALLENGERS</h2>
-        <p class="gym-champion"></p>
-        <p class="gym-ladder-progress"></p>
-        <div class="gym-rivals"></div>
+        <div class="gym-primary-actions">
+          <section class="gym-next" aria-label="Next gym match">
+            <h2 class="fight-head">NEXT MATCH</h2>
+            <p class="gym-champion"></p>
+            <p class="gym-ladder-progress"></p>
+            <div class="gym-rivals"></div>
+          </section>
+          <section class="gym-training" aria-label="Training">
+            <h2 class="fight-head">TRAINING</h2>
+            <div class="gym-drills" aria-label="Conditioning drills"></div>
+          </section>
+        </div>
+        <div class="gym-disclosures">
+          <details class="gym-challengers"><summary>Other challengers</summary><div class="gym-other-rivals"></div></details>
+          <section class="gym-rankings" aria-label="Gym standings"></section>
+          <details class="gym-goal-details"><summary class="gym-goal-summary">Career goal</summary>
+            <section class="gym-goal" aria-label="Career goal"></section>
+          </details>
+          <details class="gym-money-details"><summary class="gym-money-summary">Earnings &amp; treatment</summary>
+            <section class="gym-purse" aria-label="Match purse"></section>
+            <section class="gym-treatment" aria-label="Injury treatment" hidden></section>
+          </details>
+        </div>
         <p class="gym-news" role="status"></p>
       </section>
     </div>`;
@@ -56,6 +76,22 @@ export function renderGym(ui: GymUI): void {
   renderGymGoal(ui.root.querySelector<HTMLElement>('.gym-goal')!);
   renderGymDrills(ui.root.querySelector<HTMLElement>('.gym-drills')!, () => ui.renderOverworldHUD());
   const list = ui.root.querySelector<HTMLElement>('.gym-rivals')!;
+  const other = ui.root.querySelector<HTMLElement>('.gym-other-rivals')!;
+  // Keep the progress and treatment warning readable before opening the details.
+  const goal = data.activeGoalOffer?.good;
+  if (goal)
+    ui.root.querySelector<HTMLElement>('.gym-goal-summary')!.textContent =
+      'Career goal · ' + goal.title + ' ' + goal.progress + '/' + goal.target;
+  const fighter = gameState.getLeadWrestler();
+  const injured = fighter.neckInjury || fighter.injuries.length > 0;
+  if (injured) {
+    ui.root.querySelector<HTMLElement>('.gym-money-summary')!.textContent = 'Treatment needed · Earnings';
+    open.add('.gym-money-details');
+  }
+  for (const selector of disclosureSelectors) {
+    const detail = ui.root.querySelector<HTMLDetailsElement>(selector);
+    if (detail) detail.open = open.has(selector);
+  }
   ui.root.querySelector<HTMLElement>('.gym-champion')!.textContent = ladder.complete
     ? 'Gym Champion: ' + hero.name + ' (You)'
     : 'Gym Champion: ' + (ladder.champion ? WRESTLER_TEMPLATES[ladder.champion.id].name : 'Vacant');
@@ -72,9 +108,9 @@ export function renderGym(ui: GymUI): void {
   for (const { id, stable, matchup, beaten, attack, defense } of rows) {
     const index = rivals.findIndex((rival) => rival.id === id);
     const row = document.createElement('button');
-    row.className = 'btn-retro gym-rival';
-    row.type = 'button';
     const isNext = id === ladder.next?.id;
+    row.className = 'btn-retro gym-rival' + (isNext ? ' primary' : '');
+    row.type = 'button';
     row.disabled = !isNext || !ready(id);
     row.dataset.gymOpponent = id;
     const face = document.createElement('span');
@@ -110,7 +146,7 @@ export function renderGym(ui: GymUI): void {
       sound.playSfx('sfx_menu_confirm');
       ui.startCustomMatch(gameState.createMatchAgainstWrestler(id, stable, { forcedFormat: '1v1' }));
     };
-    list.append(row);
+    (isNext ? list : other).append(row);
   }
   // Do not skip the next challenger when he is recovering.
   if (ladder.next && inHospital(data, ladder.next.id)) {

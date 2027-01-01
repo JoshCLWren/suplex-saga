@@ -1,4 +1,6 @@
 // The cover and the count.
+import { showActionNotice } from './actionFeedback';
+import { dragPlan, runGroundedDrag } from './groundedDrag';
 import { struggleChance, pinChance, RIVAL_CAUGHT_CHANCE, ropeBreakChance } from '../../systems/matchRules';
 import { banter } from '../../data/banter';
 import { sound } from '../../systems/audio';
@@ -107,9 +109,10 @@ export async function executePin(
     bout.logText = 'Not enough room for a safe cover. No stamina spent.';
     if (mine) {
       bout.totalOffensiveMoves = Math.max(0, bout.totalOffensiveMoves - 1);
+      showActionNotice(bout, bout.logText + (dragPlan(bout, attacker, target) ? ' Try Drag away from ropes.' : ''));
       bout.phase = 'player_menu';
       bout.emitSnapshot();
-    } else bout.finishTurn(attacker);
+    } else if (!(await runGroundedDrag(bout, attacker, target))) bout.finishTurn(attacker);
     return;
   }
   const authored = authoredPinPlacement(bout.stage, attacker, target, Boolean(how.rolledUp) || native);

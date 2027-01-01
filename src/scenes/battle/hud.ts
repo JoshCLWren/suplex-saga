@@ -1,4 +1,5 @@
 // What the player is told: the snapshot the HTML overlay draws, and the arrows over the men.
+import { actionNotice } from './actionFeedback';
 import { countLimit } from '../../systems/ringside';
 import type { BattleUISnapshot } from './types';
 import { bodyX } from './unitRules';
@@ -55,6 +56,7 @@ export function emitSnapshot(bout: HudBout, result?: BattleUISnapshot['result'])
     rivals: bout.rivals,
     crowdHype: bout.crowdHype,
     logText: bout.logText,
+    actionNotice: bout.phase === 'player_menu' ? actionNotice(bout) : undefined,
     gauntletEliminations: bout.rivals.filter((r) => r.ko).length,
     gauntletTotal: bout.match.isGauntlet ? bout.rivals.length : 0,
     areaMechanicStatus,

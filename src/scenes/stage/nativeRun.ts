@@ -3,6 +3,7 @@ import type { PairBoundsX, PairEnvelope } from '../three/pairBounds';
 import type { divePlacement } from './divePlacement';
 import type { Settle } from './settle';
 import type { PlayOptions } from './types';
+import type { GroundedTravel } from './groundedTravel';
 
 export interface Leg {
   from: number;
@@ -21,6 +22,7 @@ export interface Running {
   floor: number;
   fitX?: PairBoundsX;
   envelope?: PairEnvelope;
+  groundedTravel?: GroundedTravel;
   baseFloor?: number;
   entryFloor?: { attacker: number; defender: number };
   dive?: ReturnType<typeof divePlacement>;
