@@ -74,3 +74,15 @@ Prior isolated benchmark of this same BVH version with 144786/178152 triangles f
 Add `--reach` to the command above to include final-pass `two-bone` findings for hands and feet. The poser selects the nearer key's target kind (later key at halfway). Ring and low space targets (up ≤ 0.03) count, including sliding targets. Relaxed, body and higher space targets are outside this check. No reach rows means no measured plants.
 
 Each row reports the requested and solved world palm centre or ankle (after the authored contact offset), root, calibrated upper and effective lower lengths, requested radial distance, epsilon-adjusted reach interval and clamp residual in metres. The palm's lower length runs from elbow to palm centre. Either radial residual or actual endpoint error above `--contact-tolerance` fails. Smaller clamps are explicitly unknown. An unavailable rig still exits 2. This measures reach only. It cannot certify skin contact, joint direction, stability or support throughout an interval.
+
+## Choreography preflight (advisory)
+
+One pass over the existing checks, reporting move, outcome, actor, frame/time, severity and reason. Not a release gate.
+
+```sh
+pnpm move:preflight moves/iron_forearm.json --outcome hit --hz 5            # concise summary
+pnpm move:preflight --all --outcome hit --hz 5 --quiet --json out/preflight.json   # JSON for every move (slow: about 20 s a move)
+pnpm move:preflight tests/fixtures/preflight/preflight_control_spinebuster.json --outcome hit   # known-good control
+```
+
+Options: `--attacker`, `--defender` (default Kojiro, Tane), `--outcome`, `--key`, `--hz`, `--json file`, `--strict-unknown`. Exit 0 no failures, 1 a failure (or an unknown with `--strict-unknown`), 2 the tool could not run. Verdicts: `fail` (error), `exempt` (info: deliberately not judged, e.g. the neutral guard before a standing end), `unknown` (warning: coverage missing). "No failures" never means pass. Calls: `readMove`, `physicalScan` (floor, ending, contact, overlap, reach), `readHinge`, `checkSolved` (guard), `groundSample` + `checkGround` (support, without the speed rule). Receipt: `docs/evidence/choreography-preflight/`.

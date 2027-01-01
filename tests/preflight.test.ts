@@ -154,3 +154,24 @@ test('the report is deterministic, machine readable and summarised in a few line
   expect(text).toMatch(/guard\s+hit\/attacker\(kojiro-sakamoto\) @finish 1\.6s left_elbow/);
   expect(text).toMatch(/unknown coverage is not a pass|FAILURES FOUND/);
 });
+
+test('end-to-end control: a corrected copy of a shipped move has no failures, and the shipped original does', () => {
+  const control = 'tests/fixtures/preflight/preflight_control_spinebuster.json';
+  const clean = run(() => {}, control);
+  const original = run(() => {}, 'moves/iron_spinebuster.json');
+  expect(clean.status).toBe('no-failures');
+  expect(clean.counts.fail).toBe(0);
+  expect(clean.counts.pass).toBeGreaterThan(100);
+  // Every other check is still judged (pass counts) and anything unmeasurable stays listed as unknown, not hidden.
+  for (const check of ['schema', 'floor', 'contact', 'hinge', 'guard'] as const)
+    expect(clean.coverage[check].pass, check).toBeGreaterThan(0);
+  expect(clean.counts.unknown).toBeGreaterThan(0);
+  // The only authored difference is the finish elbows; the shipped original fails the guard there and nowhere else.
+  expect(original.status).toBe('fail');
+  expect(
+    original.findings.filter((f) => f.verdict === 'fail').every((f) => f.check === 'guard' && f.frame === 'finish')
+  ).toBe(true);
+  // Same control, chicken wing put back: fails again.
+  const wing = run((m) => (pose(m, 'finish').attacker.leftHand.elbow = { forward: 0, up: 0.2, right: -1 }), control);
+  expect(fails(wing, 'guard', 'attacker', 'left_elbow').length).toBeGreaterThan(0);
+});
