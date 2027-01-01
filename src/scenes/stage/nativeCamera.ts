@@ -1,14 +1,18 @@
+import { nativeImpactZoom } from './impactZoom';
+import type { Running } from './nativeRun';
 import type { StageCamera } from './camera';
 import type { PairBoundsX, PairEnvelope } from '../three/pairBounds';
 import type { divePlacement } from './divePlacement';
 
-interface NativeFocus {
+interface NativeFocus extends Partial<Pick<Running, 'clip' | 'impact' | 'landed' | 'scene'>> {
   origin: number;
   floor: number;
   metre: number;
   dive?: ReturnType<typeof divePlacement>;
   target: { from: number };
-  o: { attacker: { visibleHeight: number } };
+  o: { attacker: { visibleHeight: number } } & Partial<
+    Pick<Running['o'], 'outcome' | 'impactDamage' | 'reduceImpactMotion' | 'keep'>
+  >;
   fitX?: PairBoundsX;
   envelope?: PairEnvelope;
 }
@@ -34,7 +38,14 @@ export function focusNativeMove(camera: StageCamera, m: NativeFocus): void {
   const fitX = camera.view?.fitNativePair ? m.fitX : undefined;
   if (!m.dive) {
     const fitY = nativeVerticalFit(camera, m);
-    camera.focus({ x: m.origin, y: m.floor - m.metre, spread: m.metre * 0.8, fitX, fitY });
+    camera.focus({
+      x: m.origin,
+      y: m.floor - m.metre,
+      spread: m.metre * 0.8,
+      fitX,
+      fitY,
+      impactZoom: nativeImpactZoom(m),
+    });
     return;
   }
   const mid = camera.view.width / 2;
