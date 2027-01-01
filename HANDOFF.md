@@ -3,6 +3,10 @@
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
+## Timed conditioning drill
+
+The current gym drill uses the selected fighter's actual model-rendered running frames (same runFrame support as match approaches). Six rope timing windows get faster; early/missed taps and one input per rebound prevent mashing. Paused/tab-hidden time does not run. The saved per-match marker is reserved before play; abandoning or reloading spends the attempt without a payout. Grade earns 2–14 career XP and up to +6 stamina for the next settled match only. No gym cash payout and no immediate permanent max HP/STA increase. Result scrolls into view with score, timing breakdown and explicit reward. Actual 390×844 phone run: 5/12, +7 XP, +3 next-match stamina, $110 unchanged, restored used drill after Continue, next Kojiro match max stamina 88 rather than 85. Zero JS/HTTP errors. Physical match rope rebounding is still separate #901.
+
 ## Fixed-character career selection
 
 The initial career picker lists every active/bookable source-quality gym fighter (currently ten) and excludes held candidate models. Profiles follow model identity: each uses the existing canonical original gym roster stats, style, bio and moves, without random reroll or player-edited names/stables. Selecting shows existing matchups, all six stats, and an actual model portrait; Back changes selection, Start enters the gym as that fighter. Existing saves keep their stored hero and wrestler progress. New career identities survive Continue. Preview animation is a separate coordinated lane; this selector uses the actual static model portrait fallback.
