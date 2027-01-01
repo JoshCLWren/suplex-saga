@@ -24,7 +24,7 @@ function eligible(data: SaveData, excluded?: string): RivalStable[] {
   });
 }
 
-// Deterministic Mulberry32, seeded from the career cast and persisted round number.
+// Deterministic Mulberry32, seeded from the career cast and persisted bout-card sequence.
 // No clock, no global random state, and no updates from rendering.
 function randomFor(data: SaveData, phase: string): () => number {
   let a = 0;
