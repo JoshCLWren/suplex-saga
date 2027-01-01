@@ -23,6 +23,8 @@ export interface SaveData {
   trainingCount: number;
   /** Count of completed player bouts when the first-gym conditioning drill was last used. */
   gymDrillAtMatch?: number;
+  /** Temporary conditioning max-stamina bonus for the next settled gym match only. */
+  gymConditioning?: { match: number; stamina: number };
   popularity: number; // 0..100+
   morality: number; // derived net (faceMeter - heelMeter) for backward compatibility
   faceMeter: number; // 0..100 separate Babyface / Honor meter (starts neutral 0)

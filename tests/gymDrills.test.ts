@@ -5,7 +5,7 @@ import { gameState } from '../src/systems/gameState';
 import { makeGymCareer, restoreGymCareer } from '../src/systems/state/firstGym';
 import { FIRST_GYM_STARTERS } from '../src/data/firstGym';
 import { WRESTLER_TEMPLATES } from '../src/data/roster';
-import { canRunGymDrill } from '../src/systems/gymDrills';
+import { canRunGymDrill, reserveGymDrill, conditioningStamina, type DrillGrade } from '../src/systems/gymDrills';
 import { recordHospitalStays } from '../src/systems/hospital';
 
 vi.mock('../src/ui/wrestlerFaces', () => ({ paintFace: vi.fn() }));
@@ -67,15 +67,28 @@ function book() {
 }
 function rewardSnapshot() {
   const w = hero();
-  return { cash: gameState.data.cash, maxSta: w.maxSta, maxHp: w.maxHp, training: gameState.data.trainingCount };
+  return {
+    cash: gameState.data.cash,
+    maxSta: w.maxSta,
+    maxHp: w.maxHp,
+    training: gameState.data.trainingCount,
+    xp: w.xp,
+  };
 }
 function expectOneReward(before: ReturnType<typeof rewardSnapshot>) {
+  expect(conditioningStamina(gameState.data, hero().id)).toBe(6);
   expect(rewardSnapshot()).toEqual({
-    cash: before.cash + 16,
-    maxSta: before.maxSta + 6,
-    maxHp: before.maxHp + 10,
+    cash: before.cash,
+    maxSta: before.maxSta,
+    maxHp: before.maxHp,
     training: before.training + 1,
+    xp: before.xp + 14,
   });
+}
+const perfect: DrillGrade[] = Array(6).fill('perfect');
+function completeDrill() {
+  expect(reserveGymDrill(gameState.data, hero().id)).toBe(true);
+  return gameState.applyRingDrillsResult(hero().id, perfect);
 }
 beforeEach(() => {
   vi.stubGlobal('document', { createElement: () => new Element() });
@@ -96,15 +109,17 @@ test('new lobby exposes one existing conditioning reward and protects against st
   expect(ui.root.innerHTML).toContain('gym-drills');
   const before = rewardSnapshot();
   expect(ui.action()?.disabled).toBe(false);
-  expect(ui.drills().children[1]?.textContent).toContain('$16 pay');
-  const stale = ui.action();
-  stale?.onclick?.();
+  expect(ui.drills().children[1]?.textContent).toContain('Earn XP');
+  expect(completeDrill().statText).toContain('+14 XP');
+  ui.render();
   expectOneReward(before);
   expect(gameState.data.gymDrillAtMatch).toBe(0);
   expect(ui.action()?.disabled).toBe(true);
   expect(gameState.saveNow).toHaveBeenCalledOnce();
-  stale?.onclick?.();
-  expect(gameState.applyRingDrillsResult(hero().id).cashEarned).toBe(0);
+  expect(reserveGymDrill(gameState.data, hero().id)).toBe(false);
+  expect(gameState.applyRingDrillsResult(hero().id, perfect).statText).toContain(
+    'Complete the current conditioning drill'
+  );
   expectOneReward(before);
   expect(gameState.saveNow).toHaveBeenCalledOnce();
 });
@@ -112,7 +127,7 @@ test('new lobby exposes one existing conditioning reward and protects against st
 test('persisted drill stays used across old-save restoration, reload, rest and booking', () => {
   const ui = buildGym();
   const before = rewardSnapshot();
-  ui.action()?.onclick?.();
+  completeDrill();
   // Simulate the save/restore boundary using the real gym restore and serialized state shape.
   const old = structuredClone(gameState.data);
   expect(restoreGymCareer(old)).toBe(true);
@@ -129,12 +144,13 @@ test('persisted drill stays used across old-save restoration, reload, rest and b
 
 test('a real loss replenishes once; multiple completed matches do not bank drills', () => {
   const ui = buildGym();
-  ui.action()?.onclick?.();
+  completeDrill();
   for (let i = 0; i < 3; i++) gameState.applyMatchDefeat(book());
+  expect(conditioningStamina(gameState.data, hero().id)).toBe(0);
   const before = rewardSnapshot();
   ui.render();
   expect(ui.action()?.disabled).toBe(false);
-  ui.action()?.onclick?.();
+  completeDrill();
   expect(gameState.data.gymDrillAtMatch).toBe(3);
   expectOneReward(before);
   expect(gameState.applyRingDrillsResult(hero().id).cashEarned).toBe(0);
@@ -143,13 +159,11 @@ test('a real loss replenishes once; multiple completed matches do not bank drill
 
 test('a real victory also replenishes once and battle-time or rival clicks cannot consume the captain drill', () => {
   const ui = buildGym();
-  ui.action()?.onclick?.();
+  completeDrill();
   gameState.applyMatchVictory(book(), { totalTurns: 3, totalMoves: 2, crowdHype: 10, remainingHpRatio: 0.8 });
   ui.render();
   const before = rewardSnapshot();
-  const stale = ui.action();
   gameState.screen = 'battle';
-  stale?.onclick?.();
   expect(gameState.applyRingDrillsResult(hero().id).cashEarned).toBe(0);
   expect(rewardSnapshot()).toEqual(before);
   gameState.screen = 'playing';
@@ -157,7 +171,7 @@ test('a real victory also replenishes once and battle-time or rival clicks canno
   expect(gameState.applyRingDrillsResult(rival).cashEarned).toBe(0);
   expect(rewardSnapshot()).toEqual(before);
   ui.render();
-  ui.action()?.onclick?.();
+  completeDrill();
   expectOneReward(before);
   expect(gameState.data.gymDrillAtMatch).toBe(1);
 });
@@ -171,7 +185,7 @@ test('older career without marker receives one current drill, not accumulated pa
   gameState.data = saved;
   expect(canRunGymDrill(saved, hero().id)).toBe(true);
   const before = rewardSnapshot();
-  expect(gameState.applyRingDrillsResult(hero().id).cashEarned).toBe(16);
+  expect(completeDrill().cashEarned).toBe(0);
   expect(gameState.data.gymDrillAtMatch).toBe(5);
   expect(gameState.applyRingDrillsResult(hero().id).cashEarned).toBe(0);
   expectOneReward(before);
@@ -187,6 +201,20 @@ test('the non-gym training method preserves its original repeatable reward and n
     maxSta: before.maxSta + 12,
     maxHp: before.maxHp + 20,
     training: before.training + 2,
+    xp: before.xp,
   });
   expect(gameState.data.gymDrillAtMatch).toBeUndefined();
+});
+
+test('a reserved but unfinished drill stays spent on reload without granting XP or a buff', () => {
+  const before = rewardSnapshot();
+  expect(reserveGymDrill(gameState.data, hero().id)).toBe(true);
+  const saved = structuredClone(gameState.data);
+  gameState.data = saved;
+  expect(canRunGymDrill(saved, hero().id)).toBe(false);
+  expect(gameState.applyRingDrillsResult(hero().id, perfect).statText).toContain(
+    'Complete the current conditioning drill'
+  );
+  expect(conditioningStamina(saved, hero().id)).toBe(0);
+  expect(rewardSnapshot()).toEqual(before);
 });

@@ -4,6 +4,7 @@ import { restoreWrestlerTemplate } from '../data/roster';
 import { getMatchups } from '../data/styles';
 import { sound } from '../systems/audio';
 import { paintFace } from './wrestlerFaces';
+import { showWrestlerPreview, disposeWrestlerPreview } from './wrestlerPreview';
 import type { WrestlingStyle, WrestlerTemplate } from '../types';
 
 const STYLE_DETAILS: Record<WrestlingStyle, string> = {
@@ -117,6 +118,7 @@ export function openCreateWrestler(
         bar('Speed', stats.spd, 27);
       paintFace(get('face'), cell);
       detail.hidden = false;
+      showWrestlerPreview(get('face'), model);
       container.classList.add('selected');
       start.disabled = false;
       get('back').focus();
@@ -124,6 +126,7 @@ export function openCreateWrestler(
     get('cards').append(card);
   }
   get('back').addEventListener('click', () => {
+    disposeWrestlerPreview(get('face'));
     detail.hidden = true;
     container.classList.remove('selected');
     selected?.focus();
@@ -131,6 +134,7 @@ export function openCreateWrestler(
   start.addEventListener('click', () => {
     if (!hero || start.disabled) return;
     start.disabled = true;
+    disposeWrestlerPreview(get('face'));
     restoreWrestlerTemplate(hero);
     // The existing save needs an internal player stable identifier; it is not a creation choice.
     onStart(hero, hero.name);

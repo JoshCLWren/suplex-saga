@@ -1,4 +1,5 @@
 import { gymLadder } from '../src/systems/gymLadder';
+import { reserveGymDrill, type DrillGrade } from '../src/systems/gymDrills';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { gameState } from '../src/systems/gameState';
 import { makeGymCareer, restoreGymCareer } from '../src/systems/state/firstGym';
@@ -145,7 +146,8 @@ test('two actual Ring Drills separated by settled match complete the goal once; 
   expect(gameState.applyHeavyBagResult(id, 100, 1, false).cashEarned).toBe(0);
   expect(gameState.applySquatRackResult(id, 10, 10, 10, false).cashEarned).toBe(0);
   expect(offer.good.progress).toBe(0);
-  expect(gameState.applyRingDrillsResult(id).cashEarned).toBe(16);
+  expect(reserveGymDrill(gameState.data, id)).toBe(true);
+  expect(gameState.applyRingDrillsResult(id, Array<DrillGrade>(6).fill('perfect')).statText).toContain('+14 XP');
   expect(offer.good.progress).toBe(1);
   expect(gameState.applyRingDrillsResult(id).cashEarned).toBe(0);
   reload();
@@ -153,7 +155,8 @@ test('two actual Ring Drills separated by settled match complete the goal once; 
   expect(gameState.applyRingDrillsResult(id).cashEarned).toBe(0); // mere booking isn't a settlement
   expect(gameState.ensureGoalOffer().good.progress).toBe(1);
   gameState.applyMatchDefeat(match);
-  expect(gameState.applyRingDrillsResult(id).cashEarned).toBe(16);
+  expect(reserveGymDrill(gameState.data, id)).toBe(true);
+  expect(gameState.applyRingDrillsResult(id, Array<DrillGrade>(6).fill('perfect')).statText).toContain('+14 XP');
   expect(gameState.data.goalsCompleted).toBe(1);
   expect(gameState.getMoralityInfo().face).toBe(12);
   for (const [key, value] of Object.entries(before)) expect(Reflect.get(captain(), key)).toBe(value + 3);
@@ -235,7 +238,8 @@ test('the first-gym goal card exposes current progress and only the existing rea
     'Reward: +3 STR & +3 GRP · +12 FACE',
     'Goals completed: 0',
   ]);
-  gameState.applyRingDrillsResult(captain().id);
+  reserveGymDrill(gameState.data, captain().id);
+  gameState.applyRingDrillsResult(captain().id, Array<DrillGrade>(6).fill('perfect'));
   Reflect.apply(renderGymGoal, undefined, [host]);
   expect(host.children[1].textContent).toBe('IRON DISCIPLINE · 1/2');
 });
