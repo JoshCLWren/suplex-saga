@@ -1,3 +1,4 @@
+import { gymLadder } from '../src/systems/gymLadder';
 import { expect, test } from 'vitest';
 import data from '../npcs/roles.json';
 import schema from '../npcs/roles.schema.json';
@@ -99,7 +100,7 @@ test('actual first-gym booking rejects a reserved NPC identity even in a corrupt
   const hero = structuredClone(WRESTLER_TEMPLATES.rocco);
   [hero.appearance.model, hero.name] = FIRST_GYM_STARTERS[0];
   state.data = makeGymCareer(hero, 'Test gym');
-  const rival = state.data.rivalStables[0];
+  const rival = state.data.rivalStables.find((r) => r.id === gymLadder(state.data).next?.stable)!;
   const template = WRESTLER_TEMPLATES[rival.memberIds[0]];
   const original = template.appearance.model;
   try {

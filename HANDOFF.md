@@ -7,6 +7,10 @@ Update this file before you stop. Older notes: `docs/history/handoff-before-dec-
 
 A successful Snap Suplex leaves both down by specification. Recovery legitimately favours whoever is fresher; Josh's Quick Jab then rival Snap Suplex produces Kojiro HP114/135 STA79/85 standing, Tane HP146/166 STA67/85 still down. Before, the exact bent-limb endpoint was replaced with the generic flat coffin sprite; the new stage retains an isolated render of each downed actor from the actual final native frame, at the same world anchor and metre. It releases on recovery, the next pair finish or scene disposal. No live scene lease kept, no changes to move JSON, pin rules, damage or recovery cost. Actual 390×844 controlled legal rival selection + hit rolls show identical anchors, stats and legal next menu before/after; Tane now visibly holds the authored pose. [Evidence](docs/evidence/native-down-pose-899/README.md).
 
+## Chapter 1 gym ladder
+
+The next opponent is ordered by actual style matchup, using saved rival loss records (there are no off-screen gym rival matches). A loss retries; all wins complete Chapter 1 and allow a final-challenger rematch. The gym displays the champion and both damage multipliers before booking. No payout, manager, drill, or animation changes.
+
 ## Timed conditioning drill
 
 The current gym drill uses the selected fighter's actual model-rendered running frames (same runFrame support as match approaches). Six rope timing windows get faster; early/missed taps and one input per rebound prevent mashing. Paused/tab-hidden time does not run. The saved per-match marker is reserved before play; abandoning or reloading spends the attempt without a payout. Grade earns 2–14 career XP and up to +6 stamina for the next settled match only. No gym cash payout and no immediate permanent max HP/STA increase. Result scrolls into view with score, timing breakdown and explicit reward. Actual 390×844 phone run: 5/12, +7 XP, +3 next-match stamina, $110 unchanged, restored used drill after Continue, next Kojiro match max stamina 88 rather than 85. Zero JS/HTTP errors. Physical match rope rebounding is still separate #901.

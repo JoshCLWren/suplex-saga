@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 const walk = vi.hoisted(() => vi.fn());
 vi.mock('../src/scenes/battle/timing', () => ({ walk }));
 import { pinPlacement } from '../src/scenes/battle/pinPlacement';
-import { pinReleaseX, stepOffCover } from '../src/scenes/battle/pinRelease';
+import { faceReleasedPair, pinReleaseX, stepOffCover } from '../src/scenes/battle/pinRelease';
 
 describe('model-derived pin cover composition', () => {
   const ring = { left: 20, right: 370 };
@@ -88,3 +88,20 @@ it.each([
   expect(a.flipX).toBe(flip);
   expect(target).toEqual({ x: receiver, y: 500 });
 });
+
+it.each([
+  [100, 250, false, true],
+  [250, 100, true, false],
+] as const)(
+  'turns both released wrestlers toward each other without moving their mat anchors',
+  (aX, bX, aFlip, bFlip) => {
+    const make = (x: number) => ({ x, y: 500, setFlipX: vi.fn() });
+    const a = make(aX);
+    const b = make(bX);
+    const unit = (sprite: object) => ({ sprite, spatialContinuity: true });
+    Reflect.apply(faceReleasedPair, undefined, [unit(a), unit(b)]);
+    expect(a.setFlipX).toHaveBeenCalledWith(aFlip);
+    expect(b.setFlipX).toHaveBeenCalledWith(bFlip);
+    expect([a.x, b.x, a.y, b.y]).toEqual([aX, bX, 500, 500]);
+  }
+);

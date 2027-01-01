@@ -1,3 +1,4 @@
+import { gymLadder } from '../src/systems/gymLadder';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { renderBattleUI } from '../src/ui/screens/battleHud';
 import type { BattleUISnapshot } from '../src/scenes/battle/types';
@@ -23,7 +24,7 @@ afterEach(() => {
 });
 
 function actualVictory() {
-  const s = gameState.data.rivalStables[0];
+  const s = gameState.data.rivalStables.find((r) => r.id === gymLadder(gameState.data).next?.stable)!;
   const match = gameState.createMatchAgainstWrestler(s.memberIds[0], s.id, { forcedFormat: '1v1' });
   if (!match) throw Error('ordinary singles rejected');
   expect(match.isChampionship).toBeFalsy();
