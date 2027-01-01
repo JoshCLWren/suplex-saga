@@ -107,32 +107,37 @@ async function check(name, keep = true) {
 const scene = (key) => page.evaluate((k) => window.__g.scene.isActive(k), key);
 
 /** What a plain player would press next. Never gives up, runs or cheats. */
-const choose = () =>
-  page.evaluate((fixture) => {
-    const battle = window.__g.scene.getScene('BattleScene');
-    if (battle.phase !== 'player_menu') return null;
-    const open = battle
-      .getMenu(battle.aimedAt)
-      .filter((e) => !e.locked && e.key !== 'flee' && e.key !== 'escape:tap' && e.tone !== 'dirty');
-    const moves = open.filter((e) => e.key.startsWith('move:'));
-    const first = (key) => open.find((e) => e.key === key);
-    const pick =
-      first('pin') ??
-      first('escape:break') ??
-      first('cage') ??
-      first('get_in') ??
-      (!window.__careerFileFrames ? first('move:' + fixture) : undefined) ??
-      first('move:iron_spinebuster') ??
-      first('move:running_lariat') ??
-      first('move:sidewalk_slam') ??
-      first('move:knife_edge_chop') ??
-      first('move:body_kick') ??
-      first('move:quick_jabs') ??
-      moves[Math.floor(Math.random() * moves.length)] ??
-      first('rest') ??
-      open[0];
-    return pick?.key ?? null;
-  }, fixtureId);
+const choose = (triedTurn, tried, recent) =>
+  page.evaluate(
+    ({ fixture, triedTurn, tried, recent }) => {
+      const battle = window.__g.scene.getScene('BattleScene');
+      if (battle.phase !== 'player_menu') return null;
+      const open = battle
+        .getMenu(battle.aimedAt)
+        .filter((e) => !e.locked && e.key !== 'flee' && e.key !== 'escape:tap' && e.tone !== 'dirty')
+        .filter((e) => battle.totalTurns !== triedTurn || !tried.includes(e.key));
+      const moves = open.filter((e) => e.key.startsWith('move:'));
+      const first = (key) => open.find((e) => e.key === key);
+      const varied = (key) => (!recent.includes(key) ? first(key) : undefined);
+      const pick =
+        first('pin') ??
+        first('escape:break') ??
+        first('cage') ??
+        first('get_in') ??
+        (!window.__careerFileFrames ? first('move:' + fixture) : undefined) ??
+        varied('move:iron_spinebuster') ??
+        varied('move:running_lariat') ??
+        varied('move:sidewalk_slam') ??
+        varied('move:knife_edge_chop') ??
+        varied('move:body_kick') ??
+        varied('move:quick_jabs') ??
+        moves[Math.floor(Math.random() * moves.length)] ??
+        first('rest') ??
+        open[0];
+      return pick ? { key: pick.key, turn: battle.totalTurns } : { exhausted: battle.logText };
+    },
+    { fixture: fixtureId, triedTurn, tried, recent }
+  );
 
 /**
  * Presses a match button the way a finger could: enabled, and nothing on top of it. A pointer click waits on
@@ -223,13 +228,24 @@ async function playMatch() {
   const until = Date.now() + 8 * 60 * 1000;
   let turns = 0;
   let selectedFixture = false;
+  let triedTurn = -1;
+  let tried = [];
+  const recent = [];
   while (!(await page.isVisible('#btn-return-dojo'))) {
     if (errors.length) throw new Error('page error');
     if (Date.now() > until) throw new Error(`the match did not end after ${turns} turns`);
-    const key = await choose();
-    if (!key) {
+    const choice = await choose(triedTurn, tried, recent);
+    if (!choice) {
       await page.waitForTimeout(200);
       continue;
+    }
+    if ('exhausted' in choice) throw new Error(`no untried legal choice: ${choice.exhausted}`);
+    const { key, turn } = choice;
+    if (turn !== triedTurn) {
+      if (tried.at(-1)?.startsWith('move:')) recent.push(tried.at(-1));
+      if (recent.length > 2) recent.shift();
+      triedTurn = turn;
+      tried = [];
     }
     await check('match', turns === 0);
     step = `match, turn ${turns + 1}`;
@@ -242,6 +258,7 @@ async function playMatch() {
       await check('match menu, next page', false);
     }
     await press(button);
+    tried.push(key);
     if (key === 'move:' + fixtureId) selectedFixture = true;
     turns++;
   }
