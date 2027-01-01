@@ -43,7 +43,7 @@ export class ModelMoves {
   private sprite?: Phaser.GameObjects.Sprite;
   private canvas = document.createElement('canvas');
   private disposed = false;
-  private rest: RestPosePictures;
+  readonly rest: RestPosePictures;
   private preparation = new NativePreparation((o) => loadNativeScene(this.canvas, o));
   private releasePending?: Promise<void>;
   private releasedScenes = new WeakSet<PairScene>();
@@ -300,16 +300,6 @@ export class ModelMoves {
     this.rest.capture(m);
     this.sprite?.setVisible(false);
     this.release(m);
-  }
-
-  retainPerch(
-    unit: CombatUnit,
-    canvas: HTMLCanvasElement,
-    inward: 1 | -1,
-    padHeight: number,
-    ring: RingGeometry
-  ): void {
-    this.rest.capturePerch(unit, canvas, inward, padHeight, ring);
   }
 
   syncRest(ring?: RingGeometry): void {

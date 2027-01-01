@@ -228,7 +228,7 @@ export class MoveStage {
   }
 
   retainPerch(unit: CombatUnit, canvas: HTMLCanvasElement, inward: 1 | -1, padHeight: number): void {
-    this.models.retainPerch(unit, canvas, inward, padHeight, this.ring);
+    this.models.rest.capturePerch(unit, canvas, inward, padHeight, this.ring);
   }
 
   update(deltaMs: number, rawModelDeltaMs?: number, units: readonly CombatUnit[] = []): void {
