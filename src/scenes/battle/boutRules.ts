@@ -1,4 +1,5 @@
 // What this kind of match allows.
+import { canSpendStamina, spentTurnStamina } from './turnStamina';
 import { type FinishRule, getFinishRule, isNoDqMatch } from '../../systems/matchRules';
 import { canLeaveTheRing } from '../../systems/ringside';
 import { groundMoveSpace, NO_GROUND_ROOM } from './groundedSpace';
@@ -60,6 +61,7 @@ export function partnersOf(bout: BoutRulesBout, u: CombatUnit): CombatUnit[] {
 
 export function needs(u: CombatUnit, stamina: number, momentum = 0): string | undefined {
   if (u.sta < stamina) return `Needs ${stamina} stamina`;
+  if (!canSpendStamina(u, stamina)) return `Needs ${stamina} stamina remaining this turn`;
   if (u.momentum < momentum) return `Needs ${momentum} momentum`;
   return undefined;
 }
@@ -76,11 +78,16 @@ export function whyNotMove(
     victimForMove(move, u, target),
     bout.hasRopes()
   );
-  return reason ?? (groundMoveSpace(bout.stage, u, target, move) === 'no-room' ? NO_GROUND_ROOM : null);
+  return (
+    reason ??
+    (!canSpendStamina(u, move.rules.stamina) ? `Needs ${move.rules.stamina} stamina remaining this turn` : null) ??
+    (groundMoveSpace(bout.stage, u, target, move) === 'no-room' ? NO_GROUND_ROOM : null)
+  );
 }
 
 /** Bruised ribs forbid showboating for either side. */
-export function whyNotTaunt(u: Pick<CombatUnit, 'injury'>): string | null {
+export function whyNotTaunt(u: Pick<CombatUnit, 'injury' | 'turnStamina'>): string | null {
+  if (spentTurnStamina(u)) return 'Choose at the start of a turn';
   return u.injury === 'bruised_ribs' ? 'You are hurt' : null;
 }
 
@@ -97,6 +104,7 @@ export function foodOnFloor(bout: BoutRulesBout): number {
 
 /** Resting with his tank nearly full gained nothing (owner saw +0), so it is offered only when it helps. */
 export function restIsPointless(u: CombatUnit): string | null {
+  if (spentTurnStamina(u)) return 'Choose at the start of a turn';
   return u.maxSta - u.sta < REST_MIN_GAIN ? 'You are not tired' : null;
 }
 

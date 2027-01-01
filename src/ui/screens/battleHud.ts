@@ -185,16 +185,18 @@ export function renderBattleUI(ui: BattleHudUI): void {
       ui.menuPage = 0;
     }
     // only what he can do right now (owner, December 26: greyed-out moves were clutter)
-    const sorted = all.filter((m) => !m.locked);
-    const fits = sorted.length <= ui.menuFits;
-    const per = fits ? sorted.length : Math.max(1, ui.menuFits - 1);
+    const end = all.find((m) => m.key === 'end_turn' && !m.locked);
+    const sorted = all.filter((m) => !m.locked && m.key !== 'end_turn');
+    const capacity = Math.max(1, ui.menuFits - (end ? 1 : 0));
+    const fits = sorted.length <= capacity;
+    const per = fits ? sorted.length : Math.max(1, capacity - 1);
     const pages = Math.max(1, Math.ceil(sorted.length / Math.max(1, per)));
     ui.menuPage %= pages;
     const menu = sorted.slice(ui.menuPage * per, (ui.menuPage + 1) * per);
     cmdHtml = `
       <div class="cmd-head">
         <span>YOUR TURN: ${activePlayer.name} <em>on ${target.name}</em></span>
-        <span class="cmd-purse">Stamina ${Math.round(activePlayer.sta)} <b>Momentum ${Math.round(activePlayer.momentum)}</b></span>
+        <span class="cmd-purse">Stamina ${Math.round(activePlayer.sta)}${activePlayer.turnStamina ? ` · Turn ${Math.round(activePlayer.turnStamina.remaining)}/${activePlayer.turnStamina.initial}` : ''} <b>Momentum ${Math.round(activePlayer.momentum)}</b></span>
       ${
         aliveRivals.length > 1
           ? `<div class="cmd-targets">${aliveRivals
@@ -207,6 +209,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
       }
         ${practice ? practiceCoachLine(practice) + '<button id="btn-exit-practice" class="btn-retro hud-btn-sm" aria-label="Exit practice">Exit</button>' : activePlayer.injury ? `<span class="badge-danger">${getInjuryLabel(activePlayer.injury)}</span>` : styleHint(activePlayer, target)}
       </div>
+      ${activePlayer.turnStamina && activePlayer.turnStamina.remaining < activePlayer.turnStamina.initial ? '<div class="cmd-notice">Rest and taunt are for a fresh turn.</div>' : ''}
       ${snap.actionNotice ? `<div class="cmd-notice" role="status">${hudText(snap.actionNotice)}</div>` : all.some((m) => m.locked === NO_GROUND_ROOM) ? '<div class="cmd-notice" role="status">Some ground moves need room. Drag away from ropes if available.</div>' : ''}
       <div class="cmd-grid cmd-scroll">
         ${menu
@@ -216,6 +219,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
             </button>`
           )
           .join('')}
+        ${end ? '<button class="cmd-btn" data-menu="end_turn"><span>End turn</span><span class="cmd-sub">Keep unused tank</span></button>' : ''}
         ${pages > 1 ? `<button class="cmd-btn more" data-more><span>More moves</span><span class="cmd-sub">Page ${ui.menuPage + 1} of ${pages}</span></button>` : ''}
       </div>
     `;

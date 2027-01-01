@@ -1,6 +1,7 @@
 import { expect, it, vi } from 'vitest';
 vi.mock('phaser', () => ({ default: {} }));
 import { gymRecoverable, recoveryCost, recoveryQueue, recoverGymPosture } from '../src/scenes/battle/recovery';
+import { beginStaminaTurn } from '../src/scenes/battle/turnStamina';
 import { POSE } from '../src/systems/paperDoll';
 
 type Fighter = Parameters<typeof gymRecoverable>[0];
@@ -141,4 +142,22 @@ it('overlapping attempts cannot both charge the final recovery cost', async () =
   expect([await a, await b].filter(Boolean)).toHaveLength(1);
   expect(u.sta).toBe(55);
   expect(u.stance).toBe('up');
+});
+
+it('one dequeued stamina allowance is debited by actual recovery once, without an extra refill', async () => {
+  const { u, bout, callbacks } = fixture(60);
+  const unit = Object.assign(u, { spd: 16, turnStamina: { initial: 0, remaining: 0 } });
+  beginStaminaTurn(unit, 34);
+  expect(unit.turnStamina).toEqual({ initial: 38, remaining: 38 });
+  const pending = Reflect.apply(recoverGymPosture, undefined, [bout, unit]);
+  for (let i = 0; i < 3; i++) {
+    expect(unit.turnStamina.remaining).toBe(38);
+    callbacks.shift()?.();
+    await Promise.resolve();
+  }
+  expect(await pending).toBe(true);
+  expect(unit.sta).toBe(55);
+  expect(unit.turnStamina).toEqual({ initial: 38, remaining: 33 });
+  expect(await Reflect.apply(recoverGymPosture, undefined, [bout, unit])).toBe(false);
+  expect(unit.turnStamina.remaining).toBe(33);
 });

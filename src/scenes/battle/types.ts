@@ -1,6 +1,7 @@
 // What a bout is made of, shared by the scene, its modules and the overlay.
 import Phaser from 'phaser';
 import type { Stance } from '../../data/moves';
+import type { TurnStamina } from './turnStamina';
 import type { DefeatStakesSummary, MatchPopularitySummary } from '../../systems/gameState';
 import type { PracticeObjective, PracticeOutcome } from '../../systems/practice/challenge';
 import type { InjuryKind, MatchDef, MoveDef, TeamMoveDef, WrestlerAppearance, WrestlingStyle } from '../../types';
@@ -32,6 +33,8 @@ export interface CombatUnit {
   maxHp: number;
   sta: number;
   maxSta: number;
+  /** Ephemeral, ordinary gym turn allowance; never persisted. */
+  turnStamina?: TurnStamina;
   strike: number;
   grapple: number;
   def: number;

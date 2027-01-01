@@ -30,6 +30,7 @@ import { hasRopes, isWeaponLegalInMatch, canFleeMatch } from './battle/boutRules
 import { getMenu } from './battle/menu';
 import { doMenu, takeTurnWith } from './battle/actions';
 import { startTurns, advanceTurn, finishTurn } from './battle/turns';
+import { resumePaidAction } from './battle/turnContinuation';
 import { performMove, type MoveAttempt } from './battle/strikes';
 import { checkBattleEnd } from './battle/finish';
 import { preloadArenaArt, arenaArtReady, createArenaArt } from './battle/arenaArt';
@@ -313,9 +314,8 @@ export class BattleScene extends Phaser.Scene {
     emitSnapshot(this, result);
   }
 
-  finishTurn(attacker: CombatUnit): void {
-    finishTurn(this, attacker);
-  }
+  finishTurn = (attacker: CombatUnit): void => finishTurn(this, attacker);
+  resumePaidAction = (attacker: CombatUnit): void => resumePaidAction(this, attacker);
 
   advanceTurn(): void {
     advanceTurn(this);

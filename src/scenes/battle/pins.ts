@@ -1,4 +1,5 @@
 // The cover and the count.
+import { canSpendStamina, debitStaminaUpTo } from './turnStamina';
 import { showActionNotice } from './actionFeedback';
 import { dragPlan, runGroundedDrag } from './groundedDrag';
 import { struggleChance, pinChance, RIVAL_CAUGHT_CHANCE, ropeBreakChance } from '../../systems/matchRules';
@@ -60,8 +61,17 @@ export async function executePin(
   how: { feetOnRopes?: boolean; rolledUp?: boolean } = {}
 ): Promise<void> {
   const mine = attacker.team === 'player';
-  const staminaBefore = attacker.sta;
-  attacker.sta = Math.max(0, attacker.sta - (how.rolledUp ? 0 : PIN_STAMINA));
+  const price = how.rolledUp ? 0 : PIN_STAMINA;
+  if (attacker.turnStamina && !canSpendStamina(attacker, price)) {
+    bout.logText = 'Not enough stamina left this turn for a pin.';
+    if (!mine) return bout.finishTurn(attacker);
+    bout.totalOffensiveMoves = Math.max(0, bout.totalOffensiveMoves - 1);
+    showActionNotice(bout, bout.logText);
+    bout.phase = 'player_menu';
+    bout.emitSnapshot();
+    return;
+  }
+  const refund = debitStaminaUpTo(attacker, price);
   const helpers = (mine ? bout.rivals : bout.players).filter(
     (u) => !u.ko && u.stance === 'up' && !u.climbing && u.activeSlot >= 0 && u.uid !== target.uid
   );
@@ -103,7 +113,7 @@ export async function executePin(
   const native = wantsNative && (await showNativePin(bout.stage, attacker, target));
   if (wantsNative && !native) {
     struggle?.stop();
-    attacker.sta = staminaBefore;
+    refund();
     bout.stage.focus(null);
     bout.stage.refereeHome();
     bout.logText = 'Not enough room for a safe cover. No stamina spent.';

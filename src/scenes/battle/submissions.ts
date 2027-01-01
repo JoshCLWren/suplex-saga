@@ -1,4 +1,5 @@
 // Turns taken inside a locked hold: wrench it, tap, fight out, or break it up.
+import { debitStaminaUpTo, canSpendStamina } from './turnStamina';
 import {
   breakFreeChance,
   escapeChoice,
@@ -82,7 +83,7 @@ export function submit(bout: SubmissionsBout, how: 'taps out' | 'passes out'): v
 export function wrench(bout: SubmissionsBout): void {
   if (breakPhysicalHold(bout)) return;
   const { by, on, move, name } = bout.hold!;
-  by.sta = Math.max(0, by.sta - HOLD_COST.wrench);
+  debitStaminaUpTo(by, HOLD_COST.wrench);
   const dmg = wrenchDamage(move.rules.power, on.maxHp, specialist(by));
   on.hp = Math.max(0, on.hp - dmg);
   on.sta = Math.max(0, on.sta - Math.round(dmg * WRENCH_STAMINA_SHARE));
@@ -109,14 +110,17 @@ export function switchHold(bout: SubmissionsBout, move: MoveSpec): void {
   const { by, on } = hold;
   // Validate before payment and unlock, even if a stale/direct action bypasses the current menu.
   const reason =
-    matchFiles.get(move.id)?.status === 'draft' ? 'Not ready for matches' : holdSwitchReason(hold.move, move, by.sta);
+    matchFiles.get(move.id)?.status === 'draft'
+      ? 'Not ready for matches'
+      : (holdSwitchReason(hold.move, move, by.sta) ??
+        (!canSpendStamina(by, HOLD_COST.switch) ? 'Needs stamina remaining this turn' : null));
   if (reason) {
     bout.logText = reason;
     if (by.team === 'player') bout.phase = 'player_menu';
     bout.emitSnapshot();
     return;
   }
-  by.sta -= HOLD_COST.switch;
+  debitStaminaUpTo(by, HOLD_COST.switch);
   void releaseHold(bout).then(() => bout.takeTurnWith(by, on, move, { free: true }));
 }
 
@@ -170,10 +174,7 @@ export function escape(bout: SubmissionsBout, how: Escape): void {
   const { by, on, name } = bout.hold!;
   if (on.hp <= 0 || on.outCold) return submit(bout, 'passes out');
   if (how === 'tap') return submit(bout, 'taps out');
-  on.sta = Math.max(
-    0,
-    on.sta - (how === 'ropes' ? HOLD_COST.ropes : how === 'reverse' ? HOLD_COST.reverse : HOLD_COST.breakFree)
-  );
+  debitStaminaUpTo(on, how === 'ropes' ? HOLD_COST.ropes : how === 'reverse' ? HOLD_COST.reverse : HOLD_COST.breakFree);
   bout.stage.strain();
   const strength = conditionOf(on);
   const odds =
