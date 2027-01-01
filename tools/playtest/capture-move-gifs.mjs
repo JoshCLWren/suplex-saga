@@ -26,7 +26,7 @@ const argMoves = process.argv.slice(2);
 const entries = argMoves.length
   ? argMoves.map(m => [m, prMap[m] || { pr: '?', branch: null, file: 'moves/'+m+'.json' }])
   : Object.entries(prMap);
-for (const [moveId, info] of entries {
+for (const [moveId, info] of entries) {
   const allExist = ['hit','miss','blocked'].every(o => fs.existsSync(path.join(outDir, `${moveId}_${o}.gif`)));
   if (allExist) { skipped++; continue; }
 
