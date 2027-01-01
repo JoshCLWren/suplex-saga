@@ -73,6 +73,10 @@ Authoring-only source segment for the Anvil/Thunder lariat repairs: 13 unchanged
 
 The segment inventory flags possible two-foot glides in authored keys. Use the findings to inspect and repair existing PRs, not to reject deliberate slides or treat absence of warnings as visual proof. In the reviewed Tilt-a-Whirl opening, both wrestlers glide on all three outcomes. In the miss, the receiver’s left/right sole targets travel 49/69 cm before the second key. No game or move files changed. [Author command and limits](tools/moves/segments/README.md).
 
+## #903 official count/travel ownership
+
+[Actual controlled desktop official count and natural win](docs/evidence/referee-travel-903/README.md): 194 sampled frames, preserved original Darius atlas/scale, explicit approach, three count gestures, final winner/purse. Tween cancellation and reflow no longer compete with explicit gestures. True alternate gait remains separate: runtime generation not shipped due native proof stability, measure single offline replacement atlas.
+
 ## #900 fitted authored slam emphasis
 
 [Controlled real desktop German Suplex camera receipt](docs/evidence/impact-camera-900/README.md): exact authored 36-damage contact, base goal 1.100→fitted 1.126, fixed metre, no motion/scale change. Phone actual contact not yet verified; both-axis fit regression covers interpolation. Previous #905 timing remains unchanged.

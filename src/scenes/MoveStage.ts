@@ -198,7 +198,7 @@ export class MoveStage {
 
   layoutReferee(unit: number): void {
     this.referee.layout(unit, this.ring);
-    if (!this.now && !this.camera.aiming) this.refereeHome(0);
+    if (!this.playing && !this.camera.aiming) this.refereeHome(0);
   }
 
   refereeHome(ms = 320): void {
