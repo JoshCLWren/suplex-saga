@@ -1,3 +1,4 @@
+import { movementFeedback } from '../../systems/practice/feedback';
 import { gameState } from '../../systems/gameState';
 import { practiceDefinition } from '../../systems/practice/booking';
 import { startProgress, advance } from '../../systems/practice/progress';
@@ -11,6 +12,7 @@ type PracticeState = {
   progress: PracticeProgress;
   ticket?: PracticeTicket;
   settled: boolean;
+  feedback?: string;
 };
 type PracticeBout = Pick<
   BattleScene,
@@ -55,15 +57,23 @@ export function practiceMove(
   attacker: CombatUnit,
   target: CombatUnit,
   id: string,
-  landed: boolean
+  landed: boolean,
+  beforeHp?: number
 ): void {
   if (!bout.match.practice || attacker.team !== 'player') return;
+  const current = state(bout);
+  if (!current || current.settled) return;
+  const phaseBefore = current.progress.phaseIndex;
   record(
     bout,
     landed
       ? { type: 'landed', move: id, coachDown: target.stance === 'down', ...health(bout) }
       : { type: 'missed', move: id, ...health(bout) }
   );
+  const damage = beforeHp === undefined ? undefined : Math.max(0, beforeHp - target.hp);
+  current.feedback = movementFeedback(id, landed, damage, !current.feedback);
+  if (current.progress.phaseIndex !== phaseBefore)
+    current.feedback += ' ' + current.challenge.phases[current.progress.phaseIndex].coachSays;
 }
 export function practiceExchangeEnded(bout: PracticeRead, exchange: number): void {
   if (bout.match.practice) record(bout, { type: 'exchangeEnded', exchange, ...health(bout) });
@@ -78,6 +88,8 @@ export function practiceDetails(bout: PracticeRead): BattleUISnapshot['practice'
     phase: current.progress.phaseIndex + 1,
     totalPhases: current.challenge.phases.length,
     coachSays: phase.coachSays,
+    coachName: bout.rivals[0]?.name ?? 'Coach',
+    feedback: current.feedback,
     suggestions: phase.suggest.filter(
       (id) => phase.objective.kind !== 'landDistinct' || !current.progress.distinct.includes(id)
     ),
@@ -94,7 +106,14 @@ export function resolvePractice(bout: PracticeBout): boolean {
   const current = state(bout);
   if (current?.settled || bout.phase === 'victory' || bout.phase === 'defeat') return true;
   const hp = bout.players[0]?.hp ?? 0;
-  const outcome = !current || !current.ticket ? 'timeout' : hp <= 0 ? 'defeat' : current.progress.outcome;
+  const outcome =
+    !current || !current.ticket
+      ? 'timeout'
+      : hp <= 0
+        ? 'defeat'
+        : current.progress.outcome === 'active' && (bout.rivals[0]?.hp ?? 1) <= 0
+          ? 'timeout'
+          : current.progress.outcome;
   if (outcome === 'active') return false;
   if (current) {
     current.settled = true;
@@ -107,10 +126,10 @@ export function resolvePractice(bout: PracticeBout): boolean {
   bout.stage.focus(null);
   bout.logText =
     outcome === 'success'
-      ? 'PRACTICE COMPLETE!'
+      ? 'Good work. That completes your drill!'
       : outcome === 'defeat'
-        ? 'Coach wins this practice. Try again.'
-        : 'Practice ended before the objective was completed.';
+        ? 'Take a breath. Try the drill again when you are ready.'
+        : 'That is enough for now. We did not finish the technique; try this drill again.';
   bout.emitSnapshot({
     victory: outcome === 'success',
     cashEarned: 0,

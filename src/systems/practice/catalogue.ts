@@ -2,7 +2,6 @@ import type { PracticeChallenge } from './challenge';
 
 const strikes = ['quick_jabs', 'knife_edge_chop', 'body_kick', 'heavy_forearm', 'iron_forearm'] as const;
 const throws = ['sidewalk_slam', 'gutwrench_throw', 'iron_spinebuster', 'northern_lights'] as const;
-const coach = { moves: ['quick_jabs', 'knife_edge_chop', 'body_kick'] };
 
 // Caps and targets are authored challenge data; normal move prices, damage and odds are not replaced.
 export const PRACTICE_CHALLENGES: readonly PracticeChallenge[] = [
@@ -10,18 +9,17 @@ export const PRACTICE_CHALLENGES: readonly PracticeChallenge[] = [
     id: 'jab_and_move',
     title: 'Jab and move',
     allowedMoves: strikes,
-    coach,
     exchangeCap: 12,
     phases: [
       {
         id: 'variety',
-        coachSays: 'Land three different strikes. Do not let me read your next move.',
+        coachSays: 'Show me three different strikes. Start with a quick jab.',
         suggest: strikes.slice(0, 3),
         objective: { kind: 'landDistinct', moves: strikes.slice(0, 3), count: 3 },
       },
       {
         id: 'pressure',
-        coachSays: 'Keep the pressure on. Get my health to 70%.',
+        coachSays: 'Good variety. Now land another clean strike and bring my training meter to 70%.',
         suggest: strikes,
         objective: { kind: 'dealDamage', coachHpRatioAtMost: 0.7 },
       },
@@ -31,18 +29,17 @@ export const PRACTICE_CHALLENGES: readonly PracticeChallenge[] = [
     id: 'take_him_down',
     title: 'Take him down',
     allowedMoves: [...strikes, ...throws],
-    coach,
     exchangeCap: 12,
     phases: [
       {
         id: 'soften',
-        coachSays: 'Soften me up with two different strikes.',
+        coachSays: 'Start with two different clean strikes to set up a throw.',
         suggest: strikes,
         objective: { kind: 'landDistinct', moves: strikes, count: 2 },
       },
       {
         id: 'throw',
-        coachSays: 'Use a legal throw once I am weakened. Put me on the mat.',
+        coachSays: 'Now try a legal throw. Support the lift and bring me to the mat.',
         suggest: throws,
         objective: { kind: 'knockDown', count: 1, by: throws },
       },
@@ -50,20 +47,19 @@ export const PRACTICE_CHALLENGES: readonly PracticeChallenge[] = [
   },
   {
     id: 'weather_the_storm',
-    title: 'Weather the storm',
+    title: 'Forearm clinic',
     allowedMoves: strikes,
-    coach,
     exchangeCap: 8,
     phases: [
       {
-        id: 'survive',
-        coachSays: 'Keep at least 40% health through three exchanges.',
-        suggest: [],
-        objective: { kind: 'surviveExchanges', exchanges: 3, heroHpRatioAtLeast: 0.4 },
+        id: 'setup',
+        coachSays: 'Show me a clean chop and a body kick. Watch the difference in the contact.',
+        suggest: ['knife_edge_chop', 'body_kick'],
+        objective: { kind: 'landDistinct', moves: ['knife_edge_chop', 'body_kick'], count: 2 },
       },
       {
         id: 'answer',
-        coachSays: 'Now answer with a forearm.',
+        coachSays: 'Now use the Heavy Forearm. Let the arm, not the fist, make the contact.',
         suggest: ['heavy_forearm'],
         objective: { kind: 'land', move: 'heavy_forearm', count: 1 },
       },

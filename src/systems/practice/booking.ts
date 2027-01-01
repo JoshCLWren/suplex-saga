@@ -1,6 +1,4 @@
-import { FIRST_GYM_STARTERS } from '../../data/firstGym';
-import { gymCareerProfile } from '../../data/gymProfiles';
-import { WRESTLER_TEMPLATES } from '../../data/roster';
+import { gymCareerProfile, gymCoachProfile } from '../../data/gymProfiles';
 import { matchFiles } from '../../data/moveFile/catalogue';
 import type { MatchDef, SaveData, WrestlerTemplate } from '../../types';
 import { canRunGymDrill, gymMatchCount } from '../gymDrills';
@@ -27,9 +25,7 @@ export function buildPracticeMatch(data: SaveData): MatchDef | undefined {
   const interval = gymMatchCount(data);
   const challenge = practiceChallengeAt(interval, (c) => practiceProblems(c, matchFiles).length === 0);
   if (!challenge) return;
-  const coachModel = FIRST_GYM_STARTERS.find(([model]) => model !== hero.appearance.model)?.[0];
-  const coach = Object.values(WRESTLER_TEMPLATES).find((t) => t.appearance.model === coachModel && t.id !== hero.id);
-  if (!coach) return;
+  const coach = gymCoachProfile();
   return {
     id: practiceMatchId(challenge.id, interval),
     practice: { challengeId: challenge.id, interval },
@@ -51,7 +47,7 @@ export function buildPracticeMatch(data: SaveData): MatchDef | undefined {
         id: coach.id,
         name: coach.name,
         title: 'Practice coach',
-        styles: [...hero.styles],
+        styles: [...coach.styles],
         spriteKey: coach.spriteKey,
         nativeFacing: coach.nativeFacing,
         heightScale: coach.heightScale,

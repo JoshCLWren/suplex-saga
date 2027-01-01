@@ -105,8 +105,13 @@ export async function performMove(
     bout.match.areaMatchType === 'supermarket_brawl' &&
     attacker.stance === 'up' &&
     Math.random() < slipChance(foodOnFloor(bout));
+  const guidedDefense = Boolean(bout.match.practice && attacker.team === 'player');
+  // The coach begins with one real teaching block. After that, the ordinary
+  // deterministic practice odds reward correct variety, preparation and stamina.
+  const teachingBlock = guidedDefense && recent.length === 0;
   const lands =
     !slips &&
+    !teachingBlock &&
     gameplayChance(
       Boolean(bout.match.practice),
       landChance(move, attacker, victimForMove(move, attacker, target), repeats)
@@ -122,7 +127,7 @@ export async function performMove(
       attacker,
       target,
       move,
-      outcome: lands ? 'land' : grappling ? 'block' : 'dodge',
+      outcome: lands ? 'land' : grappling || guidedDefense ? 'block' : 'dodge',
       defenderKnockout: lands && beaten,
       fitRing,
     }))
@@ -156,6 +161,9 @@ export async function performMove(
     return false;
   }
 
+  // A clean hit in guided practice got through the coach's defense; the
+  // actual blocked outcome, not a second hidden damage multiplier, is the lesson.
+  if (guidedDefense) target.guarding = false;
   const { dmg, label, color } = hitDamage(bout, attacker, target, move, power, Boolean(opts.special || opts.weapon));
   const locks = holdsOn(bout, target, move);
   const holdPin = keepsAuthoredPin(move.id, bout.match.isGauntlet, file && resultOf(file, 'land')?.heldPose);
@@ -279,23 +287,25 @@ export async function missMove(
   const grabbing =
     move.group === 'grapple' || move.group === 'behind' || move.group === 'hold' || move.group === 'toprope';
   const file = matchFiles.get(move.id);
+  const guided = Boolean(bout.match.practice && attacker.team === 'player');
+  const blocked = grabbing || guided;
   const crash = move.group === 'running' || move.group === 'diving' ? CRASH_DAMAGE[move.group] : 0;
   const played = await bout.stage.play({
     attacker,
     target,
     move,
-    outcome: grabbing ? 'block' : 'dodge',
+    outcome: blocked ? 'block' : 'dodge',
     fitRing,
     weapon,
     onImpact: () => undefined,
     onWhiff: (cue) => {
-      const audio = impactAudio(cue, crash ? 'sfx_slam' : grabbing ? 'sfx_hit' : 'sfx_timing_miss');
+      const audio = impactAudio(cue, crash ? 'sfx_slam' : blocked ? 'sfx_hit' : 'sfx_timing_miss');
       sound.playSfx(audio.key, audio.options);
       showFloatingText(
         bout,
         bodyX(target),
         target.homeY - target.visibleHeight,
-        grabbing ? 'REVERSED!' : 'MISSED!',
+        guided ? 'BLOCKED!' : grabbing ? 'REVERSED!' : 'MISSED!',
         '#38d9ff'
       );
     },
@@ -303,9 +313,11 @@ export async function missMove(
   if (played === false) return false;
   attacker.stance = 'up';
   gainMomentum(target, MOMENTUM_GAIN.dodge);
-  const why = predictable
-    ? `${target.name} knew it was coming!`
-    : `${target.name} ${grabbing ? 'fights out' : 'gets out of the way'}!`;
+  const why = guided
+    ? `${target.name} blocks it!`
+    : predictable
+      ? `${target.name} knew it was coming!`
+      : `${target.name} ${grabbing ? 'fights out' : 'gets out of the way'}!`;
   let dmg = 0;
   if (crash) {
     dmg = Math.round(attacker.maxHp * crash);
@@ -313,9 +325,10 @@ export async function missMove(
     attacker.stunned = 0;
     attacker.lieX = bodyX(attacker);
     if (!file) attacker.lieFace = 'down';
-  } else if (grabbing) {
+  } else if (grabbing && !guided) {
     dmg = Math.max(REVERSAL.floor, Math.round(attacker.maxHp * REVERSAL.hpShare));
   } else if (
+    !guided &&
     move.group === 'strike' &&
     move.rules.power >= TURN_AROUND.minPower &&
     gameplayChance(Boolean(bout.match.practice), TURN_AROUND.chance)
@@ -323,7 +336,7 @@ export async function missMove(
     attacker.stance = 'back';
     attacker.stunned = 0;
   }
-  const end = file && resultOf(file, grabbing ? 'block' : 'dodge');
+  const end = file && resultOf(file, blocked ? 'block' : 'dodge');
   if (end) {
     attacker.stance = matchStance(end.attackerEnds);
     target.stance = matchStance(end.defenderEnds);
@@ -336,7 +349,7 @@ export async function missMove(
   bout.logText = `${why} The ${name} ${crash ? 'hits nothing but mat!' : 'fails!'}`;
   if (attacker.hp <= 0) knockDown(bout, attacker);
   bout.emitSnapshot();
-  await mouthOff(bout, target, grabbing ? 'reversal' : 'dodge', TALK_CHANCE.dodge);
+  if (!guided) await mouthOff(bout, target, grabbing ? 'reversal' : 'dodge', TALK_CHANCE.dodge);
   return true;
 }
 
