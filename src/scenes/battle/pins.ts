@@ -23,6 +23,7 @@ import { conditionOf, gainMomentum } from './unitRules';
 import { disqualify, refCatches } from './cheating';
 import { mouthOff, say, showFloatingText } from './effects';
 import { restingSpot } from './posing';
+import { stepOffCover } from './pinRelease';
 import { pinPlacement } from './pinPlacement';
 import { authoredPinPlacement } from './authoredPin';
 import { tween, wait } from './timing';
@@ -188,6 +189,7 @@ export async function executePin(
 
   attacker.sprite?.setFrame(POSE.WALK_1);
   bout.stage.refereeShows(REF.STAND);
+  if (!authored && !how.rolledUp) await stepOffCover(bout, attacker, target);
   if (saved) {
     const helper = helpers[0];
     applyPinSave(gameState.data, helper, target);
