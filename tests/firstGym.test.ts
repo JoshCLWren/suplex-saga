@@ -118,7 +118,7 @@ it('uses accurate reusable gym guidance and does not repeat the opponent as his 
     buildMatchAgainstWrestler(rival.id, { ...stable, name }, 1, 1, { forcedFormat: '1v1' });
   expect(build(stable.name)?.name).toBe('vs ' + rival.name);
   expect(build('Gym Crew')?.name).toBe('vs ' + rival.name + ' (Gym Crew)');
-  expect(data.recentNews[0]).toBe('Welcome to the gym. Choose an available opponent to book a singles match.');
+  expect(data.recentNews[0]).toBe('Welcome to Chapter 1: The Gym. Defeat the next challenger to reach the champion.');
   data.wins++;
   expect(data.recentNews[0]).not.toMatch(/start your career/);
 });

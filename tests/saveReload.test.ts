@@ -236,12 +236,13 @@ describe('an old save without the newer fields', () => {
 describe('the new gym-only career', () => {
   beforeEach(() => store.clear());
 
-  it('records repeated results and keeps every active gym opponent bookable while preserving held Esteban', async () => {
+  it('records ordered results and keeps the next gym opponent bookable while preserving held Esteban', async () => {
     const { gameState, roster } = await loadGame();
     const hero = roster.WRESTLER_TEMPLATES.rocco;
     hero.appearance.model = 'kojiro-sakamoto';
     await gameState.startGymCareer(hero.id, 'Repeated Gym');
-    const rival = gameState.data.rivalStables[0];
+    const { gymLadder } = await import('../src/systems/gymLadder');
+    const rival = gameState.data.rivalStables.find((r) => r.id === gymLadder(gameState.data).next?.stable)!;
     const id = rival.memberIds[0];
     const initialRivals = structuredClone(gameState.data.rivalStables.map((s) => s.memberIds));
     const heldId = initialRivals
@@ -251,7 +252,8 @@ describe('the new gym-only career', () => {
     gameState.data.wrestlers[heldId].wins = 7;
     const initialCash = gameState.data.cash;
     const book = () => {
-      const match = gameState.createMatchAgainstWrestler(id, rival.id, { forcedFormat: '1v1' });
+      const next = gymLadder(gameState.data).next!;
+      const match = gameState.createMatchAgainstWrestler(next.id, next.stable, { forcedFormat: '1v1' });
       if (!match) throw Error('Curated opponent could not be booked');
       return match;
     };
@@ -266,8 +268,9 @@ describe('the new gym-only career', () => {
     expect(gameState.data.cash).toBeGreaterThan(initialCash);
     expect(gameState.data.wrestlers[id].losses).toBe(1);
     expect(gameState.data.wins).toBe(1);
+    const second = gymLadder(gameState.data).next!;
     gameState.applyMatchDefeat(book());
-    expect(gameState.data.wrestlers[id].wins).toBe(1);
+    expect(gameState.data.wrestlers[second.id].wins).toBe(1);
     expect(gameState.data.losses).toBe(1);
     expect(gameState.data.rivalStables.map((s) => s.memberIds)).toEqual(initialRivals);
     expect(gameState.data.jailedWrestlerIds).toEqual([]);
@@ -279,6 +282,8 @@ describe('the new gym-only career', () => {
     expect(next.gameState.data.rivalStables.map((s) => s.memberIds)).toEqual(initialRivals);
     expect(next.gameState.data.wrestlers[heldId].wins).toBe(7);
     const { isGymBookableModel } = await import('../src/data/firstGym');
+    const { gymLadder: loadedLadder } = await import('../src/systems/gymLadder');
+    expect(loadedLadder(next.gameState.data).next?.id).toBe(second.id);
     for (const stable of next.gameState.data.rivalStables) {
       const opponent = stable.memberIds[0];
       expect(next.gameState.isWrestlerJailed(opponent)).toBe(false);
@@ -286,7 +291,8 @@ describe('the new gym-only career', () => {
       if (!isGymBookableModel(next.roster.WRESTLER_TEMPLATES[opponent].appearance.model)) {
         expect(booking).toBeNull();
         expect(next.gameState.lastBookingError).toContain('not yet ready');
-      } else expect(booking?.rivals[0].id).toBe(opponent);
+      } else if (opponent === second.id) expect(booking?.rivals[0].id).toBe(opponent);
+      else expect(booking).toBeNull();
     }
   });
 

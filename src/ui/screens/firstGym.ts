@@ -1,7 +1,7 @@
 // The existing gym's booking area is the first playable career location, not the unfinished city.
 import { WRESTLER_TEMPLATES } from '../../data/roster';
 import { OPEN_POOL } from '../../data/openPool';
-import { isGymBookableModel } from '../../data/firstGym';
+import { gymLadder } from '../../systems/gymLadder';
 import { gameState } from '../../systems/gameState';
 import { inHospital, recordHospitalStays } from '../../systems/hospital';
 import { sound } from '../../systems/audio';
@@ -17,25 +17,26 @@ type GymUI = Pick<UIManager, 'root' | 'startCustomMatch' | 'renderOverworldHUD'>
 export function renderGym(ui: GymUI): void {
   const data = gameState.data;
   const hero = WRESTLER_TEMPLATES[data.rosterIds[0]];
-  const rivals = data.rivalStables
-    .flatMap((stable) => stable.memberIds.map((id) => ({ id, stable: stable.id })))
-    .filter(({ id }) => isGymBookableModel(WRESTLER_TEMPLATES[id]?.appearance.model ?? ''));
+  const ladder = gymLadder(data);
+  const rivals = ladder.challengers;
   const ready = (id: string) => !gameState.isWrestlerJailed(id) && !inHospital(data, id);
   ui.root.innerHTML = `
     <div class="modal-backdrop gym-lobby">
       <section class="jrpg-box modal-panel gym-panel" aria-label="Gym booking">
-        <h1 class="modal-title">THE GYM</h1>
+        <h1 class="modal-title">Chapter 1: The Gym</h1>
         <p class="gym-intro">Singles wrestling · one fall</p>
         <div class="gym-hero"><div class="face" data-gym-face="hero"></div><div>
           <h2 data-gym-name="hero"></h2>
-          <p>Level ${gameState.getLeadWrestler().level} · ${data.wins} W / ${data.losses} L</p>
+          <p>${hero.styles.join(' / ')} · Level ${gameState.getLeadWrestler().level} · ${data.wins} W / ${data.losses} L</p>
           <p>$${data.cash} · Popularity ${data.popularity}</p>
         </div></div>
         <section class="gym-rankings" aria-label="Gym standings"></section>
         <section class="gym-treatment" aria-label="Injury treatment" hidden></section>
         <section class="gym-goal" aria-label="Career goal"></section>
         <section class="gym-drills" aria-label="Conditioning drills"></section>
-        <h2 class="fight-head">BOOK A SINGLES BOUT</h2>
+        <h2 class="fight-head">GYM CHAMPION &amp; CHALLENGERS</h2>
+        <p class="gym-champion"></p>
+        <p class="gym-ladder-progress"></p>
         <div class="gym-rivals"></div>
         <p class="gym-news" role="status"></p>
       </section>
@@ -52,17 +53,51 @@ export function renderGym(ui: GymUI): void {
   renderGymGoal(ui.root.querySelector<HTMLElement>('.gym-goal')!);
   renderGymDrills(ui.root.querySelector<HTMLElement>('.gym-drills')!, () => ui.renderOverworldHUD());
   const list = ui.root.querySelector<HTMLElement>('.gym-rivals')!;
-  for (const { id, stable } of rivals) {
+  ui.root.querySelector<HTMLElement>('.gym-champion')!.textContent = ladder.complete
+    ? 'Gym Champion: ' + hero.name + ' (You)'
+    : 'Gym Champion: ' + (ladder.champion ? WRESTLER_TEMPLATES[ladder.champion.id].name : 'Vacant');
+  ui.root.querySelector<HTMLElement>('.gym-ladder-progress')!.textContent = ladder.complete
+    ? 'Chapter 1 complete! Rematch the final challenger.'
+    : 'Defeat each challenger to reach the champion. ' +
+      rivals.filter((r) => r.beaten).length +
+      '/' +
+      rivals.length +
+      ' won.';
+  for (const [index, { id, stable, matchup, beaten, attack, defense }] of rivals.entries()) {
     const row = document.createElement('button');
     row.className = 'btn-retro gym-rival';
     row.type = 'button';
-    row.disabled = !ready(id);
+    const isNext = id === ladder.next?.id;
+    row.disabled = !isNext || !ready(id);
     row.dataset.gymOpponent = id;
     const face = document.createElement('span');
     face.className = 'face';
     portrait(face, id);
     const text = document.createElement('span');
-    text.textContent = WRESTLER_TEMPLATES[id].name + (row.disabled ? ' · recovering' : ' · Singles');
+    const status = isNext
+      ? ready(id)
+        ? ladder.complete
+          ? 'Rematch'
+          : 'Fight next'
+        : 'Recovering'
+      : beaten
+        ? 'Defeated'
+        : 'Locked';
+    text.textContent =
+      index +
+      1 +
+      '. ' +
+      WRESTLER_TEMPLATES[id].name +
+      ' · ' +
+      WRESTLER_TEMPLATES[id].styles.join(' / ') +
+      ' · ' +
+      matchup +
+      ' (you ×' +
+      attack +
+      ', rival ×' +
+      defense +
+      ' damage) · ' +
+      status;
     row.append(face, text);
     row.onclick = () => {
       sound.playSfx('sfx_menu_confirm');
@@ -70,9 +105,8 @@ export function renderGym(ui: GymUI): void {
     };
     list.append(row);
   }
-  // In this small first slice, if all bookable rivals are recovering there are no bouts to
-  // advance their existing recovery counters. A rest day is then the only available action.
-  if (rivals.length && rivals.every(({ id }) => inHospital(data, id))) {
+  // Do not skip the next challenger when he is recovering.
+  if (ladder.next && inHospital(data, ladder.next.id)) {
     const rest = document.createElement('button');
     rest.className = 'btn-retro primary';
     rest.textContent = 'Rest one day';

@@ -1,3 +1,4 @@
+import { gymLadder } from '../src/systems/gymLadder';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 vi.mock('phaser', () => ({
@@ -60,7 +61,7 @@ type ProbeUnit = Pick<
 >;
 
 function ordinaryBout() {
-  const s = gameState.data.rivalStables[0];
+  const s = gameState.data.rivalStables.find((r) => r.id === gymLadder(gameState.data).next?.stable)!;
   const match = gameState.createMatchAgainstWrestler(s.memberIds[0], s.id, { forcedFormat: '1v1' });
   if (!match) throw Error('ordinary booking failed');
   const bodyKick = matchFiles.get('body_kick');

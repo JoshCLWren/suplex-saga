@@ -1,3 +1,4 @@
+import { gymLadder } from '../src/systems/gymLadder';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { renderGym } from '../src/ui/screens/firstGym';
 import { gameState } from '../src/systems/gameState';
@@ -59,7 +60,7 @@ function hero() {
   return w;
 }
 function book() {
-  const s = gameState.data.rivalStables[0];
+  const s = gameState.data.rivalStables.find((r) => r.id === gymLadder(gameState.data).next?.stable)!;
   const match = gameState.createMatchAgainstWrestler(s.memberIds[0], s.id, { forcedFormat: '1v1' });
   if (!match) throw Error('missing ordinary gym match');
   return match;

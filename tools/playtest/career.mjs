@@ -284,7 +284,12 @@ try {
 
   await page.waitForSelector('.gym-panel');
   await check('gym-booking');
-  await page.getByRole('button', { name: 'Tane Whakatau · Singles', exact: true }).click();
+  const nextChallenger = page.locator('.gym-rival:not(:disabled)');
+  if ((await nextChallenger.count()) !== 1) throw new Error('The chapter must offer exactly one next challenger');
+  const nextLabel = await nextChallenger.innerText();
+  if (!nextLabel.includes('Fight next') || !nextLabel.includes('Favorable'))
+    throw new Error('Expected an opening favorable matchup: ' + nextLabel);
+  await nextChallenger.click();
 
   await page.waitForSelector('#btn-ring-bell');
   await check('match-card');

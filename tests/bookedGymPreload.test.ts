@@ -1,3 +1,4 @@
+import { gymLadder } from '../src/systems/gymLadder';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 const { loadMen, model, selectGymPair } = vi.hoisted(() => ({
   loadMen: vi.fn(),
@@ -21,7 +22,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.resetAllMocks());
 function book() {
-  const stable = gameState.data.rivalStables[0];
+  const stable = gameState.data.rivalStables.find((r) => r.id === gymLadder(gameState.data).next?.stable)!;
   const match = gameState.createMatchAgainstWrestler(stable.memberIds[0], stable.id, { forcedFormat: '1v1' });
   if (!match) throw Error('ordinary gym booking was rejected');
   return match;
@@ -30,7 +31,7 @@ function book() {
 test('valid ordinary booked pair starts both existing model promises concurrently, no unchosen model', async () => {
   const match = book();
   const expected = bookedGymModelIds(gameState, match);
-  expect(expected).toEqual(['kojiro-sakamoto', 'tane-whakatau']);
+  expect(expected).toEqual(['kojiro-sakamoto', gymLadder(gameState.data).next?.model]);
   let finish: () => void = () => {};
   model.mockReturnValue(
     new Promise<void>((resolve) => {
@@ -50,9 +51,10 @@ test('reverse starter booking warms only its actual selected identities in role 
   [chosen.appearance.model, chosen.name] = FIRST_GYM_STARTERS[1];
   gameState.data = makeGymCareer(chosen, 'Reverse booked models');
   const match = book();
-  expect(bookedGymModelIds(gameState, match)).toEqual(['tane-whakatau', 'kojiro-sakamoto']);
+  const expected = ['tane-whakatau', gymLadder(gameState.data).next?.model];
+  expect(bookedGymModelIds(gameState, match)).toEqual(expected);
   await warmBookedGymModels(gameState, match);
-  expect(model.mock.calls).toEqual([['tane-whakatau'], ['kojiro-sakamoto']]);
+  expect(model.mock.calls).toEqual(expected.map((id) => [id]));
 });
 
 test('unbooked/invalid, non-gym, area and multiple-slot paths never speculatively fetch fighters', async () => {
