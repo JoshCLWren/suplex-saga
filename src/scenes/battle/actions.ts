@@ -1,5 +1,6 @@
 // Turns the menu choice into the thing that happens.
 import { finishPaidAction } from './turnStamina';
+import { circleOpponent } from './circleOpponent';
 import { handlePostMatchChoice } from './postMatchPhase';
 import { practiceMove } from './practiceBout';
 import { clearActionNotice, showActionNotice } from './actionFeedback';
@@ -45,7 +46,7 @@ import type { BattleScene } from '../BattleScene';
 /** All this module may touch of the scene. */
 export type ActionsBout = Pick<
   BattleScene,
-  'getMenu' | 'getUnit' | 'totalOffensiveMoves' | 'matchToken' | 'resumePaidAction'
+  'getMenu' | 'getUnit' | 'totalOffensiveMoves' | 'matchToken' | 'resumePaidAction' | 'scene'
 > &
   AreaMovesBout &
   BasicTurnsBout &
@@ -66,6 +67,18 @@ type Action = (bout: ActionsBout, u: CombatUnit, target: CombatUnit, id: string)
 
 /** Holding on, covering up and getting about. */
 const MANOEUVRES: Record<string, Action> = {
+  circle: (bout, u, target, id) => {
+    // Practice has one coached attack per exchange. Getting into legal
+    // position is not an attack, and is paid out of the existing stamina pool.
+    if (!bout.match?.practice || id !== 'front') return;
+    const token = bout.matchToken;
+    void circleOpponent(bout, u, target, 'front').then((outcome) => {
+      if (bout.matchToken !== token || !bout.scene.isActive() || bout.phase !== 'animating') return;
+      if (outcome === 'refused') showActionNotice(bout, 'No room to circle.');
+      bout.phase = 'player_menu';
+      bout.emitSnapshot();
+    });
+  },
   drag_ground: (bout, u, target) => {
     void runGroundedDrag(bout, u, target).then((ok) => {
       if (!ok) {
