@@ -1,7 +1,14 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { REF, REFEREE_ASSET, REFEREE_TEXTURE, refereeFramesReady } from '../src/data/refereeAsset';
+import {
+  REF,
+  REFEREE_ASSET,
+  REFEREE_TEXTURE,
+  REF_COUNT_ARC,
+  REF_GAIT,
+  refereeFramesReady,
+} from '../src/data/refereeAsset';
 import { REFEREE_POSES } from '../src/scenes/three/refereePoses';
 import { preloadReferee, refereeReady } from '../src/scenes/battle/refereeAsset';
 
@@ -37,6 +44,8 @@ describe('Darius Mistry, the game’s official', () => {
     expect(raised.armR[1][1]).toBeGreaterThan(0);
     expect(slap.armR[1][1]).toBeLessThan(0);
     expect(refereeFramesReady((frame) => frame !== String(REF.SLAP))).toBe(false);
+    expect(refereeFramesReady((frame) => frame !== String(REF_COUNT_ARC[2]))).toBe(false);
+    expect(refereeFramesReady((frame) => frame !== String(REF_GAIT.frames[4]))).toBe(false);
     expect(refereeFramesReady(() => true)).toBe(true);
   });
 

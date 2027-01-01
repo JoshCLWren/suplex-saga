@@ -215,6 +215,11 @@ export class MoveStage {
     this.referee.shows(frame, faceLeft, depth);
   }
 
+  refereeCountSwing(ms: number, first: boolean): void {
+    this.referee.endWatchCheck();
+    this.referee.countSwing(ms, first);
+  }
+
   get refereeX(): number {
     return this.referee.x;
   }

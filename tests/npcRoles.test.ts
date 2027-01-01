@@ -83,15 +83,15 @@ test('the active official keeps precisely the same live and generator atlas iden
     id: 'darius-mistry',
     name: 'Darius Mistry',
     model: 'assets/3d/source-quality/darius-mistry.8996d1cb.glb',
-    sheet: 'assets/3d/source-quality/darius-mistry.8996d1cb.referee-c0b470c8.png',
+    sheet: 'assets/3d/source-quality/darius-mistry.8996d1cb.referee-715d58e2.png',
     cell: 384,
     columns: 4,
-    rows: 2,
+    rows: 6,
     feet: 362 / 384,
     standingPx: 288,
     pixelsPerMetre: 159,
   });
-  expect(REFEREE_TEXTURE).toBe('referee_darius_c0b470c8');
+  expect(REFEREE_TEXTURE).toBe('referee_darius_715d58e2');
   expect(REFEREE_ATLAS_PX_PER_METRE).toBe(REFEREE_ASSET.pixelsPerMetre);
 });
 

@@ -30,7 +30,7 @@ const kneel: Pose = {
   nod: 22,
   yaw: 21,
   legL: [
-    [0.99, 0.04, 0.12],
+    [0.99, 0.22, 0.12],
     [-0.3, -0.95, 0.03],
   ],
   legR: [
@@ -72,7 +72,7 @@ export const REFEREE_POSES: Record<RefereeFrame, Pose> = {
     ...kneel,
     armR: [
       [0.2, -1, 0.1],
-      [0.28, -1, 0.05],
+      [0.6, -0.8, 0.05],
     ],
   },
   [REF.POINT]: {

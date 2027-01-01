@@ -200,7 +200,7 @@ export async function executePin(
     target.lieFace = 'up';
     target.sprite?.setFrame(POSE.FLAT);
   }
-  await Promise.all([cover, bout.stage.refereeTo(refX, refY, REF.HAND_UP, 380, refSide > 0)]);
+  await Promise.all([cover, bout.stage.refereeTo(refX, refY, REF.CROUCH, 380, refSide > 0)]);
 
   focusCover(false);
 
@@ -213,8 +213,9 @@ export async function executePin(
       stopsAt = 2;
       break;
     }
-    bout.stage.refereeShows(REF.HAND_UP);
-    await wait(bout, n === 3 ? FINAL_COUNT_WINDUP_MS : COUNT_WINDUP_MS);
+    const windup = n === 3 ? FINAL_COUNT_WINDUP_MS : COUNT_WINDUP_MS;
+    bout.stage.refereeCountSwing(windup, n === 1);
+    await wait(bout, windup);
     bout.stage.refereeShows(REF.SLAP);
     sound.playSfx('sfx_hit', { volume: 0.7 });
     showFloatingText(bout, at.x, at.y - h * 0.6, n === 3 ? '3!!' : `${n}!`, '#ffd447');

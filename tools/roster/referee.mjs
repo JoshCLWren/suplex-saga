@@ -35,7 +35,10 @@ try {
   tab.on('pageerror', (err) => console.error(err));
   await tab.goto('http://127.0.0.1:' + server.address().port);
   await tab.addScriptTag({ content: outputFiles[0].text });
-  const { image, model } = await tab.evaluate(() => window.refereeSheet());
+  const { image, model } = await tab.evaluate(
+    (preserve) => window.refereeSheet(preserve),
+    process.argv.includes('--count-only')
+  );
   const bytes = Buffer.from(image.split(',')[1], 'base64');
   const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 8);
   // The typed renderer returns the exact configured source identity, not a directory guess.

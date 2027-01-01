@@ -62,7 +62,10 @@ export function readNpcRoles(value: unknown): NpcRoleRead {
     [atlas.cell, atlas.columns, atlas.rows, atlas.feetY, atlas.standingPx].every(Number.isInteger),
     'referee.atlas: cell, grid and anchors must be integer pixels.'
   );
-  need(atlas.columns * atlas.rows === 8, 'referee.atlas: eight official gestures required.');
+  need(
+    atlas.columns * atlas.rows === 24,
+    'referee.atlas: eight official gestures plus sixteen sampled motion frames required.'
+  );
   need(
     atlas.standingPx <= atlas.feetY && atlas.feetY <= atlas.cell,
     'referee.atlas: standing pose and foot anchor must fit the cell.'

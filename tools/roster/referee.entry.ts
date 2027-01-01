@@ -2,11 +2,13 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { REFEREE_ASSET, REF } from '../../src/data/refereeAsset';
-import { REFEREE_POSES } from '../../src/scenes/three/refereePoses';
+import { refereeAtlasPoses } from './refereeMotionPoses';
 import { Poser } from '../../src/scenes/three/poser';
 import { light } from '../../src/scenes/three/style';
+import { Skeleton } from '../../src/scenes/three/fromFile/skeleton';
+import { COUNT_FRAMES, refereeCountBake } from './refereeCountBake';
 
-export async function refereeSheet(): Promise<{ image: string; model: string }> {
+export async function refereeSheet(preserveExisting = false): Promise<{ image: string; model: string }> {
   const { cell, rows, columns, feet, model } = REFEREE_ASSET;
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(cell * 2, cell * 2, false);
@@ -19,7 +21,8 @@ export async function refereeSheet(): Promise<{ image: string; model: string }> 
   root.traverse((object) => {
     object.frustumCulled = false;
   });
-  const holder = new THREE.Group();
+  const rig = new Skeleton(THREE, root);
+  const holder = rig.holder as unknown as THREE.Group;
   scene.add(holder);
   const poser = new Poser(THREE, root, holder);
   const pxPerMetre = REFEREE_ASSET.pixelsPerMetre;
@@ -39,14 +42,38 @@ export async function refereeSheet(): Promise<{ image: string; model: string }> 
   const ctx = sheet.getContext('2d');
   if (!ctx) throw Error('Could not create referee sheet canvas');
   ctx.imageSmoothingQuality = 'high';
-  for (const frame of Object.values(REF)) {
-    poser.apply(REFEREE_POSES[frame]);
-    if (frame === REF.HAND_UP || frame === REF.SLAP)
-      console.log(
-        'count pose',
-        frame,
-        Object.fromEntries(['hand_r', 'hand_l', 'calf_r', 'foot_r', 'foot_l'].map((name) => [name, poser.at(name).y]))
-      );
+  if (preserveExisting) {
+    const approved = new Image();
+    approved.src = '/' + REFEREE_ASSET.sheet;
+    await approved.decode();
+    if (approved.naturalWidth !== sheet.width || approved.naturalHeight !== sheet.height)
+      throw Error('Count-only bake requires an existing full motion atlas');
+    ctx.drawImage(approved, 0, 0);
+  }
+  // Preserve unchanged static gesture rendering; ground every newly
+  // articulated gait/count sample on the actual skin, not a nominal centre.
+  const poses = refereeAtlasPoses();
+  for (const [frame, pose] of poses) {
+    if (preserveExisting || COUNT_FRAMES.includes(frame)) continue;
+    poser.apply(pose);
+    if (frame >= 8 || frame === REF.CROUCH) {
+      let low = Infinity;
+      const vertex = new THREE.Vector3();
+      root.traverse((object) => {
+        if (!(object instanceof THREE.SkinnedMesh)) return;
+        for (let j = 0; j < object.geometry.getAttribute('position').count; j++)
+          low = Math.min(low, object.getVertexPosition(j, vertex).applyMatrix4(object.matrixWorld).y);
+      });
+      holder.position.y -= low;
+      holder.updateMatrixWorld(true);
+    }
+    renderer.render(scene, camera);
+    ctx.drawImage(renderer.domElement, (frame % columns) * cell, Math.floor(frame / columns) * cell, cell, cell);
+  }
+  const count = refereeCountBake(root, rig, poser, poses);
+  for (const frame of COUNT_FRAMES) {
+    console.log('count pose', JSON.stringify(count(frame)));
+    ctx.clearRect((frame % columns) * cell, Math.floor(frame / columns) * cell, cell, cell);
     renderer.render(scene, camera);
     ctx.drawImage(renderer.domElement, (frame % columns) * cell, Math.floor(frame / columns) * cell, cell, cell);
   }
