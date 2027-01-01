@@ -135,25 +135,23 @@ export class MoveStage {
     return this.debugTrail?.read() ?? [];
   }
 
-  private playModel(o: PlayOptions, file?: ReturnType<typeof matchFiles.get>) {
-    return this.debugTrail
-      ? this.debugTrail.play(o, file ? resultOf(file, o.outcome) : undefined, (wrapped) =>
-          this.models.play(wrapped, this.ring)
-        )
-      : this.models.play(o, this.ring);
-  }
-
   async play(o: PlayOptions, retried = false): Promise<boolean> {
     const pending = this.unlock();
     if (pending) await pending;
     const file = o.internalFile ?? matchFiles.get(o.move.id);
+    const playModel = () =>
+      this.debugTrail
+        ? this.debugTrail.play(o, file ? resultOf(file, o.outcome) : undefined, (wrapped) =>
+            this.models.play(wrapped, this.ring)
+          )
+        : this.models.play(o, this.ring);
     if (file) {
       if (!o.internalFile && file.status !== 'ready') throw new Error(file.name + ' is not ready for matches.');
       // Count, held submission and special/dirty-action gestures own the referee.
       const watches = o.fitRing && file.category !== 'hold' && !o.keep && !o.weapon;
       const x = (man: CombatUnit) => man.sprite?.x ?? man.homeX;
       if (watches) this.referee.watch(this.ring, x(o.attacker), x(o.target));
-      return this.playModel(o, file).then((played) => {
+      return playModel().then((played) => {
         if (played === 'no-room') return false;
         if (played) {
           if (watches) {
@@ -167,7 +165,7 @@ export class MoveStage {
       });
     }
     if (!retried && this.models.takes(o)) {
-      return this.playModel(o, file).then((played) => {
+      return playModel().then((played) => {
         if (played === 'no-room') return false;
         if (played) return true;
         throw new Error(o.move.name + ' has no 3D animation data. Build it in the move editor.');
