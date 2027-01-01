@@ -23,6 +23,18 @@ export function nextNativeClip(m: Running, end: number, dt: number): number {
 export function nativeHit(m: Running, cue: MoveSound | undefined): void {
   const { kind, effect, slam } = nativeImpact(m);
   m.freeze = effect.freezeMs;
+  // The next raw model delta can include rendering time from *before* the new cue was visible.
+  // Anchor the authored pause after the exact pose is drawn; legacy clips retain their game-clock pause.
+  m.freezeUntil =
+    m.scene.file && m.o.impactDamage !== undefined && m.freeze > 0 ? performance.now() + m.freeze : undefined;
   const x = m.origin + m.dir * m.hips.b * m.metre;
   m.o.onImpact(kind, true, x, m.floor - (slam ? 0 : 1.2 * m.metre), cue);
+}
+
+export function updateNativeFreeze(m: Running, dt: number): void {
+  if (m.freezeUntil === undefined) m.freeze -= dt;
+  else {
+    m.freeze = Math.max(0, m.freezeUntil - performance.now());
+    if (!m.freeze) m.freezeUntil = undefined;
+  }
 }

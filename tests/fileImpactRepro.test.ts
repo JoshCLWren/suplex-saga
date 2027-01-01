@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { ModelMoves } from '../src/scenes/stage/modelMove';
 test('authored whoosh survives actual model hit dispatch', () => {
   const events: unknown[][] = [];
@@ -186,6 +186,8 @@ test('actual late ModelMoves ticks display the named impact and finish a turn ex
 });
 
 test('authored damage at final cue freezes briefly before resolving, without paying or drawing a second impact', () => {
+  let wall = 100;
+  const now = vi.spyOn(performance, 'now').mockImplementation(() => wall);
   const drawn: number[] = [];
   const paid: number[] = [];
   let finished = 0;
@@ -221,14 +223,23 @@ test('authored damage at final cue freezes briefly before resolving, without pay
     finish: () => {},
     hit: Reflect.get(ModelMoves.prototype, 'hit'),
   };
-  const update = () => Reflect.apply(Reflect.get(ModelMoves.prototype, 'update'), stage, [16, { focus: () => {} }]);
+  const update = (dt = 16) => {
+    wall += 16;
+    return Reflect.apply(Reflect.get(ModelMoves.prototype, 'update'), stage, [dt, { focus: () => {} }]);
+  };
   for (let i = 0; i < 20 && !run.landed; i++) update();
   expect(paid).toEqual([127]);
   expect(drawn.at(-1)).toBe(127);
   expect(run.freeze).toBeGreaterThan(0);
   expect(finished).toBe(0);
+  // Huge stale catch-up delta cannot consume a hold that was only displayed 16ms ago.
+  const initialFreeze = run.freeze;
+  update(250);
+  expect(run.freeze).toBeCloseTo(initialFreeze - 16, 8);
+  expect(finished).toBe(0);
   for (let i = 0; i < 20 && stage.now; i++) update();
   expect(finished).toBe(1);
   expect(paid).toEqual([127]);
   expect(stage.now).toBeNull();
+  now.mockRestore();
 });

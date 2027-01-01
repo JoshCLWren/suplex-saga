@@ -29,6 +29,8 @@ export interface Running {
   impact: number;
   landed: boolean;
   freeze: number;
+  /** Post-draw monotonic deadline for an authored damage hit-stop. */
+  freezeUntil?: number;
   blocked: number;
   hips: { a: number; b: number; up: { a: number; b: number } };
   settle?: { who: Settle; ms: number };

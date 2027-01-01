@@ -3,7 +3,7 @@ import { matchFiles, resultOf } from '../../data/moveFile/catalogue';
 import { is3DMove } from '../../data/moves/threeD';
 import { HELD_MS, IMPACT_MS } from '../../data/moves/threeDImpact';
 import { fireImpact } from './impactCue';
-import { nativeHit, nextNativeClip } from './nativeImpact';
+import { nativeHit, nextNativeClip, updateNativeFreeze } from './nativeImpact';
 import { startWrench, updateWrench, type WrenchState } from './heldWrench';
 import { POSE, runFrame, walkFrame } from '../../systems/paperDoll';
 import type { CombatUnit } from '../BattleScene';
@@ -321,7 +321,7 @@ export class ModelMoves {
     if (this.approach(m, dt, camera)) return { done: false, kept: false };
     focusNativeMove(camera, m);
     if (m.freeze > 0) {
-      m.freeze -= dt;
+      updateNativeFreeze(m, dt);
       return { done: false, kept: false };
     }
     if (m.blocked > 0) return this.blocked(m, dt);
