@@ -41,7 +41,20 @@ type Limb = (typeof LIMBS)[number];
 const TIP = { sole: 0, toes: 35, heel: -25, instep: 70 };
 
 type Place = { from: 'start' | 'corner'; forward: number; up: number; right: number };
+export interface PlantSolve {
+  role: Role;
+  limb: Limb['name'];
+  root: Vec;
+  upper: number;
+  lower: number;
+  /** Palm centre or ankle after applying the authored foot offset. */
+  requested: Vec;
+  solved: Vec;
+}
+export type ObservePlant = (solve: PlantSolve) => void;
+
 export interface LimbJob {
+  observePlant?: ObservePlant;
   men: Men;
   who: Role;
   limb: Limb;
@@ -153,6 +166,10 @@ export function poseLimb(job: LimbJob): Hang | undefined {
     return target.kind === 'space' && target.up > 0.03;
   };
 
+  const observe =
+    job.observePlant && last && !airborne(now) && ['space', 'ring'].includes(now[limb.name].target.kind)
+      ? job.observePlant
+      : undefined;
   if (limb.arm) {
     const posed = now[limb.name];
     const palm = 'palm' in posed && posed.palm ? own(vec(posed.palm)) : null;
@@ -160,10 +177,22 @@ export function poseLimb(job: LimbJob): Hang | undefined {
     const first = from[limb.name],
       next = to[limb.name];
     const articulated = 'shape' in first && 'shape' in next && (first.articulation || next.articulation);
+    let palmReach = 0;
+    const palmPoint = () => mix(man.at(end), man.at(`middle_01_${limb.s}`), 0.6);
+    const reportPalm = () =>
+      observe?.({
+        role: who,
+        limb: limb.name,
+        root,
+        upper: lengths[0],
+        lower: palmReach,
+        requested: want,
+        solved: palmPoint(),
+      });
     const plantPalm = () => {
       // Bend to the palm centre, not a wrist offset guessed before the elbow turns.
-      const palmPoint = () => mix(man.at(end), man.at(`middle_01_${limb.s}`), 0.6);
       const reach = length(sub(palmPoint(), man.at(lower)));
+      palmReach = reach;
       const bent = bend(root, want, lengths[0], reach, hint);
       man.aim(upper, lower, bent.joint);
       const elbow = man.at(lower);
@@ -173,6 +202,7 @@ export function poseLimb(job: LimbJob): Hang | undefined {
       if (planted(now)) plantPalm();
       else solve(want);
       shapeHand(man, limb.s, last ? CURL[shape] : 0, palm);
+      reportPalm();
       return hang;
     }
     // A sparse key must also meet the *old* pose on each side. Using the new
@@ -205,6 +235,7 @@ export function poseLimb(job: LimbJob): Hang | undefined {
       }
     }
     shapeHand(man, limb.s, last ? fingerCurl(first, next, share) : 0, null, weight);
+    reportPalm();
     return hang;
   }
 
@@ -218,7 +249,9 @@ export function poseLimb(job: LimbJob): Hang | undefined {
   const touches = 'touches' in posed ? posed.touches : 'sole';
   const level = about([0, 1, 0], -facing);
   const foot = times(level, about([0, 0, 1], -TIP[touches]));
-  solve(sub(want, turn(foot, sole(man, limb.s, touches))));
+  const requested = sub(want, turn(foot, sole(man, limb.s, touches)));
+  solve(requested);
   man.setTurned(end, foot);
+  observe?.({ role: who, limb: limb.name, root, upper: lengths[0], lower: lengths[1], requested, solved: man.at(end) });
   return hang;
 }

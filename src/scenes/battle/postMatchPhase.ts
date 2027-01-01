@@ -118,6 +118,7 @@ export function openPostMatchPhase(
 ): boolean {
   if (
     !result.victory ||
+    bout.match.practice ||
     !gameState.data.gym ||
     bout.players.length !== 1 ||
     bout.rivals.length !== 1 ||

@@ -3,6 +3,14 @@
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
+## #1008 opt-in plant reach
+
+Use `--reach` with the [offline physical checker](docs/move-physical-check.md) before rendering. See `tests/plantReach.test.ts` for Kojiro and Tane controls and unreachable targets. No correction or Ready gate.
+
+## #1008 opt-in support proof
+
+Run `pnpm exec vitest run tests/groundSupport.test.ts`. After each playback draw, use `groundSample` with declared plants or a reason for release/flight. Pass consecutive snapshots for one actor and explicit metre and speed limits to `checkGround`. Drift uses joint pivots from first plant, contact uses skin minima (proximal calf for knee). No support forces, stability, joint angles, between-sample guarantees or Ready gate.
+
 ## January 1 live-playtest checkpoint
 
 **Read [the owner's live playtest checklist #958](https://github.com/JoshCLWren/suplex-saga/issues/958) first.** The current priority is a coherent first gym chapter and a credible match, not adding moves or expanding maps. Regular PRs; the owner waived separate review only for this live feedback pass, not the ongoing move-author visual approval requirements. No audio; no edits to Josh's local checkout. The last verified game/editor deployment is 96d2091c (production workflow 53194344105: verification and cleanup passed). Rival rope-running and rotation fixes #981/#982 are merged at 2372db0; the next workflow skipped build/deploy/verify. Career benefit receipts #980 and drill rotation #983 are also merged at 13a0dec0; these later source changes are not verified live yet. A source merge is not a deployment.

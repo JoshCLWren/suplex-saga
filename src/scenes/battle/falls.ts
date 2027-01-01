@@ -93,6 +93,7 @@ export function recordFall(
 }
 
 export function rollInjury(bout: FallsBout, target: CombatUnit, dmg: number): void {
+  if (bout.match.practice) return;
   const mine = target.team === 'player';
   if (target.hp <= 0 || target.injury || (mine && bout.totalTurns < INJURY.safeTurns)) return;
   if (dmg < target.maxHp * (mine ? INJURY.hitShare.mine : INJURY.hitShare.theirs)) return;

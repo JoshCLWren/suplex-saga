@@ -5,6 +5,7 @@ import { isBrawl } from '../../../systems/matchRules';
 import { poseSequence, type Men, type PoseContext } from './pose';
 import { measuredSize } from './modelFit';
 import { turn } from '../../../data/moveFile/vec';
+import type { ObservePlant } from './limbs';
 import type { Skeleton } from './skeleton';
 
 /** Which supported rest pose best represents the torso actually drawn. Sideways/seated defaults to face up. */
@@ -37,7 +38,13 @@ export function fileCombatContext(result: Result, state: FileCombatState = {}): 
   return { outColdAt };
 }
 
-export function filePlayback(men: Men, file: Move, result: Result, state?: FileCombatState) {
+export function filePlayback(
+  men: Men,
+  file: Move,
+  result: Result,
+  state?: FileCombatState,
+  observePlant?: ObservePlant
+) {
   const [a, d] = [measuredSize(men.attacker), measuredSize(men.defender)];
   const time = (id?: string | null) => result.poses.find((p) => p.id === id)?.seconds;
   const impact = time(result.impact?.pose);
@@ -45,7 +52,7 @@ export function filePlayback(men: Men, file: Move, result: Result, state?: FileC
   const heldLoopFrom = time(result.heldLoopFrom);
   const length = lengthOf(result);
   const sample = (seconds: number) => momentAt(file, result, seconds, a, d);
-  const draw = poseSequence(men, sample, file.category, impact, fileCombatContext(result, state));
+  const draw = poseSequence(men, sample, file.category, impact, fileCombatContext(result, state), observePlant);
   let last = -1;
   return {
     length: length * 1000,

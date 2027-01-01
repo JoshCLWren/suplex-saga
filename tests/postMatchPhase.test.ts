@@ -210,3 +210,10 @@ test('old pending approach cannot strike a newly booked match; unsupported posit
   g.open();
   expect(postMatchMenu(g.bout)?.find((x) => x.key === 'post_match:stomp')?.locked).toContain('grounded');
 });
+
+test('coach practice never owns a post-match career conduct choice', () => {
+  const f = fixture();
+  Object.assign(f.bout.match, { practice: { challengeId: 'jab', interval: 1 } });
+  expect(f.open()).toBe(false);
+  expect(postMatchMenu(f.bout)).toBeUndefined();
+});

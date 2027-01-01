@@ -1,4 +1,5 @@
 // Everything a man can do this turn, and why he cannot do the rest.
+import { practiceMenu } from './practiceMenu';
 import { groundMoveSpace, groundPinSpace, NO_GROUND_ROOM, UNVERIFIED_GROUND_ROOM } from './groundedSpace';
 import { dragPlan } from './groundedDrag';
 import { reboundPlan } from './ropeRebound';
@@ -53,6 +54,7 @@ export type MenuBout = Pick<
   | 'blind'
   | 'canFleeMatch'
   | 'getUnit'
+  | 'matchToken'
   | 'hold'
   | 'isWeaponLegalInMatch'
   | 'knuckles'
@@ -306,6 +308,7 @@ export function getMenu(bout: MenuBout, targetUid: string): MenuEntry[] {
   const u = bout.getUnit(bout.activeUnitUid);
   const target = bout.getUnit(targetUid);
   if (!u || !target || bout.phase !== 'player_menu') return [];
+  if (bout.match?.practice) return practiceMenu(bout, u, target);
   const list: MenuEntry[] = [];
   const add: Turn['add'] = (key, label, sub, locked, tone = 'plain') =>
     list.push({ key, label, sub, locked: locked ?? undefined, tone });

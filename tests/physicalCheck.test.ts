@@ -98,9 +98,9 @@ test('headless GLB preserves the binary payload while removing texture reference
     accessors: [{ count: 2 }],
   });
   expect(result.subarray(20 + len)).toEqual(original.data);
-  expect(() => geometryGlb(make({ extensionsUsed: ['KHR_draco_mesh_compression'] }).glb)).toThrow(
-    /Compressed geometry/
-  );
+  // Draco is decoded in memory (tests/physicalModelDraco.test.ts); Meshopt stays an explicit refusal.
+  expect(() => geometryGlb(make({ extensionsUsed: ['EXT_meshopt_compression'] }).glb)).toThrow(/Meshopt geometry/);
+  expect(() => geometryGlb(make({ extensionsUsed: ['KHR_draco_mesh_compression'] }).glb)).not.toThrow();
 });
 
 test('actual Kojiro/Tane headless strike confirms known forearm cue and detects deliberately wrong contact region', async () => {

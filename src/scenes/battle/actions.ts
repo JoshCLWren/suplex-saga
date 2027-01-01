@@ -1,5 +1,6 @@
 // Turns the menu choice into the thing that happens.
 import { handlePostMatchChoice } from './postMatchPhase';
+import { practiceMove } from './practiceBout';
 import { clearActionNotice, showActionNotice } from './actionFeedback';
 import { dragPlan, runGroundedDrag } from './groundedDrag';
 import { runRebound } from './ropeRebound';
@@ -41,7 +42,7 @@ import type { TeamMovesBout } from './teamMoves';
 import type { BattleScene } from '../BattleScene';
 
 /** All this module may touch of the scene. */
-export type ActionsBout = Pick<BattleScene, 'getMenu' | 'getUnit' | 'totalOffensiveMoves'> &
+export type ActionsBout = Pick<BattleScene, 'getMenu' | 'getUnit' | 'totalOffensiveMoves' | 'matchToken'> &
   AreaMovesBout &
   BasicTurnsBout &
   BoutRulesBout &
@@ -165,7 +166,9 @@ export async function takeTurnWith(
   opts: { free?: boolean } = {}
 ): Promise<void> {
   if (pullDownClimber(bout, attacker, target)) return;
+  const practiceToken = bout.match?.practice ? bout.matchToken : undefined;
   const landed = await bout.performMove(attacker, target, move, opts);
+  if (practiceToken && practiceToken !== bout.matchToken) return;
   if (landed === 'no-room') {
     bout.stage.focus(null);
     bout.stage.refereeHome();
@@ -180,6 +183,7 @@ export async function takeTurnWith(
     }
     return;
   }
+  if (bout.match?.practice) practiceMove(bout, attacker, target, move.id, landed);
   // A roll-up is a pin: the count starts the moment he is folded over
   if (landed && move.id === 'roll_up' && !bout.match.isGauntlet) {
     await executePin(bout, attacker, target, { rolledUp: true });

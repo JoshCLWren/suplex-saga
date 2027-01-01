@@ -1,5 +1,6 @@
 // The ending played out in the ring, the payout and the result.
 import Phaser from 'phaser';
+import { resolvePractice } from './practiceBout';
 import { callTheFinish, getMatchWinner, isBrawl, rateMatch, type Side } from '../../systems/matchRules';
 import { banter } from '../../data/banter';
 import { sound } from '../../systems/audio';
@@ -49,6 +50,7 @@ export type FinishBout = Pick<
   TimingBout;
 
 export function checkBattleEnd(bout: FinishBout): boolean {
+  if (bout.match.practice) return resolvePractice(bout);
   if (
     bout.watching ||
     bout.phase === 'victory' ||
@@ -203,7 +205,11 @@ export async function playMoment(bout: FinishBout, kind: 'celebration' | 'humili
     await wait(bout, 350);
     hero.sprite.setFrame(POSE.TAUNT);
   } else {
-    bout.stage.focus({ x: hero.sprite.x, y: hero.sprite.y - h * 0.5, spread: h });
+    bout.stage.focus({
+      x: hero.sprite.x,
+      y: hero.sprite.y - h * 0.5,
+      spread: h,
+    });
     hero.sprite.setFrame(POSE.OVERHEAD);
   }
   await say(bout, hero, banter(kind === 'humiliation' ? 'humiliate' : 'celebrate'), 1700);
@@ -212,6 +218,7 @@ export async function playMoment(bout: FinishBout, kind: 'celebration' | 'humili
 
 const settledMatches = new WeakSet<object>();
 export async function conclude(bout: FinishBout, winner: Side): Promise<void> {
+  if (bout.match.practice) return;
   const token = bout.matchToken;
   if (settledMatches.has(token)) return;
   settledMatches.add(token);
