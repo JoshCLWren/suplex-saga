@@ -30,6 +30,7 @@ export class Poser {
   private bones = new Map<string, any>();
   private rest = new Map<any, any>();
   private soles?: SoleSurface;
+  private skin?: { mesh: any; index: number }[];
 
   /**
    * `root` is the man as loaded, standing in his bind pose and facing +X, so his own left is -Z.
@@ -190,6 +191,24 @@ export class Poser {
   }
 
   /** Stands his lowest point on the mat, centred on his hips. */
+  private skinLow(): number | undefined {
+    if (!this.skin) {
+      this.skin = [];
+      this.holder.traverseVisible((node: any) => {
+        if (!node.isSkinnedMesh) return;
+        const count = node.geometry.getAttribute('position')?.count ?? 0;
+        for (let index = 0; index < count; index += 3) this.skin!.push({ mesh: node, index });
+      });
+    }
+    let low = Infinity;
+    const vertex = new this.THREE.Vector3();
+    for (const entry of this.skin) {
+      entry.mesh.getVertexPosition(entry.index, vertex).applyMatrix4(entry.mesh.matrixWorld);
+      low = Math.min(low, vertex.y);
+    }
+    return Number.isFinite(low) ? low : undefined;
+  }
+
   private ground(pose: Pose): void {
     const lying = Math.abs(pose.roll ?? 0) > 45;
     let low = Infinity;
@@ -200,7 +219,10 @@ export class Poser {
         ? (this.at('Head').x + this.at('foot_l').x) / 2
         : hips.x;
     const sole = pose.planted ? this.soles?.low() : undefined;
-    const rise = sole === undefined ? (lying ? BODY_DEPTH : SOLE) - low : -sole;
+    // Lying poses ground on the actual skinned surface, not the lowest joint plus a guessed
+    // body depth: a bent knee or planted hand otherwise lifts the whole torso off the mat.
+    const skin = lying && !pose.lift ? this.skinLow() : undefined;
+    const rise = sole !== undefined ? -sole : skin !== undefined ? -skin : (lying ? BODY_DEPTH : SOLE) - low;
     this.holder.position.set(-middle, rise + (pose.lift ?? 0), -hips.z);
     this.holder.updateMatrixWorld(true);
   }

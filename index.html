@@ -867,6 +867,7 @@
       font-weight: 700;
       color: var(--gold);
     }
+    .cmd-notice { flex: none; color: #ffdc87; font-size: 13px; line-height: 1.2; }
     .cmd-back { min-height: 30px; padding: 2px 14px; font-size: 15px; }
 
     .cmd-grid {
@@ -1114,12 +1115,29 @@
     .create { position: fixed; inset: 0; z-index: 40; pointer-events: auto; background: #070b1c; box-shadow: 0 0 0 100vmax #070b1c; display: grid; grid-template-columns: minmax(220px, 34%) minmax(0, 1fr); gap: 14px; padding: 14px; max-width: 1120px; margin: auto; }
     .create-stage { position: relative; display: flex; flex-direction: column; min-height: 0; border-radius: 10px; border: 3px solid var(--gold); overflow: hidden; background: radial-gradient(circle at 50% 45%, #24356e 0%, #080e26 78%); }
     .gym-lobby { align-items: center; }
-    .gym-panel { width: min(540px, 100%); max-height: 96dvh; overflow-y: auto; text-align: center; }
+    .gym-panel { width: min(920px, 100%); max-height: 96dvh; overflow-y: auto; text-align: left; gap: 8px; }
+    .gym-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
+    .gym-header .modal-title { font-size: 23px; }
+    .gym-primary-actions, .gym-disclosures { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: start; }
+    .gym-primary-actions > section { display: grid; gap: 5px; min-width: 0; padding: 10px; background: #111a30; border: 1px solid #45567f; border-radius: 8px; }
+    .gym-next .gym-champion, .gym-next .gym-ladder-progress { font-size: 14px; color: #dce7ff; }
+    .gym-other-rivals { display: grid; gap: 6px; }
+    .gym-disclosures > details, .gym-disclosures > .gym-rankings { min-width: 0; }
+    .gym-disclosures > details, .gym-disclosures .gym-standings { margin: 0; padding: 0 10px; border: 1px solid #9db4eb; border-radius: 8px; color: #dce7ff; }
+    .gym-disclosures summary { cursor: pointer; color: var(--cyan); padding: 11px 0; min-height: 44px; font-size: 14px; overflow-wrap: anywhere; }
+    .gym-disclosures summary:focus-visible { outline: 2px solid var(--gold); }
+    .gym-disclosures details[open] { padding-bottom: 8px; }
+    .gym-money-details:has(.badge-danger) summary { color: var(--crimson); }
+    @media (max-width: 640px) {
+      .gym-primary-actions, .gym-disclosures { grid-template-columns: minmax(0, 1fr); }
+      .gym-header .modal-title { font-size: 21px; }
+    }
     .gym-panel h1, .gym-panel h2, .gym-panel p { margin: 0; }
-    .gym-intro, .gym-news { color: #dce7ff; padding: 8px 0; }
-    .gym-hero { display: flex; justify-content: center; align-items: center; gap: 16px; background: #111a30; padding: 8px; border-radius: 8px; }
-    .gym-hero .face { width: 90px; aspect-ratio: 3 / 5; flex: none; }
-    .gym-hero h2 { color: var(--gold); font-size: 19px; }
+    .gym-intro, .gym-news { color: #dce7ff; padding: 3px 0; font-size: 14px; }
+    .gym-hero { display: flex; justify-content: flex-start; align-items: center; gap: 10px; background: #111a30; padding: 8px; border-radius: 8px; }
+    .gym-hero .face { width: 50px; aspect-ratio: 3 / 5; flex: none; }
+    .gym-hero h2 { color: var(--gold); font-size: 18px; }
+    .gym-hero p { font-size: 14px; }
     .gym-purse, .gym-treatment:not([hidden]) { display: grid; justify-items: center; gap: 6px; margin: 8px 0; padding: 8px; border: 1px solid #45567f; border-radius: 8px; }
     .gym-purse p:first-child { font-weight: 700; color: var(--gold); }
     .gym-purse p:nth-child(2) { font-weight: 700; }
@@ -1135,7 +1153,7 @@
     .gym-standings th, .gym-standings td { padding: 4px; border-bottom: 1px solid rgba(157,180,235,.28); }
     .gym-standings th:nth-child(2), .gym-standings td:nth-child(2) { text-align: left; }
     .gym-standing-player { color: var(--gold); font-weight: 700; }
-    .gym-drills { display: grid; justify-items: center; gap: 6px; margin: 8px 0; padding: 8px; border: 1px solid #9db4eb; border-radius: 8px; }
+    .gym-drills { display: grid; justify-items: stretch; gap: 6px; min-width: 0; }
     .gym-drills p { font-size: 13px; color: #dce7ff; }
     .conditioning-board { display: grid; gap: 8px; width: 100%; }
     .conditioning-board canvas { width: 100%; height: auto; border-radius: 6px; }
@@ -1144,9 +1162,9 @@
     .conditioning-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .gym-rivals { display: grid; gap: 8px; }
     .gym-rival { display: flex; align-items: center; text-align: left; gap: 12px; padding: 6px 12px; width: 100%; }
-    .gym-rival .face { width: 48px; flex: none; aspect-ratio: 3 / 5; }
-    .gym-rival span:last-child { font-size: 16px; }
-    .gym-news { min-height: 36px; font-size: 14px; }
+    .gym-rival .face { width: 42px; flex: none; aspect-ratio: 3 / 5; }
+    .gym-rival span:last-child { font-size: 15px; min-width: 0; overflow-wrap: anywhere; }
+    .gym-news { font-size: 14px; }
     .create-figure { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; container-type: size; }
     .create-figure .face { width: min(100cqw, 60cqh); aspect-ratio: 3 / 5; cursor: pointer; border: 0; padding: 0; background-color: transparent; }
     .face { display: block; background-repeat: no-repeat; }

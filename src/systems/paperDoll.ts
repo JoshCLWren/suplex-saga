@@ -62,7 +62,7 @@ export const POSE = {
   REACH: 8,
   WAIST_LOCK: 9,
   BRIDGE: 10,
-  UPSIDE_DOWN: 88,
+  UPSIDE_DOWN: 11,
   KICK: 12,
   AIRBORNE: 13,
   FLAT: 14,

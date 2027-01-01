@@ -35,6 +35,8 @@ export interface PlayOptions {
   move: MoveSpec;
   /** Explicit internal stage-only animation; never registered as a selectable move. */
   internalFile?: Move;
+  /** Explicit native drag from an existing grounded anchor to open mat. */
+  groundedTravel?: { direction: 1 | -1 };
   outcome: Outcome;
   weapon?: string;
   onImpact: (kind: 'hit' | 'slam', first: boolean, x: number, y: number, cue?: MoveSound) => void;
