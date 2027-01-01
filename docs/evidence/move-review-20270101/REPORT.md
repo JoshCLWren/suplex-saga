@@ -5,8 +5,8 @@ Source data: `move-review.json` (same directory). Animated GIFs reviewed on the 
 ## Summary
 
 - Moves reviewed: **47**
-- Approve (pass): **16**
-- Needs-work (changes): **27**
+- Approve (pass): **15**
+- Needs-work (changes): **28**
 - Reject: **4**
 
 ## Issue types flagged
@@ -71,8 +71,8 @@ Josh repeatedly asked "what is this move?" for invented names. Either rename to 
 - volt_dropkick — reject
 - vortex_clutch — reject
 
-## Approved moves (16)
-avalanche_driver, backdrop_driver, diving_crossbody, enzuigiri_kick, fist_drop, flying_shoulder_block, forearm_to_the_back, frog_splash, gutwrench_throw, low_blow, moonsault, northern_lights, running_lariat, anchor_armbar, keystone_ankle_lock, (elbow_drop moved to needs-work)
+## Approved moves (15)
+avalanche_driver, backdrop_driver, diving_crossbody, enzuigiri_kick, fist_drop, flying_shoulder_block, forearm_to_the_back, frog_splash, gutwrench_throw, low_blow, moonsault, northern_lights, running_lariat, anchor_armbar, keystone_ankle_lock
 
 ## Recommended next actions for coordinator
 1. Route each "needs-work" note to its PR author as specific blocking findings.
@@ -80,4 +80,4 @@ avalanche_driver, backdrop_driver, diving_crossbody, enzuigiri_kick, fist_drop, 
 3. Address contact/positioning bugs (7 flags) — these are gameplay-visible.
 4. Investigate shared-animation reuse to fix the "glide"/"hyperextension" cluster.
 5. Keep the 4 rejected moves as Draft (do not promote).
-6. Do not mass-promote; status-only promotion after Josh's visual approval per move-authoring-loop.md §5.
+6. Only make owner-approved and independently checked moves Ready in their existing normal PR; do not open separate promotion PRs or mass-promote.
