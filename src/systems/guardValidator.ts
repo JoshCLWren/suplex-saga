@@ -121,10 +121,17 @@ export function envelopeFrom(
   body: ArmProportions,
   slack = APPROVAL_SLACK
 ): Envelope {
-  const all = approved.flatMap((pose) => measureGuard(pose, body));
-  if (!all.length) throw new Error('an envelope needs at least one approved pose');
+  return envelopeOf(
+    approved.flatMap((pose) => measureGuard(pose, body)),
+    slack
+  );
+}
+
+/** The same range from arm measurements already taken, for example from a solved skeleton. */
+export function envelopeOf(measured: readonly ArmMeasurement[], slack = APPROVAL_SLACK): Envelope {
+  if (!measured.length) throw new Error('an envelope needs at least one approved pose');
   const range = (axis: Axis) => {
-    const values = all.map((m) => m.elbow[axis]);
+    const values = measured.map((m) => m.elbow[axis]);
     return { min: Math.min(...values) - slack, max: Math.max(...values) + slack };
   };
   return { forward: range('forward'), up: range('up'), spread: range('spread') };
@@ -137,14 +144,14 @@ export function referenceProblems(
   body: ArmProportions
 ): string[] {
   return Object.entries(approved).flatMap(([name, pose]) =>
-    breaches(measureGuard(pose, body), reference).map(
+    findBreaches(measureGuard(pose, body), reference).map(
       (b) =>
         `approved pose ${name}: ${b.side} elbow ${b.axis} ${b.value.toFixed(2)} is outside ${b.min.toFixed(2)}..${b.max.toFixed(2)}`
     )
   );
 }
 
-function breaches(measured: ArmMeasurement[], envelope: Envelope): Breach[] {
+export function findBreaches(measured: readonly ArmMeasurement[], envelope: Envelope): Breach[] {
   return measured.flatMap((m) =>
     AXES.flatMap((axis) => {
       const { min, max } = envelope[axis];
@@ -154,7 +161,7 @@ function breaches(measured: ArmMeasurement[], envelope: Envelope): Breach[] {
   );
 }
 
-const ALLOWED: Record<Exclude<GuardContext, 'neutral'>, string> = {
+export const ALLOWED_REASON: Record<Exclude<GuardContext, 'neutral'>, string> = {
   strike: 'a strike may raise the arms',
   lift: 'a lift or hold may raise the arms',
   block: 'a block may raise the arms',
@@ -171,7 +178,7 @@ export function checkGuard(
   body: ArmProportions
 ): GuardVerdict {
   const measurements = measureGuard(pose, body);
-  if (context !== 'neutral') return { status: 'allowed', measurements, reason: ALLOWED[context] };
-  const found = breaches(measurements, envelope);
+  if (context !== 'neutral') return { status: 'allowed', measurements, reason: ALLOWED_REASON[context] };
+  const found = findBreaches(measurements, envelope);
   return found.length ? { status: 'fail', measurements, breaches: found } : { status: 'pass', measurements };
 }
