@@ -43,6 +43,11 @@ export class ModelMoves {
     this.canvas.height = PAIR_H;
   }
 
+  /** The exact impact picture earned no visible hold time while the graphics gate was closed. */
+  resumeGraphics(unavailableMs: number): void {
+    if (this.now?.freezeUntil !== undefined) this.now.freezeUntil += unavailableMs;
+  }
+
   takes(o: PlayOptions): boolean {
     const file = matchFiles.get(o.move.id);
     if (file) return file.status === 'ready';

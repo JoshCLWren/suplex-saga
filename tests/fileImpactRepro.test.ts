@@ -1,3 +1,4 @@
+import { BattleGraphicsGate } from '../src/scenes/battle/graphicsGate';
 import { expect, test, vi } from 'vitest';
 import { ModelMoves } from '../src/scenes/stage/modelMove';
 test('authored whoosh survives actual model hit dispatch', () => {
@@ -237,6 +238,19 @@ test('authored damage at final cue freezes briefly before resolving, without pay
   update(250);
   expect(run.freeze).toBeCloseTo(initialFreeze - 16, 8);
   expect(finished).toBe(0);
+  const gate = new BattleGraphicsGate((ms) => Reflect.apply(ModelMoves.prototype.resumeGraphics, stage, [ms]));
+  const bout = { phase: 'animating', time: { paused: false }, tweens: { paused: false }, emitSnapshot: vi.fn() };
+  expect(gate.sync(bout, false)).toBe(false);
+  wall += 1000;
+  expect(gate.sync(bout, false)).toBe(false); // duplicate loss notification must not reset the pause origin
+  wall += 2000;
+  expect(gate.sync(bout, true)).toBe(true);
+  expect(gate.sync(bout, true)).toBe(true); // do not credit the same pause twice
+  Reflect.apply(ModelMoves.prototype.update, stage, [250, { focus: () => {} }]);
+  expect(run.freeze).toBeCloseTo(initialFreeze - 16, 8);
+  expect(finished).toBe(0);
+  update(250);
+  expect(run.freeze).toBeCloseTo(initialFreeze - 32, 8);
   for (let i = 0; i < 20 && stage.now; i++) update();
   expect(finished).toBe(1);
   expect(paid).toEqual([127]);

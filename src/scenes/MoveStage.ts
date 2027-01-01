@@ -46,6 +46,10 @@ export class MoveStage {
     this.models = new ModelMoves(scene);
   }
 
+  resumeGraphics(unavailableMs: number): void {
+    this.models.resumeGraphics(unavailableMs);
+  }
+
   /** Called when the battle scene shuts down; never settle cancelled moves into a later match. */
   dispose(): void {
     this.models.dispose();
