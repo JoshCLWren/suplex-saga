@@ -1,0 +1,109 @@
+{
+  "setup": {
+    "legal": [
+      [
+        "rope_run",
+        null
+      ],
+      [
+        "move:quick_jabs",
+        null
+      ],
+      [
+        "move:knife_edge_chop",
+        null
+      ],
+      [
+        "move:body_kick",
+        null
+      ],
+      [
+        "move:iron_forearm",
+        null
+      ],
+      [
+        "move:snap_suplex",
+        null
+      ],
+      [
+        "move:flying_shoulder_block",
+        null
+      ],
+      [
+        "move:headbutt",
+        null
+      ],
+      [
+        "move:heavy_forearm",
+        null
+      ],
+      [
+        "post",
+        null
+      ],
+      [
+        "taunt",
+        null
+      ],
+      [
+        "pin",
+        "He must be down"
+      ],
+      [
+        "move:german_suplex",
+        "Get behind him first"
+      ],
+      [
+        "move:blaze_powerbomb",
+        "His health must be under 60%"
+      ],
+      [
+        "move:camel_clutch",
+        "He must be down"
+      ],
+      [
+        "move:top_rope_splash",
+        "Climb the turnbuckle first"
+      ],
+      [
+        "move:standing_spanish_fly",
+        "Needs 20 momentum"
+      ]
+    ],
+    "names": [
+      "Kojiro Sakamoto",
+      "Preecha Rattanakul"
+    ],
+    "playerStamina": 85,
+    "foeStamina": 0
+  },
+  "miss": {
+    "phase": "animating",
+    "log": "Preecha Rattanakul gets out of the way! The Body Kick fails!",
+    "playerStance": "back",
+    "foeStance": "up",
+    "x": 123.94000000000003,
+    "y": 538.7012000000001,
+    "flip": true,
+    "foeX": 263.375665762475,
+    "foeY": 538.7012000000001,
+    "scale": 1.6150358854111966,
+    "stamina": 78,
+    "foeStamina": 0
+  },
+  "recovered": {
+    "phase": "player_menu",
+    "log": "KOJIRO SAKAMOTO'S TURN!",
+    "playerStance": "up",
+    "foeStance": "up",
+    "x": 123.94000000000003,
+    "y": 538.7012000000001,
+    "flip": false,
+    "foeX": 263.375665762475,
+    "foeY": 538.7012000000001,
+    "scale": 1.6150358854111966,
+    "stamina": 85,
+    "foeStamina": 65
+  },
+  "errors": []
+}

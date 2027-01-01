@@ -3,7 +3,7 @@ vi.mock('phaser', () => ({
   default: { Math: { Clamp: (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v)) } },
 }));
 import { placeTeam, type Floor, type PlacementBout } from '../src/scenes/battle/placement';
-import { applyUnitFacing, goHome, restingSpot } from '../src/scenes/battle/posing';
+import { applyUnitFacing, goHome, restingSpot, standUp } from '../src/scenes/battle/posing';
 import type { CombatUnit } from '../src/scenes/battle/types';
 import { ARENA_RING_BOUNDS } from '../src/scenes/battle/ringGeometry';
 import { entryDirection, facingLeft, fitLiveEntry } from '../src/scenes/stage/nativeEntry';
@@ -140,6 +140,29 @@ describe('actual gym support placement keeps both settled positions rather than 
     expect(restingSpot(bout, b)).toEqual({ x: 150, y: 455 });
     expect(bout.tweens.add).not.toHaveBeenCalled();
   });
+  it.each([true, false])(
+    'a successful turned-away recovery faces the actual opponent after side swap %s',
+    (swapped) => {
+      const { a, b, bout, layout } = fixture();
+      layout();
+      bout.phase = 'animating';
+      const actorX = swapped ? 290 : 110;
+      const foeX = swapped ? 110 : 290;
+      const originalScale = a.unitScale;
+      a.sprite!.setPosition(actorX, 470).setFlipX(!swapped);
+      b.sprite!.setPosition(foeX, 470).setFlipX(!swapped);
+      a.stance = 'back';
+      // Ordinary settling must keep the authored turned-away result until recovery.
+      applyUnitFacing(a);
+      expect(a.sprite!.flipX).toBe(!swapped);
+      standUp(bout, a);
+      expect(a.stance).toBe('up');
+      expect(a.sprite!.flipX).toBe(swapped);
+      expect([a.sprite!.x, a.sprite!.y, b.sprite!.x, b.sprite!.y]).toEqual([actorX, 470, foeX, 470]);
+      expect(a.unitScale).toBe(originalScale);
+      expect(bout.tweens.add).not.toHaveBeenCalled();
+    }
+  );
   it('maps both actors through one common metre and screen centre, not different team-home offsets', () => {
     const { a, b, bout, layout } = fixture();
     layout();
