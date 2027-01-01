@@ -12,32 +12,43 @@ settling, then pushes up to kneeling about 19 s while defender stays down. Also
 using repo sheet `docs/moves/flying_crossbody.md`.
 
 Outcomes:
+
 - Hit (2.40 s, down/down): three running strides, two-foot gather, launch turning
   prone across the defender, chest-to-chest impact at 0.88 s (`impact`, hit), both
-  descend together, defender upper back lands, attacker covers across his torso
+  descend together, defender upper back lands, attacker covers across his chest
   with legs kicked up then settling and a leg hook, then pushes up to kneeling.
 - Miss (2.24 s, down/standing): defender sidesteps toward camera as the attacker
-  flies past behind him, attacker lands chest-first on empty mat at 1.22 s
-  (`empty_mat`, slam), recoils and kneels clutching his head.
+  flies past behind him with clear lateral separation, attacker lands chest-first
+  on empty mat at 1.22 s (`empty_mat`, slam), recoils and finishes prone/down
+  clutching his head.
 - Blocked (2.02 s, standing/standing): defender braces both forearms and catches
   the flying chest at 0.88 s (`brace`, hit), attacker stalls, drops to his feet in
   front, is shoved off and both reset to guard.
 
-Evidence: continuous actual-model GIFs (game poser, sourceQualityModels Kojiro
-Sakamoto / Tane Whakatau) at 24 fps: hit, miss and blocked in both castings from
-the game angle, plus hit/miss/blocked from the opposite angle. `hit-keys.png` is
-the real-model key-pose strip. Key poses were inspected from both angles before
-the full render.
+Review repair (independent CHANGES on PR #879): hit rotation starts earlier and
+the torso leads transverse across the defender's upper chest at impact (not
+forehead/neck first); the cover settles across the chest rather than hips/thighs.
+The miss defender sidesteps far enough toward camera that both bodies visibly
+clear in game and opposite angles, and the attacker finishes prone/down to match
+`attackerEnds: down`. The blocked catch/feet reset was preserved (only trivial
+flight-key alignment). Key poses for all outcomes were inspected from game and
+opposite angles before the full re-render.
 
-Checks and residuals: see PR body. Legal in-game match proof and Josh visual
-decision still required before Ready. Independent different-model review requested.
+Evidence: continuous actual-model GIFs (game poser, sourceQualityModels Kojiro
+Sakamoto / Tane Whakatau) at 24 fps, full bodies and mat in frame: hit (59
+frames), miss (55) and blocked (49) in both castings from the game angle, plus
+hit/miss/blocked from the opposite angle. `hit-keys.png` is the real-model
+key-pose strip from both angles.
 
 Checks (no pnpm binary in this shell; bundled equivalents run):
+
 - `move:check moves/flying_crossbody.json` ok.
-- `move:clips` advisory: 113 capsule overlap intervals (hit 54, miss 3, blocked 55),
-  mostly chest/forearm catch and cover contact. Advisory only, not a mesh test.
-- `move:strip --reference all medium medium` ok; real-model key stills both angles ok.
-- typecheck, lint, file-size, format check ok. Focused vitest move suites:
-  125 passed; `moveGameFiles` 15 passed / 1 failed, the pre-existing
-  top_rope_shooting_star_press prone test timing out at 5 s in this shell
-  (also seen on the Fisherman Buster run), unrelated to this move. CI is the authority.
+- `move:clips` advisory: 112 capsule overlap intervals, mostly chest/forearm
+  catch and cover contact. Advisory only, not a mesh test.
+- Headless physical checker could not run in this shell: the shared
+  node_modules lacks the `three-mesh-bvh` package the current checker imports.
+  Unknown is not approval; visual key/GIF inspection above is the evidence.
+- Focused vitest, typecheck, lint, file-size and format results: see PR receipt.
+
+Residuals: legal in-game match proof and Josh visual decision still required
+before Ready. Independent different-model re-review requested.
