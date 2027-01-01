@@ -15,6 +15,7 @@ import { sound } from '../../systems/audio';
 import { POSE } from '../../systems/paperDoll';
 import { gameState } from '../../systems/gameState';
 import type { CombatUnit } from './types';
+import { gymRecoverable, recoveryQueue, recoverGymPosture } from './recovery';
 import { getBackUp, recordFall } from './falls';
 import { applyUnitFacing, goHome, restingSpot, setIdleExpression, standUp } from './posing';
 import { conditionOf, foesOf } from './unitRules';
@@ -145,6 +146,10 @@ export function advanceTurn(bout: TurnsBout): void {
     return;
   }
 
+  if (!bout.hold) {
+    const active = [...bout.players, ...bout.rivals].filter((u) => !u.ko && u.activeSlot >= 0);
+    bout.turnQueue = recoveryQueue(bout.turnQueue, active);
+  }
   while (bout.turnQueue.length > 0) {
     const next = bout.turnQueue.shift()!;
     const u = next.startsWith('side:')
@@ -159,22 +164,34 @@ export function advanceTurn(bout: TurnsBout): void {
     bout.turnsThisExchange += 1;
     u.sta = Math.min(u.maxSta, u.sta + TURN_BREATHER);
 
+    if (!bout.hold && gymRecoverable(u)) {
+      void recoverGymPosture(bout, u).then((ready) => {
+        if (bout.checkBattleEnd()) return;
+        if (ready) continueTurn(bout, u);
+        else bout.time.delayedCall(700, () => bout.advanceTurn());
+      });
+      return;
+    }
     if (u !== bout.hold?.on && u !== bout.hold?.by && !pullsHimselfTogether(bout, u)) {
       bout.phase = 'animating';
       bout.emitSnapshot();
       bout.time.delayedCall(700, () => bout.advanceTurn());
       return;
     }
-    for (const foe of foesOf(bout, u)) {
-      if (foe.down) foe.downChances += 1;
-    }
-    const ready = u.onApron ? tagIn(bout, u) : Promise.resolve();
-    void ready.then(() => managerTurn(bout, u)).then(() => takeTurn(bout, u));
+    continueTurn(bout, u);
     return;
   }
 
   // Everyone active has acted once -> go again
   everyoneHasGone(bout);
+}
+
+function continueTurn(bout: TurnsBout, u: CombatUnit): void {
+  for (const foe of foesOf(bout, u)) {
+    if (foe.down) foe.downChances += 1;
+  }
+  const ready = u.onApron ? tagIn(bout, u) : Promise.resolve();
+  void ready.then(() => managerTurn(bout, u)).then(() => takeTurn(bout, u));
 }
 
 export function manUp(bout: TurnsBout, team: CombatUnit[]): CombatUnit | undefined {
