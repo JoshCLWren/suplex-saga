@@ -6,15 +6,20 @@ import { bend, type Vec } from '../../data/moveFile/vec';
 import type { Poser } from './poser';
 import type { Limb, Pose } from './poses';
 
-export const CANDIDATE_BREATH_MS = 2800;
+export const CANDIDATE_BREATH_MS = 1600;
+export const CANDIDATE_TIRED_MS = 1200;
 export const CANDIDATE_PHASES = 4;
 export function idleCandidateSample(phase: number, tired = false) {
   const inhale = Math.sin(phase),
     transfer = Math.cos(phase);
   const base = neutralSupport.idle;
   const arm = ([upper, lower]: Limb, side: number): Limb => [
-    upper,
-    [lower[0], lower[1] - (tired ? 0.11 : 0) + side * inhale * 0.025, lower[2]],
+    [upper[0] + side * inhale * 0.035, upper[1], upper[2]],
+    [
+      lower[0] + transfer * side * 0.025,
+      lower[1] - (tired ? 0.11 : 0) + side * inhale * (tired ? 0.12 : 0.09),
+      lower[2],
+    ],
   ];
   const pose: Pose = {
     ...base,
@@ -25,15 +30,14 @@ export function idleCandidateSample(phase: number, tired = false) {
   };
   return {
     pose,
-    pelvisSide: 0.008 * transfer,
-    pelvisDrop: 0.002 * Math.abs(transfer),
-    chestDegrees: (tired ? 0.85 : 0.65) * inhale,
+    pelvisSide: (tired ? 0.018 : 0.022) * transfer,
+    pelvisDrop: 0.006 * Math.abs(transfer),
+    chestDegrees: (tired ? 2.1 : 1.45) * inhale,
   };
 }
-export function candidatePhase(nowMs: number) {
-  return (
-    (2 * Math.PI * (Math.floor(nowMs / (CANDIDATE_BREATH_MS / CANDIDATE_PHASES)) % CANDIDATE_PHASES)) / CANDIDATE_PHASES
-  );
+export function candidatePhase(nowMs: number, tired = false) {
+  const period = tired ? CANDIDATE_TIRED_MS : CANDIDATE_BREATH_MS;
+  return (2 * Math.PI * (Math.floor(nowMs / (period / CANDIDATE_PHASES)) % CANDIDATE_PHASES)) / CANDIDATE_PHASES;
 }
 const vector = (v: Vector3): Vec => [v.x, v.y, v.z];
 const world = (b: Bone) => b.getWorldPosition(new Vector3());

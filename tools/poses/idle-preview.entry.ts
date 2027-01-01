@@ -8,7 +8,12 @@ import { Poser } from '../../src/scenes/three/poser';
 import { light } from '../../src/scenes/three/style';
 import { poseFor } from '../../src/scenes/three/poses';
 import { matchIdlePose } from '../../src/scenes/three/matchIdlePose';
-import { candidatePhase, PlantedIdleCandidate } from '../../src/scenes/three/idleCandidate';
+import {
+  candidatePhase,
+  CANDIDATE_BREATH_MS,
+  CANDIDATE_TIRED_MS,
+  PlantedIdleCandidate,
+} from '../../src/scenes/three/idleCandidate';
 import { matchIdleFrame } from '../../src/scenes/battle/matchIdle';
 import { SoleSurface } from '../../src/scenes/three/soleSurface';
 import { DOLL_FRAME_H, DOLL_FRAME_W, POSE } from '../../src/systems/paperDoll';
@@ -82,7 +87,7 @@ async function preview(id: string, tired: boolean) {
       shot('old-' + f);
     }
     for (let i = 0; i < 4; i++) {
-      const phase = candidatePhase(i * 700);
+      const phase = candidatePhase((i * (tired ? CANDIDATE_TIRED_MS : CANDIDATE_BREATH_MS)) / 4, tired);
       shot('new-' + i, candidate.apply(phase, tired));
     }
     return { pictures, measure, base };
