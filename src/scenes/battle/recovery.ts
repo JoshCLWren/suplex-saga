@@ -7,14 +7,25 @@ import type { BattleScene } from '../BattleScene';
 
 type Fighter = Pick<
   CombatUnit,
-  'uid' | 'hp' | 'maxHp' | 'sta' | 'maxSta' | 'stance' | 'down' | 'ko' | 'spatialContinuity' | 'knockedOff'
+  | 'uid'
+  | 'team'
+  | 'hp'
+  | 'maxHp'
+  | 'sta'
+  | 'maxSta'
+  | 'stance'
+  | 'down'
+  | 'ko'
+  | 'spatialContinuity'
+  | 'knockedOff'
+  | 'held'
 >;
 const ratio = (value: number, max: number) => Math.max(0, Math.min(1, value / Math.max(1, max)));
 const recoveryScore = (u: Fighter) => ratio(u.hp, u.maxHp) + ratio(u.sta, u.maxSta);
 
 /** Zero-health knockdowns retain their separate finish/revival rules. */
 export const gymRecoverable = (u: Fighter) =>
-  Boolean(u.spatialContinuity && u.stance === 'down' && u.hp > 0 && !u.down && !u.ko && !u.knockedOff);
+  Boolean(u.spatialContinuity && u.stance === 'down' && u.hp > 0 && !u.down && !u.ko && !u.knockedOff && !u.held);
 export function recoveryCost(u: Fighter) {
   const base = 4;
   const injuryExertion = 6;
@@ -31,15 +42,20 @@ export function recoveryQueue(queue: string[], active: Fighter[], turnsThisExcha
   const canReclaim = turnsThisExchange < active.length;
   const eligible = active.filter((u) => Math.min(u.maxSta, u.sta + TURN_BREATHER) >= recoveryCost(u));
   if (!eligible.length) return queue;
-  if (eligible.length === 1)
-    return !canReclaim && !queue.includes(eligible[0].uid)
-      ? queue
-      : [eligible[0].uid, ...queue.filter((uid) => uid !== eligible[0].uid)];
+  // Ordinary ring singles use side slots, while brawl/other queues may contain explicit UIDs.
+  // Keep the original slot when moving it; never add a UID alongside the same side slot.
+  const matches = (slot: string, u: Fighter) => slot === u.uid || slot === `side:${u.team}`;
+  const promote = (u: Fighter): string[] => {
+    const existing = queue.find((slot) => matches(slot, u));
+    if (!existing && !canReclaim) return queue;
+    const slot = existing ?? (queue.some((q) => q.startsWith('side:')) ? `side:${u.team}` : u.uid);
+    return [slot, ...queue.filter((q) => !matches(q, u))];
+  };
+  if (eligible.length === 1) return promote(eligible[0]);
   const [a, b] = eligible;
   const delta = recoveryScore(a) - recoveryScore(b);
-  const winner = delta === 0 ? active.find((u) => u.uid === queue[0]) : delta > 0 ? a : b;
-  if (!winner || (!canReclaim && !queue.includes(winner.uid))) return queue;
-  return [winner.uid, ...queue.filter((uid) => uid !== winner.uid)];
+  const winner = delta === 0 ? eligible.find((u) => matches(queue[0], u)) : delta > 0 ? a : b;
+  return winner ? promote(winner) : queue;
 }
 
 type RecoveryBout = PosingBout & TimingBout & Pick<BattleScene, 'phase' | 'logText' | 'emitSnapshot'>;
@@ -49,6 +65,8 @@ type RecoveryBout = PosingBout & TimingBout & Pick<BattleScene, 'phase' | 'logTe
 export async function recoverGymPosture(bout: RecoveryBout, u: CombatUnit): Promise<boolean> {
   if (!gymRecoverable(u)) return false;
   const cost = recoveryCost(u);
+  const hp = u.hp;
+  const stillRecovering = () => bout.phase === 'animating' && gymRecoverable(u) && u.hp === hp;
   bout.phase = 'animating';
   if (u.sta < cost) {
     bout.logText = u.name + ' is too exhausted to get up yet!';
@@ -58,13 +76,13 @@ export async function recoverGymPosture(bout: RecoveryBout, u: CombatUnit): Prom
   bout.logText = u.name + ' fights to his feet!';
   bout.emitSnapshot();
   await wait(bout, 180);
-  if (bout.phase !== 'animating' || !gymRecoverable(u)) return false;
+  if (!stillRecovering()) return false;
   u.sprite?.setFrame(u.lieFace === 'down' ? POSE.REACH : POSE.SIT);
   await wait(bout, 220);
-  if (bout.phase !== 'animating' || !gymRecoverable(u)) return false;
+  if (!stillRecovering()) return false;
   u.sprite?.setFrame(POSE.HURT);
   await wait(bout, 180);
-  if (bout.phase !== 'animating' || !gymRecoverable(u)) return false;
+  if (!stillRecovering()) return false;
   if (u.sta < cost) return false;
   u.sta -= cost;
   standUp(bout, u);

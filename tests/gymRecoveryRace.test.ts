@@ -6,6 +6,7 @@ import { POSE } from '../src/systems/paperDoll';
 type Fighter = Parameters<typeof gymRecoverable>[0];
 const fighter = (uid: string, patch: Partial<Fighter> = {}): Fighter => ({
   uid,
+  team: 'player',
   hp: 80,
   maxHp: 100,
   sta: 60,
@@ -22,8 +23,8 @@ it('races for initiative based on both health and stamina, in either casting', (
     ['player', 'rival'],
     ['rival', 'player'],
   ]) {
-    expect(recoveryQueue([b], [fighter(a), fighter(b, { hp: 40, sta: 80 })], 1)).toEqual([a, b]);
-    expect(recoveryQueue([a, b], [fighter(a, { sta: 20 }), fighter(b)], 1)).toEqual([b, a]);
+    expect(recoveryQueue([b], [fighter(a), fighter(b, { team: 'rival', hp: 40, sta: 80 })], 1)).toEqual([a, b]);
+    expect(recoveryQueue([a, b], [fighter(a, { sta: 20 }), fighter(b, { team: 'rival' })], 1)).toEqual([b, a]);
   }
 });
 it('ties use existing queue order; only posture knockdowns in gym singles race', () => {
@@ -92,4 +93,52 @@ it('successive double knockdowns cannot reclaim repeated initiative within one e
   expect(recoveryQueue(first.slice(1), pair, 2)).toEqual(['b']);
   expect(recoveryQueue(['b'], pair, 1, true)).toEqual(['b']);
   expect(recoveryQueue(['b'], [fighter('a'), fighter('b', { hp: 0 })], 1)).toEqual(['b']);
+});
+
+it('real singles side tokens are reordered, not duplicated, and ties follow queued side', () => {
+  const a = fighter('p-rocco', { team: 'player' });
+  const b = fighter('r-w-20', { team: 'rival' });
+  expect(recoveryQueue(['side:rival', 'side:player'], [a, b], 1)).toEqual(['side:rival', 'side:player']);
+  expect(recoveryQueue(['side:rival', 'side:player'], [a, { ...b, hp: 20 }], 1)).toEqual(['side:player', 'side:rival']);
+  expect(recoveryQueue(['side:rival'], [a, { ...b, hp: 20 }], 1)).toEqual(['side:player', 'side:rival']);
+  expect(recoveryQueue(['side:rival'], [a, { ...b, hp: 20 }], 2)).toEqual(['side:rival']);
+  expect(recoveryQueue(['side:rival'], [a, { ...b, hp: 20 }], 1, true)).toEqual(['side:rival']);
+  expect(recoveryQueue(['side:player'], [{ ...a, hp: 20 }, b], 1)).toEqual(['side:rival', 'side:player']);
+  expect(recoveryQueue(['side:player', 'side:rival'], [{ ...a, hp: 1, sta: 0, maxSta: 2 }, b], 1)).toEqual([
+    'side:rival',
+    'side:player',
+  ]);
+});
+
+it('nonfatal damage or a new hold interrupts recovery before charging stamina', async () => {
+  for (const interrupt of [
+    (u: Fighter) => {
+      u.hp -= 1;
+    },
+    (u: Fighter) => {
+      u.held = true;
+    },
+  ]) {
+    const pendingRecovery = fixture(60);
+    const pending = Reflect.apply(recoverGymPosture, undefined, [pendingRecovery.bout, pendingRecovery.u]);
+    pendingRecovery.callbacks.shift()?.();
+    await Promise.resolve();
+    interrupt(pendingRecovery.u);
+    pendingRecovery.callbacks.shift()?.();
+    expect(await pending).toBe(false);
+    expect(pendingRecovery.u.sta).toBe(60);
+    expect(pendingRecovery.u.stance).toBe('down');
+  }
+});
+it('overlapping attempts cannot both charge the final recovery cost', async () => {
+  const { u, bout, callbacks } = fixture(60);
+  const a = Reflect.apply(recoverGymPosture, undefined, [bout, u]);
+  const b = Reflect.apply(recoverGymPosture, undefined, [bout, u]);
+  for (let i = 0; i < 3; i++) {
+    for (const cb of callbacks.splice(0)) cb();
+    await Promise.resolve();
+  }
+  expect([await a, await b].filter(Boolean)).toHaveLength(1);
+  expect(u.sta).toBe(55);
+  expect(u.stance).toBe('up');
 });
