@@ -227,13 +227,17 @@ export class MoveStage {
     m.resolve();
   }
 
+  retainPerch(unit: CombatUnit, canvas: HTMLCanvasElement, inward: 1 | -1, padHeight: number): void {
+    this.models.retainPerch(unit, canvas, inward, padHeight, this.ring);
+  }
+
   update(deltaMs: number, rawModelDeltaMs?: number, units: readonly CombatUnit[] = []): void {
     const dt = Math.min(deltaMs, 50);
     if (this.now) this.step(this.now, dt);
     else if (this.held) this.holdStill(dt);
     const modelDelta = rawModelDeltaMs === undefined ? dt : modelFrameDelta(deltaMs, rawModelDeltaMs);
     this.models.update(modelDelta, this.camera, this.ring);
-    this.models.syncRest();
+    this.models.syncRest(this.ring);
     if (
       !this.playing &&
       !this.camera.aiming &&

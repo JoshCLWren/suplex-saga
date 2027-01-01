@@ -302,8 +302,18 @@ export class ModelMoves {
     this.release(m);
   }
 
-  syncRest(): void {
-    this.rest.sync();
+  retainPerch(
+    unit: CombatUnit,
+    canvas: HTMLCanvasElement,
+    inward: 1 | -1,
+    padHeight: number,
+    ring: RingGeometry
+  ): void {
+    this.rest.capturePerch(unit, canvas, inward, padHeight, ring);
+  }
+
+  syncRest(ring?: RingGeometry): void {
+    this.rest.sync(ring);
   }
 
   update(dt: number, camera: StageCamera, ring?: RingGeometry): { done: boolean; kept: boolean } {

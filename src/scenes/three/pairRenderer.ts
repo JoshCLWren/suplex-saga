@@ -147,7 +147,7 @@ export async function pairScene(
       ctx.clearRect(0, 0, PAIR_W, PAIR_H);
       ctx.drawImage(renderer.domElement, 0, 0);
     };
-    if (authored && defender !== null) {
+    if (authored) {
       // Keep the solver's world axes unchanged. Angle the camera rather than the skeleton parents.
       stage.rotation.y = 0;
       camera.position.set(-Math.sin(MATCH_STAGE_TURN) * 10, 0, Math.cos(MATCH_STAGE_TURN) * 10);
@@ -159,11 +159,16 @@ export async function pairScene(
         const { radii } = bindMatchProfile(source, man, THREE);
         return { man, radii };
       };
-      const [{ man: a, radii: ar }, { man: b, radii: br }] = await Promise.all([load(attacker), load(defender)]);
+      const [{ man: a, radii: ar }, { man: b, radii: br }] = await Promise.all([
+        load(attacker),
+        load(defender ?? attacker),
+      ]);
       const placement = new THREE.Group();
       placement.add(a.holder);
       const defenderPlacement = new THREE.Group();
       defenderPlacement.add(b.holder);
+      // An internal solo transition may use a hidden second solver skeleton. Never draw it.
+      defenderPlacement.visible = defender !== null;
       stage.add(placement, defenderPlacement);
       const men = { attacker: a, defender: b };
       const motion = filePlayback(men, authored.move, authored.result, authored.state);
@@ -171,7 +176,7 @@ export async function pairScene(
       const keys = authored.result.poses.map((pose) => pose.seconds * 1000);
       const capsules = () => [
         ...bodyCapsules('attacker', men.attacker, ar),
-        ...bodyCapsules('defender', men.defender, br),
+        ...(defender === null ? [] : bodyCapsules('defender', men.defender, br)),
       ];
       return {
         length: motion.length,

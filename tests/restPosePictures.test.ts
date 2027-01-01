@@ -94,3 +94,29 @@ it('hides old downed picture during native pair drawing; only final down endpoin
   expect(captureActor).toHaveBeenCalledTimes(2);
   expect(pictures[0].destroy).toHaveBeenCalledOnce();
 });
+
+it('keeps the native climb endpoint anchored to the resized pad only until the perch is left', () => {
+  const { rest, a, scene, pictures } = fixture();
+  const climber = { ...a, stance: 'top' };
+  const ring = { left: 0, right: 400, top: 300, bottom: 500, postLeft: 35, postRight: 365, postY: 230 };
+  rest.capturePerch(climber, {}, 1, 1.3, ring);
+  expect(climber.sprite.alpha).toBe(0);
+  expect(pictures[0].setPosition).toHaveBeenCalledWith(ring.postLeft, ring.postY + 1.3 * stagePixelsPerMetre(1));
+  climber.unitScale = 0.5;
+  const rotated = { ...ring, postLeft: 180, postY: 120 };
+  rest.sync(rotated);
+  expect(pictures[0].setPosition).toHaveBeenCalledWith(
+    rotated.postLeft,
+    rotated.postY + 1.3 * stagePixelsPerMetre(0.5)
+  );
+  climber.sprite.visible = false;
+  rest.sync(rotated);
+  expect(pictures[0].visible).toBe(false);
+  expect(climber.sprite.alpha).toBe(1);
+  climber.sprite.visible = true;
+  climber.stance = 'up';
+  rest.sync(rotated);
+  expect(pictures[0].destroy).toHaveBeenCalledOnce();
+  expect(scene.textures.remove).toHaveBeenCalledWith('native_rest_a');
+  expect(climber.sprite.alpha).toBe(1);
+});

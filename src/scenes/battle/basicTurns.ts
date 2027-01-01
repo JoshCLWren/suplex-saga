@@ -14,14 +14,19 @@ import type { PosingBout } from './posing';
 import type { BattleScene } from '../BattleScene';
 import { HYPE } from './tuning';
 import { canFleeMatch, whyNotTaunt } from './boutRules';
+import { climbNativePost } from './climbPost';
 
 /** All this module may touch of the scene. */
-export type BasicTurnsBout = Pick<BattleScene, 'advanceTurn' | 'emitSnapshot' | 'returnToDojo'> &
+export type BasicTurnsBout = Pick<BattleScene, 'advanceTurn' | 'emitSnapshot' | 'returnToDojo' | 'phase'> &
   EffectsBout &
   FallsBout &
   PosingBout;
 
 export function climbPost(bout: BasicTurnsBout, u: CombatUnit): void {
+  if (u.spatialContinuity && u.sprite && bout.stage.ring.nativeDepth) {
+    void climbNativePost(bout, u);
+    return;
+  }
   u.sta = Math.max(0, u.sta - CLIMB_POST_STAMINA);
   u.stance = 'top';
   bout.logText = `${u.name} climbs the turnbuckle!`;
