@@ -65,7 +65,7 @@ export function simulateGymRound(data: SaveData, match: MatchDef): string[] {
   const rounds = data.gymSimulatedAfterMatchIds ?? (data.gymSimulatedAfterMatchIds = []);
   if (rounds.includes(match.id)) return [];
   const rivals = eligible(data, match.rivalStableId);
-  const random = randomFor(data, 'round:' + rounds.length);
+  const random = randomFor(data, 'card:' + rounds.length);
   rounds.push(match.id);
   // Fisher-Yates makes pairing reproducible without privileging roster slot order.
   for (let i = rivals.length - 1; i > 0; i--) {

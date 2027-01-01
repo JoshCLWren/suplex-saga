@@ -49,7 +49,7 @@ export function renderGymStandings(host: HTMLElement): void {
   disclosure.append(summary, table);
   if (gameState.data.gymRecentRivalResults?.length) {
     const caption = document.createElement('p');
-    caption.textContent = 'Other bouts this round';
+    caption.textContent = 'Other bouts since your match';
     const results = document.createElement('ul');
     for (const result of gameState.data.gymRecentRivalResults) {
       const row = document.createElement('li');

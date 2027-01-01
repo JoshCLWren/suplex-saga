@@ -257,6 +257,7 @@ describe('the new gym-only career', () => {
       if (!match) throw Error('Curated opponent could not be booked');
       return match;
     };
+    const priorLosses = gameState.data.wrestlers[id].losses;
     const match = book();
     const reward = gameState.applyMatchVictory(match, {
       totalTurns: 4,
@@ -266,11 +267,12 @@ describe('the new gym-only career', () => {
     });
     expect(reward.cashEarned).toBeGreaterThan(0);
     expect(gameState.data.cash).toBeGreaterThan(initialCash);
-    expect(gameState.data.wrestlers[id].losses).toBe(1);
+    expect(gameState.data.wrestlers[id].losses).toBe(priorLosses + 1);
     expect(gameState.data.wins).toBe(1);
     const second = gymLadder(gameState.data).next!;
+    const priorWins = gameState.data.wrestlers[second.id].wins;
     gameState.applyMatchDefeat(book());
-    expect(gameState.data.wrestlers[second.id].wins).toBe(1);
+    expect(gameState.data.wrestlers[second.id].wins).toBe(priorWins + 1);
     expect(gameState.data.losses).toBe(1);
     expect(gameState.data.rivalStables.map((s) => s.memberIds)).toEqual(initialRivals);
     expect(gameState.data.jailedWrestlerIds).toEqual([]);
