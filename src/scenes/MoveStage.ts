@@ -89,6 +89,11 @@ export class MoveStage {
 
   // --- Moves ---
 
+  /** Exact projected pair extent at its current held frame, for the pin count camera. */
+  heldNativeBounds() {
+    return this.models.heldBounds();
+  }
+
   /** Ends a locked hold: the two are themselves again. */
   unlock(fast = false): Promise<void> | undefined {
     const pending = this.models.unlock(fast);
@@ -118,9 +123,9 @@ export class MoveStage {
   async play(o: PlayOptions, retried = false): Promise<boolean> {
     const pending = this.unlock();
     if (pending) await pending;
-    const file = matchFiles.get(o.move.id);
+    const file = o.internalFile ?? matchFiles.get(o.move.id);
     if (file) {
-      if (file.status !== 'ready') throw new Error(file.name + ' is not ready for matches.');
+      if (!o.internalFile && file.status !== 'ready') throw new Error(file.name + ' is not ready for matches.');
       // Count, held submission and special/dirty-action gestures own the referee.
       const watches = o.fitRing && file.category !== 'hold' && !o.keep && !o.weapon;
       const x = (man: CombatUnit) => man.sprite?.x ?? man.homeX;

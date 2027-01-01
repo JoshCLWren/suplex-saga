@@ -1,3 +1,4 @@
+import type { Move } from '../../data/moveFile/move';
 // What the stage is asked to play, and what it keeps while playing it.
 import type { MoveSound } from './impactCue';
 import type Phaser from 'phaser';
@@ -32,6 +33,8 @@ export interface PlayOptions {
   attacker: CombatUnit;
   target: CombatUnit;
   move: MoveSpec;
+  /** Explicit internal stage-only animation; never registered as a selectable move. */
+  internalFile?: Move;
   outcome: Outcome;
   weapon?: string;
   onImpact: (kind: 'hit' | 'slam', first: boolean, x: number, y: number, cue?: MoveSound) => void;

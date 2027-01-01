@@ -10,20 +10,24 @@ import type { CombatUnit } from '../BattleScene';
 type NativeActor = Pick<CombatUnit, 'outCold' | 'team' | 'unitScale' | 'homeY'> & {
   appearance: Pick<CombatUnit['appearance'], 'model'>;
 };
-export interface NativeRequest extends Pick<PlayOptions, 'outcome' | 'defenderKnockout' | 'fitRing'> {
+export interface NativeRequest extends Pick<PlayOptions, 'outcome' | 'defenderKnockout' | 'fitRing' | 'internalFile'> {
   move: Pick<PlayOptions['move'], 'id'>;
   attacker: NativeActor;
   target: NativeActor;
 }
 
+export function nativeFile(o: NativeRequest): Move | undefined {
+  return o.internalFile ?? matchFiles.get(o.move.id);
+}
+
 export function authoredPlacementRequired(o: NativeRequest, ring: RingGeometry): boolean {
-  const file = matchFiles.get(o.move.id);
+  const file = nativeFile(o);
   const result = file && resultOf(file, o.outcome);
   return Boolean(o.fitRing !== false && ring.interiorAt && file && result && !nativeUsesRingAnchors(file, result));
 }
 
 export function loadNativeScene(canvas: HTMLCanvasElement, o: NativeRequest) {
-  const file = matchFiles.get(o.move.id);
+  const file = nativeFile(o);
   const result = file && resultOf(file, o.outcome);
   const solo = !file && o.outcome === 'dodge';
   return pairScene(
@@ -65,7 +69,7 @@ export class NativePreparation {
   async check(o: NativeRequest, ring: RingGeometry): Promise<boolean> {
     this.clear();
     if (!authoredPlacementRequired(o, ring)) return true;
-    const file = matchFiles.get(o.move.id);
+    const file = nativeFile(o);
     const rope = ring.interiorAt?.(o.target.homeY);
     if (!file || !rope) return true;
     const scene = await this.load(o);
@@ -104,7 +108,7 @@ export class NativePreparation {
   take(o: NativeRequest): Prepared | undefined {
     const entry = this.prepared;
     this.prepared = undefined;
-    if (entry && same(entry.request, o) && entry.file === matchFiles.get(o.move.id)) return entry;
+    if (entry && same(entry.request, o) && entry.file === nativeFile(o)) return entry;
     entry?.scene.dispose();
     return undefined;
   }

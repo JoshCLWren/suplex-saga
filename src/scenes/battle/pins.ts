@@ -25,6 +25,7 @@ import { mouthOff, say, showFloatingText } from './effects';
 import { restingSpot } from './posing';
 import { faceReleasedPair, stepOffCover } from './pinRelease';
 import { pinPlacement } from './pinPlacement';
+import { showNativePin } from './pinCover';
 import { authoredPinPlacement } from './authoredPin';
 import { tween, wait } from './timing';
 import type { CheatingBout } from './cheating';
@@ -42,7 +43,7 @@ const COUNT_VISIBLE_MS = 430;
 const KICKOUT_VISIBLE_MS = 650;
 
 /** All this module may touch of the scene. */
-export type PinsBout = Pick<BattleScene, 'events' | 'nearFalls' | 'pinSavedIds'> &
+export type PinsBout = Pick<BattleScene, 'events' | 'nearFalls' | 'pinSavedIds' | 'totalOffensiveMoves'> &
   CheatingBout &
   EffectsBout &
   FallsBout &
@@ -57,6 +58,7 @@ export async function executePin(
   how: { feetOnRopes?: boolean; rolledUp?: boolean } = {}
 ): Promise<void> {
   const mine = attacker.team === 'player';
+  const staminaBefore = attacker.sta;
   attacker.sta = Math.max(0, attacker.sta - (how.rolledUp ? 0 : PIN_STAMINA));
   const helpers = (mine ? bout.rivals : bout.players).filter(
     (u) => !u.ko && u.stance === 'up' && !u.climbing && u.activeSlot >= 0 && u.uid !== target.uid
@@ -93,7 +95,24 @@ export async function executePin(
       : mine
         ? 1
         : -1;
-  const authored = authoredPinPlacement(bout.stage, attacker, target, Boolean(how.rolledUp));
+  const wantsNative = Boolean(
+    !how.rolledUp && !how.feetOnRopes && attacker.spatialContinuity && target.spatialContinuity
+  );
+  const native = wantsNative && (await showNativePin(bout.stage, attacker, target));
+  if (wantsNative && !native) {
+    struggle?.stop();
+    attacker.sta = staminaBefore;
+    bout.stage.focus(null);
+    bout.stage.refereeHome();
+    bout.logText = 'Not enough room for a safe cover. No stamina spent.';
+    if (mine) {
+      bout.totalOffensiveMoves = Math.max(0, bout.totalOffensiveMoves - 1);
+      bout.phase = 'player_menu';
+      bout.emitSnapshot();
+    } else bout.finishTurn(attacker);
+    return;
+  }
+  const authored = authoredPinPlacement(bout.stage, attacker, target, Boolean(how.rolledUp) || native);
   const at = authored ?? restingSpot(bout, { ...target, stance: 'down' });
   if (!authored)
     target.sprite
@@ -109,9 +128,17 @@ export async function executePin(
   const targetHalf = (target.sprite?.displayWidth ?? h * 1.4) / 2;
   const refHalf = Math.max(h, attacker.visibleHeight) * 0.65;
   const focusCover = (approaching: boolean) => {
+    const heldBounds = native ? bout.stage.heldNativeBounds() : undefined;
     const positions = [
-      [authored?.attackerX ?? coverX, coverHalf],
-      [at.x, targetHalf],
+      ...(heldBounds
+        ? [
+            [heldBounds[0], 0],
+            [heldBounds[1], 0],
+          ]
+        : [
+            [authored?.attackerX ?? coverX, coverHalf],
+            [at.x, targetHalf],
+          ]),
       [refX, refHalf],
       ...(approaching
         ? [
@@ -169,6 +196,11 @@ export async function executePin(
   struggle?.stop();
   // Release the authored fold exactly once, before the existing win or escape resolution.
   if (authored) {
+    if (native && !three && !saved && !ropes) {
+      bout.logText = `${target.name} KICKS OUT AT ${stopsAt}!`;
+      showFloatingText(bout, at.x, at.y - h * 0.6, 'KICKOUT!', '#38d9ff');
+      bout.emitSnapshot();
+    }
     await bout.stage.unlock();
     target.lieX = target.sprite?.x ?? at.x;
   }
@@ -203,7 +235,7 @@ export async function executePin(
     showFloatingText(bout, at.x, at.y - h * 0.6, 'KICKOUT!', '#38d9ff');
     bout.emitSnapshot();
   }
-  attacker.sprite?.setFrame(POSE.WALK_1);
+  if (!native) attacker.sprite?.setFrame(POSE.WALK_1);
   if (ordinaryCover) await stepOffCover(bout, attacker, target);
   if (ordinaryCover && kickout && attacker.spatialContinuity && target.spatialContinuity) {
     faceReleasedPair(attacker, target);
@@ -232,6 +264,7 @@ export async function executePin(
   } else if (ropes) {
     breakAtTheRopes(bout, target);
   } else {
+    if (native) faceReleasedPair(attacker, target);
     if (target.down) getBackUp(bout, target);
     else {
       target.stunned = 1; // the kickout wakes him: he will not miss his next turn
@@ -241,7 +274,7 @@ export async function executePin(
     gainMomentum(target, MOMENTUM_GAIN.kickout);
     sound.playSfx('sfx_crowd_pop', { volume: 0.65 });
     if (mine) addCrowdHype(bout, HYPE.nearFall);
-    if (!ordinaryCover) showFloatingText(bout, at.x, at.y - h * 0.6, 'KICKOUT!', '#38d9ff');
+    if (!ordinaryCover && !native) showFloatingText(bout, at.x, at.y - h * 0.6, 'KICKOUT!', '#38d9ff');
     bout.logText = `${target.name} KICKS OUT AT ${stopsAt}!`;
   }
   if (stopsAt === 2) bout.nearFalls += 1;

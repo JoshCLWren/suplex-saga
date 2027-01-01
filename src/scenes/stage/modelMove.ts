@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import { matchFiles, resultOf } from '../../data/moveFile/catalogue';
+import { resultOf } from '../../data/moveFile/catalogue';
 import { is3DMove } from '../../data/moves/threeD';
 import { HELD_MS, IMPACT_MS } from '../../data/moves/threeDImpact';
 import { fireImpact } from './impactCue';
@@ -19,7 +19,13 @@ import { divePlacement } from './divePlacement';
 import { SETTLE_MS, settleFor, settleFrame, staysDown } from './settle';
 import { clamp, ROPE_GIVE_MS, type PlayOptions, type RingGeometry } from './types';
 import { stagePixelsPerMetre } from '../three/modelScale';
-import { authoredPlacementRequired, loadNativeScene, NativePreparation, type NativeRequest } from './nativePreparation';
+import {
+  authoredPlacementRequired,
+  loadNativeScene,
+  nativeFile,
+  NativePreparation,
+  type NativeRequest,
+} from './nativePreparation';
 import { fitNativePlacement } from './nativeRingFit';
 import { approachNative } from './nativeApproach';
 import { entryDirection, facingLeft, fitLiveEntry } from './nativeEntry';
@@ -53,8 +59,8 @@ export class ModelMoves {
   }
 
   takes(o: PlayOptions): boolean {
-    const file = matchFiles.get(o.move.id);
-    if (file) return file.status === 'ready';
+    const file = nativeFile(o);
+    if (file) return Boolean(o.internalFile || file.status === 'ready');
     return Boolean(!o.weapon && is3DMove(o.move.id) && o.attacker.appearance.model && o.target.appearance.model);
   }
   get playing(): boolean {
@@ -68,6 +74,12 @@ export class ModelMoves {
     return m.o.attacker === unit || (!solo && m.o.target === unit);
   }
 
+  heldBounds() {
+    const h = this.held;
+    if (h?.hips.boundsX) return includePairWorldBounds(undefined, h.hips.boundsX, h.origin, h.dir, h.metre);
+    return undefined;
+  }
+
   prepare(o: NativeRequest, ring: RingGeometry): Promise<boolean> {
     return this.preparation.check(o, ring);
   }
@@ -76,7 +88,7 @@ export class ModelMoves {
     const a = o.attacker.sprite;
     const t = o.target.sprite;
     if (!a || !t) return false;
-    const file = matchFiles.get(o.move.id);
+    const file = nativeFile(o);
     const result = file && resultOf(file, o.outcome);
     const prepared = this.preparation.take(o);
     const scene = prepared?.scene ?? (await loadNativeScene(this.canvas, o));
@@ -108,7 +120,11 @@ export class ModelMoves {
       (liveEntry
         ? fitLiveEntry(actorA, actorB, initial, metre, dir, ring, envelope)
         : fitNativePlacement(preferred, floor, metre, dir, ring, envelope));
-    if ((liveEntry || envelope) && !fitted) {
+    const anchored =
+      !o.internalFile ||
+      !fitted ||
+      (Math.abs(fitted.origin + dir * initial.b * metre - t.x) < 0.001 && Math.abs(fitted.floor - t.y) < 0.001);
+    if (((liveEntry || envelope) && !fitted) || !anchored) {
       scene.dispose();
       return 'no-room';
     }
