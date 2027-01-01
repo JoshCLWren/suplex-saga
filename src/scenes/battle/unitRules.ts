@@ -50,7 +50,16 @@ export function rearStance(
 
 export function victimForMove(move: Pick<MoveSpec, 'group'>, attacker: CombatUnit, target: CombatUnit): Victim {
   const foe = victimOf(target);
-  return move.group === 'behind' ? { ...foe, stance: rearStance(attacker, target) } : foe;
+  // A physically reoriented attacker can strike a turned opponent from the
+  // front without rewriting the opponent's authored TURNED endpoint.
+  if (move.group === 'behind') return { ...foe, stance: rearStance(attacker, target) };
+  if (
+    foe.stance === 'back' &&
+    (move.group === 'strike' || move.group === 'grapple') &&
+    rearStance(attacker, target) === 'up'
+  )
+    return { ...foe, stance: 'up' };
+  return foe;
 }
 
 /** A wrestler with no remaining individual or team slot recovers at the exchange boundary before acting again. */

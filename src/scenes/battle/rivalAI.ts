@@ -46,7 +46,7 @@ import type { UnitRulesBout } from './unitRules';
 import type { BattleScene } from '../BattleScene';
 
 /** All this module may touch of the scene. */
-export type RivalAIBout = Pick<BattleScene, 'turnQueue' | 'scene'> &
+export type RivalAIBout = Pick<BattleScene, 'turnQueue' | 'scene' | 'matchToken'> &
   AreaMovesBout &
   BasicTurnsBout &
   BoutRulesBout &
