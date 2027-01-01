@@ -122,45 +122,48 @@ export function renderBattleUI(ui: BattleHudUI): void {
     snap.players.length === 1 && snap.rivals.length === 1 && !isBrawl(snap.match) && !snap.match.isGauntlet;
   const initiative = oneOnOne ? openingInitiative(snap.players[0], snap.rivals[0]) : undefined;
   const conditioning = oneOnOne ? gymConditioningReceipt(gameState.data, snap.players[0]) : undefined;
-  // Before the bell: say how this match is won and explain the actual opening-speed matchup.
-  const introHtml = snap.graphicsInterrupted
-    ? `<div class="jrpg-box win-card" role="status"><div class="win-card-title">3D GRAPHICS PAUSED</div>
-        <p>Waiting for the browser to restore graphics. The match is paused so moves are never skipped. If graphics do not recover, return to the gym and reload.</p>
-        <button id="btn-cancel-booking" class="btn-retro">BACK TO GYM</button></div>`
+  // One fixed command panel owns the opening decisions and in-bout status.
+  // No card can appear over the ring or move its reserved HUD boundary.
+  const beforeBell = oneOnOne && gameState.data.gym;
+  const openingPanel = snap.graphicsInterrupted
+    ? `<div class="battle-log" role="status"><div class="win-card-title">3D GRAPHICS PAUSED</div>
+        <p>Waiting for the browser to restore graphics. The match is paused so moves are never skipped. If graphics do not recover, return to the gym and reload.</p></div>
+        <div class="cmd-grid battle-phase-actions"><button id="btn-cancel-booking" class="cmd-btn"><span>BACK TO GYM</span></button></div>`
     : snap.loadingFighters
-      ? `<div class="jrpg-box win-card" role="status"><div class="win-card-title">PREPARING THE FIGHTERS</div>
-        <p>Loading the actual 3D models and match poses.</p>
-        <button id="btn-cancel-booking" class="btn-retro">BACK TO GYM</button></div>`
+      ? `<div class="battle-log" role="status"><div class="win-card-title">PREPARING THE FIGHTERS</div>
+        <p>Loading the actual 3D models and match poses.</p></div>
+        <div class="cmd-grid battle-phase-actions"><button id="btn-cancel-booking" class="cmd-btn"><span>BACK TO GYM</span></button></div>`
       : snap.phase === 'animating' && snap.matchStarting
-        ? `<div class="jrpg-box win-card" id="match-start-cue" role="status"><div class="win-card-title">MATCH START!</div></div>`
+        ? `<div class="battle-log" id="match-start-cue" role="status"><div class="finish-title">MATCH START!</div></div>`
         : snap.phase === 'intro'
           ? `
-      <div id="battle-win-card" class="jrpg-box win-card battle-intro-card" role="dialog" aria-labelledby="battle-intro-title">
-        <div class="battle-intro-copy" tabindex="0" aria-label="Match details">
-          <div id="battle-intro-title" class="win-card-title">${snap.match.name.toUpperCase()}</div>
-          <div style="color:var(--cyan);font-weight:700">${snap.match.formatLabel} • ${getFinishRuleLabel(snap.match)}</div>
-          <div style="font-size:16px;color:#fff;line-height:1.35">${describeWinCondition(snap.match)}</div>
-          ${initiative ? `<div class="opening-initiative"><div>${hudText(initiative.speeds)}</div><small>${hudText(initiative.reason)}</small></div>` : ''}
-          ${conditioning ? `<div class="conditioning-receipt" role="status">${hudText(conditioning)}</div>` : ''}
-          ${oneOnOne && gameState.data.gym ? `<div>Shake hands for +${HANDSHAKE_FACE} Face when the match finishes. Wave off or ring the bell without a conduct change.</div>` : ''}
-        </div>
-        <div class="battle-intro-actions">
-          ${oneOnOne && gameState.data.gym ? '<button id="btn-pre-match-respect" class="btn-retro">SHAKE HANDS</button><button id="btn-pre-match-decline" class="btn-retro">WAVE OFF</button>' : ''}
-          <button id="btn-ring-bell" class="btn-retro primary">RING THE BELL</button>
-        </div>
+      <div class="cmd-head"><span>${snap.match.name.toUpperCase()}</span><span>${snap.match.formatLabel} • ${getFinishRuleLabel(snap.match)}</span></div>
+      <div id="battle-win-card" class="battle-intro-copy" tabindex="0" aria-label="Match details">
+        <div>${describeWinCondition(snap.match)}</div>
+        ${initiative ? `<div class="opening-initiative"><div>${hudText(initiative.speeds)}</div><small>${hudText(initiative.reason)}</small></div>` : ''}
+        ${conditioning ? `<div class="conditioning-receipt" role="status">${hudText(conditioning)}</div>` : ''}
+        ${beforeBell ? `<div>Shake hands for +${HANDSHAKE_FACE} Face when the match finishes. Wave off or ring the bell without a conduct change.</div>` : ''}
+      </div>
+      <div class="cmd-grid battle-phase-actions">
+        ${beforeBell ? `<button id="btn-pre-match-respect" class="cmd-btn"><span>Shake Hands</span><span class="cmd-sub">+${HANDSHAKE_FACE} Face after bout</span></button><button id="btn-pre-match-decline" class="cmd-btn"><span>Wave Off</span><span class="cmd-sub">No conduct change</span></button>` : ''}
+        <button id="btn-ring-bell" class="cmd-btn"><span>Ring the Bell</span><span class="cmd-sub">Start match</span></button>
       </div>
     `
-          : '';
+          : snap.phase === 'ending' && snap.finishCall
+            ? `<div class="battle-log" role="status"><div class="finish-title">${snap.finishCall.title}</div><div>${snap.finishCall.why}</div></div>`
+            : undefined;
 
   // One menu: everything he can do right now, then everything he cannot do yet and why
   const acting = [...snap.players, ...snap.rivals].find((u) => u.uid === snap.activeUnitUid);
   const theirs = acting !== undefined && !activePlayer;
-  let cmdHtml = `
+  let cmdHtml =
+    openingPanel ??
+    `
     <div class="battle-log" aria-live="polite">
       ${acting && snap.phase !== 'intro' ? `<div class="turn-tag ${theirs ? 'theirs' : ''}">${theirs ? 'THEIR TURN' : 'YOUR TURN'}: ${acting.name}</div>` : ''}
       <div>${hudText(snap.logText)}</div>
     </div>`;
-  if (!snap.graphicsInterrupted && snap.phase === 'player_menu' && activePlayer && target) {
+  if (!snap.graphicsInterrupted && !snap.loadingFighters && snap.phase === 'player_menu' && activePlayer && target) {
     ui.battleTargetUid = target.uid;
     const battle = ui.getBattleScene();
     if (battle) battle.aimedAt = target.uid;
@@ -207,20 +210,18 @@ export function renderBattleUI(ui: BattleHudUI): void {
     `;
   }
 
-  // Victory / Defeat modal
-  let resultModal = '';
+  // Settled match summary stays in the same lower command panel.
   if ((snap.phase === 'victory' || snap.phase === 'defeat') && snap.result) {
     const r = snap.result;
     const pop = r.popSummary;
     const stakes = r.defeatStakes;
     const moment = r.postMatchMoment;
-    resultModal = `
-      <div class="modal-backdrop">
-        <div class="jrpg-box modal-panel" style="max-width:560px;text-align:center;align-items:center">
-          ${r.victory && r.isChampionship ? `<img src="assets/sprites/prop_belt.png" class="title-belt" alt="Championship Belt" />` : ''}
-          <h2 class="modal-title" style="color:${r.victory ? 'var(--gold)' : 'var(--crimson)'}">
+    cmdHtml = `
+        <h2 class="modal-title" style="color:${r.victory ? 'var(--gold)' : 'var(--crimson)'}">
             ${r.victory ? (r.isDQ ? 'WIN BY DISQUALIFICATION!' : r.isGauntlet ? `${snap.match.isRoyal ? 'BATTLE ROYAL' : 'GAUNTLET'} WINNER!!` : r.isChampionship ? 'NEW CHAMPION!!' : 'MATCH VICTORY!') : r.isDQ ? 'DISQUALIFIED!! (CAUGHT CHEATING)' : 'DEFEATED...'}
-          </h2>
+        </h2>
+        <div class="battle-result-copy" tabindex="0" aria-label="Match results">
+          ${r.victory && r.isChampionship ? `<img src="assets/sprites/prop_belt.png" class="title-belt" alt="Championship Belt" />` : ''}
           ${r.gymChapterCompleted ? '<div class="result-line good" role="status"><b>CHAPTER 1 COMPLETE!</b><br>You are the Gym Champion. Continue to the gym to train or rematch.</div>' : ''}
           ${r.finishText ? `<div style="font-size:16px;color:var(--cyan);font-weight:700">${hudText(r.finishText)}</div>` : ''}
           ${r.victory && r.isDQ && snap.match.titleTier ? `<div style="font-size:16px;color:var(--gold)">Titles do not change hands on a disqualification.</div>` : ''}
@@ -252,24 +253,16 @@ export function renderBattleUI(ui: BattleHudUI): void {
           ${r.openingRespectFace !== undefined ? `<div class="result-line good">Opening handshake: ${r.openingRespectFace > 0 ? '+' + r.openingRespectFace + ' Face' : 'Face already at maximum'}</div>` : ''}
           ${moment ? `<div class="result-line">${moment.kind === 'celebration' ? 'You showed respect' : 'You rubbed it in'}: ${moment.moralityDelta >= 0 ? `+${moment.moralityDelta} good guy` : `+${Math.abs(moment.moralityDelta)} bad guy`}, ${moment.popDelta >= 0 ? '+' : ''}${moment.popDelta} popularity</div>` : ''}
           ${r.levelUps.map((l) => `<div class="result-line ${/BROKEN|furious/i.test(l) ? 'bad' : 'good'}">${l}</div>`).join('')}
-          <button id="btn-return-dojo" class="btn-retro primary">${gameState.data.gym ? 'CONTINUE TO GYM' : 'LEAVE THE RING'}</button>
         </div>
-      </div>
+        <div class="cmd-grid battle-phase-actions"><button id="btn-return-dojo" class="cmd-btn"><span>${gameState.data.gym ? 'CONTINUE TO GYM' : 'LEAVE THE RING'}</span></button></div>
     `;
   }
 
   ui.root.innerHTML = `
     ${topHtml}
-    ${introHtml}
-    ${
-      snap.phase === 'ending' && snap.finishCall
-        ? `<div class="jrpg-box win-card finish-call" role="status"><div class="finish-title">${snap.finishCall.title}</div><div style="font-size:18px;color:#fff;line-height:1.35">${snap.finishCall.why}</div></div>`
-        : ''
-    }
     <div class="battle-bottom">
       <div class="jrpg-box cmd-panel">${cmdHtml}</div>
     </div>
-    ${resultModal}
   `;
 
   // Notify BattleScene if the mounted battle HUD/panel bounds changed so arena layout reserves real height

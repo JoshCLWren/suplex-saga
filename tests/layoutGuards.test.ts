@@ -26,10 +26,12 @@ describe('first-gym phone match composition (#596)', () => {
 
 describe('pre-match choices (#957)', () => {
   it('keeps the intro in the HUD flow with independently scrolling details and fixed actions', () => {
-    expect(rule('.battle-intro-card')).toMatch(/position:\s*static/);
-    expect(rule('.battle-intro-card')).toMatch(/min-height:\s*0/);
+    expect(html).toMatch(/\.battle-bottom \{[^}]*flex-shrink:\s*0/);
+    expect(rule('.battle-intro-copy')).toMatch(/min-height:\s*0/);
     expect(rule('.battle-intro-copy')).toMatch(/overflow-y:\s*auto/);
-    expect(rule('.battle-intro-actions')).toMatch(/flex:\s*none/);
+    expect(rule('\\.cmd-grid\\.battle-phase-actions')).toMatch(/flex:\s*none/);
+    expect(rule('.battle-result-copy')).toMatch(/overflow-y:\s*auto/);
+    expect(html).not.toContain('.cmd-panel:has(> .battle-log)');
   });
 
   it('rings the bell only from explicit buttons, not from clicking to read the dialogue', () => {
