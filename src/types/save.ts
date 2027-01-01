@@ -12,8 +12,8 @@ export interface SaveData {
   schemaVersion: number;
   /** The first playable gym/arena career, stored apart from the unfinished wider world. */
   gym?: boolean;
-  /** First road opponent is locked on booking; a loss/reload never rerolls it. */
-  roadDebut?: { stable: string; won: boolean };
+  /** First road result plus the frozen Chapter 2 card; a loss/reload never rerolls it. */
+  roadDebut?: { stable: string; won: boolean; card?: string[]; completed?: string[] };
   /** Player head-to-head wins, independent of simulated NPC records. */
   gymDefeatedStableIds?: string[];
   /** Player bout IDs that already advanced the off-screen gym round. */

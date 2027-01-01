@@ -7,7 +7,7 @@ import { RING_ART } from '../src/scenes/three/ring3d';
 import { gameState } from '../src/systems/gameState';
 import { gymLadder } from '../src/systems/gymLadder';
 import { countLimit } from '../src/systems/ringside';
-import { roadChallenger } from '../src/systems/roadDebut';
+import { roadCard, roadChallenger } from '../src/systems/roadDebut';
 import { makeGymCareer } from '../src/systems/state/firstGym';
 
 const stats = { totalTurns: 4, totalMoves: 3, crowdHype: 15, remainingHpRatio: 0.8 };
@@ -47,7 +47,10 @@ test('road booking requires the gym crown, locks its actual ranked rival on retr
   expect(debut.isChampionship).toBeFalsy();
   expect(countLimit(debut)).toBe(20);
   expect(debut.rivals[0].id).toBe(card.id);
+  const frozen = roadCard(gameState.data)!.fixtures.map((r) => r.stable);
+  expect(new Set(frozen).size).toBe(3);
   gameState.applyMatchDefeat(debut);
+  expect(gameState.applyMatchDefeat(debut).cashLost).toBe(0);
   const saved = structuredClone(gameState.data);
   const another = saved.rivalStables.find((s) => s.id !== card.stable && s.id !== champion.stable)!;
   another.rankPoints += 10000;
@@ -56,12 +59,38 @@ test('road booking requires the gym crown, locks its actual ranked rival on retr
   gameState.data.wrestlers[card.id].criminalRecord!.inJail = true;
   expect(gameState.createRoadDebut(card.id, card.stable)).toBeNull();
   gameState.data.wrestlers[card.id].criminalRecord!.inJail = false;
+  vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 1000);
   const retry = gameState.createRoadDebut(card.id, card.stable)!;
   const before = gameState.data.wins;
   const victory = gameState.applyMatchVictory(retry, stats);
   expect(gameState.data.wins).toBe(before + 1);
   expect(victory.gymChapterCompleted).toBeUndefined();
-  expect(gameState.data.roadDebut).toEqual({ stable: card.stable, won: true });
+  expect(gameState.data.roadDebut).toMatchObject({
+    stable: card.stable,
+    won: true,
+    card: frozen,
+    completed: [card.stable],
+  });
+  const cash = gameState.data.cash;
+  expect(gameState.applyMatchVictory(retry, stats).cashEarned).toBe(0);
+  expect(gameState.data.cash).toBe(cash);
+  expect(roadCard(gameState.data)!.wins).toBe(1);
+  expect(roadChallenger(gameState.data)!.stable).toBe(frozen[1]);
+  // Old completed-debut saves preserve the earned result and construct their remaining card once.
+  const modern = structuredClone(gameState.data);
+  gameState.data.roadDebut = { stable: card.stable, won: true };
+  expect(roadCard(gameState.data)!.wins).toBe(1);
+  expect(roadChallenger(gameState.data)!.stable).not.toBe(card.stable);
+  gameState.data = modern;
+  for (const stable of frozen.slice(1)) {
+    const next = roadChallenger(gameState.data)!;
+    expect(next.stable).toBe(stable);
+    const match = gameState.createRoadDebut(next.id, next.stable)!;
+    gameState.applyMatchVictory(match, stats);
+    gameState.data = structuredClone(gameState.data);
+  }
+  expect(roadCard(gameState.data)!.wins).toBe(3);
+  expect(roadChallenger(gameState.data)).toBeUndefined();
   expect(gameState.createRoadDebut(card.id, card.stable)).toBeNull();
   expect(gameState.createMatchAgainstWrestler(champion.id, champion.stable)?.roadDebut).toBeUndefined();
 });

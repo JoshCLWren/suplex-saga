@@ -1,8 +1,6 @@
 # Smoky Indie Hall: the first road booking
 
-Beat the Chapter 1 gym ladder to get a singles road date at Smoky Indie Hall. The highest-ranked rival other than the former gym champion gets that date (model ID breaks ties). The card locks on booking; losing, reloading or a different rival winning off screen does not change it. The gym rematch and training stay available. A road victory completes the debut once; it does not award a title, new currency or a bonus payout. This is one road match, not a whole second ladder.
-
-The ordinary singles builder provides the real current rival and existing purse/XP, availability checks and indie 20-count. A dedicated marker on this booking selects the hall; legacy gym bouts already use the indie rules too, so their background key alone is **not** a selector.
+Beat the Chapter 1 gym ladder to open a three-bout singles card at Smoky Indie Hall. The highest-ranked distinct contenders other than the former gym champion are ordered by existing standings (model ID breaks ties). Upon first booking, the whole card locks. Losses retry; wins advance the card, and reloading cannot reroll it. Saves that already won the original road debut retain that win and receive the remaining two bookings. The gym rematch stays in the challengers disclosure; no new title, story manager, economy, or bonus payout. Completing the three bouts records the Chapter 2 milestone; further chapters remain unavailable until authored.
 
 ## Rebuild the venue
 
