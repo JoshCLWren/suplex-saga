@@ -14,7 +14,7 @@ const recoveryScore = (u: Fighter) => ratio(u.hp, u.maxHp) + ratio(u.sta, u.maxS
 
 /** Zero-health knockdowns retain their separate finish/revival rules. */
 export const gymRecoverable = (u: Fighter) =>
-  Boolean(u.spatialContinuity && u.stance === 'down' && !u.down && !u.ko && !u.knockedOff);
+  Boolean(u.spatialContinuity && u.stance === 'down' && u.hp > 0 && !u.down && !u.ko && !u.knockedOff);
 export function recoveryCost(u: Fighter) {
   const base = 4;
   const injuryExertion = 6;
@@ -24,15 +24,21 @@ export function recoveryCost(u: Fighter) {
 /** Both physically down: give the fresher wrestler the next action, retaining the other's turn.
  * On ties keep the existing queue order. A wrestler may reclaim initiative after his own throw.
  * This is not used during locked holds, or for tag/other special matches. */
-export function recoveryQueue(queue: string[], active: Fighter[]): string[] {
-  if (!queue.length || active.length !== 2 || !active.every(gymRecoverable)) return queue;
+export function recoveryQueue(queue: string[], active: Fighter[], turnsThisExchange: number, held = false): string[] {
+  if (held || !queue.length || active.length !== 2 || !active.every(gymRecoverable)) return queue;
+  // The original two-turn singles exchange can be extended by at most one reclaimed initiative.
+  // Once two attempts have been consumed, finish the queued turn before another race.
+  const canReclaim = turnsThisExchange < active.length;
   const eligible = active.filter((u) => Math.min(u.maxSta, u.sta + TURN_BREATHER) >= recoveryCost(u));
   if (!eligible.length) return queue;
-  if (eligible.length === 1) return [eligible[0].uid, ...queue.filter((uid) => uid !== eligible[0].uid)];
+  if (eligible.length === 1)
+    return !canReclaim && !queue.includes(eligible[0].uid)
+      ? queue
+      : [eligible[0].uid, ...queue.filter((uid) => uid !== eligible[0].uid)];
   const [a, b] = eligible;
   const delta = recoveryScore(a) - recoveryScore(b);
   const winner = delta === 0 ? active.find((u) => u.uid === queue[0]) : delta > 0 ? a : b;
-  if (!winner) return queue;
+  if (!winner || (!canReclaim && !queue.includes(winner.uid))) return queue;
   return [winner.uid, ...queue.filter((uid) => uid !== winner.uid)];
 }
 

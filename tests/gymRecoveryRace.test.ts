@@ -22,21 +22,21 @@ it('races for initiative based on both health and stamina, in either casting', (
     ['player', 'rival'],
     ['rival', 'player'],
   ]) {
-    expect(recoveryQueue([b], [fighter(a), fighter(b, { hp: 40, sta: 80 })])).toEqual([a, b]);
-    expect(recoveryQueue([a, b], [fighter(a, { sta: 20 }), fighter(b)])).toEqual([b, a]);
+    expect(recoveryQueue([b], [fighter(a), fighter(b, { hp: 40, sta: 80 })], 1)).toEqual([a, b]);
+    expect(recoveryQueue([a, b], [fighter(a, { sta: 20 }), fighter(b)], 1)).toEqual([b, a]);
   }
 });
 it('ties use existing queue order; only posture knockdowns in gym singles race', () => {
-  expect(recoveryQueue(['b', 'a'], [fighter('a'), fighter('b')])).toEqual(['b', 'a']);
+  expect(recoveryQueue(['b', 'a'], [fighter('a'), fighter('b')], 1)).toEqual(['b', 'a']);
   for (const patch of [{ down: true }, { spatialContinuity: false }, { ko: true }, { knockedOff: true }]) {
-    expect(recoveryQueue(['a', 'b'], [fighter('a', patch), fighter('b')])).toEqual(['a', 'b']);
+    expect(recoveryQueue(['a', 'b'], [fighter('a', patch), fighter('b')], 1)).toEqual(['a', 'b']);
   }
-  expect(recoveryQueue(['a'], [fighter('a', { stance: 'up' }), fighter('b')])).toEqual(['a']);
+  expect(recoveryQueue(['a'], [fighter('a', { stance: 'up' }), fighter('b')], 1)).toEqual(['a']);
 });
 it('injury raises recovery cost; low stamina does not take priority over someone able to rise', () => {
   expect(recoveryCost(fighter('a', { hp: 100 }))).toBe(4);
   expect(recoveryCost(fighter('a', { hp: 1 }))).toBe(10);
-  expect(recoveryQueue(['a', 'b'], [fighter('a', { sta: 0, hp: 50, maxSta: 2 }), fighter('b', { hp: 1 })])).toEqual([
+  expect(recoveryQueue(['a', 'b'], [fighter('a', { sta: 0, hp: 50, maxSta: 2 }), fighter('b', { hp: 1 })], 1)).toEqual([
     'b',
     'a',
   ]);
@@ -83,4 +83,13 @@ it('interrupted and unaffordable recovery never spends stamina or stands a wrest
   expect(await Reflect.apply(recoverGymPosture, undefined, [exhausted.bout, exhausted.u])).toBe(false);
   expect(exhausted.u.sta).toBe(1);
   expect(exhausted.u.stance).toBe('down');
+});
+
+it('successive double knockdowns cannot reclaim repeated initiative within one exchange', () => {
+  const pair = [fighter('a'), fighter('b', { hp: 30, sta: 30 })];
+  const first = recoveryQueue(['b'], pair, 1);
+  expect(first).toEqual(['a', 'b']);
+  expect(recoveryQueue(first.slice(1), pair, 2)).toEqual(['b']);
+  expect(recoveryQueue(['b'], pair, 1, true)).toEqual(['b']);
+  expect(recoveryQueue(['b'], [fighter('a'), fighter('b', { hp: 0 })], 1)).toEqual(['b']);
 });

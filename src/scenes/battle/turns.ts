@@ -146,10 +146,8 @@ export function advanceTurn(bout: TurnsBout): void {
     return;
   }
 
-  if (!bout.hold) {
-    const active = [...bout.players, ...bout.rivals].filter((u) => !u.ko && u.activeSlot >= 0);
-    bout.turnQueue = recoveryQueue(bout.turnQueue, active);
-  }
+  const active = [...bout.players, ...bout.rivals].filter((u) => !u.ko && u.activeSlot >= 0);
+  bout.turnQueue = recoveryQueue(bout.turnQueue, active, bout.turnsThisExchange, Boolean(bout.hold));
   while (bout.turnQueue.length > 0) {
     const next = bout.turnQueue.shift()!;
     const u = next.startsWith('side:')
