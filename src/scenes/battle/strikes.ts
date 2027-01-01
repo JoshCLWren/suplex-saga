@@ -1,3 +1,4 @@
+import { reactCrowd } from './hallCrowd';
 // One move from price to landing: hit or miss, damage, injury, and where it leaves both men.
 import { hitDamage } from './strikeDamage';
 export { hitDamage } from './strikeDamage';
@@ -210,6 +211,7 @@ export async function performMove(
     reduceImpactMotion,
     defenderKnockout: beaten || willKnockOutAtImpact(bout.match, target.hp, dmg, locks),
     onImpact: (kind, _first, x, y, cue) => {
+      reactCrowd(bout, 'impact');
       const hit = file ? damageImpact(kind, dmg, reduceImpactMotion) : impactOf(kind, power);
       const audio = impactAudio(cue, kind === 'slam' ? 'sfx_slam' : 'sfx_hit');
       sound.playSfx(audio.key, audio.options);
