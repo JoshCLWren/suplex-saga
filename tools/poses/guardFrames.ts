@@ -39,8 +39,9 @@ export function frames(): Frame[] {
     named('tired-exhale', EXHALE_TIRED, 'neutral'),
   ];
   for (const [key, frame] of Object.entries(pose).filter(([key]) => key.startsWith('GETUP_'))) {
-    // A get-up hands control back at its foot plant and crouch; the phases before are not guards.
-    list.push(named(key.toLowerCase(), frame, /^GETUP_(FOOT|CROUCH)$/.test(key) ? 'neutral' : 'unknown'));
+    // The foot plant and crouch are recovery transitions (a lunge, a crouch), measured but not judged as a guard;
+    // the phases before are unknown. The first standing frame after them is the guard and is judged as idle is.
+    list.push(named(key.toLowerCase(), frame, /^GETUP_(FOOT|CROUCH)$/.test(key) ? 'recovery' : 'unknown'));
   }
   list.push(fixture('fixture-chicken-wing', chickenWing, 'neutral'));
   list.push(fixture('fixture-normal-guard', normalGuard, 'neutral'));

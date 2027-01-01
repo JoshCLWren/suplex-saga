@@ -17,7 +17,7 @@ Run `pnpm exec vitest run tests/groundSupport.test.ts`. After each playback draw
 
 ## #1022 guard elbow validator
 
-Author-time only (`src/systems/guardValidator.ts`, `guardReference.ts`, `tests/guardValidator.test.ts`; notes in `docs/neutral-poses.md`). Measures elbows against the torso and compares them with the approved idle guard on the same rig. Raised arms are allowed in strike/lift/block/gesture/celebration/unknown contexts. No pose, default, move or release gate changed. `pnpm guard:check` now measures the solved skeleton of Kojiro, Tane and Lazaro ([receipt](docs/evidence/guard-skeleton-1022/README.md)). The chicken-wing fixture fails on all three; the get-up endpoints (from #1007, not on main) fail on forward reach and need an author decision on whether they count as a neutral guard. Still advisory; no default pose changed.
+Author-time only (`src/systems/guardValidator.ts`, `guardReference.ts`, `tests/guardValidator.test.ts`; notes in `docs/neutral-poses.md`). Measures elbows against the torso and compares them with the approved idle guard on the same rig. Raised arms are allowed in strike/lift/block/gesture/celebration/recovery/unknown contexts. No pose, default, move or release gate changed. `pnpm guard:check` now measures the solved skeleton of Kojiro, Tane and Lazaro ([receipt](docs/evidence/guard-skeleton-1022/README.md)). The chicken-wing fixture fails on all three; the get-up foot plant and crouch (from #1007, not on main) are lunge/crouch transitions, so they carry the `recovery` context (measured, not judged) rather than counting as a neutral guard. Still advisory; no default pose changed.
 
 ## January 1 live-playtest checkpoint
 

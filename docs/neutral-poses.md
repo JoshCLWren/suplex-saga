@@ -27,7 +27,7 @@ Follow the generator's exact content-addressed sheet names and update `src/data/
 
 ## Guard elbow check (author-time, #1022)
 `src/systems/guardValidator.ts` measures where each elbow sits against the torso (forward and up in upper-arm lengths, spread in half shoulder widths) and compares it with the envelope of the approved grounded guard: `idle` and its breathing frames (`src/systems/guardReference.ts`). The envelope is measured per body from that rig's bone lengths, so wearer height, body yaw and side do not matter, and there is no global elbow angle. Shoulder angle, elbow bend and wrist position are reported as measured.
-- Only context `neutral` (guard, idle, recovery endpoint) is judged. `strike`, `lift`, `block`, `gesture`, `celebration` and `unknown` are measured and allowed, so raised arms stay legal wherever a move means them.
+- Only context `neutral` (guard, idle, a standing endpoint) is judged. `strike`, `lift`, `block`, `gesture`, `celebration`, `recovery` (get-up foot plant and crouch: a lunge, not a guard) and `unknown` are measured and allowed, so raised arms stay legal wherever a move means them.
 - `APPROVAL_SLACK` is the tolerance around the approved pose. The chicken-wing fixture misses by several times it.
 - `referenceProblems` lists any approved pose that falls outside the reference, judged on the requested limb directions only. It reports `exhausted` on forward placement; the solved-skeleton check below does not, because the poser tips that torso less than the directions suggest. Neither result is tuned away.
 - It changes no pose, gates no release and is not wired into any move. Tests: `tests/guardValidator.test.ts`; fixtures in `tests/support/guardFixtures.ts`. Rendered proof is still needed before any default pose changes.

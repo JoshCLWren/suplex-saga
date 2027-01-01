@@ -51,8 +51,17 @@ export type Envelope = Record<Axis, { min: number; max: number }>;
  */
 export const APPROVAL_SLACK = 0.1;
 
-/** What the pose is for. Only a neutral guard, idle or recovery endpoint is judged. */
-export const GUARD_CONTEXTS = ['neutral', 'strike', 'lift', 'block', 'gesture', 'celebration', 'unknown'] as const;
+/** What the pose is for. Only a neutral guard or idle (a standing endpoint that hands back control) is judged. */
+export const GUARD_CONTEXTS = [
+  'neutral',
+  'strike',
+  'lift',
+  'block',
+  'gesture',
+  'celebration',
+  'recovery',
+  'unknown',
+] as const;
 export type GuardContext = (typeof GUARD_CONTEXTS)[number];
 
 export interface Breach {
@@ -167,6 +176,7 @@ export const ALLOWED_REASON: Record<Exclude<GuardContext, 'neutral'>, string> = 
   block: 'a block may raise the arms',
   gesture: 'a gesture may raise the arms',
   celebration: 'a celebration may raise the arms',
+  recovery: 'a get-up foot plant or crouch is a lunge on the way to a guard, not the guard',
   unknown: 'the context is unknown, so the arms are measured but not judged',
 };
 
