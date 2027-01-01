@@ -8,7 +8,6 @@ import {
   applyRingDrillsResult,
   clearNeckInjury,
 } from '../training';
-import type { DrillGrade } from '../../gymDrills';
 import type { GameStateManager } from '../../gameState';
 
 export const trainingApi = {
@@ -63,10 +62,9 @@ export const trainingApi = {
 
   applyRingDrillsResult(
     this: GameStateManager,
-    id: string,
-    grades?: readonly DrillGrade[]
+    id: string
   ): { statText: string; cashEarned: number; chemistryGain?: number } {
-    return applyRingDrillsResult(this, id, grades);
+    return applyRingDrillsResult(this, id);
   },
 
   clearNeckInjury(this: GameStateManager, wrestlerId: string): boolean {

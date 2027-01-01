@@ -13,7 +13,7 @@ import { rawDamage } from '../src/systems/damage';
 import { softenHit, hitCap } from '../src/systems/matchRules';
 import { gymCareerProfile } from '../src/data/gymProfiles';
 import { makeGymCareer, restoreGymCareer } from '../src/systems/state/firstGym';
-import { canRunGymDrill, conditioningStamina, drillReward, DRILL_REBOUNDS } from '../src/systems/gymDrills';
+import { canRunGymDrill, conditioningStamina } from '../src/systems/gymDrills';
 import { whyNot, landChance, START_MOMENTUM } from '../src/systems/moveRules';
 import type { PracticeEvent, PracticeChallenge } from '../src/systems/practice/challenge';
 
@@ -156,8 +156,8 @@ test('success grants existing maximum conditioning result once, no cash or caree
     injuries: [...w.injuries],
     training: gameState.data.trainingCount,
   };
-  const old = drillReward(Array.from({ length: DRILL_REBOUNDS }, () => 'perfect' as const))!;
-  expect(PRACTICE_REWARD).toEqual({ xp: old.xp, stamina: old.stamina });
+  // Preserve the existing previously approved maximum conditioning reward.
+  expect(PRACTICE_REWARD).toEqual({ xp: 14, stamina: 6 });
   const ticket = practiceTicket(gameState, id, jab)!;
   const other = practiceTicket(gameState, id, jab)!;
   expect(ticket).toBeDefined();

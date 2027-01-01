@@ -1,5 +1,7 @@
 import { gymLadder } from '../src/systems/gymLadder';
-import { reserveGymDrill, type DrillGrade } from '../src/systems/gymDrills';
+import { PRACTICE_CHALLENGES } from '../src/systems/practice/catalogue';
+import { startProgress } from '../src/systems/practice/progress';
+import { practiceTicket, awardPractice } from '../src/systems/practice/reward';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { gameState } from '../src/systems/gameState';
 import { makeGymCareer, restoreGymCareer } from '../src/systems/state/firstGym';
@@ -75,7 +77,7 @@ test('old reachable partial offer keeps its exact progress and reward; normaliza
   vi.mocked(gameState.saveNow).mockClear();
   const goal = gameState.ensureGoalOffer();
   expect(goal.good).toMatchObject({ id: previousId, progress: 1, rewardKind: 'salary_mult' });
-  expect(goal.good.description).toBe('Complete 2 Ring Drills (one between matches).');
+  expect(goal.good.description).toBe('Complete 2 coach practices (one between matches).');
   expect(goal.bad).toBeNull();
   expect(gameState.saveNow).toHaveBeenCalledOnce();
   reload();
@@ -146,8 +148,7 @@ test('two actual Ring Drills separated by settled match complete the goal once; 
   expect(gameState.applyHeavyBagResult(id, 100, 1, false).cashEarned).toBe(0);
   expect(gameState.applySquatRackResult(id, 10, 10, 10, false).cashEarned).toBe(0);
   expect(offer.good.progress).toBe(0);
-  expect(reserveGymDrill(gameState.data, id)).toBe(true);
-  expect(gameState.applyRingDrillsResult(id, Array<DrillGrade>(6).fill('perfect')).statText).toContain('+14 XP');
+  expect(completePractice(id)?.xp).toBe(14);
   expect(offer.good.progress).toBe(1);
   expect(gameState.applyRingDrillsResult(id).cashEarned).toBe(0);
   reload();
@@ -155,8 +156,7 @@ test('two actual Ring Drills separated by settled match complete the goal once; 
   expect(gameState.applyRingDrillsResult(id).cashEarned).toBe(0); // mere booking isn't a settlement
   expect(gameState.ensureGoalOffer().good.progress).toBe(1);
   gameState.applyMatchDefeat(match);
-  expect(reserveGymDrill(gameState.data, id)).toBe(true);
-  expect(gameState.applyRingDrillsResult(id, Array<DrillGrade>(6).fill('perfect')).statText).toContain('+14 XP');
+  expect(completePractice(id)?.xp).toBe(14);
   expect(gameState.data.goalsCompleted).toBe(1);
   expect(gameState.getMoralityInfo().face).toBe(12);
   for (const [key, value] of Object.entries(before)) expect(Reflect.get(captain(), key)).toBe(value + 3);
@@ -234,15 +234,14 @@ test('the first-gym goal card exposes current progress and only the existing rea
   expect(host.children.map((n) => n.textContent)).toEqual([
     'CAREER GOAL',
     'IRON DISCIPLINE · 0/2',
-    'Complete 2 Ring Drills (one between matches).',
+    'Complete 2 coach practices (one between matches).',
     'Reward: +3 strike and +3 grapple permanently · +12 sportsmanship (Face)',
     'Goals completed: 0',
     'Career benefits: 100% base win pay · +0 strike · +0 grapple',
     'Face (sportsmanship) 0/100 · Heel (rule-breaking) 0/100',
     'Goals reward automatically. Conduct shapes post-match behavior; cheating costs popularity and can reduce pay.',
   ]);
-  reserveGymDrill(gameState.data, captain().id);
-  gameState.applyRingDrillsResult(captain().id, Array<DrillGrade>(6).fill('perfect'));
+  completePractice(captain().id);
   Reflect.apply(renderGymGoal, undefined, [host]);
   expect(host.children[1].textContent).toBe('IRON DISCIPLINE · 1/2');
 });
@@ -271,3 +270,9 @@ test('actual completed clean goal shows earned salary and current sportsmanship 
   expect(labels).toContain('Face (sportsmanship) 18/100 · Heel (rule-breaking) 0/100');
   expect(labels.some((x) => x.includes('MATCH SALARY MULTIPLIER NOW 115%'))).toBe(true);
 });
+
+function completePractice(id: string) {
+  const challenge = PRACTICE_CHALLENGES[0];
+  const ticket = practiceTicket(gameState, id, challenge);
+  return ticket && awardPractice(gameState, ticket, { ...startProgress(challenge), outcome: 'success' });
+}

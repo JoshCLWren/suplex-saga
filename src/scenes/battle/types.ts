@@ -92,6 +92,7 @@ export interface BattleUISnapshot {
     phase: number;
     totalPhases: number;
     coachSays: string;
+    suggestions: readonly string[];
     objective: PracticeObjective;
     count: number;
     exchange: number;
