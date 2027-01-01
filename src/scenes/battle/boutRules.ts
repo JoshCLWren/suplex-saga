@@ -1,6 +1,7 @@
 // What this kind of match allows.
 import { type FinishRule, getFinishRule, isNoDqMatch } from '../../systems/matchRules';
 import { canLeaveTheRing } from '../../systems/ringside';
+import { groundMoveSpace, NO_GROUND_ROOM } from './groundedSpace';
 import { reboundBonus } from './reboundRules';
 import { whyNot } from '../../systems/moveRules';
 import { playableSpecial } from './playableSpecial';
@@ -64,17 +65,18 @@ export function needs(u: CombatUnit, stamina: number, momentum = 0): string | un
 }
 
 export function whyNotMove(
-  bout: Pick<BoutRulesBout, 'hasRopes'>,
+  bout: Pick<BoutRulesBout, 'hasRopes'> & Partial<Pick<BattleScene, 'stage'>>,
   u: CombatUnit,
   target: CombatUnit,
   move: MoveSpec
 ): string | null {
-  return whyNot(
+  const reason = whyNot(
     move,
     { ...moverOf(u), momentum: u.momentum + reboundBonus(u) },
     victimForMove(move, u, target),
     bout.hasRopes()
   );
+  return reason ?? (groundMoveSpace(bout.stage, u, target, move) === 'no-room' ? NO_GROUND_ROOM : null);
 }
 
 /** Bruised ribs forbid showboating for either side. */

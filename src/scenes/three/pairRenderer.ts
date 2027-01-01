@@ -71,6 +71,7 @@ export interface PairScene {
   captureActor?(role: 'attacker' | 'defender'): HTMLCanvasElement | undefined;
   /** Compute the actual paired clip envelope without painting frames. */
   placementBounds?(): PairEnvelope | undefined;
+  placementStart?(): { a: number; b: number };
   capsulesAt?(ms: number): readonly import('../../data/moveFile/clipping').Capsule[];
   /** Actual paired and receiver extents at the same sampled authored moments. */
   placementFrames?(): readonly PairPlacementFrame[];
@@ -195,6 +196,12 @@ export async function pairScene(
       return {
         length: motion.length,
         keys,
+        placementStart() {
+          const { a, b } = motion.draw(0);
+          const cos = Math.cos(MATCH_STAGE_TURN),
+            sin = Math.sin(MATCH_STAGE_TURN);
+          return { a: cos * a[0] + sin * a[2], b: cos * b[0] + sin * b[2] };
+        },
         placementBounds() {
           return samplePairEnvelope(motion.length, keys, (ms) => {
             motion.draw(ms);
