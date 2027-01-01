@@ -34,7 +34,7 @@ export interface Running {
   /** Post-draw authored hit-stop deadline; null reanchors its balance at the first restored frame. */
   freezeUntil?: number | null;
   blocked: number;
-  hips: { a: number; b: number; up: { a: number; b: number } };
+  hips: ReturnType<PairScene['draw']>;
   settle?: { who: Settle; ms: number };
   resolve: () => void;
 }

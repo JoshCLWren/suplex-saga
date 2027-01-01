@@ -56,6 +56,8 @@ export interface PairScene {
     cameraX?: number;
     boundsX?: PairBoundsX;
   };
+  /** Copy one actor from the last drawn authored frame, in the same camera coordinates. */
+  captureActor?(role: 'attacker' | 'defender'): HTMLCanvasElement | undefined;
   /** Compute the actual paired clip envelope without painting frames. */
   placementBounds?(): PairEnvelope | undefined;
   dispose(): void;
@@ -160,7 +162,9 @@ export async function pairScene(
       const [{ man: a, radii: ar }, { man: b, radii: br }] = await Promise.all([load(attacker), load(defender)]);
       const placement = new THREE.Group();
       placement.add(a.holder);
-      stage.add(placement, b.holder);
+      const defenderPlacement = new THREE.Group();
+      defenderPlacement.add(b.holder);
+      stage.add(placement, defenderPlacement);
       const men = { attacker: a, defender: b };
       const motion = filePlayback(men, authored.move, authored.result, authored.state);
       const props = authored.result.props.length ? propLayer(THREE, stage) : undefined;
@@ -201,9 +205,31 @@ export async function pairScene(
             boundsX,
           };
         },
+        captureActor(role) {
+          // A held prop is not part of a wrestler's rest pose. Keep the normal support fallback.
+          if (props || !pairGraphicsAvailable()) return;
+          const output = document.createElement('canvas');
+          output.width = PAIR_W;
+          output.height = PAIR_H;
+          const ctx = output.getContext('2d');
+          if (!ctx) return;
+          const oldA = placement.visible,
+            oldB = defenderPlacement.visible;
+          try {
+            placement.visible = role === 'attacker';
+            defenderPlacement.visible = role === 'defender';
+            renderer.render(scene, camera);
+            if (!pairGraphicsAvailable()) return;
+            ctx.drawImage(renderer.domElement, 0, 0);
+            return output;
+          } finally {
+            placement.visible = oldA;
+            defenderPlacement.visible = oldB;
+          }
+        },
         dispose() {
           props?.dispose();
-          stage.remove(placement, b.holder);
+          stage.remove(placement, defenderPlacement);
           release();
         },
       };

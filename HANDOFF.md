@@ -3,6 +3,10 @@
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
+## Retain authored downed endpoints
+
+A successful Snap Suplex leaves both down by specification. Recovery legitimately favours whoever is fresher; Josh's Quick Jab then rival Snap Suplex produces Kojiro HP114/135 STA79/85 standing, Tane HP146/166 STA67/85 still down. Before, the exact bent-limb endpoint was replaced with the generic flat coffin sprite; the new stage retains an isolated render of each downed actor from the actual final native frame, at the same world anchor and metre. It releases on recovery, the next pair finish or scene disposal. No live scene lease kept, no changes to move JSON, pin rules, damage or recovery cost. Actual 390×844 controlled legal rival selection + hit rolls show identical anchors, stats and legal next menu before/after; Tane now visibly holds the authored pose. [Evidence](docs/evidence/native-down-pose-899/README.md).
+
 ## Chapter 1 gym ladder
 
 The next opponent is ordered by actual style matchup, using saved rival loss records (there are no off-screen gym rival matches). A loss retries; all wins complete Chapter 1 and allow a final-challenger rematch. The gym displays the champion and both damage multipliers before booking. No payout, manager, drill, or animation changes.
