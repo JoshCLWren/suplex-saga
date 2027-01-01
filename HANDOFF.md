@@ -7,6 +7,10 @@ Update this file before you stop. Older notes: `docs/history/handoff-before-dec-
 
 [Standalone hinge CLI](docs/move-hinges.md) reads actual playback and reports bind and posed knee/elbow directions. Direction only, with no range enforcement or Ready gate.
 
+## #903 offline walk comparison
+
+[Ajian versus native approach](tools/experiments/walk-probe/README.md) measures actual Kojiro and Tane boot proximity, root travel and arm/knee changes. The offline per-foot solve reduces sole error but increases ankle travel. Keep native playback pending visual review.
+
 ## #1008 opt-in plant reach
 
 Use `--reach` with the [offline physical checker](docs/move-physical-check.md) before rendering. See `tests/plantReach.test.ts` for Kojiro and Tane controls and unreachable targets. No correction or Ready gate.
