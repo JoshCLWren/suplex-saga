@@ -4,12 +4,14 @@ import { completeMoves, verify } from './catalogue';
 import { boundary, protectedKeys } from './contracts';
 import { phases } from './phases';
 import { sharedPrefixes } from './actorReuse';
+import { glideCandidates } from './glideCandidates';
 const [out] = process.argv.slice(2);
 const corpus = completeMoves();
 for (const m of corpus) {
   const { tree, libraries } = verify(m, corpus);
   const inventory = m.results.map((r) => ({
     result: r.id,
+    glideCandidates: glideCandidates(r),
     segments: phases(m.id, r).map((g) => ({
       phase: g.name,
       keys: g.keys.map((k) => k.id),

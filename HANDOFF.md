@@ -3,6 +3,10 @@
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
+## Move review: gait diagnostic
+
+The segment inventory flags possible two-foot glides in authored keys. Use the findings to inspect and repair existing PRs, not to reject deliberate slides or treat absence of warnings as visual proof. In the reviewed Tilt-a-Whirl opening, both wrestlers glide on all three outcomes. In the miss, the receiver’s left/right sole targets travel 49/69 cm before the second key. No game or move files changed. [Author command and limits](tools/moves/segments/README.md).
+
 ## First gym position continuity + authored impact polish — review candidate
 
 Integrated independently reviewed #905 (Sol pass on 210134d1) and #904 (different-model pass on 30d865a0) with current main 8b74c859; the combined tested source tree is 36e8828b44f7f66115d701481882f357de482f8d.
