@@ -23,7 +23,7 @@ import { conditionOf, gainMomentum } from './unitRules';
 import { disqualify, refCatches } from './cheating';
 import { mouthOff, say, showFloatingText } from './effects';
 import { restingSpot } from './posing';
-import { stepOffCover } from './pinRelease';
+import { faceReleasedPair, stepOffCover } from './pinRelease';
 import { pinPlacement } from './pinPlacement';
 import { authoredPinPlacement } from './authoredPin';
 import { tween, wait } from './timing';
@@ -34,6 +34,12 @@ import type { HoldLockBout } from './holdLock';
 import type { PosingBout } from './posing';
 import type { TimingBout } from './timing';
 import type { BattleScene } from '../BattleScene';
+
+// Keep each official hand raise and count legible, even at the first-count kickout.
+const COUNT_WINDUP_MS = 520;
+const FINAL_COUNT_WINDUP_MS = 650;
+const COUNT_VISIBLE_MS = 430;
+const KICKOUT_VISIBLE_MS = 650;
 
 /** All this module may touch of the scene. */
 export type PinsBout = Pick<BattleScene, 'events' | 'nearFalls' | 'pinSavedIds'> &
@@ -135,6 +141,7 @@ export async function executePin(
       : wait(bout, 220);
   if (!authored) {
     attacker.sprite?.setAngle(0).setDepth(1204).setFrame(POSE.COVER);
+    target.lieFace = 'up';
     target.sprite?.setFrame(POSE.FLAT);
   }
   await Promise.all([cover, bout.stage.refereeTo(refX, refY, REF.HAND_UP, 380, refSide > 0)]);
@@ -151,13 +158,13 @@ export async function executePin(
       break;
     }
     bout.stage.refereeShows(REF.HAND_UP);
-    await wait(bout, n === 3 ? 520 : 330);
+    await wait(bout, n === 3 ? FINAL_COUNT_WINDUP_MS : COUNT_WINDUP_MS);
     bout.stage.refereeShows(REF.SLAP);
     sound.playSfx('sfx_hit', { volume: 0.7 });
     showFloatingText(bout, at.x, at.y - h * 0.6, n === 3 ? '3!!' : `${n}!`, '#ffd447');
     bout.logText = ['ONE!', 'ONE! TWO!', 'ONE! TWO! THREE!!'][n - 1];
     bout.emitSnapshot();
-    await wait(bout, 230);
+    await wait(bout, COUNT_VISIBLE_MS);
   }
   struggle?.stop();
   // Release the authored fold exactly once, before the existing win or escape resolution.
@@ -187,9 +194,23 @@ export async function executePin(
     return;
   }
 
-  attacker.sprite?.setFrame(POSE.WALK_1);
   bout.stage.refereeShows(REF.STAND);
-  if (!authored && !how.rolledUp) await stepOffCover(bout, attacker, target);
+  const ordinaryCover = !authored && !how.rolledUp;
+  const kickout = !saved && !ropes;
+  if (ordinaryCover && kickout) {
+    // Give the visible escape a beat before walking away; do not snap the receiver upright.
+    bout.logText = `${target.name} KICKS OUT AT ${stopsAt}!`;
+    showFloatingText(bout, at.x, at.y - h * 0.6, 'KICKOUT!', '#38d9ff');
+    bout.emitSnapshot();
+  }
+  attacker.sprite?.setFrame(POSE.WALK_1);
+  if (ordinaryCover) await stepOffCover(bout, attacker, target);
+  if (ordinaryCover && kickout && attacker.spatialContinuity && target.spatialContinuity) {
+    faceReleasedPair(attacker, target);
+    target.sprite?.setFrame(POSE.SIT);
+    bout.emitSnapshot();
+    await wait(bout, KICKOUT_VISIBLE_MS);
+  }
   if (saved) {
     const helper = helpers[0];
     applyPinSave(gameState.data, helper, target);
@@ -212,12 +233,15 @@ export async function executePin(
     breakAtTheRopes(bout, target);
   } else {
     if (target.down) getBackUp(bout, target);
-    else target.stunned = 1; // the kickout wakes him: he will not miss his next turn
+    else {
+      target.stunned = 1; // the kickout wakes him: he will not miss his next turn
+      if (ordinaryCover) target.sprite?.setFrame(POSE.FLAT);
+    }
     target.sta = Math.min(target.maxSta, target.sta + KICKOUT_STAMINA);
     gainMomentum(target, MOMENTUM_GAIN.kickout);
     sound.playSfx('sfx_crowd_pop', { volume: 0.65 });
     if (mine) addCrowdHype(bout, HYPE.nearFall);
-    showFloatingText(bout, at.x, at.y - h * 0.6, 'KICKOUT!', '#38d9ff');
+    if (!ordinaryCover) showFloatingText(bout, at.x, at.y - h * 0.6, 'KICKOUT!', '#38d9ff');
     bout.logText = `${target.name} KICKS OUT AT ${stopsAt}!`;
   }
   if (stopsAt === 2) bout.nearFalls += 1;
