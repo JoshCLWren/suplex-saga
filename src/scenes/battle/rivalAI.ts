@@ -22,8 +22,7 @@ import { exchangeBeforeTurn, foesOf, knownMoves, moverOf, victimOf } from './uni
 import { getInTheRing, goOutAfter, throwOutside } from './ringside';
 import { playableSpecial } from './playableSpecial';
 import { reboundPlan, runRebound, type RopeBout } from './ropeRebound';
-import { reboundBonus } from './reboundRules';
-import { runningFollowUp } from './rivalRebound';
+import { runningFollowUp, takeRivalRebound } from './rivalRebound';
 import { lowBlow } from './cheating';
 import { rivalGrabsChair, swingChair } from './ringsideChair';
 import { underOptions, reachUnder, rivalReachesUnder } from './underTheRing';
@@ -63,12 +62,8 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
     bout.checkBattleEnd();
     return;
   }
-  const intended = rival.rivalRopeFollowUp;
-  rival.rivalRopeFollowUp = undefined;
-  if (rivalHoldTurn(bout, rival, () => executeRivalTurn(bout, rival))) {
-    if (intended) rival.ropeRebound = undefined;
-    return;
-  }
+  const planned = takeRivalRebound(rival);
+  if (rivalHoldTurn(bout, rival, () => executeRivalTurn(bout, rival))) return;
   if (rival.climbing) return executeClimb(bout, rival);
   const out = bout.outside.has(rival.uid);
   const limit = countLimit(bout.match);
@@ -132,10 +127,13 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
       : foes[Math.floor(Math.random() * foes.length)];
 
   const inRing = bout.match.format === '1v1' && !cage && !inGauntlet && bout.hasRopes();
-  if (intended) {
-    const move = inRing && reboundBonus(rival) && knownMoves(rival).find((m) => m.id === intended);
-    if (move && !whyNotMove(bout, rival, target, move)) return void bout.takeTurnWith(rival, target, move);
-    rival.ropeRebound = undefined;
+  if (planned.id && planned.allowance && inRing) {
+    const move = knownMoves(rival).find((m) => m.id === planned.id);
+    if (move) {
+      rival.ropeRebound = planned.allowance;
+      if (!whyNotMove(bout, rival, target, move)) return void bout.takeTurnWith(rival, target, move);
+      rival.ropeRebound = undefined;
+    }
   }
 
   const low = playableSpecial('Low Blow');
@@ -185,7 +183,7 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
   if (bout.blind === 'rival' && low && !whyNotMove(bout, rival, target, low)) return void lowBlow(bout, rival, target);
   const move = pickRivalMove(bout, rival, target);
   const route =
-    !intended &&
+    !planned.id &&
     inRing &&
     rival.spatialContinuity &&
     bout.totalTurns > 0 &&

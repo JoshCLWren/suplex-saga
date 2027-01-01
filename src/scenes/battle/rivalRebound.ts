@@ -1,6 +1,19 @@
 import type { MoveSpec } from '../../data/moves';
 import { TURN_BREATHER, whyNot, type Mover, type Victim } from '../../systems/moveRules';
-import { REBOUND } from './reboundRules';
+import { REBOUND, reboundBonus } from './reboundRules';
+import type { CombatUnit } from './types';
+
+type ReboundActor = Pick<CombatUnit, 'rivalRopeFollowUp' | 'ropeRebound' | 'hp' | 'stance' | 'ko' | 'held' | 'down'>;
+
+/** The allowance belongs only to the intended next attack, not to a rival's
+ * earlier branch for a cover, an escape, or any other terminal action. */
+export function takeRivalRebound(actor: ReboundActor) {
+  const id = actor.rivalRopeFollowUp;
+  const allowance = id && reboundBonus(actor) ? actor.ropeRebound : undefined;
+  actor.rivalRopeFollowUp = undefined;
+  actor.ropeRebound = undefined;
+  return { id, allowance };
+}
 
 /** Compare only the AI's chosen attack with a stronger running setup. Never use a
  * whole turn for a move it already can do, or for one still blocked after the run. */
