@@ -31,6 +31,7 @@ export function refillDequeuedStamina(bout: TurnRoster, actor: CombatUnit): void
 /** No turn queue, breather, down-chance, manager action, or exchange counter
  * advances here. Only already-paid ordinary actions may continue. */
 export function resumePaidAction(bout: TurnsBout, actor: CombatUnit): void {
+  if (bout.phase !== 'animating' || bout.activeUnitUid !== actor.uid) return;
   if (
     !actor.turnStamina ||
     bout.match.practice ||
@@ -44,7 +45,6 @@ export function resumePaidAction(bout: TurnsBout, actor: CombatUnit): void {
   )
     return bout.finishTurn(actor);
   if (bout.checkBattleEnd()) return;
-  if (bout.activeUnitUid !== actor.uid) return;
   bout.stage.focus(null);
   bout.stage.refereeHome();
   const token = bout.matchToken;

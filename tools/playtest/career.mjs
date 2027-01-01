@@ -234,6 +234,15 @@ async function playMatch() {
   while (!(await page.isVisible('#btn-return-dojo'))) {
     if (errors.length) throw new Error('page error');
     if (Date.now() > until) throw new Error(`the match did not end after ${turns} turns`);
+    // A settled victory offers optional conduct before the normal result.
+    // Choose the honest neutral exit as a player, not an implicit bypass.
+    const leave = page.locator('[data-post-match="post_match:leave"]');
+    if (await leave.isVisible()) {
+      await check('post-bell choices', false);
+      await press(leave);
+      await page.locator('#btn-return-dojo').waitFor();
+      continue;
+    }
     const choice = await choose(triedTurn, tried, recent);
     if (!choice) {
       await page.waitForTimeout(200);

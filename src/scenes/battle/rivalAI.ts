@@ -127,13 +127,14 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
   const wins = gameState.data.wins;
   const inGauntlet = Boolean(bout.match.isGauntlet);
   const cage = Boolean(bout.match.isSteelCage);
+  const affordablePin = !rival.turnStamina || canSpendStamina(rival, PIN_STAMINA);
   const ratio = (u: CombatUnit) => u.hp / u.maxHp;
   const beaten = foes.find((p) => p.down);
   if (beaten && rival.stance !== 'top' && Math.random() < RIVAL.finishDownedMan) {
     if (inGauntlet) return void executeThrowOut(bout, rival, beaten);
     if (cage && Math.random() < RIVAL.climbPastDownedMan) return executeClimb(bout, rival);
     if (!out || limit === null) {
-      if (canSpendStamina(rival, PIN_STAMINA) && groundPinSpace(bout.stage, rival, beaten) !== 'no-room')
+      if (affordablePin && groundPinSpace(bout.stage, rival, beaten) !== 'no-room')
         return void executePin(bout, rival, beaten);
       const route = dragPlan(bout, rival, beaten);
       if (route && canSpendStamina(rival, route.stamina))
@@ -167,7 +168,7 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
       !isBrawl(bout.match) &&
       (!out || limit === null) &&
       target.stance === 'down' &&
-      canSpendStamina(rival, PIN_STAMINA) &&
+      affordablePin &&
       groundPinSpace(bout.stage, rival, target) !== 'no-room' &&
       ratio(target) <= pin.hpUnder &&
       bout.totalTurns >= pin.afterTurns &&
@@ -176,7 +177,7 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
       return void executePin(bout, rival, target);
     }
     if (bout.totalTurns >= RIVAL.cheatAfterTurns && Math.random() < rivalCheatChance(bout.match, rival.styles)) {
-      if (!isBrawl(bout.match) && !out && target.stance === 'down' && worn && canSpendStamina(rival, PIN_STAMINA))
+      if (!isBrawl(bout.match) && !out && target.stance === 'down' && worn && affordablePin)
         return void executePin(bout, rival, target, { feetOnRopes: true });
       if (low && !whyNotMove(bout, rival, target, low)) return void lowBlow(bout, rival, target);
     }

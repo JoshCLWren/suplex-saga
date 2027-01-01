@@ -73,6 +73,9 @@ test('a dequeued turn refills once, later actions never add the existing breathe
   expect(turn.turnsThisExchange).toBe(1);
   expect(turn.exchange).toBe(1);
   expect(turn.finishTurn).not.toHaveBeenCalled();
+  resumePaidAction(turn as never, hero); // duplicate callback after the menu reopened
+  expect(turn.emitSnapshot).toHaveBeenCalledTimes(1);
+  expect(turn.finishTurn).not.toHaveBeenCalled();
   turn.phase = 'animating';
   debitStamina(hero, 6);
   resumePaidAction(turn as never, hero);
