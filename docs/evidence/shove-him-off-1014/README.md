@@ -66,3 +66,22 @@ Checks:
 Residuals: capsule advisories above; the defender's diagonal fall is a theatrical
 back bump into the corner, not a fall to the floor; legal in-game match proof at
 390x844 and Josh's visual decision are still required before this goes live.
+
+Landing-footprint correction (independent review on PR #1028): the fall/settle
+trajectory and attacker step-down were reworked so the receiver lands flat on a
+diagonal clear of the post and the attacker drops off the ropes and backs past
+the receiver's feet through a new `step_clear` pose, instead of standing over
+the receiver's thigh/torso footprint. Deterministic guard
+`tests/shoveHimOffLanding.test.ts`: receiver segment (estimated head to feet
+midpoint) keeps attacker mat-level feet and hips at least 0.55 m clear at
+landing/step_clear/settle/finish, head at least 0.55 m from the post, receiver
+flat on the mat, interpolated fall clearance at least 0.45 m once near the mat,
+and attacker hips past the receiver's feet at finish for visible separation in
+side projection. The pre-fix file measured about 0.25 m attacker clearance and
+0.22 m head-to-post and fails this guard. Sampled authored geometry only, not a
+mesh collision proof. Continuous 24 fps actual-model proof (Kojiro/Tane both
+castings, game and opposite angles, hit/miss/blocked) was re-rendered and the
+landing/finish frames inspected; GIFs are shared outside Git, no media
+committed. `move:check` ok; `move:clips` 43 capsule overlap intervals (down
+from 48), warnings not suppressed. Josh's visual decision and independent
+re-review of the new head are still required; no merge/deploy by the author.
