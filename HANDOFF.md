@@ -3,10 +3,6 @@
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
-## #903 referee palm tooling
-
-Offline only. See tools/roster/palmTransport.ts and tests/palmTransport.test.ts. Use palmReach.ts on the native planted candidate (7b31c40c). Source skin reaches the mat at the fingers. Full palm coverage and gameplay still need review.
-
 ## #1008 sampled hinge directions
 
 [Standalone hinge CLI](docs/move-hinges.md) reads actual playback and reports bind and posed knee/elbow directions. Direction only, with no range enforcement or Ready gate.
@@ -14,6 +10,10 @@ Offline only. See tools/roster/palmTransport.ts and tests/palmTransport.test.ts.
 ## #1008 opt-in plant reach
 
 Use `--reach` with the [offline physical checker](docs/move-physical-check.md) before rendering. See `tests/plantReach.test.ts` for Kojiro and Tane controls and unreachable targets. No correction or Ready gate.
+
+## #903 referee palm tooling
+
+Offline only. See tools/roster/palmTransport.ts and tests/palmTransport.test.ts. Use palmReach.ts on the native planted candidate (7b31c40c). Source skin reaches the mat at the fingers. Full palm coverage and gameplay still need review.
 
 ## #1008 opt-in support proof
 
