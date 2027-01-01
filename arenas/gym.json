@@ -78,7 +78,7 @@
   "art": {
     "base": {
       "key": "ring_3d",
-      "file": "assets/3d/ring/gym-ring-base-5e398ea6.png"
+      "file": "assets/3d/ring/gym-ring-base-6ebe9d81.png"
     },
     "front": {
       "key": "ring_3d_front",
@@ -565,36 +565,6 @@
           "z": -5.72
         },
         "rounded": 0
-      },
-      {
-        "id": "centre-panel-frame",
-        "material": "rubber",
-        "size": {
-          "width": 2.7,
-          "height": 1.05,
-          "depth": 0.06
-        },
-        "at": {
-          "x": 0,
-          "y": 1.85,
-          "z": -5.72
-        },
-        "rounded": 0.04
-      },
-      {
-        "id": "centre-panel",
-        "material": "panelling",
-        "size": {
-          "width": 2.58,
-          "height": 0.93,
-          "depth": 0.025
-        },
-        "at": {
-          "x": 0,
-          "y": 1.85,
-          "z": -5.677
-        },
-        "rounded": 0.02
       },
       {
         "id": "lamp-shell-0",
