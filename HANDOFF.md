@@ -3,6 +3,10 @@
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
+## Gym singles: recovery race candidate
+
+When both wrestlers are posture-down, the playable gym turn queue awards initiative by normalized remaining stamina plus health, using existing queue order for ties. A maximum of one reclaimed initiative per two-turn exchange prevents repeated double-down starvation. A wrestler must afford the recovery cost (4–10 stamina based on health fraction) before visually rising; no attack or legal menu until the scene-clock rise completes. HP-zero knockdowns and their finish/revival rules are unchanged. Recovery preserves current ground anchor, facing and scale; existing actual-model support frames are stepped through, not a continuous new get-up clip. Interrupted recovery never spends stamina. Focused tests cover both castings, ties, single downed wrestler, duplicate and interrupted recovery, and exhaustion. Full browser acceptance pending. Related #899; no move-file or rope mechanics changes.
+
 ## Reusable planted running approach
 
 Authoring-only source segment for the Anvil/Thunder lariat repairs: 13 unchanged-clock keys from the approved Running Lariat, rigidly placed at the candidate's heading and horizontal origin. Actual candidate libraries each travel 1.504 m in 0.47 s with authored support intervals retained. Their existing plant keys ground the opposite foot from the shared exit; do not auto-join. Existing move PRs still require contact/elbow fixes and real visual evidence. No Ready moves changed. [Author command](tools/moves/segments/README.md#reuse-the-planted-running-lariat-approach).
