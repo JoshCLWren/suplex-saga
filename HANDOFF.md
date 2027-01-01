@@ -3,6 +3,10 @@
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
+## #903 referee palm tooling
+
+Offline only. See tools/roster/palmTransport.ts and tests/palmTransport.test.ts. Main SLAP lacks reach at the planted wrist. Check skin contact again on the native count poses before baking.
+
 ## #1008 sampled hinge directions
 
 [Standalone hinge CLI](docs/move-hinges.md) reads actual playback and reports bind and posed knee/elbow directions. Direction only, with no range enforcement or Ready gate.
