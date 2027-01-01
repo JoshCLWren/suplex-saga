@@ -37,3 +37,13 @@ export async function stepOffCover(
   await walk(bout, attacker, x, b.y, 420);
   a.setFlipX(a.x > b.x);
 }
+
+/** After a visible kickout, preserve mat positions but turn the now-free wrestlers toward each other.
+ * Called after the coverer has stepped clear so an edge-side reversal is respected. */
+export function faceReleasedPair(attacker: CombatUnit, target: CombatUnit): void {
+  const a = attacker.sprite;
+  const b = target.sprite;
+  if (!attacker.spatialContinuity || !target.spatialContinuity || !a || !b || a.x === b.x) return;
+  a.setFlipX(a.x > b.x);
+  b.setFlipX(b.x > a.x);
+}
