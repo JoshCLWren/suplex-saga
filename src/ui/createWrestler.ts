@@ -1,27 +1,27 @@
-import {
-  ALL_WRESTLER_LIST,
-  generateRandomStableName,
-  shuffleWrestlerTemplate,
-  WRESTLER_TEMPLATES,
-} from '../data/roster';
+import { FIRST_GYM_ACTIVE } from '../data/firstGym';
+import { gymCareerProfile } from '../data/gymProfiles';
+import { restoreWrestlerTemplate } from '../data/roster';
 import { getMatchups } from '../data/styles';
 import { sound } from '../systems/audio';
-import { OPEN_POOL, PACKED_FIGHTER_POOL, OPEN_FIGHTER_POOL, type PoolRow } from '../data/openPool';
-import { openFacePicker, paintFace } from './wrestlerFaces';
-import type { Archetype, WrestlerTemplate } from '../types';
+import { paintFace } from './wrestlerFaces';
+import type { WrestlingStyle, WrestlerTemplate } from '../types';
 
-const TYPES: Record<Archetype, string> = {
-  'All-Rounder': 'Good at everything, best at nothing. The easiest type to start with.',
-  Powerhouse: 'Lifts men over his head and drops them. Strong, but slow and quick to tire.',
-  'High-Flyer': 'Fast, with the best dives. Falls apart if somebody catches him.',
-  Technician: 'Smooth throws and counters, with plenty of stamina.',
-  Brawler: 'Punches, kicks and more punches. The hardest striker there is.',
-  Submissionist: 'Wears men down on the mat until they tap out.',
-  Showman: 'Quick on his feet and loved by the crowd.',
-  Giant: 'Huge health and huge throws, but slow with little stamina.',
+const STYLE_DETAILS: Record<WrestlingStyle, string> = {
+  'Strong Style': 'Hard strikes and forceful grappling.',
+  'High Flyer': 'Speed, aerial attacks and quick changes of direction.',
+  Technician: 'Precise throws, positioning and counters.',
+  Submission: 'Control on the mat and holds that wear an opponent down.',
+  Brawler: 'Close-range punches, chops and kicks.',
+  Powerhouse: 'Heavy lifts and high-impact throws.',
+  Giant: 'Size and strength over quick movement.',
+  Hardcore: 'Rough, physical wrestling.',
+  Showman: 'Flashy offence and crowd-pleasing moves.',
+  'Dirty Heel': 'Rule-bending tactics and opportunistic attacks.',
+  Supernatural: 'An unusual style built around surprise.',
+  Jobber: 'A straightforward underdog style.',
 };
-const NAME_MAX = 22;
 
+const NAME_MAX = 22;
 /** Names end up inside menus and headlines, so anything that could be markup is dropped. */
 export function cleanName(raw: string, fallback: string): string {
   const name = raw
@@ -32,128 +32,107 @@ export function cleanName(raw: string, fallback: string): string {
   return name || fallback;
 }
 
-/** The new-game screen: the player picks which man to be, renames him and gives him a type. */
+/** The player chooses one of the actual gym wrestlers, not a profile to reroll. */
 export function openCreateWrestler(
   root: HTMLElement,
-  onStart: (hero: WrestlerTemplate, stableName: string) => void,
-  choices: readonly PoolRow[] = PACKED_FIGHTER_POOL
+  onStart: (hero: WrestlerTemplate, stableName: string) => void
 ): void {
-  const id = ALL_WRESTLER_LIST[0].id;
-  let hero = shuffleWrestlerTemplate(id, 'All-Rounder');
-  let stable = generateRandomStableName();
-  const randomMan = () => choices[Math.floor(Math.random() * choices.length)][0];
-  /** Makes the hero this character, under his name. */
-  const become = (model: string) => {
-    const [, name] = OPEN_POOL.find(([id]) => id === model)!;
-    hero.name = name;
-    hero.appearance = { ...hero.appearance, model };
-  };
-  become(choices.length === 2 ? choices[0][0] : randomMan());
-
   root.innerHTML = `
-    <div class="create" role="dialog" aria-label="Create your wrestler">
-      <div class="create-stage">
-        <div class="create-figure"><button type="button" class="face" data-c="face" aria-label="Choose wrestler from preview"></button></div>
-        <div class="create-stage-btns">
-          <button class="btn-retro hud-btn-sm primary" data-c="choose">CHOOSE WRESTLER</button>
-          <button class="btn-retro hud-btn-sm" data-c="look">RANDOM ONE</button>
+    <div class="create career-select" role="dialog" aria-label="Choose your wrestler">
+      <section class="career-roster">
+        <h2>Choose your wrestler</h2>
+        <p>Pick a fighter to see his style and stats.</p>
+        <div class="career-cards" data-c="cards"></div>
+      </section>
+      <section class="jrpg-box create-side career-detail" data-c="detail" hidden>
+        <button type="button" class="btn-retro" data-c="back">BACK TO ROSTER</button>
+        <div class="create-stage career-preview">
+          <div class="create-figure"><div class="face" data-c="face" aria-hidden="true"></div></div>
         </div>
-      </div>
-      <div class="jrpg-box create-side">
-        <div class="create-names">
-        <label class="create-field"><span>NAME</span><input data-c="name" aria-label="Wrestler name" maxlength="${NAME_MAX}" autocomplete="off" spellcheck="false" /><button class="btn-retro" data-c="reroll" aria-label="Whole new random wrestler">🎲</button></label>
-        <label class="create-field"><span>STABLE</span><input data-c="stable" aria-label="Stable name" maxlength="${NAME_MAX}" autocomplete="off" spellcheck="false" /><button class="btn-retro" data-c="restable" aria-label="Random stable name">🎲</button></label>
-        </div>
+        <h2 data-c="name"></h2>
         <div class="create-stats create-vitals" data-c="vitals"></div>
-        <div class="create-scroll">
-        <div class="create-types">${Object.keys(TYPES)
-          .map((t) => `<button class="btn-retro" data-type="${t}">${t}</button>`)
-          .join('')}</div>
-        <div class="create-type" data-c="info"></div>
+        <div class="create-scroll create-type">
+          <p data-c="bio"></p>
+          <div data-c="styles"></div>
+          <div class="create-vs">
+            <div class="create-strong"><b>STRONG AGAINST</b><span data-c="strong"></span></div>
+            <div class="create-weak"><b>WEAK TO</b><span data-c="weak"></span></div>
+          </div>
+          <div class="create-stats" data-c="stats"></div>
         </div>
-        <button class="btn-retro primary create-start" data-c="start">START MY CAREER</button>
-      </div>
+        <button class="btn-retro primary create-start" data-c="start" disabled>START MY CAREER</button>
+      </section>
     </div>
   `;
-  // The title-screen global keyboard shortcut must not swallow native form/button keys here.
-  root.querySelector('.create')?.addEventListener('keydown', (e) => e.stopPropagation());
+  const container = root.querySelector<HTMLElement>('.career-select')!;
+  container.addEventListener('keydown', (e) => e.stopPropagation());
   const get = <T extends HTMLElement>(key: string) => root.querySelector<T>(`[data-c="${key}"]`)!;
-  const nameEl = get<HTMLInputElement>('name');
-  const stableEl = get<HTMLInputElement>('stable');
-
+  const start = get<HTMLButtonElement>('start');
+  const detail = get('detail');
+  let hero: WrestlerTemplate | undefined;
+  let selected: HTMLButtonElement | undefined;
   const bar = (label: string, value: number, max: number) =>
-    `<div>${label}<i style="--v:${Math.round(Math.min(1, value / max) * 100)}%"></i></div>`;
+    `<div><span>${label} ${value}</span><i style="--v:${Math.round(Math.min(1, value / max) * 100)}%"></i></div>`;
 
-  const draw = () => {
-    paintFace(get('face'), OPEN_POOL.find(([id]) => id === hero.appearance.model)![2]);
-    root
-      .querySelectorAll<HTMLElement>('[data-type]')
-      .forEach((b) => b.classList.toggle('primary', b.dataset.type === hero.archetype));
-    const { strong, weak } = getMatchups(hero.styles);
-    const s = hero.baseStats;
-    get('vitals').innerHTML = bar('Health', s.maxHp, 195) + bar('Stamina', s.maxSta, 105);
-    const own = hero.moves.filter((m) => m.kind !== 'strike' || m.launch).map((m) => m.name);
-    get('info').innerHTML = `
-      <h3>${hero.archetype.toUpperCase()}</h3>
-      <div>${TYPES[hero.archetype]}</div>
-      <div>Fights: <b style="color:var(--gold)">${hero.styles.join(' and ')}</b></div>
-      <div class="create-vs">
-        <div class="create-strong"><b>STRONG AGAINST</b>${strong.join(', ') || 'Nobody special'}</div>
-        <div class="create-weak"><b>WEAK TO</b>${weak.join(', ') || 'Nobody special'}</div>
-      </div>
-      <div class="create-stats">
-        ${bar('Striking', s.strike, 32)}${bar('Throwing', s.grapple, 34)}${bar('Toughness', s.def, 21)}${bar('Speed', s.spd, 27)}
-      </div>
-      <div>His moves: <span style="color:var(--cyan)">${own.join(', ')}</span></div>
-    `;
-  };
-  /** New stats and moves, keeping whatever the player has already chosen. */
-  const newType = (type: Archetype) => {
-    const { name, appearance: look } = hero;
-    hero = shuffleWrestlerTemplate(id, type);
-    hero.name = name;
-    hero.appearance = { ...look };
-    hero.accentColor = look.primaryColor;
-    draw();
-  };
-  const on = (key: string, fn: () => void) =>
-    get(key).addEventListener('click', (e) => {
-      e.preventDefault();
+  for (const [model, name, cell] of FIRST_GYM_ACTIVE) {
+    const profile = gymCareerProfile(model);
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'face-tile career-card';
+    card.dataset.modelId = model;
+    card.setAttribute('aria-pressed', 'false');
+    const face = document.createElement('span');
+    face.className = 'face';
+    const caption = document.createElement('span');
+    caption.textContent = name;
+    const style = document.createElement('small');
+    style.textContent = profile.styles.join(' / ');
+    caption.append(document.createElement('br'), style);
+    card.append(face, caption);
+    paintFace(face, cell);
+    card.addEventListener('click', () => {
       sound.playSfx('sfx_menu_move');
-      fn();
+      selected?.setAttribute('aria-pressed', 'false');
+      selected = card;
+      card.setAttribute('aria-pressed', 'true');
+      hero = gymCareerProfile(model);
+      const stats = hero.baseStats;
+      const { strong, weak } = getMatchups(hero.styles);
+      get('name').textContent = hero.name;
+      get('bio').textContent = hero.bio;
+      get('styles').replaceChildren(
+        ...hero.styles.map((value) => {
+          const line = document.createElement('div');
+          line.textContent = value + ': ' + STYLE_DETAILS[value];
+          return line;
+        })
+      );
+      get('strong').textContent = strong.join(', ') || 'None';
+      get('weak').textContent = weak.join(', ') || 'None';
+      get('vitals').innerHTML = bar('Health', stats.maxHp, 195) + bar('Stamina', stats.maxSta, 105);
+      get('stats').innerHTML =
+        bar('Striking', stats.strike, 32) +
+        bar('Throwing', stats.grapple, 34) +
+        bar('Toughness', stats.def, 21) +
+        bar('Speed', stats.spd, 27);
+      paintFace(get('face'), cell);
+      detail.hidden = false;
+      container.classList.add('selected');
+      start.disabled = false;
+      get('back').focus();
     });
-  const pick = (model: string) => {
-    become(model);
-    nameEl.value = hero.name;
-    draw();
-  };
-  on('choose', () =>
-    openFacePicker(root, pick, get('choose'), choices === PACKED_FIGHTER_POOL ? OPEN_FIGHTER_POOL : choices)
-  );
-  on('face', () =>
-    openFacePicker(root, pick, get('face'), choices === PACKED_FIGHTER_POOL ? OPEN_FIGHTER_POOL : choices)
-  );
-  on('look', () => pick(randomMan()));
-  on('reroll', () => pick(randomMan()));
-  on('restable', () => {
-    stable = generateRandomStableName();
-    stableEl.value = stable;
+    get('cards').append(card);
+  }
+  get('back').addEventListener('click', () => {
+    detail.hidden = true;
+    container.classList.remove('selected');
+    selected?.focus();
   });
-  root.querySelectorAll<HTMLElement>('[data-type]').forEach((b) =>
-    b.addEventListener('click', () => {
-      sound.playSfx('sfx_menu_move');
-      hero.name = cleanName(nameEl.value, hero.name);
-      newType(b.dataset.type as Archetype);
-    })
-  );
-  nameEl.addEventListener('input', () => (hero.name = cleanName(nameEl.value, hero.name)));
-  get('start').addEventListener('click', () => {
-    hero.name = cleanName(nameEl.value, hero.name);
-    WRESTLER_TEMPLATES[id] = hero;
-    onStart(hero, cleanName(stableEl.value, stable));
+  start.addEventListener('click', () => {
+    if (!hero || start.disabled) return;
+    start.disabled = true;
+    restoreWrestlerTemplate(hero);
+    // The existing save needs an internal player stable identifier; it is not a creation choice.
+    onStart(hero, hero.name);
   });
-
-  nameEl.value = hero.name;
-  stableEl.value = stable;
-  draw();
 }

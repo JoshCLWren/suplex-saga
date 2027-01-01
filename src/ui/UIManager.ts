@@ -4,7 +4,6 @@ import type { BattleScene, BattleUISnapshot } from '../scenes/BattleScene';
 import type { DojoInteractable, DojoScene } from '../scenes/DojoScene';
 import { sound } from '../systems/audio';
 import { openCreateWrestler } from './createWrestler';
-import { FIRST_GYM_STARTERS } from '../data/firstGym';
 import { renderGym } from './screens/firstGym';
 import { loanOverdue } from '../systems/loanShark';
 import { gameState } from '../systems/gameState';
@@ -293,13 +292,9 @@ export class UIManager {
   openDraftScreen(): void {
     this.activeModal = 'draft';
     this.getDojoScene()?.setModalOpen(true);
-    openCreateWrestler(
-      this.root,
-      (hero, stableName) => {
-        void this.beginCareer(hero, stableName);
-      },
-      FIRST_GYM_STARTERS
-    );
+    openCreateWrestler(this.root, (hero, stableName) => {
+      void this.beginCareer(hero, stableName);
+    });
   }
 
   async beginCareer(hero: WrestlerTemplate, stableName: string): Promise<void> {

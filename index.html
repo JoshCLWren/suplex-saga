@@ -1185,6 +1185,35 @@
       .create-start { min-height: 42px; }
     }
 
+    .career-select { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+    .career-select.selected { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+    .career-roster { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+    .career-roster h2, .career-roster p, .career-detail h2, .career-detail p { margin: 0; }
+    .career-roster h2, .career-detail h2 { color: var(--gold); }
+    .career-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; overflow-y: auto; align-content: start; grid-auto-rows: max-content; min-height: 0; }
+    .career-card { width: 100%; }
+    .career-card > .face { flex: none; }
+    .career-card > span:last-child { flex: none; }
+    .career-card[aria-pressed="true"] { border-color: var(--gold); }
+    .career-card:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+    .career-card small { color: #d4e0ff; font-size: 12px; font-weight: normal; }
+    .career-detail[hidden] { display: none; }
+    .career-preview { flex: none; height: min(32dvh, 280px); }
+    .career-preview .face { cursor: default; }
+    .career-detail .create-vitals div, .career-detail .create-stats div { grid-template-columns: minmax(88px, auto) 1fr; }
+    .career-detail .create-scroll { min-height: 0; }
+    @media (max-width: 700px) and (orientation: portrait) {
+      .career-select.selected { grid-template-columns: minmax(0, 1fr); }
+      .career-select.selected .career-roster { display: none; }
+      .career-preview { height: 30dvh; }
+      .career-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-height: 460px) {
+      .career-preview { height: 23dvh; }
+      .career-detail { gap: 4px; }
+      .career-detail h2 { font-size: 17px; }
+    }
+
     /* Part buttons, in place of the name and type panel */
     .create-side.editing > :not(.look-editor) { display: none; }
     .look-editor { display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
