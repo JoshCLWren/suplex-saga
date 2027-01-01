@@ -120,6 +120,14 @@ export class MoveStage {
     return this.models.prepare(o, this.ring);
   }
 
+  groundSpace(o: Parameters<ModelMoves['groundSpace']>[0]) {
+    return this.models.groundSpace(o, this.ring);
+  }
+
+  warmGroundSpace(o: Parameters<ModelMoves['warmGroundSpace']>[0]) {
+    return this.models.warmGroundSpace(o, this.ring);
+  }
+
   async play(o: PlayOptions, retried = false): Promise<boolean> {
     const pending = this.unlock();
     if (pending) await pending;

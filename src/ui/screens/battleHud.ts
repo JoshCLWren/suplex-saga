@@ -1,4 +1,5 @@
 // The overlay during a match: health bars, the command menu, the bell card and the result.
+import { NO_GROUND_ROOM } from '../../scenes/battle/groundedSpace';
 import { describeWinCondition, getFinishRuleLabel, isBrawl } from '../../systems/matchRules';
 import { getStyleEffectiveness } from '../../data/styles';
 import { styleMultiplier } from '../../systems/damage';
@@ -197,7 +198,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
       }
         ${activePlayer.injury ? `<span class="badge-danger">${getInjuryLabel(activePlayer.injury)}</span>` : styleHint(activePlayer, target)}
       </div>
-      ${snap.actionNotice ? `<div class="cmd-notice" role="status">${hudText(snap.actionNotice)}</div>` : ''}
+      ${snap.actionNotice ? `<div class="cmd-notice" role="status">${hudText(snap.actionNotice)}</div>` : all.some((m) => m.locked === NO_GROUND_ROOM) ? '<div class="cmd-notice" role="status">Some ground moves need room. Drag away from ropes if available.</div>' : ''}
       <div class="cmd-grid cmd-scroll">
         ${menu
           .map(

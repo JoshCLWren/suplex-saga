@@ -75,6 +75,14 @@ export class ModelMoves {
     return this.preparation.check(o, ring);
   }
 
+  groundSpace(o: NativeRequest, ring: RingGeometry) {
+    return this.preparation.verdict(o, ring);
+  }
+
+  warmGroundSpace(o: NativeRequest, ring: RingGeometry) {
+    return this.preparation.warm(o, ring);
+  }
+
   async play(o: PlayOptions, ring: RingGeometry): Promise<boolean | 'no-room'> {
     const a = o.attacker.sprite;
     const t = o.target.sprite;
@@ -89,7 +97,14 @@ export class ModelMoves {
       return new Promise<boolean>(() => {});
     }
     if (!scene) return false;
-    const placement = planNativePlacement(o, ring, scene, file, result, prepared?.bounds);
+    const placement = planNativePlacement(
+      o,
+      ring,
+      scene,
+      file,
+      result,
+      prepared?.bounds ?? this.preparation.cachedBounds(o)
+    );
     if (!placement) {
       scene.dispose();
       return 'no-room';

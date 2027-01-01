@@ -172,14 +172,26 @@ export function ordinaryPinFile(defenderYaw: 0 | 180, faceDown: boolean, depthSi
   };
 }
 
-export async function showNativePin(stage: MoveStage, attacker: CombatUnit, target: CombatUnit): Promise<boolean> {
-  if (!attacker.spatialContinuity || !target.spatialContinuity || !attacker.sprite || !target.sprite) return false;
+const coverFiles = new Map<string, Move>();
+export function ordinaryPinCandidates(attacker: CombatUnit, target: CombatUnit): Move[] {
+  if (!attacker.spatialContinuity || !target.spatialContinuity || !attacker.sprite || !target.sprite) return [];
   const mirrored = attacker.sprite.x > target.sprite.x;
   const targetYaw = target.sprite.flipX === mirrored ? 0 : 180;
-  // Prefer the far side, so the camera sees the actual chest cover rather than the coverer's back.
-  // If the far-side envelope does not fit in the ropes, try the reflected track.
-  for (const side of [-1, 1] as const) {
-    const file = ordinaryPinFile(targetYaw, target.lieFace === 'down', side);
+  const faceDown = target.lieFace === 'down';
+  return ([-1, 1] as const).map((side) => {
+    const key = `${targetYaw}:${faceDown}:${side}`;
+    let file = coverFiles.get(key);
+    if (!file) {
+      file = ordinaryPinFile(targetYaw, faceDown, side);
+      coverFiles.set(key, file);
+    }
+    return file;
+  });
+}
+
+export async function showNativePin(stage: MoveStage, attacker: CombatUnit, target: CombatUnit): Promise<boolean> {
+  // Prefer the far side; if the envelope cannot fit try the reflected track.
+  for (const file of ordinaryPinCandidates(attacker, target)) {
     if (
       await stage.play({
         attacker,
