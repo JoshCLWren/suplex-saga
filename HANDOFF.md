@@ -3,6 +3,10 @@
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
+## #1008 opt-in plant reach
+
+Use `--reach` with the [offline physical checker](docs/move-physical-check.md) before rendering. See `tests/plantReach.test.ts` for Kojiro and Tane controls and unreachable targets. No correction or Ready gate.
+
 ## #1008 opt-in support proof
 
 Run `pnpm exec vitest run tests/groundSupport.test.ts`. After each playback draw, use `groundSample` with declared plants or a reason for release/flight. Pass consecutive snapshots for one actor and explicit metre and speed limits to `checkGround`. Drift uses joint pivots from first plant, contact uses skin minima (proximal calf for knee). No support forces, stability, joint angles, between-sample guarantees or Ready gate.

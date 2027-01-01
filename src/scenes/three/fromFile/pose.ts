@@ -5,7 +5,7 @@ import type { Man } from '../../../data/moveFile/body';
 import type { Moment, Role } from '../../../data/moveFile/sample';
 import { constrainHang, type Hang, STEP, swing, type Weight } from '../../../data/moveFile/loose';
 import { about, add, scale, length, mix, stance, sub, times, turn, type Vec } from '../../../data/moveFile/vec';
-import { LIMBS, type Men, poseLimb } from './limbs';
+import { type ObservePlant, LIMBS, type Men, poseLimb } from './limbs';
 import { sizeOf } from './parts';
 
 /** The top of the turnbuckle pad, and how far the posts and ropes are from the start mark, in metres. */
@@ -51,7 +51,8 @@ export function poseMen(
   category: string,
   loose = new Map<string, Vec>(),
   cold: (who: Role) => number = () => 0,
-  renderBraced = false
+  renderBraced = false,
+  observePlant?: ObservePlant
 ): Map<string, Hang> {
   const hangs = new Map<string, Hang>();
   const { from, to, share } = moment;
@@ -116,6 +117,7 @@ export function poseMen(
           corner,
           loose,
           last: pass === 1,
+          observePlant,
           cold: cold(who),
           renderGive: renderBraced && !cold(who) ? GIVE : undefined,
         });
@@ -151,7 +153,8 @@ export function poseSequence(
   at: (seconds: number) => Moment,
   category: string,
   impact?: number,
-  context: PoseContext = {}
+  context: PoseContext = {},
+  observePlant?: ObservePlant
 ) {
   let i = 0,
     last = -Infinity;
@@ -180,6 +183,6 @@ export function poseSequence(
     }
     // The draw may fall between fixed steps. Keep conscious loose endpoints bounded against this
     // frame's body without feeding the rendered correction back into the physics cursor.
-    poseMen(men, at(seconds), category, ends(), (who) => coldAmount(context, who, seconds), true);
+    poseMen(men, at(seconds), category, ends(), (who) => coldAmount(context, who, seconds), true, observePlant);
   };
 }

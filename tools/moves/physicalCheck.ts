@@ -1,4 +1,6 @@
 /** Offline, sampled checks. No global readiness gate and no claim of continuous collision safety. */
+import { plantReach } from './plantReach';
+import type { PlantSolve } from '../../src/scenes/three/fromFile/limbs';
 import type { Move, Result } from '../../src/data/moveFile/move';
 import type { Role } from '../../src/data/moveFile/sample';
 import { clippingWarnings, bindSelfOverlaps, type Part } from '../../src/data/moveFile/clipping';
@@ -13,9 +15,10 @@ import type { SurfaceIntersection, TriangleWitness } from './physicalBVH';
 import type { Vec } from '../../src/data/moveFile/vec';
 
 export interface PhysicalFinding {
-  category: 'floor' | 'ending' | 'contact' | 'overlap';
+  reach?: ReturnType<typeof plantReach>['reach'];
+  category: 'reach' | 'floor' | 'ending' | 'contact' | 'overlap';
   status: 'pass' | 'fail' | 'unknown';
-  evidence: 'mesh-vertices' | 'sampled-region' | 'capsule-estimate' | 'triangle-crossing' | 'bvh-triangle';
+  evidence: 'two-bone' | 'mesh-vertices' | 'sampled-region' | 'capsule-estimate' | 'triangle-crossing' | 'bvh-triangle';
   outcome: Result['id'];
   seconds: number;
   pose: string;
@@ -58,6 +61,7 @@ export interface PhysicalOptions {
   key?: string;
   failFast?: boolean;
   probes?: readonly ImpactProbe[];
+  reach?: boolean;
   crossings?: boolean;
   bvh?: boolean;
   bvhPairBudget?: number;
@@ -145,10 +149,23 @@ export function* physicalScan(
   for (const result of move.results) {
     if (options.outcome && options.outcome !== result.id) continue;
     if (!result.poses.length) continue;
-    const player = filePlayback(men, move, result);
+    const plants: PlantSolve[] = [];
+    const player = filePlayback(
+      men,
+      move,
+      result,
+      undefined,
+      options.reach ? (solve) => plants.push(solve) : undefined
+    );
     for (const point of physicalTimes(result, options.hz, options.key)) {
+      plants.length = 0;
       player.draw(point.seconds * 1000);
       const moment = { move: move.id, outcome: result.id, ...point };
+      for (const solve of plants) {
+        const reading = plantReach(solve, options.contactTolerance);
+        yield { ...moment, role: solve.role, part: solve.limb, category: 'reach', evidence: 'two-bone', ...reading };
+        if (options.failFast && reading.status === 'fail') return;
+      }
       const contacts = contactsAt(result, point.seconds);
       const impact = result.impact?.pose === point.pose;
       const probes = impact ? (options.probes ?? []) : [];
