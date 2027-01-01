@@ -1,4 +1,4 @@
-"""Lossless single-cell authoring patch: read original PNG, receive renderer PNG on stdin.
+"""Lossless cell authoring patch: read original PNG, receive renderer PNG on stdin.
 
 The exact cell bounds come from the shared game sheet layout in faces.entry.ts.
 Pillow is only an authoring dependency, not a game/runtime or CI dependency.
@@ -26,8 +26,11 @@ def replace_cell(original: Image.Image, rendered: Image.Image, bounds: tuple[int
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 6:
-        raise SystemExit("Usage: patch_gym_cell.py ORIGINAL X Y WIDTH HEIGHT < rendered.png > result.png")
+    if len(sys.argv) < 6 or (len(sys.argv) - 2) % 4:
+        raise SystemExit("Usage: patch_gym_cell.py ORIGINAL X Y WIDTH HEIGHT [X Y WIDTH HEIGHT ...] < rendered.png > result.png")
     with Image.open(sys.argv[1]) as original, Image.open(io.BytesIO(sys.stdin.buffer.read())) as rendered:
         coords = tuple(map(int, sys.argv[2:]))
-        replace_cell(original, rendered, coords).save(sys.stdout.buffer, format="PNG", compress_level=9)
+        patched = original
+        for i in range(0, len(coords), 4):
+            patched = replace_cell(patched, rendered, coords[i:i + 4])
+        patched.save(sys.stdout.buffer, format="PNG", compress_level=9)

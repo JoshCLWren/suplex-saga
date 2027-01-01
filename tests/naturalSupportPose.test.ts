@@ -3,6 +3,7 @@ import { POSE, DOLL_FRAME_COUNT, WALK_STEPS } from '../src/systems/paperDoll';
 import { poseFor } from '../src/scenes/three/poses';
 import { neutralPoseData } from '../src/data/neutralPoseData';
 import { settleFrame } from '../src/scenes/stage/settle';
+import { INHALE_TIRED, EXHALE_TIRED } from '../src/scenes/three/matchIdlePose';
 import { GYM_SHEET_FRAMES } from '../src/scenes/three/gymSheetFrames';
 
 describe('natural model-space support poses', () => {
@@ -70,11 +71,13 @@ describe('natural model-space support poses', () => {
       expect(Math.abs(leg[1][1])).toBeLessThan(0.05);
     }
     expect(cover.legR[1][1]).toBeGreaterThan(0.5);
-    expect(new Set(GYM_SHEET_FRAMES).size).toBe(31);
-    expect(GYM_SHEET_FRAMES).toHaveLength(31);
+    const legacyFrames = GYM_SHEET_FRAMES.filter((frame) => frame !== INHALE_TIRED && frame !== EXHALE_TIRED);
+    expect(new Set(GYM_SHEET_FRAMES).size).toBe(33);
+    expect(GYM_SHEET_FRAMES).toHaveLength(33);
+    expect(legacyFrames).toHaveLength(31);
     expect(GYM_SHEET_FRAMES).toContain(POSE.COVER);
     expect(GYM_SHEET_FRAMES).toContain(POSE.FACE_DOWN);
     expect(GYM_SHEET_FRAMES).toContain(POSE.SIT);
-    expect(Math.max(...GYM_SHEET_FRAMES)).toBeLessThan(DOLL_FRAME_COUNT);
+    expect(Math.max(...legacyFrames)).toBeLessThan(DOLL_FRAME_COUNT);
   });
 });

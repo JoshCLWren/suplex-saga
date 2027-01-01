@@ -4,6 +4,8 @@ Current playable-first direction is [#8](https://github.com/JoshCLWren/suplex-sa
 
 **Actual-model checks still needed:** compare Body Slam candidate #964 old/new at full speed in front/side and both casting orders; its measured grip/settle contact residuals remain, original Ready stays unchanged. Confirm native cross-body pin #967 on actual device(s), including face-down receiver (typed validation not visual proof), cover/chest contact and kickout/recovery without swapping sides. Inspect actual ring size/camera comparison (#818) and real edge throw rope contact, not padded envelope alone. Establish a genuine smaller/larger model pair before certifying cross-size poses and contact; current same-height roster is inadequate. For new/edited moves, actual real model front + side hit/miss/blocked proof against viewed reference, physical checker and user visual feedback. Sound is intentionally disabled; do not require audible cues until Josh turns audio back on.
 
+**Match idle visual check:** on a physical phone, compare the new guard and low-stamina breathing against [the real-model browser check](evidence/match-idle-903/README.md). Look for grounded boots and movement without obscuring the first action or replacing turned/downed poses. Browser receipt verifies the atlas and does not certify device performance or Josh's visual judgment.
+
 ## Actual roster, camera and game playback
 
 On Josh's machine, use a separate current checkout. The OpenGame packs are now tracked and stage with game/editor; verify `assets/3d/packs` actually contains the expected roster. Node 22+, pnpm 10.15.0, Chrome, network to the game CDN. Don't overwrite any local work. No need for the retired painted stand-in GLB.

@@ -4,6 +4,7 @@ import { neutralPoseJsonSchema, readNeutralPoses } from '../src/data/neutralPose
 import { neutralPoseData, neutralSupport } from '../src/data/neutralPoseData';
 import { poseFor, type Pose } from '../src/scenes/three/poses';
 import { Poser } from '../src/scenes/three/poser';
+import { INHALE_TIRED, EXHALE_TIRED } from '../src/scenes/three/matchIdlePose';
 import { NEUTRAL_GYM_FRAMES } from '../src/scenes/three/gymSheetFrames';
 import { POSE, WALK_STEPS } from '../src/systems/paperDoll';
 import { referenceSkeleton } from '../tools/moves/referenceRig';
@@ -68,7 +69,7 @@ test('neutral asset checker names malformed shape, tuple, values and semantic er
   );
 });
 
-test('one asset drives every neutral sheet frame with no second numeric pose copy', () => {
+test('one asset drives the base neutral sheet frames with no second numeric pose copy', () => {
   const expected = [
     [POSE.IDLE, neutralSupport.idle],
     [POSE.STAND, neutralSupport.stand],
@@ -82,7 +83,8 @@ test('one asset drives every neutral sheet frame with no second numeric pose cop
         ] as const
     ),
   ] as const;
-  expect(expected.map(([frame]) => frame)).toEqual(NEUTRAL_GYM_FRAMES);
+  const legacyFrames = NEUTRAL_GYM_FRAMES.filter((frame) => frame !== INHALE_TIRED && frame !== EXHALE_TIRED);
+  expect(expected.map(([frame]) => frame)).toEqual(legacyFrames);
   for (const [frame, pose] of expected) {
     expect(poseFor(frame)).toEqual(pose);
     expect(pose.planted).toBe(true);
