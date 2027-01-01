@@ -21,7 +21,7 @@ import { firePyro, mist } from './battle/effects';
 import { spawnAllUnitSprites, trackShadows } from './battle/posing';
 import { layoutArena, layFloorProps, clearTheRopes } from './battle/arena';
 import { addWatcher } from './battle/watcher';
-import { startOpeningChoice, openingAttackLabel, type OpeningChoice } from './battle/openingAttack';
+import { startOpeningChoice, openingAttackChoices, autoBell, type OpeningChoice } from './battle/openingAttack';
 import { BattleGraphicsGate } from './battle/graphicsGate';
 import { pairGraphicsAvailable, watchPairGraphics } from './three/pairRenderer';
 import { emitSnapshot, trackTurnArrow } from './battle/hud';
@@ -30,6 +30,7 @@ import { hasRopes, isWeaponLegalInMatch, canFleeMatch } from './battle/boutRules
 import { getMenu } from './battle/menu';
 import { doMenu, takeTurnWith } from './battle/actions';
 import { startTurns, advanceTurn, finishTurn } from './battle/turns';
+import { resumePaidAction } from './battle/turnContinuation';
 import { performMove, type MoveAttempt } from './battle/strikes';
 import { checkBattleEnd } from './battle/finish';
 import { preloadArenaArt, arenaArtReady, createArenaArt } from './battle/arenaArt';
@@ -277,7 +278,7 @@ export class BattleScene extends Phaser.Scene {
     this.emitSnapshot();
     this.graphicsGate.sync(this, pairGraphicsAvailable());
 
-    this.time.delayedCall(this.match.format === '1v1' && gameState.data.gym ? 6500 : 3200, () => this.ringBell());
+    autoBell(this);
   }
 
   ringBell(choice?: OpeningChoice): void {
@@ -285,7 +286,7 @@ export class BattleScene extends Phaser.Scene {
     startOpeningChoice(this, choice);
   }
 
-  openingAttackLabel = () => openingAttackLabel(this);
+  openingAttackChoices = () => openingAttackChoices(this);
   getUnit(uid: string | null): CombatUnit | undefined {
     if (!uid) return undefined;
     return this.players.find((u) => u.uid === uid) ?? this.rivals.find((u) => u.uid === uid);
@@ -313,9 +314,8 @@ export class BattleScene extends Phaser.Scene {
     emitSnapshot(this, result);
   }
 
-  finishTurn(attacker: CombatUnit): void {
-    finishTurn(this, attacker);
-  }
+  finishTurn = (attacker: CombatUnit): void => finishTurn(this, attacker);
+  resumePaidAction = (attacker: CombatUnit): void => resumePaidAction(this, attacker);
 
   advanceTurn(): void {
     advanceTurn(this);

@@ -1,3 +1,5 @@
+import { canSpendStamina, debitStamina } from './turnStamina';
+import { finishPaidAction } from './turnStamina';
 import { matchSpec } from '../../data/moveFile/catalogue';
 import { MATCH_STAGE_TURN } from '../three/matchAngle';
 import { stagePixelsPerMetre } from '../three/modelScale';
@@ -12,7 +14,8 @@ const MIN_DRAG_METRES = 0.5;
 type DragBout = Pick<
   BattleScene,
   'stage' | 'match' | 'outside' | 'hasRopes' | 'logText' | 'emitSnapshot' | 'finishTurn' | 'phase'
->;
+> &
+  Partial<Pick<BattleScene, 'resumePaidAction'>>;
 
 export function dragPlan(
   bout: Pick<DragBout, 'stage' | 'match' | 'outside' | 'hasRopes'>,
@@ -67,7 +70,7 @@ export function groundedDragPlan(u: CombatUnit, target: CombatUnit, ring: RingGe
 
 export async function runGroundedDrag(bout: DragBout, u: CombatUnit, target: CombatUnit): Promise<boolean> {
   const plan = dragPlan(bout, u, target);
-  if (!plan || u.sta < plan.stamina) return false;
+  if (!plan || !canSpendStamina(u, plan.stamina)) return false;
   const file = groundedDragFile(plan.travel, plan.yaw, target.lieFace === 'down');
   bout.logText = `${u.name} drags ${target.name} toward the center.`;
   bout.emitSnapshot();
@@ -85,9 +88,9 @@ export async function runGroundedDrag(bout: DragBout, u: CombatUnit, target: Com
     bout.logText = 'No safe drag route to the center. No stamina spent.';
     return false;
   }
-  u.sta -= plan.stamina;
+  debitStamina(u, plan.stamina);
   target.lieX = target.sprite?.x ?? target.lieX;
   target.ropeRebound = undefined;
-  bout.finishTurn(u);
+  finishPaidAction(bout, u);
   return true;
 }

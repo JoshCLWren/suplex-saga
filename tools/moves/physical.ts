@@ -14,7 +14,7 @@ async function main() {
   const [file, attacker, defender, ...args] = process.argv.slice(2);
   if (!file || !attacker || !defender)
     throw Error(
-      'Usage: physical <move.json> <attacker-model-id> <defender-model-id> [--hz 15] [--outcome hit] [--key impact] [--probe attacker:right_foot:defender:head] [--crossings] [--bvh] [--bvh-pair-budget 25000] [--strict-coverage] [--fail-fast]'
+      'Usage: physical <move.json> <attacker-model-id> <defender-model-id> [--hz 15] [--outcome hit] [--key impact] [--probe attacker:right_foot:defender:head] [--reach] [--crossings] [--bvh] [--bvh-pair-budget 25000] [--strict-coverage] [--fail-fast]'
     );
   const options: PhysicalOptions = { ...defaults };
   const probes: ImpactProbe[] = [];
@@ -28,6 +28,10 @@ async function main() {
     }
     if (arg === '--bvh') {
       options.bvh = true;
+      continue;
+    }
+    if (arg === '--reach') {
+      options.reach = true;
       continue;
     }
     if (arg === '--crossings') {

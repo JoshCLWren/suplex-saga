@@ -1,9 +1,10 @@
 // How the other side chooses its turn. It pays the same prices as the player.
+import { canSpendStamina, spentTurnStamina, availableStamina, debitStamina } from './turnStamina';
 import { apronDive, rivalDives } from './apronDive';
 import { apronShoulder, rivalShoulders } from './apronShoulder';
 import { isBrawl, rivalCheatChance } from '../../systems/matchRules';
 import { countLimit } from '../../systems/ringside';
-import { landChance, postAction } from '../../systems/moveRules';
+import { landChance, postAction, CLIMB_POST_STAMINA } from '../../systems/moveRules';
 import { getMove, type MoveSpec } from '../../data/moves';
 import { gameState } from '../../systems/gameState';
 import { followChance } from '../../systems/floorFight';
@@ -11,7 +12,7 @@ import { FOOD_STAMINA } from '../../systems/food';
 import { climbChance, climbKind } from '../../systems/climbChance';
 import { WRESTLER_TEMPLATES } from '../../data/roster';
 import type { CombatUnit } from './types';
-import { CLIMB_STAMINA, THROW_STAMINA, THROW_OUT_STAMINA, RIVAL } from './tuning';
+import { CLIMB_STAMINA, PIN_STAMINA, THROW_STAMINA, THROW_OUT_STAMINA, RIVAL } from './tuning';
 import { brassKnuckles } from './corner';
 import { canGoOutside, whyNotKnux, whyNotMove, whyNotTaunt } from './boutRules';
 import { climbPost, rest, taunt } from './basicTurns';
@@ -26,6 +27,8 @@ import { playableSpecial } from './playableSpecial';
 import { reboundPlan, runRebound, type RopeBout } from './ropeRebound';
 import { runningFollowUp, takeRivalRebound } from './rivalRebound';
 import { cornerDefensePlan, defendCorner } from './cornerDefense';
+import { circleOpponent, circlePlan } from './circleOpponent';
+import { circleFollowUps } from './circleOptions';
 import { takeCoachTurn } from './practiceCoach';
 import { lowBlow } from './cheating';
 import { rivalGrabsChair, swingChair } from './ringsideChair';
@@ -46,7 +49,7 @@ import type { UnitRulesBout } from './unitRules';
 import type { BattleScene } from '../BattleScene';
 
 /** All this module may touch of the scene. */
-export type RivalAIBout = Pick<BattleScene, 'turnQueue' | 'scene'> &
+export type RivalAIBout = Pick<BattleScene, 'turnQueue' | 'scene' | 'matchToken'> &
   AreaMovesBout &
   BasicTurnsBout &
   BoutRulesBout &
@@ -126,15 +129,17 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
   const wins = gameState.data.wins;
   const inGauntlet = Boolean(bout.match.isGauntlet);
   const cage = Boolean(bout.match.isSteelCage);
+  const affordablePin = !rival.turnStamina || canSpendStamina(rival, PIN_STAMINA);
   const ratio = (u: CombatUnit) => u.hp / u.maxHp;
   const beaten = foes.find((p) => p.down);
   if (beaten && rival.stance !== 'top' && Math.random() < RIVAL.finishDownedMan) {
     if (inGauntlet) return void executeThrowOut(bout, rival, beaten);
     if (cage && Math.random() < RIVAL.climbPastDownedMan) return executeClimb(bout, rival);
     if (!out || limit === null) {
-      if (groundPinSpace(bout.stage, rival, beaten) !== 'no-room') return void executePin(bout, rival, beaten);
+      if (affordablePin && groundPinSpace(bout.stage, rival, beaten) !== 'no-room')
+        return void executePin(bout, rival, beaten);
       const route = dragPlan(bout, rival, beaten);
-      if (route && rival.sta >= route.stamina)
+      if (route && canSpendStamina(rival, route.stamina))
         return void runGroundedDrag(bout, rival, beaten).then((ok) => {
           if (!ok) rest(bout, rival);
         });
@@ -165,6 +170,7 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
       !isBrawl(bout.match) &&
       (!out || limit === null) &&
       target.stance === 'down' &&
+      affordablePin &&
       groundPinSpace(bout.stage, rival, target) !== 'no-room' &&
       ratio(target) <= pin.hpUnder &&
       bout.totalTurns >= pin.afterTurns &&
@@ -173,7 +179,7 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
       return void executePin(bout, rival, target);
     }
     if (bout.totalTurns >= RIVAL.cheatAfterTurns && Math.random() < rivalCheatChance(bout.match, rival.styles)) {
-      if (!isBrawl(bout.match) && !out && target.stance === 'down' && worn)
+      if (!isBrawl(bout.match) && !out && target.stance === 'down' && worn && affordablePin)
         return void executePin(bout, rival, target, { feetOnRopes: true });
       if (low && !whyNotMove(bout, rival, target, low)) return void lowBlow(bout, rival, target);
     }
@@ -188,8 +194,9 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
     }
     if (worn && cage && rival.sta >= CLIMB_STAMINA && Math.random() < RIVAL.climbCage) return executeClimb(bout, rival);
     if (
-      rival.sta < RIVAL.restUnderStamina ||
-      (rival.sta < rival.maxSta * RIVAL.restUnderShare && Math.random() < RIVAL.restWhenTired)
+      !spentTurnStamina(rival) &&
+      (rival.sta < RIVAL.restUnderStamina ||
+        (rival.sta < rival.maxSta * RIVAL.restUnderShare && Math.random() < RIVAL.restWhenTired))
     )
       return rest(bout, rival);
     if (wantsToFly(bout, rival, target)) return climbPost(bout, rival);
@@ -211,16 +218,36 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
     bout.totalTurns > 0 &&
     reboundPlan(rival, target, bout.stage.ring);
   if (route) {
-    const follow = runningFollowUp(knownMoves(rival), move, moverOf(rival), victimOf(target), route.stamina);
+    const follow = runningFollowUp(
+      knownMoves(rival),
+      move,
+      moverOf(rival),
+      victimOf(target),
+      route.stamina,
+      rival.turnStamina?.remaining
+    );
     if (follow) {
       rival.rivalRopeFollowUp = follow.id;
       return void runRebound(bout, rival, target);
     }
   }
   if (move) return void bout.takeTurnWith(rival, target, move);
+  if (rival.turnStamina && inRing && !bout.hold && target.stance === 'back') {
+    const circle = circlePlan(rival, target, 'front', bout.stage.ring);
+    if (circle && circleFollowUps(rival, target, circle, knownMoves(rival), availableStamina(rival)).length) {
+      const token = bout.matchToken;
+      return void circleOpponent(bout, rival, target, 'front', (cost) => debitStamina(rival, cost)).then((outcome) => {
+        if (bout.matchToken !== token || !bout.scene.isActive() || bout.phase !== 'animating') return;
+        const follow = outcome === 'done' ? pickRivalMove(bout, rival, target) : null;
+        if (follow) void bout.takeTurnWith(rival, target, follow);
+        else bout.finishTurn(rival);
+      });
+    }
+  }
+
   if (groundPinSpace(bout.stage, rival, target) === 'no-room') {
     const route = dragPlan(bout, rival, target);
-    if (route && rival.sta >= route.stamina)
+    if (route && canSpendStamina(rival, route.stamina))
       return void runGroundedDrag(bout, rival, target).then((ok) => {
         if (!ok) rest(bout, rival);
       });
@@ -239,7 +266,8 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
 
 /** Worth climbing only when he has a dive he can pay for that works on the man as he is now. */
 export function wantsToFly(bout: RivalAIBout, rival: CombatUnit, target: CombatUnit): boolean {
-  if (!bout.hasRopes() || bout.totalTurns === 0) return false;
+  if (!bout.hasRopes() || bout.totalTurns === 0 || (rival.turnStamina && !canSpendStamina(rival, CLIMB_POST_STAMINA)))
+    return false;
   const post = postAction(
     knownMoves(rival),
     moverOf(rival),

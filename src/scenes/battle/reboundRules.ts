@@ -1,3 +1,4 @@
+import { debitStamina } from './turnStamina';
 import type { CombatUnit } from './types';
 
 export const REBOUND = {
@@ -58,9 +59,8 @@ export function reboundPrice(u: Parameters<typeof reboundBonus>[0], normalMoment
 }
 
 /** Refuse unaffordable routes without mutating state; a successful run may not stack its bonus. */
-export function payRebound(u: Pick<CombatUnit, 'sta' | 'ropeRebound'>, plan: ReboundPlan): boolean {
-  if (u.sta < plan.stamina) return false;
-  u.sta -= plan.stamina;
+export function payRebound(u: Pick<CombatUnit, 'sta' | 'turnStamina' | 'ropeRebound'>, plan: ReboundPlan): boolean {
+  if (!debitStamina(u, plan.stamina)) return false;
   u.ropeRebound = undefined;
   return true;
 }

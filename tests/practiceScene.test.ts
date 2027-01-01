@@ -207,3 +207,12 @@ test.each([0, 1, 2])('passive hero cannot collect practice reward for challenge 
   expect(matchCount).toBe(index);
   expect(gameState.data.gymDrillAtMatch ?? -1).toBeLessThan(index);
 });
+
+test('the actual coaching menu removes a completed distinct strike from suggested actions', async () => {
+  const { b, a, d } = build(0);
+  expect(practiceMenu(b, a, d).find((e) => e.key === 'move:quick_jabs')?.tone).toBe('hot');
+  await b.takeTurnWith(a, d, matchSpec(matchFiles.get('quick_jabs')!));
+  const options = practiceMenu(b, a, d);
+  expect(options.find((e) => e.key === 'move:quick_jabs')?.tone).toBe('plain');
+  expect(options.find((e) => e.key === 'move:knife_edge_chop')?.tone).toBe('hot');
+});

@@ -1,4 +1,5 @@
 // What a manager does from ringside.
+import { debitStaminaUpTo } from './turnStamina';
 import { isNoDqMatch, RIVAL_CAUGHT_CHANCE } from '../../systems/matchRules';
 import { banter } from '../../data/banter';
 import { playableSpecial } from './playableSpecial';
@@ -90,7 +91,7 @@ export async function brassKnuckles(bout: CornerBout, attacker: CombatUnit, targ
   const legal = isNoDqMatch(bout.match);
   const caught =
     attacker.team === 'player' ? refCatches(bout) : bout.blind !== 'rival' && Math.random() < RIVAL_CAUGHT_CHANCE;
-  attacker.sta = Math.max(0, attacker.sta - MANAGER_PLAY.knuxStamina);
+  debitStaminaUpTo(attacker, MANAGER_PLAY.knuxStamina);
   const landed = await bout.performMove(attacker, target, move, {
     name: 'Brass Knuckles',
     power: MANAGER_PLAY.knuxPower,

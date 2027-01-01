@@ -1,4 +1,6 @@
 // Everything a man can do this turn, and why he cannot do the rest.
+import { availableStamina } from './turnStamina';
+import { careerCircleOptions, facingMoveOrder } from './circleOptions';
 import { practiceMenu } from './practiceMenu';
 import { groundMoveSpace, groundPinSpace, NO_GROUND_ROOM, UNVERIFIED_GROUND_ROOM } from './groundedSpace';
 import { dragPlan } from './groundedDrag';
@@ -93,14 +95,29 @@ function addHoldChoices({ bout, u, add }: Turn, hold: NonNullable<MenuBout['hold
   add('wrench', `WRENCH THE ${hold.name.toUpperCase()}`, price(HOLD_COST.wrench), needs(u, HOLD_COST.wrench), 'hot');
   for (const m of knownMoves(u)) {
     if (m.group === 'hold' && m.id !== hold.move.id)
-      add(`switch:${m.id}`, `Switch to ${m.name}`, price(HOLD_COST.switch), holdSwitchReason(hold.move, m, u.sta));
+      add(
+        `switch:${m.id}`,
+        `Switch to ${m.name}`,
+        price(HOLD_COST.switch),
+        holdSwitchReason(hold.move, m, u.sta) ?? needs(u, HOLD_COST.switch)
+      );
   }
   add('letgo', 'Let go', 'Free');
 }
 
 function addBreathers({ u, add }: Turn): void {
-  add('rest', 'Catch your breath', `+${REST_STAMINA} stamina, take half damage`, restIsPointless(u));
-  add('taunt', 'Play to the crowd', `+${TAUNT_MOMENTUM} momentum, harder hit`, whyNotTaunt(u));
+  add(
+    'rest',
+    'Catch your breath',
+    `+${REST_STAMINA} stamina, take half damage${u.turnStamina ? ' · fresh turn' : ''}`,
+    restIsPointless(u)
+  );
+  add(
+    'taunt',
+    'Play to the crowd',
+    `+${TAUNT_MOMENTUM} momentum, harder hit${u.turnStamina ? ' · fresh turn' : ''}`,
+    whyNotTaunt(u)
+  );
 }
 
 /** One man in and one out: all either can do is close the gap, or wait. */
@@ -166,7 +183,9 @@ function addAttacks(turn: Turn): void {
       needs(u, route.stamina),
       'hot'
     );
-  for (const m of knownMoves(u)) {
+  for (const m of facingMoveOrder(knownMoves(u), (move) =>
+    Boolean(u.turnStamina && !whyNotMove(bout, u, target, move))
+  )) {
     add(
       `move:${m.id}`,
       m.name,
@@ -284,13 +303,19 @@ function addPositionChoices(turn: Turn): void {
       'corner_defend',
       defense.stamina ? 'Back away & brace' : 'Brace for the dive',
       (defense.stamina ? price(defense.stamina) : 'Free') + ' · take half damage',
-      null,
+      needs(u, defense.stamina),
       'hot'
     );
   if (bout.hasRopes() && !u.climbing) {
     const post = postAction(knownMoves(u), moverOf(u), victimOf(target), exchangeBeforeTurn(bout.turnQueue, u));
     if (post.key === 'down') add('down', 'Climb back down', 'Free');
-    else add('post', 'Climb the turnbuckle', `${price(CLIMB_POST_STAMINA)}, then dive`, post.locked);
+    else
+      add(
+        'post',
+        'Climb the turnbuckle',
+        `${price(CLIMB_POST_STAMINA)}, then dive`,
+        post.locked ?? needs(u, CLIMB_POST_STAMINA)
+      );
   }
   if (bout.match.isSteelCage) {
     add(
@@ -322,17 +347,24 @@ export function getMenu(bout: MenuBout, targetUid: string): MenuEntry[] {
   if (hold && u.team === hold.on.team) add('breakup', 'BREAK UP THE HOLD', `Save ${hold.on.name}`, null, 'team');
   if (bout.outside.has(u.uid) !== bout.outside.has(target.uid)) {
     addApartChoices(turn);
+    if (u.turnStamina) add('end_turn', 'End turn', `Leave ${availableStamina(u)} stamina unused`);
     return list;
   }
+  for (const e of careerCircleOptions(bout, u, target)) add(e.key, e.label, e.sub, null, e.tone);
   if (target.climbing) add('pull', 'DRAG HIM DOWN', 'Off the cage', onTopReason(turn), 'hot');
   else addAttacks(turn);
   addPositionChoices(turn);
+  if (u.turnStamina) add('end_turn', 'End turn', `Leave ${availableStamina(u)} stamina unused`);
   // a man up top: the counter goes where he will see it
   const defense = list.findIndex((e) => e.key === 'corner_defend');
   if (defense >= 0) list.unshift(...list.splice(defense, 1));
   const counter = list.findIndex((e) => e.key === 'move:shove_him_off');
   if (target.stance === 'top' && counter >= 0) {
-    list[counter] = { ...list[counter], sub: `${list[counter].sub}, he loses a turn`, tone: 'hot' };
+    list[counter] = {
+      ...list[counter],
+      sub: `${list[counter].sub}, he loses a turn`,
+      tone: 'hot',
+    };
     list.unshift(...list.splice(counter, 1));
   }
   if (bout.knuckles.has(u.team)) {

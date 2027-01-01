@@ -2,8 +2,7 @@
 import { recordPinSaveOrDefense, recordSharedTraining } from '../relationships';
 import { computeSpotterBreakdown, evaluateSpotterEligibility, getSpotterCandidates } from '../trainingSystem';
 import type { GameStateManager } from '../gameState';
-import { claimGymDrill, RING_DRILL_REWARD, type DrillGrade } from '../gymDrills';
-import { grantWrestlerXp } from '../world/character';
+import { RING_DRILL_REWARD } from '../gymDrills';
 
 /** All this module may touch of the game state. */
 export type TrainingState = Pick<
@@ -186,24 +185,12 @@ export function applySquatRackResult(
 }
 
 export function applyRingDrillsResult(
-  gs: TrainingState & Pick<GameStateManager, 'screen'>,
-  id: string,
-  grades: readonly DrillGrade[] = []
+  gs: TrainingState,
+  id: string
 ): { statText: string; cashEarned: number; chemistryGain?: number } {
   const w = gs.data.wrestlers[id];
   if (!w || gs.isWrestlerJailed(id)) return { statText: 'UNAVAILABLE (IN JAIL)', cashEarned: 0 };
-  if (gs.data.gym) {
-    const reward = gs.screen === 'playing' ? claimGymDrill(gs.data, id, grades) : undefined;
-    if (!reward) return { statText: 'Complete the current conditioning drill first.', cashEarned: 0 };
-    const leveled = grantWrestlerXp(w, reward.xp);
-    gs.data.trainingCount += 1;
-    gs.recordGoalProgress('train_sets', 1);
-    void gs.saveNow();
-    return {
-      statText: `+${reward.xp} XP${leveled ? ' (LEVEL UP!)' : ''}; +${reward.stamina} stamina next match.`,
-      cashEarned: 0,
-    };
-  }
+  if (gs.data.gym) return { statText: 'Use coach practice at the gym.', cashEarned: 0 };
   const spot = gs.getSpotterBonus(id, 'heavy_bag');
   gs.data.trainingCount += 1;
   const { staGain, hpGain, cashEarned } = RING_DRILL_REWARD;

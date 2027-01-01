@@ -91,7 +91,7 @@ const IRON_DISCIPLINE: GoalDefinition = {
 };
 const GYM_GOALS: readonly GoalDefinition[] = [
   CLEAN_VICTORY,
-  { ...IRON_DISCIPLINE, description: 'Complete 2 Ring Drills (one between matches).' },
+  { ...IRON_DISCIPLINE, description: 'Complete 2 coach practices (one between matches).' },
 ];
 const MATCH_REWARDS: readonly GoalReward[] = [
   { kind: 'salary_mult', label: '+15% MATCH SALARY' },

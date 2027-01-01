@@ -3,6 +3,30 @@ import type { ResultsState } from './results';
 
 export const HANDSHAKE_FACE = 5;
 
+const VICTORY_SALUTE = {
+  title: 'PYRO VICTORY POSE-DOWN!',
+  description: 'You salute the crowd in a victory pose center-ring.',
+  moralityDelta: 2,
+  popDelta: 4,
+};
+
+/** The same established victory-pose reward, selected by the player rather
+ * than randomly inferred from current Face/Heel alignment. */
+export function applyVictorySalute(gs: ResultsState) {
+  const before = gs.data.faceMeter ?? 0;
+  const popularity = gs.data.popularity;
+  gs.adjustMorality(VICTORY_SALUTE.moralityDelta);
+  gs.data.popularity += VICTORY_SALUTE.popDelta;
+  gs.checkPopularityTitleShots();
+  void gs.saveNow();
+  return {
+    kind: 'celebration' as const,
+    ...VICTORY_SALUTE,
+    moralityDelta: (gs.data.faceMeter ?? 0) - before,
+    popDelta: gs.data.popularity - popularity,
+  };
+}
+
 export function rollPostMatchMoment(
   gs: ResultsState,
   openingRespect = false
@@ -70,12 +94,7 @@ export function rollPostMatchMoment(
             popDelta: 3,
           },
         ]),
-    {
-      title: 'PYRO VICTORY POSE-DOWN!',
-      description: 'Gold sparks erupt behind you as you strike a championship pose center-ring!',
-      moralityDelta: 2,
-      popDelta: 4,
-    },
+    VICTORY_SALUTE,
   ];
   // A handshake before the bell is credited once; it is absent from this celebration pool.
   const pick = celebrations[Math.floor(Math.random() * celebrations.length)];

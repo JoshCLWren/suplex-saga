@@ -114,3 +114,74 @@ test('the final ordinary gym win shows the chapter milestone once, not a physica
   expect(rematch.html).not.toContain('CHAPTER 1 COMPLETE!');
   expect(gymLadder(gameState.data).complete).toBe(true);
 });
+
+test('practice intro and result reuse the shared panel without career odds, payouts, cheats or false loss', () => {
+  const s = gameState.data.rivalStables.find((r) => r.id === gymLadder(gameState.data).next?.stable)!;
+  const match = gameState.createMatchAgainstWrestler(s.memberIds[0], s.id, { forcedFormat: '1v1' })!;
+  match.practice = { challengeId: 'jab_and_move', interval: 0 };
+  const snapshot: BattleUISnapshot = {
+    match,
+    phase: 'intro',
+    exchange: 1,
+    activeUnitUid: null,
+    players: [],
+    rivals: [],
+    crowdHype: 20,
+    logText: 'Practice',
+    gauntletEliminations: 0,
+    gauntletTotal: 0,
+    practice: {
+      challengeId: 'jab_and_move',
+      title: 'Jab and move',
+      phase: 1,
+      totalPhases: 2,
+      coachSays: 'Land three different strikes.',
+      suggestions: ['quick_jabs', 'body_kick', 'knife_edge_chop'],
+      objective: { kind: 'landDistinct', moves: ['quick_jabs', 'body_kick', 'knife_edge_chop'], count: 3 },
+      count: 0,
+      exchange: 0,
+      exchangeCap: 12,
+      outcome: 'active',
+    },
+  };
+  const root = { innerHTML: '', querySelector: () => null, querySelectorAll: () => [] };
+  const ui = {
+    battleSnap: snapshot,
+    battleTargetUid: null,
+    game: { events: { emit: vi.fn() } },
+    getBattleScene: () => null,
+    lastBattleLayoutKey: '',
+    menuFits: 8,
+    menuPage: 0,
+    menuTurnKey: '',
+    root,
+  };
+  const render = () => Reflect.apply(renderBattleUI, undefined, [ui]);
+  render();
+  expect(root.innerHTML).toContain('Start Practice');
+  expect(root.innerHTML).toContain('Phase 1/2');
+  expect(root.innerHTML).not.toContain('Shake Hands');
+  expect(root.innerHTML).not.toContain('Attack Before Bell');
+  expect(root.innerHTML).not.toContain('Ring the Bell');
+  snapshot.phase = 'defeat';
+  snapshot.practice!.outcome = 'defeat';
+  snapshot.result = {
+    victory: false,
+    finishText: 'Coach wins this practice.',
+    cashEarned: 0,
+    xpEarned: 0,
+    levelUps: [],
+    isChampionship: false,
+    isGauntlet: false,
+  };
+  render();
+  expect(root.innerHTML).toContain('PRACTICE ENDED');
+  expect(root.innerHTML).toContain('BACK TO GYM / RETRY');
+  expect(root.innerHTML).not.toContain('Lost <strong');
+  snapshot.phase = 'victory';
+  snapshot.practice!.outcome = 'success';
+  snapshot.result = { ...snapshot.result, victory: true, xpEarned: 14, practiceReward: { xp: 14, stamina: 6 } };
+  render();
+  expect(root.innerHTML).toContain('+14 XP · +6 stamina');
+  expect(root.innerHTML).not.toContain('Earned <strong');
+});

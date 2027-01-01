@@ -25,6 +25,7 @@ import type { TimingBout } from './timing';
 import type { BattleScene } from '../BattleScene';
 import { awardOpeningRespect, settleOpeningCheat, takeOpeningRespect } from './openingConduct';
 
+import { openPostMatchPhase } from './postMatchPhase';
 import { playSubmissionFinish } from './submissionFinish';
 
 /** All this module may touch of the scene. */
@@ -40,6 +41,7 @@ export type FinishBout = Pick<
   | 'turnQueue'
   | 'usedMoves'
   | 'watching'
+  | 'scene'
 > &
   BoutRulesBout &
   EffectsBout &
@@ -49,7 +51,14 @@ export type FinishBout = Pick<
 
 export function checkBattleEnd(bout: FinishBout): boolean {
   if (bout.match.practice) return resolvePractice(bout);
-  if (bout.watching || bout.phase === 'victory' || bout.phase === 'defeat' || bout.phase === 'ending') return true;
+  if (
+    bout.watching ||
+    bout.phase === 'victory' ||
+    bout.phase === 'defeat' ||
+    bout.phase === 'ending' ||
+    bout.phase === 'post_match'
+  )
+    return true;
   const winner = getMatchWinner({
     rule: finishRule(bout),
     fallWonBy: bout.fallWonBy,
@@ -207,8 +216,12 @@ export async function playMoment(bout: FinishBout, kind: 'celebration' | 'humili
   bout.stage.focus(null);
 }
 
+const settledMatches = new WeakSet<object>();
 export async function conclude(bout: FinishBout, winner: Side): Promise<void> {
   if (bout.match.practice) return;
+  const token = bout.matchToken;
+  if (settledMatches.has(token)) return;
+  settledMatches.add(token);
   const openingRespect = takeOpeningRespect(bout.matchToken);
   const openingCheat = settleOpeningCheat(bout.matchToken, gameState);
   const byDisqualification = bout.wonByDisqualification;
@@ -247,7 +260,6 @@ export async function conclude(bout: FinishBout, winner: Side): Promise<void> {
       stars: rating,
     });
 
-    const postMatchMoment = gameState.rollPostMatchMoment(openingRespect);
     const openingRespectFace = openingRespect ? awardOpeningRespect(gameState) : undefined;
 
     // If player won a championship belt, immediately update their sprite to physically wear the Gold Belt!
@@ -266,9 +278,7 @@ export async function conclude(bout: FinishBout, winner: Side): Promise<void> {
       });
     }
 
-    await playMoment(bout, postMatchMoment.kind);
-
-    bout.logText = bout.match.isGauntlet
+    const finalLog = bout.match.isGauntlet
       ? bout.match.isRoyal
         ? 'BATTLE ROYAL WINNER!! LAST MAN STANDING!!'
         : `GAUNTLET WINNER!! ALL ${bout.rivals.length} RIVALS ELIMINATED!!`
@@ -280,7 +290,7 @@ export async function conclude(bout: FinishBout, winner: Side): Promise<void> {
             ? `NEW ${bout.match.titleTier.toUpperCase()} CHAMPIONS!! ${gameState.data.stableName} CLAIMS THE BELT!!`
             : `VICTORY!! ${bout.match.name.toUpperCase()} WON!`;
 
-    bout.emitSnapshot({
+    const result = {
       victory: true,
       gymChapterCompleted: reward.gymChapterCompleted,
       isDQ: byDisqualification,
@@ -292,10 +302,25 @@ export async function conclude(bout: FinishBout, winner: Side): Promise<void> {
       isGauntlet: Boolean(bout.match.isGauntlet),
       eliminations: bout.gauntletEliminations,
       popSummary: reward.popSummary,
-      postMatchMoment,
       openingRespectFace,
       openingCheat,
-    });
+    };
+    bout.logText = finalLog;
+    // Unsupported gym endings still keep the earned result, without forcing
+    // a fake post-bell attack. Legacy venues retain their earlier rules.
+    if (gameState.data.gym) {
+      // Persist the settled purse/record before allowing optional conduct.
+      // The normal reward function already applied accounting, only flush it.
+      await gameState.saveNow();
+      if (bout.matchToken !== token || !bout.scene.isActive()) return;
+      if (openPostMatchPhase(bout, result, finalLog, () => playMoment(bout, 'celebration'))) return;
+      bout.emitSnapshot(result);
+      return;
+    }
+    const postMatchMoment = gameState.rollPostMatchMoment(openingRespect);
+    await playMoment(bout, postMatchMoment.kind);
+    bout.logText = finalLog;
+    bout.emitSnapshot({ ...result, postMatchMoment });
     return;
   }
 

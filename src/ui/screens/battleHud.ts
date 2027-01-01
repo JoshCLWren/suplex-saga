@@ -5,6 +5,8 @@ import { getStyleEffectiveness } from '../../data/styles';
 import { styleMultiplier } from '../../systems/damage';
 import { gameState } from '../../systems/gameState';
 import { gymConditioningReceipt } from './gymBenefits';
+import { practiceCoachLine, practiceResultPanel } from './practiceHud';
+import { openingActions } from './openingActions';
 import { openingInitiative } from './openingInitiative';
 import { HANDSHAKE_FACE } from '../../systems/state/postMatch';
 import { fitText } from '../fitText';
@@ -121,12 +123,25 @@ export function renderBattleUI(ui: BattleHudUI): void {
 
   const oneOnOne =
     snap.players.length === 1 && snap.rivals.length === 1 && !isBrawl(snap.match) && !snap.match.isGauntlet;
-  const initiative = oneOnOne ? openingInitiative(snap.players[0], snap.rivals[0]) : undefined;
-  const conditioning = oneOnOne ? gymConditioningReceipt(gameState.data, snap.players[0]) : undefined;
+  const practice = snap.practice;
+  const practiceMode = Boolean(snap.match.practice);
+  const initiative = oneOnOne && !practiceMode ? openingInitiative(snap.players[0], snap.rivals[0]) : undefined;
+  const conditioning = oneOnOne && !practiceMode ? gymConditioningReceipt(gameState.data, snap.players[0]) : undefined;
   // One fixed command panel owns the opening decisions and in-bout status.
   // No card can appear over the ring or move its reserved HUD boundary.
-  const beforeBell = oneOnOne && gameState.data.gym;
-  const openingAttack = beforeBell && snap.phase === 'intro' ? ui.getBattleScene()?.openingAttackLabel?.() : undefined;
+  const beforeBell = oneOnOne && Boolean(gameState.data.gym) && !practiceMode;
+  const intro = beforeBell && snap.phase === 'intro';
+  if (intro && ui.menuTurnKey !== 'opening:' + snap.match.id) {
+    ui.menuTurnKey = 'opening:' + snap.match.id;
+    ui.menuPage = 0;
+  }
+  const opening = openingActions(
+    intro ? (ui.getBattleScene()?.openingAttackChoices?.() ?? []) : [],
+    ui.menuPage,
+    beforeBell,
+    hudText
+  );
+  if (intro) ui.menuPage = opening.index;
   const openingPanel = snap.graphicsInterrupted
     ? `<div class="battle-log" role="status"><div class="win-card-title">3D GRAPHICS PAUSED</div>
         <p>Waiting for the browser to restore graphics. The match is paused so moves are never skipped. If graphics do not recover, return to the gym and reload.</p></div>
@@ -136,21 +151,20 @@ export function renderBattleUI(ui: BattleHudUI): void {
         <p>Loading the actual 3D models and match poses.</p></div>
         <div class="cmd-grid battle-phase-actions"><button id="btn-cancel-booking" class="cmd-btn"><span>BACK TO GYM</span></button></div>`
       : snap.phase === 'animating' && snap.matchStarting
-        ? `<div class="battle-log" id="match-start-cue" role="status"><div class="finish-title">MATCH START!</div></div>`
+        ? `<div class="battle-log" id="match-start-cue" role="status"><div class="finish-title">${practiceMode ? 'PRACTICE START!' : 'MATCH START!'}</div></div>`
         : snap.phase === 'intro'
           ? `
-      <div class="cmd-head"><span>${snap.match.name.toUpperCase()}</span><span>${snap.match.formatLabel} • ${getFinishRuleLabel(snap.match)}</span></div>
+      <div class="cmd-head"><span>${snap.match.name.toUpperCase()}</span><span>${practiceMode ? 'Coach challenge' : snap.match.formatLabel + ' • ' + getFinishRuleLabel(snap.match)}</span></div>
       <div id="battle-win-card" class="battle-intro-copy" tabindex="0" aria-label="Match details">
-        <div>${describeWinCondition(snap.match)}</div>
+        <div>${practiceMode ? 'Complete the coach objectives. No career win, loss, cash or injury.' : describeWinCondition(snap.match)}</div>
+        ${practice ? practiceCoachLine(practice) + '<div>' + hudText(practice.coachSays) + '</div>' : ''}
         ${snap.actionNotice ? `<div class="cmd-notice" role="status">${hudText(snap.actionNotice)}</div>` : ''}
         ${initiative ? `<div class="opening-initiative"><div>${hudText(initiative.speeds)}</div><small>${hudText(initiative.reason)}</small></div>` : ''}
         ${conditioning ? `<div class="conditioning-receipt" role="status">${hudText(conditioning)}</div>` : ''}
-        ${beforeBell ? `<div>Shake hands for +${HANDSHAKE_FACE} Face when the match finishes. Wave off or ring the bell without a conduct change.</div>` : ''}
+        ${beforeBell ? (opening.index ? '<div>One illegal opening attack. The referee may disqualify you, even if you miss.</div>' : `<div>Shake hands for +${HANDSHAKE_FACE} Face when the match finishes. Wave off or ring the bell without a conduct change.</div>`) : ''}
       </div>
       <div class="cmd-grid battle-phase-actions">
-        ${beforeBell ? `<button id="btn-pre-match-respect" class="cmd-btn"><span>Shake Hands</span><span class="cmd-sub">+${HANDSHAKE_FACE} Face after bout</span></button><button id="btn-pre-match-decline" class="cmd-btn"><span>Wave Off</span><span class="cmd-sub">No conduct change</span></button>` : ''}
-        ${openingAttack ? `<button id="btn-pre-match-attack" class="cmd-btn"><span>Attack Before Bell</span><span class="cmd-sub">${hudText(openingAttack)}</span></button>` : ''}
-        <button id="btn-ring-bell" class="cmd-btn"><span>Ring the Bell</span><span class="cmd-sub">Start match</span></button>
+        ${practiceMode ? '<button id="btn-exit-practice" class="cmd-btn"><span>Back to Gym</span><span class="cmd-sub">No penalty</span></button><button id="btn-ring-bell" class="cmd-btn"><span>Start Practice</span><span class="cmd-sub">Begin coaching</span></button>' : opening.html}
       </div>
     `
           : snap.phase === 'ending' && snap.finishCall
@@ -166,6 +180,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
     <div class="battle-log" aria-live="polite">
       ${acting && snap.phase !== 'intro' ? `<div class="turn-tag ${theirs ? 'theirs' : ''}">${theirs ? 'THEIR TURN' : 'YOUR TURN'}: ${acting.name}</div>` : ''}
       <div>${hudText(snap.logText)}</div>
+      ${practice ? practiceCoachLine(practice) : ''}
     </div>`;
   if (!snap.graphicsInterrupted && !snap.loadingFighters && snap.phase === 'player_menu' && activePlayer && target) {
     ui.battleTargetUid = target.uid;
@@ -179,16 +194,18 @@ export function renderBattleUI(ui: BattleHudUI): void {
       ui.menuPage = 0;
     }
     // only what he can do right now (owner, December 26: greyed-out moves were clutter)
-    const sorted = all.filter((m) => !m.locked);
-    const fits = sorted.length <= ui.menuFits;
-    const per = fits ? sorted.length : Math.max(1, ui.menuFits - 1);
+    const end = all.find((m) => m.key === 'end_turn' && !m.locked);
+    const sorted = all.filter((m) => !m.locked && m.key !== 'end_turn');
+    const capacity = Math.max(1, ui.menuFits - (end ? 1 : 0));
+    const fits = sorted.length <= capacity;
+    const per = fits ? sorted.length : Math.max(1, capacity - 1);
     const pages = Math.max(1, Math.ceil(sorted.length / Math.max(1, per)));
     ui.menuPage %= pages;
     const menu = sorted.slice(ui.menuPage * per, (ui.menuPage + 1) * per);
     cmdHtml = `
       <div class="cmd-head">
         <span>YOUR TURN: ${activePlayer.name} <em>on ${target.name}</em></span>
-        <span class="cmd-purse">Stamina ${Math.round(activePlayer.sta)} <b>Momentum ${Math.round(activePlayer.momentum)}</b></span>
+        <span class="cmd-purse">Stamina ${Math.round(activePlayer.sta)}${activePlayer.turnStamina ? ` · Turn ${Math.round(activePlayer.turnStamina.remaining)}/${activePlayer.turnStamina.initial}` : ''} <b>Momentum ${Math.round(activePlayer.momentum)}</b></span>
       ${
         aliveRivals.length > 1
           ? `<div class="cmd-targets">${aliveRivals
@@ -199,8 +216,9 @@ export function renderBattleUI(ui: BattleHudUI): void {
               .join('')}</div>`
           : ''
       }
-        ${activePlayer.injury ? `<span class="badge-danger">${getInjuryLabel(activePlayer.injury)}</span>` : styleHint(activePlayer, target)}
+        ${practice ? practiceCoachLine(practice) + '<button id="btn-exit-practice" class="btn-retro hud-btn-sm" aria-label="Exit practice">Exit</button>' : activePlayer.injury ? `<span class="badge-danger">${getInjuryLabel(activePlayer.injury)}</span>` : styleHint(activePlayer, target)}
       </div>
+      ${activePlayer.turnStamina && activePlayer.turnStamina.remaining < activePlayer.turnStamina.initial ? '<div class="cmd-notice">Rest and taunt are for a fresh turn.</div>' : ''}
       ${snap.actionNotice ? `<div class="cmd-notice" role="status">${hudText(snap.actionNotice)}</div>` : all.some((m) => m.locked === NO_GROUND_ROOM) ? '<div class="cmd-notice" role="status">Some ground moves need room. Drag away from ropes if available.</div>' : ''}
       <div class="cmd-grid cmd-scroll">
         ${menu
@@ -210,9 +228,28 @@ export function renderBattleUI(ui: BattleHudUI): void {
             </button>`
           )
           .join('')}
+        ${end ? '<button class="cmd-btn" data-menu="end_turn"><span>End turn</span><span class="cmd-sub">Pass to opponent</span></button>' : ''}
         ${pages > 1 ? `<button class="cmd-btn more" data-more><span>More moves</span><span class="cmd-sub">Page ${ui.menuPage + 1} of ${pages}</span></button>` : ''}
       </div>
     `;
+  }
+
+  if (!snap.graphicsInterrupted && snap.phase === 'post_match' && snap.postMatchChoices?.length) {
+    cmdHtml = `
+      <div class="cmd-head"><span>MATCH WON — FINAL BELL</span>${snap.result ? `<span>$${snap.result.cashEarned} &amp; +${snap.result.xpEarned} XP</span>` : ''}</div>
+      <div class="battle-log" role="status">
+        <div>${hudText(snap.logText)}</div>
+        <small>One optional action. An illegal attack costs reputation and can reduce future purses, never your settled win.</small>
+      </div>
+      <div class="cmd-grid battle-phase-actions">
+        ${snap.postMatchChoices
+          .map(
+            (m) => `<button class="cmd-btn ${m.tone ?? ''}" data-post-match="${m.key}" ${m.locked ? 'disabled' : ''}>
+          <span>${hudText(m.label)}</span><span class="cmd-sub">${hudText(m.locked ?? m.sub)}</span>
+        </button>`
+          )
+          .join('')}
+      </div>`;
   }
 
   // Settled match summary stays in the same lower command panel.
@@ -256,17 +293,20 @@ export function renderBattleUI(ui: BattleHudUI): void {
           }
           ${r.openingCheat ? `<div class="result-line bad">Opening cheap shot: ${r.openingCheat === 'caught' ? 'caught by the referee — disqualified' : 'escaped detection — cheating penalty applied'}</div>` : ''}
           ${r.openingRespectFace !== undefined ? `<div class="result-line good">Opening handshake: ${r.openingRespectFace > 0 ? '+' + r.openingRespectFace + ' Face' : 'Face already at maximum'}</div>` : ''}
-          ${moment ? `<div class="result-line">${moment.kind === 'celebration' ? 'You showed respect' : 'You rubbed it in'}: ${moment.moralityDelta >= 0 ? `+${moment.moralityDelta} good guy` : `+${Math.abs(moment.moralityDelta)} bad guy`}, ${moment.popDelta >= 0 ? '+' : ''}${moment.popDelta} popularity</div>` : ''}
+          ${moment ? `<div class="result-line">${moment.ruleBreakerLevel !== undefined ? 'Post-bell Stomp — Rule Breaker XP' : moment.kind === 'celebration' ? 'You showed respect' : 'You rubbed it in'}: ${moment.moralityDelta >= 0 ? `+${moment.moralityDelta} good guy` : `+${Math.abs(moment.moralityDelta)} bad guy`}, ${moment.popDelta >= 0 ? '+' : ''}${moment.popDelta} popularity</div>` : ''}
           ${r.levelUps.map((l) => `<div class="result-line ${/BROKEN|furious/i.test(l) ? 'bad' : 'good'}">${l}</div>`).join('')}
         </div>
         <div class="cmd-grid battle-phase-actions"><button id="btn-return-dojo" class="cmd-btn"><span>${gameState.data.gym ? 'CONTINUE TO GYM' : 'LEAVE THE RING'}</span></button></div>
     `;
   }
 
+  if ((snap.phase === 'victory' || snap.phase === 'defeat') && snap.result && practice)
+    cmdHtml = practiceResultPanel(snap);
+
   ui.root.innerHTML = `
     ${topHtml}
     <div class="battle-bottom">
-      <div class="jrpg-box cmd-panel">${cmdHtml}</div>
+      <div class="jrpg-box cmd-panel"${practiceMode ? ' data-practice="true"' : ''}>${cmdHtml}</div>
     </div>
   `;
 
@@ -307,12 +347,18 @@ export function renderBattleUI(ui: BattleHudUI): void {
     renderBattleUI(ui);
   });
 
-  for (const choice of ['respect', 'decline', 'attack'] as const) {
+  for (const choice of ['respect', 'decline'] as const) {
     document.getElementById('btn-pre-match-' + choice)?.addEventListener('click', (event) => {
       event.stopPropagation();
       ui.getBattleScene()?.ringBell(choice);
     });
   }
+  ui.root.querySelectorAll<HTMLButtonElement>('[data-opening-attack]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = decodeURIComponent(btn.dataset.openingAttack ?? '');
+      if (key.startsWith('attack:')) ui.getBattleScene()?.ringBell(key as `attack:${string}`);
+    });
+  });
   document.getElementById('btn-ring-bell')?.addEventListener('click', () => {
     ui.getBattleScene()?.ringBell();
   });
@@ -323,12 +369,20 @@ export function renderBattleUI(ui: BattleHudUI): void {
   };
   document.getElementById('btn-return-dojo')?.addEventListener('click', leave);
   document.getElementById('btn-cancel-booking')?.addEventListener('click', leave);
+  document.getElementById('btn-exit-practice')?.addEventListener('click', leave);
 
   ui.root.querySelectorAll<HTMLButtonElement>('[data-target]').forEach((btn) => {
     btn.addEventListener('click', () => {
       sound.playSfx('sfx_menu_move');
       ui.battleTargetUid = btn.dataset.target!;
       renderBattleUI(ui);
+    });
+  });
+
+  ui.root.querySelectorAll<HTMLButtonElement>('[data-post-match]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      sound.playSfx('sfx_menu_confirm');
+      ui.getBattleScene()?.doMenu(btn.dataset.postMatch!, '');
     });
   });
 

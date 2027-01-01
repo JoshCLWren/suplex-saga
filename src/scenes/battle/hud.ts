@@ -1,4 +1,5 @@
 // What the player is told: the snapshot the HTML overlay draws, and the arrows over the men.
+import { postMatchMenu, postMatchResult } from './postMatchPhase';
 import { practiceDetails } from './practiceBout';
 import { warmGroundedOptions } from './groundedSpace';
 import { actionNotice } from './actionFeedback';
@@ -71,7 +72,8 @@ export function emitSnapshot(bout: HudBout, result?: BattleUISnapshot['result'])
     areaMechanicStatus,
     bankTurnsLeft: bout.match.areaMatchType === 'vault_heist' ? bout.bankTurnsLeft : undefined,
     unlockedTeamMove,
-    result,
+    postMatchChoices: postMatchMenu(bout),
+    result: result ?? postMatchResult(bout),
   };
   bout.game.events.emit('battle-ui-update', snap);
   if (

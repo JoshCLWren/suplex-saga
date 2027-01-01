@@ -2,6 +2,7 @@
 import { hitDamage } from './strikeDamage';
 export { hitDamage } from './strikeDamage';
 import { gameplayChance } from '../../systems/practice/chance';
+import { canSpendStamina } from './turnStamina';
 import { payMove } from './movePayment';
 import { matchFiles, matchStance, resultOf } from '../../data/moveFile/catalogue';
 import { willKnockOutAtImpact } from '../three/fromFile/matchPlayback';
@@ -90,6 +91,11 @@ export async function performMove(
 ): Promise<MoveAttempt> {
   const file = matchFiles.get(move.id);
   if (file?.status === 'draft') return false;
+  if (attacker.turnStamina && !opts.free && !canSpendStamina(attacker, move.rules.stamina)) {
+    bout.logText = `Not enough stamina left this turn for ${move.name}.`;
+    bout.emitSnapshot();
+    return 'no-room';
+  }
   const name = opts.name ?? move.name;
   const power = opts.power ?? move.rules.power;
   const recent = bout.recentMoves.get(attacker.uid) ?? [];

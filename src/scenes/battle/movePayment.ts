@@ -1,10 +1,11 @@
 import type { MoveSpec } from '../../data/moves';
+import { debitStaminaUpTo } from './turnStamina';
 import { reboundPrice } from './reboundRules';
 import type { CombatUnit } from './types';
 
 type Wallet = Pick<
   CombatUnit,
-  'sta' | 'momentum' | 'tauntBuff' | 'ropeRebound' | 'hp' | 'stance' | 'ko' | 'held' | 'down'
+  'sta' | 'turnStamina' | 'momentum' | 'tauntBuff' | 'ropeRebound' | 'hp' | 'stance' | 'ko' | 'held' | 'down'
 >;
 
 /** Pay for an accepted animation once, before playback. Only a physical no-room
@@ -20,10 +21,13 @@ export function payMove(
     tauntBuff: wrestler.tauntBuff,
     ropeRebound: wrestler.ropeRebound,
   };
+  const restoreStamina = free ? undefined : debitStaminaUpTo(wrestler, rules.stamina);
   if (!free) {
-    wrestler.sta = Math.max(0, wrestler.sta - rules.stamina);
     wrestler.momentum = Math.max(0, wrestler.momentum - reboundPrice(wrestler, rules.momentum));
   }
   wrestler.ropeRebound = undefined;
-  return () => Object.assign(wrestler, before);
+  return () => {
+    restoreStamina?.();
+    Object.assign(wrestler, before);
+  };
 }
