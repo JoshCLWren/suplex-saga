@@ -31,8 +31,42 @@ it.each([true, false])('a played attack (%s hit) completes the existing turn onl
   };
   const player = { team: 'player' };
   const target = { climbing: false };
-  await Reflect.apply(takeTurnWith, undefined, [bout, player, target, { id: 'quick_jabs' }]);
+  await Reflect.apply(takeTurnWith, undefined, [
+    bout,
+    player,
+    target,
+    { id: 'quick_jabs', group: 'strike', rules: { stamina: 4 } },
+  ]);
   expect(bout.performMove).toHaveBeenCalledTimes(1);
   expect(bout.finishTurn).toHaveBeenCalledExactlyOnceWith(player);
   expect(bout.totalOffensiveMoves).toBe(3);
+});
+
+it.each([0, 4])('only a positive ordinary stamina cost can continue a paid turn (%s)', async (stamina) => {
+  for (const team of ['player', 'rival']) {
+    const bout = {
+      phase: 'animating',
+      totalOffensiveMoves: 1,
+      performMove: vi.fn(async () => true),
+      finishTurn: vi.fn(),
+      resumePaidAction: vi.fn(),
+      match: { isGauntlet: false },
+    };
+    const attacker = { team, turnStamina: { initial: 32, remaining: 32 - stamina } };
+    const target = { climbing: false };
+    await Reflect.apply(takeTurnWith, undefined, [
+      bout,
+      attacker,
+      target,
+      { id: 'imported-test-strike', group: 'strike', rules: { stamina } },
+    ]);
+    expect(bout.performMove).toHaveBeenCalledTimes(1);
+    if (stamina === 0) {
+      expect(bout.finishTurn).toHaveBeenCalledExactlyOnceWith(attacker);
+      expect(bout.resumePaidAction).not.toHaveBeenCalled();
+    } else {
+      expect(bout.resumePaidAction).toHaveBeenCalledExactlyOnceWith(attacker);
+      expect(bout.finishTurn).not.toHaveBeenCalled();
+    }
+  }
 });

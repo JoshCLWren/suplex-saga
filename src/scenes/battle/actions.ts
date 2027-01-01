@@ -207,6 +207,7 @@ export async function takeTurnWith(
     await executePin(bout, attacker, target, { rolledUp: true });
     return;
   }
-  if (opts.free || move.group === 'hold') bout.finishTurn(attacker);
+  // A zero-price imported attack cannot generate unlimited same-turn actions.
+  if (opts.free || move.group === 'hold' || move.rules.stamina === 0) bout.finishTurn(attacker);
   else finishPaidAction(bout, attacker);
 }
