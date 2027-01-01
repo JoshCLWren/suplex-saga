@@ -1,4 +1,9 @@
-import { PREVIEW_FRAME_HEIGHT, PREVIEW_FRAME_MS, PREVIEW_FRAME_WIDTH, renderPreviewIdle } from '../scenes/three/previewIdle';
+import {
+  PREVIEW_FRAME_HEIGHT,
+  PREVIEW_FRAME_MS,
+  PREVIEW_FRAME_WIDTH,
+  renderPreviewIdle,
+} from '../scenes/three/previewIdle';
 
 const SELECT_DEBOUNCE_MS = 160;
 // The atlas is rendered only once; inexpensive 2D interpolation keeps breathing smooth.
@@ -93,7 +98,8 @@ export function showWrestlerPreview(box: HTMLElement, modelId: string): void {
             if (previews.get(box) === preview) disposeWrestlerPreview(box);
             return;
           }
-          if (document.hidden || !box.getClientRects().length || document.querySelector('dialog.face-picker[open]')) return;
+          if (document.hidden || !box.getClientRects().length || document.querySelector('dialog.face-picker[open]'))
+            return;
           phase = (phase + DRAW_MS / PREVIEW_FRAME_MS) % frames.length;
           draw();
         }, DRAW_MS);
