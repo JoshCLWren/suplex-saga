@@ -100,10 +100,18 @@ export function setIdleExpression(u: CombatUnit): void {
 }
 
 export function standUp(bout: PosingBout, u: CombatUnit): void {
+  const turned = u.stance === 'back';
   const dismount = u.stance === 'top';
   u.stance = 'up';
   u.stunned = 0;
   applyUnitFacing(u);
+  if (turned && u.spatialContinuity && u.sprite) {
+    const foe = (u.team === 'player' ? bout.rivals : bout.players).find(
+      (m) => m.sprite && m.activeSlot >= 0 && !m.ko && !m.onApron
+    );
+    // Recover the eligible facing without moving either wrestler to his assigned team side.
+    if (foe?.sprite && foe.sprite.x !== u.sprite.x) u.sprite.setFlipX(foe.sprite.x < u.sprite.x);
+  }
   setIdleExpression(u);
   goHome(bout, u, 200, dismount);
 }
