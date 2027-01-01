@@ -5,7 +5,7 @@ Update this file before you stop. Older notes: `docs/history/handoff-before-dec-
 
 ## #903 referee palm tooling
 
-Offline only. See tools/roster/palmTransport.ts and tests/palmTransport.test.ts. Main SLAP lacks reach at the planted wrist. Check skin contact again on the native count poses before baking.
+Offline only. See tools/roster/palmTransport.ts and tests/palmTransport.test.ts. Use palmReach.ts on the native planted candidate (7b31c40c). Source skin reaches the mat at the fingers. Full palm coverage and gameplay still need review.
 
 ## #1008 sampled hinge directions
 
