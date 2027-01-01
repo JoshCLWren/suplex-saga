@@ -83,6 +83,8 @@ export interface MatchDef {
   recommendedLevel: number;
   rewardCash: number;
   rewardXp: number;
+  /** A deterministic coach challenge, not a career match. */
+  practice?: { challengeId: string; interval: number };
   isChampionship?: boolean;
   isGauntlet?: boolean;
   /** Everybody starts in the ring. Set together with isGauntlet, which makes it over the top only. */

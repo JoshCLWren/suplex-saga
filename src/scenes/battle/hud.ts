@@ -1,4 +1,5 @@
 // What the player is told: the snapshot the HTML overlay draws, and the arrows over the men.
+import { practiceDetails } from './practiceBout';
 import { warmGroundedOptions } from './groundedSpace';
 import { actionNotice } from './actionFeedback';
 import { countLimit } from '../../systems/ringside';
@@ -20,6 +21,7 @@ export type HudBout = Pick<
   | 'finishCall'
   | 'game'
   | 'getUnit'
+  | 'matchToken'
   | 'logText'
   | 'loadingFighters'
   | 'matchStarting'
@@ -51,6 +53,7 @@ export function emitSnapshot(bout: HudBout, result?: BattleUISnapshot['result'])
 
   const snap: BattleUISnapshot = {
     match: bout.match,
+    practice: practiceDetails(bout),
     phase: bout.phase,
     loadingFighters: bout.loadingFighters,
     matchStarting: bout.matchStarting,
@@ -71,7 +74,13 @@ export function emitSnapshot(bout: HudBout, result?: BattleUISnapshot['result'])
     result,
   };
   bout.game.events.emit('battle-ui-update', snap);
-  if (bout.phase === 'player_menu' && activeUnit?.team === 'player' && !bout.hold && !warming.has(bout)) {
+  if (
+    !bout.match.practice &&
+    bout.phase === 'player_menu' &&
+    activeUnit?.team === 'player' &&
+    !bout.hold &&
+    !warming.has(bout)
+  ) {
     const targets = bout.rivals.filter((u) => !u.ko && u.activeSlot >= 0);
     if (targets.length === 1) {
       const pending = warmGroundedOptions(bout, activeUnit, targets[0]);

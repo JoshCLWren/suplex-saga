@@ -33,11 +33,14 @@ export function buildPlayerUnits(scene: Phaser.Scene, match: MatchDef): CombatUn
       hasBelt,
       Boolean(gameState.data.gym)
     );
-    const neckPenaltyAtk = w.neckInjury ? NECK_INJURY.attack : 1.0;
-    const neckPenaltySta = w.neckInjury ? NECK_INJURY.stamina : 1.0;
+    const base = match.practice ? tpl.baseStats : w;
+    const neckPenaltyAtk = !match.practice && w.neckInjury ? NECK_INJURY.attack : 1.0;
+    const neckPenaltySta = !match.practice && w.neckInjury ? NECK_INJURY.stamina : 1.0;
     const maxSta = Math.max(
       MIN_MAX_STAMINA,
-      Math.round(w.maxSta * neckPenaltySta * coachKowalPenalty) + conditioningStamina(gameState.data, w.id)
+      match.practice
+        ? base.maxSta
+        : Math.round(w.maxSta * neckPenaltySta * coachKowalPenalty) + conditioningStamina(gameState.data, w.id)
     );
     return {
       uid: `p_${w.id}`,
@@ -51,14 +54,14 @@ export function buildPlayerUnits(scene: Phaser.Scene, match: MatchDef): CombatUn
       unitScale: 1.5,
       visibleHeight: 170,
       appearance: tpl.appearance,
-      hp: w.maxHp,
-      maxHp: w.maxHp,
+      hp: base.maxHp,
+      maxHp: base.maxHp,
       sta: maxSta,
       maxSta,
-      strike: Math.round(w.strike * neckPenaltyAtk),
-      grapple: Math.round(w.grapple * neckPenaltyAtk),
-      def: w.def,
-      spd: w.spd,
+      strike: Math.round(base.strike * neckPenaltyAtk),
+      grapple: Math.round(base.grapple * neckPenaltyAtk),
+      def: base.def,
+      spd: base.spd,
       guarding: false,
       tauntBuff: false,
       ko: false,
@@ -70,9 +73,9 @@ export function buildPlayerUnits(scene: Phaser.Scene, match: MatchDef): CombatUn
       lieX: 0,
       lieFace: 'up',
       climbing: false,
-      neckInjury: w.neckInjury,
+      neckInjury: !match.practice && w.neckInjury,
       loyalty: w.loyalty,
-      injury: boutInjury(w.injuries),
+      injury: match.practice ? null : boutInjury(w.injuries),
       activeSlot: idx,
       turnsIn: 0,
       onApron: apron && idx > 0,
@@ -94,7 +97,7 @@ export function buildRivalUnits(scene: Phaser.Scene, match: MatchDef): CombatUni
     const own = rivalMatchAppearance(r);
     // Men in street clothes or uniform wear those, whatever their stable
     const app = gameState.inStableGear(r.id, own);
-    const maxHp = match.isGauntlet ? r.maxHp : Math.round(r.maxHp * edge.hp);
+    const maxHp = match.practice || match.isGauntlet ? r.maxHp : Math.round(r.maxHp * edge.hp);
     const texKey = r.spriteKey || `wrestler_tex_${r.id}`;
     const hasBelt = gameState.isWrestlerChampion(r.id);
     ensureWrestlerTexture(scene, texKey, app, undefined, true, hasBelt, Boolean(gameState.data.gym));
@@ -131,7 +134,7 @@ export function buildRivalUnits(scene: Phaser.Scene, match: MatchDef): CombatUni
       climbing: false,
       neckInjury: false,
       loyalty: 100,
-      injury: boutInjury(gameState.data.wrestlers[r.id]?.injuries ?? []),
+      injury: match.practice ? null : boutInjury(gameState.data.wrestlers[r.id]?.injuries ?? []),
       activeSlot: idx < rivalMaxSlots ? idx : -1,
       turnsIn: 0,
       onApron: apron && idx > 0,

@@ -8,6 +8,8 @@ import {
   type Side,
   TURNS_BEFORE_TAG,
 } from '../../systems/matchRules';
+import { practiceExchangeEnded } from './practiceBout';
+import { gameplayChance } from '../../systems/practice/chance';
 import { fallCostsTurn } from '../../systems/knockOff';
 import { escapeFromTopChance, recoverChance, TURN_BREATHER } from '../../systems/moveRules';
 import { banter } from '../../data/banter';
@@ -53,6 +55,7 @@ export type TurnsBout = Pick<
   | 'bankAlarmTriggered'
   | 'brawledFor'
   | 'getUnit'
+  | 'matchToken'
   | 'hpAtTurnStart'
   | 'turnQueue'
   | 'turnsThisExchange'
@@ -77,13 +80,13 @@ export function startTurns(bout: TurnsBout): void {
     return;
   }
 
-  if (runInNow(bout)) return;
+  if (!bout.match.practice && runInNow(bout)) return;
 
   const active = [
     ...bout.players.filter((u) => !u.ko && u.activeSlot >= 0),
     ...bout.rivals.filter((u) => !u.ko && u.activeSlot >= 0),
   ];
-  active.sort((a, b) => b.spd - a.spd + (Math.random() - 0.5) * SPEED_JITTER);
+  if (!bout.match.practice) active.sort((a, b) => b.spd - a.spd + (Math.random() - 0.5) * SPEED_JITTER);
   const mine = active.filter((u) => u.team === 'player').map((u) => u.uid);
   const theirs = active.filter((u) => u.team === 'rival').map((u) => u.uid);
   const first = active[0]?.team ?? 'player';
@@ -101,6 +104,8 @@ export function startTurns(bout: TurnsBout): void {
 export function everyoneHasGone(bout: TurnsBout): void {
   if (bout.checkBattleEnd()) return;
 
+  practiceExchangeEnded(bout, bout.exchange);
+  if (bout.match.practice && bout.checkBattleEnd()) return;
   bout.exchange += 1;
   bout.turnsThisExchange = 0;
   void mopUp(bout);
@@ -190,7 +195,7 @@ function continueTurn(bout: TurnsBout, u: CombatUnit): void {
     if (foe.down) foe.downChances += 1;
   }
   const ready = u.onApron ? tagIn(bout, u) : Promise.resolve();
-  void ready.then(() => managerTurn(bout, u)).then(() => takeTurn(bout, u));
+  void ready.then(() => (bout.match.practice ? undefined : managerTurn(bout, u))).then(() => takeTurn(bout, u));
 }
 
 export function manUp(bout: TurnsBout, team: CombatUnit[]): CombatUnit | undefined {
@@ -264,7 +269,11 @@ export function changeMen(bout: TurnsBout, entering?: CombatUnit): boolean {
   }
   const moving = [...next].filter(([m, out]) => m.onApron !== out);
   if (moving.length === 0) return false;
-  const from = [...bout.players, ...bout.rivals].map((m) => ({ m, x: m.sprite?.x ?? 0, y: m.sprite?.y ?? 0 }));
+  const from = [...bout.players, ...bout.rivals].map((m) => ({
+    m,
+    x: m.sprite?.x ?? 0,
+    y: m.sprite?.y ?? 0,
+  }));
   for (const [m, out] of moving) m.onApron = out;
   bout.phase = 'animating';
   bout.logText = entering ? `${entering.name} steps in!` : bout.logText;
@@ -313,8 +322,8 @@ export function pullsHimselfTogether(bout: TurnsBout, u: CombatUnit): boolean {
   const stays =
     fell ||
     (beingAimedAt
-      ? Math.random() >= escapeFromTopChance(conditionOf(u))
-      : u.stunned < 1 && Math.random() >= recoverChance(conditionOf(u)));
+      ? !gameplayChance(Boolean(bout.match.practice), escapeFromTopChance(conditionOf(u)))
+      : u.stunned < 1 && !gameplayChance(Boolean(bout.match.practice), recoverChance(conditionOf(u))));
   if (stays) {
     u.stunned += 1;
     bout.logText = u.stance === 'down' ? `${u.name} can't get up yet!` : `${u.name} is dazed and facing the wrong way!`;

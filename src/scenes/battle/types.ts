@@ -2,6 +2,7 @@
 import Phaser from 'phaser';
 import type { Stance } from '../../data/moves';
 import type { DefeatStakesSummary, MatchPopularitySummary } from '../../systems/gameState';
+import type { PracticeObjective, PracticeOutcome } from '../../systems/practice/challenge';
 import type { InjuryKind, MatchDef, MoveDef, TeamMoveDef, WrestlerAppearance, WrestlingStyle } from '../../types';
 
 /** One line of the match menu. Everything a man knows is listed; what he cannot do says why. */
@@ -85,6 +86,18 @@ export interface BattleUISnapshot {
   rivals: CombatUnit[];
   crowdHype: number;
   logText: string;
+  practice?: {
+    challengeId: string;
+    title: string;
+    phase: number;
+    totalPhases: number;
+    coachSays: string;
+    objective: PracticeObjective;
+    count: number;
+    exchange: number;
+    exchangeCap: number;
+    outcome: PracticeOutcome;
+  };
   actionNotice?: string;
   gauntletEliminations: number;
   gauntletTotal: number;
@@ -114,6 +127,7 @@ export interface BattleUISnapshot {
     popSummary?: MatchPopularitySummary;
     defeatStakes?: DefeatStakesSummary;
     openingRespectFace?: number;
+    practiceReward?: { xp: number; stamina: number };
     openingCheat?: 'caught' | 'escaped';
     postMatchMoment?: {
       kind: 'celebration' | 'humiliation';
