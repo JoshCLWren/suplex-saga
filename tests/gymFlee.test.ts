@@ -126,7 +126,7 @@ test('a ready Low Blow only appears as the dedicated cheating action in the real
   const attempt = vi.fn().mockResolvedValue(false);
   const finishTurn = vi.fn();
   Object.assign(bout, { performMove: attempt, finishTurn, totalOffensiveMoves: 0 });
-  const recordCheat = vi.spyOn(gameState, 'recordCheatSuccess').mockImplementation(() => {});
+  const recordCheat = vi.spyOn(gameState, 'recordCheatSuccess').mockReturnValue({ leveledUp: false, newLevel: 0, popLost: 0 });
   vi.spyOn(Math, 'random').mockReturnValue(1);
   try {
     expect(options().some((entry) => entry.key === 'move:low_blow')).toBe(false);
