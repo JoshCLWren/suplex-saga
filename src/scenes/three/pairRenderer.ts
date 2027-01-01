@@ -1,5 +1,6 @@
 // Draws both men of a 3D move into one picture, moment by moment, for the 2D ring to show.
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { shearHeldProjection } from '../stage/heldMatProjection';
 import { MATCH_STAGE_TURN } from './matchAngle';
 import { filePlayback, type FileCombatState } from './fromFile/matchPlayback';
 import { bodyCapsules } from './fromFile/capsules';
@@ -56,7 +57,8 @@ export interface PairScene {
     attackerOffset?: readonly [number, number],
     cameraX?: number,
     fit?: boolean,
-    projectedDepthLift?: (a: number, b: number) => number
+    projectedDepthLift?: (a: number, b: number) => number,
+    heldMatSlope?: number
   ): {
     a: number;
     b: number;
@@ -69,6 +71,7 @@ export interface PairScene {
   captureActor?(role: 'attacker' | 'defender'): HTMLCanvasElement | undefined;
   /** Compute the actual paired clip envelope without painting frames. */
   placementBounds?(): PairEnvelope | undefined;
+  capsulesAt?(ms: number): readonly import('../../data/moveFile/clipping').Capsule[];
   /** Actual paired and receiver extents at the same sampled authored moments. */
   placementFrames?(): readonly PairPlacementFrame[];
   dispose(): void;
@@ -212,8 +215,12 @@ export async function pairScene(
               return pair && actor && target ? [{ ms, pair, actor, target }] : [];
             });
         },
+        capsulesAt(ms) {
+          motion.draw(ms);
+          return capsules();
+        },
         file: motion,
-        draw(ms, attackerOffset = [0, 0], cameraX = 0, fit = false, projectedDepthLift) {
+        draw(ms, attackerOffset = [0, 0], cameraX = 0, fit = false, projectedDepthLift, matSlope) {
           placement.position.set(0, 0, 0);
           placement.updateMatrixWorld(true);
           const { a, b } = motion.draw(ms);
@@ -226,6 +233,11 @@ export async function pairScene(
           const centre = boundsX ? pairCanvasCentre(boundsX, cameraX, half) : cameraX;
           camera.position.set(-sin * 10 + centre * cos, 0, cos * 10 + centre * sin);
           props?.draw(men, authored.result, Math.max(0, Math.min(ms, motion.length)) / 1000);
+          camera.updateProjectionMatrix();
+          if (matSlope) {
+            shearHeldProjection(camera.projectionMatrix.elements, matSlope, 10);
+            camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+          }
           // Pair rendering is orthographic. Only an explicit traversal needs the
           // actor's projected mat-line offset relative to the receiver.
           const da = -sin * a[0] + cos * a[2];

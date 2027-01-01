@@ -23,6 +23,7 @@ export interface Running {
   fitX?: PairBoundsX;
   envelope?: PairEnvelope;
   groundedTravel?: GroundedTravel;
+  heldMatSlope?: number;
   baseFloor?: number;
   entryFloor?: { attacker: number; defender: number };
   dive?: ReturnType<typeof divePlacement>;

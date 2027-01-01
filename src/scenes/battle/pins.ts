@@ -20,7 +20,7 @@ import {
   TALK_CHANCE,
 } from './tuning';
 import { addCrowdHype, getBackUp, recordFall } from './falls';
-import { breakAtTheRopes } from './holdLock';
+import { breakAtTheRopes, physicalRopeBreak } from './holdLock';
 import { conditionOf, gainMomentum } from './unitRules';
 import { disqualify, refCatches } from './cheating';
 import { mouthOff, say, showFloatingText } from './effects';
@@ -113,6 +113,22 @@ export async function executePin(
       bout.phase = 'player_menu';
       bout.emitSnapshot();
     } else if (!(await runGroundedDrag(bout, attacker, target))) bout.finishTurn(attacker);
+    return;
+  }
+  if (
+    !how.feetOnRopes &&
+    (native || how.rolledUp) &&
+    physicalRopeBreak(bout, attacker, target, how.rolledUp ? 'roll_up' : 'internal_cross_body_pin')
+  ) {
+    struggle?.stop();
+    breakAtTheRopes(bout, target, true);
+    bout.emitSnapshot();
+    await bout.stage.unlock();
+    target.lieX = target.sprite?.x ?? target.lieX;
+    await wait(bout, 380);
+    bout.stage.focus(null);
+    bout.stage.refereeHome();
+    bout.finishTurn(attacker);
     return;
   }
   const authored = authoredPinPlacement(bout.stage, attacker, target, Boolean(how.rolledUp) || native);
