@@ -4,7 +4,6 @@ import { getStyleEffectiveness } from '../../data/styles';
 import { styleMultiplier } from '../../systems/damage';
 import { gameState } from '../../systems/gameState';
 import { gymConditioningReceipt } from './gymBenefits';
-import { openingAttackLabel } from '../../scenes/battle/openingAttack';
 import { openingInitiative } from './openingInitiative';
 import { HANDSHAKE_FACE } from '../../systems/state/postMatch';
 import { fitText } from '../fitText';
@@ -126,7 +125,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
   // One fixed command panel owns the opening decisions and in-bout status.
   // No card can appear over the ring or move its reserved HUD boundary.
   const beforeBell = oneOnOne && gameState.data.gym;
-  const openingAttack = beforeBell && snap.phase === 'intro' ? openingAttackLabel(ui.getBattleScene()) : undefined;
+  const openingAttack = beforeBell && snap.phase === 'intro' ? ui.getBattleScene()?.openingAttackLabel?.() : undefined;
   const openingPanel = snap.graphicsInterrupted
     ? `<div class="battle-log" role="status"><div class="win-card-title">3D GRAPHICS PAUSED</div>
         <p>Waiting for the browser to restore graphics. The match is paused so moves are never skipped. If graphics do not recover, return to the gym and reload.</p></div>

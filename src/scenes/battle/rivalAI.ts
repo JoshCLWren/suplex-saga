@@ -23,6 +23,7 @@ import { getInTheRing, goOutAfter, throwOutside } from './ringside';
 import { playableSpecial } from './playableSpecial';
 import { reboundPlan, runRebound, type RopeBout } from './ropeRebound';
 import { runningFollowUp, takeRivalRebound } from './rivalRebound';
+import { cornerDefensePlan, defendCorner } from './cornerDefense';
 import { lowBlow } from './cheating';
 import { rivalGrabsChair, swingChair } from './ringsideChair';
 import { underOptions, reachUnder, rivalReachesUnder } from './underTheRing';
@@ -196,6 +197,15 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
     }
   }
   if (move) return void bout.takeTurnWith(rival, target, move);
+  if (
+    target.stance === 'top' &&
+    rival.spatialContinuity &&
+    inRing &&
+    bout.hasRopes() &&
+    !bout.match.isSteelCage &&
+    cornerDefensePlan(rival, target, bout.stage.ring)
+  )
+    return void defendCorner(bout, rival, target);
   rest(bout, rival);
 }
 

@@ -21,7 +21,7 @@ import { firePyro, mist } from './battle/effects';
 import { spawnAllUnitSprites, trackShadows } from './battle/posing';
 import { layoutArena, layFloorProps, clearTheRopes } from './battle/arena';
 import { addWatcher } from './battle/watcher';
-import { startOpeningChoice, type OpeningChoice } from './battle/openingAttack';
+import { startOpeningChoice, openingAttackLabel, type OpeningChoice } from './battle/openingAttack';
 import { BattleGraphicsGate } from './battle/graphicsGate';
 import { pairGraphicsAvailable, watchPairGraphics } from './three/pairRenderer';
 import { emitSnapshot, trackTurnArrow } from './battle/hud';
@@ -285,6 +285,7 @@ export class BattleScene extends Phaser.Scene {
     startOpeningChoice(this, choice);
   }
 
+  openingAttackLabel = () => openingAttackLabel(this);
   getUnit(uid: string | null): CombatUnit | undefined {
     if (!uid) return undefined;
     return this.players.find((u) => u.uid === uid) ?? this.rivals.find((u) => u.uid === uid);

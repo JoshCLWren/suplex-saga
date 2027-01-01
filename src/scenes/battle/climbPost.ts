@@ -11,6 +11,9 @@ import { climbMotion, cornerRoute, projectCorner } from './climbMotion';
 import type { BasicTurnsBout } from './basicTurns';
 import type { CombatUnit } from './types';
 
+// Owner approved the contact poses; play this exact transition at a brisker rate.
+export const CORNER_CLIMB_PLAYBACK_RATE = 1.4;
+
 /** The actual model walks on the mat first, then climbs the physically anchored corner alone. */
 export async function climbNativePost(bout: BasicTurnsBout, u: CombatUnit): Promise<void> {
   const sprite = u.sprite;
@@ -108,7 +111,12 @@ export async function climbNativePost(bout: BasicTurnsBout, u: CombatUnit): Prom
     };
     draw(0);
     await Promise.race([
-      tween(bout, { targets: { share: 0 }, share: 1, duration: model.length, onUpdate: (t) => draw(t.progress) }),
+      tween(bout, {
+        targets: { share: 0 },
+        share: 1,
+        duration: model.length / CORNER_CLIMB_PLAYBACK_RATE,
+        onUpdate: (t) => draw(t.progress),
+      }),
       shutdown,
     ]);
     if (!active()) return;
