@@ -228,6 +228,12 @@ export class MoveStage {
     else if (this.held) this.holdStill(dt);
     const modelDelta = rawModelDeltaMs === undefined ? dt : modelFrameDelta(deltaMs, rawModelDeltaMs);
     this.models.update(modelDelta, this.camera, this.ring);
+    if (
+      !this.playing &&
+      !this.camera.aiming &&
+      !units.some((u) => !u.ko && u.activeSlot >= 0 && !u.onApron && (u.down || u.stance === 'down'))
+    )
+      this.referee.standAfterRecovery(this.ring);
     this.camera.update(
       dt,
       !this.playing && this.view.fitNativePair ? perchBounds(units, this.ring, !this.camera.aiming) : undefined
