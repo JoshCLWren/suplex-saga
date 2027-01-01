@@ -5,6 +5,7 @@ import { styleMultiplier } from '../../systems/damage';
 import { gameState } from '../../systems/gameState';
 import { gymConditioningReceipt } from './gymBenefits';
 import { openingInitiative } from './openingInitiative';
+import { HANDSHAKE_FACE } from '../../systems/state/postMatch';
 import { fitText } from '../fitText';
 import { getInjuryLabel, type BattleUISnapshot, CombatUnit } from '../../scenes/BattleScene';
 import { sound } from '../../systems/audio';
@@ -140,7 +141,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
         <div style="font-size:16px;color:#fff;line-height:1.35">${describeWinCondition(snap.match)}</div>
         ${initiative ? `<div class="opening-initiative"><div>${hudText(initiative.speeds)}</div><small>${hudText(initiative.reason)}</small></div>` : ''}
         ${conditioning ? `<div class="conditioning-receipt" role="status">${hudText(conditioning)}</div>` : ''}
-        ${oneOnOne && gameState.data.gym ? '<button id="btn-pre-match-respect" class="btn-retro">SHAKE HANDS</button> <button id="btn-pre-match-decline" class="btn-retro">WAVE OFF</button>' : ''}
+        ${oneOnOne && gameState.data.gym ? `<div>Shake hands for +${HANDSHAKE_FACE} Face when the match finishes. Wave off or ring the bell without a conduct change.</div><button id="btn-pre-match-respect" class="btn-retro">SHAKE HANDS</button> <button id="btn-pre-match-decline" class="btn-retro">WAVE OFF</button>` : ''}
         <button id="btn-ring-bell" class="btn-retro primary">RING THE BELL</button>
       </div>
     `
@@ -243,6 +244,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
                  ${pop.unlockedTitleShots.length > 0 ? `<div class="result-line good">You earned a title shot: ${pop.unlockedTitleShots.join(', ')}!</div>` : ''}`
               : ''
           }
+          ${r.openingRespectFace !== undefined ? `<div class="result-line good">Opening handshake: ${r.openingRespectFace > 0 ? '+' + r.openingRespectFace + ' Face' : 'Face already at maximum'}</div>` : ''}
           ${moment ? `<div class="result-line">${moment.kind === 'celebration' ? 'You showed respect' : 'You rubbed it in'}: ${moment.moralityDelta >= 0 ? `+${moment.moralityDelta} good guy` : `+${Math.abs(moment.moralityDelta)} bad guy`}, ${moment.popDelta >= 0 ? '+' : ''}${moment.popDelta} popularity</div>` : ''}
           ${r.levelUps.map((l) => `<div class="result-line ${/BROKEN|furious/i.test(l) ? 'bad' : 'good'}">${l}</div>`).join('')}
           <button id="btn-return-dojo" class="btn-retro primary">${gameState.data.gym ? 'CONTINUE TO GYM' : 'LEAVE THE RING'}</button>

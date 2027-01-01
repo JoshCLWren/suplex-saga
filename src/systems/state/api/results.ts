@@ -7,14 +7,17 @@ import { rollPostMatchMoment, applyMatchVictory, applyMatchDefeat, getNextObject
 import type { GameStateManager } from '../../gameState';
 
 export const resultsApi = {
-  rollPostMatchMoment(this: GameStateManager): {
+  rollPostMatchMoment(
+    this: GameStateManager,
+    openingRespect = false
+  ): {
     kind: 'celebration' | 'humiliation';
     title: string;
     description: string;
     moralityDelta: number;
     popDelta: number;
   } {
-    return rollPostMatchMoment(this);
+    return rollPostMatchMoment(this, openingRespect);
   },
 
   applyMatchVictory(

@@ -22,6 +22,7 @@ import type { FallsBout } from './falls';
 import type { OverTheTopBout } from './overTheTop';
 import type { TimingBout } from './timing';
 import type { BattleScene } from '../BattleScene';
+import { awardOpeningRespect, takeOpeningRespect } from './openingConduct';
 
 const TAPS = 3;
 
@@ -31,6 +32,7 @@ export type FinishBout = Pick<
   | 'cheatedInMatch'
   | 'exchange'
   | 'finishCall'
+  | 'matchToken'
   | 'nearFalls'
   | 'pinSavedIds'
   | 'totalOffensiveMoves'
@@ -228,6 +230,7 @@ export async function playMoment(bout: FinishBout, kind: 'celebration' | 'humili
 }
 
 export async function conclude(bout: FinishBout, winner: Side): Promise<void> {
+  const openingRespect = takeOpeningRespect(bout.matchToken);
   const byDisqualification = bout.wonByDisqualification;
   const byCountout = bout.wonByCountout;
   const rating = stars(bout, winner);
@@ -264,7 +267,8 @@ export async function conclude(bout: FinishBout, winner: Side): Promise<void> {
       stars: rating,
     });
 
-    const postMatchMoment = gameState.rollPostMatchMoment();
+    const postMatchMoment = gameState.rollPostMatchMoment(openingRespect);
+    const openingRespectFace = openingRespect ? awardOpeningRespect(gameState) : undefined;
 
     // If player won a championship belt, immediately update their sprite to physically wear the Gold Belt!
     if (bout.match.titleTier) {
@@ -309,6 +313,7 @@ export async function conclude(bout: FinishBout, winner: Side): Promise<void> {
       eliminations: bout.gauntletEliminations,
       popSummary: reward.popSummary,
       postMatchMoment,
+      openingRespectFace,
     });
     return;
   }
@@ -320,6 +325,7 @@ export async function conclude(bout: FinishBout, winner: Side): Promise<void> {
       byDisqualification: caught,
       byCountout: bout.wonByCountout,
     });
+    const openingRespectFace = openingRespect ? awardOpeningRespect(gameState) : undefined;
     bout.logText = `DEFEATED! Lost $${defeatStakes.cashLost}${
       defeatStakes.departedWrestlerName ? ` & ${defeatStakes.departedWrestlerName} quit the stable!` : '!'
     }`;
@@ -334,6 +340,7 @@ export async function conclude(bout: FinishBout, winner: Side): Promise<void> {
       isGauntlet: Boolean(bout.match.isGauntlet),
       eliminations: bout.gauntletEliminations,
       defeatStakes,
+      openingRespectFace,
     });
   }
 }

@@ -1,7 +1,12 @@
 // The moment after a win: a face salutes the crowd, a heel rubs it in.
 import type { ResultsState } from './results';
 
-export function rollPostMatchMoment(gs: ResultsState): {
+export const HANDSHAKE_FACE = 5;
+
+export function rollPostMatchMoment(
+  gs: ResultsState,
+  openingRespect = false
+): {
   kind: 'celebration' | 'humiliation';
   title: string;
   description: string;
@@ -55,12 +60,16 @@ export function rollPostMatchMoment(gs: ResultsState): {
       moralityDelta: 4,
       popDelta: 4,
     },
-    {
-      title: 'RESPECTFUL HANDSHAKE!',
-      description: 'You help your beaten opponent to their feet and shake hands — the crowd applauds!',
-      moralityDelta: 5,
-      popDelta: 3,
-    },
+    ...(openingRespect
+      ? []
+      : [
+          {
+            title: 'RESPECTFUL HANDSHAKE!',
+            description: 'You help your beaten opponent to their feet and shake hands — the crowd applauds!',
+            moralityDelta: HANDSHAKE_FACE,
+            popDelta: 3,
+          },
+        ]),
     {
       title: 'PYRO VICTORY POSE-DOWN!',
       description: 'Gold sparks erupt behind you as you strike a championship pose center-ring!',
@@ -68,6 +77,7 @@ export function rollPostMatchMoment(gs: ResultsState): {
       popDelta: 4,
     },
   ];
+  // A handshake before the bell is credited once; it is absent from this celebration pool.
   const pick = celebrations[Math.floor(Math.random() * celebrations.length)];
   gs.adjustMorality(pick.moralityDelta);
   gs.data.popularity += pick.popDelta;

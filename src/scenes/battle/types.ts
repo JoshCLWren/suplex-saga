@@ -112,6 +112,7 @@ export interface BattleUISnapshot {
     eliminations?: number;
     popSummary?: MatchPopularitySummary;
     defeatStakes?: DefeatStakesSummary;
+    openingRespectFace?: number;
     postMatchMoment?: {
       kind: 'celebration' | 'humiliation';
       title: string;
