@@ -49,10 +49,10 @@ const hash = (a: ArrayBufferView) =>
     .update(Buffer.from(a.buffer, a.byteOffset, a.byteLength))
     .digest('hex');
 
-// Baseline is the captured scene receipt after the physical gym proportions revision.
+// Baseline is the physical gym revision excluding only the two decorative wall panel fixtures.
 // This is a regression fingerprint, not a second authored ring. Intended geometry revisions
 // regenerate it only after actual visual review.
-test('all 110 physical meshes, materials, texture bytes and 3 lights retain the physical gym revision', () => {
+test('all 108 physical meshes, materials, texture bytes and 3 lights retain the physical gym revision', () => {
   const { scene, layers } = buildRingScene();
   const nodes = Object.entries(layers).flatMap(([layer, group]) =>
     group.children.map((n) => {
@@ -124,9 +124,9 @@ test('all 110 physical meshes, materials, texture bytes and 3 lights retain the 
             }
           : null,
     }));
-  expect(nodes).toHaveLength(110);
+  expect(nodes).toHaveLength(108);
   expect(lights).toHaveLength(3);
   expect(createHash('sha256').update(JSON.stringify({ nodes, lights })).digest('hex')).toBe(
-    '96f90e4f0266cdad0c48f31edc87ad213a169b054fd591111e93d8e4edd670be'
+    'aa9691558863a7c9fb4cc87b9d4d923bb9832728a1482585c1f0de3e87d4c946'
   );
 });
