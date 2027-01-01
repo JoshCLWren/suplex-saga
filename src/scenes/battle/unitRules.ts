@@ -25,6 +25,34 @@ export function victimOf(u: CombatUnit): Victim {
   return { stance: u.stance, hpRatio: u.hp / u.maxHp, staRatio: u.sta / u.maxSta };
 }
 
+type FacingRoot = Pick<CombatUnit, 'spatialContinuity'> & {
+  sprite?: Pick<NonNullable<CombatUnit['sprite']>, 'x' | 'flipX'>;
+};
+
+/** Rear-only contact is determined by the actual projected horizontal roots.
+ * Keep the ordinary stance for ambiguous/coincident roots and legacy layouts. */
+export function rearStance(
+  attacker: FacingRoot,
+  target: FacingRoot & Pick<CombatUnit, 'stance'>
+): CombatUnit['stance'] {
+  if (
+    !attacker.spatialContinuity ||
+    !target.spatialContinuity ||
+    !attacker.sprite ||
+    !target.sprite ||
+    (target.stance !== 'up' && target.stance !== 'back')
+  )
+    return target.stance;
+  const dx = attacker.sprite.x - target.sprite.x;
+  if (!Number.isFinite(dx) || dx === 0) return target.stance;
+  return target.sprite.flipX === dx > 0 ? 'back' : 'up';
+}
+
+export function victimForMove(move: Pick<MoveSpec, 'group'>, attacker: CombatUnit, target: CombatUnit): Victim {
+  const foe = victimOf(target);
+  return move.group === 'behind' ? { ...foe, stance: rearStance(attacker, target) } : foe;
+}
+
 /** A wrestler with no remaining individual or team slot recovers at the exchange boundary before acting again. */
 export function exchangeBeforeTurn(queue: readonly string[], u: Pick<CombatUnit, 'uid' | 'team'>): boolean {
   return !queue.includes(u.uid) && !queue.includes(`side:${u.team}`);

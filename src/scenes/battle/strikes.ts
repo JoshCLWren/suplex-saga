@@ -33,7 +33,7 @@ import {
 } from './tuning';
 import { addCrowdHype, knockDown, recordFall, rollInjury } from './falls';
 import { applyUnitFacing, leave, setIdleExpression } from './posing';
-import { bodyX, gainMomentum, victimOf } from './unitRules';
+import { bodyX, gainMomentum, victimForMove } from './unitRules';
 import { flashDamage, haunt, mouthOff, showFloatingText, spawnImpactBurst } from './effects';
 import { foodOnFloor } from './boutRules';
 import { raiseReaper, summonsReaper } from './reaper';
@@ -137,7 +137,7 @@ export async function performMove(
     bout.match.areaMatchType === 'supermarket_brawl' &&
     attacker.stance === 'up' &&
     Math.random() < slipChance(foodOnFloor(bout));
-  const lands = !slips && Math.random() < landChance(move, attacker, victimOf(target), repeats);
+  const lands = !slips && Math.random() < landChance(move, attacker, victimForMove(move, attacker, target), repeats);
   const grappling = ['grapple', 'behind', 'hold', 'toprope'].includes(move.group);
   const fitRing = !opts.special && !opts.weapon && !opts.name && opts.power === undefined;
   if (
