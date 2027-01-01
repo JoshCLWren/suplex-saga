@@ -9,7 +9,7 @@ Update this file before you stop. Older notes: `docs/history/handoff-before-dec-
 
 ## #903 offline walk comparison
 
-[Ajian versus native approach](tools/experiments/walk-probe/README.md) measures actual Kojiro and Tane boot proximity, root travel and arm/knee changes. Keep the native walk pending plant and ankle work.
+[Ajian versus native approach](tools/experiments/walk-probe/README.md) measures actual Kojiro and Tane boot proximity, root travel and arm/knee changes. The offline per-foot solve reduces sole error but increases ankle travel. Keep native playback pending visual review.
 
 ## #1008 opt-in plant reach
 

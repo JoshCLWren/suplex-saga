@@ -1,3 +1,5 @@
+import { Skeleton } from '../../../src/scenes/three/fromFile/skeleton';
+import { correct, type Goal } from './plant';
 import * as THREE from 'three';
 import { Poser } from '../../../src/scenes/three/poser';
 import { SoleSurface } from '../../../src/scenes/three/soleSurface';
@@ -6,7 +8,7 @@ import { walkFrame } from '../../../src/systems/paperDoll';
 import type { WalkFrame } from './walk';
 
 // Same cadence as approachNative. Match net forward travel since the sheet cycle itself has no root track.
-const STEP_MS = 120;
+export const STEP_MS = 120;
 export function nativeFrames(frames: WalkFrame[]): WalkFrame[] {
   const last = frames.at(-1)!;
   return frames.map(({ seconds }) => ({
@@ -17,15 +19,26 @@ export function nativeFrames(frames: WalkFrame[]): WalkFrame[] {
   }));
 }
 
-export function capture(scene: THREE.Group, frames: WalkFrame[]) {
-  const holder = new THREE.Group();
+export function capture(
+  scene: THREE.Group,
+  frames: WalkFrame[],
+  goals?: { left: (Goal | null)[]; right: (Goal | null)[] },
+  draw?: (i: number) => void
+) {
+  if (goals && [goals.left, goals.right].some((track) => track.length !== frames.length))
+    throw Error('Incomplete plant timeline');
+  const man = new Skeleton(THREE, scene);
+  const holder = man.holder as THREE.Group;
   const poser = new Poser(THREE, scene, holder);
   const soles = new SoleSurface(holder);
   const yaw = poseFor(walkFrame(0)).yaw;
-  return frames.map(({ seconds, pose, forward, right }) => {
+  return frames.map(({ seconds, pose, forward, right }, i) => {
     poser.apply({ ...pose, yaw });
     holder.position.add(new THREE.Vector3(forward, 0, right).applyQuaternion(holder.quaternion));
     holder.updateMatrixWorld(true);
+    const leftSolve = goals && correct(man, soles, 'l', goals.left[i]);
+    const rightSolve = goals && correct(man, soles, 'r', goals.right[i]);
+    draw?.(i);
     const point = (bone: string): THREE.Vector3 => poser.at(bone);
     const foot = (side: 'l' | 'r') => {
       const low = soles.low(side);
@@ -37,10 +50,17 @@ export function capture(scene: THREE.Group, frames: WalkFrame[]) {
       const arm = point('lowerarm_' + side)
         .sub(point('upperarm_' + side))
         .normalize();
-      return { low, x: ankle.x, z: ankle.z, flexion, arm: arm.toArray() };
+      const ball = point('ball_' + side);
+      return { ball: ball.toArray(), low, x: ankle.x, z: ankle.z, flexion, arm: arm.toArray() };
     };
     const pelvis = point('pelvis');
-    return { seconds, root: pelvis.toArray(), left: foot('l'), right: foot('r') };
+    return {
+      ...(goals ? { leftSolve, rightSolve } : {}),
+      seconds,
+      root: pelvis.toArray(),
+      left: foot('l'),
+      right: foot('r'),
+    };
   });
 }
 
@@ -95,5 +115,53 @@ export function metrics(rows: ReturnType<typeof capture>, tolerance: number) {
     noContact: rows.filter((r) => Math.abs(r.left.low) > tolerance && Math.abs(r.right.low) > tolerance).length,
     left: side('left'),
     right: side('right'),
+  };
+}
+
+// Compare identical fully weighted windows on the raw and corrected path.
+// The ball landmark catches movement hidden by ankle-only locking.
+export function compare(
+  before: ReturnType<typeof capture>,
+  after: ReturnType<typeof capture>,
+  goals: { left: (Goal | null)[]; right: (Goal | null)[] }
+) {
+  if (!before.length || before.length !== after.length || before.some((r, i) => r.seconds !== after[i].seconds))
+    throw Error('Mismatched walk samples');
+  const dist = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const maxRootError = Math.max(...after.map((f, i) => dist(f.root, before[i].root)));
+  const peakRootStep = Math.max(...after.slice(1).map((f, i) => dist(f.root, after[i].root)));
+  const failures = after.flatMap((f) => [f.leftSolve, f.rightSolve]).filter((s) => s && s.status !== 'pass').length;
+  const stats = (rows: typeof before, side: 'left' | 'right') => {
+    let count = 0,
+      anchor: (typeof rows)[number]['left'] | undefined;
+    let hover = 0,
+      ankleDrift = 0,
+      ballDrift = 0,
+      peakAnkleStep = 0;
+    for (const [i, r] of rows.entries()) {
+      const f = r[side];
+      if (i) peakAnkleStep = Math.max(peakAnkleStep, Math.hypot(f.x - rows[i - 1][side].x, f.z - rows[i - 1][side].z));
+      if (goals[side][i]?.weight !== 1) {
+        anchor = undefined;
+        continue;
+      }
+      count++;
+      anchor ??= f;
+      hover = Math.max(hover, f.low);
+      ankleDrift = Math.max(ankleDrift, Math.hypot(f.x - anchor.x, f.z - anchor.z));
+      ballDrift = Math.max(ballDrift, Math.hypot(f.ball[0] - anchor.ball[0], f.ball[2] - anchor.ball[2]));
+    }
+    return count ? { count, hover, ankleDrift, ballDrift, peakAnkleStep } : null;
+  };
+  const pair = (side: 'left' | 'right') => ({ before: stats(before, side), after: stats(after, side) });
+  const left = pair('left'),
+    right = pair('right');
+  return {
+    maxRootError,
+    peakRootStep,
+    failures,
+    left,
+    right,
+    status: failures || maxRootError ? 'fail' : !left.after || !right.after ? 'unknown' : 'measured',
   };
 }

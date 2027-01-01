@@ -4,7 +4,8 @@ import { sourceQualityModel } from '../../../src/data/sourceQualityModels';
 import { parseGeometryGlb } from '../../moves/physicalModel';
 import { defaults } from '../../moves/physicalCheck';
 import { walkFrames } from './walk';
-import { capture, metrics, nativeFrames } from './measure';
+import { plan } from './plant';
+import { capture, metrics, nativeFrames, STEP_MS, compare } from './measure';
 
 const sha = (data: Buffer) => createHash('sha256').update(data).digest('hex');
 async function run() {
@@ -25,6 +26,24 @@ async function run() {
     ] as const) {
       const rows = capture(await parseGeometryGlb(bytes), path);
       runs.push({ model, modelHash: sha(bytes), name, metrics: metrics(rows, tolerance), rows });
+      if (name === 'ajian') {
+        const last = path.at(-1)!;
+        const goalsFor = (side: 'left' | 'right') =>
+          plan(rows, side, last.forward / last.seconds, tolerance, STEP_MS / 1000);
+        const goals = { left: goalsFor('left'), right: goalsFor('right') };
+        const adjusted = capture(await parseGeometryGlb(bytes), path, goals);
+        const comparison = compare(rows, adjusted, goals);
+        if (comparison.status !== 'measured') process.exitCode = 2;
+        runs.push({
+          comparison,
+          model,
+          modelHash: sha(bytes),
+          name: 'corrected',
+          metrics: metrics(adjusted, tolerance),
+          goals,
+          rows: adjusted,
+        });
+      }
     }
   }
   console.log(JSON.stringify({ source: sha(input), tolerance, runs }));
