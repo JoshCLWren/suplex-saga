@@ -3,7 +3,7 @@ import { reducedImpactMotion } from '../../systems/impact';
 
 export const HALL_CROWD = {
   key: 'indie_hall_reactions',
-  file: 'assets/3d/ring/indie-hall-ring-reactions-42404e6d.webp',
+  file: 'assets/3d/ring/indie-hall-ring-reactions-ac643efd.webp',
 };
 type Cue = 'impact' | 'taunt' | 'finish';
 // Each sequence starts and settles; there is no timer or ongoing movement while idle.

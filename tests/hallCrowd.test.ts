@@ -19,3 +19,17 @@ test('desk checks: distinct burst lengths settle to silence; an empty gym regist
   expect(image.toString('ascii', 8, 12)).toBe('WEBP');
   expect(HALL_CROWD.file).toContain(createHash('sha256').update(image).digest('hex').slice(0, 8));
 });
+
+test('sixteen unique spectators occupy two spaced, staggered rows rather than overlapping heads', async () => {
+  const { HALL_FAN_SEATS } = await import('../tools/ring/hallSeating');
+  expect(new Set(HALL_FAN_SEATS.map((s) => s[0])).size).toBe(16);
+  expect(new Set(HALL_FAN_SEATS.map((s) => s[2]))).toEqual(new Set([0, 3]));
+  for (const side of [-1, 1])
+    for (const row of [0, 3]) {
+      const xs = HALL_FAN_SEATS.filter((s) => Math.sign(s[1]) === side && s[2] === row)
+        .map((s) => Math.abs(s[1]))
+        .sort((a, b) => a - b);
+      expect(xs).toHaveLength(4);
+      expect(xs.slice(1).every((x, i) => x - xs[i] > 1)).toBe(true);
+    }
+});

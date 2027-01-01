@@ -1,6 +1,6 @@
 # Event-driven spectators
 
-Only a booked Smoky Indie Hall show loads the single 8-frame transparent WebP patch. The original 16 spectators stay baked into the base. After an actual landed move, taunt or finish, one Phaser quad briefly draws only changed pixels, using the same camera projection and depth as the background. Finish has priority. No extra runtime rigs, RNG, network requests per event, sounds or idle update subscription. Reduced-motion users see the original still image.
+Only a booked Smoky Indie Hall show loads the single 8-frame transparent WebP patch. The original 16 spectators stay baked into the base. After an actual landed move, taunt or finish, one Phaser quad briefly draws only changed pixels and a solid padded replacement mask around them (including vacated silhouette and shadow pixels), using the same camera projection and depth as the background. Finish has priority. The half-resolution atlas uses binary alpha before runtime filtering; the padding keeps antialiased moving-arm edges from compositing over the old silhouette. No extra runtime rigs, RNG, network requests per event, sounds or idle update subscription. Reduced-motion users see the original still image.
 
 ## Source and reproduction
 
