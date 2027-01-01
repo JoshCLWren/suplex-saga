@@ -157,7 +157,10 @@ export async function takeTurnWith(
       if (!opts.free) bout.totalOffensiveMoves = Math.max(0, bout.totalOffensiveMoves - 1);
       bout.phase = 'player_menu';
       bout.emitSnapshot();
-    } else rest(bout, attacker);
+    } else {
+      attacker.ropeRebound = undefined;
+      rest(bout, attacker);
+    }
     return;
   }
   // A roll-up is a pin: the count starts the moment he is folded over

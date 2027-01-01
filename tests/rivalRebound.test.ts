@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { MoveSpec } from '../src/data/moves';
 import type { Mover, Victim } from '../src/systems/moveRules';
-import { runningFollowUp } from '../src/scenes/battle/rivalRebound';
+import { runningFollowUp, takeRivalRebound } from '../src/scenes/battle/rivalRebound';
 
 const me: Mover = { sta: 32, maxSta: 80, momentum: 10, onTop: false, injury: null };
 const them: Victim = { stance: 'up', hpRatio: 0.8, staRatio: 0.8 };
@@ -37,4 +37,20 @@ describe('rival rebound decision', () => {
     expect(runningFollowUp([run], jab, { ...me, sta: 20 }, them, 12)).toBeUndefined();
     expect(runningFollowUp([run], jab, { ...me, sta: 21 }, them, 12)).toBe(run);
   });
+});
+
+test('an interrupted or orphaned allowance is discarded before any rival branch', () => {
+  const interrupted = {
+    rivalRopeFollowUp: 'running_lariat',
+    ropeRebound: { hp: 100 },
+    hp: 99,
+    stance: 'up' as const,
+    down: false,
+    ko: false,
+  };
+  expect(takeRivalRebound(interrupted)).toEqual({ id: 'running_lariat', allowance: undefined });
+  expect(interrupted.ropeRebound).toBeUndefined();
+  const orphaned = { ...interrupted, ropeRebound: { hp: 99 }, rivalRopeFollowUp: undefined };
+  expect(takeRivalRebound(orphaned)).toEqual({ id: undefined, allowance: undefined });
+  expect(orphaned.ropeRebound).toBeUndefined();
 });

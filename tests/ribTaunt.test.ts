@@ -5,12 +5,14 @@ vi.mock('phaser', () => ({
   default: { Math: { Clamp: (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n)) } },
 }));
 vi.mock('../src/scenes/battle/effects', () => ({ showFloatingText: vi.fn(), say: vi.fn(), mouthOff: vi.fn() }));
+vi.mock('../src/scenes/battle/pins', () => ({ executePin: vi.fn(async () => {}) }));
 vi.mock('../src/systems/audio', () => ({ sound: { playSfx: vi.fn() } }));
 import { gameState } from '../src/systems/gameState';
 import { makeGymCareer } from '../src/systems/state/firstGym';
 import { FIRST_GYM_STARTERS } from '../src/data/firstGym';
 import { WRESTLER_TEMPLATES } from '../src/data/roster';
 import { rollInjury } from '../src/scenes/battle/falls';
+import { executePin } from '../src/scenes/battle/pins';
 import { executeRivalTurn } from '../src/scenes/battle/rivalAI';
 import { whyNotMove, whyNotTaunt } from '../src/scenes/battle/boutRules';
 import { taunt } from '../src/scenes/battle/basicTurns';
@@ -54,6 +56,8 @@ type ProbeUnit = Pick<
   | 'visibleHeight'
   | 'tauntBuff'
   | 'guarding'
+  | 'ropeRebound'
+  | 'rivalRopeFollowUp'
   | 'uid'
   | 'team'
   | 'templateId'
@@ -169,4 +173,51 @@ test('actual player menu and direct taunt share same injury restriction, healthy
   expect(player.tauntBuff).toBe(false);
   expect(bout.emitSnapshot).not.toHaveBeenCalled();
   expect(bout.time.delayedCall).not.toHaveBeenCalled();
+});
+
+test('a rival chooses the actual early pin without carrying an unused rebound forward', () => {
+  const { bout, player, rival } = ordinaryBout();
+  player.stance = 'down';
+  player.down = true;
+  rival.rivalRopeFollowUp = 'running_lariat';
+  rival.ropeRebound = { hp: rival.hp };
+  vi.spyOn(Math, 'random').mockReturnValue(0);
+  Reflect.apply(executeRivalTurn, undefined, [bout, rival]);
+  expect(executePin).toHaveBeenCalledWith(bout, rival, player);
+  expect(rival.ropeRebound).toBeUndefined();
+  expect(rival.rivalRopeFollowUp).toBeUndefined();
+});
+
+test('a rival resting instead of attacking loses the previous rebound allowance', () => {
+  const { bout, player, rival } = ordinaryBout();
+  player.stance = 'up';
+  rival.sta = 10;
+  rival.rivalRopeFollowUp = 'running_lariat';
+  rival.ropeRebound = { hp: rival.hp };
+  vi.spyOn(Math, 'random').mockReturnValue(0.99);
+  Reflect.apply(executeRivalTurn, undefined, [bout, rival]);
+  expect(rival.guarding).toBe(true);
+  expect(rival.sta).toBe(42);
+  expect(rival.ropeRebound).toBeUndefined();
+});
+
+test('a rival planned legal attack alone receives the temporary discount', () => {
+  const { bout, player, rival } = ordinaryBout();
+  const name = 'running_lariat';
+  const parsed = matchFiles.put(JSON.parse(readFileSync('moves/' + name + '.json', 'utf8')), name + '.json');
+  if (!parsed.ok) throw Error('actual running lariat unavailable');
+  try {
+    player.stance = 'up';
+    rival.momentum = 0;
+    rival.rivalRopeFollowUp = name;
+    rival.ropeRebound = { hp: rival.hp };
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    Reflect.apply(executeRivalTurn, undefined, [bout, rival]);
+    expect(bout.takeTurnWith).toHaveBeenCalledOnce();
+    expect(bout.takeTurnWith.mock.calls[0][2].id).toBe(name);
+    expect(rival.ropeRebound).toEqual({ hp: rival.hp });
+    expect(rival.rivalRopeFollowUp).toBeUndefined();
+  } finally {
+    matchFiles.remove(name);
+  }
 });
