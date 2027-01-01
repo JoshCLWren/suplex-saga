@@ -43,19 +43,22 @@ const RUN_STEP_MS = 90;
  * Takes a man across the mat on his feet. Without this he glides there with his legs still.
  * Returns the walk, so it can be stopped, or nothing when he is already there.
  */
+export type WalkProjection = (share: number) => { x: number; y: number };
+
 export function walkTo(
   scene: Phaser.Scene,
   man: { sprite?: Phaser.GameObjects.Sprite; shadow?: Phaser.GameObjects.Image; visibleHeight: number },
   x: number,
   y: number,
-  opts: { maxMs?: number; arrived?: () => void; run?: boolean } = {}
+  opts: { maxMs?: number; arrived?: () => void; run?: boolean; project?: WalkProjection } = {}
 ): Phaser.Tweens.Tween | undefined {
   const s = man.sprite;
   if (!s) return undefined;
   const [fromX, fromY] = [s.x, s.y];
   const far = Math.hypot(x - fromX, y - fromY);
   if (far < man.visibleHeight * 0.08) {
-    s.setPosition(x, y);
+    const at = opts.project?.(1) ?? { x, y };
+    s.setPosition(at.x, at.y);
     opts.arrived?.();
     return undefined;
   }
@@ -65,15 +68,18 @@ export function walkTo(
   s.setAngle(0).setFrame(frame(0));
   const shadowDrop = man.shadow ? man.shadow.y - fromY : 0;
   return scene.tweens.add({
-    targets: s,
-    x,
-    y,
+    // With a changing projection tween the clock, not stale sprite pixel coordinates.
+    ...(opts.project ? { targets: { share: 0 }, share: 1 } : { targets: s, x, y }),
     duration: ms,
     onUpdate: (tween: Phaser.Tweens.Tween) => {
+      const at = opts.project?.(tween.progress);
+      if (at) s.setPosition(at.x, at.y);
       s.setFrame(frame((tween.progress * ms) / (opts.run ? RUN_STEP_MS : STEP_MS)));
       man.shadow?.setPosition(s.x, s.y + shadowDrop);
     },
     onComplete: () => {
+      const at = opts.project?.(1);
+      if (at) s.setPosition(at.x, at.y);
       s.setFrame(POSE.IDLE);
       opts.arrived?.();
     },

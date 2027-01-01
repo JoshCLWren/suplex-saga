@@ -1,6 +1,6 @@
 // Promises over the scene clock: waiting, tweening and walking somewhere.
 import Phaser from 'phaser';
-import { walkTo } from '../RoyalBrawl';
+import { walkTo, type WalkProjection } from '../RoyalBrawl';
 import type { BattleScene } from '../BattleScene';
 
 /** All this module may touch of the scene. */
@@ -13,10 +13,11 @@ export function walk(
   x: number,
   y: number,
   maxMs?: number,
-  run = false
+  run = false,
+  project?: WalkProjection
 ): Promise<void> {
   return new Promise((done) => {
-    walkTo(bout.phaserScene, u, x, y, { maxMs, run, arrived: () => done() });
+    walkTo(bout.phaserScene, u, x, y, { maxMs, run, project, arrived: () => done() });
     if (!u.sprite) done();
   });
 }
