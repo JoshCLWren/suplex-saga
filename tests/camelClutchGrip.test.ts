@@ -26,21 +26,26 @@ test.each([
     const start = hit.poses.find((pose) => pose.id === hit.impact?.pose)!.seconds;
     const end = hit.poses.find((pose) => pose.id === hit.heldPose)!.seconds;
     const loop = hit.poses.find((pose) => pose.id === hit.heldLoopFrom)!.seconds;
-    const samples = [...new Set([start, loop, end, ...Array.from({ length: 9 }, (_, i) => start + ((end - start) * i) / 8)])].sort(
-      (left, right) => left - right
-    );
+    const samples = [
+      ...new Set([start, loop, end, ...Array.from({ length: 9 }, (_, i) => start + ((end - start) * i) / 8)]),
+    ].sort((left, right) => left - right);
     for (const seconds of samples) {
       player.draw(seconds * 1000);
       const actor = geometrySample(a.meshes, true);
       const taker = geometrySample(d.meshes, true);
       expect(actor.missingMeshes + taker.missingMeshes).toBe(0);
-      for (const mesh of [actor, taker]) expect(lowest(mesh.points)![1]).toBeGreaterThanOrEqual(-defaults.floorTolerance);
-      const head = selectSkinRegion({ role: 'defender', model: d.id, part: 'head', bones: regionBones.head }, taker.skin);
+      for (const mesh of [actor, taker])
+        expect(lowest(mesh.points)![1]).toBeGreaterThanOrEqual(-defaults.floorTolerance);
+      const head = selectSkinRegion(
+        { role: 'defender', model: d.id, part: 'head', bones: regionBones.head },
+        taker.skin
+      );
       for (const part of ['left_hand', 'right_hand'] as const) {
         const hand = selectSkinRegion({ role: 'attacker', model: a.id, part, bones: regionBones[part] }, actor.skin);
         const contact = skinProximity({ move: move.id, outcome: 'hit', seconds, pose: 'held' }, hand, head);
         expect(contact.kind, `${part} at ${seconds}`).toBe('sampled');
-        if (contact.kind === 'sampled') expect(contact.distanceMetres, `${part} at ${seconds}`).toBeLessThan(gripGapMetres);
+        if (contact.kind === 'sampled')
+          expect(contact.distanceMetres, `${part} at ${seconds}`).toBeLessThan(gripGapMetres);
       }
       for (const joint of joints) {
         expect(readHinge(a.skeleton, joint).status, `giver ${joint}`).toBe('pass');
