@@ -1,6 +1,7 @@
 // Everything a man can do this turn, and why he cannot do the rest.
 import { dragPlan } from './groundedDrag';
 import { reboundPlan } from './ropeRebound';
+import { cornerDefensePlan } from './cornerDefense';
 import { reboundBonus, reboundPrice, REBOUND } from './reboundRules';
 import { canDiveOffApron } from './apronDive';
 import { canShoulderIn } from './apronShoulder';
@@ -260,6 +261,20 @@ function addAttacks(turn: Turn): void {
 /** Ropes, cage and catching his breath: what he can do about where he is. */
 function addPositionChoices(turn: Turn): void {
   const { bout, u, target, add } = turn;
+  const defense =
+    target.stance === 'top' &&
+    u.spatialContinuity &&
+    bout.hasRopes() &&
+    !bout.match.isSteelCage &&
+    cornerDefensePlan(u, target, bout.stage.ring);
+  if (defense)
+    add(
+      'corner_defend',
+      defense.stamina ? 'Back away & brace' : 'Brace for the dive',
+      (defense.stamina ? price(defense.stamina) : 'Free') + ' · take half damage',
+      null,
+      'hot'
+    );
   if (bout.hasRopes() && !u.climbing) {
     const post = postAction(knownMoves(u), moverOf(u), victimOf(target), exchangeBeforeTurn(bout.turnQueue, u));
     if (post.key === 'down') add('down', 'Climb back down', 'Free');
@@ -300,6 +315,8 @@ export function getMenu(bout: MenuBout, targetUid: string): MenuEntry[] {
   else addAttacks(turn);
   addPositionChoices(turn);
   // a man up top: the counter goes where he will see it
+  const defense = list.findIndex((e) => e.key === 'corner_defend');
+  if (defense >= 0) list.unshift(...list.splice(defense, 1));
   const counter = list.findIndex((e) => e.key === 'move:shove_him_off');
   if (target.stance === 'top' && counter >= 0) {
     list[counter] = { ...list[counter], sub: `${list[counter].sub}, he loses a turn`, tone: 'hot' };
