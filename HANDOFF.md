@@ -19,6 +19,10 @@ Update this file before you stop. Older notes: `docs/history/handoff-before-dec-
 
 Use `--reach` with the [offline physical checker](docs/move-physical-check.md) before rendering. See `tests/plantReach.test.ts` for Kojiro and Tane controls and unreachable targets. No correction or Ready gate.
 
+## #903 referee palm tooling
+
+Offline only. See tools/roster/palmTransport.ts and tests/palmTransport.test.ts. Use palmReach.ts on the native planted candidate (7b31c40c). Source skin reaches the mat at the fingers. Full palm coverage and gameplay still need review.
+
 ## #1008 opt-in support proof
 
 Run `pnpm exec vitest run tests/groundSupport.test.ts`. After each playback draw, use `groundSample` with declared plants or a reason for release/flight. Pass consecutive snapshots for one actor and explicit metre and speed limits to `checkGround`. Drift uses joint pivots from first plant, contact uses skin minima (proximal calf for knee). No support forces, stability, joint angles, between-sample guarantees or Ready gate.
