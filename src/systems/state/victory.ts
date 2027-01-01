@@ -1,3 +1,4 @@
+import { roadCard, winRoadBooking } from '../roadDebut';
 // What a won match pays: cash, experience, titles, promises and news.
 import { WRESTLER_TEMPLATES } from '../../data/roster';
 import { simulateGymRound } from '../world/gymRivals';
@@ -315,10 +316,13 @@ export function applyMatchVictory(
 
   const gymChapterCompleted = Boolean(gs.data.gym && !gymWasComplete && gymLadder(gs.data).complete);
   if (gymChapterCompleted) gs.pushNews('CHAPTER 1 COMPLETE! You are the Gym Champion.');
-  const debut = gs.data.roadDebut;
-  if (gymWasComplete && match.roadDebut && debut && !debut.won && match.rivalStableId === debut.stable) {
-    debut.won = true;
-    gs.pushNews('You won your road debut at ' + match.venueName + '!');
+  if (gymWasComplete && match.roadDebut && winRoadBooking(gs.data, match.rivalStableId)) {
+    const card = roadCard(gs.data)!;
+    gs.pushNews(
+      card.next
+        ? 'Road card: ' + card.wins + '/' + card.fixtures.length + ' bouts won at ' + match.venueName + '!'
+        : 'CHAPTER 2 COMPLETE! You won the hall card.'
+    );
   }
   syncLegacyTitleFlags(gs.data);
   if (gs.data.gym) simulateGymRound(gs.data, match);

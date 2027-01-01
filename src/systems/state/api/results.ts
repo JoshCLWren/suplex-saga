@@ -1,3 +1,4 @@
+import { roadChallenger } from '../../roadDebut';
 // The results methods of `gameState`. Each hands over to `state/results.ts`.
 import type { MatchDef } from '../../../types';
 import { settleGrudges } from '../../feud';
@@ -44,6 +45,25 @@ export const resultsApi = {
     popSummary: MatchPopularitySummary;
     gymChapterCompleted?: boolean;
   } {
+    if (
+      match.roadDebut &&
+      (this.data.gymSimulatedAfterMatchIds?.includes(match.id) ||
+        roadChallenger(this.data)?.stable !== match.rivalStableId)
+    )
+      return {
+        levelUps: [],
+        cashEarned: 0,
+        xpEarned: 0,
+        popSummary: {
+          popularityGain: 0,
+          turnToMoveRatio: 0,
+          decisivenessScore: 0,
+          ratingLabel: 'Already settled',
+          stars: 0,
+          unlockedTitleShots: [],
+          championBonusCash: 0,
+        },
+      };
     settleGrudges(this.data, match.rivals);
     const summary = applyMatchVictory(this, match, metrics);
     settleShark(this, match, true);
@@ -55,6 +75,12 @@ export const resultsApi = {
     match: MatchDef,
     opts: { byDisqualification?: boolean; byCountout?: boolean } = {}
   ): DefeatStakesSummary {
+    if (
+      match.roadDebut &&
+      (this.data.gymSimulatedAfterMatchIds?.includes(match.id) ||
+        roadChallenger(this.data)?.stable !== match.rivalStableId)
+    )
+      return { cashLost: 0, departedWrestlerName: null, poachedNames: [] };
     settleGrudges(this.data, match.rivals);
     const stakes = applyMatchDefeat(this, match, opts);
     settleShark(this, match, false);

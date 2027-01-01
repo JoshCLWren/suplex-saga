@@ -318,8 +318,8 @@ export function createMatchAgainstWrestler(
 ): MatchDef | null {
   gs.lastBookingError = null;
   const road = opts.roadDebut === true;
-  if (road && (!gs.data.gym || gs.data.roadDebut?.won)) {
-    gs.lastBookingError = 'No road debut is available.';
+  if (road && !roadChallenger(gs.data)) {
+    gs.lastBookingError = 'No road card match is available.';
     return null;
   }
   if (gs.data.gym && !isGymBookableModel(WRESTLER_TEMPLATES[wrestlerId]?.appearance.model ?? '')) {
@@ -335,7 +335,9 @@ export function createMatchAgainstWrestler(
       (opts.forcedFormat && opts.forcedFormat !== '1v1') ||
       opts.recruitOnWin
     ) {
-      gs.lastBookingError = 'Booking declined: fight the next Chapter 1 challenger.';
+      gs.lastBookingError = road
+        ? 'Booking declined: fight your next hall contender.'
+        : 'Booking declined: fight the next Chapter 1 challenger.';
       return null;
     }
     opts = { forcedFormat: '1v1' };

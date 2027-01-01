@@ -1,3 +1,4 @@
+import { roadCard } from '../roadDebut';
 // What to aim for next, and the score so far.
 import { INDIE_SINGLES_HALL } from '../../data/indieDebut';
 import { WRESTLER_TEMPLATES } from '../../data/roster';
@@ -16,10 +17,14 @@ export function getNextObjectiveText(gs: ResultsState): string {
   }
   if (gs.data.gym) {
     const ladder = gymLadder(gs.data);
-    if (ladder.complete)
-      return gs.data.roadDebut?.won
-        ? 'Road debut won. Train or rematch the final gym challenger.'
-        : 'Chapter 1 complete. Book your road debut at ' + INDIE_SINGLES_HALL + ', or rematch in the gym.';
+    if (ladder.complete) {
+      const card = roadCard(gs.data);
+      if (!gs.data.roadDebut?.won)
+        return 'Chapter 1 complete. Book your road debut at ' + INDIE_SINGLES_HALL + ', or rematch in the gym.';
+      if (card?.next)
+        return 'Chapter 2: defeat ' + WRESTLER_TEMPLATES[card.next.id].name + ' at ' + INDIE_SINGLES_HALL + '.';
+      return 'Chapter 2 complete. You won the hall card. Further chapters are not yet open.';
+    }
     if (ladder.next) return 'Defeat next challenger: ' + WRESTLER_TEMPLATES[ladder.next.id].name;
     return 'Choose a gym challenger when available.';
   }

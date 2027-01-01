@@ -1,3 +1,4 @@
+import { lockRoadCard } from '../../roadDebut';
 // The booking methods of `gameState`. Each hands over to `state/booking.ts`.
 import type { AreaMatchType, MatchDef, MatchFormat, RivalStable, TitleTier } from '../../../types';
 import {
@@ -28,8 +29,8 @@ export const bookingApi = {
 
   createRoadDebut(this: GameStateManager, fighter: string, stable: string): MatchDef | null {
     const match = createMatchAgainstWrestler(this, fighter, stable, { forcedFormat: '1v1', roadDebut: true });
-    if (match && !this.data.roadDebut) {
-      this.data.roadDebut = { stable, won: false };
+    if (match) {
+      lockRoadCard(this.data);
       void this.saveNow();
     }
     return match;
