@@ -15,20 +15,25 @@ fs.mkdirSync(framesRoot, { recursive: true });
 fs.mkdirSync(backupDir, { recursive: true });
 
 const prMapPath = process.env.PR_MAP || '/tmp/opencode/pr-map.json';
-const prMap = fs.existsSync(prMapPath) ? JSON.parse(fs.readFileSync(prMapPath,'utf8')) : {};
+const prMap = fs.existsSync(prMapPath) ? JSON.parse(fs.readFileSync(prMapPath, 'utf8')) : {};
 const browser = await chromium.launch({ headless: true, args: ['--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-page.on('pageerror', e => console.log('ERR', e.message.slice(0,200)));
+page.on('pageerror', (e) => console.log('ERR', e.message.slice(0, 200)));
 
-let done = 0, skipped = 0, failed = 0;
+let done = 0,
+  skipped = 0,
+  failed = 0;
 
 const argMoves = process.argv.slice(2);
 const entries = argMoves.length
-  ? argMoves.map(m => [m, prMap[m] || { pr: '?', branch: null, file: 'moves/'+m+'.json' }])
+  ? argMoves.map((m) => [m, prMap[m] || { pr: '?', branch: null, file: 'moves/' + m + '.json' }])
   : Object.entries(prMap);
 for (const [moveId, info] of entries) {
-  const allExist = ['hit','miss','blocked'].every(o => fs.existsSync(path.join(outDir, `${moveId}_${o}.gif`)));
-  if (allExist) { skipped++; continue; }
+  const allExist = ['hit', 'miss', 'blocked'].every((o) => fs.existsSync(path.join(outDir, `${moveId}_${o}.gif`)));
+  if (allExist) {
+    skipped++;
+    continue;
+  }
 
   const movePath = path.join(repoRoot, 'moves', moveId + '.json');
   const backupPath = path.join(backupDir, moveId + '.json');
@@ -39,7 +44,11 @@ for (const [moveId, info] of entries) {
     // fetch PR-head version
     let decoded;
     if (info.branch) {
-      const content = execFileSync('gh', ['api', `repos/JoshCLWren/suplex-saga/contents/moves/${moveId}.json?ref=${info.branch}`, '--jq', '.content'], { encoding: 'utf8' }).trim();
+      const content = execFileSync(
+        'gh',
+        ['api', `repos/JoshCLWren/suplex-saga/contents/moves/${moveId}.json?ref=${info.branch}`, '--jq', '.content'],
+        { encoding: 'utf8' }
+      ).trim();
       decoded = Buffer.from(content, 'base64').toString('utf8');
     } else {
       decoded = fs.readFileSync(path.join(repoRoot, 'moves', moveId + '.json'), 'utf8');
@@ -58,12 +67,18 @@ for (const [moveId, info] of entries) {
     await page.waitForTimeout(1200);
     const outcomes = await page.locator('#outcome option').allTextContents();
     console.log(moveId, '(PR #' + info.pr + ') outcomes:', outcomes);
-    if (!outcomes.length) { failed++; continue; }
+    if (!outcomes.length) {
+      failed++;
+      continue;
+    }
 
     for (const outcome of outcomes) {
       const gifName = `${moveId}_${outcome}.gif`;
       const gifPath = path.join(outDir, gifName);
-      if (fs.existsSync(gifPath)) { console.log('  ', outcome, 'exists, skip'); continue; }
+      if (fs.existsSync(gifPath)) {
+        console.log('  ', outcome, 'exists, skip');
+        continue;
+      }
       await page.selectOption('#outcome', outcome);
       await page.waitForTimeout(600);
       const maxStr = await page.locator('#timeline').getAttribute('max');
@@ -79,18 +94,29 @@ for (const [moveId, info] of entries) {
           el.dispatchEvent(new Event('input', { bubbles: true }));
         }, t);
         await page.waitForTimeout(160);
-        await page.screenshot({ path: path.join(dir, `frame_${String(i).padStart(3,'0')}.png`) });
+        await page.screenshot({ path: path.join(dir, `frame_${String(i).padStart(3, '0')}.png`) });
       }
-      execFileSync('ffmpeg', [
-        '-y', '-framerate', '12', '-i', path.join(dir, 'frame_%03d.png'),
-        '-vf', 'scale=640:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse',
-        '-loop', '0', gifPath,
-      ], { stdio: 'ignore' });
+      execFileSync(
+        'ffmpeg',
+        [
+          '-y',
+          '-framerate',
+          '12',
+          '-i',
+          path.join(dir, 'frame_%03d.png'),
+          '-vf',
+          'scale=640:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse',
+          '-loop',
+          '0',
+          gifPath,
+        ],
+        { stdio: 'ignore' }
+      );
       console.log('   wrote', gifName);
     }
     done++;
   } catch (e) {
-    console.error(moveId, 'FAILED:', e.message?.slice(0,200));
+    console.error(moveId, 'FAILED:', e.message?.slice(0, 200));
     failed++;
   } finally {
     if (swapped && fs.existsSync(backupPath)) {
@@ -102,12 +128,18 @@ for (const [moveId, info] of entries) {
 await browser.close();
 
 // regenerate index.html listing all GIFs
-const allMoves = [...new Set(fs.readdirSync(outDir)
-  .map(f => f.match(/^([a-z][a-z0-9_]*)_(hit|miss|blocked)\.gif$/))
-  .filter(Boolean).map(m => m[1]))].sort();
+const allMoves = [
+  ...new Set(
+    fs
+      .readdirSync(outDir)
+      .map((f) => f.match(/^([a-z][a-z0-9_]*)_(hit|miss|blocked)\.gif$/))
+      .filter(Boolean)
+      .map((m) => m[1])
+  ),
+].sort();
 
 function outcomesFor(m) {
-  return ['hit','miss','blocked'].filter(o => fs.existsSync(path.join(outDir, `${m}_${o}.gif`)));
+  return ['hit', 'miss', 'blocked'].filter((o) => fs.existsSync(path.join(outDir, `${m}_${o}.gif`)));
 }
 
 const html = `<!doctype html>
@@ -143,15 +175,21 @@ button { padding: 8px 14px; border: 0; border-radius: 6px; cursor: pointer; font
   <button id="export">Export review</button>
   <span id="counts"></span>
 </div>
-${allMoves.map(m => `
+${allMoves
+  .map(
+    (m) => `
 <div class="move" data-move="${m}">
   <h2>${m}</h2>
   <div class="outcomes">
-    ${outcomesFor(m).map(o => `
+    ${outcomesFor(m)
+      .map(
+        (o) => `
     <div class="outcome">
       <h3>${o}</h3>
       <img src="${m}_${o}.gif" alt="${m} ${o}" loading="lazy" />
-    </div>`).join('')}
+    </div>`
+      )
+      .join('')}
   </div>
   <label>Notes</label>
   <textarea data-move="${m}" placeholder="What looks right / wrong..."></textarea>
@@ -161,7 +199,9 @@ ${allMoves.map(m => `
     <button class="needs" data-move="${m}" data-verdict="needs-work">Needs work</button>
   </div>
   <div class="verdict" data-move="${m}"></div>
-</div>`).join('')}
+</div>`
+  )
+  .join('')}
 <script>
 const state = JSON.parse(localStorage.getItem('moveReview') || '{}');
 for (const ta of document.querySelectorAll('textarea')) {
