@@ -46,6 +46,8 @@ export function knownMoves(
     ).values(),
   ]
     .filter((m) => {
+      // The special cheat action owns Low Blow's referee and consequence rules.
+      if (m.id === 'low_blow') return false;
       const file = matchFiles.get(m.id);
       return file ? file.status === 'ready' : is3DMove(m.id);
     })
