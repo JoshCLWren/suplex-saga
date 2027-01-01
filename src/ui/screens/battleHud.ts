@@ -3,6 +3,7 @@ import { describeWinCondition, getFinishRuleLabel, isBrawl } from '../../systems
 import { getStyleEffectiveness } from '../../data/styles';
 import { styleMultiplier } from '../../systems/damage';
 import { gameState } from '../../systems/gameState';
+import { gymConditioningReceipt } from './gymBenefits';
 import { openingInitiative } from './openingInitiative';
 import { fitText } from '../fitText';
 import { getInjuryLabel, type BattleUISnapshot, CombatUnit } from '../../scenes/BattleScene';
@@ -119,6 +120,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
   const oneOnOne =
     snap.players.length === 1 && snap.rivals.length === 1 && !isBrawl(snap.match) && !snap.match.isGauntlet;
   const initiative = oneOnOne ? openingInitiative(snap.players[0], snap.rivals[0]) : undefined;
+  const conditioning = oneOnOne ? gymConditioningReceipt(gameState.data, snap.players[0]) : undefined;
   // Before the bell: say how this match is won and explain the actual opening-speed matchup.
   const introHtml = snap.graphicsInterrupted
     ? `<div class="jrpg-box win-card" role="status"><div class="win-card-title">3D GRAPHICS PAUSED</div>
@@ -137,6 +139,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
         <div style="color:var(--cyan);font-weight:700">${snap.match.formatLabel} • ${getFinishRuleLabel(snap.match)}</div>
         <div style="font-size:16px;color:#fff;line-height:1.35">${describeWinCondition(snap.match)}</div>
         ${initiative ? `<div class="opening-initiative"><div>${hudText(initiative.speeds)}</div><small>${hudText(initiative.reason)}</small></div>` : ''}
+        ${conditioning ? `<div class="conditioning-receipt" role="status">${hudText(conditioning)}</div>` : ''}
         ${oneOnOne && gameState.data.gym ? '<button id="btn-pre-match-respect" class="btn-retro">SHAKE HANDS</button> <button id="btn-pre-match-decline" class="btn-retro">WAVE OFF</button>' : ''}
         <button id="btn-ring-bell" class="btn-retro primary">RING THE BELL</button>
       </div>

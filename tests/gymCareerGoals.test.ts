@@ -235,11 +235,39 @@ test('the first-gym goal card exposes current progress and only the existing rea
     'CAREER GOAL',
     'IRON DISCIPLINE · 0/2',
     'Complete 2 Ring Drills (one between matches).',
-    'Reward: +3 STR & +3 GRP · +12 FACE',
+    'Reward: +3 strike and +3 grapple permanently · +12 sportsmanship (Face)',
     'Goals completed: 0',
+    'Career benefits: 100% base win pay · +0 strike · +0 grapple',
+    'Face (sportsmanship) 0/100 · Heel (rule-breaking) 0/100',
+    'Goals reward automatically. Conduct shapes post-match behavior; cheating costs popularity and can reduce pay.',
   ]);
   reserveGymDrill(gameState.data, captain().id);
   gameState.applyRingDrillsResult(captain().id, Array<DrillGrade>(6).fill('perfect'));
   Reflect.apply(renderGymGoal, undefined, [host]);
   expect(host.children[1].textContent).toBe('IRON DISCIPLINE · 1/2');
+});
+
+test('actual completed clean goal shows earned salary and current sportsmanship after reload, not only the upcoming goal', () => {
+  gameState.ensureGoalOffer();
+  gameState.applyMatchVictory(book(), cleanMetrics);
+  reload();
+  class Node {
+    textContent = '';
+    dataset: Record<string, string> = {};
+    children: Node[] = [];
+    replaceChildren(...nodes: Node[]) {
+      this.children = nodes;
+    }
+    append(...nodes: Node[]) {
+      this.children.push(...nodes);
+    }
+    setAttribute() {}
+  }
+  vi.stubGlobal('document', { createElement: () => new Node() });
+  const host = new Node();
+  Reflect.apply(renderGymGoal, undefined, [host]);
+  const labels = host.children.map((n) => n.textContent);
+  expect(labels).toContain('Career benefits: 115% base win pay · +0 strike · +0 grapple');
+  expect(labels).toContain('Face (sportsmanship) 18/100 · Heel (rule-breaking) 0/100');
+  expect(labels.some((x) => x.includes('MATCH SALARY MULTIPLIER NOW 115%'))).toBe(true);
 });
