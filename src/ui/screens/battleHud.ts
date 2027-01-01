@@ -157,7 +157,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
       <div class="cmd-head"><span>${snap.match.name.toUpperCase()}</span><span>${practiceMode ? 'Coach challenge' : snap.match.formatLabel + ' • ' + getFinishRuleLabel(snap.match)}</span></div>
       <div id="battle-win-card" class="battle-intro-copy" tabindex="0" aria-label="Match details">
         <div>${practiceMode ? 'Complete the coach objectives. No career win, loss, cash or injury.' : describeWinCondition(snap.match)}</div>
-        ${practice ? practiceCoachLine(practice) : ''}
+        ${practice ? practiceCoachLine(practice, undefined, snap.rivals[0]?.appearance.model) : ''}
         ${snap.actionNotice ? `<div class="cmd-notice" role="status">${hudText(snap.actionNotice)}</div>` : ''}
         ${initiative ? `<div class="opening-initiative"><div>${hudText(initiative.speeds)}</div><small>${hudText(initiative.reason)}</small></div>` : ''}
         ${conditioning ? `<div class="conditioning-receipt" role="status">${hudText(conditioning)}</div>` : ''}
@@ -217,7 +217,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
       }
         ${practice ? '<button id="btn-exit-practice" class="btn-retro hud-btn-sm" aria-label="Exit practice">Exit</button>' : activePlayer.injury ? `<span class="badge-danger">${getInjuryLabel(activePlayer.injury)}</span>` : styleHint(activePlayer, target)}
       </div>
-      ${practice ? practiceMenuDialogue(practice, all) : ''}
+      ${practice ? practiceMenuDialogue(practice, all, snap.rivals[0]?.appearance.model) : ''}
       ${activePlayer.turnStamina && activePlayer.turnStamina.remaining < activePlayer.turnStamina.initial ? '<div class="cmd-notice">Rest and taunt are for a fresh turn.</div>' : ''}
       ${snap.actionNotice ? `<div class="cmd-notice" role="status">${hudText(snap.actionNotice)}</div>` : all.some((m) => m.locked === NO_GROUND_ROOM) ? '<div class="cmd-notice" role="status">Some ground moves need room. Drag away from ropes if available.</div>' : ''}
       <div class="cmd-grid cmd-scroll">
