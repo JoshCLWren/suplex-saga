@@ -7,7 +7,7 @@ import { giveRopes, type ArenaBout } from './arena';
 import { setIdleExpression } from './posing';
 import { tween, walk, type TimingBout } from './timing';
 
-import { planRebound, payRebound, reboundBonus, reboundLean, REBOUND, type ReboundPlan } from './reboundRules';
+import { planRebound, payRebound, reboundBonus, REBOUND, type ReboundPlan } from './reboundRules';
 
 export function reboundPlan(u: CombatUnit, target: CombatUnit, ring: RingGeometry): ReboundPlan | null {
   if (
@@ -26,12 +26,13 @@ export function reboundPlan(u: CombatUnit, target: CombatUnit, ring: RingGeometr
   return planRebound(u.sprite.x, target.sprite.x, ring.interiorAt(u.sprite.y), stagePixelsPerMetre(u.unitScale));
 }
 
-type RopeBout = ArenaBout & TimingBout & Pick<BattleScene, 'logText' | 'emitSnapshot' | 'finishTurn'>;
+export type RopeBout = ArenaBout & TimingBout & Pick<BattleScene, 'logText' | 'emitSnapshot' | 'finishTurn'>;
 
 export async function runRebound(bout: RopeBout, u: CombatUnit, target: CombatUnit): Promise<void> {
   const sprite = u.sprite;
   const route = reboundPlan(u, target, bout.stage.ring);
   if (!sprite || !route || !payRebound(u, route)) {
+    if (u.team === 'rival') return bout.finishTurn(u);
     bout.phase = 'player_menu';
     bout.emitSnapshot();
     return;
@@ -87,7 +88,7 @@ export async function runRebound(bout: RopeBout, u: CombatUnit, target: CombatUn
   // Keep the planted pivot on the physical rope even when the viewport changes.
   await tween(bout, {
     targets: sprite,
-    angle: reboundLean(route.facing),
+    angle: -route.facing * REBOUND.contactLeanDegrees,
     duration: REBOUND.contactMs,
     onUpdate: plant,
   });
