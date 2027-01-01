@@ -15,6 +15,7 @@ import {
 } from '../../data/roster';
 import type { AreaMatchType, MatchDef, MatchFormat, RivalStable, RivalUnitDef, TitleTier } from '../../types';
 import { inHospital } from '../hospital';
+import { gymLadder } from '../gymLadder';
 import { isGymBookableModel } from '../../data/firstGym';
 import { injuryStrength } from '../injuries';
 import type { GameStateManager } from '../gameState';
@@ -83,6 +84,14 @@ export function createRandomMatchForStable(
   forcedFormat?: MatchFormat
 ): MatchDef | null {
   gs.lastBookingError = null;
+  if (gs.data.gym) {
+    const next = gymLadder(gs.data).next;
+    if (!next || next.stable !== stableId || (forcedFormat && forcedFormat !== '1v1')) {
+      gs.lastBookingError = 'Booking declined: fight the next Chapter 1 challenger.';
+      return null;
+    }
+    return createMatchAgainstWrestler(gs, next.id, next.stable, { forcedFormat: '1v1' });
+  }
   const stable =
     gs.data.rivalStables.find((s) => s.id === stableId) ??
     gs.data.rivalStables.find((s) => gs.getAvailableMembersForStable(s).length > 0) ??
@@ -310,6 +319,20 @@ export function createMatchAgainstWrestler(
   if (gs.data.gym && !isGymBookableModel(WRESTLER_TEMPLATES[wrestlerId]?.appearance.model ?? '')) {
     gs.lastBookingError = 'Booking declined: this fighter is not yet ready for gym bouts.';
     return null;
+  }
+  if (gs.data.gym) {
+    const next = gymLadder(gs.data).next;
+    if (
+      !next ||
+      next.id !== wrestlerId ||
+      next.stable !== stableId ||
+      (opts.forcedFormat && opts.forcedFormat !== '1v1') ||
+      opts.recruitOnWin
+    ) {
+      gs.lastBookingError = 'Booking declined: fight the next Chapter 1 challenger.';
+      return null;
+    }
+    opts = { forcedFormat: '1v1' };
   }
   if (gs.isWrestlerJailed(wrestlerId)) {
     const name = WRESTLER_TEMPLATES[wrestlerId]?.name ?? wrestlerId;

@@ -1,3 +1,4 @@
+import { gymLadder } from '../src/systems/gymLadder';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { FIRST_GYM_ACTIVE, FIRST_GYM_STARTERS } from '../src/data/firstGym';
 import { WRESTLER_TEMPLATES } from '../src/data/roster';
@@ -24,7 +25,7 @@ function stableFor(model: string) {
   return stable;
 }
 function book() {
-  const s = stableFor('tane-whakatau');
+  const s = stableFor(gymLadder(gameState.data).next!.model);
   const match = gameState.createMatchAgainstWrestler(s.memberIds[0], s.id, { forcedFormat: '1v1' });
   if (!match) throw Error('ordinary gym booking rejected');
   return match;
@@ -67,25 +68,26 @@ test('deferred model and NPC reservations cannot distort the active table, even 
 });
 
 test('actual settled win and losses update rank, points, ties and records; older save reload preserves all', () => {
-  const tane = stableFor('tane-whakatau').id;
+  const first = gymLadder(gameState.data).next!.stable;
   const match = book();
   gameState.applyMatchVictory(match, { totalTurns: 3, totalMoves: 2, crowdHype: 10, remainingHpRatio: 0.8 });
   const win = table();
   expect(win[0]).toMatchObject({ isPlayer: true, place: 1, tied: false, points: 1015, wins: 1, losses: 0 });
-  expect(win.find((r) => r.id === tane)).toMatchObject({
+  expect(win.find((r) => r.id === first)).toMatchObject({
     place: FIRST_GYM_ACTIVE.length,
     tied: false,
     points: 910,
     wins: 0,
     losses: 1,
   });
-  expect(win.filter((r) => !r.isPlayer && r.id !== tane).every((r) => r.place === 2 && r.tied)).toBe(true);
+  expect(win.filter((r) => !r.isPlayer && r.id !== first).every((r) => r.place === 2 && r.tied)).toBe(true);
+  const second = gymLadder(gameState.data).next!.stable;
   gameState.applyMatchDefeat(book());
   gameState.applyMatchDefeat(book());
   const lost = table();
-  expect(lost[0]).toMatchObject({ id: tane, place: 1, tied: false, points: 1000, wins: 2, losses: 1 });
+  expect(lost[0]).toMatchObject({ id: second, place: 1, tied: false, points: 1040, wins: 2, losses: 0 });
   expect(lost.find((r) => r.isPlayer)).toMatchObject({
-    place: FIRST_GYM_ACTIVE.length,
+    place: FIRST_GYM_ACTIVE.length - 1,
     tied: false,
     points: 925,
     wins: 1,

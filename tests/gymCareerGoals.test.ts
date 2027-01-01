@@ -1,3 +1,4 @@
+import { gymLadder } from '../src/systems/gymLadder';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { gameState } from '../src/systems/gameState';
 import { makeGymCareer, restoreGymCareer } from '../src/systems/state/firstGym';
@@ -11,7 +12,7 @@ function captain() {
   return gameState.data.wrestlers[gameState.data.rosterIds[0]];
 }
 function book() {
-  const rival = gameState.data.rivalStables[0];
+  const rival = gameState.data.rivalStables.find((r) => r.id === gymLadder(gameState.data).next?.stable)!;
   const match = gameState.createMatchAgainstWrestler(rival.memberIds[0], rival.id, { forcedFormat: '1v1' });
   if (!match) throw Error('ordinary gym booking refused');
   return match;
