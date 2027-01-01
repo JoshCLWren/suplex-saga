@@ -10,10 +10,25 @@ const h = vi.hoisted(() => ({
   caughtDQ: vi.fn(),
 }));
 vi.mock('../src/systems/gameState', () => ({ gameState: { data: h.gym } }));
-vi.mock('../src/systems/matchRules', () => ({ isNoDqMatch: () => false }));
+vi.mock('../src/systems/matchRules', () => ({ isNoDqMatch: () => false, isBrawl: () => false }));
 vi.mock('../src/scenes/battle/unitRules', () => ({
-  knownMoves: () => (h.known ? [{ id: 'quick_jabs', name: 'Quick Jab', rules: { stamina: 4 } }] : []),
+  knownMoves: () =>
+    h.known
+      ? [
+          { id: 'quick_jabs', name: 'Quick Jab', group: 'strike', rules: { stamina: 4 } },
+          { id: 'knife_edge_chop', name: 'Knife-Edge Chop', group: 'strike', rules: { stamina: 5 } },
+          { id: 'legacy', name: 'Legacy strike', group: 'strike', rules: { stamina: 4 } },
+          { id: 'draft', name: 'Draft strike', group: 'strike', rules: { stamina: 4 } },
+          { id: 'ground', name: 'Ground attack', group: 'ground', rules: { stamina: 4 } },
+          { id: 'low_blow', name: 'Low Blow', group: 'strike', rules: { stamina: 4 } },
+        ]
+      : [],
   bodyX: () => 20,
+}));
+vi.mock('../src/data/moveFile/catalogue', () => ({
+  matchFiles: {
+    get: (id: string) => (id === 'legacy' ? undefined : { status: id === 'draft' ? 'draft' : 'ready' }),
+  },
 }));
 vi.mock('../src/scenes/battle/boutRules', () => ({ whyNotMove: () => (h.blocked ? 'Needs stamina' : null) }));
 vi.mock('../src/systems/characterRenderer', () => ({
@@ -29,6 +44,7 @@ vi.mock('../src/scenes/battle/actionFeedback', () => ({ showActionNotice: h.noti
 vi.mock('../src/scenes/battle/openingAcknowledgment', () => ({ startMatch: vi.fn() }));
 import {
   openingAttackOffer,
+  openingAttackChoices,
   performOpeningAttack,
   startOpeningChoice,
   autoBell,
@@ -56,8 +72,8 @@ function bout() {
     logText: '',
   };
 }
-const offer = (b: ReturnType<typeof bout>) => openingAttackOffer(b as unknown as Bout);
-const execute = (b: ReturnType<typeof bout>) => performOpeningAttack(b as unknown as Bout);
+const offer = (b: ReturnType<typeof bout>, id?: string) => openingAttackOffer(b as unknown as Bout, id);
+const execute = (b: ReturnType<typeof bout>, id?: string) => performOpeningAttack(b as unknown as Bout, id);
 beforeEach(() => {
   vi.clearAllMocks();
   h.gym.gym = true;
@@ -68,9 +84,20 @@ beforeEach(() => {
     b.phase = 'ending';
   });
 });
-test('one-on-one real native standing and legal ordinary jab required', () => {
+test('one-on-one real native standing and legal ordinary strike required', () => {
   const b = bout();
   expect(offer(b)?.move.id).toBe('quick_jabs');
+  expect(offer(b, 'knife_edge_chop')?.move.id).toBe('knife_edge_chop');
+  expect(offer(b, 'legacy')).toBeUndefined();
+  expect(offer(b, 'draft')).toBeUndefined();
+  expect(offer(b, 'ground')).toBeUndefined();
+  expect(offer(b, 'low_blow')).toBeUndefined();
+  expect(offer(b, 'unknown')).toBeUndefined();
+  b.phase = 'intro';
+  const entries = openingAttackChoices(b as never);
+  expect(entries.map((e) => e.key)).toEqual(['attack:quick_jabs', 'attack:knife_edge_chop']);
+  expect(entries.every((e) => e.sub.includes('DQ risk'))).toBe(true);
+  b.phase = 'animating';
   h.blocked = true;
   expect(offer(b)).toBeUndefined();
   h.blocked = false;
@@ -83,10 +110,14 @@ test('one-on-one real native standing and legal ordinary jab required', () => {
   h.gym.gym = false;
   expect(offer(b)).toBeUndefined();
 });
-test('unseen attempt uses normal executor; existing cheat policy settles once, never when abandoned', async () => {
+test('unseen chosen chop uses normal executor; existing cheat policy settles once, never when abandoned', async () => {
   const b = bout();
-  expect(await execute(b)).toBe(true);
-  expect(b.performMove).toHaveBeenCalledWith(b.players[0], b.rivals[0], expect.objectContaining({ id: 'quick_jabs' }));
+  expect(await execute(b, 'knife_edge_chop')).toBe(true);
+  expect(b.performMove).toHaveBeenCalledWith(
+    b.players[0],
+    b.rivals[0],
+    expect.objectContaining({ id: 'knife_edge_chop' })
+  );
   expect(b.cheatedInMatch).toBe(true);
   expect(b.totalOffensiveMoves).toBe(1);
   expect(h.success).not.toHaveBeenCalled();
@@ -117,6 +148,16 @@ test('no-room refund leaves no DQ or conduct, reopen intro and show notice', asy
   expect(h.notice).toHaveBeenCalled();
   expect(h.dq).not.toHaveBeenCalled();
   expect(settleOpeningCheat(b.matchToken, conduct)).toBeUndefined();
+  expect(offer(b, 'quick_jabs')).toBeUndefined();
+  expect(offer(b, 'knife_edge_chop')).toBeDefined();
+});
+test('coach practice cannot access ordinary pre-bell cheating', () => {
+  const b = bout();
+  b.phase = 'intro';
+  Object.assign(b.match, { practice: { challengeId: 'jab' } });
+  expect(openingAttackChoices(b as never)).toEqual([]);
+  startOpeningChoice(b as never, 'attack:knife_edge_chop');
+  expect(b.performMove).not.toHaveBeenCalled();
 });
 test('a stale booking or bell already starting cannot award conduct', async () => {
   const b = bout();
@@ -139,8 +180,8 @@ test.each([false, true])('ordinary bell lifecycle after accepted pre-bell attemp
   h.caught = caught;
   type Scene = Parameters<typeof startOpeningChoice>[0];
   const scene = b as unknown as Scene;
-  startOpeningChoice(scene, 'attack');
-  startOpeningChoice(scene, 'attack'); // second click while animation is in flight
+  startOpeningChoice(scene, 'attack:knife_edge_chop');
+  startOpeningChoice(scene, 'attack:quick_jabs'); // second click while animation is in flight
   await vi.waitFor(() => expect(b.phase === 'ending' || b.matchStarting).toBe(true));
   expect(b.performMove).toHaveBeenCalledTimes(1);
   if (caught) {
@@ -167,4 +208,15 @@ test('practice excludes pre-bell attack and waits for an explicit start', () => 
   expect(b.time.delayedCall).not.toHaveBeenCalled();
   startOpeningChoice(scene, 'attack');
   expect(b.performMove).not.toHaveBeenCalled();
+});
+
+test('ordinary gym choices wait for the player; only legacy bouts retain the automatic bell', () => {
+  const b = bout();
+  b.phase = 'intro';
+  const scene = b as unknown as Parameters<typeof startOpeningChoice>[0];
+  autoBell(scene);
+  expect(b.time.delayedCall).not.toHaveBeenCalled();
+  h.gym.gym = false;
+  autoBell(scene);
+  expect(b.time.delayedCall).toHaveBeenCalledWith(3200, expect.any(Function));
 });

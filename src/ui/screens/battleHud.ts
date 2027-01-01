@@ -6,6 +6,7 @@ import { styleMultiplier } from '../../systems/damage';
 import { gameState } from '../../systems/gameState';
 import { gymConditioningReceipt } from './gymBenefits';
 import { practiceCoachLine, practiceResultPanel } from './practiceHud';
+import { openingActions } from './openingActions';
 import { openingInitiative } from './openingInitiative';
 import { HANDSHAKE_FACE } from '../../systems/state/postMatch';
 import { fitText } from '../fitText';
@@ -128,8 +129,19 @@ export function renderBattleUI(ui: BattleHudUI): void {
   const conditioning = oneOnOne && !practiceMode ? gymConditioningReceipt(gameState.data, snap.players[0]) : undefined;
   // One fixed command panel owns the opening decisions and in-bout status.
   // No card can appear over the ring or move its reserved HUD boundary.
-  const beforeBell = oneOnOne && gameState.data.gym && !practiceMode;
-  const openingAttack = beforeBell && snap.phase === 'intro' ? ui.getBattleScene()?.openingAttackLabel?.() : undefined;
+  const beforeBell = oneOnOne && Boolean(gameState.data.gym) && !practiceMode;
+  const intro = beforeBell && snap.phase === 'intro';
+  if (intro && ui.menuTurnKey !== 'opening:' + snap.match.id) {
+    ui.menuTurnKey = 'opening:' + snap.match.id;
+    ui.menuPage = 0;
+  }
+  const opening = openingActions(
+    intro ? (ui.getBattleScene()?.openingAttackChoices?.() ?? []) : [],
+    ui.menuPage,
+    beforeBell,
+    hudText
+  );
+  if (intro) ui.menuPage = opening.index;
   const openingPanel = snap.graphicsInterrupted
     ? `<div class="battle-log" role="status"><div class="win-card-title">3D GRAPHICS PAUSED</div>
         <p>Waiting for the browser to restore graphics. The match is paused so moves are never skipped. If graphics do not recover, return to the gym and reload.</p></div>
@@ -149,13 +161,10 @@ export function renderBattleUI(ui: BattleHudUI): void {
         ${snap.actionNotice ? `<div class="cmd-notice" role="status">${hudText(snap.actionNotice)}</div>` : ''}
         ${initiative ? `<div class="opening-initiative"><div>${hudText(initiative.speeds)}</div><small>${hudText(initiative.reason)}</small></div>` : ''}
         ${conditioning ? `<div class="conditioning-receipt" role="status">${hudText(conditioning)}</div>` : ''}
-        ${beforeBell ? `<div>Shake hands for +${HANDSHAKE_FACE} Face when the match finishes. Wave off or ring the bell without a conduct change.</div>` : ''}
+        ${beforeBell ? (opening.index ? '<div>One illegal opening attack. The referee may disqualify you, even if you miss.</div>' : `<div>Shake hands for +${HANDSHAKE_FACE} Face when the match finishes. Wave off or ring the bell without a conduct change.</div>`) : ''}
       </div>
       <div class="cmd-grid battle-phase-actions">
-        ${beforeBell ? `<button id="btn-pre-match-respect" class="cmd-btn"><span>Shake Hands</span><span class="cmd-sub">+${HANDSHAKE_FACE} Face after bout</span></button><button id="btn-pre-match-decline" class="cmd-btn"><span>Wave Off</span><span class="cmd-sub">No conduct change</span></button>` : ''}
-        ${openingAttack ? `<button id="btn-pre-match-attack" class="cmd-btn"><span>Attack Before Bell</span><span class="cmd-sub">${hudText(openingAttack)}</span></button>` : ''}
-        ${practiceMode ? '<button id="btn-exit-practice" class="cmd-btn"><span>Back to Gym</span><span class="cmd-sub">No penalty</span></button>' : ''}
-        <button id="btn-ring-bell" class="cmd-btn"><span>${practiceMode ? 'Start Practice' : 'Ring the Bell'}</span><span class="cmd-sub">${practiceMode ? 'Begin coaching' : 'Start match'}</span></button>
+        ${practiceMode ? '<button id="btn-exit-practice" class="cmd-btn"><span>Back to Gym</span><span class="cmd-sub">No penalty</span></button><button id="btn-ring-bell" class="cmd-btn"><span>Start Practice</span><span class="cmd-sub">Begin coaching</span></button>' : opening.html}
       </div>
     `
           : snap.phase === 'ending' && snap.finishCall
@@ -334,12 +343,18 @@ export function renderBattleUI(ui: BattleHudUI): void {
     renderBattleUI(ui);
   });
 
-  for (const choice of ['respect', 'decline', 'attack'] as const) {
+  for (const choice of ['respect', 'decline'] as const) {
     document.getElementById('btn-pre-match-' + choice)?.addEventListener('click', (event) => {
       event.stopPropagation();
       ui.getBattleScene()?.ringBell(choice);
     });
   }
+  ui.root.querySelectorAll<HTMLButtonElement>('[data-opening-attack]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = decodeURIComponent(btn.dataset.openingAttack ?? '');
+      if (key.startsWith('attack:')) ui.getBattleScene()?.ringBell(key as `attack:${string}`);
+    });
+  });
   document.getElementById('btn-ring-bell')?.addEventListener('click', () => {
     ui.getBattleScene()?.ringBell();
   });
