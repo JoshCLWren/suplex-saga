@@ -41,8 +41,9 @@ export function practiceMenu(bout: PracticeMenuBout, u: CombatUnit, target: Comb
   );
   // The student can recover stamina; the coach never attacks during guided practice.
   return [
+    ...entries.filter((e) => !e.locked && e.tone === 'hot'),
     ...(circle ? [circle] : []),
-    ...entries,
+    ...entries.filter((e) => e.locked || e.tone !== 'hot'),
     { key: 'rest', label: 'Catch your breath', sub: 'Recover stamina', tone: 'plain' },
   ];
 }

@@ -223,6 +223,9 @@ test('the actual coaching menu removes a completed distinct strike from suggeste
   const options = practiceMenu(b, a, d);
   expect(options.find((e) => e.key === 'move:quick_jabs')?.tone).toBe('plain');
   expect(options.find((e) => e.key === 'move:knife_edge_chop')?.tone).toBe('hot');
+  expect(options.find((e) => !e.locked)?.key).toBe('move:knife_edge_chop');
+  await b.takeTurnWith(a, d, matchSpec(matchFiles.get('knife_edge_chop')!));
+  expect(practiceMenu(b, a, d).find((e) => !e.locked)?.key).toBe('move:body_kick');
 });
 
 test('Haoran and Kojiro careers book the same source-quality dedicated coach without promoting him', () => {
