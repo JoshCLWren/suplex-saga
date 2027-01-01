@@ -3,6 +3,7 @@ import type { MatchDef } from '../../types';
 import type { BattleScene } from '../BattleScene';
 import { RING_ART, nearRopeOpacity } from '../three/ring3d';
 import { BRAWL_ART, FRONT_ROPES_DEPTH } from './tuning';
+import { createGymBackdrop } from './gymBackdrop';
 
 export function arenaArtFiles(match: Pick<MatchDef, 'areaMatchType'>): readonly { key: string; file: string }[] {
   if (match.areaMatchType) {
@@ -27,7 +28,7 @@ export function arenaArtReady(scene: Pick<Phaser.Scene, 'textures'>, match: Pick
 export function createArenaArt(
   bout: Pick<
     BattleScene,
-    'match' | 'add' | 'bgImage' | 'backArt' | 'ropesImage' | 'backRopes' | 'frontRopes' | 'nearPosts'
+    'match' | 'add' | 'textures' | 'bgImage' | 'backArt' | 'ropesImage' | 'backRopes' | 'frontRopes' | 'nearPosts'
   >
 ): void {
   // All former scene objects are replaced. No wrestling ring in an actual non-ring brawl.
@@ -41,6 +42,7 @@ export function createArenaArt(
     bout.bgImage = image(BRAWL_ART[bout.match.areaMatchType].key, 0);
     return;
   }
+  bout.backArt = createGymBackdrop(bout);
   bout.bgImage = image(RING_ART.base.key, 0);
   bout.frontRopes = image(RING_ART.front.key, FRONT_ROPES_DEPTH).setAlpha(nearRopeOpacity(false, 'intro'));
   bout.nearPosts = image(RING_ART.posts.key, FRONT_ROPES_DEPTH + 1);
