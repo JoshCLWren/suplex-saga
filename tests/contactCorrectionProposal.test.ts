@@ -1,7 +1,5 @@
 import { expect, test } from 'vitest';
-import { readFileSync } from 'node:fs';
 import { matches } from '../src/data/moveFile/schema';
-import { readMove } from '../src/data/moveFile/check';
 import { dryRunCorrection } from '../tools/choreography/correctionProposal';
 import { moveTree, moveLibrary } from '../tools/moves/treeSpec';
 import { sourceRevision, type SourceBundle } from '../tools/moves/treeSourceEdit';
@@ -11,11 +9,12 @@ import { proposeMoveContactCorrection, type MoveCorrectionRequest } from '../too
 import { proposePhysicalCorrection } from '../tools/moves/contactPhysicalProposal';
 import { rig } from './support/rig';
 import source from '../move-trees/examples/camel_clutch.tree.json';
+import preChinFix from './fixtures/camel-clutch-pre-chin-fix.tree.json';
 import library from '../move-trees/examples/camel_clutch.library.json';
 
-function bundle(): SourceBundle {
-  if (!matches(moveTree, source) || !matches(moveLibrary, library)) throw Error('invalid source fixture');
-  return structuredClone({ tree: source, libraries: [library] });
+function bundle(tree: unknown = source): SourceBundle {
+  if (!matches(moveTree, tree) || !matches(moveLibrary, library)) throw Error('invalid source fixture');
+  return structuredClone({ tree, libraries: [library] });
 }
 const request: MoveCorrectionRequest = {
   selection: { outcome: 'hit', key: 'hold' },
@@ -107,13 +106,14 @@ test('source revision, permitted axes and occurrence are mandatory', () => {
     proposeMoveContactCorrection(b, sourceRevision(b), men, { ...request, selection: { outcome: 'hit', key: 'nope' } })
   ).toMatchObject({ status: 'unknown', applied: false });
 });
-test('actual source-quality Camel hold proposal changes one local hips occurrence, improves two selected anchors, but fails physical checks', async () => {
-  const b = bundle(),
+test('historical source-quality Camel hold proposal changes one local hips occurrence, improves two selected anchors, but fails physical checks', async () => {
+  const b = bundle(preChinFix),
     revision = sourceRevision(b);
-  const canonical = readMove(JSON.parse(readFileSync('moves/camel_clutch.json', 'utf8'))),
-    compiled = readMoveTreeWithProvenance(b.tree, b.libraries);
-  if (!canonical.ok || !compiled.ok) throw Error('invalid fixture');
-  expect(compiled.move).toEqual(canonical.move);
+  const compiled = readMoveTreeWithProvenance(b.tree, b.libraries);
+  if (!compiled.ok) throw Error('invalid fixture');
+  const hold = compiled.move.results[0].poses.find((pose) => pose.id === 'hold')!;
+  expect(hold.attacker.leftHand.target).toMatchObject({ kind: 'body', who: 'defender', part: 'left_shoulder' });
+  expect(hold.attacker.rightHand.target).toMatchObject({ kind: 'body', who: 'defender', part: 'right_shoulder' });
   const [attacker, defender] = await Promise.all([physicalModel('kojiro-sakamoto'), physicalModel('tane-whakatau')]);
   const receipt = proposePhysicalCorrection(b, revision, { attacker, defender }, request);
   expect('proposal' in receipt.result).toBe(true);
@@ -156,5 +156,23 @@ test('actual source-quality Camel hold proposal changes one local hips occurrenc
     metres: expect.any(Number),
   });
   expect(receipt.physicalAcceptance).toBe('not-established');
+  expect(sourceRevision(b)).toEqual(revision);
+}, 30000);
+
+// The live grip already reaches both target anchors. Do not propose a redundant correction.
+test('current Camel grip is already satisfied and needs no hips edit', async () => {
+  const b = bundle(),
+    revision = sourceRevision(b);
+  const [attacker, defender] = await Promise.all([physicalModel('kojiro-sakamoto'), physicalModel('tane-whakatau')]);
+  const receipt = proposePhysicalCorrection(b, revision, { attacker, defender }, request);
+  expect(receipt.result).toMatchObject({
+    proposal: { status: 'unchanged', applied: false, requiresAuthorAcceptance: true },
+  });
+  if (!('proposal' in receipt.result)) throw Error(JSON.stringify(receipt.result));
+  expect(
+    receipt.result.proposal.solution.initial
+      .filter((r) => r.id.endsWith('.contact'))
+      .every((r) => (r.distance ?? Infinity) < request.contactTolerance)
+  ).toBe(true);
   expect(sourceRevision(b)).toEqual(revision);
 }, 30000);

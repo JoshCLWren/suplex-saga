@@ -66,10 +66,11 @@ test('existing exact move compilation has a detached provenance sidecar identify
   ]);
   const hold = hit.keys.find((k) => k.id === 'hold')!;
   const owner = (field: string) => hold.owners.attacker.find((x) => x.field === field)?.definition;
-  expect(owner('hips')).toBe('hit_wrench_relaxed');
-  expect(owner('chest')).toBe('hit_hold');
+  expect(owner('hips')).toBe('hit_tableau');
+  expect(owner('chest')).toBe('hit_tableau');
   expect(owner('leftHand')).toBe('hit_tableau');
   expect(owner('head')).toBe('clutch_ready');
+  expect(hold.owners.defender.find((x) => x.field === 'chest')?.definition).toBe('hit_hold');
   expect(result.provenance.definitions.find((x) => x.kind === 'pose' && x.id === 'clutch_ready')?.source).toEqual({
     kind: 'library',
     index: 0,
