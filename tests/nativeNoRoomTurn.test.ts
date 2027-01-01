@@ -20,3 +20,19 @@ it('keeps the same player action menu when a physical ring preflight refuses an 
   expect(bout.emitSnapshot).toHaveBeenCalledTimes(1);
   expect(bout.stage.focus).toHaveBeenCalledWith(null);
 });
+
+it.each([true, false])('a played attack (%s hit) completes the existing turn only once', async (played) => {
+  const bout = {
+    phase: 'animating',
+    totalOffensiveMoves: 3,
+    performMove: vi.fn(async () => played),
+    finishTurn: vi.fn(),
+    match: { isGauntlet: false },
+  };
+  const player = { team: 'player' };
+  const target = { climbing: false };
+  await Reflect.apply(takeTurnWith, undefined, [bout, player, target, { id: 'quick_jabs' }]);
+  expect(bout.performMove).toHaveBeenCalledTimes(1);
+  expect(bout.finishTurn).toHaveBeenCalledExactlyOnceWith(player);
+  expect(bout.totalOffensiveMoves).toBe(3);
+});

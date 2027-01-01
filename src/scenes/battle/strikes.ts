@@ -1,5 +1,5 @@
 // One move from price to landing: hit or miss, damage, injury, and where it leaves both men.
-import { reboundPrice } from './reboundRules';
+import { payMove } from './movePayment';
 import { matchFiles, matchStance, resultOf } from '../../data/moveFile/catalogue';
 import { willKnockOutAtImpact } from '../three/fromFile/matchPlayback';
 import { CRASH_DAMAGE, hitCap, rivalEdge, softenHit } from '../../systems/matchRules';
@@ -156,25 +156,15 @@ export async function performMove(
     bout.emitSnapshot();
     return 'no-room';
   }
-  const beforePrice = {
-    sta: attacker.sta,
-    momentum: attacker.momentum,
-    tauntBuff: attacker.tauntBuff,
-    ropeRebound: attacker.ropeRebound,
-  };
+  const rollback = payMove(attacker, move.rules, opts.free);
   const noRoom = (): 'no-room' => {
-    Object.assign(attacker, beforePrice);
+    rollback();
     bout.recentMoves.set(attacker.uid, recent);
     bout.logText = `Not enough room between the ropes for ${name}.`;
     bout.emitSnapshot();
     return 'no-room';
   };
   bout.recentMoves.set(attacker.uid, [...recent, move.id].slice(-REMEMBERED_MOVES));
-  if (!opts.free) {
-    attacker.sta = Math.max(0, attacker.sta - move.rules.stamina);
-    attacker.momentum = Math.max(0, attacker.momentum - reboundPrice(attacker, move.rules.momentum));
-  }
-  attacker.ropeRebound = undefined;
   const wasTop = attacker.stance === 'top';
   const foeWasTop = target.stance === 'top';
   bout.logText = `${attacker.name}: ${name.toUpperCase()}!`;
