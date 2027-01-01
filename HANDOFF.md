@@ -73,6 +73,10 @@ Authoring-only source segment for the Anvil/Thunder lariat repairs: 13 unchanged
 
 The segment inventory flags possible two-foot glides in authored keys. Use the findings to inspect and repair existing PRs, not to reject deliberate slides or treat absence of warnings as visual proof. In the reviewed Tilt-a-Whirl opening, both wrestlers glide on all three outcomes. In the miss, the receiver’s left/right sole targets travel 49/69 cm before the second key. No game or move files changed. [Author command and limits](tools/moves/segments/README.md).
 
+## #900 fitted authored slam emphasis
+
+[Controlled real desktop German Suplex camera receipt](docs/evidence/impact-camera-900/README.md): exact authored 36-damage contact, base goal 1.100→fitted 1.126, fixed metre, no motion/scale change. Phone actual contact not yet verified; both-axis fit regression covers interpolation. Previous #905 timing remains unchanged.
+
 ## First gym position continuity + authored impact polish — review candidate
 
 Integrated independently reviewed #905 (Sol pass on 210134d1) and #904 (different-model pass on 30d865a0) with current main 8b74c859; the combined tested source tree is 36e8828b44f7f66115d701481882f357de482f8d.
