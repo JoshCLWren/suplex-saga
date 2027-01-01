@@ -1,0 +1,7 @@
+# Phase command panel follow-up (#957)
+ 
+Josh clarified the opening options must be in the existing lower-third move menu, not a separate central card; its reserved space must persist while gestures, bell, moves, and post-match status play. This change uses one fixed-size command panel for the currently legal opening choices, loading/graphics messages, bell cue, normal action menu, running status, finish call, and settled result/Continue. No new phase/social/cheat mechanics are introduced. Outcome and conduct are untouched.
+ 
+Actual local Chromium Kojiro vs Preecha, 1024×600: ordinary booking through Shake Hands and next normal player menu. Opening controls were all visible, hit-test to their own button, 46.594px tall; the opening and normal menu both occupied x=132, y=410, width=760, height=182, identical opaque panel gradient; no center overlay existed. Click on details did not start match. Actual screenshots of these two stages were inspected locally. Attempts to extend to the entire match and phone ran into two independent browser capture/page crashes and the existing pin placement incident #998; do not claim successful full phone/result browser validation from those incomplete runs. Existing settlement rendering tests passed, hosted career smoke requested normally.
+ 
+Text-only receipt; no generated media in Git. Postmatch social choices, prematch illegal attacks, reliable geometry-aware placement and get-up animation are separate subsequent gameplay changes.

@@ -832,6 +832,7 @@
       width: 100%;
       max-width: 760px;
       align-self: center;
+      flex-shrink: 0;
     }
 
     .cmd-panel {
@@ -1036,63 +1037,35 @@
       color: #c2f4ff;
     }
 
-    /* How to win, shown before the bell */
-    .win-card {
-      position: fixed;
-      left: 50%;
-      top: 38%;
-      transform: translate(-50%, -50%);
-      z-index: 32;
-      width: min(440px, 92vw);
-      padding: 14px 16px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      pointer-events: auto;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    /* The intro competes with real HUD bounds, not a fixed screen percentage.
-       Only its details scroll; the explicit choices remain reachable. */
-    .battle-intro-card {
-      position: static;
-      transform: none;
-      width: min(620px, 100%);
-      min-height: 0;
-      align-self: center;
-      flex: 0 1 auto;
-      margin: auto 0;
-      cursor: default;
-      gap: 8px;
-    }
-    #ui-root:has(.battle-intro-card) > .battle-top,
-    #ui-root:has(.battle-intro-card) > .battle-bottom { flex-shrink: 0; }
+    /* Opening, match status, actions and settlement share one reserved command panel. */
     .battle-intro-copy {
+      flex: 1 1 auto;
       overflow-y: auto;
       min-height: 0;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 4px;
       touch-action: pan-y;
+      line-height: 1.25;
+      font-size: 14px;
     }
     .battle-intro-copy > * { flex-shrink: 0; }
-    .battle-intro-actions {
+    .battle-result-copy {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      min-height: 0;
+      text-align: center;
+      touch-action: pan-y;
+    }
+    .battle-result-copy .title-belt { width: 64px; }
+    .cmd-grid.battle-phase-actions {
       flex: none;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      align-content: start;
     }
-    .battle-intro-actions > :only-child { grid-column: 1 / -1; }
-    @media (max-width: 520px) {
-      .battle-intro-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      #btn-ring-bell { grid-column: 1 / -1; }
-    }
-
-    .finish-title { font-size: 28px; font-weight: 800; color: var(--gold); line-height: 1.15; animation: finish-slam 0.45s ease-out; }
-    .finish-call { pointer-events: none; }
-    @keyframes finish-slam { from { transform: scale(2.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .battle-phase-actions > :only-child { grid-column: 1 / -1; }
+    .battle-phase-actions .cmd-btn { min-height: 44px; }
+    .finish-title { font-size: 24px; font-weight: 800; color: var(--gold); line-height: 1.15; }
     .win-card-title {
       font-family: var(--font-ui);
       font-weight: 700;
@@ -1444,8 +1417,7 @@
       .cmd-panel { height: clamp(228px, 30dvh, 262px); padding: 6px 8px; gap: 4px; }
       .cmd-head { font-size: 14px; row-gap: 1px; }
       .cmd-btn { min-height: 44px; padding: 2px 6px; font-size: 14px; }
-      .cmd-panel:has(> .battle-log) { background: none; border-color: transparent; box-shadow: none; }
-      .battle-log { width: 100%; margin: 0 auto auto; padding: 12px; border: 2px solid #9db4eb; border-radius: 8px; background: rgba(12, 20, 56, 0.92); }
+      .battle-log { width: 100%; margin: auto; }
       .cmd-head { flex-wrap: wrap; }
       .cmd-targets { flex: 1 0 100%; max-width: none; order: 1; }
       .cmd-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
