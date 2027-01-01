@@ -2,6 +2,7 @@
 import { recordPinSaveOrDefense, recordSharedTraining } from '../relationships';
 import { computeSpotterBreakdown, evaluateSpotterEligibility, getSpotterCandidates } from '../trainingSystem';
 import type { GameStateManager } from '../gameState';
+import type { SaveData } from '../../types';
 import { RING_DRILL_REWARD } from '../gymDrills';
 
 /** All this module may touch of the game state. */
@@ -215,12 +216,18 @@ export function applyRingDrillsResult(
   };
 }
 
-export function clearNeckInjury(gs: TrainingState, wrestlerId: string): boolean {
-  const w = gs.data.wrestlers[wrestlerId];
-  if (!w || (!w.neckInjury && w.injuries.length === 0) || gs.data.inventory.neck_brace <= 0) return false;
-  gs.data.inventory.neck_brace -= 1;
+/** The existing treatment mutation, without saving a partial transaction. */
+export function consumeTreatmentKit(data: Pick<SaveData, 'wrestlers' | 'inventory'>, wrestlerId: string): boolean {
+  const w = data.wrestlers[wrestlerId];
+  if (!w || (!w.neckInjury && w.injuries.length === 0) || data.inventory.neck_brace <= 0) return false;
+  data.inventory.neck_brace -= 1;
   w.neckInjury = false;
   w.injuries = [];
+  return true;
+}
+
+export function clearNeckInjury(gs: TrainingState, wrestlerId: string): boolean {
+  if (!consumeTreatmentKit(gs.data, wrestlerId)) return false;
   void gs.saveNow();
   return true;
 }

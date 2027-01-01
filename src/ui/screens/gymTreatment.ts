@@ -4,11 +4,12 @@ import { getInjuryLabel } from '../../scenes/battle/types';
 import { sound } from '../../systems/audio';
 import { gameState } from '../../systems/gameState';
 import { boutInjury } from '../../systems/injuries';
+import { treatGymInjuries, type GymTreatmentAction } from '../../systems/state/gymTreatment';
 
 interface TreatmentOffer {
   id: string;
   injury: string;
-  action: 'use' | 'buy';
+  action: GymTreatmentAction;
   label: string;
   affordable: boolean;
   shortage: number;
@@ -26,8 +27,8 @@ function treatmentOffer(): TreatmentOffer | undefined {
   return {
     id: wrestler.id,
     injury: wrestler.neckInjury ? 'NECK INJURY' : injury ? getInjuryLabel(injury) : '',
-    action: kits > 0 ? 'use' : 'buy',
-    label: kits > 0 ? `Use ${item.name} (x${kits})` : `Buy ${item.name} ($${item.cost})`,
+    action: kits > 0 ? 'use' : 'treat',
+    label: kits > 0 ? `Use ${item.name} (x${kits})` : `Treat injuries ($${item.cost})`,
     affordable: kits > 0 || data.cash >= item.cost,
     shortage: Math.max(0, item.cost - data.cash),
   };
@@ -56,12 +57,12 @@ export function renderGymTreatment(host: HTMLElement, refresh: () => void): void
   button.textContent = offer.label;
   button.disabled = !offer.affordable;
   button.onclick = () => {
-    // Re-read the current career and expected action: a stale Buy click cannot buy a second kit,
+    // Re-read the current career and expected action: a stale Treat click cannot spend twice,
     // and a stale Use click cannot treat another wrestler or a match that already began.
     const current = treatmentOffer();
     if (button.disabled || !current?.affordable || current.id !== offer.id || current.action !== offer.action) return;
     button.disabled = true;
-    const ok = offer.action === 'use' ? gameState.clearNeckInjury(offer.id) : gameState.buyItem('neck_brace');
+    const ok = treatGymInjuries(gameState, offer.id, offer.action);
     if (ok) sound.playSfx('sfx_timing_perfect');
     refresh();
   };
