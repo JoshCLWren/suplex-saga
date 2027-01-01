@@ -1,3 +1,4 @@
+import { canSpendStamina, debitStamina } from './turnStamina';
 import { sound } from '../../systems/audio';
 import { CLIMB_POST_STAMINA } from '../../systems/moveRules';
 import { POSE } from '../../systems/paperDoll';
@@ -44,7 +45,7 @@ export async function climbNativePost(bout: BasicTurnsBout, u: CombatUnit): Prom
   let picture: ReturnType<typeof scene.add.image> | undefined;
   try {
     const first = cornerRoute(bout.stage.ring, inward, sprite.x, sprite.y, metre(), 0.63);
-    if (!first || u.sta < CLIMB_POST_STAMINA) return;
+    if (!first || !canSpendStamina(u, CLIMB_POST_STAMINA)) return;
     const file = climbMotion(first.padHeight);
     model = await pairScene(canvas, file.id, u.appearance.model, null, { move: file, result: file.results[0] });
     if (!model || !active() || !pairGraphicsAvailable()) return;
@@ -56,7 +57,7 @@ export async function climbNativePost(bout: BasicTurnsBout, u: CombatUnit): Prom
     route.padHeight = first.padHeight;
     const project = (share: number) => projectCorner(route, bout.stage.ring, metre(), share);
     const entry = project(1);
-    u.sta -= CLIMB_POST_STAMINA;
+    debitStamina(u, CLIMB_POST_STAMINA);
     paid = true;
     bout.logText = `${u.name} heads to the turnbuckle!`;
     bout.emitSnapshot();

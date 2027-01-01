@@ -1,6 +1,7 @@
 import type { CombatUnit } from './types';
 import type { RingGeometry } from '../stage/types';
 import type { BattleScene } from '../BattleScene';
+import { finishPaidAction } from './turnStamina';
 import { captureReboundTraversal, projectReboundTraversal } from './reboundProjection';
 import { stagePixelsPerMetre } from '../three/modelScale';
 import { giveRopes, type ArenaBout } from './arena';
@@ -26,7 +27,9 @@ export function reboundPlan(u: CombatUnit, target: CombatUnit, ring: RingGeometr
   return planRebound(u.sprite.x, target.sprite.x, ring.interiorAt(u.sprite.y), stagePixelsPerMetre(u.unitScale));
 }
 
-export type RopeBout = ArenaBout & TimingBout & Pick<BattleScene, 'logText' | 'emitSnapshot' | 'finishTurn'>;
+export type RopeBout = ArenaBout &
+  TimingBout &
+  Pick<BattleScene, 'logText' | 'emitSnapshot' | 'finishTurn' | 'resumePaidAction'>;
 
 export async function runRebound(bout: RopeBout, u: CombatUnit, target: CombatUnit): Promise<void> {
   const sprite = u.sprite;
@@ -100,5 +103,5 @@ export async function runRebound(bout: RopeBout, u: CombatUnit, target: CombatUn
   u.ropeRebound = { hp };
   bout.logText = `${u.name} rebounds! +${reboundBonus(u)} momentum for next attack`;
   bout.emitSnapshot();
-  bout.finishTurn(u);
+  finishPaidAction(bout, u);
 }

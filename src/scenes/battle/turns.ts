@@ -8,6 +8,7 @@ import {
   type Side,
   TURNS_BEFORE_TAG,
 } from '../../systems/matchRules';
+import { refillDequeuedStamina } from './turnContinuation';
 import { practiceExchangeEnded } from './practiceBout';
 import { gameplayChance } from '../../systems/practice/chance';
 import { fallCostsTurn } from '../../systems/knockOff';
@@ -167,6 +168,7 @@ export function advanceTurn(bout: TurnsBout): void {
     bout.activeUnitUid = u.uid;
     bout.turnsThisExchange += 1;
     u.sta = Math.min(u.maxSta, u.sta + TURN_BREATHER);
+    refillDequeuedStamina(bout, u);
 
     if (!bout.hold && gymRecoverable(u)) {
       void recoverGymPosture(bout, u).then((ready) => {
@@ -366,6 +368,7 @@ export function settleBrawl(bout: TurnsBout, attacker: CombatUnit): void {
 }
 
 export function finishTurn(bout: TurnsBout, attacker: CombatUnit): void {
+  attacker.turnStamina = undefined;
   if (bout.blind === attacker.team) bout.blind = null;
   attacker.climbing = false;
   for (const u of [...bout.players, ...bout.rivals]) if (!reboundBonus(u)) u.ropeRebound = undefined;

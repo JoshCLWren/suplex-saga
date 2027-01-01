@@ -14,8 +14,8 @@ import { WRESTLER_TEMPLATES } from '../src/data/roster';
 import { rollInjury } from '../src/scenes/battle/falls';
 import { executePin } from '../src/scenes/battle/pins';
 import { executeRivalTurn } from '../src/scenes/battle/rivalAI';
-import { whyNotMove, whyNotTaunt } from '../src/scenes/battle/boutRules';
-import { taunt } from '../src/scenes/battle/basicTurns';
+import { whyNotMove, whyNotTaunt, restIsPointless } from '../src/scenes/battle/boutRules';
+import { taunt, rest } from '../src/scenes/battle/basicTurns';
 import { getMenu } from '../src/scenes/battle/menu';
 import { matchFiles, matchStance, resultOf } from '../src/data/moveFile/catalogue';
 import type { CombatUnit, MenuEntry } from '../src/scenes/battle/types';
@@ -220,4 +220,32 @@ test('a rival planned legal attack alone receives the temporary discount', () =>
   } finally {
     matchFiles.remove(name);
   }
+});
+
+test('paid action allowance is checked in menu and AI; zero-cost rest/taunt cannot recycle a spent turn', () => {
+  const { bout, player, rival } = ordinaryBout();
+  const actor = Object.assign(player, { turnStamina: { initial: 38, remaining: 3 }, sta: 60 });
+  const bodyKick = matchFiles.get('body_kick')!;
+  const move = {
+    id: bodyKick.id,
+    group: bodyKick.category,
+    rules: { ...bodyKick.rules, foe: bodyKick.rules.foe.map(matchStance), leaves: 'up' },
+    name: bodyKick.name,
+    keys: [],
+  } as MoveSpec;
+  rival.stance = 'up';
+  expect(Reflect.apply(whyNotMove, undefined, [bout, actor, rival, move])).toContain('remaining this turn');
+  const menu = Reflect.apply(getMenu, undefined, [bout, rival.uid]) as MenuEntry[];
+  expect(menu.find((e) => e.key === 'end_turn' && !e.locked)).toBeDefined();
+  expect(menu.find((e) => e.key === 'rest' && !e.locked)).toBeUndefined();
+  expect(menu.find((e) => e.key === 'taunt' && !e.locked)).toBeUndefined();
+  expect(restIsPointless(actor as CombatUnit)).toBe('Choose at the start of a turn');
+  expect(whyNotTaunt(actor)).toBe('Choose at the start of a turn');
+  const before = actor.sta,
+    momentum = actor.momentum;
+  Reflect.apply(rest, undefined, [bout, actor]);
+  Reflect.apply(taunt, undefined, [bout, actor]);
+  expect(actor.sta).toBe(before);
+  expect(actor.momentum).toBe(momentum);
+  expect(actor.turnStamina.remaining).toBe(3);
 });

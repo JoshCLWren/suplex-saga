@@ -1,4 +1,5 @@
 // Turns that are not moves.
+import { debitStaminaUpTo, spentTurnStamina } from './turnStamina';
 import { CLIMB_POST_STAMINA, REST_STAMINA, TAUNT_MOMENTUM } from '../../systems/moveRules';
 import { banter } from '../../data/banter';
 import { sound } from '../../systems/audio';
@@ -27,7 +28,7 @@ export function climbPost(bout: BasicTurnsBout, u: CombatUnit): void {
     void climbNativePost(bout, u);
     return;
   }
-  u.sta = Math.max(0, u.sta - CLIMB_POST_STAMINA);
+  debitStaminaUpTo(u, CLIMB_POST_STAMINA);
   u.stance = 'top';
   bout.logText = `${u.name} climbs the turnbuckle!`;
   bout.emitSnapshot();
@@ -50,6 +51,12 @@ export function climbPost(bout: BasicTurnsBout, u: CombatUnit): void {
 }
 
 export function rest(bout: BasicTurnsBout, u: CombatUnit): void {
+  if (spentTurnStamina(u)) {
+    bout.logText = `${u.name} ends the turn.`;
+    bout.emitSnapshot();
+    bout.time.delayedCall(360, () => bout.advanceTurn());
+    return;
+  }
   u.guarding = true;
   const gain = Math.min(u.maxSta - u.sta, REST_STAMINA);
   u.sta += gain;

@@ -1,3 +1,4 @@
+import { canSpendStamina, debitStamina } from './turnStamina';
 import type { CombatUnit } from './types';
 import { TURN_BREATHER } from '../../systems/moveRules';
 import { POSE } from '../../systems/paperDoll';
@@ -68,7 +69,7 @@ export async function recoverGymPosture(bout: RecoveryBout, u: CombatUnit): Prom
   const hp = u.hp;
   const stillRecovering = () => bout.phase === 'animating' && gymRecoverable(u) && u.hp === hp;
   bout.phase = 'animating';
-  if (u.sta < cost) {
+  if (!canSpendStamina(u, cost)) {
     bout.logText = u.name + ' is too exhausted to get up yet!';
     bout.emitSnapshot();
     return false;
@@ -83,8 +84,8 @@ export async function recoverGymPosture(bout: RecoveryBout, u: CombatUnit): Prom
   u.sprite?.setFrame(POSE.HURT);
   await wait(bout, 180);
   if (!stillRecovering()) return false;
-  if (u.sta < cost) return false;
-  u.sta -= cost;
+  if (!canSpendStamina(u, cost)) return false;
+  debitStamina(u, cost);
   standUp(bout, u);
   setIdleExpression(u);
   return true;

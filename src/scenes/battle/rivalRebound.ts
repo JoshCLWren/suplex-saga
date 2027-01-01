@@ -22,17 +22,20 @@ export function runningFollowUp(
   current: MoveSpec | null,
   me: Mover,
   foe: Victim,
-  runStamina: number
+  runStamina: number,
+  turnRemaining?: number
 ): MoveSpec | undefined {
-  if (me.sta < runStamina || foe.stance !== 'up') return undefined;
+  if (me.sta < runStamina || (turnRemaining !== undefined && turnRemaining < runStamina) || foe.stance !== 'up')
+    return undefined;
   const next = {
     ...me,
-    sta: Math.min(me.maxSta, me.sta - runStamina + TURN_BREATHER),
+    sta: Math.min(me.maxSta, me.sta - runStamina + (turnRemaining === undefined ? TURN_BREATHER : 0)),
     momentum: me.momentum + REBOUND.momentum,
   };
   return known.reduce<MoveSpec | undefined>((best, move) => {
     if (
       move.group !== 'running' ||
+      (turnRemaining !== undefined && move.rules.stamina > turnRemaining - runStamina) ||
       move.rules.power <= Math.max(current?.rules.power ?? 0, best?.rules.power ?? 0) ||
       move.rules.momentum <= me.momentum ||
       !whyNot(move, { ...next, momentum: me.momentum }, foe) ||
