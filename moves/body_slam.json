@@ -338,12 +338,16 @@
                 "part": "left_thigh",
                 "offset": {
                   "forward": 0,
-                  "up": 0,
+                  "up": 0.08,
                   "right": 0
                 }
               },
               "palm": null,
-              "elbow": null
+              "elbow": {
+                "forward": 0.85,
+                "up": -0.3,
+                "right": 0.25
+              }
             },
             "leftFoot": {
               "target": {
@@ -484,12 +488,16 @@
                 "part": "left_thigh",
                 "offset": {
                   "forward": 0,
-                  "up": 0,
+                  "up": 0.08,
                   "right": 0
                 }
               },
               "palm": null,
-              "elbow": null
+              "elbow": {
+                "forward": 0.85,
+                "up": -0.3,
+                "right": 0.25
+              }
             },
             "leftFoot": {
               "target": {
@@ -630,12 +638,16 @@
                 "part": "left_thigh",
                 "offset": {
                   "forward": 0,
-                  "up": 0,
+                  "up": 0.08,
                   "right": 0
                 }
               },
               "palm": null,
-              "elbow": null
+              "elbow": {
+                "forward": 0.85,
+                "up": -0.3,
+                "right": 0.25
+              }
             },
             "leftFoot": {
               "target": {
@@ -775,12 +787,16 @@
                 "part": "left_thigh",
                 "offset": {
                   "forward": 0,
-                  "up": 0,
+                  "up": 0.08,
                   "right": 0
                 }
               },
               "palm": null,
-              "elbow": null
+              "elbow": {
+                "forward": 0.85,
+                "up": -0.3,
+                "right": 0.25
+              }
             },
             "leftFoot": {
               "target": {
@@ -920,12 +936,16 @@
                 "part": "left_thigh",
                 "offset": {
                   "forward": 0,
-                  "up": 0,
+                  "up": 0.08,
                   "right": 0
                 }
               },
               "palm": null,
-              "elbow": null
+              "elbow": {
+                "forward": 0.85,
+                "up": -0.3,
+                "right": 0.25
+              }
             },
             "leftFoot": {
               "target": {
@@ -2031,7 +2051,7 @@
             }
           },
           "fromPose": "scoop",
-          "toPose": "release"
+          "toPose": "turn"
         },
         {
           "id": "back",
@@ -2049,7 +2069,7 @@
             }
           },
           "fromPose": "scoop",
-          "toPose": "release"
+          "toPose": "turn"
         },
         {
           "id": "over_shoulder",
