@@ -11,6 +11,7 @@ export default defineConfig({
       'tests/vercelSafety.test.mjs',
       'tests/realMoveStrip.test.mjs',
       'tests/playtestExposeGame.test.mjs',
+      'tests/generatedArtifacts.test.mjs',
     ],
   },
 });
