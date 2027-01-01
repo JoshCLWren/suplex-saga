@@ -1,4 +1,5 @@
 // What to aim for next, and the score so far.
+import { INDIE_SINGLES_HALL } from '../../data/indieDebut';
 import { WRESTLER_TEMPLATES } from '../../data/roster';
 import { gymLadder } from '../gymLadder';
 import type { TitleTier } from '../../types';
@@ -15,7 +16,8 @@ export function getNextObjectiveText(gs: ResultsState): string {
   }
   if (gs.data.gym) {
     const ladder = gymLadder(gs.data);
-    if (ladder.complete) return 'Chapter 1 complete. Train or rematch the final challenger.';
+    if (ladder.complete)
+      return 'Chapter 1 complete. Train or rematch while ' + INDIE_SINGLES_HALL + ' is closed to bookings.';
     if (ladder.next) return 'Defeat next challenger: ' + WRESTLER_TEMPLATES[ladder.next.id].name;
     return 'Choose a gym challenger when available.';
   }

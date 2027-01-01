@@ -1,4 +1,5 @@
 // The existing gym's booking area is the first playable career location, not the unfinished city.
+import { INDIE_SINGLES_HALL } from '../../data/indieDebut';
 import { WRESTLER_TEMPLATES } from '../../data/roster';
 import { OPEN_POOL } from '../../data/openPool';
 import { gymLadder } from '../../systems/gymLadder';
@@ -43,6 +44,7 @@ export function renderGym(ui: GymUI): void {
             <p class="gym-champion"></p>
             <p class="gym-ladder-progress"></p>
             <div class="gym-rivals"></div>
+            <p class="gym-destination" hidden></p>
           </section>
           <section class="gym-training" aria-label="Training">
             <h2 class="fight-head">TRAINING</h2>
@@ -96,12 +98,19 @@ export function renderGym(ui: GymUI): void {
     ? 'Gym Champion: ' + hero.name + ' (You)'
     : 'Gym Champion: ' + (ladder.champion ? WRESTLER_TEMPLATES[ladder.champion.id].name : 'Vacant');
   ui.root.querySelector<HTMLElement>('.gym-ladder-progress')!.textContent = ladder.complete
-    ? `Chapter 1 complete! ${rivals.length}/${rivals.length} challengers defeated. Train or rematch the final challenger. Chapter 2 is not open yet.`
+    ? `Chapter 1 complete! ${rivals.length}/${rivals.length} challengers defeated. Train or rematch the final challenger.`
     : 'Defeat each challenger to reach the champion. ' +
       rivals.filter((r) => r.beaten).length +
       '/' +
       rivals.length +
       ' won.';
+  // No travel control: the indie booking exists in legacy career, but only the gym
+  // has a supported 3D venue. Do not send champions back into unfinished 2D rooms.
+  if (ladder.complete) {
+    const destination = ui.root.querySelector<HTMLElement>('.gym-destination')!;
+    destination.textContent = 'Next venue: ' + INDIE_SINGLES_HALL + '. Bookings are not open yet.';
+    destination.hidden = false;
+  }
   // The completed ladder keeps its original numbering, but the one available rematch
   // is the first visible row rather than buried below eight defeated challengers.
   const rows = ladder.complete ? [...rivals.slice(-1), ...rivals.slice(0, -1)] : rivals;
