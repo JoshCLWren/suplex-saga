@@ -85,6 +85,7 @@ export interface BattleUISnapshot {
   rivals: CombatUnit[];
   crowdHype: number;
   logText: string;
+  actionNotice?: string;
   gauntletEliminations: number;
   gauntletTotal: number;
   areaMechanicStatus?: string;

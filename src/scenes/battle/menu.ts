@@ -1,4 +1,5 @@
 // Everything a man can do this turn, and why he cannot do the rest.
+import { dragPlan } from './groundedDrag';
 import { reboundPlan } from './ropeRebound';
 import { reboundBonus, reboundPrice, REBOUND } from './reboundRules';
 import { canDiveOffApron } from './apronDive';
@@ -131,6 +132,8 @@ function addAttacks(turn: Turn): void {
   // where nobody counts them out, falls count anywhere
   else if (!isBrawl(bout.match) && (!onTheFloor || countLimit(bout.match) === null))
     add('pin', 'PIN HIM', price(PIN_STAMINA), mustBeDown ?? needs(u, PIN_STAMINA), 'hot');
+  const drag = dragPlan(bout, u, target);
+  if (drag) add('drag_ground', 'Drag away from ropes', price(drag.stamina), needs(u, drag.stamina), 'hot');
   if (onTheFloor) add('get_in', 'Get back in the ring', price(GET_IN_STAMINA), undefined, 'hot');
   else if (canGoOutside(bout)) {
     add(
