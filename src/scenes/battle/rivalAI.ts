@@ -1,5 +1,5 @@
 // How the other side chooses its turn. It pays the same prices as the player.
-import { canSpendStamina, spentTurnStamina } from './turnStamina';
+import { canSpendStamina, spentTurnStamina, availableStamina, debitStamina } from './turnStamina';
 import { apronDive, rivalDives } from './apronDive';
 import { apronShoulder, rivalShoulders } from './apronShoulder';
 import { isBrawl, rivalCheatChance } from '../../systems/matchRules';
@@ -27,6 +27,8 @@ import { playableSpecial } from './playableSpecial';
 import { reboundPlan, runRebound, type RopeBout } from './ropeRebound';
 import { runningFollowUp, takeRivalRebound } from './rivalRebound';
 import { cornerDefensePlan, defendCorner } from './cornerDefense';
+import { circleOpponent, circlePlan } from './circleOpponent';
+import { circleFollowUps } from './circleOptions';
 import { takeCoachTurn } from './practiceCoach';
 import { lowBlow } from './cheating';
 import { rivalGrabsChair, swingChair } from './ringsideChair';
@@ -230,6 +232,19 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
     }
   }
   if (move) return void bout.takeTurnWith(rival, target, move);
+  if (rival.turnStamina && inRing && !bout.hold && target.stance === 'back') {
+    const circle = circlePlan(rival, target, 'front', bout.stage.ring);
+    if (circle && circleFollowUps(rival, target, circle, knownMoves(rival), availableStamina(rival)).length) {
+      const token = bout.matchToken;
+      return void circleOpponent(bout, rival, target, 'front', (cost) => debitStamina(rival, cost)).then((outcome) => {
+        if (bout.matchToken !== token || !bout.scene.isActive() || bout.phase !== 'animating') return;
+        const follow = outcome === 'done' ? pickRivalMove(bout, rival, target) : null;
+        if (follow) void bout.takeTurnWith(rival, target, follow);
+        else bout.finishTurn(rival);
+      });
+    }
+  }
+
   if (groundPinSpace(bout.stage, rival, target) === 'no-room') {
     const route = dragPlan(bout, rival, target);
     if (route && canSpendStamina(rival, route.stamina))

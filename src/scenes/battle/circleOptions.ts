@@ -4,8 +4,9 @@ import { circlePlan } from './circleOpponent';
 import type { FacingIntent } from './facingRoute';
 import type { BattleScene } from '../BattleScene';
 import type { CombatUnit, MenuEntry } from './types';
-import { moverOf, victimOf } from './unitRules';
+import { knownMoves, moverOf, victimOf } from './unitRules';
 import type { FacingRoute } from './facingRoute';
+import { availableStamina } from './turnStamina';
 
 /** Only promise an attack the normal rules can fund after the actual route cost.
  * Native placement still performs its own physical acceptance check after travel.
@@ -54,4 +55,17 @@ export function circleMenuOption(
     sub: route.stamina + ' stamina · keep turn',
     tone: 'hot',
   };
+}
+
+export function careerCircleOptions(bout: CircleMenuBout, u: CombatUnit, target: CombatUnit): MenuEntry[] {
+  if (!u.turnStamina) return [];
+  const options = ['front', 'rear'] as const;
+  const moves = knownMoves(u);
+  const available = availableStamina(u);
+  return options.flatMap((intent) => circleMenuOption(bout, u, target, intent, moves, available) ?? []);
+}
+
+export function facingMoveOrder(moves: readonly MoveSpec[], legal: (move: MoveSpec) => boolean): MoveSpec[] {
+  const rear = moves.filter((m) => m.group === 'behind' && legal(m));
+  return [...rear, ...moves.filter((m) => !rear.includes(m))];
 }

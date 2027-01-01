@@ -8,6 +8,7 @@ vi.mock('phaser', () => ({
 }));
 import { planFacingRoute, matPoint, projectMat, closestApproach } from '../src/scenes/battle/facingRoute';
 import { circleOpponent, circlePlan } from '../src/scenes/battle/circleOpponent';
+import { debitStamina, availableStamina } from '../src/scenes/battle/turnStamina';
 import { circleFollowUps, circleMenuOption } from '../src/scenes/battle/circleOptions';
 import { victimForMove, moverOf } from '../src/scenes/battle/unitRules';
 import { whyNot } from '../src/systems/moveRules';
@@ -232,4 +233,42 @@ test('practice menu only offers a funded front reposition with a legal attack af
   expect(circleMenuOption(bout, u, target, 'rear', [german])).toBeUndefined();
   target.stance = 'down';
   expect(circleMenuOption(bout, u, target, 'front', [jab])).toBeUndefined();
+});
+
+test('rear route and genuine German Suplex use the same stamina tank and allowance, with no early debit', async () => {
+  const u = unit(300, false),
+    target = unit(400, true);
+  target.hp = 100;
+  u.turnStamina = { initial: 38, remaining: 38 };
+  const r = ring(),
+    plan = circlePlan(u, target, 'rear', r)!;
+  const stage = { ring: r };
+  const bout = {
+    stage,
+    match: { format: '1v1' },
+    hasRopes: () => true,
+    hold: null,
+    matchToken: {},
+    scene: { isActive: () => true },
+    emitSnapshot: vi.fn(),
+    logText: '',
+  } as unknown as Parameters<typeof circleOpponent>[0] & Parameters<typeof circleMenuOption>[0];
+  expect(whyNot(german, moverOf(u), victimForMove(german, u, target))).toBeTruthy();
+  expect(circleMenuOption(bout, u, target, 'rear', [german], availableStamina(u))?.key).toBe('circle:rear');
+  u.turnStamina.remaining = plan.stamina - 1;
+  expect(await circleOpponent(bout, u, target, 'rear', (n) => debitStamina(u, n))).toBe('refused');
+  expect(u.sta).toBe(85);
+  u.turnStamina.remaining = 38;
+  hooks.walk.mockImplementation(async (_b, man: CombatUnit, _x, _y, _ms, _run, project) => {
+    Object.assign(man.sprite!, project(1));
+  });
+  expect(await circleOpponent(bout, u, target, 'rear', (n) => debitStamina(u, n))).toBe('done');
+  expect(u.sta).toBe(85 - plan.stamina);
+  expect(u.turnStamina.remaining).toBe(38 - plan.stamina);
+  expect(target.sprite!.x).toBe(400);
+  expect(target.sprite!.flipX).toBe(true);
+  expect(whyNot(german, moverOf(u), victimForMove(german, u, target))).toBeNull();
+  expect(debitStamina(u, german.rules.stamina)).toBe(true);
+  expect(u.turnStamina.remaining).toBe(38 - plan.stamina - german.rules.stamina);
+  expect(circlePlan(u, target, 'rear', r)).toBeUndefined();
 });
