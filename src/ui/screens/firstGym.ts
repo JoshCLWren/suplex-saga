@@ -46,7 +46,7 @@ export function renderGym(ui: GymUI): void {
           </section>
           <section class="gym-training" aria-label="Training">
             <h2 class="fight-head">TRAINING</h2>
-            <div class="gym-drills" aria-label="Conditioning drills"></div>
+            <div class="gym-drills" aria-label="Coach practice"></div>
           </section>
         </div>
         <div class="gym-disclosures">
@@ -74,7 +74,7 @@ export function renderGym(ui: GymUI): void {
   renderGymStandings(ui.root.querySelector<HTMLElement>('.gym-rankings')!);
   renderGymTreatment(ui.root.querySelector<HTMLElement>('.gym-treatment')!, () => ui.renderOverworldHUD());
   renderGymGoal(ui.root.querySelector<HTMLElement>('.gym-goal')!);
-  renderGymDrills(ui.root.querySelector<HTMLElement>('.gym-drills')!, () => ui.renderOverworldHUD());
+  renderGymDrills(ui.root.querySelector<HTMLElement>('.gym-drills')!, (match) => ui.startCustomMatch(match));
   const list = ui.root.querySelector<HTMLElement>('.gym-rivals')!;
   const other = ui.root.querySelector<HTMLElement>('.gym-other-rivals')!;
   // Keep the progress and treatment warning readable before opening the details.

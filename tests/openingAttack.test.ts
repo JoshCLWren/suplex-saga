@@ -27,7 +27,12 @@ vi.mock('../src/scenes/battle/cheating', () => ({ refCatches: () => h.caught, di
 vi.mock('../src/scenes/battle/effects', () => ({ showFloatingText: vi.fn() }));
 vi.mock('../src/scenes/battle/actionFeedback', () => ({ showActionNotice: h.notice, clearActionNotice: vi.fn() }));
 vi.mock('../src/scenes/battle/openingAcknowledgment', () => ({ startMatch: vi.fn() }));
-import { openingAttackOffer, performOpeningAttack, startOpeningChoice } from '../src/scenes/battle/openingAttack';
+import {
+  openingAttackOffer,
+  performOpeningAttack,
+  startOpeningChoice,
+  autoBell,
+} from '../src/scenes/battle/openingAttack';
 import { settleOpeningCheat, rememberOpeningCheat } from '../src/scenes/battle/openingConduct';
 type Bout = Parameters<typeof performOpeningAttack>[0];
 const conduct = { recordCheatSuccess: h.success, recordCheatCaughtDQ: h.caughtDQ };
@@ -150,4 +155,16 @@ test.each([false, true])('ordinary bell lifecycle after accepted pre-bell attemp
     expect(b.startTurns).toHaveBeenCalledTimes(1);
     expect(b.matchStarting).toBe(false);
   }
+});
+
+test('practice excludes pre-bell attack and waits for an explicit start', () => {
+  const b = bout();
+  b.phase = 'intro';
+  Object.assign(b.match, { practice: { challengeId: 'jab_and_move', interval: 0 } });
+  const scene = b as unknown as Parameters<typeof startOpeningChoice>[0];
+  expect(offer(b)).toBeUndefined();
+  autoBell(scene);
+  expect(b.time.delayedCall).not.toHaveBeenCalled();
+  startOpeningChoice(scene, 'attack');
+  expect(b.performMove).not.toHaveBeenCalled();
 });

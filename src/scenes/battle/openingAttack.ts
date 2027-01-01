@@ -90,3 +90,9 @@ export function openingAttackLabel(bout: BattleScene | undefined): string | unde
   const offer = bout?.phase === 'intro' && openingAttackOffer(bout);
   return offer ? `${offer.move.name} · ${offer.move.rules.stamina} stamina · DQ risk` : undefined;
 }
+
+// Training permits the player to read the objective and explicitly start; ordinary bouts keep their old timer.
+export function autoBell(bout: BattleScene): void {
+  if (!bout.match.practice)
+    bout.time.delayedCall(bout.match.format === '1v1' && gameState.data.gym ? 6500 : 3200, () => bout.ringBell());
+}

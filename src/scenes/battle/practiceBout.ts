@@ -78,6 +78,9 @@ export function practiceDetails(bout: PracticeRead): BattleUISnapshot['practice'
     phase: current.progress.phaseIndex + 1,
     totalPhases: current.challenge.phases.length,
     coachSays: phase.coachSays,
+    suggestions: phase.suggest.filter(
+      (id) => phase.objective.kind !== 'landDistinct' || !current.progress.distinct.includes(id)
+    ),
     objective: phase.objective,
     count: current.progress.count,
     exchange: current.progress.exchange,
