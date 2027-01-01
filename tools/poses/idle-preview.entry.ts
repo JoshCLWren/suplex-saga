@@ -12,6 +12,7 @@ import {
   candidatePhase,
   CANDIDATE_BREATH_MS,
   CANDIDATE_TIRED_MS,
+  CANDIDATE_PHASES,
   PlantedIdleCandidate,
 } from '../../src/scenes/three/idleCandidate';
 import { matchIdleFrame } from '../../src/scenes/battle/matchIdle';
@@ -86,8 +87,8 @@ async function preview(id: string, tired: boolean) {
       poser.apply(matchIdlePose(f) ?? poseFor(f));
       shot('old-' + f);
     }
-    for (let i = 0; i < 4; i++) {
-      const phase = candidatePhase((i * (tired ? CANDIDATE_TIRED_MS : CANDIDATE_BREATH_MS)) / 4, tired);
+    for (let i = 0; i < CANDIDATE_PHASES; i++) {
+      const phase = candidatePhase((i * (tired ? CANDIDATE_TIRED_MS : CANDIDATE_BREATH_MS)) / CANDIDATE_PHASES, tired);
       shot('new-' + i, candidate.apply(phase, tired));
     }
     return { pictures, measure, base };

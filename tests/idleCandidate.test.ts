@@ -6,11 +6,18 @@ import { sourceQualityModel } from '../src/data/sourceQualityModels';
 import { neutralSupport } from '../src/data/neutralPoseData';
 import { Poser } from '../src/scenes/three/poser';
 import { SoleSurface } from '../src/scenes/three/soleSurface';
-import { candidatePhase, idleCandidateSample, PlantedIdleCandidate } from '../src/scenes/three/idleCandidate';
+import {
+  CANDIDATE_PHASES,
+  CANDIDATE_BREATH_MS,
+  CANDIDATE_TIRED_MS,
+  candidatePhase,
+  idleCandidateSample,
+  PlantedIdleCandidate,
+} from '../src/scenes/three/idleCandidate';
 
-test('four-cell preview preserves the approved guard and longer breathing cycle', () => {
-  for (let i = 0; i < 4; i++) {
-    const phase = candidatePhase(i * 400),
+test('smooth periodic preview preserves the approved guard at 24 real samples', () => {
+  for (let i = 0; i < CANDIDATE_PHASES; i++) {
+    const phase = candidatePhase((i * CANDIDATE_BREATH_MS) / CANDIDATE_PHASES),
       sample = idleCandidateSample(phase);
     expect(sample.pose.legL).toEqual(neutralSupport.idle.legL);
     expect(sample.pose.legR).toEqual(neutralSupport.idle.legR);
@@ -20,7 +27,21 @@ test('four-cell preview preserves the approved guard and longer breathing cycle'
     expect(sample.pose.planted).toBe(true);
     expect(Math.abs(sample.chestDegrees)).toBeLessThan(1.5);
   }
-  expect(candidatePhase(1600)).toBe(0);
+  expect(candidatePhase(CANDIDATE_BREATH_MS)).toBe(0);
+});
+test('periodic sample is continuous across the seam', () => {
+  for (const tired of [false, true]) {
+    const a = idleCandidateSample(0, tired),
+      b = idleCandidateSample(2 * Math.PI, tired);
+    expect(a.pelvisSide).toBeCloseTo(b.pelvisSide, 12);
+    expect(a.pelvisDrop).toBeCloseTo(b.pelvisDrop, 12);
+    expect(a.chestDegrees).toBeCloseTo(b.chestDegrees, 12);
+    for (const arm of ['armL', 'armR'] as const) {
+      for (let segment = 0; segment < 2; segment++)
+        for (let axis = 0; axis < 3; axis++)
+          expect(a.pose[arm][segment]![axis]).toBeCloseTo(b.pose[arm][segment]![axis]!, 12);
+    }
+  }
 });
 test.each(['kojiro-sakamoto', 'tane-whakatau'])(
   'actual %s geometry preserves planted ankles, sole contacts and knee direction through all candidate poses',
@@ -43,8 +64,13 @@ test.each(['kojiro-sakamoto', 'tane-whakatau'])(
     });
     const neutralPelvis = poser.at('pelvis') as THREE.Vector3;
     for (const tired of [false, true])
-      for (let i = 0; i < 4; i++) {
-        expect(candidate.apply(candidatePhase(i * (tired ? 300 : 400), tired), tired)).toBe(true);
+      for (let i = 0; i < CANDIDATE_PHASES; i++) {
+        expect(
+          candidate.apply(
+            candidatePhase((i * (tired ? CANDIDATE_TIRED_MS : CANDIDATE_BREATH_MS)) / CANDIDATE_PHASES, tired),
+            tired
+          )
+        ).toBe(true);
         for (const a of anchors) {
           const foot = holder.getObjectByName('foot_' + a.side)!;
           expect((poser.at('foot_' + a.side) as THREE.Vector3).distanceTo(a.at)).toBeLessThan(0.0001);
