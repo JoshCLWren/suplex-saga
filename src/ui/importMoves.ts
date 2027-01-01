@@ -47,6 +47,9 @@ export function loadMatchMoves(): void {
   }
   const initial = readImportStorage();
   if (initial.kind === 'ok') for (const value of initial.rows) book.accept(value);
+  const tools = document.querySelector('#game-import-tools');
+  if (tools instanceof HTMLElement)
+    tools.hidden = new URLSearchParams(window.location.search).get('move-import') !== '1';
   const button = document.querySelector('#import-game-move');
   const input = document.querySelector('#game-move-file');
   const status = document.querySelector('#game-move-status');

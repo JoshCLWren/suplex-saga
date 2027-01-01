@@ -251,7 +251,7 @@ async function playMatch() {
 
 let failed = false;
 try {
-  await page.goto(`http://127.0.0.1:${server.address().port}/index.html`);
+  await page.goto(`http://127.0.0.1:${server.address().port}/index.html?move-import=1`);
   await page.waitForFunction("!document.getElementById('btn-start-new').disabled");
   await check('title');
   step = 'import test move';
