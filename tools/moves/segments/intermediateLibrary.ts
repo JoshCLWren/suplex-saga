@@ -54,7 +54,7 @@ export function intermediateLibrary(moves: readonly Move[]) {
       r = m?.results.find((r) => r.id === 'hit');
     const from = r?.poses.findIndex((p) => p.id === s.from) ?? -1,
       to = r?.poses.findIndex((p) => p.id === s.to) ?? -1;
-    if (!m || !r || m.status !== 'ready' || from < 0 || to <= from) {
+    if (!m || !r || r.headTracks?.length || m.status !== 'ready' || from < 0 || to <= from) {
       unavailable.push(s.id);
       continue;
     }

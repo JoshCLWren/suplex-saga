@@ -1,0 +1,15 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {readMove} from './src/data/moveFile/check';
+import {decompose} from './tools/moves/segments/extract';
+import {readMoveTree} from './tools/moves/treeCompile';
+const checked=readMove(JSON.parse(readFileSync('moves/quick_jabs.json','utf8')));
+if(!checked.ok)throw Error(checked.problems.join('; '));
+const move=structuredClone(checked.move),hit=move.results[0];move.status='draft';
+for(const p of hit.poses)p.attacker.head={nod:0,turn:0};
+for(const o of move.sizeOverrides)if(o.result===hit.id&&o.who==='attacker')o.man.head={nod:0,turn:0};
+const {tree,libraries}=decompose(move,[]);
+if(libraries.length)throw Error('Expected embedded scratch tree');
+const last=hit.poses.at(-1);if(!last)throw Error('No key');
+tree.results[0].headTracks=[{id:'nod',who:'attacker',kind:'head_nod',keys:[{seconds:0,ease:'steady',value:0},{seconds:.23,ease:'steady',value:35},{seconds:last.seconds,ease:'steady',value:0}]}];
+const result=readMoveTree(tree,[]);if(!result.ok)throw Error(result.problems.join('; '));
+writeFileSync('fourth-proof.local/tracked-tree.json',JSON.stringify(tree));

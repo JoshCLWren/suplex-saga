@@ -71,6 +71,34 @@ const ends = oneOf(
   STANCES
 );
 
+const headTrack = union('Independent scalar head articulation, evaluated at absolute outcome seconds.', [
+  object('Nod channel in degrees.', {
+    kind: oneOf('Channel.', ['head_nod']),
+    id: id('Unique track name.'),
+    who: role,
+    keys: list(
+      'Full outcome timeline; at least two ordered keys.',
+      object('One scalar sample.', {
+        seconds: poseFields.seconds,
+        ease: poseFields.ease,
+        value: number('Positive chin down; negative up.', { min: -75, max: 75 }),
+      })
+    ),
+  }),
+  object('Turn channel in degrees.', {
+    kind: oneOf('Channel.', ['head_turn']),
+    id: id('Unique track name.'),
+    who: role,
+    keys: list(
+      'Full outcome timeline; at least two ordered keys.',
+      object('One scalar sample.', {
+        seconds: poseFields.seconds,
+        ease: poseFields.ease,
+        value: number('Positive toward his right; negative left.', { min: -80, max: 80 }),
+      })
+    ),
+  }),
+]);
 export const resultFields = {
   id: outcome,
   impact: nullable(
@@ -82,6 +110,7 @@ export const resultFields = {
   attackerEnds: ends,
   defenderEnds: ends,
   poses: list('The key poses, in time order, starting at 0 seconds.', pose),
+  headTracks: optional(list('Explicit actor head channels with clocks independent from body posing.', headTrack)),
   heldPose: nullable(
     id(
       'For a hold or pin that stays on: play up to this pose and stay on it until the match says he escapes or gives ' +

@@ -1,3 +1,4 @@
+import { independentHeadMessage } from '../../src/data/moveFile/headTracks';
 import { readMove, type Read } from '../../src/data/moveFile/check';
 import type { Move, Result } from '../../src/data/moveFile/move';
 import { matches } from '../../src/data/moveFile/schema';
@@ -63,6 +64,7 @@ export function inspectMoveTree(value: unknown, libraries: readonly unknown[] = 
 
 /** A resolved copy never edits its authoring source or shadows any existing editor move. */
 export function treeDraft(preview: TreePreview, id: string, existing: readonly string[]): Read {
+  if (preview.move.results.some((r) => r.headTracks?.length)) return { ok: false, problems: [independentHeadMessage] };
   if (id === preview.move.id || existing.includes(id)) {
     return { ok: false, problems: ['Choose a new move ID. The tree source and existing moves are not overwritten.'] };
   }

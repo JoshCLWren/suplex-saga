@@ -1,0 +1,1282 @@
+{
+  "marks": {
+    "title": 968,
+    "selector": 1489,
+    "gym": 1878,
+    "booked": 3302,
+    "firstMenu": 5243,
+    "result": 95493,
+    "returned": 95782
+  },
+  "timings": {
+    "title": {
+      "ScriptDuration": 0.48917,
+      "TaskDuration": 0.651049,
+      "JSHeapUsedSize": 23060112
+    },
+    "selector": {
+      "ScriptDuration": 0.49847,
+      "TaskDuration": 0.952559,
+      "JSHeapUsedSize": 24574208
+    },
+    "gym": {
+      "ScriptDuration": 0.504015,
+      "TaskDuration": 0.993915,
+      "JSHeapUsedSize": 25255420
+    },
+    "booked": {
+      "ScriptDuration": 1.155691,
+      "TaskDuration": 1.730159,
+      "JSHeapUsedSize": 21528044
+    },
+    "firstMenu": {
+      "ScriptDuration": 1.375351,
+      "TaskDuration": 2.729325,
+      "JSHeapUsedSize": 27680632
+    },
+    "returned": {
+      "ScriptDuration": 6.006137,
+      "TaskDuration": 10.998961,
+      "JSHeapUsedSize": 26451696
+    }
+  },
+  "rawBundleBytes": 6346864,
+  "gzipBundleBytes": 913173,
+  "byMark": {
+    "title": {
+      "bytesRequested": 1608984,
+      "requests": 7
+    },
+    "selector": {
+      "bytesRequested": 1691010,
+      "requests": 10
+    },
+    "gym": {
+      "bytesRequested": 1884446,
+      "requests": 18
+    },
+    "booked": {
+      "bytesRequested": 24384614,
+      "requests": 27
+    },
+    "firstMenu": {
+      "bytesRequested": 24384614,
+      "requests": 27
+    },
+    "result": {
+      "bytesRequested": 24384614,
+      "requests": 27
+    },
+    "returned": {
+      "bytesRequested": 24384614,
+      "requests": 27
+    }
+  },
+  "legacyRooms": [],
+  "legacyDolls": [],
+  "models": [
+    {
+      "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+      "at": 2642,
+      "bodyBytes": 9963248,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.glb",
+      "at": 2662,
+      "bodyBytes": 10482152,
+      "encoding": "identity"
+    }
+  ],
+  "requests": [
+    {
+      "url": "/",
+      "at": 7,
+      "bodyBytes": 51280,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/sprites/prop_belt.png",
+      "at": 74,
+      "bodyBytes": 59732,
+      "encoding": "identity"
+    },
+    {
+      "url": "/dist/bundle.js",
+      "at": 75,
+      "bodyBytes": 913173,
+      "encoding": "gzip"
+    },
+    {
+      "url": "/__phaser.js",
+      "at": 78,
+      "bodyBytes": 356107,
+      "encoding": "gzip"
+    },
+    {
+      "url": "/assets/fonts/ChakraPetch-Bold.ttf",
+      "at": 468,
+      "bodyBytes": 78384,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/fonts/ChakraPetch-Regular.ttf",
+      "at": 472,
+      "bodyBytes": 78488,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/sprites/doll/weapons.webp",
+      "at": 877,
+      "bodyBytes": 71820,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.webp",
+      "at": 1415,
+      "bodyBytes": 23482,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.webp",
+      "at": 1479,
+      "bodyBytes": 29272,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.webp",
+      "at": 1483,
+      "bodyBytes": 29272,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/lazaro-echevarria.096a1062.webp",
+      "at": 1860,
+      "bodyBytes": 22788,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/donato-trevino.8cbcaaa8.webp",
+      "at": 1860,
+      "bodyBytes": 28332,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/darnell-broadus.23a96709.webp",
+      "at": 1861,
+      "bodyBytes": 20804,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/preecha-rattanakul.547dd81b.webp",
+      "at": 1862,
+      "bodyBytes": 23902,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/gareth-pembridge.7ee80c2c.webp",
+      "at": 1863,
+      "bodyBytes": 26632,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/haoran-deng.1d66465d.webp",
+      "at": 1864,
+      "bodyBytes": 23166,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/somsak-phumiphat.49ba5f30.webp",
+      "at": 1865,
+      "bodyBytes": 24428,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/kerem-ozturk.51de66c2.webp",
+      "at": 1865,
+      "bodyBytes": 23384,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/darius-mistry.8996d1cb.referee-c0b470c8.png",
+      "at": 2638,
+      "bodyBytes": 319101,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/sprites/doll/reaper.webp",
+      "at": 2640,
+      "bodyBytes": 141074,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/ring/gym-ring-base-5e398ea6.png",
+      "at": 2640,
+      "bodyBytes": 224709,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/ring/gym-ring-front-9b550cb3.png",
+      "at": 2641,
+      "bodyBytes": 23805,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/ring/gym-ring-posts-f1ca3c73.png",
+      "at": 2641,
+      "bodyBytes": 55065,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.glb",
+      "at": 2642,
+      "bodyBytes": 9963248,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.glb",
+      "at": 2662,
+      "bodyBytes": 10482152,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.gym-cb07ebf7.png",
+      "at": 3257,
+      "bodyBytes": 584006,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.gym-4231099a.png",
+      "at": 3262,
+      "bodyBytes": 707008,
+      "encoding": "identity"
+    },
+    {
+      "url": "/",
+      "at": 96252,
+      "bodyBytes": 51280,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/sprites/prop_belt.png",
+      "at": 96316,
+      "bodyBytes": 59732,
+      "encoding": "identity"
+    },
+    {
+      "url": "/dist/bundle.js",
+      "at": 96318,
+      "bodyBytes": 913173,
+      "encoding": "gzip"
+    },
+    {
+      "url": "/__phaser.js",
+      "at": 96321,
+      "bodyBytes": 356107,
+      "encoding": "gzip"
+    },
+    {
+      "url": "/assets/fonts/ChakraPetch-Bold.ttf",
+      "at": 96384,
+      "bodyBytes": 78384,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/fonts/ChakraPetch-Regular.ttf",
+      "at": 96385,
+      "bodyBytes": 78488,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/sprites/doll/weapons.webp",
+      "at": 96723,
+      "bodyBytes": 71820,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.webp",
+      "at": 97282,
+      "bodyBytes": 23482,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/tane-whakatau.bacdcb5b.webp",
+      "at": 97283,
+      "bodyBytes": 29272,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/lazaro-echevarria.096a1062.webp",
+      "at": 97283,
+      "bodyBytes": 22788,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/donato-trevino.8cbcaaa8.webp",
+      "at": 97284,
+      "bodyBytes": 28332,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/darnell-broadus.23a96709.webp",
+      "at": 97284,
+      "bodyBytes": 20804,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/gareth-pembridge.7ee80c2c.webp",
+      "at": 97285,
+      "bodyBytes": 26632,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/somsak-phumiphat.49ba5f30.webp",
+      "at": 97287,
+      "bodyBytes": 24428,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/kerem-ozturk.51de66c2.webp",
+      "at": 97287,
+      "bodyBytes": 23384,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/preecha-rattanakul.547dd81b.webp",
+      "at": 97287,
+      "bodyBytes": 23902,
+      "encoding": "identity"
+    },
+    {
+      "url": "/assets/3d/source-quality/haoran-deng.1d66465d.webp",
+      "at": 97288,
+      "bodyBytes": 23166,
+      "encoding": "identity"
+    }
+  ],
+  "actions": [
+    {
+      "turn": 1,
+      "key": "move:body_slam",
+      "label": "Body Slam 14 stamina",
+      "at": 5529,
+      "returned": 24129,
+      "log": ""
+    },
+    {
+      "turn": 2,
+      "key": "move:body_slam",
+      "label": "Body Slam 14 stamina",
+      "at": 24233,
+      "returned": 40238,
+      "log": ""
+    },
+    {
+      "turn": 3,
+      "key": "move:body_slam",
+      "label": "Body Slam 14 stamina",
+      "at": 40500,
+      "returned": 63450,
+      "log": ""
+    },
+    {
+      "turn": 4,
+      "key": "move:body_slam",
+      "label": "Body Slam 14 stamina",
+      "at": 63573,
+      "returned": 77225,
+      "log": ""
+    },
+    {
+      "turn": 5,
+      "key": "move:body_slam",
+      "label": "Body Slam 14 stamina",
+      "at": 77745,
+      "returned": 95487,
+      "log": "THEIR TURN: Tane Whakatau\nDEFEATED! Lost $32!"
+    }
+  ],
+  "drill": {
+    "before": {
+      "cash": 110,
+      "wins": 0,
+      "hero": "Kojiro Sakamoto\n\nLevel 1 · 0 W / 0 L\n\n$110 · Popularity 10",
+      "disabled": false
+    },
+    "first": {
+      "cash": 126,
+      "wins": 0,
+      "hero": "Kojiro Sakamoto\n\nLevel 1 · 0 W / 0 L\n\n$126 · Popularity 10",
+      "disabled": true
+    },
+    "returned": {
+      "cash": 94,
+      "wins": 0,
+      "hero": "Kojiro Sakamoto\n\nLevel 1 · 0 W / 1 L\n\n$94 · Popularity 5",
+      "disabled": false
+    }
+  },
+  "standings": {
+    "beforeCollapsed": {
+      "summary": "Gym standings · Tied #1 · 950 pts",
+      "open": false,
+      "rows": [
+        {
+          "id": "gym_rival_5",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "T-1",
+            "Darnell Broadus",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_4",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "T-1",
+            "Donato Trevino",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_6",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "T-1",
+            "Gareth Pembridge",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_10",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "T-1",
+            "Haoran Deng",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_8",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "T-1",
+            "Kerem Ozturk",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "player",
+          "place": 1,
+          "player": true,
+          "cells": [
+            "T-1",
+            "Kojiro Sakamoto (You)",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_3",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "T-1",
+            "Lazaro Echevarria",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_9",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "T-1",
+            "Preecha Rattanakul",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_7",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "T-1",
+            "Somsak Phumiphat",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_1",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "T-1",
+            "Tane Whakatau",
+            "0–0",
+            "950"
+          ]
+        }
+      ]
+    },
+    "beforeOpen": {
+      "summary": "Gym standings · Tied #1 · 950 pts",
+      "open": true,
+      "rows": [
+        {
+          "id": "gym_rival_5",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "T-1",
+            "Darnell Broadus",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_4",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "T-1",
+            "Donato Trevino",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_6",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "T-1",
+            "Gareth Pembridge",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_10",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "T-1",
+            "Haoran Deng",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_8",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "T-1",
+            "Kerem Ozturk",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "player",
+          "place": 1,
+          "player": true,
+          "cells": [
+            "T-1",
+            "Kojiro Sakamoto (You)",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_3",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "T-1",
+            "Lazaro Echevarria",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_9",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "T-1",
+            "Preecha Rattanakul",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_7",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "T-1",
+            "Somsak Phumiphat",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_1",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "T-1",
+            "Tane Whakatau",
+            "0–0",
+            "950"
+          ]
+        }
+      ]
+    },
+    "resultNote": "DEFEATED...\nTane Whakatau pinned Kojiro Sakamoto\nLost $32!\nLEAVE THE RING",
+    "afterCollapsed": {
+      "summary": "Gym standings · #10 · 905 pts",
+      "open": false,
+      "rows": [
+        {
+          "id": "gym_rival_1",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "1",
+            "Tane Whakatau",
+            "1–0",
+            "995"
+          ]
+        },
+        {
+          "id": "gym_rival_5",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Darnell Broadus",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_4",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Donato Trevino",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_6",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Gareth Pembridge",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_10",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Haoran Deng",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_8",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Kerem Ozturk",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_3",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Lazaro Echevarria",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_9",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Preecha Rattanakul",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_7",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Somsak Phumiphat",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "player",
+          "place": 10,
+          "player": true,
+          "cells": [
+            "10",
+            "Kojiro Sakamoto (You)",
+            "0–1",
+            "905"
+          ]
+        }
+      ]
+    },
+    "afterOpen": {
+      "summary": "Gym standings · #10 · 905 pts",
+      "open": true,
+      "rows": [
+        {
+          "id": "gym_rival_1",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "1",
+            "Tane Whakatau",
+            "1–0",
+            "995"
+          ]
+        },
+        {
+          "id": "gym_rival_5",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Darnell Broadus",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_4",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Donato Trevino",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_6",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Gareth Pembridge",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_10",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Haoran Deng",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_8",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Kerem Ozturk",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_3",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Lazaro Echevarria",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_9",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Preecha Rattanakul",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_7",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Somsak Phumiphat",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "player",
+          "place": 10,
+          "player": true,
+          "cells": [
+            "10",
+            "Kojiro Sakamoto (You)",
+            "0–1",
+            "905"
+          ]
+        }
+      ]
+    },
+    "reloadedCollapsed": {
+      "summary": "Gym standings · #10 · 905 pts",
+      "open": false,
+      "rows": [
+        {
+          "id": "gym_rival_1",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "1",
+            "Tane Whakatau",
+            "1–0",
+            "995"
+          ]
+        },
+        {
+          "id": "gym_rival_5",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Darnell Broadus",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_4",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Donato Trevino",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_6",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Gareth Pembridge",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_10",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Haoran Deng",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_8",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Kerem Ozturk",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_3",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Lazaro Echevarria",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_9",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Preecha Rattanakul",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_7",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Somsak Phumiphat",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "player",
+          "place": 10,
+          "player": true,
+          "cells": [
+            "10",
+            "Kojiro Sakamoto (You)",
+            "0–1",
+            "905"
+          ]
+        }
+      ]
+    },
+    "reloadedOpen": {
+      "summary": "Gym standings · #10 · 905 pts",
+      "open": true,
+      "rows": [
+        {
+          "id": "gym_rival_1",
+          "place": 1,
+          "player": false,
+          "cells": [
+            "1",
+            "Tane Whakatau",
+            "1–0",
+            "995"
+          ]
+        },
+        {
+          "id": "gym_rival_5",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Darnell Broadus",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_4",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Donato Trevino",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_6",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Gareth Pembridge",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_10",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Haoran Deng",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_8",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Kerem Ozturk",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_3",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Lazaro Echevarria",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_9",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Preecha Rattanakul",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "gym_rival_7",
+          "place": 2,
+          "player": false,
+          "cells": [
+            "T-2",
+            "Somsak Phumiphat",
+            "0–0",
+            "950"
+          ]
+        },
+        {
+          "id": "player",
+          "place": 10,
+          "player": true,
+          "cells": [
+            "10",
+            "Kojiro Sakamoto (You)",
+            "0–1",
+            "905"
+          ]
+        }
+      ]
+    }
+  },
+  "audioSamples": {
+    "title": {
+      "probe": {
+        "contexts": 0,
+        "resumes": 0,
+        "bufferStarts": 0,
+        "oscillatorStarts": 0,
+        "mediaPlays": 0
+      },
+      "pref": "false",
+      "button": null,
+      "audioRequests": []
+    },
+    "gym": {
+      "probe": {
+        "contexts": 0,
+        "resumes": 0,
+        "bufferStarts": 0,
+        "oscillatorStarts": 0,
+        "mediaPlays": 0
+      },
+      "pref": "false",
+      "button": null,
+      "audioRequests": []
+    },
+    "firstMenu": {
+      "probe": {
+        "contexts": 0,
+        "resumes": 0,
+        "bufferStarts": 0,
+        "oscillatorStarts": 0,
+        "mediaPlays": 0
+      },
+      "pref": "false",
+      "button": {
+        "disabled": true,
+        "aria": "Sound temporarily disabled",
+        "text": "🔇"
+      },
+      "audioRequests": []
+    },
+    "turn1": {
+      "probe": {
+        "contexts": 0,
+        "resumes": 0,
+        "bufferStarts": 0,
+        "oscillatorStarts": 0,
+        "mediaPlays": 0
+      },
+      "pref": "false",
+      "button": {
+        "disabled": true,
+        "aria": "Sound temporarily disabled",
+        "text": "🔇"
+      },
+      "audioRequests": []
+    },
+    "turn2": {
+      "probe": {
+        "contexts": 0,
+        "resumes": 0,
+        "bufferStarts": 0,
+        "oscillatorStarts": 0,
+        "mediaPlays": 0
+      },
+      "pref": "false",
+      "button": {
+        "disabled": true,
+        "aria": "Sound temporarily disabled",
+        "text": "🔇"
+      },
+      "audioRequests": []
+    },
+    "turn3": {
+      "probe": {
+        "contexts": 0,
+        "resumes": 0,
+        "bufferStarts": 0,
+        "oscillatorStarts": 0,
+        "mediaPlays": 0
+      },
+      "pref": "false",
+      "button": {
+        "disabled": true,
+        "aria": "Sound temporarily disabled",
+        "text": "🔇"
+      },
+      "audioRequests": []
+    },
+    "turn4": {
+      "probe": {
+        "contexts": 0,
+        "resumes": 0,
+        "bufferStarts": 0,
+        "oscillatorStarts": 0,
+        "mediaPlays": 0
+      },
+      "pref": "false",
+      "button": {
+        "disabled": true,
+        "aria": "Sound temporarily disabled",
+        "text": "🔇"
+      },
+      "audioRequests": []
+    },
+    "turn5": {
+      "probe": {
+        "contexts": 0,
+        "resumes": 0,
+        "bufferStarts": 0,
+        "oscillatorStarts": 0,
+        "mediaPlays": 0
+      },
+      "pref": "false",
+      "button": {
+        "disabled": true,
+        "aria": "Sound temporarily disabled",
+        "text": "🔇"
+      },
+      "audioRequests": []
+    },
+    "result": {
+      "probe": {
+        "contexts": 0,
+        "resumes": 0,
+        "bufferStarts": 0,
+        "oscillatorStarts": 0,
+        "mediaPlays": 0
+      },
+      "pref": "false",
+      "button": {
+        "disabled": true,
+        "aria": "Sound temporarily disabled",
+        "text": "🔇"
+      },
+      "audioRequests": []
+    },
+    "returned": {
+      "probe": {
+        "contexts": 0,
+        "resumes": 0,
+        "bufferStarts": 0,
+        "oscillatorStarts": 0,
+        "mediaPlays": 0
+      },
+      "pref": "false",
+      "button": null,
+      "audioRequests": []
+    },
+    "continue": {
+      "probe": {
+        "contexts": 0,
+        "resumes": 0,
+        "bufferStarts": 0,
+        "oscillatorStarts": 0,
+        "mediaPlays": 0
+      },
+      "pref": "false",
+      "button": null,
+      "audioRequests": []
+    }
+  },
+  "missing": [],
+  "errors": []
+}

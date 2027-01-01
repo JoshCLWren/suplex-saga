@@ -10,6 +10,7 @@ export function poseLibrary(sources: readonly Move[], search: string): Piece[] {
     if (unique.has(source.id)) continue;
     unique.add(source.id);
     const result = source.results.find((r) => r.id === 'hit');
+    if (result?.headTracks?.length) continue;
     for (const key of result?.poses ?? []) {
       const words = [source.id, source.name, key.id, source.category].join(' ').toLowerCase().replaceAll('_', ' ');
       if (terms.every((t) => words.includes(t.replaceAll('_', ' ')))) rows.push({ source, from: key.id, to: key.id });

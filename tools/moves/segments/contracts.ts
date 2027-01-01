@@ -1,3 +1,4 @@
+import { requireSharedPoseClock } from '../../../src/data/moveFile/headTracks';
 // Boundary evidence, not a solver: knowing endpoints is not proof the path between them is safe.
 import type { Move, Pose, Result } from '../../../src/data/moveFile/move';
 import type { Man } from '../../../src/data/moveFile/body';
@@ -13,6 +14,7 @@ function velocity(a: Man, b: Man, dt: number) {
 }
 /** Supply the already size-resolved result when inspecting a particular casting. */
 export function boundary(r: Result, id: string) {
+  requireSharedPoseClock(r);
   const i = r.poses.findIndex((k) => k.id === id);
   if (i < 0) throw Error('Unknown boundary: ' + id);
   const k = r.poses[i],
@@ -53,6 +55,7 @@ export function boundary(r: Result, id: string) {
   };
 }
 export function protectedKeys(r: Result, keys: Pose[], m: Move) {
+  requireSharedPoseClock(r);
   const ids = new Set(keys.map((k) => k.id));
   return {
     impact: r.impact && ids.has(r.impact.pose) ? r.impact : null,
