@@ -39,6 +39,7 @@ export const resultsApi = {
     cashEarned: number;
     xpEarned: number;
     popSummary: MatchPopularitySummary;
+    gymChapterCompleted?: boolean;
   } {
     settleGrudges(this.data, match.rivals);
     const summary = applyMatchVictory(this, match, metrics);

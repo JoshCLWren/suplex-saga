@@ -92,3 +92,25 @@ test('the legacy non-gym victory still displays actual popularity title eligibil
   expect(html).toContain('You earned a title shot: singles');
   expect(html).not.toContain('Your popularity is tracked in the gym.');
 });
+
+test('the final ordinary gym win shows the chapter milestone once, not a physical title', () => {
+  const count = gymLadder(gameState.data).challengers.length;
+  expect(gameState.getNextObjectiveText()).toContain('Defeat next challenger:');
+  for (let i = 0; i < count - 1; i++) {
+    const ordinary = actualVictory();
+    expect(ordinary.earned.gymChapterCompleted).toBeUndefined();
+    expect(ordinary.html).not.toContain('CHAPTER 1 COMPLETE!');
+  }
+  const final = actualVictory();
+  expect(final.earned.gymChapterCompleted).toBe(true);
+  expect(final.html).toContain('CHAPTER 1 COMPLETE!');
+  expect(final.html).toContain('You are the Gym Champion.');
+  expect(final.html).toContain('CONTINUE TO GYM');
+  expect(final.html).not.toContain('NEW CHAMPION!!');
+  expect(gameState.getNextObjectiveText()).toContain('Train or rematch');
+  expect(gameState.getTitleHolder('singles').holderIds).toEqual([]);
+  const rematch = actualVictory();
+  expect(rematch.earned.gymChapterCompleted).toBeUndefined();
+  expect(rematch.html).not.toContain('CHAPTER 1 COMPLETE!');
+  expect(gymLadder(gameState.data).complete).toBe(true);
+});
