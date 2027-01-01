@@ -33,6 +33,21 @@ const options = {
 
 if (serving) {
   const ctx = await esbuild.context({ ...options, write: false });
+  // Nodemon uses SIGUSR2 for changes. Release the listener before the child exits,
+  // otherwise a replacement context can race the previous esbuild service on the same port.
+  let stopping = false;
+  const stop = () => {
+    if (stopping) return;
+    stopping = true;
+    void ctx.dispose().then(
+      () => process.exit(0),
+      (error) => {
+        console.error(error);
+        process.exit(1);
+      }
+    );
+  };
+  for (const signal of ['SIGUSR2', 'SIGINT', 'SIGTERM']) process.once(signal, stop);
   // Rebuilds on each page load and serves the bundle from memory; dist/ is not written.
   await ctx.serve({ servedir: '.', host: '127.0.0.1', port: Number(process.env.PORT ?? 8000) });
 } else {
