@@ -78,7 +78,14 @@ export async function executePin(
   bout.logText = `${attacker.name} covers ${target.name}${how.feetOnRopes ? ' with his FEET ON THE ROPES' : ''}!`;
   bout.emitSnapshot();
   const h = target.visibleHeight;
-  const dir = mine ? 1 : -1;
+  const dir =
+    attacker.spatialContinuity && target.spatialContinuity && attacker.sprite && target.sprite
+      ? attacker.sprite.x < target.sprite.x
+        ? 1
+        : -1
+      : mine
+        ? 1
+        : -1;
   const authored = authoredPinPlacement(bout.stage, attacker, target, Boolean(how.rolledUp));
   const at = authored ?? restingSpot(bout, { ...target, stance: 'down' });
   if (!authored)

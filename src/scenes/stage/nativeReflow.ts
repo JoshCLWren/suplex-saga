@@ -10,15 +10,17 @@ import { divePlacement } from './divePlacement';
 interface Reflowable {
   o: {
     attacker: Pick<CombatUnit, 'unitScale' | 'homeX'>;
-    target: Pick<CombatUnit, 'homeX' | 'homeY'>;
+    target: Pick<CombatUnit, 'homeX' | 'homeY' | 'continuityCentreX'>;
     move: { id: string };
     outcome: Outcome;
   };
   dir: 1 | -1;
+  liveEntry?: boolean;
+  continuous?: boolean;
   metre: number;
   origin: number;
   floor: number;
-  anchor: { attackerX: number; targetX: number };
+  anchor: { attackerX: number; targetX: number; centreX?: number };
   legs: Leg[];
   target: Leg;
   fitX?: PairBoundsX;
@@ -44,8 +46,11 @@ export function reflowNative(m: Reflowable, ring: RingGeometry): boolean {
   )
     return false;
   const ratio = metre / m.metre;
-  const targetX = (x: number) => target.homeX + (x - m.anchor.targetX) * ratio;
-  const attackerX = (x: number) => attacker.homeX + (x - m.anchor.attackerX) * ratio;
+  const common =
+    (m.continuous || m.liveEntry) && m.anchor.centreX !== undefined && target.continuityCentreX !== undefined;
+  const targetX = (x: number) =>
+    (common ? target.continuityCentreX! : target.homeX) + (x - (common ? m.anchor.centreX! : m.anchor.targetX)) * ratio;
+  const attackerX = (x: number) => (common ? targetX(x) : attacker.homeX + (x - m.anchor.attackerX) * ratio);
   const defenderLocalX = (m.target.to - m.origin) / (m.dir * m.metre);
   const rope =
     m.dir > 0
@@ -56,15 +61,25 @@ export function reflowNative(m: Reflowable, ring: RingGeometry): boolean {
     from: i === 0 ? attackerX(leg.from) : rope,
     to: i === 0 && m.legs.length > 1 ? rope : targetX(leg.to),
   }));
-  m.target = { ...m.target, from: targetX(m.target.from), to: targetX(m.target.to) };
+  m.target = {
+    ...m.target,
+    from: targetX(m.target.from),
+    to: targetX(m.target.to),
+  };
   if (m.fitX) m.fitX = [targetX(m.fitX[0]), targetX(m.fitX[1])];
   m.origin = targetX(m.origin);
-  if (m.entryFloor && m.baseFloor !== undefined) {
-    const dy = target.homeY - m.baseFloor;
-    m.entryFloor = { attacker: m.entryFloor.attacker + dy, defender: m.entryFloor.defender + dy };
+  if (m.baseFloor !== undefined) {
+    const oldFloor = m.baseFloor;
+    const mapped = (y: number) => target.homeY + (y - oldFloor) * (m.continuous || m.liveEntry ? ratio : 1);
+    if (m.entryFloor)
+      m.entryFloor = {
+        attacker: mapped(m.entryFloor.attacker),
+        defender: mapped(m.entryFloor.defender),
+      };
+    if (m.continuous || m.liveEntry) m.floor = mapped(m.floor);
     m.baseFloor = target.homeY;
   }
-  m.floor = target.homeY;
+  if (!m.continuous && !m.liveEntry) m.floor = target.homeY;
   if (m.envelope && ring.interiorAt) {
     const fitted = fitNativePlacement(m.origin, m.floor, metre, m.dir, ring, m.envelope);
     if (fitted) {
@@ -77,7 +92,11 @@ export function reflowNative(m: Reflowable, ring: RingGeometry): boolean {
     }
   }
   m.metre = metre;
-  m.anchor = { attackerX: attacker.homeX, targetX: target.homeX };
+  m.anchor = {
+    attackerX: attacker.homeX,
+    targetX: target.homeX,
+    centreX: m.continuous || m.liveEntry ? target.continuityCentreX : undefined,
+  };
   if (m.dive) {
     const file = matchFiles.get(m.o.move.id);
     const result = file && resultOf(file, m.o.outcome);

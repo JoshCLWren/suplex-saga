@@ -106,7 +106,7 @@ export function hitDamage(
 export async function closeIn(bout: StrikesBout, attacker: CombatUnit, target: CombatUnit): Promise<void> {
   const a = attacker.sprite;
   const t = target.sprite;
-  if (!a || !t || attacker.stance !== 'up') return;
+  if (!a || !t || attacker.stance !== 'up' || (attacker.spatialContinuity && target.spatialContinuity)) return;
   const reach = target.visibleHeight * CLOSE_ENOUGH;
   if (Math.abs(t.x - a.x) <= reach && Math.abs(t.y - a.y) <= reach / 2) return;
   const x = t.x + (a.x < t.x ? -1 : 1) * target.visibleHeight * 0.9;

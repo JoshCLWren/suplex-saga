@@ -40,7 +40,7 @@ export function knockDown(bout: FallsBout, target: CombatUnit): void {
   target.guarding = false;
   target.climbing = false;
   if (!target.down) target.downChances = 0;
-  if (target.stance !== 'down') target.lieX = target.homeX;
+  if (target.stance !== 'down') target.lieX = target.spatialContinuity ? bodyX(target) : target.homeX;
   target.down = true;
   target.stance = 'down';
   setIdleExpression(target);

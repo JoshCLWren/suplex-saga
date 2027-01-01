@@ -13,8 +13,10 @@ export interface Running {
   o: PlayOptions;
   scene: PairScene;
   dir: 1 | -1;
+  liveEntry?: boolean;
+  continuous?: boolean;
   metre: number;
-  anchor: { attackerX: number; targetX: number };
+  anchor: { attackerX: number; targetX: number; centreX?: number };
   origin: number;
   floor: number;
   fitX?: PairBoundsX;

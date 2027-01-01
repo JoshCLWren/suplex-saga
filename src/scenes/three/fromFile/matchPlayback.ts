@@ -55,9 +55,20 @@ export function filePlayback(men: Men, file: Move, result: Result, state?: FileC
     sound: result.impact?.sound,
     attackerEnds: result.attackerEnds,
     defenderEnds: result.defenderEnds,
+    /** The authored horizontal yaw is independent of pitch/roll (lying poses still have a heading). */
+    facings(ms: number) {
+      const { from, to, share } = sample(Math.max(0, Math.min(ms / 1000, length)));
+      return {
+        a: from.attacker.facing + (to.attacker.facing - from.attacker.facing) * share,
+        b: from.defender.facing + (to.defender.facing - from.defender.facing) * share,
+      };
+    },
     /** Read only the last drawn pose, including exact size overrides and unconscious context. */
     lieFaces() {
-      return { attacker: restingFace(men.attacker), defender: restingFace(men.defender) };
+      return {
+        attacker: restingFace(men.attacker),
+        defender: restingFace(men.defender),
+      };
     },
     draw(ms: number) {
       const seconds = Math.max(0, Math.min(ms / 1000, length));

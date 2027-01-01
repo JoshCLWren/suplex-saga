@@ -26,7 +26,15 @@ const STRAIN_MS = 260;
  * referee, and moves the camera. The whole ring is in view until something happens.
  */
 export class MoveStage {
-  ring: RingGeometry = { left: 0, right: 1, top: 0, bottom: 1, postLeft: 0, postRight: 1, postY: 0 };
+  ring: RingGeometry = {
+    left: 0,
+    right: 1,
+    top: 0,
+    bottom: 1,
+    postLeft: 0,
+    postRight: 1,
+    postY: 0,
+  };
   private now: Playing | null = null;
   private camera: StageCamera;
   private referee: Referee;
@@ -203,6 +211,9 @@ export class MoveStage {
     else if (this.held) this.holdStill(dt);
     const modelDelta = rawModelDeltaMs === undefined ? dt : modelFrameDelta(deltaMs, rawModelDeltaMs);
     this.models.update(modelDelta, this.camera, this.ring);
-    this.camera.update(dt, !this.playing && this.view.fitNativePair ? perchBounds(units, this.ring) : undefined);
+    this.camera.update(
+      dt,
+      !this.playing && this.view.fitNativePair ? perchBounds(units, this.ring, !this.camera.aiming) : undefined
+    );
   }
 }

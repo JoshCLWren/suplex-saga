@@ -47,8 +47,8 @@ export function spawnAllUnitSprites(bout: PosingBout): void {
   bout.rivals.forEach(createFor);
 }
 
-export function applyUnitFacing(u: CombatUnit): void {
-  if (!u.sprite) return;
+export function applyUnitFacing(u: CombatUnit, initial = false): void {
+  if (!u.sprite || (u.spatialContinuity && !initial)) return;
   // All modular wrestler sprites natively face RIGHT; rivals flipX to face LEFT!
   const turned = u.stance === 'back' && !u.down;
   u.sprite.setFlipX((u.team === 'rival') !== turned);
@@ -69,10 +69,14 @@ export function restingSpot(bout: PosingBout, u: CombatUnit): { x: number; y: nu
       y: perchSupportY(u.sprite, bout.stage.ring.postY),
     };
   }
+  if (u.spatialContinuity && u.sprite) return { x: u.sprite.x, y: u.sprite.y };
   if (u.stance !== 'down') return { x: u.homeX, y: u.homeY };
   const reach = u.visibleHeight * 0.55;
   const { left, right } = bout.ringBox;
-  return { x: Phaser.Math.Clamp(u.lieX || u.homeX, left + reach, Math.max(left + reach, right - reach)), y: u.homeY };
+  return {
+    x: Phaser.Math.Clamp(u.lieX || u.homeX, left + reach, Math.max(left + reach, right - reach)),
+    y: u.homeY,
+  };
 }
 
 export function setIdleExpression(u: CombatUnit): void {
@@ -96,17 +100,18 @@ export function setIdleExpression(u: CombatUnit): void {
 }
 
 export function standUp(bout: PosingBout, u: CombatUnit): void {
+  const dismount = u.stance === 'top';
   u.stance = 'up';
   u.stunned = 0;
   applyUnitFacing(u);
   setIdleExpression(u);
-  goHome(bout, u, 200);
+  goHome(bout, u, 200, dismount);
 }
 
 /** Returns how long he will take to get there. */
-export function goHome(bout: PosingBout, u: CombatUnit, ms: number): number {
-  if (!u.sprite) return 0;
-  const rest = restingSpot(bout, u);
+export function goHome(bout: PosingBout, u: CombatUnit, ms: number, forceHome = false): number {
+  if (!u.sprite || (u.spatialContinuity && !forceHome && !u.climbing && u.stance !== 'top')) return 0;
+  const rest = forceHome ? { x: u.homeX, y: u.homeY } : restingSpot(bout, u);
   // on his feet he walks back; lying or climbing he is only nudged into place
   if (u.stance === 'up' && !u.climbing) {
     const far = Math.hypot(rest.x - u.sprite.x, rest.y - u.sprite.y);
@@ -115,10 +120,21 @@ export function goHome(bout: PosingBout, u: CombatUnit, ms: number): number {
         applyUnitFacing(u);
         setIdleExpression(u);
       };
-      return walkTo(bout.phaserScene, u, rest.x, rest.y, { maxMs: WALK_HOME_MS, arrived })?.duration ?? 0;
+      return (
+        walkTo(bout.phaserScene, u, rest.x, rest.y, {
+          maxMs: WALK_HOME_MS,
+          arrived,
+        })?.duration ?? 0
+      );
     }
   }
-  bout.tweens.add({ targets: u.sprite, x: rest.x, y: rest.y, duration: ms, ease: 'Quad.easeOut' });
+  bout.tweens.add({
+    targets: u.sprite,
+    x: rest.x,
+    y: rest.y,
+    duration: ms,
+    ease: 'Quad.easeOut',
+  });
   return ms;
 }
 
@@ -128,7 +144,10 @@ export function trackShadows(bout: PosingBout): void {
     if (!u.sprite?.visible || !u.shadow) continue;
     if (!bout.stage.playing) u.groundY = undefined;
     const lean = Math.sin(u.sprite.rotation) * u.visibleHeight * 0.5;
-    u.shadow.setPosition(u.sprite.x + lean, solesY(u.sprite, u.groundY ?? u.homeY));
+    u.shadow.setPosition(
+      u.sprite.x + lean,
+      solesY(u.sprite, u.groundY ?? (u.spatialContinuity && u.stance !== 'top' ? u.sprite.y : u.homeY))
+    );
   }
 }
 

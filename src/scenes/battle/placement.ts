@@ -8,7 +8,7 @@ import { OPAQUE_WRESTLER_PX, RINGSIDE_BOUNDS, type RingBounds } from './ringGeom
 import { applyUnitFacing, restingSpot, setIdleExpression } from './posing';
 import type { PosingBout } from './posing';
 import { usesApron } from './boutRules';
-import { portraitRingSingles, wrestlerWidthDivisor } from './phoneComposition';
+import { ordinaryRingSingles, portraitRingSingles, wrestlerWidthDivisor } from './phoneComposition';
 import { modelPlacementScale } from './modelPlacementScale';
 import type { BoutRulesBout } from './boutRules';
 import type { BattleScene } from '../BattleScene';
@@ -67,6 +67,7 @@ export function placeTeam(bout: PlacementBout, floor: Floor, units: CombatUnit[]
   const inRing = activeUnits.filter((u) => !u.onApron).length;
   const count = usesApron(bout) ? 1 : Math.max(1, activeUnits.length);
   const portraitSingles = portraitRingSingles(bout, w, h, floorView);
+  const continuous = bout.match.bgKey === 'arena_indie' && ordinaryRingSingles(bout, floorView);
   const modelScale = activeUnits.some((u) => u.appearance?.model) ? modelPlacementScale(bout, floor) : undefined;
 
   activeUnits.forEach((u, activeIdx) => {
@@ -124,9 +125,20 @@ export function placeTeam(bout: PlacementBout, floor: Floor, units: CombatUnit[]
     const halfSpriteW = Math.ceil(36 * unitScale) + 4;
     xPos = Phaser.Math.Clamp(xPos, halfSpriteW, Math.max(halfSpriteW, w - halfSpriteW));
 
+    const preserve = continuous && u.spatialContinuity && bout.phase !== 'intro' && u.sprite && u.homeY > 0;
+    // Project the same local metre offset from the spawn anchors, rather than going back
+    // to them whenever a menu is redrawn. The native pair has its own equivalent reflow.
+    if (preserve && u.sprite) {
+      const ratio = unitScale / u.unitScale;
+      const previousCentre = u.continuityCentreX ?? u.homeX;
+      u.sprite.setPosition(w / 2 + (u.sprite.x - previousCentre) * ratio, yPos + (u.sprite.y - u.homeY) * ratio);
+      if (u.lieX) u.lieX = w / 2 + (u.lieX - previousCentre) * ratio;
+    }
+    u.spatialContinuity = continuous;
+    u.continuityCentreX = continuous ? w / 2 : undefined;
     // Mid-move the ring may still be re-fitted (rotating the phone). Carry everyone along with it.
     // A man who stays is already where he is: carrying him too would move him on by as far as he has gone.
-    if (bout.phase === 'animating' && !stays && u.sprite && u.homeY > 0) {
+    if (!preserve && bout.phase === 'animating' && !stays && u.sprite && u.homeY > 0) {
       u.sprite.x += xPos - u.homeX;
       u.sprite.y += yPos - u.homeY;
     }
@@ -138,7 +150,7 @@ export function placeTeam(bout: PlacementBout, floor: Floor, units: CombatUnit[]
     if (u.sprite && u.shadow) {
       const ready = wrestlerTextureReady(u.spriteKey);
       const represented = bout.stage.representsUnit(u);
-      applyUnitFacing(u);
+      if (!preserve) applyUnitFacing(u, true);
       u.sprite
         .setVisible(ready && !represented)
         .setAlpha(1)
@@ -147,9 +159,14 @@ export function placeTeam(bout: PlacementBout, floor: Floor, units: CombatUnit[]
       if (u.onApron) u.homeY = yPos + (yPos - solesY(u.sprite, yPos));
       if (bout.phase !== 'animating' && !represented) {
         setIdleExpression(u);
-        const rest = restingSpot(bout, u);
-        u.sprite.setPosition(rest.x, rest.y).setAngle(0);
-        u.shadow.setPosition(u.homeX, solesY(u.sprite, u.homeY));
+        if (!preserve || u.stance === 'top' || u.climbing) {
+          const rest =
+            continuous && !preserve && u.stance !== 'top' && !u.climbing
+              ? { x: u.homeX, y: u.homeY }
+              : restingSpot(bout, u);
+          u.sprite.setPosition(rest.x, rest.y).setAngle(0);
+        }
+        u.shadow.setPosition(u.sprite.x, solesY(u.sprite, preserve && u.stance !== 'top' ? u.sprite.y : u.homeY));
       }
       u.shadow.setVisible(ready && !upInTheRing).setScale(unitScale * 0.55);
       u.sprite.setDepth(u.onApron ? APRON_DEPTH + activeUnits.length - slot : 25 + Math.round(u.homeY));
