@@ -1,0 +1,153 @@
+import { beforeEach, expect, test, vi } from 'vitest';
+const h = vi.hoisted(() => ({
+  gym: { gym: true },
+  caught: false,
+  known: true,
+  blocked: false,
+  dq: vi.fn(),
+  notice: vi.fn(),
+  success: vi.fn(),
+  caughtDQ: vi.fn(),
+}));
+vi.mock('../src/systems/gameState', () => ({ gameState: { data: h.gym } }));
+vi.mock('../src/systems/matchRules', () => ({ isNoDqMatch: () => false }));
+vi.mock('../src/scenes/battle/unitRules', () => ({
+  knownMoves: () => (h.known ? [{ id: 'quick_jabs', name: 'Quick Jab', rules: { stamina: 4 } }] : []),
+  bodyX: () => 20,
+}));
+vi.mock('../src/scenes/battle/boutRules', () => ({ whyNotMove: () => (h.blocked ? 'Needs stamina' : null) }));
+vi.mock('../src/systems/characterRenderer', () => ({
+  whenWrestlerTexturesReady: (_keys: unknown, ready: () => void) => {
+    ready();
+    return () => {};
+  },
+}));
+vi.mock('../src/systems/audio', () => ({ sound: { playSfx: vi.fn() } }));
+vi.mock('../src/scenes/battle/cheating', () => ({ refCatches: () => h.caught, disqualify: h.dq }));
+vi.mock('../src/scenes/battle/effects', () => ({ showFloatingText: vi.fn() }));
+vi.mock('../src/scenes/battle/actionFeedback', () => ({ showActionNotice: h.notice, clearActionNotice: vi.fn() }));
+vi.mock('../src/scenes/battle/openingAcknowledgment', () => ({ startMatch: vi.fn() }));
+import { openingAttackOffer, performOpeningAttack, startOpeningChoice } from '../src/scenes/battle/openingAttack';
+import { settleOpeningCheat, rememberOpeningCheat } from '../src/scenes/battle/openingConduct';
+type Bout = Parameters<typeof performOpeningAttack>[0];
+const conduct = { recordCheatSuccess: h.success, recordCheatCaughtDQ: h.caughtDQ };
+const player = () => ({ spatialContinuity: true, sprite: {}, ko: false, stance: 'up' });
+function bout() {
+  return {
+    match: { format: '1v1' },
+    matchToken: {},
+    scene: { isActive: () => true },
+    phase: 'animating',
+    matchStarting: false,
+    time: { delayedCall: vi.fn() },
+    startTurns: vi.fn(),
+    players: [player()],
+    rivals: [player()],
+    hasRopes: () => true,
+    performMove: vi.fn(async (): Promise<boolean | 'no-room'> => true),
+    totalOffensiveMoves: 0,
+    cheatedInMatch: false,
+    emitSnapshot: vi.fn(),
+    logText: '',
+  };
+}
+const offer = (b: ReturnType<typeof bout>) => openingAttackOffer(b as unknown as Bout);
+const execute = (b: ReturnType<typeof bout>) => performOpeningAttack(b as unknown as Bout);
+beforeEach(() => {
+  vi.clearAllMocks();
+  h.gym.gym = true;
+  h.known = true;
+  h.caught = false;
+  h.blocked = false;
+  h.dq.mockImplementation(async (b) => {
+    b.phase = 'ending';
+  });
+});
+test('one-on-one real native standing and legal ordinary jab required', () => {
+  const b = bout();
+  expect(offer(b)?.move.id).toBe('quick_jabs');
+  h.blocked = true;
+  expect(offer(b)).toBeUndefined();
+  h.blocked = false;
+  b.rivals[0].stance = 'down';
+  expect(offer(b)).toBeUndefined();
+  b.rivals[0].stance = 'up';
+  h.known = false;
+  expect(offer(b)).toBeUndefined();
+  h.known = true;
+  h.gym.gym = false;
+  expect(offer(b)).toBeUndefined();
+});
+test('unseen attempt uses normal executor; existing cheat policy settles once, never when abandoned', async () => {
+  const b = bout();
+  expect(await execute(b)).toBe(true);
+  expect(b.performMove).toHaveBeenCalledWith(b.players[0], b.rivals[0], expect.objectContaining({ id: 'quick_jabs' }));
+  expect(b.cheatedInMatch).toBe(true);
+  expect(b.totalOffensiveMoves).toBe(1);
+  expect(h.success).not.toHaveBeenCalled();
+  expect(settleOpeningCheat({}, conduct)).toBeUndefined();
+  expect(settleOpeningCheat(b.matchToken, conduct)).toBe('escaped');
+  rememberOpeningCheat(b.matchToken, 'escaped');
+  expect(settleOpeningCheat(b.matchToken, conduct)).toBeUndefined();
+  expect(h.success).toHaveBeenCalledTimes(1);
+});
+test('observed cheap shot invokes ordinary DQ without early conduct award', async () => {
+  const b = bout();
+  h.caught = true;
+  expect(await execute(b)).toBe(true);
+  expect(h.dq).toHaveBeenCalledWith(b, b.players[0], true);
+  expect(b.phase).toBe('ending');
+  expect(h.caughtDQ).not.toHaveBeenCalled();
+  expect(settleOpeningCheat(b.matchToken, conduct)).toBe('caught');
+  expect(settleOpeningCheat(b.matchToken, conduct)).toBeUndefined();
+  expect(h.caughtDQ).toHaveBeenCalledTimes(1);
+});
+test('no-room refund leaves no DQ or conduct, reopen intro and show notice', async () => {
+  const b = bout();
+  h.caught = true;
+  b.performMove.mockResolvedValue('no-room');
+  expect(await execute(b)).toBe(false);
+  expect(b.phase).toBe('intro');
+  expect(b.totalOffensiveMoves).toBe(0);
+  expect(h.notice).toHaveBeenCalled();
+  expect(h.dq).not.toHaveBeenCalled();
+  expect(settleOpeningCheat(b.matchToken, conduct)).toBeUndefined();
+});
+test('a stale booking or bell already starting cannot award conduct', async () => {
+  const b = bout();
+  const token = b.matchToken;
+  b.performMove.mockImplementation(async () => {
+    b.matchToken = {};
+    return true;
+  });
+  expect(await execute(b)).toBe(false);
+  expect(settleOpeningCheat(token, conduct)).toBeUndefined();
+  expect(b.cheatedInMatch).toBe(false);
+  b.matchStarting = true;
+  expect(await execute(b)).toBe(false);
+  expect(b.performMove).toHaveBeenCalledTimes(1);
+});
+
+test.each([false, true])('ordinary bell lifecycle after accepted pre-bell attempt (caught=%s)', async (caught) => {
+  const b = bout();
+  b.phase = 'intro';
+  h.caught = caught;
+  type Scene = Parameters<typeof startOpeningChoice>[0];
+  const scene = b as unknown as Scene;
+  startOpeningChoice(scene, 'attack');
+  startOpeningChoice(scene, 'attack'); // second click while animation is in flight
+  await vi.waitFor(() => expect(b.phase === 'ending' || b.matchStarting).toBe(true));
+  expect(b.performMove).toHaveBeenCalledTimes(1);
+  if (caught) {
+    expect(b.phase).toBe('ending');
+    expect(b.matchStarting).toBe(false);
+    expect(b.time.delayedCall).not.toHaveBeenCalled();
+  } else {
+    expect(b.matchStarting).toBe(true);
+    expect(b.time.delayedCall).toHaveBeenCalledTimes(1);
+    const start = b.time.delayedCall.mock.calls[0][1] as () => void;
+    start();
+    expect(b.startTurns).toHaveBeenCalledTimes(1);
+    expect(b.matchStarting).toBe(false);
+  }
+});

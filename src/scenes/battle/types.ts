@@ -114,6 +114,7 @@ export interface BattleUISnapshot {
     popSummary?: MatchPopularitySummary;
     defeatStakes?: DefeatStakesSummary;
     openingRespectFace?: number;
+    openingCheat?: 'caught' | 'escaped';
     postMatchMoment?: {
       kind: 'celebration' | 'humiliation';
       title: string;

@@ -22,7 +22,7 @@ import type { FallsBout } from './falls';
 import type { OverTheTopBout } from './overTheTop';
 import type { TimingBout } from './timing';
 import type { BattleScene } from '../BattleScene';
-import { awardOpeningRespect, takeOpeningRespect } from './openingConduct';
+import { awardOpeningRespect, settleOpeningCheat, takeOpeningRespect } from './openingConduct';
 
 import { playSubmissionFinish } from './submissionFinish';
 
@@ -203,6 +203,7 @@ export async function playMoment(bout: FinishBout, kind: 'celebration' | 'humili
 
 export async function conclude(bout: FinishBout, winner: Side): Promise<void> {
   const openingRespect = takeOpeningRespect(bout.matchToken);
+  const openingCheat = settleOpeningCheat(bout.matchToken, gameState);
   const byDisqualification = bout.wonByDisqualification;
   const byCountout = bout.wonByCountout;
   const rating = stars(bout, winner);
@@ -286,6 +287,7 @@ export async function conclude(bout: FinishBout, winner: Side): Promise<void> {
       popSummary: reward.popSummary,
       postMatchMoment,
       openingRespectFace,
+      openingCheat,
     });
     return;
   }
@@ -313,6 +315,7 @@ export async function conclude(bout: FinishBout, winner: Side): Promise<void> {
       eliminations: bout.gauntletEliminations,
       defeatStakes,
       openingRespectFace,
+      openingCheat,
     });
   }
 }
