@@ -8,6 +8,7 @@ import { gymConditioningReceipt } from './gymBenefits';
 import { practiceCoachLine, practiceMenuDialogue, practiceResultPanel } from './practiceHud';
 import { openingActions } from './openingActions';
 import { openingInitiative } from './openingInitiative';
+import { postBellReceipt } from './postBellReceipt';
 import { HANDSHAKE_FACE } from '../../systems/state/postMatch';
 import { fitText } from '../fitText';
 import { getInjuryLabel, type BattleUISnapshot, CombatUnit } from '../../scenes/BattleScene';
@@ -239,9 +240,9 @@ export function renderBattleUI(ui: BattleHudUI): void {
       <div class="cmd-head"><span>MATCH WON · Stamina ${Math.round(snap.players[0]?.sta ?? 0)}</span>${snap.result ? `<span>$${snap.result.cashEarned} &amp; +${snap.result.xpEarned} XP</span>` : ''}</div>
       <div class="battle-log" role="status">
         <div>${hudText(snap.logText)}</div>
-        <small>Illegal attacks cost reputation and future pay; your win and purse are final.</small>
+        <small data-post-bell-receipt>${hudText(postBellReceipt(snap.result?.postMatchMoment, gameState.getRuleBreakerPayoutMultiplier(), snap.result?.popSummary?.ruleBreakerPenaltyPct))}</small>
       </div>
-      <div class="cmd-grid battle-phase-actions">
+      <div class="cmd-grid battle-phase-actions post-bell-actions">
         ${snap.postMatchChoices
           .map(
             (m) => `<button class="cmd-btn ${m.tone ?? ''}" data-post-match="${m.key}" ${m.locked ? 'disabled' : ''}>
