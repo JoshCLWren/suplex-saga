@@ -269,7 +269,9 @@ export class UIManager {
     window.addEventListener('resize', () => {
       if (resizeTimer) window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(() => {
-        if (gameState.screen === 'playing' && this.activeModal === 'none') {
+        // The gym's CSS already adapts to the viewport. Replacing its DOM here would
+        // abandon the one-attempt conditioning drill (or erase its result) on rotation.
+        if (gameState.screen === 'playing' && this.activeModal === 'none' && !gameState.data.gym) {
           this.renderOverworldHUD();
         }
       }, 120);
