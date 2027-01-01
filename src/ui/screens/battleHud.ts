@@ -1,5 +1,5 @@
 // The overlay during a match: health bars, the command menu, the bell card and the result.
-import { NO_GROUND_ROOM } from '../../scenes/battle/groundedSpace';
+import { NO_GROUND_ROOM } from '../../scenes/battle/groundedSpaceLabels';
 import { describeWinCondition, getFinishRuleLabel, isBrawl } from '../../systems/matchRules';
 import { getStyleEffectiveness } from '../../data/styles';
 import { styleMultiplier } from '../../systems/damage';

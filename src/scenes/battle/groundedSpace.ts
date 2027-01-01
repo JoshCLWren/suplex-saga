@@ -10,8 +10,7 @@ import { reboundBonus } from './reboundRules';
 import { whyNot } from '../../systems/moveRules';
 import { PIN_STAMINA } from './tuning';
 
-export const NO_GROUND_ROOM = 'Not enough room between the ropes';
-export const UNVERIFIED_GROUND_ROOM = ' · space unverified';
+export { NO_GROUND_ROOM, UNVERIFIED_GROUND_ROOM } from './groundedSpaceLabels';
 type GroundStage = Pick<MoveStage, 'ring'> & Partial<Pick<MoveStage, 'groundSpace' | 'warmGroundSpace'>>;
 type GroundBout = Pick<BattleScene, 'stage' | 'match' | 'outside' | 'hasRopes'>;
 
