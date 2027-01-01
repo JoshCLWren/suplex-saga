@@ -4,7 +4,7 @@ Everything you need to write a move is here and in `moves/move.schema.json`. `mo
 example with a hit, a miss and a block.
 
 **Status:** format 1. The game loads `moves/*.json` at launch and plays a validated `ready` move through the file
-poser, including its authored hand-held weapons (#618). Use the game's **Import Move** button to try a Ready file;
+poser, including its authored hand-held weapons (#618). For developer testing, open the game at `/?move-import=1` to display **Import Move** and try a Ready file;
 `draft` moves are hidden from matches, even if a baked clip with the same ID exists. At the December 29 snapshot the checked-in moves were
 Drafts awaiting polish and approval; this is not a requirement that they stay Drafts. A green checker is not visual approval.
 

@@ -72,7 +72,8 @@ try {
       power: 6,
     },
   };
-  const url = process.env.GAME_URL ?? 'http://127.0.0.1:8000/index.html';
+  const url = new URL(process.env.GAME_URL ?? 'http://127.0.0.1:8000/index.html');
+  url.searchParams.set('move-import', '1');
   const status = (text) =>
     page.waitForFunction((t) => document.querySelector('#game-move-status')?.textContent.includes(t), text);
   async function title() {
@@ -127,7 +128,7 @@ try {
     }
     return all;
   }
-  await page.goto(url);
+  await page.goto(url.href);
   await title();
   await upload();
   assert.deepEqual(JSON.parse(await page.evaluate(() => localStorage.getItem('suplex.move-imports.v1'))), [fixture]);
