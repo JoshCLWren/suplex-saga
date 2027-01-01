@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { exitFloor, nativeExitDepth } from '../src/scenes/stage/nativeExitDepth';
-import { groundedTravelFloor } from '../src/scenes/stage/groundedTravel';
+import { groundedTravelFloor, nativeSettledFloor } from '../src/scenes/stage/groundedTravel';
 import type { RingGeometry } from '../src/scenes/stage/types';
 import type { Running } from '../src/scenes/stage/nativeRun';
 
@@ -42,4 +42,16 @@ test('reject out-of-mat or unprojectable exit before placement rather than clamp
   expect(
     nativeExitDepth({ ...ring, nativeDepth: undefined }, 200, 100, { a: 0, b: 0 }, { a: 0, b: 1 })
   ).toBeUndefined();
+});
+
+test('typed failed exit retains actual elevated receiver floor instead of common mat line', () => {
+  const m = {
+    continuous: true,
+    floor: 200,
+    metre: 100,
+    hips: { depth: { a: 0, b: 0 } },
+    scene: { file: { attackerEnds: 'standing', defenderEnds: 'on_top_rope' } },
+  } as unknown as Running;
+  expect(nativeSettledFloor(m, 'b', { stance: 'top', sprite: { y: 75 } })).toBe(75);
+  expect(nativeSettledFloor(m, 'a', { stance: 'up', sprite: { y: 111 } })).toBe(200);
 });

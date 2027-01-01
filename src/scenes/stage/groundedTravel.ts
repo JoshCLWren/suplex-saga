@@ -89,3 +89,15 @@ export function projectTravelFloor(travel: GroundedTravel, floor: number, metre:
   const k = depthScale(travel.ring, floor, metre);
   return !depth || k === undefined ? floor : depth.floor(depth.at(floor) + (local - travel.initialDepth) * k);
 }
+
+/** A failed corner exit is still perched. All other supported endpoints use
+ * the active pair projection, with old noncontinuous legacy clips unchanged. */
+export function nativeSettledFloor(
+  m: Running,
+  role: 'a' | 'b',
+  unit: { stance: string; sprite?: { y: number } }
+): number {
+  const end = role === 'a' ? m.scene.file?.attackerEnds : m.scene.file?.defenderEnds;
+  if (m.continuous && unit.stance === 'top' && end === 'on_top_rope' && unit.sprite) return unit.sprite.y;
+  return m.dive || m.entryFloor || m.continuous ? groundedTravelFloor(m, role) : (unit.sprite?.y ?? m.floor);
+}

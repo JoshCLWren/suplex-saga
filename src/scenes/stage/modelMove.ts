@@ -24,7 +24,7 @@ import { rememberNativeRopeContact } from './nativeRopeContact';
 import { approachNative } from './nativeApproach';
 import { facingLeft } from './nativeEntry';
 import { planNativePlacement } from './nativePlacement';
-import { groundedTravelFloor, projectTravelFloor } from './groundedTravel';
+import { groundedTravelFloor, nativeSettledFloor, projectTravelFloor } from './groundedTravel';
 const A_AT = -0.3;
 const BLOCK_MS = 420;
 const DEPTH = 1202;
@@ -282,7 +282,7 @@ export class ModelMoves {
 
   private finish(m: Running): void {
     const place = (u: CombatUnit, x: number, role: 'a' | 'b') => {
-      const y = m.dive || m.entryFloor || m.continuous ? groundedTravelFloor(m, role) : u.sprite!.y;
+      const y = nativeSettledFloor(m, role, u);
       u.sprite!.setVisible(true).setPosition(m.origin + m.dir * x * m.metre, y);
       if (m.groundedTravel || m.exitDepth) u.groundY = y;
       if (m.exitDepth) {

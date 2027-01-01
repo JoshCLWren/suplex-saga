@@ -35,9 +35,9 @@ export class RestPosePictures {
 
   capture(m: Running): void {
     const { attacker, target } = m.o;
-    this.clear(attacker);
-    this.clear(target);
     const file = m.scene.file;
+    if (file?.attackerEnds !== 'on_top_rope' || !this.rests.get(attacker)?.perch) this.clear(attacker);
+    if (file?.defenderEnds !== 'on_top_rope' || !this.rests.get(target)?.perch) this.clear(target);
     if (!m.continuous || !file || !m.scene.captureActor || m.clip < m.scene.length) return;
     const centre = m.hips.cameraX ?? m.dive?.cameraX ?? 0;
     const offset = (role: 'a' | 'b') =>
