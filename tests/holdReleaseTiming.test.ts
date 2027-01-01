@@ -6,7 +6,7 @@ vi.mock('../src/scenes/battle/falls', () => ({ recordFall: vi.fn() }));
 import { recordFall } from '../src/scenes/battle/falls';
 import { releaseHold } from '../src/scenes/battle/holdLock';
 import { getMenu } from '../src/scenes/battle/menu';
-import { escape, letGo, rivalHoldTurn, submit, switchHold } from '../src/scenes/battle/submissions';
+import { escape, letGo, rivalHoldTurn, submit, switchHold, wrench } from '../src/scenes/battle/submissions';
 
 import { POSE } from '../src/systems/paperDoll';
 import { HOLD_COST } from '../src/systems/holds';
@@ -52,6 +52,7 @@ function fixture() {
     stage: {
       unlock: vi.fn((fast = false) => (fast ? undefined : pending)),
       strain: vi.fn(),
+      refereeShows: vi.fn(),
     },
     time: {
       delayedCall: vi.fn((ms: number, run: () => void) => callbacks.push({ ms, run })),
@@ -252,10 +253,73 @@ describe('hold timing cannot advance a turn or start a counter during the native
     expect(f.callbacks).toHaveLength(1);
     f.resolve();
     await flush();
-    expect(recordFall).toHaveBeenCalledOnce();
+    expect(recordFall).toHaveBeenCalledExactlyOnceWith(
+      f.bout,
+      'rival',
+      f.on,
+      expect.stringContaining('tap out'),
+      'tap',
+      f.by
+    );
     expect(f.callbacks.map((x) => x.ms)).toEqual([1300, 500]);
     f.callbacks[1].run();
     expect(f.bout.finishTurn).toHaveBeenCalledExactlyOnceWith(f.by);
+  });
+
+  it.each(['passes out', 'taps out'] as const)(
+    'zero health overrides %s to technical stoppage before release',
+    async (how) => {
+      vi.mocked(recordFall).mockClear();
+      const f = fixture();
+      Object.assign(f.on, { hp: 0, outCold: false });
+      Reflect.apply(submit, undefined, [f.bout, how]);
+      expect(f.on).toMatchObject({ outCold: true });
+      expect(f.bout.stage.strain).not.toHaveBeenCalled();
+      expect(f.bout.stage.refereeShows).toHaveBeenCalledOnce();
+      expect(f.bout.logText).toContain('PASSES OUT');
+      expect(f.callbacks.map((x) => x.ms)).toEqual([1300]);
+      f.callbacks[0].run();
+      expect(f.bout.hold).toBeNull();
+      expect(recordFall).not.toHaveBeenCalled();
+      f.resolve();
+      await flush();
+      expect(recordFall).toHaveBeenCalledExactlyOnceWith(
+        f.bout,
+        'rival',
+        f.on,
+        expect.stringContaining('pass out'),
+        'passout',
+        f.by
+      );
+      f.callbacks[1].run();
+      expect(f.bout.finishTurn).toHaveBeenCalledExactlyOnceWith(f.by);
+    }
+  );
+
+  it('a fatal wrench spends its usual stamina and immediately stops without a conscious strain cycle', async () => {
+    vi.mocked(recordFall).mockClear();
+    const f = fixture();
+    Object.assign(f.by, { styles: ['Submission'] });
+    Object.assign(f.on, { hp: 1, maxHp: 100, sta: 50 });
+    Object.assign(f.move.rules, { power: 1 });
+    Object.assign(f.bout, { cameras: { main: { shake: vi.fn() } } });
+    Reflect.apply(wrench, undefined, [f.bout]);
+    expect(f.on).toMatchObject({ hp: 0, outCold: true });
+    expect(f.by.sta).toBe(80 - HOLD_COST.wrench);
+    expect(f.bout.stage.strain).not.toHaveBeenCalled();
+    expect(f.bout.stage.refereeShows).toHaveBeenCalledOnce();
+    expect(f.callbacks.map((x) => x.ms)).toEqual([1300]);
+    f.callbacks[0].run();
+    f.resolve();
+    await flush();
+    expect(recordFall).toHaveBeenCalledExactlyOnceWith(
+      f.bout,
+      'rival',
+      f.on,
+      expect.stringContaining('pass out'),
+      'passout',
+      f.by
+    );
   });
 
   it('fast exceptional release settles immediately, without waiting for a scene to animate after a fall', async () => {

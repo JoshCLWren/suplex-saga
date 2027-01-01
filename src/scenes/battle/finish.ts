@@ -12,7 +12,7 @@ import { ropesTry, ROYAL } from '../../systems/battleRoyal';
 import { REF } from '../MoveStage';
 import { bodyX } from './unitRules';
 import { finishRule } from './boutRules';
-import { firePyro, say, showFloatingText, spawnImpactBurst } from './effects';
+import { firePyro, say, showFloatingText } from './effects';
 import { heaveOver } from './overTheTop';
 import { recordFall } from './falls';
 import { wait, walk } from './timing';
@@ -24,7 +24,7 @@ import type { TimingBout } from './timing';
 import type { BattleScene } from '../BattleScene';
 import { awardOpeningRespect, takeOpeningRespect } from './openingConduct';
 
-const TAPS = 3;
+import { playSubmissionFinish } from './submissionFinish';
 
 /** All this module may touch of the scene. */
 export type FinishBout = Pick<
@@ -115,35 +115,7 @@ export async function playFinish(bout: FinishBout, winner: Side): Promise<void> 
       ? fall.winner
       : team.find((u) => !u.ko && u.activeSlot >= 0);
   bout.emitSnapshot();
-  if (fall?.kind === 'tap') {
-    const x = bodyX(fall.loser);
-    bout.stage.focus({ x, y: fall.loser.homeY - fall.loser.visibleHeight * 0.4, spread: fall.loser.visibleHeight });
-    bout.stage.refereeShows(REF.WAVE);
-    // the man on top has let go: he drops out of the hold, onto his face
-    fall.loser.sprite?.setAngle(0).setFrame(POSE.FACE_DOWN).setPosition(x, fall.loser.homeY);
-    const tapper = fall.loser.sprite;
-    for (let i = 0; i < TAPS; i++) {
-      // hand up, on its way down, then flat on the mat: the noise comes with the slap
-      for (const step of [0, 1]) {
-        tapper?.setFrame(POSE.TAP + step);
-        await wait(bout, 90);
-      }
-      tapper?.setFrame(POSE.TAP + 2);
-      sound.playSfx('sfx_hit', { volume: 0.9 });
-      bout.cameras.main.shake(90, 0.006);
-      showFloatingText(
-        bout,
-        x + (i - 1) * fall.loser.visibleHeight * 0.3,
-        fall.loser.homeY - fall.loser.visibleHeight * 0.45,
-        'TAP!',
-        '#ffd447'
-      );
-      if (tapper) spawnImpactBurst(bout, x + fall.loser.visibleHeight * 0.4, fall.loser.homeY - 6, 0xffffff, 6);
-      await wait(bout, 130);
-      tapper?.setFrame(POSE.TAP + 3);
-      await wait(bout, 90);
-    }
-  }
+  if (fall) await playSubmissionFinish(bout, fall);
   sound.playSfx('sfx_bell');
   if (isBrawl(bout.match) && (fall?.kind === 'ko' || fall?.kind === 'quit') && fall.winner) {
     bout.finishCall = callTheFinish(fall.kind, fall.winner.name, fall.loser.name);

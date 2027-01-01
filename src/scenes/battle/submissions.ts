@@ -16,6 +16,7 @@ import { SETTLE_MS, settleFrame } from '../stage/settle';
 import { applyUnitFacing, setIdleExpression } from './posing';
 import { wait } from './timing';
 import { sound } from '../../systems/audio';
+import { REF } from '../../data/refereeAsset';
 import type { CombatUnit } from './types';
 import { bodyX, conditionOf, knownMoves, specialist } from './unitRules';
 import { breakAtTheRopes, releaseHold } from './holdLock';
@@ -39,8 +40,13 @@ export type SubmissionsBout = Pick<
 /** He cannot take any more, or says so. */
 export function submit(bout: SubmissionsBout, how: 'taps out' | 'passes out'): void {
   const { by, on, name } = bout.hold!;
-  // he taps while still caught in it; the hold lets go after (owner, December 26: tapping after the dismount looked wrong)
-  bout.stage.strain();
+  // No conscious gesture once health is gone or the wrestler is already out cold.
+  if (on.hp <= 0 || on.outCold) how = 'passes out';
+  const passedOut = how === 'passes out';
+  if (passedOut) {
+    on.outCold = true;
+    bout.stage.refereeShows(REF.WAVE);
+  } else bout.stage.strain();
   bout.logText = `${on.name.toUpperCase()} ${how.toUpperCase()} TO THE ${name.toUpperCase()}!!`;
   showFloatingText(bout, bodyX(on), on.homeY - on.visibleHeight * 0.7, how.toUpperCase() + '!', '#ffd447');
   bout.emitSnapshot();
@@ -51,7 +57,7 @@ export function submit(bout: SubmissionsBout, how: 'taps out' | 'passes out'): v
         by.team,
         on,
         `${by.name} made ${on.name} ${how === 'taps out' ? 'tap out' : 'pass out'} to the ${name}`,
-        'tap',
+        passedOut ? 'passout' : 'tap',
         by
       );
       bout.emitSnapshot();
@@ -67,13 +73,14 @@ export function wrench(bout: SubmissionsBout): void {
   const dmg = wrenchDamage(move.rules.power, on.maxHp, specialist(by));
   on.hp = Math.max(0, on.hp - dmg);
   on.sta = Math.max(0, on.sta - Math.round(dmg * WRENCH_STAMINA_SHARE));
-  bout.stage.strain();
+  if (on.hp > 0) bout.stage.strain();
   sound.playSfx('sfx_hit');
   bout.cameras.main.shake(120, 0.006);
   showFloatingText(bout, bodyX(on), on.homeY - on.visibleHeight * 0.6, `-${dmg}`, '#ff6b6b');
   bout.logText = `${by.name} WRENCHES the ${name}! ${dmg} DMG!`;
   bout.emitSnapshot();
-  bout.time.delayedCall(1100, () => (on.hp <= 0 ? submit(bout, 'passes out') : bout.advanceTurn()));
+  if (on.hp <= 0) return submit(bout, 'passes out');
+  bout.time.delayedCall(1100, () => bout.advanceTurn());
 }
 
 export function letGo(bout: SubmissionsBout): void {
@@ -148,6 +155,7 @@ async function reverseAfterRelease(bout: SubmissionsBout, on: CombatUnit, by: Co
 /** The turn of the man in the hold. */
 export function escape(bout: SubmissionsBout, how: Escape): void {
   const { by, on, name } = bout.hold!;
+  if (on.hp <= 0 || on.outCold) return submit(bout, 'passes out');
   if (how === 'tap') return submit(bout, 'taps out');
   on.sta = Math.max(
     0,
