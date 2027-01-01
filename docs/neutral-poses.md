@@ -24,3 +24,10 @@ node tools/roster/faces.mjs --neutral-only --model=tane-whakatau
 ```
 
 Follow the generator's exact content-addressed sheet names and update `src/data/sourceQualityModels.json` only for changed cached bytes. Do not regenerate every model or edit unrelated move/rig/camera data to disguise a stance issue. See [the original approved neutral pose proof](evidence/neutral-stance-783/README.md), and [the no-behavior-change JSON extraction proof](evidence/neutral-pose-804/README.md). If no actual pose value changes, as in the extraction itself, do not regenerate caches.
+
+## Guard elbow check (author-time, #1022)
+`src/systems/guardValidator.ts` measures where each elbow sits against the torso (forward and up in upper-arm lengths, spread in half shoulder widths) and compares it with the envelope of the approved grounded guard: `idle` and its breathing frames (`src/systems/guardReference.ts`). The envelope is measured per body from that rig's bone lengths, so wearer height, body yaw and side do not matter, and there is no global elbow angle. Shoulder angle, elbow bend and wrist position are reported as measured.
+- Only context `neutral` (guard, idle, recovery endpoint) is judged. `strike`, `lift`, `block`, `gesture`, `celebration` and `unknown` are measured and allowed, so raised arms stay legal wherever a move means them.
+- `APPROVAL_SLACK` is the tolerance around the approved pose. The chicken-wing fixture misses by several times it.
+- `referenceProblems` lists any approved pose that itself falls outside the reference. Today `exhausted` does, on forward: its arms hang in model space while the trunk leans 22 degrees. It is reported, not tuned away, and it is not part of the guard calibration.
+- It changes no pose, gates no release and is not wired into any move. Tests: `tests/guardValidator.test.ts`; fixtures in `tests/support/guardFixtures.ts`. Rendered proof is still needed before any default pose changes.
