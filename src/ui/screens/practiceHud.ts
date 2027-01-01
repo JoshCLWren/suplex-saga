@@ -1,5 +1,6 @@
 import type { BattleUISnapshot, MenuEntry } from '../../scenes/battle/types';
 import { matchFiles } from '../../data/moveFile/catalogue';
+import { sourceQualityModel } from '../../data/sourceQualityModels';
 
 type Details = NonNullable<BattleUISnapshot['practice']>;
 const escape = (s: string) =>
@@ -9,7 +10,11 @@ const coach = (p: Details) => 'Coach ' + p.coachName.split(' ')[0];
 
 /** Dialogue is readable in the same lower command panel, never a checklist
  * phase badge or a floating card over the actual native move playback. */
-export function practiceCoachLine(practice: Details, choice?: { label: string; suggested: boolean }): string {
+export function practiceCoachLine(
+  practice: Details,
+  choice?: { label: string; suggested: boolean },
+  coachModel?: string
+): string {
   const line = practice.feedback ?? practice.coachSays;
   const suggestion =
     choice?.label ??
@@ -20,24 +25,32 @@ export function practiceCoachLine(practice: Details, choice?: { label: string; s
       : choice && !choice.suggested
         ? ' Try ' + suggestion + ' to set up the next technique.'
         : ' Try ' + suggestion + ' next.';
+  const portrait = coachModel ? sourceQualityModel(coachModel)?.portrait : undefined;
   return (
-    '<div class="practice-coach-dialogue" role="status" aria-live="polite"><strong>' +
+    '<div class="practice-coach-dialogue" role="status" aria-live="polite">' +
+    '<div class="practice-coach-words"><strong>' +
     escape(coach(practice)) +
-    ':</strong> ' +
+    ':</strong><span>' +
     escape(line + next) +
+    '</span></div>' +
+    (portrait ? '<span class="practice-coach-portrait"><img src="' + escape(portrait) + '" alt="" /></span>' : '') +
     '</div>'
   );
 }
 
 /** Choose the next instruction from the same legal menu, not a parallel
  * guessed list. If a setup is unavailable, explicitly guide a legal setup. */
-export function practiceMenuDialogue(practice: Details, entries: readonly MenuEntry[]): string {
+export function practiceMenuDialogue(practice: Details, entries: readonly MenuEntry[], coachModel?: string): string {
   const recommended = entries.find((m) => !m.locked && m.key.startsWith('move:') && m.tone === 'hot');
   const fallback = entries.find(
     (m) => !m.locked && (m.key.startsWith('move:') || m.key.startsWith('circle:') || m.key === 'rest')
   );
   const choice = recommended ?? fallback;
-  return practiceCoachLine(practice, choice ? { label: choice.label, suggested: Boolean(recommended) } : undefined);
+  return practiceCoachLine(
+    practice,
+    choice ? { label: choice.label, suggested: Boolean(recommended) } : undefined,
+    coachModel
+  );
 }
 
 export function practiceResultPanel(snap: BattleUISnapshot): string {
