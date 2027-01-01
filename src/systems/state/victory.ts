@@ -43,7 +43,10 @@ export function applyMatchVictory(
 
   const bonusElimCash = match.isGauntlet ? (metrics.eliminations ?? 0) * 15 : 0;
   const { cashEarned, championBonusCash, ruleBreakerPenaltyPct } = victoryPurse(
-    gs.data, match.rewardCash, gs.getRuleBreakerPayoutMultiplier(), bonusElimCash
+    gs.data,
+    match.rewardCash,
+    gs.getRuleBreakerPayoutMultiplier(),
+    bonusElimCash
   );
 
   if (!metrics.cheatedInMatch) {

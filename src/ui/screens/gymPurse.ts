@@ -17,7 +17,11 @@ export function renderGymPurse(host: HTMLElement, hasNext: boolean): void {
       ...(purse.salaryPct !== 100 ? [`salary ${purse.salaryPct}%`] : []),
       ...(purse.championBonusCash ? [`champion bonus +$${purse.championBonusCash}`] : []),
       ...(purse.ruleBreakerPenaltyPct ? [`known cheat −${purse.ruleBreakerPenaltyPct}%`] : []),
-      ...(purse.managerCashPct ? [`${MANAGERS.find((m) => m.id === data.activeManagerId)?.name}: ${purse.managerCashPct > 0 ? '+' : ''}${purse.managerCashPct}%`] : []),
+      ...(purse.managerCashPct
+        ? [
+            `${MANAGERS.find((m) => m.id === data.activeManagerId)?.name}: ${purse.managerCashPct > 0 ? '+' : ''}${purse.managerCashPct}%`,
+          ]
+        : []),
     ];
     details.textContent = `${modifiers.join(' · ')}. Estimate at current rates; cheating can reduce pay. Training is free and awards XP, not cash.`;
   } else {

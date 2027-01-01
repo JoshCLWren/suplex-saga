@@ -160,7 +160,11 @@ test('neck injury is treated by the same item and a stale lobby click cannot tre
 
 test('gym shows actual purse and free training before booking, plus current manager rates only when active', () => {
   const ui = buildGym();
-  const text = () => ui.root.querySelector('.gym-purse').children.map((n) => n.textContent).join(' ');
+  const text = () =>
+    ui.root
+      .querySelector('.gym-purse')
+      .children.map((n) => n.textContent)
+      .join(' ');
   expect(text()).toContain('Win: +$120 · Loss: −$28');
   expect(text()).toContain('Training is free and awards XP, not cash');
   expect(text()).not.toContain('Eddie Vane');
