@@ -43,7 +43,7 @@ export class ModelMoves {
   private sprite?: Phaser.GameObjects.Sprite;
   private canvas = document.createElement('canvas');
   private disposed = false;
-  private rest: RestPosePictures;
+  readonly rest: RestPosePictures;
   private preparation = new NativePreparation((o) => loadNativeScene(this.canvas, o));
   private releasePending?: Promise<void>;
   private releasedScenes = new WeakSet<PairScene>();
@@ -302,8 +302,8 @@ export class ModelMoves {
     this.release(m);
   }
 
-  syncRest(): void {
-    this.rest.sync();
+  syncRest(ring?: RingGeometry): void {
+    this.rest.sync(ring);
   }
 
   update(dt: number, camera: StageCamera, ring?: RingGeometry): { done: boolean; kept: boolean } {

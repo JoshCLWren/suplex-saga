@@ -4,6 +4,7 @@ import { POSE } from '../../systems/paperDoll';
 import { stagePixelsPerMetre } from '../three/modelScale';
 import { PAIR_FLOOR, PAIR_H, PX_PER_METRE } from '../three/pairRenderer';
 import type { Running } from './nativeRun';
+import type { RingGeometry } from './types';
 
 type Rest = {
   unit: CombatUnit;
@@ -12,6 +13,7 @@ type Rest = {
   offsetMetres: number;
   mirrored: boolean;
   suppressed: boolean;
+  perch?: { padHeight: number; inward: 1 | -1 };
 };
 
 /** The native endpoint is already computed, lit and projected. Keep only its individual pixels,
@@ -40,7 +42,26 @@ export class RestPosePictures {
     if (file.defenderEnds === 'down') this.save(target, m.scene.captureActor('defender'), m.dir, centre - m.hips.b);
   }
 
-  private save(unit: CombatUnit, canvas: HTMLCanvasElement | undefined, direction: 1 | -1, offset: number) {
+  /** Retain the actual final planted feet of a solo transition, not the wide idle atlas frame. */
+  capturePerch(
+    unit: CombatUnit,
+    canvas: HTMLCanvasElement,
+    inward: 1 | -1,
+    padHeight: number,
+    ring: RingGeometry
+  ): void {
+    this.clear(unit);
+    this.save(unit, canvas, inward, 0, { padHeight, inward }, ring);
+  }
+
+  private save(
+    unit: CombatUnit,
+    canvas: HTMLCanvasElement | undefined,
+    direction: 1 | -1,
+    offset: number,
+    perch?: Rest['perch'],
+    ring?: RingGeometry
+  ) {
     if (!canvas || !unit.sprite) return;
     const key = 'native_rest_' + unit.uid;
     this.scene.textures.addCanvas(key, canvas);
@@ -52,11 +73,12 @@ export class RestPosePictures {
       offsetMetres: direction * offset,
       mirrored: direction < 0,
       suppressed: false,
+      perch,
     });
-    this.sync();
+    this.sync(ring);
   }
 
-  sync(): void {
+  sync(ring?: RingGeometry): void {
     for (const [unit, rest] of this.rests) {
       const source = unit.sprite;
       if (!source || !source.active) {
@@ -64,17 +86,25 @@ export class RestPosePictures {
         continue;
       }
       const frame = Number(source.frame.name);
-      const lying = frame === POSE.FLAT || frame === POSE.FACE_DOWN;
-      if (source.visible && !lying) {
+      const atRest = rest.perch ? unit.stance === 'top' : frame === POSE.FLAT || frame === POSE.FACE_DOWN;
+      if (source.visible && !atRest) {
         // Recovery and pin-specific support frames must never be covered by a stale endpoint.
         this.clear(unit);
         continue;
       }
-      const visible = source.visible && lying;
+      const visible = source.visible && atRest;
+      if (visible && rest.perch && !ring) continue;
       if (visible) {
         const metre = stagePixelsPerMetre(unit.unitScale);
+        const x =
+          rest.perch && ring
+            ? rest.perch.inward === 1
+              ? ring.postLeft
+              : ring.postRight
+            : source.x + rest.offsetMetres * metre;
+        const y = rest.perch && ring ? ring.postY + rest.perch.padHeight * metre : source.y;
         rest.picture
-          .setPosition(source.x + rest.offsetMetres * metre, source.y)
+          .setPosition(x, y)
           .setScale(metre / PX_PER_METRE)
           .setFlipX(rest.mirrored)
           .setDepth(source.depth);

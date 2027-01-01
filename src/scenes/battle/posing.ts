@@ -86,7 +86,7 @@ export function setIdleExpression(u: CombatUnit): void {
     return;
   }
   if (u.stance === 'top') {
-    u.sprite.setAngle(0).setFrame(POSE.OVERHEAD);
+    u.sprite.setAngle(0).setFrame(u.spatialContinuity ? POSE.IDLE : POSE.OVERHEAD);
     return;
   }
   if (u.climbing) {
