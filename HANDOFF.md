@@ -3,6 +3,10 @@
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
+## #1008 / #858 pole cancellation
+
+[Offline fixed-target probe](tools/experiments/pole-probe/README.md) reproduces knee and elbow flips on three source rigs. Explicit winding reduces pivot steps but leaves hinge and hand penetration failures. Runtime unchanged.
+
 ## #1008 sampled hinge directions
 
 [Standalone hinge CLI](docs/move-hinges.md) reads actual playback and reports bind and posed knee/elbow directions. Direction only, with no range enforcement or Ready gate.
