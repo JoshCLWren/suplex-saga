@@ -1,5 +1,6 @@
 // What a lost match costs.
 import { WRESTLER_TEMPLATES } from '../../data/roster';
+import { simulateGymRound } from '../world/gymRivals';
 import { defeatStake } from '../matchPurse';
 import type { MatchDef, WrestlerState } from '../../types';
 import { awardChampionship, syncLegacyTitleFlags } from '../championships';
@@ -156,7 +157,8 @@ export function applyMatchDefeat(
 
   gs.healAllFull();
   syncLegacyTitleFlags(gs.data);
-  gs.simulateOverworldRivalClash();
+  if (gs.data.gym) simulateGymRound(gs.data, match);
+  else gs.simulateOverworldRivalClash();
   void gs.saveNow();
   return {
     cashLost,

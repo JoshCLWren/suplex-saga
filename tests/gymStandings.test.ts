@@ -34,13 +34,17 @@ function table() {
   return gymStandings(gameState.getRankings());
 }
 
-test('initial gym standings use real names, points and record; all identical points are honestly tied', () => {
+test('fresh gym standings use real names and actual varied preseason records', () => {
   const raw = gameState.getRankings();
   const before = structuredClone(raw);
   const rows = gymStandings(raw);
   expect(rows).toHaveLength(FIRST_GYM_ACTIVE.length);
   expect(rows.map(({ name }) => name).sort()).toEqual(FIRST_GYM_ACTIVE.map(([, name]) => name).sort());
-  expect(rows.every((r) => r.place === 1 && r.tied && r.points === 950 && r.wins === 0 && r.losses === 0)).toBe(true);
+  const rivals = rows.filter((r) => !r.isPlayer);
+  expect(rivals.every((r) => r.wins + r.losses === rivals.length - 1)).toBe(true);
+  expect(new Set(rivals.map((r) => r.wins)).size).toBeGreaterThan(1);
+  expect(new Set(rivals.map((r) => r.points)).size).toBeGreaterThan(1);
+  expect(rows.find((r) => r.isPlayer)).toMatchObject({ wins: 0, losses: 0, points: 950 });
   expect(rows.find((r) => r.isPlayer)?.name).toBe('Kojiro Sakamoto');
   expect(rows).not.toContainEqual(expect.objectContaining({ name: 'My Gym Team' }));
   expect(raw).toEqual(before);
@@ -52,7 +56,7 @@ test('deferred model and NPC reservations cannot distort the active table, even 
   deferred.rankPoints = 5000;
   expect(gameState.getRankings()[0].id).toBe(deferred.id); // legacy rankings intentionally unchanged
   expect(table().some((r) => r.id === deferred.id)).toBe(false);
-  expect(table().find((r) => r.isPlayer)?.place).toBe(1);
+  expect(table().find((r) => r.isPlayer)?.place).toBeGreaterThan(0);
   const active = stableFor('tane-whakatau');
   const model = WRESTLER_TEMPLATES[active.memberIds[0]].appearance;
   const prior = model.model;
@@ -69,30 +73,28 @@ test('deferred model and NPC reservations cannot distort the active table, even 
 
 test('actual settled win and losses update rank, points, ties and records; older save reload preserves all', () => {
   const first = gymLadder(gameState.data).next!.stable;
+  const before = table();
+  const beforeFirst = before.find((r) => r.id === first)!;
   const match = book();
   gameState.applyMatchVictory(match, { totalTurns: 3, totalMoves: 2, crowdHype: 10, remainingHpRatio: 0.8 });
   const win = table();
-  expect(win[0]).toMatchObject({ isPlayer: true, place: 1, tied: false, points: 1015, wins: 1, losses: 0 });
+  expect(win.find((r) => r.isPlayer)).toMatchObject({ points: 1015, wins: 1, losses: 0 });
   expect(win.find((r) => r.id === first)).toMatchObject({
-    place: FIRST_GYM_ACTIVE.length,
-    tied: false,
-    points: 910,
-    wins: 0,
-    losses: 1,
+    points: Math.max(700, beforeFirst.points - 40),
+    wins: beforeFirst.wins,
+    losses: beforeFirst.losses + 1,
   });
-  expect(win.filter((r) => !r.isPlayer && r.id !== first).every((r) => r.place === 2 && r.tied)).toBe(true);
   const second = gymLadder(gameState.data).next!.stable;
+  const beforeSecond = win.find((r) => r.id === second)!;
   gameState.applyMatchDefeat(book());
   gameState.applyMatchDefeat(book());
   const lost = table();
-  expect(lost[0]).toMatchObject({ id: second, place: 1, tied: false, points: 1040, wins: 2, losses: 0 });
-  expect(lost.find((r) => r.isPlayer)).toMatchObject({
-    place: FIRST_GYM_ACTIVE.length - 1,
-    tied: false,
-    points: 925,
-    wins: 1,
-    losses: 2,
+  expect(lost.find((r) => r.id === second)).toMatchObject({
+    points: beforeSecond.points + 90,
+    wins: beforeSecond.wins + 2,
+    losses: beforeSecond.losses,
   });
+  expect(lost.find((r) => r.isPlayer)).toMatchObject({ points: 925, wins: 1, losses: 2 });
   const saved: SaveData = JSON.parse(JSON.stringify(gameState.data));
   expect(restoreGymCareer(saved)).toBe(true);
   gameState.data = saved;
@@ -100,6 +102,7 @@ test('actual settled win and losses update rank, points, ties and records; older
 });
 
 test('a tied leading group has rank one each and the next group skips those places', () => {
+  for (const stable of gameState.data.rivalStables) stable.rankPoints = 950;
   stableFor('tane-whakatau').rankPoints = 1000;
   stableFor('lazaro-echevarria').rankPoints = 1000;
   const rows = table();
@@ -111,6 +114,7 @@ test('a tied leading group has rank one each and the next group skips those plac
 });
 
 test('actual disclosure is collapsed by default, renders truthful tie summary and current rows, reads state only', () => {
+  for (const stable of gameState.data.rivalStables) stable.rankPoints = 950;
   class Node {
     children: Node[] = [];
     textContent = '';

@@ -14,7 +14,7 @@ export type GymChallenger = {
   beaten: boolean;
 };
 
-export function gymLadder(data: Pick<SaveData, 'rosterIds' | 'rivalStables'>) {
+export function gymLadder(data: Pick<SaveData, 'rosterIds' | 'rivalStables' | 'gymDefeatedStableIds'>) {
   const hero = WRESTLER_TEMPLATES[data.rosterIds[0]];
   const challengers: GymChallenger[] = [];
   if (hero)
@@ -34,8 +34,7 @@ export function gymLadder(data: Pick<SaveData, 'rosterIds' | 'rivalStables'>) {
         advantage,
         attack,
         defense,
-        // Gym rivals never fight off-screen. Their saved loss record is a win by this player.
-        beaten: stable.losses > 0,
+        beaten: data.gymDefeatedStableIds?.includes(stable.id) ?? false,
       });
     }
   challengers.sort((a, b) => b.advantage - a.advantage || a.model.localeCompare(b.model));

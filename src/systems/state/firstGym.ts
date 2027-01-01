@@ -5,6 +5,7 @@ import type { RivalStable, SaveData, WrestlerTemplate } from '../../types';
 import { createInitialChampionships, syncLegacyTitleFlags } from '../championships';
 import { buildAuthoritativeWrestlerState } from '../world/wrestlers';
 import { createDefaultSave } from './defaults';
+import { simulateGymPreseason } from '../world/gymRivals';
 
 /** Each new gym slot gets a separate independent opponent; existing saves retain their original state. */
 function gymRival(id: string, index: number): RivalStable {
@@ -35,6 +36,8 @@ export function makeGymCareer(hero: WrestlerTemplate, stableName: string): SaveD
   restoreWrestlerTemplate(chosen);
   const rivals = slots.slice(1).map((id, index) => gymRival(id, index + 1));
   data.gym = true;
+  data.gymDefeatedStableIds = [];
+  data.gymSimulatedAfterMatchIds = [];
   data.draftCompleted = true;
   data.cast = cast;
   data.hero = chosen;
@@ -53,6 +56,7 @@ export function makeGymCareer(hero: WrestlerTemplate, stableName: string): SaveD
   }
   data.championships = createInitialChampionships([], [chosen.id]);
   data.recentNews = ['Welcome to Chapter 1: The Gym. Defeat the next challenger to reach the champion.'];
+  simulateGymPreseason(data);
   syncLegacyTitleFlags(data);
   return data;
 }
@@ -99,5 +103,9 @@ export function restoreGymCareer(data: SaveData): boolean {
     data.wrestlers[id] = buildAuthoritativeWrestlerState(id, { stableId: rival.id });
   }
   data.cast = cast;
+  // Saves created before NPC simulation only recorded losses against the player.
+  // Capture that progress once before any off-screen result can alter a rival's record.
+  data.gymDefeatedStableIds ??= data.rivalStables.filter((stable) => stable.losses > 0).map((stable) => stable.id);
+  data.gymSimulatedAfterMatchIds ??= [];
   return true;
 }
