@@ -1,3 +1,4 @@
+import { retiredMove } from '../../src/data/moveFile/retired';
 import type { MoveSource } from './editorMoveSource';
 import { selectionGate } from './editorSelection';
 import { lengthOf } from '../../src/data/moveFile/sample';
@@ -52,18 +53,19 @@ export async function bindMovePicker(
   if (!Array.isArray(names)) throw new Error('Invalid move list');
   const moves = sel('move');
   for (const id of names)
-    if (typeof id === 'string' && /^[a-z][a-z0-9_]*$/.test(id)) {
+    if (typeof id === 'string' && /^[a-z][a-z0-9_]*$/.test(id) && !retiredMove(id)) {
       registerBundled(id);
       addOption(moves, id, id.replaceAll('_', ' '));
     }
   try {
     for (const id of (await store?.ids()) ?? []) {
-      if (![...moves.options].some((o) => o.value === id)) addOption(moves, id, id.replaceAll('_', ' '));
+      if (!retiredMove(id) && ![...moves.options].some((o) => o.value === id))
+        addOption(moves, id, id.replaceAll('_', ' '));
     }
   } catch (e) {
     report('Local move list unavailable: ' + String(e));
   }
-  if ([...moves.options].some((o) => o.value === 'body_slam')) moves.value = 'body_slam';
+  if ([...moves.options].some((o) => o.value === 'snap_suplex')) moves.value = 'snap_suplex';
   const loadMove = async () => {
     const id = moves.value,
       active = selection.start();

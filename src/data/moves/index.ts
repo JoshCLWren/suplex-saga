@@ -1,4 +1,5 @@
 import { matchFiles, matchSpec } from '../moveFile/catalogue';
+import { retiredMove } from '../moveFile/retired';
 import cuts from './cuts.json';
 import edits from './edits.json';
 import { moveId, type Loop, type MoveKey, type MoveRules, type MoveSpec } from './format';
@@ -42,6 +43,7 @@ export const MOVES: ReadonlyMap<string, MoveSpec> = new Map(
 const RENAMED: Record<string, string> = { 'Snap Jab Combo': 'Quick Jabs' };
 
 export function findMove(name: string): MoveSpec | undefined {
+  if (retiredMove(name)) return undefined;
   const file = matchFiles.get(name) ?? [...matchFiles.all()].find((m) => m.name.toLowerCase() === name.toLowerCase());
   if (file) return matchSpec(file);
   if (RENAMED[name]) return findMove(RENAMED[name]);
@@ -60,7 +62,7 @@ export function findMove(name: string): MoveSpec | undefined {
 }
 
 export function getMove(name: string): MoveSpec {
-  const found = findMove(name) ?? MOVES.get(/suplex/i.test(name) ? 'snap_suplex' : 'body_slam');
+  const found = findMove(name) ?? MOVES.get(/suplex/i.test(name) ? 'snap_suplex' : 'quick_jabs');
   if (!found) throw new Error(`No move called ${name}`);
   return found;
 }
@@ -68,7 +70,6 @@ export function getMove(name: string): MoveSpec {
 /** Moves every wrestler knows, so there is something to do wherever the other man is. */
 export const COMMON_MOVES = [
   'Body Kick',
-  'Body Slam',
   'Forearm to the Back',
   'Roll-Up',
   'Stomp',

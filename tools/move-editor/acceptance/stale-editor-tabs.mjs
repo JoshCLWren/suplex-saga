@@ -1,3 +1,4 @@
+import { routeLegacyGrappleFixture } from './legacy-grapple-fixture.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -43,11 +44,12 @@ try {
     await route.fulfill({ json: { id: queued.at(-1).id, receipt: 'a'.repeat(64), created: true }, status: 201 });
   });
   const url = (process.env.EDITOR_URL ?? 'http://127.0.0.1:8001') + '/file-editor';
+  await routeLegacyGrappleFixture(context);
   async function open() {
     const page = await context.newPage();
     await page.goto(url);
     await page.waitForSelector('.marker');
-    await page.waitForFunction(() => document.querySelector('#move').value === 'body_slam');
+    await page.waitForFunction(() => document.querySelector('#move').value === 'legacy_grapple_ready');
     return page;
   }
   const status = (page, word) =>
@@ -64,7 +66,7 @@ try {
         request.onerror = () => reject(request.error);
       });
       const rows = await new Promise((resolve, reject) => {
-        const request = db.transaction('versions').objectStore('versions').index('move').getAll('body_slam');
+        const request = db.transaction('versions').objectStore('versions').index('move').getAll('legacy_grapple_ready');
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
       });
@@ -115,7 +117,7 @@ try {
   // Reopen explicitly, then reapply a deliberate edit against the latest baseline.
   await b.selectOption('#move', 'german_suplex');
   await b.waitForFunction(() => document.querySelector('#status').textContent.includes('German Suplex'));
-  await b.selectOption('#move', 'body_slam');
+  await b.selectOption('#move', 'legacy_grapple_ready');
   await status(b, 'Reopened local version');
   await nudge(b, 'ArrowRight');
   await status(b, 'Draft saved');
@@ -172,7 +174,7 @@ try {
     });
     await new Promise((resolve, reject) => {
       const tx = db.transaction('versions', 'readwrite');
-      tx.objectStore('versions').add({ time: Date.now(), doc: { id: 'body_slam', damaged: true } });
+      tx.objectStore('versions').add({ time: Date.now(), doc: { id: 'legacy_grapple_ready', damaged: true } });
       tx.oncomplete = resolve;
       tx.onabort = reject;
     });
@@ -184,7 +186,7 @@ try {
   assert.equal((await versions(a)).length, rawCount);
   await damagedObserver.selectOption('#move', 'german_suplex');
   await damagedObserver.waitForFunction(() => document.querySelector('#status').textContent.includes('German Suplex'));
-  await damagedObserver.selectOption('#move', 'body_slam');
+  await damagedObserver.selectOption('#move', 'legacy_grapple_ready');
   await status(damagedObserver, 'unreadable saved version');
   await nudge(damagedObserver, 'ArrowRight');
   await status(damagedObserver, 'Draft saved');

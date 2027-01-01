@@ -1,3 +1,4 @@
+import { routeLegacyGrappleFixture } from './legacy-grapple-fixture.mjs';
 import { openMenu } from './workspace.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
@@ -42,9 +43,10 @@ try {
       headers: { 'access-control-allow-origin': '*' },
     });
   });
+  await routeLegacyGrappleFixture(page);
   await page.goto((process.env.EDITOR_URL ?? 'http://127.0.0.1:8001') + '/file-editor');
   await page.waitForSelector('.marker');
-  await page.selectOption('#move', 'body_slam');
+  await page.selectOption('#move', 'legacy_grapple_ready');
   const button = (name) => page.getByRole('button', { name, exact: true });
   const download = async () => {
     const [file] = await Promise.all([page.waitForEvent('download'), button('Export JSON').click()]);
@@ -65,13 +67,13 @@ try {
     await page.waitForFunction(() => document.querySelector('#save-state').textContent.includes('Draft saved'));
   };
   await rules();
-  await dialog.getByLabel('Display name').fill('First body slam');
+  await dialog.getByLabel('Display name').fill('First grapple fixture');
   await apply();
   const first = await download();
   const history = page.getByLabel('Saved versions');
   const previous = await history.locator('option').first().getAttribute('value');
   await rules();
-  await dialog.getByLabel('Display name').fill('Second body slam');
+  await dialog.getByLabel('Display name').fill('Second grapple fixture');
   await apply();
   const second = await download();
   await openMenu(page, 'files');
@@ -97,7 +99,9 @@ try {
   await page.waitForFunction(() => document.querySelector('#save-state').textContent.includes('Draft saved'));
   await page.reload();
   await page.waitForSelector('.marker');
-  await page.waitForFunction(() => document.querySelector('#move option:checked').textContent === 'First body slam');
+  await page.waitForFunction(
+    () => document.querySelector('#move option:checked').textContent === 'First grapple fixture'
+  );
   assert.deepEqual(await download(), first);
   await openMenu(page, 'files');
   const bundled = button('Open bundled version');
@@ -129,7 +133,7 @@ try {
   await history.selectOption(previous);
   await button('Restore version').click();
   await page.waitForFunction(
-    () => document.querySelector('#move option[value="body_slam"]').textContent === 'First body slam'
+    () => document.querySelector('#move option[value="legacy_grapple_ready"]').textContent === 'First grapple fixture'
   );
   assert.equal(await page.locator('#move').inputValue(), 'camel_clutch');
   release();

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import raw from '../moves/body_slam.json';
+import raw from './fixtures/legacy-grapple-ready.json';
 import { readMove } from '../src/data/moveFile/check';
 import { bodySeparation, segmentClosestPoints, type Capsule } from '../src/data/moveFile/clipping';
 import type { Selection } from '../tools/moves/editorEdit';

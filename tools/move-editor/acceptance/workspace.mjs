@@ -10,7 +10,7 @@ export async function closeMenu(page, name) {
 /** Real UI at both sizes: all primary actions in view, keyboard disclosure, and
  * advanced panels overlay the stage instead of stealing its rendering space. */
 export async function checkWorkspace(page) {
-  await page.selectOption('#move', 'body_slam');
+  await page.selectOption('#move', 'legacy_grapple_ready');
   for (const [width, height, minStage] of [
     [1280, 800, 500],
     [390, 844, 450],

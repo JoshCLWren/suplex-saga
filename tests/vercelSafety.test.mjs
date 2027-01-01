@@ -84,7 +84,7 @@ describe('Vercel immutable asset safety', () => {
       '/dist/bundle.js',
       '/file-moves.json',
       '/deployment-revision.json',
-      '/moves/body_slam.json',
+      '/moves/snap_suplex.json',
       '/assets/3d/packs/men0.bin',
       '/assets/fonts/Silkscreen-Regular.ttf',
       '/assets/3d/source-quality/kojiro-sakamoto.9991fdf3.webp',

@@ -53,9 +53,7 @@ try {
     names.map(async (n) => JSON.parse(await readFile(new URL('moves/' + n, root), 'utf8')))
   );
   // A newly promoted production move is legitimate. Prefer a current bundled Draft.
-  const bundled =
-    candidates.find((m) => m.id === 'body_slam' && m.status === 'draft') ??
-    candidates.find((m) => m.status === 'draft');
+  const bundled = candidates.find((m) => m.status === 'draft');
   const source = JSON.parse(await readFile(new URL('tests/fixtures/body_slam.json', root), 'utf8'));
   const fixture = {
     ...source,

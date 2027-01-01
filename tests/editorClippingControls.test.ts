@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest';
 import * as three from 'three';
-import raw from '../moves/body_slam.json';
+import raw from './fixtures/legacy-grapple-ready.json';
 import { readMove } from '../src/data/moveFile/check';
 import { applyDetail } from '../tools/moves/editorHandPose';
 import { rosterMeasurements } from '../src/scenes/three/fromFile/rosterMeasurements';

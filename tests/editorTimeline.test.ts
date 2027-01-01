@@ -93,7 +93,7 @@ test.each(['empty', 'hit-only'])('Ready refuses an incomplete %s Draft', (kind) 
   expect(() => markReady(read.move)).toThrow(/a ready move needs/);
 });
 test('a step can be deleted from the body slam, but not the start or the impact', () => {
-  const read = readMove(JSON.parse(readFileSync('moves/body_slam.json', 'utf8')));
+  const read = readMove(JSON.parse(readFileSync('tests/fixtures/legacy-grapple-ready.json', 'utf8')));
   if (!read.ok) throw new Error(read.problems.join('\n'));
   const m = read.move,
     r = m.results[0];
@@ -105,7 +105,7 @@ test('a step can be deleted from the body slam, but not the start or the impact'
 });
 
 test('a step can be added to the body slam and stays sound', () => {
-  const read = readMove(JSON.parse(readFileSync('moves/body_slam.json', 'utf8')));
+  const read = readMove(JSON.parse(readFileSync('tests/fixtures/legacy-grapple-ready.json', 'utf8')));
   if (!read.ok) throw new Error(read.problems.join('\n'));
   const { move, key } = addKey(read.move, 'hit', 1.8);
   const poses = move.results[0].poses;

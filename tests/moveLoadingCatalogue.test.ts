@@ -133,7 +133,7 @@ test('saved import rewrites keep unreadable, malformed and unrelated rows intact
 });
 
 test('ready file moves are selectable in matches by name and id, and removal restores the built-in move', () => {
-  const builtInPower = getMove('Body Slam').rules.power;
+  const builtInPower = getMove('Snap Suplex').rules.power;
   const local = readMove({ ...fixture, status: 'ready', id: 'owner_slam', name: 'Owner Slam' });
   if (!local.ok) throw Error(local.problems.join('\n'));
   expect(findMove('Owner Slam')).toBeUndefined();
@@ -146,18 +146,18 @@ test('ready file moves are selectable in matches by name and id, and removal res
     const shadow = readMove({
       ...fixture,
       status: 'ready',
-      id: 'body_slam',
-      name: 'Body Slam',
+      id: 'snap_suplex',
+      name: 'Snap Suplex',
       rules: { ...ready.rules, power: 9 },
     });
     if (!shadow.ok) throw Error(shadow.problems.join('\n'));
-    expect(matchFiles.put(shadow.move, 'body_slam.json').ok).toBe(true);
-    expect(getMove('Body Slam').rules.power).toBe(9);
-    expect(getMove('Body Slam').id).toBe('body_slam');
+    expect(matchFiles.put(shadow.move, 'snap_suplex.json').ok).toBe(true);
+    expect(getMove('Snap Suplex').rules.power).toBe(9);
+    expect(getMove('Snap Suplex').id).toBe('snap_suplex');
   } finally {
     matchFiles.remove('owner_slam');
-    matchFiles.remove('body_slam');
+    matchFiles.remove('snap_suplex');
   }
   expect(findMove('Owner Slam')).toBeUndefined();
-  expect(getMove('Body Slam').rules.power).toBe(builtInPower);
+  expect(getMove('Snap Suplex').rules.power).toBe(builtInPower);
 });

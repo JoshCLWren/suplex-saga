@@ -20,7 +20,7 @@ Read previous issue notes and current source; salvage usable work rather than re
 
 These are the actual specification and examples. Do not create a competing format or hand-maintained second definition.
 
-- [Move-file guide](../move-file.md), [JSON Schema](../../moves/move.schema.json), [worked Body Slam](../../moves/body_slam.json).
+- [Move-file guide](../move-file.md), [JSON Schema](../../moves/move.schema.json), [worked Snap Suplex](../../moves/snap_suplex.json).
 - [Camel Clutch](../../moves/camel_clutch.json) for sustained holds; [Top Rope Splash](../../moves/top_rope_splash.json) for corner-relative diving. Read each file and its status; an old empty Draft is not a working example.
 - Change `moves/<id>.json` using the existing identity and game rules. Keep incomplete placeholders hidden on main. A completed move is a `ready` candidate on the author’s PR branch; it goes live only by merging that PR. Complete distinct hit, miss, and blocked results, legal entry and end states, contact spans and named impact, applicable props/size overrides. Use actual posed model proportions; do not resize a body to make a clip fit.
 - For sustained submissions: use `heldPose` with separate release keys, and if useful `heldLoopFrom` after impact and before held. Keep the locked connection during the strain loop. **No tapping, apparent surrender, or release gesture inside the ordinary hit/held/wrench loop.** Submission is decided by the game, not by a repeated gesture in the shared animation. A miss or block must visibly differ from a hit in the game camera.

@@ -10,7 +10,6 @@ export const IMPACT_MS: Record<string, number> = {
   haymaker: 620,
   iron_forearm: 805,
   running_lariat: 520,
-  body_slam: 1233,
   snap_suplex: 950,
   vertical_suplex: 3933,
   kneeling_side_slam: 1233,

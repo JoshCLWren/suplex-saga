@@ -11,7 +11,7 @@ import type { Selection } from '../tools/moves/editorEdit';
 import type { BodyHandle } from '../tools/moves/editorPicking';
 
 function fixture(part: BodyHandle, turning = false) {
-  const read = readMove(JSON.parse(readFileSync('moves/body_slam.json', 'utf8')));
+  const read = readMove(JSON.parse(readFileSync('tests/fixtures/legacy-grapple-ready.json', 'utf8')));
   if (!read.ok) throw new Error(read.problems.join('\n'));
   const move = read.move,
     result = move.results[0],

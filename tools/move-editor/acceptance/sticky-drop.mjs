@@ -16,7 +16,7 @@ async function dragTo(page, from, to) {
 }
 export async function checkStickyDrop(page, download) {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.selectOption('#move', 'body_slam');
+  await page.selectOption('#move', 'legacy_grapple_ready');
   await page.selectOption('#outcome', 'hit');
   await page.selectOption('#key', { index: 0 });
   await page.selectOption('#manipulation-mode', 'pose');

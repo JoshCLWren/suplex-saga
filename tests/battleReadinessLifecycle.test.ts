@@ -302,6 +302,45 @@ describe('bell waits for current match sheets and generation', () => {
     expect(bout.startTurns).toHaveBeenCalledTimes(1);
   });
 
+  it('waits for the optional greeting before the start cue and ignores a second bell request', async () => {
+    const { bout, delayed } = makeBellBout();
+    let finish: (played: boolean) => void = () => {};
+    const greet = vi.fn(() => new Promise<boolean>((resolve) => (finish = resolve)));
+    ringBellWhenReady(bout, greet);
+    expect(greet).not.toHaveBeenCalled();
+    waits.texturesReady[0].callback();
+    expect(greet).toHaveBeenCalledTimes(1);
+    ringBellWhenReady(bout);
+    expect(delayed).toHaveLength(0);
+    expect(bout.startTurns).not.toHaveBeenCalled();
+    finish(true);
+    await flush();
+    expect(bout.matchStarting).toBe(true);
+    expect(delayed).toHaveLength(1);
+    delayed[0].callback();
+    expect(bout.startTurns).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not ring an old match after a greeting finishes', async () => {
+    const { bout, delayed } = makeBellBout();
+    ringBellWhenReady(bout, () => Promise.resolve(true));
+    waits.texturesReady[0].callback();
+    bout.matchToken = {};
+    await flush();
+    expect(delayed).toHaveLength(0);
+    expect(playSfx).not.toHaveBeenCalled();
+  });
+
+  it('rings normally if an optional greeting cannot fit', async () => {
+    const { bout, delayed } = makeBellBout();
+    ringBellWhenReady(bout, () => Promise.resolve(false));
+    waits.texturesReady[0].callback();
+    await flush();
+    expect(bout.matchStarting).toBe(true);
+    delayed[0].callback();
+    expect(bout.startTurns).toHaveBeenCalledTimes(1);
+  });
+
   it('does not ring when the phase is no longer intro', () => {
     const { bout } = makeBellBout({ phase: 'animating' });
     ringBellWhenReady(bout);

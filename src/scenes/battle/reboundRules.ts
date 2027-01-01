@@ -10,6 +10,11 @@ export const REBOUND = {
   contactMs: 150,
 };
 
+/** Shared geometry and planted contact direction for match and conditioning presentation. */
+export const ropeContactX = (rope: number, facing: 1 | -1, metre: number) =>
+  rope + facing * REBOUND.backClearance * metre;
+export const reboundLean = (facing: 1 | -1) => -facing * REBOUND.contactLeanDegrees;
+
 export interface ReboundPlan {
   rope: number;
   contact: number;
@@ -29,7 +34,7 @@ export function planRebound(
   if (!(metre > 0) || span[1] - span[0] < 2 * metre || x < span[0] || x > span[1]) return null;
   const facing = x <= foeX ? 1 : -1;
   const rope = facing === 1 ? span[0] : span[1];
-  const contact = rope + facing * REBOUND.backClearance * metre;
+  const contact = ropeContactX(rope, facing, metre);
   const exit = rope + facing * (REBOUND.backClearance + REBOUND.returnDistance) * metre;
   if (facing * (foeX - exit) < REBOUND.backClearance * metre) return null;
   const distance = (Math.abs(contact - x) + Math.abs(exit - contact)) / metre;

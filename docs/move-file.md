@@ -1,6 +1,6 @@
 # Move files: how to read, fix and make a wrestling move
 
-Everything you need to write a move is here and in `moves/move.schema.json`. `moves/body_slam.json` is a worked
+Everything you need to write a move is here and in `moves/move.schema.json`. `moves/snap_suplex.json` is a worked
 example with a hit, a miss and a block.
 
 **Status:** format 1. The game loads `moves/*.json` at launch and plays a validated `ready` move through the file
@@ -23,22 +23,22 @@ To copy a move the game already has, `pnpm move:from-clip <id>` reads its review
 The real-model `pnpm move:strip <id> [hit|miss|blocked] [attacker] [defender]` command draws the authored poses on two actual roster men and prints the PNG path. It bundles the same pinned Three.js and model loader as the game, no game HTML import map, CDN Three dependency, or retired clip library needed. It uses Chrome and the selected wrestler assets: the two source-quality gym starters by default, or any explicit model IDs. For example:
 
 ```sh
-pnpm move:strip body_slam hit kojiro-sakamoto tane-whakatau
-pnpm move:strip body_slam hit tane-whakatau kojiro-sakamoto
+pnpm move:strip snap_suplex hit kojiro-sakamoto tane-whakatau
+pnpm move:strip snap_suplex hit tane-whakatau kojiro-sakamoto
 ```
 
-Copy the first output before the second (both write `node_modules/.cache/body_slam-hit.png`). Set `CHROMIUM_PATH=/path/to/chromium` for a custom installed browser. For continuous animation proof see the [move authoring loop](agents/move-authoring-loop.md). Actual both-casting [tool verification](evidence/real-strip-801/README.md). The strip
+Copy the first output before the second (both write `node_modules/.cache/snap_suplex-hit.png`). Set `CHROMIUM_PATH=/path/to/chromium` for a custom installed browser. For continuous animation proof see the [move authoring loop](agents/move-authoring-loop.md). Actual both-casting [tool verification](evidence/real-strip-801/README.md). The strip
 shows the two men and mat grid, not weapons or the ring. For a scene with props, ropes, posts and the active top
 turnbuckle pad, use `pnpm editor` and open `http://127.0.0.1:8001/file-editor`. In a match, the file renderer draws
 the men and authored props; the surrounding ring and turnbuckles belong to the outer match stage. Do not assume a
 strip or editor overlay proves those contacts line up in the actual match.
 
 Without the selected actual models or Chrome, use `pnpm move:strip <id> --reference [hit|miss|blocked|all] [attacker-size defender-size]`.
-For example, `pnpm move:strip body_slam --reference all small huge` writes one SVG per authored outcome to
+For example, `pnpm move:strip snap_suplex --reference all small huge` writes one SVG per authored outcome to
 `node_modules/.cache/`. It uses the game's poser on the same 1.80 m reference skeletons and capsule geometry as
 `move:clips`: every named key (plus intermediate times to fill short strips), fixed-scale side and front views, blue attacker,
 orange defender, floor and scale reference. The sizes select file overrides, not actual small/huge meshes. To inspect genuine _reference_ height mismatch, use
-`pnpm move:strip body_slam --scaled-reference all small huge`. This opt-in mode builds the same bone hierarchy at
+`pnpm move:strip snap_suplex --scaled-reference all small huge`. This opt-in mode builds the same bone hierarchy at
 representative measured heights of 1.55 m (small), 1.80 m (medium) or 2.15 m (huge), scales default capsule radii,
 and selects the matching size-pair override. The output name contains `scaled-reference` and the strip labels both
 heights; it does not replace the original 1.80 m reference strip. These are still not the roster's actual proportions.
@@ -47,12 +47,12 @@ These are diagnostic pose pictures, not real wrestler appearance or proof of act
 
 ### Check clipping without the models
 
-Run `pnpm move:clips moves/body_slam.json` after installing the project's dev dependencies. It uses #617's actual
+Run `pnpm move:clips moves/snap_suplex.json` after installing the project's dev dependencies. It uses #617's actual
 poser and two joint-only 1.80 m reference skeletons. No model packs, WebGL, Chrome or network are needed to run it.
 It checks each result, all its named keys, and intermediate samples at most 1/30 second apart. An empty draft has no
 samples, not proof of clearance. Optional size arguments, e.g. `small huge`, select file overrides; they do not
 pretend that the reference rigs are actual small/huge roster meshes. Opt in to differing physical reference heights with
-`pnpm move:clips moves/body_slam.json small huge --scaled-reference`; the same three measured heights and size-pair
+`pnpm move:clips moves/snap_suplex.json small huge --scaled-reference`; the same three measured heights and size-pair
 overrides as the scaled strip are used, not just the override class names.
 
 For each uninterrupted overlap over 2 cm between the men or between non-neighbouring parts of one man, it prints the outcome, worst sampled pose

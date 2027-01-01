@@ -7,7 +7,7 @@
 Run from the repo root: uv run scripts/proportions-sheet.py docs/evidence/builds/raw docs/evidence/builds /mnt/extra/josh/code/suplex-saga-art
 
 The raw renders come from tools/blender/builds.py. This script lays out the per-build check
-sheets, the body-slam sheet, and the original-vs-changed painted comparison sheet.
+sheets and the original-vs-changed painted comparison sheet.
 """
 
 import shutil
@@ -71,28 +71,6 @@ def contact_sheet(raw, out, prefix, title):
     print('WROTE', out)
 
 
-def body_slam_sheet(raw, out):
-    cell_w, cell_h = 600, 700
-    margin, gap, header_h = 20, 20, 60
-    width = margin * 2 + cell_w * 2 + gap
-    height = margin * 2 + header_h + cell_h * 2 + gap
-    sheet = Image.new('RGBA', (width, height), BG)
-    draw = ImageDraw.Draw(sheet)
-    draw.text((margin, 16), 'Body slam carry pose — each build as attacker, average opponent', font=font(26, True), fill=GOLD)
-    for i, build in enumerate(BUILDS):
-        col, row = i % 2, i // 2
-        x = margin + col * (cell_w + gap)
-        y = margin + header_h + row * (cell_h + gap)
-        path = raw / f'slam_{build}_front.png'
-        if not path.exists():
-            raise SystemExit(f'missing render: {path}')
-        img = Image.open(path).convert('RGBA').resize((cell_w, cell_h), Image.Resampling.LANCZOS)
-        sheet.alpha_composite(img, (x, y))
-        draw.rectangle((x, y, x + cell_w - 1, y + cell_h - 1), outline=BORDER)
-        draw.rectangle((x + 8, y + 8, x + 8 + 150, y + 40), fill=(0, 0, 0, 170))
-        draw.text((x + 16, y + 14), build.capitalize(), font=font(20, True), fill=GOLD)
-    sheet.convert('RGB').save(out)
-    print('WROTE', out)
 
 
 def original_changed_sheet(raw, out, art):
@@ -145,8 +123,6 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     contact_sheet(raw, out / 'check_idle.png', 'idle', 'Idle stance — every build, front / side / three-quarter')
     contact_sheet(raw, out / 'check_jab.png', 'jab', 'Jab — every build, front / side / three-quarter')
-    contact_sheet(raw, out / 'check_slam.png', 'slam', 'Body slam — every build, front / side / three-quarter')
-    body_slam_sheet(raw, out / 'body_slam.png')
     original_changed_sheet(raw, out / 'proportions.png', art)
 
 

@@ -13,7 +13,7 @@ import { captureGesture, type ActiveDrag } from '../tools/moves/editorGesture';
 import type { Selection } from '../tools/moves/editorEdit';
 
 function fixture() {
-  const parsed = readMove(JSON.parse(readFileSync('moves/body_slam.json', 'utf8')));
+  const parsed = readMove(JSON.parse(readFileSync('tests/fixtures/legacy-grapple-ready.json', 'utf8')));
   if (!parsed.ok) throw Error(parsed.problems.join(','));
   const move = parsed.move,
     result = move.results[0],

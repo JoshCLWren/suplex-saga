@@ -621,7 +621,7 @@ add('grapple', rules(24, 15, 1.35, 'down', UP, 80), 'Fisherman Buster|Spinning V
 add('grapple', rules(20, 5, 1.2, 'down', UP, 90), 'Belly-to-Belly', () => throwBack(1.2, 0.8));
 add('grapple', rules(22, 10, 1.3, 'down', UP, 80), 'Exploder Suplex', () => throwBack(1.45, 0.95));
 add('grapple', rules(22, 10, 1.3, 'down', UP, 80), 'Gutwrench Throw', () => throwBack(1.3, 0.9));
-add('grapple', rules(20, 5, 1.2, 'down', UP, 90), 'Sidewalk Slam|Body Slam', () => slam(0.6, 60, 'reach'));
+add('grapple', rules(20, 5, 1.2, 'down', UP, 90), 'Sidewalk Slam', () => slam(0.6, 60, 'reach'));
 add('grapple', rules(28, 25, 1.5, 'down', UP, 65, 35), 'Gorilla Press Slam@anvil_press_slam|Sit-Out Tombstone Slam@titan_pile_slam|Military Press Slam@solar_flare_slam', () => slam(1.02, 420, 'reach'));
 add('grapple', rules(22, 10, 1.3, 'down', UP, 80), 'Tilt-a-Whirl Slam', whirl);
 add('grapple', rules(22, 10, 1.3, 'down', UP, 80), 'Spinebuster@iron_spinebuster|Spinning Spinebuster@foundry_buster', spinebuster);

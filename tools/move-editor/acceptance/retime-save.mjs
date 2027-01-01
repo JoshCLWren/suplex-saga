@@ -1,3 +1,4 @@
+import { routeLegacyGrappleFixture } from './legacy-grapple-fixture.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -41,6 +42,7 @@ try {
       headers: { 'access-control-allow-origin': '*' },
     });
   });
+  await routeLegacyGrappleFixture(page);
   await page.goto((process.env.EDITOR_URL ?? 'http://127.0.0.1:8001') + '/file-editor');
   await page.waitForSelector('.marker');
   const count = () =>
@@ -51,7 +53,7 @@ try {
         req.onerror = () => reject(req.error);
       });
       const n = await new Promise((resolve, reject) => {
-        const req = db.transaction('versions').objectStore('versions').index('move').count('body_slam');
+        const req = db.transaction('versions').objectStore('versions').index('move').count('legacy_grapple_ready');
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
       });
@@ -59,7 +61,7 @@ try {
       return n;
     });
   const tick = page.locator('#ticks button').nth(1);
-  await page.selectOption('#move', 'body_slam');
+  await page.selectOption('#move', 'legacy_grapple_ready');
   await page.selectOption('#outcome', 'hit');
   await tick.focus();
   await page.keyboard.down('ArrowRight');
@@ -132,7 +134,7 @@ try {
   assert.equal(await prevented(), false);
   await page.selectOption('#move', 'german_suplex');
   await page.waitForFunction(() => document.querySelector('#status').textContent.includes('German Suplex'));
-  await page.selectOption('#move', 'body_slam');
+  await page.selectOption('#move', 'legacy_grapple_ready');
   await page.waitForFunction(() =>
     document.querySelector('#save-state').textContent.includes('Reopened local version')
   );
@@ -166,7 +168,7 @@ try {
     assert.equal(await page.locator('#key').inputValue(), 'start'); // equidistant tie keeps earlier key
     console.log('PASS dense timeline exact and nearby nearest key', width, height);
   }
-  await page.selectOption('#move', 'body_slam');
+  await page.selectOption('#move', 'legacy_grapple_ready');
   await page.waitForFunction(() =>
     document.querySelector('#save-state').textContent.includes('Reopened local version')
   );

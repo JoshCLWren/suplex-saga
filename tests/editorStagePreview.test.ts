@@ -15,7 +15,7 @@ import { ring } from '../tools/moves/editorStageObjects';
 import { propThree } from '../src/scenes/three/fromFile/propArt';
 import { cameraAxes } from '../tools/moves/editorView';
 const move = () => {
-  const read = readMove(JSON.parse(readFileSync('moves/body_slam.json', 'utf8')));
+  const read = readMove(JSON.parse(readFileSync('tests/fixtures/legacy-grapple-ready.json', 'utf8')));
   if (!read.ok) throw Error(read.problems.join('\n'));
   return read.move;
 };

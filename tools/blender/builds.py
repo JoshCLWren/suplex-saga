@@ -14,8 +14,6 @@ The script renders:
   docs/evidence/builds/punch.png      the four builds in the jab
   docs/evidence/builds/check_idle.png every build, idle, front/side/three-quarter
   docs/evidence/builds/check_jab.png  every build, jab, front/side/three-quarter
-  docs/evidence/builds/check_slam.png every build, body slam, front/side/three-quarter
-  docs/evidence/builds/body_slam.png  every build in the body slam carry pose
   docs/evidence/builds/proportions.png original vs changed painted wrestler, front and three-quarter
   /mnt/extra/josh/code/suplex-saga-art/proportions.png  the same comparison sheet
 
@@ -402,40 +400,6 @@ def remove_object(name):
         bpy.data.objects.remove(ob, do_unlink=True)
 
 
-def render_body_slam(cam, source_arm, source_body, source_eyes, source_brows):
-    for arm in bpy.data.objects:
-        if arm.type == 'ARMATURE' and arm.name.startswith('Wrestler_'):
-            arm.hide_render = True
-    for o in bpy.data.objects:
-        if o.type == 'MESH' and o.name.startswith(('Body_', 'Eyes_', 'Eyebrows_')):
-            o.hide_render = True
-    spec = movespec.load('moves/body_slam.json')
-    for name, params in proportions.BUILDS:
-        arm_a, body_a, extras_a = proportions.copy_wrestler(
-            source_arm, source_body, source_eyes, source_brows, 'A', params
-        )
-        arm_b, body_b, extras_b = proportions.copy_wrestler(
-            source_arm, source_body, source_eyes, source_brows, 'B', proportions.AVERAGE
-        )
-        for ob in [arm_a, body_a, arm_b, body_b] + extras_a + extras_b:
-            ob.hide_render = False
-        set_camera(cam, SLAM_VIEWS[0][1], SLAM_VIEWS[0][2], 3.6, (600, 700))
-        movespec.build(spec)
-        bpy.context.scene.frame_set(SLAM_FRAME)
-        for view, loc, target in SLAM_VIEWS:
-            set_camera(cam, loc, target, 3.6, (600, 700))
-            render_to(os.path.join(RAW, f'slam_{name}_{view}.png'))
-        print('SLAM', name, flush=True)
-        for ob in [arm_a, body_a, arm_b, body_b] + extras_a + extras_b:
-            bpy.data.objects.remove(ob, do_unlink=True)
-        for target in ('B_upper_back', 'B_far_thigh', 'A_left_shoulder', 'back_elbow', 'scoop_elbow'):
-            remove_object(target)
-        for action in ('BodySlam_A', 'BodySlam_B'):
-            act = bpy.data.actions.get(action)
-            if act:
-                bpy.data.actions.remove(act)
-
-
 def import_painted():
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=PAINTED)
@@ -510,7 +474,6 @@ def main():
             o.hide_render = True
 
     render_checks(cam, arms, bodies, extras)
-    render_body_slam(cam, arm, body, eyes, brows)
 
     proportions.widen_neck(pbody)
     proportions.smooth_back_bulge(pbody)

@@ -1,0 +1,58 @@
+{
+  "setup": {
+    "names": [
+      "Haoran Deng",
+      "Gareth Pembridge"
+    ],
+    "rivalX": 224.97981536297834,
+    "y": 538.7012000000001,
+    "rivalStamina": 75,
+    "rivalMomentum": 10,
+    "pHP": 80,
+    "rHP": 116
+  },
+  "records": [
+    {
+      "text": "Gareth Pembridge runs to the ropes! (-10 stamina)",
+      "sta": 72,
+      "x": 224.97981536297834,
+      "y": 538.7012000000001,
+      "momentum": 10,
+      "hp": 116,
+      "pending": "spear",
+      "ring": [
+        -62.532750884491875,
+        452.53275088449186
+      ]
+    },
+    {
+      "text": "Gareth Pembridge rebounds! +10 momentum for next attack",
+      "sta": 72,
+      "x": 356.7305681466407,
+      "y": 538.7012000000001,
+      "momentum": 10,
+      "hp": 116,
+      "pending": "spear",
+      "allowance": {
+        "hp": 116
+      },
+      "ring": [
+        -62.532750884491875,
+        452.53275088449186
+      ]
+    }
+  ],
+  "attacks": [
+    {
+      "id": "spear",
+      "momentum": 10,
+      "allowance": {
+        "hp": 116
+      },
+      "pHP": 80
+    }
+  ],
+  "phase": "animating",
+  "opponentHp": 80,
+  "errors": []
+}

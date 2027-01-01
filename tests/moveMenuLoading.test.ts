@@ -24,7 +24,7 @@ const { knownMoves } = await import('../src/scenes/battle/unitRules');
 function example(): Move {
   const read = readMove(JSON.parse(readFileSync('tests/fixtures/body_slam.json', 'utf8')));
   if (!read.ok) throw Error(read.problems.join('\n'));
-  return read.move;
+  return { ...read.move, id: 'snap_suplex', name: 'Snap Suplex' };
 }
 function reorder(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(reorder);
@@ -48,29 +48,29 @@ test('without loaded file entries, the match menu falls back to built 3D moves a
   expect(matchFiles.put(ready, 'menu_ready_probe.json').ok).toBe(true);
   try {
     expect(knownMoves(unit).some((m) => m.id === 'menu_ready_probe')).toBe(true);
-    const draft: Move = { ...example(), id: 'body_slam', status: 'draft' };
-    expect(matchFiles.put(draft, 'body_slam.json').ok).toBe(true);
-    expect(knownMoves(unit).some((m) => m.id === 'body_slam')).toBe(false);
+    const draft: Move = { ...example(), id: 'snap_suplex', status: 'draft' };
+    expect(matchFiles.put(draft, 'snap_suplex.json').ok).toBe(true);
+    expect(knownMoves(unit).some((m) => m.id === 'snap_suplex')).toBe(false);
   } finally {
     matchFiles.remove('menu_ready_probe');
-    matchFiles.remove('body_slam');
+    matchFiles.remove('snap_suplex');
   }
-  expect(knownMoves(unit).some((m) => m.id === 'body_slam')).toBe(true);
+  expect(knownMoves(unit).some((m) => m.id === 'snap_suplex')).toBe(true);
   expect(knownMoves(unit).some((m) => m.id === 'menu_ready_probe')).toBe(false);
 });
 
 test('a wrestler who lists a built move and signature of that name still sees it once', () => {
   const unit = {
-    moves: [{ name: 'Body Slam' }],
-    signatureName: 'Body Slam',
+    moves: [{ name: 'Snap Suplex' }],
+    signatureName: 'Snap Suplex',
     templateId: Object.keys(WRESTLER_TEMPLATES)[0],
   };
-  expect(knownMoves(unit).filter((m) => m.id === 'body_slam')).toHaveLength(1);
+  expect(knownMoves(unit).filter((m) => m.id === 'snap_suplex')).toHaveLength(1);
 });
 
 test('the real bundled inventory controls match selection by status, including a file import and restoration', () => {
   const unit = {
-    moves: [{ name: 'Body Slam' }],
+    moves: [{ name: 'Snap Suplex' }],
     signatureName: 'Quick Jabs',
     templateId: Object.keys(WRESTLER_TEMPLATES)[0],
   };
@@ -99,7 +99,7 @@ test('the real bundled inventory controls match selection by status, including a
     expect(matchFiles.ready()).toEqual(loaded.filter((file) => file.status === 'ready'));
     const baseline = assertMenu();
 
-    const bundled = matchFiles.get('body_slam') ?? loaded[0];
+    const bundled = matchFiles.get('snap_suplex') ?? loaded[0];
     if (!bundled) return; // An empty folder is still tested above; explicit fixture tests cover imports.
     const ready: Move = { ...example(), id: bundled.id, name: 'Imported Slam', status: 'ready' };
     const proposed = book.prepare(ready);
@@ -119,15 +119,15 @@ test('the real bundled inventory controls match selection by status, including a
 
 test('a stored Ready import stays selectable after reload and removing it restores the bundle', () => {
   const unit = {
-    moves: [{ name: 'Body Slam' }],
+    moves: [{ name: 'Snap Suplex' }],
     signatureName: 'Quick Jabs',
     templateId: Object.keys(WRESTLER_TEMPLATES)[0],
   };
-  const bundled: Move = { ...example(), id: 'body_slam', name: 'Body Slam', status: 'draft' };
+  const bundled: Move = { ...example(), id: 'snap_suplex', name: 'Snap Suplex', status: 'draft' };
   const imported: Move = {
     ...example(),
-    id: 'body_slam',
-    name: 'Body Slam',
+    id: 'snap_suplex',
+    name: 'Snap Suplex',
     status: 'ready',
     rules: { ...example().rules, power: 6 },
   };
@@ -141,33 +141,33 @@ test('a stored Ready import stays selectable after reload and removing it restor
   try {
     // First session: the bundled file is a Draft, so the stored Ready import overrides it.
     const first = new MoveImports(matchFiles);
-    expect(first.bundle('body_slam.json', bundled).ok).toBe(true);
+    expect(first.bundle('snap_suplex.json', bundled).ok).toBe(true);
     expect(first.accept(imported).ok).toBe(true);
     expect(persistImportHistory(imported.id, [], [imported], access)).toBe('ok');
-    expect(knownMoves(unit).filter((m) => m.id === 'body_slam')).toEqual([matchSpec(imported)]);
+    expect(knownMoves(unit).filter((m) => m.id === 'snap_suplex')).toEqual([matchSpec(imported)]);
 
     // Reload: a fresh game bundles the file first, then replays saved imports from storage.
-    matchFiles.remove('body_slam');
+    matchFiles.remove('snap_suplex');
     const reloaded = new MoveImports(matchFiles);
-    expect(reloaded.bundle('body_slam.json', bundled).ok).toBe(true);
+    expect(reloaded.bundle('snap_suplex.json', bundled).ok).toBe(true);
     const stored = readImportStorage(access);
     expect(stored.kind).toBe('ok');
     if (stored.kind === 'ok') for (const row of stored.rows) reloaded.accept(row);
-    expect(knownMoves(unit).filter((m) => m.id === 'body_slam')).toEqual([matchSpec(imported)]);
-    expect(reloaded.remove('body_slam')?.restored).toEqual(bundled);
-    expect(knownMoves(unit).some((m) => m.id === 'body_slam')).toBe(false);
+    expect(knownMoves(unit).filter((m) => m.id === 'snap_suplex')).toEqual([matchSpec(imported)]);
+    expect(reloaded.remove('snap_suplex')?.restored).toEqual(bundled);
+    expect(knownMoves(unit).some((m) => m.id === 'snap_suplex')).toBe(false);
   } finally {
-    matchFiles.remove('body_slam');
+    matchFiles.remove('snap_suplex');
   }
 });
 
 test('a reloaded multi-version import history applies the newest version and Remove walks back through imports', () => {
   const unit = {
-    moves: [{ name: 'Body Slam' }],
+    moves: [{ name: 'Snap Suplex' }],
     signatureName: 'Quick Jabs',
     templateId: Object.keys(WRESTLER_TEMPLATES)[0],
   };
-  const bundled: Move = { ...example(), id: 'body_slam', name: 'Body Slam', status: 'draft' };
+  const bundled: Move = { ...example(), id: 'snap_suplex', name: 'Snap Suplex', status: 'draft' };
   // An earlier session imported a Draft, then imported a Ready promotion of the same move.
   const earlier: Move = { ...bundled, rules: { ...bundled.rules, power: 4 } };
   const newest: Move = { ...bundled, status: 'ready', rules: { ...bundled.rules, power: 6 } };
@@ -181,27 +181,27 @@ test('a reloaded multi-version import history applies the newest version and Rem
   try {
     expect(persistImportHistory(bundled.id, [], [earlier, newest], access)).toBe('ok');
     const reloaded = new MoveImports(matchFiles);
-    expect(reloaded.bundle('body_slam.json', bundled).ok).toBe(true);
+    expect(reloaded.bundle('snap_suplex.json', bundled).ok).toBe(true);
     const stored = readImportStorage(access);
     expect(stored.kind).toBe('ok');
     if (stored.kind === 'ok') for (const row of stored.rows) reloaded.accept(row);
     // The newest stored version, not the oldest, is what the match menu offers after reload.
-    expect(knownMoves(unit).filter((m) => m.id === 'body_slam')).toEqual([matchSpec(newest)]);
+    expect(knownMoves(unit).filter((m) => m.id === 'snap_suplex')).toEqual([matchSpec(newest)]);
     // Remove restores the earlier imported Draft (still hidden), then the bundled Draft.
-    expect(reloaded.remove('body_slam')?.restored).toEqual(earlier);
-    expect(knownMoves(unit).some((m) => m.id === 'body_slam')).toBe(false);
-    expect(matchFiles.get('body_slam')).toEqual(earlier);
-    expect(reloaded.remove('body_slam')?.restored).toEqual(bundled);
-    expect(matchFiles.get('body_slam')).toEqual(bundled);
-    expect(reloaded.remove('body_slam')).toBeUndefined();
+    expect(reloaded.remove('snap_suplex')?.restored).toEqual(earlier);
+    expect(knownMoves(unit).some((m) => m.id === 'snap_suplex')).toBe(false);
+    expect(matchFiles.get('snap_suplex')).toEqual(earlier);
+    expect(reloaded.remove('snap_suplex')?.restored).toEqual(bundled);
+    expect(matchFiles.get('snap_suplex')).toEqual(bundled);
+    expect(reloaded.remove('snap_suplex')).toBeUndefined();
   } finally {
-    matchFiles.remove('body_slam');
+    matchFiles.remove('snap_suplex');
   }
 });
 
 test('a reloaded Ready import for a move created in the editor is selectable and fully removed', () => {
   const unit = {
-    moves: [{ name: 'Body Slam' }],
+    moves: [{ name: 'Snap Suplex' }],
     signatureName: 'Quick Jabs',
     templateId: Object.keys(WRESTLER_TEMPLATES)[0],
   };
@@ -298,4 +298,29 @@ test('a ready Low Blow never enters ordinary player or rival move selection, eve
   } finally {
     matchFiles.remove(ready.id);
   }
+});
+
+test('a retired Body Slam cannot return through an old saved move, a new import or the legacy roster name', () => {
+  const book = new MoveImports(matchFiles);
+  const old: Move = { ...example(), id: 'body_slam', name: 'Body Slam', status: 'ready' };
+  const storage = JSON.stringify([old]);
+  const access = () => ({
+    getItem: () => storage,
+    setItem: () => {
+      throw Error('Do not rewrite saved imports.');
+    },
+  });
+  const stored = readImportStorage(access);
+  expect(stored.kind).toBe('ok');
+  if (stored.kind === 'ok') for (const row of stored.rows) expect(book.accept(row).ok).toBe(false);
+  expect(book.prepare({ ...old, id: 'body_slam_v6' }).ok).toBe(false);
+  expect(book.prepare({ ...old, id: 'another_old_slam', name: 'Scoop Slam' }).ok).toBe(false);
+  expect(book.all()).toEqual([]);
+  const entries = knownMoves({
+    moves: [{ name: 'Body Slam' }, { name: 'Scoop Slam' }],
+    signatureName: 'Body Slam v6',
+    templateId: Object.keys(WRESTLER_TEMPLATES)[0],
+  });
+  expect(entries.some((m) => m.id === 'body_slam')).toBe(false);
+  expect(entries.some((m) => m.id === 'snap_suplex')).toBe(true);
 });

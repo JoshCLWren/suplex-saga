@@ -1,9 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { COMMON_MOVES, CUTS, cutId, loopsOf, findMove, getMove, MOVES, moveLength, sampleMove } from '../src/data/moves';
+import {
+  COMMON_MOVES,
+  CUTS,
+  cutId,
+  loopsOf,
+  findMove,
+  getMove,
+  MOVES,
+  moveLength,
+  sampleMove,
+} from '../src/data/moves';
 import { DOLL_FRAME_COUNT, frameOfPose, POSE, runFrame, walkFrame } from '../src/systems/paperDoll';
 import { ALL_WRESTLER_LIST, FREE_STRIKES, WEAPON_CATALOG } from '../src/data/roster';
 import { hitCap } from '../src/systems/matchRules';
-import { TIRED_COST, landChance, momentumGain, type Mover, recoverChance, refSeesChance, type Victim, whyNot } from '../src/systems/moveRules';
+import {
+  TIRED_COST,
+  landChance,
+  momentumGain,
+  type Mover,
+  recoverChance,
+  refSeesChance,
+  type Victim,
+  whyNot,
+} from '../src/systems/moveRules';
 
 const me: Mover = { sta: 100, maxSta: 100, momentum: 100, injury: null, onTop: false };
 const up: Victim = { stance: 'up', hpRatio: 1, staRatio: 1 };
@@ -27,7 +46,8 @@ describe('the move list', () => {
       expect(moveLength(m.keys), m.name).toBeGreaterThan(400);
       for (let ms = 0; ms <= moveLength(m.keys); ms += 90) {
         const f = sampleMove(m.keys, ms, ring);
-        for (const n of [f.a.x, f.a.y, f.a.r, f.d.x, f.d.y, f.d.r]) expect(Number.isFinite(n), `${m.name} at ${ms}`).toBe(true);
+        for (const n of [f.a.x, f.a.y, f.a.r, f.d.x, f.d.y, f.d.r])
+          expect(Number.isFinite(n), `${m.name} at ${ms}`).toBe(true);
       }
     }
   });
@@ -53,7 +73,9 @@ describe('prices and conditions', () => {
   });
 
   it('always leaves a tired wrestler with something to earn momentum', () => {
-    const cheap = [...MOVES.values()].filter((m) => m.rules.momentum === 0 && m.rules.stamina <= 7 && m.group === 'strike');
+    const cheap = [...MOVES.values()].filter(
+      (m) => m.rules.momentum === 0 && m.rules.stamina <= 7 && m.group === 'strike'
+    );
     expect(cheap.length).toBeGreaterThan(0);
     expect(momentumGain(cheap[0])).toBeGreaterThan(0);
   });
@@ -61,14 +83,14 @@ describe('prices and conditions', () => {
 
 describe('does it land', () => {
   it('is likelier on a worn man and unlikelier when repeated or tired', () => {
-    const m = getMove('Body Slam');
+    const m = getMove('Sidewalk Slam');
     expect(landChance(m, me, worn)).toBeGreaterThan(landChance(m, me, up));
     expect(landChance(m, me, up, 2)).toBeLessThan(landChance(m, me, up));
     expect(landChance(m, { sta: 5, maxSta: 100 }, up)).toBeLessThan(landChance(m, me, up));
   });
 
   it('takes 30 points off for an empty tank, and half that for half a tank', () => {
-    const m = getMove('Body Slam');
+    const m = getMove('Sidewalk Slam');
     const at = (sta: number) => landChance(m, { sta, maxSta: 100 }, up);
     expect(at(100) - at(0)).toBeCloseTo(TIRED_COST);
     expect(at(100) - at(50)).toBeCloseTo(TIRED_COST / 2);
@@ -115,7 +137,13 @@ describe('putting part of a man behind the other', () => {
   });
 
   it("uses a step's own loops before the pose's", () => {
-    const own: Array<Array<[number, number]>> = [[[1, 1], [9, 1], [9, 9]]];
+    const own: Array<Array<[number, number]>> = [
+      [
+        [1, 1],
+        [9, 1],
+        [9, 9],
+      ],
+    ];
     expect(loopsOf({ p: 'sitpull', cut: own })).toBe(own);
     expect(loopsOf({ p: 'sitpull' })).toBe(CUTS.sitpull);
     expect(cutId('sitpull', own)).not.toBe(cutId('sitpull', CUTS.sitpull!));
@@ -130,7 +158,11 @@ describe('walking', () => {
     expect(walkFrame(4)).toBe(frames[0]);
     const run = [0, 1, 2, 3].map(runFrame);
     expect(new Set([...frames, ...run]).size).toBe(8);
-    expect(['run_1', 'run_2', 'run_3', 'run_4'].map((p) => frameOfPose(p as Parameters<typeof frameOfPose>[0]))).toEqual(run);
-    expect(['walk_1', 'walk_2', 'walk_3', 'walk_4'].map((p) => frameOfPose(p as Parameters<typeof frameOfPose>[0]))).toEqual(frames);
+    expect(
+      ['run_1', 'run_2', 'run_3', 'run_4'].map((p) => frameOfPose(p as Parameters<typeof frameOfPose>[0]))
+    ).toEqual(run);
+    expect(
+      ['walk_1', 'walk_2', 'walk_3', 'walk_4'].map((p) => frameOfPose(p as Parameters<typeof frameOfPose>[0]))
+    ).toEqual(frames);
   });
 });

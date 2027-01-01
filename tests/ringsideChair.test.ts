@@ -86,7 +86,7 @@ it('unbuilt chair, owned weapon and low blow spend nothing, even for a stale dir
 });
 
 it('an authored weapon that swings but misses still spends its use and ends the turn', async () => {
-  const parsed = readMove(JSON.parse(readFileSync('moves/body_slam.json', 'utf8')));
+  const parsed = readMove(JSON.parse(readFileSync('tests/fixtures/legacy-grapple-ready.json', 'utf8')));
   if (!parsed.ok) throw Error(parsed.problems.join('; '));
   const weapon = { uid: 'real-chair-miss', weaponId: 'folding_chair', durability: 3, maxDurability: 3 };
   const attempt = vi.fn().mockResolvedValue(false);

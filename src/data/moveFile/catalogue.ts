@@ -1,5 +1,6 @@
 /** The same validation boundary serves shipped files and owner imports. Drafts shadow older clips too. */
 import { readMove, type Read } from './check';
+import { retiredMove } from './retired';
 import type { Move, Result } from './move';
 import type { MoveSpec, Stance } from '../moves/format';
 
@@ -25,8 +26,15 @@ export function matchSpec(move: Move): MoveSpec {
 }
 export class MoveCatalogue {
   private readonly files = new Map<string, Move>();
-  put(value: unknown, filename?: string): Read {
+  constructor(private readonly retired?: (id: string, name: string) => boolean) {}
+  inspect(value: unknown): Read {
     const result = readMove(value);
+    if (result.ok && this.retired?.(result.move.id, result.move.name))
+      return { ok: false, problems: [result.move.name + ' is retired and cannot be selected for matches.'] };
+    return result;
+  }
+  put(value: unknown, filename?: string): Read {
+    const result = this.inspect(value);
     if (!result.ok) return result;
     if (filename && filename !== result.move.id + '.json')
       return { ok: false, problems: [filename + ': id must match the file name.'] };
@@ -46,4 +54,4 @@ export class MoveCatalogue {
     return this.files.values();
   }
 }
-export const matchFiles = new MoveCatalogue();
+export const matchFiles = new MoveCatalogue(retiredMove);

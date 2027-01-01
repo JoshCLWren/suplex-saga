@@ -14,7 +14,7 @@ import {
   tapDrill,
 } from '../../systems/gymDrills';
 import { sourceQualityModel } from '../../data/sourceQualityModels';
-import { DOLL_FRAME_H, DOLL_FRAME_W, dollFrameOrigin, runFrame } from '../../systems/paperDoll';
+import { drawDrillRunner } from './drillRunner';
 
 function loadSheet(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -100,6 +100,7 @@ function startDrill(host: HTMLElement, sheet: HTMLImageElement, id: string, refr
     refresh();
     return;
   }
+  const reduced = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : undefined;
   let run = newDrillRun();
   let last: number | undefined;
   let paused = false;
@@ -134,34 +135,7 @@ function startDrill(host: HTMLElement, sheet: HTMLImageElement, id: string, refr
   function draw() {
     if (!ctx) return;
     const leg = run.grades.length;
-    const duration = drillLegTime(leg);
-    const share = Math.min(1, run.elapsed / duration);
-    const ready = Math.abs(run.elapsed - duration) <= DRILL_LATE_MS && !run.attempt;
-    const right = leg % 2 === 0;
-    const x = right ? 50 + share * 320 : 370 - share * 320;
-    ctx.fillStyle = '#1b2943';
-    ctx.fillRect(0, 0, 420, 170);
-    ctx.fillStyle = '#8d9cae';
-    ctx.fillRect(15, 130, 390, 32);
-    for (const y of [28, 51, 77]) {
-      ctx.strokeStyle = '#748ebd';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(24, y);
-      ctx.lineTo(396, y);
-      ctx.stroke();
-    }
-    for (const edge of [26, 394]) {
-      ctx.fillStyle = ready && ((right && edge > 200) || (!right && edge < 200)) ? '#ffdb60' : '#e65b69';
-      ctx.fillRect(edge - 4, 15, 8, 130);
-    }
-    const frame = runFrame(run.elapsed / 95);
-    const [sx, sy] = dollFrameOrigin(frame);
-    ctx.save();
-    ctx.translate(x, 19);
-    if (!right) ctx.scale(-1, 1);
-    ctx.drawImage(sheet, sx, sy, DOLL_FRAME_W, DOLL_FRAME_H, -80, 0, 160, 140);
-    ctx.restore();
+    const { share, ready } = drawDrillRunner(ctx, sheet, run, reduced?.matches);
     progress.value = share * 100;
     tap.classList.toggle('gold', ready);
     tap.textContent = ready ? 'TAP NOW!' : 'REBOUND';

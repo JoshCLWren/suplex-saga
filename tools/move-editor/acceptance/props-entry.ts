@@ -1,4 +1,4 @@
-import raw from '../../../moves/body_slam.json';
+import raw from '../../../tests/fixtures/legacy-grapple-ready.json';
 import { matchFiles, resultOf } from '../../../src/data/moveFile/catalogue';
 import { readMove } from '../../../src/data/moveFile/check';
 import { pairScene, PAIR_W, PAIR_H } from '../../../src/scenes/three/pairRenderer';

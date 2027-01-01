@@ -4,7 +4,7 @@ import { readMove } from '../src/data/moveFile/check';
 import { rotateSteps, viewAxis } from '../tools/moves/editorRotate';
 
 function slam() {
-  const read = readMove(JSON.parse(readFileSync('moves/body_slam.json', 'utf8')));
+  const read = readMove(JSON.parse(readFileSync('tests/fixtures/legacy-grapple-ready.json', 'utf8')));
   if (!read.ok) throw new Error(read.problems.join('\n'));
   return read.move;
 }

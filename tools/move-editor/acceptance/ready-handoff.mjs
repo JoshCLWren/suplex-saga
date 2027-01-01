@@ -1,3 +1,4 @@
+import { routeLegacyGrappleFixture } from './legacy-grapple-fixture.mjs';
 import { openMenu } from './workspace.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
@@ -45,6 +46,7 @@ try {
   const root = process.env.SUPLEX_READY_INBOX;
   assert(root, 'Set SUPLEX_READY_INBOX to a fresh empty temporary directory on both the server and test.');
   assert.deepEqual(await readdir(root), [], 'Use an empty TEST inbox only, never the owner release inbox.');
+  await routeLegacyGrappleFixture(page);
   await page.goto((process.env.EDITOR_URL ?? 'http://127.0.0.1:8001') + '/file-editor');
   await page.waitForSelector('.marker');
   const button = (name) => page.getByRole('button', { name, exact: true });
@@ -55,9 +57,9 @@ try {
   };
   const expectNotice = (text) =>
     page.waitForFunction((t) => document.querySelector('#ready-handoff')?.textContent.includes(t), text);
-  await page.selectOption('#move', 'body_slam');
+  await page.selectOption('#move', 'legacy_grapple_ready');
   await button('Ready').click();
-  await expectNotice('Queued Ready body_slam');
+  await expectNotice('Queued Ready legacy_grapple_ready');
   const [first] = await readdir(root);
   const data = await readFile(join(root, first), 'utf8');
   const ready = await download();
@@ -66,7 +68,7 @@ try {
   assert.equal(await handoff.getAttribute('title'), 'Local release handoff: ' + first.slice(0, -5));
 
   await button('Ready').click();
-  await expectNotice('Already queued Ready body_slam');
+  await expectNotice('Already queued Ready legacy_grapple_ready');
   assert.deepEqual(await readdir(root), [first]);
   await button('Undo').click();
   await page.waitForFunction(() => document.querySelector('#save-state').textContent.includes('Draft saved'));
@@ -93,7 +95,7 @@ try {
   await expectNotice('Not queued: save failed');
   assert.deepEqual(await readdir(root), [first]);
   await button('Ready').click();
-  await expectNotice('Queued Ready body_slam');
+  await expectNotice('Queued Ready legacy_grapple_ready');
   const files = await readdir(root);
   assert.equal(files.length, 2);
   const second = files.find((f) => f !== first);
@@ -121,12 +123,12 @@ try {
   });
   await button('Ready').click();
   const clicked = await intercepted;
-  assert.equal(clicked.id, 'body_slam');
+  assert.equal(clicked.id, 'legacy_grapple_ready');
   await button('New move').click();
   const dialog = page.getByRole('dialog', { name: 'New move studio' });
   await dialog.getByLabel('New move ID').fill('race_new_move');
   await dialog.getByLabel('Display name').fill('Race test move');
-  await dialog.getByLabel('Source move').selectOption('body_slam');
+  await dialog.getByLabel('Source move').selectOption('legacy_grapple_ready');
   await dialog.getByRole('button', { name: 'Create draft' }).click();
   await dialog.waitFor({ state: 'hidden' });
   await page.waitForFunction(() => document.querySelector('#move').value === 'race_new_move');
@@ -138,7 +140,7 @@ try {
   const queued = await response;
   assert(queued.ok());
   const receipt = await queued.json();
-  assert.equal(receipt.id, 'body_slam');
+  assert.equal(receipt.id, 'legacy_grapple_ready');
   assert.deepEqual(JSON.parse(await readFile(join(root, receipt.receipt + '.json'), 'utf8')), clicked);
   // The original request completes, but its stale receipt must never overwrite the new draft notice.
   await page.waitForTimeout(200);

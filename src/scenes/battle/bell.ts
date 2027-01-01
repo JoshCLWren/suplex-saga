@@ -32,7 +32,7 @@ export function matchStillCurrent(
 
 const MATCH_START_MS = 800;
 
-export function ringBellWhenReady(bout: BellBout): void {
+export function ringBellWhenReady(bout: BellBout, acknowledge?: () => Promise<boolean>): void {
   if (bout.phase !== 'intro') return;
   bout.phase = 'animating';
   const match = bout.match;
@@ -45,21 +45,30 @@ export function ringBellWhenReady(bout: BellBout): void {
     bout.logText = 'Preparing the two 3D fighters…';
     bout.emitSnapshot();
   }
+  const current = () => matchStillCurrent(bout, match, token) && bout.phase === 'animating' && !bout.matchStarting;
   bout.cancelBellWait = whenWrestlerTexturesReady(
     keys,
     () => {
-      if (!matchStillCurrent(bout, match, token) || bout.phase !== 'animating' || bout.matchStarting) return;
+      if (!current()) return;
       if (bout.loadingFighters !== undefined) bout.loadingFighters = false;
-      bout.matchStarting = true;
-      bout.logText = 'The bell has rung.';
-      sound.playSfx('sfx_bell');
-      bout.emitSnapshot();
-      bout.time.delayedCall(MATCH_START_MS, () => {
-        if (!matchStillCurrent(bout, match, token) || bout.phase !== 'animating' || !bout.matchStarting) return;
-        bout.matchStarting = false;
+      const ring = () => {
+        if (!current()) return;
+        bout.matchStarting = true;
+        bout.logText = 'The bell has rung.';
+        sound.playSfx('sfx_bell');
         bout.emitSnapshot();
-        bout.startTurns();
-      });
+        bout.time.delayedCall(MATCH_START_MS, () => {
+          if (!matchStillCurrent(bout, match, token) || bout.phase !== 'animating' || !bout.matchStarting) return;
+          bout.matchStarting = false;
+          bout.emitSnapshot();
+          bout.startTurns();
+        });
+      };
+      if (acknowledge) {
+        bout.logText = 'Before the bell…';
+        bout.emitSnapshot();
+        void acknowledge().then(ring, ring);
+      } else ring();
     },
     (key) => {
       if (!matchStillCurrent(bout, match, token) || bout.phase !== 'animating') return;
