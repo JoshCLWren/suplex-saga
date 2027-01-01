@@ -60,13 +60,17 @@ export function renderGym(ui: GymUI): void {
     ? 'Gym Champion: ' + hero.name + ' (You)'
     : 'Gym Champion: ' + (ladder.champion ? WRESTLER_TEMPLATES[ladder.champion.id].name : 'Vacant');
   ui.root.querySelector<HTMLElement>('.gym-ladder-progress')!.textContent = ladder.complete
-    ? 'Chapter 1 complete! Rematch the final challenger.'
+    ? `Chapter 1 complete! ${rivals.length}/${rivals.length} challengers defeated. Train or rematch the final challenger. Chapter 2 is not open yet.`
     : 'Defeat each challenger to reach the champion. ' +
       rivals.filter((r) => r.beaten).length +
       '/' +
       rivals.length +
       ' won.';
-  for (const [index, { id, stable, matchup, beaten, attack, defense }] of rivals.entries()) {
+  // The completed ladder keeps its original numbering, but the one available rematch
+  // is the first visible row rather than buried below eight defeated challengers.
+  const rows = ladder.complete ? [...rivals.slice(-1), ...rivals.slice(0, -1)] : rivals;
+  for (const { id, stable, matchup, beaten, attack, defense } of rows) {
+    const index = rivals.findIndex((rival) => rival.id === id);
     const row = document.createElement('button');
     row.className = 'btn-retro gym-rival';
     row.type = 'button';

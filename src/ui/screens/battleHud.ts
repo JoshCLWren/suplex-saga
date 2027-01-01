@@ -212,6 +212,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
           <h2 class="modal-title" style="color:${r.victory ? 'var(--gold)' : 'var(--crimson)'}">
             ${r.victory ? (r.isDQ ? 'WIN BY DISQUALIFICATION!' : r.isGauntlet ? `${snap.match.isRoyal ? 'BATTLE ROYAL' : 'GAUNTLET'} WINNER!!` : r.isChampionship ? 'NEW CHAMPION!!' : 'MATCH VICTORY!') : r.isDQ ? 'DISQUALIFIED!! (CAUGHT CHEATING)' : 'DEFEATED...'}
           </h2>
+          ${r.gymChapterCompleted ? '<div class="result-line good" role="status"><b>CHAPTER 1 COMPLETE!</b><br>You are the Gym Champion. Continue to the gym to train or rematch.</div>' : ''}
           ${r.finishText ? `<div style="font-size:16px;color:var(--cyan);font-weight:700">${hudText(r.finishText)}</div>` : ''}
           ${r.victory && r.isDQ && snap.match.titleTier ? `<div style="font-size:16px;color:var(--gold)">Titles do not change hands on a disqualification.</div>` : ''}
           <div class="card-meta" style="font-size:16px;color:var(--text)">
@@ -241,7 +242,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
           }
           ${moment ? `<div class="result-line">${moment.kind === 'celebration' ? 'You showed respect' : 'You rubbed it in'}: ${moment.moralityDelta >= 0 ? `+${moment.moralityDelta} good guy` : `+${Math.abs(moment.moralityDelta)} bad guy`}, ${moment.popDelta >= 0 ? '+' : ''}${moment.popDelta} popularity</div>` : ''}
           ${r.levelUps.map((l) => `<div class="result-line ${/BROKEN|furious/i.test(l) ? 'bad' : 'good'}">${l}</div>`).join('')}
-          <button id="btn-return-dojo" class="btn-retro primary">LEAVE THE RING</button>
+          <button id="btn-return-dojo" class="btn-retro primary">${gameState.data.gym ? 'CONTINUE TO GYM' : 'LEAVE THE RING'}</button>
         </div>
       </div>
     `;

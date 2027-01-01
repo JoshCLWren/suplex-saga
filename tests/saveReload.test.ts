@@ -296,6 +296,43 @@ describe('the new gym-only career', () => {
     }
   });
 
+  it('persists gym champion completion across reload and a failed rematch, without awarding a new belt', async () => {
+    const { gameState, roster } = await loadGame();
+    const hero = roster.WRESTLER_TEMPLATES.rocco;
+    hero.appearance.model = 'kojiro-sakamoto';
+    await gameState.startGymCareer(hero.id, 'Gym Completion');
+    const { gymLadder } = await import('../src/systems/gymLadder');
+    const metrics = { totalTurns: 4, totalMoves: 3, crowdHype: 25, remainingHpRatio: 0.7 };
+    let receipts = 0;
+    const count = gymLadder(gameState.data).challengers.length;
+    for (let i = 0; i < count; i++) {
+      const challenger = gymLadder(gameState.data).next!;
+      const match = gameState.createMatchAgainstWrestler(challenger.id, challenger.stable, { forcedFormat: '1v1' });
+      if (!match) throw Error('Missing legal challenger');
+      if (gameState.applyMatchVictory(match, metrics).gymChapterCompleted) receipts += 1;
+    }
+    expect(receipts).toBe(1);
+    const final = gymLadder(gameState.data).champion!;
+    expect(gameState.getTitleHolder('singles').holderIds).toEqual([]);
+    await gameState.saveNow();
+    const reloaded = await loadGame();
+    expect(await reloaded.gameState.hydrateGym()).toBe(true);
+    const { gymLadder: hydratedLadder } = await import('../src/systems/gymLadder');
+    expect(hydratedLadder(reloaded.gameState.data).complete).toBe(true);
+    expect(hydratedLadder(reloaded.gameState.data).next?.id).toBe(final.id);
+    expect(reloaded.gameState.getNextObjectiveText()).toContain('Chapter 1 complete');
+    const rematch = reloaded.gameState.createMatchAgainstWrestler(final.id, final.stable, { forcedFormat: '1v1' });
+    if (!rematch) throw Error('Champion rematch cannot be booked');
+    reloaded.gameState.applyMatchDefeat(rematch);
+    expect(hydratedLadder(reloaded.gameState.data).complete).toBe(true);
+    await reloaded.gameState.saveNow();
+    const finalReload = await loadGame();
+    expect(await finalReload.gameState.hydrateGym()).toBe(true);
+    const { gymLadder: finalLadder } = await import('../src/systems/gymLadder');
+    expect(finalLadder(finalReload.gameState.data).complete).toBe(true);
+    expect(finalLadder(finalReload.gameState.data).next?.id).toBe(final.id);
+  });
+
   it('keeps the old world save untouched and reloads only the curated source-quality identities and earned progress', async () => {
     store.set(SAVE_KEY, '{"oldWorld":"untouched"}');
     const first = await loadGame();
