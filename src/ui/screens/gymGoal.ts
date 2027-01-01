@@ -11,7 +11,10 @@ export function renderGymGoal(host: HTMLElement): void {
   target.dataset.gymGoal = good.kind;
   target.textContent = good.title + ' · ' + good.progress + '/' + good.target;
   const description = document.createElement('p');
-  description.textContent = good.description;
+  description.textContent =
+    good.kind === 'train_sets' && gameState.data.gym
+      ? 'Complete ' + good.target + ' coach practices (one between matches).'
+      : good.description;
   const reward = document.createElement('p');
   reward.textContent = 'Reward: ' + gymGoalReward(good);
   const count = document.createElement('p');

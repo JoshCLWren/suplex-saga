@@ -21,7 +21,7 @@ import { firePyro, mist } from './battle/effects';
 import { spawnAllUnitSprites, trackShadows } from './battle/posing';
 import { layoutArena, layFloorProps, clearTheRopes } from './battle/arena';
 import { addWatcher } from './battle/watcher';
-import { startOpeningChoice, openingAttackLabel, type OpeningChoice } from './battle/openingAttack';
+import { startOpeningChoice, openingAttackLabel, autoBell, type OpeningChoice } from './battle/openingAttack';
 import { BattleGraphicsGate } from './battle/graphicsGate';
 import { pairGraphicsAvailable, watchPairGraphics } from './three/pairRenderer';
 import { emitSnapshot, trackTurnArrow } from './battle/hud';
@@ -277,7 +277,7 @@ export class BattleScene extends Phaser.Scene {
     this.emitSnapshot();
     this.graphicsGate.sync(this, pairGraphicsAvailable());
 
-    this.time.delayedCall(this.match.format === '1v1' && gameState.data.gym ? 6500 : 3200, () => this.ringBell());
+    autoBell(this);
   }
 
   ringBell(choice?: OpeningChoice): void {

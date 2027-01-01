@@ -17,16 +17,12 @@ export function practiceMenu(bout: PracticeMenuBout, u: CombatUnit, target: Comb
     const move = moves.find((m) => m.id === id);
     if (!move) return [];
     const { stamina, momentum } = move.rules;
-    const suggested = phase.suggest.includes(id);
+    const suggested = (progress?.suggestions ?? phase.suggest).includes(id);
     return [
       {
         key: 'move:' + id,
         label: move.name,
-        sub:
-          stamina +
-          ' stamina' +
-          (momentum ? ' + ' + momentum + ' momentum' : '') +
-          (suggested ? ' · Coach suggests' : ''),
+        sub: (suggested ? 'Coach · ' : '') + stamina + ' stamina' + (momentum ? ' + ' + momentum + ' mom' : ''),
         locked: whyNotMove(bout, u, target, move) ?? undefined,
         tone: suggested ? ('hot' as const) : ('plain' as const),
       },

@@ -5,6 +5,7 @@ import { getStyleEffectiveness } from '../../data/styles';
 import { styleMultiplier } from '../../systems/damage';
 import { gameState } from '../../systems/gameState';
 import { gymConditioningReceipt } from './gymBenefits';
+import { practiceCoachLine, practiceResultPanel } from './practiceHud';
 import { openingInitiative } from './openingInitiative';
 import { HANDSHAKE_FACE } from '../../systems/state/postMatch';
 import { fitText } from '../fitText';
@@ -121,11 +122,13 @@ export function renderBattleUI(ui: BattleHudUI): void {
 
   const oneOnOne =
     snap.players.length === 1 && snap.rivals.length === 1 && !isBrawl(snap.match) && !snap.match.isGauntlet;
-  const initiative = oneOnOne ? openingInitiative(snap.players[0], snap.rivals[0]) : undefined;
-  const conditioning = oneOnOne ? gymConditioningReceipt(gameState.data, snap.players[0]) : undefined;
+  const practice = snap.practice;
+  const practiceMode = Boolean(snap.match.practice);
+  const initiative = oneOnOne && !practiceMode ? openingInitiative(snap.players[0], snap.rivals[0]) : undefined;
+  const conditioning = oneOnOne && !practiceMode ? gymConditioningReceipt(gameState.data, snap.players[0]) : undefined;
   // One fixed command panel owns the opening decisions and in-bout status.
   // No card can appear over the ring or move its reserved HUD boundary.
-  const beforeBell = oneOnOne && gameState.data.gym;
+  const beforeBell = oneOnOne && gameState.data.gym && !practiceMode;
   const openingAttack = beforeBell && snap.phase === 'intro' ? ui.getBattleScene()?.openingAttackLabel?.() : undefined;
   const openingPanel = snap.graphicsInterrupted
     ? `<div class="battle-log" role="status"><div class="win-card-title">3D GRAPHICS PAUSED</div>
@@ -136,12 +139,13 @@ export function renderBattleUI(ui: BattleHudUI): void {
         <p>Loading the actual 3D models and match poses.</p></div>
         <div class="cmd-grid battle-phase-actions"><button id="btn-cancel-booking" class="cmd-btn"><span>BACK TO GYM</span></button></div>`
       : snap.phase === 'animating' && snap.matchStarting
-        ? `<div class="battle-log" id="match-start-cue" role="status"><div class="finish-title">MATCH START!</div></div>`
+        ? `<div class="battle-log" id="match-start-cue" role="status"><div class="finish-title">${practiceMode ? 'PRACTICE START!' : 'MATCH START!'}</div></div>`
         : snap.phase === 'intro'
           ? `
-      <div class="cmd-head"><span>${snap.match.name.toUpperCase()}</span><span>${snap.match.formatLabel} • ${getFinishRuleLabel(snap.match)}</span></div>
+      <div class="cmd-head"><span>${snap.match.name.toUpperCase()}</span><span>${practiceMode ? 'Coach challenge' : snap.match.formatLabel + ' • ' + getFinishRuleLabel(snap.match)}</span></div>
       <div id="battle-win-card" class="battle-intro-copy" tabindex="0" aria-label="Match details">
-        <div>${describeWinCondition(snap.match)}</div>
+        <div>${practiceMode ? 'Complete the coach objectives. No career win, loss, cash or injury.' : describeWinCondition(snap.match)}</div>
+        ${practice ? practiceCoachLine(practice) + '<div>' + hudText(practice.coachSays) + '</div>' : ''}
         ${snap.actionNotice ? `<div class="cmd-notice" role="status">${hudText(snap.actionNotice)}</div>` : ''}
         ${initiative ? `<div class="opening-initiative"><div>${hudText(initiative.speeds)}</div><small>${hudText(initiative.reason)}</small></div>` : ''}
         ${conditioning ? `<div class="conditioning-receipt" role="status">${hudText(conditioning)}</div>` : ''}
@@ -150,7 +154,8 @@ export function renderBattleUI(ui: BattleHudUI): void {
       <div class="cmd-grid battle-phase-actions">
         ${beforeBell ? `<button id="btn-pre-match-respect" class="cmd-btn"><span>Shake Hands</span><span class="cmd-sub">+${HANDSHAKE_FACE} Face after bout</span></button><button id="btn-pre-match-decline" class="cmd-btn"><span>Wave Off</span><span class="cmd-sub">No conduct change</span></button>` : ''}
         ${openingAttack ? `<button id="btn-pre-match-attack" class="cmd-btn"><span>Attack Before Bell</span><span class="cmd-sub">${hudText(openingAttack)}</span></button>` : ''}
-        <button id="btn-ring-bell" class="cmd-btn"><span>Ring the Bell</span><span class="cmd-sub">Start match</span></button>
+        ${practiceMode ? '<button id="btn-exit-practice" class="cmd-btn"><span>Back to Gym</span><span class="cmd-sub">No penalty</span></button>' : ''}
+        <button id="btn-ring-bell" class="cmd-btn"><span>${practiceMode ? 'Start Practice' : 'Ring the Bell'}</span><span class="cmd-sub">${practiceMode ? 'Begin coaching' : 'Start match'}</span></button>
       </div>
     `
           : snap.phase === 'ending' && snap.finishCall
@@ -166,6 +171,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
     <div class="battle-log" aria-live="polite">
       ${acting && snap.phase !== 'intro' ? `<div class="turn-tag ${theirs ? 'theirs' : ''}">${theirs ? 'THEIR TURN' : 'YOUR TURN'}: ${acting.name}</div>` : ''}
       <div>${hudText(snap.logText)}</div>
+      ${practice ? practiceCoachLine(practice) : ''}
     </div>`;
   if (!snap.graphicsInterrupted && !snap.loadingFighters && snap.phase === 'player_menu' && activePlayer && target) {
     ui.battleTargetUid = target.uid;
@@ -199,7 +205,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
               .join('')}</div>`
           : ''
       }
-        ${activePlayer.injury ? `<span class="badge-danger">${getInjuryLabel(activePlayer.injury)}</span>` : styleHint(activePlayer, target)}
+        ${practice ? practiceCoachLine(practice) + '<button id="btn-exit-practice" class="btn-retro hud-btn-sm" aria-label="Exit practice">Exit</button>' : activePlayer.injury ? `<span class="badge-danger">${getInjuryLabel(activePlayer.injury)}</span>` : styleHint(activePlayer, target)}
       </div>
       ${snap.actionNotice ? `<div class="cmd-notice" role="status">${hudText(snap.actionNotice)}</div>` : all.some((m) => m.locked === NO_GROUND_ROOM) ? '<div class="cmd-notice" role="status">Some ground moves need room. Drag away from ropes if available.</div>' : ''}
       <div class="cmd-grid cmd-scroll">
@@ -263,10 +269,13 @@ export function renderBattleUI(ui: BattleHudUI): void {
     `;
   }
 
+  if ((snap.phase === 'victory' || snap.phase === 'defeat') && snap.result && practice)
+    cmdHtml = practiceResultPanel(snap);
+
   ui.root.innerHTML = `
     ${topHtml}
     <div class="battle-bottom">
-      <div class="jrpg-box cmd-panel">${cmdHtml}</div>
+      <div class="jrpg-box cmd-panel"${practiceMode ? ' data-practice="true"' : ''}>${cmdHtml}</div>
     </div>
   `;
 
@@ -323,6 +332,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
   };
   document.getElementById('btn-return-dojo')?.addEventListener('click', leave);
   document.getElementById('btn-cancel-booking')?.addEventListener('click', leave);
+  document.getElementById('btn-exit-practice')?.addEventListener('click', leave);
 
   ui.root.querySelectorAll<HTMLButtonElement>('[data-target]').forEach((btn) => {
     btn.addEventListener('click', () => {

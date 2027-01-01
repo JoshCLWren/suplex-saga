@@ -6,7 +6,12 @@ import { gameState } from '../src/systems/gameState';
 import { makeGymCareer, restoreGymCareer } from '../src/systems/state/firstGym';
 import { FIRST_GYM_STARTERS } from '../src/data/firstGym';
 import { WRESTLER_TEMPLATES } from '../src/data/roster';
-import { canRunGymDrill, reserveGymDrill, conditioningStamina, type DrillGrade } from '../src/systems/gymDrills';
+import { canRunGymDrill, conditioningStamina } from '../src/systems/gymDrills';
+import { PRACTICE_CHALLENGES } from '../src/systems/practice/catalogue';
+import { startProgress } from '../src/systems/practice/progress';
+import { practiceTicket, awardPractice } from '../src/systems/practice/reward';
+import { matchFiles } from '../src/data/moveFile/catalogue';
+import { readFileSync } from 'node:fs';
 import { recordHospitalStays } from '../src/systems/hospital';
 
 vi.mock('../src/ui/wrestlerFaces', () => ({ paintFace: vi.fn() }));
@@ -43,9 +48,10 @@ class Root extends Element {
 }
 function buildGym() {
   const root = new Root();
+  const booking = vi.fn();
   const render = () => {
     root.querySelector('.gym-rivals').replaceChildren();
-    Reflect.apply(renderGym, undefined, [{ root, startCustomMatch: vi.fn(), renderOverworldHUD: render }]);
+    Reflect.apply(renderGym, undefined, [{ root, startCustomMatch: booking, renderOverworldHUD: render }]);
   };
   const drills = () => root.querySelector('.gym-drills');
   const action = () => drills().children.find((node) => node.type === 'button');
@@ -53,7 +59,7 @@ function buildGym() {
   expect(gameState.data.activeGoalOffer?.good.kind).toBe('win_clean');
   expect(gameState.saveNow).toHaveBeenCalledOnce();
   vi.mocked(gameState.saveNow).mockClear();
-  return { root, drills, action, render };
+  return { root, drills, action, render, booking };
 }
 function hero() {
   const w = gameState.data.wrestlers[gameState.data.rosterIds[0]];
@@ -86,10 +92,15 @@ function expectOneReward(before: ReturnType<typeof rewardSnapshot>) {
     xp: before.xp + 14,
   });
 }
-const perfect: DrillGrade[] = Array(6).fill('perfect');
-function completeDrill() {
-  expect(reserveGymDrill(gameState.data, hero().id)).toBe(true);
-  return gameState.applyRingDrillsResult(hero().id, perfect);
+const challenge = PRACTICE_CHALLENGES[0];
+for (const id of new Set(PRACTICE_CHALLENGES.flatMap((c) => [...c.allowedMoves]))) {
+  const result = matchFiles.put(JSON.parse(readFileSync('moves/' + id + '.json', 'utf8')), id + '.json');
+  if (!result.ok) throw Error(result.problems.join('; '));
+}
+function completePractice() {
+  const ticket = practiceTicket(gameState, hero().id, challenge);
+  if (!ticket) throw Error('practice unavailable');
+  return awardPractice(gameState, ticket, { ...startProgress(challenge), outcome: 'success' })!;
 }
 beforeEach(() => {
   vi.stubGlobal('document', { createElement: () => new Element() });
@@ -110,25 +121,29 @@ test('new lobby exposes one existing conditioning reward and protects against st
   expect(ui.root.innerHTML).toContain('gym-drills');
   const before = rewardSnapshot();
   expect(ui.action()?.disabled).toBe(false);
-  expect(ui.drills().children[1]?.textContent).toContain('Earn XP');
-  expect(completeDrill().statText).toContain('+14 XP');
+  expect(ui.drills().children[1]?.textContent).toContain('Earn 14 XP');
+  ui.action()?.onclick?.();
+  expect(ui.booking).toHaveBeenCalledWith(
+    expect.objectContaining({ practice: expect.objectContaining({ challengeId: challenge.id }), rewardCash: 0 })
+  );
+  expect(gameState.data.gymDrillAtMatch).toBeUndefined();
+  ui.render();
+  expect(completePractice().xp).toBe(14);
   ui.render();
   expectOneReward(before);
   expect(gameState.data.gymDrillAtMatch).toBe(0);
   expect(ui.action()?.disabled).toBe(true);
   expect(gameState.saveNow).toHaveBeenCalledOnce();
-  expect(reserveGymDrill(gameState.data, hero().id)).toBe(false);
-  expect(gameState.applyRingDrillsResult(hero().id, perfect).statText).toContain(
-    'Complete the current conditioning drill'
-  );
+  expect(practiceTicket(gameState, hero().id, challenge)).toBeUndefined();
+  expect(gameState.applyRingDrillsResult(hero().id).statText).toContain('Use coach practice');
   expectOneReward(before);
   expect(gameState.saveNow).toHaveBeenCalledOnce();
 });
 
-test('persisted drill stays used across old-save restoration, reload, rest and booking', () => {
+test('persisted practice stays used across old-save restoration, reload, rest and booking', () => {
   const ui = buildGym();
   const before = rewardSnapshot();
-  completeDrill();
+  completePractice();
   // Simulate the save/restore boundary using the real gym restore and serialized state shape.
   const old = structuredClone(gameState.data);
   expect(restoreGymCareer(old)).toBe(true);
@@ -143,24 +158,24 @@ test('persisted drill stays used across old-save restoration, reload, rest and b
   expectOneReward(before);
 });
 
-test('a real loss replenishes once; multiple completed matches do not bank drills', () => {
+test('a real loss replenishes once; multiple completed matches do not bank practice', () => {
   const ui = buildGym();
-  completeDrill();
+  completePractice();
   for (let i = 0; i < 3; i++) gameState.applyMatchDefeat(book());
   expect(conditioningStamina(gameState.data, hero().id)).toBe(0);
   const before = rewardSnapshot();
   ui.render();
   expect(ui.action()?.disabled).toBe(false);
-  completeDrill();
+  completePractice();
   expect(gameState.data.gymDrillAtMatch).toBe(3);
   expectOneReward(before);
   expect(gameState.applyRingDrillsResult(hero().id).cashEarned).toBe(0);
   expectOneReward(before);
 });
 
-test('a real victory also replenishes once and battle-time or rival clicks cannot consume the captain drill', () => {
+test('a real victory also replenishes once and battle-time or rival clicks cannot consume the captain practice', () => {
   const ui = buildGym();
-  completeDrill();
+  completePractice();
   gameState.applyMatchVictory(book(), { totalTurns: 3, totalMoves: 2, crowdHype: 10, remainingHpRatio: 0.8 });
   ui.render();
   const before = rewardSnapshot();
@@ -172,12 +187,12 @@ test('a real victory also replenishes once and battle-time or rival clicks canno
   expect(gameState.applyRingDrillsResult(rival).cashEarned).toBe(0);
   expect(rewardSnapshot()).toEqual(before);
   ui.render();
-  completeDrill();
+  completePractice();
   expectOneReward(before);
   expect(gameState.data.gymDrillAtMatch).toBe(1);
 });
 
-test('older career without marker receives one current drill, not accumulated past matches', () => {
+test('older career without marker receives one current practice, not accumulated past matches', () => {
   gameState.data.wins = 3;
   gameState.data.losses = 2;
   const saved = structuredClone(gameState.data);
@@ -186,7 +201,7 @@ test('older career without marker receives one current drill, not accumulated pa
   gameState.data = saved;
   expect(canRunGymDrill(saved, hero().id)).toBe(true);
   const before = rewardSnapshot();
-  expect(completeDrill().cashEarned).toBe(0);
+  expect(completePractice().cashEarned).toBe(0);
   expect(gameState.data.gymDrillAtMatch).toBe(5);
   expect(gameState.applyRingDrillsResult(hero().id).cashEarned).toBe(0);
   expectOneReward(before);
@@ -207,15 +222,14 @@ test('the non-gym training method preserves its original repeatable reward and n
   expect(gameState.data.gymDrillAtMatch).toBeUndefined();
 });
 
-test('a reserved but unfinished drill stays spent on reload without granting XP or a buff', () => {
+test('unfinished practice stays retryable on reload and gives no reward', () => {
   const before = rewardSnapshot();
-  expect(reserveGymDrill(gameState.data, hero().id)).toBe(true);
+  const ticket = practiceTicket(gameState, hero().id, challenge)!;
   const saved = structuredClone(gameState.data);
   gameState.data = saved;
-  expect(canRunGymDrill(saved, hero().id)).toBe(false);
-  expect(gameState.applyRingDrillsResult(hero().id, perfect).statText).toContain(
-    'Complete the current conditioning drill'
-  );
+  expect(canRunGymDrill(saved, hero().id)).toBe(true);
+  expect(awardPractice(gameState, ticket, { ...startProgress(challenge), outcome: 'success' })).toBeUndefined();
+  expect(practiceTicket(gameState, hero().id, challenge)).toBeDefined();
   expect(conditioningStamina(saved, hero().id)).toBe(0);
   expect(rewardSnapshot()).toEqual(before);
 });
@@ -224,7 +238,7 @@ test('bell receipt shows current conditioning and actual max stamina until a mat
   const w = hero();
   const unit = { templateId: w.id, maxSta: w.maxSta + 6 };
   expect(gymConditioningReceipt(gameState.data, unit)).toBeUndefined();
-  completeDrill();
+  completePractice();
   const expected = `Conditioning +6 stamina · ${unit.maxSta} max this match. Expires when the bout ends, not on booking.`;
   expect(gymConditioningReceipt(gameState.data, unit)).toBe(expected);
   const saved = structuredClone(gameState.data);
