@@ -159,17 +159,22 @@ describe('actual stage layer lifecycle', () => {
       layers.push(layer);
       return layer;
     };
-    const scene = { match: {}, add: { image: (_x: number, _y: number, key: string) => make(key) } };
+    const scene = {
+      match: {},
+      textures: { exists: () => true },
+      add: { image: (_x: number, _y: number, key: string) => make(key) },
+    };
     Reflect.apply(createArenaArt, undefined, [scene]);
     const first = [...layers];
     Reflect.apply(createArenaArt, undefined, [scene]);
-    expect(layers).toHaveLength(6);
+    expect(layers).toHaveLength(8);
     const properties = ({ key, depth, alpha }: (typeof layers)[number]) => ({ key, depth, alpha });
-    expect(layers.slice(3).map(properties)).toEqual(first.map(properties));
-    expect(layers[0]).not.toBe(layers[3]);
-    expect(first.map((l) => l.depth)).toEqual([0, FRONT_ROPES_DEPTH, FRONT_ROPES_DEPTH + 1]);
+    expect(layers.slice(4).map(properties)).toEqual(first.map(properties));
+    expect(layers[0]).not.toBe(layers[4]);
+    expect(first.map((l) => l.depth)).toEqual([-1, 0, FRONT_ROPES_DEPTH, FRONT_ROPES_DEPTH + 1]);
+    expect(first[0].key).toBe(RING_ART.base.key + '_venue_extension');
     expect(FRONT_ROPES_DEPTH).toBeGreaterThan(1204);
-    expect(first[1].alpha).toBe(nearRopeOpacity(false, 'intro'));
+    expect(first[2].alpha).toBe(nearRopeOpacity(false, 'intro'));
     expect(nearRopeOpacity(false, 'player_menu')).toBeLessThan(0.5);
     expect(nearRopeOpacity(false, 'animating')).toBeLessThan(0.2);
     expect(nearRopeOpacity(true, 'player_menu')).toBeLessThan(0.2);
@@ -177,6 +182,7 @@ describe('actual stage layer lifecycle', () => {
     Reflect.apply(createArenaArt, undefined, [scene]);
     expect(layers.at(-1)?.key).toBe('arena_street');
     expect(Reflect.get(scene, 'frontRopes')).toBeUndefined();
+    expect(Reflect.get(scene, 'backArt')).toBeUndefined();
   });
 });
 
