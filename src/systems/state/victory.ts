@@ -3,7 +3,7 @@ import { roadCard, winRoadBooking } from '../roadDebut';
 import { WRESTLER_TEMPLATES } from '../../data/roster';
 import { simulateGymRound } from '../world/gymRivals';
 import { gymLadder } from '../gymLadder';
-import { victoryPurse } from '../matchPurse';
+import { cleanWinBonus, victoryPurse } from '../matchPurse';
 import type { MatchDef } from '../../types';
 import { awardChampionship, syncLegacyTitleFlags } from '../championships';
 import { startManhunt } from '../manhunt';
@@ -229,9 +229,7 @@ export function applyMatchVictory(
   // Popularity comes from how good the match was, not from how easily you won it
   const stars = Math.max(1, Math.min(5, metrics.stars ?? 3));
   let popularityGain = 3 + stars * 6;
-  if (!metrics.cheatedInMatch && gs.data.ruleBreakerLevel === 0) {
-    popularityGain += 3;
-  }
+  popularityGain += cleanWinBonus(gs.data.ruleBreakerLevel, Boolean(metrics.cheatedInMatch));
   if (gs.data.activeManagerId === 'glamour_gus') {
     popularityGain = Math.round(popularityGain * 1.5);
   } else if (gs.data.activeManagerId === 'eddie_vane') {

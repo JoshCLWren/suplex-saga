@@ -1,6 +1,6 @@
 import { MANAGERS } from '../../data/roster';
 import { gameState } from '../../systems/gameState';
-import { defeatStake, DIRECT_SINGLES_PURSE, victoryPurse } from '../../systems/matchPurse';
+import { cleanWinBonus, defeatStake, DIRECT_SINGLES_PURSE, victoryPurse } from '../../systems/matchPurse';
 
 export function renderGymPurse(host: HTMLElement, hasNext: boolean): void {
   host.replaceChildren();
@@ -28,5 +28,11 @@ export function renderGymPurse(host: HTMLElement, hasNext: boolean): void {
     summary.textContent = 'No bout available yet.';
     details.textContent = 'Training is free and awards XP, not cash.';
   }
-  host.append(heading, summary, details);
+  const conduct = document.createElement('p');
+  const level = data.ruleBreakerLevel;
+  const bonus = cleanWinBonus(level, false);
+  conduct.textContent = bonus
+    ? `Clean win: +${bonus} extra popularity. Successful cheats build Rule Breaker skill: less chance of detection, but smaller purses and loss of that clean-record bonus.`
+    : `Rule Breaker Lv ${level}: no clean-record popularity bonus. Cheats are easier to hide, but your future purses are smaller.`;
+  host.append(heading, summary, details, conduct);
 }
