@@ -1,4 +1,6 @@
 // Everything a man can do this turn, and why he cannot do the rest.
+import { reboundPlan } from './ropeRebound';
+import { reboundBonus, reboundPrice, REBOUND } from './reboundRules';
 import { canDiveOffApron } from './apronDive';
 import { canShoulderIn } from './apronShoulder';
 import { HOLD_COST, holdSwitchReason } from '../../systems/holds';
@@ -53,6 +55,7 @@ export type MenuBout = Pick<
   | 'knuckles'
   | 'phase'
   | 'turnQueue'
+  | 'stage'
 > &
   BoutRulesBout;
 
@@ -138,11 +141,22 @@ function addAttacks(turn: Turn): void {
       'hot'
     );
   }
+  const route =
+    u.spatialContinuity && bout.hasRopes() && !bout.match.isSteelCage && reboundPlan(u, target, bout.stage.ring);
+  if (route)
+    add(
+      'rope_run',
+      'Run the ropes',
+      `${route.stamina} stamina · +${REBOUND.momentum} next attack`,
+      needs(u, route.stamina),
+      'hot'
+    );
   for (const m of knownMoves(u)) {
     add(
       `move:${m.id}`,
       m.name,
-      price(m.rules.stamina, m.rules.momentum),
+      price(m.rules.stamina, reboundPrice(u, m.rules.momentum)) +
+        (reboundBonus(u) && m.rules.momentum ? ' · rebound' : ''),
       whyNotMove(bout, u, target, m),
       m.rules.momentum >= HOT_MOVE_MOMENTUM ? 'hot' : 'plain'
     );

@@ -1,4 +1,5 @@
 // Turns the menu choice into the thing that happens.
+import { runRebound } from './ropeRebound';
 import { apronDive } from './apronDive';
 import { apronShoulder } from './apronShoulder';
 import type { Escape } from '../../systems/holds';
@@ -56,6 +57,7 @@ type Action = (bout: ActionsBout, u: CombatUnit, target: CombatUnit, id: string)
 
 /** Holding on, covering up and getting about. */
 const MANOEUVRES: Record<string, Action> = {
+  rope_run: (bout, u, target) => void runRebound(bout, u, target),
   escape: (bout, _u, _target, id) => escape(bout, id as Escape),
   wrench: (bout) => wrench(bout),
   letgo: (bout) => letGo(bout),
@@ -120,6 +122,7 @@ export function doMenu(bout: ActionsBout, key: string, targetUid: string): void 
   if (!entry || entry.locked || !u || !target) return;
   const [kind, id] = [key.split(':')[0], key.slice(key.indexOf(':') + 1)];
 
+  if (kind !== 'move' && kind !== 'rope_run') u.ropeRebound = undefined;
   if (kind === 'down') {
     standUp(bout, u);
     bout.emitSnapshot();

@@ -15,6 +15,7 @@ import { sound } from '../../systems/audio';
 import { POSE } from '../../systems/paperDoll';
 import { gameState } from '../../systems/gameState';
 import type { CombatUnit } from './types';
+import { reboundBonus } from './reboundRules';
 import { gymRecoverable, recoveryQueue, recoverGymPosture } from './recovery';
 import { getBackUp, recordFall } from './falls';
 import { applyUnitFacing, goHome, restingSpot, setIdleExpression, standUp } from './posing';
@@ -358,6 +359,7 @@ export function settleBrawl(bout: TurnsBout, attacker: CombatUnit): void {
 export function finishTurn(bout: TurnsBout, attacker: CombatUnit): void {
   if (bout.blind === attacker.team) bout.blind = null;
   attacker.climbing = false;
+  for (const u of [...bout.players, ...bout.rivals]) if (!reboundBonus(u)) u.ropeRebound = undefined;
   settleBrawl(bout, attacker);
   if (bout.checkBattleEnd()) return;
   bout.stage.focus(null);
