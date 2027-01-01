@@ -37,13 +37,13 @@ try {
   page.on('pageerror', (err) => console.error(err));
   await page.goto('http://127.0.0.1:' + server.address().port);
   await page.addScriptTag({ content: outputFiles[0].text });
-  const pictures = await page.evaluate((v) => window.renderRing(v), venue);
+  const pictures = await page.evaluate((v) => window.renderRing(v[0], v[1]), [venue, process.argv[3] === 'reactions']);
   const directory = path.join(root, 'assets/3d/ring');
   fs.mkdirSync(directory, { recursive: true });
   for (const [layer, url] of Object.entries(pictures)) {
     const png = Buffer.from(url.split(',')[1], 'base64');
     const hash = createHash('sha256').update(png).digest('hex').slice(0, 8);
-    const output = path.join(directory, `${venue}-ring-${layer}-${hash}.png`);
+    const output = path.join(directory, `${venue}-ring-${layer}-${hash}.${layer === 'reactions' ? 'webp' : 'png'}`);
     fs.writeFileSync(output, png);
     console.log(output);
   }
