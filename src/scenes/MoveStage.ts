@@ -193,10 +193,12 @@ export class MoveStage {
   }
 
   refereeTo(x: number, y: number, frame: RefereeFrame, ms = 320, faceLeft = false): Promise<void> {
+    this.referee.endWatchCheck();
     return this.referee.to(x, y, frame, ms, faceLeft);
   }
 
   refereeShows(frame: RefereeFrame, faceLeft?: boolean, depth?: number): void {
+    this.referee.endWatchCheck();
     this.referee.shows(frame, faceLeft, depth);
   }
 
