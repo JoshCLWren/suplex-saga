@@ -30,7 +30,6 @@ describe('pre-match choices (#957)', () => {
     expect(rule('.battle-intro-copy')).toMatch(/min-height:\s*0/);
     expect(rule('.battle-intro-copy')).toMatch(/overflow-y:\s*auto/);
     expect(rule('\\.cmd-grid\\.battle-phase-actions')).toMatch(/flex:\s*none/);
-    expect(rule('.battle-result-copy')).toMatch(/overflow-y:\s*auto/);
     expect(html).not.toContain('.cmd-panel:has(> .battle-log)');
   });
 
@@ -38,5 +37,17 @@ describe('pre-match choices (#957)', () => {
     const hud = readFileSync('src/ui/screens/battleHud.ts', 'utf8');
     expect(hud).toContain("getElementById('btn-ring-bell')?.addEventListener('click'");
     expect(hud).not.toContain("getElementById('battle-win-card')?.addEventListener('click'");
+  });
+});
+
+describe('post-match result panel (#958)', () => {
+  it('fits the reserved panel without a scrolling result area', () => {
+    expect(rule('.battle-result-copy')).toMatch(/overflow:\s*hidden/);
+    expect(rule('.battle-result-copy')).not.toMatch(/overflow-y:\s*auto/);
+    expect(rule('.result-rating')).toMatch(/display:\s*flex/);
+    expect(rule('.result-stars')).toMatch(/font-size:\s*24px/);
+    const hud = readFileSync('src/ui/screens/battleHud.ts', 'utf8');
+    expect(hud).toContain('class="result-rating"');
+    expect(hud).toContain('CONTINUE TO GYM');
   });
 });
