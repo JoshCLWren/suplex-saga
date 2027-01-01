@@ -5,7 +5,7 @@ import { stagePixelsPerMetre } from '../three/modelScale';
 import { setIdleExpression } from './posing';
 import { walk } from './timing';
 import { rearStance } from './unitRules';
-import { matPoint, planFacingRoute, projectMat, type FacingIntent, type FacingRoute } from './facingRoute';
+import { planFacingRoute, projectMat, type FacingIntent, type FacingRoute } from './facingRoute';
 
 const grounded = (u: CombatUnit) =>
   Boolean(u.sprite && u.spatialContinuity && !u.ko && !u.down && !u.held && !u.climbing && !u.onApron);
