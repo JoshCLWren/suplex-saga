@@ -18,6 +18,8 @@ import { restoreFileEnds } from './fileEnds';
 import { SETTLE_MS, settleFor, settleFrame, staysDown } from './settle';
 import { ROPE_GIVE_MS, type PlayOptions, type RingGeometry } from './types';
 import { loadNativeScene, nativeFile, NativePreparation, type NativeRequest } from './nativePreparation';
+import { heldMatSlope } from './heldMatProjection';
+import { rememberNativeRopeContact } from './nativeRopeContact';
 import { approachNative } from './nativeApproach';
 import { facingLeft } from './nativeEntry';
 import { planNativePlacement } from './nativePlacement';
@@ -108,6 +110,7 @@ export class ModelMoves {
       target,
       groundedTravel,
     } = placement;
+    rememberNativeRopeContact(o, scene, { origin, floor, metre, dir }, ring);
     return new Promise((resolve) => {
       this.now = {
         o,
@@ -123,6 +126,7 @@ export class ModelMoves {
         },
         envelope,
         groundedTravel,
+        heldMatSlope: scene.file?.held === undefined ? undefined : heldMatSlope(ring, floor, metre),
         baseFloor: fitted || continuous ? baseFloor : undefined,
         entryFloor: fitted ? { attacker: a.y, defender: t.y } : undefined,
         origin,
@@ -209,6 +213,12 @@ export class ModelMoves {
     return this.releasePending;
   }
 
+  private syncHeldMat(m: Running, ring: RingGeometry): void {
+    if (m.scene.file?.held === undefined) return;
+    m.heldMatSlope = heldMatSlope(ring, m.floor, m.metre);
+    rememberNativeRopeContact(m.o, m.scene, m, ring);
+  }
+
   private sheet(): Phaser.GameObjects.Sprite {
     const textures = this.scene.textures;
     if (!textures.exists(KEY)) textures.addCanvas(KEY, this.canvas);
@@ -225,7 +235,7 @@ export class ModelMoves {
       ? (a: number, b: number) =>
           (projectTravelFloor(travel, m.floor, m.metre, b) - projectTravelFloor(travel, m.floor, m.metre, a)) / m.metre
       : undefined;
-    const hips = m.scene.draw(m.clip, m.dive?.at(m.clip), m.dive?.cameraX, fit, lift);
+    const hips = m.scene.draw(m.clip, m.dive?.at(m.clip), m.dive?.cameraX, fit, lift, m.heldMatSlope);
 
     if (!pairGraphicsAvailable()) return false;
     m.hips = hips;
@@ -280,6 +290,7 @@ export class ModelMoves {
     // The existing held picture is unchanged until a real strain; do not redraw a static 3D frame.
     if (h && !this.now) {
       if (ring && reflowNative(h, ring)) {
+        this.syncHeldMat(h, ring);
         this.show(h, 0, Boolean(camera.view?.fitNativePair));
         focusNativeMove(camera, h);
       }
@@ -294,7 +305,10 @@ export class ModelMoves {
     const m = this.now;
     if (!m) return { done: false, kept: false };
     if (m.groundedTravel && ring) m.groundedTravel.ring = ring;
-    if (ring && reflowNative(m, ring) && this.sprite?.visible) this.show(m, 0, Boolean(camera.view?.fitNativePair));
+    if (ring && reflowNative(m, ring)) {
+      this.syncHeldMat(m, ring);
+      if (this.sprite?.visible) this.show(m, 0, Boolean(camera.view?.fitNativePair));
+    }
     if (m.settle) return this.settling(m, dt);
     if (approachNative(m, dt, camera)) return { done: false, kept: false };
     focusNativeMove(camera, m.groundedTravel ? { ...m, floor: groundedTravelFloor(m) } : m);

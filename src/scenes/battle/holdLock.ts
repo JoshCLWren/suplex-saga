@@ -1,5 +1,8 @@
 // The lock itself: whether a move holds him, and letting it go.
 import type { MoveSpec } from '../../data/moves';
+import { isNoDqMatch } from '../../systems/matchRules';
+import { nativeRopeContact } from '../stage/nativeRopeContact';
+import { REF } from '../../data/refereeAsset';
 import { sound } from '../../systems/audio';
 import type { CombatUnit } from './types';
 import { bodyX } from './unitRules';
@@ -39,8 +42,24 @@ export function releaseHold(bout: HoldLockBout, say?: string, fast = false, retu
   return Promise.resolve();
 }
 
-export function breakAtTheRopes(bout: HoldLockBout, target: CombatUnit): void {
+/** Actual held pose, not the odds of reaching a distant rope. Legacy matches
+ * and rules without rope breaks retain their prior resolution. */
+export function physicalRopeBreak(
+  bout: { match: Parameters<typeof isNoDqMatch>[0]; hasRopes(): boolean },
+  attacker: CombatUnit,
+  target: CombatUnit,
+  move: string
+): boolean {
+  return (
+    nativeRopeContact(attacker, target, move) && !isNoDqMatch(bout.match) && !bout.match.isGauntlet && bout.hasRopes()
+  );
+}
+
+export function breakAtTheRopes(bout: HoldLockBout, target: CombatUnit, physical = false): void {
   sound.playSfx('sfx_crowd_pop', { volume: 0.55 });
   showFloatingText(bout, bodyX(target), target.homeY - target.visibleHeight * 0.6, 'ROPE BREAK!', '#38d9ff');
-  bout.logText = `ROPE BREAK! ${target.name} gets a hand on the ropes and the ref forces the break!`;
+  if (physical) bout.stage.refereeShows(REF.WAVE);
+  bout.logText = physical
+    ? `ROPE BREAK! ${target.name} is against the ropes and the ref forces the break!`
+    : `ROPE BREAK! ${target.name} gets a hand on the ropes and the ref forces the break!`;
 }

@@ -38,9 +38,9 @@ import { flashDamage, haunt, mouthOff, showFloatingText, spawnImpactBurst } from
 import { foodOnFloor } from './boutRules';
 import { raiseReaper, summonsReaper } from './reaper';
 import { giveRopes } from './arena';
-import { holdsOn, releaseHold } from './holdLock';
+import { breakAtTheRopes, physicalRopeBreak, holdsOn, releaseHold } from './holdLock';
 import { keepsAuthoredPin } from './authoredPin';
-import { walk } from './timing';
+import { wait, walk } from './timing';
 import type { ArenaBout } from './arena';
 import type { BoutRulesBout } from './boutRules';
 import type { EffectsBout } from './effects';
@@ -262,10 +262,17 @@ export async function performMove(
   bout.usedMoves.add(name);
   const big = power >= BIG_HIT_POWER;
   if (big) bout.ringside.shout(attacker.team);
-  const mouthy = beaten
-    ? undefined
-    : mouthOff(bout, attacker, big ? 'bighit' : 'hit', big ? TALK_CHANCE.bighit : TALK_CHANCE.hit);
-  if (beaten) {
+  const ropes = move.group === 'hold' && physicalRopeBreak(bout, attacker, target, move.id);
+  const mouthy =
+    beaten || ropes
+      ? undefined
+      : mouthOff(bout, attacker, big ? 'bighit' : 'hit', big ? TALK_CHANCE.bighit : TALK_CHANCE.hit);
+  if (ropes) {
+    breakAtTheRopes(bout, target, true);
+    bout.emitSnapshot();
+    if (locks) await releaseHold(bout, undefined, false, false);
+    await wait(bout, 380);
+  } else if (beaten) {
     // already out cold when it went on
     recordFall(
       bout,

@@ -19,7 +19,7 @@ import { sound } from '../../systems/audio';
 import { REF } from '../../data/refereeAsset';
 import type { CombatUnit } from './types';
 import { bodyX, conditionOf, knownMoves, specialist } from './unitRules';
-import { breakAtTheRopes, releaseHold } from './holdLock';
+import { breakAtTheRopes, physicalRopeBreak, releaseHold } from './holdLock';
 import { recordFall } from './falls';
 import { showFloatingText } from './effects';
 import type { EffectsBout } from './effects';
@@ -37,8 +37,20 @@ export type SubmissionsBout = Pick<
   FallsBout &
   HoldLockBout;
 
+/** A forced break never counts as a submission, even when the receiver
+ * is unconscious. Release the native tail without moving the world anchor. */
+function breakPhysicalHold(bout: SubmissionsBout): boolean {
+  const hold = bout.hold;
+  if (!hold || !physicalRopeBreak(bout, hold.by, hold.on, hold.move.id)) return false;
+  breakAtTheRopes(bout, hold.on, true);
+  bout.emitSnapshot();
+  void releaseHold(bout, undefined, false, false).then(() => bout.finishTurn(hold.by));
+  return true;
+}
+
 /** He cannot take any more, or says so. */
 export function submit(bout: SubmissionsBout, how: 'taps out' | 'passes out'): void {
+  if (breakPhysicalHold(bout)) return;
   const { by, on, name } = bout.hold!;
   // No conscious gesture once health is gone or the wrestler is already out cold.
   if (on.hp <= 0 || on.outCold) how = 'passes out';
@@ -68,6 +80,7 @@ export function submit(bout: SubmissionsBout, how: 'taps out' | 'passes out'): v
 
 /** The holder's turn: he wrenches it. */
 export function wrench(bout: SubmissionsBout): void {
+  if (breakPhysicalHold(bout)) return;
   const { by, on, move, name } = bout.hold!;
   by.sta = Math.max(0, by.sta - HOLD_COST.wrench);
   const dmg = wrenchDamage(move.rules.power, on.maxHp, specialist(by));
