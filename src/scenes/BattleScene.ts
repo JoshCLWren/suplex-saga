@@ -60,7 +60,7 @@ export class BattleScene extends Phaser.Scene {
   matchToken: object = {};
   cancelBellWait?: () => void;
   loadingFighters = false;
-  private graphicsGate = new BattleGraphicsGate();
+  private graphicsGate = new BattleGraphicsGate(() => this.stage.resumeGraphics());
   get graphicsInterrupted(): boolean {
     return this.graphicsGate.waiting;
   }

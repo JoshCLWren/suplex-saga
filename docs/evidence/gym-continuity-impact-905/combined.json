@@ -1,0 +1,153 @@
+{
+  "testedSource": "11115c574a763b850b39cd0e552c7f5049859913",
+  "tree": "36e8828b44f7f66115d701481882f357de482f8d",
+  "parents": [
+    "210134d14fbb4bfd8c877962691f46bd848243f9",
+    "30d865a097a389acee7f94a253ec7f1606536678",
+    "8b74c8593a52f687700978703dd58410a897106c"
+  ],
+  "check": {
+    "typecheck": true,
+    "lint": true,
+    "size": true,
+    "tests": 1333,
+    "suites": 235,
+    "build": true
+  },
+  "browser": {
+    "viewport": [
+      390,
+      844
+    ],
+    "seed": 1,
+    "legalActions": [
+      "body_slam",
+      "body_slam",
+      "body_slam",
+      "body_slam",
+      "body_slam",
+      "body_slam",
+      "body_slam",
+      "body_slam",
+      "escape:break"
+    ],
+    "observerSamples": 2082,
+    "settledMenuRootOrFacingChanges": 0,
+    "pageErrors": 0,
+    "httpErrors": 0,
+    "result": "Tane wins by Camel Clutch; gym returns Kojiro, $82, 0W/1L",
+    "initialRuns": 17,
+    "heldReleaseRuns": 1,
+    "duplicateCues": 0,
+    "cueTiming": "All 17 initial runs produced one cue at exact named impact; held release emitted none.",
+    "cues": [
+      [
+        "body_slam",
+        "block",
+        1000,
+        0
+      ],
+      [
+        "heavy_forearm",
+        "land",
+        458.33000000000004,
+        33
+      ],
+      [
+        "body_slam",
+        "land",
+        2880,
+        71.4
+      ],
+      [
+        "sidewalk_slam",
+        "block",
+        1400,
+        0
+      ],
+      [
+        "body_slam",
+        "block",
+        1000,
+        0
+      ],
+      [
+        "headbutt",
+        "land",
+        550,
+        33
+      ],
+      [
+        "body_slam",
+        "block",
+        1000,
+        0
+      ],
+      [
+        "iron_spinebuster",
+        "block",
+        420,
+        0
+      ],
+      [
+        "body_slam",
+        "block",
+        1000,
+        0
+      ],
+      [
+        "spear",
+        "dodge",
+        1250,
+        0
+      ],
+      [
+        "body_slam",
+        "block",
+        1000,
+        0
+      ],
+      [
+        "body_kick",
+        "land",
+        333.33299999999997,
+        33
+      ],
+      [
+        "body_slam",
+        "block",
+        1000,
+        0
+      ],
+      [
+        "standing_spanish_fly",
+        "block",
+        692,
+        0
+      ],
+      [
+        "body_slam",
+        "block",
+        1000,
+        0
+      ],
+      [
+        "fisherman_buster",
+        "land",
+        2020,
+        63
+      ],
+      [
+        "camel_clutch",
+        "land",
+        600,
+        34
+      ]
+    ]
+  },
+  "limitations": [
+    "No ordinary pin in this natural full match; deterministic kickout/rope-break step-off regressions passed in 13 targeted tests and full suite.",
+    "Settled-menu observation is not whole-clip spatial coverage; original independently-reviewed viewport and inter-clip measurements are retained.",
+    "Has not been merged/deployed; no live production claim."
+  ]
+}

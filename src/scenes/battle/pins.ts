@@ -23,6 +23,7 @@ import { conditionOf, gainMomentum } from './unitRules';
 import { disqualify, refCatches } from './cheating';
 import { mouthOff, say, showFloatingText } from './effects';
 import { restingSpot } from './posing';
+import { stepOffCover } from './pinRelease';
 import { pinPlacement } from './pinPlacement';
 import { authoredPinPlacement } from './authoredPin';
 import { tween, wait } from './timing';
@@ -78,7 +79,14 @@ export async function executePin(
   bout.logText = `${attacker.name} covers ${target.name}${how.feetOnRopes ? ' with his FEET ON THE ROPES' : ''}!`;
   bout.emitSnapshot();
   const h = target.visibleHeight;
-  const dir = mine ? 1 : -1;
+  const dir =
+    attacker.spatialContinuity && target.spatialContinuity && attacker.sprite && target.sprite
+      ? attacker.sprite.x < target.sprite.x
+        ? 1
+        : -1
+      : mine
+        ? 1
+        : -1;
   const authored = authoredPinPlacement(bout.stage, attacker, target, Boolean(how.rolledUp));
   const at = authored ?? restingSpot(bout, { ...target, stance: 'down' });
   if (!authored)
@@ -181,6 +189,7 @@ export async function executePin(
 
   attacker.sprite?.setFrame(POSE.WALK_1);
   bout.stage.refereeShows(REF.STAND);
+  if (!authored && !how.rolledUp) await stepOffCover(bout, attacker, target);
   if (saved) {
     const helper = helpers[0];
     applyPinSave(gameState.data, helper, target);

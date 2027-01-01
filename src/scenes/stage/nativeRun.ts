@@ -13,8 +13,10 @@ export interface Running {
   o: PlayOptions;
   scene: PairScene;
   dir: 1 | -1;
+  liveEntry?: boolean;
+  continuous?: boolean;
   metre: number;
-  anchor: { attackerX: number; targetX: number };
+  anchor: { attackerX: number; targetX: number; centreX?: number };
   origin: number;
   floor: number;
   fitX?: PairBoundsX;
@@ -29,6 +31,8 @@ export interface Running {
   impact: number;
   landed: boolean;
   freeze: number;
+  /** Post-draw authored hit-stop deadline; null reanchors its balance at the first restored frame. */
+  freezeUntil?: number | null;
   blocked: number;
   hips: { a: number; b: number; up: { a: number; b: number } };
   settle?: { who: Settle; ms: number };

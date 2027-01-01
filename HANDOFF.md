@@ -3,6 +3,27 @@
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
+## First gym position continuity + authored impact polish — review candidate
+
+Integrated independently reviewed #905 (Sol pass on 210134d1) and #904 (different-model pass on 30d865a0) with current main 8b74c859; the combined tested source tree is 36e8828b44f7f66115d701481882f357de482f8d.
+Both original visual/technical proof sets remain in docs/evidence. No move JSON or model size/material changes.
+The continuity step-off for unsuccessful ordinary pins keeps the receiver fixed; exact
+kickout and rope-break tests check the awaited walk, open-side edge placement and
+heading. The combined natural match did not reach an ordinary pin, so no new visual
+pin acceptance is claimed.
+
+Actual 390×844 legal game: 9 actions; 17 initial native file runs each emitted one
+cue at the exact authored impact, including 6 landed hits/slams and 11 whiffs;
+one separate held release run emitted no second cue. 2,082 observer samples, no
+detected settled-menu root drift or flip, no page/HTTP errors. Tane won naturally
+with Camel Clutch, returned Kojiro to the gym ($82, 0W/1L). Build, typecheck, lint,
+size and all 1,333 tests / 235 suites passed. [Combined receipt](docs/evidence/gym-continuity-impact-905/combined.json).
+Independent integrated review and final hosted CI are required before release.
+Position continuity and impact only: recovery scheduling, running/rebound actions
+and referee behavior remain separate. Authors submit complete Ready moves via
+regular PRs, not GitHub Drafts or status-only followups; no new claims while the
+move review backlog is unresolved.
+
 ## Curated roster + approved Dropkick and Spear — next release candidate
 
 Exact tested source 6fc4727c: roster integration dfe62dc0 plus independently

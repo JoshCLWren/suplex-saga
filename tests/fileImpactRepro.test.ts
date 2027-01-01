@@ -1,4 +1,5 @@
-import { expect, test } from 'vitest';
+import { BattleGraphicsGate } from '../src/scenes/battle/graphicsGate';
+import { expect, test, vi } from 'vitest';
 import { ModelMoves } from '../src/scenes/stage/modelMove';
 test('authored whoosh survives actual model hit dispatch', () => {
   const events: unknown[][] = [];
@@ -80,12 +81,13 @@ test.each<Outcome>(['land', 'dodge', 'block'])('model stage plays the authored %
     impact: 20,
     clip: 0,
     landed: false,
+    ms: 0,
+    legs: [],
     blocked: 0,
   };
   const stage = {
     now: state,
     held: null,
-    approach: () => false,
     show: () => {},
     hit: Reflect.get(ModelMoves.prototype, 'hit'),
   };
@@ -156,6 +158,8 @@ test('actual late ModelMoves ticks display the named impact and finish a turn ex
     metre: 40,
     floor: 100,
     freeze: 0,
+    ms: 0,
+    legs: [],
     blocked: 0,
     clip: 0,
     impact: 210,
@@ -167,7 +171,6 @@ test('actual late ModelMoves ticks display the named impact and finish a turn ex
   const stage = {
     now: run,
     held: null,
-    approach: () => false,
     show: () => {
       drawn.push(run.clip);
     },
@@ -183,4 +186,79 @@ test('actual late ModelMoves ticks display the named impact and finish a turn ex
   expect(finished).toBe(1);
   expect(resolved).toBe(1);
   expect(stage.now).toBeNull();
+});
+
+test('authored damage at final cue freezes briefly before resolving, without paying or drawing a second impact', () => {
+  let wall = 100;
+  const now = vi.spyOn(performance, 'now').mockImplementation(() => wall);
+  const drawn: number[] = [];
+  const paid: number[] = [];
+  let finished = 0;
+  const run = {
+    o: {
+      outcome: 'land',
+      impactDamage: 40,
+      move: { group: 'grapple', rules: { power: 1 } },
+      onImpact: () => paid.push(run.clip),
+    },
+    scene: { length: 127, keys: [0, 127], file: { sound: 'slam', impact: 127 } },
+    hips: { b: 1 },
+    origin: 0,
+    dir: 1,
+    metre: 40,
+    floor: 100,
+    freeze: 0,
+    blocked: 0,
+    clip: 0,
+    ms: 0,
+    legs: [],
+    impact: 127,
+    landed: false,
+    resolve: () => {
+      finished++;
+    },
+  };
+  const stage = {
+    now: run,
+    held: null,
+    show: () => {
+      drawn.push(run.clip);
+    },
+    finish: () => {},
+    hit: Reflect.get(ModelMoves.prototype, 'hit'),
+  };
+  const update = (dt = 16) => {
+    wall += 16;
+    return Reflect.apply(Reflect.get(ModelMoves.prototype, 'update'), stage, [dt, { focus: () => {} }]);
+  };
+  for (let i = 0; i < 20 && !run.landed; i++) update();
+  expect(paid).toEqual([127]);
+  expect(drawn.at(-1)).toBe(127);
+  expect(run.freeze).toBeGreaterThan(0);
+  expect(finished).toBe(0);
+  // Huge stale catch-up delta cannot consume a hold that was only displayed 16ms ago.
+  const initialFreeze = run.freeze;
+  update(250);
+  expect(run.freeze).toBeCloseTo(initialFreeze - 16, 8);
+  expect(finished).toBe(0);
+  const gate = new BattleGraphicsGate(() => Reflect.apply(ModelMoves.prototype.resumeGraphics, stage, []));
+  const bout = { phase: 'animating', time: { paused: false }, tweens: { paused: false }, emitSnapshot: vi.fn() };
+  wall += 3500; // loss event can arrive long after the last displayed frame
+  expect(gate.sync(bout, false)).toBe(false);
+  wall += 1000;
+  expect(gate.sync(bout, false)).toBe(false); // duplicate loss notification must not reset the pause origin
+  wall += 2000;
+  expect(gate.sync(bout, true)).toBe(true);
+  expect(gate.sync(bout, true)).toBe(true); // do not credit the same pause twice
+  wall += 1500; // driver restoration and repaint can also be slow
+  Reflect.apply(ModelMoves.prototype.update, stage, [250, { focus: () => {} }]);
+  expect(run.freeze).toBeCloseTo(initialFreeze - 16, 8);
+  expect(finished).toBe(0);
+  update(250);
+  expect(run.freeze).toBeCloseTo(initialFreeze - 32, 8);
+  for (let i = 0; i < 20 && stage.now; i++) update();
+  expect(finished).toBe(1);
+  expect(paid).toEqual([127]);
+  expect(stage.now).toBeNull();
+  now.mockRestore();
 });

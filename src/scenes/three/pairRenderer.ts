@@ -41,7 +41,7 @@ export interface PairScene {
   keys?: readonly number[];
   file?: Pick<
     ReturnType<typeof filePlayback>,
-    'impact' | 'held' | 'sound' | 'attackerEnds' | 'defenderEnds' | 'lieFaces'
+    'impact' | 'held' | 'sound' | 'attackerEnds' | 'defenderEnds' | 'lieFaces' | 'facings'
   > & { heldLoopFrom?: number };
   /** Draws that moment onto `canvas` and says where each man's hips are, in metres: along the ring, and up. */
   draw(
@@ -49,7 +49,13 @@ export interface PairScene {
     attackerOffset?: readonly [number, number],
     cameraX?: number,
     fit?: boolean
-  ): { a: number; b: number; up: { a: number; b: number }; cameraX?: number; boundsX?: PairBoundsX };
+  ): {
+    a: number;
+    b: number;
+    up: { a: number; b: number };
+    cameraX?: number;
+    boundsX?: PairBoundsX;
+  };
   /** Compute the actual paired clip envelope without painting frames. */
   placementBounds?(): PairEnvelope | undefined;
   dispose(): void;
@@ -110,7 +116,11 @@ export async function pairScene(
   };
   try {
     if (!renderer) {
-      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+      renderer = new THREE.WebGLRenderer({
+        alpha: true,
+        antialias: true,
+        preserveDrawingBuffer: true,
+      });
       renderer.domElement.addEventListener('webglcontextlost', graphicsChanged);
       renderer.domElement.addEventListener('webglcontextrestored', graphicsChanged);
     }

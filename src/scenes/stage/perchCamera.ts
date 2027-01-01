@@ -46,7 +46,12 @@ function silhouette(frame: Phaser.Textures.Frame): FractionalBounds {
       }
     }
     if (right <= left || bottom <= top) return fullCell; // a not-yet-filled cell can be retried
-    const measured = { left: left / w, right: right / w, top: top / h, bottom: bottom / h };
+    const measured = {
+      left: left / w,
+      right: right / w,
+      top: top / h,
+      bottom: bottom / h,
+    };
     frameBounds.set(frame, measured);
     return measured;
   } catch {
@@ -74,14 +79,22 @@ function visibleBounds(sprite: Phaser.GameObjects.Sprite): PerchBounds {
   const shape = sprite.rotation ? fullCell : silhouette(sprite.frame);
   const left = sprite.flipX ? 1 - shape.right : shape.left;
   const right = sprite.flipX ? 1 - shape.left : shape.right;
-  return { left: b.x + b.width * left, right: b.x + b.width * right, top: b.y + b.height * shape.top };
+  return {
+    left: b.x + b.width * left,
+    right: b.x + b.width * right,
+    top: b.y + b.height * shape.top,
+  };
 }
 
 /** Include the destination before the climb, not just the moving man. World
  * positions, ring geometry and the move's authored starting point stay intact. */
-export function perchBounds(units: readonly CombatUnit[], ring: RingGeometry): PerchBounds | undefined {
+export function perchBounds(
+  units: readonly CombatUnit[],
+  ring: RingGeometry,
+  includeSettled = false
+): PerchBounds | undefined {
   const men = units.filter((u) => !u.ko && u.activeSlot >= 0 && u.sprite?.visible);
-  if (!men.some((u) => u.stance === 'top')) return undefined;
+  if (!men.some((u) => u.stance === 'top' || (includeSettled && u.spatialContinuity))) return undefined;
   let left = Infinity,
     right = -Infinity,
     top = Infinity;

@@ -3,15 +3,14 @@ import { matchFiles, resultOf } from '../../data/moveFile/catalogue';
 import { is3DMove } from '../../data/moves/threeD';
 import { HELD_MS, IMPACT_MS } from '../../data/moves/threeDImpact';
 import { fireImpact } from './impactCue';
-import { nextFileClipTime } from './frameClock';
+import { nativeHit, nextNativeClip, updateNativeFreeze } from './nativeImpact';
 import { startWrench, updateWrench, type WrenchState } from './heldWrench';
-import { impactOf } from '../../systems/impact';
-import { POSE, runFrame, walkFrame } from '../../systems/paperDoll';
+import { POSE } from '../../systems/paperDoll';
 import type { CombatUnit } from '../BattleScene';
 import { PAIR_FLOOR, PAIR_H, PAIR_W, PX_PER_METRE, pairGraphicsAvailable, type PairScene } from '../three/pairRenderer';
 import type { StageCamera } from './camera';
-import { focusNativeMove, focusNativeApproach } from './nativeCamera';
-import { includePairWorldBounds, type PairBoundsX } from '../three/pairBounds';
+import { focusNativeMove } from './nativeCamera';
+import { includePairWorldBounds } from '../three/pairBounds';
 import type { Leg, Running } from './nativeRun';
 import { reflowNative } from './nativeReflow';
 import { restoreFileEnds } from './fileEnds';
@@ -21,12 +20,13 @@ import { clamp, ROPE_GIVE_MS, type PlayOptions, type RingGeometry } from './type
 import { stagePixelsPerMetre } from '../three/modelScale';
 import { authoredPlacementRequired, loadNativeScene, NativePreparation, type NativeRequest } from './nativePreparation';
 import { fitNativePlacement } from './nativeRingFit';
+import { approachNative } from './nativeApproach';
+import { entryDirection, facingLeft, fitLiveEntry } from './nativeEntry';
 const A_AT = -0.3;
 const B_AT = 0.53;
 const EDGE = 0.9;
 const WALK_MS_PER_METRE = 230;
 const RUN_MS_PER_METRE = 150;
-const STEP_MS = 120;
 const BLOCK_MS = 420;
 const DEPTH = 1202;
 const KEY = 'model_pair';
@@ -42,6 +42,11 @@ export class ModelMoves {
   constructor(private scene: Phaser.Scene) {
     this.canvas.width = PAIR_W;
     this.canvas.height = PAIR_H;
+  }
+
+  /** The exact impact picture earned no visible hold time while the graphics gate was closed. */
+  resumeGraphics(): void {
+    if (this.now?.freezeUntil !== undefined) this.now.freezeUntil = null;
   }
 
   takes(o: PlayOptions): boolean {
@@ -78,11 +83,16 @@ export class ModelMoves {
       return new Promise<boolean>(() => {});
     }
     if (!scene) return false;
-    const dir = o.attacker.team === 'player' ? 1 : -1;
+    const fallbackDir = o.attacker.team === 'player' ? 1 : -1;
     const metre = stagePixelsPerMetre(o.attacker.unitScale);
     const baseFloor = o.target.homeY;
-    let floor = baseFloor;
+    const continuous = Boolean(o.attacker.spatialContinuity && o.target.spatialContinuity);
+    const liveEntry = continuous && authoredPlacementRequired(o, ring);
+    let floor = continuous && o.target.stance !== 'top' ? t.y : baseFloor;
     const initial = scene.file ? scene.draw(0) : { a: A_AT, b: B_AT, up: { a: 1, b: 1 } };
+    const actorA = { x: a.x, y: a.y, stance: o.attacker.stance };
+    const actorB = { x: t.x, y: t.y, stance: o.target.stance };
+    const dir = liveEntry ? entryDirection(actorA, actorB, initial, fallbackDir) : fallbackDir;
     const dive =
       file && result && o.move.group === 'diving' && result.poses[0]?.attacker.hips.from === 'corner'
         ? divePlacement(file, result, ring, dir, metre, t.x, initial.b, floor)
@@ -90,8 +100,12 @@ export class ModelMoves {
     const preferred = t.x - dir * initial.b * metre;
     const envelope =
       !dive && authoredPlacementRequired(o, ring) ? (prepared?.bounds ?? scene.placementBounds?.()) : undefined;
-    const fitted = envelope && fitNativePlacement(preferred, floor, metre, dir, ring, envelope);
-    if (envelope && !fitted) {
+    const fitted =
+      envelope &&
+      (liveEntry
+        ? fitLiveEntry(actorA, actorB, initial, metre, dir, ring, envelope)
+        : fitNativePlacement(preferred, floor, metre, dir, ring, envelope));
+    if ((liveEntry || envelope) && !fitted) {
       scene.dispose();
       return 'no-room';
     }
@@ -118,10 +132,16 @@ export class ModelMoves {
         o,
         scene,
         dir,
+        liveEntry,
+        continuous,
         metre,
-        anchor: { attackerX: o.attacker.homeX, targetX: o.target.homeX },
+        anchor: {
+          attackerX: o.attacker.homeX,
+          targetX: o.target.homeX,
+          centreX: continuous ? o.target.continuityCentreX : undefined,
+        },
         envelope,
-        baseFloor: fitted ? baseFloor : undefined,
+        baseFloor: fitted || continuous ? baseFloor : undefined,
         entryFloor: fitted ? { attacker: a.y, defender: t.y } : undefined,
         origin,
         floor,
@@ -243,59 +263,22 @@ export class ModelMoves {
     const place = (u: CombatUnit, x: number) => {
       u.sprite!.setVisible(true).setPosition(
         m.origin + m.dir * x * m.metre,
-        m.dive || m.entryFloor ? m.floor : u.sprite!.y
+        m.dive || m.entryFloor || m.continuous ? m.floor : u.sprite!.y
       );
     };
     place(m.o.attacker, m.hips.a);
     if (m.scene.file || m.o.outcome === 'land') place(m.o.target, m.hips.b);
     else m.o.target.sprite!.setVisible(true);
-    if (m.scene.file) restoreFileEnds(m.scene.file, m.o.attacker, m.o.target);
-    else if (staysDown(m.o.move.rules.leaves, m.o.outcome, m.hips.up)) m.o.target.sprite!.setFrame(POSE.FLAT);
+    if (m.scene.file) {
+      restoreFileEnds(m.scene.file, m.o.attacker, m.o.target);
+      if (m.o.attacker.spatialContinuity && m.o.target.spatialContinuity) {
+        const f = m.scene.file.facings(m.clip);
+        m.o.attacker.sprite!.setFlipX(facingLeft(f.a, m.dir));
+        m.o.target.sprite!.setFlipX(facingLeft(f.b, m.dir));
+      }
+    } else if (staysDown(m.o.move.rules.leaves, m.o.outcome, m.hips.up)) m.o.target.sprite!.setFrame(POSE.FLAT);
     this.sprite?.setVisible(false);
     this.release(m);
-  }
-
-  /** The walk or run in, one picture at a time. True while they are still on their way. */
-  private approach(m: Running, dt: number, camera: StageCamera): boolean {
-    const total = m.legs.reduce((sum, l) => sum + l.ms, 0);
-    if (m.ms >= total) return false;
-    const before = m.ms;
-    m.ms = Math.min(total, m.ms + dt);
-    let gone = 0;
-    for (const [i, l] of m.legs.entries()) {
-      if (m.ms <= gone + l.ms) {
-        const running = m.legs.length > 1;
-        const x = l.from + (l.to - l.from) * ((m.ms - gone) / l.ms);
-        m.o.attacker
-          .sprite!.setPosition(x, m.o.attacker.sprite!.y)
-          .setFlipX(l.to < l.from)
-          .setFrame(running ? runFrame(m.ms / (STEP_MS * 0.75)) : walkFrame(m.ms / STEP_MS));
-        if (running && i === 1 && before < gone) m.o.onRope?.(l.from);
-        break;
-      }
-      gone += l.ms;
-    }
-    const k = m.ms / total;
-    m.o.target.sprite!.x = m.target.from + (m.target.to - m.target.from) * k;
-    if (m.entryFloor) {
-      m.o.attacker.sprite!.y = m.entryFloor.attacker + (m.floor - m.entryFloor.attacker) * k;
-      m.o.target.sprite!.y = m.entryFloor.defender + (m.floor - m.entryFloor.defender) * k;
-      m.o.attacker.groundY = m.o.attacker.sprite!.y;
-      m.o.target.groundY = m.o.target.sprite!.y;
-      if (
-        m.o.target.stance === 'up' &&
-        Math.abs(m.target.to - m.target.from) + Math.abs(m.floor - m.entryFloor.defender) > 4
-      )
-        m.o.target.sprite!.setFrame(walkFrame(m.ms / STEP_MS));
-    }
-    const a = m.o.attacker.sprite!.x,
-      b = m.o.target.sprite!.x;
-    const fitX: PairBoundsX | undefined =
-      m.entryFloor && camera.view.fitNativePair
-        ? [Math.min(a, b) - m.metre * 0.6, Math.max(a, b) + m.metre * 0.6]
-        : undefined;
-    focusNativeApproach(camera, m, fitX);
-    return true;
   }
 
   update(dt: number, camera: StageCamera, ring?: RingGeometry): { done: boolean; kept: boolean } {
@@ -319,19 +302,17 @@ export class ModelMoves {
     if (!m) return { done: false, kept: false };
     if (ring && reflowNative(m, ring) && this.sprite?.visible) this.show(m, 0, Boolean(camera.view?.fitNativePair));
     if (m.settle) return this.settling(m, dt);
-    if (this.approach(m, dt, camera)) return { done: false, kept: false };
+    if (approachNative(m, dt, camera)) return { done: false, kept: false };
     focusNativeMove(camera, m);
     if (m.freeze > 0) {
-      m.freeze -= dt;
+      updateNativeFreeze(m, dt);
       return { done: false, kept: false };
     }
     if (m.blocked > 0) return this.blocked(m, dt);
     const keep = (!m.scene.file || m.scene.file.held !== undefined) && m.o.keep && m.o.outcome === 'land';
     const end = keep ? (m.scene.file?.held ?? HELD_MS[m.o.move.id] ?? m.impact) : m.scene.length;
     const previousClip = m.clip;
-    m.clip = m.scene.file
-      ? nextFileClipTime(m.clip, end, dt, m.scene.keys ?? [], m.impact, m.landed)
-      : Math.min(end, m.clip + dt);
+    m.clip = nextNativeClip(m, end, dt);
     // A context lost during render must not pay impact, settle or advance this clock.
     if (this.show(m, 0, Boolean(camera.view?.fitNativePair)) === false) {
       m.clip = previousClip;
@@ -343,7 +324,7 @@ export class ModelMoves {
       m.blocked = BLOCK_MS;
       m.o.onWhiff?.();
     } else fireImpact(m, m.o.outcome, m.scene.file?.sound, (cue) => this.hit(m, cue), m.o.onWhiff);
-    if (m.clip < end) return { done: false, kept: false };
+    if (m.clip < end || (m.scene.file && m.freeze > 0)) return { done: false, kept: false };
     const who = keep || m.scene.file ? {} : settleFor(m.o.move.group, m.o.move.rules.leaves, m.o.outcome, m.hips.up);
     if (who.attacker || who.target) {
       this.finish(m);
@@ -371,12 +352,7 @@ export class ModelMoves {
   }
 
   private hit(m: Running, cue = m.scene.file?.sound): void {
-    const slam = ['grapple', 'behind', 'ground'].includes(m.o.move.group);
-    const kind = (m.scene.file ? m.scene.file.sound === 'slam' : slam) ? 'slam' : 'hit';
-    const power = m.o.power ?? m.o.move.rules.power;
-    m.freeze = impactOf(kind, power).freezeMs;
-    const x = m.origin + m.dir * m.hips.b * m.metre;
-    m.o.onImpact(kind, true, x, m.floor - (slam ? 0 : 1.2 * m.metre), cue);
+    nativeHit(m, cue);
   }
 
   private blocked(m: Running, dt: number): { done: boolean; kept: boolean } {

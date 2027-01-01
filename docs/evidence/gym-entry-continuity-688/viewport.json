@@ -1,0 +1,90 @@
+{
+  "testedSource": "0f031d9ad20b1404a8711b610bd8a72adbff7605",
+  "scope": "First-gym singles. Locally built checked-out source with real game assets, not production. Normal Kojiro versus Tane match, legal Body Slam, next settled player menu. Resized the same browser without restarting the scene.",
+  "viewports": [
+    [
+      390,
+      844
+    ],
+    [
+      844,
+      390
+    ],
+    [
+      1280,
+      800
+    ],
+    [
+      390,
+      844
+    ]
+  ],
+  "screenRoots": [
+    [
+      [
+        145.57996677350195,
+        538.7012
+      ],
+      [
+        266.06,
+        538.7012
+      ]
+    ],
+    [
+      [
+        385.7111773838135,
+        219.08
+      ],
+      [
+        474.17891544685517,
+        219.08
+      ]
+    ],
+    [
+      [
+        554.9581552066367,
+        498.17
+      ],
+      [
+        762.2798346435799,
+        498.17
+      ]
+    ],
+    [
+      [
+        145.57996677350198,
+        538.7012
+      ],
+      [
+        266.06000000000006,
+        538.7012
+      ]
+    ]
+  ],
+  "sharedUnitScale": [
+    1.6150358854111966,
+    1.1859107924079322,
+    2.7791489024982923,
+    1.6150358854111966
+  ],
+  "assertions": {
+    "normalizedRoot": "((sprite.x - continuityCentreX)/unitScale, (sprite.y - homeY)/unitScale)",
+    "maxNormalizedDriftUpperBound": 4e-14,
+    "unchangedHeading": [
+      false,
+      true
+    ],
+    "unchangedStance": [
+      "up",
+      "up"
+    ],
+    "visibleAtAllViewports": [
+      "Kojiro Sakamoto",
+      "Tane Whakatau",
+      "referee"
+    ],
+    "pageErrors": 0,
+    "httpErrors": 0
+  },
+  "limits": "This resize check is after an exchange. It does not test a midair resize, other match types, a complete match on this particular run, or the timing or recovery choreography tracked separately."
+}

@@ -64,6 +64,9 @@ export interface CombatUnit {
   shadow?: Phaser.GameObjects.Image;
   /** Mat line the wrestler is over while he is out of his own spot. */
   groundY?: number;
+  /** True for actual gym singles; spawn home is a viewport anchor, not a between-turn destination. */
+  spatialContinuity?: boolean;
+  continuityCentreX?: number;
   homeX: number;
   homeY: number;
 }
