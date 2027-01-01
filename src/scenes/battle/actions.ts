@@ -1,5 +1,6 @@
 // Turns the menu choice into the thing that happens.
 import { runRebound } from './ropeRebound';
+import { defendCorner } from './cornerDefense';
 import { apronDive } from './apronDive';
 import { apronShoulder } from './apronShoulder';
 import type { Escape } from '../../systems/holds';
@@ -58,6 +59,7 @@ type Action = (bout: ActionsBout, u: CombatUnit, target: CombatUnit, id: string)
 /** Holding on, covering up and getting about. */
 const MANOEUVRES: Record<string, Action> = {
   rope_run: (bout, u, target) => void runRebound(bout, u, target),
+  corner_defend: (bout, u, target) => void defendCorner(bout, u, target),
   escape: (bout, _u, _target, id) => escape(bout, id as Escape),
   wrench: (bout) => wrench(bout),
   letgo: (bout) => letGo(bout),
