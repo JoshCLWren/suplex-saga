@@ -139,6 +139,7 @@ export async function performMove(
     Math.random() < slipChance(foodOnFloor(bout));
   const lands = !slips && Math.random() < landChance(move, attacker, victimForMove(move, attacker, target), repeats);
   const grappling = ['grapple', 'behind', 'hold', 'toprope'].includes(move.group);
+  const beaten = move.group === 'hold' && !bout.match.isGauntlet && target.down;
   const fitRing = !opts.special && !opts.weapon && !opts.name && opts.power === undefined;
   if (
     file &&
@@ -149,6 +150,7 @@ export async function performMove(
       target,
       move,
       outcome: lands ? 'land' : grappling ? 'block' : 'dodge',
+      defenderKnockout: lands && beaten,
       fitRing,
     }))
   ) {
@@ -184,7 +186,7 @@ export async function performMove(
   const { dmg, label, color } = hitDamage(bout, attacker, target, move, power, Boolean(opts.special || opts.weapon));
   const locks = holdsOn(bout, target, move);
   const holdPin = keepsAuthoredPin(move.id, bout.match.isGauntlet, file && resultOf(file, 'land')?.heldPose);
-  const beaten = move.group === 'hold' && !bout.match.isGauntlet && target.down;
+
   // anything that lands on either of them tears the old hold loose
   if (bout.hold && (locks || [bout.hold.by, bout.hold.on].some((u) => u === target || u === attacker)))
     await releaseHold(bout);
@@ -225,7 +227,7 @@ export async function performMove(
     power,
     impactDamage: dmg,
     reduceImpactMotion,
-    defenderKnockout: willKnockOutAtImpact(bout.match, target.hp, dmg, locks),
+    defenderKnockout: beaten || willKnockOutAtImpact(bout.match, target.hp, dmg, locks),
     onImpact: (kind, _first, x, y, cue) => {
       const hit = file ? damageImpact(kind, dmg, reduceImpactMotion) : impactOf(kind, power);
       const audio = impactAudio(cue, kind === 'slam' ? 'sfx_slam' : 'sfx_hit');
@@ -270,7 +272,7 @@ export async function performMove(
       attacker.team,
       target,
       `${attacker.name} made ${target.name} pass out to the ${name}`,
-      'tap',
+      'passout',
       attacker
     );
     bout.logText = `${target.name.toUpperCase()} PASSES OUT TO THE ${name.toUpperCase()}!!`;

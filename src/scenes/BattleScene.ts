@@ -111,7 +111,7 @@ export class BattleScene extends Phaser.Scene {
   lastFall: {
     winner?: CombatUnit;
     loser: CombatUnit;
-    kind: 'pin' | 'tap' | 'dq' | 'escape' | 'throw' | 'ko' | 'quit' | 'countout';
+    kind: 'pin' | 'tap' | 'passout' | 'dq' | 'escape' | 'throw' | 'ko' | 'quit' | 'countout';
   } | null = null;
 
   /** The scene as Phaser knows it, for helpers that take a whole scene. */

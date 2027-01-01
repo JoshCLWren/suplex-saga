@@ -63,10 +63,16 @@ export function recordFall(
   winner: Side,
   loser: CombatUnit,
   finishText: string,
-  kind: 'pin' | 'tap' | 'dq' | 'throw' | 'ko' | 'quit' | 'countout',
+  kind: 'pin' | 'tap' | 'passout' | 'dq' | 'throw' | 'ko' | 'quit' | 'countout',
   by?: CombatUnit
 ): void {
   if (bout.hold && (bout.hold.by === loser || bout.hold.on === loser)) void releaseHold(bout, undefined, true);
+  if (kind === 'passout') {
+    loser.outCold = true;
+    loser.stance = 'down';
+    loser.lieX = bodyX(loser);
+    setIdleExpression(loser); // preserve the actual retained native endpoint and its face
+  }
   loser.hp = 0;
   loser.down = false;
   loser.climbing = false;
