@@ -117,6 +117,7 @@ function makeBellBout(over: Partial<BellBout> = {}) {
     match: { id: 'm' },
     matchToken: {},
     phase: 'intro',
+    matchStarting: false,
     scene: { isActive: () => true },
     time: {
       delayedCall: vi.fn((ms: number, callback: () => void) => {
@@ -237,6 +238,7 @@ describe('bell waits for current match sheets and generation', () => {
     expect(waits.texturesReady).toHaveLength(1);
     expect(waits.texturesReady[0].keys).toEqual(['a', 'b']);
     expect(bout.phase).toBe('animating');
+    expect(bout.matchStarting).toBe(false);
     bout.matchToken = {};
     waits.texturesReady[0].callback();
     expect(playSfx).not.toHaveBeenCalledWith('sfx_bell');
@@ -274,7 +276,9 @@ describe('bell waits for current match sheets and generation', () => {
     expect(playSfx).toHaveBeenCalledWith('sfx_bell');
     expect(bout.emitSnapshot).toHaveBeenCalledTimes(1);
     expect(delayed).toHaveLength(1);
-    expect(delayed[0].ms).toBe(350);
+    expect(delayed[0].ms).toBe(800);
+    expect(bout.matchStarting).toBe(true);
+    expect(bout.logText).toBe('The bell has rung.');
     expect(bout.startTurns).not.toHaveBeenCalled();
 
     bout.matchToken = {};
@@ -282,10 +286,18 @@ describe('bell waits for current match sheets and generation', () => {
     expect(bout.startTurns).not.toHaveBeenCalled();
   });
 
-  it('starts turns 350ms after the current match rings', () => {
+  it('shows one visual start cue before turns and clears it before the first turn', () => {
     const { bout, delayed } = makeBellBout();
     ringBellWhenReady(bout);
     waits.texturesReady[0].callback();
+    expect(bout.matchStarting).toBe(true);
+    ringBellWhenReady(bout);
+    expect(waits.texturesReady).toHaveLength(1);
+    expect(bout.startTurns).not.toHaveBeenCalled();
+    delayed[0].callback();
+    expect(bout.matchStarting).toBe(false);
+    expect(bout.emitSnapshot).toHaveBeenCalledTimes(2);
+    expect(bout.startTurns).toHaveBeenCalledTimes(1);
     delayed[0].callback();
     expect(bout.startTurns).toHaveBeenCalledTimes(1);
   });

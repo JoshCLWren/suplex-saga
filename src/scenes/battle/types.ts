@@ -75,6 +75,7 @@ export interface BattleUISnapshot {
   match: MatchDef;
   phase: 'intro' | 'player_menu' | 'animating' | 'ending' | 'victory' | 'defeat';
   loadingFighters?: boolean;
+  matchStarting?: boolean;
   graphicsInterrupted?: boolean;
   exchange: number;
   activeUnitUid: string | null;

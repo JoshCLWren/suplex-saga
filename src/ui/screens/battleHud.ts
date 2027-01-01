@@ -124,8 +124,10 @@ export function renderBattleUI(ui: BattleHudUI): void {
       ? `<div class="jrpg-box win-card" role="status"><div class="win-card-title">PREPARING THE FIGHTERS</div>
         <p>Loading the actual 3D models and match poses.</p>
         <button id="btn-cancel-booking" class="btn-retro">BACK TO GYM</button></div>`
-      : snap.phase === 'intro'
-        ? `
+      : snap.phase === 'animating' && snap.matchStarting
+        ? `<div class="jrpg-box win-card" id="match-start-cue" role="status"><div class="win-card-title">MATCH START!</div></div>`
+        : snap.phase === 'intro'
+          ? `
       <div id="battle-win-card" class="jrpg-box win-card" style="cursor:pointer">
         <div class="win-card-title">${snap.match.name.toUpperCase()}</div>
         <div style="color:var(--cyan);font-weight:700">${snap.match.formatLabel} • ${getFinishRuleLabel(snap.match)}</div>
@@ -133,7 +135,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
         <button id="btn-ring-bell" class="btn-retro primary">RING THE BELL</button>
       </div>
     `
-        : '';
+          : '';
 
   // One menu: everything he can do right now, then everything he cannot do yet and why
   const acting = [...snap.players, ...snap.rivals].find((u) => u.uid === snap.activeUnitUid);
