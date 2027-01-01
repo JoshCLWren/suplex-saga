@@ -42,6 +42,9 @@ export interface PlayOptions {
   keep?: boolean;
   /** How hard it lands, when not the move's own power (specials, weapons). */
   power?: number;
+  /** Actual damage calculated by match rules, used only for authored presentation. */
+  impactDamage?: number;
+  reduceImpactMotion?: boolean;
   /** A true brawl knockout begins at the hit, not ordinary wrestling damage. */
   defenderKnockout?: boolean;
   /** Scripted specials and weapons keep their own placement paths. */

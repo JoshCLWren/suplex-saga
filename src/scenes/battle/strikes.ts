@@ -12,7 +12,7 @@ import { slipChance } from '../../systems/food';
 import { knockOff } from '../../systems/knockOff';
 import { REF } from '../MoveStage';
 import { impactAudio } from '../stage/impactCue';
-import { impactOf } from '../../systems/impact';
+import { damageImpact, impactOf, reducedImpactMotion } from '../../systems/impact';
 import type { CombatUnit } from './types';
 import {
   WALK_HOME_MS,
@@ -216,6 +216,7 @@ export async function performMove(
     bout.emitSnapshot();
   };
   const reap = summonsReaper(attacker, name, power) ? raiseReaper(bout, attacker, target) : undefined;
+  const reduceImpactMotion = reducedImpactMotion();
   const played = await bout.stage.play({
     attacker,
     target,
@@ -225,14 +226,16 @@ export async function performMove(
     weapon: opts.weapon,
     keep: locks || holdPin,
     power,
+    impactDamage: dmg,
+    reduceImpactMotion,
     defenderKnockout: willKnockOutAtImpact(bout.match, target.hp, dmg, locks),
     onImpact: (kind, _first, x, y, cue) => {
-      const hit = impactOf(kind, power);
+      const hit = file ? damageImpact(kind, dmg, reduceImpactMotion) : impactOf(kind, power);
       const audio = impactAudio(cue, kind === 'slam' ? 'sfx_slam' : 'sfx_hit');
       sound.playSfx(audio.key, audio.options);
-      bout.cameras.main.shake(hit.shakeMs, hit.shake);
+      if (hit.shake > 0) bout.cameras.main.shake(hit.shakeMs, hit.shake);
       const spooky = attacker.styles.includes('Supernatural');
-      spawnImpactBurst(bout, x, y, spooky ? 0xa78bfa : 0xffd447, hit.sparks);
+      if (hit.sparks > 0) spawnImpactBurst(bout, x, y, spooky ? 0xa78bfa : 0xffd447, hit.sparks);
       if (spooky) haunt(bout, attacker, x, y);
       reap?.();
       if (target.sprite) flashDamage(bout, target.sprite);

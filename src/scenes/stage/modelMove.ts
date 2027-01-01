@@ -3,9 +3,8 @@ import { matchFiles, resultOf } from '../../data/moveFile/catalogue';
 import { is3DMove } from '../../data/moves/threeD';
 import { HELD_MS, IMPACT_MS } from '../../data/moves/threeDImpact';
 import { fireImpact } from './impactCue';
-import { nextFileClipTime } from './frameClock';
+import { nativeHit, nextNativeClip, updateNativeFreeze } from './nativeImpact';
 import { startWrench, updateWrench, type WrenchState } from './heldWrench';
-import { impactOf } from '../../systems/impact';
 import { POSE } from '../../systems/paperDoll';
 import type { CombatUnit } from '../BattleScene';
 import { PAIR_FLOOR, PAIR_H, PAIR_W, PX_PER_METRE, pairGraphicsAvailable, type PairScene } from '../three/pairRenderer';
@@ -43,6 +42,11 @@ export class ModelMoves {
   constructor(private scene: Phaser.Scene) {
     this.canvas.width = PAIR_W;
     this.canvas.height = PAIR_H;
+  }
+
+  /** The exact impact picture earned no visible hold time while the graphics gate was closed. */
+  resumeGraphics(): void {
+    if (this.now?.freezeUntil !== undefined) this.now.freezeUntil = null;
   }
 
   takes(o: PlayOptions): boolean {
@@ -301,16 +305,14 @@ export class ModelMoves {
     if (approachNative(m, dt, camera)) return { done: false, kept: false };
     focusNativeMove(camera, m);
     if (m.freeze > 0) {
-      m.freeze -= dt;
+      updateNativeFreeze(m, dt);
       return { done: false, kept: false };
     }
     if (m.blocked > 0) return this.blocked(m, dt);
     const keep = (!m.scene.file || m.scene.file.held !== undefined) && m.o.keep && m.o.outcome === 'land';
     const end = keep ? (m.scene.file?.held ?? HELD_MS[m.o.move.id] ?? m.impact) : m.scene.length;
     const previousClip = m.clip;
-    m.clip = m.scene.file
-      ? nextFileClipTime(m.clip, end, dt, m.scene.keys ?? [], m.impact, m.landed)
-      : Math.min(end, m.clip + dt);
+    m.clip = nextNativeClip(m, end, dt);
     // A context lost during render must not pay impact, settle or advance this clock.
     if (this.show(m, 0, Boolean(camera.view?.fitNativePair)) === false) {
       m.clip = previousClip;
@@ -322,7 +324,7 @@ export class ModelMoves {
       m.blocked = BLOCK_MS;
       m.o.onWhiff?.();
     } else fireImpact(m, m.o.outcome, m.scene.file?.sound, (cue) => this.hit(m, cue), m.o.onWhiff);
-    if (m.clip < end) return { done: false, kept: false };
+    if (m.clip < end || (m.scene.file && m.freeze > 0)) return { done: false, kept: false };
     const who = keep || m.scene.file ? {} : settleFor(m.o.move.group, m.o.move.rules.leaves, m.o.outcome, m.hips.up);
     if (who.attacker || who.target) {
       this.finish(m);
@@ -350,12 +352,7 @@ export class ModelMoves {
   }
 
   private hit(m: Running, cue = m.scene.file?.sound): void {
-    const slam = ['grapple', 'behind', 'ground'].includes(m.o.move.group);
-    const kind = (m.scene.file ? m.scene.file.sound === 'slam' : slam) ? 'slam' : 'hit';
-    const power = m.o.power ?? m.o.move.rules.power;
-    m.freeze = impactOf(kind, power).freezeMs;
-    const x = m.origin + m.dir * m.hips.b * m.metre;
-    m.o.onImpact(kind, true, x, m.floor - (slam ? 0 : 1.2 * m.metre), cue);
+    nativeHit(m, cue);
   }
 
   private blocked(m: Running, dt: number): { done: boolean; kept: boolean } {
