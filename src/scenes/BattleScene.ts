@@ -21,7 +21,7 @@ import { firePyro, mist } from './battle/effects';
 import { spawnAllUnitSprites, trackShadows } from './battle/posing';
 import { layoutArena, layFloorProps, clearTheRopes } from './battle/arena';
 import { addWatcher } from './battle/watcher';
-import { ringBellWhenReady } from './battle/bell';
+import { startMatch, type OpeningAcknowledgment } from './battle/openingAcknowledgment';
 import { BattleGraphicsGate } from './battle/graphicsGate';
 import { pairGraphicsAvailable, watchPairGraphics } from './three/pairRenderer';
 import { emitSnapshot, trackTurnArrow } from './battle/hud';
@@ -270,20 +270,19 @@ export class BattleScene extends Phaser.Scene {
       ? `DING! DING! ${this.match.name.toUpperCase()}! THROW THEM OVER THE TOP ROPE!`
       : this.match.isJailbreakRiot
         ? `SIRENS BLARING!! JAILBREAK RIOT! SMASH THE GUARDS TO BUST THE CELL OPEN!`
-        : `DING! DING! ${this.match.name.toUpperCase()}!`;
+        : `WAITING FOR THE BELL.`;
     for (const p of this.players) {
       if (p.injury) this.logText += ` ${p.name} is still hurt: ${getInjuryLabel(p.injury)}. A Physio Kit heals it.`;
     }
     this.emitSnapshot();
     this.graphicsGate.sync(this, pairGraphicsAvailable());
 
-    // Long enough to read how the match is won; tapping the card starts it sooner
-    this.time.delayedCall(3200, () => this.ringBell());
+    this.time.delayedCall(this.match.format === '1v1' && gameState.data.gym ? 6500 : 3200, () => this.ringBell());
   }
 
-  ringBell(): void {
+  ringBell(choice?: OpeningAcknowledgment): void {
     if (!this.graphicsGate.sync(this, pairGraphicsAvailable())) return;
-    ringBellWhenReady(this);
+    startMatch(this, choice);
   }
 
   getUnit(uid: string | null): CombatUnit | undefined {

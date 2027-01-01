@@ -137,6 +137,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
         <div style="color:var(--cyan);font-weight:700">${snap.match.formatLabel} • ${getFinishRuleLabel(snap.match)}</div>
         <div style="font-size:16px;color:#fff;line-height:1.35">${describeWinCondition(snap.match)}</div>
         ${initiative ? `<div class="opening-initiative"><div>${hudText(initiative.speeds)}</div><small>${hudText(initiative.reason)}</small></div>` : ''}
+        ${oneOnOne && gameState.data.gym ? '<button id="btn-pre-match-respect" class="btn-retro">SHAKE HANDS</button> <button id="btn-pre-match-decline" class="btn-retro">WAVE OFF</button>' : ''}
         <button id="btn-ring-bell" class="btn-retro primary">RING THE BELL</button>
       </div>
     `
@@ -297,6 +298,12 @@ export function renderBattleUI(ui: BattleHudUI): void {
     renderBattleUI(ui);
   });
 
+  for (const choice of ['respect', 'decline'] as const) {
+    document.getElementById('btn-pre-match-' + choice)?.addEventListener('click', (event) => {
+      event.stopPropagation();
+      ui.getBattleScene()?.ringBell(choice);
+    });
+  }
   document.getElementById('battle-win-card')?.addEventListener('click', () => {
     ui.getBattleScene()?.ringBell();
   });

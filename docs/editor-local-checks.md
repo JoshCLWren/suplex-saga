@@ -6,6 +6,8 @@ Current playable-first direction is [#8](https://github.com/JoshCLWren/suplex-sa
 
 **Match idle visual check:** on a physical phone, compare the new guard and low-stamina breathing against [the real-model browser check](evidence/match-idle-903/README.md). Look for grounded boots and movement without obscuring the first action or replacing turned/downed poses. Browser receipt verifies the atlas and does not certify device performance or Josh's visual judgment.
 
+**Opening acknowledgement:** on a physical phone, compare Shake Hands, Wave Off and Ring the Bell. Check palm contact, readable refusal, opponent root anchored, and one MATCH START cue before the first turn. [Browser proof](evidence/prematch-957/README.md) is not physical-device testing.
+
 ## Actual roster, camera and game playback
 
 On Josh's machine, use a separate current checkout. The OpenGame packs are now tracked and stage with game/editor; verify `assets/3d/packs` actually contains the expected roster. Node 22+, pnpm 10.15.0, Chrome, network to the game CDN. Don't overwrite any local work. No need for the retired painted stand-in GLB.
