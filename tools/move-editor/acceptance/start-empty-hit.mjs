@@ -58,7 +58,7 @@ try {
     }
   }
   let source;
-  for (const id of new Set(['body_slam', ...ids])) {
+  for (const id of new Set(['snap_suplex', ...ids])) {
     if (!ids.includes(id) || id === empty?.id) continue;
     const value = await fetchMove(id);
     if (value.category !== 'diving' && value.results.some((r) => r.id === 'hit' && r.poses.length > 0)) {

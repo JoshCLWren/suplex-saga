@@ -1,3 +1,4 @@
+import { routeLegacyGrappleFixture, legacyGrappleFixture } from './legacy-grapple-fixture.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -41,6 +42,7 @@ try {
       headers: { 'access-control-allow-origin': '*' },
     });
   });
+  await routeLegacyGrappleFixture(page);
   await page.goto((process.env.EDITOR_URL ?? 'http://127.0.0.1:8001') + '/file-editor');
   await page.waitForSelector('.marker');
   const latest = async () =>
@@ -51,7 +53,11 @@ try {
         q.onerror = () => reject(q.error);
       });
       return new Promise((resolve, reject) => {
-        const q = db.transaction('versions').objectStore('versions').index('move').openCursor('body_slam', 'prev');
+        const q = db
+          .transaction('versions')
+          .objectStore('versions')
+          .index('move')
+          .openCursor('legacy_grapple_ready', 'prev');
         q.onsuccess = () => {
           db.close();
           resolve(q.result?.value.doc);
@@ -59,9 +65,7 @@ try {
         q.onerror = () => reject(q.error);
       });
     });
-  const original = await (
-    await page.request.get((process.env.EDITOR_URL ?? 'http://127.0.0.1:8001') + '/moves/body_slam.json')
-  ).json();
+  const original = await legacyGrappleFixture();
   const attacker = page.getByRole('group', { name: 'attacker quick poses' });
   const defender = page.getByRole('group', { name: 'defender quick poses' });
   const saved = async () =>

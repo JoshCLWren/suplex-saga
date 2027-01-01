@@ -11,7 +11,6 @@ export const THREE_D_MOVE_IDS = [
   'haymaker',
   'iron_forearm',
   'running_lariat',
-  'body_slam',
   'snap_suplex',
   'vertical_suplex',
   'kneeling_side_slam',

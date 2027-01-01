@@ -1,3 +1,4 @@
+import { routeLegacyGrappleFixture } from './legacy-grapple-fixture.mjs';
 import { openMenu } from './workspace.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
@@ -47,9 +48,10 @@ try {
     queued++;
     await route.abort();
   });
+  await routeLegacyGrappleFixture(page);
   await page.goto((process.env.EDITOR_URL ?? 'http://127.0.0.1:8001') + '/file-editor');
   await page.waitForSelector('.marker');
-  await page.selectOption('#move', 'body_slam');
+  await page.selectOption('#move', 'legacy_grapple_ready');
   const button = (name) => page.getByRole('button', { name, exact: true });
   const download = async () => {
     const [file] = await Promise.all([page.waitForEvent('download'), button('Export JSON').click()]);
@@ -66,7 +68,7 @@ try {
     await dialog.waitFor();
   };
   const fill = async () => {
-    await dialog.getByLabel('Display name').fill('Polished Body Slam');
+    await dialog.getByLabel('Display name').fill('Polished Legacy Grapple Fixture');
     await dialog.getByLabel('Category').selectOption('strike');
     for (const [label, value] of [
       ['Stamina cost', '7'],
@@ -98,7 +100,7 @@ try {
   await apply();
   const expected = {
     ...original,
-    name: 'Polished Body Slam',
+    name: 'Polished Legacy Grapple Fixture',
     category: 'strike',
     status: 'draft',
     rules: { stamina: 7, momentum: 5, foe: ['standing', 'turned_away'], foeHealthMax: 75, myStaminaMin: 12, power: 4 },
@@ -116,8 +118,10 @@ try {
   await apply();
   await page.reload();
   await page.waitForSelector('.marker');
-  await page.selectOption('#move', 'body_slam');
-  await page.waitForFunction(() => document.querySelector('#move option:checked').textContent === 'Polished Body Slam');
+  await page.selectOption('#move', 'legacy_grapple_ready');
+  await page.waitForFunction(
+    () => document.querySelector('#move option:checked').textContent === 'Polished Legacy Grapple Fixture'
+  );
   assert.deepEqual(await download(), expected);
 
   await page.setViewportSize({ width: 390, height: 844 });

@@ -144,20 +144,6 @@ const gutwrench = () => keys([
 ]);
 
 /* ---------- Slams: put down flat on his back in front. ---------- */
-/** One arm between the legs and one over the shoulder, turned upside down across the chest, then down. */
-const bodySlam = () => keys([
-  ...tieUp(),
-  [180, ['kneel', -0.2, 0, 10], ['stand', 0, 0, 0], { e: 'slowdown', fx: 'hit', front: 'd' }],
-  [1, ['kneel', -0.2, 0, 10], UPRIGHT],
-  [130, ['reach', -0.22], air('onback', 0, 0.62, -40), { e: 'speedup' }],
-  [170, ['grip', -0.24, 0, -8], ['upsidedown', -0.02, 0.2, -42], { e: 'slowdown', fx: 'whoosh' }],
-  [220, ['grip', -0.24, 0, -10], ['upsidedown', -0.04, 0.23, -46], { fx: 'crowd' }],
-  [110, ['grip', -0.22, 0, 2], ['upsidedown', 0.14, 0.14, -66], { e: 'speedup' }],
-  [1, ['reach', -0.18, 0, 14], air('onback', 0.42, 0.42, 26)],
-  [100, ['reach', -0.14, 0, 22], ['onback', 0.54], { e: 'speedup', fx: 'slam', front: 'a' }],
-  ...settle(['reach', -0.16, 0, 14], 0.54),
-  [180, ['stand', -0.3], ['onback', 0.54]],
-]);
 /** Carried across the front, face up, and dropped as the attacker goes down to a knee beside him. */
 const sidewalkSlam = () => keys([
   ...walkIn(0.46),
@@ -394,7 +380,6 @@ export const REAL_SLAMS: Record<string, MoveKey[]> = {
   exploder_suplex: exploder(),
   gutwrench_throw: gutwrench(),
   sidewalk_slam: sidewalkSlam(),
-  body_slam: bodySlam(),
   anvil_press_slam: press(0, 320),
   titan_pile_slam: press(2, 120),
   solar_flare_slam: press(1, 260),

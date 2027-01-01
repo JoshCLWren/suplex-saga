@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 export async function checkRotationGesture(page) {
-  await page.selectOption('#move', 'body_slam');
-  await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Body Slam'));
+  await page.selectOption('#move', 'legacy_grapple_ready');
+  await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Legacy Grapple Fixture'));
   await page.selectOption('#outcome', 'hit');
   const button = (name) => page.getByRole('button', { name, exact: true });
   const dump = async () => {

@@ -1,3 +1,4 @@
+import { routeLegacyGrappleFixture } from './legacy-grapple-fixture.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -41,6 +42,7 @@ try {
       headers: { 'access-control-allow-origin': '*' },
     });
   });
+  await routeLegacyGrappleFixture(page);
   await page.goto((process.env.EDITOR_URL ?? 'http://127.0.0.1:8001') + '/file-editor');
   await page.waitForSelector('.marker');
   const tick = page.locator('#ticks button').nth(1);
@@ -65,7 +67,7 @@ try {
     ]);
     return JSON.parse(await readFile(await d.path(), 'utf8'));
   };
-  await page.selectOption('#move', 'body_slam');
+  await page.selectOption('#move', 'legacy_grapple_ready');
   await page.selectOption('#outcome', 'hit');
   const original = await download('Export JSON');
   await failNext();
@@ -100,10 +102,12 @@ try {
   assert(await recoveryButton.isVisible());
   await recoveryButton.click();
   await dialog.getByRole('button', { name: 'Retry save', exact: true }).click();
-  await page.waitForFunction(() => document.querySelector('#save-state').textContent.includes('Saved Body Slam'));
+  await page.waitForFunction(() =>
+    document.querySelector('#save-state').textContent.includes('Saved Legacy Grapple Fixture')
+  );
   assert.equal(await prevented(), false);
   assert.equal(await recoveryButton.isVisible(), false);
-  await page.selectOption('#move', 'body_slam');
+  await page.selectOption('#move', 'legacy_grapple_ready');
   await page.waitForFunction(() =>
     document.querySelector('#save-state').textContent.includes('Reopened local version')
   );
@@ -130,7 +134,7 @@ try {
       r.onerror = () => reject(r.error);
     });
     const rows = await new Promise((resolve, reject) => {
-      const r = db.transaction('versions').objectStore('versions').index('move').getAll('body_slam');
+      const r = db.transaction('versions').objectStore('versions').index('move').getAll('legacy_grapple_ready');
       r.onsuccess = () => resolve(r.result);
       r.onerror = () => reject(r.error);
     });

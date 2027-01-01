@@ -7,7 +7,6 @@ const hit: Record<string, string> = {
   belly_to_belly: 'throw:b_air descent:release',
   blaze_powerbomb: 'load:fold lift:lift drive:drive recovery:settle',
   body_kick: 'chamber:chamber strike:drive recovery:retract',
-  body_slam: 'grip:arm_over load:scoop turn:turn drop:release recovery:bounce',
   camel_clutch: 'mount:lower wrench:wrench_relaxed release:release',
   ddt_spike: 'grip:lock lift:load drop:fall release:unhook',
   dropkick: 'gather:gather launch:drive strike:extend fall:descend recovery:rock_forward',

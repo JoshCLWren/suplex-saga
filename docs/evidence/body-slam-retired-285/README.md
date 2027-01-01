@@ -1,0 +1,6 @@
+# Body Slam retirement verification
+
+- Actual 390×844 game: a genuine Tane Whakatau vs Haoran Deng career booking reached the first legal turn. Neither the actual exhaustive move roster nor any generated turn choice contains Body Slam/Scoop Slam. Snap Suplex, Iron Spinebuster and Sidewalk Slam remained available in the move roster. The mode-gated title import refused the old valid Body Slam and left the preseeded old import storage byte-for-byte unchanged. [Phone menu](match-menu.png)
+- Actual 390×844 editor: fresh and preseeded checks gave 94 current file moves, 28 legacy list moves, and a 404 for the removed Body Slam asset. The separate Kneeling Side Slam Draft remains. The current initial move is Snap Suplex. Open JSON refused the old Body Slam and the browser retained the exact legacy IndexedDB version. [Phone editor](file-editor.png) · [Browser receipt](editor.json)
+- No new animation, no move changes other than the requested retirement and catalog/tooling references, and no deletion or rewrite of user storage, source-history commits or historical evidence. Test-only geometry is not staged in production.
+- `pnpm check`: 1,416 tests / 250 suites passed. The repository changed-code formatting check passed. These are local actual-game/editor checks, not production availability or a new full-match visual approval.

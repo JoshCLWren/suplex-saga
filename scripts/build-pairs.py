@@ -40,13 +40,6 @@ MOVES = {
         'planted': [250, 268, 304, 322, 396, 598, None, None],
         'mirrored': [6, 7], 'shrunk': True, 'headOver': [6], 'end': -0.8,
     },
-    'body_slam': {
-        'id': 'body_slam', 'out': 'bodySlamPair',
-        'at': [200, 420, 640, 860, 1100, 1300, 1480, 1900],
-        'headsA': [[10], [20], [5], [0], [-10], [20], [25], [0]],
-        'headsB': [[-10, 1], [-55, 1], [-10], [-45], [180, 1], [-130], [-90], [-90]],
-        'mirrored': [], 'shrunk': False, 'headOver': [], 'end': 0.4,
-    },
 }
 
 

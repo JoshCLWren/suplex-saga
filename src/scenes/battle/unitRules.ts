@@ -1,5 +1,6 @@
 // Questions about one man, answered from the unit alone.
 import { matchFiles, matchSpec } from '../../data/moveFile/catalogue';
+import { retiredMove } from '../../data/moveFile/retired';
 import Phaser from 'phaser';
 import type { Condition } from '../../systems/matchRules';
 import { MAX_MOMENTUM, type Mover, type Victim } from '../../systems/moveRules';
@@ -42,7 +43,11 @@ export function knownMoves(
   const built = THREE_D_MOVE_IDS.map((id) => MOVES.get(id)).filter((m): m is MoveSpec => !!m);
   return [
     ...new Map(
-      [...names.map((n) => getMove(n)), ...built, ...matchFiles.ready().map(matchSpec)].map((m) => [m.id, m])
+      [
+        ...names.filter((name) => !retiredMove(name)).map((n) => getMove(n)),
+        ...built,
+        ...matchFiles.ready().map(matchSpec),
+      ].map((m) => [m.id, m])
     ).values(),
   ]
     .filter((m) => {

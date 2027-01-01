@@ -1,3 +1,4 @@
+import { routeLegacyGrappleFixture, legacyGrappleFixture } from './legacy-grapple-fixture.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { readFile } from 'node:fs/promises';
@@ -50,12 +51,13 @@ try {
     };
   });
   const base = process.env.EDITOR_URL ?? 'http://127.0.0.1:8001';
+  await routeLegacyGrappleFixture(page);
   await page.goto(base + '/file-editor');
   await page.waitForSelector('.marker');
   const button = (name) => page.getByRole('button', { name, exact: true });
   const status = (text) =>
     page.waitForFunction((text) => document.querySelector('#status').textContent.includes(text), text);
-  const source = await (await page.request.get(base + '/moves/body_slam.json')).json();
+  const source = await legacyGrappleFixture();
   const fixture = (id) => ({ ...structuredClone(source), id, name: id, status: 'draft' });
   const chooseFile = async (name, contents) =>
     page.locator('#file').setInputFiles({
@@ -126,10 +128,10 @@ try {
   const late = fixture('acceptance_late_read');
   await pick(late, 'slow_late.json');
   await delayed('slow_late.json');
-  await page.selectOption('#move', 'body_slam');
+  await page.selectOption('#move', 'legacy_grapple_ready');
   await status(source.name);
   await release('slow_late.json');
-  assert.equal(await page.locator('#move').inputValue(), 'body_slam');
+  assert.equal(await page.locator('#move').inputValue(), 'legacy_grapple_ready');
   assert.deepEqual(await versions(late.id), []);
 
   // A stale malformed file should not replace the current status with an unrelated error.
@@ -173,7 +175,7 @@ try {
   await status('not game-ready');
   assert.deepEqual(await versions(invalid.id), original);
   // The backup is exactly the same editable Draft, accepted by Open JSON without false readiness.
-  await page.selectOption('#move', 'body_slam');
+  await page.selectOption('#move', 'legacy_grapple_ready');
   await status(source.name);
   await chooseFile(download.suggestedFilename(), backup);
   await opened(invalid.id);

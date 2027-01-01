@@ -27,7 +27,8 @@ test('stages the current editor below /editor, with shared game model URLs and v
       expect((await readFile(join(output, 'editor', file))).length).toBeGreaterThan(0);
     }
     const catalogue: string[] = JSON.parse(await readFile(join(output, 'file-moves.json'), 'utf8'));
-    expect(catalogue).toContain('body_slam');
+    expect(catalogue).toContain('snap_suplex');
+    expect(catalogue).not.toContain('body_slam');
     expect(catalogue).not.toContain('move.schema');
     const files = await readdir('moves');
     expect(catalogue).toEqual(
