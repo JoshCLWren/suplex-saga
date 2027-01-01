@@ -49,3 +49,29 @@ Checks (no pnpm binary in this shell; bundled equivalents run):
 
 Residuals: legal in-game match proof and Josh visual decision still required
 before Ready. Independent different-model review requested.
+
+Review fix (independent CHANGES on 50b8677): all nine GIFs re-rendered with
+wider evidence framing (evidence camera only; no gameplay camera or scale
+change) so both whole bodies including receiver boots and the mat stay in
+frame through landing, settle and recovery in both castings and the opposite
+angle. `hit-keys.png` now labels start/inverted/spin/brake/impact/down/knee/
+finish in game, opposite and reverse-game rows. Reference clip re-verified
+accessible: title "Vinny Wasco gives Cam Gates a spinning vertical
+suplex-Santino Bros Up All Night", 10 s, impact about 7.25 s.
+
+Actual-model physical check (`docs/move-physical-check.md`, focused keys
+inverted/spin_2/spin_4/spin_6/spin_8/spin_10/brake/impact/down/finish, both
+castings): declared grip contacts pass throughout the spin (facelock gap
+0.001-0.003 m, waist grip 0.004-0.014 m, draped arm 0.000-0.001 m, tolerance
+0.07 m); attacker planted-foot floor penetration during spin 0.028 m
+(Kojiro attacker) / 0.030 m (Tane attacker), within the 0.03 m tolerance.
+Measured violation found and fixed: landing floor penetration was defender
+0.062 m at impact / 0.067 m down (Kojiro->Tane) and attacker 0.076/0.078 m
+(Tane->Kojiro). Attacker hips raised 0.05-0.065 m and defender hips 0.04 m at
+impact/settle/heels_down/down (defender through finish), choreography
+otherwise preserved. After the fix impact/down/finish floor rows pass both
+castings (worst defender 0.030 m, attacker 0.029 m) and both endings pass.
+Capsule overlap rows remain `unknown` (intentional facelock/waist/draped-arm
+contact; not a mesh collision certification), and overall status stays
+`unknown` by design. Strict `move:check` ok after the fix; `move:clips`
+advisory unchanged at 118 intervals.
