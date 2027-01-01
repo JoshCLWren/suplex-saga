@@ -197,6 +197,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
       }
         ${activePlayer.injury ? `<span class="badge-danger">${getInjuryLabel(activePlayer.injury)}</span>` : styleHint(activePlayer, target)}
       </div>
+      ${snap.actionNotice ? `<div class="cmd-notice" role="status">${hudText(snap.actionNotice)}</div>` : ''}
       <div class="cmd-grid cmd-scroll">
         ${menu
           .map(

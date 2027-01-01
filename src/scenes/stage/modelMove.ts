@@ -11,29 +11,18 @@ import { PAIR_FLOOR, PAIR_H, PAIR_W, PX_PER_METRE, pairGraphicsAvailable, type P
 import type { StageCamera } from './camera';
 import { focusNativeMove } from './nativeCamera';
 import { includePairWorldBounds } from '../three/pairBounds';
-import type { Leg, Running } from './nativeRun';
+import type { Running } from './nativeRun';
 import { reflowNative } from './nativeReflow';
 import { RestPosePictures } from './restPosePictures';
 import { restoreFileEnds } from './fileEnds';
-import { divePlacement } from './divePlacement';
 import { SETTLE_MS, settleFor, settleFrame, staysDown } from './settle';
-import { clamp, ROPE_GIVE_MS, type PlayOptions, type RingGeometry } from './types';
-import { stagePixelsPerMetre } from '../three/modelScale';
-import {
-  authoredPlacementRequired,
-  loadNativeScene,
-  nativeFile,
-  NativePreparation,
-  type NativeRequest,
-} from './nativePreparation';
-import { fitNativePlacement } from './nativeRingFit';
+import { ROPE_GIVE_MS, type PlayOptions, type RingGeometry } from './types';
+import { loadNativeScene, nativeFile, NativePreparation, type NativeRequest } from './nativePreparation';
 import { approachNative } from './nativeApproach';
-import { entryDirection, facingLeft, fitLiveEntry } from './nativeEntry';
+import { facingLeft } from './nativeEntry';
+import { planNativePlacement } from './nativePlacement';
+import { groundedTravelFloor, projectTravelFloor } from './groundedTravel';
 const A_AT = -0.3;
-const B_AT = 0.53;
-const EDGE = 0.9;
-const WALK_MS_PER_METRE = 230;
-const RUN_MS_PER_METRE = 150;
 const BLOCK_MS = 420;
 const DEPTH = 1202;
 const KEY = 'model_pair';
@@ -98,54 +87,27 @@ export class ModelMoves {
       return new Promise<boolean>(() => {});
     }
     if (!scene) return false;
-    const fallbackDir = o.attacker.team === 'player' ? 1 : -1;
-    const metre = stagePixelsPerMetre(o.attacker.unitScale);
-    const baseFloor = o.target.homeY;
-    const continuous = Boolean(o.attacker.spatialContinuity && o.target.spatialContinuity);
-    const liveEntry = continuous && authoredPlacementRequired(o, ring);
-    let floor = continuous && o.target.stance !== 'top' ? t.y : baseFloor;
-    const initial = scene.file ? scene.draw(0) : { a: A_AT, b: B_AT, up: { a: 1, b: 1 } };
-    const actorA = { x: a.x, y: a.y, stance: o.attacker.stance };
-    const actorB = { x: t.x, y: t.y, stance: o.target.stance };
-    const dir = liveEntry ? entryDirection(actorA, actorB, initial, fallbackDir) : fallbackDir;
-    const dive =
-      file && result && o.move.group === 'diving' && result.poses[0]?.attacker.hips.from === 'corner'
-        ? divePlacement(file, result, ring, dir, metre, t.x, initial.b, floor)
-        : undefined;
-    const preferred = t.x - dir * initial.b * metre;
-    const envelope =
-      !dive && authoredPlacementRequired(o, ring) ? (prepared?.bounds ?? scene.placementBounds?.()) : undefined;
-    const fitted =
-      envelope &&
-      (liveEntry
-        ? fitLiveEntry(actorA, actorB, initial, metre, dir, ring, envelope)
-        : fitNativePlacement(preferred, floor, metre, dir, ring, envelope));
-    const anchored =
-      !o.internalFile ||
-      !fitted ||
-      (Math.abs(fitted.origin + dir * initial.b * metre - t.x) < 0.001 && Math.abs(fitted.floor - t.y) < 0.001);
-    if (((liveEntry || envelope) && !fitted) || !anchored) {
+    const placement = planNativePlacement(o, ring, scene, file, result, prepared?.bounds);
+    if (!placement) {
       scene.dispose();
       return 'no-room';
     }
-    floor = fitted?.floor ?? floor;
-    const origin =
-      dive?.origin ?? fitted?.origin ?? clamp(preferred, ring.left + EDGE * metre, ring.right - EDGE * metre);
-    const start = origin + dir * initial.a * metre;
-    const leg = (from: number, to: number, perMetre: number): Leg => ({
-      from,
-      to,
-      ms: clamp((Math.abs(to - from) / metre) * perMetre, 1, 900),
-    });
-    let legs = dive ? [] : [leg(a.x, start, WALK_MS_PER_METRE)];
-    if (!file && o.move.group === 'running') {
-      // off the ropes behind him
-      const rope =
-        dir > 0 ? (ring.ropeAt?.(floor) ?? ring.left) : ring.left + ring.right - (ring.ropeAt?.(floor) ?? ring.left);
-      legs = [leg(a.x, rope, RUN_MS_PER_METRE), leg(rope, start, RUN_MS_PER_METRE)];
-    }
-    const target = leg(t.x, origin + dir * initial.b * metre, WALK_MS_PER_METRE);
-    if (fitted && legs[0]) legs[0].ms = Math.max(legs[0].ms, target.ms, Math.abs(floor - baseFloor) * 2);
+    const {
+      continuous,
+      liveEntry,
+      metre,
+      baseFloor,
+      initial,
+      dir,
+      dive,
+      envelope,
+      fitted,
+      origin,
+      floor,
+      legs,
+      target,
+      groundedTravel,
+    } = placement;
     return new Promise((resolve) => {
       this.now = {
         o,
@@ -160,6 +122,7 @@ export class ModelMoves {
           centreX: continuous ? o.target.continuityCentreX : undefined,
         },
         envelope,
+        groundedTravel,
         baseFloor: fitted || continuous ? baseFloor : undefined,
         entryFloor: fitted ? { attacker: a.y, defender: t.y } : undefined,
         origin,
@@ -257,7 +220,12 @@ export class ModelMoves {
   }
 
   private show(m: Running, shake = 0, fit = false): boolean {
-    const hips = m.scene.draw(m.clip, m.dive?.at(m.clip), m.dive?.cameraX, fit);
+    const travel = m.groundedTravel;
+    const lift = travel
+      ? (a: number, b: number) =>
+          (projectTravelFloor(travel, m.floor, m.metre, b) - projectTravelFloor(travel, m.floor, m.metre, a)) / m.metre
+      : undefined;
+    const hips = m.scene.draw(m.clip, m.dive?.at(m.clip), m.dive?.cameraX, fit, lift);
 
     if (!pairGraphicsAvailable()) return false;
     m.hips = hips;
@@ -265,7 +233,7 @@ export class ModelMoves {
     const sprite = this.sheet();
     (this.scene.textures.get(KEY) as Phaser.Textures.CanvasTexture).refresh();
     sprite
-      .setPosition(m.origin + m.dir * (hips.cameraX ?? m.dive?.cameraX ?? 0) * m.metre + shake, m.floor)
+      .setPosition(m.origin + m.dir * (hips.cameraX ?? m.dive?.cameraX ?? 0) * m.metre + shake, groundedTravelFloor(m))
       .setScale(m.metre / PX_PER_METRE)
       .setFlipX(m.dir < 0)
       .setDepth(DEPTH)
@@ -273,21 +241,21 @@ export class ModelMoves {
     const solo = !m.scene.file && m.o.outcome === 'dodge';
     m.o.attacker.sprite!.setVisible(false);
     m.o.target.sprite!.setVisible(solo);
-    const under = (u: CombatUnit, x: number) => u.shadow?.setPosition(m.origin + m.dir * x * m.metre, m.floor);
-    under(m.o.attacker, m.hips.a);
-    if (!solo) under(m.o.target, m.hips.b);
+    const under = (u: CombatUnit, x: number, role: 'a' | 'b') =>
+      u.shadow?.setPosition(m.origin + m.dir * x * m.metre, groundedTravelFloor(m, role));
+    under(m.o.attacker, m.hips.a, 'a');
+    if (!solo) under(m.o.target, m.hips.b, 'b');
     return true;
   }
 
   private finish(m: Running): void {
-    const place = (u: CombatUnit, x: number) => {
-      u.sprite!.setVisible(true).setPosition(
-        m.origin + m.dir * x * m.metre,
-        m.dive || m.entryFloor || m.continuous ? m.floor : u.sprite!.y
-      );
+    const place = (u: CombatUnit, x: number, role: 'a' | 'b') => {
+      const y = m.dive || m.entryFloor || m.continuous ? groundedTravelFloor(m, role) : u.sprite!.y;
+      u.sprite!.setVisible(true).setPosition(m.origin + m.dir * x * m.metre, y);
+      if (m.groundedTravel) u.groundY = y;
     };
-    place(m.o.attacker, m.hips.a);
-    if (m.scene.file || m.o.outcome === 'land') place(m.o.target, m.hips.b);
+    place(m.o.attacker, m.hips.a, 'a');
+    if (m.scene.file || m.o.outcome === 'land') place(m.o.target, m.hips.b, 'b');
     else m.o.target.sprite!.setVisible(true);
     if (m.scene.file) {
       restoreFileEnds(m.scene.file, m.o.attacker, m.o.target);
@@ -325,10 +293,11 @@ export class ModelMoves {
     }
     const m = this.now;
     if (!m) return { done: false, kept: false };
+    if (m.groundedTravel && ring) m.groundedTravel.ring = ring;
     if (ring && reflowNative(m, ring) && this.sprite?.visible) this.show(m, 0, Boolean(camera.view?.fitNativePair));
     if (m.settle) return this.settling(m, dt);
     if (approachNative(m, dt, camera)) return { done: false, kept: false };
-    focusNativeMove(camera, m);
+    focusNativeMove(camera, m.groundedTravel ? { ...m, floor: groundedTravelFloor(m) } : m);
     if (m.freeze > 0) {
       updateNativeFreeze(m, dt);
       return { done: false, kept: false };

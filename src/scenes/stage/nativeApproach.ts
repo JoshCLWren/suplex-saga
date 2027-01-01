@@ -3,6 +3,7 @@ import type { Running } from './nativeRun';
 import type { StageCamera } from './camera';
 import { focusNativeApproach } from './nativeCamera';
 import type { PairBoundsX } from '../three/pairBounds';
+import { groundedTravelFloor } from './groundedTravel';
 import { entryProgress, facingLeft } from './nativeEntry';
 
 const STEP_MS = 120;
@@ -33,7 +34,7 @@ export function approachNative(m: Running, dt: number, camera: StageCamera): boo
   const k = entryProgress(m.ms, total);
   m.o.target.sprite!.x = m.target.from + (m.target.to - m.target.from) * k;
   if (m.entryFloor) {
-    m.o.attacker.sprite!.y = m.entryFloor.attacker + (m.floor - m.entryFloor.attacker) * k;
+    m.o.attacker.sprite!.y = m.entryFloor.attacker + (groundedTravelFloor(m, 'a') - m.entryFloor.attacker) * k;
     m.o.target.sprite!.y = m.entryFloor.defender + (m.floor - m.entryFloor.defender) * k;
     m.o.attacker.groundY = m.o.attacker.sprite!.y;
     m.o.target.groundY = m.o.target.sprite!.y;
