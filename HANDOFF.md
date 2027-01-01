@@ -3,6 +3,10 @@
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
+## Reusable planted running approach
+
+Authoring-only source segment for the Anvil/Thunder lariat repairs: 13 unchanged-clock keys from the approved Running Lariat, rigidly placed at the candidate's heading and horizontal origin. Actual candidate libraries each travel 1.504 m in 0.47 s with authored support intervals retained. Their existing plant keys ground the opposite foot from the shared exit; do not auto-join. Existing move PRs still require contact/elbow fixes and real visual evidence. No Ready moves changed. [Author command](tools/moves/segments/README.md#reuse-the-planted-running-lariat-approach).
+
 ## Move review: gait diagnostic
 
 The segment inventory flags possible two-foot glides in authored keys. Use the findings to inspect and repair existing PRs, not to reject deliberate slides or treat absence of warnings as visual proof. In the reviewed Tilt-a-Whirl opening, both wrestlers glide on all three outcomes. In the miss, the receiver’s left/right sole targets travel 49/69 cm before the second key. No game or move files changed. [Author command and limits](tools/moves/segments/README.md).
