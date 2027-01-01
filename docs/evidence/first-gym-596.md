@@ -56,11 +56,11 @@ textures/render lists are released, shared source geometry/materials/textures ar
 
 ## Evidence so far
 
-- [Ordinary new gym booking, 390×844](./first-gym-596-lobby.png) displays four exact identities and
+- [Ordinary new gym booking, 390×844](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/first-gym-596-lobby.png) displays four exact identities and
   no city/map queue. Title ready in 4.1–8.0 s and **zero GLB requests** before a booking.
-- [Actual source-quality match menu](./first-gym-596-menu.png): exact Kojiro/Tane reached the
+- [Actual source-quality match menu](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/first-gym-596-menu.png): exact Kojiro/Tane reached the
   player menu from cold booking in 4.9–6.4 s, both visible with the source-model poses.
-- [Live first Quick Jab frame](./first-gym-596-jab.png): both actual source models render the
+- [Live first Quick Jab frame](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/first-gym-596-jab.png): both actual source models render the
   authored live move, not a stand-in. In the natural game test Quick Jab, Body Kick and Body Slam
   were enabled through normal action rules. Quick Jab and Body Slam visibly completed, Tane
   became down and a legal pin was possible. The preceding natural run crashed in Chromium on
@@ -68,8 +68,8 @@ textures/render lists are released, shared source geometry/materials/textures ar
   retest after model profile caching/disposal, Quick Jab then Body Kick completed
   (Tane HP 166 → 146 → 116); the browser's measured JS heap was 24.1 MB at ready,
   25.4 MB at first attack, 23.1 MB at second, 26.0 MB at third. The same final natural retest continued to eight legal turns, including Body Slam, Camel
-  Clutch and wrench. [Visible hold](./first-gym-596-hold.png), [victory](./first-gym-596-result.png),
-  [return to booking](./first-gym-596-return.png). The game recorded one win, no losses;
+  Clutch and wrench. [Visible hold](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/first-gym-596-hold.png), [victory](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/first-gym-596-result.png),
+  [return to booking](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/first-gym-596-return.png). The game recorded one win, no losses;
   no DojoScene, no page errors, no missing requests. JS heap at turn eight was 25.1 MB and
   25.56 MB at victory. This is a complete actual selected-pair game journey in emulated
   390×844, not a claim of physical-phone framerate or approved animation quality.
@@ -89,8 +89,8 @@ After returning to booking, `ring_3d` existed, `model_pair` was absent, all thre
 were bookable and no one was jailed. Rebooked Tane in 423 ms warm; both bodies and the
 actual ring visible. A second live Quick Jab used the new pair canvas (identity equality,
 22,262 nontransparent pixels), ended with the normal player menu and 27.55 MB JS heap.
-No page errors or missing resources. [Rematch menu](./first-gym-596-rematch-menu.png),
-[rematch live move](./first-gym-596-rematch-live.png). The second bout is not claimed finished.
+No page errors or missing resources. [Rematch menu](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/first-gym-596-rematch-menu.png),
+[rematch live move](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/first-gym-596-rematch-live.png). The second bout is not claimed finished.
 
 The additional 34 focused tests cover active/held/settling disposal, late scene load,
 no resumed cancelled turn, no cross-scene texture removal, stable rival pool, real win/loss

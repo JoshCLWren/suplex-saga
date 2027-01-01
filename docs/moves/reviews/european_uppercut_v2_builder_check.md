@@ -10,5 +10,5 @@ Refs #268, #403. All animation changes are in this move's own files; shared sour
 Actual new GIF and separate consecutive strips were inspected. Validator: **0 errors, 1 warning** (A f19–21 acceleration on the strike, 35 cm/frame²). No validator threshold loosened or warning suppressed. `check_move.sh european_uppercut v2`: **GATE PASS**. Builder/replay worst 0.0006 mm; all 11 baselines equivalent (including newly released elbow smash); 28 rule tests passed. Original workspace disk ran out on the first full baseline comparison, so the same unchanged gate was rerun using ordinary RAM-backed temporary space. No source or other build output was deleted.
 
 - [GIF](../../evidence/blender/european_uppercut_v2.gif)
-- [18-frame sheet](../../evidence/blender/european_uppercut_v2_frames.png)
+- [18-frame sheet](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/blender/european_uppercut_v2_frames.png)
 - [Validator](../../evidence/blender/european_uppercut_v2_validation.json)

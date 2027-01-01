@@ -13,19 +13,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          # The pull request's merge commit and its two parents are all the dist/ check needs.
+          # The format check compares the pull request's merge commit with its parent.
           fetch-depth: 2
-
-      - name: dist/ is left to the release build
-        # batch/ and release/ branches are Claude Code's own, and they carry the built dist/
-        if: ${{ !startsWith(github.head_ref, 'batch/') && !startsWith(github.head_ref, 'release/') }}
-        run: |
-          changed="$(git diff --name-only HEAD^1 HEAD -- dist/)"
-          if [ -n "$changed" ]; then
-            echo "::error::This pull request changes dist/. Claude Code builds it at release (docs/duet.md)."
-            echo "$changed"
-            exit 1
-          fi
 
       - uses: pnpm/action-setup@v5
 
@@ -33,6 +22,9 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+
+      - name: No generated build or visual evidence tracked
+        run: node scripts/check-generated-artifacts.mjs
 
       - run: pnpm install --frozen-lockfile
 

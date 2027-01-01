@@ -8,6 +8,6 @@ On the evaluated meshes, the forearm is 2.19 cm clear on GIF frame 21. On frame 
 
 The unchanged gate rendered 45 frames, matched builder and replay to 0.0005 mm, matched all ten move baselines, and passed 28 rule tests. The validator reports zero errors. Two acceleration warnings remain at the strike/reaction: A at GIF 18, 20 and 21 (worst 27 cm/frame²), B at 22 (24 cm/frame²); there are no walk-in pop warnings. No warnings were suppressed.
 
-- [GIF](../../evidence/blender/european_uppercut_v1.gif)
-- [18-frame sheet](../../evidence/blender/european_uppercut_v1_frames.png)
+- [GIF](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/blender/european_uppercut_v1.gif)
+- [18-frame sheet](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/blender/european_uppercut_v1_frames.png)
 - [Validator report](../../evidence/blender/european_uppercut_v1_validation.json)

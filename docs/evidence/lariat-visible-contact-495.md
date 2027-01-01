@@ -43,11 +43,11 @@ the high chest/collar rather than ending in front of his own torso.
 The actual source models' body-size pair is medium/small, heights
 1.718m/1.688m. No all-nine size fit is claimed.
 
-![Actual .744/.770/.790 two-angle contact proof](lariat-visible-contact-495.jpg)
+![Actual .744/.770/.790 two-angle contact proof](https://raw.githubusercontent.com/JoshCLWren/suplex-saga/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/lariat-visible-contact-495.jpg)
 
-![Full sequence sampled from actual source-model proof](lariat-visible-sequence-495.jpg)
+![Full sequence sampled from actual source-model proof](https://raw.githubusercontent.com/JoshCLWren/suplex-saga/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/lariat-visible-sequence-495.jpg)
 
-[Full actual 24fps two-angle hit preview](lariat-visible-preview-495.gif).
+[Full actual 24fps two-angle hit preview](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/lariat-visible-preview-495.gif).
 
 Actual runtime file poser rendered full 24fps hit and extra named impact
 samples; unchanged miss/block also rendered at ten samples each. Strict

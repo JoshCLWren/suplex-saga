@@ -49,12 +49,12 @@ phone or hosted-network timings.
   portrait and made no full-model requests; beginning a career gave the hero that exact ID and
   an unchanged 64-slot cast. The crowded legacy gym map rendered his model-generated sprite
   but other characters immediately obscured him. This is not acceptable small-roster polish.
-  [Selected hero screenshot](./source-models-646-selector.png).
+  [Selected hero screenshot](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/source-models-646-selector.png).
 - The modern editor loaded Body Slam at 390×844. Selecting Kojiro and Tane requested exactly
   the two individual GLBs, and both were visible in front/side views. Ready status arrived in
   14.6 s after selection; no extra source-quality model request. Existing pose quality, contact
   and source bulk/size mapping still need separate review.
-  [Modern editor screenshot](./source-models-646-editor.png).
+  [Modern editor screenshot](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/source-models-646-editor.png).
 - The exact game pair was booked in a disposable in-memory singles fixture using the normal
   `window.game.startMatch('singles')` debugger path, with Kojiro in the active player template
   and Tane in the booked rival. The 390×844 match card showed both exact names. The subsequent

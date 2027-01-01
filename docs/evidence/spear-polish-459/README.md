@@ -14,12 +14,12 @@ Reference clips are linked, not copied into this repository.
 
 Rendered with the game's Skeleton, roster measurements and filePlayback using the unmodified full-quality Kojiro Sakamoto and Tane Whakatau models. Two views of the entire bodies in each 390×844 frame (side and opposite three-quarter). Render captures the interpolated playback at 24 fps plus every named key, not just keyframe snapshots:
 
-- [Kojiro attacking (57 samples)](Spear-primary.mp4)
-- [Tane attacking (57 samples)](Spear-reverse.mp4)
-- [Block, Kojiro attacking (36 samples)](Spear-blocked.mp4)
-- [Miss, Kojiro attacking (41 samples)](Spear-miss.mp4)
+- [Kojiro attacking (57 samples)](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/spear-polish-459/Spear-primary.mp4)
+- [Tane attacking (57 samples)](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/spear-polish-459/Spear-reverse.mp4)
+- [Block, Kojiro attacking (36 samples)](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/spear-polish-459/Spear-blocked.mp4)
+- [Miss, Kojiro attacking (41 samples)](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/spear-polish-459/Spear-miss.mp4)
 
-All four streams finished, with no page errors. Videos use the same frames as the continuous GIFs delivered for owner review. The 0.500 s [impact in both casts](impact.jpg) illustrates shoulder-led waist contact, not a punch. Final unsigned nearest sampled skinned-surface separation, centimetres:
+All four streams finished, with no page errors. Videos use the same frames as the continuous GIFs delivered for owner review. The 0.500 s [impact in both casts](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/spear-polish-459/impact.jpg) illustrates shoulder-led waist contact, not a punch. Final unsigned nearest sampled skinned-surface separation, centimetres:
 
 | Cast | Time | Lead shoulder to defender torso | Lead hand | Head |
 |---|---:|---:|---:|---:|

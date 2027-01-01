@@ -14,6 +14,6 @@ Reference stills consulted during construction (no footage copied):
 - https://www.timesunion.com/sports/article/wwe-albany-steve-austin-ric-flair-hulk-hogan-21146025.php
 
 Primary GIF: [leg_drop_v1.gif](../../evidence/blender/leg_drop_v1.gif).
-Frame sheet: [leg_drop_v1_frames.png](../../evidence/blender/leg_drop_v1_frames.png).
+Frame sheet: [leg_drop_v1_frames.png](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/blender/leg_drop_v1_frames.png).
 
 Model: gpt-6.2-astra

@@ -7,7 +7,7 @@ description: Release Suplex Saga - checks, version, pull request, merge, tag, is
 
 Ship finished, verified work without asking (Josh, December 23, 2026). Leave no pull request open.
 
-1. `pnpm check` and `pnpm build`. Commit `dist/bundle.js` with the source. Watch what changed (`watch-the-game`).
+1. `pnpm check` and `pnpm build`. Leave the generated `dist/bundle.js` untracked; publish the build artifact, not a Git commit containing dist. Watch what changed (`watch-the-game`).
 2. Bump `version` in `package.json`: minor if a player would notice, patch if not. Do not ask which.
 3. File an issue for every loose end (search first), then `HANDOFF.md`, and the docs if rules changed.
 4. Push a branch, open a pull request with `Closes #n` or `Refs #n` for its issue, and merge it with

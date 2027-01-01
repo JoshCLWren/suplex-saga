@@ -70,7 +70,7 @@ gh pr checks <n>                                   # green on the head commit?
 ```
 
 For each reviewed, green pull request: check out its branch, run `pnpm check` and `pnpm build`, bump `version`
-(patch for fixes and tooling, minor for anything a player would notice), commit `dist/` and the version, push, then
+(patch for fixes and tooling, minor for anything a player would notice), commit the version only (never generated `dist/`), push, then
 `gh pr merge <n> --merge --match-head-commit <sha>`, pull `main`, confirm it matches, `gh release create vX.Y.Z`.
 Three or more waiting: combine them on one `release/` branch from `main` and test once. Full steps:
 `.claude/skills/ship-release/SKILL.md`. Then answer `needs-owner` issues as one multiple-choice batch to Josh,

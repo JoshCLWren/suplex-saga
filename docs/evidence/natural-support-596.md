@@ -7,7 +7,7 @@ the old ready and all four breath poses extended each upper arm sideways (out
 mixed a walk and a run, one running arm repeatedly stuck out, and face-down
 resting used the raised-arm, bent-knee cover pose.
 
-![Actual source model before/after support frames](natural-support-comparison.png)
+![Actual source model before/after support frames](https://raw.githubusercontent.com/JoshCLWren/suplex-saga/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/natural-support-comparison.png)
 
 The new posture is model-space rather than a screen-space wing: bent shoulders
 close to ribs, asymmetric hands near chest, soft staggered knees, relaxed
@@ -42,7 +42,7 @@ use their actual source meshes.
 
 ## Real phone-size ordinary match
 
-![Kojiro, Tane and Darius at the ordinary 390×844 move menu](natural-support-phone.png)
+![Kojiro, Tane and Darius at the ordinary 390×844 move menu](https://raw.githubusercontent.com/JoshCLWren/suplex-saga/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/natural-support-phone.png)
 
 Actual cold title -> create Kojiro -> book Tane -> ring bell, 390×844
 software-rendered touch-emulated Chromium; both source wrestlers and Darius
@@ -75,13 +75,13 @@ zero missing resources/page errors and did not crash. Final JS heap 30.1MB.
 Earlier concurrent software-renderer crash did not recur; exact OOM cause
 remains unproven.
 
-![Actual terminal defeat](gym-combined-result.png)
-![Returned to normal gym after result](gym-combined-return.png)
+![Actual terminal defeat](https://raw.githubusercontent.com/JoshCLWren/suplex-saga/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/gym-combined-result.png)
+![Returned to normal gym after result](https://raw.githubusercontent.com/JoshCLWren/suplex-saga/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/gym-combined-return.png)
 
 During the held Camel Clutch menu (naturally reached after player turn 6), a
 visual defect remained: two source-model bodies from the live pair canvas
 and their individual support sprites were visible simultaneously.
-![Duplicate hidden support sprites resurrected around the live hold, before fix](gym-hold-duplicate-before.png)
+![Duplicate hidden support sprites resurrected around the live hold, before fix](https://raw.githubusercontent.com/JoshCLWren/suplex-saga/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/gym-hold-duplicate-before.png)
 
 Root cause predates the pose and manager changes: `ModelMoves.show` hides
 the individuals and retains the rendered live pair; `finishTurn` calls
@@ -116,5 +116,5 @@ Zero page errors, missing resources, or manager atlas requests; browser
 exited 0. This validates duplicate-body ownership, not the anatomical
 quality of every authored hold or every new move.
 
-![After actual native held relayout](gym-hold-single-pair-after.png)
-![After unlocking, individual poses restored](gym-hold-unlock-after.png)
+![After actual native held relayout](https://raw.githubusercontent.com/JoshCLWren/suplex-saga/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/gym-hold-single-pair-after.png)
+![After unlocking, individual poses restored](https://raw.githubusercontent.com/JoshCLWren/suplex-saga/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/gym-hold-unlock-after.png)
