@@ -1,6 +1,8 @@
 import { PREVIEW_FRAME_HEIGHT, PREVIEW_FRAME_MS, PREVIEW_FRAME_WIDTH, renderPreviewIdle } from '../scenes/three/previewIdle';
 
 const SELECT_DEBOUNCE_MS = 160;
+// The atlas is rendered only once; inexpensive 2D interpolation keeps breathing smooth.
+const DRAW_MS = 1000 / 30;
 
 interface Preview {
   id: string;
@@ -69,10 +71,21 @@ export function showWrestlerPreview(box: HTMLElement, modelId: string): void {
         preview.fallback = box.style.backgroundImage;
         box.style.backgroundImage = 'none';
         box.append(canvas);
-        let index = 0;
+        let phase = 0;
         const draw = () => {
+          const index = Math.floor(phase);
+          const blend = phase - index;
           context.clearRect(0, 0, canvas.width, canvas.height);
+          context.globalAlpha = 1 - blend;
           context.drawImage(frames[index], 0, 0);
+          if (blend > 0) {
+            // Premultiplied colours/alpha are interpolated without a dark or ghosted edge.
+            context.globalCompositeOperation = 'lighter';
+            context.globalAlpha = blend;
+            context.drawImage(frames[(index + 1) % frames.length], 0, 0);
+            context.globalCompositeOperation = 'source-over';
+          }
+          context.globalAlpha = 1;
         };
         draw();
         preview.timer = setInterval(() => {
@@ -81,9 +94,9 @@ export function showWrestlerPreview(box: HTMLElement, modelId: string): void {
             return;
           }
           if (document.hidden || !box.getClientRects().length || document.querySelector('dialog.face-picker[open]')) return;
-          index = (index + 1) % frames.length;
+          phase = (phase + DRAW_MS / PREVIEW_FRAME_MS) % frames.length;
           draw();
-        }, PREVIEW_FRAME_MS);
+        }, DRAW_MS);
       })
       .catch(() => {
         // A bad/slow model or unavailable WebGL must never remove the static portrait.
