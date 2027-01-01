@@ -27,7 +27,7 @@ source/library separately. No page or HTTP errors. The source panel screenshot
 is a real editor view, not physical or aesthetic acceptance of the move.
 
 See [browser receipt](browser.json), [bundle and checks](bundle.json),
-[source preview](source-preview.png). Mesh diagnostics remain bounded sampled
+[source preview](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/choreography-editor-validation/source-preview.png). Mesh diagnostics remain bounded sampled
 evidence, never universal correctness proof; source scalar controls are opt-in
 and do not rewrite an external library or automatically map arbitrary canvas
 drags into inherited source.

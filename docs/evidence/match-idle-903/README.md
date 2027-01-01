@@ -8,8 +8,8 @@ single appropriate pose. No changes to pose files, match results, downed/rest/re
 ## Actual browser comparison
 
 Real Kojiro Sakamoto vs Preecha Rattanakul from New Game, first eligible career booking, and the bell at 390 × 844 Chromium:
-[before ready](before-ready.webp), [after ready](after-ready.webp), [before tired](before-tired.webp),
-[after tired](after-tired.webp). See [Tane vs Haoran](tane-haoran-tired.webp) and the [browser receipt](browser.json).
+[before ready](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/match-idle-903/before-ready.webp), [after ready](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/match-idle-903/after-ready.webp), [before tired](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/match-idle-903/before-tired.webp),
+[after tired](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/match-idle-903/after-tired.webp). See [Tane vs Haoran](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/match-idle-903/tane-haoran-tired.webp) and the [browser receipt](browser.json).
 
 - Before: the tired pose (frame 6) stayed stuck. After: upright Kojiro showed five guard and three tired frame IDs, with unchanging
   position, facing and scale. Reduced motion kept only tired frame 6. Preecha was initially turned away and the idle did not

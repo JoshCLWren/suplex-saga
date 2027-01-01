@@ -4,10 +4,10 @@ External Codex (OpenAI GPT-6). The original move ID, rules and Draft status are 
 
 | Attacker | Hit | Miss | Blocked |
 | --- | --- | --- | --- |
-| Tane | [Hit](tane-hit.gif) | [Miss](tane-miss.gif) | [Block](tane-blocked.gif) |
-| Kojiro | [Hit](kojiro-hit.gif) | [Miss](kojiro-miss.gif) | [Block](kojiro-blocked.gif) |
+| Tane | [Hit](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/heavy_forearm-258/tane-hit.gif) | [Miss](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/heavy_forearm-258/tane-miss.gif) | [Block](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/heavy_forearm-258/tane-blocked.gif) |
+| Kojiro | [Hit](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/heavy_forearm-258/kojiro-hit.gif) | [Miss](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/heavy_forearm-258/kojiro-miss.gif) | [Block](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/heavy_forearm-258/kojiro-blocked.gif) |
 
-[Impact sheet](impact.jpg) shows the three outcomes in order, Tane first then Kojiro. Each sample pairs the game direction with an elevated opposite view. The source-quality starter GLBs use the game loader, measured skeletons and filePlayback on a fixed diagnostic floor. Each GIF includes 30 samples at 24 fps through the clamped endpoint. GIF delays round to centiseconds. No live match or phone acceptance.
+[Impact sheet](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/heavy_forearm-258/impact.jpg) shows the three outcomes in order, Tane first then Kojiro. Each sample pairs the game direction with an elevated opposite view. The source-quality starter GLBs use the game loader, measured skeletons and filePlayback on a fixed diagnostic floor. Each GIF includes 30 samples at 24 fps through the clamped endpoint. GIF delays round to centiseconds. No live match or phone acceptance.
 
 ## Reference
 

@@ -51,12 +51,12 @@ All three together are under 200 KiB. No runtime extra WebGL context or legacy r
 ## Actual game comparison and camera proof
 
 The exact same source-quality Kojiro/Tane and Darius are shown in the old ring proof:
-[before, 390×844 standing](./darius-referee-standing.png), [before, actual count](./darius-referee-count-slap.png).
+[before, 390×844 standing](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/darius-referee-standing.png), [before, actual count](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/darius-referee-count-slap.png).
 
 **After, current actual game browser (not an empty-ring render):**
 
-- [390×844 normal menu](./real-ring-phone-standing.png), [counted cover](./real-ring-phone-pin.png)
-- [1280×800 normal menu](./real-ring-desktop-standing.png), [counted cover](./real-ring-desktop-pin.png)
+- [390×844 normal menu](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/real-ring-phone-standing.png), [counted cover](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/real-ring-phone-pin.png)
+- [1280×800 normal menu](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/real-ring-desktop-standing.png), [counted cover](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/real-ring-desktop-pin.png)
 
 The browser entered through ordinary title/new game/gym and booked the real source pair.
 A bounded visual fixture then set the existing opponent down/tired and pressed the actual visible

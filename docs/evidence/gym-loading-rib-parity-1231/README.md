@@ -13,6 +13,6 @@ Local fresh minified game with actual source-quality Kojiro/Tane, Darius, normal
 - Deterministic real injury/AI regression is separately verified in #833 tests, not claimed as organic injury reproduction in this game.
 - Lifetime controlled four-cast before/after, warm reuse and cold network proof persist separately in [lifetime evidence](../gym-model-lifetime-688/README.md) and [preload evidence](../booked-gym-preload-688/README.md). Evidence doesn't promise zero memory growth or physical-phone thresholds.
 
-[Raw actual result](normal-match-rematch.json), [actual phone screenshot sequence](actual-phone.jpg), [harness](phone-proof.mjs) (from source repository root, actual Chromium path via CHROMIUM_PATH, `node .../phone-proof.mjs after`, local production bundle via `node scripts/build.mjs`).
+[Raw actual result](normal-match-rematch.json), [actual phone screenshot sequence](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/gym-loading-rib-parity-1231/actual-phone.jpg), [harness](phone-proof.mjs) (from source repository root, actual Chromium path via CHROMIUM_PATH, `node .../phone-proof.mjs after`, local production bundle via `node scripts/build.mjs`).
 
 Full exact source validation: typecheck, lint, 400-line guard, 1,159 tests across 209 suites, production build all passed. Independent assembly review + hosted CI before release.

@@ -57,8 +57,8 @@ the corresponding reduced target health. The remaining actions are ordinary
 legal play, including a miss/block.
 
 [Raw compact receipt](phone.json), [Fisherman impact drawn in the actual
-pair surface](fisherman-impact.png), [phone result](match-result.png),
-[genuine gym Continue](gym-reload.png). This is actual rendering and timing
+pair surface](fisherman-impact.png), [phone result](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/impact-timing-900/match-result.png),
+[genuine gym Continue](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/impact-timing-900/gym-reload.png). This is actual rendering and timing
 evidence, not physical re-approval of those animations or full temporal
 motion-quality certification. In particular, rendering uses software WebGL;
 wall frame intervals are irregular and should not be interpreted as a target

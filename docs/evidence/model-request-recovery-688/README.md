@@ -15,7 +15,7 @@ Comparison against the #758 no-failure capture under identical emulation:
 
 The CDN requests in #758 were routed to exact installed packages in a local server for determinism; only Phaser uses that route in the candidate. This is not a claim that all hotel networks have these timings.
 
-[First legal menu](first-menu.jpg) · [early Forearm Smash action](action-1.jpg) · [returned legal menu](returned-menu.jpg).
+[First legal menu](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/model-request-recovery-688/first-menu.jpg) · [early Forearm Smash action](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/model-request-recovery-688/action-1.jpg) · [returned legal menu](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/model-request-recovery-688/returned-menu.jpg).
 
 Focused 9 tests and typecheck against combined runtime/test sources passed. Unit tests cover a dropped request followed by success, a bounded persistent request failure followed by fresh success, failed texture retry, and pinned runtime without a window event.
 
@@ -23,4 +23,4 @@ Focused 9 tests and typecheck against combined runtime/test sources passed. Unit
 
 The old generated editor HTML extracted the Three loader script from game HTML. It is no longer needed because the editor entry uses the shared model library and therefore includes the same pinned Three runtime in its own esbuild output. Both local editor and static editor use the same page generator without game-HTML extraction. The static-stage integration test now asserts the editor bundle contains Three revision 170 and loaders, and no external Three or game-bundle script.
 
-Real staged /editor/ browser smoke, 390×844: loaded the original wrestler clip library, selected Kojiro Sakamoto and Tane Whakatau from actual model roster, and opened Body Slam with both stage views and timeline visible. No Three CDN requests, no failed responses, no page errors. [Phone editor](editor-phone.jpg). Eleven focused tests, typecheck, touched lint and the production pnpm build passed (dependency verification disabled only because the isolated checkout uses an already installed dependency symlink).
+Real staged /editor/ browser smoke, 390×844: loaded the original wrestler clip library, selected Kojiro Sakamoto and Tane Whakatau from actual model roster, and opened Body Slam with both stage views and timeline visible. No Three CDN requests, no failed responses, no page errors. [Phone editor](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/model-request-recovery-688/editor-phone.jpg). Eleven focused tests, typecheck, touched lint and the production pnpm build passed (dependency verification disabled only because the isolated checkout uses an already installed dependency symlink).

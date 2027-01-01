@@ -14,4 +14,4 @@ The first version remains v1; this is the compact stance repair, candidate L. On
 Reference material: [authored Fist Drop sheet](../fist_drop.md) and match coverage identifying the standing fist drop in the 1991 Royal Rumble (https://tjrwrestling.net/review/wwe-royal-rumble-1991-review/). The reference player did not play during review, and no match footage was copied.
 
 - [GIF](../../evidence/blender/fist_drop_v1.gif), SHA256 `a52682e1a70f142ed10acc8ce7b46e3dd8d1402429b61d3897ae974578d976e0`
-- [Frame sheet](../../evidence/blender/fist_drop_v1_frames.png), SHA256 `4791fa26e061aed227ed05c8aabc6554768c7ae612c1bf4185b4aae74988de16`
+- [Frame sheet](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/blender/fist_drop_v1_frames.png), SHA256 `4791fa26e061aed227ed05c8aabc6554768c7ae612c1bf4185b4aae74988de16`

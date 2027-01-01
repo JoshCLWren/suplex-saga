@@ -86,8 +86,8 @@ How the parts fit together and where new behaviour goes: `docs/ARCHITECTURE.md`.
   `assets/sprites/parts/`, run `uv run scripts/build-doll.py` and commit `assets/sprites/doll/`.
 - Men and women never fight each other. For now every wrestler, and anyone the player can fight or rob, is male;
   women appear only where nothing can target them. See section 2 of `game-design.md`.
-- `dist/bundle.js` is committed because `index.html` loads it. Never edit it by hand. When `src/`
-  changes, run `pnpm build` and commit the result with the source.
+- `dist/bundle.js` is generated from source by `pnpm build` (or served in memory by `pnpm dev`). Never commit or edit it. Vercel builds from source.
+- Generated visual proof stays in ignored local paths. Commit compact text receipts and reference/media links; share rendered clips on the PR, in the conversation or via short-lived CI artifacts. See `docs/evidence/ARCHIVE.md`. Existing required legacy GIF fixtures and held source art are explicitly listed exceptions.
 - `vendor/web-kit/` is not on npm. It was recovered from the bundle's source map. Do not edit it:
   keep it as Pillowfort shipped it.
 - Keep imports as `phaser` and `@pillowfort/web-kit/*`; the build resolves those names.

@@ -54,9 +54,9 @@ menu the test set the existing defender down and tired, then pressed the actual 
 button, leaving game rules, timing, renderer, camera and result logic unchanged. All three
 actual source-model-derived characters are visible in the screenshots:
 
-- [Standing official](./darius-referee-standing.png)
-- [Hand raised during actual count](./darius-referee-count-up.png)
-- [Hand lowered, third count](./darius-referee-count-slap.png)
+- [Standing official](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/darius-referee-standing.png)
+- [Hand raised during actual count](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/darius-referee-count-up.png)
+- [Hand lowered, third count](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/darius-referee-count-slap.png)
 
 The observed referee frame sequence was `3, 4, 3, 4, 3, 4, 7` (hand up/down for three counts,
 then winner's raised arm). The actual match reported victory for Kojiro. The full sprite rectangle

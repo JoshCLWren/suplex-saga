@@ -17,8 +17,8 @@ The current source was bundled with the ordinary game move loader and actual sou
 
 Zero page JS errors and HTTP failures. Browser software rendering, not a physical phone. No deployment.
 
-- [Visible phone state progression](treatment-phone.jpg).
-- [Actual injured ordinary match menu](injured-normal-match.png).
+- [Visible phone state progression](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/gym-treatment-822/treatment-phone.jpg).
+- [Actual injured ordinary match menu](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/gym-treatment-822/injured-normal-match.png).
 - [Browser state receipt](actual-state.json).
 
 The underlying `clearNeckInjury` and `buyItem('neck_brace')` methods still own healing, inventory, existing item cost and save behavior. Tests additionally cover neck and ordinary injury together, a stale click after battle begins, double-use/purchase prevention, and normal strength restored.

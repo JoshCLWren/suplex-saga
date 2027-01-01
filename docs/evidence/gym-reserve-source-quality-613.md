@@ -49,8 +49,8 @@ Quick Jab button and let the natural turn complete. No game state fixture, no pa
 request, no page errors/missing assets, and no other full source GLB request. Both current pair
 canvases had nontransparent rendered pixels. Screenshots:
 
-- [Esteban menu](./gym-esteban-menu.png), [Esteban live jab](./gym-esteban-jab.png)
-- [Lazaro menu](./gym-lazaro-menu.png), [Lazaro live jab](./gym-lazaro-jab.png)
+- [Esteban menu](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/gym-esteban-menu.png), [Esteban live jab](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/gym-esteban-jab.png)
+- [Lazaro menu](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/gym-lazaro-menu.png), [Lazaro live jab](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/gym-lazaro-jab.png)
 
 | Reserve | First menu cold | Actual natural turn | End JS heap |
 | --- | ---: | --- | ---: |
@@ -74,7 +74,7 @@ Esteban is therefore held from the initial booking area, not deleted. The existi
 save is unchanged and can reload; his prior win/loss/XP record and editor asset survive. The
 normal gym UI and its booking API exclude the deferred model. Actual final title→gym smoke showed
 exactly **two enabled opponent buttons** (Tane and Lazaro for Kojiro), four saved identities, no
-Esteban portrait/GLB request and no GLB request at title. [Final active-three lobby](./gym-active-three.png).
+Esteban portrait/GLB request and no GLB request at title. [Final active-three lobby](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/gym-active-three.png).
 Only the matched active fighters' model/cache are fetched for a bout; no inactive fighter work.
 This is a temporary explicit hold based on measured readiness, not a blanket visual approval.
 

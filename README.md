@@ -42,7 +42,7 @@ Open <http://127.0.0.1:8000>. Phaser loads from a CDN, so you need a network con
 ## Development
 
 - `pnpm check` runs the typecheck and tests.
-- `pnpm build` writes `dist/bundle.js`.
+- `pnpm build` writes the ignored `dist/bundle.js`; never commit it. Vercel builds fresh source. Historical visual evidence is accessible via [the archive](docs/evidence/ARCHIVE.md).
 - [AGENTS.md](./AGENTS.md) covers the code layout and project rules.
 - [HANDOFF.md](./HANDOFF.md) says what is in progress and what comes next.
 - [game-design.md](./game-design.md) describes the intended game.

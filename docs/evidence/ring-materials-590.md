@@ -39,15 +39,15 @@ No page errors. (Two 404s on load in both runs, before and after.)
 
 Before (current main materials):
 
-- [standing](./ring-materials-590-before-phone-standing.png)
-- [fighting, Quick Jab](./ring-materials-590-before-phone-fight.png)
-- [counted pin](./ring-materials-590-before-phone-pin.png)
+- [standing](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/ring-materials-590-before-phone-standing.png)
+- [fighting, Quick Jab](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/ring-materials-590-before-phone-fight.png)
+- [counted pin](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/ring-materials-590-before-phone-pin.png)
 
 After (ported materials):
 
-- [standing](./ring-materials-590-after-phone-standing.png)
-- [fighting, Quick Jab](./ring-materials-590-after-phone-fight.png)
-- [counted pin, "3!!"](./ring-materials-590-after-phone-pin.png)
+- [standing](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/ring-materials-590-after-phone-standing.png)
+- [fighting, Quick Jab](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/ring-materials-590-after-phone-fight.png)
+- [counted pin, "3!!"](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/ring-materials-590-after-phone-pin.png)
 
 Feet, referee and pin on the mat, identical before and after (the materials
 cannot move anyone, and the numbers confirm it): ring box x 19.7–370.3,

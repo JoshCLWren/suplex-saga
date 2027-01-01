@@ -57,7 +57,7 @@ small and put new behaviour in new files.
   label and needs a new review.
 - **Claude Code merges**, checking about once an hour while its session is open, and whenever Josh says
   there is work waiting. It merges only a `reviewed` pull request with a green check on that exact commit, then
-  builds `dist/`, bumps the version, releases and updates the playable page.
+  builds ignored `dist/` locally, bumps the version, releases and updates the playable page. Never commits generated dist.
 - **Claude Code picks up `needs-art`** (orders the painting) and **`needs-owner`** (puts the questions to the
   owner as one multiple-choice batch) on the same rounds.
 

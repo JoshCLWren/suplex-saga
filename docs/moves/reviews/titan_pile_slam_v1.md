@@ -10,6 +10,6 @@
 
 Physical evidence on the exact reviewed candidate: strict validator returned **0 errors, 3 warning groups** (slight grapple capsule overlaps; rapid pose changes for A and B). No tolerance changes or overlap caps. A's minimum mesh clearance during the hop (frames 34–41) is 8.14 cm. At frame 42 both A knee joints are at 11.0 cm, A's lowest mesh point is 3.62 cm, and B's upper-back/head proxy clearances are 9.39/9.25 cm. At frame 43 B's upper back is within contact threshold at 1.60 cm while the head remains clear at 7.73 cm.
 
-Gate evidence: [GIF](../../evidence/blender/titan_pile_slam_v1.gif) · [18-frame sheet](../../evidence/blender/titan_pile_slam_v1_frames.png).
+Gate evidence: [GIF](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/blender/titan_pile_slam_v1.gif) · [18-frame sheet](https://github.com/JoshCLWren/suplex-saga/blob/13a0dec01808c4895e960dc39ab89e4bbed5d90b/docs/evidence/blender/titan_pile_slam_v1_frames.png).
 
 Reviewed candidate GIF SHA256: `0e1e80aa00c4640442ee26147bae75e0fa75c9757f63c3a4ea6b0877a57c1942`.
