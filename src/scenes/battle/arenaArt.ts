@@ -6,7 +6,7 @@ import { RING_ART, nearRopeOpacity } from '../three/ring3d';
 import { BRAWL_ART, FRONT_ROPES_DEPTH } from './tuning';
 import { createGymBackdrop } from './gymBackdrop';
 
-const INDIE_BASE = { key: 'indie_hall_ring_base', file: 'assets/3d/ring/indie-hall-ring-base-d011ffc8.png' };
+const INDIE_BASE = { key: 'indie_hall_ring_base', file: 'assets/3d/ring/indie-hall-ring-base-f4739779.png' };
 export function ringBase(match: Pick<MatchDef, 'roadDebut'>) {
   return match.roadDebut ? INDIE_BASE : RING_ART.base;
 }

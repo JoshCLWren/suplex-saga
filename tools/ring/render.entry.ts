@@ -300,12 +300,36 @@ async function renderRing(venue: 'gym' | 'indie-hall' = 'gym', reactions = false
       renderer.render(scene, camera);
       ctx.drawImage(renderer.domElement, 0, 0);
       const now = ctx.getImageData(0, 0, w, h);
-      for (let k = 0; k < now.data.length; k += 4) {
-        if (Math.max(...[0, 1, 2].map((c) => Math.abs(ref.data[k + c] - now.data[k + c]))) < 3) now.data[k + 3] = 0;
+      // The atlas is half-resolution. Build a solid, padded replacement mask
+      // before filtering; a moving arm must also replace pixels vacated by
+      // its old silhouette, including antialiased edges and cast shadows.
+      const changed = new Uint8Array(w * h);
+      for (let k = 0; k < changed.length; k++) {
+        const q = 4 * k;
+        if (
+          Math.max(
+            Math.abs(ref.data[q] - now.data[q]),
+            Math.abs(ref.data[q + 1] - now.data[q + 1]),
+            Math.abs(ref.data[q + 2] - now.data[q + 2])
+          ) >= 3
+        )
+          changed[k] = 1;
       }
+      const padded = new Uint8Array(w * h),
+        radius = 4;
+      for (let y = top; y < Math.min(h, top + height); y++)
+        for (let x = 0; x < w; x++)
+          if (changed[y * w + x]) {
+            for (let yy = Math.max(0, y - radius); yy <= Math.min(h - 1, y + radius); yy++)
+              padded.fill(1, yy * w + Math.max(0, x - radius), yy * w + Math.min(w, x + radius + 1));
+          }
+      for (let k = 0; k < padded.length; k++) now.data[4 * k + 3] = padded[k] ? 255 : 0;
       ctx.putImageData(now, 0, 0);
       ac.drawImage(base, 0, top, w, height, (i % 4) * tw, Math.floor(i / 4) * th, tw, th);
     }
+    const pixels = ac.getImageData(0, 0, atlas.width, atlas.height);
+    for (let k = 3; k < pixels.data.length; k += 4) if (pixels.data[k] > 0) pixels.data[k] = 255;
+    ac.putImageData(pixels, 0, 0);
     return { reactions: atlas.toDataURL('image/webp', 0.88) };
   }
   renderer.dispose();

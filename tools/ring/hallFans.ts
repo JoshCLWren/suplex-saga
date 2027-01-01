@@ -1,3 +1,4 @@
+import { HALL_FAN_SEATS } from './hallSeating';
 import raisedArm from './raisedArm.json';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -8,24 +9,6 @@ import type { Limb } from '../../src/scenes/three/poses';
 
 // Bake-time cast only, from the shipped OpenGame catalogue. Fixed seats and gestures
 // keep the single background deterministic. No fan model is loaded during gameplay.
-const SEATS = [
-  ['camille-dorleans', -1.14, 0],
-  ['chiharu-mizuno', -2.03, 0],
-  ['facundo-salazar', -3.09, 0],
-  ['dario-montoya', 1.29, 0],
-  ['celeste-broussard', 2.22, 0],
-  ['daiki-morimoto', 3.46, 0],
-  ['ari-wibowo', -1.55, 2],
-  ['cheyenne-callahan', -2.48, 2],
-  ['declan-ironwood', -3.68, 2],
-  ['callum-macleod', 1.69, 2],
-  ['akira-hayashi', 2.72, 2],
-  ['haruto-mizuno', 3.78, 2],
-  ['daichi-okada', -4.65, 1],
-  ['henrik-sorensen', 4.63, 1],
-  ['dante-bellini', -5.25, 3],
-  ['iker-zubizarreta', 5.15, 3],
-] as const;
 const seated: Limb = [
   [1, -0.05, 0.1],
   [0.03, -1, 0.04],
@@ -50,7 +33,7 @@ export async function seatHallFans(parent: THREE.Group) {
   const loader = new GLTFLoader().setDRACOLoader(decoder);
   const fans: ((frame: number) => void)[] = [];
   try {
-    for (const [i, [id, x, row]] of SEATS.entries()) {
+    for (const [i, [id, x, row]] of HALL_FAN_SEATS.entries()) {
       const { scene: root } = await loader.parseAsync(await manBytes(id), '');
       const holder = new THREE.Group();
       const poser = new Poser(THREE, root, holder);
