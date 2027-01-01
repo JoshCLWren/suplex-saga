@@ -1,3 +1,4 @@
+import { seatHallFans } from './hallFans';
 import { buildIndieHall } from './indieHall';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -252,6 +253,7 @@ export function buildRingScene(venue: 'gym' | 'indie-hall' = 'gym') {
 }
 async function renderRing(venue: 'gym' | 'indie-hall' = 'gym') {
   const { scene, layers } = buildRingScene(venue);
+  if (venue === 'indie-hall') await seatHallFans(layers.base);
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(RING_VIEW.width * GYM.camera.renderScale, RING_VIEW.height * GYM.camera.renderScale, false);
   renderer.shadowMap.enabled = true;

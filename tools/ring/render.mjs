@@ -13,9 +13,19 @@ const { outputFiles } = await build({
   bundle: true,
   write: false,
 });
-const server = http.createServer((_, res) =>
-  res.writeHead(200, { 'content-type': 'text/html' }).end('<!doctype html><meta charset="utf-8">')
-);
+const server = http.createServer((req, res) => {
+  const pathname = new URL(req.url ?? '/', 'http://localhost').pathname;
+  if (/^\/assets\/3d\/(packs\/men\d+\.bin|draco\/draco_decoder\.js)$/.test(pathname)) {
+    const file = path.join(root, pathname.slice(1));
+    if (!fs.existsSync(file)) return res.writeHead(404).end();
+    res.writeHead(200, {
+      'content-type': pathname.endsWith('.js') ? 'application/javascript' : 'application/octet-stream',
+    });
+    return fs.createReadStream(file).pipe(res);
+  }
+  if (pathname !== '/') return res.writeHead(404).end();
+  res.writeHead(200, { 'content-type': 'text/html' }).end('<!doctype html><meta charset="utf-8">');
+});
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
 let browser;
 try {
