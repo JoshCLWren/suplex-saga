@@ -1,3 +1,4 @@
+import { placeFinishedActor } from './nativeSettlement';
 import { exitFloor } from './nativeExitDepth';
 import type Phaser from 'phaser';
 import { resultOf } from '../../data/moveFile/catalogue';
@@ -24,7 +25,7 @@ import { rememberNativeRopeContact } from './nativeRopeContact';
 import { approachNative } from './nativeApproach';
 import { facingLeft } from './nativeEntry';
 import { planNativePlacement } from './nativePlacement';
-import { groundedTravelFloor, nativeSettledFloor, projectTravelFloor } from './groundedTravel';
+import { groundedTravelFloor, projectTravelFloor } from './groundedTravel';
 const A_AT = -0.3;
 const BLOCK_MS = 420;
 const DEPTH = 1202;
@@ -255,7 +256,6 @@ export class ModelMoves {
       : undefined;
     const slope = m.exitDepth ? heldMatSlope(m.exitDepth.ring, m.floor, m.metre) : m.heldMatSlope;
     const hips = m.scene.draw(m.clip, m.dive?.at(m.clip), m.dive?.cameraX, fit, lift, slope);
-
     if (!pairGraphicsAvailable()) return false;
     m.hips = hips;
     if (hips.boundsX) m.fitX = includePairWorldBounds(m.fitX, hips.boundsX, m.origin, m.dir, m.metre);
@@ -281,17 +281,8 @@ export class ModelMoves {
   }
 
   private finish(m: Running): void {
-    const place = (u: CombatUnit, x: number, role: 'a' | 'b') => {
-      const y = nativeSettledFloor(m, role, u);
-      u.sprite!.setVisible(true).setPosition(m.origin + m.dir * x * m.metre, y);
-      if (m.groundedTravel || m.exitDepth) u.groundY = y;
-      if (m.exitDepth) {
-        u.sprite!.setDepth(25 + Math.round(y));
-        u.shadow?.setDepth(20 + Math.round(y));
-      }
-    };
-    place(m.o.attacker, m.hips.a, 'a');
-    if (m.scene.file || m.o.outcome === 'land') place(m.o.target, m.hips.b, 'b');
+    placeFinishedActor(m, m.o.attacker, m.hips.a, 'a');
+    if (m.scene.file || m.o.outcome === 'land') placeFinishedActor(m, m.o.target, m.hips.b, 'b');
     else m.o.target.sprite!.setVisible(true);
     if (m.scene.file) {
       restoreFileEnds(m.scene.file, m.o.attacker, m.o.target);
