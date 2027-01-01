@@ -3,6 +3,10 @@
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
+## Fixed-character career selection
+
+The initial career picker lists every active/bookable source-quality gym fighter (currently ten) and excludes held candidate models. Profiles follow model identity: each uses the existing canonical original gym roster stats, style, bio and moves, without random reroll or player-edited names/stables. Selecting shows existing matchups, all six stats, and an actual model portrait; Back changes selection, Start enters the gym as that fighter. Existing saves keep their stored hero and wrestler progress. New career identities survive Continue. Preview animation is a separate coordinated lane; this selector uses the actual static model portrait fallback.
+
 ## Clean player title menu
 
 Import Move, imported history and recovery controls are hidden on the ordinary game title. Authors can still use the existing editor Open JSON or test Ready exports at the game URL `/?move-import=1`. Saved imported moves still load as before; no storage or catalogue changes. Existing Start/Continue actions are untouched.

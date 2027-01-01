@@ -259,10 +259,8 @@ try {
   await check('imported-ready-move');
   await page.click('#btn-start-new');
 
+  await page.locator('[data-model-id=kojiro-sakamoto]').click();
   await page.waitForSelector('[data-c=start]');
-  await page.fill('[data-c=name]', 'Phone Tester');
-  await page.fill('[data-c=stable]', 'Small Screens');
-  await page.click('[data-type=Giant]');
   await check('new-wrestler');
   // The two key bars must be visible before starting, not buried under the fixed Start button.
   const visibleVitals = await page.evaluate(() => {

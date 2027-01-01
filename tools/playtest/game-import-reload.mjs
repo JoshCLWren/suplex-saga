@@ -97,11 +97,9 @@ try {
   async function menu() {
     await title();
     await page.locator('#btn-start-new').click();
-    await page.locator('[data-c=start]').waitFor();
-    await page.fill('[data-c=name]', 'Reload tester');
+    await page.locator('[data-model-id=kojiro-sakamoto]').click();
     await page.locator('[data-c=start]').click();
-    await page.locator('#btn-open-matches').click();
-    await page.locator('[data-quick-fight="1v1"]').click();
+    await page.getByRole('button', { name: 'Tane Whakatau · Singles' }).click();
     await page
       .locator('#btn-ring-bell')
       .click({ timeout: 2000 })

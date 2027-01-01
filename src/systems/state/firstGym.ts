@@ -1,5 +1,5 @@
-import { FIRST_GYM_POOL, FIRST_GYM_STARTERS, ORIGINAL_GYM_IDS } from '../../data/firstGym';
-import { applyCast } from '../../data/openCast';
+import { FIRST_GYM_POOL, isGymBookableModel, ORIGINAL_GYM_IDS } from '../../data/firstGym';
+import { applyGymProfiles } from '../../data/gymProfiles';
 import { restoreWrestlerTemplate, WRESTLER_TEMPLATES } from '../../data/roster';
 import type { RivalStable, SaveData, WrestlerTemplate } from '../../types';
 import { createInitialChampionships, syncLegacyTitleFlags } from '../championships';
@@ -25,13 +25,13 @@ function gymRival(id: string, index: number): RivalStable {
 export function makeGymCareer(hero: WrestlerTemplate, stableName: string): SaveData {
   const chosen = structuredClone(hero);
   const slots = Object.keys(WRESTLER_TEMPLATES).slice(0, FIRST_GYM_POOL.length);
-  if (chosen.id !== slots[0] || !FIRST_GYM_STARTERS.some(([id]) => id === chosen.appearance.model)) {
+  if (chosen.id !== slots[0] || !isGymBookableModel(chosen.appearance.model ?? '')) {
     throw Error('Choose a first-gym wrestler before starting a career');
   }
   const selected = FIRST_GYM_POOL.filter(([id]) => id !== chosen.appearance.model);
   const data = createDefaultSave(hero.id, stableName);
   const cast = [chosen.appearance.model, ...selected.map(([id]) => id)];
-  applyCast(cast);
+  applyGymProfiles(cast);
   restoreWrestlerTemplate(chosen);
   const rivals = slots.slice(1).map((id, index) => gymRival(id, index + 1));
   data.gym = true;
@@ -72,7 +72,7 @@ export function restoreGymCareer(data: SaveData): boolean {
     !ORIGINAL_GYM_IDS.every((id) => data.cast.includes(id)) ||
     !data.cast.every((id) => ids.has(id)) ||
     data.cast[0] !== data.hero.appearance.model ||
-    !FIRST_GYM_STARTERS.some(([id]) => id === data.hero?.appearance.model)
+    !isGymBookableModel(data.hero?.appearance.model ?? '')
   )
     return false;
   // Append only known new models, preserving the slot order, wins, injuries,
@@ -91,7 +91,7 @@ export function restoreGymCareer(data: SaveData): boolean {
   )
     return false;
   const cast = [...data.cast, ...missing];
-  applyCast(cast);
+  applyGymProfiles(cast);
   restoreWrestlerTemplate(data.hero);
   for (const [index, id] of targets.entries()) {
     const rival = gymRival(id, data.cast.length + index);
