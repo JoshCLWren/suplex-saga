@@ -35,6 +35,8 @@ export const turn = (q: Quat, v: Vec): Vec => {
 export const stance = (facing: number, pitch: number, roll: number): Quat =>
   times(times(about([0, 1, 0], -facing), about([0, 0, 1], -pitch)), about([1, 0, 0], roll));
 
+export const REACH_EPSILON = 1e-4;
+
 /**
  * Where the middle joint of a two-bone limb goes so its end reaches `target`: an elbow or a knee. `pole` is the way
  * the joint should point. A target out of reach leaves the limb straight towards it.
@@ -42,7 +44,7 @@ export const stance = (facing: number, pitch: number, roll: number): Quat =>
 export function bend(root: Vec, target: Vec, upper: number, lower: number, pole: Vec): { joint: Vec; end: Vec } {
   const to = sub(target, root);
   const way = unit(to);
-  const reach = Math.min(upper + lower - 1e-4, Math.max(Math.abs(upper - lower) + 1e-4, length(to)));
+  const reach = Math.min(upper + lower - REACH_EPSILON, Math.max(Math.abs(upper - lower) + REACH_EPSILON, length(to)));
   const cos = Math.min(1, Math.max(-1, (upper * upper + reach * reach - lower * lower) / (2 * upper * reach)));
   let side = sub(pole, scale(way, dot(pole, way)));
   if (length(side) < 1e-6) side = sub([0, 0, 1], scale(way, way[2]));
