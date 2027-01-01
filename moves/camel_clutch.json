@@ -7,9 +7,7 @@
   "rules": {
     "stamina": 10,
     "momentum": 5,
-    "foe": [
-      "down"
-    ],
+    "foe": ["down"],
     "foeHealthMax": 100,
     "myStaminaMin": 10,
     "power": 1
@@ -61,7 +59,7 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.12,
+                "forward": -0.15,
                 "up": 0,
                 "right": -0.34
               },
@@ -73,7 +71,7 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.12,
+                "forward": -0.15,
                 "up": 0,
                 "right": 0.34
               },
@@ -178,7 +176,7 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.12,
+                "forward": -0.15,
                 "up": 0,
                 "right": -0.34
               },
@@ -190,7 +188,7 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.12,
+                "forward": -0.15,
                 "up": 0,
                 "right": 0.34
               },
@@ -317,7 +315,7 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.12,
+                "forward": -0.15,
                 "up": 0,
                 "right": -0.34
               },
@@ -329,7 +327,7 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.12,
+                "forward": -0.15,
                 "up": 0,
                 "right": 0.34
               },
@@ -346,7 +344,7 @@
               "right": 0
             },
             "facing": 0,
-            "pitch": 58,
+            "pitch": 48,
             "roll": 0,
             "chest": {
               "bend": -18,
@@ -364,8 +362,8 @@
                 "who": "attacker",
                 "part": "left_knee",
                 "offset": {
-                  "forward": 0.02,
-                  "up": -0.08,
+                  "forward": 0.14,
+                  "up": 0.03,
                   "right": -0.12
                 }
               },
@@ -387,8 +385,8 @@
                 "who": "attacker",
                 "part": "right_knee",
                 "offset": {
-                  "forward": 0.02,
-                  "up": -0.08,
+                  "forward": 0.14,
+                  "up": 0.03,
                   "right": 0.12
                 }
               },
@@ -502,7 +500,7 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.12,
+                "forward": -0.15,
                 "up": 0,
                 "right": -0.34
               },
@@ -514,7 +512,7 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.12,
+                "forward": -0.15,
                 "up": 0,
                 "right": 0.34
               },
@@ -531,7 +529,7 @@
               "right": 0
             },
             "facing": 0,
-            "pitch": 58,
+            "pitch": 48,
             "roll": 0,
             "chest": {
               "bend": -8,
@@ -549,8 +547,8 @@
                 "who": "attacker",
                 "part": "left_knee",
                 "offset": {
-                  "forward": 0.02,
-                  "up": -0.08,
+                  "forward": 0.14,
+                  "up": 0.03,
                   "right": -0.12
                 }
               },
@@ -572,8 +570,8 @@
                 "who": "attacker",
                 "part": "right_knee",
                 "offset": {
-                  "forward": 0.02,
-                  "up": -0.08,
+                  "forward": 0.14,
+                  "up": 0.03,
                   "right": 0.12
                 }
               },
@@ -687,7 +685,7 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.12,
+                "forward": -0.15,
                 "up": 0,
                 "right": -0.34
               },
@@ -699,7 +697,7 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.12,
+                "forward": -0.15,
                 "up": 0,
                 "right": 0.34
               },
@@ -716,7 +714,7 @@
               "right": 0
             },
             "facing": 0,
-            "pitch": 58,
+            "pitch": 48,
             "roll": 0,
             "chest": {
               "bend": -18,
@@ -734,8 +732,8 @@
                 "who": "attacker",
                 "part": "left_knee",
                 "offset": {
-                  "forward": 0.02,
-                  "up": -0.08,
+                  "forward": 0.14,
+                  "up": 0.03,
                   "right": -0.12
                 }
               },
@@ -757,8 +755,8 @@
                 "who": "attacker",
                 "part": "right_knee",
                 "offset": {
-                  "forward": 0.02,
-                  "up": -0.08,
+                  "forward": 0.14,
+                  "up": 0.03,
                   "right": 0.12
                 }
               },
@@ -850,7 +848,7 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.12,
+                "forward": -0.15,
                 "up": 0,
                 "right": -0.34
               },
@@ -862,7 +860,7 @@
               "target": {
                 "kind": "space",
                 "from": "start",
-                "forward": 0.12,
+                "forward": -0.15,
                 "up": 0,
                 "right": 0.34
               },
