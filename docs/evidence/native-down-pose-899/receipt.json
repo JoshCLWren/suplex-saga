@@ -1,0 +1,170 @@
+{
+  "before": {
+    "state": {
+      "actors": [
+        {
+          "name": "Kojiro Sakamoto",
+          "stance": "up",
+          "hp": 114,
+          "maxHp": 135,
+          "sta": 79,
+          "maxSta": 85,
+          "x": 343.08823010107085,
+          "y": 538.7012000000001,
+          "scale": 1.0357295352093543,
+          "alpha": 1,
+          "frame": 0
+        },
+        {
+          "name": "Tane Whakatau",
+          "stance": "down",
+          "hp": 146,
+          "maxHp": 166,
+          "sta": 67,
+          "maxSta": 85,
+          "x": 185.975921195423,
+          "y": 538.7012000000001,
+          "scale": 1.0357295352093543,
+          "alpha": 1,
+          "frame": 14
+        }
+      ],
+      "menu": [
+        "pin",
+        "move:camel_clutch",
+        "move:stomp",
+        "move:elbow_drop",
+        "move:leg_drop",
+        "cheat_pin",
+        "post",
+        "taunt"
+      ],
+      "samples": {
+        "quick_jabs:player:land": {
+          "frames": 20,
+          "first": 16.425505053484812,
+          "last": 800,
+          "impact": 200,
+          "landed": true,
+          "receiver": "Tane Whakatau"
+        },
+        "snap_suplex:rival:land": {
+          "frames": 29,
+          "first": 33.33000000930042,
+          "last": 1500,
+          "impact": 900,
+          "landed": true,
+          "receiver": "Kojiro Sakamoto"
+        }
+      },
+      "endpoint": {
+        "hips": {
+          "a": -0.8816685442101782,
+          "b": -2.406836793059722,
+          "up": {
+            "a": 0.18750860267596847,
+            "b": 0.2099631025216445
+          },
+          "cameraX": -0.29659359585243994,
+          "boundsX": [
+            -3.54659359585244,
+            0.31141504940342785
+          ]
+        },
+        "origin": 95.15251153237062,
+        "dir": -1,
+        "metre": 103.01309971811956,
+        "floor": 538.7012000000001
+      },
+      "restTextures": []
+    },
+    "errors": [],
+    "misses": [],
+    "controlled": "legal rival move preference and hit roll only"
+  },
+  "after": {
+    "state": {
+      "actors": [
+        {
+          "name": "Kojiro Sakamoto",
+          "stance": "up",
+          "hp": 114,
+          "maxHp": 135,
+          "sta": 79,
+          "maxSta": 85,
+          "x": 343.08823010107085,
+          "y": 538.7012000000001,
+          "scale": 1.0357295352093543,
+          "alpha": 1,
+          "frame": 70
+        },
+        {
+          "name": "Tane Whakatau",
+          "stance": "down",
+          "hp": 146,
+          "maxHp": 166,
+          "sta": 67,
+          "maxSta": 85,
+          "x": 185.975921195423,
+          "y": 538.7012000000001,
+          "scale": 1.0357295352093543,
+          "alpha": 0,
+          "frame": 14
+        }
+      ],
+      "menu": [
+        "pin",
+        "move:camel_clutch",
+        "move:stomp",
+        "move:elbow_drop",
+        "move:leg_drop",
+        "cheat_pin",
+        "post",
+        "taunt"
+      ],
+      "samples": {
+        "quick_jabs:player:land": {
+          "frames": 18,
+          "first": 16.4190104638692,
+          "last": 800,
+          "impact": 200,
+          "landed": true,
+          "receiver": "Tane Whakatau"
+        },
+        "snap_suplex:rival:land": {
+          "frames": 31,
+          "first": 16.659999997500563,
+          "last": 1500,
+          "impact": 900,
+          "landed": true,
+          "receiver": "Kojiro Sakamoto"
+        }
+      },
+      "endpoint": {
+        "hips": {
+          "a": -0.8816685442101782,
+          "b": -2.406836793059722,
+          "up": {
+            "a": 0.18750860267596847,
+            "b": 0.2099631025216445
+          },
+          "cameraX": -0.29659359585243994,
+          "boundsX": [
+            -3.54659359585244,
+            0.31141504940342785
+          ]
+        },
+        "origin": 95.15251153237062,
+        "dir": -1,
+        "metre": 103.01309971811956,
+        "floor": 538.7012000000001
+      },
+      "restTextures": [
+        "native_rest_r_troy_0"
+      ]
+    },
+    "errors": [],
+    "misses": [],
+    "controlled": "legal rival move preference and hit roll only"
+  }
+}

@@ -215,6 +215,7 @@ export class MoveStage {
     else if (this.held) this.holdStill(dt);
     const modelDelta = rawModelDeltaMs === undefined ? dt : modelFrameDelta(deltaMs, rawModelDeltaMs);
     this.models.update(modelDelta, this.camera, this.ring);
+    this.models.syncRest();
     this.camera.update(
       dt,
       !this.playing && this.view.fitNativePair ? perchBounds(units, this.ring, !this.camera.aiming) : undefined

@@ -13,6 +13,7 @@ import { focusNativeMove } from './nativeCamera';
 import { includePairWorldBounds } from '../three/pairBounds';
 import type { Leg, Running } from './nativeRun';
 import { reflowNative } from './nativeReflow';
+import { RestPosePictures } from './restPosePictures';
 import { restoreFileEnds } from './fileEnds';
 import { divePlacement } from './divePlacement';
 import { SETTLE_MS, settleFor, settleFrame, staysDown } from './settle';
@@ -36,10 +37,12 @@ export class ModelMoves {
   private sprite?: Phaser.GameObjects.Sprite;
   private canvas = document.createElement('canvas');
   private disposed = false;
+  private rest: RestPosePictures;
   private preparation = new NativePreparation((o) => loadNativeScene(this.canvas, o));
   private releasePending?: Promise<void>;
   private releasedScenes = new WeakSet<PairScene>();
   constructor(private scene: Phaser.Scene) {
+    this.rest = new RestPosePictures(scene);
     this.canvas.width = PAIR_W;
     this.canvas.height = PAIR_H;
   }
@@ -168,6 +171,7 @@ export class ModelMoves {
     if (this.disposed) return;
     this.disposed = true;
     this.preparation.dispose();
+    this.rest.dispose();
     if (this.now) this.release(this.now);
     if (this.held) this.release(this.held);
     this.now = null;
@@ -277,8 +281,13 @@ export class ModelMoves {
         m.o.target.sprite!.setFlipX(facingLeft(f.b, m.dir));
       }
     } else if (staysDown(m.o.move.rules.leaves, m.o.outcome, m.hips.up)) m.o.target.sprite!.setFrame(POSE.FLAT);
+    this.rest.capture(m);
     this.sprite?.setVisible(false);
     this.release(m);
+  }
+
+  syncRest(): void {
+    this.rest.sync();
   }
 
   update(dt: number, camera: StageCamera, ring?: RingGeometry): { done: boolean; kept: boolean } {
