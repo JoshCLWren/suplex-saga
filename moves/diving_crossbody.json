@@ -3,7 +3,7 @@
   "id": "diving_crossbody",
   "name": "Diving Crossbody",
   "category": "diving",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 18,
     "momentum": 10,
