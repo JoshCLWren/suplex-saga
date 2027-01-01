@@ -17,6 +17,7 @@ export interface BellBout {
   startTurns(): void;
   cancelBellWait?: () => void;
   loadingFighters?: boolean;
+  matchStarting: boolean;
   logText?: string;
   returnToDojo?: () => void;
 }
@@ -28,6 +29,8 @@ export function matchStillCurrent(
 ): boolean {
   return bout.match === match && bout.matchToken === token && bout.scene.isActive();
 }
+
+const MATCH_START_MS = 800;
 
 export function ringBellWhenReady(bout: BellBout): void {
   if (bout.phase !== 'intro') return;
@@ -45,12 +48,16 @@ export function ringBellWhenReady(bout: BellBout): void {
   bout.cancelBellWait = whenWrestlerTexturesReady(
     keys,
     () => {
-      if (!matchStillCurrent(bout, match, token) || bout.phase !== 'animating') return;
+      if (!matchStillCurrent(bout, match, token) || bout.phase !== 'animating' || bout.matchStarting) return;
       if (bout.loadingFighters !== undefined) bout.loadingFighters = false;
+      bout.matchStarting = true;
+      bout.logText = 'The bell has rung.';
       sound.playSfx('sfx_bell');
       bout.emitSnapshot();
-      bout.time.delayedCall(350, () => {
-        if (!matchStillCurrent(bout, match, token)) return;
+      bout.time.delayedCall(MATCH_START_MS, () => {
+        if (!matchStillCurrent(bout, match, token) || bout.phase !== 'animating' || !bout.matchStarting) return;
+        bout.matchStarting = false;
+        bout.emitSnapshot();
         bout.startTurns();
       });
     },

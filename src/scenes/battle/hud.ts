@@ -20,6 +20,7 @@ export type HudBout = Pick<
   | 'getUnit'
   | 'logText'
   | 'loadingFighters'
+  | 'matchStarting'
   | 'graphicsInterrupted'
   | 'phase'
   | 'ringCount'
@@ -45,6 +46,7 @@ export function emitSnapshot(bout: HudBout, result?: BattleUISnapshot['result'])
     match: bout.match,
     phase: bout.phase,
     loadingFighters: bout.loadingFighters,
+    matchStarting: bout.matchStarting,
     graphicsInterrupted: bout.graphicsInterrupted,
     finishCall: bout.finishCall,
     exchange: bout.exchange,
