@@ -31,6 +31,7 @@ import {
 } from './physicalCheck';
 import { physicalModel, type PhysicalModel } from './physicalModel';
 import { report } from './preflightJoin';
+import { airborneAt, restingSample, type Airborne } from './preflightSupport';
 import { CHECKS, type Check, type MoveReport, type Sample } from './preflightTypes';
 
 export interface PreflightModel {
@@ -41,6 +42,8 @@ export interface PreflightModel {
 export interface PreflightOptions {
   physical: PhysicalOptions;
   ground: GroundLimits;
+  /** Spans the author says are in the air on purpose. Reported as exempt, with the reason. */
+  airborne?: Airborne[];
 }
 const ROLES: readonly Role[] = ['attacker', 'defender'];
 const GUARD_BONES = [...TORSO_JOINTS, ...ARM_JOINTS.left, ...ARM_JOINTS.right];
@@ -196,6 +199,24 @@ function sampleResult(
                 ? 'Judged only at a standing recovery endpoint; other frames may raise the arms'
                 : 'Elbows within the approved neutral guard',
         });
+      const downEnd =
+        point.seconds === last && (role === 'attacker' ? result.attackerEnds : result.defenderEnds) === 'down';
+      if (downEnd) {
+        // A downed ending is judged as resting support below, not as planted feet.
+        runs[role].push([]);
+        continue;
+      }
+      const flight = airborneAt(options.airborne, role, point.seconds);
+      if (flight) {
+        runs[role].push([]);
+        out.push({
+          ...at,
+          check: 'support',
+          verdict: 'exempt',
+          reason: `Intentional airborne motion: ${flight.reason}`,
+        });
+        continue;
+      }
       const plants = plantedFeet(move, result, point.pose, role, models);
       const open = runs[role].at(-1);
       if (!plants.length) {
@@ -227,6 +248,12 @@ function sampleResult(
       }
     }
   }
+  for (const role of ROLES)
+    if (
+      (role === 'attacker' ? result.attackerEnds : result.defenderEnds) === 'down' &&
+      (!options.physical.key || options.physical.key === result.poses.at(-1)?.id)
+    )
+      out.push(...restingSample(models[role].physical, result, role, options.ground));
   for (const role of ROLES)
     for (const run of runs[role].filter((r) => r.length)) {
       const at = { outcome: result.id, role };
