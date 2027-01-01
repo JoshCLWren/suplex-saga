@@ -3,17 +3,6034 @@
   "id": "shove_him_off",
   "name": "Shove Him Off",
   "category": "toprope",
-  "status": "draft",
+  "status": "ready",
   "rules": {
     "stamina": 8,
     "momentum": 0,
     "foeHealthMax": 100,
     "myStaminaMin": 0,
     "power": 1.2,
-    "foe": [
-      "on_top_rope"
-    ]
+    "foe": ["on_top_rope"]
   },
-  "results": [],
+  "results": [
+    {
+      "id": "hit",
+      "impact": {
+        "pose": "shove_contact",
+        "sound": "hit"
+      },
+      "heldPose": null,
+      "attackerEnds": "standing",
+      "defenderEnds": "down",
+      "contacts": [
+        {
+          "id": "perch_left",
+          "hold": "support",
+          "who": "defender",
+          "part": "left_foot",
+          "against": {
+            "kind": "ring",
+            "part": "top_turnbuckle",
+            "offset": {
+              "forward": -0.2,
+              "up": 0,
+              "right": 0.15
+            }
+          },
+          "fromPose": "start",
+          "toPose": "shove_contact"
+        },
+        {
+          "id": "perch_right",
+          "hold": "support",
+          "who": "defender",
+          "part": "right_foot",
+          "against": {
+            "kind": "ring",
+            "part": "top_turnbuckle",
+            "offset": {
+              "forward": -0.2,
+              "up": 0,
+              "right": -0.15
+            }
+          },
+          "fromPose": "start",
+          "toPose": "shove_contact"
+        },
+        {
+          "id": "shove_left",
+          "hold": "press",
+          "who": "attacker",
+          "part": "left_hand",
+          "against": {
+            "kind": "body",
+            "who": "defender",
+            "part": "chest",
+            "offset": {
+              "forward": 0.08,
+              "up": 0.02,
+              "right": 0.13
+            }
+          },
+          "fromPose": "shove_contact",
+          "toPose": "shove_contact"
+        },
+        {
+          "id": "shove_right",
+          "hold": "press",
+          "who": "attacker",
+          "part": "right_hand",
+          "against": {
+            "kind": "body",
+            "who": "defender",
+            "part": "chest",
+            "offset": {
+              "forward": 0.08,
+              "up": 0.02,
+              "right": -0.13
+            }
+          },
+          "fromPose": "shove_contact",
+          "toPose": "shove_contact"
+        },
+        {
+          "id": "back_on_mat",
+          "hold": "press",
+          "who": "defender",
+          "part": "upper_back",
+          "against": {
+            "kind": "mat"
+          },
+          "fromPose": "landing",
+          "toPose": "finish"
+        }
+      ],
+      "props": [],
+      "poses": [
+        {
+          "id": "start",
+          "seconds": 0,
+          "ease": "steady",
+          "attacker": {
+            "hips": {
+              "from": "start",
+              "forward": -0.8,
+              "up": 0.94,
+              "right": 0
+            },
+            "facing": 0,
+            "pitch": 6,
+            "roll": 0,
+            "chest": {
+              "bend": 4,
+              "side": 0,
+              "twist": -6
+            },
+            "head": {
+              "nod": -4,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.62,
+                "up": 1.02,
+                "right": -0.34
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.98,
+                "up": 0.96,
+                "right": 0.34
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.98,
+                "up": 0,
+                "right": -0.16
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.62,
+                "up": 0,
+                "right": 0.16
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 2.06,
+              "right": 0.0
+            },
+            "facing": 180,
+            "pitch": 10,
+            "roll": 0,
+            "chest": {
+              "bend": 12,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 14,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": -0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": -0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "stride_left",
+          "seconds": 0.3,
+          "ease": "steady",
+          "attacker": {
+            "hips": {
+              "from": "start",
+              "forward": -0.42,
+              "up": 0.9,
+              "right": 0
+            },
+            "facing": 0,
+            "pitch": 9,
+            "roll": 0,
+            "chest": {
+              "bend": 6,
+              "side": 0,
+              "twist": 8
+            },
+            "head": {
+              "nod": -6,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.62,
+                "up": 0.96,
+                "right": -0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.24,
+                "up": 1.06,
+                "right": 0.34
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.2,
+                "up": 0.24,
+                "right": -0.16
+              },
+              "touches": "toes",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.62,
+                "up": 0,
+                "right": 0.16
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 2.06,
+              "right": 0.0
+            },
+            "facing": 180,
+            "pitch": 9,
+            "roll": 0,
+            "chest": {
+              "bend": 12,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 16,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": -0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": -0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "stride_right",
+          "seconds": 0.58,
+          "ease": "steady",
+          "attacker": {
+            "hips": {
+              "from": "start",
+              "forward": -0.02,
+              "up": 0.93,
+              "right": 0
+            },
+            "facing": 0,
+            "pitch": 8,
+            "roll": 0,
+            "chest": {
+              "bend": 5,
+              "side": 0,
+              "twist": -8
+            },
+            "head": {
+              "nod": -6,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": 0.16,
+                "up": 1.06,
+                "right": -0.34
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.22,
+                "up": 0.96,
+                "right": 0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": 0.1,
+                "up": 0,
+                "right": -0.16
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.3,
+                "up": 0.24,
+                "right": 0.16
+              },
+              "touches": "toes",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 2.06,
+              "right": 0.0
+            },
+            "facing": 180,
+            "pitch": 8,
+            "roll": 0,
+            "chest": {
+              "bend": 12,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 16,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": -0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": -0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "corner_base",
+          "seconds": 0.85,
+          "ease": "steady",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -1.05,
+              "up": 0.92,
+              "right": 0
+            },
+            "facing": 0,
+            "pitch": 10,
+            "roll": 0,
+            "chest": {
+              "bend": 8,
+              "side": 0,
+              "twist": 6
+            },
+            "head": {
+              "nod": -10,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.78,
+                "up": 1.18,
+                "right": -0.3
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.78,
+                "up": 1.18,
+                "right": 0.3
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.22,
+                "up": 0.18,
+                "right": -0.17
+              },
+              "touches": "toes",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.92,
+                "up": 0,
+                "right": 0.17
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 2.06,
+              "right": 0.0
+            },
+            "facing": 180,
+            "pitch": 10,
+            "roll": 0,
+            "chest": {
+              "bend": 14,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 18,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": -0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": -0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "base_plant",
+          "seconds": 1.05,
+          "ease": "smooth",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.98,
+              "up": 0.9,
+              "right": 0
+            },
+            "facing": 0,
+            "pitch": 12,
+            "roll": 0,
+            "chest": {
+              "bend": 12,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": -14,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.58,
+                "up": 0.8,
+                "right": -0.3
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.58,
+                "up": 0.8,
+                "right": 0.3
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.14,
+                "up": 0,
+                "right": -0.17
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.92,
+                "up": 0,
+                "right": 0.17
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 2.06,
+              "right": 0.0
+            },
+            "facing": 180,
+            "pitch": 12,
+            "roll": 0,
+            "chest": {
+              "bend": 16,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 18,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": -0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": -0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "first_rope",
+          "seconds": 1.32,
+          "ease": "smooth",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.78,
+              "up": 1.1,
+              "right": 0
+            },
+            "facing": 0,
+            "pitch": 14,
+            "roll": 0,
+            "chest": {
+              "bend": 18,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": -16,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.42,
+                "up": 1.08,
+                "right": -0.42
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.42,
+                "up": 1.08,
+                "right": 0.42
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.14,
+                "up": 0,
+                "right": -0.17
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.38,
+                "up": 0.4,
+                "right": 0.16
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 2.06,
+              "right": 0.0
+            },
+            "facing": 180,
+            "pitch": 14,
+            "roll": 0,
+            "chest": {
+              "bend": 18,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 18,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": -0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": -0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "middle_rope",
+          "seconds": 1.6,
+          "ease": "smooth",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.76,
+              "up": 1.36,
+              "right": 0
+            },
+            "facing": 0,
+            "pitch": 10,
+            "roll": 0,
+            "chest": {
+              "bend": 12,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": -14,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.42,
+                "up": 1.08,
+                "right": -0.42
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.42,
+                "up": 1.08,
+                "right": 0.42
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.52,
+                "up": 0.75,
+                "right": -0.17
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.44,
+                "up": 0.4,
+                "right": 0.1
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 2.06,
+              "right": 0.0
+            },
+            "facing": 180,
+            "pitch": 15,
+            "roll": 0,
+            "chest": {
+              "bend": 19,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 18,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": -0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": -0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "brace",
+          "seconds": 1.84,
+          "ease": "slow_down",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.66,
+              "up": 1.5,
+              "right": 0
+            },
+            "facing": 0,
+            "pitch": 8,
+            "roll": 0,
+            "chest": {
+              "bend": 10,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": -12,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.52,
+                "up": 1.76,
+                "right": -0.28
+              },
+              "palm": {
+                "forward": 1,
+                "up": 0,
+                "right": 0
+              },
+              "elbow": {
+                "forward": 0,
+                "up": -1,
+                "right": 0
+              }
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.52,
+                "up": 1.76,
+                "right": 0.28
+              },
+              "palm": {
+                "forward": 1,
+                "up": 0,
+                "right": 0
+              },
+              "elbow": {
+                "forward": 0,
+                "up": -1,
+                "right": 0
+              }
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.52,
+                "up": 0.75,
+                "right": -0.17
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.52,
+                "up": 0.75,
+                "right": 0.17
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 2.03,
+              "right": 0.0
+            },
+            "facing": 180,
+            "pitch": 16,
+            "roll": 0,
+            "chest": {
+              "bend": 20,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 16,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": -0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": -0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "shove_contact",
+          "seconds": 2.04,
+          "ease": "speed_up",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.62,
+              "up": 1.52,
+              "right": 0
+            },
+            "facing": 0,
+            "pitch": 12,
+            "roll": 0,
+            "chest": {
+              "bend": 14,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": -10,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.27,
+                "up": 2.42,
+                "right": -0.14
+              },
+              "palm": {
+                "forward": 1,
+                "up": 0,
+                "right": 0
+              },
+              "elbow": {
+                "forward": 0,
+                "up": -1,
+                "right": -1
+              }
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.27,
+                "up": 2.42,
+                "right": 0.14
+              },
+              "palm": {
+                "forward": 1,
+                "up": 0,
+                "right": 0
+              },
+              "elbow": {
+                "forward": 0,
+                "up": -1,
+                "right": 1
+              }
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.52,
+                "up": 0.75,
+                "right": -0.17
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.52,
+                "up": 0.75,
+                "right": 0.17
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.1,
+              "up": 2.09,
+              "right": 0
+            },
+            "facing": 180,
+            "pitch": 1,
+            "roll": 0,
+            "chest": {
+              "bend": 3,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 6,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": 0.04,
+                "up": 1.78,
+                "right": 0.4
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": 0.04,
+                "up": 1.78,
+                "right": -0.4
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": -0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "topple",
+          "seconds": 2.26,
+          "ease": "speed_up",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.94,
+              "up": 1.26,
+              "right": -0.44
+            },
+            "facing": -16,
+            "pitch": 14,
+            "roll": 0,
+            "chest": {
+              "bend": 16,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 4,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.42,
+                "up": 1.1,
+                "right": -0.72
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.86,
+                "up": 1.42,
+                "right": 0.02
+              },
+              "palm": {
+                "forward": 1,
+                "up": 0,
+                "right": 0
+              },
+              "elbow": {
+                "forward": 0,
+                "up": -1,
+                "right": 0
+              }
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.52,
+                "up": 0.75,
+                "right": -0.48
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.52,
+                "up": 0.4,
+                "right": -0.18
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.3,
+              "up": 1.95,
+              "right": 0.18
+            },
+            "facing": 185,
+            "pitch": -30,
+            "roll": 4,
+            "chest": {
+              "bend": 2,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 2,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": 0.05,
+                "up": 2.25,
+                "right": 0.58
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.28,
+                "up": 2.35,
+                "right": -0.22
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.44,
+                "up": 1.62,
+                "right": 0.58
+              },
+              "touches": "toes",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.5,
+                "up": 1.54,
+                "right": 0.22
+              },
+              "touches": "toes",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "fall",
+          "seconds": 2.5,
+          "ease": "speed_up",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -1.02,
+              "up": 1.02,
+              "right": -0.48
+            },
+            "facing": -16,
+            "pitch": 10,
+            "roll": 0,
+            "chest": {
+              "bend": 12,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 8,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.66,
+                "up": 1.16,
+                "right": -0.82
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.98,
+                "up": 1.08,
+                "right": -0.02
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.58,
+                "up": 0,
+                "right": -1.02
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.66,
+                "up": 0.4,
+                "right": -0.42
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.62,
+              "up": 1.35,
+              "right": 0.38
+            },
+            "facing": 192,
+            "pitch": -62,
+            "roll": 3,
+            "chest": {
+              "bend": 4,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 4,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.82,
+                "right": 0.88
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.58,
+                "up": 1.92,
+                "right": 0.08
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.28,
+                "up": 1.48,
+                "right": 0.64
+              },
+              "touches": "toes",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.34,
+                "up": 1.28,
+                "right": 0.3
+              },
+              "touches": "toes",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "landing",
+          "seconds": 2.74,
+          "ease": "speed_up",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -1.25,
+              "up": 0.98,
+              "right": -0.52
+            },
+            "facing": -16,
+            "pitch": 10,
+            "roll": 0,
+            "chest": {
+              "bend": 12,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 14,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.72,
+                "up": 1.16,
+                "right": -0.86
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.84,
+                "up": 1.44,
+                "right": -0.14
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.58,
+                "up": 0,
+                "right": -1.02
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.68,
+                "up": 0.4,
+                "right": -0.44
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.95,
+              "up": 0.27,
+              "right": 0.68
+            },
+            "facing": 195,
+            "pitch": -88,
+            "roll": 0,
+            "chest": {
+              "bend": 2,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 8,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.45,
+                "up": 0.06,
+                "right": 1.13
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.34,
+                "up": 0.06,
+                "right": 0.47
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.81,
+                "up": 0.26,
+                "right": 0.63
+              },
+              "touches": "toes",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.72,
+                "up": 0.1,
+                "right": 0.31
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "step_clear",
+          "seconds": 2.89,
+          "ease": "slow_down",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -1.72,
+              "up": 0.96,
+              "right": -0.78
+            },
+            "facing": 2,
+            "pitch": 4,
+            "roll": 0,
+            "chest": {
+              "bend": 4,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 10,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.95,
+                "up": 1.05,
+                "right": -1.1
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "fist",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.5,
+                "up": 1.55,
+                "right": -0.45
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.92,
+                "up": 0.2,
+                "right": -1.0
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.92,
+                "up": 0,
+                "right": -0.6
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.95,
+              "up": 0.24,
+              "right": 0.68
+            },
+            "facing": 195,
+            "pitch": -90,
+            "roll": 0,
+            "chest": {
+              "bend": 0,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 8,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.45,
+                "up": 0.06,
+                "right": 1.13
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.34,
+                "up": 0.06,
+                "right": 0.47
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.81,
+                "up": 0.26,
+                "right": 0.63
+              },
+              "touches": "toes",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.72,
+                "up": 0.1,
+                "right": 0.31
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "settle",
+          "seconds": 3.04,
+          "ease": "slow_down",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -2.02,
+              "up": 0.94,
+              "right": -0.8
+            },
+            "facing": 8,
+            "pitch": 4,
+            "roll": 0,
+            "chest": {
+              "bend": 4,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 10,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -2.26,
+                "up": 1.08,
+                "right": -1.14
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "fist",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.82,
+                "up": 1.72,
+                "right": -0.5
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -2.2,
+                "up": 0,
+                "right": -1.02
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.92,
+                "up": 0,
+                "right": -0.62
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.95,
+              "up": 0.24,
+              "right": 0.68
+            },
+            "facing": 195,
+            "pitch": -90,
+            "roll": 0,
+            "chest": {
+              "bend": 0,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 8,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.45,
+                "up": 0.06,
+                "right": 1.13
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.34,
+                "up": 0.06,
+                "right": 0.47
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.81,
+                "up": 0.26,
+                "right": 0.63
+              },
+              "touches": "toes",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.72,
+                "up": 0.1,
+                "right": 0.31
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "finish",
+          "seconds": 3.38,
+          "ease": "smooth",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -2.04,
+              "up": 0.95,
+              "right": -0.82
+            },
+            "facing": 8,
+            "pitch": 3,
+            "roll": 0,
+            "chest": {
+              "bend": 3,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 6,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -2.28,
+                "up": 1.02,
+                "right": -1.16
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "fist",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.8,
+                "up": 1.66,
+                "right": -0.52
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -2.2,
+                "up": 0,
+                "right": -1.02
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.92,
+                "up": 0,
+                "right": -0.62
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.95,
+              "up": 0.24,
+              "right": 0.68
+            },
+            "facing": 195,
+            "pitch": -90,
+            "roll": 0,
+            "chest": {
+              "bend": 0,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 8,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.45,
+                "up": 0.06,
+                "right": 1.13
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.34,
+                "up": 0.06,
+                "right": 0.47
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.81,
+                "up": 0.26,
+                "right": 0.63
+              },
+              "touches": "toes",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.72,
+                "up": 0.1,
+                "right": 0.31
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "miss",
+      "impact": {
+        "pose": "empty_shove",
+        "sound": "whoosh"
+      },
+      "heldPose": null,
+      "attackerEnds": "standing",
+      "defenderEnds": "on_top_rope",
+      "contacts": [
+        {
+          "id": "perch_left",
+          "hold": "support",
+          "who": "defender",
+          "part": "left_foot",
+          "against": {
+            "kind": "ring",
+            "part": "top_turnbuckle",
+            "offset": {
+              "forward": -0.2,
+              "up": 0,
+              "right": 0.15
+            }
+          },
+          "fromPose": "start",
+          "toPose": "brace"
+        },
+        {
+          "id": "perch_right",
+          "hold": "support",
+          "who": "defender",
+          "part": "right_foot",
+          "against": {
+            "kind": "ring",
+            "part": "top_turnbuckle",
+            "offset": {
+              "forward": -0.2,
+              "up": 0,
+              "right": -0.15
+            }
+          },
+          "fromPose": "start",
+          "toPose": "brace"
+        }
+      ],
+      "props": [],
+      "poses": [
+        {
+          "id": "start",
+          "seconds": 0,
+          "ease": "steady",
+          "attacker": {
+            "hips": {
+              "from": "start",
+              "forward": -0.8,
+              "up": 0.94,
+              "right": 0
+            },
+            "facing": 0,
+            "pitch": 6,
+            "roll": 0,
+            "chest": {
+              "bend": 4,
+              "side": 0,
+              "twist": -6
+            },
+            "head": {
+              "nod": -4,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.62,
+                "up": 1.02,
+                "right": -0.34
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.98,
+                "up": 0.96,
+                "right": 0.34
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.98,
+                "up": 0,
+                "right": -0.16
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.62,
+                "up": 0,
+                "right": 0.16
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 2.06,
+              "right": 0.0
+            },
+            "facing": 180,
+            "pitch": 10,
+            "roll": 0,
+            "chest": {
+              "bend": 12,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 14,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": -0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": -0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "stride_left",
+          "seconds": 0.3,
+          "ease": "steady",
+          "attacker": {
+            "hips": {
+              "from": "start",
+              "forward": -0.42,
+              "up": 0.9,
+              "right": 0
+            },
+            "facing": 0,
+            "pitch": 9,
+            "roll": 0,
+            "chest": {
+              "bend": 6,
+              "side": 0,
+              "twist": 8
+            },
+            "head": {
+              "nod": -6,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.62,
+                "up": 0.96,
+                "right": -0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.24,
+                "up": 1.06,
+                "right": 0.34
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.2,
+                "up": 0.24,
+                "right": -0.16
+              },
+              "touches": "toes",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.62,
+                "up": 0,
+                "right": 0.16
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 2.06,
+              "right": 0.0
+            },
+            "facing": 180,
+            "pitch": 9,
+            "roll": 0,
+            "chest": {
+              "bend": 12,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 16,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": -0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": -0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "stride_right",
+          "seconds": 0.58,
+          "ease": "steady",
+          "attacker": {
+            "hips": {
+              "from": "start",
+              "forward": -0.02,
+              "up": 0.93,
+              "right": 0
+            },
+            "facing": 0,
+            "pitch": 8,
+            "roll": 0,
+            "chest": {
+              "bend": 5,
+              "side": 0,
+              "twist": -8
+            },
+            "head": {
+              "nod": -6,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": 0.16,
+                "up": 1.06,
+                "right": -0.34
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.22,
+                "up": 0.96,
+                "right": 0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": 0.1,
+                "up": 0,
+                "right": -0.16
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.3,
+                "up": 0.24,
+                "right": 0.16
+              },
+              "touches": "toes",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 2.06,
+              "right": 0.0
+            },
+            "facing": 180,
+            "pitch": 8,
+            "roll": 0,
+            "chest": {
+              "bend": 12,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 16,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": -0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": -0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "corner_base",
+          "seconds": 0.85,
+          "ease": "steady",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -1.05,
+              "up": 0.92,
+              "right": 0
+            },
+            "facing": 0,
+            "pitch": 10,
+            "roll": 0,
+            "chest": {
+              "bend": 8,
+              "side": 0,
+              "twist": 6
+            },
+            "head": {
+              "nod": -10,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.78,
+                "up": 1.18,
+                "right": -0.3
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.78,
+                "up": 1.18,
+                "right": 0.3
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.22,
+                "up": 0.18,
+                "right": -0.17
+              },
+              "touches": "toes",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.92,
+                "up": 0,
+                "right": 0.17
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 2.06,
+              "right": 0.0
+            },
+            "facing": 180,
+            "pitch": 10,
+            "roll": 0,
+            "chest": {
+              "bend": 14,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 18,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": -0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": -0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "base_plant",
+          "seconds": 1.05,
+          "ease": "smooth",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.98,
+              "up": 0.9,
+              "right": 0
+            },
+            "facing": 0,
+            "pitch": 12,
+            "roll": 0,
+            "chest": {
+              "bend": 12,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": -14,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.58,
+                "up": 0.8,
+                "right": -0.3
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.58,
+                "up": 0.8,
+                "right": 0.3
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.14,
+                "up": 0,
+                "right": -0.17
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.92,
+                "up": 0,
+                "right": 0.17
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 2.06,
+              "right": 0.0
+            },
+            "facing": 180,
+            "pitch": 12,
+            "roll": 0,
+            "chest": {
+              "bend": 16,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 18,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": -0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": -0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "first_rope",
+          "seconds": 1.32,
+          "ease": "smooth",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.78,
+              "up": 1.1,
+              "right": 0
+            },
+            "facing": 0,
+            "pitch": 14,
+            "roll": 0,
+            "chest": {
+              "bend": 18,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": -16,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.42,
+                "up": 1.08,
+                "right": -0.42
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.42,
+                "up": 1.08,
+                "right": 0.42
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.14,
+                "up": 0,
+                "right": -0.17
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.38,
+                "up": 0.4,
+                "right": 0.16
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 2.06,
+              "right": 0.0
+            },
+            "facing": 180,
+            "pitch": 14,
+            "roll": 0,
+            "chest": {
+              "bend": 18,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 18,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": -0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": -0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "middle_rope",
+          "seconds": 1.6,
+          "ease": "smooth",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.76,
+              "up": 1.36,
+              "right": 0
+            },
+            "facing": 0,
+            "pitch": 10,
+            "roll": 0,
+            "chest": {
+              "bend": 12,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": -14,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.42,
+                "up": 1.08,
+                "right": -0.42
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.42,
+                "up": 1.08,
+                "right": 0.42
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.52,
+                "up": 0.75,
+                "right": -0.17
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.44,
+                "up": 0.4,
+                "right": 0.1
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 2.06,
+              "right": 0.0
+            },
+            "facing": 180,
+            "pitch": 15,
+            "roll": 0,
+            "chest": {
+              "bend": 19,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 18,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": -0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": -0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "brace",
+          "seconds": 1.84,
+          "ease": "slow_down",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.66,
+              "up": 1.5,
+              "right": 0
+            },
+            "facing": 0,
+            "pitch": 8,
+            "roll": 0,
+            "chest": {
+              "bend": 10,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": -12,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.52,
+                "up": 1.76,
+                "right": -0.28
+              },
+              "palm": {
+                "forward": 1,
+                "up": 0,
+                "right": 0
+              },
+              "elbow": {
+                "forward": 0,
+                "up": -1,
+                "right": 0
+              }
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.52,
+                "up": 1.76,
+                "right": 0.28
+              },
+              "palm": {
+                "forward": 1,
+                "up": 0,
+                "right": 0
+              },
+              "elbow": {
+                "forward": 0,
+                "up": -1,
+                "right": 0
+              }
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.52,
+                "up": 0.75,
+                "right": -0.17
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.52,
+                "up": 0.75,
+                "right": 0.17
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 2.03,
+              "right": 0.0
+            },
+            "facing": 180,
+            "pitch": 16,
+            "roll": 0,
+            "chest": {
+              "bend": 20,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 16,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": -0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": -0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "sidestep",
+          "seconds": 2.04,
+          "ease": "speed_up",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.62,
+              "up": 1.52,
+              "right": 0
+            },
+            "facing": 0,
+            "pitch": 12,
+            "roll": 0,
+            "chest": {
+              "bend": 14,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": -10,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 2.22,
+                "right": -0.3
+              },
+              "palm": {
+                "forward": 1,
+                "up": 0,
+                "right": 0
+              },
+              "elbow": {
+                "forward": 0,
+                "up": -1,
+                "right": 0
+              }
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 2.22,
+                "right": 0.02
+              },
+              "palm": {
+                "forward": 1,
+                "up": 0,
+                "right": 0
+              },
+              "elbow": {
+                "forward": 0,
+                "up": -1,
+                "right": 0
+              }
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.52,
+                "up": 0.75,
+                "right": -0.17
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.52,
+                "up": 0.75,
+                "right": 0.17
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 1.96,
+              "right": 0.58
+            },
+            "facing": 180,
+            "pitch": 22,
+            "roll": 0,
+            "chest": {
+              "bend": 28,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 10,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.94
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.21999999999999997
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.73
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.42999999999999994
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "empty_shove",
+          "seconds": 2.24,
+          "ease": "speed_up",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.62,
+              "up": 1.52,
+              "right": 0
+            },
+            "facing": 0,
+            "pitch": 20,
+            "roll": 0,
+            "chest": {
+              "bend": 22,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": -10,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.06,
+                "up": 2.18,
+                "right": -0.32
+              },
+              "palm": {
+                "forward": 1,
+                "up": 0,
+                "right": 0
+              },
+              "elbow": {
+                "forward": 0,
+                "up": -1,
+                "right": 0
+              }
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.06,
+                "up": 2.18,
+                "right": 0.0
+              },
+              "palm": {
+                "forward": 1,
+                "up": 0,
+                "right": 0
+              },
+              "elbow": {
+                "forward": 0,
+                "up": -1,
+                "right": 0
+              }
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.52,
+                "up": 0.75,
+                "right": -0.17
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.52,
+                "up": 0.75,
+                "right": 0.17
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 1.98,
+              "right": 0.62
+            },
+            "facing": 180,
+            "pitch": 18,
+            "roll": 0,
+            "chest": {
+              "bend": 24,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 8,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.98
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.26
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.77
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.47
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "recover_grip",
+          "seconds": 2.52,
+          "ease": "slow_down",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.64,
+              "up": 1.48,
+              "right": -0.04
+            },
+            "facing": -6,
+            "pitch": 14,
+            "roll": 0,
+            "chest": {
+              "bend": 16,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": -6,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.4,
+                "up": 1.12,
+                "right": -0.4
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.48,
+                "up": 1.1,
+                "right": 0.02
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.44,
+                "up": 0.75,
+                "right": -0.17
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.42,
+                "up": 0.4,
+                "right": 0.12
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 2.02,
+              "right": 0.42
+            },
+            "facing": 180,
+            "pitch": 14,
+            "roll": 0,
+            "chest": {
+              "bend": 18,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 14,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.78
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.06
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.57
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.27
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "step_down",
+          "seconds": 2.84,
+          "ease": "smooth",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.96,
+              "up": 1.02,
+              "right": -0.1
+            },
+            "facing": -12,
+            "pitch": 10,
+            "roll": 0,
+            "chest": {
+              "bend": 12,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 6,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.62,
+                "up": 1.18,
+                "right": -0.42
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.74,
+                "up": 1.26,
+                "right": 0.16
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.22,
+                "up": 0,
+                "right": -0.3
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.48,
+                "up": 0.4,
+                "right": 0.04
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 2.05,
+              "right": 0.22
+            },
+            "facing": 180,
+            "pitch": 12,
+            "roll": 0,
+            "chest": {
+              "bend": 14,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 14,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.58
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": -0.13999999999999999
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.37
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.07
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "finish",
+          "seconds": 3.18,
+          "ease": "smooth",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -1.18,
+              "up": 0.95,
+              "right": -0.18
+            },
+            "facing": -16,
+            "pitch": 5,
+            "roll": 0,
+            "chest": {
+              "bend": 5,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": -8,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.38,
+                "up": 1.04,
+                "right": -0.52
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.0,
+                "up": 1.1,
+                "right": 0.16
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.22,
+                "up": 0,
+                "right": -0.3
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.04,
+                "up": 0,
+                "right": 0.0
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 2.06,
+              "right": 0.0
+            },
+            "facing": 180,
+            "pitch": 10,
+            "roll": 0,
+            "chest": {
+              "bend": 12,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 14,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": -0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": -0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "blocked",
+      "impact": {
+        "pose": "catch",
+        "sound": "hit"
+      },
+      "heldPose": null,
+      "attackerEnds": "standing",
+      "defenderEnds": "on_top_rope",
+      "contacts": [
+        {
+          "id": "perch_left",
+          "hold": "support",
+          "who": "defender",
+          "part": "left_foot",
+          "against": {
+            "kind": "ring",
+            "part": "top_turnbuckle",
+            "offset": {
+              "forward": -0.2,
+              "up": 0,
+              "right": 0.15
+            }
+          },
+          "fromPose": "start",
+          "toPose": "finish"
+        },
+        {
+          "id": "perch_right",
+          "hold": "support",
+          "who": "defender",
+          "part": "right_foot",
+          "against": {
+            "kind": "ring",
+            "part": "top_turnbuckle",
+            "offset": {
+              "forward": -0.2,
+              "up": 0,
+              "right": -0.15
+            }
+          },
+          "fromPose": "start",
+          "toPose": "finish"
+        },
+        {
+          "id": "catch_left",
+          "hold": "grip",
+          "who": "defender",
+          "part": "left_hand",
+          "against": {
+            "kind": "body",
+            "who": "attacker",
+            "part": "right_wrist",
+            "offset": {
+              "forward": 0,
+              "up": 0,
+              "right": 0
+            }
+          },
+          "fromPose": "catch",
+          "toPose": "catch"
+        },
+        {
+          "id": "catch_right",
+          "hold": "grip",
+          "who": "defender",
+          "part": "right_hand",
+          "against": {
+            "kind": "body",
+            "who": "attacker",
+            "part": "left_wrist",
+            "offset": {
+              "forward": 0,
+              "up": 0,
+              "right": 0
+            }
+          },
+          "fromPose": "catch",
+          "toPose": "catch"
+        }
+      ],
+      "props": [],
+      "poses": [
+        {
+          "id": "start",
+          "seconds": 0,
+          "ease": "steady",
+          "attacker": {
+            "hips": {
+              "from": "start",
+              "forward": -0.8,
+              "up": 0.94,
+              "right": 0
+            },
+            "facing": 0,
+            "pitch": 6,
+            "roll": 0,
+            "chest": {
+              "bend": 4,
+              "side": 0,
+              "twist": -6
+            },
+            "head": {
+              "nod": -4,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.62,
+                "up": 1.02,
+                "right": -0.34
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.98,
+                "up": 0.96,
+                "right": 0.34
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.98,
+                "up": 0,
+                "right": -0.16
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.62,
+                "up": 0,
+                "right": 0.16
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 2.06,
+              "right": 0.0
+            },
+            "facing": 180,
+            "pitch": 10,
+            "roll": 0,
+            "chest": {
+              "bend": 12,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 14,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": -0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": -0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "stride_left",
+          "seconds": 0.3,
+          "ease": "steady",
+          "attacker": {
+            "hips": {
+              "from": "start",
+              "forward": -0.42,
+              "up": 0.9,
+              "right": 0
+            },
+            "facing": 0,
+            "pitch": 9,
+            "roll": 0,
+            "chest": {
+              "bend": 6,
+              "side": 0,
+              "twist": 8
+            },
+            "head": {
+              "nod": -6,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.62,
+                "up": 0.96,
+                "right": -0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.24,
+                "up": 1.06,
+                "right": 0.34
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.2,
+                "up": 0.24,
+                "right": -0.16
+              },
+              "touches": "toes",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.62,
+                "up": 0,
+                "right": 0.16
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 2.06,
+              "right": 0.0
+            },
+            "facing": 180,
+            "pitch": 9,
+            "roll": 0,
+            "chest": {
+              "bend": 12,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 16,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": -0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": -0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "stride_right",
+          "seconds": 0.58,
+          "ease": "steady",
+          "attacker": {
+            "hips": {
+              "from": "start",
+              "forward": -0.02,
+              "up": 0.93,
+              "right": 0
+            },
+            "facing": 0,
+            "pitch": 8,
+            "roll": 0,
+            "chest": {
+              "bend": 5,
+              "side": 0,
+              "twist": -8
+            },
+            "head": {
+              "nod": -6,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": 0.16,
+                "up": 1.06,
+                "right": -0.34
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.22,
+                "up": 0.96,
+                "right": 0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": 0.1,
+                "up": 0,
+                "right": -0.16
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "start",
+                "forward": -0.3,
+                "up": 0.24,
+                "right": 0.16
+              },
+              "touches": "toes",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 2.06,
+              "right": 0.0
+            },
+            "facing": 180,
+            "pitch": 8,
+            "roll": 0,
+            "chest": {
+              "bend": 12,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 16,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": -0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": -0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "corner_base",
+          "seconds": 0.85,
+          "ease": "steady",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -1.05,
+              "up": 0.92,
+              "right": 0
+            },
+            "facing": 0,
+            "pitch": 10,
+            "roll": 0,
+            "chest": {
+              "bend": 8,
+              "side": 0,
+              "twist": 6
+            },
+            "head": {
+              "nod": -10,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.78,
+                "up": 1.18,
+                "right": -0.3
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.78,
+                "up": 1.18,
+                "right": 0.3
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.22,
+                "up": 0.18,
+                "right": -0.17
+              },
+              "touches": "toes",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.92,
+                "up": 0,
+                "right": 0.17
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 2.06,
+              "right": 0.0
+            },
+            "facing": 180,
+            "pitch": 10,
+            "roll": 0,
+            "chest": {
+              "bend": 14,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 18,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": -0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": -0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "base_plant",
+          "seconds": 1.05,
+          "ease": "smooth",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.98,
+              "up": 0.9,
+              "right": 0
+            },
+            "facing": 0,
+            "pitch": 12,
+            "roll": 0,
+            "chest": {
+              "bend": 12,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": -14,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.58,
+                "up": 0.8,
+                "right": -0.3
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.58,
+                "up": 0.8,
+                "right": 0.3
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.14,
+                "up": 0,
+                "right": -0.17
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.92,
+                "up": 0,
+                "right": 0.17
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 2.06,
+              "right": 0.0
+            },
+            "facing": 180,
+            "pitch": 12,
+            "roll": 0,
+            "chest": {
+              "bend": 16,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 18,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": -0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": -0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "first_rope",
+          "seconds": 1.32,
+          "ease": "smooth",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.78,
+              "up": 1.1,
+              "right": 0
+            },
+            "facing": 0,
+            "pitch": 14,
+            "roll": 0,
+            "chest": {
+              "bend": 18,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": -16,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.42,
+                "up": 1.08,
+                "right": -0.42
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.42,
+                "up": 1.08,
+                "right": 0.42
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.14,
+                "up": 0,
+                "right": -0.17
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.38,
+                "up": 0.4,
+                "right": 0.16
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 2.06,
+              "right": 0.0
+            },
+            "facing": 180,
+            "pitch": 14,
+            "roll": 0,
+            "chest": {
+              "bend": 18,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 18,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": -0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": -0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "middle_rope",
+          "seconds": 1.6,
+          "ease": "smooth",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.76,
+              "up": 1.36,
+              "right": 0
+            },
+            "facing": 0,
+            "pitch": 10,
+            "roll": 0,
+            "chest": {
+              "bend": 12,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": -14,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.42,
+                "up": 1.08,
+                "right": -0.42
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.42,
+                "up": 1.08,
+                "right": 0.42
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.52,
+                "up": 0.75,
+                "right": -0.17
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.44,
+                "up": 0.4,
+                "right": 0.1
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 2.06,
+              "right": 0.0
+            },
+            "facing": 180,
+            "pitch": 15,
+            "roll": 0,
+            "chest": {
+              "bend": 19,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 18,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": -0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": -0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "brace",
+          "seconds": 1.84,
+          "ease": "slow_down",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.66,
+              "up": 1.5,
+              "right": 0
+            },
+            "facing": 0,
+            "pitch": 8,
+            "roll": 0,
+            "chest": {
+              "bend": 10,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": -12,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.52,
+                "up": 1.76,
+                "right": -0.28
+              },
+              "palm": {
+                "forward": 1,
+                "up": 0,
+                "right": 0
+              },
+              "elbow": {
+                "forward": 0,
+                "up": -1,
+                "right": 0
+              }
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.52,
+                "up": 1.76,
+                "right": 0.28
+              },
+              "palm": {
+                "forward": 1,
+                "up": 0,
+                "right": 0
+              },
+              "elbow": {
+                "forward": 0,
+                "up": -1,
+                "right": 0
+              }
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.52,
+                "up": 0.75,
+                "right": -0.17
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.52,
+                "up": 0.75,
+                "right": 0.17
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 2.03,
+              "right": 0.0
+            },
+            "facing": 180,
+            "pitch": 16,
+            "roll": 0,
+            "chest": {
+              "bend": 20,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 16,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": -0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": -0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "catch",
+          "seconds": 2.04,
+          "ease": "speed_up",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.62,
+              "up": 1.52,
+              "right": 0
+            },
+            "facing": 0,
+            "pitch": 12,
+            "roll": 0,
+            "chest": {
+              "bend": 14,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": -10,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "body",
+                "who": "defender",
+                "part": "right_forearm",
+                "offset": {
+                  "forward": 0.17,
+                  "up": 0,
+                  "right": 0
+                }
+              },
+              "palm": {
+                "forward": 1,
+                "up": 0,
+                "right": 0
+              },
+              "elbow": {
+                "forward": 0,
+                "up": -1,
+                "right": 0
+              }
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "body",
+                "who": "defender",
+                "part": "left_forearm",
+                "offset": {
+                  "forward": 0.17,
+                  "up": 0,
+                  "right": 0
+                }
+              },
+              "palm": {
+                "forward": 1,
+                "up": 0,
+                "right": 0
+              },
+              "elbow": {
+                "forward": 0,
+                "up": -1,
+                "right": 0
+              }
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.52,
+                "up": 0.75,
+                "right": -0.17
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.52,
+                "up": 0.75,
+                "right": 0.17
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.13,
+              "up": 2.05,
+              "right": 0
+            },
+            "facing": 180,
+            "pitch": 12,
+            "roll": 0,
+            "chest": {
+              "bend": 18,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 12,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "body",
+                "who": "attacker",
+                "part": "right_wrist",
+                "offset": {
+                  "forward": 0,
+                  "up": 0,
+                  "right": 0
+                }
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "body",
+                "who": "attacker",
+                "part": "left_wrist",
+                "offset": {
+                  "forward": 0,
+                  "up": 0,
+                  "right": 0
+                }
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": -0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "shoved_back",
+          "seconds": 2.3,
+          "ease": "speed_up",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.78,
+              "up": 1.5,
+              "right": -0.04
+            },
+            "facing": -6,
+            "pitch": -6,
+            "roll": 0,
+            "chest": {
+              "bend": -4,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": -8,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.96,
+                "up": 2.02,
+                "right": -0.42
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.96,
+                "up": 2.02,
+                "right": 0.34
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.62,
+                "up": 0.78,
+                "right": -0.2
+              },
+              "touches": "toes",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.58,
+                "up": 0.44,
+                "right": 0.1
+              },
+              "touches": "toes",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 2.07,
+              "right": 0
+            },
+            "facing": 180,
+            "pitch": 16,
+            "roll": 0,
+            "chest": {
+              "bend": 22,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 12,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.52,
+                "up": 1.96,
+                "right": 0.3
+              },
+              "palm": {
+                "forward": 1,
+                "up": 0,
+                "right": 0
+              },
+              "elbow": {
+                "forward": 0,
+                "up": -1,
+                "right": 0
+              }
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.52,
+                "up": 1.96,
+                "right": -0.3
+              },
+              "palm": {
+                "forward": 1,
+                "up": 0,
+                "right": 0
+              },
+              "elbow": {
+                "forward": 0,
+                "up": -1,
+                "right": 0
+              }
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": -0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "drop_land",
+          "seconds": 2.58,
+          "ease": "speed_up",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -1.08,
+              "up": 0.78,
+              "right": -0.12
+            },
+            "facing": -12,
+            "pitch": 16,
+            "roll": 0,
+            "chest": {
+              "bend": 20,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 10,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.3,
+                "up": 0.7,
+                "right": -0.52
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.86,
+                "up": 0.74,
+                "right": 0.24
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.28,
+                "up": 0,
+                "right": -0.34
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.94,
+                "up": 0,
+                "right": 0.08
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 2.04,
+              "right": 0.0
+            },
+            "facing": 180,
+            "pitch": 12,
+            "roll": 0,
+            "chest": {
+              "bend": 16,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 16,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": -0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": -0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        },
+        {
+          "id": "finish",
+          "seconds": 2.94,
+          "ease": "slow_down",
+          "attacker": {
+            "hips": {
+              "from": "corner",
+              "forward": -1.2,
+              "up": 0.95,
+              "right": -0.16
+            },
+            "facing": -16,
+            "pitch": 5,
+            "roll": 0,
+            "chest": {
+              "bend": 5,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": -10,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.4,
+                "up": 1.04,
+                "right": -0.54
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "open",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.02,
+                "up": 1.12,
+                "right": 0.18
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -1.28,
+                "up": 0,
+                "right": -0.34
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.94,
+                "up": 0,
+                "right": 0.08
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          },
+          "defender": {
+            "hips": {
+              "from": "corner",
+              "forward": -0.14,
+              "up": 2.06,
+              "right": 0.0
+            },
+            "facing": 180,
+            "pitch": 10,
+            "roll": 0,
+            "chest": {
+              "bend": 12,
+              "side": 0,
+              "twist": 0
+            },
+            "head": {
+              "nod": 14,
+              "turn": 0
+            },
+            "leftHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": 0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "rightHand": {
+              "shape": "grip",
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.12,
+                "up": 1.44,
+                "right": -0.36
+              },
+              "palm": null,
+              "elbow": null
+            },
+            "leftFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": 0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            },
+            "rightFoot": {
+              "target": {
+                "kind": "space",
+                "from": "corner",
+                "forward": -0.2,
+                "up": 1.3,
+                "right": -0.15
+              },
+              "touches": "sole",
+              "slides": "no",
+              "knee": null
+            }
+          }
+        }
+      ]
+    }
+  ],
   "sizeOverrides": []
 }
