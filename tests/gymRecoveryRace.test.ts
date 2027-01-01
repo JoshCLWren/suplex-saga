@@ -58,7 +58,7 @@ function fixture(sta: number) {
 it('charges recovery once only after the final support pose without moving the ground anchor', async () => {
   const { u, bout, sprite, callbacks } = fixture(60);
   const pending = Reflect.apply(recoverGymPosture, undefined, [bout, u]);
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 5; i++) {
     expect(u.sta).toBe(60);
     callbacks.shift()?.();
     await Promise.resolve();
@@ -66,7 +66,14 @@ it('charges recovery once only after the final support pose without moving the g
   expect(await pending).toBe(true);
   expect(u.stance).toBe('up');
   expect(u.sta).toBe(55);
-  expect(sprite.setFrame).toHaveBeenCalledWith(POSE.SIT);
+  expect(sprite.setFrame.mock.calls.map(([frame]) => frame)).toEqual([
+    POSE.GETUP_ROLL,
+    POSE.GETUP_ELBOW,
+    POSE.GETUP_KNEE,
+    POSE.GETUP_FOOT,
+    POSE.IDLE,
+    POSE.IDLE,
+  ]);
   expect(sprite.x).toBe(123);
   expect(sprite.y).toBe(456);
   expect(await Reflect.apply(recoverGymPosture, undefined, [bout, u])).toBe(false);
@@ -134,11 +141,26 @@ it('overlapping attempts cannot both charge the final recovery cost', async () =
   const { u, bout, callbacks } = fixture(60);
   const a = Reflect.apply(recoverGymPosture, undefined, [bout, u]);
   const b = Reflect.apply(recoverGymPosture, undefined, [bout, u]);
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 5; i++) {
     for (const cb of callbacks.splice(0)) cb();
     await Promise.resolve();
   }
   expect([await a, await b].filter(Boolean)).toHaveLength(1);
   expect(u.sta).toBe(55);
   expect(u.stance).toBe('up');
+});
+
+it.each([
+  ['down', [POSE.GETUP_FACE_PUSH, POSE.GETUP_KNEE, POSE.GETUP_HANDS_KNEES, POSE.GETUP_FOOT]],
+  ['side', [POSE.GETUP_ELBOW, POSE.GETUP_KNEE, POSE.GETUP_HANDS_KNEES, POSE.GETUP_FOOT]],
+])('uses grounded %s recovery poses', async (lieFace, frames) => {
+  const f = fixture(60);
+  f.u.lieFace = lieFace as 'down' | 'side';
+  const pending = Reflect.apply(recoverGymPosture, undefined, [f.bout, f.u]);
+  for (let i = 0; i < 5; i++) {
+    f.callbacks.shift()?.();
+    await Promise.resolve();
+  }
+  expect(await pending).toBe(true);
+  expect(f.sprite.setFrame.mock.calls.map(([frame]) => frame).slice(0, 4)).toEqual(frames);
 });

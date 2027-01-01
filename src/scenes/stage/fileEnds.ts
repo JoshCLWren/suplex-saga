@@ -8,7 +8,7 @@ interface EndingSprite {
 }
 
 interface EndingUnit {
-  lieFace: 'up' | 'down';
+  lieFace: 'up' | 'down' | 'side';
   sprite?: EndingSprite;
 }
 
@@ -29,7 +29,13 @@ export function restoreFileEnds(
   const restore = (unit: EndingUnit, end: Result['attackerEnds'], face: EndingUnit['lieFace']) => {
     if (end === 'down') unit.lieFace = face;
     unit.sprite?.setAngle(0);
-    unit.sprite?.setFrame(end === 'down' && face === 'down' ? POSE.FACE_DOWN : endings[end]);
+    unit.sprite?.setFrame(
+      end === 'down' && face === 'down'
+        ? POSE.FACE_DOWN
+        : end === 'down' && face === 'side'
+          ? POSE.SIDE_DOWN
+          : endings[end]
+    );
   };
   restore(attacker, result.attackerEnds, faces.attacker);
   restore(defender, result.defenderEnds, faces.defender);

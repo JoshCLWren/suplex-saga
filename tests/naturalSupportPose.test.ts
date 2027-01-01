@@ -61,7 +61,7 @@ describe('natural model-space support poses', () => {
   it('selects separate face-down and active cover frames without changing existing ids', () => {
     expect(POSE.COVER).toBe(15);
     expect(POSE.FACE_DOWN).toBe(85);
-    expect(DOLL_FRAME_COUNT).toBe(86);
+    expect(DOLL_FRAME_COUNT).toBe(96);
     expect(settleFrame('fall', 1, true)).toBe(POSE.FACE_DOWN);
     expect(settleFrame('fall', 1, false)).toBe(POSE.FLAT);
     const faceDown = poseFor(POSE.FACE_DOWN);
@@ -72,9 +72,9 @@ describe('natural model-space support poses', () => {
     }
     expect(cover.legR[1][1]).toBeGreaterThan(0.5);
     const legacyFrames = GYM_SHEET_FRAMES.filter((frame) => frame !== INHALE_TIRED && frame !== EXHALE_TIRED);
-    expect(new Set(GYM_SHEET_FRAMES).size).toBe(33);
-    expect(GYM_SHEET_FRAMES).toHaveLength(33);
-    expect(legacyFrames).toHaveLength(31);
+    expect(new Set(GYM_SHEET_FRAMES).size).toBe(41);
+    expect(GYM_SHEET_FRAMES).toHaveLength(41);
+    expect(legacyFrames).toHaveLength(39);
     expect(GYM_SHEET_FRAMES).toContain(POSE.COVER);
     expect(GYM_SHEET_FRAMES).toContain(POSE.FACE_DOWN);
     expect(GYM_SHEET_FRAMES).toContain(POSE.SIT);

@@ -86,7 +86,9 @@ export class RestPosePictures {
         continue;
       }
       const frame = Number(source.frame.name);
-      const atRest = rest.perch ? unit.stance === 'top' : frame === POSE.FLAT || frame === POSE.FACE_DOWN;
+      const atRest = rest.perch
+        ? unit.stance === 'top'
+        : frame === POSE.FLAT || frame === POSE.FACE_DOWN || frame === POSE.SIDE_DOWN;
       if (source.visible && !atRest) {
         // Recovery and pin-specific support frames must never be covered by a stale endpoint.
         this.clear(unit);

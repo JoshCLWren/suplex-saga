@@ -33,6 +33,75 @@ const faceDown = seen({
   legL: l(-1, -0.02, 0.09, -1, 0.01, 0.03),
   legR: l(-1, -0.02, -0.11, -1, 0.01, -0.03),
 });
+
+const sideDown = seen({
+  roll: 48,
+  yaw: 35,
+  armL: l(-0.9, -0.25, 0.3, -1, -0.05, 0.1),
+  armR: l(0.55, -0.75, 0.35, 0.95, -0.2, 0.1),
+  legL: l(-1, -0.05, 0.12, -0.75, 0.55, 0),
+  legR: l(-1, -0.02, -0.1, -1, 0.02, -0.03),
+});
+const getupRoll = seen({
+  roll: 42,
+  yaw: 40,
+  tilt: -18,
+  armL: l(-0.75, -0.65, 0.3, -0.95, -0.15, 0.1),
+  armR: l(0.65, -0.7, 0.35, 0.95, -0.25, 0.1),
+  legL: l(-0.9, -0.2, 0.15, -0.55, 0.75, 0),
+  legR: l(-1, -0.02, -0.08, -0.8, 0.45, 0),
+});
+const getupElbow = seen({
+  roll: 24,
+  yaw: 45,
+  tilt: -24,
+  armL: l(-0.25, -1, 0.25, 0.85, -0.35, 0.1),
+  armR: l(0.7, -0.65, 0.35, 0.95, -0.2, 0.1),
+  legL: l(-0.85, -0.35, 0.15, -0.35, 0.85, 0),
+  legR: l(-1, -0.05, -0.08, -0.65, 0.65, 0),
+});
+const getupKnee = seen({
+  lean: 48,
+  yaw: 55,
+  tilt: -10,
+  armL: l(-0.15, -1, 0.25, 0.75, -0.45, 0.1),
+  armR: l(0.65, -0.7, 0.35, 0.9, -0.25, 0.1),
+  legL: l(1, -0.08, 0.2, -0.05, -1, 0),
+  legR: l(-0.25, -1, -0.1, -1, 0.05, 0),
+});
+const getupHandsKnees = seen({
+  lean: 72,
+  yaw: 55,
+  armL: l(0.25, -1, 0.25, 0.35, -1, 0.05),
+  armR: l(-0.25, -1, -0.2, -0.3, -1, -0.05),
+  legL: l(-0.35, -0.95, 0.2, -1, 0.05, 0),
+  legR: l(-0.45, -0.9, -0.15, -1, 0.02, 0),
+});
+const getupFoot = seen({
+  lean: 42,
+  yaw: 55,
+  armL: l(0.35, -0.9, 0.25, 0.55, -0.75, 0.05),
+  armR: l(-0.45, -0.85, -0.2, -0.25, -1, -0.05),
+  legL: l(1, -0.15, 0.2, 0.02, -1, 0),
+  legR: l(-0.35, -0.95, -0.15, -1, 0.05, 0),
+});
+const getupFacePush = seen({
+  roll: -58,
+  yaw: 52,
+  tilt: -18,
+  armL: l(0.15, -1, 0.3, 0.9, -0.3, 0.1),
+  armR: l(-0.35, -0.9, -0.3, 0.65, -0.55, -0.1),
+  legL: l(-1, -0.05, 0.12, -0.7, 0.6, 0),
+  legR: l(-1, -0.02, -0.1, -1, 0.02, -0.03),
+});
+const getupCrouch = seen({
+  lean: 30,
+  yaw: 55,
+  armL: l(0.55, -0.75, 0.25, 0.65, -0.65, 0.05),
+  armR: l(-0.55, -0.8, -0.2, -0.35, -0.95, -0.05),
+  legL: l(0.9, -0.35, 0.2, 0.02, -1, 0),
+  legR: l(-0.65, -0.7, -0.15, -0.15, -1, 0),
+});
 const footUp = l(-1, -0.02, 0.1, -0.7, 0.7, 0);
 const prone = seen({
   lean: -22,
@@ -96,6 +165,14 @@ const STILLS: Partial<Record<number, Pose>> = {
   [POSE.FLAT]: flat,
   [POSE.COVER]: prone,
   [POSE.FACE_DOWN]: faceDown,
+  [POSE.SIDE_DOWN]: sideDown,
+  [POSE.GETUP_ROLL]: getupRoll,
+  [POSE.GETUP_ELBOW]: getupElbow,
+  [POSE.GETUP_KNEE]: getupKnee,
+  [POSE.GETUP_HANDS_KNEES]: getupHandsKnees,
+  [POSE.GETUP_FOOT]: getupFoot,
+  [POSE.GETUP_FACE_PUSH]: getupFacePush,
+  [POSE.GETUP_CROUCH]: getupCrouch,
   [POSE.HURT]: seen({
     tilt: -14,
     nod: -20,

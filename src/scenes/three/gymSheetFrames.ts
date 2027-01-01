@@ -24,6 +24,14 @@ export const GYM_SHEET_FRAMES: readonly number[] = [
   POSE.COVER,
   POSE.FACE_DOWN,
   POSE.SIT,
+  POSE.SIDE_DOWN,
+  POSE.GETUP_ROLL,
+  POSE.GETUP_ELBOW,
+  POSE.GETUP_KNEE,
+  POSE.GETUP_HANDS_KNEES,
+  POSE.GETUP_FOOT,
+  POSE.GETUP_FACE_PUSH,
+  POSE.GETUP_CROUCH,
 ];
 
 /** The standing support pictures that share the same planted, relaxed pose solver. */

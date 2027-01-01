@@ -265,13 +265,21 @@ export function paintModelSheet(id: string, ctx: CanvasRenderingContext2D, optio
   if (gym) {
     const source = sourceQualityModel(id);
     if (source && !hasBelt) {
-      // The compiled pose cache is drawn by this same production renderer at full sheet scale.
-      // The real model still loads before the bell: file-move animation never uses the cache.
       void Promise.all([loadImage(source.gymSheet), loadMen().then((models) => models.model(id))])
         .then(([cache]) => {
           if (!valid()) return;
-          if (cache.naturalWidth !== DOLL_SHEET_W || cache.naturalHeight !== DOLL_SHEET_H)
-            throw Error('Invalid gym pose cache: ' + id);
+          if (cache.naturalWidth !== DOLL_SHEET_W || cache.naturalHeight !== DOLL_SHEET_H) {
+            inTurn(urgent, {
+              id,
+              valid,
+              fail,
+              run: async (m, model) => {
+                await paint(m, model, [...GYM_SHEET_FRAMES]);
+                onReady();
+              },
+            });
+            return;
+          }
           for (const pose of GYM_SHEET_FRAMES) {
             const [x, y] = dollFrameOrigin(pose);
             const [w, h] = [DOLL_FRAME_W, DOLL_FRAME_H];

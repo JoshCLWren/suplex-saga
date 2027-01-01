@@ -75,13 +75,19 @@ export async function recoverGymPosture(bout: RecoveryBout, u: CombatUnit): Prom
   }
   bout.logText = u.name + ' fights to his feet!';
   bout.emitSnapshot();
-  await wait(bout, 180);
-  if (!stillRecovering()) return false;
-  u.sprite?.setFrame(u.lieFace === 'down' ? POSE.REACH : POSE.SIT);
-  await wait(bout, 220);
-  if (!stillRecovering()) return false;
-  u.sprite?.setFrame(POSE.HURT);
-  await wait(bout, 180);
+  const frames =
+    u.lieFace === 'down'
+      ? [POSE.GETUP_FACE_PUSH, POSE.GETUP_KNEE, POSE.GETUP_HANDS_KNEES, POSE.GETUP_FOOT]
+      : u.lieFace === 'side'
+        ? [POSE.GETUP_ELBOW, POSE.GETUP_KNEE, POSE.GETUP_HANDS_KNEES, POSE.GETUP_FOOT]
+        : [POSE.GETUP_ROLL, POSE.GETUP_ELBOW, POSE.GETUP_KNEE, POSE.GETUP_FOOT];
+  // Same 580ms recovery window and stamina charge as before; only the grounded poses change.
+  await wait(bout, 90);
+  for (const [index, frame] of frames.entries()) {
+    if (!stillRecovering()) return false;
+    u.sprite?.setFrame(frame);
+    await wait(bout, [110, 130, 120, 130][index]);
+  }
   if (!stillRecovering()) return false;
   if (u.sta < cost) return false;
   u.sta -= cost;
