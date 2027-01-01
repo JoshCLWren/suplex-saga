@@ -1,3 +1,4 @@
+import { advancePresentation } from '../../data/moveFile/presentationClock';
 // A slow device advances by real elapsed time, but never rushes across authored poses or impact.
 export const MAX_MODEL_FRAME_MS = 250;
 
@@ -14,10 +15,13 @@ export function nextFileClipTime(
   dt: number,
   keys: readonly number[],
   impact: number,
-  landed: boolean
+  landed: boolean,
+  emphasis = 0
 ): number {
-  const next = Math.min(end, clip + dt);
-  if (dt <= 50) return next;
+  const next = advancePresentation(clip, end, dt, impact, emphasis);
+  // Even ordinary frames must draw the actual authored cue before the damage callback.
+  const event = !landed && impact >= clip && impact <= next ? impact : next;
+  if (dt <= 50) return event;
   const boundaries = landed ? keys : [...keys, impact];
-  return boundaries.reduce((first, key) => (key > clip && key < first ? key : first), next);
+  return boundaries.reduce((first, key) => (key > clip && key < first ? key : first), event);
 }

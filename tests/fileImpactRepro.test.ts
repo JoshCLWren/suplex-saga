@@ -184,3 +184,51 @@ test('actual late ModelMoves ticks display the named impact and finish a turn ex
   expect(resolved).toBe(1);
   expect(stage.now).toBeNull();
 });
+
+test('authored damage at final cue freezes briefly before resolving, without paying or drawing a second impact', () => {
+  const drawn: number[] = [];
+  const paid: number[] = [];
+  let finished = 0;
+  const run = {
+    o: {
+      outcome: 'land',
+      impactDamage: 40,
+      move: { group: 'grapple', rules: { power: 1 } },
+      onImpact: () => paid.push(run.clip),
+    },
+    scene: { length: 127, keys: [0, 127], file: { sound: 'slam', impact: 127 } },
+    hips: { b: 1 },
+    origin: 0,
+    dir: 1,
+    metre: 40,
+    floor: 100,
+    freeze: 0,
+    blocked: 0,
+    clip: 0,
+    impact: 127,
+    landed: false,
+    resolve: () => {
+      finished++;
+    },
+  };
+  const stage = {
+    now: run,
+    held: null,
+    approach: () => false,
+    show: () => {
+      drawn.push(run.clip);
+    },
+    finish: () => {},
+    hit: Reflect.get(ModelMoves.prototype, 'hit'),
+  };
+  const update = () => Reflect.apply(Reflect.get(ModelMoves.prototype, 'update'), stage, [16, { focus: () => {} }]);
+  for (let i = 0; i < 20 && !run.landed; i++) update();
+  expect(paid).toEqual([127]);
+  expect(drawn.at(-1)).toBe(127);
+  expect(run.freeze).toBeGreaterThan(0);
+  expect(finished).toBe(0);
+  for (let i = 0; i < 20 && stage.now; i++) update();
+  expect(finished).toBe(1);
+  expect(paid).toEqual([127]);
+  expect(stage.now).toBeNull();
+});
