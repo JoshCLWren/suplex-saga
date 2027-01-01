@@ -18,6 +18,7 @@ import { CORNER_ROOM } from '../Ringside';
 import type { BattleScene } from '../BattleScene';
 import { GYM } from '../../data/arenaFile/gym';
 import { RING_ART, nearRopeOpacity } from '../three/ring3d';
+import { gymBackdropPlacement } from './gymBackdrop';
 
 /** Where each ring's side ropes run, as fractions of the painting, left side. */
 const ROPE_RUN: Record<string, readonly [number, number]> = {
@@ -166,10 +167,6 @@ export function layoutArena(bout: ArenaBout): void {
   bout.lastTopHudSafeY = topHudSafeY;
 
   layoutBrawlArt(bout, w, visibleH);
-  bout.backArt
-    ?.setVisible(!bout.match.areaMatchType)
-    .setPosition(w / 2, h / 2)
-    .setScale(Math.max(w / 2048, h / 1024) * 1.05);
 
   const floorView = bout.outside.size > 0;
   const inside = ARENA_RING_BOUNDS[bout.match.bgKey] ?? ARENA_RING_BOUNDS.arena_indie;
@@ -204,6 +201,8 @@ export function layoutArena(bout: ArenaBout): void {
     bgLeft = w / 2 - bgW / 2;
     bgTop = centerY - bgH / 2;
     backdrop = { src: RING_ART.base.file, left: bgLeft, top: bgTop, width: bgW, height: bgH };
+    const extension = gymBackdropPlacement(backdrop);
+    bout.backArt?.setPosition(extension.x, extension.y).setDisplaySize(extension.width, extension.height);
   }
 
   const rawMatLeftX = bout.match.areaMatchType ? w * 0.14 : bgLeft + bgW * bounds.matLeft;
