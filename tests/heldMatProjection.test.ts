@@ -12,7 +12,9 @@ import { ARENA_RING_BOUNDS, stageRingGeometry } from '../src/scenes/battle/ringG
 import { crossesRopePlane } from '../src/scenes/stage/nativeRopeContact';
 import type { Vec } from '../src/data/moveFile/vec';
 import camel from '../moves/camel_clutch.json';
-import preChinFix from './fixtures/camel-clutch-pre-chin-fix.json';
+import preChinFix from './fixtures/camel-clutch-pre-chin-fix.tree.json';
+import library from '../move-trees/examples/camel_clutch.library.json';
+import { readMoveTree } from '../tools/moves/treeCompile';
 
 test('depth shear preserves native upright metre and shared contact, only projected local depth changes screen y', () => {
   const camera = new THREE.OrthographicCamera(-3, 3, 3, -1, 0.1, 30);
@@ -37,7 +39,7 @@ test.each(['historical', 'current'] as const)(
   'actual fitted Preecha/Haoran head clears the near middle rope (%s)',
   async (variant) => {
     const [a, b] = await Promise.all([physicalModel('preecha-rattanakul'), physicalModel('haoran-deng')]);
-    const read = readMove(variant === 'historical' ? preChinFix : camel);
+    const read = variant === 'historical' ? readMoveTree(preChinFix, [library]) : readMove(camel);
     if (!read.ok) throw Error(read.problems.join('; '));
     const file = read.move,
       result = file.results.find((r) => r.id === 'hit')!;
