@@ -7,6 +7,10 @@ Update this file before you stop. Older notes: `docs/history/handoff-before-dec-
 
 A successful Snap Suplex leaves both down by specification. Recovery legitimately favours whoever is fresher; Josh's Quick Jab then rival Snap Suplex produces Kojiro HP114/135 STA79/85 standing, Tane HP146/166 STA67/85 still down. Before, the exact bent-limb endpoint was replaced with the generic flat coffin sprite; the new stage retains an isolated render of each downed actor from the actual final native frame, at the same world anchor and metre. It releases on recovery, the next pair finish or scene disposal. No live scene lease kept, no changes to move JSON, pin rules, damage or recovery cost. Actual 390×844 controlled legal rival selection + hit rolls show identical anchors, stats and legal next menu before/after; Tane now visibly holds the authored pose. [Evidence](docs/evidence/native-down-pose-899/README.md).
 
+## Gym purse & treatment visibility
+
+Before booking, the gym now shows the current win payout estimate and loss stake from shared settlement math, including actual salary/cheat/manager modifiers. Healthy wrestlers see the Physio Kit price and existing kit count; injured ones retain the same Buy/Use flow and insufficient-funds receipt. Conditioning awards XP/buff, not cash. No changes to payouts, fees, manager availability or career progression.
+
 ## Chapter 1 gym ladder
 
 The next opponent is ordered by actual style matchup, using saved rival loss records (there are no off-screen gym rival matches). A loss retries; all wins complete Chapter 1 and allow a final-challenger rematch. The gym displays the champion and both damage multipliers before booking. No payout, manager, drill, or animation changes.

@@ -1,5 +1,6 @@
 // What a lost match costs.
 import { WRESTLER_TEMPLATES } from '../../data/roster';
+import { defeatStake } from '../matchPurse';
 import type { MatchDef, WrestlerState } from '../../types';
 import { awardChampionship, syncLegacyTitleFlags } from '../championships';
 import {
@@ -22,7 +23,7 @@ export function applyMatchDefeat(
   gs.data.playerRankPoints = Math.max(700, gs.data.playerRankPoints - 45);
   gs.data.popularity = Math.max(0, gs.data.popularity - 5);
 
-  const cashLost = gs.data.cash > 0 ? Math.min(gs.data.cash, Math.max(25, Math.round(gs.data.cash * 0.25))) : 0;
+  const cashLost = defeatStake(gs.data.cash);
   gs.data.cash = Math.max(0, gs.data.cash - cashLost);
 
   if (match.isGauntlet && !match.isRoyal) {

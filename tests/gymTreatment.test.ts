@@ -92,7 +92,8 @@ test('a real ring injury has a reachable existing one-kit treatment in the gym',
   expect(gameState.data.inventory.neck_brace).toBe(0);
   expect(gameState.data.cash).toBe(cash);
   expect(gameState.saveNow).toHaveBeenCalledOnce();
-  expect(ui.treatment().hidden).toBe(true);
+  expect(ui.treatment().hidden).toBe(false);
+  expect(ui.treatment().children[0].textContent).toContain('Fit to fight; no treatment needed');
   oldButton?.onclick?.();
   expect(gameState.saveNow).toHaveBeenCalledOnce();
 });
@@ -123,13 +124,15 @@ test('an old injured gym save without a kit can buy at the existing price, then 
 
 test('no unaffordable or healthy treatment action can change the save', () => {
   const ui = buildGym();
-  expect(ui.treatment().hidden).toBe(true);
+  expect(ui.treatment().hidden).toBe(false);
+  expect(ui.treatment().children[0].textContent).toContain('Physio Kit ($55)');
   expect(ui.action()).toBeUndefined();
   injure();
   gameState.data.cash = 54;
   gameState.data.inventory.neck_brace = 0;
   ui.render();
   expect(ui.action()?.disabled).toBe(true);
+  expect(ui.treatment().children.at(-1)?.textContent).toContain('Need $1 more');
   ui.action()?.onclick?.();
   expect(gameState.data.cash).toBe(54);
   expect(hero().injuries).toEqual(['sprained_wrist']);
@@ -153,4 +156,22 @@ test('neck injury is treated by the same item and a stale lobby click cannot tre
   expect(hero().neckInjury).toBe(false);
   expect(hero().injuries).toEqual([]);
   expect(gameState.data.inventory.neck_brace).toBe(0);
+});
+
+test('gym shows actual purse and free training before booking, plus current manager rates only when active', () => {
+  const ui = buildGym();
+  const text = () =>
+    ui.root
+      .querySelector('.gym-purse')
+      .children.map((n) => n.textContent)
+      .join(' ');
+  expect(text()).toContain('Win: +$120 · Loss: −$28');
+  expect(text()).toContain('Training is free and awards XP, not cash');
+  expect(text()).not.toContain('Eddie Vane');
+  gameState.data.activeManagerId = 'eddie_vane';
+  gameState.data.salaryMultiplier = 1.15;
+  ui.render();
+  expect(text()).toContain('Win: +$186 · Loss: −$28');
+  expect(text()).toContain('salary 115%');
+  expect(text()).toContain('Eddie Vane');
 });

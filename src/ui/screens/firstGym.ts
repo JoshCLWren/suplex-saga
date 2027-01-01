@@ -3,6 +3,7 @@ import { WRESTLER_TEMPLATES } from '../../data/roster';
 import { OPEN_POOL } from '../../data/openPool';
 import { gymLadder } from '../../systems/gymLadder';
 import { gameState } from '../../systems/gameState';
+import { renderGymPurse } from './gymPurse';
 import { inHospital, recordHospitalStays } from '../../systems/hospital';
 import { sound } from '../../systems/audio';
 import { paintFace } from '../wrestlerFaces';
@@ -30,6 +31,7 @@ export function renderGym(ui: GymUI): void {
           <p>${hero.styles.join(' / ')} · Level ${gameState.getLeadWrestler().level} · ${data.wins} W / ${data.losses} L</p>
           <p>$${data.cash} · Popularity ${data.popularity}</p>
         </div></div>
+        <section class="gym-purse" aria-label="Match purse"></section>
         <section class="gym-rankings" aria-label="Gym standings"></section>
         <section class="gym-treatment" aria-label="Injury treatment" hidden></section>
         <section class="gym-goal" aria-label="Career goal"></section>
@@ -48,6 +50,7 @@ export function renderGym(ui: GymUI): void {
   const name = ui.root.querySelector<HTMLElement>('[data-gym-name=hero]')!;
   name.textContent = hero.name;
   portrait(ui.root.querySelector<HTMLElement>('[data-gym-face=hero]')!, hero.id);
+  renderGymPurse(ui.root.querySelector<HTMLElement>('.gym-purse')!, Boolean(ladder.next));
   renderGymStandings(ui.root.querySelector<HTMLElement>('.gym-rankings')!);
   renderGymTreatment(ui.root.querySelector<HTMLElement>('.gym-treatment')!, () => ui.renderOverworldHUD());
   renderGymGoal(ui.root.querySelector<HTMLElement>('.gym-goal')!);

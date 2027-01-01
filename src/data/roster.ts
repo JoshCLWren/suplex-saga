@@ -1,5 +1,6 @@
 import { dressedAsBanker, dressedAsCop, dressedAsGrocer } from '../systems/paperDoll';
 import { ROYAL } from '../systems/battleRoyal';
+import { DIRECT_SINGLES_PURSE } from '../systems/matchPurse';
 import { makeRingNames, randomRingName } from './ringNames';
 import {
   generateDeterministicAppearance,
@@ -1182,7 +1183,7 @@ export function buildMatchAgainstWrestler(
     activeSlots,
     minPartySize: activeSlots,
     recommendedLevel: enemyLevel,
-    rewardCash: format === 'trios' ? 240 : format === 'tag' ? 175 : 120,
+    rewardCash: format === 'trios' ? 240 : format === 'tag' ? 175 : DIRECT_SINGLES_PURSE,
     rewardXp: format === 'trios' ? 165 : format === 'tag' ? 115 : 80,
     recruitOnWinId: opts.recruitOnWin ? wrestlerId : undefined,
     rivalStableId: stable?.id,
