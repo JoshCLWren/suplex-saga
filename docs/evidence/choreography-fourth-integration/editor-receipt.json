@@ -1,0 +1,37 @@
+[
+  {
+    "width": 390,
+    "height": 844,
+    "legacyTreeExact": true,
+    "trackedTreeExact": true,
+    "trackedDraftAbsent": true,
+    "refusal": "Independent head tracks require their own timeline; this operation cannot preserve them yet.",
+    "tracks": [
+      {
+        "id": "nod",
+        "who": "attacker",
+        "kind": "head_nod",
+        "keys": [
+          {
+            "seconds": 0,
+            "ease": "steady",
+            "value": 0
+          },
+          {
+            "seconds": 0.23,
+            "ease": "steady",
+            "value": 35
+          },
+          {
+            "seconds": 0.8,
+            "ease": "steady",
+            "value": 0
+          }
+        ]
+      }
+    ],
+    "active": "body_slam",
+    "errors": [],
+    "failed": []
+  }
+]
