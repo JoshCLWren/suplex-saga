@@ -14,3 +14,12 @@ const sessionIsDisposable =
 export function indiePlaytestActive(): boolean {
   return sessionIsDisposable;
 }
+
+export function localDevEnabled(): boolean {
+  return (
+    typeof __LOCAL_DEV__ !== 'undefined' &&
+    __LOCAL_DEV__ &&
+    typeof location !== 'undefined' &&
+    ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname)
+  );
+}
