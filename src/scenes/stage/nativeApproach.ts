@@ -35,9 +35,13 @@ export function approachNative(m: Running, dt: number, camera: StageCamera): boo
   m.o.target.sprite!.x = m.target.from + (m.target.to - m.target.from) * k;
   if (m.entryFloor) {
     m.o.attacker.sprite!.y = m.entryFloor.attacker + (groundedTravelFloor(m, 'a') - m.entryFloor.attacker) * k;
-    m.o.target.sprite!.y = m.entryFloor.defender + (m.floor - m.entryFloor.defender) * k;
+    // The receiver still stands on the turnbuckle during a corner exit. Keep
+    // his actual elevated sprite anchor while the attacker steps onto the
+    // projected entry floor; the authored clip owns the eventual landing.
+    const defenderFloor = m.exitDepth ? m.entryFloor.defender : m.floor;
+    m.o.target.sprite!.y = m.entryFloor.defender + (defenderFloor - m.entryFloor.defender) * k;
     m.o.attacker.groundY = m.o.attacker.sprite!.y;
-    m.o.target.groundY = m.o.target.sprite!.y;
+    if (!m.exitDepth) m.o.target.groundY = m.o.target.sprite!.y;
     if (
       (m.o.target.stance === 'up' || m.o.target.stance === 'back') &&
       Math.abs(m.target.to - m.target.from) + Math.abs(m.floor - m.entryFloor.defender) > 4

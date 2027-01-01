@@ -1,3 +1,4 @@
+import { exitFloor } from './nativeExitDepth';
 import type Phaser from 'phaser';
 import type { CombatUnit } from '../battle/types';
 import { POSE } from '../../systems/paperDoll';
@@ -11,6 +12,7 @@ type Rest = {
   picture: Phaser.GameObjects.Sprite;
   key: string;
   offsetMetres: number;
+  floorOffsetMetres: number;
   mirrored: boolean;
   suppressed: boolean;
   perch?: { padHeight: number; inward: 1 | -1 };
@@ -38,8 +40,23 @@ export class RestPosePictures {
     const file = m.scene.file;
     if (!m.continuous || !file || !m.scene.captureActor || m.clip < m.scene.length) return;
     const centre = m.hips.cameraX ?? m.dive?.cameraX ?? 0;
-    if (file.attackerEnds === 'down') this.save(attacker, m.scene.captureActor('attacker'), m.dir, centre - m.hips.a);
-    if (file.defenderEnds === 'down') this.save(target, m.scene.captureActor('defender'), m.dir, centre - m.hips.b);
+    const offset = (role: 'a' | 'b') =>
+      m.exitDepth && m.hips.depth
+        ? (exitFloor(m.exitDepth, m.floor, m.metre, 0) - exitFloor(m.exitDepth, m.floor, m.metre, m.hips.depth[role])) /
+          m.metre
+        : 0;
+    if (file.attackerEnds === 'down')
+      this.save(
+        attacker,
+        m.scene.captureActor('attacker'),
+        m.dir,
+        centre - m.hips.a,
+        undefined,
+        undefined,
+        offset('a')
+      );
+    if (file.defenderEnds === 'down')
+      this.save(target, m.scene.captureActor('defender'), m.dir, centre - m.hips.b, undefined, undefined, offset('b'));
   }
 
   /** Retain the actual final planted feet of a solo transition, not the wide idle atlas frame. */
@@ -60,7 +77,8 @@ export class RestPosePictures {
     direction: 1 | -1,
     offset: number,
     perch?: Rest['perch'],
-    ring?: RingGeometry
+    ring?: RingGeometry,
+    floorOffsetMetres = 0
   ) {
     if (!canvas || !unit.sprite) return;
     const key = 'native_rest_' + unit.uid;
@@ -71,6 +89,7 @@ export class RestPosePictures {
       picture,
       key,
       offsetMetres: direction * offset,
+      floorOffsetMetres,
       mirrored: direction < 0,
       suppressed: false,
       perch,
@@ -102,7 +121,8 @@ export class RestPosePictures {
               ? ring.postLeft
               : ring.postRight
             : source.x + rest.offsetMetres * metre;
-        const y = rest.perch && ring ? ring.postY + rest.perch.padHeight * metre : source.y;
+        const y =
+          rest.perch && ring ? ring.postY + rest.perch.padHeight * metre : source.y + rest.floorOffsetMetres * metre;
         rest.picture
           .setPosition(x, y)
           .setScale(metre / PX_PER_METRE)

@@ -169,8 +169,9 @@ export function placeTeam(bout: PlacementBout, floor: Floor, units: CombatUnit[]
         u.shadow.setPosition(u.sprite.x, solesY(u.sprite, preserve && u.stance !== 'top' ? u.sprite.y : u.homeY));
       }
       u.shadow.setVisible(ready && !upInTheRing).setScale(unitScale * 0.55);
-      u.sprite.setDepth(u.onApron ? APRON_DEPTH + activeUnits.length - slot : 25 + Math.round(u.homeY));
-      u.shadow.setDepth(20 + Math.round(u.homeY));
+      const depthY = preserve && u.stance !== 'top' && !u.climbing ? u.sprite.y : u.homeY;
+      u.sprite.setDepth(u.onApron ? APRON_DEPTH + activeUnits.length - slot : 25 + Math.round(depthY));
+      u.shadow.setDepth(20 + Math.round(depthY));
     }
   });
 

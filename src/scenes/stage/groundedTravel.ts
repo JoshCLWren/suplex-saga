@@ -1,3 +1,4 @@
+import { exitFloor } from './nativeExitDepth';
 import type { PairPlacementFrame } from '../three/pairRenderer';
 import type { PairEnvelope } from '../three/pairBounds';
 import type { Running } from './nativeRun';
@@ -78,6 +79,7 @@ export function groundedEgressFits(
 export function groundedTravelFloor(m: Running, role: 'a' | 'b' = 'b'): number {
   const travel = m.groundedTravel;
   const local = m.hips.depth?.[role];
+  if (m.exitDepth && local !== undefined) return exitFloor(m.exitDepth, m.floor, m.metre, local);
   if (!travel || local === undefined) return m.floor;
   return projectTravelFloor(travel, m.floor, m.metre, local);
 }
