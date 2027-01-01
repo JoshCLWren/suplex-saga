@@ -3,6 +3,10 @@
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
+## Gym purse & treatment visibility
+
+Before booking, the gym now shows the current win payout estimate and loss stake from shared settlement math, including actual salary/cheat/manager modifiers. Healthy wrestlers see the Physio Kit price and existing kit count; injured ones retain the same Buy/Use flow and insufficient-funds receipt. Conditioning awards XP/buff, not cash. No changes to payouts, fees, manager availability or career progression.
+
 ## Chapter 1 gym ladder
 
 The next opponent is ordered by actual style matchup, using saved rival loss records (there are no off-screen gym rival matches). A loss retries; all wins complete Chapter 1 and allow a final-challenger rematch. The gym displays the champion and both damage multipliers before booking. No payout, manager, drill, or animation changes.

@@ -1,6 +1,7 @@
 // What a won match pays: cash, experience, titles, promises and news.
 import { WRESTLER_TEMPLATES } from '../../data/roster';
-import type { MatchDef, TitleTier } from '../../types';
+import { victoryPurse } from '../matchPurse';
+import type { MatchDef } from '../../types';
 import { awardChampionship, syncLegacyTitleFlags } from '../championships';
 import { startManhunt } from '../manhunt';
 import { recordOverworldAssist, recordSharedVictory } from '../relationships';
@@ -41,15 +42,9 @@ export function applyMatchVictory(
   gs.data.totalWorldMatches = (gs.data.totalWorldMatches ?? 0) + 1;
 
   const bonusElimCash = match.isGauntlet ? (metrics.eliminations ?? 0) * 15 : 0;
-  const beltsHeld = (['singles', 'tag', 'trios'] as TitleTier[]).filter((t) => gs.data.titles[t]).length;
-  const championBonusCash = beltsHeld > 0 ? Math.round(match.rewardCash * (0.4 + (beltsHeld - 1) * 0.15)) : 0;
-  let cashEarned = match.rewardCash + bonusElimCash + championBonusCash;
-
-  cashEarned = Math.round(cashEarned * (gs.data.salaryMultiplier || 1.0));
-
-  const rbMult = gs.getRuleBreakerPayoutMultiplier();
-  const ruleBreakerPenaltyPct = Math.round((1 - rbMult) * 100);
-  cashEarned = Math.max(20, Math.round(cashEarned * rbMult));
+  const { cashEarned, championBonusCash, ruleBreakerPenaltyPct } = victoryPurse(
+    gs.data, match.rewardCash, gs.getRuleBreakerPayoutMultiplier(), bonusElimCash
+  );
 
   if (!metrics.cheatedInMatch) {
     gs.adjustMorality(4);
@@ -61,10 +56,8 @@ export function applyMatchVictory(
 
   let managerNote: string | undefined;
   if (gs.data.activeManagerId === 'eddie_vane') {
-    cashEarned = Math.round(cashEarned * 1.35);
     managerNote = 'Eddie Vane: +35% Cash, -6 Popularity';
   } else if (gs.data.activeManagerId === 'glamour_gus') {
-    cashEarned = Math.max(15, Math.round(cashEarned * 0.6));
     managerNote = 'Glamour Gus: +50% Popularity, -40% Cash Cut';
   }
 

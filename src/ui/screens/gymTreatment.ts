@@ -36,8 +36,16 @@ function treatmentOffer(): TreatmentOffer | undefined {
 export function renderGymTreatment(host: HTMLElement, refresh: () => void): void {
   host.replaceChildren();
   const offer = treatmentOffer();
-  host.hidden = !offer;
-  if (!offer) return;
+  const { data, screen } = gameState;
+  const wrestler = data.wrestlers[data.rosterIds[0]];
+  host.hidden = !data.gym || screen !== 'playing' || !wrestler;
+  if (host.hidden) return;
+  if (!offer) {
+    const note = document.createElement('p');
+    note.textContent = `Physio Kit ($${ITEMS.neck_brace.cost}) · Fit to fight; no treatment needed. Kits owned: ${data.inventory.neck_brace}.`;
+    host.append(note);
+    return;
+  }
   const status = document.createElement('p');
   status.className = 'badge-danger';
   status.textContent = offer.injury;
@@ -61,6 +69,6 @@ export function renderGymTreatment(host: HTMLElement, refresh: () => void): void
   const note = document.createElement('p');
   note.textContent = !offer.affordable
     ? `Need $${offer.shortage} more to buy a kit.`
-    : 'A kit clears current injuries before your next bout.';
+    : `A kit ($${ITEMS.neck_brace.cost}) clears current injuries before your next bout. Kits owned: ${data.inventory.neck_brace}.`;
   host.append(note);
 }
