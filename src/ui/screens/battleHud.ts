@@ -125,6 +125,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
   // One fixed command panel owns the opening decisions and in-bout status.
   // No card can appear over the ring or move its reserved HUD boundary.
   const beforeBell = oneOnOne && gameState.data.gym;
+  const openingAttack = beforeBell && snap.phase === 'intro' ? ui.getBattleScene()?.openingAttackLabel?.() : undefined;
   const openingPanel = snap.graphicsInterrupted
     ? `<div class="battle-log" role="status"><div class="win-card-title">3D GRAPHICS PAUSED</div>
         <p>Waiting for the browser to restore graphics. The match is paused so moves are never skipped. If graphics do not recover, return to the gym and reload.</p></div>
@@ -140,12 +141,14 @@ export function renderBattleUI(ui: BattleHudUI): void {
       <div class="cmd-head"><span>${snap.match.name.toUpperCase()}</span><span>${snap.match.formatLabel} • ${getFinishRuleLabel(snap.match)}</span></div>
       <div id="battle-win-card" class="battle-intro-copy" tabindex="0" aria-label="Match details">
         <div>${describeWinCondition(snap.match)}</div>
+        ${snap.actionNotice ? `<div class="cmd-notice" role="status">${hudText(snap.actionNotice)}</div>` : ''}
         ${initiative ? `<div class="opening-initiative"><div>${hudText(initiative.speeds)}</div><small>${hudText(initiative.reason)}</small></div>` : ''}
         ${conditioning ? `<div class="conditioning-receipt" role="status">${hudText(conditioning)}</div>` : ''}
         ${beforeBell ? `<div>Shake hands for +${HANDSHAKE_FACE} Face when the match finishes. Wave off or ring the bell without a conduct change.</div>` : ''}
       </div>
       <div class="cmd-grid battle-phase-actions">
         ${beforeBell ? `<button id="btn-pre-match-respect" class="cmd-btn"><span>Shake Hands</span><span class="cmd-sub">+${HANDSHAKE_FACE} Face after bout</span></button><button id="btn-pre-match-decline" class="cmd-btn"><span>Wave Off</span><span class="cmd-sub">No conduct change</span></button>` : ''}
+        ${openingAttack ? `<button id="btn-pre-match-attack" class="cmd-btn"><span>Attack Before Bell</span><span class="cmd-sub">${hudText(openingAttack)}</span></button>` : ''}
         <button id="btn-ring-bell" class="cmd-btn"><span>Ring the Bell</span><span class="cmd-sub">Start match</span></button>
       </div>
     `
@@ -251,6 +254,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
                  ${pop.unlockedTitleShots.length > 0 ? `<div class="result-line good">You earned a title shot: ${pop.unlockedTitleShots.join(', ')}!</div>` : ''}`
               : ''
           }
+          ${r.openingCheat ? `<div class="result-line bad">Opening cheap shot: ${r.openingCheat === 'caught' ? 'caught by the referee — disqualified' : 'escaped detection — cheating penalty applied'}</div>` : ''}
           ${r.openingRespectFace !== undefined ? `<div class="result-line good">Opening handshake: ${r.openingRespectFace > 0 ? '+' + r.openingRespectFace + ' Face' : 'Face already at maximum'}</div>` : ''}
           ${moment ? `<div class="result-line">${moment.kind === 'celebration' ? 'You showed respect' : 'You rubbed it in'}: ${moment.moralityDelta >= 0 ? `+${moment.moralityDelta} good guy` : `+${Math.abs(moment.moralityDelta)} bad guy`}, ${moment.popDelta >= 0 ? '+' : ''}${moment.popDelta} popularity</div>` : ''}
           ${r.levelUps.map((l) => `<div class="result-line ${/BROKEN|furious/i.test(l) ? 'bad' : 'good'}">${l}</div>`).join('')}
@@ -303,7 +307,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
     renderBattleUI(ui);
   });
 
-  for (const choice of ['respect', 'decline'] as const) {
+  for (const choice of ['respect', 'decline', 'attack'] as const) {
     document.getElementById('btn-pre-match-' + choice)?.addEventListener('click', (event) => {
       event.stopPropagation();
       ui.getBattleScene()?.ringBell(choice);

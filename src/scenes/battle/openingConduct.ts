@@ -20,3 +20,22 @@ export function awardOpeningRespect(gs: Pick<GameStateManager, 'getMoralityInfo'
   gs.adjustMorality(HANDSHAKE_FACE);
   return gs.getMoralityInfo().face - before;
 }
+
+export type OpeningCheat = 'caught' | 'escaped';
+const openingCheat = new WeakMap<object, OpeningCheat | 'settled'>();
+
+export function rememberOpeningCheat(token: object, outcome: OpeningCheat): void {
+  if (!openingCheat.has(token)) openingCheat.set(token, outcome);
+}
+
+export function settleOpeningCheat(
+  token: object,
+  gs: Pick<GameStateManager, 'recordCheatSuccess' | 'recordCheatCaughtDQ'>
+): OpeningCheat | undefined {
+  const outcome = openingCheat.get(token);
+  if (!outcome || outcome === 'settled') return;
+  openingCheat.set(token, 'settled');
+  if (outcome === 'caught') gs.recordCheatCaughtDQ();
+  else gs.recordCheatSuccess();
+  return outcome;
+}

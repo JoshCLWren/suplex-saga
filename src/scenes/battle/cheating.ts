@@ -135,8 +135,8 @@ export async function lowBlow(bout: CheatingBout, attacker: CombatUnit, target: 
 }
 
 /** The referee saw it. He says so in the ring, and the cheater is out of the match. */
-export async function disqualify(bout: CheatingBout, cheater: CombatUnit): Promise<void> {
-  if (cheater.team === 'player') gameState.recordCheatCaughtDQ();
+export async function disqualify(bout: CheatingBout, cheater: CombatUnit, deferConduct = false): Promise<void> {
+  if (cheater.team === 'player' && !deferConduct) gameState.recordCheatCaughtDQ();
   const x = bodyX(cheater);
   const side = x > bout.stage.refereeX ? -1 : 1;
   bout.stage.focus({ x, y: cheater.homeY - cheater.visibleHeight / 2, spread: cheater.visibleHeight });
