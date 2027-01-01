@@ -1,7 +1,7 @@
 // Turns the menu choice into the thing that happens.
-import { finishPaidAction } from './turnStamina';
-import { circleOpponent } from './circleOpponent';
+import { debitStamina, finishPaidAction } from './turnStamina';
 import { handlePostMatchChoice } from './postMatchPhase';
+import { circleOpponent } from './circleOpponent';
 import { practiceMove } from './practiceBout';
 import { clearActionNotice, showActionNotice } from './actionFeedback';
 import { dragPlan, runGroundedDrag } from './groundedDrag';
@@ -68,15 +68,15 @@ type Action = (bout: ActionsBout, u: CombatUnit, target: CombatUnit, id: string)
 /** Holding on, covering up and getting about. */
 const MANOEUVRES: Record<string, Action> = {
   circle: (bout, u, target, id) => {
-    // Practice has one coached attack per exchange. Getting into legal
-    // position is not an attack, and is paid out of the existing stamina pool.
-    if (!bout.match?.practice || id !== 'front') return;
+    if (id !== 'front' && id !== 'rear') return;
     const token = bout.matchToken;
-    void circleOpponent(bout, u, target, 'front').then((outcome) => {
+    void circleOpponent(bout, u, target, id, (cost) => debitStamina(u, cost)).then((outcome) => {
       if (bout.matchToken !== token || !bout.scene.isActive() || bout.phase !== 'animating') return;
-      if (outcome === 'refused') showActionNotice(bout, 'No room to circle.');
-      bout.phase = 'player_menu';
-      bout.emitSnapshot();
+      if (outcome === 'refused') showActionNotice(bout, 'No room or stamina to circle.');
+      if (bout.match.practice || outcome === 'refused') {
+        bout.phase = 'player_menu';
+        bout.emitSnapshot();
+      } else finishPaidAction(bout, u);
     });
   },
   drag_ground: (bout, u, target) => {

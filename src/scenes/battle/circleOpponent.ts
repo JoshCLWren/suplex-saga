@@ -25,7 +25,7 @@ export function circlePlan(
   )
     return;
   const side = rearStance(u, target);
-  if (intent === 'front' && (target.stance !== 'back' || side !== 'back')) return;
+  if (intent === 'front' && side !== 'back') return;
   if (intent === 'rear' && side !== 'up') return;
   return planFacingRoute(u.sprite, target.sprite, intent, stagePixelsPerMetre(u.unitScale), ring);
 }

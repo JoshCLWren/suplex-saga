@@ -1,5 +1,6 @@
 // Everything a man can do this turn, and why he cannot do the rest.
 import { availableStamina } from './turnStamina';
+import { careerCircleOptions, facingMoveOrder } from './circleOptions';
 import { practiceMenu } from './practiceMenu';
 import { groundMoveSpace, groundPinSpace, NO_GROUND_ROOM, UNVERIFIED_GROUND_ROOM } from './groundedSpace';
 import { dragPlan } from './groundedDrag';
@@ -182,7 +183,9 @@ function addAttacks(turn: Turn): void {
       needs(u, route.stamina),
       'hot'
     );
-  for (const m of knownMoves(u)) {
+  for (const m of facingMoveOrder(knownMoves(u), (move) =>
+    Boolean(u.turnStamina && !whyNotMove(bout, u, target, move))
+  )) {
     add(
       `move:${m.id}`,
       m.name,
@@ -347,6 +350,7 @@ export function getMenu(bout: MenuBout, targetUid: string): MenuEntry[] {
     if (u.turnStamina) add('end_turn', 'End turn', `Leave ${availableStamina(u)} stamina unused`);
     return list;
   }
+  for (const e of careerCircleOptions(bout, u, target)) add(e.key, e.label, e.sub, null, e.tone);
   if (target.climbing) add('pull', 'DRAG HIM DOWN', 'Off the cage', onTopReason(turn), 'hot');
   else addAttacks(turn);
   addPositionChoices(turn);
@@ -356,7 +360,11 @@ export function getMenu(bout: MenuBout, targetUid: string): MenuEntry[] {
   if (defense >= 0) list.unshift(...list.splice(defense, 1));
   const counter = list.findIndex((e) => e.key === 'move:shove_him_off');
   if (target.stance === 'top' && counter >= 0) {
-    list[counter] = { ...list[counter], sub: `${list[counter].sub}, he loses a turn`, tone: 'hot' };
+    list[counter] = {
+      ...list[counter],
+      sub: `${list[counter].sub}, he loses a turn`,
+      tone: 'hot',
+    };
     list.unshift(...list.splice(counter, 1));
   }
   if (bout.knuckles.has(u.team)) {
