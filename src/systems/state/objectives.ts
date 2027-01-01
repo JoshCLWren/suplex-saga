@@ -1,5 +1,6 @@
 // What to aim for next, and the score so far.
 import { WRESTLER_TEMPLATES } from '../../data/roster';
+import { gymLadder } from '../gymLadder';
 import type { TitleTier } from '../../types';
 import type { ResultsState } from './results';
 
@@ -11,6 +12,12 @@ export function getNextObjectiveText(gs: ResultsState): string {
     const locked = gs.data.jailedRosterIds;
     const first = WRESTLER_TEMPLATES[locked[0]]?.name ?? 'Stablemate';
     return `Get ${locked.length > 1 ? `${locked.length} stablemates` : first} out of JAIL`;
+  }
+  if (gs.data.gym) {
+    const ladder = gymLadder(gs.data);
+    if (ladder.complete) return 'Chapter 1 complete. Train or rematch the final challenger.';
+    if (ladder.next) return 'Defeat next challenger: ' + WRESTLER_TEMPLATES[ladder.next.id].name;
+    return 'Choose a gym challenger when available.';
   }
   // Highlight urgent Revenge Pacts first so the player never forgets!
   for (let i = 1; i < gs.data.rosterIds.length; i++) {

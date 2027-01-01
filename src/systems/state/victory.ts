@@ -1,5 +1,6 @@
 // What a won match pays: cash, experience, titles, promises and news.
 import { WRESTLER_TEMPLATES } from '../../data/roster';
+import { gymLadder } from '../gymLadder';
 import { victoryPurse } from '../matchPurse';
 import type { MatchDef } from '../../types';
 import { awardChampionship, syncLegacyTitleFlags } from '../championships';
@@ -37,7 +38,9 @@ export function applyMatchVictory(
   cashEarned: number;
   xpEarned: number;
   popSummary: MatchPopularitySummary;
+  gymChapterCompleted?: boolean;
 } {
+  const gymWasComplete = gs.data.gym && gymLadder(gs.data).complete;
   gs.data.wins += 1;
   gs.data.totalWorldMatches = (gs.data.totalWorldMatches ?? 0) + 1;
 
@@ -305,11 +308,14 @@ export function applyMatchVictory(
     w.sta = w.maxSta;
   }
 
+  const gymChapterCompleted = Boolean(gs.data.gym && !gymWasComplete && gymLadder(gs.data).complete);
+  if (gymChapterCompleted) gs.pushNews('CHAPTER 1 COMPLETE! You are the Gym Champion.');
   syncLegacyTitleFlags(gs.data);
   gs.simulateOverworldRivalClash();
   void gs.saveNow();
 
   return {
+    ...(gymChapterCompleted ? { gymChapterCompleted } : {}),
     levelUps,
     cashEarned,
     xpEarned: match.rewardXp,

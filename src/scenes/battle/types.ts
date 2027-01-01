@@ -100,6 +100,7 @@ export interface BattleUISnapshot {
   finishCall?: { title: string; why: string };
   result?: {
     victory: boolean;
+    gymChapterCompleted?: boolean;
     isDQ?: boolean;
     finishText?: string;
     cashEarned: number;

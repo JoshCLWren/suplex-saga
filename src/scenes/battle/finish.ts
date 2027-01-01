@@ -298,6 +298,7 @@ export async function conclude(bout: FinishBout, winner: Side): Promise<void> {
 
     bout.emitSnapshot({
       victory: true,
+      gymChapterCompleted: reward.gymChapterCompleted,
       isDQ: byDisqualification,
       finishText: bout.finishText,
       cashEarned: reward.cashEarned,
