@@ -1,4 +1,4 @@
-import { matchFiles } from '../data/moveFile/catalogue';
+import { matchFiles, resultOf } from '../data/moveFile/catalogue';
 import type Phaser from 'phaser';
 import type { CombatUnit } from './BattleScene';
 import { StageCamera, type StageFocus } from './stage/camera';
@@ -121,9 +121,20 @@ export class MoveStage {
     const file = matchFiles.get(o.move.id);
     if (file) {
       if (file.status !== 'ready') throw new Error(file.name + ' is not ready for matches.');
+      // Count, held submission and special/dirty-action gestures own the referee.
+      const watches = o.fitRing && file.category !== 'hold' && !o.keep && !o.weapon;
+      const x = (man: CombatUnit) => man.sprite?.x ?? man.homeX;
+      if (watches) this.referee.watch(this.ring, x(o.attacker), x(o.target));
       return this.models.play(o, this.ring).then((played) => {
         if (played === 'no-room') return false;
-        if (played) return true;
+        if (played) {
+          if (watches) {
+            const result = resultOf(file, o.outcome);
+            if (result?.defenderEnds === 'down') this.referee.watch(this.ring, x(o.attacker), x(o.target), true);
+            else if (result?.attackerEnds === 'down') this.referee.watch(this.ring, x(o.target), x(o.attacker), true);
+          }
+          return true;
+        }
         throw new Error(file.name + ' has no 3D animation data. Build it in the move editor.');
       });
     }
@@ -182,10 +193,12 @@ export class MoveStage {
   }
 
   refereeTo(x: number, y: number, frame: RefereeFrame, ms = 320, faceLeft = false): Promise<void> {
+    this.referee.endWatchCheck();
     return this.referee.to(x, y, frame, ms, faceLeft);
   }
 
   refereeShows(frame: RefereeFrame, faceLeft?: boolean, depth?: number): void {
+    this.referee.endWatchCheck();
     this.referee.shows(frame, faceLeft, depth);
   }
 
@@ -215,6 +228,12 @@ export class MoveStage {
     else if (this.held) this.holdStill(dt);
     const modelDelta = rawModelDeltaMs === undefined ? dt : modelFrameDelta(deltaMs, rawModelDeltaMs);
     this.models.update(modelDelta, this.camera, this.ring);
+    if (
+      !this.playing &&
+      !this.camera.aiming &&
+      !units.some((u) => !u.ko && u.activeSlot >= 0 && !u.onApron && (u.down || u.stance === 'down'))
+    )
+      this.referee.standAfterRecovery(this.ring);
     this.camera.update(
       dt,
       !this.playing && this.view.fitNativePair ? perchBounds(units, this.ring, !this.camera.aiming) : undefined
