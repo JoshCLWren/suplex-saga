@@ -1,4 +1,5 @@
 // What the player is told: the snapshot the HTML overlay draws, and the arrows over the men.
+import { practiceDetails } from './practiceBout';
 import { actionNotice } from './actionFeedback';
 import { countLimit } from '../../systems/ringside';
 import type { BattleUISnapshot } from './types';
@@ -19,6 +20,7 @@ export type HudBout = Pick<
   | 'finishCall'
   | 'game'
   | 'getUnit'
+  | 'matchToken'
   | 'logText'
   | 'loadingFighters'
   | 'matchStarting'
@@ -45,6 +47,7 @@ export function emitSnapshot(bout: HudBout, result?: BattleUISnapshot['result'])
 
   const snap: BattleUISnapshot = {
     match: bout.match,
+    practice: practiceDetails(bout),
     phase: bout.phase,
     loadingFighters: bout.loadingFighters,
     matchStarting: bout.matchStarting,

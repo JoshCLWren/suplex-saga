@@ -1,4 +1,5 @@
 // Everything a man can do this turn, and why he cannot do the rest.
+import { practiceMenu } from './practiceMenu';
 import { dragPlan } from './groundedDrag';
 import { reboundPlan } from './ropeRebound';
 import { cornerDefensePlan } from './cornerDefense';
@@ -52,6 +53,7 @@ export type MenuBout = Pick<
   | 'blind'
   | 'canFleeMatch'
   | 'getUnit'
+  | 'matchToken'
   | 'hold'
   | 'isWeaponLegalInMatch'
   | 'knuckles'
@@ -296,6 +298,7 @@ export function getMenu(bout: MenuBout, targetUid: string): MenuEntry[] {
   const u = bout.getUnit(bout.activeUnitUid);
   const target = bout.getUnit(targetUid);
   if (!u || !target || bout.phase !== 'player_menu') return [];
+  if (bout.match.practice) return practiceMenu(bout, u, target);
   const list: MenuEntry[] = [];
   const add: Turn['add'] = (key, label, sub, locked, tone = 'plain') =>
     list.push({ key, label, sub, locked: locked ?? undefined, tone });
@@ -319,7 +322,11 @@ export function getMenu(bout: MenuBout, targetUid: string): MenuEntry[] {
   if (defense >= 0) list.unshift(...list.splice(defense, 1));
   const counter = list.findIndex((e) => e.key === 'move:shove_him_off');
   if (target.stance === 'top' && counter >= 0) {
-    list[counter] = { ...list[counter], sub: `${list[counter].sub}, he loses a turn`, tone: 'hot' };
+    list[counter] = {
+      ...list[counter],
+      sub: `${list[counter].sub}, he loses a turn`,
+      tone: 'hot',
+    };
     list.unshift(...list.splice(counter, 1));
   }
   if (bout.knuckles.has(u.team)) {

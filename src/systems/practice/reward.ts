@@ -12,14 +12,30 @@ export interface PracticeTicket {
   readonly interval: number;
   readonly challengeId: string;
 }
-type RewardState = Pick<GameStateManager, 'data' | 'screen' | 'isWrestlerJailed' | 'recordGoalProgress' | 'saveNow'>;
+export const practiceMatchId = (challengeId: string, interval: number) => 'practice_' + challengeId + '_' + interval;
+type RewardState = Pick<
+  GameStateManager,
+  'data' | 'screen' | 'activeMatchId' | 'isWrestlerJailed' | 'recordGoalProgress' | 'saveNow'
+>;
+const validScreen = (gs: RewardState, challengeId: string, interval: number) =>
+  gs.screen === 'playing' || (gs.screen === 'battle' && gs.activeMatchId === practiceMatchId(challengeId, interval));
 export function practiceTicket(
   gs: RewardState,
   heroId: string,
   challenge: PracticeChallenge
 ): PracticeTicket | undefined {
-  if (gs.screen !== 'playing' || !canRunGymDrill(gs.data, heroId) || gs.isWrestlerJailed(heroId)) return;
-  return { data: gs.data, heroId, interval: gymMatchCount(gs.data), challengeId: challenge.id };
+  if (
+    !validScreen(gs, challenge.id, gymMatchCount(gs.data)) ||
+    !canRunGymDrill(gs.data, heroId) ||
+    gs.isWrestlerJailed(heroId)
+  )
+    return;
+  return {
+    data: gs.data,
+    heroId,
+    interval: gymMatchCount(gs.data),
+    challengeId: challenge.id,
+  };
 }
 /** No reservation at entry: failure/abandon is retryable. Success cannot be replayed or settled after a new booking interval. */
 export function awardPractice(gs: RewardState, ticket: PracticeTicket, progress: PracticeProgress) {
@@ -28,7 +44,7 @@ export function awardPractice(gs: RewardState, ticket: PracticeTicket, progress:
     progress.outcome !== 'success' ||
     progress.challengeId !== challengeId ||
     gs.data !== ticket.data ||
-    gs.screen !== 'playing' ||
+    !validScreen(gs, challengeId, interval) ||
     interval !== gymMatchCount(gs.data) ||
     !canRunGymDrill(gs.data, heroId) ||
     gs.isWrestlerJailed(heroId)

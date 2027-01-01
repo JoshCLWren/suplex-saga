@@ -1,14 +1,14 @@
 // One move from price to landing: hit or miss, damage, injury, and where it leaves both men.
+import { hitDamage } from './strikeDamage';
+export { hitDamage } from './strikeDamage';
+import { gameplayChance } from '../../systems/practice/chance';
 import { payMove } from './movePayment';
 import { matchFiles, matchStance, resultOf } from '../../data/moveFile/catalogue';
 import { willKnockOutAtImpact } from '../three/fromFile/matchPlayback';
-import { CRASH_DAMAGE, hitCap, rivalEdge, softenHit } from '../../systems/matchRules';
+import { CRASH_DAMAGE } from '../../systems/matchRules';
 import { landChance, momentumGain } from '../../systems/moveRules';
 import type { MoveSpec } from '../../data/moves';
-import { getStyleEffectiveness } from '../../data/styles';
-import { feltLabel, rawDamage, styleMultiplier } from '../../systems/damage';
 import { sound } from '../../systems/audio';
-import { gameState } from '../../systems/gameState';
 import { slipChance } from '../../systems/food';
 import { knockOff } from '../../systems/knockOff';
 import { REF } from '../MoveStage';
@@ -18,10 +18,6 @@ import type { CombatUnit } from './types';
 import {
   WALK_HOME_MS,
   TURN_AROUND,
-  HIT,
-  TAUNT_DAMAGE,
-  HOT_CROWD_DAMAGE,
-  GUARD_DAMAGE,
   HIT_STAMINA_SHARE,
   REVERSAL,
   BIG_HIT_POWER,
@@ -29,7 +25,6 @@ import {
   TALK_CHANCE,
   MOMENTUM_GAIN,
   HYPE,
-  MAX_HYPE,
 } from './tuning';
 import { addCrowdHype, knockDown, recordFall, rollInjury } from './falls';
 import { applyUnitFacing, leave, setIdleExpression } from './posing';
@@ -63,45 +58,6 @@ export type StrikesBout = Pick<BattleScene, 'emitSnapshot' | 'exchange' | 'finis
   ReaperBout &
   TimingBout;
 
-export function hitDamage(
-  bout: StrikesBout,
-  attacker: CombatUnit,
-  target: CombatUnit,
-  move: MoveSpec,
-  power: number,
-  extra: boolean
-): { dmg: number; label?: string; color: string } {
-  const striking = move.group === 'strike' || move.group === 'ground' || move.group === 'weapon';
-  let dmg = rawDamage(striking ? attacker.strike : attacker.grapple, power, target.def);
-  if (attacker.tauntBuff) {
-    dmg *= TAUNT_DAMAGE;
-    attacker.tauntBuff = false;
-  }
-  if (attacker.team === 'player' && bout.crowdHype >= MAX_HYPE) dmg *= HOT_CROWD_DAMAGE;
-  if (target.guarding) dmg *= GUARD_DAMAGE;
-
-  const eff = getStyleEffectiveness(attacker.styles, target.styles);
-  const rival = attacker.team === 'rival';
-  const level = gameState.getAverageLevel();
-  const mult = styleMultiplier(eff.multiplier, { rival, plainStrike: striking && !extra, level });
-  const label = feltLabel(eff.label, eff.multiplier, mult);
-  const wins = gameState.data.wins;
-  if (rival) dmg *= rivalEdge(wins).damage;
-  if (mult === 0) return { dmg: 0, label, color: eff.color };
-  let final = Math.max(
-    HIT.finalFloor,
-    softenHit(
-      Math.round(dmg * mult * (HIT.variance.low + Math.random() * HIT.variance.spread)),
-      target.maxHp,
-      hitCap(power)
-    )
-  );
-  if (attacker.team === 'rival' && (bout.totalTurns === 0 || (wins < HIT.easyStart.winsUnder && bout.exchange === 1))) {
-    final = Math.min(final, Math.max(HIT.easyStart.floor, Math.round(target.maxHp * HIT.easyStart.hpShare)));
-  }
-  return { dmg: final, label, color: eff.color };
-}
-
 /** Pays for a move, plays it, and leaves both men where it leaves them. True when it landed. */
 /** Men left standing far apart: he walks up to him before the move, rather than sliding into it. */
 export async function closeIn(bout: StrikesBout, attacker: CombatUnit, target: CombatUnit): Promise<void> {
@@ -124,7 +80,13 @@ export async function performMove(
   attacker: CombatUnit,
   target: CombatUnit,
   move: MoveSpec,
-  opts: { name?: string; power?: number; weapon?: string; free?: boolean; special?: boolean } = {}
+  opts: {
+    name?: string;
+    power?: number;
+    weapon?: string;
+    free?: boolean;
+    special?: boolean;
+  } = {}
 ): Promise<MoveAttempt> {
   const file = matchFiles.get(move.id);
   if (file?.status === 'draft') return false;
@@ -137,7 +99,12 @@ export async function performMove(
     bout.match.areaMatchType === 'supermarket_brawl' &&
     attacker.stance === 'up' &&
     Math.random() < slipChance(foodOnFloor(bout));
-  const lands = !slips && Math.random() < landChance(move, attacker, victimForMove(move, attacker, target), repeats);
+  const lands =
+    !slips &&
+    gameplayChance(
+      Boolean(bout.match.practice),
+      landChance(move, attacker, victimForMove(move, attacker, target), repeats)
+    );
   const grappling = ['grapple', 'behind', 'hold', 'toprope'].includes(move.group);
   const beaten = move.group === 'hold' && !bout.match.isGauntlet && target.down;
   const fitRing = !opts.special && !opts.weapon && !opts.name && opts.power === undefined;
@@ -345,7 +312,7 @@ export async function missMove(
   } else if (
     move.group === 'strike' &&
     move.rules.power >= TURN_AROUND.minPower &&
-    Math.random() < TURN_AROUND.chance
+    gameplayChance(Boolean(bout.match.practice), TURN_AROUND.chance)
   ) {
     attacker.stance = 'back';
     attacker.stunned = 0;

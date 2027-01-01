@@ -24,6 +24,7 @@ import { playableSpecial } from './playableSpecial';
 import { reboundPlan, runRebound, type RopeBout } from './ropeRebound';
 import { runningFollowUp, takeRivalRebound } from './rivalRebound';
 import { cornerDefensePlan, defendCorner } from './cornerDefense';
+import { takeCoachTurn } from './practiceCoach';
 import { lowBlow } from './cheating';
 import { rivalGrabsChair, swingChair } from './ringsideChair';
 import { underOptions, reachUnder, rivalReachesUnder } from './underTheRing';
@@ -58,6 +59,7 @@ export type RivalAIBout = Pick<BattleScene, 'turnQueue'> &
   RopeBout;
 
 export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
+  if (bout.match.practice) return takeCoachTurn(bout, rival);
   const foes = foesOf(bout, rival);
   if (foes.length === 0) {
     bout.checkBattleEnd();

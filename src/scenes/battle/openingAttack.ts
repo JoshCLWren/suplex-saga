@@ -18,6 +18,7 @@ type OpeningAttackBout = CheatingBout &
 export function openingAttackOffer(bout: OpeningAttackBout) {
   if (
     !gameState.data.gym ||
+    bout.match?.practice ||
     bout.match?.format !== '1v1' ||
     isNoDqMatch(bout.match) ||
     !bout.hasRopes() ||
