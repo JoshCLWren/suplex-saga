@@ -1,4 +1,7 @@
-/** Headless copy of an uncompressed, self-contained source GLB. No renderer, texture decoding or asset writes. */
+/**
+ * Headless copy of a self-contained source GLB. Draco geometry is decoded in memory by the decoder the game ships
+ * (`dracoDecoder.ts`); Meshopt and external buffers are refused. No renderer, texture decoding or asset writes.
+ */
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import * as THREE from 'three';
@@ -8,6 +11,7 @@ import { sourceQualityModel } from '../../src/data/sourceQualityModels';
 import { Skeleton } from '../../src/scenes/three/fromFile/skeleton';
 import { bindMatchProfile } from '../../src/scenes/three/fromFile/matchProfileCache';
 import { measuredSize } from '../../src/scenes/three/fromFile/modelFit';
+import { HeadlessDracoLoader } from './dracoDecoder';
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -33,11 +37,8 @@ export function geometryGlb(source: Buffer): ArrayBuffer {
   if (length + 20 > source.length) throw Error('Invalid GLB JSON chunk');
   const doc: unknown = JSON.parse(source.subarray(20, 20 + length).toString());
   if (!record(doc)) throw Error('Invalid GLB document');
-  if (
-    Array.isArray(doc.extensionsUsed) &&
-    doc.extensionsUsed.some((x) => x === 'KHR_draco_mesh_compression' || x === 'EXT_meshopt_compression')
-  )
-    throw Error('Compressed geometry unavailable in this headless loader; no reference rig substituted');
+  if (Array.isArray(doc.extensionsUsed) && doc.extensionsUsed.some((x) => x === 'EXT_meshopt_compression'))
+    throw Error('Meshopt geometry unavailable in this headless loader; no reference rig substituted');
   if (Array.isArray(doc.buffers) && doc.buffers.some((x) => record(x) && typeof x.uri === 'string'))
     throw Error('External geometry is unsupported');
   delete doc.images;
@@ -52,6 +53,11 @@ export function geometryGlb(source: Buffer): ArrayBuffer {
   header.writeUInt32LE(body.length, 12);
   return Uint8Array.from(Buffer.concat([header, body, rest])).buffer;
 }
+/** Parses a source GLB exactly as stored: node transforms, skins, indices and weights are not rewritten. */
+export async function parseGeometryGlb(source: Buffer): Promise<THREE.Group> {
+  const loader = new GLTFLoader().setDRACOLoader(new HeadlessDracoLoader());
+  return (await loader.parseAsync(geometryGlb(source), '')).scene;
+}
 const cache = new Map<string, Promise<{ root: THREE.Group; sha256: string }>>();
 async function modelRoot(id: string) {
   const asset = sourceQualityModel(id);
@@ -61,7 +67,7 @@ async function modelRoot(id: string) {
   const key = `${asset.model}:${sha256}`;
   let pending = cache.get(key);
   if (!pending) {
-    pending = new GLTFLoader().parseAsync(geometryGlb(raw), '').then(({ scene }) => ({ root: scene, sha256 }));
+    pending = parseGeometryGlb(raw).then((root) => ({ root, sha256 }));
     cache.set(key, pending);
     pending.catch(() => cache.delete(key));
   }
