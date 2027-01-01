@@ -136,7 +136,7 @@ test('a file outcome ending with the attacker down restores his real flat frame 
   const a = sprite(),
     d = sprite();
   restoreFileEnds(motion, { sprite: a, lieFace: 'down' }, { sprite: d, lieFace: 'up' });
-  expect(a.frame).toBe(POSE.FLAT);
+  expect(a.frame).toBe(POSE.SIDE_DOWN);
   expect(d.frame).toBe(POSE.IDLE);
   expect([a.angle, d.angle]).toEqual([0, 0]);
 });

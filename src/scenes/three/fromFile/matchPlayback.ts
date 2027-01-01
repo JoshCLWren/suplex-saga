@@ -8,8 +8,9 @@ import { turn } from '../../../data/moveFile/vec';
 import type { Skeleton } from './skeleton';
 
 /** Which supported rest pose best represents the torso actually drawn. Sideways/seated defaults to face up. */
-function restingFace(man: Skeleton): 'up' | 'down' {
-  return turn(man.turned('spine_03'), [1, 0, 0])[1] < -0.5 ? 'down' : 'up';
+function restingFace(man: Skeleton): 'up' | 'down' | 'side' {
+  const chestUp = turn(man.turned('spine_03'), [1, 0, 0])[1];
+  return chestUp < -0.5 ? 'down' : chestUp > 0.5 ? 'up' : 'side';
 }
 
 export interface FileCombatState {

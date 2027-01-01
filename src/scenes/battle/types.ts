@@ -47,7 +47,7 @@ export interface CombatUnit {
   ropeRebound?: { hp: number }; // temporary next-attack momentum allowance
   momentum: number; // 0..100, earned by landing moves and spent on the big ones
   lieX: number;
-  lieFace: 'up' | 'down';
+  lieFace: 'up' | 'down' | 'side';
   holding?: string; // weapon still in his hands
   climbing: boolean; // halfway up the steel cage
   knockedOff?: boolean; // shoved off the turnbuckle: it costs him his next turn

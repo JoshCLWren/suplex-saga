@@ -82,7 +82,9 @@ export function restingSpot(bout: PosingBout, u: CombatUnit): { x: number; y: nu
 export function setIdleExpression(u: CombatUnit): void {
   if (!u.sprite || u.ko) return;
   if (u.stance === 'down') {
-    u.sprite.setAngle(0).setFrame(u.lieFace === 'down' ? POSE.FACE_DOWN : POSE.FLAT);
+    u.sprite
+      .setAngle(0)
+      .setFrame(u.lieFace === 'down' ? POSE.FACE_DOWN : u.lieFace === 'side' ? POSE.SIDE_DOWN : POSE.FLAT);
     return;
   }
   if (u.stance === 'top') {

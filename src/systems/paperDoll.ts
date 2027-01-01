@@ -101,6 +101,14 @@ export const POSE = {
   TAP: 73,
   DDT: 77, // Eight existing DDT cells, ending at 84.
   FACE_DOWN: 85, // Distinct native 3D resting prone body, not the pin cover.
+  SIDE_DOWN: 88,
+  GETUP_ROLL: 89,
+  GETUP_ELBOW: 90,
+  GETUP_KNEE: 91,
+  GETUP_HANDS_KNEES: 92,
+  GETUP_FOOT: 93,
+  GETUP_FACE_PUSH: 94,
+  GETUP_CROUCH: 95,
 } as const;
 
 export const WALK_STEPS = 4;
@@ -226,7 +234,7 @@ const HEAD_PX = 192;
 
 export const DOLL_FRAME_W = 256;
 export const DOLL_FRAME_H = 224;
-export const DOLL_FRAME_COUNT = 86;
+export const DOLL_FRAME_COUNT = 96;
 /** Feet to crown of a standing wrestler inside a frame. */
 export const DOLL_STANDING_PX = SUPPORT_REFERENCE_PX;
 const FRAME_FEET_Y = SUPPORT_GROUND_PX;
