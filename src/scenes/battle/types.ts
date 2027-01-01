@@ -143,6 +143,9 @@ export interface BattleUISnapshot {
       moralityDelta: number;
       popDelta: number;
       ruleBreakerLevel?: number;
+      postBellAttacks?: number;
+      heelDelta?: number;
+      faceDelta?: number;
     };
   };
 }
