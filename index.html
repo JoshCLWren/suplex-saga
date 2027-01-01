@@ -910,13 +910,17 @@
     .cmd-head em { font-style: normal; color: #ff8a93; }
     .cmd-btn.more { border-style: dashed; color: var(--gold); }
     .fighter.aimed-at { outline: 2px solid #ff4757; }
-    .result-stars { font-size: 34px; line-height: 1; color: var(--gold); letter-spacing: 3px; }
+    .result-title { font-size: 17px; line-height: 1.15; flex: none; }
+    .result-finish { font-size: 15px; line-height: 1.2; color: var(--cyan); font-weight: 700; }
+    .result-earned { font-size: 15px; line-height: 1.2; color: var(--text); }
+    .result-rating { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .result-stars { font-size: 24px; line-height: 1; color: var(--gold); letter-spacing: 2px; }
     .result-stars i { font-style: normal; color: #3a4470; }
-    .result-line { font-size: 16px; color: var(--text); }
+    .result-line { font-size: 14px; line-height: 1.2; color: var(--text); }
     .result-line b { color: var(--gold); }
     .result-line.good { color: var(--emerald); }
     .result-line.bad { color: #ff8a93; }
-    .result-note { font-size: 14px; color: var(--muted); }
+    .result-note { font-size: 12px; line-height: 1.2; color: var(--muted); }
     .cmd-purse { color: var(--gold); }
     .cmd-purse b { color: #4cc9ff; margin-left: 6px; }
     .cmd-targets { display: flex; gap: 5px; flex: 1; max-width: 420px; }
@@ -1050,14 +1054,19 @@
       font-size: 14px;
     }
     .battle-intro-copy > * { flex-shrink: 0; }
+    /* Result fits the reserved lower-third panel: no scrolling to read it. */
     .battle-result-copy {
       flex: 1 1 auto;
-      overflow-y: auto;
+      overflow: hidden;
       min-height: 0;
       text-align: center;
-      touch-action: pan-y;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1px;
     }
-    .battle-result-copy .title-belt { width: 64px; }
+    .battle-result-copy { position: relative; }
+    .battle-result-copy .title-belt { position: absolute; right: 4px; top: 0; width: 44px; }
     .cmd-grid.battle-phase-actions {
       flex: none;
       grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
