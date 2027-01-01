@@ -5,6 +5,7 @@ import { START_MOMENTUM } from '../../systems/moveRules';
 import { WRESTLER_TEMPLATES } from '../../data/roster';
 import { ensureWrestlerTexture } from '../../systems/characterRenderer';
 import { gameState } from '../../systems/gameState';
+import { conditioningStamina } from '../../systems/gymDrills';
 import { boutInjury } from '../../systems/injuries';
 import type { MatchDef } from '../../types';
 import type { CombatUnit } from './types';
@@ -34,7 +35,10 @@ export function buildPlayerUnits(scene: Phaser.Scene, match: MatchDef): CombatUn
     );
     const neckPenaltyAtk = w.neckInjury ? NECK_INJURY.attack : 1.0;
     const neckPenaltySta = w.neckInjury ? NECK_INJURY.stamina : 1.0;
-    const maxSta = Math.max(MIN_MAX_STAMINA, Math.round(w.maxSta * neckPenaltySta * coachKowalPenalty));
+    const maxSta = Math.max(
+      MIN_MAX_STAMINA,
+      Math.round(w.maxSta * neckPenaltySta * coachKowalPenalty) + conditioningStamina(gameState.data, w.id)
+    );
     return {
       uid: `p_${w.id}`,
       team: 'player',
