@@ -56,7 +56,7 @@ export function emitSnapshot(bout: HudBout, result?: BattleUISnapshot['result'])
     rivals: bout.rivals,
     crowdHype: bout.crowdHype,
     logText: bout.logText,
-    actionNotice: bout.phase === 'player_menu' ? actionNotice(bout) : undefined,
+    actionNotice: bout.phase === 'player_menu' || bout.phase === 'intro' ? actionNotice(bout) : undefined,
     gauntletEliminations: bout.rivals.filter((r) => r.ko).length,
     gauntletTotal: bout.match.isGauntlet ? bout.rivals.length : 0,
     areaMechanicStatus,
