@@ -1,6 +1,7 @@
 // What this kind of match allows.
 import { type FinishRule, getFinishRule, isNoDqMatch } from '../../systems/matchRules';
 import { canLeaveTheRing } from '../../systems/ringside';
+import { reboundBonus } from './reboundRules';
 import { whyNot } from '../../systems/moveRules';
 import { playableSpecial } from './playableSpecial';
 import type { MoveSpec } from '../../data/moves';
@@ -68,7 +69,7 @@ export function whyNotMove(
   target: CombatUnit,
   move: MoveSpec
 ): string | null {
-  return whyNot(move, moverOf(u), victimOf(target), bout.hasRopes());
+  return whyNot(move, { ...moverOf(u), momentum: u.momentum + reboundBonus(u) }, victimOf(target), bout.hasRopes());
 }
 
 /** Bruised ribs forbid showboating for either side. */

@@ -43,6 +43,7 @@ export interface CombatUnit {
   downChances: number; // turns the other side has had to finish him while he is down
   stance: Stance; // standing, turned around, down, or up on the top rope
   stunned: number; // turns lost since he was put down or turned around
+  ropeRebound?: { hp: number }; // temporary next-attack momentum allowance
   momentum: number; // 0..100, earned by landing moves and spent on the big ones
   lieX: number;
   lieFace: 'up' | 'down';
