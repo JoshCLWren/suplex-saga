@@ -106,3 +106,21 @@ it('an authored weapon that swings but misses still spends its use and ends the 
     gameState.data.weapons = gameState.data.weapons.filter((w) => w !== weapon);
   }
 });
+
+it('a ready rival Low Blow in a no-DQ match cannot disqualify the rival', async () => {
+  const parsed = readMove(JSON.parse(readFileSync('tests/fixtures/body_slam.json', 'utf8')));
+  if (!parsed.ok) throw Error(parsed.problems.join('; '));
+  const ready = { ...parsed.move, id: 'low_blow', name: 'Low Blow', status: 'ready', category: 'strike' };
+  expect(matchFiles.put(ready).ok).toBe(true);
+  const attempt = vi.fn().mockResolvedValue(false);
+  const finishTurn = vi.fn();
+  const scene = bout({ isHardcore: true }, { performMove: attempt, finishTurn });
+  vi.spyOn(Math, 'random').mockReturnValue(0);
+  try {
+    await lowBlow(scene, man('rival'), man('player'));
+    expect(attempt).toHaveBeenCalledOnce();
+    expect(finishTurn).toHaveBeenCalledOnce();
+  } finally {
+    matchFiles.remove(ready.id);
+  }
+});
