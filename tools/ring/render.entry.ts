@@ -1,3 +1,5 @@
+import { seatHallFans } from './hallFans';
+import { buildIndieHall } from './indieHall';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {
@@ -149,14 +151,15 @@ function platform(parent: THREE.Group) {
       d / 2 + p.stitching.outside
     );
 }
-export function buildRingScene() {
+export function buildRingScene(venue: 'gym' | 'indie-hall' = 'gym') {
   const scene = new THREE.Scene();
   const layers = { base: new THREE.Group(), front: new THREE.Group(), posts: new THREE.Group() } satisfies Record<
     RingLayer,
     THREE.Group
   >;
   scene.add(...Object.values(layers));
-  gym(layers.base);
+  if (venue === 'indie-hall') buildIndieHall(layers.base);
+  else gym(layers.base);
   platform(layers.base);
   for (const rope of ringRopes())
     tube(
@@ -248,8 +251,9 @@ export function buildRingScene() {
   scene.add(fill);
   return { scene, layers };
 }
-async function renderRing() {
-  const { scene, layers } = buildRingScene();
+async function renderRing(venue: 'gym' | 'indie-hall' = 'gym') {
+  const { scene, layers } = buildRingScene(venue);
+  if (venue === 'indie-hall') await seatHallFans(layers.base);
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(RING_VIEW.width * GYM.camera.renderScale, RING_VIEW.height * GYM.camera.renderScale, false);
   renderer.shadowMap.enabled = true;
@@ -268,6 +272,7 @@ async function renderRing() {
   camera.lookAt(0, cameraTargetY, 0);
   const out: Record<string, string> = {};
   for (const name of ['base', 'front', 'posts'] as const) {
+    if (venue === 'indie-hall' && name !== 'base') continue;
     for (const [layer, group] of Object.entries(layers)) group.visible = layer === name;
     renderer.setClearColor(rgb(GYM.camera.clearColour), name === 'base' ? 1 : 0);
     renderer.render(scene, camera);

@@ -26,6 +26,15 @@ export const bookingApi = {
     return createRandomMatchForStable(this, stableId, forcedFormat);
   },
 
+  createRoadDebut(this: GameStateManager, fighter: string, stable: string): MatchDef | null {
+    const match = createMatchAgainstWrestler(this, fighter, stable, { forcedFormat: '1v1', roadDebut: true });
+    if (match && !this.data.roadDebut) {
+      this.data.roadDebut = { stable, won: false };
+      void this.saveNow();
+    }
+    return match;
+  },
+
   createTitleMatch(this: GameStateManager, tier: TitleTier): MatchDef | null {
     return createTitleMatch(this, tier);
   },

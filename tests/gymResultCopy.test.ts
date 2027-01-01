@@ -1,3 +1,4 @@
+import { INDIE_SINGLES_HALL } from '../src/data/indieDebut';
 import { gymLadder } from '../src/systems/gymLadder';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { renderBattleUI } from '../src/ui/screens/battleHud';
@@ -27,6 +28,7 @@ function actualVictory() {
   const s = gameState.data.rivalStables.find((r) => r.id === gymLadder(gameState.data).next?.stable)!;
   const match = gameState.createMatchAgainstWrestler(s.memberIds[0], s.id, { forcedFormat: '1v1' });
   if (!match) throw Error('ordinary singles rejected');
+  expect(match.venueName).toBe(INDIE_SINGLES_HALL);
   expect(match.isChampionship).toBeFalsy();
   expect(match.titleTier).toBeUndefined();
   const earned = gameState.applyMatchVictory(match, {
@@ -101,13 +103,14 @@ test('the final ordinary gym win shows the chapter milestone once, not a physica
     expect(ordinary.earned.gymChapterCompleted).toBeUndefined();
     expect(ordinary.html).not.toContain('CHAPTER 1 COMPLETE!');
   }
+  expect(gameState.getNextObjectiveText()).not.toContain('Smoky Indie Hall');
   const final = actualVictory();
   expect(final.earned.gymChapterCompleted).toBe(true);
   expect(final.html).toContain('CHAPTER 1 COMPLETE!');
   expect(final.html).toContain('You are the Gym Champion.');
   expect(final.html).toContain('CONTINUE TO GYM');
   expect(final.html).not.toContain('NEW CHAMPION!!');
-  expect(gameState.getNextObjectiveText()).toContain('Train or rematch');
+  expect(gameState.getNextObjectiveText()).toContain('Book your road debut at Smoky Indie Hall');
   expect(gameState.getTitleHolder('singles').holderIds).toEqual([]);
   const rematch = actualVictory();
   expect(rematch.earned.gymChapterCompleted).toBeUndefined();

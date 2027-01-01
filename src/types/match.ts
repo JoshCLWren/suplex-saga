@@ -70,6 +70,8 @@ export interface RivalStable {
 export interface MatchDef {
   id: string;
   venueId: VenueId;
+  /** Explicit: legacy gym singles also use the indie house rules, but are not road shows. */
+  roadDebut?: true;
   venueName: string;
   bgKey: ArenaKey;
   bgmKey: string;
