@@ -1,5 +1,6 @@
 // Everything a man can do this turn, and why he cannot do the rest.
 import { practiceMenu } from './practiceMenu';
+import { groundMoveSpace, groundPinSpace, NO_GROUND_ROOM, UNVERIFIED_GROUND_ROOM } from './groundedSpace';
 import { dragPlan } from './groundedDrag';
 import { reboundPlan } from './ropeRebound';
 import { cornerDefensePlan } from './cornerDefense';
@@ -133,8 +134,16 @@ function addAttacks(turn: Turn): void {
   if (bout.match.isGauntlet)
     add('throw', 'THROW HIM OUT', price(THROW_STAMINA), upTop ?? needs(u, THROW_STAMINA), 'hot');
   // where nobody counts them out, falls count anywhere
-  else if (!isBrawl(bout.match) && (!onTheFloor || countLimit(bout.match) === null))
-    add('pin', 'PIN HIM', price(PIN_STAMINA), mustBeDown ?? needs(u, PIN_STAMINA), 'hot');
+  else if (!isBrawl(bout.match) && (!onTheFloor || countLimit(bout.match) === null)) {
+    const space = groundPinSpace(bout.stage, u, target);
+    add(
+      'pin',
+      'PIN HIM',
+      price(PIN_STAMINA) + (space === 'unknown' ? UNVERIFIED_GROUND_ROOM : ''),
+      mustBeDown ?? needs(u, PIN_STAMINA) ?? (space === 'no-room' ? NO_GROUND_ROOM : undefined),
+      'hot'
+    );
+  }
   const drag = dragPlan(bout, u, target);
   if (drag) add('drag_ground', 'Drag away from ropes', price(drag.stamina), needs(u, drag.stamina), 'hot');
   if (onTheFloor) add('get_in', 'Get back in the ring', price(GET_IN_STAMINA), undefined, 'hot');
@@ -162,7 +171,8 @@ function addAttacks(turn: Turn): void {
       `move:${m.id}`,
       m.name,
       price(m.rules.stamina, reboundPrice(u, m.rules.momentum)) +
-        (reboundBonus(u) && m.rules.momentum ? ' · rebound' : ''),
+        (reboundBonus(u) && m.rules.momentum ? ' · rebound' : '') +
+        (groundMoveSpace(bout.stage, u, target, m) === 'unknown' ? UNVERIFIED_GROUND_ROOM : ''),
       whyNotMove(bout, u, target, m),
       m.rules.momentum >= HOT_MOVE_MOMENTUM ? 'hot' : 'plain'
     );
@@ -298,7 +308,7 @@ export function getMenu(bout: MenuBout, targetUid: string): MenuEntry[] {
   const u = bout.getUnit(bout.activeUnitUid);
   const target = bout.getUnit(targetUid);
   if (!u || !target || bout.phase !== 'player_menu') return [];
-  if (bout.match.practice) return practiceMenu(bout, u, target);
+  if (bout.match?.practice) return practiceMenu(bout, u, target);
   const list: MenuEntry[] = [];
   const add: Turn['add'] = (key, label, sub, locked, tone = 'plain') =>
     list.push({ key, label, sub, locked: locked ?? undefined, tone });
@@ -322,11 +332,7 @@ export function getMenu(bout: MenuBout, targetUid: string): MenuEntry[] {
   if (defense >= 0) list.unshift(...list.splice(defense, 1));
   const counter = list.findIndex((e) => e.key === 'move:shove_him_off');
   if (target.stance === 'top' && counter >= 0) {
-    list[counter] = {
-      ...list[counter],
-      sub: `${list[counter].sub}, he loses a turn`,
-      tone: 'hot',
-    };
+    list[counter] = { ...list[counter], sub: `${list[counter].sub}, he loses a turn`, tone: 'hot' };
     list.unshift(...list.splice(counter, 1));
   }
   if (bout.knuckles.has(u.team)) {
@@ -348,6 +354,11 @@ export function getMenu(bout: MenuBout, targetUid: string): MenuEntry[] {
   // The rest would bury them, so it waits until the situation calls for it.
   const own = new Set(u.moves.map((m) => `move:${findMove(m.name)?.id}`));
   const worthShowing = (e: MenuEntry) =>
-    own.has(e.key) || e.key === 'pin' || e.key === 'throw' || e.tone === 'team' || /^Needs \d/.test(e.locked ?? '');
+    own.has(e.key) ||
+    e.locked === NO_GROUND_ROOM ||
+    e.key === 'pin' ||
+    e.key === 'throw' ||
+    e.tone === 'team' ||
+    /^Needs \d/.test(e.locked ?? '');
   return [...list.filter((e) => !e.locked), ...list.filter((e) => e.locked && worthShowing(e))];
 }

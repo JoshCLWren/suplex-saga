@@ -164,7 +164,7 @@ export async function takeTurnWith(
   opts: { free?: boolean } = {}
 ): Promise<void> {
   if (pullDownClimber(bout, attacker, target)) return;
-  const practiceToken = bout.match.practice ? bout.matchToken : undefined;
+  const practiceToken = bout.match?.practice ? bout.matchToken : undefined;
   const landed = await bout.performMove(attacker, target, move, opts);
   if (practiceToken && practiceToken !== bout.matchToken) return;
   if (landed === 'no-room') {
@@ -181,7 +181,7 @@ export async function takeTurnWith(
     }
     return;
   }
-  if (bout.match.practice) practiceMove(bout, attacker, target, move.id, landed);
+  if (bout.match?.practice) practiceMove(bout, attacker, target, move.id, landed);
   // A roll-up is a pin: the count starts the moment he is folded over
   if (landed && move.id === 'roll_up' && !bout.match.isGauntlet) {
     await executePin(bout, attacker, target, { rolledUp: true });

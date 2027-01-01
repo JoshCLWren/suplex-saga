@@ -16,6 +16,8 @@ import { brassKnuckles } from './corner';
 import { canGoOutside, whyNotKnux, whyNotMove, whyNotTaunt } from './boutRules';
 import { climbPost, rest, taunt } from './basicTurns';
 import { executeClimb, pullDownClimber } from './cage';
+import { groundPinSpace, warmGroundedOptions } from './groundedSpace';
+import { dragPlan, runGroundedDrag } from './groundedDrag';
 import { executePin } from './pins';
 import { executeThrowOut } from './overTheTop';
 import { exchangeBeforeTurn, foesOf, knownMoves, moverOf, victimForMove, victimOf } from './unitRules';
@@ -44,7 +46,7 @@ import type { UnitRulesBout } from './unitRules';
 import type { BattleScene } from '../BattleScene';
 
 /** All this module may touch of the scene. */
-export type RivalAIBout = Pick<BattleScene, 'turnQueue'> &
+export type RivalAIBout = Pick<BattleScene, 'turnQueue' | 'scene'> &
   AreaMovesBout &
   BasicTurnsBout &
   BoutRulesBout &
@@ -59,11 +61,20 @@ export type RivalAIBout = Pick<BattleScene, 'turnQueue'> &
   RopeBout;
 
 export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
-  if (bout.match.practice) return takeCoachTurn(bout, rival);
+  if (bout.match?.practice) return takeCoachTurn(bout, rival);
   const foes = foesOf(bout, rival);
   if (foes.length === 0) {
     bout.checkBattleEnd();
     return;
+  }
+  if (!bout.hold && foes.length === 1) {
+    const pending = warmGroundedOptions(bout, rival, foes[0]);
+    if (pending) {
+      void pending.then(() => {
+        if (bout.phase === 'animating' && !rival.ko && bout.scene?.isActive() !== false) executeRivalTurn(bout, rival);
+      });
+      return;
+    }
   }
   const planned = takeRivalRebound(rival);
   if (rivalHoldTurn(bout, rival, () => executeRivalTurn(bout, rival))) return;
@@ -120,7 +131,14 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
   if (beaten && rival.stance !== 'top' && Math.random() < RIVAL.finishDownedMan) {
     if (inGauntlet) return void executeThrowOut(bout, rival, beaten);
     if (cage && Math.random() < RIVAL.climbPastDownedMan) return executeClimb(bout, rival);
-    if (!out || limit === null) return void executePin(bout, rival, beaten);
+    if (!out || limit === null) {
+      if (groundPinSpace(bout.stage, rival, beaten) !== 'no-room') return void executePin(bout, rival, beaten);
+      const route = dragPlan(bout, rival, beaten);
+      if (route && rival.sta >= route.stamina)
+        return void runGroundedDrag(bout, rival, beaten).then((ok) => {
+          if (!ok) rest(bout, rival);
+        });
+    }
   }
   const { pickWeakest, pin } = RIVAL;
   const weakest = [...foes].sort((a, b) => ratio(a) - ratio(b))[0];
@@ -147,6 +165,7 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
       !isBrawl(bout.match) &&
       (!out || limit === null) &&
       target.stance === 'down' &&
+      groundPinSpace(bout.stage, rival, target) !== 'no-room' &&
       ratio(target) <= pin.hpUnder &&
       bout.totalTurns >= pin.afterTurns &&
       Math.random() < Math.min(pin.max, pin.base + wins * pin.perWin)
@@ -199,6 +218,13 @@ export function executeRivalTurn(bout: RivalAIBout, rival: CombatUnit): void {
     }
   }
   if (move) return void bout.takeTurnWith(rival, target, move);
+  if (groundPinSpace(bout.stage, rival, target) === 'no-room') {
+    const route = dragPlan(bout, rival, target);
+    if (route && rival.sta >= route.stamina)
+      return void runGroundedDrag(bout, rival, target).then((ok) => {
+        if (!ok) rest(bout, rival);
+      });
+  }
   if (
     target.stance === 'top' &&
     rival.spatialContinuity &&

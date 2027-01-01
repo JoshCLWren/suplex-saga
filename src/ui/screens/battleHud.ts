@@ -1,4 +1,5 @@
 // The overlay during a match: health bars, the command menu, the bell card and the result.
+import { NO_GROUND_ROOM } from '../../scenes/battle/groundedSpaceLabels';
 import { describeWinCondition, getFinishRuleLabel, isBrawl } from '../../systems/matchRules';
 import { getStyleEffectiveness } from '../../data/styles';
 import { styleMultiplier } from '../../systems/damage';
@@ -200,7 +201,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
       }
         ${activePlayer.injury ? `<span class="badge-danger">${getInjuryLabel(activePlayer.injury)}</span>` : styleHint(activePlayer, target)}
       </div>
-      ${snap.actionNotice ? `<div class="cmd-notice" role="status">${hudText(snap.actionNotice)}</div>` : ''}
+      ${snap.actionNotice ? `<div class="cmd-notice" role="status">${hudText(snap.actionNotice)}</div>` : all.some((m) => m.locked === NO_GROUND_ROOM) ? '<div class="cmd-notice" role="status">Some ground moves need room. Drag away from ropes if available.</div>' : ''}
       <div class="cmd-grid cmd-scroll">
         ${menu
           .map(
@@ -221,15 +222,15 @@ export function renderBattleUI(ui: BattleHudUI): void {
     const stakes = r.defeatStakes;
     const moment = r.postMatchMoment;
     cmdHtml = `
-        <h2 class="modal-title" style="color:${r.victory ? 'var(--gold)' : 'var(--crimson)'}">
+        <h2 class="modal-title result-title" style="color:${r.victory ? 'var(--gold)' : 'var(--crimson)'}">
             ${r.victory ? (r.isDQ ? 'WIN BY DISQUALIFICATION!' : r.isGauntlet ? `${snap.match.isRoyal ? 'BATTLE ROYAL' : 'GAUNTLET'} WINNER!!` : r.isChampionship ? 'NEW CHAMPION!!' : 'MATCH VICTORY!') : r.isDQ ? 'DISQUALIFIED!! (CAUGHT CHEATING)' : 'DEFEATED...'}
         </h2>
         <div class="battle-result-copy" tabindex="0" aria-label="Match results">
           ${r.victory && r.isChampionship ? `<img src="assets/sprites/prop_belt.png" class="title-belt" alt="Championship Belt" />` : ''}
           ${r.gymChapterCompleted ? '<div class="result-line good" role="status"><b>CHAPTER 1 COMPLETE!</b><br>You are the Gym Champion. Continue to the gym to train or rematch.</div>' : ''}
-          ${r.finishText ? `<div style="font-size:16px;color:var(--cyan);font-weight:700">${hudText(r.finishText)}</div>` : ''}
+          ${r.finishText ? `<div class="result-finish">${hudText(r.finishText)}</div>` : ''}
           ${r.victory && r.isDQ && snap.match.titleTier ? `<div style="font-size:16px;color:var(--gold)">Titles do not change hands on a disqualification.</div>` : ''}
-          <div class="card-meta" style="font-size:16px;color:var(--text)">
+          <div class="card-meta result-earned">
             ${
               r.victory
                 ? `Earned <strong style="color:var(--gold)">$${r.cashEarned}</strong>${pop?.championBonusCash ? ` (incl. +$${pop.championBonusCash} Champ Bonus)` : ''} & <strong style="color:var(--cyan)">+${r.xpEarned} XP</strong>!`
@@ -246,8 +247,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
           </div>
           ${
             pop
-              ? `<div class="result-stars" aria-label="${pop.stars} out of 5 stars">${'★'.repeat(pop.stars)}<i>${'★'.repeat(5 - pop.stars)}</i></div>
-                 <div class="result-line"><b>${pop.ratingLabel}</b> +${pop.popularityGain} popularity</div>
+              ? `<div class="result-rating"><span class="result-stars" aria-label="${pop.stars} out of 5 stars">${'★'.repeat(pop.stars)}<i>${'★'.repeat(5 - pop.stars)}</i></span><span class="result-line"><b>${pop.ratingLabel}</b> +${pop.popularityGain} popularity</span></div>
                  <div class="result-note">${gameState.data.gym ? 'Close, varied, noisy matches rate higher. Your popularity is tracked in the gym.' : 'Close, varied, noisy matches rate higher. Popularity gets you title shots.'}</div>
                  ${pop.managerNote ? `<div class="result-line">${pop.managerNote}</div>` : ''}
                  ${pop.ruleBreakerPenaltyPct ? `<div class="result-line bad">Known cheat: ${pop.ruleBreakerPenaltyPct}% less pay</div>` : ''}
