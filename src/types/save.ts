@@ -12,6 +12,12 @@ export interface SaveData {
   schemaVersion: number;
   /** The first playable gym/arena career, stored apart from the unfinished wider world. */
   gym?: boolean;
+  /** Player head-to-head wins, independent of simulated NPC records. */
+  gymDefeatedStableIds?: string[];
+  /** Player bout IDs that already advanced the off-screen gym round. */
+  gymSimulatedAfterMatchIds?: string[];
+  /** Latest off-screen round outcomes, shown in the standings disclosure. */
+  gymRecentRivalResults?: string[];
   draftCompleted: boolean;
   stableName: string;
   /** The 3D character each wrestler is, in roster order. */

@@ -58,7 +58,8 @@ export function getTitleHolder(
 }
 
 export function simulateOverworldRivalClash(gs: LeagueState): string {
-  // The first gym has a fixed four-fighter cast, no off-screen wider-world drama.
+  // The gym advances its own deterministic rival round on player settlement only;
+  // the general world clock must not book additional matches or drama.
   if (gs.data.gym) return '';
   const result = simulateRivalStableMatch(gs.data);
   if (!result) return '';

@@ -1,5 +1,6 @@
 // What a won match pays: cash, experience, titles, promises and news.
 import { WRESTLER_TEMPLATES } from '../../data/roster';
+import { simulateGymRound } from '../world/gymRivals';
 import { gymLadder } from '../gymLadder';
 import { victoryPurse } from '../matchPurse';
 import type { MatchDef } from '../../types';
@@ -101,6 +102,10 @@ export function applyMatchVictory(
     const rs = gs.data.rivalStables.find((s) => s.id === match.rivalStableId);
     if (rs) {
       rs.losses += 1;
+      if (gs.data.gym) {
+        const defeated = gs.data.gymDefeatedStableIds ?? (gs.data.gymDefeatedStableIds = []);
+        if (!defeated.includes(rs.id)) defeated.push(rs.id);
+      }
       rs.rankPoints = Math.max(700, rs.rankPoints - 40);
     }
   }
@@ -311,7 +316,8 @@ export function applyMatchVictory(
   const gymChapterCompleted = Boolean(gs.data.gym && !gymWasComplete && gymLadder(gs.data).complete);
   if (gymChapterCompleted) gs.pushNews('CHAPTER 1 COMPLETE! You are the Gym Champion.');
   syncLegacyTitleFlags(gs.data);
-  gs.simulateOverworldRivalClash();
+  if (gs.data.gym) simulateGymRound(gs.data, match);
+  else gs.simulateOverworldRivalClash();
   void gs.saveNow();
 
   return {

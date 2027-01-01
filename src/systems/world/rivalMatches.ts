@@ -1,6 +1,6 @@
 // What rival stables get up to on their own: their matches and their quarrels.
 import { WEAPON_CATALOG, WRESTLER_TEMPLATES } from '../../data/roster';
-import { getStyleEffectiveness } from '../../data/styles';
+import { recordRivalResult, wrestlerMatchPower, matchVariance } from './rivalScoring';
 import type { RivalStable, SaveData, TitleTier, WrestlerState } from '../../types';
 import { awardChampionship, syncLegacyTitleFlags } from '../championships';
 import { simulatedInjury } from '../injuries';
@@ -58,25 +58,7 @@ export function simulateRivalStableMatch(data: SaveData): {
       const tpl = WRESTLER_TEMPLATES[id];
       if (!w || !tpl) continue;
 
-      let unitPower =
-        w.level * 12 + w.strike * 1.15 + w.grapple * 1.2 + w.def * 0.9 + w.spd * 0.7 + w.maxHp * 0.14 + w.maxSta * 0.15;
-
-      // Injury penalties
-      if (w.neckInjury) unitPower *= 0.78;
-      if (w.injuries.length > 0) unitPower *= Math.max(0.7, 1 - w.injuries.length * 0.1);
-
-      // Loyalty morale modifier
-      unitPower *= 0.88 + (w.loyalty / 100) * 0.22;
-
-      // Style effectiveness average vs opponents
-      let styleSum = 0;
-      for (const oppId of oppIds) {
-        const oppTpl = WRESTLER_TEMPLATES[oppId];
-        const eff = getStyleEffectiveness(tpl.styles, oppTpl?.styles ?? ['Strong Style']);
-        styleSum += eff.multiplier;
-      }
-      const avgStyle = oppIds.length > 0 ? styleSum / oppIds.length : 1;
-      unitPower *= 0.8 + Math.min(1.8, avgStyle) * 0.25;
+      let unitPower = wrestlerMatchPower(w, tpl, oppIds);
 
       // Equipped weapon / hardcore stipulation bonus
       if (w.equippedWeaponId && WEAPON_CATALOG[w.equippedWeaponId]) {
@@ -122,7 +104,7 @@ export function simulateRivalStableMatch(data: SaveData): {
     else if (stable.managerId === 'eddie_vane') total += 6;
 
     // Slight combat variance
-    total *= 0.88 + Math.random() * 0.24;
+    total *= matchVariance(Math.random);
     return { score: total, cheated, cheaterId };
   };
 
@@ -136,14 +118,7 @@ export function simulateRivalStableMatch(data: SaveData): {
   const loseIds = aWins ? teamB : teamA;
   const winCheat = aWins ? resA : resB;
 
-  data.totalWorldMatches = (data.totalWorldMatches ?? 0) + 1;
-
-  // Rank & record updates
-  const delta = 26 + Math.floor(Math.random() * 18);
-  winner.rankPoints += delta;
-  winner.wins += 1;
-  loser.rankPoints = Math.max(700, loser.rankPoints - Math.round(delta * 0.72));
-  loser.losses += 1;
+  recordRivalResult(data, winner, loser, Math.random);
 
   // Individual XP, records, morality, loyalty, relationships
   const xpAward = slotCount === 3 ? 65 : slotCount === 2 ? 52 : 42;

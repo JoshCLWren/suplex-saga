@@ -47,5 +47,16 @@ export function renderGymStandings(host: HTMLElement): void {
   }
   table.append(head, body);
   disclosure.append(summary, table);
+  if (gameState.data.gymRecentRivalResults?.length) {
+    const caption = document.createElement('p');
+    caption.textContent = 'Other bouts since your match';
+    const results = document.createElement('ul');
+    for (const result of gameState.data.gymRecentRivalResults) {
+      const row = document.createElement('li');
+      row.textContent = result;
+      results.append(row);
+    }
+    disclosure.append(caption, results);
+  }
   host.replaceChildren(disclosure);
 }
