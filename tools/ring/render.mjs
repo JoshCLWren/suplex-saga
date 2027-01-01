@@ -5,6 +5,8 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+const venue = process.argv[2] ?? 'gym';
+if (!['gym', 'indie-hall'].includes(venue)) throw Error('Expected gym or indie-hall');
 const root = path.resolve(import.meta.dirname, '../..');
 const { outputFiles } = await build({
   entryPoints: [path.join(import.meta.dirname, 'render.entry.ts')],
@@ -25,13 +27,13 @@ try {
   page.on('pageerror', (err) => console.error(err));
   await page.goto('http://127.0.0.1:' + server.address().port);
   await page.addScriptTag({ content: outputFiles[0].text });
-  const pictures = await page.evaluate(() => window.renderRing());
+  const pictures = await page.evaluate((v) => window.renderRing(v), venue);
   const directory = path.join(root, 'assets/3d/ring');
   fs.mkdirSync(directory, { recursive: true });
   for (const [layer, url] of Object.entries(pictures)) {
     const png = Buffer.from(url.split(',')[1], 'base64');
     const hash = createHash('sha256').update(png).digest('hex').slice(0, 8);
-    const output = path.join(directory, `gym-ring-${layer}-${hash}.png`);
+    const output = path.join(directory, `${venue}-ring-${layer}-${hash}.png`);
     fs.writeFileSync(output, png);
     console.log(output);
   }

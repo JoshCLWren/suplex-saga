@@ -110,7 +110,7 @@ test('the final ordinary gym win shows the chapter milestone once, not a physica
   expect(final.html).toContain('You are the Gym Champion.');
   expect(final.html).toContain('CONTINUE TO GYM');
   expect(final.html).not.toContain('NEW CHAMPION!!');
-  expect(gameState.getNextObjectiveText()).toContain('Train or rematch while Smoky Indie Hall is closed to bookings.');
+  expect(gameState.getNextObjectiveText()).toContain('Book your road debut at Smoky Indie Hall');
   expect(gameState.getTitleHolder('singles').holderIds).toEqual([]);
   const rematch = actualVictory();
   expect(rematch.earned.gymChapterCompleted).toBeUndefined();

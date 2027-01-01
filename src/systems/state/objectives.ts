@@ -17,7 +17,9 @@ export function getNextObjectiveText(gs: ResultsState): string {
   if (gs.data.gym) {
     const ladder = gymLadder(gs.data);
     if (ladder.complete)
-      return 'Chapter 1 complete. Train or rematch while ' + INDIE_SINGLES_HALL + ' is closed to bookings.';
+      return gs.data.roadDebut?.won
+        ? 'Road debut won. Train or rematch the final gym challenger.'
+        : 'Chapter 1 complete. Book your road debut at ' + INDIE_SINGLES_HALL + ', or rematch in the gym.';
     if (ladder.next) return 'Defeat next challenger: ' + WRESTLER_TEMPLATES[ladder.next.id].name;
     return 'Choose a gym challenger when available.';
   }

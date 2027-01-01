@@ -315,6 +315,11 @@ export function applyMatchVictory(
 
   const gymChapterCompleted = Boolean(gs.data.gym && !gymWasComplete && gymLadder(gs.data).complete);
   if (gymChapterCompleted) gs.pushNews('CHAPTER 1 COMPLETE! You are the Gym Champion.');
+  const debut = gs.data.roadDebut;
+  if (gymWasComplete && match.roadDebut && debut && !debut.won && match.rivalStableId === debut.stable) {
+    debut.won = true;
+    gs.pushNews('You won your road debut at ' + match.venueName + '!');
+  }
   syncLegacyTitleFlags(gs.data);
   if (gs.data.gym) simulateGymRound(gs.data, match);
   else gs.simulateOverworldRivalClash();

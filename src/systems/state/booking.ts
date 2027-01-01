@@ -15,6 +15,7 @@ import {
 } from '../../data/roster';
 import type { AreaMatchType, MatchDef, MatchFormat, RivalStable, RivalUnitDef, TitleTier } from '../../types';
 import { inHospital } from '../hospital';
+import { roadChallenger } from '../roadDebut';
 import { gymLadder } from '../gymLadder';
 import { isGymBookableModel } from '../../data/firstGym';
 import { injuryStrength } from '../injuries';
@@ -313,15 +314,20 @@ export function createMatchAgainstWrestler(
   gs: BookingState,
   wrestlerId: string,
   stableId: string | null,
-  opts: { recruitOnWin?: boolean; forcedFormat?: MatchFormat } = {}
+  opts: { recruitOnWin?: boolean; forcedFormat?: MatchFormat; roadDebut?: true } = {}
 ): MatchDef | null {
   gs.lastBookingError = null;
+  const road = opts.roadDebut === true;
+  if (road && (!gs.data.gym || gs.data.roadDebut?.won)) {
+    gs.lastBookingError = 'No road debut is available.';
+    return null;
+  }
   if (gs.data.gym && !isGymBookableModel(WRESTLER_TEMPLATES[wrestlerId]?.appearance.model ?? '')) {
     gs.lastBookingError = 'Booking declined: this fighter is not yet ready for gym bouts.';
     return null;
   }
   if (gs.data.gym) {
-    const next = gymLadder(gs.data).next;
+    const next = road ? roadChallenger(gs.data) : gymLadder(gs.data).next;
     if (
       !next ||
       next.id !== wrestlerId ||
@@ -370,5 +376,6 @@ export function createMatchAgainstWrestler(
     gs.lastBookingError = `Booking declined: no eligible opponents qualified!`;
     return null;
   }
+  if (road) hydrated.roadDebut = true;
   return hydrated;
 }
