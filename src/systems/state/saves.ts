@@ -1,3 +1,4 @@
+import { indiePlaytestActive } from '../devPlaytest';
 // Loading, repairing and writing the save.
 import { isBannedName, randomRingName } from '../../data/ringNames';
 import { deleteState, loadState, registerAutoSave, saveState } from '@pillowfort/web-kit/platform';
@@ -14,6 +15,7 @@ import { makeGymCareer, restoreGymCareer } from './firstGym';
 export type SavesState = Pick<GameStateManager, 'data' | 'hasExistingSave' | 'saveNow' | 'unsubAutoSave'>;
 
 export async function hydrate(gs: SavesState): Promise<boolean> {
+  if (indiePlaytestActive()) return false;
   const loaded = await loadState<Partial<SaveData> | null>(SAVE_KEY, null);
   if (!loaded || typeof loaded !== 'object' || !Array.isArray(loaded.rosterIds) || loaded.rosterIds.length === 0) {
     gs.data = createDefaultSave();
@@ -231,6 +233,7 @@ export async function hydrate(gs: SavesState): Promise<boolean> {
 export const GYM_SAVE_KEY = 'suplex_saga_gym_v1';
 
 export async function hydrateGym(gs: SavesState): Promise<boolean> {
+  if (indiePlaytestActive()) return false;
   const data = await loadState<SaveData | null>(GYM_SAVE_KEY, null);
   if (!data || !restoreGymCareer(data)) return false;
   gs.data = data;
@@ -245,7 +248,7 @@ export async function startGymCareer(gs: SavesState, starterId: string, stableNa
 }
 
 export function startAutoSave(gs: SavesState): void {
-  if (gs.unsubAutoSave) return;
+  if (indiePlaytestActive() || gs.unsubAutoSave) return;
   gs.unsubAutoSave = registerAutoSave(() => gs.data, {
     intervalMs: 12000,
     key: gs.data.gym ? GYM_SAVE_KEY : SAVE_KEY,
@@ -262,16 +265,17 @@ export async function startDraftedGame(gs: SavesState, starterId: string, stable
   gs.data.draftCompleted = true;
   gs.data.hero = chosen;
   gs.hasExistingSave = true;
-  await deleteState(SAVE_KEY);
+  if (!indiePlaytestActive()) await deleteState(SAVE_KEY);
   await gs.saveNow();
 }
 
 export async function resetNewGame(gs: SavesState): Promise<void> {
   gs.data = createDefaultSave();
   gs.hasExistingSave = false;
-  await deleteState(SAVE_KEY);
+  if (!indiePlaytestActive()) await deleteState(SAVE_KEY);
 }
 
 export async function saveNow(gs: SavesState): Promise<void> {
+  if (indiePlaytestActive()) return;
   await saveState(gs.data.gym ? GYM_SAVE_KEY : SAVE_KEY, gs.data);
 }
