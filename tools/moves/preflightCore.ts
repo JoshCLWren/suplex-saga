@@ -39,6 +39,7 @@ import {
   restingSample,
   type Airborne,
 } from './preflightSupport';
+import { penetrationSamples } from './preflightPenetration';
 import { CHECKS, type Check, type MoveReport, type Sample } from './preflightTypes';
 
 export interface PreflightModel {
@@ -154,6 +155,7 @@ function sampleResult(
   const runs: Record<Role, { sample: GroundSample; frame: string }[][]> = { attacker: [], defender: [] };
   for (const point of physicalTimes(result, options.physical.hz, options.physical.key)) {
     player.draw(point.seconds * 1000);
+    out.push(...penetrationSamples(move, result, models, { frame: point.pose, seconds: point.seconds }));
     for (const role of ROLES) {
       const at = { outcome: result.id, role, frame: point.pose, seconds: point.seconds };
       for (const joint of joints) {

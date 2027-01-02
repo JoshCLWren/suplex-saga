@@ -198,8 +198,12 @@ test('end-to-end control: a corrected copy of a shipped move has no failures, an
   // Keyframes that carry each check: the finish (guard, resting support, floor, hinge) and the impact (contact, reach).
   const clean = [run(() => {}, CONTROL, 'finish'), run(() => {}, CONTROL, 'impact')];
   const original = run(() => {}, SPINE, 'finish');
-  for (const r of clean)
-    expect(r.status, JSON.stringify(r.findings.filter((f) => f.verdict === 'fail'))).toBe('no-failures');
+  // Mesh penetration (the collision gate, tests/collisionGate.test.ts) is judged there: this grapple control is
+  // clean for every older check, and at the scoop impact its hands and legs do cross the downed man's mesh.
+  const other = (r: MoveReport) => r.findings.filter((f) => f.verdict === 'fail' && f.check !== 'penetration');
+  for (const r of clean) expect(other(r), JSON.stringify(other(r))).toEqual([]);
+  expect(fails(clean[0], 'penetration')).toEqual([]);
+  expect(fails(clean[1], 'penetration').length).toBeGreaterThan(0);
   for (const check of ['schema', 'floor', 'hinge', 'guard', 'support'] as const)
     expect(clean[0].coverage[check].pass, check).toBeGreaterThan(0);
   expect(clean[1].coverage.contact.pass + clean[1].coverage.reach.pass).toBeGreaterThan(0);
@@ -217,7 +221,7 @@ test('end-to-end control: a corrected copy of a shipped move has no failures, an
 
 test.skipIf(!FULL)('slow diagnostic: the whole control result has no failures at every sampled time', () => {
   const whole = run(() => {}, CONTROL);
-  expect(whole.status).toBe('no-failures');
+  expect(whole.findings.filter((f) => f.verdict === 'fail' && f.check !== 'penetration')).toEqual([]);
   expect(whole.counts.pass).toBeGreaterThan(100);
   expect(run(() => {}, SPINE).status).toBe('fail');
 });

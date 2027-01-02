@@ -1,10 +1,12 @@
 /** Shapes of the author-time choreography preflight report. Advisory: nothing here gates a move. */
 import type { Result } from '../../src/data/moveFile/move';
 import type { Role } from '../../src/data/moveFile/sample';
+import type { Judgement } from './gateRules';
 
 export const CHECKS = [
   'schema',
   'collision',
+  'penetration',
   'floor',
   'ending',
   'contact',
@@ -56,6 +58,8 @@ export interface Finding {
   lastSeconds?: number;
   samples: number;
   reason: string;
+  /** Where the worst reading was, when it is not the first frame. */
+  worst?: { frame: string; seconds: number };
   /** Worst reading among the samples, against its limit. */
   measured?: number;
   limit?: number;
@@ -76,19 +80,34 @@ export interface MoveReport {
 }
 export interface PreflightReport {
   format: 1;
-  tool: 'pnpm move:preflight';
-  advisory: true;
+  tool: 'pnpm move:preflight' | 'pnpm move:gate';
+  /** false only for a gate run, whose result is a verdict. */
+  advisory: boolean;
   options: Record<string, unknown>;
   /** The existing API each check calls. */
   apis: Record<Check, string>;
   status: 'fail' | 'no-failures';
   counts: Counts;
   reports: MoveReport[];
+  /** Present for a gate run only. */
+  gate?: Gate;
+}
+export interface GateEntry extends Judgement {
+  casting: Record<Role, string>;
+  file: string;
+}
+export interface Gate {
+  status: 'pass' | 'block';
+  base: string | null;
+  castings: Record<Role, string>[];
+  rules: Record<string, unknown>;
+  moves: GateEntry[];
 }
 
 export const APIS: Record<Check, string> = {
   schema: 'readMove (src/data/moveFile/check.ts)',
   collision: 'physicalScan overlap (tools/moves/physicalCheck.ts)',
+  penetration: 'measurePenetration (tools/moves/penetration.ts)',
   floor: 'physicalScan floor (tools/moves/physicalCheck.ts)',
   ending: 'physicalScan ending (tools/moves/physicalCheck.ts)',
   contact: 'physicalScan contact (tools/moves/physicalCheck.ts)',
