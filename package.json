@@ -1,6 +1,6 @@
 {
   "name": "suplex-saga",
-  "version": "0.116.2",
+  "version": "0.116.3",
   "private": true,
   "license": "UNLICENSED",
   "description": "16-bit pro-wrestling JRPG built with Phaser",
@@ -22,8 +22,10 @@
     "test:watch": "vitest",
     "format:check": "node scripts/check-format.mjs",
     "check": "pnpm run typecheck && pnpm run lint && node scripts/check-file-size.mjs && pnpm run test",
+    "guard:check": "esbuild tools/poses/guard.ts --bundle --platform=node --format=esm --log-level=warning --loader:.wasm=empty --outfile=node_modules/.cache/guard-check.mjs && node node_modules/.cache/guard-check.mjs",
     "pose:check": "esbuild tools/poses/check.ts --bundle --platform=node --format=esm --log-level=warning --outfile=node_modules/.cache/pose-check.mjs && node node_modules/.cache/pose-check.mjs",
     "move:tree": "esbuild tools/moves/tree.ts --bundle --platform=node --format=esm --log-level=warning --outfile=node_modules/.cache/move-tree.mjs && node node_modules/.cache/move-tree.mjs",
+    "move:preflight": "esbuild tools/moves/preflight.ts --bundle --platform=node --format=esm --log-level=warning --loader:.wasm=empty --outfile=node_modules/.cache/move-preflight.mjs && node node_modules/.cache/move-preflight.mjs",
     "move:check": "esbuild tools/moves/check.ts --bundle --platform=node --format=esm --log-level=warning --outfile=node_modules/.cache/move-check.mjs && node node_modules/.cache/move-check.mjs",
     "move:strip": "node tools/moves/strip.mjs",
     "move:from-clip": "node tools/moves/fromClip.mjs",
