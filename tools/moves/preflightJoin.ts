@@ -43,8 +43,10 @@ export function join(move: string, samples: readonly Sample[], models: Record<Ro
     if (
       s.measured !== undefined &&
       (at.measured === undefined || s.measured - (s.limit ?? 0) > at.measured - (at.limit ?? 0))
-    )
+    ) {
       Object.assign(at, { measured: round(s.measured), limit: round(s.limit) });
+      if (s.frame !== undefined && s.seconds !== undefined) at.worst = { frame: s.frame, seconds: round(s.seconds)! };
+    }
   }
   const rank = (f: Finding) => OUTCOMES.indexOf(f.outcome);
   return [...groups.values()].sort(

@@ -960,3 +960,8 @@ with zero page/HTTP failures. [Evidence](docs/evidence/choreography-editor-valid
 
 `pnpm move:preflight` (docs/move-physical-check.md). No shipped move is free of failures (receipt in docs/evidence/choreography-preflight/). Not a gate; nothing in `moves/` or runtime changed. Open: whether the common reversed-elbow hinge readings are authoring or reading faults.
 Resting support (back/head/hip/heel/knee) extends the ground checker; a floating downed wrestler fails (`docs/move-physical-check.md`). `pnpm preflight:full` is the slow diagnostic; `pnpm test` runs keyframe cases only.
+
+## Collision gate (Jan 1, Claude Sonnet 5.5; needs a non-Sonnet reviewer)
+
+`pnpm move:gate` blocks new or changed `moves/*.json` on mesh penetration by body region (frame, actor, region, depth), floor, ending, contact, reach and support failures, and on unknown required evidence (penetration and floor everywhere, support at held poses and resting endpoints). Existing moves are not judged; no tolerance loosened. The rejected Camel Clutch (#1055) blocks in both castings; `preflight_control_resting` passes. Step added to `docs/agents/move-authoring-loop.md`: no GIF to Josh without a passing gate JSON on the PR. Details: `docs/move-physical-check.md#collision-gate`. Stacked on #1058 (resting support). The earlier guard control (`preflight_control_spinebuster`) is clean for the older checks but its scoop impact penetrates: the test now says so. Open: reversed-elbow hinge findings on 40+ moves; the gate is a local author check, not a CI job.
+

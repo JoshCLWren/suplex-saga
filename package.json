@@ -1,6 +1,6 @@
 {
   "name": "suplex-saga",
-  "version": "0.116.4",
+  "version": "0.116.5",
   "private": true,
   "license": "UNLICENSED",
   "description": "16-bit pro-wrestling JRPG built with Phaser",
@@ -20,6 +20,7 @@
     "lint": "oxlint src tests scripts tools",
     "test": "vitest run",
     "test:watch": "vitest",
+    "move:gate": "pnpm move:preflight --changed origin/main --gate",
     "preflight:full": "PREFLIGHT_FULL=1 vitest run tests/preflight.test.ts",
     "format:check": "node scripts/check-format.mjs",
     "check": "pnpm run typecheck && pnpm run lint && node scripts/check-file-size.mjs && pnpm run test",
