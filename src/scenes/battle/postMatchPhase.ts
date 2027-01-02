@@ -1,4 +1,7 @@
-import { matchFiles, matchSpec } from '../../data/moveFile/catalogue';
+import { matchFiles, matchSpec, resultOf } from '../../data/moveFile/catalogue';
+import { whyNot } from '../../systems/moveRules';
+import { moverOf, victimForMove } from './unitRules';
+import type { MoveSpec } from '../../data/moves';
 import { isNoDqMatch } from '../../systems/matchRules';
 import { sound } from '../../systems/audio';
 import { gameState } from '../../systems/gameState';
@@ -12,7 +15,9 @@ import type { EffectsBout } from './effects';
 
 type Result = NonNullable<BattleUISnapshot['result']>;
 type Moment = NonNullable<Result['postMatchMoment']>;
-type Choice = 'leave' | 'celebrate' | 'stomp';
+const POST_BELL_MOVES = ['stomp', 'elbow_drop', 'leg_drop'] as const;
+type Attack = (typeof POST_BELL_MOVES)[number];
+type Choice = 'leave' | 'celebrate' | Attack;
 type PhaseBout = Pick<
   BattleScene,
   | 'match'
@@ -40,7 +45,7 @@ type Offer = {
   result: Result;
   finalLog: string;
   state: 'choosing' | 'playing' | 'done';
-  refused?: string;
+  refused: Set<Attack>;
   celebrate: () => Promise<void>;
 };
 const offers = new WeakMap<object, Offer>();
@@ -49,49 +54,67 @@ function current(offer: Offer): boolean {
   return offer.data === gameState.data && matchStillCurrent(offer.bout, offer.match, offer.token);
 }
 
-function stompMove() {
-  const file = matchFiles.get('stomp');
-  return file?.status === 'ready' ? matchSpec(file) : undefined;
+function attackMove(id: Attack): MoveSpec | undefined {
+  const file = matchFiles.get(id);
+  const hit = file && resultOf(file, 'land');
+  return file?.status === 'ready' &&
+    file.category === 'ground' &&
+    file.rules.stamina > 0 &&
+    hit?.attackerEnds === 'standing' &&
+    hit.defenderEnds === 'down' &&
+    !hit.heldPose
+    ? matchSpec(file)
+    : undefined;
 }
 
-/** First implementation deliberately uses only an already-authored, actual
- * grounded strike. Outside matches and unsupported positions never get a
- * staged attack that would drag or reconstruct the defeated receiver. */
-export function postBellStompReason(hero: CombatUnit, loser: CombatUnit): string | undefined {
-  const move = stompMove();
-  if (!move) return 'No ready Stomp animation';
+/** Only the actual grounded receiver and standing winner, and their current
+ * tank/momentum, matter after the settled match. No turn refill or stale turn
+ * allowance applies to this distinct phase. */
+function attackReason(hero: CombatUnit, loser: CombatUnit, move: MoveSpec): string | undefined {
   if (!hero.spatialContinuity || !loser.spatialContinuity || !hero.sprite || !loser.sprite)
     return 'No native pair available';
   if (hero.ko || hero.stance !== 'up' || !loser.ko || loser.stance !== 'down')
     return 'He must be grounded and you standing';
-  if (hero.sta < move.rules.stamina) return `Needs ${move.rules.stamina} stamina`;
-  if (hero.momentum < move.rules.momentum) return `Needs ${move.rules.momentum} momentum`;
+  return whyNot(move, moverOf(hero), victimForMove(move, hero, loser), true) ?? undefined;
+}
+
+function attackRequest(offer: Offer, move: MoveSpec) {
+  return { attacker: offer.hero, target: offer.loser, move, outcome: 'land' as const, fitRing: true };
 }
 
 function entries(offer: Offer): MenuEntry[] {
-  const move = stompMove();
-  const reason = offer.refused ?? postBellStompReason(offer.hero, offer.loser);
-  const space =
-    !reason && move
-      ? offer.bout.stage.groundSpace?.({
-          attacker: offer.hero,
-          target: offer.loser,
-          move,
-          outcome: 'land',
-          fitRing: true,
-        })
-      : undefined;
   return [
-    { key: 'post_match:celebrate', label: 'Celebrate', sub: 'Salute the crowd', tone: 'hot' },
+    { key: 'post_match:celebrate', label: 'Celebrate', sub: 'Salute and leave', tone: 'hot' },
     { key: 'post_match:leave', label: 'Leave him alone', sub: 'Keep your result', tone: 'plain' },
-    {
-      key: 'post_match:stomp',
-      label: 'Stomp after the bell',
-      sub: `${move?.rules.stamina ?? 0} stamina · illegal${space === 'unknown' ? UNVERIFIED_GROUND_ROOM : ''}`,
-      tone: 'dirty',
-      locked: reason ?? (space === 'no-room' ? NO_GROUND_ROOM : undefined),
-    },
+    ...POST_BELL_MOVES.flatMap((id): MenuEntry[] => {
+      const move = attackMove(id);
+      if (!move) return [];
+      const reason = offer.refused.has(id)
+        ? 'Not enough room for a safe native attack'
+        : attackReason(offer.hero, offer.loser, move);
+      const space = !reason ? offer.bout.stage.groundSpace?.(attackRequest(offer, move)) : undefined;
+      return [
+        {
+          key: 'post_match:' + id,
+          label: move.name,
+          sub: `${move.rules.stamina} STA${move.rules.momentum ? ' + ' + move.rules.momentum + ' MOM' : ''}${space === 'unknown' ? UNVERIFIED_GROUND_ROOM : ''}`,
+          tone: 'dirty',
+          locked: reason ?? (space === 'no-room' ? NO_GROUND_ROOM : undefined),
+        },
+      ];
+    }),
   ];
+}
+
+function warmAttacks(offer: Offer): void {
+  for (const id of POST_BELL_MOVES) {
+    const move = attackMove(id);
+    if (!move || attackReason(offer.hero, offer.loser, move)) continue;
+    const work = offer.bout.stage.warmGroundSpace?.(attackRequest(offer, move));
+    void work?.then(() => {
+      if (current(offer) && offer.state === 'choosing') offer.bout.emitSnapshot(offer.result);
+    });
+  }
 }
 
 export function postMatchMenu(bout: object): MenuEntry[] | undefined {
@@ -108,7 +131,7 @@ export function postMatchResult(bout: object): Result | undefined {
     : undefined;
 }
 
-/** Offer one optional action AFTER the purse and match records have already
+/** Offer optional paid actions AFTER the purse and match records have already
  * settled. The token guards against replays, duplicate taps and a new booking. */
 export function openPostMatchPhase(
   bout: PhaseBout,
@@ -152,28 +175,23 @@ export function openPostMatchPhase(
     result,
     finalLog,
     state: 'choosing',
+    refused: new Set(),
     celebrate,
   };
   offers.set(bout, offer);
   bout.phase = 'post_match';
   bout.activeUnitUid = null;
-  bout.logText = 'The bell has rung. Your win and purse are final. Choose one optional action.';
+  bout.logText = 'Final bell. Leave or use your remaining stamina.';
   bout.emitSnapshot(result);
-  const move = stompMove();
-  if (move && !postBellStompReason(hero, loser)) {
-    const work = bout.stage.warmGroundSpace?.({ attacker: hero, target: loser, move, outcome: 'land', fitRing: true });
-    void work?.then(() => {
-      if (current(offer) && offer.state === 'choosing') bout.emitSnapshot(result);
-    });
-  }
+  warmAttacks(offer);
   return true;
 }
 
-async function playStomp(offer: Offer): Promise<Moment | undefined> {
+async function playAttack(offer: Offer, id: Attack): Promise<Moment | undefined> {
   const { bout, hero, loser } = offer;
-  const move = stompMove();
-  if (!move || postBellStompReason(hero, loser)) return;
-  const request = { attacker: hero, target: loser, move, outcome: 'land' as const, fitRing: true };
+  const move = attackMove(id);
+  if (!move || attackReason(hero, loser, move)) return;
+  const request = attackRequest(offer, move);
   let moment: Moment | undefined;
   try {
     if (!(await bout.stage.prepare(request)) || !current(offer)) return;
@@ -186,7 +204,7 @@ async function playStomp(offer: Offer): Promise<Moment | undefined> {
         // the release tail. A reload after contact cannot dodge conduct.
         hero.sta = Math.max(0, hero.sta - move.rules.stamina);
         hero.momentum = Math.max(0, hero.momentum - move.rules.momentum);
-        moment = recordPostBellStomp();
+        moment = recordPostBellAttack(move.name);
         sound.playSfx('sfx_hit');
         showFloatingText(bout, x, y - 20, 'POST-BELL!', '#ff4757');
       },
@@ -199,17 +217,45 @@ async function playStomp(offer: Offer): Promise<Moment | undefined> {
 
 /** An illegal action after the decision is final is conduct, not another
  * count/fall. Reuse existing Rule Breaker XP/popularity/future-purse policy. */
-function recordPostBellStomp(): Moment {
+function recordPostBellAttack(name: string): Moment {
   const heel = gameState.getMoralityInfo().heel,
     pop = gameState.data.popularity;
   gameState.recordCheatSuccess();
   return {
     kind: 'humiliation',
-    title: 'POST-BELL STOMP!',
-    description: 'An illegal strike after the final bell. Rule Breaker XP can reduce future purses.',
+    title: 'POST-BELL ' + name.toUpperCase() + '!',
+    description: 'An illegal attack after the final bell. Rule Breaker XP can reduce future purses.',
+    postBellAttacks: 1,
+    heelDelta: gameState.getMoralityInfo().heel - heel,
+    faceDelta: 0,
     moralityDelta: -(gameState.getMoralityInfo().heel - heel),
     popDelta: gameState.data.popularity - pop,
     ruleBreakerLevel: gameState.data.ruleBreakerLevel,
+  };
+}
+
+/** The result stores cumulative actual conduct, not just the last action. */
+function addMoment(result: Result, moment: Moment): Result {
+  const previous = result.postMatchMoment;
+  if (!previous) return { ...result, postMatchMoment: moment };
+  const attacks = (previous.postBellAttacks ?? 0) + (moment.postBellAttacks ?? 0);
+  return {
+    ...result,
+    postMatchMoment: {
+      ...moment,
+      kind: attacks ? 'humiliation' : moment.kind,
+      title: attacks ? `POST-BELL ATTACKS (${attacks})` : moment.title,
+      description: attacks
+        ? 'Illegal attacks after the final bell. Rule Breaker XP can reduce future purses.'
+        : moment.description,
+      postBellAttacks: attacks,
+      heelDelta: (previous.heelDelta ?? 0) + (moment.heelDelta ?? 0),
+      faceDelta:
+        (previous.faceDelta ?? 0) + (moment.faceDelta ?? (moment.kind === 'celebration' ? moment.moralityDelta : 0)),
+      moralityDelta: previous.moralityDelta + moment.moralityDelta,
+      popDelta: previous.popDelta + moment.popDelta,
+      ruleBreakerLevel: moment.ruleBreakerLevel ?? previous.ruleBreakerLevel,
+    },
   };
 }
 
@@ -220,26 +266,34 @@ async function select(offer: Offer, choice: Choice): Promise<void> {
   if (!entry || entry.locked) return;
   offer.state = 'playing';
   bout.phase = 'ending';
-  bout.logText =
-    choice === 'stomp'
-      ? 'Illegal post-bell attack…'
-      : choice === 'celebrate'
-        ? 'Celebrating the victory…'
-        : 'Leaving the ring…';
+  const isAttack = choice !== 'leave' && choice !== 'celebrate';
+  bout.logText = isAttack
+    ? 'Illegal post-bell attack…'
+    : choice === 'celebrate'
+      ? 'Celebrating the victory…'
+      : 'Leaving the ring…';
   bout.emitSnapshot();
   let moment: Moment | undefined;
-  if (choice === 'stomp') {
-    moment = await playStomp(offer);
+  if (isAttack) {
+    moment = await playAttack(offer, choice);
+    if (!current(offer)) return;
     if (!moment) {
+      offer.refused.add(choice);
+      bout.logText = 'Attack could not be staged. No stamina or conduct cost. You can still leave.';
+    } else {
+      offer.result = addMoment(offer.result, moment);
+      offer.refused.clear();
+      bout.logText = `${attackMove(choice)?.name ?? 'Attack'} landed after the bell. Leave or continue.`;
+      await gameState.saveNow();
       if (!current(offer)) return;
-      offer.state = 'choosing';
-      offer.refused = 'Not enough room for a safe native Stomp';
-      bout.phase = 'post_match';
-      bout.logText = 'Stomp could not be staged. No stamina or conduct cost. You can still leave.';
-      bout.emitSnapshot(offer.result);
-      return;
     }
-  } else if (choice === 'celebrate') {
+    offer.state = 'choosing';
+    bout.phase = 'post_match';
+    bout.emitSnapshot(offer.result);
+    warmAttacks(offer);
+    return;
+  }
+  if (choice === 'celebrate') {
     try {
       await offer.celebrate();
       if (!current(offer)) return;
@@ -249,12 +303,12 @@ async function select(offer: Offer, choice: Choice): Promise<void> {
     }
   }
   if (!current(offer)) return;
-  // Flush the already applied conduct before exposing the final result.
-  // This does not settle another match or record another action.
-  if (moment) await gameState.saveNow();
+  if (moment) {
+    offer.result = addMoment(offer.result, moment);
+    await gameState.saveNow();
+  }
   if (!current(offer)) return;
   offer.state = 'done';
-  offer.result = { ...offer.result, postMatchMoment: moment };
   bout.phase = 'victory';
   bout.logText = offer.finalLog;
   bout.emitSnapshot(offer.result);
@@ -266,6 +320,7 @@ export function handlePostMatchChoice(bout: object, key: string): boolean {
   if (!key.startsWith('post_match:')) return false;
   const offer = offers.get(bout);
   const choice = key.slice('post_match:'.length);
-  if (offer && (choice === 'leave' || choice === 'celebrate' || choice === 'stomp')) void select(offer, choice);
+  if (offer && (choice === 'leave' || choice === 'celebrate' || POST_BELL_MOVES.some((id) => id === choice)))
+    void select(offer, choice as Choice);
   return true;
 }

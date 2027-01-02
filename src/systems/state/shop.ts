@@ -8,7 +8,7 @@ import {
   TEAM_OUTFITS,
   WEAPON_CATALOG,
 } from '../../data/roster';
-import type { InventoryState, ManagerDef } from '../../types';
+import type { InventoryState, ManagerDef, SaveData } from '../../types';
 import type { GameStateManager } from '../gameState';
 
 /** All this module may touch of the game state. */
@@ -17,11 +17,21 @@ export type ShopState = Pick<
   'checkPopularityTitleShots' | 'data' | 'pushNews' | 'recordGoalProgress' | 'saveNow'
 >;
 
-export function buyItem(gs: ShopState, itemId: keyof InventoryState): boolean {
+/** The existing inventory purchase mutation; the caller decides when the
+ * complete transaction needs to be saved. */
+export function purchaseInventoryItem(
+  data: Pick<SaveData, 'cash' | 'inventory'>,
+  itemId: keyof InventoryState
+): boolean {
   const item = ITEMS[itemId];
-  if (!item || gs.data.cash < item.cost) return false;
-  gs.data.cash -= item.cost;
-  gs.data.inventory[itemId] += 1;
+  if (!item || data.cash < item.cost) return false;
+  data.cash -= item.cost;
+  data.inventory[itemId] += 1;
+  return true;
+}
+
+export function buyItem(gs: ShopState, itemId: keyof InventoryState): boolean {
+  if (!purchaseInventoryItem(gs.data, itemId)) return false;
   void gs.saveNow();
   return true;
 }

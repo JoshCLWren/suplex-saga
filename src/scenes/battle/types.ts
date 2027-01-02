@@ -95,6 +95,8 @@ export interface BattleUISnapshot {
     phase: number;
     totalPhases: number;
     coachSays: string;
+    coachName: string;
+    feedback?: string;
     suggestions: readonly string[];
     objective: PracticeObjective;
     count: number;
@@ -141,6 +143,9 @@ export interface BattleUISnapshot {
       moralityDelta: number;
       popDelta: number;
       ruleBreakerLevel?: number;
+      postBellAttacks?: number;
+      heelDelta?: number;
+      faceDelta?: number;
     };
   };
 }

@@ -21,6 +21,7 @@ const options = {
   entryPoints: ['src/main.ts'],
   outfile: 'dist/bundle.js',
   bundle: true,
+  define: { __LOCAL_DEV__: JSON.stringify(serving) },
   format: 'iife',
   // Inline maps contain every authored move and source file again. Keep them for local development only.
   sourcemap: serving ? 'inline' : false,

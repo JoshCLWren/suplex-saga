@@ -1,3 +1,4 @@
+import { nativeExitDepth } from './nativeExitDepth';
 import type { Move, Result } from '../../data/moveFile/move';
 import type { PairScene } from '../three/pairRenderer';
 import type { PairEnvelope } from '../three/pairBounds';
@@ -90,7 +91,27 @@ export function planNativePlacement(
   }
   const target = leg(t.x, origin + dir * initial.b * metre, WALK_MS_PER_METRE);
   if (fitted && legs[0]) legs[0].ms = Math.max(legs[0].ms, target.ms, Math.abs(floor - baseFloor) * 2);
+  // Ground-to-ground moves and holds have independent placement contracts.
+  // Only a typed corner exit that starts with a perched receiver and ends
+  // with both on the mat uses the shared depth projection.
+  const depthExitRequested =
+    continuous &&
+    ring.nativeDepth &&
+    file?.category === 'toprope' &&
+    actorB.stance === 'top' &&
+    result &&
+    scene.file?.held === undefined &&
+    result.attackerEnds !== 'on_top_rope' &&
+    result.defenderEnds !== 'on_top_rope';
+  let exitDepth;
+  if (depthExitRequested) {
+    const end = scene.draw(scene.length);
+    scene.draw(0);
+    exitDepth = nativeExitDepth(ring, floor, metre, initial.depth, end.depth);
+    if (!exitDepth) return;
+  }
   return {
+    exitDepth,
     continuous,
     liveEntry,
     metre,

@@ -3,13 +3,29 @@
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
+## January 1 evening: where things stand (Claude Opus)
+
+Decisions are recorded in `docs/decisions.md` (Jan 1 evening entry). #1024 (guard validator and preflight) is merged as 0.116.3; the `v0.116.3` tag is not pushed yet, because this session can't push tags. #1058 (resting support) targets main and needs a non-Sonnet review. Open: collision gate (Sonnet), 7 approved move PRs to ship, closing the old move PRs, #1050 referee GIF to be re-sent to Josh, #1055/#1007/#1028 held for the gate, #1057 idle approved, a different-proportion rig test.
+
+## #1008 / #858 pole cancellation
+
+[Offline fixed-target probe](tools/experiments/pole-probe/README.md) reproduces knee and elbow flips on three source rigs. Explicit winding reduces pivot steps but leaves hinge and hand penetration failures. Runtime unchanged.
+
 ## #1008 sampled hinge directions
 
 [Standalone hinge CLI](docs/move-hinges.md) reads actual playback and reports bind and posed knee/elbow directions. Direction only, with no range enforcement or Ready gate.
 
+## #903 offline walk comparison
+
+[Ajian versus native approach](tools/experiments/walk-probe/README.md) measures actual Kojiro and Tane boot proximity, root travel and arm/knee changes. The offline per-foot solve reduces sole error but increases ankle travel. Keep native playback pending visual review.
+
 ## #1008 opt-in plant reach
 
 Use `--reach` with the [offline physical checker](docs/move-physical-check.md) before rendering. See `tests/plantReach.test.ts` for Kojiro and Tane controls and unreachable targets. No correction or Ready gate.
+
+## #903 referee palm tooling
+
+Offline only. See tools/roster/palmTransport.ts and tests/palmTransport.test.ts. Use palmReach.ts on the native planted candidate (7b31c40c). Source skin reaches the mat at the fingers. Full palm coverage and gameplay still need review.
 
 ## #1008 opt-in support proof
 
@@ -76,6 +92,14 @@ Authoring-only source segment for the Anvil/Thunder lariat repairs: 13 unchanged
 ## Move review: gait diagnostic
 
 The segment inventory flags possible two-foot glides in authored keys. Use the findings to inspect and repair existing PRs, not to reject deliberate slides or treat absence of warnings as visual proof. In the reviewed Tilt-a-Whirl opening, both wrestlers glide on all three outcomes. In the miss, the receiver’s left/right sole targets travel 49/69 cm before the second key. No game or move files changed. [Author command and limits](tools/moves/segments/README.md).
+
+## #903 official count/travel ownership
+
+[Actual controlled desktop official count and natural win](docs/evidence/referee-travel-903/README.md): 194 sampled frames, preserved original Darius atlas/scale, explicit approach, three count gestures, final winner/purse. Tween cancellation and reflow no longer compete with explicit gestures. True alternate gait remains separate: runtime generation not shipped due native proof stability, measure single offline replacement atlas.
+
+## #900 fitted authored slam emphasis
+
+[Controlled real desktop German Suplex camera receipt](docs/evidence/impact-camera-900/README.md): exact authored 36-damage contact, base goal 1.100→fitted 1.126, fixed metre, no motion/scale change. Phone actual contact not yet verified; both-axis fit regression covers interpolation. Previous #905 timing remains unchanged.
 
 ## First gym position continuity + authored impact polish — review candidate
 

@@ -1,3 +1,4 @@
+import type { currentBattleDebug } from '../scenes/stage/battleDebug';
 // The handle on `window.game` that playtest scripts drive.
 import type { OverworldRoomId } from './places';
 
@@ -15,6 +16,7 @@ export interface GameHandle {
     currentRoom: OverworldRoomId;
     player: { x: number; y: number };
   };
+  battleDebug?(): ReturnType<typeof currentBattleDebug>;
   sim(seconds: number): void;
   pause(): void;
   resume(): void;

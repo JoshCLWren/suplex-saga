@@ -16,10 +16,13 @@ export function gymBackdropPlacement(base: { left: number; top: number; width: n
   };
 }
 
-export function createGymBackdrop(bout: Pick<Phaser.Scene, 'textures' | 'add'>): Phaser.GameObjects.Image | undefined {
-  const key = RING_ART.base.key + '_venue_extension';
+export function createGymBackdrop(
+  bout: Pick<Phaser.Scene, 'textures' | 'add'>,
+  baseKey = RING_ART.base.key
+): Phaser.GameObjects.Image | undefined {
+  const key = baseKey + '_venue_extension';
   if (!bout.textures.exists(key)) {
-    const source = bout.textures.get(RING_ART.base.key).getSourceImage();
+    const source = bout.textures.get(baseKey).getSourceImage();
     if (!(source instanceof HTMLImageElement || source instanceof HTMLCanvasElement)) return;
     const sw = source.width;
     const sh = source.height;

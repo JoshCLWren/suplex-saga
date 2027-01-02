@@ -1,39 +1,18 @@
-import { coachAction } from '../../systems/practice/coachPolicy';
-import { practiceDefinition } from '../../systems/practice/booking';
-import { knownMoves } from './unitRules';
-import { whyNotMove } from './boutRules';
-import { circleOpponent, circlePlan } from './circleOpponent';
-import { circleFollowUps } from './circleOptions';
-import { rest } from './basicTurns';
+// Guided practice is not sparring: the coach receives the student's moves,
+// waits for the ordinary recovery/turn scheduler, and never launches an attack.
 import type { RivalAIBout } from './rivalAI';
 import type { CombatUnit } from './types';
+import { practiceDetails } from './practiceBout';
 
-export function takeCoachTurn(bout: RivalAIBout, rival: CombatUnit, mayCircle = true): void {
-  const challenge = practiceDefinition(bout.match.practice?.challengeId ?? '');
-  const target = bout.players[0];
-  if (!challenge || !target) return rest(bout, rival);
-  const legal = knownMoves(rival).filter(
-    (m) => challenge.allowedMoves.includes(m.id) && !whyNotMove(bout, rival, target, m)
-  );
-  const action = coachAction(challenge.coach, {
-    down: rival.stance === 'down',
-    legal: (id) => legal.some((m) => m.id === id),
-    recent: bout.recentMoves.get(rival.uid) ?? [],
+export function takeCoachTurn(bout: RivalAIBout, coach: CombatUnit): void {
+  const match = bout.match;
+  const token = bout.matchToken;
+  const guidance = practiceDetails(bout);
+  coach.guarding = true;
+  bout.logText = guidance?.feedback ?? guidance?.coachSays ?? 'Coach waits for the next technique.';
+  bout.emitSnapshot();
+  bout.time.delayedCall(360, () => {
+    if (bout.phase === 'animating' && bout.match === match && bout.matchToken === token && match.practice && !coach.ko)
+      bout.advanceTurn();
   });
-  // A normal turn's recovery is already processed by advanceTurn, including its real stamina cost.
-  const move = legal.find((m) => m.id === action);
-  if (move) return void bout.takeTurnWith(rival, target, move);
-  if (mayCircle && target.stance === 'back' && bout.hasRopes() && bout.stage?.ring) {
-    const route = circlePlan(rival, target, 'front', bout.stage.ring);
-    const scripted = knownMoves(rival).filter((m) => challenge.coach.moves.includes(m.id));
-    if (route && circleFollowUps(rival, target, route, scripted).length) {
-      const token = bout.matchToken;
-      return void circleOpponent(bout, rival, target, 'front').then((outcome) => {
-        if (bout.matchToken !== token || !bout.scene.isActive()) return;
-        if (outcome === 'done') takeCoachTurn(bout, rival, false);
-        else rest(bout, rival);
-      });
-    }
-  }
-  rest(bout, rival);
 }
