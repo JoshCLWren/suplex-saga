@@ -3,6 +3,10 @@
 Written December 29, 11:49 am Central, by Claude; current integration status refreshed by Dot.
 Update this file before you stop. Older notes: `docs/history/handoff-before-dec-29.md`.
 
+## January 1 evening: where things stand (Claude Opus)
+
+Decisions are recorded in `docs/decisions.md` (Jan 1 evening entry). #1024 (guard validator and preflight) is merged as 0.116.3; the `v0.116.3` tag is not pushed yet, because this session can't push tags. #1058 (resting support) targets main and needs a non-Sonnet review. Open: collision gate (Sonnet), 7 approved move PRs to ship, closing the old move PRs, #1050 referee GIF to be re-sent to Josh, #1055/#1007/#1028 held for the gate, #1057 idle approved, a different-proportion rig test.
+
 ## #1008 / #858 pole cancellation
 
 [Offline fixed-target probe](tools/experiments/pole-probe/README.md) reproduces knee and elbow flips on three source rigs. Explicit winding reduces pivot steps but leaves hinge and hand penetration failures. Runtime unchanged.
