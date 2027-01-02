@@ -150,3 +150,40 @@ test('resting support: undeclared, unmeasured and unexplained support throws ins
   expect(() => checkResting({ ...ok, rest: {} }, limits)).toThrow(/Missing point for back/);
   expect(() => checkResting(lying(down, { phase: 'release', reason: '  ' }), limits)).toThrow();
 });
+
+test('resting support: a body on hands and knees is carried by them; one hand or one knee alone floats', () => {
+  const plants: RestSite[] = ['back', 'head', 'hip'];
+  const support: Support = {
+    phase: 'resting',
+    touch: 'any',
+    plants: [...plants, 'left_hand', 'right_hand', 'left_knee', 'right_knee'],
+  };
+  const allFours = {
+    back: 0.4,
+    head: 0.45,
+    hip: 0.35,
+    left_hand: 0.01,
+    right_hand: 0.02,
+    left_knee: 0.0,
+    right_knee: 0.03,
+  };
+  const with4 = (gaps: Record<string, number>): GroundSample => {
+    const base = lying({}, support);
+    const sites = Object.keys(gaps);
+    const joints = Object.fromEntries(sites.map((k) => [k, [0, 0, 0]]));
+    return {
+      ...base,
+      gaps: { ...base.gaps, ...gaps },
+      joints: { ...base.joints, ...joints },
+      rest: { back: [0, 0, 0], head: [0, 0, 0], hip: [0, 0, 0] },
+    };
+  };
+  expect(checkResting(with4(allFours), limits).failures).toEqual([]);
+  // Hands down but both knees up: nothing carries the body.
+  const noKnees = checkResting(with4({ ...allFours, left_knee: 0.3, right_knee: 0.3 }), limits).failures;
+  expect(noKnees).toEqual([{ rule: 'gap', site: 'hip', metres: 0.35, limit: limits.gap }]);
+  // Hands and knees up too: floating.
+  expect(checkResting(with4({ ...allFours, left_hand: 0.3, right_hand: 0.3 }), limits).failures).toHaveLength(1);
+  // A body lying on its torso is unchanged by the hands and knees rule.
+  expect(checkResting(with4({ ...allFours, hip: 0.01 }), limits).failures).toEqual([]);
+});

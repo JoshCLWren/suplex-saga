@@ -16,12 +16,37 @@ export interface Airborne {
 export const airborneAt = (spans: readonly Airborne[] | undefined, role: Role, seconds: number) =>
   spans?.find((s) => s.role === role && seconds >= s.from - 1e-9 && seconds <= s.to + 1e-9);
 
+/** How far the carrying site of a downed body may sit above the mat, in metres, before the body counts as floating.
+ * 7 cm: the physical check's own contact tolerance (`defaults.contactTolerance`), so resting support is never stricter
+ * than the mesh-to-mesh contact check. A test keeps the two equal. Advisory: a visual approval wobble, not a law. */
+export const FLOAT_TOLERANCE_M = 0.07;
+/** How far any resting site may sink below the mat, in metres, before the body counts as sinking through it.
+ * 3 cm: the physical check's own floor tolerance (`defaults.floorTolerance`). A test keeps the two equal. */
+export const SINK_TOLERANCE_M = 0.03;
+/** Drift of a planted foot, in metres, between samples of one continuous plant: the settle distance `plants.ts` uses. */
+export const PLANT_DRIFT_M = 0.05;
+
 /** Where a body can rest: upper back, head, pelvis, either heel or either knee. Which is down is not authored, so the
- * torso sites carry the gap rule and the heels and knees are checked for sinking. */
-export const RESTING: readonly Plant[] = ['back', 'head', 'hip', 'left_heel', 'right_heel', 'left_knee', 'right_knee'];
+ * torso sites carry the gap rule (or hands and knees together, for a body on all fours) and the rest are checked for sinking. */
+export const RESTING: readonly Plant[] = [
+  'back',
+  'head',
+  'hip',
+  'left_heel',
+  'right_heel',
+  'left_knee',
+  'right_knee',
+  'left_hand',
+  'right_hand',
+];
 
 /** The authored ending "down" is the declaration: some resting site must be on the mat, and none may sink through it. */
-export function restingSample(model: PhysicalModel, result: Result, role: Role, limits: GroundLimits): Sample[] {
+export function restingSample(
+  model: PhysicalModel,
+  result: Result,
+  role: Role,
+  limits: GroundLimits = restingLimits(undefined)
+): Sample[] {
   const last = result.poses.at(-1)!;
   const at = { outcome: result.id, role, frame: last.id, seconds: last.seconds, check: 'support' as const };
   try {
@@ -34,7 +59,7 @@ export function restingSample(model: PhysicalModel, result: Result, role: Role, 
       part: f.site,
       reason:
         f.rule === 'gap'
-          ? 'Downed body floats: back, head and hip are all above the mat'
+          ? 'Downed body floats: back, head and hip are above the mat, and hands and knees are not both down'
           : 'Downed body sinks through the mat at a resting site',
       measured: f.metres,
       limit: f.limit,
@@ -43,4 +68,20 @@ export function restingSample(model: PhysicalModel, result: Result, role: Role, 
   } catch (error) {
     return [{ ...at, verdict: 'unknown', reason: error instanceof Error ? error.message : String(error) }];
   }
+}
+
+/** The ground checker rejects Infinity, so "no speed limit" is a huge finite one. No human motion budget has been ruled;
+ * the step rule would only flag fast moves, so the preflight leaves it off. */
+export const NO_SPEED_LIMIT = 1e9;
+
+/** The ground limits with the resting gap and sink limits named above; the rest come from the caller's limits. */
+export function restingLimits(base: GroundLimits | undefined): GroundLimits {
+  return {
+    rootSpeed: 1e9,
+    jointSpeed: 1e9,
+    drift: PLANT_DRIFT_M,
+    ...base,
+    gap: FLOAT_TOLERANCE_M,
+    penetration: SINK_TOLERANCE_M,
+  };
 }

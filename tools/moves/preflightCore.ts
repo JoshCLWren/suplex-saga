@@ -31,7 +31,14 @@ import {
 } from './physicalCheck';
 import { physicalModel, type PhysicalModel } from './physicalModel';
 import { report } from './preflightJoin';
-import { airborneAt, restingSample, type Airborne } from './preflightSupport';
+import {
+  NO_SPEED_LIMIT,
+  PLANT_DRIFT_M,
+  airborneAt,
+  restingLimits,
+  restingSample,
+  type Airborne,
+} from './preflightSupport';
 import { CHECKS, type Check, type MoveReport, type Sample } from './preflightTypes';
 
 export interface PreflightModel {
@@ -58,13 +65,12 @@ export function defaultOptions(): PreflightOptions {
     ground: {
       gap: contactTolerance,
       penetration: floorTolerance,
-      drift: 0.05,
+      drift: PLANT_DRIFT_M,
       rootSpeed: NO_SPEED_LIMIT,
       jointSpeed: NO_SPEED_LIMIT,
     },
   };
 }
-const NO_SPEED_LIMIT = 1e9;
 
 const guardCache = new Map<string, Promise<Solved<Envelope>>>();
 export function guardEnvelope(id: string): Promise<Solved<Envelope>> {
@@ -253,7 +259,7 @@ function sampleResult(
       (role === 'attacker' ? result.attackerEnds : result.defenderEnds) === 'down' &&
       (!options.physical.key || options.physical.key === result.poses.at(-1)?.id)
     )
-      out.push(...restingSample(models[role].physical, result, role, options.ground));
+      out.push(...restingSample(models[role].physical, result, role, restingLimits(options.ground)));
   for (const role of ROLES)
     for (const run of runs[role].filter((r) => r.length)) {
       const at = { outcome: result.id, role };

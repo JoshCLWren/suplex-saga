@@ -4,7 +4,8 @@ import { defaultOptions, preflightModel, preflightMove, type PreflightModel } fr
 import { summary } from '../tools/moves/preflightSummary';
 import type { Finding, MoveReport, PreflightReport } from '../tools/moves/preflightTypes';
 import { APIS, CHECKS } from '../tools/moves/preflightTypes';
-import type { Airborne } from '../tools/moves/preflightSupport';
+import { FLOAT_TOLERANCE_M, PLANT_DRIFT_M, SINK_TOLERANCE_M, type Airborne } from '../tools/moves/preflightSupport';
+import { defaults } from '../tools/moves/physicalCheck';
 
 // Real moves on the real Kojiro and Tane models. Every bad case is a copy of a shipped move with one authored
 // change, judged against the unchanged copy, so an edit to the move file cannot turn these into false alarms.
@@ -228,4 +229,11 @@ test.skipIf(!FULL)('slow diagnostic: whole-result runs add continuity checks the
   expect(fails(bad, 'support', 'defender').some((f) => f.frame === 'impact')).toBe(true);
   expect(fails(bad, 'contact', 'attacker').length).toBeGreaterThan(0);
   expect(full.findings.some((f) => f.check === 'guard' && f.verdict === 'exempt' && f.seconds === 0)).toBe(true);
+});
+
+test('the resting limits are named constants that stay equal to the existing physical tolerances', () => {
+  expect(FLOAT_TOLERANCE_M).toBe(defaults.contactTolerance);
+  expect(SINK_TOLERANCE_M).toBe(defaults.floorTolerance);
+  expect(PLANT_DRIFT_M).toBe(defaultOptions().ground.drift);
+  expect(defaultOptions().ground.gap).toBe(FLOAT_TOLERANCE_M);
 });

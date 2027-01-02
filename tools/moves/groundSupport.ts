@@ -10,7 +10,8 @@ export type Plant = Site | RestSite;
  * a written reason. Anything else is not declared, and the caller reports it as unknown, never as a pass.
  * Resting: `touch: 'all'` (default) needs every declared site down. `'any'` is for a downed body whose authored ending
  * says only "down", not which side it lies on: the lowest of back, head and hip must be down (the torso carries a
- * downed body; heels alone would leave it floating), and the other declared sites are only checked for sinking. */
+ * downed body; heels alone would leave it floating), or, for a body on hands and knees, its lowest hand and lowest knee.
+ * The other declared sites are only checked for sinking. */
 export type Support =
   | { phase: 'grounded' | 'kneeling'; plants: readonly Plant[] }
   | { phase: 'resting'; plants: readonly Plant[]; touch?: 'all' | 'any' }
@@ -104,7 +105,22 @@ function plantReadings(sample: GroundSample, anchors: Map<Plant, Point3>, limits
   for (const site of plants) if (!Number.isFinite(gaps[site])) throw Error('Missing gap for ' + site);
   const torso = plants.filter((p) => ['back', 'head', 'hip'].includes(p));
   if (any && !torso.length) throw Error('Declare a torso site (back, head or hip) for resting on any');
-  const lowest = any ? torso.reduce((a, b) => (gaps[b]! < gaps[a]! ? b : a)) : undefined;
+  const lowestOf = (sites: readonly Plant[]) => sites.reduce((a, b) => (gaps[b]! < gaps[a]! ? b : a));
+  // Sites whose gap is judged. Any: the lowest torso site carries the body; or, when that floats, a body on hands and
+  // knees is carried by its lowest hand and lowest knee, both within the gap limit. Otherwise the torso site is the
+  // one reported, so a floating body fails on it.
+  let carriers: readonly Plant[] = [];
+  if (any) {
+    const hands = plants.filter((p) => p.endsWith('_hand')),
+      knees = plants.filter((p) => p.endsWith('_knee'));
+    const top = lowestOf(torso);
+    carriers = [top];
+    if (gaps[top]! > limits.gap && hands.length && knees.length) {
+      const hand = lowestOf(hands),
+        knee = lowestOf(knees);
+      if (gaps[hand]! <= limits.gap && gaps[knee]! <= limits.gap) carriers = [hand, knee];
+    }
+  }
   const out: Reading[] = [];
   for (const site of plants) {
     const gap = gaps[site]!,
@@ -115,8 +131,8 @@ function plantReadings(sample: GroundSample, anchors: Map<Plant, Point3>, limits
     const anchor = anchors.get(site) ?? point;
     anchors.set(site, anchor);
     if (gap < 0) out.push({ rule: 'penetration', site, metres: -gap, limit: limits.penetration });
-    else if (!any || site === lowest) out.push({ rule: 'gap', site, metres: gap, limit: limits.gap });
-    if (!any || site === lowest)
+    else if (!any || carriers.includes(site)) out.push({ rule: 'gap', site, metres: gap, limit: limits.gap });
+    if (!any || carriers.includes(site))
       out.push({
         rule: 'drift',
         site,
