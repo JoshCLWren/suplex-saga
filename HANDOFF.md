@@ -959,3 +959,4 @@ with zero page/HTTP failures. [Evidence](docs/evidence/choreography-editor-valid
 ## Choreography preflight (advisory)
 
 `pnpm move:preflight` (docs/move-physical-check.md). No shipped move is free of failures (receipt in docs/evidence/choreography-preflight/). Not a gate; nothing in `moves/` or runtime changed. Open: whether the common reversed-elbow hinge readings are authoring or reading faults.
+Resting support (back/head/hip/heel/knee) extends the ground checker; a floating downed wrestler fails (`docs/move-physical-check.md`). `pnpm preflight:full` is the slow diagnostic; `pnpm test` runs keyframe cases only.
