@@ -1,5 +1,9 @@
 # Now
 
+**January 1 evening (Josh): Chapter 1 end to end is the milestone.** See the January 1 entry in [decisions.md](decisions.md).
+Priorities: smooth transitions, natural idle/get-up/downed poses, and a preflight gate before any visual reaches Josh;
+prove moves on a different-proportion rig and a tall vs short pair. No new moves until the gate lands.
+
 December 30 (Josh): **the playable, coherent and visually convincing 3D game comes first.**
 The current product charter and foundation milestone are [#8](https://github.com/JoshCLWren/suplex-saga/issues/8).
 Prioritize a believable source-quality OpenGame placeholder roster, real 3D ring and match people (including
