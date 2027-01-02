@@ -119,6 +119,8 @@ export interface RegionPenetration {
   /** Deepest crossing in metres and where it is. */
   depth: number;
   point?: Vec;
+  /** Vector that moves the attacker's mesh out of the deepest crossing (its length is the depth). */
+  separation?: Vec;
 }
 export type PenetrationReading =
   | { status: 'measured'; tested: number; regions: RegionPenetration[] }
@@ -138,27 +140,36 @@ type Surface = NonNullable<ReturnType<SampleSurfaceCache['all']>>;
  * 0 for a point just inside one; it never reports depth for a point outside. The `faceIndex` of a
  * closestPointToPoint hit is already the source triangle; only closestPointToGeometry returns traversal offsets
  * that resolveTriangleIndex maps (checked by the synthetic-box tests). */
-function insideDepth(surface: Surface, v: Vec, hit: HitPointInfo): number {
+function insideDepth(surface: Surface, v: Vec, hit: HitPointInfo): { depth: number; exit: Vec } | undefined {
   const found = surface.bvh.closestPointToPoint(new Vector3(...v), hit);
   const tri = found && hit.faceIndex >= 0 ? surface.triangles[hit.faceIndex] : undefined;
-  if (!tri) return 0;
+  if (!tri) return undefined;
   const [a, b, c] = tri.vertices,
-    n = cross(sub(b, a), sub(c, a));
-  return dot(sub(v, [hit.point.x, hit.point.y, hit.point.z]), n) < 0 ? hit.distance : 0;
+    n = cross(sub(b, a), sub(c, a)),
+    out = sub([hit.point.x, hit.point.y, hit.point.z], v);
+  return dot(sub(v, [hit.point.x, hit.point.y, hit.point.z]), n) < 0 ? { depth: hit.distance, exit: out } : undefined;
 }
 /** Deepest vertex of either triangle that sits inside the other actor's mesh, in metres (a lower bound of the
- * interpenetration: a crossing with no vertex inside reads 0 and is still counted as a crossing). */
+ * interpenetration: a crossing with no vertex inside reads 0 and is still counted as a crossing). `separation` is
+ * the shortest vector that would take that vertex out, expressed as a move of the attacker's mesh. */
 function crossingDepth(
   first: SurfaceTriangle,
   second: SurfaceTriangle,
   a: Surface,
   b: Surface,
   hit: HitPointInfo
-): number {
-  let depth = 0;
-  for (const v of first.vertices) depth = Math.max(depth, insideDepth(b, v, hit));
-  for (const v of second.vertices) depth = Math.max(depth, insideDepth(a, v, hit));
-  return depth;
+): { depth: number; separation?: Vec } {
+  let depth = 0,
+    separation: Vec | undefined;
+  for (const v of first.vertices) {
+    const r = insideDepth(b, v, hit);
+    if (r && r.depth > depth) ((depth = r.depth), (separation = r.exit));
+  }
+  for (const v of second.vertices) {
+    const r = insideDepth(a, v, hit);
+    if (r && r.depth > depth) ((depth = r.depth), (separation = [-r.exit[0], -r.exit[1], -r.exit[2]]));
+  }
+  return { depth, ...(separation ? { separation } : {}) };
 }
 
 export function measurePenetration(
@@ -226,11 +237,12 @@ export function measurePenetration(
             depth: 0,
           } as RegionPenetration);
         found.set(key, row);
-        const depth = crossingDepth(first, second, a, b, hit);
+        const { depth, separation } = crossingDepth(first, second, a, b, hit);
         row.crossings++;
         if (depth > tolerance) row.penetrating++;
         if (depth >= row.depth) {
           row.depth = depth;
+          if (separation) row.separation = separation;
           const mid = new Vector3(...first.vertices[0]).add(new Vector3(...second.vertices[0])).multiplyScalar(0.5);
           row.point = [mid.x, mid.y, mid.z];
         }

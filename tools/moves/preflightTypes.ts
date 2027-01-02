@@ -40,6 +40,8 @@ export interface Sample {
   measured?: number;
   limit?: number;
   unit?: 'metres' | 'degrees' | 'upper-arm lengths' | 'half shoulder widths';
+  /** Penetration only: the move of the attacker's mesh that takes the deepest crossing vertex out (author-time tools). */
+  separation?: readonly [number, number, number];
 }
 
 /** Readings of one kind that share move, outcome, actor and part, joined over time. */

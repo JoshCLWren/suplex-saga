@@ -20,6 +20,8 @@
     "lint": "oxlint src tests scripts tools",
     "test": "vitest run",
     "test:watch": "vitest",
+    "move:native": "cargo build --release --manifest-path tools/native/pen/Cargo.toml",
+    "move:solve": "esbuild tools/moves/solve.ts --bundle --platform=node --format=esm --log-level=warning --loader:.wasm=empty --external:prettier --outfile=node_modules/.cache/move-solve.mjs && node node_modules/.cache/move-solve.mjs",
     "move:gate": "pnpm move:preflight --changed origin/main --gate",
     "preflight:full": "PREFLIGHT_FULL=1 vitest run tests/preflight.test.ts",
     "format:check": "node scripts/check-format.mjs",

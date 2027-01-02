@@ -65,6 +65,8 @@ export interface PhysicalOptions {
   crossings?: boolean;
   bvh?: boolean;
   bvhPairBudget?: number;
+  /** Only sample times inside [from, to] seconds: for a local re-measurement by an author-time tool. */
+  window?: readonly [number, number];
 }
 export const defaults: PhysicalOptions = {
   hz: 15,
@@ -74,7 +76,7 @@ export const defaults: PhysicalOptions = {
   overlapTolerance: 0.04,
 };
 const roles: readonly Role[] = ['attacker', 'defender'];
-export function* physicalTimes(result: Result, hz: number, key?: string) {
+export function* physicalTimes(result: Result, hz: number, key?: string, window?: readonly [number, number]) {
   if (!Number.isFinite(hz) || hz <= 0 || hz > 120) throw Error('hz must be between 0 and 120');
   if (key && !result.poses.some((p) => p.id === key)) return;
   for (let i = 0; i < result.poses.length; i++) {
@@ -82,11 +84,11 @@ export function* physicalTimes(result: Result, hz: number, key?: string) {
       next = result.poses[i + 1];
     if (key && pose.id !== key) continue;
     const steps = key || !next ? 1 : Math.max(1, Math.ceil((next.seconds - pose.seconds) * hz));
-    for (let j = 0; j < steps; j++)
-      yield {
-        seconds: pose.seconds + (next ? ((next.seconds - pose.seconds) * j) / steps : 0),
-        pose: j ? `${pose.id} → ${next?.id}` : pose.id,
-      };
+    for (let j = 0; j < steps; j++) {
+      const seconds = pose.seconds + (next ? ((next.seconds - pose.seconds) * j) / steps : 0);
+      if (window && (seconds < window[0] - 1e-9 || seconds > window[1] + 1e-9)) continue;
+      yield { seconds, pose: j ? `${pose.id} → ${next?.id}` : pose.id };
+    }
   }
 }
 function contactsAt(result: Result, time: number) {
@@ -157,7 +159,7 @@ export function* physicalScan(
       undefined,
       options.reach ? (solve) => plants.push(solve) : undefined
     );
-    for (const point of physicalTimes(result, options.hz, options.key)) {
+    for (const point of physicalTimes(result, options.hz, options.key, options.window)) {
       plants.length = 0;
       player.draw(point.seconds * 1000);
       const moment = { move: move.id, outcome: result.id, ...point };

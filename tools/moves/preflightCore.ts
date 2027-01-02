@@ -49,6 +49,8 @@ export interface PreflightModel {
 }
 export interface PreflightOptions {
   physical: PhysicalOptions;
+  /** false skips the (slow) mesh penetration reading. Only an author-time tool that measures it separately sets it. */
+  penetration?: boolean;
   ground: GroundLimits;
   /** Spans the author says are in the air on purpose. Reported as exempt, with the reason. */
   airborne?: Airborne[];
@@ -153,9 +155,10 @@ function sampleResult(
   const player = filePlayback(men, move, result);
   const last = result.poses.at(-1)?.seconds;
   const runs: Record<Role, { sample: GroundSample; frame: string }[][]> = { attacker: [], defender: [] };
-  for (const point of physicalTimes(result, options.physical.hz, options.physical.key)) {
+  for (const point of physicalTimes(result, options.physical.hz, options.physical.key, options.physical.window)) {
     player.draw(point.seconds * 1000);
-    out.push(...penetrationSamples(move, result, models, { frame: point.pose, seconds: point.seconds }));
+    if (options.penetration !== false)
+      out.push(...penetrationSamples(move, result, models, { frame: point.pose, seconds: point.seconds }));
     for (const role of ROLES) {
       const at = { outcome: result.id, role, frame: point.pose, seconds: point.seconds };
       for (const joint of joints) {
@@ -308,6 +311,19 @@ function sampleResult(
       }
     }
   return out;
+}
+
+/** Every raw reading the gate takes of one result in one casting, before like readings are joined: the physical scan
+ * (floor, ending, contact, reach, overlap) and the per-sample checks (penetration, hinge, guard, support). */
+export function measureResult(
+  move: Move,
+  result: Result,
+  models: Record<Role, PreflightModel>,
+  options: PreflightOptions
+): Sample[] {
+  const physical = { attacker: models.attacker.physical, defender: models.defender.physical };
+  const samples = [...physicalScan(move, physical, { ...options.physical, outcome: result.id })].map(physicalSample);
+  return [...samples, ...sampleResult(move, result, models, options)];
 }
 
 /** Everything the preflight says about one move file's JSON. `file` only names it and checks the id against it. */

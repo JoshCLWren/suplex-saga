@@ -1,9 +1,9 @@
 import type { Part } from '../../src/data/moveFile/clipping';
 import type { SkinSample } from '../../src/scenes/three/fromFile/measureRadii';
 import type { Vec } from '../../src/data/moveFile/vec';
-import { Mesh, SkinnedMesh, Vector3 } from 'three';
+import { Mesh, SkinnedMesh } from 'three';
 import type { SurfaceTriangle } from './physicalCrossing';
-import { meshSamples } from '../../src/scenes/three/fromFile/measureRadii';
+import { skinPositions, staticMesh } from './fastSkin';
 
 export const regionBones: Record<Part, readonly string[]> = {
   head: ['Head'],
@@ -45,7 +45,6 @@ export interface GeometrySample {
 /** Evaluate actual vertices, once per visible mesh per time. Includes rigid gear; no texture alpha or GPU tessellation. */
 export function geometrySample(meshes: readonly Mesh[], skinNeeded: boolean, trianglesNeeded = false): GeometrySample {
   const out: GeometrySample = { points: [], skin: [], missingMeshes: 0, triangles: [] };
-  const v = new Vector3();
   for (const [meshOrdinal, mesh] of meshes.entries()) {
     mesh.updateWorldMatrix(true, false);
     const position = mesh.geometry.getAttribute('position');
@@ -53,25 +52,30 @@ export function geometrySample(meshes: readonly Mesh[], skinNeeded: boolean, tri
       out.missingMeshes++;
       continue;
     }
+    const st = staticMesh(mesh);
+    const skinned = mesh instanceof SkinnedMesh;
+    // A skinned mesh with skin data is skinned by the typed-array path; one without it is rejected as before.
+    if (skinNeeded && skinned && !st.influences) {
+      out.missingMeshes++;
+      continue;
+    }
+    const world = new Float64Array(position.count * 3);
+    skinPositions(mesh, world);
+    const influences: SkinSample[] | undefined = skinNeeded && skinned ? [] : undefined;
     const meshPoints: Vec[] = [];
-    let influences: SkinSample[] | undefined;
-    if (skinNeeded && mesh instanceof SkinnedMesh) {
-      const samples = meshSamples(mesh, () => v);
-      influences = samples;
-      if (samples.length !== position.count) {
+    for (let i = 0; i < position.count; i++) {
+      const p: Vec = [world[i * 3], world[i * 3 + 1], world[i * 3 + 2]];
+      if (!(Number.isFinite(p[0]) && Number.isFinite(p[1]) && Number.isFinite(p[2]))) {
         out.missingMeshes++;
         continue;
       }
-      for (const sample of samples) out.skin.push(sample);
-      for (const s of samples)
-        if (s.position.every(Number.isFinite)) meshPoints.push(s.position);
-        else out.missingMeshes++;
-    } else
-      for (let i = 0; i < position.count; i++) {
-        mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld);
-        if (Number.isFinite(v.x) && Number.isFinite(v.y) && Number.isFinite(v.z)) meshPoints.push([v.x, v.y, v.z]);
-        else out.missingMeshes++;
+      meshPoints.push(p);
+      if (influences) {
+        const sample = { position: p, influences: st.influences![i] };
+        influences.push(sample);
+        out.skin.push(sample);
       }
+    }
     for (const point of meshPoints) out.points.push(point);
     if (trianglesNeeded && meshPoints.length === position.count) {
       const indices = mesh.geometry.index,
