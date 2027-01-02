@@ -1,9 +1,9 @@
 /** Preflight reading of inter-actor mesh intersection at one sampled time (#1055 gate). Calls measurePenetration. */
 import type { Move, Result } from '../../src/data/moveFile/move';
 import type { Role } from '../../src/data/moveFile/sample';
-import { measurePenetration, PENETRATION_TOLERANCE_M, type DeclaredContact } from './penetration';
+import { bodyOf, measureFast } from './fastPenetration';
+import { PENETRATION_TOLERANCE_M, type DeclaredContact } from './penetration';
 import type { PhysicalModel } from './physicalModel';
-import { geometrySample } from './physicalRegions';
 import type { Sample } from './preflightTypes';
 
 /** Body-to-body contacts the move declares that are in force at `seconds` (from their first pose to their last). */
@@ -27,13 +27,11 @@ export function penetrationSamples(
   at: { frame: string; seconds: number }
 ): Sample[] {
   const base = { check: 'penetration' as const, outcome: result.id, frame: at.frame, seconds: at.seconds };
-  const reading = measurePenetration(
-    {
-      attacker: geometrySample(models.attacker.physical.meshes, true, true),
-      defender: geometrySample(models.defender.physical.meshes, true, true),
-    },
-    declaredAt(result, at.seconds)
-  );
+  const a = bodyOf(models.attacker.physical.meshes),
+    d = bodyOf(models.defender.physical.meshes);
+  a.update();
+  d.update();
+  const reading = measureFast(a, d, declaredAt(result, at.seconds));
   const out: Sample[] = [];
   // An exhausted budget still reports the crossings it found: they can fail a move, and the unknown blocks it anyway.
   if (reading.status === 'unknown') out.push({ ...base, verdict: 'unknown', reason: reading.reason });
