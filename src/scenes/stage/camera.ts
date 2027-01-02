@@ -14,6 +14,8 @@ export interface StageFocus {
   fitX?: readonly [number, number];
   /** Explicit vertical world bounds of the authored pair, clear of both HUD edges. */
   fitY?: readonly [number, number];
+  /** Optional impact-only global push, always constrained by both full-pair fits. */
+  impactZoom?: number;
 }
 
 /** Fits a horizontal scene without panning outside the ring at normal zoom. */
@@ -85,7 +87,8 @@ export class StageCamera {
     const close = clamp((0.56 * (bottom - top)) / this.manHeight(), 1.1, 2.3);
     const wide = (width * 0.94) / Math.max(1, (at.spread ?? 0) + this.manHeight() * 2);
     const tall = at.height ? ((bottom - top) * 0.92) / at.height : close;
-    const z = clamp(Math.min(wide, tall), at.minZoom ?? 1, close);
+    const base = clamp(Math.min(wide, tall), at.minZoom ?? 1, close);
+    const z = at.fitX && at.fitY && at.impactZoom ? Math.min(2.3, base * (1 + at.impactZoom)) : base;
     const vertical = at.fitY ? fitVertical(this.view, z, at.y, at.fitY) : { z, y: at.y };
     const fit = at.fitX ? fitHorizontal(width, vertical.z, at.x, at.fitX) : { z: vertical.z, x: at.x };
     const y = at.fitY ? fitVertical(this.view, fit.z, at.y, at.fitY).y : at.y;

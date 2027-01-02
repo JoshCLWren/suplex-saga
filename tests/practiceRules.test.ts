@@ -4,7 +4,6 @@ import { MoveCatalogue, matchSpec } from '../src/data/moveFile/catalogue';
 import { PRACTICE_CHALLENGES, practiceChallengeAt } from '../src/systems/practice/catalogue';
 import { practiceProblems } from '../src/systems/practice/feasibility';
 import { startProgress, advance } from '../src/systems/practice/progress';
-import { coachAction } from '../src/systems/practice/coachPolicy';
 import { gameplayChance } from '../src/systems/practice/chance';
 import { PRACTICE_REWARD, practiceTicket, awardPractice } from '../src/systems/practice/reward';
 import { gameState } from '../src/systems/gameState';
@@ -17,7 +16,7 @@ import { canRunGymDrill, conditioningStamina } from '../src/systems/gymDrills';
 import { whyNot, landChance, START_MOMENTUM } from '../src/systems/moveRules';
 import type { PracticeEvent, PracticeChallenge } from '../src/systems/practice/challenge';
 
-const [jab, thrower, survivor] = PRACTICE_CHALLENGES;
+const [jab, thrower, clinic] = PRACTICE_CHALLENGES;
 const catalogue = new MoveCatalogue();
 for (const id of new Set(PRACTICE_CHALLENGES.flatMap((c) => [...c.allowedMoves]))) {
   const r = catalogue.put(JSON.parse(readFileSync('moves/' + id + '.json', 'utf8')), id + '.json');
@@ -57,7 +56,7 @@ test('all catalogue references resolve real Ready files and actual endpoint cons
   expect(practiceChallengeAt(0, (c) => !practiceProblems(c, catalogue).length)).toBe(jab);
   expect(practiceChallengeAt(1, () => true)).toBe(thrower);
   expect(practiceChallengeAt(3, () => true)).toBe(jab);
-  expect(practiceChallengeAt(0, (c) => c === survivor)).toBe(survivor);
+  expect(practiceChallengeAt(0, (c) => c === clinic)).toBe(clinic);
   expect(practiceChallengeAt(0, () => false)).toBeUndefined();
   const broken: PracticeChallenge = {
     ...thrower,
@@ -110,32 +109,27 @@ test('throw must actually land with defender down and follow previous objective'
   expect(advance(thrower, b, played('sidewalk_slam', 0.5, false)).outcome).toBe('active');
   expect(advance(thrower, b, played('sidewalk_slam', 0.5, true)).outcome).toBe('success');
 });
-test('survival counts exchanges only once and terminal outcome is stable', () => {
-  const p = startProgress(survivor);
-  const a = advance(survivor, p, exchange(1));
-  expect(advance(survivor, a, exchange(1))).toBe(a);
-  expect(advance(survivor, a, exchange(3))).toBe(a);
-  const b = scripted(survivor, [exchange(1), exchange(2), exchange(3, 0.45)]);
+test('passive clinic does not reward waiting; only actual named techniques progress, and terminal outcomes are stable', () => {
+  const p = startProgress(clinic);
+  const a = advance(clinic, p, exchange(1));
+  expect(advance(clinic, a, exchange(1))).toBe(a);
+  expect(advance(clinic, a, exchange(3))).toBe(a);
+  expect(a.phaseIndex).toBe(0);
+  expect(a.count).toBe(0);
+  const b = scripted(clinic, [played('knife_edge_chop'), played('body_kick')]);
   expect(b.phaseIndex).toBe(1);
-  const won = advance(survivor, b, played('heavy_forearm', 0.8, false, 0.45));
+  const won = advance(clinic, b, played('heavy_forearm', 0.8));
   expect(won.outcome).toBe('success');
-  expect(advance(survivor, won, exchange(4, 0))).toBe(won);
-  const low = scripted(survivor, [exchange(1), exchange(2), exchange(3, 0.3)]);
-  expect(low.phaseIndex).toBe(0);
-  expect(advance(survivor, low, exchange(4, 0)).outcome).toBe('defeat');
+  expect(advance(clinic, won, exchange(4, 0))).toBe(won);
+  expect(advance(clinic, p, exchange(1, 0)).outcome).toBe('defeat');
   expect(
     scripted(
-      jab,
-      Array.from({ length: jab.exchangeCap }, (_, i) => exchange(i + 1))
+      clinic,
+      Array.from({ length: clinic.exchangeCap }, (_, i) => exchange(i + 1))
     ).outcome
   ).toBe('timeout');
 });
-test('coach picks deterministic least-repeated legal move and real recovery/rest fallback; cosmetic RNG not consumed', () => {
-  const context = { down: false, legal: (id: string) => id !== 'knife_edge_chop', recent: ['quick_jabs'] };
-  expect(coachAction(jab.coach, context)).toBe('body_kick');
-  expect(coachAction(jab.coach, { ...context, recent: [] })).toBe('quick_jabs');
-  expect(coachAction(jab.coach, { ...context, down: true })).toBe('getUp');
-  expect(coachAction(jab.coach, { ...context, legal: () => false })).toBe('rest');
+test('practice outcome chance remains deterministic without consuming cosmetic random', () => {
   const random = vi.fn(() => {
     throw Error('consumed randomness');
   });
@@ -217,9 +211,7 @@ test('base stats and actual damage function permit the initial throw threshold f
       return softenHit(Math.round(rawDamage(base.strike, power, base.def)), base.maxHp, hitCap(power));
     };
     const soften = (strikeDamage('quick_jabs') + strikeDamage('body_kick')) / base.maxHp;
-    const survive = 1 - jab.coach.moves.reduce((n, id) => n + strikeDamage(id), 0) / base.maxHp;
-    return { model, soften, survive };
+    return { model, soften };
   });
   for (const row of rows) expect(row.soften, row.model).toBeGreaterThanOrEqual(0.1);
-  for (const row of rows) expect(row.survive, row.model).toBeGreaterThanOrEqual(0.4);
 });

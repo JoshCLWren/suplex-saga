@@ -16,16 +16,11 @@ export interface PracticePhase {
   objective: PracticeObjective;
   phaseExchangeCap?: number;
 }
-export interface CoachScript {
-  // Ordered fallback moves; first legal, least recently repeated wins.
-  moves: readonly PracticeMoveId[];
-}
 export interface PracticeChallenge {
   id: string;
   title: string;
   allowedMoves: readonly PracticeMoveId[];
   phases: readonly PracticePhase[];
-  coach: CoachScript;
   exchangeCap: number;
 }
 export interface PracticeSnapshot {

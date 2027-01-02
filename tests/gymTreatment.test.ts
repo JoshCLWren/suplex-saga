@@ -98,7 +98,7 @@ test('a real ring injury has a reachable existing one-kit treatment in the gym',
   expect(gameState.saveNow).toHaveBeenCalledOnce();
 });
 
-test('an old injured gym save without a kit can buy at the existing price, then use once', () => {
+test('an old injured gym save without a kit can buy and use in one action at the existing price', () => {
   injure();
   gameState.data.inventory.neck_brace = 0;
   gameState.data.cash = ITEMS.neck_brace.cost;
@@ -106,20 +106,20 @@ test('an old injured gym save without a kit can buy at the existing price, then 
   expect(restoreGymCareer(saved)).toBe(true);
   gameState.data = saved;
   const ui = buildGym();
-  const buy = ui.action();
-  expect(buy?.textContent).toContain('Buy Physio Kit');
-  expect(buy?.textContent).toContain('$55');
-  buy?.onclick?.();
+  const treat = ui.action();
+  expect(treat?.textContent).toBe('Treat injuries ($55)');
+  treat?.onclick?.();
   expect(gameState.data.cash).toBe(0);
-  expect(gameState.data.inventory.neck_brace).toBe(1);
-  expect(hero().injuries).toEqual(['sprained_wrist']);
-  buy?.onclick?.();
-  expect(gameState.data.cash).toBe(0);
-  expect(gameState.data.inventory.neck_brace).toBe(1);
-  ui.action()?.onclick?.();
-  expect(hero().injuries).toEqual([]);
   expect(gameState.data.inventory.neck_brace).toBe(0);
-  expect(gameState.saveNow).toHaveBeenCalledTimes(2);
+  expect(hero().injuries).toEqual([]);
+  expect(injuryStrength(hero())).toBe(1);
+  expect(gameState.saveNow).toHaveBeenCalledOnce();
+  treat?.onclick?.();
+  expect(gameState.data.cash).toBe(0);
+  expect(gameState.data.inventory.neck_brace).toBe(0);
+  expect(hero().injuries).toEqual([]);
+  expect(ui.action()).toBeUndefined();
+  expect(gameState.saveNow).toHaveBeenCalledOnce();
 });
 
 test('no unaffordable or healthy treatment action can change the save', () => {

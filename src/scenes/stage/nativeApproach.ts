@@ -5,6 +5,7 @@ import { focusNativeApproach } from './nativeCamera';
 import type { PairBoundsX } from '../three/pairBounds';
 import { groundedTravelFloor } from './groundedTravel';
 import { entryProgress, facingLeft } from './nativeEntry';
+import { distanceWalkFrame } from './nativeWalkFrame';
 
 const STEP_MS = 120;
 
@@ -22,10 +23,10 @@ export function approachNative(m: Running, dt: number, camera: StageCamera): boo
       const sprite = m.o.attacker.sprite!;
       sprite.setPosition(x, sprite.y);
       const stepping = !m.liveEntry || m.o.attacker.stance === 'up' || m.o.attacker.stance === 'back';
-      if (stepping && (Math.abs(l.to - l.from) > 1 || !m.liveEntry))
+      if (stepping && (Math.abs(l.to - l.from) > 1 || (running && !m.liveEntry)))
         sprite
           .setFlipX(l.to < l.from)
-          .setFrame(running ? runFrame(m.ms / (STEP_MS * 0.75)) : walkFrame(m.ms / STEP_MS));
+          .setFrame(running ? runFrame(m.ms / (STEP_MS * 0.75)) : distanceWalkFrame(x - l.from, m.metre));
       if (running && i === 1 && before < gone) m.o.onRope?.(l.from);
       break;
     }
@@ -35,14 +36,22 @@ export function approachNative(m: Running, dt: number, camera: StageCamera): boo
   m.o.target.sprite!.x = m.target.from + (m.target.to - m.target.from) * k;
   if (m.entryFloor) {
     m.o.attacker.sprite!.y = m.entryFloor.attacker + (groundedTravelFloor(m, 'a') - m.entryFloor.attacker) * k;
-    m.o.target.sprite!.y = m.entryFloor.defender + (m.floor - m.entryFloor.defender) * k;
+    // The receiver still stands on the turnbuckle during a corner exit. Keep
+    // his actual elevated sprite anchor while the attacker steps onto the
+    // projected entry floor; the authored clip owns the eventual landing.
+    const defenderFloor = m.exitDepth ? m.entryFloor.defender : m.floor;
+    m.o.target.sprite!.y = m.entryFloor.defender + (defenderFloor - m.entryFloor.defender) * k;
     m.o.attacker.groundY = m.o.attacker.sprite!.y;
-    m.o.target.groundY = m.o.target.sprite!.y;
+    if (!m.exitDepth) m.o.target.groundY = m.o.target.sprite!.y;
     if (
       (m.o.target.stance === 'up' || m.o.target.stance === 'back') &&
       Math.abs(m.target.to - m.target.from) + Math.abs(m.floor - m.entryFloor.defender) > 4
     ) {
-      m.o.target.sprite!.setFrame(walkFrame(m.ms / STEP_MS));
+      m.o.target.sprite!.setFrame(
+        Math.abs(m.target.to - m.target.from) > 1
+          ? distanceWalkFrame((m.target.to - m.target.from) * k, m.metre)
+          : walkFrame(m.ms / STEP_MS)
+      );
       if (m.liveEntry && m.target.to !== m.target.from) m.o.target.sprite!.setFlipX(m.target.to < m.target.from);
     }
   }

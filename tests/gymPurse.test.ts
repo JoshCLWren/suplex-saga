@@ -3,7 +3,7 @@ import { gameState } from '../src/systems/gameState';
 import { gymCareerProfile } from '../src/data/gymProfiles';
 import { makeGymCareer, restoreGymCareer } from '../src/systems/state/firstGym';
 import { gymLadder } from '../src/systems/gymLadder';
-import { defeatStake, DIRECT_SINGLES_PURSE, victoryPurse } from '../src/systems/matchPurse';
+import { cleanWinBonus, defeatStake, DIRECT_SINGLES_PURSE, victoryPurse } from '../src/systems/matchPurse';
 
 const metrics = { totalTurns: 3, totalMoves: 2, crowdHype: 10, remainingHpRatio: 0.8 };
 function book() {
@@ -72,4 +72,17 @@ test('purse preserves championship/elimination bonuses and applies modifiers in 
   const p = victoryPurse(d, 120, 0.9, 15);
   expect(p.championBonusCash).toBe(66);
   expect(p.cashEarned).toBe(Math.round(Math.round(Math.round((120 + 15 + 66) * 1.15) * 0.9) * 1.35));
+});
+
+test.each([
+  { level: 0, cheated: false, bonus: 3 },
+  { level: 0, cheated: true, bonus: 0 },
+  { level: 2, cheated: false, bonus: 0 },
+])('clean-record bonus $bonus mirrors actual settlement', ({ level, cheated, bonus }) => {
+  gameState.data.ruleBreakerLevel = level;
+  expect(cleanWinBonus(level, cheated)).toBe(bonus);
+  // No manager or optional post-bell choice applied to these settlement metrics.
+  expect(
+    gameState.applyMatchVictory(book(), { ...metrics, cheatedInMatch: cheated, stars: 3 }).popSummary.popularityGain
+  ).toBe(21 + bonus);
 });

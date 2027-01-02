@@ -1,3 +1,4 @@
+import { reactCrowd } from './hallCrowd';
 // The ending played out in the ring, the payout and the result.
 import Phaser from 'phaser';
 import { resolvePractice } from './practiceBout';
@@ -119,6 +120,7 @@ export async function fightOnWithoutYou(bout: FinishBout): Promise<void> {
 }
 
 export async function playFinish(bout: FinishBout, winner: Side): Promise<void> {
+  reactCrowd(bout, 'finish');
   const fall = bout.lastFall;
   const team = winner === 'player' ? bout.players : bout.rivals;
   const hero =

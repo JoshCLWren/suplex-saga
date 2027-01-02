@@ -26,7 +26,7 @@ export function practiceMenu(bout: PracticeMenuBout, u: CombatUnit, target: Comb
       {
         key: 'move:' + id,
         label: move.name,
-        sub: (suggested ? 'Coach · ' : '') + stamina + ' stamina' + (momentum ? ' + ' + momentum + ' mom' : ''),
+        sub: stamina + ' stamina' + (momentum ? ' + ' + momentum + ' mom' : ''),
         locked: whyNotMove(bout, u, target, move) ?? undefined,
         tone: suggested ? ('hot' as const) : ('plain' as const),
       },
@@ -39,10 +39,11 @@ export function practiceMenu(bout: PracticeMenuBout, u: CombatUnit, target: Comb
     'front',
     moves.filter((m) => challenge.allowedMoves.includes(m.id))
   );
-  // Rest intentionally stays available even at full stamina: it is the established guard action.
+  // The student can recover stamina; the coach never attacks during guided practice.
   return [
+    ...entries.filter((e) => !e.locked && e.tone === 'hot'),
     ...(circle ? [circle] : []),
-    ...entries,
-    { key: 'rest', label: 'Cover up & rest', sub: 'Recover stamina · guard', tone: 'plain' },
+    ...entries.filter((e) => e.locked || e.tone !== 'hot'),
+    { key: 'rest', label: 'Catch your breath', sub: 'Recover stamina', tone: 'plain' },
   ];
 }

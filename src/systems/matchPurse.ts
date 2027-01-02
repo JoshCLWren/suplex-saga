@@ -31,3 +31,8 @@ export function victoryPurse(data: PurseState, base: number, ruleBreakerMultipli
 export function defeatStake(cash: number): number {
   return cash > 0 ? Math.min(cash, Math.max(25, Math.round(cash * 0.25))) : 0;
 }
+
+/** Extra popularity for a clean win before the first Rule Breaker level. */
+export function cleanWinBonus(ruleBreakerLevel: number, cheated: boolean): number {
+  return !cheated && ruleBreakerLevel === 0 ? 3 : 0;
+}

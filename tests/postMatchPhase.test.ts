@@ -2,7 +2,10 @@ import { beforeEach, expect, test, vi } from 'vitest';
 vi.mock('phaser', () => ({ default: {} }));
 vi.mock('../src/systems/audio', () => ({ sound: { playSfx: vi.fn() } }));
 vi.mock('../src/scenes/battle/effects', () => ({ showFloatingText: vi.fn() }));
-vi.mock('../src/systems/characterRenderer', () => ({ whenWrestlerTexturesReady: vi.fn() }));
+vi.mock('../src/systems/characterRenderer', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../src/systems/characterRenderer')>()),
+  whenWrestlerTexturesReady: vi.fn(),
+}));
 const gs = vi.hoisted(() => {
   const data = {
     gym: true,
@@ -42,6 +45,8 @@ import { matchFiles } from '../src/data/moveFile/catalogue';
 import type { BattleUISnapshot } from '../src/scenes/battle/types';
 import type { PlayOptions } from '../src/scenes/stage/types';
 import stomp from '../moves/stomp.json';
+import elbowDrop from '../moves/elbow_drop.json';
+import legDrop from '../moves/leg_drop.json';
 
 const result: NonNullable<BattleUISnapshot['result']> = {
   victory: true,
@@ -61,6 +66,7 @@ function fixture() {
     stance: 'up',
     ko: false,
     sta: 80,
+    maxSta: 80,
     momentum: 30,
   };
   const loser = {
@@ -71,6 +77,9 @@ function fixture() {
     stance: 'down',
     ko: true,
     hp: 0,
+    maxHp: 100,
+    sta: 0,
+    maxSta: 80,
   };
   const bout = {
     match: { format: '1v1' },
@@ -97,7 +106,7 @@ function fixture() {
   return { hero, loser, bout, celebrate, open: () => openPostMatchPhase(bout as never, result, 'VICTORY', celebrate) };
 }
 beforeEach(() => {
-  expect(matchFiles.put(stomp).ok).toBe(true);
+  for (const move of [stomp, elbowDrop, legDrop]) expect(matchFiles.put(move).ok).toBe(true);
   Object.assign(gs.data, {
     gym: true,
     cash: 150,
@@ -127,6 +136,8 @@ test('original purse/win are final; duplicate stomp taps and duplicate native im
     'post_match:celebrate',
     'post_match:leave',
     'post_match:stomp',
+    'post_match:elbow_drop',
+    'post_match:leg_drop',
   ]);
   expect(postMatchResult(f.bout)).toEqual(result);
   handlePostMatchChoice(f.bout, 'post_match:stomp');
@@ -138,13 +149,26 @@ test('original purse/win are final; duplicate stomp taps and duplicate native im
   expect(f.loser).toMatchObject({ ko: true, hp: 0, stance: 'down' });
   expect(f.bout.phase).toBe('ending');
   release();
-  await vi.waitFor(() => expect(f.bout.phase).toBe('victory'));
+  await vi.waitFor(() => expect(f.bout.phase).toBe('post_match'));
   expect(postMatchResult(f.bout)).toMatchObject({
     ...result,
-    postMatchMoment: { kind: 'humiliation', moralityDelta: -6, popDelta: -6, ruleBreakerLevel: 0 },
+    postMatchMoment: { kind: 'humiliation', moralityDelta: -6, popDelta: -6, ruleBreakerLevel: 0, postBellAttacks: 1 },
   });
+  handlePostMatchChoice(f.bout, 'post_match:leg_drop');
+  await vi.waitFor(() => expect(f.bout.phase).toBe('post_match'));
+  expect(f.hero.sta).toBe(66);
+  expect(f.hero.momentum).toBe(25);
+  expect(gs.recordCheatSuccess).toHaveBeenCalledTimes(2);
+  expect(f.bout.stage.play).toHaveBeenCalledTimes(2);
+  expect(gs.data).toMatchObject({ wins: 1, cash: 150, ruleBreakerXp: 2, heelMeter: 12, popularity: 8 });
+  expect(postMatchResult(f.bout)).toMatchObject({
+    ...result,
+    postMatchMoment: { postBellAttacks: 2, heelDelta: 12, popDelta: -12 },
+  });
+  handlePostMatchChoice(f.bout, 'post_match:leave');
+  await vi.waitFor(() => expect(f.bout.phase).toBe('victory'));
   handlePostMatchChoice(f.bout, 'post_match:stomp');
-  expect(gs.recordCheatSuccess).toHaveBeenCalledOnce();
+  expect(gs.recordCheatSuccess).toHaveBeenCalledTimes(2);
   expect(f.open()).toBe(false);
 });
 
@@ -164,7 +188,7 @@ test.each(['prepare', 'play'] as const)(
     expect(gs.data).toMatchObject({ cash: 150, wins: 1, popularity: 20 });
     handlePostMatchChoice(f.bout, 'post_match:leave');
     await vi.waitFor(() => expect(f.bout.phase).toBe('victory'));
-    expect(postMatchResult(f.bout)).toEqual({ ...result, postMatchMoment: undefined });
+    expect(postMatchResult(f.bout)).toEqual(result);
   }
 );
 
@@ -216,4 +240,45 @@ test('coach practice never owns a post-match career conduct choice', () => {
   Object.assign(f.bout.match, { practice: { challengeId: 'jab', interval: 1 } });
   expect(f.open()).toBe(false);
   expect(postMatchMenu(f.bout)).toBeUndefined();
+});
+
+test('actual remaining tank alone limits repeated post-bell strikes and leave remains available', async () => {
+  const f = fixture();
+  f.hero.sta = 4;
+  f.open();
+  expect(postMatchMenu(f.bout)?.find((x) => x.key === 'post_match:elbow_drop')?.locked).toContain('stamina');
+  handlePostMatchChoice(f.bout, 'post_match:elbow_drop');
+  expect(f.bout.stage.play).not.toHaveBeenCalled();
+  handlePostMatchChoice(f.bout, 'post_match:stomp');
+  await vi.waitFor(() => expect(f.bout.phase).toBe('post_match'));
+  expect(f.hero.sta).toBe(0);
+  expect(
+    postMatchMenu(f.bout)
+      ?.filter((x) => x.tone === 'dirty')
+      .every((x) => x.locked)
+  ).toBe(true);
+  handlePostMatchChoice(f.bout, 'post_match:stomp');
+  expect(f.bout.stage.play).toHaveBeenCalledOnce();
+  handlePostMatchChoice(f.bout, 'post_match:leave');
+  expect(f.bout.phase).toBe('victory');
+  expect(postMatchResult(f.bout)?.postMatchMoment?.postBellAttacks).toBe(1);
+});
+
+test('celebrating after an illegal attack adds one salute but never hides or erases the attack conduct', async () => {
+  const f = fixture();
+  f.open();
+  handlePostMatchChoice(f.bout, 'post_match:stomp');
+  await vi.waitFor(() => expect(f.bout.phase).toBe('post_match'));
+  handlePostMatchChoice(f.bout, 'post_match:celebrate');
+  await vi.waitFor(() => expect(f.bout.phase).toBe('victory'));
+  expect(postMatchResult(f.bout)?.postMatchMoment).toMatchObject({
+    postBellAttacks: 1,
+    heelDelta: 6,
+    faceDelta: 2,
+    popDelta: -2,
+  });
+  expect(f.celebrate).toHaveBeenCalledOnce();
+  handlePostMatchChoice(f.bout, 'post_match:celebrate');
+  expect(f.celebrate).toHaveBeenCalledOnce();
+  expect(gs.data).toMatchObject({ wins: 1, cash: 150, ruleBreakerXp: 1, heelMeter: 6, faceMeter: 2 });
 });

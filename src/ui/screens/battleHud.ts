@@ -5,9 +5,10 @@ import { getStyleEffectiveness } from '../../data/styles';
 import { styleMultiplier } from '../../systems/damage';
 import { gameState } from '../../systems/gameState';
 import { gymConditioningReceipt } from './gymBenefits';
-import { practiceCoachLine, practiceResultPanel } from './practiceHud';
+import { practiceCoachLine, practiceMenuDialogue, practiceResultPanel } from './practiceHud';
 import { openingActions } from './openingActions';
 import { openingInitiative } from './openingInitiative';
+import { postBellReceipt } from './postBellReceipt';
 import { HANDSHAKE_FACE } from '../../systems/state/postMatch';
 import { fitText } from '../fitText';
 import { getInjuryLabel, type BattleUISnapshot, CombatUnit } from '../../scenes/BattleScene';
@@ -93,7 +94,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
         <div class="fighter-name"><span>${u.name}</span>${state ? `<b>${state}</b>` : ''}</div>
         <div class="bar-track fighter-hp" role="img" aria-label="Health ${u.hp} of ${u.maxHp}"><div class="bar-fill bar-hp ${hpPct < 30 ? 'low' : ''}" style="width:${hpPct}%"></div></div>
         <div class="bar-track fighter-sta" role="img" aria-label="Stamina ${u.sta} of ${u.maxSta}"><div class="bar-fill bar-sta" style="width:${staPct}%"></div></div>
-        <div class="fighter-style">${u.styles[0]}</div>
+        <div class="fighter-style">${snap.match.practice && u.team === 'rival' ? 'Coach · ' + u.styles[0] : u.styles[0]}</div>
       </div>
     `;
   };
@@ -157,7 +158,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
       <div class="cmd-head"><span>${snap.match.name.toUpperCase()}</span><span>${practiceMode ? 'Coach challenge' : snap.match.formatLabel + ' • ' + getFinishRuleLabel(snap.match)}</span></div>
       <div id="battle-win-card" class="battle-intro-copy" tabindex="0" aria-label="Match details">
         <div>${practiceMode ? 'Complete the coach objectives. No career win, loss, cash or injury.' : describeWinCondition(snap.match)}</div>
-        ${practice ? practiceCoachLine(practice) + '<div>' + hudText(practice.coachSays) + '</div>' : ''}
+        ${practice ? practiceCoachLine(practice, undefined, snap.rivals[0]?.appearance.model) : ''}
         ${snap.actionNotice ? `<div class="cmd-notice" role="status">${hudText(snap.actionNotice)}</div>` : ''}
         ${initiative ? `<div class="opening-initiative"><div>${hudText(initiative.speeds)}</div><small>${hudText(initiative.reason)}</small></div>` : ''}
         ${conditioning ? `<div class="conditioning-receipt" role="status">${hudText(conditioning)}</div>` : ''}
@@ -180,7 +181,6 @@ export function renderBattleUI(ui: BattleHudUI): void {
     <div class="battle-log" aria-live="polite">
       ${acting && snap.phase !== 'intro' ? `<div class="turn-tag ${theirs ? 'theirs' : ''}">${theirs ? 'THEIR TURN' : 'YOUR TURN'}: ${acting.name}</div>` : ''}
       <div>${hudText(snap.logText)}</div>
-      ${practice ? practiceCoachLine(practice) : ''}
     </div>`;
   if (!snap.graphicsInterrupted && !snap.loadingFighters && snap.phase === 'player_menu' && activePlayer && target) {
     ui.battleTargetUid = target.uid;
@@ -216,8 +216,9 @@ export function renderBattleUI(ui: BattleHudUI): void {
               .join('')}</div>`
           : ''
       }
-        ${practice ? practiceCoachLine(practice) + '<button id="btn-exit-practice" class="btn-retro hud-btn-sm" aria-label="Exit practice">Exit</button>' : activePlayer.injury ? `<span class="badge-danger">${getInjuryLabel(activePlayer.injury)}</span>` : styleHint(activePlayer, target)}
+        ${practice ? '<button id="btn-exit-practice" class="btn-retro hud-btn-sm" aria-label="Exit practice">Exit</button>' : activePlayer.injury ? `<span class="badge-danger">${getInjuryLabel(activePlayer.injury)}</span>` : styleHint(activePlayer, target)}
       </div>
+      ${practice ? practiceMenuDialogue(practice, all, snap.rivals[0]?.appearance.model) : ''}
       ${activePlayer.turnStamina && activePlayer.turnStamina.remaining < activePlayer.turnStamina.initial ? '<div class="cmd-notice">Rest and taunt are for a fresh turn.</div>' : ''}
       ${snap.actionNotice ? `<div class="cmd-notice" role="status">${hudText(snap.actionNotice)}</div>` : all.some((m) => m.locked === NO_GROUND_ROOM) ? '<div class="cmd-notice" role="status">Some ground moves need room. Drag away from ropes if available.</div>' : ''}
       <div class="cmd-grid cmd-scroll">
@@ -236,12 +237,12 @@ export function renderBattleUI(ui: BattleHudUI): void {
 
   if (!snap.graphicsInterrupted && snap.phase === 'post_match' && snap.postMatchChoices?.length) {
     cmdHtml = `
-      <div class="cmd-head"><span>MATCH WON — FINAL BELL</span>${snap.result ? `<span>$${snap.result.cashEarned} &amp; +${snap.result.xpEarned} XP</span>` : ''}</div>
+      <div class="cmd-head"><span>MATCH WON · Stamina ${Math.round(snap.players[0]?.sta ?? 0)}</span>${snap.result ? `<span>$${snap.result.cashEarned} &amp; +${snap.result.xpEarned} XP</span>` : ''}</div>
       <div class="battle-log" role="status">
         <div>${hudText(snap.logText)}</div>
-        <small>One optional action. An illegal attack costs reputation and can reduce future purses, never your settled win.</small>
+        <small data-post-bell-receipt>${hudText(postBellReceipt(snap.result?.postMatchMoment, gameState.getRuleBreakerPayoutMultiplier(), snap.result?.popSummary?.ruleBreakerPenaltyPct))}</small>
       </div>
-      <div class="cmd-grid battle-phase-actions">
+      <div class="cmd-grid battle-phase-actions post-bell-actions">
         ${snap.postMatchChoices
           .map(
             (m) => `<button class="cmd-btn ${m.tone ?? ''}" data-post-match="${m.key}" ${m.locked ? 'disabled' : ''}>
@@ -293,7 +294,7 @@ export function renderBattleUI(ui: BattleHudUI): void {
           }
           ${r.openingCheat ? `<div class="result-line bad">Opening cheap shot: ${r.openingCheat === 'caught' ? 'caught by the referee — disqualified' : 'escaped detection — cheating penalty applied'}</div>` : ''}
           ${r.openingRespectFace !== undefined ? `<div class="result-line good">Opening handshake: ${r.openingRespectFace > 0 ? '+' + r.openingRespectFace + ' Face' : 'Face already at maximum'}</div>` : ''}
-          ${moment ? `<div class="result-line">${moment.ruleBreakerLevel !== undefined ? 'Post-bell Stomp — Rule Breaker XP' : moment.kind === 'celebration' ? 'You showed respect' : 'You rubbed it in'}: ${moment.moralityDelta >= 0 ? `+${moment.moralityDelta} good guy` : `+${Math.abs(moment.moralityDelta)} bad guy`}, ${moment.popDelta >= 0 ? '+' : ''}${moment.popDelta} popularity</div>` : ''}
+          ${moment ? `<div class="result-line">${moment.ruleBreakerLevel !== undefined ? (moment.postBellAttacks ?? 1) + ' post-bell attack(s) — Rule Breaker XP' : moment.kind === 'celebration' ? 'You showed respect' : 'You rubbed it in'}: ${moment.postBellAttacks ? `+${moment.heelDelta ?? 0} Heel${moment.faceDelta ? ' · +' + moment.faceDelta + ' Face' : ''}` : moment.moralityDelta >= 0 ? `+${moment.moralityDelta} good guy` : `+${Math.abs(moment.moralityDelta)} bad guy`}, ${moment.popDelta >= 0 ? '+' : ''}${moment.popDelta} popularity</div>` : ''}
           ${r.levelUps.map((l) => `<div class="result-line ${/BROKEN|furious/i.test(l) ? 'bad' : 'good'}">${l}</div>`).join('')}
         </div>
         <div class="cmd-grid battle-phase-actions"><button id="btn-return-dojo" class="cmd-btn"><span>${gameState.data.gym ? 'CONTINUE TO GYM' : 'LEAVE THE RING'}</span></button></div>

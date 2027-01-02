@@ -35,3 +35,20 @@ export function applyGymProfiles(cast: readonly string[]): void {
     restoreWrestlerTemplate(forSlot(model, slot));
   });
 }
+
+// Fixed non-bookable source candidate as the gym's coach. This does not
+// promote him into career selection/standings or reuse the player's slot.
+export const GYM_COACH_MODEL = 'esteban-cienfuegos';
+export const GYM_COACH_ID = 'gym_coach_esteban';
+export function gymCoachProfile(): WrestlerTemplate {
+  const profile = profiles.get(GYM_COACH_MODEL);
+  if (!profile) throw Error('Missing existing gym coach model');
+  return { ...structuredClone(profile), id: GYM_COACH_ID, spriteKey: GYM_COACH_ID };
+}
+
+// Saved older creation screens could change a model's name/type. Normalize
+// those identity fields only; do not replace progression, gear or appearance.
+export function canonicalGymIdentity(hero: WrestlerTemplate): WrestlerTemplate {
+  const profile = gymCareerProfile(hero.appearance.model ?? '');
+  return { ...hero, name: profile.name, archetype: profile.archetype, styles: [...profile.styles] };
+}

@@ -9,6 +9,7 @@ vi.mock('../src/scenes/three/models', () => ({ loadMen }));
 import { gameState } from '../src/systems/gameState';
 import { makeGymCareer } from '../src/systems/state/firstGym';
 import { FIRST_GYM_STARTERS } from '../src/data/firstGym';
+import { gymCoachProfile, GYM_COACH_MODEL } from '../src/data/gymProfiles';
 import { WRESTLER_TEMPLATES } from '../src/data/roster';
 import { bookedGymModelIds, warmBookedGymModels } from '../src/scenes/battle/bookedModels';
 import { preloadMatchExtras } from '../src/scenes/battle/matchExtras';
@@ -99,4 +100,17 @@ test('ordinary ring only keeps Reaper; actual supermarket loads clerk and food w
   exists.mockReturnValue(true);
   Reflect.apply(preloadMatchExtras, undefined, [scene, { areaMatchType: 'supermarket_brawl' }]);
   expect(spritesheet).not.toHaveBeenCalled();
+});
+
+test('the fixed non-bookable practice coach uses the same pair warming path only in actual coach practice', async () => {
+  const match = book(),
+    coach = gymCoachProfile();
+  const rivals = [{ ...match.rivals[0], id: coach.id, name: coach.name, appearance: coach.appearance }];
+  const ordinary = { ...match, rivals };
+  expect(bookedGymModelIds(gameState, ordinary)).toEqual([]);
+  const practice = { ...ordinary, practice: { challengeId: 'jab_and_move', interval: 0 } };
+  expect(bookedGymModelIds(gameState, practice)).toEqual(['kojiro-sakamoto', GYM_COACH_MODEL]);
+  await warmBookedGymModels(gameState, practice);
+  expect(selectGymPair).toHaveBeenCalledExactlyOnceWith(['kojiro-sakamoto', GYM_COACH_MODEL]);
+  expect(model.mock.calls).toEqual([['kojiro-sakamoto'], [GYM_COACH_MODEL]]);
 });

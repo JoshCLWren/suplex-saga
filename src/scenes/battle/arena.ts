@@ -17,7 +17,8 @@ import { ordinaryRingSingles, portraitRingSingles, portraitRingZoom } from './ph
 import { CORNER_ROOM } from '../Ringside';
 import type { BattleScene } from '../BattleScene';
 import { GYM } from '../../data/arenaFile/gym';
-import { RING_ART, nearRopeOpacity } from '../three/ring3d';
+import { ringBase } from './arenaArt';
+import { nearRopeOpacity } from '../three/ring3d';
 import { gymBackdropPlacement } from './gymBackdrop';
 
 /** Where each ring's side ropes run, as fractions of the painting, left side. */
@@ -200,7 +201,7 @@ export function layoutArena(bout: ArenaBout): void {
     bout.nearPosts?.setScale(s).setPosition(w / 2, centerY);
     bgLeft = w / 2 - bgW / 2;
     bgTop = centerY - bgH / 2;
-    backdrop = { src: RING_ART.base.file, left: bgLeft, top: bgTop, width: bgW, height: bgH };
+    backdrop = { src: ringBase(bout.match).file, left: bgLeft, top: bgTop, width: bgW, height: bgH };
     const extension = gymBackdropPlacement(backdrop);
     bout.backArt?.setPosition(extension.x, extension.y).setDisplaySize(extension.width, extension.height);
   }

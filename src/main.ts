@@ -1,3 +1,6 @@
+import { currentBattleDebug } from './scenes/stage/battleDebug';
+import { indiePlaytestActive, localDevEnabled } from './systems/devPlaytest';
+import { prepareIndiePlaytest } from './systems/devIndieFixture';
 import { loadMatchMoves } from './ui/importMoves';
 import Phaser from 'phaser';
 import { BattleScene } from './scenes/BattleScene';
@@ -16,7 +19,8 @@ async function bootstrap(): Promise<void> {
 
   loadMatchMoves();
   void sound.init();
-  const hasSave = await gameState.hydrateGym();
+  const playtest = indiePlaytestActive();
+  const hasSave = !playtest && (await gameState.hydrateGym());
 
   const config: Phaser.Types.Core.GameConfig = {
     type: Phaser.AUTO,
@@ -74,6 +78,12 @@ async function bootstrap(): Promise<void> {
 
   game.events.once('assets-ready', () => {
     assetsReady = true;
+    if (playtest) {
+      const match = prepareIndiePlaytest(gameState);
+      titleOverlay.classList.add('hidden');
+      ui.startCustomMatch(match);
+      return;
+    }
     btnStartNew.disabled = false;
     btnStartNew.textContent = hasSave ? 'NEW SAGA' : 'PRESS START';
     if (hasSave && gameState.data.draftCompleted) {
@@ -175,6 +185,7 @@ async function bootstrap(): Promise<void> {
       }
     },
   };
+  if (localDevEnabled()) window.game.battleDebug = () => currentBattleDebug(ui.getBattleScene());
 }
 
 void bootstrap();

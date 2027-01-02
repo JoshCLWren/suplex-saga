@@ -46,3 +46,34 @@ it('always uses the original Kojiro roster style and does not reroll or alias th
   expect(gymCareerProfile('kojiro-sakamoto').styles).toEqual(['Strong Style', 'Showman']);
   expect(() => gymCareerProfile('esteban-cienfuegos')).toThrow('active');
 });
+
+it('new and legacy saved careers restore canonical identity/style without overwriting progression or appearance', () => {
+  const profile = gymCareerProfile('haoran-deng');
+  const altered = {
+    ...structuredClone(profile),
+    name: 'Old editable title',
+    archetype: 'All-Rounder' as const,
+    styles: ['Jobber' as const],
+  };
+  altered.appearance.primaryColor = '#112233';
+  const save = makeGymCareer(altered, 'Gym');
+  expect(save.hero).toMatchObject({ name: profile.name, archetype: profile.archetype, styles: profile.styles });
+  expect(save.hero?.appearance.primaryColor).toBe('#112233');
+  const wrestler = save.wrestlers[profile.id];
+  wrestler.xp += 42;
+  wrestler.maxSta += 7;
+  save.wins = 5;
+  save.cash += 99;
+  const progress = structuredClone(save.wrestlers);
+  save.hero!.name = 'Legacy wrong name';
+  save.hero!.archetype = 'All-Rounder';
+  save.hero!.styles = ['Jobber'];
+  const beforeCash = save.cash;
+  expect(restoreGymCareer(save)).toBe(true);
+  expect(save.hero).toMatchObject({ name: profile.name, archetype: profile.archetype, styles: profile.styles });
+  expect(save.hero?.appearance.primaryColor).toBe('#112233');
+  expect(save.wrestlers).toEqual(progress);
+  expect(save.cash).toBe(beforeCash);
+  expect(save.wins).toBe(5);
+  expect(WRESTLER_TEMPLATES[profile.id].styles).toEqual(profile.styles);
+});

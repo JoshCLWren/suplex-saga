@@ -1,8 +1,9 @@
+import { roadCard, winRoadBooking } from '../roadDebut';
 // What a won match pays: cash, experience, titles, promises and news.
 import { WRESTLER_TEMPLATES } from '../../data/roster';
 import { simulateGymRound } from '../world/gymRivals';
 import { gymLadder } from '../gymLadder';
-import { victoryPurse } from '../matchPurse';
+import { cleanWinBonus, victoryPurse } from '../matchPurse';
 import type { MatchDef } from '../../types';
 import { awardChampionship, syncLegacyTitleFlags } from '../championships';
 import { startManhunt } from '../manhunt';
@@ -228,9 +229,7 @@ export function applyMatchVictory(
   // Popularity comes from how good the match was, not from how easily you won it
   const stars = Math.max(1, Math.min(5, metrics.stars ?? 3));
   let popularityGain = 3 + stars * 6;
-  if (!metrics.cheatedInMatch && gs.data.ruleBreakerLevel === 0) {
-    popularityGain += 3;
-  }
+  popularityGain += cleanWinBonus(gs.data.ruleBreakerLevel, Boolean(metrics.cheatedInMatch));
   if (gs.data.activeManagerId === 'glamour_gus') {
     popularityGain = Math.round(popularityGain * 1.5);
   } else if (gs.data.activeManagerId === 'eddie_vane') {
@@ -315,6 +314,14 @@ export function applyMatchVictory(
 
   const gymChapterCompleted = Boolean(gs.data.gym && !gymWasComplete && gymLadder(gs.data).complete);
   if (gymChapterCompleted) gs.pushNews('CHAPTER 1 COMPLETE! You are the Gym Champion.');
+  if (gymWasComplete && match.roadDebut && winRoadBooking(gs.data, match.rivalStableId)) {
+    const card = roadCard(gs.data)!;
+    gs.pushNews(
+      card.next
+        ? 'Road card: ' + card.wins + '/' + card.fixtures.length + ' bouts won at ' + match.venueName + '!'
+        : 'CHAPTER 2 COMPLETE! You won the hall card.'
+    );
+  }
   syncLegacyTitleFlags(gs.data);
   if (gs.data.gym) simulateGymRound(gs.data, match);
   else gs.simulateOverworldRivalClash();

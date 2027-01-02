@@ -1,3 +1,4 @@
+import type { NativeExitDepth } from './nativeExitDepth';
 import type { PairScene } from '../three/pairRenderer';
 import type { PairBoundsX, PairEnvelope } from '../three/pairBounds';
 import type { divePlacement } from './divePlacement';
@@ -23,6 +24,7 @@ export interface Running {
   fitX?: PairBoundsX;
   envelope?: PairEnvelope;
   groundedTravel?: GroundedTravel;
+  exitDepth?: NativeExitDepth;
   heldMatSlope?: number;
   baseFloor?: number;
   entryFloor?: { attacker: number; defender: number };

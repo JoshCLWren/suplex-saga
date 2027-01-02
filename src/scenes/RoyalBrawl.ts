@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { newTargets } from '../systems/battleRoyal';
 import { wrestlerSheetComplete, wrestlerTextureReady } from '../systems/characterRenderer';
+import { WALK_STEP_MS, walkDuration } from '../systems/groundedLocomotion';
 import { POSE, runFrame, walkFrame } from '../systems/paperDoll';
 
 export interface Brawler {
@@ -35,8 +36,6 @@ const TRADING: ReadonlyArray<readonly [number, number]> = [
 const AT_THE_ROPES = [POSE.HEAVE, POSE.CLING] as const;
 
 /** Walking pace, in body heights a second, and how long each step shows. */
-const PACE = 2.4;
-const STEP_MS = 130;
 const RUN_STEP_MS = 90;
 
 /**
@@ -62,7 +61,7 @@ export function walkTo(
     opts.arrived?.();
     return undefined;
   }
-  const ms = Math.min(opts.maxMs ?? 2000, (far / man.visibleHeight / PACE) * 1000);
+  const ms = walkDuration(far, man.visibleHeight, opts.maxMs);
   if (Math.abs(x - fromX) > 1) s.setFlipX(x < fromX);
   const frame = opts.run ? runFrame : walkFrame;
   s.setAngle(0).setFrame(frame(0));
@@ -74,7 +73,7 @@ export function walkTo(
     onUpdate: (tween: Phaser.Tweens.Tween) => {
       const at = opts.project?.(tween.progress);
       if (at) s.setPosition(at.x, at.y);
-      s.setFrame(frame((tween.progress * ms) / (opts.run ? RUN_STEP_MS : STEP_MS)));
+      s.setFrame(frame((tween.progress * ms) / (opts.run ? RUN_STEP_MS : WALK_STEP_MS)));
       man.shadow?.setPosition(s.x, s.y + shadowDrop);
     },
     onComplete: () => {
