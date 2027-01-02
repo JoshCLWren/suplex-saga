@@ -1,3 +1,5 @@
+import { seatHallFans } from './hallFans';
+import { buildIndieHall } from './indieHall';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {
@@ -149,14 +151,15 @@ function platform(parent: THREE.Group) {
       d / 2 + p.stitching.outside
     );
 }
-export function buildRingScene() {
+export function buildRingScene(venue: 'gym' | 'indie-hall' = 'gym') {
   const scene = new THREE.Scene();
   const layers = { base: new THREE.Group(), front: new THREE.Group(), posts: new THREE.Group() } satisfies Record<
     RingLayer,
     THREE.Group
   >;
   scene.add(...Object.values(layers));
-  gym(layers.base);
+  if (venue === 'indie-hall') buildIndieHall(layers.base);
+  else gym(layers.base);
   platform(layers.base);
   for (const rope of ringRopes())
     tube(
@@ -248,8 +251,9 @@ export function buildRingScene() {
   scene.add(fill);
   return { scene, layers };
 }
-async function renderRing() {
-  const { scene, layers } = buildRingScene();
+async function renderRing(venue: 'gym' | 'indie-hall' = 'gym', reactions = false) {
+  const { scene, layers } = buildRingScene(venue);
+  const setFans = venue === 'indie-hall' ? await seatHallFans(layers.base) : undefined;
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(RING_VIEW.width * GYM.camera.renderScale, RING_VIEW.height * GYM.camera.renderScale, false);
   renderer.shadowMap.enabled = true;
@@ -268,10 +272,65 @@ async function renderRing() {
   camera.lookAt(0, cameraTargetY, 0);
   const out: Record<string, string> = {};
   for (const name of ['base', 'front', 'posts'] as const) {
+    if (venue === 'indie-hall' && name !== 'base') continue;
     for (const [layer, group] of Object.entries(layers)) group.visible = layer === name;
     renderer.setClearColor(rgb(GYM.camera.clearColour), name === 'base' ? 1 : 0);
     renderer.render(scene, camera);
     out[name] = renderer.domElement.toDataURL('image/png');
+  }
+  if (reactions && setFans) {
+    const w = renderer.domElement.width,
+      h = renderer.domElement.height;
+    const base = document.createElement('canvas');
+    base.width = w;
+    base.height = h;
+    const ctx = base.getContext('2d', { willReadFrequently: true })!;
+    ctx.drawImage(renderer.domElement, 0, 0);
+    const ref = ctx.getImageData(0, 0, w, h);
+    const top = Math.floor(h * 0.34),
+      height = Math.ceil(h * 0.49),
+      tw = w / 2,
+      th = Math.ceil(height / 2);
+    const atlas = document.createElement('canvas');
+    atlas.width = tw * 4;
+    atlas.height = th * 2;
+    const ac = atlas.getContext('2d')!;
+    for (let i = 0; i < 8; i++) {
+      setFans(i);
+      renderer.render(scene, camera);
+      ctx.drawImage(renderer.domElement, 0, 0);
+      const now = ctx.getImageData(0, 0, w, h);
+      // The atlas is half-resolution. Build a solid, padded replacement mask
+      // before filtering; a moving arm must also replace pixels vacated by
+      // its old silhouette, including antialiased edges and cast shadows.
+      const changed = new Uint8Array(w * h);
+      for (let k = 0; k < changed.length; k++) {
+        const q = 4 * k;
+        if (
+          Math.max(
+            Math.abs(ref.data[q] - now.data[q]),
+            Math.abs(ref.data[q + 1] - now.data[q + 1]),
+            Math.abs(ref.data[q + 2] - now.data[q + 2])
+          ) >= 3
+        )
+          changed[k] = 1;
+      }
+      const padded = new Uint8Array(w * h),
+        radius = 4;
+      for (let y = top; y < Math.min(h, top + height); y++)
+        for (let x = 0; x < w; x++)
+          if (changed[y * w + x]) {
+            for (let yy = Math.max(0, y - radius); yy <= Math.min(h - 1, y + radius); yy++)
+              padded.fill(1, yy * w + Math.max(0, x - radius), yy * w + Math.min(w, x + radius + 1));
+          }
+      for (let k = 0; k < padded.length; k++) now.data[4 * k + 3] = padded[k] ? 255 : 0;
+      ctx.putImageData(now, 0, 0);
+      ac.drawImage(base, 0, top, w, height, (i % 4) * tw, Math.floor(i / 4) * th, tw, th);
+    }
+    const pixels = ac.getImageData(0, 0, atlas.width, atlas.height);
+    for (let k = 3; k < pixels.data.length; k += 4) if (pixels.data[k] > 0) pixels.data[k] = 255;
+    ac.putImageData(pixels, 0, 0);
+    return { reactions: atlas.toDataURL('image/webp', 0.88) };
   }
   renderer.dispose();
   renderer.forceContextLoss();

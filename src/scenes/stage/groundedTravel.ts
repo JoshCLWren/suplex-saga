@@ -1,3 +1,4 @@
+import { exitFloor } from './nativeExitDepth';
 import type { PairPlacementFrame } from '../three/pairRenderer';
 import type { PairEnvelope } from '../three/pairBounds';
 import type { Running } from './nativeRun';
@@ -78,6 +79,7 @@ export function groundedEgressFits(
 export function groundedTravelFloor(m: Running, role: 'a' | 'b' = 'b'): number {
   const travel = m.groundedTravel;
   const local = m.hips.depth?.[role];
+  if (m.exitDepth && local !== undefined) return exitFloor(m.exitDepth, m.floor, m.metre, local);
   if (!travel || local === undefined) return m.floor;
   return projectTravelFloor(travel, m.floor, m.metre, local);
 }
@@ -86,4 +88,16 @@ export function projectTravelFloor(travel: GroundedTravel, floor: number, metre:
   const depth = travel.ring.nativeDepth;
   const k = depthScale(travel.ring, floor, metre);
   return !depth || k === undefined ? floor : depth.floor(depth.at(floor) + (local - travel.initialDepth) * k);
+}
+
+/** A failed corner exit is still perched. All other supported endpoints use
+ * the active pair projection, with old noncontinuous legacy clips unchanged. */
+export function nativeSettledFloor(
+  m: Running,
+  role: 'a' | 'b',
+  unit: { stance: string; sprite?: { y: number } }
+): number {
+  const end = role === 'a' ? m.scene.file?.attackerEnds : m.scene.file?.defenderEnds;
+  if (m.continuous && unit.stance === 'top' && end === 'on_top_rope' && unit.sprite) return unit.sprite.y;
+  return m.dive || m.entryFloor || m.continuous ? groundedTravelFloor(m, role) : (unit.sprite?.y ?? m.floor);
 }

@@ -15,20 +15,20 @@ export function practiceProblems(challenge: PracticeChallenge, catalogue: ReadCa
     issue('Challenge identity, phases and positive exchange cap required');
   if (!challenge.allowedMoves.length || !unique(challenge.allowedMoves))
     issue('Allowed moves must be unique and nonempty');
-  if (!challenge.coach.moves.length || !unique(challenge.coach.moves)) issue('Coach moves must be unique and nonempty');
   if (!unique(challenge.phases.map((p) => p.id))) issue('Phase IDs must be unique');
   const allowed = new Set(challenge.allowedMoves);
   const checkRefs = (ids: readonly string[], label: string) => {
     for (const id of ids) if (!allowed.has(id)) issue(label + ': ' + id + ' not in allowed moves');
   };
-  checkRefs(challenge.coach.moves, 'coach');
   for (const id of allowed) {
     const file = catalogue.get(id);
     const hit = file && resultOf(file, 'land');
+    const block = file && resultOf(file, 'block');
     if (!file || file.status !== 'ready' || !hit || !hit.poses.length) {
       issue(id + ': not a completed Ready move');
       continue;
     }
+    if (!block?.poses.length) issue(id + ': no authored defensive block for guided practice');
     if (
       !['strike', 'grapple'].includes(file.category) ||
       !file.rules.foe.includes('standing') ||

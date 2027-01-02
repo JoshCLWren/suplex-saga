@@ -366,7 +366,8 @@ describe('the new gym-only career', () => {
     expect(second.gameState.data.cash).toBe(360);
     expect(Object.keys(second.gameState.data.wrestlers)).toHaveLength(11);
     expect(second.roster.WRESTLER_TEMPLATES.rocco.appearance.model).toBe('kojiro-sakamoto');
-    expect(second.roster.WRESTLER_TEMPLATES.rocco.name).toBe('Gym Hero');
+    expect(second.roster.WRESTLER_TEMPLATES.rocco.name).toBe('Kojiro Sakamoto');
+    expect(second.gameState.data.hero?.styles).toEqual(['Strong Style', 'Showman']);
     expect(store.get(SAVE_KEY)).toBe('{"oldWorld":"untouched"}');
   });
 });

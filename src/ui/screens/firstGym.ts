@@ -1,4 +1,5 @@
 // The existing gym's booking area is the first playable career location, not the unfinished city.
+import { renderRoadBooking } from './roadBooking';
 import { WRESTLER_TEMPLATES } from '../../data/roster';
 import { OPEN_POOL } from '../../data/openPool';
 import { gymLadder } from '../../systems/gymLadder';
@@ -27,9 +28,9 @@ export function renderGym(ui: GymUI): void {
   );
   ui.root.innerHTML = `
     <div class="modal-backdrop gym-lobby">
-      <section class="jrpg-box modal-panel gym-panel" aria-label="Gym booking">
+      <section class="jrpg-box modal-panel gym-panel" aria-label="Career booking">
         <header class="gym-header">
-          <h1 class="modal-title">Chapter 1: The Gym</h1>
+          <h1 class="modal-title">${ladder.complete ? 'Chapter 2: Smoky Indie Hall' : 'Chapter 1: The Gym'}</h1>
           <p class="gym-intro">Singles wrestling · one fall</p>
         </header>
         <div class="gym-hero"><div class="face" data-gym-face="hero"></div><div>
@@ -43,6 +44,7 @@ export function renderGym(ui: GymUI): void {
             <p class="gym-champion"></p>
             <p class="gym-ladder-progress"></p>
             <div class="gym-rivals"></div>
+            <div class="gym-destination" hidden></div>
           </section>
           <section class="gym-training" aria-label="Training">
             <h2 class="fight-head">TRAINING</h2>
@@ -50,7 +52,7 @@ export function renderGym(ui: GymUI): void {
           </section>
         </div>
         <div class="gym-disclosures">
-          <details class="gym-challengers"><summary>Other challengers</summary><div class="gym-other-rivals"></div></details>
+          <details class="gym-challengers"><summary>${ladder.complete ? 'Gym rematch &amp; challengers' : 'Other challengers'}</summary><div class="gym-other-rivals"></div></details>
           <section class="gym-rankings" aria-label="Gym standings"></section>
           <details class="gym-goal-details"><summary class="gym-goal-summary">Career goal</summary>
             <section class="gym-goal" aria-label="Career goal"></section>
@@ -96,12 +98,13 @@ export function renderGym(ui: GymUI): void {
     ? 'Gym Champion: ' + hero.name + ' (You)'
     : 'Gym Champion: ' + (ladder.champion ? WRESTLER_TEMPLATES[ladder.champion.id].name : 'Vacant');
   ui.root.querySelector<HTMLElement>('.gym-ladder-progress')!.textContent = ladder.complete
-    ? `Chapter 1 complete! ${rivals.length}/${rivals.length} challengers defeated. Train or rematch the final challenger. Chapter 2 is not open yet.`
+    ? `Chapter 1 complete! ${rivals.length}/${rivals.length} challengers defeated. Train or rematch the final challenger.`
     : 'Defeat each challenger to reach the champion. ' +
       rivals.filter((r) => r.beaten).length +
       '/' +
       rivals.length +
       ' won.';
+  if (ladder.complete) renderRoadBooking(ui.root.querySelector<HTMLElement>('.gym-destination')!, ui);
   // The completed ladder keeps its original numbering, but the one available rematch
   // is the first visible row rather than buried below eight defeated challengers.
   const rows = ladder.complete ? [...rivals.slice(-1), ...rivals.slice(0, -1)] : rivals;
@@ -146,7 +149,7 @@ export function renderGym(ui: GymUI): void {
       sound.playSfx('sfx_menu_confirm');
       ui.startCustomMatch(gameState.createMatchAgainstWrestler(id, stable, { forcedFormat: '1v1' }));
     };
-    (isNext ? list : other).append(row);
+    (isNext && !ladder.complete ? list : other).append(row);
   }
   // Do not skip the next challenger when he is recovering.
   if (ladder.next && inHospital(data, ladder.next.id)) {
@@ -159,7 +162,7 @@ export function renderGym(ui: GymUI): void {
       void gameState.saveNow();
       ui.renderOverworldHUD();
     };
-    list.append(rest);
+    (ladder.complete ? other : list).append(rest);
   }
   ui.root.querySelector<HTMLElement>('.gym-news')!.textContent = data.recentNews[0] ?? '';
 }

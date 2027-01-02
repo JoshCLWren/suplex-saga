@@ -190,6 +190,7 @@ function addAttacks(turn: Turn): void {
       `move:${m.id}`,
       m.name,
       price(m.rules.stamina, reboundPrice(u, m.rules.momentum)) +
+        (u.turnStamina && m.rules.stamina === 0 ? ' · ends turn' : '') +
         (reboundBonus(u) && m.rules.momentum ? ' · rebound' : '') +
         (groundMoveSpace(bout.stage, u, target, m) === 'unknown' ? UNVERIFIED_GROUND_ROOM : ''),
       whyNotMove(bout, u, target, m),

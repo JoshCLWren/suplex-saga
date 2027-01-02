@@ -1,3 +1,5 @@
+import { BattleDebugTrail } from './stage/battleDebug';
+import { localDevEnabled } from '../systems/devPlaytest';
 import { matchFiles, resultOf } from '../data/moveFile/catalogue';
 import type Phaser from 'phaser';
 import type { CombatUnit } from './BattleScene';
@@ -42,6 +44,7 @@ export class MoveStage {
   private layers: BodyLayers;
   private pictures: PairPictures;
   private models: ModelMoves;
+  private debugTrail = localDevEnabled() ? new BattleDebugTrail() : undefined;
   /** A hold that is still on: the two stay tangled, between turns, until it is let go. */
   private held: Held | null = null;
 
@@ -128,17 +131,27 @@ export class MoveStage {
     return this.models.warmGroundSpace(o, this.ring);
   }
 
+  debugHistory() {
+    return this.debugTrail?.read() ?? [];
+  }
+
   async play(o: PlayOptions, retried = false): Promise<boolean> {
     const pending = this.unlock();
     if (pending) await pending;
     const file = o.internalFile ?? matchFiles.get(o.move.id);
+    const playModel = () =>
+      this.debugTrail
+        ? this.debugTrail.play(o, file ? resultOf(file, o.outcome) : undefined, (wrapped) =>
+            this.models.play(wrapped, this.ring)
+          )
+        : this.models.play(o, this.ring);
     if (file) {
       if (!o.internalFile && file.status !== 'ready') throw new Error(file.name + ' is not ready for matches.');
       // Count, held submission and special/dirty-action gestures own the referee.
       const watches = o.fitRing && file.category !== 'hold' && !o.keep && !o.weapon;
       const x = (man: CombatUnit) => man.sprite?.x ?? man.homeX;
       if (watches) this.referee.watch(this.ring, x(o.attacker), x(o.target));
-      return this.models.play(o, this.ring).then((played) => {
+      return playModel().then((played) => {
         if (played === 'no-room') return false;
         if (played) {
           if (watches) {
@@ -152,7 +165,7 @@ export class MoveStage {
       });
     }
     if (!retried && this.models.takes(o)) {
-      return this.models.play(o, this.ring).then((played) => {
+      return playModel().then((played) => {
         if (played === 'no-room') return false;
         if (played) return true;
         throw new Error(o.move.name + ' has no 3D animation data. Build it in the move editor.');
@@ -198,7 +211,7 @@ export class MoveStage {
 
   layoutReferee(unit: number): void {
     this.referee.layout(unit, this.ring);
-    if (!this.now && !this.camera.aiming) this.refereeHome(0);
+    if (!this.playing && !this.camera.aiming) this.refereeHome(0);
   }
 
   refereeHome(ms = 320): void {
